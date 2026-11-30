@@ -389,12 +389,12 @@ jobs:
       - name: Install Playwright system dependencies
         timeout-minutes: 5
         working-directory: ./client
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         timeout-minutes: 5
         working-directory: ./client
-        run: npx playwright install chromium
+        run: npx playwright install chromium webkit
 
       - name: Start E2E Stack
         run: ./scripts/e2e-up.sh
