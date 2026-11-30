@@ -34,7 +34,7 @@ trait ManagesJWT
 
             throw new \Symfony\Component\HttpKernel\Exception\HttpException(
                 403,
-                'Your account has been blocked. Please contact support.'
+                trans('auth.blocked')
             );
         }
 

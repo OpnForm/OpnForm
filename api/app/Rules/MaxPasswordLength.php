@@ -11,7 +11,7 @@ class MaxPasswordLength implements ValidationRule
     {
         // Bcrypt only uses the first 72 bytes, including for UTF-8 passwords.
         if (is_string($value) && strlen($value) > 72) {
-            $fail('The password is too long. Please use a shorter password.');
+            $fail('auth.max_password_length')->translate();
         }
     }
 }

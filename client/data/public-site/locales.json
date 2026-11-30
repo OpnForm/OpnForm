@@ -1,0 +1,9 @@
+[
+  {"code": "en", "flag": "🇺🇸", "name": "English", "language": "en", "format": "en-US", "coverage": "full"},
+  {"code": "fr", "flag": "🇫🇷", "name": "Français", "language": "fr", "format": "fr-FR", "coverage": "full", "suggestion": {"continue": "Continuer en français", "stay": "Rester en anglais"}},
+  {"code": "es", "flag": "🇪🇸", "name": "Español", "language": "es", "format": "es-ES", "coverage": "full", "suggestion": {"continue": "Continuar en español", "stay": "Seguir en inglés"}},
+  {"code": "de", "flag": "🇩🇪", "name": "Deutsch", "language": "de", "format": "de-DE", "coverage": "full", "suggestion": {"continue": "Weiter auf Deutsch", "stay": "Auf Englisch bleiben"}},
+  {"code": "pt", "flag": "🇧🇷", "name": "Português (Brasil)", "language": "pt-BR", "format": "pt-BR", "coverage": "full", "suggestion": {"continue": "Continuar em português", "stay": "Continuar em inglês"}},
+  {"code": "it", "flag": "🇮🇹", "name": "Italiano", "language": "it", "format": "it-IT", "coverage": "full", "suggestion": {"continue": "Continua in italiano", "stay": "Continua in inglese"}},
+  {"code": "nl", "flag": "🇳🇱", "name": "Nederlands", "language": "nl", "format": "nl-NL", "coverage": "full", "suggestion": {"continue": "Verder in het Nederlands", "stay": "In het Engels blijven"}}
+]

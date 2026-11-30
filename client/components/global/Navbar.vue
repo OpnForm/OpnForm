@@ -1,10 +1,10 @@
 <template>
   <nav v-if="hasNavbar" class="bg-white dark:bg-notion-dark">
-    <div class="max-w-7xl mx-auto px-8">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8">
       <div class="flex items-center justify-between h-14">
         <div class="flex min-w-0 items-center gap-2">
           <NuxtLink
-            :to="{ name: user ? 'home' : 'index' }"
+            :to="publicPath({ name: user ? 'home' : 'index' })"
             class="shrink-0 font-semibold hover:no-underline flex items-center"
           >
             <img :src="isSelfHosted ? instanceLogoUrl : '/img/logo.svg'" :alt="isSelfHosted ? instanceName : 'OpnForm'" class="w-6 h-6 object-contain" />
@@ -30,8 +30,8 @@
             </template>
           </WorkspaceDropdown>
         </div>
-        <NuxtLink v-if="isSelfHosted" :to="{ name: 'templates' }" :class="navLinkClasses" class="ml-auto !w-auto">
-          Templates
+        <NuxtLink v-if="isSelfHosted" :to="publicPath({ name: 'templates' })" :class="navLinkClasses" class="ml-auto !w-auto">
+          {{ publicCopy('templates') }}
         </NuxtLink>
         <div class="hidden md:flex items-center gap-x-1 lg:gap-x-2" :class="{ 'ml-auto': !isSelfHosted }">
           <NuxtLink
@@ -40,52 +40,52 @@
             :class="navLinkClasses"
             class="hidden lg:block"
           >
-            My Forms
+            {{ publicCopy('myForms') }}
           </NuxtLink>
           <NuxtLink
-            v-if="!isSelfHosted && $route.name !== 'enterprise'"
-            :to="{ name: 'enterprise' }"
+            v-if="!isSelfHosted && pageName !== 'enterprise'"
+            :to="publicPath({ name: 'enterprise' })"
             :class="navLinkClasses"
             class="hidden lg:block"
           >
-            Enterprise
+            {{ publicCopy('enterprise') }}
           </NuxtLink>
           <NuxtLink
-            v-if="!isSelfHosted && $route.name !== 'integrations'"
-            :to="{ name: 'integrations' }"
+            v-if="!isSelfHosted && pageName !== 'integrations'"
+            :to="publicPath({ name: 'integrations' })"
             :class="navLinkClasses"
             class="hidden md:block"
           >
-            Integrations
+            {{ publicCopy('integrations') }}
           </NuxtLink>
           <NuxtLink
             v-if="
-              $route.name !== 'ai-form-builder' &&
+              pageName !== 'ai-form-builder' &&
               user === null &&
               !useFeatureFlag('self_hosted') &&
               useFeatureFlag('ai_features')
             "
-            :to="{ name: 'ai-form-builder' }"
+            :to="publicPath({ name: 'ai-form-builder' })"
             :class="navLinkClasses"
             class="hidden lg:inline"
           >
-            AI Form Builder
+            {{ publicCopy('aiFormBuilder') }}
           </NuxtLink>
           <NuxtLink
             v-if="
               useFeatureFlag('billing.enabled') &&
-              $route.name !== 'pricing' &&
+              pageName !== 'pricing' &&
               !isSelfHosted
             "
-            :to="{ name: 'pricing' }"
+            :to="publicPath({ name: 'pricing' })"
             :class="navLinkClasses"
           >
             <span
               v-if="user && workspace && !workspaceIsPaid"
               class="text-primary"
-              >Upgrade</span
+              >{{ publicCopy('upgrade') }}</span
             >
-            <span v-else>Pricing</span>
+            <span v-else>{{ publicCopy('pricing') }}</span>
           </NuxtLink>
 
           <NuxtLink
@@ -94,7 +94,7 @@
             target="_blank"
             class="hidden 2xl:block"
           >
-            Documentation
+            {{ publicCopy('documentation') }}
           </NuxtLink>
 
           <!-- <template v-if="appStore.featureBaseEnabled">
@@ -124,8 +124,8 @@
         </div>
 
         <div class="block">
-          <div class="flex items-center">
-            <div class="ml-4 md:ml-6 lg:ml-8 xl:ml-12 relative">
+          <div class="flex items-center gap-2">
+            <div class="md:ml-6 lg:ml-8 xl:ml-12 relative">
               <div class="relative inline-block text-left">
                 <UserDropdown v-if="user">
                   <template #default="{ user }">
@@ -136,19 +136,19 @@
                       class="flex items-center"
                       dusk="nav-dropdown-button"
                     >
-                      <img :src="user.photo_url" class="rounded-full w-6 h-6" alt="Your profile" width="24" height="24" />
+                      <img :src="user.photo_url" class="rounded-full w-6 h-6" :alt="publicCopy('yourProfile')" width="24" height="24" />
                       <p class="ml-2 hidden sm:inline max-w-20 truncate">
                         {{ user.name }}
                       </p>
                     </button>
                   </template>
                 </UserDropdown>
-                <div v-else class="flex gap-4">
+                <div v-else class="flex gap-2 sm:gap-4">
                   <UButton
-                    v-if="$route.name !== 'login'"
-                    :to="{ name: 'login' }"
+                    v-if="pageName !== 'login'"
+                    :to="publicPath({ name: 'login' })"
                     class="bg-gray-100! text-gray-950! text-sm leading-5 tracking-[-0.6%] font-medium"
-                    label="Login"
+                    :label="publicCopy('login')"
                   />
 
                   <TrackClick
@@ -157,10 +157,10 @@
                     name="nav_create_form_click"
                   >
                     <UButton
-                      :to="{ name: 'forms-create-guest' }"
+                      :to="publicPath({ name: 'forms-create-guest' })"
                       color="primary"
                       trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                      label="Create a form"
+                      :label="publicCopy('createAForm')"
                     />
                   </TrackClick>
                 </div>
@@ -185,6 +185,8 @@ import opnformConfig from "~/opnform.config.js"
 import { useFeatureFlag } from "~/composables/useFeatureFlag"
 import TrackClick from "~/components/global/TrackClick.vue"
 
+const { publicCopy, publicPath } = usePublicSite()
+
 // Stores & composables
 const { current: workspace } = useCurrentWorkspace()
 
@@ -194,6 +196,8 @@ const isSelfHosted = computed(() => useFeatureFlag("self_hosted"))
 const { name: instanceName, logoUrl: instanceLogoUrl } = useSelfHostedPresentation()
 const { workspaceIsPaid } = useBillingUpsell()
 const route = useRoute()
+const getRouteBaseName = useRouteBaseName()
+const pageName = computed(() => getRouteBaseName(route))
 
 // Get current form for forms-slug routes
 const isFormSlugRoute = computed(
@@ -213,7 +217,7 @@ const navLinkClasses =
 
 const hasNavbar = computed(() => {
   if (isIframe.value) return false
-  if (isSelfHosted.value && route.name === 'index') return false
+  if (isSelfHosted.value && pageName.value === 'index') return false
 
   if (route.name && route.name === "forms-slug") {
     if (form.value || import.meta.server) {

@@ -16,6 +16,21 @@ it('can login to Forms', function () {
         ->assertJson(['token_type' => 'bearer']);
 });
 
+it('returns the login validation message in the requested language', function () {
+    $credentials = [
+        'email' => User::factory()->create()->email,
+        'password' => 'WrongPassword1234',
+    ];
+
+    $this->postJson('/login', $credentials, ['Accept-Language' => 'fr'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email' => 'Adresse e-mail ou mot de passe incorrect.']);
+
+    $this->postJson('/login', $credentials, ['Accept-Language' => 'en'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email' => 'These credentials do not match our records.']);
+});
+
 it('can fetch current user', function () {
     $this->actingAs(User::factory()->create())
         ->getJson('/user')

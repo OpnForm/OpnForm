@@ -11,13 +11,13 @@ export const authApi = {
   },
 
   // Authentication
-  login: (data) => apiService.post('/login', data),
-  register: (data) => apiService.post('/register', data),
+  login: (data, options) => apiService.post('/login', data, options),
+  register: (data, options) => apiService.post('/register', data, options),
   logout: () => apiService.post('/logout'),
 
   // OAuth
   oauth: {
-    callback: (provider, data) => apiService.post(`/oauth/${provider}/callback`, data)
+    callback: (provider, data, options) => apiService.post(`/oauth/${provider}/callback`, data, options)
   },
 
   // Two-factor authentication
@@ -27,6 +27,6 @@ export const authApi = {
     disable: (data) => apiService.post('/settings/two-factor/disable', data),
     recoveryCodes: (data) => apiService.post('/settings/two-factor/recovery-codes', data),
     regenerateRecoveryCodes: (data) => apiService.post('/settings/two-factor/recovery-codes/regenerate', data),
-    verify: (data) => apiService.post('/auth/two-factor/verify', data),
+    verify: (data, options) => apiService.post('/auth/two-factor/verify', data, options),
   }
 }

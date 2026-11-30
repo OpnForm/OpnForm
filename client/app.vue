@@ -29,6 +29,9 @@
 </template>
 
 <script setup>
+import { getPublicPageLocales, isIndexablePublicSitePath, getPublicLocalePrefix, localizedPublicPath, defaultPublicLocale, getPublicLocale } from '~/lib/public-site-routes'
+import { resolveCanonicalBaseUrl } from '~/composables/useOpnSeoMeta'
+
 const vendorsReady = ref(false)
 let vendorTimer
 onMounted(() => { vendorTimer = setTimeout(() => { vendorsReady.value = true }, 1500) })
@@ -38,15 +41,43 @@ const authStore = useAuthStore()
 const config = useRuntimeConfig()
 const route = useRoute()
 const { locale } = useI18n()
+const { publicCopy } = usePublicSite()
+const isSelfHosted = useFeatureFlag('self_hosted')
+const siteUrl = resolveCanonicalBaseUrl().replace(/\/+$/, '')
+
+useHead(() => {
+  if (!siteUrl || isSelfHosted || !isIndexablePublicSitePath(route.path)) return {}
+  const variants = getPublicPageLocales(route.path)
+  const code = getPublicLocalePrefix(route.path) || defaultPublicLocale
+  if (variants.length < 2 || !variants.some(item => item.code === code)) return {}
+
+  const path = route.path.replace(/\/$/, '') || '/'
+  return {
+    link: variants.map(item => ({
+      rel: 'alternate',
+      hreflang: item.language,
+      href: siteUrl + localizedPublicPath(path, item.code),
+    })),
+    meta: variants.map(item => ({
+      key: `locale-${item.code}`,
+      property: item.code === code ? 'og:locale' : 'og:locale:alternate',
+      content: item.format.replace('-', '_'),
+    })),
+  }
+})
 
 // Check if current page is a public form page (for performance optimization)
 const isPublicFormPage = computed(() => route.name === 'forms-slug')
 
 // SEO and head configuration
+const isPublicSitePage = computed(() => getPublicPageLocales(route.path).length > 0)
 useOpnSeoMeta({
-  title: "Free Form Builder with Unlimited Submissions",
-  description:
-    "Build beautiful, powerful forms for free with OpnForm. Unlimited submissions, rich features, and seamless integrations — fully open-source and easy to use.",
+  title: () => isPublicSitePage.value
+    ? publicCopy('freeOnlineFormBuilderWithUnlimitedResponses')
+    : 'Free Form Builder with Unlimited Submissions',
+  description: () => isPublicSitePage.value
+    ? publicCopy('buildBeautifulOnlineFormsWithOpnformCreate')
+    : 'Build beautiful, powerful forms for free with OpnForm. Unlimited submissions, rich features, and seamless integrations — fully open-source and easy to use.',
   ogImage: "/img/social-preview.jpg",
   robots: () => {
     return config.public.env === "production" ? null : "noindex, nofollow"
@@ -76,7 +107,7 @@ useHead({
   ],
   htmlAttrs: () => ({
     dir: 'ltr',
-    lang: locale.value
+    lang: getPublicLocale(getPublicLocalePrefix(route.path))?.language || locale.value
   })
 })
 </script>

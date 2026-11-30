@@ -92,6 +92,45 @@ it('sends a reset notification only when the normalized email exists', function 
     Notification::assertCount(1);
 });
 
+it('carries the public language through the queue and renders the localized reset link', function () {
+    Bus::fake();
+    Notification::fake();
+
+    $user = User::factory()->create(['email' => 'localized@example.com']);
+
+    $this->withHeader('Accept-Language', 'pt-BR')
+        ->withServerVariables(['REMOTE_ADDR' => '198.51.100.21'])
+        ->postJson('/password/email', ['email' => $user->email])
+        ->assertOk();
+
+    Bus::assertDispatchedAfterResponse(SendPasswordResetLink::class, fn ($job) => $job->locale === 'pt-BR');
+
+    app()->setLocale('en');
+    (new SendPasswordResetLink($user->email, 'pt-BR'))->handle();
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $message = $notification->toMail($user);
+        $previousLocale = app()->getLocale();
+        app()->setLocale($notification->locale);
+        try {
+            $html = app(\Illuminate\Mail\Markdown::class)->render('notifications::email', [
+                ...$message->data(),
+                'displayableActionUrl' => $message->actionUrl,
+            ])->toHtml();
+        } finally {
+            app()->setLocale($previousLocale);
+        }
+
+        return $message->subject === 'Redefina sua senha do OpnForm'
+            && str_contains($message->actionUrl, '/pt/password/reset/')
+            && str_contains($html, 'Olá,')
+            && str_contains($html, 'Atenciosamente,')
+            && str_contains($html, 'cole-o no seu navegador:')
+            && str_contains($html, 'Todos os direitos reservados.');
+    });
+    expect(app()->getLocale())->toBe('en');
+});
+
 it('limits password reset requests per ip address', function () {
     Bus::fake();
 

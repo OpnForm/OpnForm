@@ -346,7 +346,7 @@ const canEditTemplate = computed(
 const createFormWithTemplateUrl = computed(() => {
   if (!user.value && !useFeatureFlag('self_hosted')) {
     return {
-      name: "register",
+      path: "/register",
       query: {
         redirect: route.fullPath,
         template: route.params.slug,

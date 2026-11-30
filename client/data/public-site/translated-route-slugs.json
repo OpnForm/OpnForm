@@ -1,0 +1,17 @@
+{
+  "integrations": [
+    "activepieces",
+    "albato",
+    "discord",
+    "email",
+    "google-sheets",
+    "make",
+    "n8n",
+    "pabbly",
+    "slack",
+    "stripe",
+    "telegram",
+    "webhook",
+    "zapier"
+  ]
+}

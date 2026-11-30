@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="wrap-anywhere">
     <section class="bg-white">
       <div class="relative">
         <div class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 relative z-2">
@@ -35,8 +35,7 @@
               class="my-8 text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
             >
               <slot name="hero-subtitle">
-                Create beautiful, logic-driven forms with <b>unlimited responses, full control, and zero limits</b>
-                — all for free.
+                {{ publicCopy('comparisonHeroFreeForms') }}
               </slot>
             </p>
 
@@ -45,11 +44,11 @@
             >
               <UButton
                 size="lg"
-                :to="{
+                :to="publicPath({
                   name: authenticated ? 'forms-create' : 'forms-create-guest',
-                }"
+                })"
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                label="Create Free Account"
+                :label="publicCopy('createFreeAccount')"
                 class="w-fit pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
               />
               <UButton
@@ -58,7 +57,8 @@
                 variant="outline"
                 :to="resolvedHeroSecondaryCtaTo"
                 :label="resolvedHeroSecondaryCtaLabel"
-                class="w-fit px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
               />
             </div>
           </div>
@@ -73,15 +73,12 @@
             <h2
               class="text-2xl leading-8 font-semibold tracking-[-0.5%] text-gray-950"
             >
-              See the difference. Try it live.
+              {{ publicCopy('seeTheDifferenceTryItLive') }}
             </h2>
             <p
               class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
             >
-              Compare OpnForm and {{ competitorName }} using the same form
-              experience —
-              <br class="hidden sm:block" />
-              no screenshots, no assumptions.
+              {{ publicCopy('compareWithInteractiveDemo', { competitor: competitorName }) }}
             </p>
           </div>
           <LiveDemo
@@ -202,7 +199,7 @@
                     OpnForm
                     <span
                       class="ml-3 text-gray-600 text-base leading-8 tracking-[-1.1%] font-medium"
-                      >({{ opnformPlanLabel }})</span
+                      >({{ planLabel(opnformPlanLabel) }})</span
                     >
                   </div>
                 </div>
@@ -238,7 +235,7 @@
                   {{ competitorName }}
                   <span
                     class="ml-3 text-gray-600 text-base leading-8 tracking-[-1.1%] font-medium"
-                    >({{ competitorPlanLabel }})</span
+                    >({{ planLabel(competitorPlanLabel) }})</span
                   >
                 </div>
               </div>
@@ -271,11 +268,11 @@
         <div class="mt-12 sm:mt-16 flex justify-center items-center">
           <UButton
             size="lg"
-            :to="{
+            :to="publicPath({
               name: authenticated ? 'forms-create' : 'forms-create-guest',
-            }"
+            })"
             trailing-icon="i-heroicons-arrow-up-right-20-solid"
-            label="Get started. It's FREE!"
+            :label="publicCopy('getStartedItSFree')"
             class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
         </div>
@@ -293,8 +290,7 @@
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            {{ competitorName }} is beautiful — but OpnForm is powerful, open,
-            and free.
+            {{ competitorName }} {{ publicCopy('isBeautifulButOpnformIsPowerfulOpen') }}
           </p>
         </div>
 
@@ -329,14 +325,14 @@
           <h2
             class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
           >
-            Feature-by-Feature
+            {{ publicCopy('featureByFeature') }}
             <br />
-            Comparison
+            {{ publicCopy('comparison') }}
           </h2>
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            {{ featureSectionSubtitle }}
+            {{ featureSectionSubtitle ?? publicCopy('comparisonFeatureSubtitle') }}
           </p>
         </div>
 
@@ -510,21 +506,20 @@
           <h2
             class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
           >
-            See the real cost as your
+            {{ publicCopy('seeTheRealCostAsYour') }}
             <br />
-            usage grows
+            {{ publicCopy('usageGrows') }}
           </h2>
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            Move the slider to estimate your monthly submissions and see how
-            pricing compares.
+            {{ publicCopy('moveTheSliderToEstimateYourMonthly') }}
           </p>
         </div>
 
         <div class="mt-12 sm:mt-16 max-w-3xl mx-auto">
           <div class="text-center text-xl leading-7 font-medium text-gray-950">
-            Expected submissions per month
+            {{ publicCopy('expectedSubmissionsPerMonth') }}
           </div>
 
           <div class="mt-6">
@@ -586,7 +581,7 @@
         <div
           class="mt-6 text-center text-xl font-medium leading-7 text-gray-950"
         >
-          You save {{ formatCurrency(monthlySavings) }} per month with OpnForm
+          {{ publicCopy('youSave') }} {{ formatCurrency(monthlySavings) }} {{ publicCopy('perMonthWithOpnform') }}
         </div>
       </div>
     </section>
@@ -597,50 +592,49 @@
           <h2
             class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
           >
-            Integrations that
+            {{ publicCopy('integrationsThat') }}
             <br />
-            work for you
+            {{ publicCopy('workForYou') }}
           </h2>
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            Connect OpnForm to your favorite tools in seconds.
+            {{ publicCopy('connectOpnformToYourFavoriteToolsIn') }}
           </p>
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            Sync form data automatically with Email, Google Sheets, Slack,
-            Zapier, Telegram, and more
+            {{ publicCopy('syncFormDataAutomaticallyWithEmailGoogle') }}
             <br class="hidden sm:block" />
-            via webhooks and automation platforms.
+            {{ publicCopy('viaWebhooksAndAutomationPlatforms') }}
           </p>
         </div>
 
         <div class="mt-12 sm:mt-14 max-w-md mx-auto">
-          <div class="flex justify-center items-center gap-6">
+          <div class="flex justify-center items-center gap-3 sm:gap-6">
             <div
               v-for="item in integrationLogosrow1"
               :key="item.name"
               :title="item.name"
-              class="border flex items-center justify-center rounded-2xl h-18 sm:h-30 min-w-18 sm:min-w-30"
+              class="border flex items-center justify-center rounded-2xl h-15 w-15 sm:h-30 sm:w-30"
             >
               <UIcon
                 :name="item.icon"
-                class="h-12 sm:h-14 w-12 sm:w-14"
+                class="h-10 sm:h-14 w-10 sm:w-14"
                 :class="item.iconClass"
               />
             </div>
           </div>
-          <div class="mt-6 flex justify-center items-center gap-6">
+          <div class="mt-3 sm:mt-6 flex justify-center items-center gap-3 sm:gap-6">
             <div
               v-for="item in integrationLogosrow2"
               :key="item.name"
               :title="item.name"
-              class="border flex items-center justify-center rounded-2xl h-18 sm:h-30 min-w-18 sm:min-w-30"
+              class="border flex items-center justify-center rounded-2xl h-15 w-15 sm:h-30 sm:w-30"
             >
               <UIcon
                 :name="item.icon"
-                class="h-12 sm:h-14 w-12 sm:w-14"
+                class="h-10 sm:h-14 w-10 sm:w-14"
                 :class="item.iconClass"
               />
             </div>
@@ -655,15 +649,14 @@
           <h2
             class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
           >
-            Privacy-first and
+            {{ publicCopy('privacyFirstAnd') }}
             <br />
-            open by design
+            {{ publicCopy('openByDesign') }}
           </h2>
           <p
             class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
           >
-            Built for teams, enterprises, and developers who need full control
-            over their data.
+            {{ publicCopy('builtForTeamsEnterprisesAndDevelopersWho') }}
           </p>
         </div>
 
@@ -706,6 +699,8 @@
 import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Testimonials from "~/components/pages/welcome/Testimonials.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
+
+const { publicCopy, publicPath, publicFormImportPath, publicLocale, publicFormatLocale } = usePublicSite()
 
 const props = defineProps({
   competitorName: {
@@ -755,8 +750,7 @@ const props = defineProps({
   },
   featureSectionSubtitle: {
     type: String,
-    default:
-      "OpnForm gives you the same polished experience — but open, customizable, and accessible to everyone.",
+    default: null,
   },
   freePlanComparison: {
     type: Array,
@@ -779,13 +773,13 @@ const props = defineProps({
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 
 const switchSectionTitle = computed(
-  () => `Why Users Switch from ${props.competitorName} to OpnForm`,
+  () => publicCopy('whySwitchToOpnform', { competitor: props.competitorName }),
 )
 
 const resolvedPlanComparisonTitle = computed(
   () =>
     props.planComparisonTitle ??
-    `Free Plan Comparison:\nOpnForm vs ${props.competitorName}`,
+    publicCopy('compareFreePlans', { competitor: props.competitorName }),
 )
 
 const resolvedPlanComparisonTitleLines = computed(() =>
@@ -795,14 +789,17 @@ const resolvedPlanComparisonTitleLines = computed(() =>
 const resolvedPlanComparisonSubtitle = computed(
   () =>
     props.planComparisonSubtitle ??
-    `With OpnForm, you get everything ${props.competitorName} offers — and more — without limits.`,
+    publicCopy('defaultPlanComparisonSubtitle'),
 )
 
 const resolvedHeroSecondaryCtaLabel = computed(
   () =>
     props.heroSecondaryCtaLabel ??
-    `Have a ${props.competitorName} URL? Import it now`,
+    publicCopy('importCompetitorForm', { competitor: props.competitorName }),
 )
+
+const planTranslations = { Free: 'freePlanName', 'Self-hosted': 'selfHostedPlanName' }
+const planLabel = label => planTranslations[label] ? publicCopy(planTranslations[label]) : label
 
 const resolvedHeroSecondaryCtaTo = computed(() => {
   if (props.heroSecondaryCtaTo) {
@@ -813,10 +810,7 @@ const resolvedHeroSecondaryCtaTo = computed(() => {
     return null
   }
 
-  return {
-    name: authenticated.value || props.heroImportSource === 'google_forms' ? 'forms-create' : 'forms-create-guest',
-    query: { import: props.heroImportSource },
-  }
+  return publicFormImportPath(props.heroImportSource, authenticated.value)
 })
 
 const integrationLogosrow1 = [
@@ -836,26 +830,26 @@ const integrationLogosrow2 = [
 const privacyFeatures = [
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Open Source",
+    title: publicCopy('openSource650fab'),
     description:
-      "Self-host OpnForm or use our managed service — your data always belongs to you.",
+      publicCopy('selfHostOpnformOrUseOurManaged'),
   },
   {
     icon: "i-heroicons-globe-europe-africa",
-    title: "GDPR-Compliant",
-    description: "Your forms and responses stay private and secure.",
+    title: publicCopy('gdprCompliant'),
+    description: publicCopy('yourFormsAndResponsesStayPrivateAnd'),
   },
   {
     icon: "i-heroicons-check-badge",
-    title: "Enterprise-Ready",
+    title: publicCopy('enterpriseReady'),
     description:
-      "SSO, API access, custom SLAs, and advanced permissions for teams who need scale.",
+      publicCopy('ssoApiAccessCustomSlasAndAdvanced'),
   },
   {
     icon: "i-heroicons-shield-check",
-    title: "Transparency",
+    title: publicCopy('transparency'),
     description:
-      "No tracking pixels, no hidden analytics — just clean, honest form building.",
+      publicCopy('noTrackingPixelsNoHiddenAnalyticsJust'),
   },
 ]
 
@@ -888,14 +882,15 @@ const sliderStyle = computed(() => ({
 }))
 
 function formatSubmissionsLabel(value, idx) {
-  const formatted = new Intl.NumberFormat("en-US").format(value)
+  const formatted = new Intl.NumberFormat(publicFormatLocale.value).format(value)
   return idx === submissionOptions.length - 1 ? `${formatted}+` : formatted
 }
 
 function formatCurrency(amount) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(publicFormatLocale.value, {
     style: "currency",
     currency: "USD",
+    currencyDisplay: publicLocale.value === "en" ? "symbol" : "code",
     maximumFractionDigits: 0,
   }).format(amount)
 }

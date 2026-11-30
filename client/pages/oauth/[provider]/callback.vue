@@ -4,6 +4,7 @@
       v-if="pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
+      :public-site-locale="oauthLocale"
       @verified="handleTwoFactorVerifiedAndRedirect"
       @cancel="handleTwoFactorCancel"
     />
@@ -14,7 +15,7 @@
         class="m-10"
       >
         <h3 class="my-6 text-center">
-          {{ showTwoFactorModal ? 'Verifying your code...' : 'Please wait...' }}
+          {{ publicCopy(showTwoFactorModal ? 'oauthVerifyingCode' : 'oauthPleaseWait') }}
         </h3>
         <Loader class="h-6 w-6 mx-auto m-10" />
       </div>
@@ -23,11 +24,11 @@
         class="m-6 flex flex-col items-center space-y-4"
       >
         <p class="text-center">
-          Unable to sign in at the moment.
+          {{ publicCopy('signInFailedPleaseTryAgain') }}
         </p>
         <UButton
-          :to="{ name: 'login' }"
-          label="Back to login"
+          :to="publicPath({ name: 'login' })"
+          :label="publicCopy('backToLogIn')"
         />
       </div>
     </div>
@@ -37,12 +38,18 @@
 <script setup>
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
 import { authApi } from "~/api"
+import { getOAuthInviteErrorMessage } from "~/lib/oauth-invite-error"
 import { consumeOAuthState } from "~/lib/oauthState"
 
+definePageMeta({ layout: 'empty' })
+
+const { authLocale: oauthLocale, publicCopy, publicPath, publicRequestOptions, restoreLocale } = usePublicAuthLocale()
+
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 const route = useRoute()
 const loading = ref(true)
-const authFlow = useAuthFlow()
+const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 
 const loginMessage = useWindowMessage(WindowMessageTypes.LOGIN_COMPLETE)
@@ -52,9 +59,11 @@ const handleCallback = async () => {
   const provider = route.params.provider
   
   try {
-    if (!consumeOAuthState(provider, route.query.state)) {
+    const flow = consumeOAuthState(provider, route.query.state)
+    if (!flow) {
       throw new Error("OAuth was not initiated in this browser or has expired")
     }
+    await restoreLocale(flow.locale)
     let payloadData = {
       code: route.query.code
     }
@@ -67,7 +76,7 @@ const handleCallback = async () => {
     // Call the OAuth callback endpoint directly to get the raw response
     let response
     try {
-      response = await authApi.oauth.callback(provider, payloadData)
+      response = await authApi.oauth.callback(provider, payloadData, publicRequestOptions())
     } catch (error) {
       // Handle 422 responses that indicate 2FA is required (not validation errors)
       const twoFactorResponse = handleTwoFactorError(error)
@@ -113,12 +122,12 @@ const handleCallback = async () => {
             loading.value = false
           }
         } else {
-          router.push({ name: "home" })
+          router.push(consumeIntendedUrl() || { name: 'home' })
         }
       } else {
         // Handle new user registration
-        router.push({ name: "forms-create" })
-        useAlert().success("Success! You're now registered with your Google account! Welcome to OpnForm.")
+        router.push(consumeIntendedUrl() || { name: 'forms-create' })
+        useAlert(publicCopy).success(publicCopy('oauthGoogleAccountCreated'))
       }
     } else if (response.provider) {
       // Integration flow - user was already logged in, provider was connected
@@ -156,14 +165,16 @@ const handleCallback = async () => {
     }
   } catch (error) {
     console.error("[OAuth Callback] Social login error:", error)
-    useAlert().error(error.response?._data?.message || "Authentication failed")
+    useAlert(publicCopy).error(getOAuthInviteErrorMessage(error)
+      || ((!oauthLocale.value || oauthLocale.value === 'en') && error.response?._data?.message)
+      || publicCopy('signInFailedPleaseTryAgain'))
     loading.value = false
   }
 }
 
 const handleTwoFactorCancel = () => {
   handleTwoFactorCancelFromFlow()
-  router.push({ name: 'login' })
+  router.push(publicPath({ name: 'login' }))
 }
 
 const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
@@ -171,8 +182,8 @@ const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
   
   // Handle redirect based on user status
   if (tokenData.new_user) {
-    router.push({ name: "forms-create" })
-    useAlert().success("Success! You're now registered with your Google account! Welcome to OpnForm.")
+    router.push(consumeIntendedUrl() || { name: 'forms-create' })
+    useAlert(publicCopy).success(publicCopy('oauthGoogleAccountCreated'))
   } else {
     if (window.opener) {
       try {
@@ -189,10 +200,10 @@ const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
         
         window.close()
       } catch {
-        router.push({ name: "home" })
+        router.push(consumeIntendedUrl() || { name: 'home' })
       }
     } else {
-      router.push({ name: "home" })
+      router.push(consumeIntendedUrl() || { name: 'home' })
     }
   }
 }

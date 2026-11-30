@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-wrap flex-col flex-grow">
+  <div class="flex min-w-0 flex-wrap flex-col flex-grow max-lg:overflow-x-clip">
     <create-form-base-modal
       :show="showInitialFormModal"
       :default-import-source="defaultImportSource"
@@ -29,6 +29,8 @@ import { useQueryClient } from "@tanstack/vue-query"
 
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
 
+const { publicCopy } = usePublicSite()
+
 const appStore = useAppStore()
 const workingFormStore = useWorkingFormStore()
 const route = useRoute()
@@ -52,7 +54,7 @@ const workspacesLoading = computed(() => {
 const form = storeToRefs(workingFormStore).content
 
 useOpnSeoMeta({
-  title: "Create a new Form for free",
+  title: publicCopy('createANewFormForFree'),
 })
 definePageMeta({
   middleware: ["guest", "self-hosted"],

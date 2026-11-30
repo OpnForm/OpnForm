@@ -77,6 +77,28 @@ describe('OAuth Controller Integration', function () {
         $response->assertStatus(400);
     });
 
+    it('localizes invalid and expired invitations in Google authentication', function (string $path, bool $expired) {
+        $token = 'test-workspace-invitation';
+        if ($expired) {
+            $this->createExpiredUserInvite(['token' => $token]);
+        }
+
+        $this->withHeader('Accept-Language', 'fr')
+            ->postJson($path, ['intent' => 'auth', 'invite_token' => $token])
+            ->assertStatus(400)
+            ->assertJson([
+                'error' => $expired ? 'invite_expired' : 'invite_invalid',
+                'message' => $expired
+                    ? 'Ce lien d’invitation a expiré. Demandez une nouvelle invitation.'
+                    : 'Ce lien d’invitation est invalide.',
+            ]);
+    })->with([
+        'Google redirect, invalid' => ['/oauth/connect/google', false],
+        'Google redirect, expired' => ['/oauth/connect/google', true],
+        'One Tap, invalid' => ['/oauth/widget-callback/google_one_tap', false],
+        'One Tap, expired' => ['/oauth/widget-callback/google_one_tap', true],
+    ]);
+
     it('requires authentication for integration intent', function () {
         $this->actingAsGuest();
 

@@ -8,8 +8,8 @@
         </div>
         <h1 id="access-title">Your team’s<br />form workspace.</h1>
         <p class="instance-description">Sign in to create forms and manage<br class="desktop-break" /> responses on this instance.</p>
-        <UButton :to="{ name: 'login' }" trailing-icon="i-heroicons-arrow-right" label="Sign in" class="instance-sign-in" />
-        <NuxtLink :to="{ name: 'templates' }" class="instance-templates">Browse templates</NuxtLink>
+        <UButton :to="publicPath({ name: 'login' })" trailing-icon="i-heroicons-arrow-right" label="Sign in" class="instance-sign-in" />
+        <NuxtLink :to="publicPath({ name: 'templates' })" class="instance-templates">Browse templates</NuxtLink>
         <p class="instance-note"><UIcon name="i-heroicons-information-circle" /><span>Looking for a form? Use the link shared with you.</span></p>
       </div>
       <footer class="instance-footer">
@@ -66,6 +66,9 @@
 </template>
 
 <script setup>
+
+const { publicPath } = usePublicSite()
+
 const instanceHost = useRequestURL().host
 const { name, logoUrl, privacyPolicyUrl, termsUrl } = useSelfHostedPresentation()
 const cloudUrl = 'https://opnform.com?utm_source=self_hosted&utm_medium=instance&utm_campaign=welcome_split'

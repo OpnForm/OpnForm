@@ -21,9 +21,9 @@
       <!-- Email -->
       <text-input
         name="email"
-        label="Email"
+        :label="publicCopy('email')"
         required
-        placeholder="Your email address"
+        :placeholder="publicCopy('yourEmailAddress')"
         @blur="checkOidcOptions"
       />
 
@@ -33,8 +33,8 @@
         icon="i-lucide-link"
         color="primary"
         variant="subtle"
-        title="Link your existing account"
-        description="Sign in once with your existing OpnForm password to link it to your SSO account."
+        :title="publicCopy('linkYourExistingAccount')"
+        :description="publicCopy('signInOnceWithYourExistingOpnform')"
       />
 
       <UAlert
@@ -43,8 +43,8 @@
         icon="i-lucide-clock-3"
         color="warning"
         variant="subtle"
-        title="Please wait before trying again"
-        :description="oidcRateLimitMessage(oidcRetryAfterSeconds)"
+        :title="publicCopy('pleaseWaitBeforeTryingAgain')"
+        :description="publicCopy('signInRetryDescription', { seconds: oidcRetryAfterSeconds })"
       />
 
       <!-- Password - hidden if OIDC available and not forced to show -->
@@ -53,9 +53,9 @@
         v-if="showPasswordField"
         ref="passwordInputRef"
         native-type="password"
-        placeholder="Your password"
+        :placeholder="publicCopy('yourPassword')"
         name="password"
-        label="Password"
+        :label="publicCopy('password')"
         required
         @input-filled="login"
       />
@@ -67,7 +67,7 @@
           class="w-full md:w-1/2"
           name="remember"
           size="small"
-          label="Remember me"
+          :label="publicCopy('rememberMe')"
         />
 
         <div class="w-full md:w-1/2 text-right">
@@ -76,20 +76,21 @@
             class="text-xs hover:underline text-neutral-500 sm:text-sm hover:text-neutral-700"
             @click.prevent="showForgotModal = true"
           >
-            Forgot your password?
+            {{ publicCopy('forgotYourPassword') }}
           </a>
         </div>
       </div>
 
       <!-- Submit Button -->
       <UButton
-        class="mt-2"
+        class="mt-2 text-center"
         block
         size="lg"
         :loading="form.busy"
         :disabled="form.busy || (isOidcSignIn && isOidcRateLimited)"
         type="submit"
         :label="submitButtonLabel"
+        :ui="{ label: 'whitespace-normal wrap-anywhere' }"
       />
 
       <UButton
@@ -104,25 +105,25 @@
         :loading="false"
         @click.prevent="signInwithGoogle"
         icon="devicon:google"
-        label="Sign in with Google"
+        :label="publicCopy('signInWithGoogle')"
       />
       <p
         v-if="!useFeatureFlag('self_hosted')"
         class="text-neutral-500 text-sm text-center mt-4"
       >
-        Don't have an account?
+        {{ publicCopy('donTHaveAnAccount') }}
         <a
           v-if="isQuick"
           href="#"
           class="font-semibold ml-1"
           @click.prevent="$emit('openRegister')"
-        >Sign Up</a>
+        >{{ publicCopy('signUp') }}</a>
         <NuxtLink
           v-else
-          :to="{ name: 'register' }"
+          :to="publicPath({ name: 'register' })"
           class="font-semibold ml-1"
         >
-          Sign Up
+          {{ publicCopy('signUp') }}
         </NuxtLink>
       </p>
     </v-form>
@@ -141,9 +142,10 @@ import { WindowMessageTypes } from "~/composables/useWindowMessage"
 import {
   getOidcRetryAfterSeconds,
   isOidcRateLimitedError,
-  oidcRateLimitMessage,
 } from "~/lib/oidc/rate-limit"
 import { clearOidcAutomaticRetry, storeOidcStateVerifier } from "~/lib/oidc/state-verifier"
+
+const { publicCopy, publicPath, publicLocale, publicRequestOptions } = usePublicSite()
 
 // Props
 const props = defineProps({
@@ -158,12 +160,13 @@ const props = defineProps({
 defineEmits(['openRegister'])
 
 // Composables
-const oAuth = useOAuth()
+const oAuth = useOAuth({ publicCopy, publicRequestOptions })
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 const { login: loginMutationFactory } = useAuth()
 const authFlow = useAuthFlow()
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel, handleTwoFactorError } = authFlow
-const { linkToken, completeLinkIfNeeded } = useOidcLinking()
+const { linkToken, completeLinkIfNeeded } = useOidcLinking({ publicCopy, publicLocale, publicRequestOptions })
 
 // Feature flags
 const oidcAvailable = computed(() => useFeatureFlag('oidc.available', false))
@@ -176,7 +179,9 @@ const form = useForm({
   remember: false,
 })
 
-const loginMutation = loginMutationFactory()
+const loginMutation = loginMutationFactory({
+  requestOptions: publicRequestOptions,
+})
 const showForgotModal = ref(false)
 const isLinkingExistingAccount = computed(() => Boolean(linkToken.value))
 const showPasswordField = ref(!oidcAvailable.value || isLinkingExistingAccount.value)
@@ -188,10 +193,10 @@ const isOidcSignIn = computed(() => oidcAvailable.value && !showPasswordField.va
 const isOidcRateLimited = computed(() => oidcRetryAfterSeconds.value > 0)
 const submitButtonLabel = computed(() => {
   if (isOidcSignIn.value && isOidcRateLimited.value) {
-    return `Try again in ${oidcRetryAfterSeconds.value}s`
+    return publicCopy('signInRetryIn', { seconds: oidcRetryAfterSeconds.value })
   }
 
-  return isOidcSignIn.value ? 'Continue' : 'Log in to continue'
+  return isOidcSignIn.value ? publicCopy('continue') : publicCopy('logInToContinue')
 })
 
 const clearOidcRateLimitTimer = () => {
@@ -261,22 +266,22 @@ const checkOidcOptions = async () => {
     return
   }
 
-  form.post('/auth/oidc/options', { body: { email: form.email } })
+  form.post('/auth/oidc/options', { ...publicRequestOptions(), body: { email: form.email } })
     .then(async (response) => {
       if (response.action === 'redirect') {
         // Get the redirect URL from the backend
         try {
           clearOidcAutomaticRetry(response.slug)
-          const redirectResponse = await form.post(`/auth/${response.slug}/redirect`)
+          const redirectResponse = await form.post(`/auth/${response.slug}/redirect`, publicRequestOptions())
           
           if (redirectResponse.redirect_url) {
-            storeOidcStateVerifier(response.slug, redirectResponse.state, redirectResponse.state_verifier)
+            storeOidcStateVerifier(response.slug, redirectResponse.state, redirectResponse.state_verifier, publicLocale.value)
             // Redirect to OIDC provider
             window.location.href = redirectResponse.redirect_url
             return
           } else if (redirectResponse.error) {
             // Handle error from redirect endpoint
-            useAlert().error(redirectResponse.error || 'Failed to initiate OIDC authentication')
+            useAlert().error(publicLocale.value !== 'en' ? publicCopy('oidcConnectionUnavailable') : redirectResponse.error)
             if (!oidcForced.value) showPasswordField.value = true
             return
           }
@@ -285,13 +290,13 @@ const checkOidcOptions = async () => {
 
           // Handle network or server errors
           const errorMessage = error.response?._data?.error || error.response?._data?.message || 'Failed to initiate OIDC authentication'
-          useAlert().error(errorMessage)
+          useAlert().error(publicLocale.value !== 'en' ? publicCopy('oidcConnectionUnavailable') : errorMessage)
           if (!oidcForced.value) showPasswordField.value = true
           return
         }
       } else if (response.action === 'blocked') {
         // OIDC is forced but no connection found
-        useAlert().error('OIDC authentication is required. Please contact your administrator.')
+        useAlert().error(publicCopy('oidcAuthenticationIsRequiredPleaseContactYour'))
         return
       } else {
         // Fallback to password login
@@ -318,7 +323,7 @@ const login = () => {
 
   // Normal password login
   if (!form.password && showPasswordField.value) {
-    useAlert().error('Password is required')
+    useAlert().error(publicCopy('passwordIsRequired'))
     return
   }
 
@@ -361,21 +366,14 @@ const redirect = () => {
     return
   }
 
-  const intendedUrlCookie = useCookie("intended_url")
-
-  if (intendedUrlCookie.value) {
-    router.push(intendedUrlCookie.value)
-    useCookie("intended_url").value = null
-  } else {
-    router.push({ name: "home" })
-  }
+  router.push(consumeIntendedUrl() || { name: 'home' })
 }
 
 const showOAuthError = (error) => {
   if (error.response?.status === 422 && error.response?.data?.message) {
     useAlert().error(error.response.data.message)
   } else {
-    useAlert().error("Sign-in failed. Please try again.")
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
   }
 }
 

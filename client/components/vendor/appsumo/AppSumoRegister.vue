@@ -11,14 +11,13 @@
 
     <img
       src="/img/appsumo/as-Select-dark.png"
-      class="max-w-[300px] mx-auto"
+      class="w-full max-w-[300px] mx-auto"
       alt="AppSumo"
     >
 
     <p class="mt-6">
-      <span class="text-green-500">We found your AppSumo Lifetime deal license!</span>
-      Just complete the registration form to finalize the activation of your
-      license.
+      <span class="text-green-600">{{ publicCopy('appsumoLicenseFound') }}</span>
+      {{ publicCopy('appsumoFinishRegistration') }}
     </p>
   </div>
   <div
@@ -33,49 +32,20 @@
 
     <img
       src="/img/appsumo/as-Select-dark.png"
-      class="max-w-[300px] mx-auto"
+      class="w-full max-w-[300px] mx-auto"
       alt="AppSumo"
     >
 
     <p class="mt-6">
-      <span class="text-red-600">Invalid AppSumo license</span>. The license was
-      probably already attached to an OpnForm account. Please contact support.
+      <span class="text-red-600">{{ publicCopy('appsumoLicenseInvalid') }}</span>
+      {{ publicCopy('appsumoLicenseErrorHelp') }}
     </p>
   </div>
 </template>
 
-<script>
-export default {
-  name: "AppSumoRegister",
-
-  data() {
-    return {
-      hasValidLicense: false,
-      hasLicenseError: false,
-    }
-  },
-
-  computed: {},
-
-  watch: {},
-
-  mounted() {
-    if (
-      this.$route.query.appsumo_license !== undefined &&
-      this.$route.query.appsumo_license
-    ) {
-      this.hasValidLicense = true
-    } else if (
-      this.$route.query.appsumo_error !== undefined &&
-      this.$route.query.appsumo_error
-    ) {
-      this.hasLicenseError = true
-    }
-  },
-
-  created() {},
-  unmounted() {},
-
-  methods: {},
-}
+<script setup>
+const route = useRoute()
+const { publicCopy } = usePublicSite()
+const hasValidLicense = computed(() => Boolean(route.query.appsumo_license))
+const hasLicenseError = computed(() => Boolean(route.query.appsumo_error))
 </script>

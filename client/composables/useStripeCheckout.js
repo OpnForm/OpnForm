@@ -2,6 +2,7 @@ import { billingApi } from '~/api'
 
 export function useStripeCheckout() {
   const router = useRouter()
+  const { publicCopy, publicLanguage, publicLocale, publicPath, publicRequestOptions } = usePublicSite()
   const route = useRoute()
   const { isAuthenticated } = useIsAuthenticated()
   const { userIsSubscribed } = useBillingUpsell()
@@ -34,7 +35,7 @@ export function useStripeCheckout() {
       }
 
       if (redirectToRegister) {
-        await router.push({ name: 'register' })
+        await router.push(publicPath({ name: 'register' }))
       }
       return null
     }
@@ -47,7 +48,8 @@ export function useStripeCheckout() {
     const previousBeforeUnload = import.meta.client ? window.onbeforeunload : null
 
     try {
-      const params = { currency }
+      const requestOptions = publicRequestOptions()
+      const params = { currency, ...(requestOptions && { return_locale: publicLanguage.value }) }
       if (trialDuration) {
         params.trial_duration = trialDuration
         useAmplitude().logEvent('extended_trial_used', { duration: trialDuration })
@@ -58,7 +60,7 @@ export function useStripeCheckout() {
         plan,
         subscription,
         'with-trial',
-        { params }
+        { ...requestOptions, params },
       )
 
       if (!checkout_url) {
@@ -77,7 +79,8 @@ export function useStripeCheckout() {
       }
 
       loadingPlan.value = null
-      useAlert().error(error.response?._data?.message || 'Unable to start checkout process. Please try again or contact support.')
+      const message = publicLocale.value === 'en' && error.response?._data?.message
+      useAlert().error(message || publicCopy('billingCheckoutFailed'))
       throw error
     }
   }
@@ -89,9 +92,9 @@ export function useStripeCheckout() {
       const { message } = await billingApi.changePlan({
         plan,
         interval: yearly ? 'yearly' : 'monthly',
-      })
+      }, publicRequestOptions())
 
-      useAlert().success(message || 'Your plan has been updated successfully.')
+      useAlert().success((publicLocale.value === 'en' && message) || publicCopy('billingPlanChanged'))
       invalidateUser()
       invalidateWorkspaces()
 
@@ -99,7 +102,8 @@ export function useStripeCheckout() {
         closeModal()
       }
     } catch (error) {
-      useAlert().error(error.response?._data?.message || 'Unable to change plan. Please try again or contact support.')
+      const message = publicLocale.value === 'en' && error.response?._data?.message
+      useAlert().error(message || publicCopy('billingPlanChangeFailed'))
       throw error
     } finally {
       loadingPlan.value = null

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\UserInvite;
 use App\Models\Workspace;
 use App\Rules\ValidReCaptcha;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -149,3 +150,52 @@ it('requires hcaptcha token in production', function () {
         ->assertStatus(422)
         ->assertJsonValidationErrors(['g-recaptcha-response']);
 });
+
+it('localizes registration validation for account names, password length and terms', function () {
+    $longPassword = str_repeat('a', 73);
+
+    $this->withHeader('Accept-Language', 'fr')
+        ->postJson('/register', [
+            'name' => 'Nom <exemple>',
+            'email' => 'localized@example.com',
+            'hear_about_us' => 'google',
+            'password' => $longPassword,
+            'password_confirmation' => $longPassword,
+            'agree_terms' => false,
+        ])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.name.0', 'Saisissez un nom sans lien ni code HTML.')
+        ->assertJsonPath('errors.password.0', 'Le mot de passe est trop long. Choisissez-en un plus court.')
+        ->assertJsonPath('errors.agree_terms.0', 'Veuillez accepter les conditions générales d’utilisation.');
+});
+
+it('localizes invalid and expired workspace invitations separately', function (bool $expired, string $message) {
+    $email = 'localized-invite@example.com';
+    $token = 'test-workspace-invitation';
+
+    if ($expired) {
+        UserInvite::create([
+            'email' => $email,
+            'role' => User::ROLE_USER,
+            'token' => $token,
+            'valid_until' => now()->subDay(),
+            'workspace_id' => Workspace::factory()->create()->id,
+        ]);
+    }
+
+    $this->withHeader('Accept-Language', 'fr')
+        ->postJson('/register', [
+            'name' => 'Test User',
+            'email' => $email,
+            'hear_about_us' => 'google',
+            'password' => 'Abcd@1234',
+            'password_confirmation' => 'Abcd@1234',
+            'agree_terms' => true,
+            'invite_token' => $token,
+        ])
+        ->assertStatus(400)
+        ->assertJsonPath('message', $message);
+})->with([
+    'invalid' => [false, 'Ce lien d’invitation est invalide.'],
+    'expired' => [true, 'Ce lien d’invitation a expiré. Demandez une nouvelle invitation.'],
+]);

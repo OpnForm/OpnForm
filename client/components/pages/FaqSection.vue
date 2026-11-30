@@ -5,10 +5,10 @@
         <p
           class="text-base leading-7 tracking-[-1.1%] font-semibold text-blue-600"
         >
-          {{ eyebrow }}
+          {{ eyebrow ?? publicCopy('frequentlyAskedQuestions') }}
         </p>
         <h2
-          class="my-4 text-4xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
+          class="my-4 wrap-anywhere text-3xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
         >
           <template v-for="(line, index) in normalizedTitleLines" :key="line">
             {{ line }}
@@ -49,10 +49,10 @@
                   {{ String(i + 1).padStart(2, "0") }}
                 </span>
                 <div
-                  class="flex items-center justify-between flex-1 gap-4 sm:gap-8"
+                  class="flex min-w-0 flex-1 items-center justify-between gap-4 sm:gap-8"
                 >
                   <p
-                    class="text-base sm:text-lg leading-7 tracking-[-0.6%] font-medium text-gray-600"
+                    class="wrap-anywhere text-base sm:text-lg leading-7 tracking-[-0.6%] font-medium text-gray-600"
                   >
                     {{ q.question }}
                   </p>
@@ -92,13 +92,13 @@
           <p
             class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
           >
-            {{ contactText }}
+            {{ contactText ?? publicCopy('didNotFindTheAnswer') }}
             <button
               type="button"
               class="cursor-pointer text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               @click="$emit('contact')"
             >
-              {{ contactLabel }}
+              {{ contactLabel ?? publicCopy('contactUs') }}
             </button>
           </p>
         </div>
@@ -108,10 +108,12 @@
 </template>
 
 <script setup>
+const { publicCopy } = usePublicSite()
+
 const props = defineProps({
   eyebrow: {
     type: String,
-    default: "Frequently Asked Questions",
+    default: null,
   },
   title: {
     type: String,
@@ -143,11 +145,11 @@ const props = defineProps({
   },
   contactText: {
     type: String,
-    default: "Didn't find the answer?",
+    default: null,
   },
   contactLabel: {
     type: String,
-    default: "Contact Us",
+    default: null,
   },
 })
 

@@ -1,35 +1,34 @@
 <template>
   <SelfHostedWelcome v-if="isSelfHosted" />
   <main v-else class="marketing-landing">
+    <LanguageSuggestion />
     <section>
       <div class="pt-8 sm:pt-16 px-8 lg:px-12 max-w-7xl mx-auto relative">
         <div class="max-w-3xl mx-auto text-center">
           <NuxtLink
-            :to="{ name: 'enterprise' }"
+            :to="publicPath({ name: 'enterprise' })"
             class="inline-flex items-center gap-2 rounded-[10px] border border-gray-100 bg-gray-100 px-2 py-0.5 text-sm transition-colors hover:bg-gray-200/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             <span
               class="rounded-[5px] bg-white px-1.5 py-0.5 font-semibold text-blue-600 text-[11px] leading-3 tracking-wide"
             >
-              NEW
+              {{ publicCopy('new') }}
             </span>
             <span class="font-normal text-gray-600">
-              Built for Teams & Enterprises
+              {{ publicCopy('builtForTeamsEnterprises') }}
             </span>
           </NuxtLink>
           <h1
             class="text-4xl sm:text-[56px] sm:leading-16 tracking-[-1%] font-semibold text-gray-950 my-4"
           >
-            Beautiful forms. Unlimited responses.
-            <span class="text-blue-600 whitespace-nowrap">Full control.</span>
+            {{ publicCopy('beautifulFormsUnlimitedResponses') }}
+            <span class="text-blue-600">{{ publicCopy('fullControl') }}</span>
           </h1>
 
           <p
             class="text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
           >
-            OpnForm helps you create forms, surveys, and workflows fast, without
-            response caps or platform lock-in. Use our cloud, EU hosting, or
-            self-host when you need full ownership.
+            {{ publicCopy('opnformHelpsYouCreateFormsSurveysAnd') }}
           </p>
 
           <div class="relative mt-8">
@@ -38,19 +37,19 @@
             >
               <UButton
                 size="lg"
-                :to="{
+                :to="publicPath({
                   name: authenticated ? 'forms-create' : 'forms-create-guest',
-                }"
+                })"
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                label="Create a free form"
+                :label="publicCopy('createAFreeForm')"
                 class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
               />
               <UButton
                 v-if="useFeatureFlag('billing.enabled')"
                 size="lg"
                 variant="outline"
-                :to="{ name: 'pricing' }"
-                label="View Pricing"
+                :to="publicPath({ name: 'pricing' })"
+                :label="publicCopy('viewPricing')"
                 class="px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
               />
             </div>
@@ -65,7 +64,7 @@
                 />
                 <span
                   class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >10k+ Companies</span
+                  >{{ publicCopy('10kCompanies') }}</span
                 >
               </div>
 
@@ -83,7 +82,7 @@
                   to="https://github.com/OpnForm/OpnForm"
                   target="_blank"
                   class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >3k+ GitHub Stars</NuxtLink
+                  >{{ publicCopy('3kGithubStars') }}</NuxtLink
                 >
               </div>
 
@@ -94,7 +93,7 @@
 
               <NuxtLink
                 to="https://www.trustpilot.com/review/opnform.com"
-                aria-label="Read OpnForm reviews on Trustpilot"
+                :aria-label="publicCopy('readOpnformReviewsOnTrustpilot')"
                 target="_blank"
                 class="flex items-center gap-2"
               >
@@ -164,15 +163,18 @@
 
     <!-- <AiFeature class="pb-8" /> -->
 
-    <div class="pt-12 sm:pt-16"><OpenFormFooter /></div>
+    <div class="pt-12 sm:pt-16"><LazyOpenFormFooter /></div>
   </main>
 </template>
 
 <script setup>
 import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Features from "~/components/pages/welcome/Features.vue"
+import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
 import MoreFeatures from "../components/pages/welcome/MoreFeatures.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
+
+const { publicCopy, publicPath } = usePublicSite()
 
 definePageMeta({
   layout: "default",
@@ -187,10 +189,10 @@ const isSelfHosted = computed(() => !!featureFlags.value.self_hosted)
 const { name: instanceName } = useSelfHostedPresentation()
 
 useOpnSeoMeta({
-  title: () => isSelfHosted.value ? `${instanceName} workspace` : "Free Online Form Builder with Unlimited Responses",
+  title: () => isSelfHosted.value ? `${instanceName} workspace` : publicCopy('freeOnlineFormBuilderWithUnlimitedResponses'),
   description: () => isSelfHosted.value
-    ? 'Sign in to your self-hosted form workspace.'
-    : "Build beautiful online forms with OpnForm. Create forms, surveys, and workflows for free, collect unlimited responses, and keep control of your data.",
+    ? publicCopy('signInToYourSelfHostedForm')
+    : publicCopy('buildBeautifulOnlineFormsWithOpnformCreate'),
   robots: () => isSelfHosted.value ? 'noindex, nofollow' : null,
 })
 </script>

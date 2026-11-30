@@ -17,24 +17,23 @@
           <h1
             class="text-4xl sm:text-5xl lg:text-6xl font-semibold text-neutral-900 tracking-tight"
           >
-            Say goodbye to tedious form building with OpnForm's new
+            {{ publicCopy('sayGoodbyeToTediousFormBuildingWith') }}
             <span
               class="bg-clip-text text-transparent bg-gradient-to-r lg:block from-blue-600 to-blue-400"
-            >AI-powered feature!</span>
+            >{{ publicCopy('aiPoweredFeature') }}</span>
           </h1>
           <p
             class="mt-4 sm:mt-5 text-base leading-7 sm:text-xl sm:leading-9 font-medium text-neutral-500"
           >
-            Easily generate a fully working form in seconds with just a simple
-            description.
+            {{ publicCopy('easilyGenerateAFullyWorkingFormIn') }}
           </p>
 
           <div class="mt-8 flex justify-center">
             <UButton
               class="mr-1"
-              :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
               trailing-icon="i-heroicons-arrow-right"
-              label="Get started for free"
+              :label="publicCopy('getStartedForFree')"
             />
           </div>
         </div>
@@ -55,7 +54,7 @@
                 type="video/mp4"
               >
 
-              This browser does not display the video tag.
+              {{ publicCopy('thisBrowserDoesNotDisplayTheVideo') }}
             </video>
           </div>
         </div>
@@ -72,10 +71,10 @@
 
             <div>
               <p class="text-md font-semibold text-neutral-900">
-                Faster than Ever
+                {{ publicCopy('fasterThanEver') }}
               </p>
               <p class="text-base font-medium text-neutral-500 mt-2">
-                Save time and effort by generating a form in seconds
+                {{ publicCopy('saveTimeAndEffortByGeneratingA') }}
               </p>
             </div>
           </div>
@@ -89,10 +88,10 @@
 
             <div>
               <p class="text-md font-semibold text-neutral-900">
-                Customizations
+                {{ publicCopy('customizations') }}
               </p>
               <p class="text-base font-medium text-neutral-500 mt-2">
-                Customize your form to your exact specifications
+                {{ publicCopy('customizeYourFormToYourExactSpecifications') }}
               </p>
             </div>
           </div>
@@ -106,10 +105,10 @@
 
             <div>
               <p class="text-md font-semibold text-neutral-900">
-                No Coding Knowledge Required
+                {{ publicCopy('noCodingKnowledgeRequired') }}
               </p>
               <p class="text-base font-medium text-neutral-500 mt-2">
-                No coding knowledge required and it's completely free to use
+                {{ publicCopy('noCodingKnowledgeRequiredAndItS') }}
               </p>
             </div>
           </div>
@@ -123,17 +122,17 @@
       <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div class="text-center max-w-3xl mx-auto">
           <h2 class="text-sm font-semibold text-blue-600">
-            How Does It Work?
+            {{ publicCopy('howDoesItWork') }}
           </h2>
           <p
             class="text-3xl mt-4 sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight"
           >
-            Save hours in just a few clicks
+            {{ publicCopy('saveHoursInJustAFewClicks') }}
           </p>
           <p
             class="text-neutral-500 text-base leading-7 sm:text-lg sm:leading-8 font-medium mt-4"
           >
-            Building forms has never been easier
+            {{ publicCopy('buildingFormsHasNeverBeenEasier') }}
           </p>
         </div>
 
@@ -146,8 +145,7 @@
             <img
               class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs"
               src="/img/pages/ai_form_builder/step-1.svg"
-              alt=""
-            >
+              alt="" />
 
             <div
               class="w-16 h-16 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
@@ -165,16 +163,12 @@
               <h3
                 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
               >
-                Building forms made easy
+                {{ publicCopy('buildingFormsMadeEasy') }}
               </h3>
               <p
                 class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
               >
-                OpnForm's easy-to-use online form creator lets you create a
-                beautiful web form in no time. Whether you need to create
-                contact forms and registration forms for a landing page or an
-                online order form for your business, you will no longer need to
-                spend hours working on forms.
+                {{ publicCopy('opnformSEasyToUseOnlineForm') }}
               </p>
             </div>
           </div>
@@ -185,8 +179,7 @@
             <img
                               class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs lg:order-3"
               src="/img/pages/ai_form_builder/step-2.svg"
-              alt=""
-            >
+              alt="" />
             <div
               class="w-16 h-16 lg:order-2 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
             >
@@ -203,15 +196,12 @@
               <h3
                 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
               >
-                Customized forms work wonders
+                {{ publicCopy('customizedFormsWorkWonders') }}
               </h3>
               <p
                 class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
               >
-                Did you know that good-looking forms are more likely to convert
-                more responses than ordinary ones? On OpnForm, you can customize
-                your form design to the tiniest detail and match your brand
-                image with your forms.
+                {{ publicCopy('didYouKnowThatGoodLookingForms') }}
               </p>
             </div>
           </div>
@@ -222,8 +212,7 @@
             <img
               class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs"
               src="/img/pages/ai_form_builder/step-3.svg"
-              alt=""
-            >
+              alt="" />
             <div
               class="w-16 h-16 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
             >
@@ -240,15 +229,12 @@
               <h3
                 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
               >
-                Share your forms anywhere
+                {{ publicCopy('shareYourFormsAnywhere') }}
               </h3>
               <p
                 class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
               >
-                You can share your forms anywhere using their unique weblink or
-                embed them on your landing pages seamlessly. Furthermore, you
-                can adjust your form’s privacy settings in order to reach the
-                targeted audience and prevent others from viewing your form.
+                {{ publicCopy('youCanShareYourFormsAnywhereUsing') }}
               </p>
             </div>
           </div>
@@ -525,21 +511,21 @@
           <h2
             class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight"
           >
-            Create beautiful forms and share them anywhere
+            {{ publicCopy('createBeautifulFormsAndShareThemAnywhere') }}
           </h2>
           <p
             class="mt-4 sm:mt-5 text-base leading-7 sm:text-xl sm:leading-9 font-medium text-neutral-500"
           >
-            It takes seconds, you don't need to know how to code and
-            <span class="text-blue-600">it's free</span>.
+            {{ publicCopy('aiFormBuilderStartCopy') }}
+            <span class="text-blue-600">{{ publicCopy('aiFormBuilderStartFree') }}</span>
           </p>
 
           <div class="mt-8 flex justify-center">
             <UButton
               class="mr-1"
-              :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
               trailing-icon="i-heroicons-arrow-right"
-              label="Get started for free"
+              :label="publicCopy('getStartedForFree')"
             />
           </div>
 
@@ -560,7 +546,7 @@
                   clip-rule="evenodd"
                 />
               </svg>
-              No design skills required
+              {{ publicCopy('noDesignSkillsRequired') }}
             </li>
 
             <li class="flex items-center gap-2">
@@ -577,7 +563,7 @@
                   clip-rule="evenodd"
                 />
               </svg>
-              Setup in minutes
+              {{ publicCopy('setupInMinutes') }}
             </li>
 
             <li class="flex items-center gap-2">
@@ -594,7 +580,7 @@
                   clip-rule="evenodd"
                 />
               </svg>
-              Free plan available
+              {{ publicCopy('freePlanAvailable') }}
             </li>
           </ul>
         </div>
@@ -607,13 +593,16 @@
 </template>
 
 <script setup>
+
+const { publicCopy, publicPath } = usePublicSite()
+
 definePageMeta({
   middleware: ['root-redirect','self-hosted']
 })
 useOpnSeoMeta({
-  title: "Free AI form builder",
+  title: publicCopy('freeAiFormBuilder'),
   description:
-    "Transform your ideas into fully functional forms with OpnForm AI Builder – quick, accurate, and tailored to fit any requirement.",
+    publicCopy('transformYourIdeasIntoFullyFunctionalForms'),
 })
 defineRouteRules({
   swr: 3600,

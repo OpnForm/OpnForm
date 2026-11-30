@@ -563,6 +563,199 @@ test("public form pages render the expected fields", async ({ page, request }) =
   await expect(page.getByLabel("Message")).toBeVisible()
 })
 
+test("public site switches between English and French while forms keep their own language", async ({ page, request }) => {
+  await page.goto("/pricing?utm_source=localization")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  const footer = page.locator("footer")
+  await footer.getByLabel("Language", { exact: true }).click()
+  await footer.getByRole("link", { name: "Français", exact: true }).click()
+  await expect(page).toHaveURL(/\/fr\/pricing\?utm_source=localization$/)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Des tarifs simples")
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/pricing$/)
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/pricing$/)
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/fr\/pricing$/)
+  await expect(page.getByRole("link", { name: "Connexion", exact: true }).first()).toHaveAttribute("href", "/fr/login")
+  await expect(page.locator("nav").getByLabel("Langue", { exact: true })).toHaveCount(0)
+  await expect(footer.getByRole("link", { name: "Modèles", exact: true })).toHaveAttribute("href", "/templates")
+  await footer.getByLabel("Langue", { exact: true }).click()
+  await expect(footer.getByRole("link", { name: "English", exact: true })).toContainText("🇺🇸")
+  await expect(footer.getByRole("link", { name: "English", exact: true })).toHaveAttribute(
+    "href",
+    "/pricing?utm_source=localization",
+  )
+
+  const form = await apiCreateForm(request, { payloadOverrides: { language: "de" } })
+  await page.goto(`/forms/${form.slug}`)
+  await expect(page.getByTestId("public-form-page")).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "de")
+  await expect(page).toHaveURL(new RegExp(`/forms/${form.slug}$`))
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
+})
+
+test("the English home suggests a supported browser language and remembers the choice", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", {
+      get: () => sessionStorage.getItem("prefer-german") ? ["de-DE"] : ["ja-JP", "fr-CA", "de-DE"],
+    })
+  })
+
+  await page.goto("/?utm_source=language-suggestion#live-demo")
+  const suggestion = page.getByRole("link", { name: "Continuer en français" })
+  await expect(suggestion).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(suggestion).toHaveAttribute("href", "/fr?utm_source=language-suggestion#live-demo")
+  await suggestion.click()
+  await expect(page).toHaveURL(/\/fr\?utm_source=language-suggestion#live-demo$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("fr")
+
+  await page.evaluate(() => sessionStorage.setItem("prefer-german", "1"))
+  await page.goto("/")
+  await expect(suggestion).toBeVisible()
+  await page.getByRole("button", { name: "Rester en anglais" }).click()
+  await expect(suggestion).toHaveCount(0)
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
+  await expect(suggestion).toHaveCount(0)
+})
+
+test("the footer remembers English and explicit public URLs keep their language", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { get: () => ["fr-FR"] })
+  })
+
+  await page.goto("/pricing")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+  await page.goto("/de/pricing")
+  await expect(page.locator("html")).toHaveAttribute("lang", "de")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+
+  await page.goto("/fr")
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
+  const footer = page.locator("footer")
+  await footer.getByLabel("Langue", { exact: true }).click()
+  await footer.getByRole("link", { name: "English", exact: true }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+})
+
+test("Google Forms import from a French comparison keeps the localized sign-in and import destination", async ({ page }) => {
+  await page.goto("/fr/opnform-vs-googleforms")
+  await page.getByRole("link", { name: "Importer un formulaire Google Forms", exact: true }).first().click()
+  await expect(page).toHaveURL(/\/fr\/login$/)
+  await page.getByLabel("Adresse e-mail", { exact: true }).fill(seededUser.email)
+  await page.getByLabel("Mot de passe", { exact: true }).fill(seededUser.password)
+  await page.getByRole("button", { name: "Connectez-vous pour continuer", exact: true }).click()
+  await expect(page).toHaveURL(/\/forms\/create\?import=google_forms$/)
+})
+
+test("Google signup resumes a pending import and clears the intended URL", async ({ page, request }) => {
+  const token = await apiLogin(request)
+  await page.goto("/forms/create?import=google_forms&login_locale=fr")
+  await expect(page).toHaveURL(/\/fr\/login$/)
+  await page.evaluate(() => {
+    localStorage.setItem("opnform:oauth-state:google-test-state", JSON.stringify({
+      provider: "google",
+      expiresAt: Date.now() + 60_000,
+      locale: "fr",
+    }))
+  })
+
+  const origin = new URL(page.url()).origin
+  await page.route(`${API_BASE_URL}/oauth/google/callback`, route => route.fulfill({
+    headers: { "access-control-allow-origin": origin, "access-control-allow-credentials": "true" },
+    json: { token, expires_in: 300, new_user: true },
+  }))
+  await page.goto("/oauth/google/callback?state=google-test-state&code=google-test-code")
+  await expect(page).toHaveURL(/\/forms\/create\?import=google_forms$/)
+  const cookies = await page.context().cookies()
+  expect(cookies.some(cookie => cookie.name === "intended_url")).toBe(false)
+})
+
+test("a French guest stays on the localized route when the form preview opens", async ({ page }) => {
+  await page.goto("/fr/forms/create/guest")
+  await page.getByTestId("form-style-classic").click()
+  await page.getByTestId("form-base-simple-contact").click()
+  await expect(page.locator(".open-complete-form")).toBeVisible()
+  await expect(page).toHaveURL(/\/fr\/forms\/create\/guest$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+})
+
+test("a missing localized integration declares the language of the error page", async ({ page }) => {
+  const response = await page.goto("/de/integrations/missing-guide")
+  expect(response?.status()).toBe(404)
+  await expect(page.locator("html")).toHaveAttribute("lang", "de")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Seite nicht gefunden")
+})
+
+test("a French guest can return to the localized home page from the mobile editor fallback", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto("/fr/forms/create/guest")
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByText("Pour créer un formulaire, ouvrez cette page", { exact: false })).toBeVisible()
+  await page.getByRole("link", { name: "Retour à l’accueil", exact: true }).click()
+  await expect(page).toHaveURL(/\/fr$/)
+})
+
+test("French marketing copy stays localized through the interactive home demo", async ({ page }) => {
+  test.setTimeout(35_000)
+  await page.goto("/fr")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Vos formulaires, à votre image.")
+  await expect(page.getByRole("heading", { name: "Ces équipes utilisent OpnForm" })).toBeVisible()
+  await expect(page.getByRole("link", { name: /Plus de 3\s000 étoiles sur GitHub/ })).toBeVisible()
+
+  const demo = page.getByTestId("live-demo")
+  await expect(async () => {
+    await demo.evaluate(element => element.scrollIntoView({ block: "center" }))
+    await expect(demo.getByRole("heading", { name: "Essayez OpnForm" })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
+  const next = demo.getByRole("button", { name: "Suivant", exact: true })
+  const advance = async () => {
+    await expect(next).toHaveCount(1)
+    await next.click()
+  }
+
+  await advance()
+  await expect(demo.getByText("Comment vous appelez-vous ?", { exact: true })).toBeVisible()
+  await advance()
+  await expect(demo.getByText("Quelle note donnez-vous à cette démo ?", { exact: true })).toBeVisible()
+  await demo.getByRole("button", { name: /5/ }).click()
+  await expect(demo.getByText("À quoi vous servirait ce formulaire ?", { exact: true })).toBeVisible()
+  await demo.getByText("Avis des clients", { exact: true }).click()
+  await expect(demo.getByText("Laissez-nous un commentaire", { exact: true })).toBeVisible()
+  await advance()
+  await demo.getByText("Oui, afficher la question suivante", { exact: true }).click()
+  await expect(demo.getByText("À quelle adresse peut-on vous recontacter ?", { exact: true })).toBeVisible()
+  await advance()
+  await expect(demo.getByText("Merci, Alex Morgan.")).toBeVisible()
+  await demo.getByRole("button", { name: "Envoyer la réponse de test" }).click()
+  await expect(demo.getByRole("heading", { name: "Démo terminée" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Des champs adaptés à vos besoins" }).click()
+  await expect(page.getByText("Recueillez des réponses plus précises")).toBeVisible()
+  await expect(page.locator('img[src="/img/pages/welcome/feature-5.png"]')).toBeVisible()
+})
+
+test("French sign-in returns French validation for an unknown account", async ({ page }) => {
+  await gotoPageWithRetry(page, "/fr/login", async () => {
+    await expect(page.getByTestId("login-page")).toBeVisible()
+  })
+  await page.waitForFunction(() => {
+    const root = document.getElementById("__nuxt")
+    return root && "__vue_app__" in root
+  })
+  await page.getByLabel("Adresse e-mail").fill(uniqueEmail("french-login"))
+  await page.getByLabel("Mot de passe", { exact: true }).fill("Abcd@1234")
+  await page.getByRole("button", { name: "Connectez-vous pour continuer" }).click()
+  await expect(page.getByText("Adresse e-mail ou mot de passe incorrect.", { exact: true })).toBeVisible()
+})
+
 test("share page displays the public form URL", async ({ page, request }) => {
   const form = await apiCreateForm(request, { title: uniqueTitle("Share URL") })
 

@@ -30,9 +30,9 @@
                     class="h-4 w-4"
                   />
                 </div>
-                <h2 class="text-xl font-semibold text-neutral-950">Choose a form style</h2>
+                <h2 class="text-xl font-semibold text-neutral-950">{{ publicCopy('chooseAFormStyle') }}</h2>
                 <p class="mt-1 text-sm text-neutral-500">
-                  Pick the respondent experience first. You can still change it later.
+                  {{ publicCopy('pickTheRespondentExperienceFirstYouCan') }}
                 </p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -51,9 +51,9 @@
                   </div>
                   <div class="mt-4 flex items-start justify-between gap-3">
                     <div>
-                      <p class="font-semibold text-neutral-950">Classic</p>
+                      <p class="font-semibold text-neutral-950">{{ publicCopy('classic') }}</p>
                       <p class="mt-1 text-xs leading-5 text-neutral-500">
-                        Multi-page forms with layout blocks.
+                        {{ publicCopy('multiPageFormsWithLayoutBlocks') }}
                       </p>
                     </div>
                     <Icon
@@ -77,9 +77,9 @@
                   </div>
                   <div class="mt-4 flex items-start justify-between gap-3">
                     <div>
-                      <p class="font-semibold text-neutral-950">Focused</p>
+                      <p class="font-semibold text-neutral-950">{{ publicCopy('focused') }}</p>
                       <p class="mt-1 text-xs leading-5 text-neutral-500">
-                        One question at a time.
+                        {{ publicCopy('oneQuestionAtATime') }}
                       </p>
                     </div>
                     <Icon
@@ -104,7 +104,7 @@
                   color="neutral"
                   icon="i-heroicons-arrow-left"
                   @click="goBackToStep1"
-                  label="Back to styles"
+                  :label="publicCopy('backToStyles')"
                   class="-ml-2"
                 />
                 <span class="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs font-medium text-neutral-500">
@@ -114,9 +114,9 @@
 
               <div class="p-4 sm:p-5">
                 <div class="mb-4">
-                  <h2 class="text-xl font-semibold text-neutral-950">How do you want to start?</h2>
+                  <h2 class="text-xl font-semibold text-neutral-950">{{ publicCopy('howDoYouWantToStart') }}</h2>
                   <p class="mt-1 text-sm text-neutral-500">
-                    {{ useFeatureFlag('ai_features') ? 'Start from a prompt, a template, an import, or a clean contact form.' : 'Start from a template, an import, or a clean contact form.' }}
+                    {{ publicCopy(useFeatureFlag('ai_features') ? 'creatorStartWithAi' : 'creatorStartWithoutAi') }}
                   </p>
                 </div>
 
@@ -133,8 +133,8 @@
                         />
                       </span>
                       <div>
-                        <p class="text-sm font-semibold text-neutral-950">AI form generator</p>
-                        <p class="text-xs text-neutral-500">Describe the result you want.</p>
+                        <p class="text-sm font-semibold text-neutral-950">{{ publicCopy('aiFormGenerator') }}</p>
+                        <p class="text-xs text-neutral-500">{{ publicCopy('describeTheResultYouWant') }}</p>
                       </div>
                     </div>
                   </div>
@@ -143,7 +143,7 @@
                     :disabled="loading ? true : null"
                     :form="aiForm"
                     name="form_prompt"
-                    placeholder="A lead qualification form for a B2B SaaS demo, with budget, team size, timeline, and a short project brief."
+                    :placeholder="publicCopy('aLeadQualificationFormForAB2b')"
                     :has-validation="false"
                     :ui="{
                       slots: {
@@ -159,7 +159,7 @@
                       class="mb-3"
                     >
                       <div class="mb-2 flex items-center justify-between gap-3">
-                        <span class="text-xs font-medium text-neutral-600">Generating your form</span>
+                        <span class="text-xs font-medium text-neutral-600">{{ publicCopy('generatingYourForm') }}</span>
                         <span class="text-xs tabular-nums text-neutral-500">{{ Math.round(generationProgress) }}%</span>
                       </div>
                       <div class="h-1.5 overflow-hidden rounded-md bg-neutral-100">
@@ -183,7 +183,7 @@
                           name="i-heroicons-adjustments-horizontal"
                           class="h-4 w-4 text-neutral-400"
                         />
-                        <span class="truncate">We will use the {{ selectedStyleLabel.toLowerCase() }} style.</span>
+                        <span class="truncate">{{ publicCopy('selectedFormStyle', { style: selectedStyleLabel }) }}</span>
                       </div>
 
                       <UButton
@@ -194,7 +194,7 @@
                         :variant="hasPrompt || loading ? 'solid' : 'soft'"
                         icon="i-heroicons-sparkles"
                         trailing-icon="i-heroicons-arrow-right"
-                        label="Generate"
+                        :label="publicCopy('generate')"
                         class="justify-center"
                         @click="generateForm"
                       />
@@ -223,8 +223,8 @@
                         />
                       </div>
                       <div class="mt-4">
-                        <p class="font-semibold text-neutral-950">Contact form</p>
-                        <p class="mt-1 text-xs leading-5 text-neutral-500">Name, email, and message.</p>
+                        <p class="font-semibold text-neutral-950">{{ publicCopy('contactForm') }}</p>
+                        <p class="mt-1 text-xs leading-5 text-neutral-500">{{ publicCopy('nameEmailAndMessage') }}</p>
                       </div>
                     </button>
                   </TrackClick>
@@ -244,13 +244,13 @@
                       />
                     </div>
                     <div class="mt-4">
-                      <p class="font-semibold text-neutral-950">Templates</p>
-                      <p class="mt-1 text-xs leading-5 text-neutral-500">Browse proven starting points.</p>
+                      <p class="font-semibold text-neutral-950">{{ publicCopy('templates') }}</p>
+                      <p class="mt-1 text-xs leading-5 text-neutral-500">{{ publicCopy('browseProvenStartingPoints') }}</p>
                     </div>
                     <TrackClick name="select_form_base" :properties="{ base: 'template' }">
                       <NuxtLink
-                        :to="{ name: 'templates' }"
-                        aria-label="Browse templates"
+                        :to="publicPath({ name: 'templates' })"
+                        :aria-label="publicCopy('browseTemplates')"
                         class="absolute inset-0"
                       />
                     </TrackClick>
@@ -274,7 +274,7 @@
                         />
                       </div>
                       <div class="mt-4">
-                        <p class="font-semibold text-neutral-950">Import</p>
+                        <p class="font-semibold text-neutral-950">{{ publicCopy('import') }}</p>
                         <p class="mt-1 text-xs leading-5 text-neutral-500">{{ importSourcesLabel }}.</p>
                       </div>
                     </button>
@@ -306,6 +306,8 @@ import { useElementSize } from '@vueuse/core'
 import TrackClick from '~/components/global/TrackClick.vue'
 import seedFocusedFirstBlockImage from '~/lib/forms/seed-focused-image'
 import { ensureSettingsObject } from '~/composables/forms/initForm'
+
+const { publicCopy, publicFormatLocale, publicLocale, publicPath, publicRequestOptions } = usePublicSite()
 
 const props = defineProps({
   show: { type: Boolean, required: true },
@@ -392,14 +394,12 @@ const googleImportAvailable = computed(() => {
   return authenticated.value && !!useFeatureFlag('services.google.auth', false) && !useFeatureFlag('self_hosted', false)
 })
 const importSourcesLabel = computed(() => {
-  return googleImportAvailable.value
-    ? 'Typeform, Tally, Fillout, or Google Forms'
-    : 'Typeform, Tally, or Fillout'
+  const sources = ['Typeform', 'Tally', 'Fillout']
+  if (googleImportAvailable.value) sources.push('Google Forms')
+  return new Intl.ListFormat(publicFormatLocale.value, { type: 'disjunction' }).format(sources)
 })
 
-const selectedStyleLabel = computed(() => {
-  return selectedStyle.value === 'focused' ? 'Focused' : 'Classic'
-})
+const selectedStyleLabel = computed(() => publicCopy(selectedStyle.value))
 
 function selectStyle(style) {
   selectedStyle.value = style
@@ -467,17 +467,19 @@ const generateForm = () => {
   startGenerationProgress()
   aiForm
     .post("/forms/ai/generate", {
+      ...publicRequestOptions(),
       body: {
         generation_params: { presentation_style: selectedStyle.value }
       }
     })
     .then((response) => {
       rememberAiCompletion(response)
-      useAlert().success(response.message)
+      useAlert().success((publicLocale.value === 'en' && response.message) || publicCopy('aiGenerationStarted'))
       fetchGeneratedForm(response.ai_form_completion_id)
     })
     .catch((error) => {
       console.error(error)
+      useAlert().error((publicLocale.value === 'en' && error.data?.message) || publicCopy('somethingWentWrongPleaseTryAgain'))
       loading.value = false
       resetGenerationProgress()
     })
@@ -486,10 +488,10 @@ const generateForm = () => {
 const fetchGeneratedForm = (generationId) => {
   // check every 4 seconds if form is generated
   setTimeout(() => {
-    formsApi.ai.get(generationId)
+    formsApi.ai.get(generationId, publicRequestOptions())
       .then((data) => {
         if (data.ai_form_completion.status === "completed") {
-          useAlert().success(data.message)
+          useAlert().success((publicLocale.value === 'en' && data.message) || publicCopy('aiGenerationReady'))
           const generated = (typeof data.ai_form_completion.result === 'string' ? JSON.parse(data.ai_form_completion.result) : data.ai_form_completion.result)
           // Apply seeding based on user's style choice in the modal
           if (selectedStyle.value === 'focused') {
@@ -500,7 +502,7 @@ const fetchGeneratedForm = (generationId) => {
           emit("form-generated", generated)
           emit("close")
         } else if (data.ai_form_completion.status === "failed") {
-          useAlert().error("Something went wrong, please try again.")
+          useAlert().error(publicCopy('somethingWentWrongPleaseTryAgain'))
           currentStep.value = 2
           loading.value = false
           resetGenerationProgress()
@@ -509,9 +511,7 @@ const fetchGeneratedForm = (generationId) => {
         }
       })
       .catch((error) => {
-        if (error?.data?.message) {
-          useAlert().error(error.data.message)
-        }
+        useAlert().error((publicLocale.value === 'en' && error.data?.message) || publicCopy('somethingWentWrongPleaseTryAgain'))
         currentStep.value = 2
         loading.value = false
         resetGenerationProgress()

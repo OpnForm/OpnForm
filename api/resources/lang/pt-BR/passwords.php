@@ -17,4 +17,9 @@ return [
     'sent' => 'Enviamos um link para redefinir a sua senha por e-mail.',
     'token' => 'Esse código de redefinição de senha é inválido.',
     'user' => 'Não conseguimos encontrar nenhum usuário com o endereço de e-mail informado.',
+    'sent_if_exists' => 'Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha.',
+    'reset_mail_subject' => 'Redefina sua senha do OpnForm',
+    'reset_mail_intro' => 'Recebemos uma solicitação para redefinir sua senha do OpnForm.',
+    'reset_mail_action' => 'Redefinir senha',
+    'reset_mail_outro' => 'Se você não fez essa solicitação, pode ignorar este e-mail.',
 ];

@@ -4,6 +4,7 @@
       v-if="pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
+      :public-site-locale="publicLocale"
       @verified="handleTwoFactorVerifiedAndRedirect"
       @cancel="handleTwoFactorCancel"
     />
@@ -14,7 +15,7 @@
         class="m-10"
       >
         <h3 class="my-6 text-center">
-          {{ showTwoFactorModal ? 'Verifying your code...' : isRetrying ? 'Reconnecting securely...' : 'Completing sign in...' }}
+          {{ publicCopy(showTwoFactorModal ? 'oauthVerifyingCode' : isRetrying ? 'oidcCallbackReconnecting' : 'oidcCallbackCompleting') }}
         </h3>
         <Loader class="h-6 w-6 mx-auto m-10" />
       </div>
@@ -27,18 +28,18 @@
           color="error"
           variant="subtle"
           class="w-full"
-          title="Sign-in could not be completed"
+          :title="publicCopy('oidcCallbackFailed')"
           :description="error"
         />
         <UButton
           v-if="linkToken"
           color="primary"
-          label="Link existing account"
+          :label="publicCopy('oidcLinkAccount')"
           @click="goToLinkLogin"
         />
         <UButton
-          :to="{ name: 'login' }"
-          label="Back to sign in"
+          :to="publicPath({ name: 'login' })"
+          :label="publicCopy('oidcBackToSignIn')"
         />
       </div>
     </div>
@@ -61,7 +62,12 @@ import {
   storeOidcStateVerifier,
 } from "~/lib/oidc/state-verifier"
 
+definePageMeta({ layout: 'empty' })
+
+const { publicCopy, publicLocale, publicPath, publicRequestOptions, restoreLocale } = usePublicAuthLocale()
+
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 const route = useRoute()
 const loading = ref(true)
 const error = ref(null)
@@ -76,17 +82,24 @@ const authorizationCodeWasAlreadyUsed = (providerError) => {
   return providerError.includes('AADSTS54005') || providerError.includes('Authorization code was already redeemed')
 }
 
+const localizedRateLimit = (error) => {
+  const seconds = getOidcRetryAfterSeconds(error)
+  return publicLocale.value === 'en'
+    ? oidcRateLimitMessage(seconds)
+    : publicCopy('signInRetryDescription', { seconds })
+}
+
 const retryOidcSignIn = (slug) => {
   markOidcAutomaticRetry(slug)
   isRetrying.value = true
 
-  return oidcApi.redirect(slug)
+  return oidcApi.redirect(slug, publicRequestOptions())
     .then((response) => {
       if (!response.redirect_url) {
         return { started: false }
       }
 
-      storeOidcStateVerifier(slug, response.state, response.state_verifier)
+      storeOidcStateVerifier(slug, response.state, response.state_verifier, publicLocale.value)
       redirectToOidcProvider(response.redirect_url)
       return { started: true }
     })
@@ -108,12 +121,13 @@ const handleCallback = async () => {
       }
     })
     const state = Array.isArray(route.query.state) ? route.query.state[0] : route.query.state
-    const stateVerifier = consumeOidcStateVerifier(slug, state)
+    const flow = consumeOidcStateVerifier(slug, state)
+    await restoreLocale(flow?.locale)
     
     // Call the OIDC callback endpoint to process authorization code
     let response
     try {
-      response = await oidcApi.callback(slug, queryParams, stateVerifier)
+      response = await oidcApi.callback(slug, queryParams, flow?.verifier, publicRequestOptions())
     } catch (error) {
       // Handle 422 responses that indicate 2FA is required (not validation errors)
       const twoFactorResponse = handleTwoFactorError(error)
@@ -141,15 +155,7 @@ const handleCallback = async () => {
       throw new Error("Unexpected response format from OIDC callback")
     }
     
-    // Redirect based on user status (aligned with OAuth callback pattern)
-    if (response.new_user) {
-      router.push({ name: "forms-create" })
-      useAlert().success("Success! You're now registered with OIDC. Welcome to OpnForm.")
-    } else {
-      // For existing users, redirect to intended URL or home (aligned with OAuth)
-      router.push({ name: "home" })
-      useAlert().success("Successfully signed in!")
-    }
+    finishSignIn(response.new_user)
   } catch (err) {
     console.error("[OIDC Callback] Authentication error:", err)
     
@@ -158,14 +164,14 @@ const handleCallback = async () => {
     const providerError = [errorResponse.message, errorResponse.error_description, err.message]
       .filter(Boolean)
       .join(' ')
-    error.value = 'We could not complete this sign-in. Return to sign in, or contact your administrator if the problem continues.'
+    error.value = publicCopy('oidcCallbackHelp')
     
     // Handle specific error cases
     if (errorResponse.error === 'oidc_account_link_required' && errorResponse.link_token) {
-      error.value = 'An account with this email already exists. Please link your existing account to continue.'
+      error.value = publicCopy('oidcLinkRequired')
       linkToken.value = errorResponse.link_token
     } else if (isOidcRateLimitedError(err)) {
-      error.value = oidcRateLimitMessage(getOidcRetryAfterSeconds(err))
+      error.value = localizedRateLimit(err)
     } else if (authorizationCodeWasAlreadyUsed(providerError)) {
       if (canAutomaticallyRetryOidcSignIn(slug)) {
         return retryOidcSignIn(slug)
@@ -174,19 +180,19 @@ const handleCallback = async () => {
 
             isRetrying.value = false
             error.value = isOidcRateLimitedError(retryError)
-              ? oidcRateLimitMessage(getOidcRetryAfterSeconds(retryError))
-              : 'We could not reconnect automatically. Return to sign in to try again, or contact your administrator if the problem continues.'
+              ? localizedRateLimit(retryError)
+              : publicCopy('oidcReconnectFailed')
             loading.value = false
           })
       }
 
-      error.value = 'We could not reconnect automatically. Return to sign in to try again, or contact your administrator if the problem continues.'
-    } else if (errorMessage.includes('more than 2 users')) {
+      error.value = publicCopy('oidcReconnectFailed')
+    } else if (publicLocale.value === 'en' && errorMessage.includes('more than 2 users')) {
       error.value = 'This self-hosted instance is limited to 2 users without an Enterprise license. Ask the instance admin to activate a license or remove another user.'
     } else if (errorMessage.includes('account with this email already exists')) {
-      error.value = 'An account with this email already exists. Please contact your administrator to link your accounts.'
+      error.value = publicCopy('oidcAccountRequiresAdmin')
     } else if (errorMessage.includes('blocked')) {
-      error.value = 'Your account has been blocked. Please contact support.'
+      error.value = publicCopy('oidcAccountBlocked')
     }
     
     loading.value = false
@@ -195,24 +201,21 @@ const handleCallback = async () => {
 
 const handleTwoFactorCancel = () => {
   handleTwoFactorCancelFromFlow()
-  router.push({ name: 'login' })
+  router.push(publicPath({ name: 'login' }))
 }
 
 const goToLinkLogin = () => {
-  startLink(linkToken.value)
+  startLink(linkToken.value, publicLocale.value)
 }
 
 const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
   await handleTwoFactorVerified(tokenData)
-  
-  // Redirect based on user status
-  if (tokenData.new_user) {
-    router.push({ name: "forms-create" })
-    useAlert().success("Success! You're now registered with OIDC. Welcome to OpnForm.")
-  } else {
-    router.push({ name: "home" })
-    useAlert().success("Successfully signed in!")
-  }
+  finishSignIn(tokenData.new_user)
+}
+
+const finishSignIn = (newUser) => {
+  router.push(consumeIntendedUrl() || { name: newUser ? 'forms-create' : 'home' })
+  useAlert(publicCopy).success(publicCopy(newUser ? 'welcomeToOpnform' : 'successfullyLoggedIn'))
 }
 
 onMounted(() => {
@@ -220,7 +223,7 @@ onMounted(() => {
   const timeoutId = setTimeout(() => {
     if (loading.value) {
       loading.value = false
-      error.value = 'Authentication timed out. Please try again.'
+      error.value = publicCopy('oidcCallbackTimedOut')
     }
   }, 10000) // 10 second timeout
   

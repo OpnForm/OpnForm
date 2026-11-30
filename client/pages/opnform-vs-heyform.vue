@@ -2,19 +2,19 @@
   <ComparisonPage
     competitor-name="HeyForm"
     competitor-icon="opnform:heyform"
-    :hero-title="'OpnForm — The Open-Source HeyForm Alternative'"
+    :hero-title="publicCopy('opnformTheOpenSourceHeyformAlternative')"
     competitor-plan-label="Basic"
-    :plan-comparison-title="'Entry Plan Comparison:\nOpnForm Free vs HeyForm Basic'"
-    plan-comparison-subtitle="Compare OpnForm's free plan with HeyForm's entry cloud plan."
+    :plan-comparison-title="publicCopy('compareHeyformTitle')"
+    :plan-comparison-subtitle="publicCopy('compareHeyformSubtitle')"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
     :feature-comparison="featureComparison"
     :get-competitor-price="getPrice"
   >
     <template #hero-subtitle>
-      Create beautiful, logic‑driven forms with <b>unlimited responses, full control, and zero limits</b> — all for free.
-      <br/><br/>
-      HeyForm is a popular form builder that lets users create conversational forms with logic and integrations. Its public pricing starts with capped paid plans, while OpnForm delivers a <b>full form-building experience</b> with unlimited submissions, rich developer support, and self-hosting options.
+      {{ publicCopy('comparisonHeroFreeForms') }}
+      <br /><br />
+      {{ publicCopy('comparisonHeyformOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -22,63 +22,65 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs HeyForm",
+  title: publicCopy('opnformVsHeyform'),
   description:
-    "A powerful HeyForm alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulHeyformAlternativeWithUnlimitedResponses'),
 })
 
 const freePlanComparison = [
   {
-    label: "Unlimited submissions",
-    cells: ["Unlimited", "5k/month on Basic"],
+    label: publicCopy('unlimitedSubmissions079c80'),
+    cells: [publicCopy('unlimited'), publicCopy('5kMonthOnBasic')],
   },
   {
-    label: "Unlimited forms",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('unlimitedForms'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Unlimited fields & questions",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('unlimitedFieldsQuestions'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Conditional logic",
-    cells: ["Included", "Included"],
+    label: publicCopy('conditionalLogic'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Included"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Multi-page / conversational forms",
-    cells: ["Included", "Included"],
+    label: publicCopy('multiPageConversationalForms'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Drag-and-drop builder",
-    cells: ["Included", "Included"],
+    label: publicCopy('dragAndDropBuilder'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Embedded forms",
-    cells: ["Included", "Included"],
+    label: publicCopy('embeddedForms'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "No code required",
+    label: publicCopy('noCodeRequired'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Custom CSS",
-    cells: ["Business+", "Premium+"],
+    label: publicCopy('customCss'),
+    cells: [publicCopy('business'), publicCopy('premium')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "Y"],
   },
 ]
@@ -86,64 +88,64 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-ph-infinity-bold",
-    title: "Unlimited submissions",
-    description: "No monthly caps.",
+    title: publicCopy('unlimitedSubmissions079c80'),
+    description: publicCopy('noMonthlyCaps'),
   },
   {
     icon: "i-heroicons-sparkles",
-    title: "AI-powered form creation",
-    description: "Generate forms faster on paid plans.",
+    title: publicCopy('aiPoweredFormCreation'),
+    description: publicCopy('generateFormsFasterOnPaidPlans'),
   },
   {
     icon: "i-heroicons-adjustments-horizontal",
-    title: "Advanced customization & controls",
-    description: "Deep control over logic and exports.",
+    title: publicCopy('advancedCustomizationControls'),
+    description: publicCopy('deepControlOverLogicAndExports'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly integrations",
-    description: "API, webhooks, automation ready.",
+    title: publicCopy('developerFriendlyIntegrations'),
+    description: publicCopy('apiWebhooksAutomationReady'),
   },
   {
     icon: "i-heroicons-server-stack",
-    title: "Flexible hosting options",
-    description: "Self-host or cloud, full data ownership.",
+    title: publicCopy('flexibleHostingOptions'),
+    description: publicCopy('selfHostOrCloudFullDataOwnership'),
   },
   {
     icon: "i-heroicons-globe-alt",
-    title: "Custom domains & branding",
-    description: "Manage form identity easily.",
+    title: publicCopy('customDomainsBranding'),
+    description: publicCopy('manageFormIdentityEasily'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "True unlimited responses",
-    cells: ["Y", "Business cap / Enterprise custom"],
+    label: publicCopy('trueUnlimitedResponses'),
+    cells: ["Y", publicCopy('businessCapEnterpriseCustom')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Self-hosting available",
-    cells: ["Y", "Yes (complex)"],
+    label: publicCopy('selfHostingAvailable'),
+    cells: ["Y", publicCopy('yesComplex')],
   },
   {
-    label: "Developer workflows (API + webhooks)",
-    cells: ["Included API + webhooks", "Integrations listed"],
+    label: publicCopy('developerWorkflowsApiWebhooks'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('integrationsListed')],
   },
   {
-    label: "AI-powered form generation",
-    cells: ["Pro+", "N"],
+    label: publicCopy('aiPoweredFormGeneration'),
+    cells: [publicCopy('pro'), "N"],
   },
   {
-    label: "Unique submission identifiers",
-    cells: ["Pro+", "N"],
+    label: publicCopy('uniqueSubmissionIdentifiers'),
+    cells: [publicCopy('pro'), "N"],
   },
   {
-    label: "Hidden fields & advanced logic",
-    cells: ["Logic free; secret fields Pro+", "Y"],
+    label: publicCopy('hiddenFieldsAdvancedLogic'),
+    cells: [publicCopy('logicFreeSecretFieldsPro'), "Y"],
   },
 ]
 

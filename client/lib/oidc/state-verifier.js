@@ -1,13 +1,15 @@
+import { getPublicLocale } from '../public-site-routes.js'
+
 const stateVerifierStorageKey = (slug, state) => `oidc_state_verifier:${slug}:${state}`
 const automaticRetryStorageKey = (slug) => `oidc_automatic_retry:${slug}`
 
-export const storeOidcStateVerifier = (slug, state, verifier) => {
+export const storeOidcStateVerifier = (slug, state, verifier, locale) => {
   if (import.meta.server || !slug || !state || !verifier) {
     return
   }
 
   try {
-    sessionStorage.setItem(stateVerifierStorageKey(slug, state), verifier)
+    sessionStorage.setItem(stateVerifierStorageKey(slug, state), JSON.stringify({ verifier, locale: getPublicLocale(locale)?.code }))
   } catch {
     // Ignore storage failures. The callback API will reject the state if the verifier cannot be saved.
   }
@@ -20,13 +22,19 @@ export const consumeOidcStateVerifier = (slug, state) => {
 
   try {
     const key = stateVerifierStorageKey(slug, state)
-    const verifier = sessionStorage.getItem(key)
+    const stored = sessionStorage.getItem(key)
+    if (!stored) return null
+    sessionStorage.removeItem(key)
 
-    if (verifier) {
-      sessionStorage.removeItem(key)
+    try {
+      const { verifier, locale } = JSON.parse(stored)
+      return typeof verifier === 'string' && verifier
+        ? { verifier, locale: getPublicLocale(locale)?.code ?? null }
+        : null
+    } catch {
+      // A sign-in started before the locale was stored only saved its verifier.
+      return { verifier: stored, locale: null }
     }
-
-    return verifier
   } catch {
     return null
   }

@@ -1,9 +1,11 @@
 import { useQueryClient, useQuery, useMutation } from '@tanstack/vue-query'
 import { oauthApi } from '~/api/oauth'
+import { getOAuthInviteErrorMessage } from '~/lib/oauth-invite-error'
 import { rememberOAuthState } from '~/lib/oauthState'
+import { defaultPublicLocale, getPublicLocalePrefix } from '~/lib/public-site-routes'
 import { WindowMessageTypes, useWindowMessage } from '~/composables/useWindowMessage'
 
-export function useOAuth() {
+export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
   const queryClient = useQueryClient()
   const alert = useAlert()
 
@@ -53,25 +55,25 @@ export function useOAuth() {
   // Popup utilities
   const popupFeatures = 'width=600,height=700,left=100,top=100,resizable=yes,scrollbars=yes'
 
-  const preOpenPopupIfNeeded = (shouldOpenInNewTab, service) => {
+  const preOpenPopupIfNeeded = (shouldOpenInNewTab, service, copy) => {
     if (!shouldOpenInNewTab) return null
     const popupWindow = window.open('', 'oauth_popup_' + service, popupFeatures)
     if (!popupWindow) {
-      alert.error('Popup was blocked. Please allow popups and try again.')
+      alert.error(copy?.('oauthPopupBlocked') ?? 'Popup was blocked. Please allow popups and try again.')
       return null
     }
-    try { popupWindow.document.title = 'Connecting…' } catch { /* ignore */ }
+    try { popupWindow.document.title = copy?.('oauthConnecting') ?? 'Connecting…' } catch { /* ignore */ }
     return popupWindow
   }
 
-  const navigatePopupOrFallback = (popupWindow, targetUrl, service) => {
+  const navigatePopupOrFallback = (popupWindow, targetUrl, service, copy) => {
     if (popupWindow && !popupWindow.closed) {
       try { popupWindow.location.replace(targetUrl) } catch { popupWindow.location.href = targetUrl }
       return true
     }
     const fallbackPopup = window.open(targetUrl, 'oauth_popup_' + service, popupFeatures)
     if (!fallbackPopup) {
-      alert.error('Popup was blocked. Please allow popups and try again.')
+      alert.error(copy?.('oauthPopupBlocked') ?? 'Popup was blocked. Please allow popups and try again.')
       return false
     }
     return true
@@ -148,22 +150,30 @@ export function useOAuth() {
   const guestConnect = (service, redirect = false, additionalData = {}) => {
     const intention = new URL(window.location.href).pathname
     const { $utm } = useNuxtApp()
+    const locale = getPublicLocalePrefix(intention) ?? defaultPublicLocale
 
     // Open synchronously to avoid popup blockers
-    const popupWindow = preOpenPopupIfNeeded(true, service)
+    const popupWindow = preOpenPopupIfNeeded(true, service, publicCopy)
 
     return oauthApi.redirect(service, {
       ...redirect ? { intention } : {},
       ...additionalData,
       utm_data: $utm.value
-    })
+    }, publicRequestOptions?.())
       .then((data) => {
-        rememberOAuthState(service, data.state)
-        navigatePopupOrFallback(popupWindow, data.url, service)
+        rememberOAuthState(service, data.state, { locale })
+        navigatePopupOrFallback(popupWindow, data.url, service, publicCopy)
       })
       .catch((error) => {
         safelyClosePopup(popupWindow)
-        handleOAuthError(error)
+        const inviteMessage = getOAuthInviteErrorMessage(error)
+        if (inviteMessage) {
+          alert.error(inviteMessage)
+        } else if (locale !== defaultPublicLocale && publicCopy) {
+          alert.error(publicCopy('signInFailedPleaseTryAgain'))
+        } else {
+          handleOAuthError(error)
+        }
       })
   }
 
@@ -214,7 +224,7 @@ export function useOAuth() {
 
   const widgetCallback = (options = {}) => {
     return useMutation({
-      mutationFn: ({ service, data }) => oauthApi.widgetCallback(service, data),
+      mutationFn: ({ service, data, requestOptions }) => oauthApi.widgetCallback(service, data, requestOptions),
       onSuccess: (response) => {
        if (response.provider) {
           const updatedProvider = response.provider
