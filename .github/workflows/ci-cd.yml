@@ -557,10 +557,20 @@ jobs:
           php artisan db:seed --class='Database\Seeders\E2ETestSeeder' --force
           php artisan passport:keys --force
           php artisan serve --no-reload --host=127.0.0.1 --port=8089 > ../image-api.log 2>&1 &
+      - uses: docker/setup-buildx-action@v4
       - name: Build Linux frontend image without publishing
-        run: docker build --build-arg NODE_BUILD_HEAP_MB=4096 --iidfile client-image.id -f docker/Dockerfile.client -t opnform-client-qa .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.client
+          build-args: NODE_BUILD_HEAP_MB=4096
+          load: true
+          tags: opnform-client-qa
+          cache-from: type=gha,scope=opnform-client-amd64
+          cache-to: type=gha,mode=max,scope=opnform-client-amd64
       - name: Inspect image and exercise real SSR routes
         run: |
+          docker image inspect --format '{{.Id}}' opnform-client-qa > client-image.id
           docker image inspect opnform-client-qa > client-image-inspect.json
           docker run -d --name opnform-client-qa --network host --memory=1g --cpus=2 \
             -e NITRO_HOST=127.0.0.1 -e NITRO_PORT=3100 \
@@ -704,8 +714,12 @@ jobs:
             COMPOSER_FLAGS=${{ env.VERSION == 'dev' && '--optimize-autoloader --no-interaction' || '--no-dev --optimize-autoloader --no-interaction' }}
             APP_VERSION=${{ env.VERSION }}
           tags: ${{ env.API_TAGS }}
-          cache-from: type=registry,ref=${{secrets.DOCKER_API_REPO}}:dev
-          cache-to: type=inline
+          cache-from: |
+            type=registry,ref=${{secrets.DOCKER_API_REPO}}:buildcache
+            type=registry,ref=${{secrets.DOCKER_API_REPO}}:dev
+          cache-to: |
+            type=registry,mode=max,ref=${{secrets.DOCKER_API_REPO}}:buildcache
+            type=inline
 
       - name: Download native client digests
         uses: actions/download-artifact@v8

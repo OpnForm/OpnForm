@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Build stage - using PHP CLI image with extensions
 FROM php:8.3.37-cli AS builder
 
@@ -16,17 +17,18 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copy the entire source code for proper installation
-COPY api/ .
+COPY api/composer.json api/composer.lock ./
+# Prune unused Google and AWS SDK services while only Composer inputs are present.
+RUN --mount=type=cache,target=/tmp/composer-cache \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache composer install --no-scripts --no-autoloader --no-interaction \
+    && composer run-script pre-autoload-dump --no-interaction
 
-# Install dependencies including dev dependencies
-RUN composer install --optimize-autoloader --no-interaction
+# Laravel discovery and the optimized class map require the application source.
+COPY api/ .
+RUN composer dump-autoload --optimize --no-interaction
 
 # Final stage - smaller runtime image
 FROM php:8.3.37-fpm-alpine
-
-# Accept version build argument
-ARG APP_VERSION=unknown
 
 # Install runtime dependencies
 RUN apk add --no-cache \
@@ -74,16 +76,14 @@ RUN mkdir -p storage/framework/sessions \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Copy the entire application from the builder stage
-COPY --from=builder /app/ ./
-
-# Set version as environment variable
-ENV APP_VERSION_DOCKER=$APP_VERSION
-
-# Setup entrypoint and php configuration
+# Setup entrypoint and PHP configuration
 COPY api/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY docker/php-fpm-entrypoint /usr/local/bin/opnform-entrypoint
 RUN chmod a+x /usr/local/bin/*
+
+COPY --from=builder /app/ ./
+ARG APP_VERSION=unknown
+ENV APP_VERSION_DOCKER=$APP_VERSION
 
 ENTRYPOINT ["/usr/local/bin/opnform-entrypoint"]
 CMD ["php-fpm"]

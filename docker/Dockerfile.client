@@ -1,28 +1,13 @@
+# syntax=docker/dockerfile:1
 FROM node:24.22.1-alpine AS javascript-builder
 WORKDIR /app
 
-# It's best to add as few files as possible before running the build commands
-# as they will be re-run everytime one of those files changes.
-#
-# It's possible to run npm install with only the package.json and package-lock.json file.
-
-ADD ./client/package.json ./client/package-lock.json ./
-
 # better-sqlite3 13 builds its native addon during npm ci.
 RUN apk add --no-cache git python3 make g++
+COPY client/package.json client/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
 
-# Clear npm cache, remove existing node_modules, and install dependencies
-RUN npm cache clean --force && \
-    rm -rf node_modules && \
-    npm ci
-
-# Clean up after npm install to free memory
-RUN npm cache clean --force
-
-# Explicitly install the correct version of esbuild
-# RUN npm install esbuild@0.21.5
-
-ADD ./client/ /app/
+COPY client/ ./
 
 # Respect this bound through npm's build script; the former nested 8/10 GiB
 # overrides exceeded the memory available to shared Docker Desktop builders.
@@ -37,6 +22,5 @@ RUN --mount=type=tmpfs,target=/tmp \
 FROM node:24.22.1-alpine
 WORKDIR /app
 COPY --from=javascript-builder /app/.output/ /app/
-RUN ls /app/
 
 CMD [ "node", "./server/index.mjs" ]
