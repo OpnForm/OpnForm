@@ -14,7 +14,7 @@
         id="opnform-form-abuse-report-wnociq"
         style="border:none;width:100%;min-height: 1000px;"
         :title="publicCopy('reportAbuse323020')"
-        :src="reportFormUrl"
+        src="https://opnform.com/forms/opnform-form-abuse-report-wnociq"
       />
     </div>
     <open-form-footer />
@@ -23,12 +23,7 @@
 
 <script setup>
 
-import { abuseReportSlug } from '~/lib/forms/abuse-report'
-
-const { publicCopy, publicLocale } = usePublicSite()
-const reportFormUrl = computed(() => publicLocale.value === 'en'
-  ? `https://opnform.com/forms/${abuseReportSlug}`
-  : `/forms/${abuseReportSlug}?lang=${publicLocale.value}`)
+const { publicCopy } = usePublicSite()
 
 useOpnSeoMeta({
   title: publicCopy('reportAbuse323020'),

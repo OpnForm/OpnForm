@@ -11,17 +11,10 @@ use Illuminate\Support\Facades\Storage;
 
 class StorageFile implements ValidationRule
 {
-    private const INVALID_FILE = 'Invalid file.';
+    public string $error = 'Invalid file.';
 
-    public string $error = self::INVALID_FILE;
-
-    public function __construct(
-        public int $maxSize,
-        public array $fileTypes = [],
-        public ?Form $form = null,
-        public ?array $field = null,
-        private array $messages = [],
-    ) {
+    public function __construct(public int $maxSize, public array $fileTypes = [], public ?Form $form = null, public ?array $field = null)
+    {
         $this->fileTypes = array_values(array_filter(array_map(
             fn ($type) => strtolower(ltrim(trim($type), '.')),
             $fileTypes
@@ -38,7 +31,6 @@ class StorageFile implements ValidationRule
      */
     public function passes($attribute, $value): bool
     {
-        $this->error = $this->messages['invalid'] ?? self::INVALID_FILE;
         if (!is_string($value)) {
             return false;
         }
@@ -69,13 +61,13 @@ class StorageFile implements ValidationRule
         }
 
         if (Storage::size($filePath) > $this->maxSize) {
-            $this->error = $this->messages['max'] ?? 'File is too large.';
+            $this->error = 'File is too large.';
 
             return false;
         }
 
         if (count($this->fileTypes) > 0) {
-            $this->error = $this->messages['type'] ?? ('Incorrect file type. Allowed only: ' . implode(',', $this->fileTypes));
+            $this->error = 'Incorrect file type. Allowed only: ' . implode(',', $this->fileTypes);
             return collect($this->fileTypes)->map(function ($type) {
                 return strtolower($type);
             })->contains(strtolower($fileNameParser->extension));

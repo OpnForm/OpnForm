@@ -1,5 +1,4 @@
 import { computed, toValue } from 'vue'
-import { getFormAnswerPath } from '../abuse-report.js'
 
 /**
  * @fileoverview Composable for handling form validation logic.
@@ -26,7 +25,8 @@ export function useFormValidation(formConfig, form, managerState) {
       return true // Nothing to validate
     }
 
-    const validationUrl = getFormAnswerPath(configRef.value)
+    const config = configRef.value
+    const validationUrl = `/forms/${config.slug}/answer` // Use reactive config
 
     // Use the reactive formRef
     try {
@@ -146,4 +146,4 @@ export function useFormValidation(formConfig, form, managerState) {
     findFirstPageWithError,
     onValidationFailure,
   }
-}
+} 

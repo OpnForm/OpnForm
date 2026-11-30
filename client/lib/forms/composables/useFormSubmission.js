@@ -1,5 +1,4 @@
 import { toValue } from 'vue'
-import { getFormAnswerPath } from '../abuse-report.js'
 
 /**
  * @fileoverview Composable for handling the final form submission process.
@@ -55,7 +54,10 @@ export function useFormSubmission(formConfig, form, attribution = null) {
    * @throws {Error} If submission fails.
    */
   const submit = async (options = {}) => {
-    const url = getFormAnswerPath(formConfig.value)
+    // Get the form slug from config
+    const formSlug = formConfig.value.slug
+    // Get the URL for form submission
+    const url = `/forms/${formSlug}/answer`
     // Prepare metadata only (form data will be auto-merged by Form.js)
     const metadata = _prepareMetadata(options)
 

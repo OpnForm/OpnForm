@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { abuseReportSlug, getFormAnswerPath, localizeAbuseReport } from '../../lib/forms/abuse-report.js'
 import { getFieldOptions } from '../../lib/forms/field-options.js'
 import { getLiveDemoScenario } from '../../data/live-demo-scenarios.js'
 import { localizePublicDemo } from '../../data/localize-public-demo.js'
@@ -92,33 +91,5 @@ describe('public site localization', () => {
     expect(getFieldOptions(choiceField).map(option => option.value)).toContain(choice)
     expect(followUp?.logic?.conditions.children[0].value.value).toBe(choice)
     expect(controls?.prefill).toContain(german.publicDemo_options_send_data_to_a_webhook)
-  })
-
-  it('keeps the submitted reason and field ID for a translated abuse report', () => {
-    const fieldId = 'c8ba4e9e-aedc-48d2-bf18-9f09c7f8955f'
-    const form = {
-      slug: abuseReportSlug,
-      language: 'en',
-      properties: [{
-        id: fieldId,
-        type: 'multi_select',
-        multi_select: { options: [{ name: 'Phishing', value: 'Phishing' }] },
-      }],
-    }
-    const result = localizeAbuseReport(form)
-    expect(result.language).toBe('fr')
-    expect(result.properties[0].id).toBe(fieldId)
-    expect(getFieldOptions(result.properties[0])).toEqual([
-      { name: 'Hameçonnage', value: 'Phishing', image: null },
-    ])
-    expect(form.properties[0].multi_select.options[0].name).toBe('Phishing')
-    const otherForm = { ...form, slug: 'a-customer-form' }
-    expect(localizeAbuseReport(otherForm)).toBe(otherForm)
-  })
-
-  it('passes the website language to the abuse report answer only', () => {
-    expect(getFormAnswerPath({ slug: abuseReportSlug, language: 'pt' })).toBe(`/forms/${abuseReportSlug}/answer?lang=pt-BR`)
-    expect(getFormAnswerPath({ slug: abuseReportSlug, language: 'en' })).toBe(`/forms/${abuseReportSlug}/answer`)
-    expect(getFormAnswerPath({ slug: 'respondent-form', language: 'pt' })).toBe('/forms/respondent-form/answer')
   })
 })

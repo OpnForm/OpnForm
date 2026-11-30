@@ -1,6 +1,5 @@
 import { h } from 'vue'
-import { abuseReportSlug } from '~/lib/forms/abuse-report'
-import { getPublicLocale, getPublicLocalePrefix, hasPublicSiteTranslation } from '~/lib/public-site-routes'
+import { getPublicLocalePrefix, hasPublicSiteTranslation } from '~/lib/public-site-routes'
 
 export function useAlert(publicCopy) {
   const nuxtApp = tryUseNuxtApp()
@@ -8,11 +7,8 @@ export function useAlert(publicCopy) {
   function copy(key, fallback) {
     if (publicCopy) return publicCopy(key)
     const route = nuxtApp?.$router?.currentRoute.value
-    const isAbuseReport = route?.name === 'forms-slug' && route.params.slug === abuseReportSlug
-    const locale = isAbuseReport
-      ? getPublicLocale(route.query.lang)?.code
-      : getPublicLocalePrefix(route?.path)
-    if (!locale || (!isAbuseReport && !hasPublicSiteTranslation(route.path, locale))) return fallback
+    const locale = getPublicLocalePrefix(route?.path)
+    if (!locale || !hasPublicSiteTranslation(route.path, locale)) return fallback
     const i18n = nuxtApp?.$i18n
     const message = `publicSite.${key}`
     return i18n?.te(message, locale)

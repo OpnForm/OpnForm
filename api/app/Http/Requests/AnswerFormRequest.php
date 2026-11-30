@@ -13,7 +13,6 @@ use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
-use App\Support\PublicSiteLocale;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -21,19 +20,6 @@ use Stevebauman\Purify\Facades\Purify;
 
 class AnswerFormRequest extends FormRequest
 {
-    private const ABUSE_REPORT_SLUG = 'opnform-form-abuse-report-wnociq';
-    private const ABUSE_REPORT_URL_FIELD = 'e6ffcbec-900b-4b28-90c1-a28075bd4caf';
-    private const ABUSE_REPORT_ATTRIBUTES = [
-        self::ABUSE_REPORT_URL_FIELD => 'link',
-        '713ef187-4716-4749-ba29-53d0ace8cd05' => 'email',
-        'fb7bf593-f959-4690-ae08-bdbf384d51b9' => 'description',
-        'c8ba4e9e-aedc-48d2-bf18-9f09c7f8955f' => 'reason',
-        '2e4c2e0c-bf09-4794-9eec-e20e2d788515' => 'attachment',
-        '51e2194b-c9ed-426b-b5c1-a64d783967ae' => 'date',
-    ];
-
-    private bool $localizedAbuseReport = false;
-
     public Form $form;
 
     protected array $requestRules = [];
@@ -101,11 +87,7 @@ class AnswerFormRequest extends FormRequest
 
             // User custom validation
             if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
-                $validation = $property['validation'];
-                if ($this->localizedAbuseReport && $property['id'] === self::ABUSE_REPORT_URL_FIELD) {
-                    $validation['error_message'] = __('abuse-report.form_url');
-                }
-                $rules[] = new CustomFieldValidationRule($validation, $data, $this->form);
+                $rules[] = (new CustomFieldValidationRule($property['validation'], $data, $this->form));
             }
             if (
                 FormLogicPropertyResolver::isRequired($property, $data, $this->form) &&
@@ -181,8 +163,7 @@ class AnswerFormRequest extends FormRequest
     {
         $fields = [];
         foreach ($this->form->properties as $property) {
-            $name = $this->localizedAbuseReport ? (self::ABUSE_REPORT_ATTRIBUTES[$property['id']] ?? null) : null;
-            $fields[$property['id']] = $name ? __('abuse-report.attributes.' . $name) : $property['name'];
+            $fields[$property['id']] = $property['name'];
         }
 
         return $fields;
@@ -255,28 +236,18 @@ class AnswerFormRequest extends FormRequest
                 return ['boolean'];
             case 'url':
                 if (isset($property['file_upload']) && $property['file_upload']) {
-                    $this->requestRules[$property['id'] . '.*'] = [new StorageFile(
-                        $this->maxFileSize,
-                        form: $this->form,
-                        messages: $this->abuseReportFileMessages([]),
-                    )];
+                    $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->maxFileSize, [], $this->form)];
 
                     return ['array'];
                 }
 
-                return [new ValidUrl($this->localizedAbuseReport ? __('validation.url') : null)];
+                return [new ValidUrl()];
             case 'files':
                 $allowedFileTypes = [];
                 if (!empty($property['allowed_file_types'])) {
                     $allowedFileTypes = explode(',', $property['allowed_file_types']);
                 }
-                $this->requestRules[$property['id'] . '.*'] = [new StorageFile(
-                    $this->getFieldMaxFileSize($property),
-                    $allowedFileTypes,
-                    $this->form,
-                    $property,
-                    $this->abuseReportFileMessages($allowedFileTypes),
-                )];
+                $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property)];
 
                 return ['array'];
             case 'email':
@@ -313,19 +284,6 @@ class AnswerFormRequest extends FormRequest
         return ['date'];
     }
 
-    private function abuseReportFileMessages(array $allowedFileTypes): array
-    {
-        if (!$this->localizedAbuseReport) {
-            return [];
-        }
-
-        return [
-            'invalid' => __('abuse-report.file.invalid'),
-            'max' => __('abuse-report.file.max'),
-            'type' => __('abuse-report.file.type', ['types' => implode(', ', $allowedFileTypes)]),
-        ];
-    }
-
     private function getSelectPropertyOptions($property): array
     {
         $type = $property['type'];
@@ -336,16 +294,8 @@ class AnswerFormRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        // The OpnForm abuse report can display in the language selected on the website.
-        $requestedLanguage = $this->query('lang');
-        $reportLanguage = $this->form->slug === self::ABUSE_REPORT_SLUG && is_string($requestedLanguage)
-            ? PublicSiteLocale::language($requestedLanguage)
-            : 'en';
-        $this->localizedAbuseReport = $reportLanguage !== 'en';
-
-        if ($this->localizedAbuseReport) {
-            app()->setLocale($reportLanguage);
-        } elseif ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {
+        // Set locale based on form language
+        if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
 
