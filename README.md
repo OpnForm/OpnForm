@@ -82,6 +82,13 @@ Run the browser suite against the running worktree with:
 ./scripts/codex-worktree-test-e2e.sh
 ```
 
+The worktree suite uses Chromium by default. To run the Classic multipage regression tests in WebKit, install the browser and set `PLAYWRIGHT_WEBKIT=1`.
+
+```bash
+(cd client && npx playwright install webkit)
+PLAYWRIGHT_WEBKIT=1 ./scripts/codex-worktree-test-e2e.sh --project webkit
+```
+
 ## Dependency security
 
 The API resolves dependencies for PHP 8.3.37; use a patched PHP 8.3 or 8.4 runtime compatible with the lock and run `composer check-platform-reqs`. The client requires Node `^22.22.3 || ^24.15.0 || >=26`; CI and Docker use 24.22.1, also recorded in `client/.nvmrc`.

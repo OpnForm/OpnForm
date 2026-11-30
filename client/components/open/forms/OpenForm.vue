@@ -57,7 +57,13 @@
           :fields="currentFields"
           :form-manager="formManager"
         />
-        <div v-else class="grid grid-cols-12 relative w-full">
+        <div
+          v-else
+          ref="pageFields"
+          class="grid grid-cols-12 relative w-full"
+          @animationend.self="clearPageFade"
+          @animationcancel.self="clearPageFade"
+        >
           <div
             v-for="element in currentFields"
             :key="element.id"
@@ -213,6 +219,17 @@ const shouldDisplayForm = computed(() => {
 })
 const submittedData = computed(() => props.formManager?.form?.data?.() ?? null)
 
+const pageFields = useTemplateRef('pageFields')
+watch([pageFields, formPageIndex, form], ([fields, index, config], [previousFields, previousIndex, previousConfig]) => {
+  if (!fields || !previousFields || index === previousIndex || config !== previousConfig) return
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+
+  // Fade the newly rendered fields without delaying the keyed page replacement.
+  fields.classList.add('classic-page-enter')
+}, { flush: 'post' })
+
+const clearPageFade = (event) => event.currentTarget.classList.remove('classic-page-enter')
+
 // Preview mode width override (FormEditorPreview uses PREVIEW mode)
 const isPreviewMode = computed(() => props.formManager?.mode?.value === FormMode.PREVIEW)
 
@@ -248,3 +265,16 @@ const getFieldWidthClasses = (width) => {
 // Branding display control comes from strategy; default to true
 const showBranding = computed(() => props.formManager?.strategy?.value?.display?.showBranding ?? true)
 </script>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .classic-page-enter {
+    animation: classic-page-enter 170ms ease-out;
+  }
+}
+
+@keyframes classic-page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>

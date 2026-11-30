@@ -36,6 +36,7 @@ const e2eEnv = loadEnvFile(resolve(process.cwd(), ".env.e2e"))
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || e2eEnv.NUXT_PUBLIC_APP_URL || "http://127.0.0.1:3100"
 const basePort = Number(new URL(baseURL).port || "80")
 const shouldManageWebServer = process.env.PLAYWRIGHT_NO_WEB_SERVER !== "1"
+const includeWebKit = process.env.PLAYWRIGHT_WEBKIT === "1"
 const artifactsDir = resolve(process.cwd(), "../.playwright")
 const workerCount = Number(process.env.PLAYWRIGHT_WORKERS || "1")
 
@@ -62,6 +63,11 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    ...(includeWebKit ? [{
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      grep: /classic multi-page public form/,
+    }] : []),
   ],
   webServer: shouldManageWebServer
     ? {

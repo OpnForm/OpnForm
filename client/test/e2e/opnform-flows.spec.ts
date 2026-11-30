@@ -1182,47 +1182,112 @@ test("classic public form submits successfully with mixed field components", asy
   await expectSubmissionSuccess(page)
 })
 
-test("classic multi-page public form navigates across pages and submits", async ({ page, request }) => {
-  const form = await apiCreateForm(request, {
-    title: uniqueTitle("Multi Page"),
-    payloadOverrides: {
-      properties: [
-        buildTextField("first_name", "First name", { required: true }),
-        ...Array.from({ length: 12 }, (_, index) => buildTextField(`optional_${index}`, `Optional field ${index + 1}`)),
-        buildPageBreak("page_break_1", "Continue", "Back"),
-        buildTextField("company_name", "Company name", { required: true }),
-        buildPageBreak("page_break_2", "Next step", "Previous step"),
-        buildEmailField("work_email", "Work email", { required: true }),
-      ],
-    },
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`classic multi-page public form navigates across pages and submits (motion: ${reducedMotion})`, async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.addInitScript(() => {
+      const events: string[] = []
+      Object.assign(window, { classicPageFadeEvents: events })
+      for (const type of ["animationstart", "animationend"]) {
+        document.addEventListener(type, (event) => {
+          if ((event as AnimationEvent).animationName.startsWith("classic-page-enter")) events.push(type)
+        })
+      }
+    })
+
+    const form = await apiCreateForm(request, {
+      title: uniqueTitle("Multi Page"),
+      payloadOverrides: {
+        re_fillable: true,
+        properties: [
+          buildTextField("first_name", "First name", { required: true }),
+          ...Array.from({ length: 12 }, (_, index) => buildTextField(`optional_${index}`, `Optional field ${index + 1}`)),
+          buildPageBreak("page_break_1", "Continue", "Back"),
+          buildTextField("company_name", "Company name", { required: true }),
+          buildPageBreak("page_break_2", "Next step", "Previous step"),
+          buildEmailField("work_email", "Work email", { required: true }),
+        ],
+      },
+    })
+
+    await openPublicForm(page, form.slug)
+    await expect(page.getByLabel("First name")).toBeVisible()
+    const fields = page.locator(".form-group > .grid")
+    await expect(fields).toHaveCSS("animation-name", "none")
+    const fades = await page.evaluateHandle(() => (window as Window & { classicPageFadeEvents: string[] }).classicPageFadeEvents)
+    const expectFades = (events: string[]) => expect.poll(() => fades.jsonValue()).toEqual(events)
+    await expectFades([])
+    const continueButton = page.getByRole("button", { name: "Continue", exact: true })
+    await continueButton.scrollIntoViewIfNeeded()
+    await expect(page.getByLabel("First name")).not.toBeInViewport()
+    await continueButton.click()
+    await expect(
+      getOpenFormField(page, "first_name").getByText("This field is required.", { exact: true }),
+    ).toBeInViewport()
+    await expect(fields).toHaveCSS("animation-name", "none")
+    await expectFades([])
+
+    await fillFieldInput(page, "first_name", "Grace")
+    await continueButton.click()
+
+    await expect(page.getByLabel("Company name")).toBeVisible()
+    await expect(page.getByLabel("First name")).toHaveCount(0)
+    const animated = reducedMotion === "no-preference"
+    const finishedFade = ["animationstart", "animationend"]
+    const expectedFades = animated ? [...finishedFade] : []
+    await expectFades(expectedFades)
+
+    await fillFieldInput(page, "company_name", "Analytical Engines Inc")
+    await page.getByRole("button", { name: "Back", exact: true }).click()
+    await expect(page.getByLabel("First name")).toHaveValue("Grace")
+    await expect(page.getByLabel("Company name")).toHaveCount(0)
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
+
+    if (animated) {
+      // Reverse direction as soon as the next page starts fading in.
+      await page.evaluate(() => {
+        const goBack = (event: AnimationEvent) => {
+          if (!event.animationName.startsWith("classic-page-enter")) return
+          document.removeEventListener("animationstart", goBack)
+          Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Back")?.click()
+        }
+        document.addEventListener("animationstart", goBack)
+      })
+      await continueButton.click()
+      expectedFades.push("animationstart", ...finishedFade)
+      await expectFades(expectedFades)
+      await expect(page.getByLabel("First name")).toHaveValue("Grace")
+      await expect(page.getByLabel("Company name")).toHaveCount(0)
+    }
+
+    await continueButton.click()
+    await expect(page.getByLabel("Company name")).toHaveValue("Analytical Engines Inc")
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
+    await page.getByRole("button", { name: "Next step", exact: true }).click()
+
+    await expect(page.getByLabel("Work email")).toBeVisible()
+    await fillFieldInput(page, "work_email", uniqueEmail("multipage"))
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
+    if (!animated) {
+      await expect(fields).toHaveCSS("animation-name", "none")
+      await page.emulateMedia({ reducedMotion: "no-preference" })
+      await expect(fields).toHaveCSS("animation-name", "none")
+    }
+    await page.getByRole("button", { name: /submit/i }).click()
+
+    await expectSubmissionSuccess(page)
+    await expect(fields).toHaveCount(0)
+    await page.getByRole("button", { name: "Fill Again", exact: true }).click()
+    await expect(page.getByLabel("First name")).toHaveValue("")
+    await expect(fields).toHaveCSS("animation-name", "none")
+    // Give the browser a frame to start any unexpected animation on the reset page.
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    await expectFades(expectedFades)
   })
-
-  await openPublicForm(page, form.slug)
-  await expect(page.getByLabel("First name")).toBeVisible()
-  const continueButton = page.getByRole("button", { name: "Continue", exact: true })
-  await continueButton.scrollIntoViewIfNeeded()
-  await expect(page.getByLabel("First name")).not.toBeInViewport()
-  await continueButton.click()
-  await expect(
-    getOpenFormField(page, "first_name").getByText("This field is required.", { exact: true }),
-  ).toBeInViewport()
-
-  await fillFieldInput(page, "first_name", "Grace")
-  await continueButton.click()
-
-  await expect(page.getByLabel("Company name")).toBeVisible()
-  await fillFieldInput(page, "company_name", "Analytical Engines Inc")
-  await page.getByRole("button", { name: "Back", exact: true }).click()
-  await expect(page.getByLabel("First name")).toBeVisible()
-  await page.getByRole("button", { name: "Continue", exact: true }).click()
-  await page.getByRole("button", { name: "Next step", exact: true }).click()
-
-  await expect(page.getByLabel("Work email")).toBeVisible()
-  await fillFieldInput(page, "work_email", uniqueEmail("multipage"))
-  await page.getByRole("button", { name: /submit/i }).click()
-
-  await expectSubmissionSuccess(page)
-})
+}
 
 test("public form surfaces required and invalid email validation errors", async ({ page, request }) => {
   const form = await apiCreateForm(request, {
