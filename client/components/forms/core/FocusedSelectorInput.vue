@@ -12,6 +12,7 @@
         {'grid grid-cols-1 sm:grid-cols-2 gap-2': optionDisplayMode === 'image_only'}
       ]"
       role="listbox"
+      :aria-label="label || accessibleLabel"
       :aria-multiselectable="multiple ? 'true' : 'false'"
       :tabindex="0"
       @keydown.capture="onKeydown"

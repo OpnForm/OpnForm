@@ -45,6 +45,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     isSubmitted: false,
     isProcessing: false, // Unified flag for async ops
   })
+  const pendingFileUploads = ref(0)
+  const hasPendingFileUploads = computed(() => pendingFileUploads.value > 0)
+  const beginFileUpload = () => {
+    pendingFileUploads.value++
+    return () => { pendingFileUploads.value-- }
+  }
 
   // --- Initialize services that depend on config and form data ---
   // Create a reactive reference to the form data for dependent composables to watch
@@ -179,7 +185,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * Navigates to the next page, handling validation and payment intent creation.
    */
   const nextPage = async () => {
-    if (state.isProcessing) {
+    if (state.isProcessing || hasPendingFileUploads.value) {
       return false
     }
 
@@ -247,7 +253,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   /** Navigates to the previous page */
   const previousPage = () => {
-    if (state.currentPage > 0 && !state.isProcessing) {
+    if (state.currentPage > 0 && !state.isProcessing && !hasPendingFileUploads.value) {
       state.currentPage--
     }
   }
@@ -259,7 +265,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @returns {Promise<Object>} Result from submission composable.
    */
   const submit = async (submitOptions = {}) => {
-    if (state.isProcessing) {
+    if (state.isProcessing || hasPendingFileUploads.value) {
         return Promise.reject('Processing')
     }
     state.isProcessing = true
@@ -431,6 +437,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   return {
     // Reactive State & Config
     state,          // Core state (currentPage, isProcessing, isSubmitted)
+    hasPendingFileUploads,
+    beginFileUpload,
     config,         // Form configuration (ref)
     form,           // The vForm instance (from useForm)
     strategy,       // Current mode strategy (computed)

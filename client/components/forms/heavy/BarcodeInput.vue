@@ -1,6 +1,6 @@
 <template>
-  <input-wrapper v-bind="inputWrapperProps">
-    <template #label>
+  <input-wrapper v-bind="inputWrapperProps" :group-label-id="groupLabelId">
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
@@ -27,7 +27,9 @@
       </div>
       <button
         v-if="!disabled"
+        ref="scannerTrigger"
         type="button"
+        :aria-label="$t('forms.barcodeInput.clearCode')"
         class="pt-1 text-neutral-400 hover:text-neutral-600"
         @click="clearValue"
       >
@@ -38,42 +40,36 @@
       </button>
     </div>
           
-    <div
+    <button
       v-else
+      ref="scannerTrigger"
+      type="button"
+      :disabled="disabled"
       :style="inputStyle"
       class="cursor-pointer"
       :class="ui.container({ class: props.ui?.slots?.container })"
-      tabindex="0"
-      role="button"
-      aria-label="Click to open a camera"
+      :aria-label="[label || accessibleLabel, $t('forms.barcodeInput.clickToOpenCamera')].filter(Boolean).join(' — ')"
+      :aria-describedby="descriptionIds"
+      :aria-invalid="hasError || undefined"
       @click="startScanning"
-      @keydown.enter="handleEnterPress"
     >
-      <div class="flex w-full items-center justify-center">
-        <div class="text-center">
-          <template v-if="!scannedValue && !isScanning">
-            <div class="text-neutral-500 w-full flex justify-center">
-              <Icon
-                name="i-material-symbols-barcode-scanner-rounded"
-                class="w-6 h-6"
-              />
-            </div>
-
-            <p class="mt-2 text-sm text-neutral-500 font-medium select-none">
-              {{ $t('forms.barcodeInput.clickToOpenCamera') }}
-            </p>
-          </template>
-        </div>
-      </div>
-    </div>
+      <Icon
+        name="i-material-symbols-barcode-scanner-rounded"
+        class="w-6 h-6 text-neutral-500"
+      />
+      <span class="mt-2 text-sm text-neutral-600 dark:text-neutral-300 font-medium select-none">
+        {{ $t('forms.barcodeInput.clickToOpenCamera') }}
+      </span>
+    </button>
     
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
 </template>
 
 <script>
+import { useId } from 'vue'
 import { inputProps, useFormInput } from '../useFormInput.js'
 import CameraUpload from './components/CameraUpload.vue'
 import { fileInputTheme } from '~/lib/forms/themes/file-input.theme.js'
@@ -88,7 +84,6 @@ export default {
       type: Array,
       default: () => []
     },
-    preventEnter: {type: Boolean, default: true},
   },
 
   setup(props, context) {
@@ -97,6 +92,7 @@ export default {
     })
     return {
       ...formInput,
+      groupLabelId: useId(),
       props
     }
   },
@@ -115,17 +111,7 @@ export default {
     }
   },
 
-  beforeUnmount() {
-    this.stopScanning()
-  },
-
   methods: {
-    handleEnterPress(event) {
-      if (this.preventEnter) {
-        event.preventDefault()
-        this.startScanning()
-      }
-    },
     startScanning() {
       if (this.disabled) return
       this.isScanning = true
@@ -133,6 +119,7 @@ export default {
 
     stopScanning() {
       this.isScanning = false
+      this.$nextTick(() => this.$refs.scannerTrigger?.focus())
     },
 
     handleBarcodeDetected(code) {
@@ -142,6 +129,7 @@ export default {
 
     clearValue() {
       this.scannedValue = null
+      this.$nextTick(() => this.$refs.scannerTrigger?.focus())
     }
   }
 }

@@ -1,29 +1,33 @@
 <template>
-  <input-wrapper v-bind="inputWrapperProps">
-    <template #label>
+  <input-wrapper v-bind="inputWrapperProps" :group-label-id="groupLabelId">
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
     <div 
       class="stars-outer"
-      role="slider"
-      :aria-valuemin="0"
-      :aria-valuemax="starsCount"
-      :aria-valuenow="compVal"
-      :aria-label="`Rating: ${compVal} out of ${starsCount} stars`"
+      role="group"
+      :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
+      :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.ratingInput.label')"
+      :aria-describedby="descriptionIds"
     >
-      <div
+      <button
         v-for="i in starsCount"
         :key="i"
+        ref="stars"
+        type="button"
+        :disabled="disabled"
         :class="ui.star({
           disabled: disabled,
           isActive: i <= compVal,
           isHover: i > compVal && i <= hoverRating,
           class: props.ui?.slots?.star
         })"
-        role="button"
         :tabindex="getStarTabIndex(i)"
-        :aria-label="`${i} star${i > 1 ? 's' : ''}`"
+        :aria-label="$t('forms.ratingInput.stars', i)"
+        :aria-pressed="compVal === i"
+        :aria-invalid="hasError || undefined"
+        @focus="focusedStar = i"
         @click="setRating(i)"
         @mouseenter="onMouseHover(i)"
         @mouseleave="hoverRating = -1"
@@ -33,19 +37,20 @@
           name="heroicons:star-20-solid"
           :class="ui.icon({ class: props.ui?.slots?.icon })"
         />
-      </div>
+      </button>
     </div>
 
-    <template #help>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
 </template>
 
 <script>
+import { useId } from 'vue'
 import { inputProps, useFormInput } from "../useFormInput.js"
 import { ratingInputTheme } from "~/lib/forms/themes/rating-input.theme.js"
 
@@ -64,6 +69,7 @@ export default {
     })
     return {
       ...formInput,
+      groupLabelId: useId(),
       props
     }
   },
@@ -71,6 +77,7 @@ export default {
   data() {
     return {
       hoverRating: -1,
+      focusedStar: null,
     }
   },
 
@@ -167,16 +174,13 @@ export default {
     focusOnStar(starNumber) {
       // Find the star element and focus it
       this.$nextTick(() => {
-        const starElements = this.$el.querySelectorAll('[role="button"]')
-        const starElement = starElements[starNumber - 1]
-        if (starElement) {
-          starElement.focus()
-        }
+        this.$refs.stars?.[starNumber - 1]?.focus()
       })
     },
     getStarTabIndex(starNumber) {
-      // Make the current value focusable, or first star if no value
-      const targetStar = this.compVal || 1
+      const targetStar = [this.focusedStar, this.compVal].find(
+        star => Number.isInteger(star) && star >= 1 && star <= this.starsCount
+      ) ?? 1
       return starNumber === targetStar ? '0' : '-1'
     },
   },

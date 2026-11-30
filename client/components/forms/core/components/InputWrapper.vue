@@ -9,13 +9,16 @@
         v-if="label && !hideFieldName"
         :label="label"
         :required="required"
-        :native-for="id ? id : name"
+        :as="groupLabelId ? 'span' : 'label'"
+        :id="groupLabelId"
+        :native-for="groupLabelId ? null : id || name"
         :uppercase-labels="uppercaseLabels"
         :theme="theme"
         :size="size"
-        :presentation="presentationStyle"
         :ui="ui?.label"
       />
+      <span v-else-if="groupLabelId && (accessibleLabel || label)" :id="groupLabelId" class="sr-only">{{ accessibleLabel || label }}</span>
+      <label v-else-if="accessibleLabel" :for="id || name" class="sr-only">{{ accessibleLabel }}</label>
       </VTransition>
     </slot>
     
@@ -25,6 +28,7 @@
     >
     <VTransition name="fadeHeight">
       <InputHelp
+        :id="helpId"
         :help="help"
         :help-classes="ui.help({ class: props.ui?.slots?.help })"
       >
@@ -53,6 +57,7 @@
     >
     <VTransition name="fadeHeightDown">
       <InputHelp
+        :id="helpId"
         :help="help"
         :help-classes="ui.help({ class: props.ui?.slots?.help })"
       >
@@ -66,6 +71,7 @@
       <VTransition name="fadeHeightDown">
       <has-error
         v-if="hasValidation && form"
+        :id="errorId"
         :form="form"
         :field-id="name"
         :field-name="label"
@@ -87,7 +93,11 @@ import BlockMediaLayout from '~/components/open/forms/components/BlockMediaLayou
 const props = defineProps({
   id: { type: String, required: false },
   name: { type: String, required: false },
+  helpId: { type: String, default: undefined },
+  errorId: { type: String, default: undefined },
+  groupLabelId: { type: String, default: undefined },
   label: { type: String, required: false },
+  accessibleLabel: { type: String, required: false },
   form: { type: Object, required: false },
   wrapperClass: { type: String, required: false },
   inputStyle: { type: Object, required: false },
@@ -122,5 +132,4 @@ const ui = computed(() => {
 // Wrapper classes with twMerge operation - makes sense as computed property
 const wrapperClasses = computed(() => ui.value.wrapper({ class: props.wrapperClass }))
 
-const presentationStyle = computed(() => injectedPresentationStyle.value)
 </script>

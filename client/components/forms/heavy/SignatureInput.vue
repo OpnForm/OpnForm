@@ -1,6 +1,6 @@
 <template>
-  <InputWrapper v-bind="inputWrapperProps">
-    <template #label>
+  <InputWrapper v-bind="inputWrapperProps" :group-label-id="groupLabelId">
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
@@ -13,7 +13,7 @@
         class="text-neutral-600 dark:text-neutral-400"
       >
         <Loader class="mx-auto h-6 w-6" />
-        <p class="mt-2 text-center text-sm text-neutral-500">
+        <p role="status" class="mt-2 text-center text-sm text-neutral-500">
           {{ $t('forms.fileInput.uploadingFile') }}
         </p>
       </div>
@@ -39,7 +39,7 @@
 
     <template #bottom_after_help>
       <small
-        v-if="!file"
+        v-if="!file && !loading"
         :class="ui.help({ class: props.ui?.slots?.help })"
         class="flex-auto"
       >
@@ -52,28 +52,34 @@
           @change="manualFileUpload"
         >
         <a
+          ref="uploadSignature"
           :class="ui.help({ class: props.ui?.slots?.help })"
+          :aria-label="[$t('forms.signatureInput.uploadFileInstead'), label || accessibleLabel].filter(Boolean).join(' — ')"
+          :aria-describedby="descriptionIds"
           href="#"
           @click.prevent="openFileUpload"
         >{{ $t('forms.signatureInput.uploadFileInstead') }}</a>
       </small>
 
-      <small :class="ui.help({ class: props.ui?.slots?.help })">
+      <small v-if="!loading" :class="ui.help({ class: props.ui?.slots?.help })">
         <a
+          ref="clearSignature"
           :class="ui.help({ class: props.ui?.slots?.help })"
+          :aria-label="[$t('forms.signatureInput.clear'), label || accessibleLabel].filter(Boolean).join(' — ')"
           href="#"
           @click.prevent="clear"
         >{{ $t('forms.signatureInput.clear') }}</a>
       </small>
     </template>
 
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </InputWrapper>
 </template>
 
 <script>
+import { useId } from 'vue'
 import { VueSignaturePad } from 'vue-signature-pad'
 import { inputProps, useFormInput } from '../useFormInput.js'
 import { storeFile } from '~/lib/file-uploads.js'
@@ -86,6 +92,8 @@ export default {
 
   props: {
     ...inputProps,
+    beginFileUpload: { type: Function, default: null },
+    uploadLocked: { type: Boolean, default: false },
   },
 
   setup(props, context) {
@@ -94,13 +102,16 @@ export default {
     })
     return {
       ...formInput,
+      groupLabelId: useId(),
       props
     }
   },
 
   data: () => ({
     file: null,
-    loading: false
+    loading: false,
+    releaseFileUpload: null,
+    unmounting: false,
   }),
 
   watch: {
@@ -125,8 +136,14 @@ export default {
     })
   },
 
+  beforeUnmount() {
+    this.unmounting = true
+    this.finishFileUpload()
+  },
+
   methods: {
     clear() {
+      if (this.uploadLocked) return
       this.file = null
       this.$refs.signaturePad?.clearSignature()
       this.onEnd()
@@ -144,31 +161,45 @@ export default {
       }
     },
     openFileUpload() {
-      if (this.disabled || !this.$refs['actual-input']) return
+      if (this.disabled || this.uploadLocked || this.loading || !this.$refs['actual-input']) return
       this.$refs['actual-input'].click()
     },
     manualFileUpload(e) {
-      const files = e.target.files
-      for (let i = 0; i < files.length; i++) {
-        this.uploadFileToServer(files.item(i))
-      }
+      const file = e.target.files.item(0)
+      if (file) this.uploadFileToServer(file)
     },
     uploadFileToServer(file) {
-      if (this.disabled) return
+      if (this.disabled || this.uploadLocked || this.loading) return
+      this.releaseFileUpload = this.beginFileUpload?.()
       this.loading = true
-      storeFile(file)
+      return storeFile(file)
         .then((response) => {
+          if (this.unmounting) return
           this.file = {
             file: file,
             url: file.name.split('.').slice(0, -1).join('.') + '_' + response.uuid + '.' + response.extension,
             src: this.getFileSrc(file)
           }
-          this.loading = false
         })
         .catch(() => {
-          this.loading = false
-          this.file = null
+          if (!this.unmounting) this.file = null
         })
+        .finally(() => {
+          this.finishFileUpload()
+          if (!this.unmounting) {
+            this.$nextTick(() => {
+              if (document.activeElement === document.body) {
+                const action = this.$refs.uploadSignature || this.$refs.clearSignature
+                action?.focus()
+              }
+            })
+          }
+        })
+    },
+    finishFileUpload() {
+      this.loading = false
+      this.releaseFileUpload?.()
+      this.releaseFileUpload = null
     },
     getFileSrc(file) {
       if (file.type && file.type.split('/')[0] === 'image') {

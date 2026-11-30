@@ -8,7 +8,6 @@
 
     <div
       ref="phoneInputContainer"
-      :id="id ? id : name"
       :name="name"
       :style="inputStyle"
       class="grid items-stretch w-full"
@@ -67,8 +66,13 @@
         aria-hidden="true"
       />
       <input
+        :id="id || name"
         v-model="inputVal"
         type="text"
+        :aria-label="hideFieldName ? label : undefined"
+        :aria-required="required || undefined"
+        :aria-invalid="hasError || undefined"
+        :aria-describedby="descriptionIds"
         class="w-full min-w-0 ltr-only:border-l-0 ltr-only:!rounded-l-none rtl:border-r-0 rtl:rounded-r-none"
         :disabled="disabled?true:null"
         :class="ui.input({ class: props.ui?.slots?.input })"
@@ -79,11 +83,11 @@
       >
     </div>
 
-    <template #help>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
 
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
@@ -109,7 +113,7 @@ const props = defineProps({
 })
 
 // Composables
-const { compVal, resolvedSize, resolvedTheme, inputStyle, inputWrapperProps, ui } = useFormInput(props, { emit }, {
+const { compVal, resolvedSize, resolvedTheme, hasError, descriptionIds, inputStyle, inputWrapperProps, ui } = useFormInput(props, { emit, slots: useSlots() }, {
   variants: phoneInputTheme
 })
 

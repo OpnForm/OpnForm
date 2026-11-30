@@ -67,14 +67,26 @@ for (const language of ['fr', 'ar']) {
 }
 
 test('local file upload survives a public submission on the production client', async ({ page, request }) => {
-  const form = await createForm(request, [{ id: 'attachment', name: 'Attachment', type: 'files', required: true }])
+  const form = await createForm(request, [{ id: 'attachment', name: 'Attachment', type: 'files', required: false }])
   await page.goto(`/forms/${form.slug}`)
   await waitForHydration(page)
-  await page.locator('input[type="file"]').setInputFiles({
-    name: 'security-qa.txt', mimeType: 'text/plain', buffer: Buffer.from('Dependency migration upload QA\n'),
-  })
+  const submit = page.getByRole('button', { name: 'Submit', exact: true })
+  let resumeUpload!: () => void
+  const uploadCanContinue = new Promise<void>(resolve => { resumeUpload = resolve })
+  await page.route('**/upload-file', async route => {
+    await uploadCanContinue
+    await route.continue()
+  }, { times: 1 })
+  try {
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'security-qa.txt', mimeType: 'text/plain', buffer: Buffer.from('Dependency migration upload QA\n'),
+    })
+    await expect(submit).toBeDisabled()
+  } finally {
+    resumeUpload()
+  }
   await expect(page.getByText('security-qa.txt', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Submit', exact: true }).click()
+  await submit.click()
   await expect(page.getByText('Security QA submission received.', { exact: true })).toBeVisible()
   const response = await request.get(`${api}/open/forms/${form.slug}/submissions`, { headers })
   expect(response.ok()).toBeTruthy()

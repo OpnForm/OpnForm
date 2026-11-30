@@ -541,6 +541,12 @@ test("classic form creation works end to end", async ({ page }) => {
 
   const shareValue = page.getByTestId("copy-content-value").first()
   await expect(shareValue).toContainText("/forms/")
+
+  const slug = new URL(page.url()).pathname.split("/")[2]
+  await openPublicForm(page, slug)
+  const submitButton = page.getByRole("button", { name: "Submit", exact: true })
+  await expect(submitButton).toHaveCSS("background-color", "rgb(37, 99, 235)")
+  await expect(submitButton).toHaveCSS("color", "rgb(255, 255, 255)")
 })
 
 test("focused form creation works end to end", async ({ page }) => {
@@ -811,21 +817,24 @@ test("calendar selection and clear preserve the submitted day", async ({ page, r
     payloadOverrides: { properties: [{ id: "appointment", name: "Appointment", type: "date", required: true, date_format: "yyyy-MM-dd" }] },
   })
   await openPublicForm(page, form.slug)
-  await page.getByRole("button", { name: "Select date", exact: true }).click()
+  const trigger = page.getByRole("button", { name: "Appointment — Select date", exact: true })
+  const clear = page.getByRole("button", { name: "Appointment — Clear date", exact: true })
+  await trigger.click()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(trigger).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
   const day = page.locator(".vc-day:not(.is-not-in-month)").filter({ has: page.locator(".vc-day-content").filter({ hasText: /^15$/ }) }).first()
   const selectedDay = (await day.getAttribute("class"))?.match(/(?:^|\s)id-(\d{4}-\d{2}-\d{2})(?:\s|$)/)?.[1]
   expect(selectedDay).toBeTruthy()
   await day.getByRole("button").click()
-  await expect(page.getByRole("button", { name: `Selected date: ${selectedDay}`, exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Clear date", exact: true }).click()
-  const trigger = page.getByRole("button", { name: "Select date", exact: true })
+  await expect(page.getByRole("button", { name: `Appointment — Selected date: ${selectedDay}`, exact: true })).toBeVisible()
+  await clear.click()
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
   await expect(page.locator(".vc-container")).toBeHidden()
   await trigger.click()
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
   await day.getByRole("button").click()
   for (const key of ["Enter", "Space"]) {
-    await page.getByRole("button", { name: "Clear date", exact: true }).press(key)
+    await clear.press(key)
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
     await expect(page.locator(".vc-container")).toBeHidden()
     await trigger.click()
@@ -837,6 +846,85 @@ test("calendar selection and clear preserve the submitted day", async ({ page, r
   const token = await apiLogin(request)
   const submissions = await apiListSubmissions(request, token, form.slug)
   expect(submissions.data[0].data.appointment.slice(0, 10)).toBe(selectedDay)
+})
+
+test("a hidden field label still names the public slider", async ({ page, request }) => {
+  const form = await apiCreateForm(request, {
+    title: uniqueTitle("Hidden Slider Label"),
+    payloadOverrides: {
+      properties: [{ id: "urgency", name: "How urgent is it?", type: "slider", hide_field_name: true }],
+    },
+  })
+  await openPublicForm(page, form.slug)
+
+  const slider = page.getByRole("slider", { name: "How urgent is it?", exact: true })
+  await expect(slider).toBeVisible()
+  await expect(page.locator('label[for="urgency"]')).toHaveClass("sr-only")
+})
+
+test("public dropdown links its help and error and the selected scale value has contrast", async ({ page, request }) => {
+  const form = await apiCreateForm(request, {
+    title: uniqueTitle("Accessible Dropdown"),
+    payloadOverrides: {
+      color: "#3B82F6",
+      properties: [
+        {
+          id: "department",
+          name: "Department",
+          type: "select",
+          required: true,
+          help: "Choose the department where you live.",
+          select: { options: buildOptionList(["North", "South", "East", "West", "Central"]) },
+        },
+        {
+          id: "satisfaction",
+          name: "Satisfaction",
+          type: "scale",
+          scale_min_value: 1,
+          scale_max_value: 5,
+          scale_step_value: 1,
+        },
+      ],
+    },
+  })
+  await openPublicForm(page, form.slug)
+
+  const trigger = page.getByRole("button", { name: "Department", exact: true })
+  await expect(trigger).toHaveAccessibleDescription("Choose the department where you live.")
+  await page.getByRole("button", { name: /submit/i }).click()
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute("aria-invalid", "true")
+  await expect(trigger).toHaveAccessibleDescription(/Choose the department where you live.*required/)
+
+  await page.mouse.move(0, 0)
+  await trigger.press("Enter")
+  const listbox = page.getByRole("listbox", { name: "Department", exact: true })
+  const search = page.getByRole("combobox", { name: "Search", exact: true })
+  await expect(search).toBeFocused()
+  await search.fill("South")
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("button", { name: "Clear search — Department" })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await expect(listbox).toBeHidden()
+
+  await trigger.press("Enter")
+  await expect(search).toHaveValue("")
+  await search.fill("North")
+  await expect(listbox.getByRole("option")).toHaveCount(1)
+  await search.press("ArrowDown")
+  await expect(search).toHaveAttribute("aria-activedescendant", /-option-0$/)
+  await expect(listbox.getByRole("option", { name: "North", exact: true })).toBeVisible()
+  await search.press("Enter")
+  await expect(trigger).toBeFocused()
+  await expect(trigger).not.toHaveAttribute("aria-invalid", "true")
+  await expect(trigger).toHaveAccessibleDescription(/Choose the department where you live.*North/)
+
+  const rating = page.getByRole("radio", { name: "3", exact: true })
+  await rating.click()
+  await expect(rating).toBeChecked()
+  await expect(rating).toHaveCSS("color", "rgb(0, 0, 0)")
+  await expect(rating).toHaveCSS("background-color", "rgb(59, 130, 246)")
 })
 
 for (const deferredFonts of [false, true]) {
@@ -1601,6 +1689,25 @@ test("public multi-select form enforces minimum selection before allowing submis
   await expectSubmissionSuccess(page)
 })
 
+test("focused password-protected form moves focus to the first question after unlock", async ({ page, request }) => {
+  const password = "focused-test-password"
+  const form = await apiCreateForm(request, {
+    title: uniqueTitle("Focused Password Focus"),
+    presentationStyle: "focused",
+    payloadOverrides: {
+      password,
+      auto_focus: false,
+      properties: [buildTextField("focused_name", "Your name", { required: true })],
+    },
+  })
+
+  await openPublicForm(page, form.slug)
+  await page.locator('input[name="password"]').fill(password)
+  await page.getByRole("button", { name: "Submit", exact: true }).click()
+
+  await expect(page.getByRole("group", { name: "Step 1 of 1" })).toBeFocused()
+})
+
 test("focused public form accepts a complete stepped response flow", async ({ page, request }) => {
   const form = await apiCreateForm(request, {
     title: uniqueTitle("Focused Response"),
@@ -1633,7 +1740,15 @@ test("focused public form accepts a complete stepped response flow", async ({ pa
   await fillLabeledInput(page, "Your email", uniqueEmail("focused"))
   await expect(next).toHaveCount(1)
   await next.click()
-  await page.getByRole("option", { name: /Lead generation/i }).click()
+  const choices = page.getByRole("listbox", { name: "Primary goal" })
+  const firstOption = choices.getByRole("option", { name: /Lead generation/i })
+  await expect(choices).toBeVisible()
+  await choices.focus()
+  await page.keyboard.press("ArrowDown")
+  await expect(firstOption).toBeFocused()
+  await expect(firstOption).toHaveCSS("outline-style", "solid")
+  await expect(firstOption).toHaveCSS("outline-width", "2px")
+  await page.keyboard.press("Enter")
 
   await expectSubmissionSuccess(page)
 })

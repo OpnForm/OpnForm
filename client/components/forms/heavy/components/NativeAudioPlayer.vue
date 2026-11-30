@@ -3,7 +3,7 @@
     <button
       type="button"
       :class="ui.button({ class: props.ui?.slots?.button })"
-      :aria-label="isPlaying ? 'Pause' : 'Play'"
+      :aria-label="$t(isPlaying ? 'forms.audioPlayer.pause' : 'forms.audioPlayer.play')"
       @click="togglePlay"
     >
       <Icon
@@ -18,6 +18,8 @@
 
     <input
       type="range"
+      :aria-label="$t('forms.audioPlayer.position')"
+      :aria-valuetext="formatTime(currentTime)"
       :class="ui.progress({ class: props.ui?.slots?.progress })"
       min="0"
       max="100"
@@ -34,7 +36,7 @@
     <button
       type="button"
       :class="ui.button({ class: props.ui?.slots?.button })"
-      :aria-label="isMuted ? 'Unmute' : 'Mute'"
+      :aria-label="$t(isMuted ? 'forms.audioPlayer.unmute' : 'forms.audioPlayer.mute')"
       @click="toggleMute"
     >
       <Icon
