@@ -1,5 +1,5 @@
 <template>
-  <div class="relative z-10 mx-auto flex w-full max-w-266 items-center justify-center">
+  <div data-testid="live-demo" class="relative z-10 mx-auto flex w-full max-w-266 items-center justify-center">
     <div
       class="relative w-full overflow-hidden rounded-[20px] border border-neutral-200 bg-[#D5E2FF] p-1.5 shadow-[0_28px_90px_-44px_rgba(15,23,42,0.45)] sm:rounded-[28px] sm:p-2.5"
     >
@@ -33,7 +33,7 @@
               name="i-heroicons-link-20-solid"
               class="h-4 w-4 shrink-0 text-neutral-300"
             />
-            <span class="truncate">opnform.com</span>
+            <span class="truncate">{{ publicCopy('opnformCom') }}</span>
           </div>
 
           <div class="hidden items-center gap-2 text-neutral-300 sm:absolute sm:right-5 sm:flex">
@@ -56,7 +56,7 @@
             :primary-cta-to="primaryCtaTo"
             :secondary-cta-to="secondaryCtaTo"
           />
-          <div v-else class="min-h-[460px] sm:min-h-[620px] flex flex-col justify-center gap-5 p-8 sm:p-12" aria-busy="true" aria-label="Loading live demo">
+          <div v-else class="min-h-[460px] sm:min-h-[620px] flex flex-col justify-center gap-5 p-8 sm:p-12" aria-busy="true" :aria-label="publicCopy('loadingLiveDemo')">
             <div class="h-6 w-32 rounded bg-neutral-100" aria-hidden="true" />
             <div class="h-12 w-3/4 rounded bg-neutral-100" aria-hidden="true" />
             <div class="h-4 w-full rounded bg-neutral-50" aria-hidden="true" />
@@ -73,6 +73,8 @@ import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 import {
   getLiveDemoScenario,
 } from "~/data/live-demo-scenarios.js"
+
+const { publicCopy, publicPath, publicFormImportPath } = usePublicSite()
 
 const demoContainer = ref(null)
 const hasBeenVisible = ref(false)
@@ -116,20 +118,15 @@ const scenario = computed(() =>
   }),
 )
 
-const primaryCtaTo = computed(() => ({
+const primaryCtaTo = computed(() => (publicPath({
   name: authenticated.value ? "forms-create" : "forms-create-guest",
-}))
+})))
 
 const secondaryCtaTo = computed(() => {
   if (!props.importSource || !scenario.value.secondaryCtaLabel) {
     return null
   }
 
-  return {
-    name: authenticated.value || props.importSource === "google_forms"
-      ? "forms-create"
-      : "forms-create-guest",
-    query: { import: props.importSource },
-  }
+  return publicFormImportPath(props.importSource, authenticated.value)
 })
 </script>

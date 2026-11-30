@@ -3,20 +3,20 @@
   <UModal
     v-model:open="isOpen"
     :ui="{ content: 'sm:max-w-lg' }"
-    :title="isMailSent ? 'Check your email' : 'Forgot password?'"
-    :description="isMailSent ? '' : 'No worries, we\'ll send you reset instructions.'"
+    :title="resetStatus ? publicCopy('checkYourEmail') : publicCopy('forgotPassword')"
+    :description="resetStatus ? '' : publicCopy('noWorriesWeLlSendYouReset')"
   >
     <template #body>
-      <template v-if="isMailSent">
+      <template v-if="resetStatus">
         <div class="text-center">
-          We sent a password reset link to <br><span class="font-bold">{{ form.email }}</span>
+          {{ resetStatus }}
         </div>
         <div class="w-full mt-4 text-center">
           <UButton
             icon="heroicons:arrow-path"
             variant="outline"
             color="neutral"
-            label="Resend email"
+            :label="publicCopy('resendEmail')"
             @click="send"
           />
         </div>
@@ -26,10 +26,11 @@
           @submit.prevent="send"
         >
           <text-input
+            :id="emailInputId"
             name="email"
             :form="form"
-            label="Email"
-            placeholder="Your email address"
+            :label="publicCopy('email')"
+            :placeholder="publicCopy('yourEmailAddress')"
             :required="true"
           />
 
@@ -38,7 +39,7 @@
               type="submit"
               block
               :loading="form.busy"
-              label="Reset password"
+              :label="publicCopy('sendPasswordResetLink')"
             />
           </div>
         </form>
@@ -52,13 +53,16 @@
         variant="link"
         color="neutral"
         @click="close"
-        label="Back to log in"
+        :label="publicCopy('backToLogIn')"
       />
     </template>
   </UModal>
 </template>
 
 <script setup>
+
+const { publicCopy, publicRequestOptions } = usePublicSite()
+
 const props = defineProps({
   show: {
     type: Boolean,
@@ -68,7 +72,8 @@ const props = defineProps({
 
 const emit = defineEmits(['close'])
 
-const isMailSent = ref(false)
+const resetStatus = ref('')
+const emailInputId = useId()
 const form = useForm({
   email: "",
 })
@@ -85,18 +90,18 @@ const isOpen = computed({
 })
 
 const send = () => {
-  form.post("/password/email").then(() => {
-    isMailSent.value = true
+  form.post("/password/email", publicRequestOptions()).then(({ status }) => {
+    resetStatus.value = status
   }).catch(error => {
     if(error?.data?.email){
       useAlert().error(error.data?.email)
-      isMailSent.value = false
+      resetStatus.value = ''
     }
   })
 }
 
 const close = () => {
   emit("close")
-  isMailSent.value = false
+  resetStatus.value = ''
 }
 </script>

@@ -6,8 +6,8 @@
         :key="panel.eyebrow"
         class="rounded-4xl border border-gray-200/80 bg-white py-8 sm:py-10 lg:py-14 xl:py-24 px-8 md:px-10 lg:px-14 xl:px-35"
       >
-        <div class="grid gap-8 lg:gap-16 lg:grid-cols-2 items-start">
-          <div>
+        <div class="grid grid-cols-1 items-start gap-8">
+          <div class="wrap-anywhere">
             <div
               :class="[
                 'font-semibold text-sm tracking-[-0.6%]',
@@ -37,7 +37,7 @@
               >
                 <div
                   :class="[
-                    'h-6 w-6 rounded-[6px] flex items-center justify-center',
+                    'h-6 w-6 shrink-0 rounded-[6px] flex items-center justify-center',
                     item.iconWrapClass,
                   ]"
                 >
@@ -71,14 +71,12 @@
 
           <div class="flex justify-center lg:justify-end">
             <img
-              :src="panel.imageSrc"
               :srcset="panelSrcset(panel)"
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, calc(100vw - 130px)"
-              :width="panel.imageWidth" :height="panel.imageWidth" decoding="async"
+              :width="panel.imageWidth" :height="panel.imageWidth" decoding="async" loading="lazy"
+              :src="panel.imageSrc"
               :alt="panel.eyebrow"
-              class="w-full max-w-100 lg:max-w-120 mx-auto h-auto rounded-2xl"
-              loading="lazy"
-            />
+              class="w-full max-w-100 lg:max-w-120 mx-auto h-auto rounded-2xl" />
           </div>
         </div>
       </div>
@@ -165,14 +163,12 @@
         <div class="sticky top-18 xl:top-24 flex justify-center">
           <Transition name="feature-panel-image" mode="out-in">
             <img
+              :srcset="panelSrcset(activeDesktopImage)"
+              sizes="480px" :width="activeDesktopImage.imageWidth" :height="activeDesktopImage.imageWidth" decoding="async" loading="lazy"
               :key="activeDesktopImage.eyebrow"
               :src="activeDesktopImage.imageSrc"
-              :srcset="panelSrcset(activeDesktopImage)"
-              sizes="480px" :width="activeDesktopImage.imageWidth" :height="activeDesktopImage.imageWidth" decoding="async"
               :alt="activeDesktopImage.eyebrow"
-              class="w-full max-w-120 h-auto rounded-[28px]"
-              loading="lazy"
-            />
+              class="w-full max-w-120 h-auto rounded-[28px]" />
           </Transition>
         </div>
       </div>
@@ -183,13 +179,12 @@
         <h2
           class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
         >
-          Everything you expect from a modern form builder.
+          {{ publicCopy('everythingYouExpectFromAModernForm') }}
         </h2>
         <p
           class="mx-auto max-w-lg mt-4 text-base leading-7 font-medium tracking-[-1.1%] text-gray-600"
         >
-          Automate your workflows with native integrations or connect anything
-          with webhooks and our public API.
+          {{ publicCopy('homeFeaturesIntro') }}
         </p>
       </div>
 
@@ -286,11 +281,10 @@
                     class="absolute inset-0 flex items-center justify-center"
                   >
                     <img
+                      loading="lazy"
                       :src="activeContent.imageSrc"
                       :alt="activeContent.title"
-                      class="h-full w-full rounded-[18px] object-contain"
-                      loading="lazy"
-                    />
+                      class="h-full w-full rounded-[18px] object-contain" />
                   </div>
                 </Transition>
               </div>
@@ -305,17 +299,17 @@
         >
           <UButton
             size="lg"
-            :to="{
+            :to="publicPath({
               name: authenticated ? 'forms-create' : 'forms-create-guest',
-            }"
+            })"
             trailing-icon="i-heroicons-arrow-up-right-20-solid"
-            label="Get started. It's FREE!"
+            :label="publicCopy('getStartedItSFree')"
             class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
 
           <UButton
-            :to="{ name: 'pricing' }"
-            label="See the Full Feature List"
+            :to="publicPath({ name: 'pricing' })"
+            :label="publicCopy('seeTheFullFeatureList')"
             variant="outline"
             color="neutral"
             size="lg"
@@ -328,6 +322,9 @@
 </template>
 
 <script setup>
+
+const { publicCopy, publicPath } = usePublicSite()
+
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 
 const desktopPanelRefs = ref([])
@@ -342,44 +339,44 @@ function panelSrcset(panel) {
 
 const panels = [
   {
-    eyebrow: "Modern Form Builder",
+    eyebrow: publicCopy('modernFormBuilder'),
     eyebrowClass: "text-blue-600",
-    title: "Design forms that look professional, without needing a designer.",
+    title: publicCopy('designFormsThatLookProfessionalWithoutNeeding'),
     description:
-      "Drag and drop fields, apply themes, use multi-page layouts, and choose between conversational or classic form styles. Everything feels fast, smooth, and focused.",
+      publicCopy('dragAndDropFieldsApplyThemesUse'),
     items: [
       {
-        title: "Modern multi-step & single-page forms",
+        title: publicCopy('modernMultiStepSinglePageForms'),
         icon: "i-heroicons-rectangle-stack",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
       },
       {
-        title: "Typeform-style or classic layouts",
+        title: publicCopy('typeformStyleOrClassicLayouts'),
         icon: "i-heroicons-view-columns",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
       },
       {
-        title: "Conditional logic",
+        title: publicCopy('conditionalLogic'),
         icon: "i-heroicons-arrows-right-left",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
       },
       {
-        title: "Custom themes, brand colors & fonts",
+        title: publicCopy('customThemesBrandColorsFonts'),
         icon: "i-heroicons-paint-brush",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
       },
       {
-        title: "Remove OpnForm branding on paid plans",
+        title: publicCopy('removeOpnformBrandingOnPaidPlans'),
         icon: "i-heroicons-no-symbol",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
       },
       {
-        title: "AI assistance when you want it (never when you don't)",
+        title: publicCopy('aiAssistanceWhenYouWantItNever'),
         icon: "i-heroicons-sparkles",
         iconWrapClass: "bg-blue-50 ring-blue-100",
         iconClass: "text-blue-600",
@@ -390,26 +387,26 @@ const panels = [
     link: null,
   },
   {
-    eyebrow: "Unlimited Submissions",
+    eyebrow: publicCopy('unlimitedSubmissions'),
     eyebrowClass: "text-emerald-700",
-    title: "Collect as many responses as you need, even on the free plan.",
+    title: publicCopy('collectAsManyResponsesAsYouNeed'),
     description:
-      "No per-response charges. No hidden quotas. No unexpected overages. OpnForm grows with your team.",
+      publicCopy('noPerResponseChargesNoHiddenQuotas'),
     items: [
       {
-        title: "Unlimited submissions",
+        title: publicCopy('unlimitedSubmissions079c80'),
         icon: "i-ph-infinity-bold",
         iconWrapClass: "bg-emerald-50 ring-emerald-100",
         iconClass: "text-emerald-700",
       },
       {
-        title: "Generous free tier",
+        title: publicCopy('generousFreeTier'),
         icon: "i-heroicons-gift",
         iconWrapClass: "bg-emerald-50 ring-emerald-100",
         iconClass: "text-emerald-700",
       },
       {
-        title: "Fair, transparent pricing",
+        title: publicCopy('fairTransparentPricing'),
         icon: "i-heroicons-banknotes",
         iconWrapClass: "bg-emerald-50 ring-emerald-100",
         iconClass: "text-emerald-700",
@@ -420,38 +417,38 @@ const panels = [
     link: null,
   },
   {
-    eyebrow: "Integrations & Automation",
+    eyebrow: publicCopy('integrationsAutomation'),
     eyebrowClass: "text-violet-700",
-    title: "Connect OpnForm to the tools you already use.",
+    title: publicCopy('connectOpnformToTheToolsYouAlready'),
     description:
-      "Automate your workflows with native integrations or connect anything with webhooks and our public API.",
+      publicCopy('automateYourWorkflowsWithNativeIntegrationsOr'),
     items: [
       {
-        title: "Slack, Discord, Telegram",
+        title: publicCopy('slackDiscordTelegram'),
         icon: "i-heroicons-chat-bubble-left-right",
         iconWrapClass: "bg-violet-50 ring-violet-100",
         iconClass: "text-violet-700",
       },
       {
-        title: "Google Sheets & Zapier",
+        title: publicCopy('googleSheetsZapier'),
         icon: "i-heroicons-table-cells",
         iconWrapClass: "bg-violet-50 ring-violet-100",
         iconClass: "text-violet-700",
       },
       {
-        title: "Stripe payments",
+        title: publicCopy('stripePayments'),
         icon: "i-heroicons-credit-card",
         iconWrapClass: "bg-violet-50 ring-violet-100",
         iconClass: "text-violet-700",
       },
       {
-        title: "Webhooks + REST API",
+        title: publicCopy('webhooksRestApi'),
         icon: "i-heroicons-link",
         iconWrapClass: "bg-violet-50 ring-violet-100",
         iconClass: "text-violet-700",
       },
       {
-        title: "Auto-notifications & routing",
+        title: publicCopy('autoNotificationsRouting'),
         icon: "i-heroicons-arrow-path-rounded-square",
         iconWrapClass: "bg-violet-50 ring-violet-100",
         iconClass: "text-violet-700",
@@ -460,24 +457,24 @@ const panels = [
     imageSrc: "/img/pages/welcome/feature-3.webp",
     imageWidth: 968,
     link: {
-      to: { name: "pricing" },
-      label: "Explore All Features",
+      to: publicPath({ name: "pricing" }),
+      label: publicCopy('exploreAllFeatures'),
       class: "text-violet-700 hover:text-violet-700 hover:no-underline",
     },
   },
 ]
 
 const tabs = [
-  { key: "smart", label: "Smart Forms", icon: "i-heroicons-sparkles" },
-  { key: "inputs", label: "Rich Inputs", icon: "i-heroicons-bars-3-20-solid" },
+  { key: "smart", label: publicCopy('smartForms'), icon: "i-heroicons-sparkles" },
+  { key: "inputs", label: publicCopy('richInputs'), icon: "i-heroicons-bars-3-20-solid" },
   {
     key: "security",
-    label: "Quality & Security",
+    label: publicCopy('qualitySecurity'),
     icon: "i-heroicons-shield-check",
   },
   {
     key: "control",
-    label: "Experience & Control",
+    label: publicCopy('experienceControl'),
     icon: "i-heroicons-adjustments-horizontal",
   },
 ]
@@ -486,54 +483,53 @@ const activeTab = ref("smart")
 
 const tabContent = {
   smart: {
-    badge: "Build smarter flows",
-    title: "Smart Forms",
-    description:
-      "Automate your workflows with native integrations or connect anything with webhooks and our public API.",
+    badge: publicCopy('buildSmarterFlows'),
+    title: publicCopy('smartForms'),
+    description: publicCopy('homeSmartFormsDetails'),
     points: [
-      "Conditional logic",
-      "Calculations & computed fields",
-      "Answer piping & hidden fields",
-      "Redirect on submit",
+      publicCopy('conditionalLogic'),
+      publicCopy('calculationsComputedFields'),
+      publicCopy('answerPipingHiddenFields'),
+      publicCopy('redirectOnSubmit'),
     ],
     imageSrc: "/img/pages/welcome/feature-4.png",
   },
   inputs: {
-    badge: "Capture better answers",
-    title: "Rich Inputs",
+    badge: publicCopy('homeCaptureBetterAnswers'),
+    title: publicCopy('richInputs'),
     description:
-      "Collect higher-quality data with powerful field types, validations, and advanced input experiences.",
+      publicCopy('collectHigherQualityDataWithPowerfulField'),
     points: [
-      "File uploads",
-      "Address & phone inputs",
-      "Payments & signatures",
-      "Validation rules",
+      publicCopy('fileUploads'),
+      publicCopy('addressPhoneInputs'),
+      publicCopy('paymentsSignatures'),
+      publicCopy('validationRules'),
     ],
     imageSrc: "/img/pages/welcome/feature-5.png",
   },
   security: {
-    badge: "Keep submissions clean",
-    title: "Quality & Security",
+    badge: publicCopy('homeKeepSubmissionsClean'),
+    title: publicCopy('qualitySecurity'),
     description:
-      "Keep your data safe and your pipeline clean with built-in protections and control over submissions.",
+      publicCopy('keepYourDataSafeAndYourPipeline'),
     points: [
-      "Spam protection",
-      "reCAPTCHA support",
-      "Email notifications",
-      "Data exports",
+      publicCopy('spamProtection'),
+      publicCopy('recaptchaSupport'),
+      publicCopy('emailNotifications'),
+      publicCopy('dataExports'),
     ],
     imageSrc: "/img/pages/welcome/feature-6.png",
   },
   control: {
-    badge: "Shape every interaction",
-    title: "Experience & Control",
+    badge: publicCopy('homeShapeEveryInteraction'),
+    title: publicCopy('experienceControl'),
     description:
-      "Fine-tune the end-to-end experience with themes, customization, and powerful routing options.",
+      publicCopy('fineTuneTheEndToEndExperience'),
     points: [
-      "Custom themes & branding",
-      "Multi-page forms",
-      "Thank-you pages",
-      "Webhooks & integrations",
+      publicCopy('customThemesBranding'),
+      publicCopy('multiPageForms'),
+      publicCopy('thankYouPages'),
+      publicCopy('webhooksIntegrations'),
     ],
     imageSrc: "/img/pages/welcome/feature-7.png",
   },

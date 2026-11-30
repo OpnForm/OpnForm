@@ -4,46 +4,46 @@
       class="mx-auto w-full max-w-336 rounded-[32px] bg-linear-to-br from-neutral-950 via-neutral-900 to-neutral-950 shadow-2xl overflow-hidden"
     >
       <div
-        class="grid xl:grid-cols-2 gap-12 md:gap-16 items-center py-8 md:py-10 lg:py-14 xl:py-24 px-8 md:px-10 lg:px-14 xl:px-35"
+        class="grid grid-cols-1 xl:grid-cols-2 gap-12 md:gap-16 items-center py-8 md:py-10 lg:py-14 xl:py-24 px-5 sm:px-8 md:px-10 lg:px-14 xl:px-35"
       >
         <div class="max-w-124">
           <div
             class="text-blue-400 text-base tracking-[-1.1%] font-medium leading-7"
           >
-            Integrations
+            {{ publicCopy('integrations') }}
           </div>
           <h3
-            class="my-4 text-4xl sm:text-5xl font-semibold text-white tracking-[-1%] leading-14"
+            class="my-4 wrap-anywhere text-3xl leading-tight sm:text-5xl sm:leading-14 font-semibold text-white tracking-[-1%]"
           >
-            Connect OpnForm to your workflow.
+            {{ publicCopy('connectOpnformToYourWorkflow') }}
           </h3>
           <p
             class="text-base tracking-[-1.1%] font-medium leading-7 text-gray-400"
           >
-            Send responses instantly to your tools. Automate notifications. Sync
-            data across your stack with one click.
+            {{ publicCopy('sendResponsesInstantlyToYourToolsAutomate') }}
           </p>
 
           <div class="mt-12">
             <UButton
-              :to="{ name: 'integrations' }"
-              label="Explore All Integrations"
+              :to="publicPath({ name: 'integrations' })"
+              :label="publicCopy('exploreAllIntegrations')"
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
-              class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+              :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+              class="max-w-full pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
             />
           </div>
         </div>
 
         <div class="flex justify-center xl:justify-end">
-          <div class="grid grid-cols-5 gap-4">
+          <div class="grid w-full max-w-86 grid-cols-5 gap-2 sm:max-w-126 sm:gap-4">
             <div
               v-for="app in integrationApps"
               :key="app.icon"
-              class="h-14 sm:h-22 w-14 sm:w-22 rounded-[24px] bg-white/5 ring-1 ring-white/10 flex items-center justify-center backdrop-blur-sm"
+              class="aspect-square rounded-xl sm:rounded-[24px] bg-white/5 ring-1 ring-white/10 flex items-center justify-center backdrop-blur-sm"
             >
               <UIcon
                 :name="app.icon"
-                class="h-9 sm:h-12 w-9 sm:w-12"
+                class="size-5 sm:size-12"
                 :class="app.iconClass"
               />
             </div>
@@ -55,6 +55,9 @@
 </template>
 
 <script setup>
+
+const { publicCopy, publicPath } = usePublicSite()
+
 const integrationApps = [
   { icon: "i-simple-icons-zendesk", iconClass: "text-[#ffffff]" },
 

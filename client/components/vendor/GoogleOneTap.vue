@@ -20,6 +20,8 @@
 </template>
 
 <script setup>
+import { getOAuthInviteErrorMessage } from '~/lib/oauth-invite-error'
+
 const { context = 'signin' } = defineProps({
   context: {
     type: String,
@@ -31,13 +33,15 @@ const { context = 'signin' } = defineProps({
 const scriptLoaded = useState('google-one-tap-script-loaded', () => false)
 
 const { data: user } = useAuth().user()
+const { publicCopy, publicLocale, publicRequestOptions } = usePublicSite()
 const { widgetCallback } = useOAuth()
 const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
-const authFlow = useAuthFlow()
+const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 
 // Only show One Tap if Google auth is enabled and user is not authenticated
 const shouldShowOneTap = computed(() => {
@@ -122,15 +126,16 @@ const handleTwoFactorCancel = () => {
 
 const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
   await handleTwoFactorVerified(tokenData)
-  
-  // Handle redirect based on user status
-  if (tokenData.new_user) {
-    router.push({ name: "forms-create" })
-    useAlert().success("You're now registered with your Google account! Welcome to OpnForm.")
-    useAlert().success("Time to create your first form!")
+  finishSignIn(tokenData.new_user)
+}
+
+const finishSignIn = (newUser) => {
+  router.push(consumeIntendedUrl() || { name: newUser ? 'forms-create' : 'home' })
+  if (newUser) {
+    useAlert().success(publicCopy('oauthGoogleAccountCreated'))
+    useAlert().success(publicCopy('timeToCreateYourFirstForm'))
   } else {
-    useAlert().success('Successfully signed in with Google!')
-    router.push({ name: "home" })
+    useAlert().success(publicCopy('successfullyLoggedIn'))
   }
 }
 
@@ -150,21 +155,10 @@ const handleAuthenticationResponse = async (response) => {
       return
     }
     
-    if (!response.new_user) {
-      // Handle existing user login
-      useAlert().success('Successfully signed in with Google!')
-      
-      // Redirect to home if no specific redirect
-      router.push({ name: "home" })
-    } else {
-      // Handle new user registration
-      router.push({ name: "forms-create" })
-      useAlert().success("You're now registered with your Google account! Welcome to OpnForm.")
-      useAlert().success("Time to create your first form!")
-    }
+    finishSignIn(response.new_user)
   } catch (error) {
     console.error('Google One Tap auth flow error:', error)
-    useAlert().error('Authentication failed')
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
   }
 }
 
@@ -173,7 +167,7 @@ const handleAuthenticationResponse = async (response) => {
 const handleCredentialResponse = (response) => {
   if (!response.credential) {
     console.error('Google One Tap: No credential in response')
-    useAlert().error('Google One Tap authentication failed')
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     return
   }
 
@@ -197,7 +191,8 @@ const handleCredentialResponse = (response) => {
   // Send JWT to backend widget callback
   widgetCallbackMutation.mutateAsync({
     service: 'google_one_tap',
-    data: requestData
+    data: requestData,
+    requestOptions: publicRequestOptions(),
   }).then((response) => {
     // Handle both authentication and integration responses
     if (response.token || (response.requires_2fa && response.pending_auth_token)) {
@@ -205,7 +200,7 @@ const handleCredentialResponse = (response) => {
       // handleAuthSuccess will check for requires_2fa and show modal if needed
       handleAuthenticationResponse(response)
     } else {
-      useAlert().error('Google One Tap authentication failed')
+      useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     }
   }).catch((error) => {
     // Handle 422 responses that indicate 2FA is required (not validation errors)
@@ -214,7 +209,9 @@ const handleCredentialResponse = (response) => {
       handleAuthenticationResponse(twoFactorResponse)
     } else {
       console.error('Google One Tap authentication error:', error)
-      useAlert().error(error.response?._data?.message || 'Google One Tap authentication failed')
+      useAlert().error(getOAuthInviteErrorMessage(error)
+        || (publicLocale.value === 'en' && error.response?._data?.message)
+        || publicCopy('signInFailedPleaseTryAgain'))
     }
   })
 }
@@ -250,4 +247,4 @@ onUnmounted(() => {
   }
   oneTapInitialized.value = false
 })
-</script> 
+</script>

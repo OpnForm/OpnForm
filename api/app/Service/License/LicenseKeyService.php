@@ -7,6 +7,7 @@ use App\Models\LicenseCheckoutSession;
 use App\Models\LicenseKey;
 use App\Notifications\Subscription\LicenseKeyNotification;
 use App\Service\BillingHelper;
+use App\Support\PublicSiteLocale;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -31,6 +32,7 @@ class LicenseKeyService
             throw new \InvalidArgumentException('Invalid plan or period.');
         }
 
+        $language = PublicSiteLocale::language(app()->getLocale());
         $stripeSession = StripeSession::create([
             'mode' => 'subscription',
             'customer_email' => $billingEmail,
@@ -38,14 +40,15 @@ class LicenseKeyService
                 'price' => $pricing[$period],
                 'quantity' => 1,
             ]],
-            'success_url' => config('services.license.checkout_success_url'),
-            'cancel_url' => config('services.license.checkout_cancel_url'),
+            'success_url' => PublicSiteLocale::licenseReturnUrl(config('services.license.checkout_success_url'), $language),
+            'cancel_url' => PublicSiteLocale::licenseReturnUrl(config('services.license.checkout_cancel_url'), $language),
             'allow_promotion_codes' => true,
             'billing_address_collection' => 'required',
             'metadata' => [
                 'type' => 'self_hosted_license',
                 'plan' => $plan,
                 'period' => $period,
+                'locale' => $language,
             ],
         ]);
 
@@ -116,7 +119,7 @@ class LicenseKeyService
     /**
      * Send the license key to the customer via email.
      */
-    public function sendLicenseKeyEmail(LicenseKey $licenseKey, ?string $stripeSessionId = null): void
+    public function sendLicenseKeyEmail(LicenseKey $licenseKey, ?string $stripeSessionId = null, string $language = 'en'): void
     {
         $checkoutSession = $stripeSessionId
             ? LicenseCheckoutSession::where('stripe_session_id', $stripeSessionId)->first()
@@ -127,7 +130,7 @@ class LicenseKeyService
         }
 
         Notification::route('mail', $licenseKey->billing_email)
-            ->notify(new LicenseKeyNotification($licenseKey));
+            ->notify(new LicenseKeyNotification($licenseKey, $language));
 
         $checkoutSession?->update([
             'license_email_sent_at' => now(),

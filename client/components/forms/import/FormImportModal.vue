@@ -15,10 +15,10 @@
           </span>
           <div class="min-w-0">
             <h3 class="text-base font-semibold leading-6 text-neutral-950 dark:text-white">
-              Import form
+              {{ publicCopy('importFormHeading') }}
             </h3>
             <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              Paste a supported form URL and OpnForm will detect the provider.
+              {{ publicCopy('importFormIntro') }}
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@
                 inputmode="url"
                 name="url"
                 autocomplete="url"
-                aria-label="Form URL"
+                :aria-label="publicCopy('importFormUrl')"
                 :placeholder="activePlaceholder"
                 :disabled="loading"
                 class="w-full border-0 bg-transparent px-0 py-2 text-base font-medium text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-70"
@@ -66,7 +66,7 @@
               :disabled="!canSubmit"
               :color="canSubmit ? 'primary' : 'neutral'"
               :variant="canSubmit ? 'solid' : 'soft'"
-              label="Import"
+              :label="publicCopy('importFormAction')"
               class="shrink-0"
             />
           </div>
@@ -88,7 +88,7 @@
               class="w-fit text-xs font-medium text-neutral-400 transition hover:text-neutral-700"
               @click="clearUrl"
             >
-              Clear
+              {{ publicCopy('clearImportLink') }}
             </button>
           </div>
         </div>
@@ -97,14 +97,14 @@
       <div class="mt-4">
         <div class="mb-2 flex items-center justify-between gap-3">
           <p class="text-xs font-medium uppercase text-neutral-400">
-            Supported imports
+            {{ publicCopy('supportedImports') }}
           </p>
           <UBadge
             v-if="detectedSourceConfig && !sourceIssue"
             color="primary"
             variant="soft"
             size="sm"
-            :label="detectedSourceConfig.label + ' detected'"
+            :label="publicCopy('sourceDetected', { source: detectedSourceConfig.label })"
           />
         </div>
 
@@ -160,13 +160,13 @@
             class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div class="min-w-0">
-              <p class="text-sm font-semibold text-neutral-950">Google Forms needs an account</p>
+              <p class="text-sm font-semibold text-neutral-950">{{ publicCopy('googleImportNeedsAccount') }}</p>
               <p class="mt-1 text-sm text-neutral-500">
-                We need read-only access to your Google Forms to import this URL.
+                {{ publicCopy('googleImportReadOnly') }}
               </p>
             </div>
             <UButton
-              label="Log in to import"
+              :label="publicCopy('loginToImport')"
               icon="i-heroicons-user-circle"
               class="justify-center"
               @click="appStore.quickRegisterModal = true"
@@ -178,7 +178,7 @@
             class="py-4 text-center"
           >
             <Loader class="mx-auto mb-3 h-6 w-6" />
-            <p class="text-sm text-neutral-500">Checking Google connection...</p>
+            <p class="text-sm text-neutral-500">{{ publicCopy('checkingGoogleConnection') }}</p>
           </div>
 
           <div v-else-if="filteredProviders.length">
@@ -188,12 +188,12 @@
               name="oauth_provider_id"
               :options="filteredProviders"
               :disable-options="disabledProviderIds"
-              disable-options-tooltip="Re-connect account to fix permissions"
+              :disable-options-tooltip="publicCopy('reconnectGooglePermissions')"
               display-key="email"
               option-key="id"
               emit-key="id"
               :required="true"
-              label="Google account"
+              :label="publicCopy('googleAccount')"
             >
               <template #help>
                 <InputHelp>
@@ -202,7 +202,7 @@
                       class="cursor-pointer text-blue-500"
                       @click="connectProvider"
                     >
-                      Connect another account
+                      {{ publicCopy('connectAnotherGoogleAccount') }}
                     </a>
                   </span>
                 </InputHelp>
@@ -222,12 +222,12 @@
             </div>
             <UButton
               :loading="connecting"
-              label="Connect Google"
+              :label="publicCopy('connectGoogle')"
               icon="i-simple-icons-google"
               @click="connectProvider"
             />
             <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-neutral-500">
-              We need read-only access to import your Google Forms.
+              {{ publicCopy('googleImportReadOnly') }}
             </p>
           </div>
         </div>
@@ -240,6 +240,8 @@
 import { formsApi } from '~/api/forms'
 import { WindowMessageTypes, useWindowMessage } from '~/composables/useWindowMessage'
 import { detectFormImportSource } from '~/lib/forms/detect-form-import-source'
+
+const { publicCopy, publicFormatLocale, publicLocale, publicRequestOptions } = usePublicSite()
 
 const props = defineProps({
   show: { type: Boolean, required: true },
@@ -325,8 +327,10 @@ const detectedSource = computed(() => importDetection.value.source)
 const isGoogleSource = computed(() => detectedSource.value === 'google_forms')
 const detectedSourceConfig = computed(() => supportedSourceConfigs.value[detectedSource.value] ?? null)
 const activeSourceConfig = computed(() => detectedSourceConfig.value ?? supportedSourceConfigs.value[suggestedSource.value] ?? null)
-const supportedSourcesLabel = computed(() => formatSourceList(supportedSources.value.map(source => source.label)))
-const activePlaceholder = computed(() => activeSourceConfig.value?.placeholder ?? `Paste a ${supportedSourcesLabel.value} URL`)
+const supportedSourcesLabel = computed(() => new Intl.ListFormat(publicFormatLocale.value, { type: 'disjunction' })
+  .format(supportedSources.value.map(source => source.label)))
+const activePlaceholder = computed(() => activeSourceConfig.value?.placeholder
+  ?? publicCopy('importFormUrlPlaceholder', { sources: supportedSourcesLabel.value }))
 const sourceIssue = computed(() => {
   if (isGoogleSource.value && !isGoogleImportConfigured.value) {
     return 'google_unavailable'
@@ -397,7 +401,7 @@ const statusMessage = computed(() => {
   }
 
   if (!importForm.url) {
-    return 'Paste a URL and we will detect the import source automatically.'
+    return publicCopy('detectImportProvider')
   }
 
   if (sourceIssue.value) {
@@ -405,18 +409,18 @@ const statusMessage = computed(() => {
   }
 
   if (!detectedSource.value) {
-    return 'This URL is not from a supported import source.'
+    return publicCopy('unsupportedImportProvider')
   }
 
   if (isGoogleSource.value && !authenticated.value) {
-    return 'Google Forms detected. Log in to connect Google and import this form.'
+    return publicCopy('detectedGoogleImportLogin')
   }
 
   if (isGoogleSource.value && authenticated.value && !selectedProviderId.value) {
-    return 'Google Forms detected. Select a Google account before importing.'
+    return publicCopy('detectedGoogleImportSelect')
   }
 
-  return `${detectedSourceConfig.value.label} detected. Ready to import.`
+  return publicCopy('readyToImport', { source: detectedSourceConfig.value.label })
 })
 
 watch(() => props.show, (open) => {
@@ -486,7 +490,7 @@ const submitImport = () => {
   if (loading.value) return
 
   if (!detectedSource.value) {
-    importError.value = importForm.url ? 'This URL is not from a supported import source.' : 'A form URL is required.'
+    importError.value = publicCopy(importForm.url ? 'unsupportedImportProvider' : 'importLinkRequired')
     return
   }
 
@@ -501,7 +505,7 @@ const submitImport = () => {
   }
 
   if (isGoogleSource.value && !selectedProviderId.value) {
-    importError.value = 'Select a Google account to import this form.'
+    importError.value = publicCopy('detectedGoogleImportSelect')
     return
   }
 
@@ -519,14 +523,14 @@ const submitImport = () => {
   formsApi.import({
     source: detectedSource.value,
     import_data: importData,
-  })
+  }, publicRequestOptions())
     .then((response) => {
-      useAlert().success(response.message || 'Form imported successfully!')
+      useAlert().success((publicLocale.value === 'en' && response.message) || publicCopy('importFormSuccess'))
       emit('imported', response.form)
       emit('close')
     })
     .catch((error) => {
-      const message = error?.data?.message || error?.message || 'Failed to import form. Please check the URL and try again.'
+      const message = (publicLocale.value === 'en' && (error?.data?.message || error?.message)) || publicCopy('importFormFailed')
       importError.value = message
       useAlert().error(message)
     })
@@ -545,34 +549,22 @@ const connectProvider = () => {
 
 function issueMessage(reason) {
   if (reason === 'invalid_url') {
-    return 'Enter a valid URL, for example https://tally.so/r/mBGjOq.'
+    return publicCopy('enterValidImportUrl')
   }
 
   if (reason === 'google_published_url' || reason === 'google_edit_url') {
-    return 'Use the Google Forms edit URL: https://docs.google.com/forms/d/FORM_ID/edit.'
+    return publicCopy('useGoogleEditUrl')
   }
 
   if (reason === 'google_unavailable') {
-    return 'Google Forms import is not available in this environment.'
+    return publicCopy('googleImportUnavailable')
   }
 
   if (reason === 'typeform_form_id') {
-    return 'Use a Typeform public URL like https://yourname.typeform.com/to/FORM_ID.'
+    return publicCopy('usePublicTypeformUrl')
   }
 
-  return `This URL is not from ${supportedSourcesLabel.value}.`
-}
-
-function formatSourceList(sources) {
-  if (sources.length <= 1) {
-    return sources[0] || 'a supported source'
-  }
-
-  if (sources.length === 2) {
-    return `${sources[0]} or ${sources[1]}`
-  }
-
-  return `${sources.slice(0, -1).join(', ')}, or ${sources.at(-1)}`
+  return publicCopy('useSupportedImportProvider', { sources: supportedSourcesLabel.value })
 }
 
 const windowMessage = useWindowMessage(WindowMessageTypes.OAUTH_PROVIDER_CONNECTED)

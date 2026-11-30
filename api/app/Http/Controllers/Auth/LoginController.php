@@ -43,7 +43,7 @@ class LoginController extends Controller
 
             if ($hasOidcConnection && ! $this->canUsePasswordLoginToLinkOidcAccount($request)) {
                 throw ValidationException::withMessages([
-                    $this->username() => ['Password-based login is disabled. Please use OIDC authentication.'],
+                    $this->username() => [trans('auth.password_disabled')],
                 ]);
             }
         }
@@ -147,7 +147,7 @@ class LoginController extends Controller
 
         if ($user && $user->is_blocked) {
             throw ValidationException::withMessages([
-                $this->username() => ['Your account has been blocked. Please contact support.'],
+                $this->username() => [trans('auth.blocked')],
             ]);
         }
 

@@ -2,25 +2,24 @@
   <div class="mx-auto max-w-266">
     <div class="text-center">
       <h2
-        class="text-4xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
+        class="wrap-anywhere text-4xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
       >
-        Feature Comparison
+        {{ publicCopy('featureComparison') }}
       </h2>
       <p
         class="mt-4 text-base font-normal tracking-[-1.1%] leading-7 text-gray-600"
       >
-        Compare the features of the different plans and choose the one that best
-        suits your needs.
+        {{ publicCopy('compareTheFeaturesOfTheDifferentPlans') }}
       </p>
     </div>
 
     <p class="mt-4 text-center text-sm text-neutral-600">
-      Prices per month, billed {{ yearly ? "annually" : "monthly" }}.
+      {{ publicCopy(yearly ? 'pricesBilledAnnually' : 'pricesBilledMonthly') }}
     </p>
 
     <div class="relative mt-12 sm:mt-16 overflow-x-auto">
       <div class="sticky top-0 z-20 bg-white">
-        <table class="w-full min-w-108.75 table-fixed border-collapse">
+        <table class="w-full min-w-[40rem] table-fixed border-collapse">
           <colgroup>
             <col class="w-[34%]">
             <col class="w-[16.5%]">
@@ -36,13 +35,13 @@
               <th
                 v-for="(plan, planIndex) in plans"
                 :key="planIndex"
-                class="bg-white p-6 text-center shadow-[0_1px_0_0_rgba(229,229,229,1)]"
+                class="bg-white px-2 py-4 text-center shadow-[0_1px_0_0_rgba(229,229,229,1)] lg:p-6"
               >
-                <div class="text-xl leading-7 font-medium text-gray-950">
+                <div class="wrap-anywhere text-base leading-6 font-medium text-gray-950 lg:text-xl lg:leading-7">
                   {{ plan.label }}
                 </div>
                 <div
-                  class="mt-0.5 text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
+                  class="mt-0.5 wrap-anywhere text-sm leading-5 tracking-[-1.1%] font-medium text-gray-600 lg:text-base lg:leading-7"
                 >
                   ({{ plan.priceLabel }})
                 </div>
@@ -52,7 +51,7 @@
         </table>
       </div>
 
-      <table class="w-full min-w-108.75 table-fixed border-collapse">
+      <table class="w-full min-w-[40rem] table-fixed border-collapse">
         <colgroup>
           <col class="w-[34%]">
           <col class="w-[16.5%]">
@@ -77,7 +76,7 @@
               class="bg-white"
             >
               <th
-                class="py-5 pr-6 text-left text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
+                class="py-5 pr-6 text-left wrap-anywhere text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
               >
                 {{ row.label }}
               </th>
@@ -85,7 +84,7 @@
               <td
                 v-for="(plan, planIndex) in plans"
                 :key="planIndex"
-                class="py-5 px-6 text-center"
+                class="px-2 py-5 text-center lg:px-6"
               >
                 <div class="flex items-center justify-center gap-2">
                   <template v-if="row.values?.[planIndex] === true">
@@ -106,14 +105,14 @@
 
                   <template v-else-if="row.values?.[planIndex] === 'soon'">
                     <Icon
-                      title="Coming soon..."
+                      :title="publicCopy('comingSoon')"
                       class="w-5 h-5 text-amber-500"
                       name="heroicons:clock-20-solid"
                     />
                   </template>
 
                   <template v-else>
-                    <span class="text-sm font-medium text-gray-700">
+                    <span class="wrap-anywhere text-sm font-medium text-gray-700">
                       {{ row.values?.[planIndex] }}
                     </span>
                   </template>
@@ -128,6 +127,9 @@
 </template>
 
 <script setup>
+
+const { publicCopy, publicLocale } = usePublicSite()
+
 const props = defineProps({
   yearly: {
     type: Boolean,
@@ -140,13 +142,14 @@ const { getPlanPrice, getTierDisplayName } = useBillingUpsell()
 const formatPlanPrice = (plan) => {
   const price = getPlanPrice(plan, props.yearly)
   if (price == null) return null
-  return price === 0 ? "$0" : `$${Math.round(price)}/mo`
+  const amount = Math.round(price)
+  return price === 0 ? publicCopy('zeroDollars') : publicCopy('compactMonthlyPrice', { amount })
 }
 
 const plans = computed(() => [
   {
     key: "free",
-    label: getTierDisplayName("free"),
+    label: publicLocale.value !== "en" ? publicCopy('freePlanName') : getTierDisplayName("free"),
     priceLabel: formatPlanPrice("free"),
   },
   {
@@ -168,142 +171,142 @@ const plans = computed(() => [
 
 const sections = [
   {
-    title: "Core Form Capabilities",
+    title: publicCopy('coreFormCapabilities'),
     rows: [
       {
-        label: "Unlimited forms & submissions",
+        label: publicCopy('unlimitedFormsSubmissions'),
         values: [true, true, true, true],
       },
       {
-        label: "File uploads",
-        values: ["10MB", "50MB", "1GB", "(configurable)"],
+        label: publicCopy('fileUploads'),
+        values: [publicCopy('fileLimit10Mb'), publicCopy('fileLimit50Mb'), publicCopy('fileLimit1Gb'), publicCopy('configurable')],
       },
       {
-        label: "Form logic & validation",
+        label: publicCopy('formLogicValidation'),
         values: [true, true, true, true],
       },
       {
-        label: "Computed fields (calculations)",
+        label: publicCopy('computedFieldsCalculations'),
         values: [true, true, true, true],
       },
       {
-        label: "Pre-fills, URL params",
+        label: publicCopy('preFillsUrlParams'),
         values: [true, true, true, true],
       },
     ],
   },
   {
-    title: "Collaboration",
+    title: publicCopy('collaboration'),
     rows: [
       {
-        label: "Invite team members",
+        label: publicCopy('inviteTeamMembers'),
         values: [false, true, true, true],
       },
       {
-        label: "Workspaces",
-        values: ["1", "Unlimited", "Unlimited", "Unlimited"],
+        label: publicCopy('workspaces'),
+        values: ["1", publicCopy('unlimited'), publicCopy('unlimited'), publicCopy('unlimited')],
       },
     ],
   },
   {
-    title: "Branding",
+    title: publicCopy('branding'),
     rows: [
       {
-        label: "Branding removal",
+        label: publicCopy('brandingRemoval'),
         values: [false, true, true, true],
       },
       {
-        label: "Custom domain",
+        label: publicCopy('customDomain'),
         values: [false, true, true, true],
       },
       {
-        label: "Custom SEO, link previews & favicon",
+        label: publicCopy('customSeoLinkPreviewsFavicon'),
         values: [false, true, true, true],
       },
       {
-        label: "Advanced branding (CSS/fonts)",
+        label: publicCopy('advancedBrandingCssFonts'),
         values: [false, false, true, true],
       },
       {
-        label: "White-label hosting",
+        label: publicCopy('whiteLabelHosting'),
         values: [false, false, false, true],
       },
     ],
   },
   {
-    title: "Delivery",
+    title: publicCopy('delivery'),
     rows: [
       {
-        label: "Custom SMTP",
+        label: publicCopy('customSmtp'),
         values: [false, true, true, true],
       },
     ],
   },
   {
-    title: "Security & Access Control",
+    title: publicCopy('securityAccessControl'),
     rows: [
       {
-        label: "Security (password/IP/expiry)",
+        label: publicCopy('securityPasswordIpExpiry'),
         values: [false, true, true, true],
       },
       {
-        label: "Advanced SSO (SAML/LDAP)",
+        label: publicCopy('advancedSsoSamlLdap'),
         values: [false, false, false, true],
       },
     ],
   },
   {
-    title: "Integrations",
+    title: publicCopy('integrations'),
     rows: [
       {
-        label: "Basic integrations (Email, Webhook, Zapier, Google Sheets)",
+        label: publicCopy('basicIntegrationsEmailWebhookZapierGoogleSheets'),
         values: [true, true, true, true],
       },
       {
-        label: "Slack, Discord, Telegram notifications",
+        label: publicCopy('slackDiscordTelegramNotifications'),
         values: [false, true, true, true],
       },
       {
-        label: "Advanced integrations (HubSpot, Salesforce, Airtable)",
-        values: [false, false, true, true],
-      },
-    ],
-  },
-  {
-    title: "Data & Insights",
-    rows: [
-      {
-        label: "Analytics dashboard",
-        values: [false, true, true, true],
-      },
-      {
-        label: "Partial submissions / draft saving",
+        label: publicCopy('advancedIntegrationsHubspotSalesforceAirtable'),
         values: [false, false, true, true],
       },
     ],
   },
   {
-    title: "Compliance",
+    title: publicCopy('dataInsights'),
     rows: [
       {
-        label: "Audit logs & compliance",
+        label: publicCopy('analyticsDashboard'),
+        values: [false, true, true, true],
+      },
+      {
+        label: publicCopy('partialSubmissionsDraftSaving'),
+        values: [false, false, true, true],
+      },
+    ],
+  },
+  {
+    title: publicCopy('compliance'),
+    rows: [
+      {
+        label: publicCopy('auditLogsCompliance'),
         values: [false, false, false, true],
       },
       {
-        label: "External storage (S3, GCS)",
+        label: publicCopy('externalStorageS3Gcs'),
         values: [false, false, false, true],
       },
     ],
   },
   {
-    title: "Support & Services",
+    title: publicCopy('supportServices'),
     rows: [
       {
-        label: "Priority support",
-        values: [false, false, true, "(SLA)"],
+        label: publicCopy('prioritySupport'),
+        values: [false, false, true, publicCopy('sla')],
       },
       {
-        label: "SLA & onboarding",
+        label: publicCopy('slaOnboarding'),
         values: [false, false, false, true],
       },
     ],

@@ -8,6 +8,9 @@
 </template>
 
 <script setup>
+
+const { publicPath } = usePublicSite()
+
 definePageMeta({
   middleware: 'auth'
 })
@@ -20,7 +23,7 @@ onMounted(async () => {
   
   if (!plan) {
     useAlert().error('Missing plan information')
-    navigateTo({ name: 'pricing' })
+    navigateTo(publicPath({ name: 'pricing' }))
     return
   }
 
@@ -33,7 +36,7 @@ onMounted(async () => {
     })
   } catch {
     setTimeout(() => {
-      navigateTo({ name: 'pricing' })
+      navigateTo(publicPath({ name: 'pricing' }))
     }, 2000)
   }
 })

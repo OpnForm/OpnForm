@@ -4,21 +4,21 @@
       <div class="flex mt-6">
         <div class="w-full md:w-2/3 md:mx-auto md:max-w-md">
           <img
-            alt="Nice plant as we have nothing else to show!"
+            alt=""
             src="/img/icons/plant.png"
             class="w-56 mb-5"
           >
 
           <h1 class="mb-6 font-semibold text-3xl text-neutral-900">
-            Whoops, something went wrong ({{ error.statusCode || '404' }})
+            {{ errorTitle }} ({{ error?.statusCode || 404 }})
           </h1>
 
           <div class="links">
             <NuxtLink
-              :to="{ name: 'index' }"
+              :to="publicPath({ name: 'index' })"
               class="hover:underline text-neutral-700"
             >
-              Go Home
+              {{ publicCopy('publicBackHome') }}
             </NuxtLink>
           </div>
         </div>
@@ -30,13 +30,14 @@
 <script setup>
 import { captureException } from '@sentry/core'
 
-useOpnSeoMeta({
-  title: "404 - Page not found",
-})
-
 const props = defineProps({
   error: { type: Object, default: null }
 })
+const { publicPath, publicCopy, publicLanguage } = usePublicSite()
+const errorTitle = computed(() => publicCopy(props.error?.statusCode === 404 ? 'publicPageNotFound' : 'publicUnexpectedError'))
+
+useHead({ htmlAttrs: { lang: publicLanguage } })
+useOpnSeoMeta({ title: errorTitle })
 
 if (props.error?.statusCode === 500) {
   // Track in Sentry 500 errors

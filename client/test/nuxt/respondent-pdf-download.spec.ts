@@ -9,9 +9,17 @@ const { submit, restart, ownerSignedUrl } = vi.hoisted(() => ({
   ownerSignedUrl: vi.fn(),
 }))
 
-vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: (key, fallback) => fallback || key, setLocale: vi.fn() }),
-}))
+vi.mock('vue-i18n', async () => {
+  const { ref } = await import('vue')
+  return {
+    useI18n: () => ({
+      t: (key, fallback) => fallback || key,
+      locale: ref('en'),
+      localeCodes: ref(['en']),
+      loadLocaleMessages: vi.fn(),
+    }),
+  }
+})
 vi.mock('~/composables/useForm', () => ({ useForm: () => ({ password: null }) }))
 vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: vi.fn() }) }))
 vi.mock('~/pages/index.vue', () => ({ default: { template: '<div />' } }))

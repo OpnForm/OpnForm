@@ -3,21 +3,21 @@
     <div class="flex mt-6">
       <div class="w-full md:w-2/3 md:mx-auto md:max-w-md">
         <img
-          alt="Nice plant as we have nothing else to show!"
+          alt=""
           src="/img/icons/plant.png"
           class="w-56 mb-5"
         >
 
         <h1 class="mb-6 font-semibold text-3xl text-neutral-900">
-          Page not found (404)
+          {{ publicCopy('publicPageNotFound') }} (404)
         </h1>
 
         <div class="links">
           <UButton
-            :to="{ name: 'index' }"
+            :to="publicPath({ name: 'index' })"
             class="hover:underline"
           >
-            Go Home
+            {{ publicCopy('publicBackHome') }}
           </UButton>
         </div>
       </div>
@@ -26,12 +26,22 @@
 </template>
 
 <script setup>
+import { getPublicLegalRedirect } from "~/lib/public-site-routes"
+
+const { publicPath, publicCopy } = usePublicSite()
+
 definePageMeta({
-  middleware: ['root-redirect']
+  middleware: [
+    (to) => {
+      const target = getPublicLegalRedirect(to.fullPath)
+      if (target) return navigateTo(target, { redirectCode: 301 })
+    },
+    'root-redirect',
+  ]
 })
 
 useOpnSeoMeta({
-  title: "404 - Page not found",
+  title: publicCopy('publicPageNotFound'),
 })
 
 const event = useRequestEvent()

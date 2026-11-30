@@ -35,7 +35,7 @@ class TwoFactorVerificationController extends Controller
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
             throw ValidationException::withMessages([
-                'code' => ["Too many attempts. Please try again in {$seconds} seconds."],
+                'code' => [trans('auth.verification_throttle', ['seconds' => $seconds])],
             ]);
         }
 
@@ -48,7 +48,7 @@ class TwoFactorVerificationController extends Controller
 
                 if (!$pendingAuth) {
                     throw ValidationException::withMessages([
-                        'pending_auth_token' => ['Invalid or expired verification session. Please log in again.'],
+                        'pending_auth_token' => [trans('auth.verification_expired')],
                     ]);
                 }
 
@@ -64,7 +64,7 @@ class TwoFactorVerificationController extends Controller
                 // Verify code (TOTP or recovery code - validateTwoFactorCode handles both automatically)
                 if (!$user->validateTwoFactorCode($request->code)) {
                     throw ValidationException::withMessages([
-                        'code' => ['Invalid verification code. Please try again.'],
+                        'code' => [trans('auth.verification_invalid')],
                     ]);
                 }
 

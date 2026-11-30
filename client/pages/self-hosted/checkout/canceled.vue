@@ -5,31 +5,33 @@
         <Icon name="i-heroicons-x-circle" class="h-10 w-10 text-neutral-400" />
       </div>
 
-      <h1 class="text-2xl font-bold text-neutral-900">Checkout Canceled</h1>
+      <h1 class="text-2xl font-bold text-neutral-900">{{ publicCopy('licenseCheckoutCanceled') }}</h1>
       <p class="text-neutral-600">
-        Your checkout was canceled. No charges were made.
+        {{ publicCopy('licenseCheckoutNoCharge') }}
       </p>
       <p class="text-sm text-neutral-500">
-        You can try again from your self-hosted OpnForm instance.
+        {{ publicCopy('licenseCheckoutTryAgain') }}
       </p>
       <UButton
         icon="i-heroicons-chat-bubble-left-right"
         @click="crisp.openChat"
       >
-        Need help?
+        {{ publicCopy('licenseNeedHelp') }}
       </UButton>
     </div>
   </div>
 </template>
 
 <script setup>
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: 'default',
   middleware: ['self-hosted'],
 })
 
 useOpnSeoMeta({
-  title: 'Checkout Canceled',
+  title: publicCopy('licenseCheckoutCanceled'),
 })
 
 const crisp = useCrisp()

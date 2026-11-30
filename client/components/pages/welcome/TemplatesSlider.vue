@@ -7,18 +7,17 @@
       <h2
         class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
       >
-        Templates for financial services
+        {{ publicCopy('financialServicesTemplates') }}
       </h2>
       <p
         class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
       >
-        All templates are fully customizable — adapt them to your compliance and
-        brand requirements in minutes.
+        {{ publicCopy('adaptTemplatesToYourNeeds') }}
       </p>
     </div>
-    <!-- <div class="my-3 flex justify-center">
+    <div class="my-3 flex justify-center">
       <NuxtLink :to="{ name: 'templates' }">
-        See all templates
+        {{ publicCopy('seeAllTemplates') }}
         <svg
           class="h-4 w-4 inline"
           xmlns="http://www.w3.org/2000/svg"
@@ -33,7 +32,7 @@
           />
         </svg>
       </NuxtLink>
-    </div> -->
+    </div>
 
     <div
       v-if="sliderTemplates && sliderTemplates.length"
@@ -53,6 +52,7 @@
       </ul> -->
 
       <single-template
+        lang="en"
         v-for="template in sliderTemplates"
         :key="template.slug"
         :template="template"
@@ -68,47 +68,12 @@ export default {
   components: { SingleTemplate },
   setup() {
     const { list } = useTemplates()
+    const { publicCopy } = usePublicSite()
     const { data: templates } = list({ limit: 10 })
 
     return {
-      sliderTemplates: computed(() => {
-        if (templates.value && templates.value.length) {
-          return templates.value
-        }
-
-        return [
-          {
-            name: "KYC / Client Onboarding Form",
-            slug: "kyc-client-onboarding-1",
-            short_description: "Some text goes here...",
-          },
-          {
-            name: "Loan Application Form",
-            slug: "loan-application-form",
-            short_description: "Some text goes here...",
-          },
-          {
-            name: "Internal Audit Checklist",
-            slug: "internal-audit-checklist",
-            short_description: "Some text goes here...",
-          },
-          {
-            name: "Expense Reimbursement Form",
-            slug: "expense-reimbursement-form",
-            short_description: "Some text goes here...",
-          },
-          {
-            name: "Client Feedback Form",
-            slug: "client-feedback-form",
-            short_description: "Some text goes here...",
-          },
-          {
-            name: "Some title",
-            slug: "some-title",
-            short_description: "Some text goes here...",
-          },
-        ]
-      }),
+      publicCopy,
+      sliderTemplates: computed(() => templates.value ?? []),
     }
   },
 

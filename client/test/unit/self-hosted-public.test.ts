@@ -87,7 +87,7 @@ describe('self-hosted invitation access', () => {
     middleware({ name: 'register', query: { email: 'invite@example.test', invite_token: 'local-test' } })
     expect(navigate).not.toHaveBeenCalled()
     middleware({ name: 'register', query: {} })
-    expect(navigate).toHaveBeenCalledWith({ name: 'index' })
+    expect(navigate).toHaveBeenCalledWith('/')
   })
 })
 

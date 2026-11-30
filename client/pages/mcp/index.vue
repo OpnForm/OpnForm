@@ -27,21 +27,19 @@
               />
               <span class="relative inline-flex h-2 w-2 rounded-full bg-blue-600" />
             </span>
-            OpnForm for AI agents
+            {{ publicCopy('opnformForAiAgents') }}
           </div>
 
           <h1
             class="mt-6 text-4xl font-semibold tracking-[-0.04em] text-neutral-950 sm:text-5xl lg:text-6xl lg:leading-[1.05]"
           >
-            The MCP form builder that turns
-            <span class="text-blue-600">conversations into forms</span>
+            {{ publicCopy('theMcpFormBuilderThatTurns') }}
+            <span class="text-blue-600">{{ publicCopy('conversationsIntoForms') }}</span>
           </h1>
           <p
             class="mt-6 max-w-xl text-lg leading-8 text-neutral-600 sm:text-xl sm:leading-9"
           >
-            Ask your AI assistant for the form you need. OpnForm creates a private
-            draft, lets you preview it, and hands it back to you in the full editor
-            when you are ready.
+            {{ publicCopy('askYourAiAssistantForTheForm') }}
           </p>
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -49,7 +47,7 @@
               to="https://docs.opnform.com/integrations/mcp"
               external
               size="lg"
-              label="Connect your AI assistant"
+              :label="publicCopy('connectYourAiAssistant')"
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
               class="justify-center rounded-xl px-5"
             />
@@ -58,7 +56,7 @@
               size="lg"
               color="neutral"
               variant="outline"
-              label="See how it works"
+              :label="publicCopy('seeHowItWorks')"
               trailing-icon="i-heroicons-arrow-down-20-solid"
               class="justify-center rounded-xl px-5"
             />
@@ -91,8 +89,8 @@
                   <UIcon name="i-heroicons-sparkles-20-solid" class="h-4 w-4" />
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-neutral-950">Your AI assistant</p>
-                  <p class="text-xs text-neutral-500">Connected to OpnForm</p>
+                  <p class="text-sm font-semibold text-neutral-950">{{ publicCopy('yourAiAssistant') }}</p>
+                  <p class="text-xs text-neutral-500">{{ publicCopy('connectedToOpnform') }}</p>
                 </div>
               </div>
               <span
@@ -139,7 +137,7 @@
                       />
                     </span>
                   </span>
-                  Building your private draft
+                  {{ publicCopy('buildingYourPrivateDraft') }}
                   <span class="flex gap-1" aria-hidden="true">
                     <span class="hero-demo-dot" />
                     <span class="hero-demo-dot [animation-delay:120ms]" />
@@ -154,7 +152,7 @@
                   <span class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50">
                     <UIcon name="i-heroicons-arrow-turn-down-right-20-solid" class="h-4 w-4" />
                   </span>
-                  Draft created. Here is your preview.
+                  {{ publicCopy('draftCreatedHereIsYourPreview') }}
                 </div>
               </Transition>
             </div>
@@ -174,7 +172,7 @@
                   <span class="h-2.5 w-2.5 rounded-full bg-emerald-300" />
                 </div>
                 <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-400">
-                  Private preview
+                  {{ publicCopy('privatePreview') }}
                 </span>
               </div>
               <div class="p-5 sm:p-6">
@@ -184,9 +182,9 @@
                 >
                   <div>
                     <p class="text-xl font-semibold tracking-tight text-neutral-950">
-                      Summer dinner registration
+                      {{ publicCopy('summerDinnerRegistration') }}
                     </p>
-                    <p class="mt-1 text-sm text-neutral-500">We would love to see you there.</p>
+                    <p class="mt-1 text-sm text-neutral-500">{{ publicCopy('weWouldLoveToSeeYouThere') }}</p>
                   </div>
                   <span
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
@@ -211,7 +209,7 @@
                   <span
                     class="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-sm"
                   >
-                    Submit
+                    {{ publicCopy('submit') }}
                   </span>
                 </div>
               </div>
@@ -225,21 +223,18 @@
       <div class="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-12">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
-            In plain English
+            {{ publicCopy('mcpInPlainLanguage') }}
           </p>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-            What is an MCP form builder?
+            {{ publicCopy('whatIsAnMcpFormBuilder') }}
           </h2>
         </div>
         <div class="space-y-5 text-lg leading-8 text-neutral-600">
           <p>
-            MCP is a shared way for AI assistants to work with products like OpnForm.
-            Instead of copying questions between a chat and a form builder, your
-            assistant can create the draft for you.
+            {{ publicCopy('mcpIsASharedWayForAi') }}
           </p>
           <p>
-            You stay in control: review the real form, ask for changes in the
-            conversation, then continue in OpnForm to customize, save, and publish it.
+            {{ publicCopy('youStayInControlReviewTheReal') }}
           </p>
         </div>
       </div>
@@ -249,10 +244,10 @@
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div class="max-w-3xl">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-300">
-            From idea to live form
+            {{ publicCopy('fromIdeaToLiveForm') }}
           </p>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight !text-white sm:text-4xl lg:text-5xl">
-            You describe it. Your agent builds it. You make it yours.
+            {{ publicCopy('youDescribeItYourAgentBuildsIt') }}
           </h2>
         </div>
 
@@ -280,14 +275,13 @@
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div class="mx-auto max-w-3xl text-center">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
-            One connection, two ways to work
+            {{ publicCopy('oneConnectionTwoWaysToWork') }}
           </p>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
-            Start without an account. Connect when you need more.
+            {{ publicCopy('startWithoutAnAccountConnectWhenYou') }}
           </h2>
           <p class="mt-5 text-lg leading-8 text-neutral-600">
-            OpnForm keeps the first experience frictionless without giving an agent
-            more access than it needs.
+            {{ publicCopy('opnformKeepsTheFirstExperienceFrictionlessWithout') }}
           </p>
         </div>
 
@@ -332,22 +326,21 @@
         <div class="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
             <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
-              Useful from day one
+              {{ publicCopy('usefulFromDayOne') }}
             </p>
             <h2 class="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-              Forms are work. Your assistant can take the first pass.
+              {{ publicCopy('formsAreWorkYourAssistantCanTake') }}
             </h2>
             <p class="mt-5 text-lg leading-8 text-neutral-600">
-              Give it the context you already have — an event, a hiring process, a
-              customer request, or a research goal — and start from a usable form
-              instead of an empty canvas.
+              {{ publicCopy('giveItTheContextYouAlreadyHave') }}
             </p>
             <UButton
-              :to="{ name: 'ai-form-builder' }"
+              :to="publicPath({ name: 'ai-form-builder' })"
               variant="link"
-              label="Explore OpnForm's built-in AI form builder"
+              :label="publicCopy('exploreOpnformSBuiltInAiForm')"
               trailing-icon="i-heroicons-arrow-right-20-solid"
-              class="mt-5 px-0"
+              :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+              class="mt-5 max-w-full px-0 text-left"
             />
           </div>
 
@@ -370,10 +363,10 @@
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div class="mx-auto max-w-3xl text-center">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
-            Control stays with you
+            {{ publicCopy('controlStaysWithYou') }}
           </p>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
-            Helpful automation, with sensible boundaries
+            {{ publicCopy('helpfulAutomationWithSensibleBoundaries') }}
           </h2>
         </div>
 
@@ -397,7 +390,7 @@
           <div>
             <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">FAQ</p>
             <h2 class="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-              Questions about the OpnForm MCP
+              {{ publicCopy('questionsAboutTheOpnformMcp') }}
             </h2>
           </div>
           <div class="divide-y divide-neutral-200 border-y border-neutral-200">
@@ -428,14 +421,13 @@
         />
         <div class="relative mx-auto max-w-3xl">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-100">
-            Your next form can start as a conversation
+            {{ publicCopy('yourNextFormCanStartAsA') }}
           </p>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight !text-white sm:text-4xl lg:text-5xl">
-            Connect OpnForm to your AI assistant
+            {{ publicCopy('connectOpnformToYourAiAssistant') }}
           </h2>
           <p class="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
-            Start with a private draft — no OpnForm account required. Connect your
-            account later when you want to save, publish, or manage existing forms.
+            {{ publicCopy('startWithAPrivateDraftNoOpnform') }}
           </p>
           <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <UButton
@@ -443,18 +435,20 @@
               external
               size="lg"
               color="neutral"
-              label="Follow the setup guide"
+              :label="publicCopy('followTheSetupGuide')"
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
-              class="justify-center rounded-xl bg-white px-5 text-blue-700 hover:bg-blue-50"
+              :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+              class="justify-center rounded-xl bg-white px-5 text-center text-blue-700 hover:bg-blue-50"
             />
             <UButton
               :to="createFormTarget"
               size="lg"
               variant="solid"
               color="neutral"
-              label="Create a form in OpnForm"
+              :label="publicCopy('createAFormInOpnform')"
               trailing-icon="i-heroicons-arrow-right-20-solid"
-              class="justify-center rounded-xl px-5 !bg-blue-950 !text-white hover:!bg-blue-900"
+              :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+              class="justify-center rounded-xl px-5 text-center !bg-blue-950 !text-white hover:!bg-blue-900"
             />
           </div>
         </div>
@@ -466,15 +460,18 @@
 </template>
 
 <script setup>
+
+const { publicCopy, publicPath } = usePublicSite()
+
 definePageMeta({
   layout: "default",
   middleware: ["root-redirect", "self-hosted"],
 })
 
 useOpnSeoMeta({
-  title: "MCP Form Builder for AI Agents",
+  title: publicCopy('mcpFormBuilderForAiAgents'),
   description:
-    "Create, preview, and refine forms with your AI assistant using OpnForm MCP. Start without an account, then save and manage forms when ready.",
+    publicCopy('createPreviewAndRefineFormsWithYour'),
 })
 
 defineRouteRules({
@@ -484,7 +481,7 @@ defineRouteRules({
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 const isHydrated = ref(false)
 const heroPrompt =
-  "Create a friendly event registration form. Ask for a name, email, dietary requirements, and one guest."
+  publicCopy('mcpDemoPrompt')
 const displayedHeroPrompt = ref(heroPrompt)
 const heroDemoPhase = ref("complete")
 const isHeroPreviewVisible = ref(true)
@@ -512,10 +509,10 @@ const isHeroDemoWorking = computed(() =>
 )
 
 const heroDemoStatusLabel = computed(() => {
-  if (heroDemoPhase.value === "typing") return "Listening"
-  if (heroDemoPhase.value === "building") return "Building"
+  if (heroDemoPhase.value === "typing") return publicCopy('mcpDemoListening')
+  if (heroDemoPhase.value === "building") return publicCopy('mcpDemoBuilding')
 
-  return "Ready"
+  return publicCopy('mcpDemoReady')
 })
 
 function scheduleHeroDemo(callback, delay) {
@@ -601,62 +598,62 @@ function heroDemoBlockClass(blockNumber) {
     : "translate-y-2 scale-[0.985] opacity-0"
 }
 
-const createFormTarget = computed(() => ({
+const createFormTarget = computed(() => (publicPath({
   name: isHydrated.value && authenticated.value ? "forms-create" : "forms-create-guest",
-}))
+})))
 
-const heroProofs = ["No account to start", "Preview before saving", "Open source"]
+const heroProofs = [publicCopy('noAccountToStart'), publicCopy('previewBeforeSaving'), publicCopy('openSource')]
 
-const previewFields = ["Full name", "Email address", "Dietary requirements", "Bringing a guest?"]
+const previewFields = [publicCopy('fullName'), publicCopy('email'), publicCopy('dietaryRequirements'), publicCopy('bringingAGuest')]
 
 const steps = [
   {
     icon: "i-heroicons-chat-bubble-left-right-20-solid",
-    title: "Describe what you need",
+    title: publicCopy('describeWhatYouNeed'),
     description:
-      "Tell your AI assistant who the form is for, what you want to learn, and any questions you already have in mind.",
+      publicCopy('tellYourAiAssistantWhoTheForm'),
   },
   {
     icon: "i-heroicons-eye-20-solid",
-    title: "Review the real form",
+    title: publicCopy('reviewTheRealForm'),
     description:
-      "Open an interactive preview, test the flow, and ask the agent to add, remove, or rewrite questions before anything goes live.",
+      publicCopy('openAnInteractivePreviewTestTheFlow'),
   },
   {
     icon: "i-heroicons-pencil-square-20-solid",
-    title: "Finish it in OpnForm",
+    title: publicCopy('finishItInOpnform'),
     description:
-      "Move the draft into the visual editor, adjust the design, sign in when you want to save, and publish only when you decide.",
+      publicCopy('moveTheDraftIntoTheVisualEditor'),
   },
 ]
 
 const modes = [
   {
-    eyebrow: "Guest mode",
-    title: "Create first, sign up later",
+    eyebrow: publicCopy('guestMode'),
+    title: publicCopy('createFirstSignUpLater'),
     description:
-      "Try the MCP form builder from a compatible AI assistant without creating an OpnForm account.",
+      publicCopy('tryTheMcpFormBuilderFromA'),
     icon: "i-heroicons-sparkles-20-solid",
     iconClass: "bg-amber-100 text-amber-700",
     accentClass: "bg-amber-100",
     items: [
-      "Create a private draft that lasts seven days",
-      "Preview and revise the form in your conversation",
-      "Open the draft in OpnForm's visual editor",
+      publicCopy('createAPrivateDraftThatLastsSeven'),
+      publicCopy('previewAndReviseTheFormInYour'),
+      publicCopy('openTheDraftInOpnformSVisual'),
     ],
   },
   {
-    eyebrow: "Connected account",
-    title: "Keep managing the work",
+    eyebrow: publicCopy('connectedAccount'),
+    title: publicCopy('keepManagingTheWork'),
     description:
-      "Securely connect your account when you want your assistant to help with existing forms and responses.",
+      publicCopy('securelyConnectYourAccountWhenYouWant'),
     icon: "i-heroicons-link-20-solid",
     iconClass: "bg-blue-100 text-blue-700",
     accentClass: "bg-blue-100",
     items: [
-      "Create, update, review, and publish forms",
-      "Find and inspect the submissions you need",
-      "See form results without changing response data",
+      publicCopy('createUpdateReviewAndPublishForms'),
+      publicCopy('findAndInspectTheSubmissionsYouNeed'),
+      publicCopy('seeFormResultsWithoutChangingResponseData'),
     ],
   },
 ]
@@ -664,74 +661,74 @@ const modes = [
 const useCases = [
   {
     icon: "i-heroicons-calendar-days-20-solid",
-    title: "Events and registrations",
-    description: "Turn a date, audience, and agenda into a complete registration flow.",
+    title: publicCopy('eventsAndRegistrations'),
+    description: publicCopy('turnADateAudienceAndAgendaInto'),
   },
   {
     icon: "i-heroicons-user-group-20-solid",
-    title: "Hiring and onboarding",
-    description: "Build application forms and internal check-ins from an existing brief.",
+    title: publicCopy('hiringAndOnboarding'),
+    description: publicCopy('buildApplicationFormsAndInternalCheckIns'),
   },
   {
     icon: "i-heroicons-chat-bubble-bottom-center-text-20-solid",
-    title: "Feedback and research",
-    description: "Shape clear surveys, interviews, and customer feedback forms with less setup.",
+    title: publicCopy('feedbackAndResearch'),
+    description: publicCopy('shapeClearSurveysInterviewsAndCustomerFeedback'),
   },
   {
     icon: "i-heroicons-inbox-arrow-down-20-solid",
-    title: "Requests and intake",
-    description: "Capture the details your team needs for leads, support, projects, or approvals.",
+    title: publicCopy('requestsAndIntake'),
+    description: publicCopy('captureTheDetailsYourTeamNeedsFor'),
   },
 ]
 
 const guardrails = [
   {
     icon: "i-heroicons-eye-20-solid",
-    title: "Preview before saving",
-    description: "A generated form stays a private draft until you choose what happens next.",
+    title: publicCopy('previewBeforeSaving'),
+    description: publicCopy('aGeneratedFormStaysAPrivateDraft'),
   },
   {
     icon: "i-heroicons-hand-raised-20-solid",
-    title: "Confirmation before publishing",
-    description: "Your agent asks before publishing or moving a form to trash.",
+    title: publicCopy('confirmationBeforePublishing'),
+    description: publicCopy('yourAgentAsksBeforePublishingOrMoving'),
   },
   {
     icon: "i-heroicons-lock-closed-20-solid",
-    title: "Secure account connection",
-    description: "Connect with OpnForm directly instead of sharing a password in the conversation.",
+    title: publicCopy('secureAccountConnection'),
+    description: publicCopy('connectWithOpnformDirectlyInsteadOfSharing'),
   },
   {
     icon: "i-heroicons-document-magnifying-glass-20-solid",
-    title: "Read-only responses",
-    description: "Agents can help find and analyze submissions, but cannot alter or delete them.",
+    title: publicCopy('readOnlyResponses'),
+    description: publicCopy('agentsCanHelpFindAndAnalyzeSubmissions'),
   },
 ]
 
 const faqs = [
   {
-    question: "What is the OpnForm MCP form builder?",
+    question: publicCopy('whatIsTheOpnformMcpFormBuilder'),
     answer:
-      "It connects a compatible AI assistant to OpnForm. You can describe a form in a conversation, receive a working preview, refine it, and then continue in OpnForm's visual editor.",
+      publicCopy('itConnectsACompatibleAiAssistantTo'),
   },
   {
-    question: "Do I need an OpnForm account to create a form with an AI agent?",
+    question: publicCopy('doINeedAnOpnformAccountTo'),
     answer:
-      "No. Guest mode can create a private draft without an account. The draft lasts seven days, and you only need to sign in when you want to save it to a workspace.",
+      publicCopy('noGuestModeCanCreateAPrivate'),
   },
   {
-    question: "Can the agent publish or delete a form by itself?",
+    question: publicCopy('canTheAgentPublishOrDeleteA'),
     answer:
-      "No. Publishing and moving a form to trash require your confirmation. Guest drafts are never published automatically.",
+      publicCopy('noPublishingAndMovingAFormTo'),
   },
   {
-    question: "Can an AI assistant access my form submissions?",
+    question: publicCopy('canAnAiAssistantAccessMyForm'),
     answer:
-      "Only after you securely connect your OpnForm account. It can search, read, summarize, and export accessible submissions, but it cannot edit or delete response data.",
+      publicCopy('onlyAfterYouSecurelyConnectYourOpnform'),
   },
   {
-    question: "Which AI assistants work with OpnForm MCP?",
+    question: publicCopy('whichAiAssistantsWorkWithOpnformMcp'),
     answer:
-      "OpnForm is designed for ChatGPT and other AI assistants or agent clients that support remote MCP servers or Agent Plugins. Setup details vary by client, so check the integration guide for current instructions.",
+      publicCopy('opnformIsDesignedForChatgptAndOther'),
   },
 ]
 

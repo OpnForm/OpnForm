@@ -6,6 +6,7 @@ use App\Http\Requests\Subscriptions\UpdateStripeDetailsRequest;
 use App\Service\Billing\BillingStateResolver;
 use App\Service\BillingHelper;
 use App\Service\UserHelper;
+use App\Support\PublicSiteLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -31,7 +32,7 @@ class SubscriptionController extends Controller
      * $pricing is the subscription name (pro, business, enterprise, or legacy 'default')
      * $plan is the billing interval (monthly/yearly) constrained with regex in api.php
      */
-    public function checkout($pricing, $plan, $trial = null)
+    public function checkout(Request $request, $pricing, $plan, $trial = null)
     {
         $this->middleware('not-subscribed');
 
@@ -78,11 +79,13 @@ class SubscriptionController extends Controller
             //     $checkoutBuilder->trialUntil(now()->addDays(3)->addHour());
             // }
 
+            $returnLanguage = $request->query('return_locale');
+            $cancelPath = PublicSiteLocale::path('/subscriptions/error', is_string($returnLanguage) ? $returnLanguage : 'en');
             $checkout = $checkoutBuilder
                 ->collectTaxIds()
                 ->checkout([
                     'success_url' => front_url('/subscriptions/success'),
-                    'cancel_url' => front_url('/subscriptions/error'),
+                    'cancel_url' => front_url($cancelPath),
                     'billing_address_collection' => 'required',
                     'customer_update' => [
                         'address' => 'auto',

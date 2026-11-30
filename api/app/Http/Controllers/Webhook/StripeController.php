@@ -52,7 +52,8 @@ class StripeController extends WebhookController
                 expiresAt: $expiresAt,
             );
 
-            $service->sendLicenseKeyEmail($licenseKey, $session['id']);
+            $language = $metadata['locale'] ?? null;
+            $service->sendLicenseKeyEmail($licenseKey, $session['id'], is_string($language) ? $language : 'en');
 
             Log::info('Self-hosted license key generated and emailed', [
                 'session_id' => $session['id'],

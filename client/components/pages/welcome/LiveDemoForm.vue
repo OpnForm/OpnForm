@@ -46,7 +46,7 @@
               color="neutral"
               variant="ghost"
               icon="i-heroicons-arrow-path-20-solid"
-              label="Replay demo"
+              :label="publicCopy('replayDemo')"
               class="w-fit rounded-[12px] px-4 py-2.5 text-base font-medium leading-7 tracking-[-1.1%]"
               @click="restartDemo"
             />
@@ -61,6 +61,12 @@
 import { tailwindcssPaletteGenerator } from "~/lib/colors.js"
 import { useFormManager } from "~/lib/forms/composables/useFormManager"
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
+
+import { localizeHomeDemo } from '~/data/localize-home-demo'
+import { localizePublicDemo } from "~/data/localize-public-demo"
+
+const { publicCopy, publicLocale, hasPublicCopy } = usePublicSite()
+
 const OpenForm = defineAsyncComponent(() => import("~/components/open/forms/OpenForm.vue"))
 const OpenFormFocused = defineAsyncComponent(() => import("~/components/open/forms/OpenFormFocused.vue"))
 
@@ -79,7 +85,13 @@ const props = defineProps({
   },
 })
 
-const scenario = computed(() => props.scenario)
+const scenario = computed(() => {
+  if (publicLocale.value === 'en') return props.scenario
+  if (publicLocale.value !== 'fr' && props.scenario.key === 'home') {
+    return localizeHomeDemo(props.scenario, publicLocale.value, publicCopy)
+  }
+  return localizePublicDemo(props.scenario, publicLocale.value, publicCopy, hasPublicCopy)
+})
 const primaryCtaTo = computed(() => props.primaryCtaTo)
 const secondaryCtaTo = computed(() => props.secondaryCtaTo)
 const formComponent = computed(() =>
@@ -91,7 +103,7 @@ provide("formSize", computed(() => props.scenario.form.size || "lg"))
 provide("formBorderRadius", computed(() => props.scenario.form.border_radius || "small"))
 provide("formPresentationStyle", computed(() => props.scenario.form.presentation_style || "focused"))
 
-const formManager = useFormManager(props.scenario.form, FormMode.DEMO, {
+const formManager = useFormManager(scenario.value.form, FormMode.DEMO, {
   mode: ref(FormMode.DEMO),
 })
 const demoFormElement = ref(null)

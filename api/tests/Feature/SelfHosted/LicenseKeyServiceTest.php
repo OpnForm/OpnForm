@@ -99,9 +99,11 @@ describe('sendLicenseKeyEmail', function () {
 
         Notification::fake();
 
-        app(LicenseKeyService::class)->sendLicenseKeyEmail($licenseKey, 'cs_email_test');
+        app(LicenseKeyService::class)->sendLicenseKeyEmail($licenseKey, 'cs_email_test', 'fr');
 
-        Notification::assertSentOnDemand(LicenseKeyNotification::class);
+        Notification::assertSentOnDemand(LicenseKeyNotification::class, fn ($notification, $channels, $notifiable) =>
+            $notification->locale === 'fr'
+            && $notification->toMail($notifiable)->subject === 'Votre clé de licence OpnForm Enterprise');
         expect(class_implements(LicenseKeyNotification::class))->not->toContain(ShouldQueue::class);
         expect($checkoutSession->refresh()->license_email_sent_at)->not->toBeNull();
     });
@@ -285,4 +287,17 @@ describe('handleSubscriptionUpdated', function () {
 
         expect(LicenseKey::count())->toBe(0);
     });
+});
+
+it('localizes OpnForm checkout returns without changing configured destinations or Stripe placeholders', function () {
+    config(['app.front_url' => 'https://forms.example.test']);
+    $default = 'https://opnform.com/self-hosted/checkout/success?session_id={CHECKOUT_SESSION_ID}#license';
+    $custom = 'https://forms.example.test/self-hosted/checkout/canceled';
+    $other = 'https://checkout.example.test/self-hosted/checkout/success';
+
+    expect(\App\Support\PublicSiteLocale::licenseReturnUrl($default, 'pt-BR'))
+        ->toBe('https://opnform.com/pt/self-hosted/checkout/success?session_id={CHECKOUT_SESSION_ID}#license')
+        ->and(\App\Support\PublicSiteLocale::licenseReturnUrl($default, 'en'))->toBe($default)
+        ->and(\App\Support\PublicSiteLocale::licenseReturnUrl($custom, 'fr'))->toBe('https://forms.example.test/fr/self-hosted/checkout/canceled')
+        ->and(\App\Support\PublicSiteLocale::licenseReturnUrl($other, 'fr'))->toBe($other);
 });

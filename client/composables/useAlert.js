@@ -1,6 +1,25 @@
 import { h } from 'vue'
+import { getPublicLocalePrefix, hasPublicSiteTranslation } from '~/lib/public-site-routes'
 
-export function useAlert() {
+export function useAlert(publicCopy) {
+  const nuxtApp = tryUseNuxtApp()
+
+  function copy(key, fallback) {
+    if (publicCopy) return publicCopy(key)
+    const route = nuxtApp?.$router?.currentRoute.value
+    const locale = getPublicLocalePrefix(route?.path)
+    if (!locale || !hasPublicSiteTranslation(route.path, locale)) return fallback
+    const i18n = nuxtApp?.$i18n
+    const message = `publicSite.${key}`
+    return i18n?.te(message, locale)
+      ? i18n.t(message, {}, { locale })
+      : fallback
+  }
+
+  function closeProps() {
+    const label = copy('notificationClose')
+    return label ? { 'aria-label': label } : true
+  }
 
   function success (message, autoClose = 10000, options = {}) {
     if (typeof message === 'object' && message !== null) {
@@ -34,9 +53,10 @@ export function useAlert() {
 
     return useToast().add({
       icon: 'i-heroicons-check-circle',
-      title: options.title ?? 'Success',
+      title: options.title ?? copy('notificationSuccess', 'Success'),
       description: message,
       color: 'success',
+      close: closeProps(),
       closeIcon: 'i-heroicons-x-mark-20-solid',
       duration: autoClose,
       ...extraOptions
@@ -46,9 +66,10 @@ export function useAlert() {
   function error (message, autoClose = 10000, options = {}) {
     return useToast().add({
       icon: 'i-heroicons-exclamation-circle',
-      title: options.title ?? 'Error',
+      title: options.title ?? copy('notificationError', 'Error'),
       description: message,
       color: 'error',
+      close: closeProps(),
       duration: autoClose,
       closeIcon: 'i-heroicons-x-mark-20-solid',
       ...options
@@ -58,9 +79,10 @@ export function useAlert() {
   function warning (message, autoClose = 10000, options = {}) {
     return useToast().add({
       icon: 'i-heroicons-exclamation-triangle',
-      title: options.title ?? 'Warning',
+      title: options.title ?? copy('notificationWarning', 'Warning'),
       description: message,
       color: 'warning',
+      close: closeProps(),
       duration: autoClose,
       closeIcon: 'i-heroicons-x-mark-20-solid',
       ...options
@@ -112,26 +134,27 @@ export function useAlert() {
       title: options.title ?? t('forms.validation_error'),
       description,
       color: 'error',
+      close: closeProps(),
       duration: autoClose,
       ...options
     })
   }
 
-  function formValidationError(error, form, autoClose = 10000, options = {}) {
-    if (!error || !error.errors) {
-      return error(error.message || 'An unknown validation error occurred', autoClose, options)
+  function formValidationError(validation, form, autoClose = 10000, options = {}) {
+    if (!validation?.errors) {
+      return error(validation?.message || copy('publicUnexpectedError', 'An unknown validation error occurred'), autoClose, options)
     }
 
     const t = useNuxtApp().$i18n.t
     
     // Count total errors
-    const errorCount = Object.keys(error.errors).length
+    const errorCount = Object.keys(validation.errors).length
 
     // Create VNode for error messages instead of HTML strings
     let description = ''
-    if (Object.keys(error.errors).length > 0) {
+    if (errorCount > 0) {
       // Create list items as VNodes
-      const listItems = Object.entries(error.errors)
+      const listItems = Object.entries(validation.errors)
         .flatMap(([_field, messages]) => {
           return messages.map(message => h('li', message))
         })
@@ -150,6 +173,7 @@ export function useAlert() {
       title,
       description,
       color: 'error',
+      close: closeProps(),
       duration: autoClose,
       ...options
     })

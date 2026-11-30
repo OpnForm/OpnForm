@@ -3,7 +3,7 @@
     <div class="flex mt-6 mb-10">
       <div class="w-full md:w-2/3 md:mx-auto md:max-w-md px-4">
         <h1 class="my-6">
-          Reset password
+          {{ publicCopy('resetPassword') }}
         </h1>
         <form
           @submit.prevent="send"
@@ -21,7 +21,7 @@
           <text-input
             name="email"
             :form="form"
-            label="Email"
+            :label="publicCopy('email')"
             :required="true"
           />
 
@@ -30,7 +30,7 @@
             class="w-full"
             :loading="form.busy"
             type="submit"
-            label="Send Password Reset Link"
+            :label="publicCopy('sendPasswordResetLink')"
           />
         </form>
       </div>
@@ -42,12 +42,14 @@
 <script>
 export default {
   setup() {
+    const { publicCopy, publicRequestOptions } = usePublicSite()
     definePageMeta({
       middleware: "guest",
     })
     useOpnSeoMeta({
-      title: "Reset Password",
+      title: publicCopy('resetPassword'),
     })
+    return { publicCopy, publicRequestOptions }
   },
 
   data: () => ({
@@ -59,7 +61,7 @@ export default {
 
   methods: {
     async send() {
-      const { data } = await this.form.post("/password/email")
+      const data = await this.form.post("/password/email", this.publicRequestOptions())
 
       this.status = data.status
 
