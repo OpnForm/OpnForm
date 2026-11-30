@@ -410,6 +410,7 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3100
           PLAYWRIGHT_API_BASE_URL: http://127.0.0.1:8089
           PLAYWRIGHT_WORKERS: "2"
+          PLAYWRIGHT_WEBKIT: "1"
         shell: bash
         run: |
           set -a
