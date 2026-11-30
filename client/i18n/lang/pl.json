@@ -58,6 +58,7 @@
             "create": "Utwórz"
         },
         "fileInput": {
+            "cancelUpload": "Anuluj przesyłanie",
             "removeFile": "Usuń {name}",
             "fileAdded": "Dodano plik: {name}",
             "fileRemoved": "Usunięto plik: {name}",

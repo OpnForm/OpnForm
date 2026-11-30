@@ -58,6 +58,7 @@
             "create": "创建"
         },
         "fileInput": {
+            "cancelUpload": "取消上传",
             "removeFile": "移除 {name}",
             "fileAdded": "已添加文件：{name}",
             "fileRemoved": "已移除文件：{name}",

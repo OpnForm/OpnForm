@@ -58,6 +58,7 @@
             "create": "Vytvoriť"
         },
         "fileInput": {
+            "cancelUpload": "Zrušiť nahrávanie",
             "removeFile": "Odstrániť {name}",
             "fileAdded": "Súbor pridaný: {name}",
             "fileRemoved": "Súbor odstránený: {name}",

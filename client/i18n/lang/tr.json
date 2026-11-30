@@ -58,6 +58,7 @@
             "create": "Oluştur"
         },
         "fileInput": {
+            "cancelUpload": "Yüklemeyi iptal et",
             "removeFile": "{name} dosyasını kaldır",
             "fileAdded": "Dosya eklendi: {name}",
             "fileRemoved": "Dosya kaldırıldı: {name}",

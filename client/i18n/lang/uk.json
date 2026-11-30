@@ -58,6 +58,7 @@
       "create": "Створити"
     },
     "fileInput": {
+      "cancelUpload": "Скасувати завантаження",
       "removeFile": "Видалити {name}",
       "fileAdded": "Файл додано: {name}",
       "fileRemoved": "Файл видалено: {name}",

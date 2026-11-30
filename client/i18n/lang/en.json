@@ -41,6 +41,7 @@
             "clear": "Clear date"
         },
         "fileInput": {
+            "cancelUpload": "Cancel upload",
             "invalidFileType": "Incorrect file type. Allowed only: {types}",
             "chooseFiles": "Click to choose file(s) or drag here | Click to choose a file or drag here",
             "removeFile": "Remove {name}",

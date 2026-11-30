@@ -58,6 +58,7 @@
             "create": "உருவாக்கு"
         },
         "fileInput": {
+            "cancelUpload": "பதிவேற்றத்தை ரத்துசெய்",
             "removeFile": "{name} ஐ அகற்றவும்",
             "fileAdded": "கோப்பு சேர்க்கப்பட்டது: {name}",
             "fileRemoved": "கோப்பு அகற்றப்பட்டது: {name}",

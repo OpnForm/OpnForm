@@ -58,6 +58,7 @@
             "create": "Создать"
         },
         "fileInput": {
+            "cancelUpload": "Отменить загрузку",
             "removeFile": "Удалить {name}",
             "fileAdded": "Файл добавлен: {name}",
             "fileRemoved": "Файл удалён: {name}",

@@ -58,6 +58,7 @@
             "create": "Skapa"
         },
         "fileInput": {
+            "cancelUpload": "Avbryt uppladdning",
             "removeFile": "Ta bort {name}",
             "fileAdded": "Fil tillagd: {name}",
             "fileRemoved": "Fil borttagen: {name}",

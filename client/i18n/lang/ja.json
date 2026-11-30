@@ -58,6 +58,7 @@
             "create": "作成"
         },
         "fileInput": {
+            "cancelUpload": "アップロードをキャンセル",
             "removeFile": "{name} を削除",
             "fileAdded": "ファイルを追加しました：{name}",
             "fileRemoved": "ファイルを削除しました：{name}",

@@ -58,6 +58,7 @@
             "create": "बनाएं"
         },
         "fileInput": {
+            "cancelUpload": "अपलोड रद्द करें",
             "removeFile": "{name} हटाएँ",
             "fileAdded": "फ़ाइल जोड़ी गई: {name}",
             "fileRemoved": "फ़ाइल हटाई गई: {name}",

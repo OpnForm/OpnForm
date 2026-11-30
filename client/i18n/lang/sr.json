@@ -58,6 +58,7 @@
             "create": "Kreiraj"
         },
         "fileInput": {
+            "cancelUpload": "Otkaži otpremanje",
             "removeFile": "Ukloni {name}",
             "fileAdded": "Datoteka je dodata: {name}",
             "fileRemoved": "Datoteka je uklonjena: {name}",

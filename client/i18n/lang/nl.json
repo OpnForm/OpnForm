@@ -58,6 +58,7 @@
             "create": "Aanmaken"
         },
         "fileInput": {
+            "cancelUpload": "Upload annuleren",
             "removeFile": "{name} verwijderen",
             "fileAdded": "Bestand toegevoegd: {name}",
             "fileRemoved": "Bestand verwijderd: {name}",

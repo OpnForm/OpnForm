@@ -58,6 +58,7 @@
             "create": "만들기"
         },
         "fileInput": {
+            "cancelUpload": "업로드 취소",
             "removeFile": "{name} 제거",
             "fileAdded": "파일 추가됨: {name}",
             "fileRemoved": "파일 제거됨: {name}",

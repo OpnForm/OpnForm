@@ -3,7 +3,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import FileInput from '../../components/forms/heavy/FileInput.vue'
 import { storeFile } from '../../lib/file-uploads.js'
 
-vi.mock('../../lib/file-uploads.js', () => ({ storeFile: vi.fn() }))
+vi.mock('../../lib/file-uploads.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../lib/file-uploads.js')>(),
+  storeFile: vi.fn(),
+}))
 vi.mock('../../components/forms/heavy/components/CameraUpload.vue', () => ({ default: { template: '<div />' } }))
 
 function createWrapper(props = {}) {
@@ -79,7 +82,7 @@ describe('FileInput allowed file types', () => {
     await wrapper.get('button[type="button"]').trigger('drop', { dataTransfer: { files: fileList([file]) } })
     await flushPromises()
 
-    expect(storeFile).toHaveBeenCalledWith(file)
+    expect(storeFile).toHaveBeenCalledWith(file, { signal: expect.any(AbortSignal) })
     expect(wrapper.vm.files).toHaveLength(1)
     expect(wrapper.get('[role="alert"]').text()).toBe('')
   })
@@ -157,7 +160,7 @@ describe('FileInput allowed file types', () => {
     expect(begin).toHaveBeenCalledTimes(1)
     resolveFirst({ uuid: 'first-id', extension: 'pdf' })
     await flushPromises()
-    expect(storeFile).toHaveBeenLastCalledWith(second)
+    expect(storeFile).toHaveBeenLastCalledWith(second, { signal: expect.any(AbortSignal) })
     expect(release).not.toHaveBeenCalled()
     resolveSecond({ uuid: 'upload-id', extension: 'pdf' })
     await flushPromises()
@@ -179,12 +182,40 @@ describe('FileInput allowed file types', () => {
     }
   })
 
+  it('drains queued uploads when a saved attachment preview stalls', async () => {
+    vi.useFakeTimers()
+    const url = 'https://example.test/saved.pdf'
+    const fetchPreview = vi.fn((_url: string, _options: RequestInit) => new Promise(() => {}))
+    vi.stubGlobal('fetch', fetchPreview)
+    const release = vi.fn()
+    const wrapper = createWrapper({ modelValue: [url], beginFileUpload: () => release })
+    try {
+      const dropZone = wrapper.get('input[type="file"]').element.parentElement!
+      const file = new File(['queued'], 'queued.pdf')
+      const event = new Event('drop', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'dataTransfer', { value: { files: fileList([file]) } })
+      dropZone.dispatchEvent(event)
+      expect(storeFile).not.toHaveBeenCalled()
+      expect(release).not.toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(30 * 1000)
+
+      expect(fetchPreview.mock.calls[0][1].signal?.aborted).toBe(true)
+      expect(release).toHaveBeenCalledTimes(1)
+      expect(wrapper.emitted('update:modelValue').at(-1)).toEqual([[url, 'queued_upload-id.pdf']])
+    } finally {
+      wrapper.unmount()
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+
   it('allows all extensions when restrictions are blank', async () => {
     const wrapper = createWrapper({ accept: ' , ' })
     await flushPromises()
     const file = new File(['data'], 'README')
     await wrapper.get('button[type="button"]').trigger('drop', { dataTransfer: { files: fileList([file]) } })
-    expect(storeFile).toHaveBeenCalledWith(file)
+    expect(storeFile).toHaveBeenCalledWith(file, { signal: expect.any(AbortSignal) })
     expect(wrapper.get('[role="alert"]').text()).toBe('')
   })
 

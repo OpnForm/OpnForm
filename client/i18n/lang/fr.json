@@ -41,6 +41,7 @@
             "clear": "Effacer la date"
         },
         "fileInput": {
+            "cancelUpload": "Annuler le téléversement",
             "invalidFileType": "Type de fichier incorrect. Types autorisés : {types}",
             "chooseFiles": "Cliquez pour choisir un/des fichier(s) ou déposez-le(s) ici | Cliquez pour choisir un fichier ou déposez-le ici",
             "removeFile": "Retirer {name}",

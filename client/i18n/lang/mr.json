@@ -58,6 +58,7 @@
             "create": "तयार करा"
         },
         "fileInput": {
+            "cancelUpload": "अपलोड रद्द करा",
             "removeFile": "{name} काढा",
             "fileAdded": "फाइल जोडली: {name}",
             "fileRemoved": "फाइल काढली: {name}",

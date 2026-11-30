@@ -58,6 +58,7 @@
             "create": "Crear"
         },
         "fileInput": {
+            "cancelUpload": "Cancel·la la càrrega",
             "removeFile": "Treu {name}",
             "fileAdded": "Fitxer afegit: {name}",
             "fileRemoved": "Fitxer tret: {name}",

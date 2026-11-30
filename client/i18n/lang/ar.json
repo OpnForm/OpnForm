@@ -58,6 +58,7 @@
             "create": "إضافة"
         },
         "fileInput": {
+            "cancelUpload": "إلغاء الرفع",
             "removeFile": "إزالة {name}",
             "fileAdded": "تمت إضافة الملف: {name}",
             "fileRemoved": "تمت إزالة الملف: {name}",

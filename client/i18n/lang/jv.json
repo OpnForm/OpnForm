@@ -58,6 +58,7 @@
             "create": "Gawe"
         },
         "fileInput": {
+            "cancelUpload": "Batalake unggahan",
             "removeFile": "Copot {name}",
             "fileAdded": "Berkas ditambahake: {name}",
             "fileRemoved": "Berkas dicopot: {name}",

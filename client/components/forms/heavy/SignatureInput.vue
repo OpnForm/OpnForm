@@ -16,6 +16,11 @@
         <p role="status" class="mt-2 text-center text-sm text-neutral-500">
           {{ $t('forms.fileInput.uploadingFile') }}
         </p>
+        <div class="flex justify-center pb-2">
+          <UButton ref="cancelUploadButton" type="button" color="neutral" variant="outline" size="sm" @click="cancelUpload">
+            {{ $t('forms.fileInput.cancelUpload') }}
+          </UButton>
+        </div>
       </div>
     
       <uploaded-file
@@ -28,7 +33,8 @@
     </div>
 
     <VueSignaturePad
-      v-else
+      v-if="!file"
+      v-show="!loading"
       ref="signaturePad"
       class="not-draggable"
       :class="ui.container({ class: props.ui?.slots?.container })"
@@ -72,6 +78,9 @@
       </small>
     </template>
 
+    <p role="alert" class="text-sm text-red-700 dark:text-red-300" :class="{ 'mt-2': uploadError }">
+      {{ uploadError }}
+    </p>
     <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
@@ -82,7 +91,7 @@
 import { useId } from 'vue'
 import { VueSignaturePad } from 'vue-signature-pad'
 import { inputProps, useFormInput } from '../useFormInput.js'
-import { storeFile } from '~/lib/file-uploads.js'
+import { abortableFileRequest, storeFile } from '~/lib/file-uploads.js'
 import { getNormalizedSignatureData } from '~/lib/forms/normalize-signature.js'
 import { signatureInputTheme } from '~/lib/forms/themes/signature-input.theme.js'
 
@@ -110,6 +119,8 @@ export default {
   data: () => ({
     file: null,
     loading: false,
+    uploadError: '',
+    uploadController: null,
     releaseFileUpload: null,
     unmounting: false,
   }),
@@ -138,12 +149,14 @@ export default {
 
   beforeUnmount() {
     this.unmounting = true
+    this.cancelUpload()
     this.finishFileUpload()
   },
 
   methods: {
     clear() {
       if (this.uploadLocked) return
+      this.uploadError = ''
       this.file = null
       this.$refs.signaturePad?.clearSignature()
       this.onEnd()
@@ -171,10 +184,16 @@ export default {
     uploadFileToServer(file) {
       if (this.disabled || this.uploadLocked || this.loading) return
       this.releaseFileUpload = this.beginFileUpload?.()
+      this.uploadError = ''
       this.loading = true
-      return storeFile(file)
+      const controller = new AbortController()
+      this.uploadController = controller
+      this.$nextTick(() => {
+        if (document.activeElement === document.body) this.$refs.cancelUploadButton?.$el?.focus()
+      })
+      return abortableFileRequest(controller.signal, signal => storeFile(file, { signal }))
         .then((response) => {
-          if (this.unmounting) return
+          if (this.unmounting || controller.signal.aborted) return
           this.file = {
             file: file,
             url: file.name.split('.').slice(0, -1).join('.') + '_' + response.uuid + '.' + response.extension,
@@ -182,12 +201,18 @@ export default {
           }
         })
         .catch(() => {
-          if (!this.unmounting) this.file = null
+          if (!this.unmounting && !controller.signal.aborted) {
+            this.file = null
+            this.uploadError = this.$t('forms.fileInput.uploadFailed')
+          }
         })
         .finally(() => {
           this.finishFileUpload()
           if (!this.unmounting) {
             this.$nextTick(() => {
+              // The pad can resize to zero while hidden if the viewport changes.
+              const pad = this.$refs.signaturePad
+              if (pad?.signaturePad?.canvas?.width === 0) pad.resizeCanvas()
               if (document.activeElement === document.body) {
                 const action = this.$refs.uploadSignature || this.$refs.clearSignature
                 action?.focus()
@@ -196,7 +221,11 @@ export default {
           }
         })
     },
+    cancelUpload() {
+      this.uploadController?.abort()
+    },
     finishFileUpload() {
+      this.uploadController = null
       this.loading = false
       this.releaseFileUpload?.()
       this.releaseFileUpload = null

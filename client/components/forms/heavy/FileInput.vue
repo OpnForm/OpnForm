@@ -40,6 +40,11 @@
         <p class="mt-2 text-center text-sm">
           {{ $t('forms.fileInput.uploadingFile') }}
         </p>
+        <div v-if="uploadController" class="flex justify-center pb-2">
+          <UButton ref="cancelUploadButton" type="button" color="neutral" variant="outline" size="sm" @click.stop="cancelUpload">
+            {{ $t('forms.fileInput.cancelUpload') }}
+          </UButton>
+        </div>
       </div>
       <template v-else>
         <div v-if="files.length" class="flex flex-wrap items-center justify-center gap-4 mt-3">
@@ -109,7 +114,7 @@ import { useId } from 'vue'
 import {inputProps, useFormInput} from '../useFormInput.js'
 import UploadedFile from './components/UploadedFile.vue'
 import CameraUpload from './components/CameraUpload.vue'
-import {storeFile} from "~/lib/file-uploads.js"
+import { abortableFileRequest, storeFile, withFormFileRequestTimeout } from "~/lib/file-uploads.js"
 import { formsApi } from '~/api'
 import { fileInputTheme } from '~/lib/forms/themes/file-input.theme.js'
 
@@ -142,6 +147,7 @@ export default {
   data: () => ({
     files: [],
     uploadQueue: [],
+    uploadController: null,
     releaseFileUpload: null,
     uploadDragoverEvent: false,
     loading: false,
@@ -199,7 +205,7 @@ export default {
   },
 
   beforeUnmount() {
-    this.uploadQueue = []
+    this.cancelUpload()
     this.releaseFileUpload?.()
     this.releaseFileUpload = null
   },
@@ -277,11 +283,16 @@ export default {
       this.loading = true
       this.uploadAnnouncement = this.$t('forms.fileInput.uploadingFile')
       const selectedFiles = this.multiple ? acceptedFiles : acceptedFiles.slice(0, 1)
+      const controller = new AbortController()
+      this.uploadController = controller
+      this.$nextTick(() => {
+        if (document.activeElement === document.body) this.$refs.cancelUploadButton?.$el?.focus()
+      })
 
-      return Promise.allSettled(selectedFiles.map(file => this.uploadFileToServer(file)))
+      return Promise.allSettled(selectedFiles.map(file => this.uploadFileToServer(file, controller.signal)))
         .then(results => {
           const uploadedFiles = results.filter(result => result.status === 'fulfilled').map(result => result.value)
-          if (results.some(result => result.status === 'rejected')) {
+          if (!controller.signal.aborted && results.some(result => result.status === 'rejected')) {
             this.uploadError = this.$t('forms.fileInput.uploadFailed')
           }
           if (uploadedFiles.length) {
@@ -289,8 +300,13 @@ export default {
             this.files.push(...uploadedFiles)
           }
           const uploadedFile = uploadedFiles.at(-1)
+          this.uploadController = null
           this.finishUpload(uploadedFile ? this.$t('forms.fileInput.fileAdded', { name: uploadedFile.file.name }) : '')
         })
+    },
+    cancelUpload() {
+      this.uploadQueue = []
+      this.uploadController?.abort()
     },
     openFileUpload() {
       if (this.disabled || this.uploadLocked || this.loading || !this.$refs['actual-input']) return
@@ -336,23 +352,23 @@ export default {
         this.$nextTick(() => this.$refs['choose-file']?.focus())
       }
     },
-    uploadFileToServer(file) {
-      return storeFile(file).then(response => {
+    uploadFileToServer(file, signal) {
+      return abortableFileRequest(signal, () => storeFile(file, { signal }).then(response => {
         const basename = file.name.split('.').slice(0, -1).join('.')
         const url = `${basename}_${response.uuid}.${response.extension}`
-        return this.moveToFormAssets ? formsApi.assets.upload({ type: 'files', url }) : { url }
-      }).then(({ url }) => ({ file, url, src: this.getFileSrc(file) }))
+        return this.moveToFormAssets && !signal.aborted ? formsApi.assets.upload({ type: 'files', url }, { signal }) : { url }
+      })).then(({ url }) => ({ file, url, src: this.getFileSrc(file) }))
     },
-    async getFileFromUrl(url, defaultType = 'image/jpeg') {
+    getFileFromUrl(url, defaultType = 'image/jpeg') {
       if (typeof url === 'object') {
         url = url?.file_url
       }
-      const response = await fetch(url)
-      if (!response.ok) throw new Error('Could not retrieve the file')
-      const data = await response.blob()
-      const name = url.replace(/^.*(\\|\/|:)/, '')
-      return new File([data], name, {
-        type: data.type || defaultType
+      return withFormFileRequestTimeout(async signal => {
+        const response = await fetch(url, { signal })
+        if (!response.ok) throw new Error('Could not retrieve the file')
+        const data = await response.blob()
+        const name = url.replace(/^.*(\\|\/|:)/, '')
+        return new File([data], name, { type: data.type || defaultType })
       })
     },
     getFileSrc(file) {

@@ -58,6 +58,7 @@
             "create": "సృష్టించండి"
         },
         "fileInput": {
+            "cancelUpload": "అప్‌లోడ్‌ను రద్దు చేయండి",
             "removeFile": "{name} తొలగించండి",
             "fileAdded": "ఫైల్ జోడించబడింది: {name}",
             "fileRemoved": "ఫైల్ తీసివేయబడింది: {name}",

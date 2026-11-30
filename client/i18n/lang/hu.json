@@ -58,6 +58,7 @@
             "create": "Létrehozás"
         },
         "fileInput": {
+            "cancelUpload": "Feltöltés megszakítása",
             "removeFile": "{name} eltávolítása",
             "fileAdded": "Fájl hozzáadva: {name}",
             "fileRemoved": "Fájl eltávolítva: {name}",

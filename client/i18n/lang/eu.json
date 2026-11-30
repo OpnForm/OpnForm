@@ -58,6 +58,7 @@
             "create": "Sortu"
         },
         "fileInput": {
+            "cancelUpload": "Utzi igoera bertan behera",
             "removeFile": "Kendu {name}",
             "fileAdded": "Fitxategia gehitu da: {name}",
             "fileRemoved": "Fitxategia kendu da: {name}",

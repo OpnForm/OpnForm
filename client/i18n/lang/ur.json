@@ -58,6 +58,7 @@
             "create": "بنائیں"
         },
         "fileInput": {
+            "cancelUpload": "اپ لوڈ منسوخ کریں",
             "removeFile": "{name} ہٹائیں",
             "fileAdded": "فائل شامل کی گئی: {name}",
             "fileRemoved": "فائل ہٹا دی گئی: {name}",

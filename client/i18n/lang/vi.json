@@ -58,6 +58,7 @@
             "create": "Tạo"
         },
         "fileInput": {
+            "cancelUpload": "Hủy tải lên",
             "removeFile": "Gỡ {name}",
             "fileAdded": "Đã thêm tệp: {name}",
             "fileRemoved": "Đã gỡ tệp: {name}",

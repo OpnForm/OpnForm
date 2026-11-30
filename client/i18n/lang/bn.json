@@ -58,6 +58,7 @@
             "create": "তৈরি করুন"
         },
         "fileInput": {
+            "cancelUpload": "আপলোড বাতিল করুন",
             "removeFile": "{name} সরান",
             "fileAdded": "ফাইল যোগ করা হয়েছে: {name}",
             "fileRemoved": "ফাইল সরানো হয়েছে: {name}",

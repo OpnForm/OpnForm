@@ -58,6 +58,7 @@
             "create": "ਬਣਾਓ"
         },
         "fileInput": {
+            "cancelUpload": "ਅੱਪਲੋਡ ਰੱਦ ਕਰੋ",
             "removeFile": "{name} ਹਟਾਓ",
             "fileAdded": "ਫ਼ਾਈਲ ਜੋੜੀ ਗਈ: {name}",
             "fileRemoved": "ਫ਼ਾਈਲ ਹਟਾਈ ਗਈ: {name}",
