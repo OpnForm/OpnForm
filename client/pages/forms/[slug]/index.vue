@@ -41,7 +41,7 @@
         />
         <OpenCompleteForm
           ref="openCompleteFormRef"
-          :form="form"
+          :form="displayForm"
           class="w-full grow min-h-0"
           :dark-mode="darkMode"
           :mode="FormMode.LIVE"
@@ -56,6 +56,8 @@
 <script setup>
 import OpenCompleteForm from "~/components/open/forms/OpenCompleteForm.vue"
 import { onBeforeRouteLeave } from 'vue-router'
+import { abuseReportSlug, localizeAbuseReport } from '~/lib/forms/abuse-report'
+import { getPublicLocale } from '~/lib/public-site-routes'
 import {
   disableDarkMode,
   handleDarkMode,
@@ -77,7 +79,8 @@ const crisp = useCrisp()
 const appStore = useAppStore()
 const darkMode = useDarkMode()
 const isIframe = useIsIframe()
-const slug = useRoute().params.slug
+const route = useRoute()
+const slug = route.params.slug
 const { t } = useI18n()
 const { performRedirect } = useSubdomainRedirect()
 
@@ -96,6 +99,11 @@ const {
     retry: false,
   },
 })
+
+const abuseReportLocale = computed(() => slug === abuseReportSlug ? getPublicLocale(route.query.lang) : undefined)
+const displayForm = computed(() => abuseReportLocale.value
+  ? localizeAbuseReport(form.value, abuseReportLocale.value.code)
+  : form.value)
 
 const retainedFormErrorStatus = useState(`public-form-error-status:${slug}`, () => null)
 const formErrorStatus = computed(() => {
@@ -303,7 +311,7 @@ useOpnSeoMeta({
     if (pageMeta.value.page_title) {
       return pageMeta.value.page_title
     }
-    return form.value ? form.value.title : 'Create beautiful forms'
+    return displayForm.value ? displayForm.value.title : 'Create beautiful forms'
   },
   description: () => {
     if (pageMeta.value.page_description) {
@@ -358,7 +366,7 @@ useHead({
   htmlAttrs: {
     dir: () => form.value?.layout_rtl ? 'rtl' : 'ltr',
     class: getHtmlClass.value,
-    lang: () => form.value?.language || 'en'
+    lang: () => abuseReportLocale.value?.language || displayForm.value?.language || 'en'
   },
   titleTemplate: (titleChunk) => {
     if (pageMeta.value.page_title) {

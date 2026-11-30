@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { vi } from 'vitest'
+import englishPublicCopy from '../../i18n/lang/site/en.json'
 
 vi.mock('~/middleware/auth', () => ({
   default: () => {},
@@ -40,6 +41,7 @@ globalThis.useRoute = () => ({
 })
 
 globalThis.useRouter = () => ({
+  currentRoute: ref({ path: "/forms/example" }),
   replace: vi.fn(),
   push: vi.fn(),
 })
@@ -58,4 +60,14 @@ globalThis.navigateTo = vi.fn()
 
 globalThis.useCookie = () => ({
   value: null,
+})
+
+globalThis.useLocalePath = () => (target: unknown) => target
+globalThis.useI18n = () => ({
+  loadLocaleMessages: async () => {},
+  te: () => true,
+  t: (key: string, values: Record<string, string | number> = {}) => {
+    const message = (englishPublicCopy.publicSite as Record<string, string>)[key.replace(/^publicSite\./, '')] ?? key
+    return message.replace(/\{(\w+)\}/g, (match, name) => String(values[name] ?? match))
+  },
 })

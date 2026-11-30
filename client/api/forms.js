@@ -53,7 +53,7 @@ export const formsApi = {
   },
 
   // Form import
-  import: (data) => apiService.post('/open/forms/import', data),
+  import: (data, options) => apiService.post('/open/forms/import', data, options),
 
   // AI form generation
   ai: {

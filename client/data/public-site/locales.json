@@ -1,0 +1,9 @@
+[
+  { "code": "en", "flag": "🇺🇸", "name": "English", "language": "en", "format": "en-US", "coverage": "full" },
+  { "code": "fr", "flag": "🇫🇷", "name": "Français", "language": "fr", "format": "fr-FR", "coverage": "full" },
+  { "code": "es", "flag": "🇪🇸", "name": "Español", "language": "es", "format": "es-ES", "coverage": "full" },
+  { "code": "de", "flag": "🇩🇪", "name": "Deutsch", "language": "de", "format": "de-DE", "coverage": "full" },
+  { "code": "pt", "flag": "🇧🇷", "name": "Português (Brasil)", "language": "pt-BR", "format": "pt-BR", "coverage": "full" },
+  { "code": "it", "flag": "🇮🇹", "name": "Italiano", "language": "it", "format": "it-IT", "coverage": "full" },
+  { "code": "nl", "flag": "🇳🇱", "name": "Nederlands", "language": "nl", "format": "nl-NL", "coverage": "full" }
+]

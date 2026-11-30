@@ -2,11 +2,11 @@
 
 namespace App\Service;
 
+use App\Exceptions\WorkspaceInviteException;
 use App\Models\User;
 use App\Models\UserInvite;
 use App\Models\Workspace;
 use App\Service\License\SelfHostedSeatLimitService;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 
 class WorkspaceInviteService
@@ -16,7 +16,7 @@ class WorkspaceInviteService
      *
      * @param array $data Must contain 'email' and optionally 'invite_token'
      * @return array [Workspace $workspace, string $role]
-     * @throws HttpResponseException
+     * @throws WorkspaceInviteException
      */
     public function getWorkspaceAndRole(array $data): array
     {
@@ -35,18 +35,14 @@ class WorkspaceInviteService
             ->first();
 
         if (!$userInvite) {
-            throw new HttpResponseException(
-                response()->json(['message' => 'Invite token is invalid.'], 400)
-            );
+            throw new WorkspaceInviteException(WorkspaceInviteException::INVALID);
         }
 
         // Use transaction for consistency, atomic update handles race conditions
         return DB::transaction(function () use ($userInvite) {
             // Re-check expiration inside transaction (status check handled by atomic update)
             if ($userInvite->hasExpired()) {
-                throw new HttpResponseException(
-                    response()->json(['message' => 'Invite token has expired.'], 400)
-                );
+                throw new WorkspaceInviteException(WorkspaceInviteException::EXPIRED);
             }
 
             app(SelfHostedSeatLimitService::class)->assertCanAcceptInvite($userInvite);

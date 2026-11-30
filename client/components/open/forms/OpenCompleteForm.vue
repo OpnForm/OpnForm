@@ -146,6 +146,7 @@ import VTransition from '~/components/global/transitions/VTransition.vue'
 import { useForm } from '~/composables/useForm'
 import { useAlert } from '~/composables/useAlert'
 import { useI18n } from 'vue-i18n'
+import { defaultPublicLocale, getPublicLocalePrefix } from '~/lib/public-site-routes'
 import { useIsIframe } from '~/composables/useIsIframe'
 import Loader from '~/components/global/Loader.vue'
 import { tailwindcssPaletteGenerator } from '~/lib/colors.js'
@@ -173,7 +174,7 @@ const props = defineProps({
 
 const emit = defineEmits(['submitted', 'password-entered', 'restarted'])
 
-const { t, setLocale } = useI18n()
+const { t, locale, localeCodes, loadLocaleMessages } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const nuxtApp = useNuxtApp()
@@ -386,16 +387,22 @@ useHead({
   )
 })
 
-const formLocale = computed(() => {
-  return typeof props.form?.language === 'string' && props.form.language ? props.form.language : 'en'
-})
-// Nuxt i18n loads messages asynchronously. Resolve the initial language before
-// SSR and hydration render the form, including the matching Nuxt UI locale.
-await setLocale(formLocale.value)
-watch(formLocale, (language) => setLocale(language))
+const formLocale = computed(() => localeCodes.value.includes(props.form?.language) ? props.form.language : defaultPublicLocale)
+let activeForm = true
+
+async function applyFormLocale(language) {
+  // Preview and respondent locales come from the form. Nuxt's setLocale
+  // also navigates, so load the messages and update the composer directly.
+  await loadLocaleMessages(language)
+  if (activeForm && formLocale.value === language) locale.value = language
+}
+
+await applyFormLocale(formLocale.value)
+watch(formLocale, applyFormLocale)
 
 onBeforeUnmount(() => {
-  setLocale('en')
+  activeForm = false
+  locale.value = getPublicLocalePrefix(router.currentRoute.value.path) ?? defaultPublicLocale
   // Clear caches for this form to prevent memory leaks
   clearFormatterCache(props.form?.slug)
   clearLoadedMentionCache()

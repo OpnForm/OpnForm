@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import runtimeConfig from "./runtimeConfig"
 import sitemap from "./sitemap"
+import { configurePublicSiteRoutes, defaultPublicLocale, getPublicLocale } from "./lib/public-site-routes.js"
 import { sentryVitePlugin } from "@sentry/vite-plugin"
 import { SENTRY_APPLICATION_KEY } from "./lib/telemetry/third-party-errors"
 
@@ -34,6 +35,7 @@ export default defineNuxtConfig({
   postcss: { plugins: { '@tailwindcss/postcss': {} } },
 
   hooks: {
+      'pages:extend': configurePublicSiteRoutes,
       'vite:extendConfig': (config, { isClient }) => {
           if (!isClient) return
           // The Nuxt Sentry module only installs its build plugin when source maps are enabled.
@@ -52,6 +54,15 @@ export default defineNuxtConfig({
               ...config.build.rolldownOptions.output,
               codeSplitting: {
                   groups: [{
+                      name: 'i18n-runtime',
+                      test: /node_modules\/(?:@nuxtjs\/i18n\/dist\/runtime\/|vue-i18n\/|@intlify\/)/,
+                      includeDependenciesRecursively: false,
+                  }, {
+                      name: 'nuxt-app-runtime',
+                      // These Nuxt utilities are loaded by the app entry on every page.
+                      test: /node_modules\/nuxt\/dist\/app\/(?:composables\/(?:ready|server-prefetch|state|url)|compat\/idle-callback|diagnostics\/state)\.js$/,
+                      includeDependenciesRecursively: false,
+                  }, {
                       name: 'shared-runtime',
                       // Consolidate common library code without pulling in optional app modules.
                       test: /node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|@vueuse\/|@unhead\/|unhead\/|@tanstack\/|reka-ui\/|defu\/|destr\/|ufo\/|ofetch\/|h3\/|unctx\/|hookable\/|klona\/|tailwind-variants\/|tailwind-merge\/)/,
@@ -131,13 +142,20 @@ export default defineNuxtConfig({
         { code: 'ur', name: 'Urdu', iso: 'ur-PK', file: 'ur.json' },
         { code: 'vi', name: 'Vietnamese', iso: 'vi-VN', file: 'vi.json' },
         { code: 'zh', name: 'Chinese', iso: 'zh-CN', file: 'zh.json' },
-      ],
-      defaultLocale: 'en',
+      ].map((locale) => {
+        const site = getPublicLocale(locale.code)
+        return site ? {
+          code: locale.code,
+          name: locale.name,
+          iso: locale.iso,
+          language: site.language,
+          files: [locale.file, `site/${locale.code}.json`],
+        } : locale
+      }),
+      defaultLocale: defaultPublicLocale,
       langDir: 'lang/',
-      strategy: 'no_prefix',
-      detectBrowserLanguage: {
-          cookieSecure: true
-      }
+      strategy: 'prefix_except_default',
+      detectBrowserLanguage: false,
   },
 
   experimental: {

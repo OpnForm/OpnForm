@@ -7,23 +7,25 @@ afterEach(() => {
 })
 
 describe('sitemap API source', () => {
-  it.each([
-    ['https://api.opnform.com', 'https://api.opnform.com/sitemap-urls'],
-    ['https://api.opnform.com/', 'https://api.opnform.com/sitemap-urls'],
-    ['https://forms.example.com/api', 'https://forms.example.com/api/sitemap-urls'],
-    ['https://forms.example.com/api/', 'https://forms.example.com/api/sitemap-urls'],
-    ['/api', '/api/sitemap-urls'],
-    ['/api/', '/api/sitemap-urls'],
-    ['', '/sitemap-urls'],
-    [undefined, '/sitemap-urls'],
-  ])('resolves the template source with API base %s', (base, expected) => {
-    vi.stubEnv('NUXT_PUBLIC_API_BASE', base)
-    vi.resetModules()
+  it.each(['https://api.opnform.com', 'https://forms.example.com/api/', '/api', '', undefined])(
+    'fetches the cached template inventory from runtime API base %s',
+    async (base) => {
+      const urls = [{ loc: '/templates/contact' }]
+      const fetch = vi.fn().mockResolvedValue(urls)
+      vi.stubGlobal('$fetch', fetch)
+      vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBase: base } }))
+      vi.stubGlobal('defineCachedFunction', handler => handler)
+      vi.stubGlobal('defineEventHandler', handler => handler)
 
-    return import('../../sitemap.js').then(({ default: sitemap }) => {
-      expect(sitemap.sources).toEqual([expected])
-    })
-  })
+      const { default: source } = await import('../../server/api/sitemap-template-urls.get.js')
+      const { default: sitemap } = await import('../../sitemap.js')
+
+      expect(await source()).toBe(urls)
+      expect(fetch).toHaveBeenCalledWith('/sitemap-urls', { baseURL: base, timeout: 5000 })
+      expect(sitemap.sources).toEqual(['/api/sitemap-template-urls'])
+      expect(sitemap.cacheMaxAgeSeconds).toBe(false)
+    },
+  )
 })
 
 describe('self-hosted sitemap', () => {
@@ -63,7 +65,7 @@ describe('self-hosted sitemap', () => {
 describe('runtime sitemap policy for published images', () => {
   async function prepare(flags: unknown) {
     vi.stubGlobal('defineNitroPlugin', (plugin: unknown) => plugin)
-    const fetch = vi.fn().mockResolvedValue(flags)
+    const fetch = vi.fn(() => Promise.resolve(flags))
     vi.stubGlobal('$fetch', fetch)
     const hook = vi.fn()
     const { default: register } = await import('../../server/plugins/self-hosted-sitemap.js')
@@ -82,20 +84,61 @@ describe('runtime sitemap policy for published images', () => {
     expect(fetch).toHaveBeenCalledWith('/api/feature-flags', { retry: 0 })
   })
 
-  it('keeps marketing URLs for a cloud deployment', async () => {
+  it('keeps the original URLs and adds localized versions only for available pages', async () => {
     const { resolve } = await prepare({ self_hosted: false })
     const urls = paths.map(loc => ({ loc }))
     const context = { urls }
     await resolve(context)
-    expect(context.urls).toBe(urls)
+    expect(context.urls.map(({ loc }) => loc)).toEqual([
+      ...paths,
+      ...paths.slice(0, 7).filter(path => path !== '/privacy-policy').flatMap(path => ['fr', 'es', 'de', 'pt', 'it', 'nl'].map(locale => `/${locale}${path === '/' ? '' : path}`)),
+    ])
   })
 
   it('preserves the build-time fallback if the flags endpoint is unavailable', async () => {
+    vi.stubEnv('SELF_HOSTED', 'false')
     const { resolve, fetch } = await prepare(null)
+    try {
+      fetch.mockRejectedValue(new Error('API unavailable'))
+      const context = { urls: [{ loc: '/pricing' }, { loc: '/templates' }] }
+      await resolve(context)
+      expect(context.urls.map(({ loc }) => loc)).toEqual(['/pricing', '/templates', '/fr/pricing', '/es/pricing', '/de/pricing', '/pt/pricing', '/it/pricing', '/nl/pricing'])
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('keeps only the English URLs for legal documents', async () => {
+    const { resolve, fetch } = await prepare({ self_hosted: false })
+    const context = { urls: [{ loc: '/privacy-policy' }, { loc: '/terms-conditions' }] }
+    await resolve(context)
+    expect(context.urls.map(({ loc }) => loc)).toEqual(['/privacy-policy', '/terms-conditions'])
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves the original URLs if the installation mode is unknown', async () => {
+    vi.stubEnv('SELF_HOSTED', undefined)
+    vi.stubEnv('NUXT_PUBLIC_SELF_HOSTED', undefined)
+    vi.stubEnv('NUXT_PUBLIC_APP_URL', undefined)
+    try {
+      const { resolve, fetch } = await prepare(null)
+      fetch.mockRejectedValue(new Error('API unavailable'))
+      const urls = [{ loc: '/pricing' }, { loc: '/templates' }]
+      const context = { urls }
+      await resolve(context)
+      expect(context.urls).toBe(urls)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('keeps filtering when a previously identified self-hosted API is unavailable', async () => {
+    const { resolve, fetch } = await prepare({ self_hosted: true })
+    const urls = [{ loc: '/pricing' }, { loc: '/templates' }]
+    await resolve({ urls })
     fetch.mockRejectedValue(new Error('API unavailable'))
-    const urls = [{ loc: '/templates' }]
     const context = { urls }
     await resolve(context)
-    expect(context.urls).toBe(urls)
+    expect(context.urls).toEqual([{ loc: '/templates' }])
   })
 })

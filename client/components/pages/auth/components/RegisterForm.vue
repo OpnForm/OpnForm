@@ -7,35 +7,35 @@
     <!-- Name -->
     <text-input
       name="name"
-      label="Name"
-      placeholder="Your name"
+      :label="publicCopy('name')"
+      :placeholder="publicCopy('yourName')"
       required
     />
 
     <!-- Email -->
     <text-input
       name="email"
-      label="Email"
+      :label="publicCopy('email')"
       required
       :disabled="disableEmail"
-      placeholder="Your email address"
+      :placeholder="publicCopy('yourEmailAddress')"
     />
 
     <select-input
       v-if="!disableEmail && !isSetup"
       name="hear_about_us"
       :options="hearAboutUsOptions"
-      placeholder="Select option"
-      label="How did you hear about us?"
+      :placeholder="publicCopy('selectOption')"
+      :label="publicCopy('howDidYouHearAboutUs')"
       required
     />
 
     <!-- Password -->
     <text-input
       native-type="password"
-      placeholder="Enter password"
+      :placeholder="publicCopy('enterPassword')"
       name="password"
-      label="Password"
+      :label="publicCopy('password')"
       required
       @focus="isPasswordFocused = true"
       @blur="isPasswordFocused = false"
@@ -49,9 +49,9 @@
     <text-input
       native-type="password"
       required
-      placeholder="Enter confirm password"
+      :placeholder="publicCopy('enterConfirmPassword')"
       name="password_confirmation"
-      label="Confirm Password"
+      :label="publicCopy('confirmPassword')"
     />
 
     <!-- Captcha -->
@@ -63,7 +63,7 @@
         ref="captcha"
         provider="recaptcha"
         :form="form"
-        language="en"
+        :language="publicLanguage"
       />
     </div>
 
@@ -75,23 +75,23 @@
     >
       <template #label>
         <label for="agree_terms">
-          I agree with the
+          {{ publicCopy('iAgreeWithThe') }}
           <NuxtLink
-            :to="{ name: 'terms-conditions' }"
+            :to="publicPath({ name: 'terms-conditions' })"
             target="_blank"
             class="underline"
           >
-            Terms and conditions
+            {{ publicCopy('termsAndConditions') }}
           </NuxtLink>
-          and
+          {{ publicCopy('and') }}
           <NuxtLink
-            :to="{ name: 'privacy-policy' }"
+            :to="publicPath({ name: 'privacy-policy' })"
             target="_blank"
             class="underline"
           >
-            Privacy policy
+            {{ publicCopy('privacyPolicy7ceacd') }}
           </NuxtLink>
-          of the website and I accept them.
+          {{ publicCopy('ofTheWebsiteAndIAcceptThem') }}
         </label>
       </template>
     </checkbox-input>
@@ -103,12 +103,12 @@
       size="lg"
       :loading="form.busy"
       type="submit"
-      label="Create account"
+      :label="publicCopy('createAccount')"
     />
 
     <template v-if="useFeatureFlag('services.google.auth') && !useFeatureFlag('self_hosted') && !isSetup">
       <p class="text-neutral-500 text-sm text-center my-2">
-        OR
+        {{ publicCopy('or') }}
       </p>
       <UButton
         color="neutral"
@@ -119,24 +119,24 @@
         :loading="false"
         @click.prevent="signInwithGoogle"
         icon="devicon:google"
-        label="Sign in with Google"
+        :label="publicCopy('signInWithGoogle')"
       />
     </template>
 
     <p v-if="!isSetup" class="text-neutral-500 mt-2 text-sm text-center">
-      Already have an account?
+      {{ publicCopy('alreadyHaveAnAccount') }}
       <a
         v-if="isQuick"
         href="#"
         class="font-medium ml-1"
         @click.prevent="$emit('openLogin')"
-      >Log In</a>
+      >{{ publicCopy('logIn') }}</a>
       <NuxtLink
         v-else
-        :to="{ name: 'login' }"
+        :to="publicPath({ name: 'login' })"
         class="font-semibold ml-1"
       >
-        Log In
+        {{ publicCopy('logIn') }}
       </NuxtLink>
     </p>
   </VForm>
@@ -150,6 +150,8 @@
 <script setup>
 import GoogleOneTap from "~/components/vendor/GoogleOneTap.vue"
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
+
+const { publicCopy, publicLanguage, publicPath, publicRequestOptions } = usePublicSite()
 
 // Props
 const props = defineProps({
@@ -170,13 +172,17 @@ const emit = defineEmits(['openLogin', 'registered'])
 
 // Composables
 const { $utm } = useNuxtApp()
-const oAuth = useOAuth()
+const oAuth = useOAuth({ publicCopy, publicRequestOptions })
 const runtimeConfig = useRuntimeConfig()
 const { register: registerMutationFactory } = useAuth()
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 const route = useRoute()
 
-const registerMutation = registerMutationFactory()
+const registerMutation = registerMutationFactory({
+  publicCopy,
+  requestOptions: publicRequestOptions,
+})
 
 // Reactive data
 const form = useForm({
@@ -209,17 +215,17 @@ const hearAboutUsOptions = computed(() => {
     {name: "Reddit", value: "reddit"},
     {name: "Github", value: "github"},
     {
-      name: "Search Engine (Google, DuckDuckGo...)",
+      name: publicCopy('referralSearchEngine'),
       value: "search_engine",
     },
-    {name: "AI assistant (ChatGPT, Claude, Gemini...)", value: "ai_assistant"},
-    {name: "Friend or Colleague", value: "friend_colleague"},
-    {name: "Blog/Article", value: "blog_article"},
+    {name: publicCopy('referralAiAssistant'), value: "ai_assistant"},
+    {name: publicCopy('referralFriendOrColleague'), value: "friend_colleague"},
+    {name: publicCopy('referralArticle'), value: "blog_article"},
   ]
     .map((value) => ({value, sort: Math.random()}))
     .sort((a, b) => a.sort - b.sort)
     .map(({value}) => value)
-  options.push({name: "Other", value: "other"})
+  options.push({name: publicCopy('referralOther'), value: "other"})
   return options
 })
 
@@ -272,14 +278,14 @@ const register = () => {
       emit('registered')
     } else {
     useAlert().success({
-      title: "Welcome to OpnForm 👋",
-      ...!props.isQuick ? {description: "Time to create your first form!"} : {}
+      title: publicCopy('welcomeToOpnform'),
+      ...!props.isQuick ? {description: publicCopy('timeToCreateYourFirstForm')} : {}
     })
     redirect()
     }
   }).catch((err) => {
     console.error(err)
-    useAlert().error(err.response?._data?.message ?? "Something went wrong. Please try again.")
+    useAlert().error(err.response?._data?.message ?? publicCopy('publicUnexpectedError'))
   }).finally(() => {
     // Reset captcha after submission
     if (import.meta.client && reCaptchaSiteKey.value) {
@@ -294,17 +300,15 @@ const redirect = () => {
     const afterLoginMessage = useWindowMessage(WindowMessageTypes.AFTER_LOGIN)
     afterLoginMessage.send(window)
   } else {
-    const intendedUrlCookie = useCookie("intended_url")
-
-    if (intendedUrlCookie.value) {
-      router.push(intendedUrlCookie.value)
-      intendedUrlCookie.value = null
+    const intendedUrl = consumeIntendedUrl()
+    if (intendedUrl) {
+      router.push(intendedUrl)
       return
     }
 
     // If is invite just redirect to home
     if (form.invite_token) {
-      useAlert().success("You have successfully accepted the invite and joined this workspace.")
+      useAlert().success(publicCopy('youHaveSuccessfullyAcceptedTheInviteAnd'))
       router.push({name: "home"})
     } else {
       router.push({name: "forms-create"})
@@ -316,7 +320,7 @@ const showOAuthError = (error) => {
   if (error.response?.status === 422 && error.response?.data?.message) {
     useAlert().error(error.response.data.message)
   } else {
-    useAlert().error("Sign-in failed. Please try again.")
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
   }
 }
 

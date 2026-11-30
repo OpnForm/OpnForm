@@ -8,12 +8,12 @@
         <h3
           class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
         >
-          Share your form anywhere.
+          {{ publicCopy('shareYourFormAnywhere') }}
         </h3>
         <p
           class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
         >
-          Choose the distribution method that fits your workflow.
+          {{ publicCopy('chooseTheDistributionMethodThatFitsYour') }}
         </p>
       </div>
 
@@ -59,11 +59,10 @@
                 "
               >
                 <img
+                  loading="lazy"
                   :src="card.imageSrc"
                   :alt="card.title"
-                  class="w-full translate-y-4"
-                  loading="lazy"
-                />
+                  class="w-full translate-y-4" />
               </div>
             </div>
           </div>
@@ -73,17 +72,17 @@
       <div
         class="mt-12 sm:mt-16 text-center text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
       >
-        Your forms are accessible wherever your audience is.
+        {{ publicCopy('yourFormsAreAccessibleWhereverYourAudience') }}
       </div>
       <div class="mt-6 text-center">
         <div class="flex items-center justify-center">
           <UButton
             size="lg"
-            :to="{
+            :to="publicPath({
               name: authenticated ? 'forms-create' : 'forms-create-guest',
-            }"
+            })"
             trailing-icon="i-heroicons-arrow-up-right-20-solid"
-            label="Get started. It's FREE!"
+            :label="publicCopy('getStartedItSFree')"
             class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
         </div>
@@ -111,29 +110,27 @@
               <h3
                 class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%] xl:w-138"
               >
-                Open-source. Secure. Yours to host anywhere.
+                {{ publicCopy('openSourceSecureYoursToHostAnywhere') }}
               </h3>
               <p
                 class="my-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
               >
-                OpnForm is fully open-source and built for privacy-first
-                organizations.
+                {{ publicCopy('opnformIsFullyOpenSourceAndBuilt') }}
               </p>
               <p
                 class="text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
               >
-                Use our EU-based cloud or deploy on-premise to keep full control
-                of your data.
+                {{ publicCopy('useOurEuBasedCloudOrDeploy') }}
               </p>
 
               <UButton
-                :to="{
+                :to="publicPath({
                   name: authenticated ? 'forms-create' : 'forms-create-guest',
-                }"
+                })"
                 size="lg"
                 class="my-4 lg:my-10 pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                label="Create a Form"
+                :label="publicCopy('createAFormdbbbd7')"
               />
 
               <div class="flex flex-wrap gap-4 sm:gap-8 text-blue-600">
@@ -143,7 +140,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View GitHub
+                  {{ publicCopy('viewGithub') }}
                   <UIcon
                     name="i-heroicons-arrow-up-right-20-solid"
                     class="h-5 w-5"
@@ -155,7 +152,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Self-host OpnForm
+                  {{ publicCopy('selfHostOpnform') }}
                   <UIcon
                     name="i-heroicons-arrow-up-right-20-solid"
                     class="h-5 w-5"
@@ -168,7 +165,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open-source Benefits
+                  {{ publicCopy('openSourceBenefits') }}
                   <UIcon
                     name="i-heroicons-arrow-up-right-20-solid"
                     class="h-5 w-5"
@@ -207,15 +204,14 @@
         <h3
           class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
         >
-          Flexible for individuals —
+          {{ publicCopy('flexibleForIndividuals') }}
           <br />
-          reliable for teams.
+          {{ publicCopy('reliableForTeams') }}
         </h3>
         <p
           class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
         >
-          Manage forms at scale with powerful collaboration and compliance
-          features.
+          {{ publicCopy('manageFormsAtScaleWithPowerfulCollaboration') }}
         </p>
       </div>
 
@@ -238,11 +234,10 @@
             </p>
             <div class="mt-4 -mx-8 -mb-8">
               <img
+                loading="lazy"
                 :src="block.image"
                 :alt="block.title"
-                class="w-full max-w-[500px] mx-auto rounded-t-xl object-cover"
-                loading="lazy"
-              />
+                class="w-full max-w-[500px] mx-auto rounded-t-xl object-cover" />
             </div>
             <div
               class="absolute bottom-0 left-0 right-0 min-h-1/5 bg-linear-to-b from-transparent to-[#F8FAFC]"
@@ -265,11 +260,10 @@
               class="flex lg:block justify-end items-end mt-6 -mr-8 lg:-ml-2 -mb-12"
             >
               <img
+                loading="lazy"
                 :src="block.image"
                 :alt="block.title"
-                class="w-full max-w-78.5 rounded-t-xl object-cover"
-                loading="lazy"
-              />
+                class="w-full max-w-78.5 rounded-t-xl object-cover" />
             </div>
             <div
               class="absolute bottom-0 left-0 right-0 min-h-1/5 bg-linear-to-b from-transparent to-[#F8FAFC]"
@@ -284,14 +278,14 @@
         >
           <UButton
             size="lg"
-            :to="{ name: 'enterprise' }"
+            :to="publicPath({ name: 'enterprise' })"
             trailing-icon="i-heroicons-arrow-up-right-20-solid"
-            label="Learn about Enterprise"
+            :label="publicCopy('learnAboutEnterprise')"
             class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
           <UButton
-            :to="{ name: 'pricing' }"
-            label="View Pricing"
+            :to="publicPath({ name: 'pricing' })"
+            :label="publicCopy('viewPricing')"
             variant="outline"
             color="neutral"
             size="lg"
@@ -306,41 +300,43 @@
 <script setup>
 import opnformConfig from "~/opnform.config.js"
 
+const { publicCopy, publicPath } = usePublicSite()
+
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 
 const shareCards = [
   {
     key: "link",
     size: "large",
-    title: "Share with a simple link",
+    title: publicCopy('shareWithASimpleLink'),
     icon: "i-heroicons-link",
     imageSrc: "/img/pages/welcome/share-1.png",
   },
   {
     key: "embed",
     size: "small",
-    title: "Embed on your website or app",
+    title: publicCopy('embedOnYourWebsiteOrApp'),
     icon: "i-heroicons-code-bracket-square",
     imageSrc: "/img/pages/welcome/share-2.png",
   },
   {
     key: "notion",
     size: "small",
-    title: "Add forms directly into Notion",
+    title: publicCopy('addFormsDirectlyIntoNotion'),
     icon: "i-simple-icons-notion",
     imageSrc: "/img/pages/welcome/share-3.png",
   },
   {
     key: "domain",
     size: "small",
-    title: "Use your own custom domain",
+    title: publicCopy('useYourOwnCustomDomain'),
     icon: "i-heroicons-globe-alt",
     imageSrc: "/img/pages/welcome/share-4.png",
   },
   {
     key: "qr",
     size: "small",
-    title: "Generate QR codes for offline collection",
+    title: publicCopy('generateQrCodesForOfflineCollection'),
     icon: "i-heroicons-qr-code",
     imageSrc: "/img/pages/welcome/share-5.png",
   },
@@ -348,49 +344,49 @@ const shareCards = [
 
 const securityPills = [
   {
-    label: "100% open-source & auditable",
+    label: publicCopy('100OpenSourceAuditable'),
     icon: "i-heroicons-code-bracket-square",
     iconWrapClass: "bg-blue-50",
     iconClass: "text-blue-600",
   },
   {
-    label: "EU hosting & GDPR-friendly architecture",
+    label: publicCopy('euHostingGdprFriendlyArchitecture'),
     icon: "i-heroicons-globe-europe-africa",
     iconWrapClass: "bg-red-50",
     iconClass: "text-red-600",
   },
   {
-    label: "Self-hosting / on-premise deployments",
+    label: publicCopy('selfHostingOnPremiseDeployments'),
     icon: "i-heroicons-server-stack",
     iconWrapClass: "bg-pink-50",
     iconClass: "text-pink-600",
   },
   {
-    label: "SSO & SAML support",
+    label: publicCopy('ssoSamlSupport'),
     icon: "i-heroicons-lock-closed",
     iconWrapClass: "bg-violet-50",
     iconClass: "text-violet-700",
   },
   {
-    label: "Form & submission audit logs",
+    label: publicCopy('formSubmissionAuditLogs'),
     icon: "i-heroicons-clipboard-document-check",
     iconWrapClass: "bg-sky-50",
     iconClass: "text-sky-600",
   },
   {
-    label: "SOC2 compliance underway",
+    label: publicCopy('soc2ComplianceUnderway'),
     icon: "i-heroicons-shield-check",
     iconWrapClass: "bg-orange-50",
     iconClass: "text-orange-600",
   },
   {
-    label: "Two-factor authentication (2FA) support",
+    label: publicCopy('twoFactorAuthentication2faSupport'),
     icon: "i-heroicons-key",
     iconWrapClass: "bg-fuchsia-50",
     iconClass: "text-fuchsia-600",
   },
   {
-    label: "End-to-end data encryption",
+    label: publicCopy('endToEndDataEncryption'),
     icon: "i-heroicons-lock-closed",
     iconWrapClass: "bg-emerald-50",
     iconClass: "text-emerald-700",
@@ -399,30 +395,30 @@ const securityPills = [
 
 const teamFeatureBlocks = [
   {
-    title: "Collaboration & Management",
+    title: publicCopy('collaborationManagement'),
     description:
-      "Coordinate work across teams with shared workspaces, clear roles, and full audit visibility.",
+      publicCopy('coordinateWorkAcrossTeamsWithSharedWorkspaces'),
     image: "/img/pages/welcome/team-1.png",
   },
   {
-    title: "Security & Compliance",
+    title: publicCopy('securityCompliance'),
     description:
-      "Stay aligned with internal requirements through SSO access, domain control, and elevated support.",
+      publicCopy('stayAlignedWithInternalRequirementsThroughSso'),
     image: "/img/pages/welcome/team-2.png",
   },
   {
-    title: "Branding Control",
-    description: "Fully brand your forms or white-label them for clients.",
+    title: publicCopy('brandingControl'),
+    description: publicCopy('fullyBrandYourFormsOrWhiteLabel'),
     image: "/img/pages/welcome/team-3.png",
   },
   {
-    title: "Audit History",
-    description: "Full visibility into form and submission activity.",
+    title: publicCopy('auditHistory'),
+    description: publicCopy('fullVisibilityIntoFormAndSubmissionActivity'),
     image: "/img/pages/welcome/team-4.png",
   },
   {
-    title: "Priority Support",
-    description: "Get help fast with dedicated enterprise support.",
+    title: publicCopy('prioritySupportba435c'),
+    description: publicCopy('getHelpFastWithDedicatedEnterpriseSupport'),
     image: "/img/pages/welcome/team-5.png",
   },
 ]

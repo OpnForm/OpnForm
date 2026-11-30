@@ -68,13 +68,14 @@ describe('AI form creation access', () => {
     await generate.trigger('click')
     await flushPromises()
     expect(post).toHaveBeenCalledWith('/forms/ai/generate', {
+      headers: { 'Accept-Language': 'en' },
       body: { generation_params: { presentation_style: style } },
     })
 
     await vi.advanceTimersByTimeAsync(4000)
     await flushPromises()
     expect(get).toHaveBeenCalledWith('/forms/ai/42', {
-      headers: { 'X-AI-Completion-Token': 'private-completion-token' },
+      headers: { 'Accept-Language': 'en', 'X-AI-Completion-Token': 'private-completion-token' },
     })
     expect(wrapper.emitted('form-generated')).toBeUndefined()
 

@@ -16,7 +16,7 @@
             <div class="mx-auto max-w-3xl text-center">
               <div class="mt-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-blue-700 shadow-sm">
                 <span class="h-2 w-2 rounded-full bg-emerald-500" />
-                Upgrade options
+                {{ publicCopy('upgradeOptions') }}
               </div>
               <h1 class="mt-5 text-3xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
                 {{ modalTitle }}
@@ -63,19 +63,19 @@
                           v-if="planOption.isRequired"
                           class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700"
                         >
-                          Best fit
+                          {{ publicCopy('upgradeBestFit') }}
                         </span>
                         <span
                           v-else-if="planOption.meetsRequirement"
                           class="whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700"
                         >
-                          Also unlocks this
+                          {{ publicCopy('upgradeAlsoAvailable') }}
                         </span>
                         <span
                           v-else
                           class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500"
                         >
-                          Missing this feature
+                          {{ publicCopy('upgradeUnavailable') }}
                         </span>
                       </div>
                     </div>
@@ -84,13 +84,13 @@
                       class="flex w-28 shrink-0 flex-col items-end bg-transparent px-1 py-1 text-right sm:w-30"
                     >
                       <div class="text-[1.9rem] font-semibold leading-none tracking-tight text-slate-950">
-                        ${{ planOption.price }}
+                        {{ publicCopy('upgradeDollarPrice', { amount: planOption.price }) }}
                       </div>
                       <div class="mt-2 text-[11px] font-medium leading-4 text-slate-500">
-                        per month
+                        {{ publicCopy('upgradePerMonth') }}
                       </div>
                       <div class="mt-0.5 text-[11px] leading-4 text-slate-400">
-                        {{ isYearly ? 'billed yearly' : 'billed monthly' }}
+                        {{ publicCopy(isYearly ? 'upgradeBilledYearly' : 'upgradeBilledMonthly') }}
                       </div>
                     </div>
                   </div>
@@ -113,13 +113,13 @@
                   </ul>
 
                   <div v-if="!isSelfHosted" class="mt-auto pt-6 text-sm leading-6 text-slate-500">
-                    And more on the
+                    {{ publicCopy('upgradeMoreOn') }}
                     <ULink
-                      to="/pricing"
+                      :to="publicPath({ name: 'pricing' })"
                       target="_blank"
                       class="font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-950 hover:decoration-slate-500"
                     >
-                      full pricing page
+                      {{ publicCopy('upgradePricingPage') }}
                     </ULink>
                   </div>
 
@@ -152,7 +152,7 @@
                       target="_blank"
                       class="h-12 rounded-2xl font-semibold"
                     >
-                      Manage plan
+                      {{ publicCopy('upgradeManagePlan') }}
                     </UButton>
                   </div>
                 </div>
@@ -165,12 +165,12 @@
             >
               <UButton
                 class="font-semibold"
-                :to="{ name: 'pricing' }"
+                :to="publicPath({ name: 'pricing' })"
                 target="_blank"
                 trailing-icon="heroicons:arrow-small-right"
                 variant="link"
                 color="neutral"
-                label="See the full plan comparison"
+                :label="publicCopy('upgradeSeeComparison')"
               />
             </div>
 
@@ -182,10 +182,10 @@
                   </div>
                   <div>
                     <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      What you unlock
+                      {{ publicCopy('upgradeBenefits') }}
                     </p>
                     <h3 class="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
-                      {{ selectedPlanName }} highlights
+                      {{ publicCopy('upgradePlanHighlights', { plan: selectedPlanName }) }}
                     </h3>
                   </div>
                 </div>
@@ -220,6 +220,8 @@
 import TrackClick from '~/components/global/TrackClick.vue'
 
 import { computed } from 'vue'
+
+const { publicPath, publicCopy } = usePublicSite()
 
 const PLAN_VISUALS = {
   pro: {
@@ -256,66 +258,66 @@ const PLAN_VISUALS = {
   },
 }
 
-const PLAN_DETAILS = {
+const planDetails = computed(() => ({
   pro: {
-    subtitle: 'Branding control, custom domains, SEO, analytics, notifications, and core premium form tools.',
+    subtitle: publicCopy('upgradeProSubtitle'),
     highlights: [
-      'Remove OpnForm branding',
-      'Use one custom domain',
-      'Customize SEO, link previews, and favicon',
-      'Unlock analytics, summaries, and premium integrations',
+      publicCopy('upgradeRemoveBrand'),
+      publicCopy('upgradeCustomDomain'),
+      publicCopy('upgradeSearchSettings'),
+      publicCopy('upgradeProTools'),
     ],
-    summaryLine: 'Best when you need premium publishing and conversion features.',
+    summaryLine: publicCopy('upgradeProSummary'),
     features: [
-      { icon: 'mdi:star-outline', title: 'Remove OpnForm branding', description: 'Publish forms without the OpnForm watermark and make the experience feel truly yours.' },
-      { icon: 'heroicons:globe-alt', title: 'Custom domain & SEO', description: 'Publish on one custom domain with your own page title, description, link preview image, and favicon.' },
-      { icon: 'heroicons:bell', title: 'Pro integrations', description: 'Send alerts to Slack, Discord, Telegram, and unlock the rest of the Pro workflow tools.' },
+      { icon: 'mdi:star-outline', title: publicCopy('upgradeRemoveBrand'), description: publicCopy('upgradeRemoveBrandDetails') },
+      { icon: 'heroicons:globe-alt', title: publicCopy('upgradeSeoTitle'), description: publicCopy('upgradeSeoDetails') },
+      { icon: 'heroicons:bell', title: publicCopy('upgradeProIntegrations'), description: publicCopy('upgradeProIntegrationsDetails') },
     ],
   },
   business: {
-    subtitle: 'Collaboration, advanced branding, and operational controls for a real team.',
+    subtitle: publicCopy('upgradeBusinessSubtitle'),
     highlights: [
-      'Multiple users, multiple workspaces',
-      'Advanced branding with custom CSS and fonts',
-      'Business-only partial submissions and operational controls',
+      publicCopy('upgradeMultipleUsersWorkspaces'),
+      publicCopy('upgradeCustomCss'),
+      publicCopy('upgradePartialSubmissions'),
     ],
-    summaryLine: 'Best when multiple teammates need to operate forms together.',
+    summaryLine: publicCopy('upgradeBusinessSummary'),
     features: [
-      { icon: 'heroicons:users', title: 'Roles for your team', description: 'Invite teammates with the right level of access instead of giving everyone the same permissions.' },
-      { icon: 'heroicons:paint-brush', title: 'Advanced branding', description: 'Use custom CSS, fonts, and richer styling controls to match your product or campaign.' },
-      { icon: 'heroicons:clipboard-document-check', title: 'Operational submission flows', description: 'Unlock partial submissions and team-oriented controls for more complex forms.' },
+      { icon: 'heroicons:users', title: publicCopy('upgradeRoles'), description: publicCopy('upgradeRolesDetails') },
+      { icon: 'heroicons:paint-brush', title: publicCopy('upgradeBranding'), description: publicCopy('upgradeBrandingDetails') },
+      { icon: 'heroicons:clipboard-document-check', title: publicCopy('upgradeComplexForms'), description: publicCopy('upgradeComplexFormsDetails') },
     ],
   },
   enterprise: {
-    subtitle: 'Security, compliance, and identity controls for teams that need centralized governance.',
+    subtitle: publicCopy('upgradeGovernance'),
     highlights: [
-      'SSO and enterprise identity controls',
-      'Audit logs and compliance-oriented visibility',
-      'Infrastructure and storage flexibility',
+      publicCopy('upgradeIdentity'),
+      publicCopy('upgradeAuditVisibility'),
+      publicCopy('upgradeInfrastructure'),
     ],
-    summaryLine: 'Best when security, compliance, and centralized access control are non-negotiable.',
+    summaryLine: publicCopy('upgradeEnterpriseSummary'),
     features: [
-      { icon: 'heroicons:shield-check', title: 'Enterprise SSO', description: 'Connect SAML or LDAP so access is controlled from your identity provider.' },
-      { icon: 'heroicons:document-text', title: 'Audit logs & compliance', description: 'Track important activity and support teams that need stronger internal controls.' },
-      { icon: 'heroicons:server-stack', title: 'External storage', description: 'Route storage to your own infrastructure when you need tighter operational ownership.' },
+      { icon: 'heroicons:shield-check', title: publicCopy('upgradeEnterpriseSso'), description: publicCopy('upgradeEnterpriseSsoDetails') },
+      { icon: 'heroicons:document-text', title: publicCopy('upgradeAudit'), description: publicCopy('upgradeAuditDetails') },
+      { icon: 'heroicons:server-stack', title: publicCopy('upgradeExternalStorage'), description: publicCopy('upgradeExternalStorageDetails') },
     ],
   },
   self_hosted: {
-    subtitle: 'Security, compliance, and identity controls for teams that need centralized governance.',
+    subtitle: publicCopy('upgradeGovernance'),
     highlights: [
-      'Branding removal',
-      'Custom domains and SMTP',
-      'Add more than 2 users',
-      'SAML/LDAP and enterprise identity controls',
+      publicCopy('upgradeBrandingRemoval'),
+      publicCopy('upgradeSmtp'),
+      publicCopy('upgradeMoreUsers'),
+      publicCopy('upgradeSelfHostedIdentity'),
     ],
-    summaryLine: 'Best when security, compliance, and centralized access control are non-negotiable.',
+    summaryLine: publicCopy('upgradeEnterpriseSummary'),
     features: [
-      { icon: 'heroicons:globe-alt', title: 'Remove OpnForm branding', description: 'Publish forms without the OpnForm watermark and make the experience feel truly yours.' },
-      { icon: 'heroicons:shield-check', title: 'Enterprise SSO', description: 'Connect SAML or LDAP and add more than 2 users on your self-hosted instance.' },
-      { icon: 'heroicons:document-text', title: 'Audit logs & compliance', description: 'Track important activity and support teams that need stronger internal controls.' },
+      { icon: 'heroicons:globe-alt', title: publicCopy('upgradeRemoveBrand'), description: publicCopy('upgradeRemoveBrandDetails') },
+      { icon: 'heroicons:shield-check', title: publicCopy('upgradeEnterpriseSso'), description: publicCopy('upgradeSelfHostedIdentityDetails') },
+      { icon: 'heroicons:document-text', title: publicCopy('upgradeAudit'), description: publicCopy('upgradeAuditDetails') },
     ],
   },
-}
+}))
 
 const props = defineProps({
   modelValue: {
@@ -380,7 +382,7 @@ const selectedPlanName = computed(() => getTierDisplayName(currentPlan.value))
 const requiredPlanKey = computed(() => paidPlans.value.find((plan) => plan === normalizedPlan.value) || paidPlans.value[0])
 const planOptions = computed(() => {
   return paidPlans.value.map((planKey) => {
-    const details = PLAN_DETAILS[planKey]
+    const details = planDetails.value[planKey]
     const isRequired = planKey === requiredPlanKey.value
     const meetsRequirement = tierMeetsRequirement(planKey, requiredPlanKey.value)
     const isSelected = currentPlan.value === planKey
@@ -388,9 +390,12 @@ const planOptions = computed(() => {
 
     function prepareButtonLabel() {
       if (planKey === 'self_hosted') {
-        return 'Purchase license'
+        return publicCopy('upgradePurchaseLicense')
       }
-      return currentUserCanAccess ? 'Current access level' : isSubscribed.value ? `Upgrade to ${getTierDisplayName(planKey)}` : isRequired ? `Continue with ${getTierDisplayName(planKey)}` : `Choose ${getTierDisplayName(planKey)}`
+      const plan = getTierDisplayName(planKey)
+      if (currentUserCanAccess) return publicCopy('upgradeCurrentAccess')
+      if (isSubscribed.value) return publicCopy('upgradeToPlan', { plan })
+      return publicCopy(isRequired ? 'upgradeContinue' : 'upgradeChoose', { plan })
     }
     return {
       key: planKey,
@@ -424,7 +429,7 @@ const modalTitle = computed(() => {
   if (props.modal_title && props.modal_title !== 'Choose your plan') {
     return props.modal_title
   }
-  return `Upgrade to ${selectedPlanName.value}`
+  return publicCopy('upgradeToPlan', { plan: selectedPlanName.value })
 })
 
 const modalDescription = computed(() => {
@@ -433,16 +438,16 @@ const modalDescription = computed(() => {
   }
 
   const descriptions = {
-    pro: 'Remove branding, use custom domains, and unlock all Pro features.',
-    business: 'Unlock the collaboration, advanced branding, and operational controls built for teams.',
-    enterprise: 'Unlock enterprise-grade security, identity, and compliance controls.',
-    self_hosted: 'Unlock all features and get the most out of OpnForm.',
+    pro: publicCopy('upgradeProDescription'),
+    business: publicCopy('upgradeBusinessDescription'),
+    enterprise: publicCopy('upgradeEnterpriseDescription'),
+    self_hosted: publicCopy('upgradeSelfHostedDescription'),
   }
 
   return descriptions[requiredPlanKey.value] || descriptions.pro
 })
 
-const planFeatures = computed(() => PLAN_DETAILS[currentPlan.value]?.features || PLAN_DETAILS.pro.features)
+const planFeatures = computed(() => planDetails.value[currentPlan.value]?.features || planDetails.value.pro.features)
 
 watch(() => props.modelValue, () => {
   if (props.modelValue) {
@@ -499,7 +504,7 @@ const startSelfHostedLicenseCheckout = () => {
 const startCheckout = async (planName) => {
   if (!authenticated.value) {
     closeModal()
-    router.push({ name: 'register' })
+    router.push(publicPath({ name: 'register' }))
     return
   }
 

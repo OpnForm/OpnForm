@@ -2,7 +2,7 @@
   <div class="mt-2 space-y-2">
     <!-- Strength Bar -->
     <div class="flex items-center gap-2">
-      <span class="text-xs font-medium text-neutral-600">Password Strength:</span>
+      <span class="text-xs font-medium text-neutral-600">{{ publicCopy('passwordStrength') }}</span>
       <div class="flex-1 bg-neutral-200 rounded-full h-2 max-w-32">
         <div 
           class="h-2 rounded-full transition-all duration-300"
@@ -38,6 +38,9 @@
 </template>
 
 <script setup>
+
+const { publicCopy } = usePublicSite()
+
 // Props
 const props = defineProps({
   password: {
@@ -50,22 +53,22 @@ const props = defineProps({
 const passwordRulesConfig = [
   {
     key: 'minLength',
-    message: '8 characters minimum',
+    message: publicCopy('8CharactersMinimum'),
     validator: (password) => password.length >= 8
   },
   {
     key: 'hasLetter',
-    message: '1 letter',
+    message: publicCopy('1Letter'),
     validator: (password) => /[A-Za-z]/.test(password)
   },
   {
     key: 'hasNumber',
-    message: '1 number',
+    message: publicCopy('1Number'),
     validator: (password) => /[0-9]/.test(password)
   },
   {
     key: 'hasSpecial',
-    message: '1 special character',
+    message: publicCopy('1SpecialCharacter'),
     validator: (password) => /[@$!%*#?&\-_+=.,:;<>^()[\]{}|~]/.test(password)
   }
 ]
@@ -96,11 +99,11 @@ const strengthPercentage = computed(() => {
 
 // Strength configuration
 const strengthConfig = [
-  { threshold: 0, text: 'Very Weak', barClass: 'bg-neutral-300', textClass: 'text-neutral-500' },
-  { threshold: 1, text: 'Weak', barClass: 'bg-red-500', textClass: 'text-red-600' },
-  { threshold: 2, text: 'Fair', barClass: 'bg-orange-500', textClass: 'text-orange-600' },
-  { threshold: 3, text: 'Good', barClass: 'bg-yellow-500', textClass: 'text-yellow-600' },
-  { threshold: passwordRulesConfig.length, text: 'Strong', barClass: 'bg-green-500', textClass: 'text-green-600' }
+  { threshold: 0, text: publicCopy('veryWeak'), barClass: 'bg-neutral-300', textClass: 'text-neutral-500' },
+  { threshold: 1, text: publicCopy('weak'), barClass: 'bg-red-500', textClass: 'text-red-600' },
+  { threshold: 2, text: publicCopy('fair'), barClass: 'bg-orange-500', textClass: 'text-orange-600' },
+  { threshold: 3, text: publicCopy('good'), barClass: 'bg-yellow-500', textClass: 'text-yellow-600' },
+  { threshold: passwordRulesConfig.length, text: publicCopy('strong'), barClass: 'bg-green-500', textClass: 'text-green-600' }
 ]
 
 // Strength bar styling

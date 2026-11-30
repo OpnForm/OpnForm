@@ -2,6 +2,7 @@
 
 namespace App\Service\OAuth;
 
+use App\Exceptions\WorkspaceInviteException;
 use App\Models\UserInvite;
 use App\Integrations\OAuth\Drivers\Contracts\OAuthDriver;
 use App\Integrations\OAuth\Drivers\Contracts\SupportsEmailRestrictions;
@@ -32,11 +33,11 @@ class OAuthInviteService
             ->first();
 
         if (!$userInvite) {
-            abort(400, 'Invalid invite token');
+            throw new WorkspaceInviteException(WorkspaceInviteException::INVALID);
         }
 
         if ($userInvite->hasExpired()) {
-            abort(400, 'Invite token has expired');
+            throw new WorkspaceInviteException(WorkspaceInviteException::EXPIRED);
         }
 
         return $userInvite;

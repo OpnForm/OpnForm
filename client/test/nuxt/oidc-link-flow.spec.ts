@@ -222,6 +222,7 @@ describe('OIDC link flow', () => {
         const apiModule = await import('~/api') as { oidcApi: any }
         const oidcApi = apiModule.oidcApi
         setupGlobals()
+        consumeOidcStateVerifierSpy.mockReturnValueOnce({ verifier: 'browser-verifier', locale: 'fr' })
 
         oidcApi.callback.mockRejectedValue({
             message: 'AADSTS54005: Authorization code was already redeemed',
@@ -257,7 +258,8 @@ describe('OIDC link flow', () => {
         expect(wrapper.text()).toContain('Reconnecting securely...')
         expect(oidcApi.redirect).toHaveBeenCalledOnce()
         expect(markOidcAutomaticRetrySpy).toHaveBeenCalledOnce()
-        expect(storeOidcStateVerifierSpy).toHaveBeenCalledOnce()
+        expect(storeOidcStateVerifierSpy.mock.calls[0].slice(1)).toEqual(['fresh-state', 'fresh-verifier', 'fr'])
+        expect(oidcApi.callback.mock.calls[0].slice(2)).toEqual(['browser-verifier', { headers: { 'Accept-Language': 'fr' } }])
         expect(redirectToOidcProviderSpy).toHaveBeenCalledWith('https://idp.example.com/authorize')
         vi.useRealTimers()
     })

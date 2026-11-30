@@ -4,16 +4,16 @@
     competitor-icon="i-simple-icons-googleforms"
     competitor-icon-class="text-[#7248B9]"
     hero-import-source="google_forms"
-    hero-secondary-cta-label="Have a Google Form? Import it now"
-    :hero-title="'OpnForm — The Open-Source Google Forms Alternative'"
+    :hero-secondary-cta-label="publicCopy('importGoogleForm')"
+    :hero-title="publicCopy('opnformTheOpenSourceGoogleFormsAlternative')"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
     :feature-comparison="featureComparison"
   >
     <template #hero-subtitle>
-      Build powerful forms with <b>unlimited responses, deep customization, and full control over your data</b> — without limitations.
-      <br/><br/>
-      Google Forms is a simple and reliable tool for basic data collection. It’s widely used for surveys and internal workflows, especially within the Google ecosystem. However, it has limitations when it comes to customization, advanced workflows, and developer flexibility. OpnForm provides a modern form-building experience with <b>greater flexibility, customization, and scalability.</b>
+      {{ publicCopy('comparisonHeroFlexibleHosting') }}
+      <br /><br />
+      {{ publicCopy('comparisonGoogleFormsOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -21,63 +21,65 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs Google Forms",
+  title: publicCopy('opnformVsGoogleForms'),
   description:
-    "A powerful Google Forms alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulGoogleFormsAlternativeWithUnlimited'),
 })
 
 const freePlanComparison = [
   {
-    label: "Unlimited submissions",
+    label: publicCopy('unlimitedSubmissions079c80'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Unlimited forms",
+    label: publicCopy('unlimitedForms'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Conditional logic",
-    cells: ["Included", "Basic logic jumps"],
+    label: publicCopy('conditionalLogic'),
+    cells: [publicCopy('included'), publicCopy('basicLogicJumps')],
   },
   {
-    label: "Multi-page forms",
-    cells: ["Included", "Included"],
+    label: publicCopy('multiPageForms'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Requires Google account"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('requiresGoogleAccount')],
   },
   {
-    label: "Custom branding",
-    cells: ["Pro+", "Limited themes"],
+    label: publicCopy('customBranding'),
+    cells: [publicCopy('pro'), publicCopy('limitedThemes')],
   },
   {
-    label: "Custom CSS",
-    cells: ["Business+", "N"],
+    label: publicCopy('customCss'),
+    cells: [publicCopy('business'), "N"],
   },
   {
-    label: "Analytics dashboard",
-    cells: ["Pro+", "Basic summaries"],
+    label: publicCopy('analyticsDashboard'),
+    cells: [publicCopy('pro'), publicCopy('basicSummaries')],
   },
   {
-    label: "Integrations",
-    cells: ["Basic included; advanced paid", "Google ecosystem + Apps Script"],
+    label: publicCopy('integrations'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('googleEcosystemAppsScript')],
   },
   {
-    label: "API access",
-    cells: ["Included", "Forms API"],
+    label: publicCopy('apiAccess'),
+    cells: [publicCopy('included'), publicCopy('formsApi')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
 ]
@@ -85,68 +87,68 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-heroicons-rectangle-stack",
-    title: "More advanced workflows",
-    description: "Go beyond simple surveys with logic-driven forms.",
+    title: publicCopy('moreAdvancedWorkflows'),
+    description: publicCopy('goBeyondSimpleSurveysWithLogicDriven'),
   },
   {
     icon: "i-heroicons-adjustments-horizontal",
-    title: "Greater customization",
-    description: "Control form design and user experience.",
+    title: publicCopy('greaterCustomization'),
+    description: publicCopy('controlFormDesignAndUserExperience'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly",
-    description: "API, webhooks, and automation support.",
+    title: publicCopy('developerFriendly'),
+    description: publicCopy('apiWebhooksAndAutomationSupport965054'),
   },
   {
     icon: "i-heroicons-server-stack",
-    title: "Open-source option",
-    description: "Self-host and control your infrastructure.",
+    title: publicCopy('openSourceOption'),
+    description: publicCopy('selfHostAndControlYourInfrastructure'),
   },
   {
     icon: "i-heroicons-puzzle-piece",
-    title: "Flexible integrations",
-    description: "Connect beyond a single ecosystem.",
+    title: publicCopy('flexibleIntegrations'),
+    description: publicCopy('connectBeyondASingleEcosystem'),
   },
   {
     icon: "i-heroicons-arrow-trending-up",
-    title: "Scales with your business",
-    description: "From solo creator to enterprise teams.",
+    title: publicCopy('scalesWithYourBusiness'),
+    description: publicCopy('fromSoloCreatorToEnterpriseTeams'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
   {
-    label: "API + webhooks",
-    cells: ["Included API + webhooks", "API + Apps Script"],
+    label: publicCopy('apiWebhooks'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('apiAppsScript')],
   },
   {
-    label: "Custom domains",
-    cells: ["Pro+", "N"],
+    label: publicCopy('customDomains'),
+    cells: [publicCopy('pro'), "N"],
   },
   {
-    label: "Advanced logic & workflows",
-    cells: ["Y", "Basic logic only"],
+    label: publicCopy('advancedLogicWorkflows'),
+    cells: ["Y", publicCopy('basicLogicOnly')],
   },
   {
-    label: "Full design customization",
-    cells: ["Business+", "N"],
+    label: publicCopy('fullDesignCustomization'),
+    cells: [publicCopy('business'), "N"],
   },
   {
-    label: "Data ownership (self-hosting control)",
+    label: publicCopy('dataOwnershipSelfHostingControl'),
     cells: ["Y", "N"],
   },
   {
-    label: "Ecosystem integrations",
-    cells: ["Basic included; advanced paid", "Google ecosystem"],
+    label: publicCopy('ecosystemIntegrations'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('googleEcosystem')],
   },
 ]
 </script>

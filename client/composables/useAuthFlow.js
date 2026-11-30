@@ -7,7 +7,7 @@ const showTwoFactorModal = ref(false)
 const pendingAuthToken = ref(null)
 const pendingAuthContext = ref(null)
 
-export const useAuthFlow = () => {
+export const useAuthFlow = (publicCopy) => {
   const authStore = useAuthStore()
   const { logEvent } = useAmplitude()
   const router = useRouter()
@@ -46,15 +46,12 @@ export const useAuthFlow = () => {
     // 3. Handle AppSumo license feedback (registration-specific)
     if (isNewUser && tokenData.appsumo_license !== undefined) {
       if (tokenData.appsumo_license === false) {
-        useAlert().error(
-          "Invalid AppSumo license. This probably happened because this license was already" +
-          " attached to another OpnForm account. Please contact support."
-        )
+        const message = publicCopy
+          ? `${publicCopy('appsumoLicenseInvalid')} ${publicCopy('appsumoLicenseErrorHelp')}`
+          : 'Invalid AppSumo license. It may already be linked to another OpnForm account. Please contact support.'
+        useAlert(publicCopy).error(message)
       } else if (tokenData.appsumo_license === true) {
-        useAlert().success(
-          "Your AppSumo license was successfully activated! You now have access to all the" +
-          " features of the AppSumo deal."
-        )
+        useAlert(publicCopy).success(publicCopy?.('appsumoLicenseActivated') ?? 'Your AppSumo license is active.')
       }
     }
 
@@ -161,7 +158,7 @@ export const useAuthFlow = () => {
     authStore.updateUser(null)
     
     // Navigate to login page
-    await router.push({ name: 'login' })
+    await router.push('/login')
   }
 
   /**

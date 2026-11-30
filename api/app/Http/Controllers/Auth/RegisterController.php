@@ -106,7 +106,7 @@ class RegisterController extends Controller
         }
 
         return Validator::make($data, $rules, [
-            'agree_terms' => 'Please agree with the terms and conditions.',
+            'agree_terms' => trans('auth.agree_terms'),
         ]);
     }
 

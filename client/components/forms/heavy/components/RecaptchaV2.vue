@@ -69,7 +69,9 @@ const loadRecaptchaScript = () => {
 
     const script = document.createElement('script')
     script.id = SCRIPT_ID
-    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit'
+    const scriptUrl = new URL('https://www.google.com/recaptcha/api.js')
+    scriptUrl.search = new URLSearchParams({ render: 'explicit', hl: props.language }).toString()
+    script.src = scriptUrl.href
     script.async = true
     script.defer = true
 
@@ -120,7 +122,6 @@ const renderRecaptcha = async () => {
     widgetId = grecaptcha.render(recaptchaContainer.value, {
       sitekey: props.sitekey,
       theme: props.theme,
-      hl: props.language,
       callback: (token) => emit('verify', token),
       'expired-callback': () => emit('expired'),
       'error-callback': () => {

@@ -7,6 +7,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class ValidUrl implements ValidationRule
 {
+    public function __construct(private ?string $errorMessage = null)
+    {
+    }
+
     /**
      * Determine if the validation rule passes.
      *
@@ -36,6 +40,6 @@ class ValidUrl implements ValidationRule
      */
     public function message()
     {
-        return 'The :attribute format is invalid.';
+        return $this->errorMessage ?? 'The :attribute format is invalid.';
     }
 }

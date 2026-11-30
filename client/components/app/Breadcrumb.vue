@@ -13,7 +13,7 @@
         >
           <NuxtLink
             class="flex items-center text-neutral-400 hover:text-neutral-500"
-            :to="{ name: authenticated ? 'home' : 'index' }"
+            :to="publicPath({ name: authenticated ? 'home' : 'index' })"
           >
             <Icon
               name="i-heroicons-home"
@@ -61,6 +61,8 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+
+const { publicPath } = usePublicSite()
 
 // Props
 defineProps({

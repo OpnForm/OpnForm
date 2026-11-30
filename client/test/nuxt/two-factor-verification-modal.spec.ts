@@ -100,7 +100,7 @@ describe('TwoFactorVerificationModal', () => {
       expect(authApi.twoFactor.verify).toHaveBeenCalledWith({
         pending_auth_token: 'test-token-123',
         code: '123456',
-      })
+      }, { headers: { 'Accept-Language': 'en' } })
     })
 
     it('should not verify if code is invalid', async () => {

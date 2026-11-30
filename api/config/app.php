@@ -141,6 +141,7 @@ return [
         'pa' => 'PA',
         'pl' => 'PL',
         'pt' => 'PT',
+        'pt-BR' => 'BR',
         'ru' => 'RU',
         'sk' => 'SK',
         'sr' => 'SR',

@@ -2,6 +2,55 @@
 
 use App\Models\Forms\Form;
 
+it('uses the requested language only for the OpnForm abuse report', function (string $slug, string $language, string $urlMessage, string $linkLabel, string $fileMessage) {
+    \Illuminate\Support\Facades\Storage::fake();
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $linkField = 'e6ffcbec-900b-4b28-90c1-a28075bd4caf';
+    $descriptionField = 'fb7bf593-f959-4690-ae08-bdbf384d51b9';
+    $fileField = '2e4c2e0c-bf09-4794-9eec-e20e2d788515';
+    $form = $this->createForm($user, $workspace, [
+        'language' => 'en',
+        'properties' => [
+            [
+                'id' => $linkField,
+                'type' => 'url',
+                'name' => 'Link to the form',
+                'required' => true,
+                'validation' => [
+                    'error_message' => 'The form URL must start with https://opnform.com/forms/',
+                    'error_conditions' => ['conditions' => ['operatorIdentifier' => 'and', 'children' => [[
+                        'identifier' => $linkField,
+                        'value' => [
+                            'operator' => 'starts_with',
+                            'property_meta' => ['id' => $linkField, 'type' => 'url'],
+                            'value' => 'https://opnform.com/forms/',
+                        ],
+                    ]]]],
+                ],
+            ],
+            ['id' => $descriptionField, 'type' => 'text', 'name' => 'Description', 'required' => true],
+            ['id' => $fileField, 'type' => 'files', 'name' => 'Evidence', 'required' => false],
+        ],
+    ]);
+    $form->slug = $slug;
+    $form->save();
+
+    $response = $this->postJson(route('forms.answer', ['form' => $slug, 'lang' => $language]), [
+        $linkField => 'invalid-url',
+        $fileField => ['missing-evidence.png'],
+    ]);
+    $response->assertUnprocessable()->assertJsonPath('errors.' . $linkField . '.0', $urlMessage);
+    expect($response->json('errors.' . $linkField . '.1'))->toContain($linkLabel);
+    expect($response->json('errors')[$fileField . '.0'])->toBe([$fileMessage]);
+    expect($form->submissions()->count())->toBe(0);
+})->with([
+    'French report' => ['opnform-form-abuse-report-wnociq', 'fr', 'Le lien du formulaire doit commencer par https://opnform.com/forms/.', 'Lien du formulaire', 'Ce fichier est introuvable ou a expiré. Ajoutez-le à nouveau.'],
+    'Brazilian Portuguese report' => ['opnform-form-abuse-report-wnociq', 'pt-BR', 'O link do formulário deve começar com https://opnform.com/forms/.', 'Link do formulário', 'O arquivo está indisponível ou expirou. Anexe-o novamente.'],
+    'unsupported locale' => ['opnform-form-abuse-report-wnociq', 'ru', 'The form URL must start with https://opnform.com/forms/', 'Link to the form', 'Invalid file.'],
+    'ordinary form' => ['ordinary-form', 'fr', 'The form URL must start with https://opnform.com/forms/', 'Link to the form', 'Invalid file.'],
+]);
+
 it('can answer a form', function () {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

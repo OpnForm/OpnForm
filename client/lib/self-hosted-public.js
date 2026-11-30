@@ -1,3 +1,5 @@
+import { hasPublicSiteTranslation, getPublicLocalePrefix, isIndexablePublicSitePath, unlocalizedPublicPath } from './public-site-routes.js'
+
 export const selfHostedMarketingPaths = [
   '/pricing',
   '/enterprise',
@@ -22,7 +24,7 @@ export function httpUrl(value) {
 }
 
 export function getSelfHostedPublicRedirect(path, config = {}) {
-  const normalizedPath = path.replace(/\/+$/, '') || '/'
+  const normalizedPath = unlocalizedPublicPath(path).replace(/\/+$/, '') || '/'
 
   if (normalizedPath === '/privacy-policy') return httpUrl(config.privacyPolicyUrl) || '/'
   if (normalizedPath === '/terms-conditions') return httpUrl(config.termsUrl) || '/'
@@ -31,11 +33,14 @@ export function getSelfHostedPublicRedirect(path, config = {}) {
     || /^\/integrations(?:\/|$)/.test(normalizedPath)
     || /^\/opnform-vs-[a-z0-9-]+$/.test(normalizedPath)
 
-  if (!isMarketingPage) return null
+  const prefix = getPublicLocalePrefix(path)
+  const isLocalizedMarketingPage = prefix && isIndexablePublicSitePath(path) && hasPublicSiteTranslation(path, prefix)
+  if (!isMarketingPage && !isLocalizedMarketingPage) return null
   if (httpUrl(config.rootRedirectUrl)) return httpUrl(config.rootRedirectUrl)
 
   // Only carry the known page path. Instance queries can contain private data.
-  return `https://opnform.com${normalizedPath}?utm_source=self_hosted&utm_medium=instance&utm_campaign=public_pages`
+  const cloudPath = prefix ? path : normalizedPath
+  return `https://opnform.com${cloudPath}?utm_source=self_hosted&utm_medium=instance&utm_campaign=public_pages`
 }
 
 export function filterSelfHostedSitemapUrls(urls) {
