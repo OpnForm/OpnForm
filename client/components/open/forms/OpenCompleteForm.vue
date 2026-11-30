@@ -393,7 +393,7 @@ let activeForm = true
 async function applyFormLocale(language) {
   // Preview and respondent locales come from the form. Nuxt's setLocale
   // also navigates, so load the messages and update the composer directly.
-  await loadLocaleMessages(language)
+  await Promise.all([loadLocaleMessages(language), nuxtApp.$loadUiLocale?.(language)])
   if (activeForm && formLocale.value === language) locale.value = language
 }
 
