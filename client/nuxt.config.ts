@@ -53,8 +53,8 @@ export default defineNuxtConfig({
               codeSplitting: {
                   groups: [{
                       name: 'shared-runtime',
-                      // Consolidate common library code without pulling in optional app modules.
-                      test: /node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|@vueuse\/|@unhead\/|unhead\/|@tanstack\/|reka-ui\/|defu\/|destr\/|ufo\/|ofetch\/|h3\/|unctx\/|hookable\/|klona\/|tailwind-variants\/|tailwind-merge\/)/,
+                      // Share Nuxt UI's standalone utilities with the other common libraries.
+                      test: /node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|@vueuse\/|@unhead\/|unhead\/|@tanstack\/|reka-ui\/|defu\/|destr\/|ufo\/|ofetch\/|h3\/|unctx\/|hookable\/|klona\/|tailwind-variants\/|tailwind-merge\/|@nuxt\/ui\/dist\/runtime\/utils\/index\.js$)/,
                       minShareCount: 20,
                       includeDependenciesRecursively: false,
                   }],
