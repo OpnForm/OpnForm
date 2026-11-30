@@ -19,6 +19,8 @@
       :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
       :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.select.options')"
       :aria-required="!multiple && required ? true : undefined"
+      :aria-describedby="descriptionIds"
+      :aria-invalid="hasError || undefined"
     >
       <template
         v-if="options && options.length"
@@ -28,6 +30,7 @@
           :key="option[optionKey]"
           :role="multiple?'checkbox':'radio'"
           :aria-checked="isSelected(option[optionKey])"
+          :aria-describedby="hasError ? descriptionIds : undefined"
           :class="[
             ui.option({ optionDisabled: disabled || disableOptions.includes(option[optionKey]) || isOptionDisabled(option[optionKey]), class: props.ui?.slots?.option }),
             hasImages ? imageOptionClass : ''

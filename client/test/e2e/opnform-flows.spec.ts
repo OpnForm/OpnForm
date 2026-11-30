@@ -862,6 +862,47 @@ test("a hidden field label still names the public slider", async ({ page, reques
   await expect(page.locator('label[for="urgency"]')).toHaveClass("sr-only")
 })
 
+test("a required public radio group describes the error on the focused choice", async ({ page, request }) => {
+  const form = await apiCreateForm(request, {
+    title: uniqueTitle("Required Radio"),
+    payloadOverrides: {
+      properties: [{
+        id: "region",
+        name: "Region",
+        type: "select",
+        required: true,
+        without_dropdown: true,
+        help: "Choose your region.",
+        select: { options: buildOptionList(["North", "South"]) },
+      }],
+    },
+  })
+  await openPublicForm(page, form.slug)
+
+  const group = page.getByRole("radiogroup", { name: "Region", exact: true })
+  const north = group.getByRole("radio", { name: "North", exact: true })
+  const south = group.getByRole("radio", { name: "South", exact: true })
+  await expect(group).toHaveAccessibleDescription("Choose your region.")
+  await expect(north).not.toHaveAttribute("aria-describedby")
+
+  await page.getByRole("button", { name: "Submit", exact: true }).press("Enter")
+  await expect(north).toBeFocused()
+  await expect(group).toHaveAttribute("aria-invalid", "true")
+  await expect(north).toHaveAccessibleDescription("Choose your region. This field is required.")
+  await north.press("ArrowDown")
+  await expect(south).toBeFocused()
+  await expect(south).toHaveAccessibleDescription("Choose your region. This field is required.")
+
+  await south.press("Space")
+  await expect(south).toBeChecked()
+  await expect(group).not.toHaveAttribute("aria-invalid")
+  await expect(group).toHaveAccessibleDescription("Choose your region.")
+  await expect(south).not.toHaveAttribute("aria-describedby")
+
+  await page.getByRole("button", { name: "Submit", exact: true }).press("Enter")
+  await expect(page.getByText("Amazing, we saved your answers.", { exact: false }).first()).toBeVisible()
+})
+
 test("public dropdown links its help and error and the selected scale value has contrast", async ({ page, request }) => {
   const form = await apiCreateForm(request, {
     title: uniqueTitle("Accessible Dropdown"),
