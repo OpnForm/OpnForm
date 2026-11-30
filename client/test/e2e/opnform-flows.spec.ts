@@ -1185,6 +1185,15 @@ test("classic public form submits successfully with mixed field components", asy
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`classic multi-page public form navigates across pages and submits (motion: ${reducedMotion})`, async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion })
+    await page.addInitScript(() => {
+      const events: string[] = []
+      Object.assign(window, { classicPageFadeEvents: events })
+      for (const type of ["animationstart", "animationend"]) {
+        document.addEventListener(type, (event) => {
+          if ((event as AnimationEvent).animationName.startsWith("classic-page-enter")) events.push(type)
+        })
+      }
+    })
 
     const form = await apiCreateForm(request, {
       title: uniqueTitle("Multi Page"),
@@ -1205,15 +1214,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(page.getByLabel("First name")).toBeVisible()
     const fields = page.locator(".form-group > .grid")
     await expect(fields).toHaveCSS("animation-name", "none")
-    const fades = await page.evaluateHandle(() => {
-      const events: string[] = []
-      for (const type of ["animationstart", "animationend"]) {
-        document.addEventListener(type, (event) => {
-          if ((event as AnimationEvent).animationName.startsWith("classic-page-enter")) events.push(type)
-        })
-      }
-      return events
-    })
+    const fades = await page.evaluateHandle(() => (window as Window & { classicPageFadeEvents: string[] }).classicPageFadeEvents)
+    const expectFades = (events: string[]) => expect.poll(() => fades.jsonValue()).toEqual(events)
+    await expectFades([])
     const continueButton = page.getByRole("button", { name: "Continue", exact: true })
     await continueButton.scrollIntoViewIfNeeded()
     await expect(page.getByLabel("First name")).not.toBeInViewport()
@@ -1222,6 +1225,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       getOpenFormField(page, "first_name").getByText("This field is required.", { exact: true }),
     ).toBeInViewport()
     await expect(fields).toHaveCSS("animation-name", "none")
+    await expectFades([])
 
     await fillFieldInput(page, "first_name", "Grace")
     await continueButton.click()
@@ -1230,14 +1234,15 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(page.getByLabel("First name")).toHaveCount(0)
     const animated = reducedMotion === "no-preference"
     const finishedFade = ["animationstart", "animationend"]
-    await expect.poll(() => fades.jsonValue()).toEqual(animated ? finishedFade : [])
+    const expectedFades = animated ? [...finishedFade] : []
+    await expectFades(expectedFades)
 
     await fillFieldInput(page, "company_name", "Analytical Engines Inc")
     await page.getByRole("button", { name: "Back", exact: true }).click()
     await expect(page.getByLabel("First name")).toHaveValue("Grace")
     await expect(page.getByLabel("Company name")).toHaveCount(0)
-    const roundTrip = animated ? [...finishedFade, ...finishedFade] : []
-    await expect.poll(() => fades.jsonValue()).toEqual(roundTrip)
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
 
     if (animated) {
       // Reverse direction as soon as the next page starts fading in.
@@ -1250,22 +1255,26 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         document.addEventListener("animationstart", goBack)
       })
       await continueButton.click()
-      await expect.poll(() => fades.jsonValue()).toEqual([...roundTrip, "animationstart", ...finishedFade])
+      expectedFades.push("animationstart", ...finishedFade)
+      await expectFades(expectedFades)
       await expect(page.getByLabel("First name")).toHaveValue("Grace")
       await expect(page.getByLabel("Company name")).toHaveCount(0)
     }
 
     await continueButton.click()
     await expect(page.getByLabel("Company name")).toHaveValue("Analytical Engines Inc")
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
     await page.getByRole("button", { name: "Next step", exact: true }).click()
 
     await expect(page.getByLabel("Work email")).toBeVisible()
     await fillFieldInput(page, "work_email", uniqueEmail("multipage"))
+    if (animated) expectedFades.push(...finishedFade)
+    await expectFades(expectedFades)
     if (!animated) {
       await expect(fields).toHaveCSS("animation-name", "none")
       await page.emulateMedia({ reducedMotion: "no-preference" })
       await expect(fields).toHaveCSS("animation-name", "none")
-      await expect.poll(() => fades.jsonValue()).toEqual([])
     }
     await page.getByRole("button", { name: /submit/i }).click()
 
@@ -1274,6 +1283,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.getByRole("button", { name: "Fill Again", exact: true }).click()
     await expect(page.getByLabel("First name")).toHaveValue("")
     await expect(fields).toHaveCSS("animation-name", "none")
+    // Give the browser a frame to start any unexpected animation on the reset page.
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    await expectFades(expectedFades)
   })
 }
 
