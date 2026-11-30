@@ -6,6 +6,7 @@
       :lang="alternatives[0].language"
       :hreflang="alternatives[0].language"
       class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium hover:underline"
+      @click="rememberLanguage(alternatives[0].code, $event)"
     >
       <span aria-hidden="true">{{ alternatives[0].flag }}</span>
       {{ alternatives[0].name }}
@@ -29,6 +30,7 @@
             :lang="item.language"
             :hreflang="item.language"
             class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-blue-600"
+            @click="rememberLanguage(item.code, $event)"
           >
             <span aria-hidden="true">{{ item.flag }}</span>
             {{ item.name }}
@@ -44,6 +46,7 @@ import { getPublicLocale, getPublicPageLocales, localizedPublicPath } from '~/li
 
 const route = useRoute()
 const { publicCopy, publicLocale } = usePublicSite()
+const { rememberLanguage } = usePublicLanguagePreference()
 const isSelfHosted = useFeatureFlag('self_hosted')
 const currentLanguage = computed(() => getPublicLocale(publicLocale.value))
 const alternatives = computed(() => getPublicPageLocales(route.path)

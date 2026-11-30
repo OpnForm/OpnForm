@@ -1,6 +1,7 @@
 <template>
   <SelfHostedWelcome v-if="isSelfHosted" />
   <main v-else class="marketing-landing">
+    <LanguageSuggestion />
     <section>
       <div class="pt-8 sm:pt-16 px-8 lg:px-12 max-w-7xl mx-auto relative">
         <div class="max-w-3xl mx-auto text-center">
@@ -169,6 +170,7 @@
 <script setup>
 import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Features from "~/components/pages/welcome/Features.vue"
+import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
 import MoreFeatures from "../components/pages/welcome/MoreFeatures.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 

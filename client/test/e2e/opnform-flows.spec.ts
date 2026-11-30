@@ -593,6 +593,57 @@ test("public site switches between English and French while forms keep their own
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
 })
 
+test("the English home suggests a supported browser language and remembers the choice", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", {
+      get: () => sessionStorage.getItem("prefer-german") ? ["de-DE"] : ["ja-JP", "fr-CA", "de-DE"],
+    })
+  })
+
+  await page.goto("/?utm_source=language-suggestion#live-demo")
+  const suggestion = page.getByRole("link", { name: "Continuer en français" })
+  await expect(suggestion).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(suggestion).toHaveAttribute("href", "/fr?utm_source=language-suggestion#live-demo")
+  await suggestion.click()
+  await expect(page).toHaveURL(/\/fr\?utm_source=language-suggestion#live-demo$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("fr")
+
+  await page.evaluate(() => sessionStorage.setItem("prefer-german", "1"))
+  await page.goto("/")
+  await expect(suggestion).toBeVisible()
+  await page.getByRole("button", { name: "Rester en anglais" }).click()
+  await expect(suggestion).toHaveCount(0)
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
+  await expect(suggestion).toHaveCount(0)
+})
+
+test("the footer remembers English and explicit public URLs keep their language", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { get: () => ["fr-FR"] })
+  })
+
+  await page.goto("/pricing")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+  await page.goto("/de/pricing")
+  await expect(page.locator("html")).toHaveAttribute("lang", "de")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+
+  await page.goto("/fr")
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
+  const footer = page.locator("footer")
+  await footer.getByLabel("Langue", { exact: true }).click()
+  await footer.getByRole("link", { name: "English", exact: true }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
+  await expect(page.getByRole("link", { name: "Continuer en français" })).toHaveCount(0)
+})
+
 test("Google Forms import from a French comparison keeps the localized sign-in and import destination", async ({ page }) => {
   await page.goto("/fr/opnform-vs-googleforms")
   await page.getByRole("link", { name: "Importer un formulaire Google Forms", exact: true }).first().click()

@@ -23,6 +23,16 @@ export function getPublicLocale(code) {
   return publicSiteLocales.find(locale => locale.code === code)
 }
 
+export function matchPublicBrowserLocale(languages) {
+  const available = getPublicPageLocales('/')
+  for (const language of languages) {
+    const [code] = language.toLowerCase().split('-')
+    const match = available.find(locale => locale.code === code)
+    if (match) return match
+  }
+  return null
+}
+
 export function getPublicLocalePrefix(path) {
   if (typeof path !== 'string') return null
   const prefix = path.match(/^\/([^/?#]+)/)?.[1]

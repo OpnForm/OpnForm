@@ -5,7 +5,7 @@ import { abuseReportSlug, getFormAnswerPath, localizeAbuseReport } from '../../l
 import { getFieldOptions } from '../../lib/forms/field-options.js'
 import { getLiveDemoScenario } from '../../data/live-demo-scenarios.js'
 import { localizePublicDemo } from '../../data/localize-public-demo.js'
-import { configurePublicSiteRoutes, getPublicLegalRedirect, hasPublicSiteTranslation, isIndexablePublicSitePath, localizedPublicPath, publicSiteLocales } from '../../lib/public-site-routes.js'
+import { configurePublicSiteRoutes, getPublicLegalRedirect, hasPublicSiteTranslation, isIndexablePublicSitePath, localizedPublicPath, matchPublicBrowserLocale, publicSiteLocales } from '../../lib/public-site-routes.js'
 
 function readSiteCopy(locale: string) {
   const path = resolve(import.meta.dirname, '../../i18n/lang/site', `${locale}.json`)
@@ -36,6 +36,14 @@ describe('public site localization', () => {
     expect(hasPublicSiteTranslation('/fr/integrations/not-published', 'de')).toBe(false)
     expect(hasPublicSiteTranslation('/templates/sample', 'pt')).toBe(false)
     expect(localizedPublicPath('/fr?ref=abc#faq', 'pt')).toBe('/pt?ref=abc#faq')
+  })
+
+  it('matches browser preferences in order using only public site languages', () => {
+    expect(matchPublicBrowserLocale(['ja-JP', 'fr-CA', 'de-DE'])?.code).toBe('fr')
+    expect(matchPublicBrowserLocale(['pt-BR', 'en'])?.code).toBe('pt')
+    expect(matchPublicBrowserLocale(['en-GB', 'fr'])?.code).toBe('en')
+    expect(matchPublicBrowserLocale(['ja-JP', 'ru-RU'])).toBeNull()
+    expect(matchPublicBrowserLocale([])).toBeNull()
   })
 
   it('keeps a matching, nonempty public translation for every message', () => {
