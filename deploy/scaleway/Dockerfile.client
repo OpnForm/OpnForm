@@ -6,26 +6,26 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
  && rm -rf /var/lib/apt/lists/*
 COPY client/package.json client/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
-COPY client/ ./
+# Only the image revision may provide this route or its compressed variants.
+COPY --exclude=public/release.json --exclude=public/release.json.gz --exclude=public/release.json.br client/ ./
+COPY deploy/scaleway/release.js ./server/routes/release.json.get.js
+COPY deploy/scaleway/release.js ./server/routes/release.json.head.js
 ARG NUXT_PUBLIC_ENV=production
 ARG NUXT_PUBLIC_API_BASE=https://api.opnform.com
 ARG NUXT_PUBLIC_APP_URL=https://opnform.com
 ENV NUXT_PUBLIC_ENV=$NUXT_PUBLIC_ENV NUXT_PUBLIC_API_BASE=$NUXT_PUBLIC_API_BASE NUXT_PUBLIC_APP_URL=$NUXT_PUBLIC_APP_URL
 ENV NUXT_TELEMETRY_DISABLED=1 NODE_ENV=production NODE_OPTIONS=--max-old-space-size=4096
 # Builds must not fetch live forms, CMS contents or telemetry.
-ARG SOURCE_COMMIT=local-unpublished
-# Nitro indexes public assets at build time; adding this file afterwards is not served.
-RUN printf '{"revision":"%s"}\n' "$SOURCE_COMMIT" > /app/public/release.json
 RUN --network=none npm run build
 # The host-native JS build may only emit architecture-independent runtime files.
 RUN test -z "$(find /app/.output -type f -name '*.node' -print -quit)"
 
 FROM node:24.22.1-bookworm-slim AS production
-ARG SOURCE_COMMIT=local-unpublished
-LABEL org.opencontainers.image.source="https://github.com/OpnForm/OpnForm" org.opencontainers.image.revision=$SOURCE_COMMIT
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.output/ ./
+ARG SOURCE_COMMIT=local-unpublished
+LABEL org.opencontainers.image.source="https://github.com/OpnForm/OpnForm" org.opencontainers.image.revision=$SOURCE_COMMIT
 RUN printf '%s' "$SOURCE_COMMIT" > /app-revision \
  && printf '{"revision":"%s"}\n' "$SOURCE_COMMIT" > /app/public/release.json
 USER node

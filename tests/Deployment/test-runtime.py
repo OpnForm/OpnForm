@@ -301,9 +301,19 @@ $job=Illuminate\\Queue\\CallQueuedClosure::create(function () {
                     'NUXT_PUBLIC_APP_URL': 'http://client.fixture.test',
                 })
                 wait_for(lambda: docker('exec', client, 'node', '-e', "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))", check=False).returncode == 0, 'frontend SSR')
-                release_check = "fetch('http://127.0.0.1:3000/release.json').then(async r=>{if(r.status!==200||(await r.json()).revision!==process.argv[1])process.exit(1)}).catch(()=>process.exit(1))"
-                docker('exec', client, 'node', '-e', release_check, source_proof['source_revision_marker'])
-                record('frontend serves its exact build revision through the public release endpoint')
+                release_check = """
+                    import assert from 'node:assert/strict'
+                    for (const method of ['GET', 'HEAD']) {
+                        const response = await fetch('http://127.0.0.1:3000/release.json', { method })
+                        assert.equal(response.status, 200)
+                        assert.equal(response.headers.get('content-type')?.split(';')[0], 'application/json')
+                        assert.equal(response.headers.get('cache-control'), 'no-store')
+                        if (method === 'GET') assert.equal((await response.json()).revision, process.argv[1])
+                        else assert.equal(await response.text(), '')
+                    }
+                """
+                docker('exec', client, 'node', '--input-type=module', '-e', release_check, source_proof['source_revision_marker'])
+                record('frontend GET and HEAD serve the image release as non-cacheable JSON')
                 targets = ['https://1.1.1.1', 'http://169.254.169.254', 'https://example.com', 'http://[2606:4700:4700::1111]']
                 if args.host_firewall_guard:
                     targets.append('http://' + str(subnet.network_address + 1) + ':22')
