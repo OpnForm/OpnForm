@@ -30,6 +30,7 @@
         :popover-width="width"
         :ui="{ container: ui.countrySelectWidth() }"
         :placeholder="'Select a country'"
+        :label="[label || accessibleLabel, selectedCountryCode?.name, selectedCountryCode?.dial_code].filter(Boolean).join(' — ')"
         :uppercase-labels="true"
         @update:model-value="onChangeCountryCode"
       >

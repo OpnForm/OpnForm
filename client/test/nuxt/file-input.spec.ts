@@ -182,6 +182,22 @@ describe('FileInput allowed file types', () => {
     }
   })
 
+  it('does not restore a saved attachment after the field is reset', async () => {
+    let finishPreview: (response: Response) => void
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { finishPreview = resolve })))
+    const wrapper = createWrapper({ modelValue: ['https://example.test/saved.pdf'] })
+    try {
+      await wrapper.setProps({ modelValue: [] })
+      finishPreview!(new Response(null, { status: 403 }))
+      await flushPromises()
+      expect(wrapper.vm.files).toEqual([])
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    } finally {
+      wrapper.unmount()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('drains queued uploads when a saved attachment preview stalls', async () => {
     vi.useFakeTimers()
     const url = 'https://example.test/saved.pdf'

@@ -57,24 +57,27 @@
           accept=".pdf,.png,.jpg,.jpeg"
           @change="manualFileUpload"
         >
-        <a
+        <button
           ref="uploadSignature"
+          type="button"
           :class="ui.help({ class: props.ui?.slots?.help })"
           :aria-label="[$t('forms.signatureInput.uploadFileInstead'), label || accessibleLabel].filter(Boolean).join(' — ')"
           :aria-describedby="descriptionIds"
-          href="#"
-          @click.prevent="openFileUpload"
-        >{{ $t('forms.signatureInput.uploadFileInstead') }}</a>
+          :aria-invalid="hasError || undefined"
+          :disabled="disabled || uploadLocked"
+          @click="openFileUpload"
+        >{{ $t('forms.signatureInput.uploadFileInstead') }}</button>
       </small>
 
       <small v-if="!loading" :class="ui.help({ class: props.ui?.slots?.help })">
-        <a
+        <button
           ref="clearSignature"
+          type="button"
           :class="ui.help({ class: props.ui?.slots?.help })"
           :aria-label="[$t('forms.signatureInput.clear'), label || accessibleLabel].filter(Boolean).join(' — ')"
-          href="#"
-          @click.prevent="clear"
-        >{{ $t('forms.signatureInput.clear') }}</a>
+          :disabled="disabled || uploadLocked"
+          @click="clear"
+        >{{ $t('forms.signatureInput.clear') }}</button>
       </small>
     </template>
 

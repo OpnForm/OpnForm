@@ -188,6 +188,7 @@
                   :id="optionId(virtualItem.index)"
                   role="option"
                   :aria-selected="filteredOptions[virtualItem.index] ? isSelected(filteredOptions[virtualItem.index]) : false"
+                  :aria-disabled="disabledOptionsMap[filteredOptions[virtualItem.index]?.[optionKey]] || undefined"
                   :data-index="virtualItem.index"
                   :ref="virtualizer ? virtualizer.measureElement : null"
                   :style="[
@@ -227,6 +228,7 @@
                   :id="optionId(index)"
                   role="option"
                   :aria-selected="isSelected(option)"
+                  :aria-disabled="disabledOptionsMap[option?.[optionKey]] || undefined"
                   :style="optionStyle"
                   :class="[
                     variantSlots.option({ class: ui?.slots?.option }),
@@ -782,9 +784,9 @@ export default {
           this.isOpen = true
           this.$nextTick(() => {
             if (event.key === 'ArrowDown') {
-              this.highlightedIndex = 0
+              this.highlightFirst()
             } else {
-              this.highlightedIndex = this.filteredOptions.length - 1
+              this.highlightLast()
             }
             this.scrollToHighlighted()
           })
@@ -808,14 +810,14 @@ export default {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
         if (this.highlightedIndex < 0) {
-          this.highlightedIndex = 0
+          this.highlightFirst()
         } else {
           this.highlightNext()
         }
       } else if (event.key === 'ArrowUp') {
         event.preventDefault()
         if (this.highlightedIndex < 0) {
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
         } else {
           this.highlightPrevious()
         }
@@ -842,13 +844,13 @@ export default {
         // But highlight first option
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault()
-          this.highlightedIndex = 0
+          this.highlightFirst()
           this.scrollToHighlighted()
         }
       } else if (event.key === 'End') {
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault()
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
           this.scrollToHighlighted()
         }
       }
@@ -867,12 +869,12 @@ export default {
           break
         case 'Home':
           event.preventDefault()
-          this.highlightedIndex = 0
+          this.highlightFirst()
           this.scrollToHighlighted()
           break
         case 'End':
           event.preventDefault()
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
           this.scrollToHighlighted()
           break
         case 'Enter':
@@ -894,6 +896,12 @@ export default {
           this.isOpen = false
           break
       }
+    },
+    highlightFirst () {
+      this.highlightedIndex = this.filteredOptions.findIndex(option => !this.disabledOptionsMap[option[this.optionKey]])
+    },
+    highlightLast () {
+      this.highlightedIndex = this.filteredOptions.findLastIndex(option => !this.disabledOptionsMap[option[this.optionKey]])
     },
     highlightNext () {
       if (this.filteredOptions.length === 0) return

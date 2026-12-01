@@ -30,6 +30,7 @@
           :key="option[optionKey]"
           :role="multiple?'checkbox':'radio'"
           :aria-checked="isSelected(option[optionKey])"
+          :aria-disabled="disabled || disableOptions.includes(option[optionKey]) || isOptionDisabled(option[optionKey]) || undefined"
           :aria-describedby="hasError ? descriptionIds : undefined"
           :class="[
             ui.option({ optionDisabled: disabled || disableOptions.includes(option[optionKey]) || isOptionDisabled(option[optionKey]), class: props.ui?.slots?.option }),

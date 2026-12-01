@@ -13,6 +13,9 @@
       ]"
       role="listbox"
       :aria-label="label || accessibleLabel"
+      :aria-describedby="descriptionIds"
+      :aria-invalid="hasError || undefined"
+      :aria-required="required || undefined"
       :aria-multiselectable="multiple ? 'true' : 'false'"
       :tabindex="0"
       @keydown.capture="onKeydown"
@@ -69,7 +72,7 @@
       </div>
     </div>
 
-    <template #help>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
 
@@ -90,7 +93,7 @@
       </small>
     </template>
 
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
@@ -145,12 +148,14 @@ const emit = defineEmits(['update:modelValue', 'focus', 'blur', 'input-filled'])
 // Use form input composable with variants config
 const {
   compVal,
+  descriptionIds,
+  hasError,
   inputWrapperProps,
   resolvedTheme,
   resolvedSize,
   resolvedBorderRadius,
   ui
-} = useFormInput(props, { emit }, {
+} = useFormInput(props, { emit, slots: useSlots() }, {
   variants: focusedSelectorInputTheme
 })
 

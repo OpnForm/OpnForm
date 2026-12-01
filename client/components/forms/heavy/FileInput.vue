@@ -151,6 +151,7 @@ export default {
     releaseFileUpload: null,
     uploadDragoverEvent: false,
     loading: false,
+    unmounting: false,
     uploadAnnouncement: '',
     uploadError: '',
     isInWebcam: false
@@ -205,25 +206,41 @@ export default {
   },
 
   beforeUnmount() {
+    this.unmounting = true
     this.cancelUpload()
     this.releaseFileUpload?.()
     this.releaseFileUpload = null
   },
 
   methods: {
-    handleCompValChange() {
+    storedFileUrls() {
       const values = Array.isArray(this.compVal) ? this.compVal : [this.compVal]
-      const urls = values.map(value => typeof value === 'object' ? value?.file_url : value)
+      return values.map(value => typeof value === 'object' ? value?.file_url : value)
         .filter(value => typeof value === 'string' && value)
+    },
+    handleCompValChange() {
+      const urls = this.storedFileUrls()
       if (!urls.length || this.loading) return
+
+      let changed = false
 
       this.loading = true
       return Promise.all(urls.map(url => this.getFileFromUrl(url)
         .then(file => ({ file, url, src: this.getFileSrc(file) }))
         .catch(() => ({ file: { name: url.split(/[?#]/, 1)[0].split('/').pop() || url }, url }))))
-        .then(files => { this.files = files })
+        .then(files => {
+          const currentUrls = this.storedFileUrls()
+          changed = currentUrls.length !== urls.length || urls.some((url, index) => url !== currentUrls[index])
+          if (this.unmounting || changed) {
+            files.forEach(file => { if (file.src) URL.revokeObjectURL(file.src) })
+            return
+          }
+          this.files = files
+        })
         .finally(() => {
+          if (this.unmounting) return
           this.loading = false
+          if (changed) this.handleCompValChange()
           this.resumeQueuedUploads()
         })
     },
