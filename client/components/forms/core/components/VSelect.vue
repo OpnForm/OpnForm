@@ -183,7 +183,7 @@
                 :style="{ height: virtualizer.getTotalSize() + 'px', width: '100%', position: 'relative' }"
               >
                 <div
-                  v-for="virtualItem in virtualizer.getVirtualItems()"
+                  v-for="virtualItem in virtualItems"
                   :key="filteredOptions[virtualItem.index] ? filteredOptions[virtualItem.index][optionKey] : virtualItem.index"
                   :id="optionId(virtualItem.index)"
                   role="option"
@@ -386,8 +386,14 @@ export default {
       return [this.describedBy, this.label && !this.isEmpty && this.selectionId]
         .filter(Boolean).join(' ') || undefined
     },
+    virtualItems() {
+      return this.virtualizer?.getVirtualItems() ?? []
+    },
     activeOptionId() {
-      return this.filteredOptions[this.highlightedIndex] ? this.optionId(this.highlightedIndex) : undefined
+      const index = this.highlightedIndex
+      if (!this.filteredOptions[index]) return undefined
+      if (this.virtualizer && !this.virtualItems.some(item => item.index === index)) return undefined
+      return this.optionId(index)
     },
     // Resolve theme values with proper reactivity
     resolvedTheme() {
