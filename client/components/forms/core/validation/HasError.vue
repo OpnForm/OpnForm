@@ -2,6 +2,7 @@
   <transition name="fade">
     <div
       v-if="errorMessage"
+      :id="id"
       :class="errorClasses"
       v-html="errorMessage"
     />
@@ -14,6 +15,7 @@ import { escapeHtml } from '~/lib/utils'
 export default {
   name: 'HasError',
   props: {
+    id: { type: String, default: undefined },
     form: {
       type: Object,
       required: false,
@@ -29,18 +31,14 @@ export default {
     },
     errorClasses: {
       type: String,
-      default: 'has-error text-xs text-red-500 break-words whitespace-break-spaces',
+      default: 'has-error text-xs text-red-700 dark:text-red-400 break-words whitespace-break-spaces',
     },
   },
   computed: {
     errorMessage() {
       if (!this.form || !this.form.errors || !this.form.errors.any())
         return null
-      const subErrorsKeys = Object.keys(this.form.errors.all()).filter(
-        (key) => {
-          return key.startsWith(this.fieldId) && key !== this.fieldId
-        },
-      )
+      const subErrorsKeys = this.form.errors.nestedKeys(this.fieldId)
       let baseError
         = this.form.errors.get(this.fieldId)
         ?? (subErrorsKeys.length ? 'This field has some errors:' : null)
@@ -54,7 +52,7 @@ export default {
       }
 
       const escapedBaseError = escapeHtml(baseError)
-      const coreError = `<p class='text-red-500'>${escapedBaseError}</p>`
+      const coreError = `<p>${escapedBaseError}</p>`
       if (subErrorsKeys.length) {
         return coreError + `<ul class='list-disc list-inside'>${subErrorsKeys.map(
           (key) => {

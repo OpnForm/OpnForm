@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "ਪਿਛਲੇ ਸਵਾਲ ਤੇ ਜਾਓ",
+            "go_forward_one_question": "ਅਗਲੇ ਸਵਾਲ ਤੇ ਜਾਓ",
             "submit": "ਜਮ੍ਹਾਂ ਕਰੋ",
             "next": "ਅਗਲਾ",
             "previous": "ਪਿਛਲਾ",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF ਡਾਊਨਲੋਡ ਕਰੋ"
         },
         "powered_by": "ਦੁਆਰਾ ਸੰਚਾਲਿਤ",
+        "submission_confirmation": "ਜਮ੍ਹਾਂ ਕਰਨ ਦੀ ਪੁਸ਼ਟੀ",
+        "step_position": "ਪੜਾਅ {current} / {total}",
+        "password_label": "ਪਾਸਵਰਡ",
+        "dateInput": {
+            "select": "ਤਾਰੀਖ ਚੁਣੋ",
+            "selected": "ਚੁਣੀ ਹੋਈ ਤਾਰੀਖ: {date}",
+            "clear": "ਤਾਰੀਖ ਹਟਾਓ"
+        },
+        "audioPlayer": {
+            "play": "ਚਲਾਓ",
+            "pause": "ਵਿਰਾਮ ਦਿਓ",
+            "mute": "ਆਵਾਜ਼ ਬੰਦ ਕਰੋ",
+            "unmute": "ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ",
+            "position": "ਚਲਾਉਣ ਦੀ ਸਥਿਤੀ"
+        },
+        "ratingInput": {
+            "label": "ਰੇਟਿੰਗ",
+            "stars": "ਤਾਰਿਆਂ ਦੀ ਗਿਣਤੀ: {count}"
+        },
+        "richTextInput": {
+            "label": "ਰਿਚ ਟੈਕਸਟ ਸੰਪਾਦਕ",
+            "textColor": "ਲਿਖਤ ਦਾ ਰੰਗ",
+            "colorValue": "ਰੰਗ {color}",
+            "defaultColor": "ਮੂਲ ਰੰਗ"
+        },
         "password_protected": "ਇਹ ਫਾਰਮ ਪਾਸਵਰਡ ਦੁਆਰਾ ਸੁਰੱਖਿਅਤ ਹੈ।",
         "invalid_password": "ਗਲਤ ਪਾਸਵਰਡ।",
         "password_required": "ਪਾਸਵਰਡ ਲੋੜੀਂਦਾ ਹੈ।",
@@ -21,6 +48,9 @@
         "open_form": "ਫਾਰਮ ਖੋਲ੍ਹੋ",
         "restricted_to_workspace": "Notion ਵਰਕਸਪੇਸ ਦੇ ਮੈਂਬਰਾਂ ਤੱਕ ਸੀਮਿਤ। ਇਸ ਸਮੱਗਰੀ ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਲਈ ਲੌਗਇਨ ਕਰੋ।",
         "select": {
+            "options": "ਵਿਕਲਪ",
+            "clearSelection": "ਚੋਣ ਮਿਟਾਓ",
+            "clearSearch": "ਖੋਜ ਮਿਟਾਓ",
             "search": "ਖੋਜ",
             "searchOrTypeToCreateNew": "ਖੋਜੋ ਜਾਂ ਨਵਾਂ ਬਣਾਉਣ ਲਈ ਟਾਈਪ ਕਰੋ",
             "typeSomethingToAddAnOption": "ਇੱਕ ਵਿਕਲਪ ਜੋੜਨ ਲਈ ਕੁਝ ਟਾਈਪ ਕਰੋ",
@@ -28,12 +58,19 @@
             "create": "ਬਣਾਓ"
         },
         "fileInput": {
+            "cancelUpload": "ਅੱਪਲੋਡ ਰੱਦ ਕਰੋ",
+            "removeFile": "{name} ਹਟਾਓ",
+            "fileAdded": "ਫ਼ਾਈਲ ਜੋੜੀ ਗਈ: {name}",
+            "fileRemoved": "ਫ਼ਾਈਲ ਹਟਾਈ ਗਈ: {name}",
+            "uploadFailed": "ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
             "invalidFileType": "ਗਲਤ ਫਾਈਲ ਕਿਸਮ। ਸਿਰਫ਼ ਇਹਨਾਂ ਦੀ ਇਜਾਜ਼ਤ ਹੈ: {types}",
             "chooseFiles": "ਫਾਈਲ(ਾਂ) ਚੁਣਨ ਲਈ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਇੱਥੇ ਖਿੱਚੋ | ਫਾਈਲ ਚੁਣਨ ਲਈ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਇੱਥੇ ਖਿੱਚੋ",
             "sizeLimit": "ਸਾਈਜ਼ ਸੀਮਾ: ਪ੍ਰਤੀ ਫਾਈਲ {count}MB",
             "uploadingFile": "ਤੁਹਾਡੀ ਫਾਈਲ ਅਪਲੋਡ ਹੋ ਰਹੀ ਹੈ..."
         },
         "cameraUpload": {
+            "takePhoto": "ਫ਼ੋਟੋ ਖਿੱਚੋ",
+            "switchCamera": "ਕੈਮਰਾ ਬਦਲੋ",
             "allowCameraPermission": "ਕੈਮਰਾ ਇਜਾਜ਼ਤ ਦਿਓ",
             "allowCameraPermissionDescription": "ਤਸਵੀਰਾਂ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣੀ ਹੋਵੇਗੀ। ਇਸ ਪੇਜ 'ਤੇ ਕੈਮਰਾ ਇਜਾਜ਼ਤ ਨੂੰ ਸਮਰੱਥ ਕਰਨ ਲਈ ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ 'ਤੇ ਜਾਓ।",
             "gotIt": "ਸਮਝ ਗਿਆ!",
@@ -46,6 +83,7 @@
             "clear": "ਸਾਫ਼ ਕਰੋ"
         },
         "barcodeInput": {
+            "clearCode": "ਸਕੈਨ ਕੀਤਾ ਕੋਡ ਹਟਾਓ",
             "clickToOpenCamera": "ਕਲਿੱਕ ਕਰੋ ਕੈਮਰਾ ਖੋਲਣ ਲਈ"
         },
         "payment": {

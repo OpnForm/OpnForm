@@ -22,8 +22,12 @@
         >
         <button
           :id="controlId"
+          ref="trigger"
           type="button"
           :disabled="disabled"
+          :aria-label="label || undefined"
+          :aria-invalid="invalid || undefined"
+          :aria-describedby="triggerDescription"
           aria-haspopup="listbox"
           :aria-expanded="isOpen"
           :aria-controls="listboxId"
@@ -48,6 +52,7 @@
               <div
                 v-else-if="modelValue"
                 key="value"
+                :id="selectionId"
                 class="flex"
               >
                 <slot
@@ -87,6 +92,8 @@
         </button>
         <button
           v-if="clearable && showClearButton && !disabled && !isEmpty"
+          type="button"
+          :aria-label="actionLabel($t('forms.select.clearSelection'))"
           :class="variantSlots.clearButton({ class: ui?.slots?.clearButton })"
           @click.stop.prevent="clear()"
         >
@@ -102,15 +109,10 @@
 
       <template #content>
         <div
-          :id="listboxId"
-          tabindex="-1"
-          role="listbox"
           ref="scrollRef"
           :class="variantSlots.dropdown({ class: ui?.slots?.dropdown })"
           class="w-(--reka-popper-anchor-width)"
           :style="popoverContentStyle"
-          :aria-activedescendant="highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined"
-          @keydown="handleDropdownKeydown"
         >
           <div
             v-if="isSearchable"
@@ -120,6 +122,12 @@
               ref="searchInput"
               v-model="searchTerm"
               type="text"
+              role="combobox"
+              :aria-label="$t('forms.select.search')"
+              :aria-expanded="isOpen"
+              :aria-controls="listboxId"
+              :aria-activedescendant="activeOptionId"
+              aria-autocomplete="list"
               :class="variantSlots.searchInput({ class: ui?.slots?.searchInput })"
               :placeholder="allowCreation ? $t('forms.select.searchOrTypeToCreateNew') : $t('forms.select.search')"
               @keydown="handleSearchKeydown"
@@ -133,130 +141,151 @@
                 :class="variantSlots.searchIcon({ class: ui?.slots?.searchIcon })"
               />
             </div>
-            <div
+            <button
               v-else
-              role="button"
+              type="button"
+              :aria-label="actionLabel($t('forms.select.clearSearch'))"
               :class="variantSlots.searchClearContainer({ class: ui?.slots?.searchClearContainer })"
-              @click.stop="searchTerm = ''"
+              @click.stop="clearSearch()"
+              @keydown.esc.prevent="closeDropdownAndFocusTrigger"
             >
               <Icon
                 name="heroicons:backspace"
                 :class="variantSlots.searchClearIcon({ class: ui?.slots?.searchClearIcon })"
               />
-            </div>
+            </button>
           </div>
           <div
-            v-if="loading"
-            class="w-full py-2 flex justify-center"
-          >
-            <Loader class="h-6 w-6 text-blue-500 mx-auto" />
-          </div>
-          <div
-            v-if="filteredOptions.length > 0"
-            :class="variantSlots.optionsContainer({ class: ui?.slots?.optionsContainer })"
+            :id="listboxId"
+            ref="listbox"
+            tabindex="-1"
+            role="listbox"
+            :aria-label="label || $t('forms.select.options')"
+            :aria-busy="loading || undefined"
+            :aria-multiselectable="multiple || undefined"
+            :aria-required="required || undefined"
+            :aria-activedescendant="!isSearchable ? activeOptionId : undefined"
+            @keydown="handleDropdownKeydown"
           >
             <div
-              v-if="virtualizer"
-              role="presentation"
-              :style="{ height: virtualizer.getTotalSize() + 'px', width: '100%', position: 'relative' }"
+              v-if="loading"
+              class="w-full py-2 flex justify-center"
+            >
+              <Loader class="h-6 w-6 text-blue-500 mx-auto" />
+            </div>
+            <div
+              v-if="filteredOptions.length > 0"
+              :class="variantSlots.optionsContainer({ class: ui?.slots?.optionsContainer })"
             >
               <div
-                v-for="virtualItem in virtualizer.getVirtualItems()"
-                :key="filteredOptions[virtualItem.index] ? filteredOptions[virtualItem.index][optionKey] : virtualItem.index"
-                :id="optionId(virtualItem.index)"
-                role="option"
-                :aria-selected="filteredOptions[virtualItem.index] ? isSelected(filteredOptions[virtualItem.index]) : false"
-                :data-index="virtualItem.index"
-                :ref="virtualizer ? virtualizer.measureElement : null"
-                :style="[
-                  optionStyle,
-                  {
-                    position: 'absolute',
-                    top: virtualItem.start + 'px',
-                    left: '0px',
-                    width: '100%'
-                  }
-                ]"
-                :class="[
-                  variantSlots.option({ class: ui?.slots?.option }),
-                  dropdownClass,
-                  { 'pr-9': multiple},
-                  { 
-                    'opacity-50 cursor-not-allowed': filteredOptions[virtualItem.index] && disabledOptionsMap[filteredOptions[virtualItem.index][optionKey]],
-                    'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900': filteredOptions[virtualItem.index] && !disabledOptionsMap[filteredOptions[virtualItem.index][optionKey]],
-                    'bg-gray-100 dark:bg-gray-900': highlightedIndex === virtualItem.index
-                  }
-                ]"
-                @click.stop="filteredOptions[virtualItem.index] && select(filteredOptions[virtualItem.index])"
-                @mouseenter="highlightedIndex = virtualItem.index"
+                v-if="virtualizer"
+                role="presentation"
+                :style="{ height: virtualizer.getTotalSize() + 'px', width: '100%', position: 'relative' }"
               >
-                <slot
-                  v-if="filteredOptions[virtualItem.index]"
-                  name="option"
-                  :option="filteredOptions[virtualItem.index]"
-                  :selected="isSelected(filteredOptions[virtualItem.index])"
-                />
+                <div
+                  v-for="virtualItem in virtualItems"
+                  :key="filteredOptions[virtualItem.index] ? filteredOptions[virtualItem.index][optionKey] : virtualItem.index"
+                  :id="optionId(virtualItem.index)"
+                  role="option"
+                  :aria-selected="filteredOptions[virtualItem.index] ? isSelected(filteredOptions[virtualItem.index]) : false"
+                  :aria-disabled="disabledOptionsMap[filteredOptions[virtualItem.index]?.[optionKey]] || undefined"
+                  :data-index="virtualItem.index"
+                  :ref="virtualizer ? virtualizer.measureElement : null"
+                  :style="[
+                    optionStyle,
+                    {
+                      position: 'absolute',
+                      top: virtualItem.start + 'px',
+                      left: '0px',
+                      width: '100%'
+                    }
+                  ]"
+                  :class="[
+                    variantSlots.option({ class: ui?.slots?.option }),
+                    dropdownClass,
+                    { 'pr-9': multiple},
+                    {
+                      'opacity-50 cursor-not-allowed': filteredOptions[virtualItem.index] && disabledOptionsMap[filteredOptions[virtualItem.index][optionKey]],
+                      'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900': filteredOptions[virtualItem.index] && !disabledOptionsMap[filteredOptions[virtualItem.index][optionKey]],
+                      'bg-gray-100 dark:bg-gray-900': highlightedIndex === virtualItem.index
+                    }
+                  ]"
+                  @click.stop="filteredOptions[virtualItem.index] && select(filteredOptions[virtualItem.index])"
+                  @mouseenter="highlightedIndex = virtualItem.index"
+                >
+                  <slot
+                    v-if="filteredOptions[virtualItem.index]"
+                    name="option"
+                    :option="filteredOptions[virtualItem.index]"
+                    :selected="isSelected(filteredOptions[virtualItem.index])"
+                  />
+                </div>
+              </div>
+              <div v-else>
+                <div
+                  v-for="(option, index) in filteredOptions"
+                  :key="option[optionKey]"
+                  :id="optionId(index)"
+                  role="option"
+                  :aria-selected="isSelected(option)"
+                  :aria-disabled="disabledOptionsMap[option?.[optionKey]] || undefined"
+                  :style="optionStyle"
+                  :class="[
+                    variantSlots.option({ class: ui?.slots?.option }),
+                    dropdownClass,
+                    { 'pr-9': multiple},
+                    {
+                      'opacity-50 cursor-not-allowed': disabledOptionsMap[option[optionKey]],
+                      'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900': !disabledOptionsMap[option[optionKey]],
+                      'bg-gray-100 dark:bg-gray-900': highlightedIndex === index
+                    }
+                  ]"
+                  @click.stop="select(option)"
+                  @mouseenter="highlightedIndex = index"
+                >
+                  <slot
+                    name="option"
+                    :option="option"
+                    :selected="isSelected(option)"
+                  />
+                </div>
               </div>
             </div>
-            <div v-else>
-              <div
-                v-for="(option, index) in filteredOptions"
-                :key="option[optionKey]"
-                :id="optionId(index)"
+            <slot
+              v-else-if="!loading && !(allowCreation && searchTerm)"
+              name="empty-placeholder"
+            >
+              <p
                 role="option"
-                :aria-selected="isSelected(option)"
+                aria-selected="false"
+                aria-disabled="true"
+                :class="variantSlots.emptyMessage({ class: ui?.slots?.emptyMessage })"
+              >
+                {{ (allowCreation ? $t('forms.select.typeSomethingToAddAnOption') : $t('forms.select.noOptionAvailable')) }}.
+              </p>
+            </slot>
+            <div
+              v-if="allowCreation && searchTerm"
+              class="border-t border-neutral-300 p-1"
+            >
+              <div
+                role="option"
+                aria-selected="false"
                 :style="optionStyle"
                 :class="[
-                  variantSlots.option({ class: ui?.slots?.option }),
-                  dropdownClass,
-                  { 'pr-9': multiple},
-                  { 
-                    'opacity-50 cursor-not-allowed': disabledOptionsMap[option[optionKey]],
-                    'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900': !disabledOptionsMap[option[optionKey]],
-                    'bg-gray-100 dark:bg-gray-900': highlightedIndex === index
-                  }
+                  variantSlots.createOption({ class: ui?.slots?.createOption }),
+                  { 'px-3 pr-9': multiple, 'px-3': !multiple },
+                  dropdownClass
                 ]"
-                @click.stop="select(option)"
-                @mouseenter="highlightedIndex = index"
+                @click.stop="createOption(searchTerm)"
               >
-                <slot
-                  name="option"
-                  :option="option"
-                  :selected="isSelected(option)"
-                />
+                {{ $t('forms.select.create') }} <span :class="variantSlots.createLabel({ class: ui?.slots?.createLabel })">{{
+                  searchTerm
+                }}</span>
               </div>
             </div>
+            <slot name="after-options" />
           </div>
-          <slot
-            v-else-if="!loading && !(allowCreation && searchTerm)"
-            name="empty-placeholder"
-          >
-            <p
-              :class="variantSlots.emptyMessage({ class: ui?.slots?.emptyMessage })"
-            >
-              {{ (allowCreation ? $t('forms.select.typeSomethingToAddAnOption') : $t('forms.select.noOptionAvailable')) }}.
-            </p>
-          </slot>
-          <div
-            v-if="allowCreation && searchTerm"
-            class="border-t border-neutral-300 p-1"
-          >
-            <div
-              role="option"
-              :style="optionStyle"
-              :class="[
-                variantSlots.createOption({ class: ui?.slots?.createOption }),
-                { 'px-3 pr-9': multiple, 'px-3': !multiple },
-                dropdownClass
-              ]"
-              @click.stop="createOption(searchTerm)"
-            >
-              {{ $t('forms.select.create') }} <span :class="variantSlots.createLabel({ class: ui?.slots?.createLabel })">{{
-                searchTerm
-              }}</span>
-            </div>
-          </div>
-          <slot name="after-options" />
         </div>
       </template>
     </UPopover>
@@ -291,6 +320,9 @@ export default {
   },
   props: {
     id: { type: String, default: null },
+    label: { type: String, default: null },
+    describedBy: { type: String, default: null },
+    invalid: { type: Boolean, default: false },
     data: Array,
     modelValue: { default: null, type: [String, Number, Array, Object, Boolean] },
     inputClass: { type: String, default: null },
@@ -346,6 +378,22 @@ export default {
     },
     listboxId() {
       return `${this.controlId}-listbox`
+    },
+    selectionId() {
+      return `${this.controlId}-selection`
+    },
+    triggerDescription() {
+      return [this.describedBy, this.label && !this.isEmpty && this.selectionId]
+        .filter(Boolean).join(' ') || undefined
+    },
+    virtualItems() {
+      return this.virtualizer?.getVirtualItems() ?? []
+    },
+    activeOptionId() {
+      const index = this.highlightedIndex
+      if (!this.filteredOptions[index]) return undefined
+      if (this.virtualizer && !this.virtualItems.some(item => item.index === index)) return undefined
+      return this.optionId(index)
     },
     // Resolve theme values with proper reactivity
     resolvedTheme() {
@@ -487,8 +535,8 @@ export default {
           // Focus the search input or dropdown for keyboard navigation
           if (this.isSearchable && this.$refs.searchInput) {
             this.$refs.searchInput.focus({ preventScroll: true })
-          } else if (this.$refs.scrollRef) {
-            this.$refs.scrollRef.focus({ preventScroll: true })
+          } else {
+            this.$refs.listbox?.focus({ preventScroll: true })
           }
         })
       } else {
@@ -669,7 +717,7 @@ export default {
 
       if (!this.multiple) {
         // Close after select
-        this.toggleDropdown()
+        this.closeDropdownAndFocusTrigger()
       }
 
       if (this.emitKey) {
@@ -702,7 +750,20 @@ export default {
       }
     },
     clear () {
+      this.$refs.trigger?.focus({ preventScroll: true })
       this.$emit('update:modelValue', this.multiple ? [] : null)
+    },
+    clearSearch () {
+      this.searchTerm = ''
+      this.$refs.searchInput?.focus({ preventScroll: true })
+    },
+    closeDropdownAndFocusTrigger () {
+      this.isOpen = false
+      this.searchTerm = ''
+      this.$refs.trigger?.focus({ preventScroll: true })
+    },
+    actionLabel (action) {
+      return this.label ? `${action} — ${this.label}` : action
     },
     createOption (newOption) {
       if (newOption) {
@@ -729,9 +790,9 @@ export default {
           this.isOpen = true
           this.$nextTick(() => {
             if (event.key === 'ArrowDown') {
-              this.highlightedIndex = 0
+              this.highlightFirst()
             } else {
-              this.highlightedIndex = this.filteredOptions.length - 1
+              this.highlightLast()
             }
             this.scrollToHighlighted()
           })
@@ -755,14 +816,14 @@ export default {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
         if (this.highlightedIndex < 0) {
-          this.highlightedIndex = 0
+          this.highlightFirst()
         } else {
           this.highlightNext()
         }
       } else if (event.key === 'ArrowUp') {
         event.preventDefault()
         if (this.highlightedIndex < 0) {
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
         } else {
           this.highlightPrevious()
         }
@@ -782,45 +843,26 @@ export default {
         if (this.searchTerm) {
           this.searchTerm = ''
         } else {
-          this.isOpen = false
+          this.closeDropdownAndFocusTrigger()
         }
       } else if (event.key === 'Home') {
         // Don't prevent default for Home/End in text input (cursor movement)
         // But highlight first option
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault()
-          this.highlightedIndex = 0
+          this.highlightFirst()
           this.scrollToHighlighted()
         }
       } else if (event.key === 'End') {
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault()
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
           this.scrollToHighlighted()
         }
       }
     },
     handleDropdownKeydown (event) {
-      if (!this.isOpen || this.filteredOptions.length === 0) return
-
-      // If search input is focused, don't handle arrow keys (let user type)
-      if (this.isSearchable && document.activeElement?.tagName === 'INPUT') {
-        // Only handle Escape and Enter when search is focused
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          this.isOpen = false
-          return
-        }
-        if (event.key === 'Enter' && this.highlightedIndex >= 0) {
-          event.preventDefault()
-          const option = this.filteredOptions[this.highlightedIndex]
-          if (option && !this.disabledOptionsMap[option[this.optionKey]]) {
-            this.select(option)
-          }
-          return
-        }
-        return
-      }
+      if (!this.isOpen) return
 
       switch (event.key) {
         case 'ArrowDown':
@@ -833,12 +875,12 @@ export default {
           break
         case 'Home':
           event.preventDefault()
-          this.highlightedIndex = 0
+          this.highlightFirst()
           this.scrollToHighlighted()
           break
         case 'End':
           event.preventDefault()
-          this.highlightedIndex = this.filteredOptions.length - 1
+          this.highlightLast()
           this.scrollToHighlighted()
           break
         case 'Enter':
@@ -853,13 +895,19 @@ export default {
           break
         case 'Escape':
           event.preventDefault()
-          this.isOpen = false
+          this.closeDropdownAndFocusTrigger()
           break
         case 'Tab':
           // Allow tab to close dropdown and move focus
           this.isOpen = false
           break
       }
+    },
+    highlightFirst () {
+      this.highlightedIndex = this.filteredOptions.findIndex(option => !this.disabledOptionsMap[option[this.optionKey]])
+    },
+    highlightLast () {
+      this.highlightedIndex = this.filteredOptions.findLastIndex(option => !this.disabledOptionsMap[option[this.optionKey]])
     },
     highlightNext () {
       if (this.filteredOptions.length === 0) return

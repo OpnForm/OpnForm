@@ -1,5 +1,5 @@
 <template>
-  <div
+  <main
     id="public-form"
     data-testid="public-form-page"
     class="flex flex-col min-h-screen"
@@ -50,7 +50,7 @@
         />
       </template>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup>

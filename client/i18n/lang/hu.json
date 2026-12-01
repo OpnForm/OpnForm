@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Vissza az előző kérdéshez",
+            "go_forward_one_question": "Tovább a következő kérdéshez",
             "submit": "Beküldés",
             "next": "Tovább",
             "previous": "Vissza",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF letöltése"
         },
         "powered_by": "Működteti",
+        "submission_confirmation": "Beküldés visszaigazolása",
+        "step_position": "{current}. lépés, összesen {total}",
+        "password_label": "Jelszó",
+        "dateInput": {
+            "select": "Dátum kiválasztása",
+            "selected": "Kiválasztott dátum: {date}",
+            "clear": "Dátum törlése"
+        },
+        "audioPlayer": {
+            "play": "Lejátszás",
+            "pause": "Szüneteltetés",
+            "mute": "Némítás",
+            "unmute": "Hang visszakapcsolása",
+            "position": "Lejátszási pozíció"
+        },
+        "ratingInput": {
+            "label": "Értékelés",
+            "stars": "Csillagok: {count}"
+        },
+        "richTextInput": {
+            "label": "Formázott szövegszerkesztő",
+            "textColor": "Szöveg színe",
+            "colorValue": "Szín: {color}",
+            "defaultColor": "Alapértelmezett szín"
+        },
         "password_protected": "Ez az űrlap jelszóval védett.",
         "invalid_password": "Érvénytelen jelszó.",
         "password_required": "A jelszó megadása kötelező.",
@@ -21,6 +48,9 @@
         "open_form": "Űrlap megnyitása",
         "restricted_to_workspace": "Csak a Notion Workspace tagjai számára érhető el. A tartalom megtekintéséhez jelentkezz be.",
         "select": {
+            "options": "Lehetőségek",
+            "clearSelection": "Kijelölés törlése",
+            "clearSearch": "Keresés törlése",
             "search": "Keresés",
             "searchOrTypeToCreateNew": "Keress vagy írj be valamit új létrehozásához",
             "typeSomethingToAddAnOption": "Írj be valamit egy opció hozzáadásához",
@@ -28,12 +58,19 @@
             "create": "Létrehozás"
         },
         "fileInput": {
+            "cancelUpload": "Feltöltés megszakítása",
+            "removeFile": "{name} eltávolítása",
+            "fileAdded": "Fájl hozzáadva: {name}",
+            "fileRemoved": "Fájl eltávolítva: {name}",
+            "uploadFailed": "A fájlt nem sikerült feltölteni.",
             "invalidFileType": "Helytelen fájltípus. Csak ezek engedélyezettek: {types}",
             "chooseFiles": "Kattints a fájl(ok) kiválasztásához vagy húzd ide | Kattints egy fájl kiválasztásához vagy húzd ide",
             "sizeLimit": "Méretkorlát: {count} MB fájlonként",
             "uploadingFile": "A fájl feltöltése folyamatban..."
         },
         "cameraUpload": {
+            "takePhoto": "Fotó készítése",
+            "switchCamera": "Kameraváltás",
             "allowCameraPermission": "Kameraengedély megadása",
             "allowCameraPermissionDescription": "Képek készítéséhez engedélyezned kell a kamera használatát. A böngésző beállításaiban kapcsold be a kameraengedélyt ezen az oldalon.",
             "gotIt": "Értem",
@@ -46,6 +83,7 @@
             "clear": "Törlés"
         },
         "barcodeInput": {
+            "clearCode": "Beolvasott kód törlése",
             "clickToOpenCamera": "Kattints a kamera megnyitásához"
         },
         "payment": {

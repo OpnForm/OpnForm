@@ -7,10 +7,15 @@
             "submit": "Envoyer",
             "next": "Suivant",
             "previous": "Précédent",
+            "go_back_one_question": "Revenir à la question précédente",
+            "go_forward_one_question": "Passer à la question suivante",
             "re_fill": "Envoyer une autre réponse",
             "download_pdf": "Télécharger le PDF"
         },
         "powered_by": "Développé par",
+        "submission_confirmation": "Confirmation d’envoi",
+        "step_position": "Étape {current} sur {total}",
+        "password_label": "Mot de passe",
         "password_protected": "Ce formulaire est protégé par un mot de passe.",
         "invalid_password": "Mot de passe invalide.",
         "password_required": "Mot de passe requis.",
@@ -21,19 +26,34 @@
         "open_form": "Ouvrir le formulaire",
         "restricted_to_workspace": "Restreint aux membres de l'espace de travail de Notion. Connectez-vous pour accéder à ce contenu.",
         "select": {
+            "options": "Options",
+            "clearSelection": "Effacer la sélection",
+            "clearSearch": "Effacer la recherche",
             "search": "Rechercher",
             "searchOrTypeToCreateNew": "Rechercher ou écrivez quelque chose pour créer une nouvelle option",
             "typeSomethingToAddAnOption": "Écrivez quelque chose pour ajouter une option",
             "noOptionAvailable": "Aucune option disponible",
             "create": "Créer"
         },
+        "dateInput": {
+            "select": "Choisir une date",
+            "selected": "Date choisie : {date}",
+            "clear": "Effacer la date"
+        },
         "fileInput": {
+            "cancelUpload": "Annuler le téléversement",
             "invalidFileType": "Type de fichier incorrect. Types autorisés : {types}",
             "chooseFiles": "Cliquez pour choisir un/des fichier(s) ou déposez-le(s) ici | Cliquez pour choisir un fichier ou déposez-le ici",
+            "removeFile": "Retirer {name}",
             "sizeLimit": "Taille limite: {count}MB par fichier",
-            "uploadingFile": "Envoi de votre fichier en cours..."
+            "uploadingFile": "Envoi de votre fichier en cours...",
+            "fileAdded": "Fichier ajouté : {name}",
+            "fileRemoved": "Fichier retiré : {name}",
+            "uploadFailed": "Impossible d’envoyer le fichier."
         },
         "cameraUpload": {
+            "takePhoto": "Prendre une photo",
+            "switchCamera": "Changer de caméra",
             "allowCameraPermission": "Autoriser l'accès à la caméra",
             "allowCameraPermissionDescription": "Vous devez autoriser l'accès à la caméra avant de pouvoir prendre des photos. Allez dans les paramètres du navigateur pour activer l'accès à la caméra sur cette page.",
             "gotIt": "J'ai compris !",
@@ -46,7 +66,25 @@
             "clear": "Effacer"
         },
         "barcodeInput": {
-            "clickToOpenCamera": "Cliquez pour ouvrir la caméra"
+            "clickToOpenCamera": "Cliquez pour ouvrir la caméra",
+            "clearCode": "Effacer le code scanné"
+        },
+        "audioPlayer": {
+            "play": "Lire",
+            "pause": "Mettre en pause",
+            "mute": "Couper le son",
+            "unmute": "Rétablir le son",
+            "position": "Position de lecture"
+        },
+        "ratingInput": {
+            "label": "Note",
+            "stars": "{count} étoile | {count} étoiles"
+        },
+        "richTextInput": {
+            "label": "Éditeur de texte enrichi",
+            "textColor": "Couleur du texte",
+            "colorValue": "Couleur {color}",
+            "defaultColor": "Couleur par défaut"
         },
         "payment": {
             "amount_to_pay": "Montant à payer",

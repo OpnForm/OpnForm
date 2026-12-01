@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "العودة سؤالًا واحدًا",
+            "go_forward_one_question": "الانتقال إلى السؤال التالي",
             "submit": "إرسال",
             "next": "التالي",
             "previous": "السابق",
@@ -11,6 +13,31 @@
             "download_pdf": "تنزيل PDF"
         },
         "powered_by": "مشغل بواسطة",
+        "submission_confirmation": "تأكيد الإرسال",
+        "step_position": "الخطوة {current} من {total}",
+        "password_label": "كلمة المرور",
+        "dateInput": {
+            "select": "اختر تاريخًا",
+            "selected": "التاريخ المحدد: {date}",
+            "clear": "مسح التاريخ"
+        },
+        "audioPlayer": {
+            "play": "تشغيل",
+            "pause": "إيقاف مؤقت",
+            "mute": "كتم الصوت",
+            "unmute": "إلغاء كتم الصوت",
+            "position": "موضع التشغيل"
+        },
+        "ratingInput": {
+            "label": "التقييم",
+            "stars": "عدد النجوم: {count}"
+        },
+        "richTextInput": {
+            "label": "محرر النص المنسق",
+            "textColor": "لون النص",
+            "colorValue": "اللون {color}",
+            "defaultColor": "اللون الافتراضي"
+        },
         "password_protected": "هذا النموذج محمي بكلمة مرور.",
         "invalid_password": "كلمة مرور غير صالحة.",
         "password_required": "كلمة مرور مطلوبة.",
@@ -21,6 +48,9 @@
         "open_form": "فتح النموذج",
         "restricted_to_workspace": "محدود لأعضاء المساحة العملية لـ Notion. قم بتسجيل الدخول للوصول إلى هذا المحتوى.",
         "select": {
+            "options": "الخيارات",
+            "clearSelection": "مسح التحديد",
+            "clearSearch": "مسح البحث",
             "search": "بحث",
             "searchOrTypeToCreateNew": "بحث أو اكتب لإضافة خيار جديد",
             "typeSomethingToAddAnOption": "اكتب شيءً لإضافة خيار جديد",
@@ -28,12 +58,19 @@
             "create": "إضافة"
         },
         "fileInput": {
+            "cancelUpload": "إلغاء الرفع",
+            "removeFile": "إزالة {name}",
+            "fileAdded": "تمت إضافة الملف: {name}",
+            "fileRemoved": "تمت إزالة الملف: {name}",
+            "uploadFailed": "تعذر رفع الملف.",
             "invalidFileType": "نوع الملف غير صحيح. الأنواع المسموح بها: {types}",
             "chooseFiles": "انقر لاختيار الملفات أو قم بإسقاطها هنا | انقر لاختيار ملف أو قم بإسقاطه هنا",
             "sizeLimit": "الحد الأقصى للحجم: {count} ميجابايت لكل ملف",
             "uploadingFile": "جاري تحميل الملف الخاص بك..."
         },
         "cameraUpload": {
+            "takePhoto": "التقاط صورة",
+            "switchCamera": "تبديل الكاميرا",
             "allowCameraPermission": "السماح بالوصول إلى الكاميرا",
             "allowCameraPermissionDescription": "يجب السماح بالوصول إلى الكاميرا قبل التقاط الصور. انتقل إلى إعدادات المتصفح لتمكين الوصول إلى الكاميرا على هذه الصفحة.",
             "gotIt": "فهمت!",
@@ -46,6 +83,7 @@
             "clear": "مسح"
         },
         "barcodeInput": {
+            "clearCode": "مسح الرمز الممسوح ضوئيًا",
             "clickToOpenCamera": "انقر لفتح كاميرا"
         },
         "payment": {

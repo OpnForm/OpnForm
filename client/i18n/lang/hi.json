@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "पिछले प्रश्न पर जाएँ",
+            "go_forward_one_question": "अगले प्रश्न पर जाएँ",
             "submit": "जमा करें",
             "next": "अगला",
             "previous": "पिछला",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF डाउनलोड करें"
         },
         "powered_by": "विकसित करने वाला",
+        "submission_confirmation": "जमा करने की पुष्टि",
+        "step_position": "चरण {current} / {total}",
+        "password_label": "पासवर्ड",
+        "dateInput": {
+            "select": "तारीख चुनें",
+            "selected": "चुनी गई तारीख: {date}",
+            "clear": "तारीख हटाएँ"
+        },
+        "audioPlayer": {
+            "play": "चलाएँ",
+            "pause": "रोकें",
+            "mute": "आवाज़ बंद करें",
+            "unmute": "आवाज़ चालू करें",
+            "position": "प्लेबैक की स्थिति"
+        },
+        "ratingInput": {
+            "label": "रेटिंग",
+            "stars": "सितारों की संख्या: {count}"
+        },
+        "richTextInput": {
+            "label": "रिच टेक्स्ट संपादक",
+            "textColor": "टेक्स्ट का रंग",
+            "colorValue": "रंग {color}",
+            "defaultColor": "डिफ़ॉल्ट रंग"
+        },
         "password_protected": "यह फॉर्म एक पासवर्ड से सुरक्षित है।",
         "invalid_password": "अमान्य पासवर्ड।",
         "password_required": "पासवर्ड आवश्यक है।",
@@ -21,6 +48,9 @@
         "open_form": "फॉर्म खोलें",
         "restricted_to_workspace": "नोटियन वॉर्कस्पेस के सदस्यों के लिए सीमित। इस सामग्री प्रवेश करने के लिए लॉगिन करें।",
         "select": {
+            "options": "विकल्प",
+            "clearSelection": "चयन हटाएँ",
+            "clearSearch": "खोज साफ़ करें",
             "search": "खोजें",
             "searchOrTypeToCreateNew": "खोजें या लिखें नए बनाएं",
             "typeSomethingToAddAnOption": "कुछ लिखें जो विकल्प जोड़ने के लिए",
@@ -28,12 +58,19 @@
             "create": "बनाएं"
         },
         "fileInput": {
+            "cancelUpload": "अपलोड रद्द करें",
+            "removeFile": "{name} हटाएँ",
+            "fileAdded": "फ़ाइल जोड़ी गई: {name}",
+            "fileRemoved": "फ़ाइल हटाई गई: {name}",
+            "uploadFailed": "फ़ाइल अपलोड नहीं हो सकी।",
             "invalidFileType": "गलत फ़ाइल प्रकार। केवल इनकी अनुमति है: {types}",
             "chooseFiles": "फ़ाइलें चुनने के लिए क्लिक करें या यहां खींचें | फ़ाइल चुनने के लिए क्लिक करें या यहां खींचें",
             "sizeLimit": "साइज़ सीमा: प्रति फ़ाइल {count}MB",
             "uploadingFile": "आपकी फ़ाइल अपलोड हो रही है..."
         },
         "cameraUpload": {
+            "takePhoto": "फ़ोटो लें",
+            "switchCamera": "कैमरा बदलें",
             "allowCameraPermission": "कैमरा एक्सेस की अनुमति दें",
             "allowCameraPermissionDescription": "फ़ोटो लेने से पहले कैमरा एक्सेस की अनुमति देनी होगी। इस पेज पर कैमरा एक्सेस सक्षम करने के लिए ब्राउज़र सेटिंग्स में जाएं।",
             "gotIt": "समझ गया!",
@@ -46,6 +83,7 @@
             "clear": "साफ़ करें"
         },
         "barcodeInput": {
+            "clearCode": "स्कैन किया गया कोड हटाएँ",
             "clickToOpenCamera": "क्लिक करें कैमरा खोलने के लिए"
         },
         "payment": {

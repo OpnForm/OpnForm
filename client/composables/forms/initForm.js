@@ -1,7 +1,7 @@
 import clonedeep from 'clone-deep'
 import { isReadonly } from 'vue'
 import { generateUUID } from "../../lib/utils.js"
-export const DEFAULT_COLOR = '#3B82F6'
+export const DEFAULT_COLOR = '#2563EB'
 
 // Apply these before taking an editor's clean snapshot as well as on mount.
 export function applyEditorFieldDefaults(properties) {
@@ -135,7 +135,7 @@ export function setFormDefaults(formData) {
     size: 'md',
     border_radius: 'small',
     dark_mode: 'light',
-    color: '#3B82F6',
+    color: DEFAULT_COLOR,
     uppercase_labels: false,
     no_branding: false,
     transparent_background: false,

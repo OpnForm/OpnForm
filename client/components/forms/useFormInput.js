@@ -1,4 +1,4 @@
-import {ref, computed, watch, inject} from "vue"
+import {ref, computed, watch, inject, useId} from "vue"
 import {default as _get} from "lodash/get"
 import {default as _set} from "lodash/set"
 import {default as _has} from "lodash/has"
@@ -8,6 +8,7 @@ export const inputProps = {
   id: {type: String, default: null},
   name: {type: String, required: true},
   label: {type: String, required: false},
+  accessibleLabel: {type: String, required: false},
   form: {type: Object, required: false},
   // Theme configuration as strings for tailwind-variants
   theme: {type: String, default: null},
@@ -32,6 +33,9 @@ export const inputProps = {
 }
 
 export function useFormInput(props, context, options = {}) {
+  const descriptionId = useId()
+  const helpId = `${descriptionId}-help`
+  const errorId = `${descriptionId}-error`
   const composableOptions = {
     formPrefixKey: null,
     variants: null, // Tailwind-variants configuration object
@@ -78,8 +82,15 @@ export function useFormInput(props, context, options = {}) {
   })
 
   const hasError = computed(() => {
-    return hasValidation.value && resolvedForm.value?.errors?.has(props.name)
+    if (!hasValidation.value) return false
+    const errors = resolvedForm.value.errors
+    return errors.has(props.name) || (errors.nestedKeys?.(props.name) ?? []).length > 0
   })
+
+  const descriptionIds = computed(() => [
+    props.help && !context.slots?.help && helpId,
+    hasError.value && !context.slots?.error && errorId,
+  ].filter(Boolean).join(' ') || undefined)
 
   const compVal = computed({
     get: () => {
@@ -119,7 +130,10 @@ export function useFormInput(props, context, options = {}) {
       }
 
       if (hasValidation.value) {
-        resolvedForm.value.errors.clear(props.name)
+        const errors = resolvedForm.value.errors
+        for (const key of [props.name, ...(errors.nestedKeys?.(props.name) ?? [])]) {
+          errors.clear(key)
+        }
       }
 
       context.emit("update:modelValue", compVal.value)
@@ -129,7 +143,7 @@ export function useFormInput(props, context, options = {}) {
   const inputWrapperProps = computed(() => {
     const wrapperProps = {}
     Object.keys(inputProps).forEach((key) => {
-      if (!["modelValue", "disabled", "placeholder", "color", "theme", "size", "borderRadius", "ui"].includes(key)) {
+      if (!["modelValue", "disabled", "placeholder", "color", "theme", "size", "borderRadius", "ui", "isDark", "locale", "isAdminPreview", "showCharLimit"].includes(key)) {
         wrapperProps[key] = props[key]
       }
     })
@@ -138,6 +152,8 @@ export function useFormInput(props, context, options = {}) {
     wrapperProps.size = resolvedSize.value
     wrapperProps.borderRadius = resolvedBorderRadius.value
     wrapperProps.form = resolvedForm.value
+    wrapperProps.helpId = helpId
+    wrapperProps.errorId = errorId
     return wrapperProps
   })
 
@@ -180,6 +196,7 @@ export function useFormInput(props, context, options = {}) {
   )
 
   return {
+    descriptionIds,
     compVal,
     inputStyle,
     hasValidation,

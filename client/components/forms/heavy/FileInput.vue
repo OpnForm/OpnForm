@@ -12,112 +12,109 @@
       <CameraUpload
         v-if="cameraUpload"
         @upload-image="cameraFileUpload"
-        @stop-webcam="isInWebcam=false"
+        @stop-webcam="closeWebcam"
       />
       </ClientOnly>
     </div>
     <div
       v-else
       :style="inputStyle"
-      class="cursor-pointer"
-      :class="ui.container({ class: props.ui?.slots?.container })"
-      tabindex="0"
-      role="button"
-      :aria-label="multiple ? 'Choose files or drag here' : 'Choose a file or drag here'"
+      :class="ui.container({ class: [props.ui?.slots?.container, { 'cursor-pointer': !disabled && !loading }] })"
+      @click="handleUploadZoneClick"
       @dragover.prevent="uploadDragoverEvent=true"
       @dragleave.prevent="uploadDragoverEvent=false"
       @drop.prevent="onUploadDropEvent"
-      @click="openFileUpload"
-      @keydown.enter="handleEnterPress"
     >
-      <div class="flex w-full items-center justify-center">
-        <div
-          v-if="loading"
-          class="text-neutral-600 dark:text-neutral-400"
-        >
-          <Loader class="mx-auto h-6 w-6" />
-          <p class="mt-2 text-center text-sm text-neutral-500">
-            {{ $t('forms.fileInput.uploadingFile') }}
-          </p>
+      <input
+        ref="actual-input"
+        class="hidden"
+        :multiple="multiple"
+        type="file"
+        :name="name"
+        :accept="acceptExtensions"
+        @change="manualFileUpload"
+      >
+      <p :id="`${uploadDescriptionId}-status`" role="status" class="sr-only">{{ uploadAnnouncement }}</p>
+      <div v-if="loading" class="text-neutral-600 dark:text-neutral-400">
+        <Loader class="mx-auto h-6 w-6" />
+        <p class="mt-2 text-center text-sm">
+          {{ $t('forms.fileInput.uploadingFile') }}
+        </p>
+        <div v-if="uploadController" class="flex justify-center pb-2">
+          <UButton ref="cancelUploadButton" type="button" color="neutral" variant="outline" size="sm" @click.stop="cancelUpload">
+            {{ $t('forms.fileInput.cancelUpload') }}
+          </UButton>
         </div>
-        <template v-else>
-          <div class="text-center">
-            <input
-              ref="actual-input"
-              class="hidden"
-              :multiple="multiple"
-              type="file"
-              :name="name"
-              :accept="acceptExtensions"
-              @change="manualFileUpload"
-            >
-            <div
-              v-if="files.length"
-              class="flex flex-wrap items-center justify-center gap-4"
-            >
-              <uploaded-file
-                v-for="(file, index) in files"
-                :key="file.url"
-                :file="file"
-                :disabled="disabled"
-                @remove="clearFile(index)"
-              />
-            </div>
-            <template v-else>
-              <div class="text-neutral-500 w-full flex justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.5"
-                  stroke="currentColor"
-                  class="w-5 h-5"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                  />
-                </svg>
-              </div>
-
-              <p class="mt-2 text-sm text-neutral-500 font-medium select-none">
-                {{ $t('forms.fileInput.chooseFiles', { n: multiple ? 1 : 0 }) }}
-              </p>
-              <p class="mt-1 text-xs text-neutral-400 dark:text-neutral-400 select-none">
-                {{ $t('forms.fileInput.sizeLimit', mbLimit) }}
-              </p>
-            </template>
-          </div>
-        </template>
       </div>
-      <div class="w-full items-center justify-center mt-2  hidden sm:flex">
+      <template v-else>
+        <div v-if="files.length" class="flex flex-wrap items-center justify-center gap-4 mt-3">
+          <uploaded-file
+            v-for="(file, index) in files"
+            :key="file.url"
+            :file="file"
+            :disabled="disabled"
+            @remove="clearFile(index)"
+          />
+        </div>
+        <button
+          ref="choose-file"
+          :id="id || name"
+          type="button"
+          class="flex flex-1 flex-col items-center justify-center w-full px-3 py-2 rounded-[inherit] text-sm text-neutral-700 dark:text-neutral-200 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed"
+          :disabled="disabled || uploadLocked"
+          :aria-describedby="uploadDescriptionIds"
+          :aria-invalid="hasError || !!uploadError || undefined"
+          :aria-label="label || accessibleLabel ? `${chooseFilesLabel} — ${label || accessibleLabel}` : undefined"
+          @click="openFileUpload"
+        >
+          <Icon v-if="!files.length" name="i-heroicons-arrow-up-tray" class="size-5 mb-2" />
+          {{ chooseFilesLabel }}
+        </button>
+        <p v-if="!files.length" :id="`${uploadDescriptionId}-limit`" class="pb-3 text-xs text-neutral-600 dark:text-neutral-300 text-center">
+          {{ $t('forms.fileInput.sizeLimit', mbLimit) }}
+        </p>
+      </template>
+      <div v-if="cameraUpload" class="w-full items-center justify-center my-2 hidden sm:flex">
         <UButton
-          v-if="cameraUpload"
+          ref="open-camera"
+          type="button"
           icon="i-heroicons-camera"
+          :aria-label="$t('forms.barcodeInput.clickToOpenCamera')"
+          :disabled="disabled || uploadLocked"
           :loading="loading"
           color="neutral"
           variant="outline"
           class="px-2"
-          @click.stop="openWebcam"
+          @click="openWebcam"
         />
       </div>
     </div>
 
-    <template #help>
+    <p
+      :id="`${uploadDescriptionId}-error`"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      class="text-sm text-red-700 dark:text-red-300"
+      :class="{ 'mt-2': uploadError }"
+    >
+      {{ uploadError }}
+    </p>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
 </template>
 
 <script>
+import { useId } from 'vue'
 import {inputProps, useFormInput} from '../useFormInput.js'
 import UploadedFile from './components/UploadedFile.vue'
 import CameraUpload from './components/CameraUpload.vue'
-import {storeFile} from "~/lib/file-uploads.js"
+import { abortableFileRequest, storeFile, withFormFileRequestTimeout } from "~/lib/file-uploads.js"
 import { formsApi } from '~/api'
 import { fileInputTheme } from '~/lib/forms/themes/file-input.theme.js'
 
@@ -132,7 +129,8 @@ export default {
     mbLimit: {type: Number, default: 5},
     accept: {type: String, default: ''},
     moveToFormAssets: {type: Boolean, default: false},
-    preventEnter: {type: Boolean, default: true},
+    beginFileUpload: {type: Function, default: null},
+    uploadLocked: {type: Boolean, default: false},
   },
 
   setup(props, context) {
@@ -141,18 +139,36 @@ export default {
     })
     return {
       ...formInput,
+      uploadDescriptionId: useId(),
       props
     }
   },
 
   data: () => ({
     files: [],
+    uploadQueue: [],
+    uploadController: null,
+    releaseFileUpload: null,
     uploadDragoverEvent: false,
     loading: false,
+    unmounting: false,
+    uploadAnnouncement: '',
+    uploadError: '',
     isInWebcam: false
   }),
 
   computed: {
+    chooseFilesLabel() {
+      return this.$t('forms.fileInput.chooseFiles', { n: this.multiple ? 1 : 0 })
+    },
+    uploadDescriptionIds() {
+      return [
+        this.descriptionIds,
+        !this.files.length && `${this.uploadDescriptionId}-limit`,
+        this.uploadAnnouncement && `${this.uploadDescriptionId}-status`,
+        this.uploadError && `${this.uploadDescriptionId}-error`,
+      ].filter(Boolean).join(' ') || undefined
+    },
     currentUrl() {
       return this.form[this.name]
     },
@@ -189,31 +205,44 @@ export default {
     this.handleCompValChange()
   },
 
+  beforeUnmount() {
+    this.unmounting = true
+    this.cancelUpload()
+    this.releaseFileUpload?.()
+    this.releaseFileUpload = null
+  },
+
   methods: {
-    async handleCompValChange() {
+    storedFileUrls() {
+      const values = Array.isArray(this.compVal) ? this.compVal : [this.compVal]
+      return values.map(value => typeof value === 'object' ? value?.file_url : value)
+        .filter(value => typeof value === 'string' && value)
+    },
+    handleCompValChange() {
+      const urls = this.storedFileUrls()
+      if (!urls.length || this.loading) return
+
+      let changed = false
+
       this.loading = true
-      if (typeof this.compVal === 'string' || this.compVal instanceof String) {
-        await this.getFileFromUrl(this.compVal).then((fileObj) => {
-          this.files = [{
-            file: fileObj,
-            url: this.compVal,
-            src: this.getFileSrc(fileObj)
-          }]
+      return Promise.all(urls.map(url => this.getFileFromUrl(url)
+        .then(file => ({ file, url, src: this.getFileSrc(file) }))
+        .catch(() => ({ file: { name: url.split(/[?#]/, 1)[0].split('/').pop() || url }, url }))))
+        .then(files => {
+          const currentUrls = this.storedFileUrls()
+          changed = currentUrls.length !== urls.length || urls.some((url, index) => url !== currentUrls[index])
+          if (this.unmounting || changed) {
+            files.forEach(file => { if (file.src) URL.revokeObjectURL(file.src) })
+            return
+          }
+          this.files = files
         })
-      } else if (this.compVal && this.compVal.length > 0) {
-        const tmpFiles = []
-        for (let i = 0; i < this.compVal.length; i++) {
-          await this.getFileFromUrl(this.compVal[i]).then((fileObj) => {
-            tmpFiles.push({
-              file: fileObj,
-              url: (typeof this.compVal[i] === 'object') ? this.compVal[i]?.file_url : this.compVal[i],
-              src: this.getFileSrc(fileObj)
-            })
-          })
-        }
-        this.files = tmpFiles
-      }
-      this.loading = false
+        .finally(() => {
+          if (this.unmounting) return
+          this.loading = false
+          if (changed) this.handleCompValChange()
+          this.resumeQueuedUploads()
+        })
     },
     clearAll() {
       // Revoke object URLs to prevent memory leaks
@@ -230,98 +259,133 @@ export default {
         URL.revokeObjectURL(f.src)
       }
       this.files.splice(index, 1)
+      if (f) this.uploadAnnouncement = this.$t('forms.fileInput.fileRemoved', { name: f.file.name })
+      this.$nextTick(() => this.$refs['choose-file']?.focus())
     },
     onUploadDropEvent(e) {
       this.uploadDragoverEvent = false
       this.droppedFiles(e.dataTransfer.files)
     },
-    droppedFiles(droppedFiles) {
-      if (!droppedFiles || this.disabled) return
+    droppedFiles(droppedFiles, preserveError = false) {
+      if (!droppedFiles?.length || this.disabled || this.uploadLocked) return
 
-      for (let i = 0; i < droppedFiles.length; i++) {
-        this.uploadFileToServer(droppedFiles.item(i))
+      const files = Array.from({ length: droppedFiles.length }, (_, index) =>
+        droppedFiles[index] ?? droppedFiles.item?.(index)).filter(Boolean)
+      if (this.loading) {
+        this.releaseFileUpload ??= this.beginFileUpload?.()
+        this.uploadQueue.push(files)
+        return
       }
+
+      const previousError = this.uploadError
+      if (!preserveError) this.uploadError = ''
+      const acceptedFiles = files.filter(file => {
+        const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : ''
+        return !this.allowedExtensions.length || this.allowedExtensions.includes(extension)
+      })
+      if (acceptedFiles.length < files.length) {
+        const error = this.$t('forms.fileInput.invalidFileType', {
+          types: this.allowedExtensions.join(', ')
+        })
+        if (error === previousError) {
+          this.uploadError = ''
+          this.$nextTick(() => { if (!this.uploadError) this.uploadError = error })
+        } else {
+          this.uploadError = error
+        }
+      }
+      if (!acceptedFiles.length) return
+
+      this.releaseFileUpload ??= this.beginFileUpload?.()
+      this.loading = true
+      this.uploadAnnouncement = this.$t('forms.fileInput.uploadingFile')
+      const selectedFiles = this.multiple ? acceptedFiles : acceptedFiles.slice(0, 1)
+      const controller = new AbortController()
+      this.uploadController = controller
+      this.$nextTick(() => {
+        if (document.activeElement === document.body) this.$refs.cancelUploadButton?.$el?.focus()
+      })
+
+      return Promise.allSettled(selectedFiles.map(file => this.uploadFileToServer(file, controller.signal)))
+        .then(results => {
+          const uploadedFiles = results.filter(result => result.status === 'fulfilled').map(result => result.value)
+          if (!controller.signal.aborted && results.some(result => result.status === 'rejected')) {
+            this.uploadError = this.$t('forms.fileInput.uploadFailed')
+          }
+          if (uploadedFiles.length) {
+            if (!this.multiple) this.clearAll()
+            this.files.push(...uploadedFiles)
+          }
+          const uploadedFile = uploadedFiles.at(-1)
+          this.uploadController = null
+          this.finishUpload(uploadedFile ? this.$t('forms.fileInput.fileAdded', { name: uploadedFile.file.name }) : '')
+        })
     },
-    handleEnterPress(event) {
-      if (this.preventEnter) {
-        event.preventDefault()
-        this.openFileUpload()
-      }
+    cancelUpload() {
+      this.uploadQueue = []
+      this.uploadController?.abort()
     },
     openFileUpload() {
-      if (this.disabled || !this.$refs['actual-input']) return
+      if (this.disabled || this.uploadLocked || this.loading || !this.$refs['actual-input']) return
       this.$refs['actual-input'].click()
     },
+    handleUploadZoneClick(event) {
+      if (!event.target.closest('button, input, a')) this.openFileUpload()
+    },
     manualFileUpload(e) {
-      const files = e.target.files
-      for (let i = 0; i < files.length; i++) {
-        this.uploadFileToServer(files.item(i))
-      }
+      this.droppedFiles(e.target.files)
+      e.target.value = ''
     },
     openWebcam() {
-      if (!this.cameraUpload) {
+      if (!this.cameraUpload || this.uploadLocked) {
         return
       }
       this.isInWebcam = true
     },
+    closeWebcam() {
+      this.isInWebcam = false
+      this.$nextTick(() => this.$refs['open-camera']?.$el?.focus())
+    },
+    resumeQueuedUploads() {
+      while (!this.loading && this.uploadQueue.length) {
+        this.droppedFiles(this.uploadQueue.shift(), true)
+      }
+      if (!this.loading) {
+        this.releaseFileUpload?.()
+        this.releaseFileUpload = null
+      }
+    },
+    finishUpload(message) {
+      this.loading = false
+      this.uploadAnnouncement = message
+      this.resumeQueuedUploads()
+      this.$nextTick(() => {
+        if (document.activeElement === document.body) this.$refs['choose-file']?.focus()
+      })
+    },
     cameraFileUpload(file) {
       this.isInWebcam = false
-      this.isUploading = false
-      this.uploadFileToServer(file)
-    },
-    uploadFileToServer(file) {
-      if (this.disabled) return
-      const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : ''
-      if (this.allowedExtensions.length && !this.allowedExtensions.includes(extension)) {
-        useAlert().error(this.$t('forms.fileInput.invalidFileType', {
-          types: this.allowedExtensions.join(', ')
-        }))
-        return
+      if (!this.droppedFiles([file])) {
+        this.$nextTick(() => this.$refs['choose-file']?.focus())
       }
-      this.loading = true
-      storeFile(file)
-        .then((response) => {
-          if (!this.multiple) {
-            this.files = []
-          }
-          if (this.moveToFormAssets) {
-            // Move file to permanent storage for form assets
-            formsApi.assets.upload({
-              type: 'files',
-              url: file.name.split('.').slice(0, -1).join('.') + '_' + response.uuid + '.' + response.extension
-            }).then(moveFileResponseData => {
-              this.files.push({
-                file: file,
-                url: moveFileResponseData.url,
-                src: this.getFileSrc(file)
-              })
-              this.loading = false
-            }).catch(() => {
-              this.loading = false
-            })
-          } else {
-            this.files.push({
-              file: file,
-              url: file.name.split('.').slice(0, -1).join('.') + '_' + response.uuid + '.' + response.extension,
-              src: this.getFileSrc(file)
-            })
-            this.loading = false
-          }
-        })
-        .catch(() => {
-          this.clearAll()
-          this.loading = false
-        })
     },
-    async getFileFromUrl(url, defaultType = 'image/jpeg') {
+    uploadFileToServer(file, signal) {
+      return abortableFileRequest(signal, () => storeFile(file, { signal }).then(response => {
+        const basename = file.name.split('.').slice(0, -1).join('.')
+        const url = `${basename}_${response.uuid}.${response.extension}`
+        return this.moveToFormAssets && !signal.aborted ? formsApi.assets.upload({ type: 'files', url }, { signal }) : { url }
+      })).then(({ url }) => ({ file, url, src: this.getFileSrc(file) }))
+    },
+    getFileFromUrl(url, defaultType = 'image/jpeg') {
       if (typeof url === 'object') {
         url = url?.file_url
       }
-      const response = await fetch(url)
-      const data = await response.blob()
-      const name = url.replace(/^.*(\\|\/|:)/, '')
-      return new File([data], name, {
-        type: data.type || defaultType
+      return withFormFileRequestTimeout(async signal => {
+        const response = await fetch(url, { signal })
+        if (!response.ok) throw new Error('Could not retrieve the file')
+        const data = await response.blob()
+        const name = url.replace(/^.*(\\|\/|:)/, '')
+        return new File([data], name, { type: data.type || defaultType })
       })
     },
     getFileSrc(file) {

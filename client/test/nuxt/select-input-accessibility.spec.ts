@@ -81,6 +81,7 @@ describe('VSelect accessibility', () => {
     const wrapper = mount(VSelect, {
       props: {
         id: 'feedback-type',
+        label: 'Type of feedback',
         data: options,
         optionKey: 'value',
       },
@@ -100,7 +101,9 @@ describe('VSelect accessibility', () => {
     expect(button.attributes('id')).toBe('feedback-type')
     expect(button.attributes('aria-controls')).toBe('feedback-type-listbox')
     expect(button.attributes('aria-labelledby')).toBeUndefined()
+    expect(button.attributes('aria-label')).toBe('Type of feedback')
     expect(listbox.attributes('id')).toBe('feedback-type-listbox')
+    expect(listbox.attributes('aria-label')).toBe('Type of feedback')
     expect(renderedOptions.map(option => option.attributes('id'))).toEqual([
       'feedback-type-option-0',
       'feedback-type-option-1',
@@ -112,6 +115,48 @@ describe('VSelect accessibility', () => {
     expect(listbox.attributes('aria-activedescendant')).toBe('feedback-type-option-0')
   })
 
+  it('names the clear actions and exposes the highlighted option on the search field', async () => {
+    const wrapper = mount(VSelect, {
+      props: {
+        id: 'feedback-type',
+        label: 'Type of feedback',
+        data: options,
+        modelValue: 'bug',
+        optionKey: 'value',
+        clearable: true,
+        searchable: true,
+      },
+      global: {
+        mocks: { $t: key => key },
+        stubs: { UPopover: popoverStub, Icon: true, Loader: true },
+      },
+    })
+
+    const search = wrapper.get('input[role="combobox"]')
+    const listbox = wrapper.get('[role="listbox"]')
+    expect(search.attributes('aria-controls')).toBe(listbox.attributes('id'))
+    expect(listbox.find('input').exists()).toBe(false)
+
+    await wrapper.get('button[aria-haspopup="listbox"]').trigger('click')
+    await search.trigger('keydown', { key: 'ArrowDown' })
+    expect(search.attributes('aria-activedescendant')).toBe('feedback-type-option-0')
+    expect(listbox.attributes('aria-activedescendant')).toBeUndefined()
+
+    await search.setValue('bug')
+    const clearSearch = wrapper.get('button[aria-label="forms.select.clearSearch — Type of feedback"]')
+    await clearSearch.trigger('click')
+    expect((search.element as HTMLInputElement).value).toBe('')
+
+    await wrapper.get('button[aria-label="forms.select.clearSelection — Type of feedback"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null])
+
+    await wrapper.setProps({ data: [], modelValue: null })
+    const emptyOption = listbox.get('[role="option"]')
+    expect(emptyOption.attributes('aria-disabled')).toBe('true')
+    expect(emptyOption.text()).toContain('forms.select.noOptionAvailable')
+    wrapper.unmount()
+  })
+
   it('uses native button disabling', () => {
     const wrapper = mount(VSelect, {
       props: {
@@ -120,6 +165,7 @@ describe('VSelect accessibility', () => {
         disabled: true,
       },
       global: {
+        mocks: { $t: key => key },
         stubs: {
           UPopover: popoverStub,
           Icon: true,

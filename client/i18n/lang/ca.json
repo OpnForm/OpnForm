@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Torna a la pregunta anterior",
+            "go_forward_one_question": "Ves a la pregunta següent",
             "submit": "Enviar",
             "next": "Següent",
             "previous": "Anterior",
@@ -11,6 +13,31 @@
             "download_pdf": "Descarrega el PDF"
         },
         "powered_by": "Desenvolupat per",
+        "submission_confirmation": "Confirmació de l’enviament",
+        "step_position": "Pas {current} de {total}",
+        "password_label": "Contrasenya",
+        "dateInput": {
+            "select": "Tria una data",
+            "selected": "Data seleccionada: {date}",
+            "clear": "Esborra la data"
+        },
+        "audioPlayer": {
+            "play": "Reprodueix",
+            "pause": "Posa en pausa",
+            "mute": "Silencia",
+            "unmute": "Activa el so",
+            "position": "Posició de reproducció"
+        },
+        "ratingInput": {
+            "label": "Valoració",
+            "stars": "Estrelles: {count}"
+        },
+        "richTextInput": {
+            "label": "Editor de text enriquit",
+            "textColor": "Color del text",
+            "colorValue": "Color {color}",
+            "defaultColor": "Color per defecte"
+        },
         "password_protected": "Aquest formulari està protegit amb contrasenya.",
         "invalid_password": "Contrasenya no vàlida.",
         "password_required": "Es requereix contrasenya.",
@@ -21,6 +48,9 @@
         "open_form": "Obrir formulari",
         "restricted_to_workspace": "Restringit als membres de l'Espai de Treball de Notion. Inicia sessió per accedir a aquest contingut.",
         "select": {
+            "options": "Opcions",
+            "clearSelection": "Esborra la selecció",
+            "clearSearch": "Esborra la cerca",
             "search": "Cercar",
             "searchOrTypeToCreateNew": "Cerca o escriu per crear nou",
             "typeSomethingToAddAnOption": "Escriu alguna cosa per afegir una opció",
@@ -28,12 +58,19 @@
             "create": "Crear"
         },
         "fileInput": {
+            "cancelUpload": "Cancel·la la càrrega",
+            "removeFile": "Treu {name}",
+            "fileAdded": "Fitxer afegit: {name}",
+            "fileRemoved": "Fitxer tret: {name}",
+            "uploadFailed": "No s’ha pogut pujar el fitxer.",
             "invalidFileType": "Tipus de fitxer incorrecte. Només es permeten: {types}",
             "chooseFiles": "Fes clic per triar arxiu(s) o arrossega aquí | Fes clic per triar un arxiu o arrossega aquí",
             "sizeLimit": "Límit de mida: {count}MB per arxiu",
             "uploadingFile": "Pujant el teu arxiu..."
         },
         "cameraUpload": {
+            "takePhoto": "Fes una foto",
+            "switchCamera": "Canvia de càmera",
             "allowCameraPermission": "Permet l'accés a la càmera",
             "allowCameraPermissionDescription": "Has de permetre l'accés a la càmera abans de poder fer fotos. Ves a la configuració del navegador per activar el permís de la càmera en aquesta pàgina.",
             "gotIt": "Entès!",
@@ -46,6 +83,7 @@
             "clear": "Netejar"
         },
         "barcodeInput": {
+            "clearCode": "Esborra el codi escanejat",
             "clickToOpenCamera": "Fes clic per obrir la càmera"
         },
         "payment": {

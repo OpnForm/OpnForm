@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Önceki soruya dön",
+            "go_forward_one_question": "Sonraki soruya geç",
             "submit": "Gönder",
             "next": "Sonraki",
             "previous": "Önceki",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF indir"
         },
         "powered_by": "Tarafından desteklenmektedir",
+        "submission_confirmation": "Gönderim onayı",
+        "step_position": "Adım {current} / {total}",
+        "password_label": "Parola",
+        "dateInput": {
+            "select": "Tarih seç",
+            "selected": "Seçilen tarih: {date}",
+            "clear": "Tarihi temizle"
+        },
+        "audioPlayer": {
+            "play": "Oynat",
+            "pause": "Duraklat",
+            "mute": "Sesi kapat",
+            "unmute": "Sesi aç",
+            "position": "Oynatma konumu"
+        },
+        "ratingInput": {
+            "label": "Puan",
+            "stars": "Yıldız sayısı: {count}"
+        },
+        "richTextInput": {
+            "label": "Zengin metin düzenleyici",
+            "textColor": "Metin rengi",
+            "colorValue": "Renk {color}",
+            "defaultColor": "Varsayılan renk"
+        },
         "password_protected": "Bu form şifre korumalıdır.",
         "invalid_password": "Geçersiz şifre.",
         "password_required": "Şifre gerekli.",
@@ -21,6 +48,9 @@
         "open_form": "Formu Aç",
         "restricted_to_workspace": "Sadece Notion Çalışma Alanı üyeleriyle sınırlıdır. Bu içeriğe erişmek için giriş yapın.",
         "select": {
+            "options": "Seçenekler",
+            "clearSelection": "Seçimi temizle",
+            "clearSearch": "Aramayı temizle",
             "search": "Ara",
             "searchOrTypeToCreateNew": "Ara veya yeni oluşturmak için yaz",
             "typeSomethingToAddAnOption": "Bir seçenek eklemek için bir şeyl`er yazın",
@@ -28,12 +58,19 @@
             "create": "Oluştur"
         },
         "fileInput": {
+            "cancelUpload": "Yüklemeyi iptal et",
+            "removeFile": "{name} dosyasını kaldır",
+            "fileAdded": "Dosya eklendi: {name}",
+            "fileRemoved": "Dosya kaldırıldı: {name}",
+            "uploadFailed": "Dosya yüklenemedi.",
             "invalidFileType": "Geçersiz dosya türü. Yalnızca izin verilenler: {types}",
             "chooseFiles": "Dosyaları seçmek için tıklayın veya buraya sürükleyin | Dosya seçmek için tıklayın veya buraya sürükleyin",
             "sizeLimit": "Boyut sınırı: dosya başına {count}MB",
             "uploadingFile": "Dosyanız yükleniyor..."
         },
         "cameraUpload": {
+            "takePhoto": "Fotoğraf çek",
+            "switchCamera": "Kamerayı değiştir",
             "allowCameraPermission": "Kamera İznini Ver",
             "allowCameraPermissionDescription": "Fotoğraf çekmeden önce kamera erişimine izin vermeniz gerekiyor. Bu sayfada kamera iznini etkinleştirmek için tarayıcı ayarlarına gidin.",
             "gotIt": "Anladım!",
@@ -46,6 +83,7 @@
             "clear": "Temizle"
         },
         "barcodeInput": {
+            "clearCode": "Taranan kodu temizle",
             "clickToOpenCamera": "Kamera açmak için tıklayın"
         },
         "payment": {

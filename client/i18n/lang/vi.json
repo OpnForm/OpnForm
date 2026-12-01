@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Về câu hỏi trước",
+            "go_forward_one_question": "Đến câu hỏi tiếp theo",
             "submit": "Gửi",
             "next": "Tiếp theo",
             "previous": "Trước",
@@ -11,6 +13,31 @@
             "download_pdf": "Tải xuống PDF"
         },
         "powered_by": "Được cung cấp bởi",
+        "submission_confirmation": "Xác nhận đã gửi",
+        "step_position": "Bước {current} trên {total}",
+        "password_label": "Mật khẩu",
+        "dateInput": {
+            "select": "Chọn ngày",
+            "selected": "Ngày đã chọn: {date}",
+            "clear": "Xóa ngày"
+        },
+        "audioPlayer": {
+            "play": "Phát",
+            "pause": "Tạm dừng",
+            "mute": "Tắt tiếng",
+            "unmute": "Bật tiếng",
+            "position": "Vị trí phát"
+        },
+        "ratingInput": {
+            "label": "Đánh giá",
+            "stars": "Số sao: {count}"
+        },
+        "richTextInput": {
+            "label": "Trình chỉnh sửa văn bản có định dạng",
+            "textColor": "Màu chữ",
+            "colorValue": "Màu {color}",
+            "defaultColor": "Màu mặc định"
+        },
         "password_protected": "Biểu mẫu này được bảo vệ bằng mật khẩu.",
         "invalid_password": "Mật khẩu không hợp lệ.",
         "password_required": "Yêu cầu mật khẩu.",
@@ -21,6 +48,9 @@
         "open_form": "Mở Biểu mẫu",
         "restricted_to_workspace": "Chỉ dành cho thành viên Notion Workspace. Đăng nhập để truy cập nội dung này.",
         "select": {
+            "options": "Tùy chọn",
+            "clearSelection": "Xóa lựa chọn",
+            "clearSearch": "Xóa nội dung tìm kiếm",
             "search": "Tìm kiếm",
             "searchOrTypeToCreateNew": "Tìm kiếm hoặc nhập để tạo mới",
             "typeSomethingToAddAnOption": "Nhập để thêm một tùy chọn",
@@ -28,12 +58,19 @@
             "create": "Tạo"
         },
         "fileInput": {
+            "cancelUpload": "Hủy tải lên",
+            "removeFile": "Gỡ {name}",
+            "fileAdded": "Đã thêm tệp: {name}",
+            "fileRemoved": "Đã gỡ tệp: {name}",
+            "uploadFailed": "Không thể tải tệp lên.",
             "invalidFileType": "Loại tệp không hợp lệ. Chỉ cho phép: {types}",
             "chooseFiles": "Nhấp để chọn tệp hoặc kéo vào đây | Nhấp để chọn tệp hoặc kéo vào đây",
             "sizeLimit": "Giới hạn kích thước: {count}MB mỗi tệp",
             "uploadingFile": "Đang tải tệp của bạn lên..."
         },
         "cameraUpload": {
+            "takePhoto": "Chụp ảnh",
+            "switchCamera": "Đổi camera",
             "allowCameraPermission": "Cho phép Truy cập Camera",
             "allowCameraPermissionDescription": "Bạn cần cho phép truy cập camera trước khi chụp ảnh. Vào cài đặt trình duyệt để bật quyền camera trên trang này.",
             "gotIt": "Đã hiểu!",
@@ -46,6 +83,7 @@
             "clear": "Xóa"
         },
         "barcodeInput": {
+            "clearCode": "Xóa mã đã quét",
             "clickToOpenCamera": "Nhấp để mở Camera"
         },
         "payment": {

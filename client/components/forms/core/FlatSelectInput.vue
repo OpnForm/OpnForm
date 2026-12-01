@@ -1,6 +1,6 @@
 <template>
-  <input-wrapper v-bind="inputWrapperProps">
-    <template #label>
+  <input-wrapper v-bind="inputWrapperProps" :group-label-id="groupLabelId">
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
@@ -16,7 +16,11 @@
         hasImages ? imageContainerClass : ''
       ]"
       :role="multiple ? 'group' : 'radiogroup'"
-      :aria-label="label || `Select ${multiple ? 'options' : 'option'}`"
+      :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
+      :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.select.options')"
+      :aria-required="!multiple && required ? true : undefined"
+      :aria-describedby="descriptionIds"
+      :aria-invalid="hasError || undefined"
     >
       <template
         v-if="options && options.length"
@@ -26,6 +30,8 @@
           :key="option[optionKey]"
           :role="multiple?'checkbox':'radio'"
           :aria-checked="isSelected(option[optionKey])"
+          :aria-disabled="disabled || disableOptions.includes(option[optionKey]) || isOptionDisabled(option[optionKey]) || undefined"
+          :aria-describedby="hasError ? descriptionIds : undefined"
           :class="[
             ui.option({ optionDisabled: disabled || disableOptions.includes(option[optionKey]) || isOptionDisabled(option[optionKey]), class: props.ui?.slots?.option }),
             hasImages ? imageOptionClass : ''
@@ -140,6 +146,7 @@
 </template>
 
 <script>
+import { useId } from 'vue'
 import {inputProps, useFormInput} from "../useFormInput.js"
 import RadioButtonIcon from "./components/RadioButtonIcon.vue"
 import CheckboxIcon from "./components/CheckboxIcon.vue"
@@ -178,6 +185,7 @@ export default {
     })
     return {
       ...formInput,
+      groupLabelId: useId(),
       props
     }
   },

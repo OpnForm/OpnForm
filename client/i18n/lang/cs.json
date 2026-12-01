@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Přejít na předchozí otázku",
+            "go_forward_one_question": "Přejít na další otázku",
             "submit": "Odeslat",
             "next": "Další",
             "previous": "Předchozí",
@@ -11,6 +13,31 @@
             "download_pdf": "Stáhnout PDF"
         },
         "powered_by": "Vytvořeno pomocí",
+        "submission_confirmation": "Potvrzení odeslání",
+        "step_position": "Krok {current} z {total}",
+        "password_label": "Heslo",
+        "dateInput": {
+            "select": "Vyberte datum",
+            "selected": "Vybrané datum: {date}",
+            "clear": "Vymazat datum"
+        },
+        "audioPlayer": {
+            "play": "Přehrát",
+            "pause": "Pozastavit",
+            "mute": "Ztlumit",
+            "unmute": "Zapnout zvuk",
+            "position": "Pozice přehrávání"
+        },
+        "ratingInput": {
+            "label": "Hodnocení",
+            "stars": "Počet hvězdiček: {count}"
+        },
+        "richTextInput": {
+            "label": "Editor formátovaného textu",
+            "textColor": "Barva textu",
+            "colorValue": "Barva {color}",
+            "defaultColor": "Výchozí barva"
+        },
         "password_protected": "Tento formulář je chráněn heslem.",
         "invalid_password": "Neplatné heslo.",
         "password_required": "Heslo je povinné.",
@@ -21,6 +48,9 @@
         "open_form": "Otevřít formulář",
         "restricted_to_workspace": "Omezeno pro členy pracovního prostoru Notion. Pro přístup k obsahu se přihlaste.",
         "select": {
+            "options": "Možnosti",
+            "clearSelection": "Vymazat výběr",
+            "clearSearch": "Vymazat hledání",
             "search": "Hledat",
             "searchOrTypeToCreateNew": "Hledejte nebo napište pro vytvoření nového",
             "typeSomethingToAddAnOption": "Napište něco pro přidání možnosti",
@@ -28,12 +58,19 @@
             "create": "Vytvořit"
         },
         "fileInput": {
+            "cancelUpload": "Zrušit nahrávání",
+            "removeFile": "Odebrat {name}",
+            "fileAdded": "Soubor přidán: {name}",
+            "fileRemoved": "Soubor odebrán: {name}",
+            "uploadFailed": "Soubor se nepodařilo nahrát.",
             "invalidFileType": "Nesprávný typ souboru. Povoleny jsou pouze: {types}",
             "chooseFiles": "Klikněte pro výběr souboru(ů) nebo přetáhněte sem | Klikněte pro výběr souboru nebo přetáhněte sem",
             "sizeLimit": "Limit velikosti: {count}MB na soubor",
             "uploadingFile": "Nahrávání vašeho souboru..."
         },
         "cameraUpload": {
+            "takePhoto": "Pořídit fotografii",
+            "switchCamera": "Přepnout kameru",
             "allowCameraPermission": "Povolit přístup ke kameře",
             "allowCameraPermissionDescription": "Před fotografováním musíte povolit přístup ke kameře. Přejděte do nastavení prohlížeče a povolte přístup ke kameře na této stránce.",
             "gotIt": "Rozumím!",
@@ -46,6 +83,7 @@
             "clear": "Vymazat"
         },
         "barcodeInput": {
+            "clearCode": "Vymazat naskenovaný kód",
             "clickToOpenCamera": "Klikněte pro otevření kamery"
         },
         "payment": {

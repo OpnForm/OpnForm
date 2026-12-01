@@ -52,6 +52,8 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     public const DARK_MODE_VALUES = ['auto', 'light', 'dark'];
 
+    public const DEFAULT_COLOR = '#2563EB';
+
     public const SIZES = ['sm', 'md', 'lg'];
 
     public const BORDER_RADIUS = ['none', 'small', 'full'];
@@ -100,6 +102,8 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'vi',
         'zh',
     ];
+
+    protected $attributes = ['color' => self::DEFAULT_COLOR];
 
     protected $fillable = [
         'workspace_id',

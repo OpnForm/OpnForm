@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "మునుపటి ప్రశ్నకు వెళ్లండి",
+            "go_forward_one_question": "తదుపరి ప్రశ్నకు వెళ్లండి",
             "submit": "సమర్పించండి",
             "next": "తదుపరి",
             "previous": "మునుపటి",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF డౌన్‌లోడ్ చేయండి"
         },
         "powered_by": "ద్వారా ఆధారితం",
+        "submission_confirmation": "సమర్పణ నిర్ధారణ",
+        "step_position": "దశ {current} / {total}",
+        "password_label": "పాస్‌వర్డ్",
+        "dateInput": {
+            "select": "తేదీని ఎంచుకోండి",
+            "selected": "ఎంచుకున్న తేదీ: {date}",
+            "clear": "తేదీని తొలగించండి"
+        },
+        "audioPlayer": {
+            "play": "ప్లే చేయండి",
+            "pause": "పాజ్ చేయండి",
+            "mute": "ధ్వనిని ఆపండి",
+            "unmute": "ధ్వనిని ఆన్ చేయండి",
+            "position": "ప్లేబ్యాక్ స్థానం"
+        },
+        "ratingInput": {
+            "label": "రేటింగ్",
+            "stars": "నక్షత్రాల సంఖ్య: {count}"
+        },
+        "richTextInput": {
+            "label": "రిచ్ టెక్స్ట్ ఎడిటర్",
+            "textColor": "టెక్స్ట్ రంగు",
+            "colorValue": "రంగు {color}",
+            "defaultColor": "డిఫాల్ట్ రంగు"
+        },
         "password_protected": "ఈ ఫారమ్ పాస్‌వర్డ్‌తో రక్షించబడింది.",
         "invalid_password": "చెల్లని పాస్‌వర్డ్.",
         "password_required": "పాస్‌వర్డ్ అవసరం.",
@@ -21,6 +48,9 @@
         "open_form": "ఫారమ్ తెరవండి",
         "restricted_to_workspace": "Notion వర్క్‌స్పేస్ సభ్యులకు మాత్రమే పరిమితం. ఈ కంటెంట్‌ను యాక్సెస్ చేయడానికి లాగిన్ చేయండి.",
         "select": {
+            "options": "ఎంపికలు",
+            "clearSelection": "ఎంచుకున్న వాటిని తొలగించండి",
+            "clearSearch": "శోధనను తుడిచివేయండి",
             "search": "శోధించండి",
             "searchOrTypeToCreateNew": "శోధించండి లేదా కొత్తది సృష్టించడానికి టైప్ చేయండి",
             "typeSomethingToAddAnOption": "ఒక ఎంపికను జోడించడానికి ఏదైనా టైప్ చేయండి",
@@ -28,12 +58,19 @@
             "create": "సృష్టించండి"
         },
         "fileInput": {
+            "cancelUpload": "అప్‌లోడ్‌ను రద్దు చేయండి",
+            "removeFile": "{name} తొలగించండి",
+            "fileAdded": "ఫైల్ జోడించబడింది: {name}",
+            "fileRemoved": "ఫైల్ తీసివేయబడింది: {name}",
+            "uploadFailed": "ఫైల్‌ను అప్‌లోడ్ చేయలేకపోయాము.",
             "invalidFileType": "చెల్లని ఫైల్ రకం. అనుమతించబడినవి: {types}",
             "chooseFiles": "ఫైల్(లు) ఎంచుకోవడానికి క్లిక్ చేయండి లేదా ఇక్కడ డ్రాగ్ చేయండి | ఫైల్ ఎంచుకోవడానికి క్లిక్ చేయండి లేదా ఇక్కడ డ్రాగ్ చేయండి",
             "sizeLimit": "పరిమాణ పరిమితి: ప్రతి ఫైల్‌కు {count}MB",
             "uploadingFile": "మీ ఫైల్ అప్‌లోడ్ అవుతోంది..."
         },
         "cameraUpload": {
+            "takePhoto": "ఫోటో తీయండి",
+            "switchCamera": "కెమెరాను మార్చండి",
             "allowCameraPermission": "కెమెరా అనుమతిని అనుమతించండి",
             "allowCameraPermissionDescription": "ఫోటోలు తీయడానికి ముందు మీరు కెమెరా యాక్సెస్‌ను అనుమతించాలి. ఈ పేజీలో కెమెరా అనుమతిని ఎనేబుల్ చేయడానికి బ్రౌజర్ సెట్టింగ్‌లకు వెళ్లండి.",
             "gotIt": "అర్థమైంది!",
@@ -46,6 +83,7 @@
             "clear": "క్లియర్"
         },
         "barcodeInput": {
+            "clearCode": "స్కాన్ చేసిన కోడ్‌ను తొలగించండి",
             "clickToOpenCamera": "క్లిక్ చేయండి కెమెరా తెరవండి"
         },
         "payment": {

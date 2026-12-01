@@ -124,6 +124,11 @@ for (const style of ['classic', 'focused']) {
         { id: 'cv_double', name: 'Double', formula: '{control} * 2', result_type: 'number' },
       ] : [] })
       const path = `/forms/${form.slug}${item.query || ''}`
+      const control = (target: Page) => {
+        if (item.type === 'scale') return target.getByRole('radiogroup', { name: 'Control', exact: true })
+        if (item.type === 'rating') return target.getByRole('group', { name: 'Control', exact: true })
+        return target.getByLabel('Control', { exact: true })
+      }
       const response = await request.get(path)
       expect(response.ok()).toBeTruthy()
       const html = await response.text()
@@ -135,10 +140,10 @@ for (const style of ['classic', 'focused']) {
       try {
         const firstRender = await context.newPage()
         await firstRender.goto(new URL(path, response.url()).href)
-        await expect(firstRender.locator('label[for="control"]')).toBeVisible()
+        await expect(control(firstRender)).toBeVisible()
         await expect(firstRender.locator('label[for="dependent"]')).toHaveCount(0)
         if (item.type === 'scale') {
-          await expect(firstRender.getByRole('radio', { name: `Scale value ${item.value}`, exact: true }))
+          await expect(firstRender.getByRole('radio', { name: String(item.value), exact: true }))
             .toHaveAttribute('aria-checked', 'true')
         }
       } finally {
@@ -147,11 +152,11 @@ for (const style of ['classic', 'focused']) {
 
       await page.goto(path)
       await page.waitForLoadState('networkidle')
-      await expect(page.locator('label[for="control"]')).toBeVisible()
+      await expect(control(page)).toBeVisible()
       await expect(page.locator('label[for="dependent"]')).toHaveCount(0)
       await expect(page.locator('label[for="static_hidden"]')).toHaveCount(0)
       if (item.type === 'scale') {
-        await expect(page.getByRole('radio', { name: `Scale value ${item.value}`, exact: true }))
+        await expect(page.getByRole('radio', { name: String(item.value), exact: true }))
           .toHaveAttribute('aria-checked', 'true')
       }
       expect(warnings).toEqual([])
@@ -207,7 +212,7 @@ for (const toggle of [false, true]) {
       const control = page.getByRole(toggle ? 'switch' : 'checkbox', { name: 'Choice', exact: true })
       await expect(control).toBeChecked({ checked })
       await expect(page.getByLabel('Feedback', { exact: true })).toHaveValue('Saved answer')
-      await expect(page.getByRole('radio', { name: 'Scale value 2.5', exact: true })).toHaveAttribute('aria-checked', 'true')
+      await expect(page.getByRole('radio', { name: '2.5', exact: true })).toHaveAttribute('aria-checked', 'true')
       await expect(page.getByTestId('open-form-field-details')).toHaveCount(checked ? 1 : 0)
       expect(warnings).toEqual([])
 
@@ -252,9 +257,9 @@ test('focused drafts restore No and lazy numeric controls before stepping and su
   await page.waitForLoadState('networkidle')
   await expect(page.getByRole('option', { name: /No/i })).toHaveAttribute('aria-selected', 'true')
   await nextFocusedStep(page)
-  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuenow', '4')
+  await expect(page.getByRole('group', { name: 'Rating', exact: true }).getByRole('button', { name: '4 stars' })).toHaveAttribute('aria-pressed', 'true')
   await nextFocusedStep(page)
-  await expect(page.getByRole('radio', { name: 'Scale value 2.5', exact: true })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radio', { name: '2.5', exact: true })).toHaveAttribute('aria-checked', 'true')
   await nextFocusedStep(page)
   await expect(page.getByLabel('Feedback', { exact: true })).toHaveValue('Saved answer')
   const submission = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith(`/forms/${form.slug}/answer`))

@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "이전 질문으로 이동",
+            "go_forward_one_question": "다음 질문으로 이동",
             "submit": "제출",
             "next": "다음",
             "previous": "이전",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF 다운로드"
         },
         "powered_by": "제공",
+        "submission_confirmation": "제출 확인",
+        "step_position": "단계 {current}/{total}",
+        "password_label": "비밀번호",
+        "dateInput": {
+            "select": "날짜 선택",
+            "selected": "선택한 날짜: {date}",
+            "clear": "날짜 지우기"
+        },
+        "audioPlayer": {
+            "play": "재생",
+            "pause": "일시 정지",
+            "mute": "음소거",
+            "unmute": "음소거 해제",
+            "position": "재생 위치"
+        },
+        "ratingInput": {
+            "label": "평점",
+            "stars": "별 {count}개"
+        },
+        "richTextInput": {
+            "label": "서식 있는 텍스트 편집기",
+            "textColor": "글자 색상",
+            "colorValue": "색상 {color}",
+            "defaultColor": "기본 색상"
+        },
         "password_protected": "이 양식은 비밀번호로 보호되어 있습니다.",
         "invalid_password": "잘못된 비밀번호입니다.",
         "password_required": "비밀번호가 필요합니다.",
@@ -21,6 +48,9 @@
         "open_form": "양식 열기",
         "restricted_to_workspace": "Notion 워크스페이스 멤버만 접근 가능합니다. 이 콘텐츠에 접근하려면 로그인하세요.",
         "select": {
+            "options": "옵션",
+            "clearSelection": "선택 지우기",
+            "clearSearch": "검색 지우기",
             "search": "검색",
             "searchOrTypeToCreateNew": "검색하거나 새로 만들려면 입력하세요",
             "typeSomethingToAddAnOption": "옵션을 추가하려면 입력하세요",
@@ -28,12 +58,19 @@
             "create": "만들기"
         },
         "fileInput": {
+            "cancelUpload": "업로드 취소",
+            "removeFile": "{name} 제거",
+            "fileAdded": "파일 추가됨: {name}",
+            "fileRemoved": "파일 제거됨: {name}",
+            "uploadFailed": "파일을 업로드할 수 없습니다.",
             "invalidFileType": "잘못된 파일 형식입니다. 허용되는 형식: {types}",
             "chooseFiles": "파일을 선택하거나 여기로 드래그하세요 | 파일을 선택하거나 여기로 드래그하세요",
             "sizeLimit": "크기 제한: 파일당 {count}MB",
             "uploadingFile": "파일을 업로드하는 중..."
         },
         "cameraUpload": {
+            "takePhoto": "사진 촬영",
+            "switchCamera": "카메라 전환",
             "allowCameraPermission": "카메라 권한 허용",
             "allowCameraPermissionDescription": "사진을 찍기 전에 카메라 권한을 허용해야 합니다. 브라우저 설정에서 이 페이지의 카메라 권한을 활성화하세요.",
             "gotIt": "알겠습니다!",
@@ -46,6 +83,7 @@
             "clear": "지우기"
         },
         "barcodeInput": {
+            "clearCode": "스캔한 코드 지우기",
             "clickToOpenCamera": "클릭하여 카메라 열기"
         },
         "payment": {

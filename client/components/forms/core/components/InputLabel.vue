@@ -1,5 +1,6 @@
 <template>
-  <label
+  <component
+    :is="as"
     :for="nativeFor"
     :class="ui.label({ class: props.ui?.slots?.label })"
   >
@@ -13,7 +14,7 @@
         <Icon :class="ui.star({ class: props.ui?.slots?.star })" name="i-ix-mandatory" />
       </span>
     </slot>
-  </label>
+  </component>
 </template>
 
 <script setup>
@@ -25,6 +26,7 @@ defineOptions({
 })
 
 const props = defineProps({
+  as: { type: String, default: 'label' },
   nativeFor: { type: String, default: null },
   uppercaseLabels: { type: Boolean, default: false },
   required: { type: Boolean, default: false },

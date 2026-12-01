@@ -19,6 +19,10 @@ export default class Errors {
     return this.errors
   }
 
+  nestedKeys(field) {
+    return Object.keys(this.errors).filter(key => key.startsWith(`${field}.`))
+  }
+
   has(field) {
     return Object.prototype.hasOwnProperty.call(this.errors, field)
   }

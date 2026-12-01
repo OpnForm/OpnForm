@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Gå till föregående fråga",
+            "go_forward_one_question": "Gå till nästa fråga",
             "submit": "Skicka",
             "next": "Nästa",
             "previous": "Föregående",
@@ -11,6 +13,31 @@
             "download_pdf": "Ladda ner PDF"
         },
         "powered_by": "Drivs av",
+        "submission_confirmation": "Bekräftelse på inskickat svar",
+        "step_position": "Steg {current} av {total}",
+        "password_label": "Lösenord",
+        "dateInput": {
+            "select": "Välj datum",
+            "selected": "Valt datum: {date}",
+            "clear": "Rensa datum"
+        },
+        "audioPlayer": {
+            "play": "Spela upp",
+            "pause": "Pausa",
+            "mute": "Stäng av ljudet",
+            "unmute": "Slå på ljudet",
+            "position": "Uppspelningsposition"
+        },
+        "ratingInput": {
+            "label": "Betyg",
+            "stars": "Stjärnor: {count}"
+        },
+        "richTextInput": {
+            "label": "Redigerare för formaterad text",
+            "textColor": "Textfärg",
+            "colorValue": "Färg {color}",
+            "defaultColor": "Standardfärg"
+        },
         "password_protected": "Detta formulär är lösenordsskyddat.",
         "invalid_password": "Ogiltigt lösenord.",
         "password_required": "Lösenord krävs.",
@@ -21,6 +48,9 @@
         "open_form": "Öppna formulär",
         "restricted_to_workspace": "Begränsad till medlemmar i Notion Workspace. Logga in för att få åtkomst till detta innehåll.",
         "select": {
+            "options": "Alternativ",
+            "clearSelection": "Rensa val",
+            "clearSearch": "Rensa sökning",
             "search": "Sök",
             "searchOrTypeToCreateNew": "Sök eller skriv för att skapa nytt",
             "typeSomethingToAddAnOption": "Skriv något för att lägga till ett alternativ",
@@ -28,12 +58,19 @@
             "create": "Skapa"
         },
         "fileInput": {
+            "cancelUpload": "Avbryt uppladdning",
+            "removeFile": "Ta bort {name}",
+            "fileAdded": "Fil tillagd: {name}",
+            "fileRemoved": "Fil borttagen: {name}",
+            "uploadFailed": "Filen kunde inte laddas upp.",
             "invalidFileType": "Felaktig filtyp. Endast följande tillåts: {types}",
             "chooseFiles": "Klicka för att välja fil(er) eller dra hit | Klicka för att välja en fil eller dra hit",
             "sizeLimit": "Storleksgräns: {count}MB per fil",
             "uploadingFile": "Laddar upp din fil..."
         },
         "cameraUpload": {
+            "takePhoto": "Ta ett foto",
+            "switchCamera": "Byt kamera",
             "allowCameraPermission": "Tillåt kameraåtkomst",
             "allowCameraPermissionDescription": "Du måste tillåta kameraåtkomst innan du kan ta bilder. Gå till webbläsarens inställningar för att aktivera kameraåtkomst på denna sida.",
             "gotIt": "Jag förstår!",
@@ -46,6 +83,7 @@
             "clear": "Rensa"
         },
         "barcodeInput": {
+            "clearCode": "Rensa den skannade koden",
             "clickToOpenCamera": "Klicka för att öppna kameran"
         },
         "payment": {

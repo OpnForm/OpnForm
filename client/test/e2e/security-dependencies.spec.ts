@@ -67,16 +67,77 @@ for (const language of ['fr', 'ar']) {
 }
 
 test('local file upload survives a public submission on the production client', async ({ page, request }) => {
-  const form = await createForm(request, [{ id: 'attachment', name: 'Attachment', type: 'files', required: true }])
+  const form = await createForm(request, [{ id: 'attachment', name: 'Attachment', type: 'files', required: false }])
   await page.goto(`/forms/${form.slug}`)
   await waitForHydration(page)
-  await page.locator('input[type="file"]').setInputFiles({
-    name: 'security-qa.txt', mimeType: 'text/plain', buffer: Buffer.from('Dependency migration upload QA\n'),
-  })
+  const submit = page.getByRole('button', { name: 'Submit', exact: true })
+  let resumeUpload!: () => void
+  const uploadCanContinue = new Promise<void>(resolve => { resumeUpload = resolve })
+  await page.route('**/upload-file', async route => {
+    await uploadCanContinue
+    await route.continue()
+  }, { times: 1 })
+  try {
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'security-qa.txt', mimeType: 'text/plain', buffer: Buffer.from('Dependency migration upload QA\n'),
+    })
+    await expect(submit).toBeDisabled()
+  } finally {
+    resumeUpload()
+  }
   await expect(page.getByText('security-qa.txt', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Submit', exact: true }).click()
+  await submit.click()
   await expect(page.getByText('Security QA submission received.', { exact: true })).toBeVisible()
   const response = await request.get(`${api}/open/forms/${form.slug}/submissions`, { headers })
   expect(response.ok()).toBeTruthy()
   expect(JSON.stringify(await response.json())).toContain('security-qa')
+})
+
+test('canceling a signature upload preserves the drawn signature through submission', async ({ page, request }) => {
+  const form = await createForm(request, [{ id: 'signature', name: 'Signature', type: 'signature', required: true }])
+  await page.goto(`/forms/${form.slug}`)
+  await waitForHydration(page)
+
+  const canvas = page.locator('canvas')
+  await expect(canvas).toBeVisible()
+  const bounds = (await canvas.boundingBox())!
+  await page.mouse.move(bounds.x + 24, bounds.y + 24)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 80, bounds.y + 52, { steps: 8 })
+  await page.mouse.up()
+  const hasInk = () => canvas.evaluate((element: HTMLCanvasElement) => {
+    const pixels = element.getContext('2d')?.getImageData(0, 0, element.width, element.height).data
+    return pixels?.some((value, index) => index % 4 === 3 && value > 0)
+  })
+  expect(await hasInk()).toBe(true)
+
+  let finishRequest!: () => void
+  const pendingRequest = new Promise<void>(resolve => { finishRequest = resolve })
+  await page.route('**/upload-file', async route => {
+    await pendingRequest
+    await route.abort()
+  }, { times: 1 })
+  const submit = page.getByRole('button', { name: 'Submit', exact: true })
+  try {
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'replacement.png', mimeType: 'image/png', buffer: Buffer.from('Replacement signature'),
+    })
+    await expect(submit).toBeDisabled()
+    await expect(canvas).toBeHidden()
+    await page.setViewportSize({ width: 1000, height: 700 })
+    await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width)).toBe(0)
+    await page.getByRole('button', { name: 'Cancel upload', exact: true }).press('Enter')
+    await expect(submit).toBeEnabled()
+    await expect(canvas).toBeVisible()
+    expect(await hasInk()).toBe(true)
+  } finally {
+    finishRequest()
+  }
+
+  const submitted = page.waitForResponse(response => response.url().endsWith(`/forms/${form.slug}/answer`))
+  await submit.click()
+  const response = await submitted
+  expect(response.ok()).toBeTruthy()
+  expect(response.request().postDataJSON().signature).toMatch(/^data:image\/png;base64,/)
+  await expect(page.getByText('Security QA submission received.', { exact: true })).toBeVisible()
 })

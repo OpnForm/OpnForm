@@ -1,29 +1,34 @@
 <template>
-  <input-wrapper v-bind="inputWrapperProps">
-    <template #label>
+  <input-wrapper v-bind="inputWrapperProps" :group-label-id="groupLabelId">
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
     <div 
       class="rectangle-outer grid grid-cols-5 gap-2"
       role="radiogroup"
-      :aria-label="`Scale from ${minScale} to ${maxScale}`"
+      :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
+      :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.select.options')"
+      :aria-describedby="descriptionIds"
+      :aria-required="required || undefined"
+      :aria-invalid="hasError || undefined"
     >
       <div
         v-for="(i, index) in scaleList"
         :key="i"
         :class="[
+          compVal === i ? selectedTextClass : '',
           { 'font-semibold': compVal === i },
           ui.button({ class: props.ui?.slots?.button }),
           compVal !== i ? ui.buttonUnselected({ class: props.ui?.slots?.buttonUnselected }) : '',
           compVal !== i ? ui.buttonHover({ class: props.ui?.slots?.buttonHover }) : ''
         ]"
         class="focus-visible:ring-2 focus-visible:ring-form/100 focus-visible:outline-none"
-        :style="btnStyle(i === compVal)"
+        :style="compVal === i ? { backgroundColor: color } : undefined"
         role="radio"
         :tabindex="getScaleTabIndex(i)"
         :aria-checked="compVal === i"
-        :aria-label="`Scale value ${formatNumber(i)}`"
+        :aria-disabled="disabled || undefined"
         @click="setScale(i)"
         @keydown="handleKeydown($event, index)"
       >
@@ -31,17 +36,19 @@
       </div>
     </div>
 
-    <template #help>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>
 </template>
 
 <script>
+import { useId } from 'vue'
 import { inputProps, useFormInput } from "../useFormInput.js"
+import { contrastingTextClass } from "~/lib/forms/contrasting-text"
 import { scaleInputTheme } from "~/lib/forms/themes/scale-input.theme.js"
 
 export default {
@@ -61,6 +68,7 @@ export default {
     })
     return {
       ...formInput,
+      groupLabelId: useId(),
       props
     }
   },
@@ -81,22 +89,11 @@ export default {
       }
       return list
     },
-    // No longer used; kept for compatibility if referenced elsewhere
-    textColor() {
-      const color =
-        this.color.charAt(0) === "#" ? this.color.substring(1, 7) : this.color
-      const r = parseInt(color.substring(0, 2), 16) // hexToR
-      const g = parseInt(color.substring(2, 4), 16) // hexToG
-      const b = parseInt(color.substring(4, 6), 16) // hexToB
-      const uicolors = [r / 255, g / 255, b / 255]
-      const c = uicolors.map((col) => {
-        if (col <= 0.03928) {
-          return col / 12.92
-        }
-        return Math.pow((col + 0.055) / 1.055, 2.4)
+    selectedTextClass() {
+      return contrastingTextClass(this.color, {
+        translucentDarkThreshold: 0.55,
+        translucentDarkClass: 'text-black',
       })
-      const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-      return L > 0.55 ? "#000000" : "#FFFFFF"
     },
   },
 
@@ -114,13 +111,6 @@ export default {
       } else {
         // Fformat to 2 decimal places
         return parseFloat(num.toFixed(2))
-      }
-    },
-    btnStyle(isSelected) {
-      if (!isSelected) return {}
-      return {
-        color: this.textColor,
-        backgroundColor: this.color,
       }
     },
     setScale(val) {
