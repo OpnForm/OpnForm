@@ -6,6 +6,7 @@ on:
     tags:
       - "v*"
     paths:
+      - ".dockerignore"
       - "amplify.yml"
       - "api/**"
       - "client/**"
@@ -567,7 +568,7 @@ jobs:
           load: true
           tags: opnform-client-qa
           cache-from: type=gha,scope=opnform-client-amd64
-          cache-to: type=gha,mode=max,scope=opnform-client-amd64
+          cache-to: type=gha,mode=max,scope=opnform-client-amd64,ignore-error=true
       - name: Inspect image and exercise real SSR routes
         run: |
           docker image inspect --format '{{.Id}}' opnform-client-qa > client-image.id
@@ -718,7 +719,7 @@ jobs:
             type=registry,ref=${{secrets.DOCKER_API_REPO}}:buildcache
             type=registry,ref=${{secrets.DOCKER_API_REPO}}:dev
           cache-to: |
-            type=registry,mode=max,ref=${{secrets.DOCKER_API_REPO}}:buildcache
+            type=registry,mode=max,ref=${{secrets.DOCKER_API_REPO}}:buildcache,ignore-error=true
             type=inline
 
       - name: Download native client digests

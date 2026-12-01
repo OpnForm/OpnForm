@@ -6,8 +6,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
  && rm -rf /var/lib/apt/lists/*
 COPY client/package.json client/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
-COPY client/ ./
-COPY deploy/scaleway/release.get.js ./server/routes/release.json.get.js
+# Only the image revision may provide this route or its compressed variants.
+COPY --exclude=public/release.json --exclude=public/release.json.gz --exclude=public/release.json.br client/ ./
+COPY deploy/scaleway/release.js ./server/routes/release.json.get.js
+COPY deploy/scaleway/release.js ./server/routes/release.json.head.js
 ARG NUXT_PUBLIC_ENV=production
 ARG NUXT_PUBLIC_API_BASE=https://api.opnform.com
 ARG NUXT_PUBLIC_APP_URL=https://opnform.com

@@ -81,7 +81,7 @@ jobs:
             type=gha,scope=opnform-client-${{ matrix.arch }}
             type=registry,ref=${{ secrets.DOCKER_UI_REPO }}:dev
           cache-to: |
-            type=registry,mode=max,ref=${{ secrets.DOCKER_UI_REPO }}:buildcache-${{ matrix.arch }}
+            type=registry,mode=max,ref=${{ secrets.DOCKER_UI_REPO }}:buildcache-${{ matrix.arch }},ignore-error=true
             type=inline
       - name: Export client digest
         env:
