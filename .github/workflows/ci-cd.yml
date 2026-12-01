@@ -549,6 +549,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.1"
+      - name: Locate Composer package cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Restore Composer downloads for the API fixture
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
       - name: Prepare real API for image health checks
         working-directory: api
         run: |
