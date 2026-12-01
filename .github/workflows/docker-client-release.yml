@@ -76,8 +76,13 @@ jobs:
           file: docker/Dockerfile.client
           platforms: linux/${{ matrix.arch }}
           outputs: type=image,name=${{ secrets.DOCKER_UI_REPO }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=registry,ref=${{ secrets.DOCKER_UI_REPO }}:dev
-          cache-to: type=inline
+          cache-from: |
+            type=registry,ref=${{ secrets.DOCKER_UI_REPO }}:buildcache-${{ matrix.arch }}
+            type=gha,scope=opnform-client-${{ matrix.arch }}
+            type=registry,ref=${{ secrets.DOCKER_UI_REPO }}:dev
+          cache-to: |
+            type=registry,mode=max,ref=${{ secrets.DOCKER_UI_REPO }}:buildcache-${{ matrix.arch }},ignore-error=true
+            type=inline
       - name: Export client digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
