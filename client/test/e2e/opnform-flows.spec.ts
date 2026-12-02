@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
+import { createHmac } from "node:crypto"
 import { createServer } from "node:http"
 import { waitForAnonymousApiBudget, waitForAuthenticatedApiBudget } from "./api-budget"
 import { hash } from "../../lib/utils.js"
@@ -334,6 +335,36 @@ async function apiLogin(request: APIRequestContext) {
   return data.token as string
 }
 
+function totpCode(base32Secret: string) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+  const bits = base32Secret.replace(/=+$/, "").toUpperCase().split("")
+    .map(char => alphabet.indexOf(char).toString(2).padStart(5, "0")).join("")
+  const key = Buffer.from(bits.match(/.{8}/g)!.map(byte => parseInt(byte, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)))
+  const digest = createHmac("sha1", key).update(counter).digest()
+  const offset = digest[digest.length - 1] & 0x0f
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0")
+}
+
+async function apiEnableTwoFactor(request: APIRequestContext, email: string, password: string) {
+  const headers = { Accept: "application/json" }
+  const login = await request.post(`${API_BASE_URL}/login`, { data: { email, password, remember: false }, headers })
+  expect(login.ok()).toBeTruthy()
+  const auth = { ...headers, Authorization: `Bearer ${(await login.json()).token}` }
+
+  const enable = await request.post(`${API_BASE_URL}/settings/two-factor/enable`, { headers: auth })
+  expect(enable.ok()).toBeTruthy()
+  const { secret } = await enable.json()
+
+  const confirm = await request.post(`${API_BASE_URL}/settings/two-factor/confirm`, {
+    data: { code: totpCode(secret) },
+    headers: auth,
+  })
+  expect(confirm.ok()).toBeTruthy()
+  return (await confirm.json()).recovery_codes as { code: string }[]
+}
+
 async function apiWorkspaceId(request: APIRequestContext, token: string) {
   const response = await request.get(`${API_BASE_URL}/open/workspaces`, {
     headers: {
@@ -523,6 +554,30 @@ test("invalid login stays on the login page", async ({ page }) => {
   await page.getByRole("button", { name: /log in to continue/i }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText(/credentials/i)).toBeVisible()
+})
+
+test("password login with two-factor authentication shows a single verification modal", async ({ page, request }) => {
+  const email = uniqueEmail("two-factor")
+  await registerUi(page, email)
+  const recoveryCodes = await apiEnableTwoFactor(request, email, "Abcd@1234")
+  await page.context().clearCookies()
+  await page.evaluate(() => localStorage.clear())
+
+  await openLogin(page)
+  await page.locator('input[name="email"]').fill(email)
+  await page.locator('input[name="password"]').fill("Abcd@1234")
+  await page.getByRole("button", { name: /log in to continue/i }).click()
+
+  // The login form and the Google One Tap component share the pending 2FA state:
+  // only one of them may answer a password login, or a second modal covers the first.
+  await expect(page.getByRole("heading", { name: "Two-Factor Authentication" })).toBeVisible()
+  const modal = page.getByRole("dialog")
+  await expect(modal).toHaveCount(1)
+
+  await modal.getByRole("button", { name: "Use recovery code instead" }).click()
+  await modal.getByPlaceholder("Enter recovery code").fill(recoveryCodes[0].code)
+  await modal.getByRole("button", { name: "Verify Recovery Code" }).click()
+  await expect(page).toHaveURL(/\/home$/, { timeout: 20_000 })
 })
 
 test("logout clears auth and protected routes redirect to login", async ({ page }) => {
