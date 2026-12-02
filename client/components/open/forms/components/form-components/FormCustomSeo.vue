@@ -103,25 +103,19 @@
 </template>
 
 <script setup>
-const crisp = useCrisp()
+import { storeToRefs } from "pinia"
+import SelectInput from "~/components/forms/core/SelectInput.vue"
+import { useWorkingFormStore } from "~/stores/working_form"
 import PlanTag from "~/components/app/PlanTag.vue"
 import SeoPreview from "~/components/open/forms/components/SeoPreview.vue"
 
+const crisp = useCrisp()
 const workingFormStore = useWorkingFormStore()
-const { content: form } = storeToRefs(workingFormStore)
+const { content: form, editorWorkspace } = storeToRefs(workingFormStore)
 
-const { current: workspace } = useCurrentWorkspace()
-
-const customDomainOptions = computed(() => {
-  return workspace?.value?.custom_domains
-    ? workspace?.value?.custom_domains.map((domain) => {
-        return {
-          name: domain,
-          value: domain,
-        }
-      })
-    : []
-})
+const customDomainOptions = computed(() =>
+  (editorWorkspace.value?.custom_domains ?? []).map(domain => ({ name: domain, value: domain }))
+)
 
 onMounted(() => {
   if (!form.value.seo_meta || Array.isArray(form.value.seo_meta))
@@ -133,10 +127,6 @@ onMounted(() => {
     page_description: form.value.seo_meta.page_description === undefined ? null : form.value.seo_meta.page_description,
     page_thumbnail: form.value.seo_meta.page_thumbnail === undefined ? null : form.value.seo_meta.page_thumbnail,
     page_favicon: form.value.seo_meta.page_favicon === undefined ? null : form.value.seo_meta.page_favicon,
-  }
-
-  if (form.value.custom_domain && workspace.value?.custom_domains && !workspace.value.custom_domains.find((item) => { return item === form.value.custom_domain })) {
-    form.value.custom_domain = null
   }
 })
 </script>

@@ -15,7 +15,7 @@ class FormCreationService
     {
         $cleaner = new FormCleaner();
         $formData = $cleaner
-            ->processData($data)
+            ->processData($data, workspace: $workspace)
             ->simulateCleaning($workspace)
             ->getData();
 

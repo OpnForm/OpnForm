@@ -5,6 +5,7 @@ WORKDIR /app
 # better-sqlite3 13 builds its native addon during npm ci.
 RUN apk add --no-cache git python3 make g++
 COPY client/package.json client/package-lock.json ./
+COPY client/scripts/patch-node-pre-gyp.mjs ./scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY client/ ./

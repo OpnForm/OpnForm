@@ -260,7 +260,7 @@ watch(
   { flush: 'sync', immediate: true },
 )
 
-const { current: workspace } = useCurrentWorkspace()
+const { current: workspace, workspaces } = useCurrentWorkspace()
 
 // Initialize TanStack Query mutations for forms
 const { create: createFormMutationFactory, update: updateFormMutationFactory } = useForms()
@@ -271,6 +271,14 @@ const formId = computed(() => form.value?.id)
 const updateMutation = updateFormMutationFactory(formId)
 
 const workingFormStore = useWorkingFormStore()
+watch(
+  () => formId.value
+    ? workspaces.value?.find(({ id }) => id === form.value?.workspace_id)
+    : workspace.value,
+  (value) => { workingFormStore.editorWorkspace = value ?? null },
+  { immediate: true },
+)
+onUnmounted(() => { workingFormStore.editorWorkspace = null })
 const crisp = useCrisp()
 const amplitude = useAmplitude()
 

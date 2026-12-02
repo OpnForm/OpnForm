@@ -104,16 +104,13 @@ const canUseCustomCode = computed(() => workingFormStore.isCustomCodeAllowed)
 const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))
 
 const customCodeHelp = computed(() => {
-  const hasCustomDomain = !!form.value?.custom_domain
-  const allowSelfHosted = !!useFeatureFlag('custom_code.enable_self_hosted', false)
   if (canUseCustomCode.value) {
-    return 'Saves changes and visit the actual form page to test.'
+    return 'Save changes and visit the actual form page to test.'
   }
-  // In self-hosted mode with flag disabled (and no custom domain), show safety notice with docs link
-  if (isSelfHosted.value && !allowSelfHosted && !hasCustomDomain) {
+  if (isSelfHosted.value) {
     return 'Custom code is disabled for safety on self-hosted. Enable via CUSTOM_CODE_ENABLE_SELF_HOSTED=true. See technical docs: https://docs.opnform.com/deployment/enterprise-features/custom-code'
   }
-  return 'Custom code requires to be using a custom domain.'
+  return 'Custom code requires workspace access to Custom Code and a registered custom domain on the form.'
 })
 
 </script>

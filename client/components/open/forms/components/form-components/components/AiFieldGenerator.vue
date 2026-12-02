@@ -120,13 +120,13 @@ const fetchGeneratedForm = (generationId) => {
 
     formsApi.ai.get(generationId).then(data => {
       if (data.ai_form_completion.status === 'completed') {
-        // Only proceed if we haven't cancelled
         if (aiRequestId.value) {
-          workingFormStore.addGeneratedFields((typeof data.ai_form_completion.result === 'string' ? JSON.parse(data.ai_form_completion.result) : data.ai_form_completion.result))
+          const result = data.ai_form_completion.result
+          const added = workingFormStore.addGeneratedFields(typeof result === 'string' ? JSON.parse(result) : result)
+          if (added) useAlert().success('New field(s) added successfully.')
         }
         loading.value = false
         isPopoverOpen.value = false
-        useAlert().success('New field(s) added successfully.')
         aiFields.fields_prompt = ''
       } else if (data.ai_form_completion.status === 'failed') {
         useAlert().error('Something went wrong, please try again.')
