@@ -20,7 +20,11 @@ beforeEach(function () {
 });
 
 it('applies the same custom code policy on create and update', function (
-    string $account, bool $registered, bool $allowed, bool $selfHosted = false, bool $optIn = false
+    string $account,
+    bool $registered,
+    bool $allowed,
+    bool $selfHosted = false,
+    bool $optIn = false
 ) {
     config(['app.self_hosted' => $selfHosted, 'opnform.custom_code.enable_self_hosted' => $optIn]);
     $user = $this->{$account}();
@@ -54,7 +58,14 @@ it('applies the same custom code policy on create and update', function (
 ]);
 
 it('filters custom code from already stored public forms without changing storage', function (
-    string $account, array $registered, string $domain, ?string $requestDomain, bool $selfHosted, bool $optIn, bool $allowed, bool $domainsEnabled = true
+    string $account,
+    array $registered,
+    string $domain,
+    ?string $requestDomain,
+    bool $selfHosted,
+    bool $optIn,
+    bool $allowed,
+    bool $domainsEnabled = true
 ) {
     config([
         'app.self_hosted' => $selfHosted,
