@@ -10,7 +10,7 @@
     "docker-dev": "node --import ./scripts/node-localstorage-polyfill.mjs ./node_modules/nuxt/bin/nuxt.mjs dev --host 0.0.0.0",
     "generate": "npm run build:sdk && nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "postinstall": "node scripts/patch-node-pre-gyp.mjs && nuxt prepare",
     "test:ssr-cache:built": "node --test tests/ssr-config-cache-built.test.mjs",
     "test:ssr-cache": "node --test tests/ssr-config-cache.test.mjs",
     "test:email-events": "node --test tests/integration-email-status.test.mjs",
