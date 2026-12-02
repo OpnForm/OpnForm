@@ -98,13 +98,18 @@ const {
   },
 })
 
-const customCodeAccess = computed(() => getPublicCustomCodeAccess({
+// Capture Nuxt request context during setup. SSR can evaluate this computed
+// later while rendering a child, outside the page's Nuxt context.
+const customCodeContext = {
   host: getDomain(getHost()),
   appHost: getDomain(useRuntimeConfig().public.appUrl),
-  formDomain: form.value?.custom_domain,
   customDomainsEnabled: useFeatureFlag('custom_domains'),
   selfHosted: useFeatureFlag('self_hosted'),
   selfHostedOptIn: useFeatureFlag('custom_code.enable_self_hosted'),
+}
+const customCodeAccess = computed(() => getPublicCustomCodeAccess({
+  ...customCodeContext,
+  formDomain: form.value?.custom_domain,
 }))
 const canExecuteCustomCode = computed(() => customCodeAccess.value.form)
 provide('allowCustomCodeExecution', canExecuteCustomCode)
