@@ -12,9 +12,22 @@
         @close="showInitialFormModal = false"
       />
 
+      <div
+        v-if="!initialized"
+        class="mx-auto my-auto max-w-md px-4 text-center text-sm text-neutral-500"
+        :role="workspacesLoading ? 'status' : 'alert'"
+      >
+        <template v-if="workspacesLoading">Loading your workspace…</template>
+        <template v-else-if="workspacesError">Your workspaces could not be loaded. Reload the page to try again.</template>
+        <template v-else>Select or create a workspace to create a form.</template>
+        <NuxtLink v-if="!workspacesLoading" to="/home" class="mt-3 block text-primary underline">
+          Back to workspaces
+        </NuxtLink>
+      </div>
+
       <VTransition name="fade">
         <FormEditor
-          v-if="form"
+          v-if="initialized && form"
           ref="editor"
           class="w-full flex flex-grow"
           :error="error"
@@ -27,6 +40,9 @@
 
 <script setup>
 import { watch } from "vue"
+import { storeToRefs } from "pinia"
+import { useWorkingFormStore } from "~/stores/working_form"
+import { useNewFormCustomCode } from "~/composables/forms/useNewFormCustomCode.js"
 import { initForm } from "~/composables/forms/initForm.js"
 import FormEditor from "~/components/open/forms/components/FormEditor.vue"
 import CreateFormBaseModal from "../../../components/pages/forms/create/CreateFormBaseModal.vue"
@@ -65,7 +81,9 @@ if (route.query.template) {
   template = data.value
 }
 
-const { current: workspace } = useCurrentWorkspace()
+const { current: workspace, isLoading: workspacesLoading, isError: workspacesError } = useCurrentWorkspace()
+const { hasFeature } = usePlanFeatures()
+const filterCustomCode = useNewFormCustomCode(workspace)
 const { content: form } = storeToRefs(workingFormStore)
 
 // Pre-load forms list for the current workspace (replaces formStore.loadAll)
@@ -75,6 +93,7 @@ useFormsList(workspaceId, {
 })
 
 // State
+const initialized = ref(false)
 const loading = ref(false)
 const error = ref("")
 const showInitialFormModal = ref(false)
@@ -85,15 +104,6 @@ const defaultImportSource = computed(() => {
   return supportedImportSources.includes(source) ? source : null
 })
 
-watch(
-  () => workspace,
-  () => {
-    if (workspace) {
-      form.workspace_id = workspace.value.id
-    }
-  },
-)
-
 onMounted(() => {
   if (import.meta.client) {
     window.onbeforeunload = () => {
@@ -103,24 +113,26 @@ onMounted(() => {
     }
   }
 
-  const { hasFeature } = usePlanFeatures()
-  const baseForm = initForm({ workspace_id: workspace.value?.id, no_branding: hasFeature('branding.removal') }, true)
-  const initialState = resolveCreateFormState(baseForm.data(), {
-    importedFormData: localStorage.getItem('importedFormData'),
-    templateStructure: template?.structure,
-  })
+  watch(workspace, (targetWorkspace) => {
+    if (!targetWorkspace || initialized.value) return
 
-  if (import.meta.client && localStorage.getItem('importedFormData')) {
-    localStorage.removeItem('importedFormData')
-  }
+    const baseForm = initForm({ workspace_id: targetWorkspace.id, no_branding: hasFeature('branding.removal') }, true)
+    const importedFormData = localStorage.getItem('importedFormData')
+    const initialState = resolveCreateFormState(baseForm.data(), {
+      importedFormData,
+      templateStructure: template?.structure,
+    })
 
-  setFormAsClean(initialState.formData)
-  showInitialFormModal.value = initialState.showInitialModal
+    setFormAsClean(initialState.formData)
+    if (importedFormData) localStorage.removeItem('importedFormData')
+    initialized.value = true
+    showInitialFormModal.value = initialState.showInitialModal
+  }, { immediate: true })
 })
 
 // Methods
 const setFormAsClean = (formData) => {
-  form.value = useForm(formData)
+  form.value = useForm(filterCustomCode(formData))
   formInitialHash.value = hash(JSON.stringify(form.value.data()))
 }
 

@@ -65,27 +65,6 @@ describe('FormCleaner custom code policy', function () {
         expect($messages)->toBeArray()->and($messages)->toBeEmpty();
     });
 
-    it('keeps custom_code and nf-code when form has a custom domain', function () {
-        $user = $this->actingAsUser();
-        $workspace = $this->createUserWorkspace($user);
-
-        $form = $this->createForm($user, $workspace, [
-            'custom_domain' => 'example.com',
-            'custom_code' => '<script>ok()</script>',
-            'properties' => [
-                ['id' => 'c1', 'name' => 'Code', 'type' => 'nf-code', 'content' => '<script>a()</script>'],
-            ],
-        ]);
-
-        $request = Request::create('/', 'GET');
-        $cleaner = (new FormCleaner())->processForm($request, $form);
-        $data = $cleaner->getData();
-
-        expect($data['custom_code'])->not->toBeNull();
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
-        expect($types)->toContain('nf-code');
-    });
-
     it('keeps custom_code and nf-code when self-hosted flag enabled', function () {
         config()->set('app.self_hosted', true);
         config()->set('opnform.custom_code.enable_self_hosted', true);

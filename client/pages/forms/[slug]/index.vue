@@ -65,7 +65,8 @@ import {
 } from '~/lib/forms/public-page'
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
 import { formsApi } from '~/api'
-import { customDomainUsed } from '~/lib/utils.js'
+import { getDomain, getHost } from '~/lib/utils.js'
+import { getPublicCustomCodeAccess } from '~/lib/forms/public-custom-code.js'
 import {
   getPublicFormResponseStatus,
   isPublicFormNotFoundError,
@@ -96,6 +97,17 @@ const {
     retry: false,
   },
 })
+
+const customCodeAccess = computed(() => getPublicCustomCodeAccess({
+  host: getDomain(getHost()),
+  appHost: getDomain(useRuntimeConfig().public.appUrl),
+  formDomain: form.value?.custom_domain,
+  customDomainsEnabled: useFeatureFlag('custom_domains'),
+  selfHosted: useFeatureFlag('self_hosted'),
+  selfHostedOptIn: useFeatureFlag('custom_code.enable_self_hosted'),
+}))
+const canExecuteCustomCode = computed(() => customCodeAccess.value.form)
+provide('allowCustomCodeExecution', canExecuteCustomCode)
 
 const retainedFormErrorStatus = useState(`public-form-error-status:${slug}`, () => null)
 const formErrorStatus = computed(() => {
@@ -217,15 +229,9 @@ onMounted(() => {
     })
 
     if (import.meta.client) {
-      const allowSelfHosted = !!useFeatureFlag('custom_code.enable_self_hosted', false)
-      const isSelfHosted = !!useFeatureFlag('self_hosted', false)
-      const isCustomDomain = customDomainUsed()
-
-      const canExecuteCustomCode = isCustomDomain || (isSelfHosted && allowSelfHosted)
-
       // Concatenate workspace and form custom code when injecting
       const codeToInject = effectiveCustomCode.value
-      if (codeToInject && canExecuteCustomCode) {
+      if (codeToInject) {
         const scriptEl = document.createRange().createContextualFragment(codeToInject)
         try {
           document.head.append(scriptEl)
@@ -333,8 +339,8 @@ const getHtmlClass = computed(() => {
 // Only when actually injecting into head tag
 const effectiveCustomCode = computed(() => {
   const workspaceSettings = form.value?.workspace?.settings || {}
-  const workspaceCode = workspaceSettings.custom_code || ''
-  const formCode = form.value?.custom_code || ''
+  const workspaceCode = customCodeAccess.value.workspace ? workspaceSettings.custom_code || '' : ''
+  const formCode = canExecuteCustomCode.value ? form.value?.custom_code || '' : ''
   
   if (!workspaceCode && !formCode) return null
   

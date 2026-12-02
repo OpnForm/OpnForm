@@ -219,9 +219,16 @@ class FormController extends Controller
         ]);
         $this->formStructureValidator->validate($normalizedStructure, $form->workspace);
 
+        $copyData = $this->formCleaner->processData([
+            'properties' => $normalizedStructure['properties'],
+            'custom_domain' => $form->custom_domain,
+            'custom_code' => $form->custom_code,
+        ], workspace: $form->workspace)->getData();
+
         // Create copy
         $formCopy = $form->replicate();
-        $formCopy->properties = $normalizedStructure['properties'];
+        $formCopy->properties = $copyData['properties'];
+        $formCopy->custom_code = $copyData['custom_code'];
         $formCopy->computed_variables = $normalizedStructure['computed_variables'];
         // generate new slug before changing title
         if (Str::isUuid($formCopy->slug)) {

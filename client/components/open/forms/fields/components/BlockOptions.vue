@@ -147,6 +147,7 @@
         name="content"
         class="mt-4 mx-4"
         :form="field"
+        :disabled="!workingFormStore.isCustomCodeAllowed"
         label="Content"
         help="You can add any html code, including iframes"
       />
@@ -171,6 +172,7 @@ const props = defineProps({
   }
 })
 
+const workingFormStore = useWorkingFormStore()
 const isFocused = computed(() => props.form?.presentation_style === 'focused')
 
 watch(() => props.field?.width, (val) => {

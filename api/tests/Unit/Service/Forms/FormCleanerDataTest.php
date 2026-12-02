@@ -29,10 +29,16 @@ it('sanitizes raw MCP form data with the same common cleaner', function () {
         ->and($cleaned['properties'][0]['content'])->toContain('Safe introduction');
 });
 
-it('keeps custom code when the target form has a custom domain', function () {
+it('uses the verified domain of an eligible target form only when the update omits the domain', function (bool $clearDomain) {
+    config(['app.self_hosted' => false, 'custom-domains.enabled' => true]);
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $workspace->forceFill(['custom_domains' => ['forms.example.test']])->save();
     $form = new Form(['custom_domain' => 'forms.example.test']);
+    $form->setRelation('workspace', $workspace);
 
     $cleaned = app(FormCleaner::class)->processData([
+        ...($clearDomain ? ['custom_domain' => null] : []),
         'properties' => [
             [
                 'id' => 'custom-code',
@@ -43,6 +49,5 @@ it('keeps custom code when the target form has a custom domain', function () {
         ],
     ], $form)->getData();
 
-    expect($cleaned['properties'])->toHaveCount(1)
-        ->and($cleaned['properties'][0]['type'])->toBe('nf-code');
-});
+    expect(array_column($cleaned['properties'], 'type'))->toBe($clearDomain ? [] : ['nf-code']);
+})->with([false, true]);

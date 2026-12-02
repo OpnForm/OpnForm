@@ -2,6 +2,7 @@
 
 namespace App\Service\Forms;
 
+use App\Http\Middleware\CustomDomainRestriction;
 use App\Http\Requests\UserFormRequest;
 use App\Http\Resources\FormResource;
 use App\Models\Forms\Form;
@@ -50,7 +51,7 @@ class FormCleaner
     protected PlanAccessService $planAccessService;
 
     // Policy toggles for current cleaning run
-    private bool $allowCustomCode = true;
+    private bool $allowCustomCode = false;
 
     /**
      * Returns form data after request ingestion
@@ -96,26 +97,45 @@ class FormCleaner
      */
     public function processRequest(UserFormRequest $request): FormCleaner
     {
-        $data = $request->validated();
-        $customDomain = $data['custom_domain'] ?? $request->form?->custom_domain ?? null;
-        $allowOnSelfHosted = config('app.self_hosted', true) && (bool) config('opnform.custom_code.enable_self_hosted', false);
-        $this->allowCustomCode = !empty($customDomain) || $allowOnSelfHosted;
-        $this->data = $this->commonCleaning($data);
+        return $this->processData($request->validated(), $request->form);
+    }
+
+    /**
+     * Ingest validated form data from HTTP and internal clients.
+     */
+    public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): FormCleaner
+    {
+        $domain = array_key_exists('custom_domain', $data) ? $data['custom_domain'] : $form?->custom_domain;
+        $this->allowCustomCode = $this->allowsCustomCode($workspace ?? $form?->workspace, $domain);
+        $this->data = $this->commonCleaning($data, $form);
 
         return $this;
     }
 
-    /**
-     * Ingest raw form data from non-HTTP clients such as MCP tools.
-     */
-    public function processData(array $data, ?Form $form = null): FormCleaner
+    private function allowsCustomCode(?Workspace $workspace, mixed $domain, ?Request $request = null): bool
     {
-        $customDomain = $data['custom_domain'] ?? $form?->custom_domain ?? null;
-        $allowOnSelfHosted = config('app.self_hosted', true) && (bool) config('opnform.custom_code.enable_self_hosted', false);
-        $this->allowCustomCode = ! empty($customDomain) || $allowOnSelfHosted;
-        $this->data = $this->commonCleaning($data);
+        if (config('app.self_hosted', true)) {
+            return (bool) config('opnform.custom_code.enable_self_hosted', false);
+        }
 
-        return $this;
+        if (!$workspace || !is_string($domain) || $domain === '' || !config('custom-domains.enabled')
+            || !$this->getPlanAccessService()->hasFeature($workspace, 'custom_code')) {
+            return false;
+        }
+
+        $domain = strtolower($domain);
+        if (!in_array($domain, $workspace->custom_domains ?? [], true)) {
+            return false;
+        }
+
+        if (!$request) {
+            return true;
+        }
+
+        $appHost = parse_url(config('app.front_url') ?: config('app.url'), PHP_URL_HOST);
+
+        return $domain !== strtolower((string) $appHost)
+            && $domain === strtolower((string) $request->header(CustomDomainRestriction::CUSTOM_DOMAIN_HEADER));
     }
 
     /**
@@ -126,15 +146,7 @@ class FormCleaner
         $data = (new FormResource($form))->toArray($request);
         $data['no_branding'] = (bool) $form->no_branding;
 
-        // Determine if custom code is allowed in this response context
-        $allowOnSelfHosted = config('app.self_hosted', true) && (bool) config('opnform.custom_code.enable_self_hosted', false);
-        $hasCustomDomain = !empty($data['custom_domain'] ?? null);
-        $this->allowCustomCode = $hasCustomDomain || $allowOnSelfHosted;
-
-        // Suppress top-level custom_code if not allowed (silent, not recorded as cleaning)
-        if (!$this->allowCustomCode) {
-            $data['custom_code'] = null;
-        }
+        $this->allowCustomCode = $this->allowsCustomCode($form->workspace, $data['custom_domain'] ?? null, $request);
 
         // Single pass over properties: sanitize text blocks and optionally remove nf-code blocks
         $this->data = $this->commonCleaning($data);
@@ -253,8 +265,19 @@ class FormCleaner
      * Clean all forms:
      * - Escape html of custom text block
      */
-    private function commonCleaning(array $data)
+    private function commonCleaning(array $data, ?Form $storedForm = null): array
     {
+        $storedCodeBlocks = [];
+        if (!$this->allowCustomCode) {
+            if (isset($data['custom_code'])) {
+                $data['custom_code'] = $storedForm?->custom_code;
+            }
+            $storedCodeBlocks = collect($storedForm?->properties ?? [])
+                ->where('type', 'nf-code')
+                ->keyBy('id')
+                ->all();
+        }
+
         if (!empty($data['properties']) && is_array($data['properties'])) {
             foreach ($data['properties'] as $index => &$property) {
                 if (($property['type'] ?? null) === 'nf-text' && isset($property['content'])) {
@@ -262,7 +285,12 @@ class FormCleaner
                 }
 
                 if (!$this->allowCustomCode && ($property['type'] ?? null) === 'nf-code') {
-                    unset($data['properties'][$index]);
+                    $storedBlock = $storedCodeBlocks[$property['id'] ?? ''] ?? null;
+                    if (!$storedBlock) {
+                        unset($data['properties'][$index]);
+                    } else {
+                        $property['content'] = $storedBlock['content'] ?? null;
+                    }
                 }
             }
             unset($property);

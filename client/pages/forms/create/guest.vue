@@ -24,6 +24,7 @@
 <script setup>
 import FormEditor from "~/components/open/forms/components/FormEditor.vue"
 import CreateFormBaseModal from "../../../components/pages/forms/create/CreateFormBaseModal.vue"
+import { useNewFormCustomCode } from "~/composables/forms/useNewFormCustomCode.js"
 import { initForm } from "~/composables/forms/initForm.js"
 import { useQueryClient } from "@tanstack/vue-query"
 
@@ -33,6 +34,7 @@ const { publicCopy } = usePublicSite()
 
 const appStore = useAppStore()
 const workingFormStore = useWorkingFormStore()
+const filterCustomCode = useNewFormCustomCode()
 const route = useRoute()
 const queryClient = useQueryClient()
 
@@ -94,7 +96,7 @@ onMounted(() => {
 
   form.value = initForm({}, true)
   if (template && template.structure) {
-    form.value = useForm({ ...form.value.data(), ...template.structure })
+    form.value = useForm(filterCustomCode({ ...form.value.data(), ...template.structure }))
   } else {
     // No template loaded, ask how to start
     showInitialFormModal.value = true
@@ -131,10 +133,10 @@ const afterLogin = () => {
 }
 
 const formGenerated = (newForm) => {
-  form.value = useForm({ ...form.value.data(), ...newForm })
+  form.value = useForm(filterCustomCode({ ...form.value.data(), ...newForm }))
 }
 
 const formImported = (importedForm) => {
-  form.value = useForm({ ...form.value.data(), ...importedForm })
+  form.value = useForm(filterCustomCode({ ...form.value.data(), ...importedForm }))
 }
 </script>
