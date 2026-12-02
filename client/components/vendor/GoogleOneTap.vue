@@ -1,7 +1,9 @@
 <template>
   <div>
+    <!-- The 2FA state is shared by every page: only answer a One Tap sign-in, or the login form's
+         modal opens a second one on top of it -->
     <two-factor-verification-modal
-      v-if="pendingAuthToken"
+      v-if="pendingAuthToken && pendingAuthContext?.source === 'google_one_tap'"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
@@ -39,7 +41,7 @@ const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
 const authFlow = useAuthFlow(publicCopy)
-const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
+const { showTwoFactorModal, pendingAuthToken, pendingAuthContext, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
 
