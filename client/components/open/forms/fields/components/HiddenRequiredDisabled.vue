@@ -5,13 +5,14 @@
     :multiple="false"
     :disabled="false"
     :clearable="true"
-    :columns="3"
+    :columns="availableOptions.length"
     name="field_state"
   />
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { canBeInternal } from '~/lib/forms/internal-fields.js'
 
 const props = defineProps({
   field: {
@@ -52,6 +53,13 @@ const options = [
     label: 'Disabled',
     icon: 'heroicons:lock-open',
     selectedIcon: 'heroicons:lock-closed-solid',
+  },
+  {
+    name: 'internal',
+    label: 'Internal',
+    icon: 'heroicons:user-group',
+    selectedIcon: 'heroicons:user-group-solid',
+    tooltip: 'Only your team fills it in, from the submissions table or the API. Respondents never see it.',
   }
 ]
 
@@ -60,14 +68,17 @@ const availableOptions = computed(() => {
     if (option.name === 'disabled') return props.canBeDisabled
     if (option.name === 'required') return props.canBeRequired
     if (option.name === 'hidden') return props.canBeHidden
+    // A field made internal before it could not be keeps the option, to be switched off
+    if (option.name === 'internal') return props.canBeHidden && (canBeInternal(props.field) || !!props.field.internal)
     return true
   })
 })
 
 const selectedOption = computed({
   get() {
-    // Only one can be true at a time, priority: required > hidden > disabled
+    // Only one can be true at a time, priority: required > internal > hidden > disabled
     if (props.field.required) return 'required'
+    if (props.field.internal) return 'internal'
     if (props.field.hidden) return 'hidden'
     if (props.field.disabled) return 'disabled'
     return null
@@ -77,6 +88,7 @@ const selectedOption = computed({
     props.field.required = false
     props.field.hidden = false
     props.field.disabled = false
+    props.field.internal = false
     // Apply business logic
     if (optionName === 'required') {
       props.field.required = true
@@ -85,6 +97,14 @@ const selectedOption = computed({
       props.field.hidden = true
       props.field.required = false
       props.field.disabled = false
+      props.field.generates_uuid = false
+      props.field.generates_auto_increment_id = false
+    } else if (optionName === 'internal') {
+      // Internal fields are hidden from respondents; the team fills them in. Logic, which acts on
+      // what respondents see, has nothing to do: a Show Block rule would only drop the team's answer.
+      props.field.internal = true
+      props.field.hidden = true
+      props.field.logic = null
       props.field.generates_uuid = false
       props.field.generates_auto_increment_id = false
     } else if (optionName === 'disabled') {
