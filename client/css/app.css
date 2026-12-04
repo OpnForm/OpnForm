@@ -425,3 +425,10 @@ body.dark * {
 .crisp-client {
     pointer-events: auto;
 }
+
+/* An embedded form page (handleEmbeddedMode) is only as tall as its content, so the frame
+   can shrink as well as grow: 100vh in a frame is the frame's own height. */
+html.form-embedded #app,
+html.form-embedded #app .min-h-screen {
+    min-height: 0;
+}
