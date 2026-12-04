@@ -24,6 +24,11 @@ class AnswerFormRequest extends FormRequest
 
     protected array $requestRules = [];
 
+    /**
+     * A partial submission is saved while the respondent is still filling the form
+     */
+    protected bool $isPartial = false;
+
     protected int $maxFileSize;
 
     public function __construct(Request $request)
@@ -47,14 +52,12 @@ class AnswerFormRequest extends FormRequest
      */
     public function rules()
     {
-        // Only skip validation for legitimate partial submissions (form + plan must allow it)
-        if (
-            $this->boolean('is_partial')
+        // Partial submissions (form + plan must allow it) skip what an unfinished answer can't meet yet:
+        // required fields, custom validation, minimums and formats still being typed. They keep the
+        // limits that no value entered through the form goes beyond.
+        $this->isPartial = $this->boolean('is_partial')
             && $this->form->enable_partial_submissions
-            && $this->form->workspace->hasFeature('partial_submissions')
-        ) {
-            return [];
-        }
+            && $this->form->workspace->hasFeature('partial_submissions');
 
         $selectionFields = collect($this->form->properties)->filter(function ($pro) {
             return in_array($pro['type'], ['select', 'multi_select']);
@@ -86,10 +89,11 @@ class AnswerFormRequest extends FormRequest
             $rules = [];
 
             // User custom validation
-            if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
+            if (!$this->isPartial && !(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
                 $rules[] = (new CustomFieldValidationRule($property['validation'], $data, $this->form));
             }
             if (
+                !$this->isPartial &&
                 FormLogicPropertyResolver::isRequired($property, $data, $this->form) &&
                 !FormLogicPropertyResolver::isHidden($property, $data, $this->form)
             ) {
@@ -117,7 +121,7 @@ class AnswerFormRequest extends FormRequest
                 $rules[] = 'array';
 
                 // Add min/max selection constraints for multi_select
-                if (isset($property['min_selection']) && $property['min_selection'] > 0) {
+                if (!$this->isPartial && isset($property['min_selection']) && $property['min_selection'] > 0) {
                     $rules[] = 'min:' . $property['min_selection'];
                 }
                 if (isset($property['max_selection']) && $property['max_selection'] > 0) {
@@ -133,7 +137,7 @@ class AnswerFormRequest extends FormRequest
         }
 
         // Validate Captcha
-        if ($this->form->use_captcha) {
+        if ($this->form->use_captcha && !$this->isPartial) {
             if ($this->form->captcha_provider === 'recaptcha') {
                 $this->requestRules['g-recaptcha-response'] = [new ValidReCaptcha()];
             } elseif ($this->form->captcha_provider === 'hcaptcha') {
@@ -206,7 +210,7 @@ class AnswerFormRequest extends FormRequest
     {
         switch ($property['type']) {
             case 'text':
-                if (isset($property['input_mask']) && $property['input_mask']) {
+                if (!$this->isPartial && isset($property['input_mask']) && $property['input_mask']) {
                     return ['string', new InputMaskRule($property['input_mask']), ...$this->getMaxCharLimitRules($property)];
                 }
 
@@ -216,6 +220,10 @@ class AnswerFormRequest extends FormRequest
             case 'signature':
                 return ['string'];
             case 'number':
+                if ($this->isPartial) {
+                    return $this->getNumberMaxCharLimitRules($property);
+                }
+
                 return ['numeric', ...$this->getNumberMaxCharLimitRules($property)];
             case 'rating':
                 // Same fallback as the star input: fewer than one star shows five
@@ -256,7 +264,7 @@ class AnswerFormRequest extends FormRequest
                     return ['array', ...$this->getFileCountRules($property)];
                 }
 
-                return [new ValidUrl(), ...$this->getMaxCharLimitRules($property)];
+                return [$this->isPartial ? 'string' : new ValidUrl(), ...$this->getMaxCharLimitRules($property)];
             case 'files':
                 $allowedFileTypes = [];
                 if (!empty($property['allowed_file_types'])) {
@@ -266,9 +274,14 @@ class AnswerFormRequest extends FormRequest
 
                 return ['array', ...$this->getFileCountRules($property)];
             case 'email':
-                return ['email:filter', ...$this->getMaxCharLimitRules($property)];
+                return [$this->isPartial ? 'string' : 'email:filter', ...$this->getMaxCharLimitRules($property)];
             case 'date':
                 if (isset($property['date_range']) && $property['date_range']) {
+                    if ($this->isPartial) {
+                        $this->requestRules[$property['id'] . '.*'] = ['nullable', ...$this->getRulesForDate($property)];
+
+                        return ['array'];
+                    }
                     $this->requestRules[$property['id'] . '.*'] = $this->getRulesForDate($property);
                     $this->requestRules[$property['id'] . '.0'] = ['required_with:' . $property['id'] . '.1', 'before_or_equal:' . $property['id'] . '.1'];
                     $this->requestRules[$property['id'] . '.1'] = ['required_with:' . $property['id'] . '.0'];
@@ -280,6 +293,10 @@ class AnswerFormRequest extends FormRequest
             case 'phone_number':
                 if (isset($property['use_simple_text_input']) && $property['use_simple_text_input']) {
                     return ['string', ...$this->getMaxCharLimitRules($property)];
+                }
+
+                if ($this->isPartial) {
+                    return ['string'];
                 }
 
                 return ['string', 'min:6', new ValidPhoneInputRule($property['unavailable_countries'] ?? [])];
