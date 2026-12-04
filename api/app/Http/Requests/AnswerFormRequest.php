@@ -7,6 +7,7 @@ use App\Rules\CustomFieldValidationRule;
 use App\Rules\InputMaskRule;
 use App\Rules\MatrixValidationRule;
 use App\Rules\StorageFile;
+use App\Rules\ValidCapCaptcha;
 use App\Rules\ValidHCaptcha;
 use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
@@ -138,6 +139,8 @@ class AnswerFormRequest extends FormRequest
                 $this->requestRules['g-recaptcha-response'] = [new ValidReCaptcha()];
             } elseif ($this->form->captcha_provider === 'hcaptcha') {
                 $this->requestRules['h-captcha-response'] = [new ValidHCaptcha()];
+            } elseif ($this->form->captcha_provider === 'cap') {
+                $this->requestRules['cap-token'] = [new ValidCapCaptcha()];
             }
         }
 
