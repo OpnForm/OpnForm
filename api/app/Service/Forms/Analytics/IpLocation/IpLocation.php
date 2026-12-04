@@ -59,8 +59,7 @@ final class IpLocation
         $code = is_string($code) ? strtoupper(trim($code)) : '';
         $name = is_string($name) ? trim($name) : '';
 
-        // The shared list still includes the former Netherlands Antilles code.
-        if ($code === 'AN' || $name === '' || strcasecmp($name, 'Unknown') === 0) {
+        if ($name === '' || strcasecmp($name, 'Unknown') === 0) {
             return null;
         }
 
