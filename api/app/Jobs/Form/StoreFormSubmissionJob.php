@@ -259,6 +259,11 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
+            // The moment it was first completed: editing a completed submission keeps it
+            if (!$this->isPartial && $submission->status !== FormSubmission::STATUS_COMPLETED) {
+                $submission->completed_at = now();
+            }
+
             $submission->data = $formData;
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
