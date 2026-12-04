@@ -1,0 +1,110 @@
+<?php
+
+function formWithField($test, array $field)
+{
+    $user = $test->actingAsUser();
+    $workspace = $test->createUserWorkspace($user);
+    $form = $test->createForm($user, $workspace);
+    $form->properties = array_merge($form->properties, [array_merge([
+        'id' => 'limited_field',
+        'name' => 'Limited field',
+        'hidden' => false,
+        'required' => false,
+    ], $field)]);
+    $form->update();
+
+    return $form;
+}
+
+function answerField($test, $form, $value)
+{
+    return $test->postJson(
+        route('forms.answer', $form->slug),
+        $test->generateFormSubmissionData($form, ['limited_field' => $value])
+    );
+}
+
+it('enforces max_char_limit on text, email, url and simple phone fields', function (array $field, string $atLimit, string $overLimit) {
+    $form = formWithField($this, $field);
+
+    answerField($this, $form, $atLimit)->assertSuccessful();
+    answerField($this, $form, $overLimit)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 20 characters']);
+})->with([
+    'text' => [['type' => 'text', 'max_char_limit' => 20], str_repeat('a', 20), str_repeat('a', 21)],
+    'multi-line text' => [['type' => 'text', 'multi_lines' => true, 'max_char_limit' => 20], str_repeat('a', 20), str_repeat('a', 21)],
+    'masked text' => [['type' => 'text', 'input_mask' => '9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?9?', 'max_char_limit' => 20], str_repeat('1', 20), str_repeat('1', 21)],
+    'email' => [['type' => 'email', 'max_char_limit' => 20], 'abcdefgh@example.com', 'abcdefghi@example.com'],
+    'url' => [['type' => 'url', 'max_char_limit' => 20], 'https://example.co/a', 'https://example.co/ab'],
+    'simple phone' => [['type' => 'phone_number', 'use_simple_text_input' => true, 'max_char_limit' => 20], str_repeat('1', 20), str_repeat('1', 21)],
+]);
+
+it('counts multi-byte characters as one', function () {
+    $form = formWithField($this, ['type' => 'text', 'max_char_limit' => 3]);
+
+    answerField($this, $form, 'éàü')->assertSuccessful();
+});
+
+it('counts the text of a rich text answer, not its HTML', function () {
+    $form = formWithField($this, ['type' => 'rich_text', 'max_char_limit' => 5]);
+
+    answerField($this, $form, '<p><strong>Hello</strong></p>')->assertSuccessful();
+    answerField($this, $form, '<p>Hello!</p>')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 5 characters']);
+});
+
+it('counts the characters of a number, not its value', function () {
+    $form = formWithField($this, ['type' => 'number', 'max_char_limit' => 3]);
+
+    answerField($this, $form, '999')->assertSuccessful();
+    answerField($this, $form, 1000)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 3 characters']);
+});
+
+it('only accepts a rating the stars can give', function () {
+    $form = formWithField($this, ['type' => 'rating', 'rating_max_value' => 5]);
+
+    answerField($this, $form, 5)->assertSuccessful();
+    answerField($this, $form, 0)->assertSuccessful();
+    answerField($this, $form, 6)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be between 0 and 5']);
+    answerField($this, $form, -1)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be between 0 and 5']);
+    answerField($this, $form, 2.5)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be an integer']);
+});
+
+it('only accepts a scale or slider value the input can give', function (array $field, array $valid, array $outOfRange, array $offStep) {
+    $form = formWithField($this, $field);
+
+    foreach ($valid as $value) {
+        answerField($this, $form, $value)->assertSuccessful();
+    }
+    foreach ($outOfRange as $value) {
+        answerField($this, $form, $value)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be between']);
+    }
+    foreach ($offStep as $value) {
+        answerField($this, $form, $value)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'is invalid']);
+    }
+})->with([
+    'scale' => [['type' => 'scale', 'scale_min_value' => 1, 'scale_max_value' => 5, 'scale_step_value' => 1], [1, 3, 5], [0, 6], [2.5]],
+    'scale with a decimal step' => [['type' => 'scale', 'scale_min_value' => 1, 'scale_max_value' => 2, 'scale_step_value' => 0.1], [1.2000000000000002, 1.5, 2], [0.9, 2.1], [1.25]],
+    'slider' => [['type' => 'slider', 'slider_min_value' => 0, 'slider_max_value' => 50, 'slider_step_value' => 5], [0, 25, 50], [-5, 55], [7]],
+]);
+
+it('takes one file when the field does not allow multiple', function () {
+    $form = formWithField($this, ['type' => 'files', 'multiple' => false]);
+
+    answerField($this, $form, ['a_' . \Illuminate\Support\Str::uuid() . '.pdf', 'b_' . \Illuminate\Support\Str::uuid() . '.pdf'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['limited_field' => 'may not have more than 1 items']);
+});
+
+it('rejects a phone number of a country the field leaves out', function () {
+    $form = formWithField($this, ['type' => 'phone_number', 'unavailable_countries' => ['US']]);
+
+    answerField($this, $form, 'FR+33749119783')->assertSuccessful();
+    answerField($this, $form, 'US+12025550123')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['limited_field' => 'does not have a valid country code']);
+});
