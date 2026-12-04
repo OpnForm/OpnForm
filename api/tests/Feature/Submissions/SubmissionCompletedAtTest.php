@@ -84,3 +84,38 @@ it('keeps when a submission was completed when it is edited', function () {
     expect(FormSubmission::count())->toBe(1);
     expect($submission->completed_at->toDateTimeString())->toBe('2026-12-01 08:39:17');
 });
+
+it('lists submissions by when they were completed when asked to', function () {
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, [
+        'enable_partial_submissions' => true
+    ]);
+    $answer = fn (array $data) => $this->postJson(route('forms.answer', $form->slug), $data)->assertSuccessful();
+
+    // Completed before completed_at was recorded
+    Carbon::setTestNow('2026-12-01 07:00:00');
+    $answer($this->generateFormSubmissionData($form, ['text' => 'Older']));
+    FormSubmission::query()->update(['completed_at' => null]);
+
+    // Started first, completed last
+    Carbon::setTestNow('2026-12-01 08:00:00');
+    $partialData = $this->generateFormSubmissionData($form, ['text' => 'Started']);
+    $partialData['is_partial'] = true;
+    $submissionHash = $answer($partialData)->json('submission_hash');
+
+    Carbon::setTestNow('2026-12-01 09:00:00');
+    $answer($this->generateFormSubmissionData($form, ['text' => 'Direct']));
+
+    Carbon::setTestNow('2026-12-01 10:00:00');
+    $completeData = $this->generateFormSubmissionData($form, ['text' => 'Finished']);
+    $completeData['submission_hash'] = $submissionHash;
+    $answer($completeData);
+
+    $createdAtInOrder = fn (string $query) => collect($this->getJson(route('open.forms.submissions.index', $form) . $query)
+        ->assertSuccessful()
+        ->json('data'))->map(fn ($submission) => $submission['data']['created_at'])->all();
+
+    expect($createdAtInOrder('?sort=completed_at'))->toBe(['2026-12-01 08:00:00', '2026-12-01 09:00:00', '2026-12-01 07:00:00']);
+    expect($createdAtInOrder(''))->toBe(['2026-12-01 09:00:00', '2026-12-01 08:00:00', '2026-12-01 07:00:00']);
+});
