@@ -3,12 +3,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PhoneInput from '../../components/forms/heavy/PhoneInput.vue'
 
 describe('PhoneInput', () => {
-  const createWrapper = () => {
+  const createWrapper = (props = {}) => {
     return mount(PhoneInput, {
       props: {
         name: 'phone',
         label: 'Phone',
         modelValue: null,
+        ...props,
       },
       global: {
         stubs: {
@@ -77,5 +78,24 @@ describe('PhoneInput', () => {
 
     expect(lastEmittedValue(wrapper)).toBe('BS+1242242')
     expect((wrapper.find('input[type="text"]').element as HTMLInputElement).value).toBe('242242')
+  })
+
+  it('shows an example number of the selected country when it has no placeholder', async () => {
+    const wrapper = createWrapper({ placeholder: '' })
+    await flushPromises()
+    const input = () => wrapper.find('input[type="text"]').element as HTMLInputElement
+
+    expect(input().placeholder).toBe('(201) 555-0123')
+
+    await typeNumber(wrapper, '6045550142')
+
+    expect(input().placeholder).toBe('(506) 234-5678')
+  })
+
+  it('shows the field\'s own placeholder', async () => {
+    const wrapper = createWrapper({ placeholder: 'Mobile number' })
+    await flushPromises()
+
+    expect((wrapper.find('input[type="text"]').element as HTMLInputElement).placeholder).toBe('Mobile number')
   })
 })
