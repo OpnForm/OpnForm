@@ -207,18 +207,33 @@ class AnswerFormRequest extends FormRequest
         switch ($property['type']) {
             case 'text':
                 if (isset($property['input_mask']) && $property['input_mask']) {
-                    return ['string', new InputMaskRule($property['input_mask'])];
+                    return ['string', new InputMaskRule($property['input_mask']), ...$this->getMaxCharLimitRules($property)];
                 }
 
-                return ['string'];
+                return ['string', ...$this->getMaxCharLimitRules($property)];
             case 'rich_text':
+                return ['string', ...$this->getRichTextMaxCharLimitRules($property)];
             case 'signature':
                 return ['string'];
             case 'number':
+                return ['numeric', ...$this->getNumberMaxCharLimitRules($property)];
             case 'rating':
+                // Same fallback as the star input: fewer than one star shows five
+                $maxStars = (int) ($property['rating_max_value'] ?? 5);
+
+                return ['integer', 'between:0,' . ($maxStars < 1 ? 5 : $maxStars)];
             case 'scale':
+                return $this->getRangeRules(
+                    (float) ($property['scale_min_value'] ?? 1),
+                    (float) ($property['scale_max_value'] ?? 5),
+                    (float) ($property['scale_step_value'] ?? 1)
+                );
             case 'slider':
-                return ['numeric'];
+                return $this->getRangeRules(
+                    (float) ($property['slider_min_value'] ?? 0),
+                    (float) ($property['slider_max_value'] ?? 50),
+                    (float) ($property['slider_step_value'] ?? 5)
+                );
             case 'select':
             case 'multi_select':
                 if (($property['allow_creation'] ?? false)) {
@@ -238,10 +253,10 @@ class AnswerFormRequest extends FormRequest
                 if (isset($property['file_upload']) && $property['file_upload']) {
                     $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->maxFileSize, [], $this->form)];
 
-                    return ['array'];
+                    return ['array', ...$this->getFileCountRules($property)];
                 }
 
-                return [new ValidUrl()];
+                return [new ValidUrl(), ...$this->getMaxCharLimitRules($property)];
             case 'files':
                 $allowedFileTypes = [];
                 if (!empty($property['allowed_file_types'])) {
@@ -249,9 +264,9 @@ class AnswerFormRequest extends FormRequest
                 }
                 $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property)];
 
-                return ['array'];
+                return ['array', ...$this->getFileCountRules($property)];
             case 'email':
-                return ['email:filter'];
+                return ['email:filter', ...$this->getMaxCharLimitRules($property)];
             case 'date':
                 if (isset($property['date_range']) && $property['date_range']) {
                     $this->requestRules[$property['id'] . '.*'] = $this->getRulesForDate($property);
@@ -264,13 +279,98 @@ class AnswerFormRequest extends FormRequest
                 return $this->getRulesForDate($property);
             case 'phone_number':
                 if (isset($property['use_simple_text_input']) && $property['use_simple_text_input']) {
-                    return ['string'];
+                    return ['string', ...$this->getMaxCharLimitRules($property)];
                 }
 
-                return ['string', 'min:6', new ValidPhoneInputRule()];
+                return ['string', 'min:6', new ValidPhoneInputRule($property['unavailable_countries'] ?? [])];
             default:
                 return [];
         }
+    }
+
+    /**
+     * The field's max_char_limit, which the form inputs enforce with maxlength
+     */
+    private function getMaxCharLimit(array $property): ?int
+    {
+        $limit = $property['max_char_limit'] ?? null;
+
+        return is_numeric($limit) && (int) $limit > 0 ? (int) $limit : null;
+    }
+
+    private function getMaxCharLimitRules(array $property): array
+    {
+        $limit = $this->getMaxCharLimit($property);
+
+        return $limit === null ? [] : ['max:' . $limit];
+    }
+
+    /**
+     * The rich text editor counts the text it shows, not the HTML around it
+     */
+    private function getRichTextMaxCharLimitRules(array $property): array
+    {
+        $limit = $this->getMaxCharLimit($property);
+        if ($limit === null) {
+            return [];
+        }
+
+        return [function ($attribute, $value, $fail) use ($limit) {
+            if (is_string($value) && mb_strlen(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) > $limit) {
+                $fail('validation.max.string')->translate(['max' => $limit]);
+            }
+        }];
+    }
+
+    /**
+     * Numbers are typed in a text input, so the limit counts characters, not the value
+     */
+    private function getNumberMaxCharLimitRules(array $property): array
+    {
+        $limit = $this->getMaxCharLimit($property);
+        if ($limit === null) {
+            return [];
+        }
+
+        return [function ($attribute, $value, $fail) use ($limit) {
+            if (is_scalar($value) && mb_strlen((string) $value) > $limit) {
+                $fail('validation.max.string')->translate(['max' => $limit]);
+            }
+        }];
+    }
+
+    /**
+     * Scale and slider inputs only offer min, min + step, ... up to max
+     */
+    private function getRangeRules(float $min, float $max, float $step): array
+    {
+        return ['numeric', function ($attribute, $value, $fail) use ($min, $max, $step) {
+            if (!is_numeric($value)) {
+                return;
+            }
+            $value = (float) $value;
+            // The inputs add the step up in floating point, e.g. 1.2000000000000002
+            $tolerance = 1e-6 * max(1, abs($step));
+            if ($value < $min - $tolerance || $value > $max + $tolerance) {
+                $fail('validation.between.numeric')->translate(['min' => $min, 'max' => $max]);
+
+                return;
+            }
+            if ($step > 0) {
+                $steps = ($value - $min) / $step;
+                if (abs($steps - round($steps)) > 1e-6) {
+                    $fail('validation.in')->translate();
+                }
+            }
+        }];
+    }
+
+    /**
+     * A file field takes one file unless it allows multiple
+     */
+    private function getFileCountRules(array $property): array
+    {
+        return ($property['multiple'] ?? false) ? [] : ['max:1'];
     }
 
     private function getRulesForDate($property)
