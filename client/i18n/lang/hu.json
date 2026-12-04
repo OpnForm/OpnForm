@@ -36,7 +36,9 @@
             "label": "Formázott szövegszerkesztő",
             "textColor": "Szöveg színe",
             "colorValue": "Szín: {color}",
-            "defaultColor": "Alapértelmezett szín"
+            "defaultColor": "Alapértelmezett szín",
+            "highlightColor": "Kiemelés színe",
+            "noHighlight": "Nincs kiemelés"
         },
         "password_protected": "Ez az űrlap jelszóval védett.",
         "invalid_password": "Érvénytelen jelszó.",

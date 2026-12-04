@@ -36,7 +36,9 @@
             "label": "Editor de text enriquit",
             "textColor": "Color del text",
             "colorValue": "Color {color}",
-            "defaultColor": "Color per defecte"
+            "defaultColor": "Color per defecte",
+            "highlightColor": "Color de ressaltat",
+            "noHighlight": "Sense ressaltat"
         },
         "password_protected": "Aquest formulari està protegit amb contrasenya.",
         "invalid_password": "Contrasenya no vàlida.",

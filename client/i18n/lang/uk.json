@@ -36,7 +36,9 @@
       "label": "Редактор форматованого тексту",
       "textColor": "Колір тексту",
       "colorValue": "Колір {color}",
-      "defaultColor": "Типовий колір"
+      "defaultColor": "Типовий колір",
+      "highlightColor": "Колір виділення",
+      "noHighlight": "Без виділення"
     },
     "password_protected": "Ця форма захищена паролем.",
     "invalid_password": "Невірний пароль.",

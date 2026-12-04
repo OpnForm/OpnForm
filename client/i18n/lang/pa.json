@@ -36,7 +36,9 @@
             "label": "ਰਿਚ ਟੈਕਸਟ ਸੰਪਾਦਕ",
             "textColor": "ਲਿਖਤ ਦਾ ਰੰਗ",
             "colorValue": "ਰੰਗ {color}",
-            "defaultColor": "ਮੂਲ ਰੰਗ"
+            "defaultColor": "ਮੂਲ ਰੰਗ",
+            "highlightColor": "ਹਾਈਲਾਈਟ ਦਾ ਰੰਗ",
+            "noHighlight": "ਕੋਈ ਹਾਈਲਾਈਟ ਨਹੀਂ"
         },
         "password_protected": "ਇਹ ਫਾਰਮ ਪਾਸਵਰਡ ਦੁਆਰਾ ਸੁਰੱਖਿਅਤ ਹੈ।",
         "invalid_password": "ਗਲਤ ਪਾਸਵਰਡ।",

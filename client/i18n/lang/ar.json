@@ -36,7 +36,9 @@
             "label": "محرر النص المنسق",
             "textColor": "لون النص",
             "colorValue": "اللون {color}",
-            "defaultColor": "اللون الافتراضي"
+            "defaultColor": "اللون الافتراضي",
+            "highlightColor": "لون التمييز",
+            "noHighlight": "بدون تمييز"
         },
         "password_protected": "هذا النموذج محمي بكلمة مرور.",
         "invalid_password": "كلمة مرور غير صالحة.",
