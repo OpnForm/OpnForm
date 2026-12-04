@@ -44,6 +44,8 @@ Example (updating two answers):
 }
 ```
 
+Updating a submission does not run the form's integrations (email notifications, webhooks, Google Sheets and the others) again: they run when a submission is made, or edited by its respondent.
+
 ## Response
 
 `200 OK` – Returns the updated `Submission` object plus a success message.

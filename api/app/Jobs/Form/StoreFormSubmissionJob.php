@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Form;
 
+use App\Events\Forms\FormSubmissionUpdated;
 use App\Events\Forms\FormSubmitted;
 use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
@@ -59,6 +60,12 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
 
+    /**
+     * When true, a form owner is changing the answers: the form's integrations (notifications,
+     * webhooks, sheets) are not run again, as they are for a new or respondent-edited submission.
+     */
+    public bool $editedByOwner = false;
+
     private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
@@ -95,7 +102,9 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->addHiddenPrefills($this->formData);
         $this->storeSubmission($this->formData);
         $this->formData['submission_id'] = $this->submissionId;
-        if (!$this->isPartial) {
+        if ($this->editedByOwner) {
+            event(new FormSubmissionUpdated($this->form, $this->submissionId));
+        } elseif (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
             $event->completedAt = $this->completedAt;
