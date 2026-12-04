@@ -59,6 +59,8 @@ const renderCap = async () => {
   // Otherwise the widget fetches its WebAssembly from a CDN
   window.CAP_CUSTOM_WASM_URL ??= assetUrl('cap_wasm_bg.wasm')
   window.CAP_CUSTOM_HASHWX_URL ??= assetUrl('hashwx.wasm')
+  // Otherwise the widget's "Cap" link tells trycap.dev the form's address and where the visitor came from
+  window.CAP_DISABLE_WIDGET_REF ??= true
   try {
     await loadCapScript(assetUrl('widget.js'))
   } catch {

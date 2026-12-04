@@ -7,6 +7,7 @@ declare global {
   interface Window {
     CAP_CUSTOM_WASM_URL?: string
     CAP_CUSTOM_HASHWX_URL?: string
+    CAP_DISABLE_WIDGET_REF?: boolean
   }
 }
 
@@ -29,6 +30,7 @@ describe('CaptchaInput with Cap', () => {
     useRuntimeConfig().public.capApiEndpoint = null
     delete window.CAP_CUSTOM_WASM_URL
     delete window.CAP_CUSTOM_HASHWX_URL
+    delete window.CAP_DISABLE_WIDGET_REF
   })
 
   const mountCaptcha = async (form: Record<string, unknown>) => {
@@ -49,6 +51,7 @@ describe('CaptchaInput with Cap', () => {
     expect(widget.attributes('data-cap-lang')).toBe('fr')
     expect(window.CAP_CUSTOM_WASM_URL).toBe('https://cap.example.com/assets/cap_wasm_bg.wasm')
     expect(window.CAP_CUSTOM_HASHWX_URL).toBe('https://cap.example.com/assets/hashwx.wasm')
+    expect(window.CAP_DISABLE_WIDGET_REF).toBe(true)
     wrapper.unmount()
   })
 
