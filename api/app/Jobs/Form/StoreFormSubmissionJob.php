@@ -228,6 +228,15 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $isNewSubmission = !$submission->exists;
 
+            // A submission keeps the IDs generated for it when it is edited or completed
+            $existingData = $submission->exists ? ($submission->data ?? []) : [];
+            foreach ($this->form->properties as $property) {
+                $generatesId = ($property['generates_uuid'] ?? false) || ($property['generates_auto_increment_id'] ?? false);
+                if ($generatesId && $property['type'] === 'text' && array_key_exists($property['id'], $formData) && !empty($existingData[$property['id']])) {
+                    $formData[$property['id']] = $existingData[$property['id']];
+                }
+            }
+
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
                     if ($value === self::AUTO_INCREMENT_ID_PLACEHOLDER) {
@@ -357,18 +366,11 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             } else {
                 // Standard field processing (text, ID generation, etc.)
+                // Generated IDs ignore the answer: an existing submission keeps its own (see storeSubmission)
                 if (isset($field['generates_uuid']) && $field['generates_uuid'] && $field['type'] == 'text') {
-                    if (empty($answerValue) || !Str::isUuid($answerValue)) {
-                        $finalData[$field['id']] = $this->workspaceHasIdGenerationAccess() ? Str::uuid()->toString() : 'Please upgrade your OpenForm subscription to use our ID generation features';
-                    } else {
-                        $finalData[$field['id']] = $answerValue;
-                    }
+                    $finalData[$field['id']] = $this->workspaceHasIdGenerationAccess() ? Str::uuid()->toString() : 'Please upgrade your OpenForm subscription to use our ID generation features';
                 } elseif (isset($field['generates_auto_increment_id']) && $field['generates_auto_increment_id'] && $field['type'] == 'text') {
-                    if (empty($answerValue) || !is_numeric($answerValue)) {
-                        $finalData[$field['id']] = $this->autoIncrementIdPlaceholder();
-                    } else {
-                        $finalData[$field['id']] = $answerValue;
-                    }
+                    $finalData[$field['id']] = $this->autoIncrementIdPlaceholder();
                 } else {
                     $finalData[$field['id']] = $answerValue;
                 }
