@@ -36,7 +36,9 @@
             "label": "रिच टेक्स्ट संपादक",
             "textColor": "मजकुराचा रंग",
             "colorValue": "रंग {color}",
-            "defaultColor": "डीफॉल्ट रंग"
+            "defaultColor": "डीफॉल्ट रंग",
+            "highlightColor": "हायलाइटचा रंग",
+            "noHighlight": "हायलाइट नाही"
         },
         "password_protected": "हा फॉर्म पासवर्डने संरक्षित आहे.",
         "invalid_password": "अवैध पासवर्ड.",

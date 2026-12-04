@@ -36,7 +36,9 @@
             "label": "Redigerare för formaterad text",
             "textColor": "Textfärg",
             "colorValue": "Färg {color}",
-            "defaultColor": "Standardfärg"
+            "defaultColor": "Standardfärg",
+            "highlightColor": "Markeringsfärg",
+            "noHighlight": "Ingen markering"
         },
         "password_protected": "Detta formulär är lösenordsskyddat.",
         "invalid_password": "Ogiltigt lösenord.",

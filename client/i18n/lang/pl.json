@@ -36,7 +36,9 @@
             "label": "Edytor tekstu formatowanego",
             "textColor": "Kolor tekstu",
             "colorValue": "Kolor {color}",
-            "defaultColor": "Kolor domyślny"
+            "defaultColor": "Kolor domyślny",
+            "highlightColor": "Kolor wyróżnienia",
+            "noHighlight": "Bez wyróżnienia"
         },
         "password_protected": "Ten formularz jest chroniony hasłem.",
         "invalid_password": "Nieprawidłowe hasło.",
