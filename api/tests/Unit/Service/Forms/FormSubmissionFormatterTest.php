@@ -114,3 +114,35 @@ it('renders unsafe or invalid links as escaped text', function (string $type, mi
         'https://example.com, &lt;script&gt;alert(1)&lt;/script&gt;',
     ],
 ]);
+
+function formatterForDate(array $field, mixed $value, ?string $language = null): FormSubmissionFormatter
+{
+    $form = new Form([
+        'properties' => [['id' => 'date', 'name' => 'Date', 'type' => 'date', ...$field]],
+        'removed_properties' => [],
+        'language' => $language,
+    ]);
+
+    return (new FormSubmissionFormatter($form, ['date' => $value]))->showHiddenFields();
+}
+
+it('formats a date in the field\'s format, in the form\'s language', function (array $field, mixed $value, ?string $language, string $expected) {
+    expect(formatterForDate($field, $value, $language)->getFieldsWithValue()[0]['value'])->toBe($expected);
+})->with([
+    'default' => [[], '2027-03-31', null, '31/03/2027'],
+    'month first, with dashes' => [['date_format' => 'MM-dd-yyyy'], '2027-03-31', null, '03-31-2027'],
+    'month and day names' => [['date_format' => 'EEEE, MMMM d, yyyy'], '2027-03-31', null, 'Wednesday, March 31, 2027'],
+    'words in quotes' => [['date_format' => "d 'de' MMMM yyyy"], '2027-03-31', 'es', '31 de marzo 2027'],
+    'in French' => [['date_format' => 'EEE d MMM yyyy'], '2027-03-31', 'fr', 'mer. 31 mars 2027'],
+    'with a 12-hour time' => [['date_format' => 'MMM d, yyyy', 'with_time' => true, 'time_format' => '12'], '2027-03-31T18:05:00-07:00', null, 'Mar 31, 2027 6:05pm'],
+    'a range' => [['date_format' => 'yyyy-MM-dd'], ['2027-03-31', '2027-04-02'], null, '2027-03-31 - 2027-04-02'],
+]);
+
+it('reads date-fns tokens and quoted words as Carbon\'s isoFormat does', function (string $pattern, string $expected) {
+    expect(FormSubmissionFormatter::isoFormatFromDateFns($pattern))->toBe($expected);
+})->with([
+    ['dd/MM/yyyy', 'DD/MM/YYYY'],
+    ['EEE, MMM d, yy', 'ddd, MMM D, YY'],
+    ["d 'de' MMMM", 'D [de] MMMM'],
+    ["'It''s' d", "[It's] D"],
+]);

@@ -310,11 +310,20 @@
         label="Time format"
       />
       <flat-select-input
-        name="date_format"
+        v-model="dateFormatChoice"
+        name="date_format_choice"
         class="mt-4"
-        :form="field"
         :options="dateFormatOptions"
         label="Date format"
+      />
+      <text-input
+        v-if="dateFormatChoice === 'custom'"
+        v-model="customDateFormat"
+        name="custom_date_format"
+        class="mt-2"
+        label="Custom date format"
+        placeholder="dd mmmm yyyy"
+        :help="customDateFormatHelp"
       />
     </div>
 
@@ -652,7 +661,7 @@ import InputMaskOptions from './InputMaskOptions.vue'
 import EditorSectionHeader from '~/components/open/forms/components/form-components/EditorSectionHeader.vue'
 import PlanTag from '~/components/app/PlanTag.vue'
 import MentionInput from '~/components/forms/heavy/MentionInput.vue'
-import { format } from 'date-fns'
+import { DATE_FORMAT_PRESETS, DEFAULT_DATE_FORMAT, formatDate, patternFromTyped, typedFromPattern } from '~/lib/forms/date-format.js'
 import { default as _has } from 'lodash/has'
 import blocksTypes from '~/data/blocks_types.json'
 import BlockMediaOptions from '~/components/open/forms/components/media/BlockMediaOptions.vue'
@@ -676,6 +685,7 @@ export default {
   },
   data() {
     return {
+      typedDateFormat: null,
       typesWithoutPlaceholder: ['date', 'checkbox', 'files', 'payment', 'matrix', 'signature', 'barcode', 'scale', 'slider', 'rating'],
       allCountries: countryCodes,
       barcodeDecodersOptions: [
@@ -734,13 +744,43 @@ export default {
       })
     },
     dateFormatOptions () {
-      const date = new Date()
-      return ['dd/MM/yyyy', 'MM-dd-yyyy'].map(dateFormat => {
-        return {
-          name: format(date, dateFormat),
-          value: dateFormat
+      // December 31, so the day and the month are never confused.
+      const date = new Date(new Date().getFullYear(), 11, 31)
+      return [
+        ...DATE_FORMAT_PRESETS.map(dateFormat => ({ name: formatDate(date, dateFormat), value: dateFormat })),
+        { name: 'Custom…', value: 'custom' }
+      ]
+    },
+    // A common format, or 'custom' while one is typed or the field has its own.
+    dateFormatChoice: {
+      get () {
+        const current = this.field.date_format || DEFAULT_DATE_FORMAT
+        return this.typedDateFormat === null && DATE_FORMAT_PRESETS.includes(current) ? current : 'custom'
+      },
+      set (value) {
+        if (value === 'custom') {
+          this.typedDateFormat = typedFromPattern(this.field.date_format)
+        } else {
+          this.typedDateFormat = null
+          this.field.date_format = value
         }
-      })
+      }
+    },
+    // As typed (dd mmmm yyyy); the field keeps it as a date-fns pattern whenever it reads.
+    customDateFormat: {
+      get () {
+        return this.typedDateFormat ?? typedFromPattern(this.field.date_format)
+      },
+      set (value) {
+        this.typedDateFormat = value
+        const { pattern } = patternFromTyped(value)
+        if (pattern) this.field.date_format = pattern
+      }
+    },
+    customDateFormatHelp () {
+      const { pattern, error } = patternFromTyped(this.customDateFormat)
+      const example = pattern ? `Today: ${formatDate(new Date(), pattern, this.form?.language)}. ` : `${error} `
+      return example + 'yyyy year, mm month (mmm Mar, mmmm March), dd day (ddd Wed, dddd Wednesday); put other words in quotes.'
     },
     timeFormatOptions() {
       return [{ name: '13:00', value: '24', },
@@ -776,6 +816,9 @@ export default {
         this.setDefaultFieldValues()
       },
       immediate: true
+    },
+    'field.id' () {
+      this.typedDateFormat = null
     },
     isFocused: {
       handler(val) {
@@ -873,7 +916,7 @@ export default {
           max_file_size: Math.min((this.field.max_file_size ?? this.mbLimit), this.mbLimit)
         },
         date: {
-          date_format: this.dateFormatOptions[0].value,
+          date_format: DEFAULT_DATE_FORMAT,
           time_format: this.timeFormatOptions[0].value
         }
       }
