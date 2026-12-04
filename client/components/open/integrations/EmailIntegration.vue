@@ -68,6 +68,7 @@
       :form="integrationData"
       :enable-mentions="true"
       :enable-image="true"
+      allow-source
       :mentions="form.properties"
       :computed-variables="form.computed_variables"
       name="data.email_content"

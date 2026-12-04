@@ -12,7 +12,7 @@
       class="rich-editor resize-y notranslate relative"
       :class="[
         ui.container({ class: props.ui?.slots?.container }),
-        { 'theme-transparent': resolvedTheme === 'transparent' }
+        { 'theme-transparent': resolvedTheme === 'transparent', 'source-mode': isSource }
       ]"
       :style="inputStyle"
     >
@@ -41,6 +41,18 @@
           <USkeleton class="w-full h-10" />
         </template>
       </ClientOnly>
+      <template v-if="isSource && !isFullscreen">
+        <textarea
+          v-model="sourceHtml"
+          class="rich-editor-source"
+          aria-label="HTML source"
+          spellcheck="false"
+          @input="onSourceInput"
+        />
+        <p class="rich-editor-source-note">
+          Only what the toolbar offers is kept: other tags (tables, images, div), classes and styles are removed when you go back to the editor.
+        </p>
+      </template>
     </div>
 
     <!-- Fullscreen Modal -->
@@ -67,7 +79,7 @@
       <div class="flex-1 overflow-hidden">
         <div 
           class="rich-editor h-full" 
-          :class="{ 'theme-transparent': resolvedTheme === 'transparent' }"
+          :class="{ 'theme-transparent': resolvedTheme === 'transparent', 'source-mode': isSource }"
           style="resize: none;"
         >
           <MentionDropdown
@@ -92,6 +104,18 @@
               <USkeleton class="w-full h-full" />
             </template>
           </ClientOnly>
+          <template v-if="isSource">
+            <textarea
+              v-model="sourceHtml"
+              class="rich-editor-source"
+              aria-label="HTML source"
+              spellcheck="false"
+              @input="onSourceInput"
+            />
+            <p class="rich-editor-source-note">
+              Only what the toolbar offers is kept: other tags (tables, images, div), classes and styles are removed when you go back to the editor.
+            </p>
+          </template>
         </div>
       </div>
     </div>
@@ -130,6 +154,8 @@ import QuillyEditor from './components/QuillyEditor.vue'
 import MentionDropdown from './components/MentionDropdown.vue'
 import registerMentionExtension from '~/lib/quill/quillMentionExtension.js'
 import { TOOLBAR_COLORS, showUnlistedColors } from '~/lib/quill/toolbarColors.js'
+import { formatHtmlSource, readHtmlSource } from '~/lib/quill/htmlSource.js'
+import { sanitizeQuillHtml } from '~/lib/quill/sanitizeQuillHtml.js'
 import { richTextAreaInputTheme } from '~/lib/forms/themes/rich-text-area-input.theme.js'
 
 // Global icon registration - only happens once
@@ -138,6 +164,11 @@ if (import.meta.client) {
   if (!icons["fullscreen"]) {
     icons["fullscreen"] = `<svg viewBox="0 0 18 18" width="14" height="14">
       <path fill="none" class="ql-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M2.8 2.8v3.4m0-3.4h3.4m-3.4 0L6.8 6.8M2.8 15.2v-3.4m0 3.4h3.4m-3.4 0L6.8 11.2M15.2 2.8h-3.4m3.4 0v3.4m0-3.4L11.2 6.8m4 8.4h-3.4m3.4 0v-3.4m0 3.4L11.2 11.2"/>
+    </svg>`
+  }
+  if (!icons["source"]) {
+    icons["source"] = `<svg viewBox="0 0 18 18" width="14" height="14">
+      <path fill="none" class="ql-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M6 5L2 9l4 4M12 5l4 4-4 4M10.5 3.5l-3 11"/>
     </svg>`
   }
 }
@@ -168,6 +199,11 @@ const props = defineProps({
   enableImage: {
     type: Boolean,
     default: false
+  },
+  // A toolbar button that shows the HTML to edit it as text, for the form's builders.
+  allowSource: {
+    type: Boolean,
+    default: false
   }
 })
 const emit = defineEmits(['update:modelValue'])
@@ -189,7 +225,45 @@ const mentionState = ref(null)
 const isFullscreen = ref(false)
 
 const openFullscreen = () => {
+  if (isSource.value) toggleSource({ focus: false })
   isFullscreen.value = true
+}
+
+// HTML source mode (allowSource): the editor gives way to its HTML, one block a line, to paste
+// or fix markup by hand. The value follows the text as it is typed, so saving keeps it; going
+// back, Quill keeps what its formats allow and that becomes the value.
+const isSource = ref(false)
+const sourceHtml = ref('')
+const currentQuill = shallowRef(null)
+// The HTML as shown on entering, and the value it came from
+let sourceStart = { text: '', value: null }
+
+const toggleSource = async ({ focus = true } = {}) => {
+  if (!isSource.value) {
+    sourceHtml.value = formatHtmlSource(compVal.value || '')
+    sourceStart = { text: sourceHtml.value, value: compVal.value }
+    isSource.value = true
+    return
+  }
+  isSource.value = false
+  const quill = currentQuill.value
+  if (!quill) return
+  // Unchanged HTML is left as it was: going through Quill again would rewrite what it writes
+  // differently from the saved value (a link's rel), and the form would count as changed.
+  if (sourceHtml.value !== sourceStart.text) {
+    quill.clipboard.dangerouslyPasteHTML(sanitizeQuillHtml(readHtmlSource(sourceHtml.value)), 'silent')
+    compVal.value = quill.getSemanticHTML()
+  }
+  if (!focus) return
+  // Once the editor is shown again, or the focus stays on the source button and keeps it highlighted
+  await nextTick()
+  quill.focus()
+}
+
+const onSourceInput = () => {
+  compVal.value = sourceHtml.value === sourceStart.text
+    ? sourceStart.value
+    : sanitizeQuillHtml(readHtmlSource(sourceHtml.value))
 }
 
 const closeFullscreen = () => {
@@ -271,6 +345,7 @@ const configureColorPicker = (quillInstance, format) => {
 }
 
 const onEditorReady = (quillInstance) => {
+  currentQuill.value = quillInstance
   editorRoot.value = quillInstance.root
   configureColorPicker(quillInstance, 'color')
   configureColorPicker(quillInstance, 'background')
@@ -350,18 +425,22 @@ const buildQuillOptions = (includeFullscreen = false) => {
     }
   }
   
-  // Add fullscreen button to toolbar if enabled and requested
+  // Add the source button to the toolbar if enabled, and the fullscreen one if requested (not in
+  // the fullscreen editor itself). Both editors share the source mode: the inline one is not
+  // there while the fullscreen one is, and the editor shown last is currentQuill.
+  const handlers = {}
+  if (props.allowSource) {
+    mergedOptions.modules.toolbar.push(['source'])
+    handlers.source = () => toggleSource()
+  }
   if (includeFullscreen && props.allowFullscreen) {
     mergedOptions.modules.toolbar.push(['fullscreen'])
-    
-    // Set up toolbar with handlers
+    handlers.fullscreen = () => openFullscreen()
+  }
+  if (Object.keys(handlers).length) {
     mergedOptions.modules.toolbar = {
       container: mergedOptions.modules.toolbar,
-      handlers: {
-        fullscreen: () => {
-          openFullscreen()
-        }
-      }
+      handlers
     }
   }
 
@@ -487,7 +566,43 @@ const showCharLimit = computed(() => {
   }
 }
 
+/* HTML source mode: the textarea in place of the editor; of the toolbar, only its button works */
+.rich-editor.source-mode {
+  .ql-container {
+    display: none;
+  }
+
+  .ql-toolbar .ql-formats > :not(.ql-source) {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .ql-toolbar button.ql-source .ql-stroke {
+    @apply stroke-blue-500;
+  }
+}
+
+.rich-editor-source {
+  @apply block w-full min-h-[200px] p-3 font-mono text-xs bg-transparent border-0 outline-none resize-y;
+}
+
+.rich-editor-source-note {
+  @apply px-3 pb-2 text-xs text-neutral-500 dark:text-neutral-400;
+}
+
 /* Fullscreen editor styles */
+.rich-editor.h-full.source-mode {
+  @apply flex flex-col;
+
+  .quilly-editor {
+    height: auto !important;
+  }
+
+  .rich-editor-source {
+    @apply flex-1 min-h-0 resize-none;
+  }
+}
+
 .rich-editor.h-full .ql-container {
   height: calc(100% - 42px) !important; /* Subtract toolbar height */
 }

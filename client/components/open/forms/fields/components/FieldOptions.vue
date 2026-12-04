@@ -544,6 +544,7 @@
         name="help"
         class="mt-3"
         :allow-fullscreen="true"
+        allow-source
         :form="field"
         label="Help Text"
         enable-mentions
