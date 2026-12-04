@@ -214,7 +214,7 @@ class AnswerFormRequest extends FormRequest
             case 'rich_text':
                 return ['string', ...$this->getRichTextMaxCharLimitRules($property)];
             case 'signature':
-                return ['string'];
+                return ['string', $this->getSignatureRule($property)];
             case 'number':
                 return ['numeric', ...$this->getNumberMaxCharLimitRules($property)];
             case 'rating':
@@ -371,6 +371,37 @@ class AnswerFormRequest extends FormRequest
     private function getFileCountRules(array $property): array
     {
         return ($property['multiple'] ?? false) ? [] : ['max:1'];
+    }
+
+    /**
+     * A signature is either drawn on the pad (a PNG data URL) or uploaded like a file,
+     * with the types the signature input accepts.
+     */
+    private function getSignatureRule(array $property): \Closure
+    {
+        $storageFile = new StorageFile($this->maxFileSize, ['pdf', 'png', 'jpg', 'jpeg'], $this->form, $property);
+
+        return function ($attribute, $value, $fail) use ($storageFile) {
+            if (!is_string($value)) {
+                return;
+            }
+
+            if (str_starts_with($value, 'data:')) {
+                $prefix = 'data:image/png;base64,';
+                $image = str_starts_with($value, $prefix) ? base64_decode(substr($value, strlen($prefix)), true) : false;
+                if ($image === false || !str_starts_with($image, "\x89PNG\r\n\x1a\n")) {
+                    $fail('validation.image')->translate();
+                } elseif (strlen($image) > $this->maxFileSize) {
+                    $fail('File is too large.');
+                }
+
+                return;
+            }
+
+            if (!$storageFile->passes($attribute, $value)) {
+                $fail($storageFile->message());
+            }
+        };
     }
 
     private function getRulesForDate($property)
