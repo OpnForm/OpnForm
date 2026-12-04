@@ -36,7 +36,9 @@
             "label": "Editor formátovaného textu",
             "textColor": "Farba textu",
             "colorValue": "Farba {color}",
-            "defaultColor": "Predvolená farba"
+            "defaultColor": "Predvolená farba",
+            "highlightColor": "Farba zvýraznenia",
+            "noHighlight": "Bez zvýraznenia"
         },
         "password_protected": "Tento formulár je chránený heslom.",
         "invalid_password": "Neplatné heslo.",

@@ -36,7 +36,9 @@
             "label": "서식 있는 텍스트 편집기",
             "textColor": "글자 색상",
             "colorValue": "색상 {color}",
-            "defaultColor": "기본 색상"
+            "defaultColor": "기본 색상",
+            "highlightColor": "강조 색상",
+            "noHighlight": "강조 없음"
         },
         "password_protected": "이 양식은 비밀번호로 보호되어 있습니다.",
         "invalid_password": "잘못된 비밀번호입니다.",
