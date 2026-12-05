@@ -20,14 +20,14 @@ class FormImportController extends Controller
     {
         $this->hydrateAuthenticatedUserIfPresent();
 
-        if ($request->get('source') === 'google_forms' && ! Auth::check()) {
+        if ($request->input('source') === 'google_forms' && ! Auth::check()) {
             throw new AuthenticationException('Please log in to import from Google Forms.');
         }
 
         try {
             $result = $this->importService->import(
-                $request->get('source'),
-                $request->get('import_data'),
+                $request->input('source'),
+                $request->input('import_data'),
             );
         } catch (FormImportException $e) {
             return $this->error([
@@ -44,7 +44,7 @@ class FormImportController extends Controller
         return $this->success([
             'message' => 'Form imported successfully! Feel free to customize it to your needs before publishing.',
             'form' => $result,
-            'source' => $request->get('source'),
+            'source' => $request->input('source'),
             'fields_count' => count($result['properties'] ?? []),
         ]);
     }

@@ -33,7 +33,7 @@ class AdminBilling
             'billing_name' => 'required|string|max:255',
         ]);
 
-        $user = User::findOrFail($request->get("user_id"));
+        $user = User::findOrFail($request->input("user_id"));
 
         if (!$user->hasStripeId()) {
             return $this->error([

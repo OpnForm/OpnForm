@@ -36,8 +36,8 @@ class FormSubmissionController extends Controller
         $query = $form->submissions()->with('form');
 
         // Handle search parameter - search only in JSON values, not keys
-        if (request()->has('search') && !empty(request()->get('search'))) {
-            $searchTerm = request()->get('search');
+        if (request()->has('search') && !empty(request()->input('search'))) {
+            $searchTerm = request()->input('search');
 
             if (config('database.default') === 'mysql') {
                 // MySQL: Use JSON_SEARCH to find values containing the search term
@@ -52,8 +52,8 @@ class FormSubmissionController extends Controller
         }
 
         // Handle status filtering for pro forms with partial submissions
-        if (request()->has('status') && request()->get('status') !== 'all') {
-            $status = request()->get('status');
+        if (request()->has('status') && request()->input('status') !== 'all') {
+            $status = request()->input('status');
             if ($status === FormSubmission::STATUS_COMPLETED) {
                 $query->where('status', '!=', FormSubmission::STATUS_PARTIAL);
             } elseif ($status === FormSubmission::STATUS_PARTIAL) {
@@ -65,7 +65,7 @@ class FormSubmissionController extends Controller
         $query->orderByDesc('created_at');
 
         // Use configurable per_page, default to 50 for better performance
-        $perPage = min((int) request()->get('per_page', 100), 100);
+        $perPage = min((int) request()->input('per_page', 100), 100);
 
         return FormSubmissionResource::collection($query->paginate($perPage));
     }
