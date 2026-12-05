@@ -597,6 +597,94 @@ it('skips validation for fields hidden by logic conditions', function () {
         ]);
 });
 
+it('does not keep answers to fields hidden by logic', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $when = fn (string $fieldId, string $operator, string $answer, string $action) => [
+        'conditions' => [
+            'operatorIdentifier' => 'and',
+            'children' => [
+                [
+                    'identifier' => $fieldId,
+                    'value' => [
+                        'operator' => $operator,
+                        'property_meta' => ['id' => $fieldId, 'type' => 'select'],
+                        'value' => $answer,
+                    ],
+                ],
+            ],
+        ],
+        'actions' => [$action],
+    ];
+    // Shown in the form, hidden by logic; or hidden in the form, shown by logic.
+    $hiddenUnless = fn (string $fieldId, string $answer) => $when($fieldId, 'does_not_equal', $answer, 'hide-block');
+    $shownIf = fn (string $fieldId, string $answer) => $when($fieldId, 'equals', $answer, 'show-block');
+    $form = $this->createForm($user, $workspace, [
+        'properties' => [
+            // Before the field its logic depends on: logic may refer to a later field.
+            [
+                'id' => 'second_payment',
+                'name' => 'Second payment date',
+                'type' => 'text',
+                'hidden' => false,
+                'logic' => $hiddenUnless('plan', 'Two payments'),
+            ],
+            [
+                'id' => 'program',
+                'name' => 'Program',
+                'type' => 'select',
+                'hidden' => false,
+                'select' => ['options' => [['id' => 'Full season', 'name' => 'Full season'], ['id' => 'Summer', 'name' => 'Summer']]],
+            ],
+            [
+                'id' => 'plan',
+                'name' => 'Payment plan',
+                'type' => 'select',
+                'hidden' => false,
+                'select' => ['options' => [['id' => 'In full', 'name' => 'In full'], ['id' => 'Two payments', 'name' => 'Two payments']]],
+                'logic' => $hiddenUnless('program', 'Full season'),
+            ],
+            [
+                'id' => 'months',
+                'name' => 'Summer months',
+                'type' => 'text',
+                'hidden' => true,
+                'logic' => $shownIf('program', 'Summer'),
+            ],
+            [
+                'id' => 'source',
+                'name' => 'Source',
+                'type' => 'text',
+                'hidden' => true,
+            ],
+        ],
+    ]);
+    $answers = [
+        'plan' => 'Two payments',
+        'second_payment' => 'March 1',
+        'months' => 'July',
+        'source' => 'newsletter',
+    ];
+
+    // Picked Full season, Two payments and a date, then changed Program: Payment plan is hidden,
+    // and so is the date, whose field depends on Payment plan. Summer months is shown.
+    $this->postJson(route('forms.answer', $form->slug), ['program' => 'Summer', ...$answers])
+        ->assertSuccessful();
+    expect($form->submissions()->latest('id')->first()->data)
+        ->toEqual(['program' => 'Summer', 'months' => 'July', 'source' => 'newsletter']);
+
+    // Picked Summer and a month, then changed Program: Summer months is hidden again.
+    $this->postJson(route('forms.answer', $form->slug), ['program' => 'Full season', ...$answers])
+        ->assertSuccessful();
+    expect($form->submissions()->latest('id')->first()->data)
+        ->toEqual([
+            'program' => 'Full season',
+            'plan' => 'Two payments',
+            'second_payment' => 'March 1',
+            'source' => 'newsletter',
+        ]);
+});
+
 it('cannot submit form with failed exists_in_submissions validation condition', function () {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
