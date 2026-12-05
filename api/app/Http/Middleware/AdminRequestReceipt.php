@@ -13,7 +13,7 @@ class AdminRequestReceipt
 {
     public function handle(Request $request, Closure $next)
     {
-        // Request::get() in shared UI services prefers query values over JSON input.
+        // Keep action parameters in the JSON body only, so the receipt covers exactly what the handlers read.
         abort_if($request->query->count() > 0, 422, 'Action parameters must be supplied only in the JSON body.');
         $input = app(ActionRequest::class)->validated();
         $key = $request->header('Idempotency-Key');

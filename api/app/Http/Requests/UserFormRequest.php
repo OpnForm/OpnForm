@@ -97,8 +97,8 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
             $workspace = $this->route('workspace');
         }
         // Otherwise, try to get from the request attribute
-        elseif ($this->get('workspace_id')) {
-            $workspace = \App\Models\Workspace::find($this->get('workspace_id'));
+        elseif ($this->input('workspace_id')) {
+            $workspace = \App\Models\Workspace::find($this->input('workspace_id'));
         }
 
         $pdfTemplateIdRules = [

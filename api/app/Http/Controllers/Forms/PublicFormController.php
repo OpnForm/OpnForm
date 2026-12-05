@@ -201,8 +201,8 @@ class PublicFormController extends Controller
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {
-        $submissionIdentifier = $request->get('submission_hash')
-            ?? $request->get('submission_id')
+        $submissionIdentifier = $request->input('submission_hash')
+            ?? $request->input('submission_id')
             ?? ($submissionData['submission_id'] ?? null);
 
         unset($submissionData['submission_id'], $submissionData['submission_hash']);
