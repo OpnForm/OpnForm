@@ -52,6 +52,9 @@ class EventServiceProvider extends ServiceProvider
             NotifyFormSubmission::class,
             \App\Listeners\Forms\InvalidateFormSubmissionCache::class,
         ],
+        \App\Events\Forms\FormSubmissionUpdated::class => [
+            \App\Listeners\Forms\InvalidateFormSubmissionCache::class,
+        ],
         FormSubmissionDeleting::class => [
             DeleteFormSubmissionFiles::class,
         ],
