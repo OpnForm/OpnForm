@@ -796,7 +796,7 @@ paths:
             tags:
                 - Submissions
             summary: Update Submission
-            description: "Update a submission. Requires `forms-write` ability."
+            description: "Update a submission's answers. Only the fields sent are changed and validated; the others keep their current answers. No captcha response is needed. Requires `forms-write` ability."
             security:
                 - bearerAuth: []
             parameters:
