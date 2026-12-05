@@ -1430,7 +1430,7 @@ components:
                     type: boolean
                 captcha_provider:
                     type: string
-                    enum: [recaptcha, hcaptcha]
+                    enum: [recaptcha, hcaptcha, cap]
 
                 # SEO and indexing
                 can_be_indexed:
