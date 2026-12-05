@@ -7,10 +7,14 @@ use App\Models\Forms\FormSubmission;
 /**
  * Updating a submission changes only the answers sent: the others keep their stored values.
  * Only the sent answers are validated, with conditional logic evaluated on the stored answers
- * merged with the sent ones, so an answer left out cannot fail validation.
+ * merged with the sent ones, so an answer left out cannot fail validation. No captcha is asked
+ * for: the update comes from a signed-in member of the form's team, not from a respondent.
  */
 class UpdateFormSubmissionRequest extends AnswerFormRequest
 {
+    /** The request's keys that are not answers to the form's fields and are still validated. */
+    private const DETAILS = ['completion_time', 'submission_id', 'tracking_parameters'];
+
     private ?FormSubmission $submission = null;
 
     public function submission(): FormSubmission
@@ -33,8 +37,12 @@ class UpdateFormSubmissionRequest extends AnswerFormRequest
 
         return array_filter($rules, function ($key) use ($fieldIds, $sent) {
             $fieldId = explode('.', $key, 2)[0];
+            if (!in_array($fieldId, $fieldIds, true)) {
+                // The submission's own details; the captcha's response is left out.
+                return in_array($fieldId, self::DETAILS, true);
+            }
 
-            return !in_array($fieldId, $fieldIds, true) || in_array($fieldId, $sent, true);
+            return in_array($fieldId, $sent, true);
         }, ARRAY_FILTER_USE_KEY);
     }
 

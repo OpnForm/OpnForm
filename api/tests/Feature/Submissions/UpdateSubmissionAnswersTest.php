@@ -109,3 +109,17 @@ it('checks permission before validating', function () {
         'submission_id' => $submission->id,
     ]), ['email' => 'not an email'])->assertForbidden();
 });
+
+it('asks no captcha of the form\'s team when they update a submission', function () {
+    [$form, $submission] = updateAnswersForm($this);
+    $form->update(['use_captcha' => true, 'captcha_provider' => 'hcaptcha']);
+    $route = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+
+    $this->putJson($route, ['notes' => 'Second'])->assertSuccessful();
+    expect($submission->fresh()->data['notes'])->toBe('Second');
+
+    // Respondents still answer the captcha.
+    $this->postJson(route('forms.answer', $form->slug), ['name' => 'Al', 'email' => 'al@example.com'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('h-captcha-response');
+});
