@@ -238,7 +238,9 @@ const isProcessing = computed(() => props.formManager.state.isProcessing || hasP
 const isSubmitted = computed(() => !!props.formManager?.state.isSubmitted)
 const shouldDisplayForm = computed(() => {
   const showAdminControls = !!props.formManager?.strategy?.value?.admin?.showAdminControls
-  return (!isSubmitted.value && !form.value?.is_closed && !form.value?.max_number_of_submissions_reached && !slots.password) || showAdminControls
+  // Once submitted, the after-submit view replaces the form, also in the editor preview.
+  if (isSubmitted.value) return false
+  return (!form.value?.is_closed && !form.value?.max_number_of_submissions_reached && !slots.password) || showAdminControls
 })
 const submittedData = computed(() => props.formManager?.form?.data?.() ?? null)
 
