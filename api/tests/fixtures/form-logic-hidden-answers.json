@@ -1,0 +1,1317 @@
+[
+  {
+    "name": "a field shown in the form that logic hides",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "plan": "Two payments"
+    },
+    "hidden": [
+      "plan"
+    ]
+  },
+  {
+    "name": "a field shown in the form that logic leaves shown",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Full season",
+      "plan": "Two payments"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a field hidden in the form that logic does not show",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "months",
+        "name": "months",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Full season",
+      "months": "July"
+    },
+    "hidden": [
+      "months"
+    ]
+  },
+  {
+    "name": "a field hidden in the form that logic shows",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "months",
+        "name": "months",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "months": "July"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a field hidden in the form to carry a URL parameter",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "source",
+        "name": "source",
+        "type": "text",
+        "hidden": true
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "source": "newsletter"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a hidden field whose logic only makes it required",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "source",
+        "name": "source",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "require-answer"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "source": "newsletter"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a generated ID that logic would show",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ref",
+        "name": "ref",
+        "type": "text",
+        "hidden": true,
+        "generates_uuid": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Full season",
+      "ref": "a8c4f9b2-5d71-4e1a-9c6b-2f3d8e7a1b04"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a disabled field, read-only with a URL parameter, that logic enables",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "coupon",
+        "name": "coupon",
+        "type": "text",
+        "hidden": false,
+        "disabled": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "enable-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Full season",
+      "coupon": "EARLY"
+    },
+    "hidden": []
+  },
+  {
+    "name": "a field hidden in the form that logic shows with no conditions",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "notes",
+        "name": "notes",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": null,
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "notes": "x"
+    },
+    "hidden": [
+      "notes"
+    ]
+  },
+  {
+    "name": "a field shown by logic when the answer to a hidden field matches",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "second",
+        "name": "second",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "plan",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "plan",
+                    "type": "select"
+                  },
+                  "value": "Two payments"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "plan": "Two payments",
+      "second": "March 1"
+    },
+    "hidden": [
+      "plan",
+      "second"
+    ]
+  },
+  {
+    "name": "an earlier field hidden by logic unless the answer to a later hidden field matches",
+    "properties": [
+      {
+        "id": "second",
+        "name": "second",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "plan",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "plan",
+                    "type": "select"
+                  },
+                  "value": "Two payments"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "plan": "Two payments",
+      "second": "March 1"
+    },
+    "hidden": [
+      "second",
+      "plan"
+    ]
+  },
+  {
+    "name": "a field hidden by logic only because of the answer to a hidden field",
+    "properties": [
+      {
+        "id": "note",
+        "name": "note",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "plan",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "plan",
+                    "type": "select"
+                  },
+                  "value": "Two payments"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "plan": "Two payments",
+      "note": "Pay at the dock"
+    },
+    "hidden": [
+      "plan"
+    ]
+  },
+  {
+    "name": "a chain of three fields that logic hides one after another",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "In full",
+              "name": "In full"
+            },
+            {
+              "id": "Two payments",
+              "name": "Two payments"
+            }
+          ]
+        },
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "second",
+        "name": "second",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "plan",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "plan",
+                    "type": "select"
+                  },
+                  "value": "Two payments"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      },
+      {
+        "id": "reminder",
+        "name": "reminder",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "second",
+                "value": {
+                  "operator": "is_empty",
+                  "property_meta": {
+                    "id": "second",
+                    "type": "text"
+                  },
+                  "value": true
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "plan": "Two payments",
+      "second": "March 1",
+      "reminder": "Email"
+    },
+    "hidden": [
+      "plan",
+      "second",
+      "reminder"
+    ]
+  },
+  {
+    "name": "a field that logic hides once it is answered",
+    "properties": [
+      {
+        "id": "referral",
+        "name": "referral",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "referral",
+                "value": {
+                  "operator": "is_not_empty",
+                  "property_meta": {
+                    "id": "referral",
+                    "type": "text"
+                  },
+                  "value": true
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "referral": "ABC"
+    },
+    "hidden": [
+      "referral"
+    ]
+  },
+  {
+    "name": "a multi select field that logic hides",
+    "properties": [
+      {
+        "id": "boats",
+        "name": "boats",
+        "type": "multi_select",
+        "hidden": false,
+        "multi_select": {
+          "options": [
+            {
+              "id": "Dragon",
+              "name": "Dragon"
+            },
+            {
+              "id": "Kayak",
+              "name": "Kayak"
+            }
+          ]
+        }
+      },
+      {
+        "id": "paddle",
+        "name": "paddle",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "boats",
+                "value": {
+                  "operator": "does_not_contain",
+                  "property_meta": {
+                    "id": "boats",
+                    "type": "multi_select"
+                  },
+                  "value": "Kayak"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "boats": [
+        "Dragon"
+      ],
+      "paddle": "Double"
+    },
+    "hidden": [
+      "paddle"
+    ]
+  },
+  {
+    "name": "a computed variable that counts the answer to a hidden field",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "extra",
+        "name": "extra",
+        "type": "number",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "big",
+        "name": "big",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "cv_double",
+                "value": {
+                  "operator": "greater_than",
+                  "property_meta": {
+                    "id": "cv_double",
+                    "type": "computed",
+                    "result_type": "number"
+                  },
+                  "value": 10
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "computed_variables": [
+      {
+        "id": "cv_double",
+        "name": "Double",
+        "formula": "{extra} * 2"
+      }
+    ],
+    "answers": {
+      "program": "Summer",
+      "extra": 10,
+      "big": "x"
+    },
+    "hidden": [
+      "extra"
+    ]
+  },
+  {
+    "name": "a computed variable that counts the answer to a shown field",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "extra",
+        "name": "extra",
+        "type": "number",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Full season"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "big",
+        "name": "big",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "cv_double",
+                "value": {
+                  "operator": "greater_than",
+                  "property_meta": {
+                    "id": "cv_double",
+                    "type": "computed",
+                    "result_type": "number"
+                  },
+                  "value": 10
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "computed_variables": [
+      {
+        "id": "cv_double",
+        "name": "Double",
+        "formula": "{extra} * 2"
+      }
+    ],
+    "answers": {
+      "program": "Full season",
+      "extra": 10,
+      "big": "x"
+    },
+    "hidden": [
+      "big"
+    ]
+  },
+  {
+    "name": "two fields that hide each other once answered, which never settles",
+    "properties": [
+      {
+        "id": "a",
+        "name": "a",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "b",
+                "value": {
+                  "operator": "is_not_empty",
+                  "property_meta": {
+                    "id": "b",
+                    "type": "text"
+                  },
+                  "value": true
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "type": "text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "a",
+                "value": {
+                  "operator": "is_not_empty",
+                  "property_meta": {
+                    "id": "a",
+                    "type": "text"
+                  },
+                  "value": true
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "a": "x",
+      "b": "y"
+    },
+    "hidden": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "name": "a layout block that logic hides",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "intro",
+        "name": "intro",
+        "type": "nf-text",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "program",
+                "value": {
+                  "operator": "equals",
+                  "property_meta": {
+                    "id": "program",
+                    "type": "select"
+                  },
+                  "value": "Summer"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "program": "Summer"
+    },
+    "hidden": []
+  }
+]

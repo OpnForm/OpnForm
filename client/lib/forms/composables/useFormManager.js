@@ -15,7 +15,6 @@ import { useIsIframe } from '~/composables/useIsIframe'
 import { useAmplitude } from '~/composables/useAmplitude'
 import { useConfetti } from '~/composables/useConfetti'
 import { useFieldState } from './useFieldState'
-import { useComputedVariables } from '~/composables/forms/useComputedVariables'
 import { useSubmissionAttribution } from './useSubmissionAttribution'
 
 /**
@@ -55,15 +54,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   // --- Initialize services that depend on config and form data ---
   // Create a reactive reference to the form data for dependent composables to watch
   const formDataRef = computed(() => form.data())
-  const computedVariables = useComputedVariables(computed(() => config.value), formDataRef)
   const submissionAttribution = useSubmissionAttribution()
 
   // Centralized field state (single instance per manager)
   const fieldState = useFieldState(
     formDataRef,
     computed(() => config.value),
-    computed(() => strategy.value),
-    computed(() => computedVariables.values.value)
+    computed(() => strategy.value)
   )
 
   // Instantiate pending submission service (handles localStorage saving)
@@ -456,7 +453,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     // Composables (Expose if direct access needed, often not necessary)
     structure,
     fieldState,     // Expose centralized field state service
-    computedValues: computed(() => computedVariables.values.value),
+    countedAnswers: fieldState.countedAnswers, // Answers to fields logic does not hide, for mentions
+    computedValues: fieldState.computedValues, // Computed variables' values from the answers that count
     payment,        // Expose payment service
 
     // Core Methods

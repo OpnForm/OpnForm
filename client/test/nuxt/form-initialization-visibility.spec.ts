@@ -342,7 +342,7 @@ describe('form visibility before inputs mount', () => {
         // Resolve once before initialization, as consumers can do during setup.
         expect(variables.values.value.cv_total).toBeNull()
         const states = useFieldState(computed(() => fixture.form.data()), fixture.config,
-          ref(createFormModeStrategy(FormMode.LIVE)), variables.values)
+          ref(createFormModeStrategy(FormMode.LIVE)))
         await fixture.initialization.initialize(source === 'URL'
           ? { urlParams: new URLSearchParams({ control: '5' }) }
           : source === 'default data' ? { defaultData: data }
