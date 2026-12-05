@@ -303,6 +303,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - Clean \ in select id values
      * - Stores file and replace value with url
      * - Generate auto increment id & unique id features for rich text field
+     * - Drop the answers to fields hidden by logic
      */
     private function getFormData()
     {
@@ -381,6 +382,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $finalData[$field['id']] = substr($answerValue, 2);
             }
         }
+        $this->removeAnswersHiddenByLogic($finalData);
+
         return $finalData;
     }
 
@@ -485,6 +488,40 @@ class StoreFormSubmissionJob implements ShouldQueue
             throw new \RuntimeException('File storage failed.');
         }
         return $fileName;
+    }
+
+    /**
+     * Drops the answers to fields the form's logic hides. A respondent may fill a field in, then
+     * change an answer so that the field is hidden: its answer is still sent, but it is neither
+     * validated nor shown in notifications, so it is not kept either. That is a field shown in the
+     * form that logic hides, or a field hidden in the form that logic shows, while its conditions
+     * are not met. Other fields hidden in the form, which carry URL parameters and default values,
+     * keep theirs. Repeated until nothing changes, as dropping one answer can hide another field
+     * whose logic depends on it.
+     */
+    private function removeAnswersHiddenByLogic(array &$formData): void
+    {
+        if ($this->isPartial) {
+            return;
+        }
+
+        do {
+            $removed = false;
+            foreach ($this->form->properties as $property) {
+                if (!array_key_exists($property['id'], $formData)) {
+                    continue;
+                }
+                $actions = $property['logic']['actions'] ?? [];
+                $shownByLogic = is_array($actions) && in_array('show-block', $actions);
+                if (($property['hidden'] ?? false) && !$shownByLogic) {
+                    continue;
+                }
+                if (FormLogicPropertyResolver::isHidden($property, $formData, $this->form)) {
+                    unset($formData[$property['id']]);
+                    $removed = true;
+                }
+            }
+        } while ($removed);
     }
 
     /**
