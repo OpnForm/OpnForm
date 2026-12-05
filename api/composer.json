@@ -55,6 +55,7 @@
         "vinkla/hashids": "*"
     },
     "require-dev": {
+        "baer-software/larabeacon": "^3.6",
         "barryvdh/laravel-ide-helper": "^3.0.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.13",
