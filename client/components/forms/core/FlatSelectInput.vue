@@ -111,10 +111,49 @@
         </div>
       </template>
       <div
-        v-else
+        v-else-if="!allowCreation"
         :class="[ui.option({ class: props.ui?.slots?.option }), '!text-neutral-500 !cursor-not-allowed']"
       >
         {{ $t('forms.select.noOptionAvailable') }}
+      </div>
+      <!-- "Other": the respondent's own answer, saved as they type it -->
+      <div
+        v-if="allowCreation"
+        data-testid="flat-select-other"
+        :role="multiple ? 'checkbox' : 'radio'"
+        :aria-checked="otherChosen"
+        :aria-disabled="disabled || isOtherDisabled || undefined"
+        :class="ui.option({ optionDisabled: disabled || isOtherDisabled, class: props.ui?.slots?.option })"
+        :tabindex="getOptionTabIndex(options.length)"
+        @click="onSelectOther"
+        @keydown="handleKeydown($event, options.length)"
+      >
+        <CheckboxIcon
+          v-if="multiple"
+          :is-checked="otherChosen"
+          :color="color"
+          :theme="resolvedTheme"
+        />
+        <RadioButtonIcon
+          v-else
+          :is-checked="otherChosen"
+          :color="color"
+          :theme="resolvedTheme"
+        />
+        <div class="flex items-center gap-2 w-full min-w-0">
+          <span class="shrink-0">{{ $t('forms.select.other') }}</span>
+          <input
+            ref="otherInput"
+            type="text"
+            :value="otherText"
+            :aria-label="$t('forms.select.other')"
+            :disabled="disabled || isOtherDisabled"
+            class="flex-grow min-w-0 bg-transparent border-0 border-b border-current/30 rounded-none px-0 py-0.5 focus:outline-none focus:ring-0"
+            @click.stop="onOtherInputClick"
+            @keydown.stop
+            @input="onOtherInput($event.target.value)"
+          >
+        </div>
       </div>
     </div>
 
@@ -173,7 +212,9 @@ export default {
     minSelection: { type: Number, default: null },
     maxSelection: { type: Number, default: null },
     optionDisplayMode: { type: String, default: 'text_only' },
-    optionImageSize: { type: String, default: 'md' }
+    optionImageSize: { type: String, default: 'md' },
+    // Adds an "Other" choice with a text box: the respondent's text is the answer
+    allowCreation: { type: Boolean, default: false }
   },
   setup(props, context) {
     const formInput = useFormInput(props, context, {
@@ -190,7 +231,12 @@ export default {
     }
   },
   data() {
-    return {}
+    return {
+      otherChosen: false,
+      otherText: '',
+      // The value this input set last, so that watching it tells apart a change made elsewhere
+      ownValue: undefined
+    }
   },
   computed: {
     selectedOptions() {
@@ -212,6 +258,19 @@ export default {
     },
     hasImages() {
       return ['text_and_image', 'image_only'].includes(this.optionDisplayMode)
+    },
+    optionValues() {
+      return (this.options || []).map(option => option[this.optionKey])
+    },
+    isOtherDisabled() {
+      return !this.otherChosen && this.maxSelectionReached
+    },
+    // The option to reach with Tab: the first selected one, else "Other" when chosen, else the first
+    focusIndex() {
+      const values = this.multiple ? (Array.isArray(this.compVal) ? this.compVal : []) : [this.compVal]
+      const selectedIndex = this.optionValues.findIndex(value => values.includes(value))
+      if (selectedIndex >= 0) return selectedIndex
+      return this.allowCreation && this.otherChosen ? this.optionValues.length : 0
     },
     imageSizeClass() {
       const sizes = {
@@ -240,7 +299,69 @@ export default {
       return 'relative shrink-0 mr-3'
     },
   },
+  watch: {
+    compVal: {
+      handler(value) {
+        if (JSON.stringify(value ?? null) === JSON.stringify(this.ownValue ?? null)) return
+        // Set elsewhere (a saved submission, a URL parameter, a restart): answers that are not
+        // options are the respondent's own, shown in "Other"
+        const own = this.ownAnswers(value)
+        this.otherChosen = own.length > 0
+        this.otherText = own.join(', ')
+      },
+      immediate: true,
+      deep: true
+    }
+  },
   methods: {
+    setValue(value) {
+      this.ownValue = value
+      this.compVal = value
+    },
+    ownAnswers(value) {
+      if (!this.allowCreation || value === null || value === undefined || value === '') return []
+      const values = this.multiple ? (Array.isArray(value) ? value : []) : [value]
+      return values.filter(item => !this.optionValues.includes(item))
+    },
+    onSelectOther() {
+      if (this.disabled || this.isOtherDisabled) return
+      if (this.otherChosen) {
+        if (this.multiple) {
+          const options = (Array.isArray(this.compVal) ? this.compVal : []).filter(item => this.optionValues.includes(item))
+          if (this.minSelection && options.length < this.minSelection) return
+          if (!this.clearable && options.length < 1) return
+          this.otherChosen = false
+          this.setValue(options)
+        } else if (this.clearable) {
+          this.otherChosen = false
+          this.setValue(null)
+        }
+        return
+      }
+      this.otherChosen = true
+      this.applyOther()
+      this.$nextTick(() => this.$refs.otherInput?.focus())
+    },
+    onOtherInputClick() {
+      if (!this.otherChosen) this.onSelectOther()
+    },
+    onOtherInput(text) {
+      this.otherText = text
+      if (!this.otherChosen) {
+        if (this.disabled || this.isOtherDisabled) return
+        this.otherChosen = true
+      }
+      this.applyOther()
+    },
+    applyOther() {
+      const text = this.otherText.trim()
+      if (this.multiple) {
+        const options = (Array.isArray(this.compVal) ? this.compVal : []).filter(item => this.optionValues.includes(item))
+        this.setValue(text ? [...options, text] : options)
+      } else {
+        this.setValue(text || null)
+      }
+    },
     onSelect(value) {
       if (this.disabled || this.disableOptions.includes(value) || this.isOptionDisabled(value)) {
         return
@@ -254,19 +375,20 @@ export default {
           const nextLen = emitValue.length - 1
           if (this.minSelection && nextLen < this.minSelection) return
           if (this.clearable || nextLen >= 1) {
-            this.compVal = emitValue.filter((item) => item !== value)
+            this.setValue(emitValue.filter((item) => item !== value))
           }
           return
         }
 
         // Otherwise add value
         emitValue.push(value)
-        this.compVal = emitValue
+        this.setValue(emitValue)
       } else {
         // For single select, only change value if it's different or clearable
         if (this.compVal !== value || this.clearable) {
           const nextVal = this.compVal === value && this.clearable ? null : value
-          this.compVal = nextVal
+          this.otherChosen = false
+          this.setValue(nextVal)
           if (nextVal !== null && nextVal !== undefined) {
             this.$emit('input-filled')
           }
@@ -300,9 +422,10 @@ export default {
       return [this.getOptionName(this.selectedOptions)]
     },
     handleKeydown(event, currentIndex) {
-      if (this.disabled || !this.options || this.options.length === 0) return
+      const count = (this.options?.length || 0) + (this.allowCreation ? 1 : 0)
+      if (this.disabled || count === 0) return
 
-      const maxIndex = this.options.length - 1
+      const maxIndex = count - 1
       let nextIndex = currentIndex
 
       switch (event.key) {
@@ -319,6 +442,8 @@ export default {
           event.preventDefault()
           if (this.options[currentIndex]) {
             this.onSelect(this.options[currentIndex][this.optionKey])
+          } else if (this.allowCreation) {
+            this.onSelectOther()
           }
           return
         case 'Home':
@@ -331,7 +456,7 @@ export default {
           break
         default:
           // For single select, allow typing to jump to options
-          if (!this.multiple && event.key.length === 1) {
+          if (!this.multiple && event.key.length === 1 && this.options.length) {
             const char = event.key.toLowerCase()
             const startIndex = (currentIndex + 1) % this.options.length
             
@@ -369,20 +494,7 @@ export default {
     },
     getOptionTabIndex(index) {
       // Make the first selected option focusable, or first option if none selected
-      if (this.compVal) {
-        if (this.multiple && Array.isArray(this.compVal) && this.compVal.length > 0) {
-          const firstSelectedIndex = this.options.findIndex(option => 
-            this.compVal.includes(option[this.optionKey])
-          )
-          return index === (firstSelectedIndex >= 0 ? firstSelectedIndex : 0) ? '0' : '-1'
-        } else if (!this.multiple) {
-          const selectedIndex = this.options.findIndex(option => 
-            option[this.optionKey] === this.compVal
-          )
-          return index === (selectedIndex >= 0 ? selectedIndex : 0) ? '0' : '-1'
-        }
-      }
-      return index === 0 ? '0' : '-1'
+      return index === this.focusIndex ? '0' : '-1'
     },
   },
 }
