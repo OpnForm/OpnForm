@@ -1540,6 +1540,9 @@ components:
                 hidden:
                     type: boolean
                     description: Whether the field is hidden from view.
+                internal:
+                    type: boolean
+                    description: "Whether only the form's team fills in the field, from the submissions table or by updating the submission. It is left out of the public form, and values sent by respondents are ignored. Internal fields are also hidden."
                 required:
                     type: boolean
                     description: "Whether the field is required."

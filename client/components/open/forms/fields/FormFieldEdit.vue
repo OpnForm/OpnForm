@@ -256,15 +256,18 @@ const dropdownItems = computed(() => {
 })
 defineShortcuts(extractShortcuts(dropdownItems.value))
 
+// Logic acts on what respondents see: internal fields have none, unless given some before, to be cleared
+const showsLogic = computed(() => !field.value?.internal || !!field.value?.logic?.actions?.length)
+
 const activeTab = computed({
-  get: () => workingFormStore.selectedFieldTab,
+  get: () => (!showsLogic.value && workingFormStore.selectedFieldTab === 'logic') ? 'options' : workingFormStore.selectedFieldTab,
   set: value => workingFormStore.selectedFieldTab = value,
 })
 
 const tabItems = computed(() => {
   const commonTabs = [
     { label: 'Options', value: 'options' },
-    { label: 'Logic', value: 'logic' },
+    ...(showsLogic.value ? [{ label: 'Logic', value: 'logic' }] : []),
   ]
 
   if (isBlockField.value) {
