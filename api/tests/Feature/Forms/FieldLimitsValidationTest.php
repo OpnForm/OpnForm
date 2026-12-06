@@ -242,3 +242,37 @@ it('accepts a configured prefill when the field name is exempt from HTTP trimmin
         'password' => ' Alice ',
     ])->assertSuccessful();
 });
+
+it('lets a respondent keep an existing hidden answer while editing the visible answer', function () {
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $fields = [
+        ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'required' => true],
+        ['id' => 'channel', 'name' => 'Channel', 'type' => 'text', 'hidden' => true],
+    ];
+    $form = $this->createForm($user, $workspace, [
+        'editable_submissions' => true,
+        'properties' => $fields,
+    ]);
+
+    $response = $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Original', 'channel' => 'Partner',
+    ])->assertSuccessful();
+    expect($response->json('submission_id'))->not->toBeNull();
+
+    $fields[1]['max_char_limit'] = 3;
+    $form->update(['properties' => $fields]);
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Edited',
+        'channel' => 'Partner',
+        'submission_id' => $response->json('submission_id'),
+    ])->assertSuccessful();
+    expect($form->submissions()->first()->data['name'])->toBe('Edited');
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Edited again',
+        'channel' => 'Different',
+        'submission_id' => $response->json('submission_id'),
+    ])->assertUnprocessable();
+});

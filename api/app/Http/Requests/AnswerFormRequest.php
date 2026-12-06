@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
 use App\Rules\CustomFieldValidationRule;
 use App\Rules\InputMaskRule;
 use App\Rules\MatrixValidationRule;
@@ -13,6 +14,8 @@ use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
+use App\Service\Forms\SubmissionUrlService;
+use App\Service\Storage\FileUploadPathService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -84,15 +87,21 @@ class AnswerFormRequest extends FormRequest
 
         // Team updates can resend historical answers against a newer form definition.
         $isTeamUpdate = $this->routeIs('open.forms.submissions.update');
+        $storedAnswers = $isTeamUpdate ? [] : $this->existingPublicAnswers();
 
         foreach ($this->form->properties as $property) {
             $rules = [];
+            $fieldId = $property['id'];
+            $answer = $data[$fieldId] ?? null;
+            // Keep unchanged historical answers when a respondent edits or completes a submission.
+            $isUnchanged = isset($storedAnswers[$fieldId])
+                && $this->matchesStoredAnswer($property, $answer, $storedAnswers[$fieldId]);
             // Keep the new public input limits from blocking an uneditable configured answer.
             $isUneditablePrefill = !$isTeamUpdate && isset($property['prefill'])
-                && $this->matchesConfiguredPrefill($property, $data[$property['id']] ?? null)
+                && $this->matchesFieldValue($property, $answer, $property['prefill'])
                 && (FormLogicPropertyResolver::isHidden($property, $data, $this->form)
                     || FormLogicPropertyResolver::isDisabled($property, $data, $this->form));
-            $enforceFieldLimits = !$isTeamUpdate && !$isUneditablePrefill;
+            $enforceFieldLimits = !$isTeamUpdate && !$isUnchanged && !$isUneditablePrefill;
 
             // User custom validation
             if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
@@ -208,9 +217,47 @@ class AnswerFormRequest extends FormRequest
         return $messages;
     }
 
-    private function matchesConfiguredPrefill(array $property, mixed $answer): bool
+    private function existingPublicAnswers(): array
     {
-        $prefill = $property['prefill'];
+        $identifier = $this->get('submission_hash') ?? $this->get('submission_id');
+        if (!$this->routeIs('forms.answer') || !is_string($identifier)) {
+            return [];
+        }
+
+        $workspace = $this->form->workspace;
+        $canEdit = $this->form->editable_submissions && $workspace->hasFeature('editable_submissions');
+        $canResume = $this->form->enable_partial_submissions && $workspace->hasFeature('partial_submissions');
+        if (!$canEdit && !$canResume) {
+            return [];
+        }
+
+        $submission = SubmissionUrlService::resolveSubmission($this->form, $identifier);
+        if (!$submission || (!$canEdit && $submission->status !== FormSubmission::STATUS_PARTIAL)) {
+            return [];
+        }
+
+        return $submission->data ?? [];
+    }
+
+    private function matchesStoredAnswer(array $property, mixed $answer, mixed $stored): bool
+    {
+        if ($property['type'] === 'phone_number' && !($property['use_simple_text_input'] ?? false)
+            && is_string($answer) && ctype_alpha(substr($answer, 0, 2))) {
+            $answer = substr($answer, 2);
+        }
+
+        if (($property['type'] === 'files' || ($property['type'] === 'url' && ($property['file_upload'] ?? false)))
+            && is_array($answer) && is_array($stored)) {
+            $answer = array_map(fn ($value) => is_string($value)
+                ? FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id) ?? $value
+                : $value, $answer);
+        }
+
+        return $this->matchesFieldValue($property, $answer, $stored);
+    }
+
+    private function matchesFieldValue(array $property, mixed $answer, mixed $prefill): bool
+    {
         if ($answer === $prefill) {
             return true;
         }
