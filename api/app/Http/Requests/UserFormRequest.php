@@ -38,6 +38,35 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
         $this->merge(app(FormDataNormalizer::class)->normalize($this->all()));
     }
 
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            $storedFields = $this->form?->database_fields_update ?? [];
+            $matchingFields = $this->input('database_fields_update', $storedFields);
+            $properties = $this->input('properties');
+            if (!is_array($properties) || !is_array($matchingFields) || $matchingFields === []) {
+                return;
+            }
+
+            $generatedMatchingFields = fn (array $properties) => collect($properties)
+                ->filter(fn ($field) => ($field['type'] ?? null) === 'text'
+                    && (($field['generates_uuid'] ?? false) || ($field['generates_auto_increment_id'] ?? false))
+                    && in_array($field['id'] ?? null, $matchingFields, true))
+                ->pluck('id')
+                ->sort()
+                ->values()
+                ->all();
+
+            $invalidFields = $generatedMatchingFields($properties);
+            if ($invalidFields === []
+                || ($matchingFields === $storedFields && $invalidFields === $generatedMatchingFields($this->form?->properties ?? []))) {
+                return;
+            }
+
+            $validator->errors()->add('database_fields_update', 'Server-generated IDs cannot be used to match existing submissions.');
+        }];
+    }
+
     /**
      * Handle a failed validation attempt.
      *

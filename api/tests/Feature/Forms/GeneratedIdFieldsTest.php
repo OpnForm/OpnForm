@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Resources\FormResource;
 use Illuminate\Support\Str;
 
 function formWithGeneratedIds($test)
@@ -124,7 +125,6 @@ it('allocates a sequence when a draft predates sequence generation', function (s
     'with numeric text' => ['1', false],
 ]);
 
-
 it('does not use a generated ID in automatic response matching', function (string $generatedField) {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name', $generatedField]]);
@@ -140,3 +140,45 @@ it('does not use a generated ID in automatic response matching', function (strin
     expect($form->submissions()->count())->toBe(2);
     expect($original->fresh()->data)->toBe($original->data);
 })->with(['ticket', 'reference']);
+
+it('rejects adding a generated ID to the matching fields', function (string $generatedField) {
+    $form = formWithGeneratedIds($this);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['database_fields_update'] = ['name', $generatedField];
+
+    $this->putJson(route('open.forms.update', $form), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('database_fields_update');
+
+    unset($payload['slug']);
+    $this->postJson(route('open.forms.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('database_fields_update');
+})->with(['ticket', 'reference']);
+
+it('rejects enabling ID generation on a saved matching field', function () {
+    $form = formWithGeneratedIds($this);
+    $form->update(['database_fields_update' => ['name']]);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['properties'][0]['generates_uuid'] = true;
+    unset($payload['database_fields_update']);
+
+    $this->putJson(route('open.forms.update', $form), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('database_fields_update');
+});
+
+it('allows unrelated edits to existing matching settings and lets users remove the generated ID', function () {
+    $form = formWithGeneratedIds($this);
+    $form->update(['database_fields_update' => ['name', 'reference']]);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['title'] = 'Updated form title';
+
+    $this->putJson(route('open.forms.update', $form), $payload)->assertSuccessful();
+    expect($form->fresh()->title)->toBe('Updated form title');
+    expect($form->fresh()->database_fields_update)->toBe(['name', 'reference']);
+
+    $payload['database_fields_update'] = ['name'];
+    $this->putJson(route('open.forms.update', $form), $payload)->assertSuccessful();
+    expect($form->fresh()->database_fields_update)->toBe(['name']);
+});
