@@ -173,7 +173,7 @@ export default {
       if (!this.form.properties) {
         return
       }
-      this.form.properties = applyEditorFieldDefaults(this.form.properties)
+      this.form.properties = applyEditorFieldDefaults(this.form.properties, this.form)
     },
     openAddFieldSidebar () {
       this.workingFormStore.openAddFieldSidebar(null)
