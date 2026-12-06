@@ -189,6 +189,7 @@ export default {
       if (field.hidden) {
         field.required = false
       } else {
+        field.internal = false
         field.generates_uuid = false
         field.generates_auto_increment_id = false
       }
