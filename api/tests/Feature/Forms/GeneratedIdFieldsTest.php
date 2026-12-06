@@ -156,6 +156,17 @@ it('rejects adding a generated ID to the matching fields', function (string $gen
         ->assertJsonValidationErrors('database_fields_update');
 })->with(['ticket', 'reference']);
 
+it('treats a numeric matching ID and its string form as the same generated field', function () {
+    $form = formWithGeneratedIds($this);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['properties'][2]['id'] = '123';
+    $payload['database_fields_update'] = ['name', 123];
+
+    $this->putJson(route('open.forms.update', $form), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('database_fields_update');
+});
+
 it('rejects enabling ID generation on a saved matching field', function () {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name']]);

@@ -48,10 +48,11 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
                 return;
             }
 
+            $matchingIds = array_map(fn ($id) => is_string($id) || is_int($id) ? (string) $id : null, $matchingFields);
             $generatedMatchingFields = fn (array $properties) => collect($properties)
                 ->filter(fn ($field) => ($field['type'] ?? null) === 'text'
                     && (($field['generates_uuid'] ?? false) || ($field['generates_auto_increment_id'] ?? false))
-                    && in_array($field['id'] ?? null, $matchingFields, true))
+                    && in_array((string) ($field['id'] ?? ''), $matchingIds, true))
                 ->pluck('id')
                 ->sort()
                 ->values()

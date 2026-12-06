@@ -406,15 +406,17 @@ const submissionOptions = ref({})
 const isGeneratedIdField = (field) => field.type === 'text' && (field.generates_uuid || field.generates_auto_increment_id)
 
 const generatedMatchingFields = computed(() => {
-  const matchingFields = form.value.database_fields_update ?? []
+  const matchingFields = (form.value.database_fields_update ?? [])
+    .filter(id => typeof id === 'string' || Number.isInteger(id))
+    .map(String)
   return form.value.properties
-    .filter(field => isGeneratedIdField(field) && matchingFields.includes(field.id))
-    .map(field => field.id)
+    .filter(field => isGeneratedIdField(field) && matchingFields.includes(String(field.id)))
+    .map(field => String(field.id))
 })
 
 const removeGeneratedMatchingFields = () => {
   form.value.database_fields_update = form.value.database_fields_update.filter(
-    id => !generatedMatchingFields.value.includes(id)
+    id => !generatedMatchingFields.value.includes(String(id))
   )
 }
 
