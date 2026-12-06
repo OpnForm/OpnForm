@@ -18,6 +18,11 @@ class AuthenticateJWT
      */
     public function handle(Request $request, Closure $next)
     {
+        // The MCP transport validates bearer tokens with Passport.
+        if ($request->isMethod('POST') && $request->is('mcp')) {
+            return $next($request);
+        }
+
         // Parse JWT Payload
         try {
             $payload = JWTAuth::parseToken()->getPayload();
