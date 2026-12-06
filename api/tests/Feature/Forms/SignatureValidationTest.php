@@ -81,3 +81,24 @@ it('rejects a signature file that was never uploaded', function () {
         'signature' => 'missing_' . \Illuminate\Support\Str::uuid() . '.png',
     ])->assertStatus(422)->assertJsonValidationErrors(['signature' => 'Invalid file']);
 });
+
+it('keeps an uploaded signature whatever its file name', function (string $name) {
+    Storage::fake();
+    $form = formWithSignature($this);
+
+    $upload = $this->post('/upload-file', [
+        'file' => UploadedFile::fake()->image($name),
+    ])->assertCreated();
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        'signature' => pathinfo($name, PATHINFO_FILENAME) . '_' . $upload->json('uuid') . '.png',
+    ])->assertSuccessful();
+
+    $stored = $form->submissions()->first()->data['signature'] ?? null;
+    expect($stored)->toBeString()->toContain($upload->json('uuid'));
+})->with([
+    'brackets' => 'Signature (1).png',
+    'an apostrophe' => "John's signature.png",
+    'an accent' => 'Zoë.png',
+    'a comma' => 'Smith, John.png',
+]);
