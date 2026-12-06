@@ -128,6 +128,7 @@ it('keeps discovery public and returns one HTTP challenge for anonymous account 
     expect($response->headers->all('WWW-Authenticate'))->toBe([mcpExpectedBearerChallenge()]);
 })->with([
     'standard tool call' => [[]],
+    'unknown OpenAI metadata' => [['openai/other' => 'client value']],
     'user agent hint alone' => [['openai/userAgent' => 'ChatGPT']],
     'empty or malformed linking metadata' => [['openai/session' => ' ', 'openai/subject' => ['invalid']]],
 ]);
@@ -143,6 +144,8 @@ it('preserves ChatGPT account linking for an anonymous tool call', function (arr
 })->with([
     'conversation' => [['openai/session' => 'test-conversation']],
     'subject' => [['openai/subject' => 'test-subject']],
+    'locale' => [['openai/locale' => 'en-US']],
+    'legacy locale' => [['webplus/i18n' => 'en-US']],
 ]);
 
 it('creates and previews a guest form over HTTP without an OAuth challenge', function () {
@@ -402,6 +405,19 @@ it('challenges malformed MCP bearer tokens without reporting a server error', fu
     expect($response->headers->all('WWW-Authenticate'))->toBe([mcpExpectedBearerChallenge().', error="invalid_token"']);
 
     $sentry->shouldNotHaveReceived('captureException');
+});
+
+it('challenges an outdated OpnForm JWT as an invalid MCP bearer token', function () {
+    $user = User::factory()->create();
+    $jwt = auth('api')->login($user);
+    $user->forceFill(['auth_version' => 'rotated'])->save();
+    $this->app['auth']->forgetGuards();
+
+    $response = $this->postJson('/mcp', mcpAccountToolPayload(), mcpHeaders([
+        'Authorization' => 'Bearer '.$jwt,
+    ]))->assertUnauthorized();
+
+    expect($response->headers->all('WWW-Authenticate'))->toBe([mcpExpectedBearerChallenge().', error="invalid_token"']);
 });
 
 it('rejects an OAuth token without the MCP scope and advertises discovery', function () {

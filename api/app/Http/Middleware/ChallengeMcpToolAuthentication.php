@@ -25,7 +25,7 @@ class ChallengeMcpToolAuthentication
 
         // ChatGPT consumes the tool-level result to open its account-linking UI.
         // These metadata fields select the response format only, after access was denied.
-        foreach (['openai/session', 'openai/subject'] as $key) {
+        foreach (['openai/session', 'openai/subject', 'openai/locale', 'webplus/i18n'] as $key) {
             $value = $request->json('params._meta.'.$key);
             if (is_string($value) && trim($value) !== '') {
                 return $response;
