@@ -65,7 +65,9 @@ abstract class AbstractIntegrationHandler
         return FormLogicConditionChecker::conditionsMetWithForm(
             json_decode(json_encode($this->formIntegration->logic), true),
             $this->submissionData,
-            $this->form
+            $this->form,
+            // Decided as when the submission was made, not when the queue or a retry gets to it
+            $this->event->submissionTime()
         );
     }
 

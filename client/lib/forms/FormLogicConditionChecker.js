@@ -1,4 +1,5 @@
 import { compareDates } from './dateComparison.js'
+import { currentTime } from './current-time.js'
 import { default as _isEqual } from "lodash/isEqual"
 
 const mentionSpanRegex = /<span\b(?=[^>]*\bmention\b)[^>]*>.*?<\/span>/gis
@@ -134,6 +135,8 @@ function propertyConditionMet(propertyCondition, value) {
       return paymentConditionMet(propertyCondition, value)
     case "computed":
       return computedConditionMet(propertyCondition, value)
+    case "current_date_time":
+      return compareDates(propertyCondition.operator, currentTime().toISOString(), propertyCondition.value)
   }
   return false
 }
@@ -257,7 +260,7 @@ function checkLessThanEqual(condition, fieldValue) {
 function checkPastWeek(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate <= today &&
     fieldDate >=
@@ -268,7 +271,7 @@ function checkPastWeek(condition, fieldValue) {
 function checkPastMonth(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate <= today &&
     fieldDate >=
@@ -279,7 +282,7 @@ function checkPastMonth(condition, fieldValue) {
 function checkPastYear(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate <= today &&
     fieldDate >=
@@ -290,7 +293,7 @@ function checkPastYear(condition, fieldValue) {
 function checkNextWeek(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate >= today &&
     fieldDate <=
@@ -301,7 +304,7 @@ function checkNextWeek(condition, fieldValue) {
 function checkNextMonth(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate >= today &&
     fieldDate <=
@@ -312,7 +315,7 @@ function checkNextMonth(condition, fieldValue) {
 function checkNextYear(condition, fieldValue) {
   if (!fieldValue) return false
   const fieldDate = new Date(fieldValue)
-  const today = new Date()
+  const today = currentTime()
   return (
     fieldDate >= today &&
     fieldDate <=
@@ -324,7 +327,7 @@ function checkAtLeastXDaysAgo(condition, fieldValue) {
   if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
-  const today = new Date()
+  const today = currentTime()
   const daysBefore = parseInt(condition.value, 10)
   if (isNaN(daysBefore) || daysBefore < 0) return false
   // Create target date by setting the date properly to avoid timezone issues
@@ -337,7 +340,7 @@ function checkAtLeastXDaysFromNow(condition, fieldValue) {
   if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
-  const today = new Date()
+  const today = currentTime()
   const daysAfter = parseInt(condition.value, 10)
   if (isNaN(daysAfter) || daysAfter < 0) return false
   // Create target date by setting the date properly to avoid timezone issues
@@ -350,7 +353,7 @@ function checkWithinPastXDays(condition, fieldValue) {
   if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
-  const today = new Date()
+  const today = currentTime()
   const daysBefore = parseInt(condition.value, 10)
   if (isNaN(daysBefore) || daysBefore < 0) return false
   // Create target date by setting the date properly to avoid timezone issues
@@ -364,7 +367,7 @@ function checkWithinNextXDays(condition, fieldValue) {
   if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
-  const today = new Date()
+  const today = currentTime()
   const daysAfter = parseInt(condition.value, 10)
   if (isNaN(daysAfter) || daysAfter < 0) return false
   // Create target date by setting the date properly to avoid timezone issues

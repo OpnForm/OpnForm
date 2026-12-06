@@ -74,6 +74,8 @@ class FormResource extends JsonResource
             'translations' => $this->translations ?? new \stdClass(),
             'computed_variables' => $this->computed_variables ?? [],
             'viewer_is_form_creator' => Auth::id() === $this->creator_id,
+            // Logic on the current time follows this clock in the browser
+            'server_time' => now()->toIso8601ZuluString('millisecond'),
         ]);
 
         $data['no_branding'] = app(BrandingPolicy::class)->canRemoveFormBranding($this->resource);

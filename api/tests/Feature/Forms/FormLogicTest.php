@@ -1321,3 +1321,49 @@ it('validates date logic properly rejects invalid numeric condition values', fun
             'message' => 'Form submission saved.',
         ]);
 });
+
+it('decides logic on the current time by the server clock when the form is submitted', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, [
+        'properties' => [
+            [
+                'id' => 'early_bird_code',
+                'name' => 'Early bird code',
+                'type' => 'text',
+                'hidden' => false,
+                'required' => true,
+                'logic' => [
+                    'conditions' => [
+                        'operatorIdentifier' => 'and',
+                        'children' => [
+                            [
+                                'identifier' => 'current_date_time',
+                                'value' => [
+                                    'operator' => 'on_or_after',
+                                    'property_meta' => [
+                                        'id' => 'current_date_time',
+                                        'type' => 'current_date_time',
+                                    ],
+                                    'value' => '2026-12-10T00:00:00-08:00',
+                                ],
+                            ],
+                        ],
+                    ],
+                    'actions' => ['hide-block'],
+                ],
+            ],
+        ],
+    ]);
+
+    $this->travelTo(Carbon\Carbon::parse('2026-12-10T07:59:59Z'));
+    $this->getJson(route('forms.show', $form->slug))
+        ->assertJsonPath('server_time', '2026-12-10T07:59:59.000Z');
+    $this->postJson(route('forms.answer', $form->slug), [])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['early_bird_code']);
+
+    $this->travelTo(Carbon\Carbon::parse('2026-12-10T08:00:00Z'));
+    $this->postJson(route('forms.answer', $form->slug), [])
+        ->assertSuccessful();
+});

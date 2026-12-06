@@ -30,14 +30,13 @@ class RetryIntegrationEvent
                 throw ValidationException::withMessages(['event' => ['The completed submission is no longer available.']]);
             }
 
-            $handler = NotifyFormSubmission::getIntegrationHandler(
-                new FormSubmitted(
-                    $integration->form,
-                    array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
-                    $submission->meta ?? []
-                ),
-                $integration
+            $retriedEvent = new FormSubmitted(
+                $integration->form,
+                array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
+                $submission->meta ?? []
             );
+            $retriedEvent->submissionMadeAt = $submission->created_at;
+            $handler = NotifyFormSubmission::getIntegrationHandler($retriedEvent, $integration);
             $attempt = $integration->events()->createQuietly([
                 'status' => 'processing',
                 'data' => ['submission_id' => $submission->id, 'retry_of' => $event->id],
