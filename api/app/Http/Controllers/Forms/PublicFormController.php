@@ -170,7 +170,7 @@ class PublicFormController extends Controller
             if ($form->pdf_download_enabled) {
                 $template = $form->pdfTemplates()->find($form->pdf_template_id);
                 if ($template) {
-                    $pdfDownloadUrl = SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission);
+                    $pdfDownloadUrl = SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission, forRespondent: true);
                 }
             }
 
@@ -179,6 +179,9 @@ class PublicFormController extends Controller
         } else {
             dispatch($job);
         }
+
+        // The redirect URL goes to the respondent, who never sees the answers to internal fields
+        $submissionData = array_diff_key($submissionData, array_flip($form->internalFieldIds()));
 
         // Return the response
         return $this->success(array_merge([

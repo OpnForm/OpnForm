@@ -128,11 +128,19 @@ class EmailIntegration extends AbstractIntegrationHandler
                 $formatter->getFieldsWithValue(),
                 $this->getComputedValues()
             );
-            $recipients = $parser->parseRecipientEntries();
+            $entries = $parser->parseRecipientEntriesWithSource();
+            $recipients = array_column($entries, 0);
+            $addresses = fn (bool $fromAnswers) => array_map('trim', array_column(
+                array_filter($entries, fn ($entry) => $entry[1] === $fromAnswers),
+                0
+            ));
+            // An address taken from the answers, such as the respondent's, gets no internal answers,
+            // unless it is also written in the template as one of the team's
+            $respondentAddresses = array_values(array_diff($addresses(true), $addresses(false)));
         } else {
             $recipients = preg_split("/\r\n|\n|\r/", $this->integrationData?->send_to);
         }
 
-        $this->sendTrackedEmails($recipients);
+        $this->sendTrackedEmails($recipients, $respondentAddresses ?? []);
     }
 }
