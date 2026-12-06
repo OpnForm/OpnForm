@@ -10,6 +10,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use Carbon\Carbon;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
@@ -494,8 +495,8 @@ class StoreFormSubmissionJob implements ShouldQueue
      * FormLogicPropertyResolver::fieldsHiddenByLogic). A respondent may fill a field in, then change
      * an answer so that the field is hidden: its answer is still sent, but it is neither validated
      * nor shown in notifications, so it is not kept either. They are decided from the answers as
-     * sent, as when validated. A partial submission keeps every answer, as the respondent may still
-     * change theirs.
+     * sent and as at the moment the submission was made, as when validated. A partial submission
+     * keeps every answer, as the respondent may still change theirs.
      */
     private function fieldsHiddenByLogic(): array
     {
@@ -503,7 +504,9 @@ class StoreFormSubmissionJob implements ShouldQueue
             return [];
         }
 
-        return FormLogicPropertyResolver::fieldsHiddenByLogic($this->submissionData, $this->form);
+        $submittedAt = $this->submittedAt === null ? null : Carbon::createFromTimestampMs((int) round($this->submittedAt * 1000));
+
+        return FormLogicPropertyResolver::fieldsHiddenByLogic($this->submissionData, $this->form, $submittedAt);
     }
 
     /**

@@ -16,6 +16,7 @@ import { useAmplitude } from '~/composables/useAmplitude'
 import { useConfetti } from '~/composables/useConfetti'
 import { useFieldState } from './useFieldState'
 import { useSubmissionAttribution } from './useSubmissionAttribution'
+import { setServerTime, refreshCurrentTime } from '~/lib/forms/current-time.js'
 
 /**
  * @fileoverview Main orchestrator composable for form operations.
@@ -421,9 +422,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     })
   }
   
-  // Clean up when component using the manager is unmounted
   if (import.meta.client) {
+    // Logic can depend on the current time: decide it again every 30 seconds, by the server's clock
+    if (toValue(config)?.server_time) setServerTime(toValue(config).server_time)
+    const currentTimeRefresh = setInterval(refreshCurrentTime, 30000)
+
+    // Clean up when component using the manager is unmounted
     onBeforeUnmount(() => {
+      clearInterval(currentTimeRefresh)
       if (toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
         partialSubmissionService.stopSync()
       }

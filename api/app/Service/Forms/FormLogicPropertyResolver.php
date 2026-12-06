@@ -3,6 +3,7 @@
 namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
+use DateTimeInterface;
 
 class FormLogicPropertyResolver
 {
@@ -12,21 +13,25 @@ class FormLogicPropertyResolver
 
     private $logic = false;
 
-    public function __construct(private array $prop, private array $values, private ?Form $form = null)
+    /**
+     * @param  DateTimeInterface|null  $now  The moment to decide conditions on the current time at, e.g.
+     *                                       when the submission was made; the current time if null
+     */
+    public function __construct(private array $prop, private array $values, private ?Form $form = null, private ?DateTimeInterface $now = null)
     {
         $this->property = $prop;
         $this->formData = $values;
         $this->logic = isset($this->property['logic']) ? $this->property['logic'] : false;
     }
 
-    public static function isRequired(array $property, array $values, ?Form $form = null): bool
+    public static function isRequired(array $property, array $values, ?Form $form = null, ?DateTimeInterface $now = null): bool
     {
-        return (new self($property, $values, $form))->shouldBeRequired();
+        return (new self($property, $values, $form, $now))->shouldBeRequired();
     }
 
-    public static function isHidden(array $property, array $values, ?Form $form = null): bool
+    public static function isHidden(array $property, array $values, ?Form $form = null, ?DateTimeInterface $now = null): bool
     {
-        return (new self($property, $values, $form))->shouldBeHidden();
+        return (new self($property, $values, $form, $now))->shouldBeHidden();
     }
 
     /**
@@ -61,7 +66,7 @@ class FormLogicPropertyResolver
      * loop that never settles ends with the last round.
      * Keep in sync with fieldsHiddenByLogic in client/lib/forms/hidden-by-logic.js.
      */
-    public static function fieldsHiddenByLogic(array $values, Form $form): array
+    public static function fieldsHiddenByLogic(array $values, Form $form, ?DateTimeInterface $now = null): array
     {
         $fields = array_values(array_filter($form->properties ?? [], function ($property) {
             return is_array($property)
@@ -79,7 +84,7 @@ class FormLogicPropertyResolver
                 $fieldValues = array_key_exists($field['id'], $values)
                     ? $visibleValues + [$field['id'] => $values[$field['id']]]
                     : $visibleValues;
-                if (self::isHidden($field, $fieldValues, $form)) {
+                if (self::isHidden($field, $fieldValues, $form, $now)) {
                     $next[] = $field['id'];
                 }
             }
@@ -98,7 +103,8 @@ class FormLogicPropertyResolver
             return FormLogicConditionChecker::conditionsMetWithForm(
                 $this->logic['conditions'],
                 $this->formData,
-                $this->form
+                $this->form,
+                $this->now
             );
         }
 
