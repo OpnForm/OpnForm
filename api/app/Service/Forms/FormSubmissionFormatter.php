@@ -226,15 +226,17 @@ class FormSubmissionFormatter
             } elseif ($field['type'] == 'checkbox') {
                 $field['value'] = $data[$field['id']] ? trans('validation.yes') : trans('validation.no');
             } elseif ($field['type'] == 'date') {
-                $dateFormat = ($field['date_format'] ?? 'dd/MM/yyyy') == 'dd/MM/yyyy' ? 'd/m/Y' : 'm/d/Y';
+                // As the form shows it: the field's date-fns format, names in the form's language.
+                $dateFormat = self::isoFormatFromDateFns($field['date_format'] ?? 'dd/MM/yyyy');
                 if (isset($field['with_time']) && $field['with_time']) {
-                    $dateFormat .= (isset($field['time_format']) && $field['time_format'] == 24) ? ' H:i' : ' g:ia';
+                    $dateFormat .= (isset($field['time_format']) && $field['time_format'] == 24) ? ' HH:mm' : ' h:mma';
                 }
+                $formatDate = fn ($value) => (new Carbon($value))->locale($this->form->language ?: 'en')->isoFormat($dateFormat);
                 if (is_array($data[$field['id']])) {
-                    $field['value'] = isset($data[$field['id']][1]) ? (new Carbon($data[$field['id']][0]))->format($dateFormat)
-                        . ' - ' . (new Carbon($data[$field['id']][1]))->format($dateFormat) : (new Carbon($data[$field['id']][0]))->format($dateFormat);
+                    $field['value'] = isset($data[$field['id']][1]) ? $formatDate($data[$field['id']][0])
+                        . ' - ' . $formatDate($data[$field['id']][1]) : $formatDate($data[$field['id']][0]);
                 } else {
-                    $field['value'] = (new Carbon($data[$field['id']]))->format($dateFormat);
+                    $field['value'] = $formatDate($data[$field['id']]);
                 }
             } elseif ($field['type'] == 'multi_select') {
                 $val = $data[$field['id']];
@@ -455,5 +457,56 @@ class FormSubmissionFormatter
     private function implodeCsvSafe(array $values): string
     {
         return implode(',', array_map([$this, 'escapeCsvField'], $values));
+    }
+
+    /**
+     * A date field's format, a date-fns pattern (client/lib/forms/date-format.js), for Carbon's
+     * isoFormat: the tokens the field settings make, and words in quotes.
+     */
+    public static function isoFormatFromDateFns(string $pattern): string
+    {
+        $tokens = [
+            'yyyy' => 'YYYY', 'yy' => 'YY',
+            'MMMM' => 'MMMM', 'MMM' => 'MMM', 'MM' => 'MM', 'M' => 'M',
+            'dd' => 'DD', 'd' => 'D',
+            'EEEE' => 'dddd', 'EEE' => 'ddd',
+        ];
+        $result = '';
+        $length = strlen($pattern);
+        $i = 0;
+        while ($i < $length) {
+            $char = $pattern[$i];
+            if ($char === "'") {
+                $words = '';
+                $i++;
+                while ($i < $length) {
+                    if ($pattern[$i] === "'" && ($pattern[$i + 1] ?? null) === "'") {
+                        $words .= "'";
+                        $i += 2;
+                        continue;
+                    }
+                    if ($pattern[$i] === "'") {
+                        $i++;
+                        break;
+                    }
+                    $words .= $pattern[$i++];
+                }
+                $result .= $words === '' ? '' : '[' . str_replace(['[', ']'], ['', ''], $words) . ']';
+                continue;
+            }
+            if (ctype_alpha($char)) {
+                $count = 1;
+                while (($pattern[$i + $count] ?? null) === $char) {
+                    $count++;
+                }
+                $token = substr($pattern, $i, $count);
+                $result .= $tokens[$token] ?? '[' . $token . ']';
+                $i += $count;
+                continue;
+            }
+            $result .= $char;
+            $i++;
+        }
+        return $result;
     }
 }
