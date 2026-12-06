@@ -37,5 +37,10 @@ return [
     'form_summary_rate_limit_per_minute' => (int) env('FORM_SUMMARY_RATE_LIMIT_PER_MINUTE', 30),
     'webhooks' => [
         'allow_private_urls' => env('WEBHOOKS_ALLOW_PRIVATE_URLS', false),
+        // Set by the instance's operator, so not limited to public URLs like form webhooks.
+        'submissions' => [
+            'url' => env('SUBMISSION_WEBHOOK_URL'),
+            'secret' => env('SUBMISSION_WEBHOOK_SECRET'),
+        ],
     ],
 ];

@@ -1,0 +1,60 @@
+---
+title: Submission Webhook
+description: Get one notification for every form of the instance when a submission is completed, updated or deleted
+---
+
+A form's webhook integration is set up form by form and only fires when a submission is completed. A self-hosted instance can also tell one URL whenever a submission of any form is completed, updated or deleted, for a service that keeps its own copy of the submissions up to date.
+
+## Setup
+
+Set these in the environment of the API and the queue worker, and recreate both containers (with Docker Compose, `docker compose up -d`: `docker compose restart` does not read a changed environment):
+
+| Variable                    | Description                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `SUBMISSION_WEBHOOK_URL`    | The URL to post to, as it is finally served: redirects are not followed. Unset, nothing is sent. Private and internal addresses are allowed: it is set by the instance's operator, so `WEBHOOKS_ALLOW_PRIVATE_URLS` does not apply. Don't put credentials in it, as a failed request logs the URL: rely on the signature. |
+| `SUBMISSION_WEBHOOK_SECRET` | Optional, recommended. Signs each request, as below.                                              |
+
+Requests are sent by the queue worker. With `QUEUE_CONNECTION=sync` they are sent while the submission is saved, and a failed request is only logged.
+
+## Events
+
+| Event                  | When                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `submission.completed` | A submission is completed: a new one, or a partial submission that is finished.               |
+| `submission.updated`   | A completed submission is saved again: edited by the team, through the API, or by the respondent with an edit link. Also any version restore, even one that takes the submission back to partial. |
+| `submission.deleted`   | A completed submission is deleted, by hand, through the API, or by the form's submission retention. |
+
+Partial submissions are not announced, neither while they are saved nor when they are deleted. Deleting a form or a workspace sends nothing either: its submissions can no longer be fetched through the API.
+
+Take `event` as a hint of what happened, not as an instruction: decide what to do from the submission's current state.
+
+## Request
+
+A `POST` with a JSON body:
+
+```json
+{
+  "id": "6f1c2a0e-7a4f-4b0e-9a57-2f0f3c1d9b42",
+  "event": "submission.completed",
+  "occurred_at": "2026-12-06T18:04:05.123456Z",
+  "workspace_id": 3,
+  "form_id": 12,
+  "form_slug": "contact-us-abc123",
+  "submission_id": 345
+}
+```
+
+The body names the submission but carries no answers. Fetch the submission's current state, with `GET /open/forms/{form_id}/submissions/{submission_id}` and an API key with the `forms-read` ability, before acting on it: requests can arrive late, twice or out of order, and the submission may have changed again since. `id` is the same on every attempt of one event.
+
+## Signature
+
+With `SUBMISSION_WEBHOOK_SECRET` set, each request has an `X-Webhook-Signature` header, as form webhooks do: `sha256=` followed by the hex HMAC-SHA256 of the raw body with the secret. Compute it over the body as received and compare in constant time.
+
+```php
+$expected = 'sha256=' . hash_hmac('sha256', $rawBody, $secret);
+$valid = hash_equals($expected, $request->header('X-Webhook-Signature', ''));
+```
+
+## Delivery
+
+Any response other than 2xx (redirects included), or no response within 10 seconds, is retried up to 4 more times, after 10 seconds, 1 minute, 5 minutes and 15 minutes. After that the event is dropped and the failed job is logged. A service that must not miss a change should also read the submissions list from time to time.

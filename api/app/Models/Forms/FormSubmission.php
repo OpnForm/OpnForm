@@ -2,6 +2,7 @@
 
 namespace App\Models\Forms;
 
+use App\Events\Models\FormSubmissionDeleted;
 use App\Events\Models\FormSubmissionDeleting;
 use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
@@ -52,6 +53,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
      */
     protected $dispatchesEvents = [
         'deleting' => FormSubmissionDeleting::class,
+        'deleted' => FormSubmissionDeleted::class,
         'saved' => FormSubmissionSaved::class,
         'updating' => FormSubmissionUpdating::class,
     ];

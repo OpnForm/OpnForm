@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Events\Billing\SubscriptionCreated;
 use App\Events\Billing\SubscriptionUpdated;
 use App\Events\Forms\FormSubmitted;
+use App\Events\Models\FormSubmissionDeleted;
 use App\Events\Models\FormSubmissionDeleting;
 use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
@@ -25,6 +26,7 @@ use App\Listeners\Forms\DeleteFormSubmissionFiles;
 use App\Listeners\Forms\TrackFormSubmissionFiles;
 use App\Listeners\Forms\TrackOriginalFormSubmissionFiles;
 use App\Listeners\Forms\FormSpamCheckListener;
+use App\Listeners\Forms\SendSubmissionWebhook;
 use App\Listeners\Integration\FormIntegrationSpamCheckListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -55,8 +57,12 @@ class EventServiceProvider extends ServiceProvider
         FormSubmissionDeleting::class => [
             DeleteFormSubmissionFiles::class,
         ],
+        FormSubmissionDeleted::class => [
+            SendSubmissionWebhook::class,
+        ],
         FormSubmissionSaved::class => [
             TrackFormSubmissionFiles::class,
+            SendSubmissionWebhook::class,
         ],
         FormSubmissionUpdating::class => [
             TrackOriginalFormSubmissionFiles::class,
