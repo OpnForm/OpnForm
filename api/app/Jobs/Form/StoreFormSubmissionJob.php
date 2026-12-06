@@ -383,7 +383,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $finalData[$field['id']] = substr($answerValue, 2);
             }
         }
-        return $finalData;
+
+        return array_replace($finalData, $this->storedAnswersStillHidden($hiddenByLogic));
     }
 
     // This is use when updating a record, and file uploads aren't changed.
@@ -504,6 +505,27 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         return FormLogicPropertyResolver::fieldsHiddenByLogic($this->submissionData, $this->form);
+    }
+
+    /**
+     * The stored answers of a completed submission, saved again, to fields that logic hid before
+     * this save as well as after it: they stay as they were. Such an answer was kept before logic
+     * hid its field (the form's logic may have changed since), and this save does not take it
+     * away. A field this save hides loses its answer, and an answer sent to a field hidden all
+     * along is not kept. A draft's answers were never checked against the logic, so none is kept.
+     */
+    private function storedAnswersStillHidden(array $hiddenByLogic): array
+    {
+        $submissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+        $submission = ($hiddenByLogic && $submissionId) ? $this->form->submissions()->find($submissionId) : null;
+        if (!$submission || $submission->status !== FormSubmission::STATUS_COMPLETED) {
+            return [];
+        }
+
+        $stored = $submission->data ?? [];
+        $hiddenBefore = FormLogicPropertyResolver::fieldsHiddenByLogic($stored, $this->form);
+
+        return array_intersect_key($stored, array_flip(array_intersect($hiddenByLogic, $hiddenBefore)));
     }
 
     /**

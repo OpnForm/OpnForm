@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Forms\FormSubmission;
 use Illuminate\Testing\Fluent\AssertableJson;
 
 it('create form with logic', function () {
@@ -1499,4 +1500,60 @@ it('validates date logic properly rejects invalid numeric condition values', fun
             'type' => 'success',
             'message' => 'Form submission saved.',
         ]);
+});
+
+it('keeps a stored answer to a field hidden before and after a submission is saved again', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, ['properties' => [
+        [
+            'id' => 'program',
+            'name' => 'Program',
+            'type' => 'select',
+            'hidden' => false,
+            'select' => ['options' => [['id' => 'Full season', 'name' => 'Full season'], ['id' => 'Summer', 'name' => 'Summer']]],
+        ],
+        [
+            'id' => 'plan',
+            'name' => 'Payment plan',
+            'type' => 'text',
+            'hidden' => false,
+            'logic' => [
+                'conditions' => ['operatorIdentifier' => 'and', 'children' => [['identifier' => 'program', 'value' => [
+                    'operator' => 'does_not_equal',
+                    'property_meta' => ['id' => 'program', 'type' => 'select'],
+                    'value' => 'Full season',
+                ]]]],
+                'actions' => ['hide-block'],
+            ],
+        ],
+        ['id' => 'notes', 'name' => 'Notes', 'type' => 'text', 'hidden' => false],
+    ]]);
+    $save = function (array $stored, array $sent, string $status = FormSubmission::STATUS_COMPLETED) use ($form) {
+        $submission = $form->submissions()->create(['data' => $stored, 'status' => $status]);
+        $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), $sent)
+            ->assertSuccessful();
+
+        return $submission->fresh()->data;
+    };
+
+    // Payment plan was answered before logic hid it: the team changing Notes keeps it, and what
+    // the team sends for the hidden field is not kept
+    expect($save(
+        ['program' => 'Summer', 'plan' => 'Two payments', 'notes' => 'a'],
+        ['program' => 'Summer', 'plan' => 'In full', 'notes' => 'b'],
+    ))->toEqual(['program' => 'Summer', 'plan' => 'Two payments', 'notes' => 'b']);
+
+    // Changing Program hides Payment plan, which loses its answer
+    expect($save(
+        ['program' => 'Full season', 'plan' => 'Two payments'],
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+    ))->toEqual(['program' => 'Summer']);
+
+    // A draft's answers were never checked against the logic
+    expect($save(
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+        FormSubmission::STATUS_PARTIAL,
+    ))->toEqual(['program' => 'Summer']);
 });
