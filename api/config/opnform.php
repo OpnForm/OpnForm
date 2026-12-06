@@ -34,6 +34,10 @@ return [
             'submission_exports_per_hour' => (int) env('MCP_SUBMISSION_EXPORTS_PER_HOUR', 30),
         ],
     ],
+    'submission_deletions' => [
+        // How long the ids of a deleted submission are kept for API clients that sync submissions.
+        'retention_days' => (int) env('SUBMISSION_DELETION_RETENTION_DAYS', 90),
+    ],
     'form_summary_rate_limit_per_minute' => (int) env('FORM_SUMMARY_RATE_LIMIT_PER_MINUTE', 30),
     'webhooks' => [
         'allow_private_urls' => env('WEBHOOKS_ALLOW_PRIVATE_URLS', false),

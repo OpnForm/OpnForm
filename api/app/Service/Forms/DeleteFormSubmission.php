@@ -4,6 +4,7 @@ namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Models\Forms\FormSubmissionDeletion;
 use App\Models\Version;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,13 @@ class DeleteFormSubmission
             }
 
             $submission->storedFiles()->delete();
+
+            FormSubmissionDeletion::create([
+                'form_id' => $form->id,
+                'submission_id' => $submission->id,
+                'status' => $submission->status,
+                'deleted_at' => now(),
+            ]);
 
             Version::query()
                 ->where('versionable_type', FormSubmission::class)
