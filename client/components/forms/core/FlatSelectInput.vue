@@ -190,6 +190,7 @@ import {inputProps, useFormInput} from "../useFormInput.js"
 import RadioButtonIcon from "./components/RadioButtonIcon.vue"
 import CheckboxIcon from "./components/CheckboxIcon.vue"
 import { flatSelectInputTheme } from "~/lib/forms/themes/flat-select-input.theme.js"
+import { applyExclusiveOptions } from "~/lib/forms/exclusive-options.js"
 
 /**
  * Options: {name,value} objects
@@ -248,9 +249,14 @@ export default {
       
       return this.options.find(option => option[this.optionKey] === this.compVal) || null
     },
+    // Exclusive options are a whole answer, so the counter leaves them out (and hides when one is chosen)
     selectedCount() {
       if (!this.multiple || !Array.isArray(this.compVal)) return 0
-      return this.compVal.length
+      return this.compVal.filter(value => !this.exclusiveValues.has(value)).length
+    },
+    // Exclusive options, such as "None of the above", are chosen alone, so they never reach the limit
+    exclusiveValues() {
+      return new Set((this.options || []).filter(option => option.exclusive).map(option => option[this.optionKey]))
     },
     maxSelectionReached() {
       if (!this.multiple || !this.maxSelection) return false
@@ -356,7 +362,9 @@ export default {
     applyOther() {
       const text = this.otherText.trim()
       if (this.multiple) {
-        const options = (Array.isArray(this.compVal) ? this.compVal : []).filter(item => this.optionValues.includes(item))
+        // Choosing Other unticks the exclusive options, even before anything is typed
+        const options = (Array.isArray(this.compVal) ? this.compVal : [])
+          .filter(item => this.optionValues.includes(item) && !this.exclusiveValues.has(item))
         this.setValue(text ? [...options, text] : options)
       } else {
         this.setValue(text || null)
@@ -380,9 +388,13 @@ export default {
           return
         }
 
-        // Otherwise add value
-        emitValue.push(value)
-        this.setValue(emitValue)
+        // Otherwise add value. An exclusive option unticks the others, Other included, and any other
+        // option unticks the exclusive ones
+        if (this.exclusiveValues.has(value)) {
+          this.otherChosen = false
+          this.otherText = ''
+        }
+        this.setValue(applyExclusiveOptions(this.compVal, [...emitValue, value], this.exclusiveValues))
       } else {
         // For single select, only change value if it's different or clearable
         if (this.compVal !== value || this.clearable) {
@@ -407,7 +419,7 @@ export default {
       if (!this.multiple || !this.maxSelection) return false
       // Allow deselection of already selected options
       const isSelected = this.isSelected(value)
-      return !isSelected && this.maxSelectionReached
+      return !isSelected && !this.exclusiveValues.has(value) && this.maxSelectionReached
     },
     getOptionName(option) {
       return option ? option[this.displayKey] : ''

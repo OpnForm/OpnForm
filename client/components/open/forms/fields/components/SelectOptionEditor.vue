@@ -99,6 +99,19 @@
                   />
                 </div>
 
+                <!-- Exclusive, such as "None of the above" (multi-select only) -->
+                <UButton
+                  v-if="field.type === 'multi_select'"
+                  icon="i-heroicons-no-symbol"
+                  :color="option.exclusive ? 'primary' : 'neutral'"
+                  :variant="option.exclusive ? 'soft' : 'ghost'"
+                  size="2xs"
+                  :class="['shrink-0 transition-opacity', option.exclusive ? '' : 'opacity-50 hover:opacity-100']"
+                  :title="option.exclusive ? 'Exclusive: choosing it unticks the other answers. Click to turn off' : 'Make exclusive, like “None of the above”: choosing it unticks the other answers'"
+                  :aria-pressed="option.exclusive === true"
+                  @click="toggleOptionExclusive(index)"
+                />
+
                 <!-- Delete button -->
                 <UButton
                   icon="i-heroicons-trash"
@@ -198,6 +211,10 @@
             />
           </div>
           <InputHelp help="Set min/max options allowed, or leave empty for unlimited. Save form to test changes." />
+          <InputHelp
+            v-if="options.some(option => option.exclusive)"
+            help="Exclusive options (marked with the no-entry button) are chosen alone and count as a whole answer, whatever the minimum."
+          />
         </template>
       </div>
     </div>
@@ -269,6 +286,13 @@ function updateOptionName(index, value) {
     ...newOptions[index],
     name: value
   }
+  options.value = newOptions
+}
+
+function toggleOptionExclusive(index) {
+  const newOptions = [...options.value]
+  const { exclusive, ...option } = newOptions[index]
+  newOptions[index] = exclusive ? option : { ...option, exclusive: true }
   options.value = newOptions
 }
 
