@@ -231,9 +231,15 @@ class StoreFormSubmissionJob implements ShouldQueue
             // A submission keeps the IDs generated for it when it is edited or completed
             $existingData = $submission->exists ? ($submission->data ?? []) : [];
             foreach ($this->form->properties as $property) {
-                $generatesId = ($property['generates_uuid'] ?? false) || ($property['generates_auto_increment_id'] ?? false);
-                if ($generatesId && $property['type'] === 'text' && array_key_exists($property['id'], $formData) && !empty($existingData[$property['id']])) {
-                    $formData[$property['id']] = $existingData[$property['id']];
+                $generatesUuid = $property['generates_uuid'] ?? false;
+                $generatesSequence = $property['generates_auto_increment_id'] ?? false;
+                if ($property['type'] !== 'text' || !array_key_exists($property['id'], $formData)) {
+                    continue;
+                }
+
+                $existingValue = $existingData[$property['id']] ?? null;
+                if ($generatesUuid ? is_string($existingValue) && Str::isUuid($existingValue) : $generatesSequence && !empty($existingValue)) {
+                    $formData[$property['id']] = $existingValue;
                 }
             }
 

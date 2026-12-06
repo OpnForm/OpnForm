@@ -54,3 +54,26 @@ it('keeps the generated IDs when a submission is edited', function () {
     expect($submission->data['ticket'])->toBe($original['ticket']);
     expect($submission->data['reference'])->toBe($original['reference']);
 });
+
+it('generates a UUID when an existing text field is switched to UUID generation', function () {
+    $form = formWithGeneratedIds($this);
+    $properties = $form->properties;
+    $properties[2]['generates_uuid'] = false;
+    $form->update(['properties' => $properties]);
+
+    $response = $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Original',
+        'reference' => 'legacy-reference',
+    ])->assertSuccessful();
+    $submission = $form->submissions()->first();
+    expect($submission->data['reference'])->toBe('legacy-reference');
+
+    $properties[2]['generates_uuid'] = true;
+    $form->update(['properties' => $properties]);
+    $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Edited',
+        'submission_id' => $response->json('submission_id'),
+    ])->assertSuccessful();
+
+    expect(Str::isUuid($submission->fresh()->data['reference']))->toBeTrue();
+});
