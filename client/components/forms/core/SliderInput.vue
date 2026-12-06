@@ -29,7 +29,7 @@
           <div class="grid grid-cols-3 gap-2 -mt-1">
             <div
               v-for="(i, idx) in sliderLabelsList"
-              :key="i.label ?? idx"
+              :key="idx"
               :class="[ui.stepLabel({ class: props.ui?.slots?.stepLabel }), i.style]"
             >
               {{ i.label }}
@@ -83,8 +83,8 @@ export default {
   },
   computed: {
     labelStyle() {
-      const ratio =
-        (Number(this.compVal) - this.minSlider) / (this.maxSlider - this.minSlider)
+      const range = this.maxSlider - this.minSlider
+      const ratio = range > 0 ? (Number(this.compVal) - this.minSlider) / range : 0
       const width = this.inputWidth || (this.$refs.range ? this.$refs.range.offsetWidth : 0)
       let x = (ratio * (width - this.thumbSize)) + (this.thumbSize / 2)
       if (x < 0) x = 0

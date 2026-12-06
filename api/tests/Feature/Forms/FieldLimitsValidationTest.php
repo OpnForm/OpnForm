@@ -52,6 +52,8 @@ it('counts the text of a rich text answer, not its HTML', function () {
     $form = formWithField($this, ['type' => 'rich_text', 'max_char_limit' => 5]);
 
     answerField($this, $form, '<p><strong>Hello</strong></p>')->assertSuccessful();
+    answerField($this, $form, "<p>Hi</p>\n<p>&amp;<br>é😀</p>")->assertSuccessful();
+    answerField($this, $form, '<p>Hi</p><p>&amp;<br>é😀!</p>')->assertUnprocessable();
     answerField($this, $form, '<p>Hello!</p>')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 5 characters']);

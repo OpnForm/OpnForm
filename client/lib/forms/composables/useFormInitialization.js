@@ -1,5 +1,6 @@
 import { normalizeSliderValue, numericFieldSetting } from '../numeric-field-setting.js'
 import { toValue } from 'vue'
+import { useFieldState } from './useFieldState.js'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
 import { createError } from '#app'
@@ -8,7 +9,13 @@ import { createError } from '#app'
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
-export function useFormInitialization(formConfig, form, pendingSubmission, preserveHistoricalSliderValues = false) {
+export function useFormInitialization(
+  formConfig,
+  form,
+  pendingSubmission,
+  preserveHistoricalSliderValues = false,
+  getFieldState = useFieldState(() => form.data(), formConfig).getState,
+) {
 
   /**
      * Main method to initialize the form data.
@@ -81,6 +88,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
     // Clone the data to avoid mutating the original
     const cleanData = clonedeep(formData)
     const implicitDefaults = {}
+    const slidersToNormalize = []
     
     // Process select fields to convert IDs to names
     if (!formConfig.value || !formConfig.value.properties || !Array.isArray(formConfig.value.properties)) {
@@ -120,9 +128,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
       
       // A stale prefill can disagree with the native slider after its bounds or step change.
       if (field.type === 'slider' && !preserveSliderValues) {
-        const numeric = numericFieldSetting(value, numericFieldSetting(field.slider_min_value, 0))
-        cleanData[field.id] = normalizeSliderValue(field, numeric)
-        return
+        slidersToNormalize.push(field)
       }
 
       // Preserve fractional scale values; parseInt on mount used to truncate them.
@@ -171,6 +177,19 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
     Object.entries(implicitDefaults).forEach(([fieldId, value]) => {
       form[fieldId] = value
     })
+
+    // Resolve visibility against the prepared answers, including the implicit defaults.
+    const normalizedSliders = slidersToNormalize.flatMap((field) => {
+      const value = numericFieldSetting(form[field.id], numericFieldSetting(field.slider_min_value, 0))
+      if (value === numericFieldSetting(field.prefill, null)) {
+        const { hidden, disabled } = getFieldState(field)
+        if (hidden || disabled) return []
+      }
+      return [[field.id, normalizeSliderValue(field, value)]]
+    })
+    for (const [fieldId, value] of normalizedSliders) {
+      form[fieldId] = value
+    }
   }
 
   /**

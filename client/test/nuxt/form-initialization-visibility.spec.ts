@@ -79,6 +79,29 @@ describe('form visibility before inputs mount', () => {
     expect(form.control).toBe(expected)
   })
 
+  it.each([true, false])('keeps a configured slider prefill when its condition disables it: %s', async (disabled) => {
+    const { form, initialization } = createFixture({
+      properties: [
+        { id: 'control', type: 'checkbox' },
+        {
+          id: 'amount', type: 'slider', prefill: 13,
+          slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+          logic: {
+            conditions: {
+              identifier: 'control',
+              value: { operator: 'is_checked', property_meta: { id: 'control', type: 'checkbox' } },
+            },
+            actions: ['disable-block'],
+          },
+        },
+      ],
+    })
+
+    await initialization.initialize({ defaultData: { control: disabled } })
+
+    expect(form.amount).toBe(disabled ? 13 : 15)
+  })
+
   it.each([undefined, null, ''])('treats a %s checkbox value as unchecked', async (value) => {
     const { config, form, initialization, fieldState } = createFixture()
 

@@ -405,7 +405,13 @@ class AnswerFormRequest extends FormRequest
         }
 
         return [function ($attribute, $value, $fail) use ($limit) {
-            if (is_string($value) && mb_strlen(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) > $limit) {
+            if (!is_string($value)) {
+                return;
+            }
+
+            // Match the editor: formatting and line breaks do not use the character budget.
+            $text = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (mb_strlen(str_replace(["\r", "\n"], '', $text)) > $limit) {
                 $fail('validation.max.string')->translate(['max' => $limit]);
             }
         }];
