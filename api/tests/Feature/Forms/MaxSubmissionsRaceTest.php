@@ -66,3 +66,12 @@ it('stores a form with a limit right away instead of queueing it, so the respond
     expect($processor->shouldProcessSynchronously($this->createForm($user, $workspace, ['max_submissions_count' => 5])))->toBeTrue()
         ->and($processor->shouldProcessSynchronously($this->createForm($user, $workspace)))->toBeFalse();
 });
+
+it('saves a submission already queued over the limit, as its respondent was told it was saved', function () {
+    [, $form] = fullFormWithStaleCount($this);
+
+    $job = (new StoreFormSubmissionJob($form, []))->withFakeQueueInteractions();
+    $job->handle();
+
+    expect($form->submissions()->count())->toBe(3);
+});

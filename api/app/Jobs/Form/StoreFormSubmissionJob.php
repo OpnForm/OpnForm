@@ -19,6 +19,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
@@ -206,6 +207,14 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function storeSubmission(array &$formData)
     {
         DB::transaction(function () use (&$formData) {
+            // Lock the form before anything else is read: on MySQL a transaction reads from the
+            // moment of its first read, so a count made later would miss a submission saved
+            // while this one waited for the lock.
+            $checkLimits = !$this->isPartial && !$this->allowCompletedUpdate && $this->form->max_submissions_count;
+            if ($checkLimits) {
+                Form::query()->whereKey($this->form->id)->lockForUpdate()->value('id');
+            }
+
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
                 $this->isClientProvidedSubmissionId = true;
@@ -230,7 +239,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             $isNewSubmission = !$submission->exists;
 
             // The form's team (allowCompletedUpdate) may complete a submission over the limit.
-            if (!$this->isPartial && !$this->allowCompletedUpdate && $submission->status !== FormSubmission::STATUS_COMPLETED) {
+            if ($checkLimits && $submission->status !== FormSubmission::STATUS_COMPLETED) {
                 $this->ensureBelowMaxSubmissions();
             }
 
@@ -304,23 +313,24 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     /**
-     * With a maximum number of submissions, lock the form and count its completed submissions
-     * again before one more is completed: the check made when the request came in is not enough
-     * when several respondents submit the last places at the same time.
+     * With a maximum number of submissions, count the form's completed submissions again, the form
+     * locked, before one more is completed: the check made when the request came in is not enough
+     * when several respondents submit the last places at the same time. A job already queued, whose
+     * respondent was told it was saved, is saved anyway.
      */
     private function ensureBelowMaxSubmissions(): void
     {
-        if (!$this->form->max_submissions_count) {
-            return;
-        }
-
-        Form::query()->whereKey($this->form->id)->lockForUpdate()->value('id');
         $completed = FormSubmission::query()
             ->where('form_id', $this->form->id)
             ->where('status', FormSubmission::STATUS_COMPLETED)
             ->count();
 
         if ($completed >= $this->form->max_submissions_count) {
+            if ($this->job !== null) {
+                Log::warning('Queued submission saved over the form\'s maximum number of submissions', ['form_id' => $this->form->id]);
+
+                return;
+            }
             throw new MaxSubmissionsReachedException();
         }
     }
