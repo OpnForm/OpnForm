@@ -1313,5 +1313,89 @@
       "program": "Summer"
     },
     "hidden": []
+  },
+  {
+    "name": "a checkbox logic hides counts as not checked",
+    "properties": [
+      {
+        "id": "membership",
+        "name": "membership",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Racing",
+              "name": "Racing"
+            },
+            {
+              "id": "Recreational",
+              "name": "Recreational"
+            }
+          ]
+        }
+      },
+      {
+        "id": "race",
+        "name": "race",
+        "type": "checkbox",
+        "hidden": false,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "membership",
+                "value": {
+                  "operator": "does_not_equal",
+                  "property_meta": {
+                    "id": "membership",
+                    "type": "select"
+                  },
+                  "value": "Racing"
+                }
+              }
+            ]
+          },
+          "actions": [
+            "hide-block"
+          ]
+        }
+      },
+      {
+        "id": "reason",
+        "name": "reason",
+        "type": "text",
+        "hidden": true,
+        "logic": {
+          "conditions": {
+            "operatorIdentifier": "and",
+            "children": [
+              {
+                "identifier": "race",
+                "value": {
+                  "operator": "is_not_checked",
+                  "property_meta": {
+                    "id": "race",
+                    "type": "checkbox"
+                  }
+                }
+              }
+            ]
+          },
+          "actions": [
+            "show-block"
+          ]
+        }
+      }
+    ],
+    "answers": {
+      "membership": "Recreational",
+      "race": true,
+      "reason": "Paddling for fun"
+    },
+    "hidden": [
+      "race"
+    ]
   }
 ]
