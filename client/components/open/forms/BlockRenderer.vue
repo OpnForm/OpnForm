@@ -351,7 +351,7 @@ const boundProps = computed(() => {
   if (['select', 'multi_select'].includes(field.type)) {
     inputProperties.options = selectOptions.value ?? []
     inputProperties.multiple = (field.type === 'multi_select')
-    if (!usesFlatSelector.value) inputProperties.allowCreation = field.allow_creation === true
+    inputProperties.allowCreation = field.allow_creation === true
     if (!usesFlatSelector.value && !usesFocusedSelector.value) inputProperties.searchable = inputProperties.options.length > 4
     inputProperties.clearable = !unified.required
     // Image display options

@@ -135,6 +135,24 @@ class AnswerFormRequest extends FormRequest
                     $rules[] = 'max:' . $property['max_selection'];
                 }
 
+                // An exclusive option, such as "None of the above", is chosen alone, and is then a
+                // whole answer whatever the minimum. Keep in sync with client/lib/forms/exclusive-options.js
+                $exclusive = $this->getExclusiveOptionNames($property);
+                $answers = is_array($data[$propertyId] ?? null) ? array_values($data[$propertyId]) : [];
+                if (count($answers) === 1 && in_array($answers[0], $exclusive, true)) {
+                    $rules = array_values(array_filter($rules, fn ($rule) => !is_string($rule) || !str_starts_with($rule, 'min:')));
+                }
+                // Staff editing a submission are not held to it, so an answer stored before the
+                // option was made exclusive can still be saved
+                if ($exclusive !== [] && !$this->routeIs('open.forms.submissions.update')) {
+                    $rules[] = function ($attribute, $value, $fail) use ($answers, $exclusive) {
+                        $chosen = array_values(array_intersect($exclusive, $answers));
+                        if ($chosen !== [] && count($answers) > 1) {
+                            $fail('"' . $chosen[0] . '" cannot be chosen with other answers.');
+                        }
+                    };
+                }
+
                 $this->requestRules[$propertyId . '.*'] = $this->getPropertyRules($property);
             } else {
                 $rules = array_merge($rules, $this->getPropertyRules($property));
@@ -293,6 +311,19 @@ class AnswerFormRequest extends FormRequest
         }
 
         return ['date'];
+    }
+
+    private function getExclusiveOptionNames($property): array
+    {
+        if ($property['type'] !== 'multi_select') {
+            return [];
+        }
+        $options = $property['multi_select']['options'] ?? $property['options'] ?? [];
+
+        return array_values(array_column(
+            array_filter($options, fn ($option) => is_array($option) && ($option['exclusive'] ?? false) === true),
+            'name',
+        ));
     }
 
     private function getSelectPropertyOptions($property): array

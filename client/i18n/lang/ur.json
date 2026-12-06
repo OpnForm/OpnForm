@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "تلاش کریں یا نیا بنانے کے لیے ٹائپ کریں",
             "typeSomethingToAddAnOption": "ایک آپشن شامل کرنے کے لیے کچھ ٹائپ کریں",
             "noOptionAvailable": "کوئی آپشن دستیاب نہیں",
-            "create": "بنائیں"
+            "create": "بنائیں",
+            "other": "دیگر"
         },
         "fileInput": {
             "cancelUpload": "اپ لوڈ منسوخ کریں",

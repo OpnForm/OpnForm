@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "بحث أو اكتب لإضافة خيار جديد",
             "typeSomethingToAddAnOption": "اكتب شيءً لإضافة خيار جديد",
             "noOptionAvailable": "لا يوجد خيارات متاحة",
-            "create": "إضافة"
+            "create": "إضافة",
+            "other": "أخرى"
         },
         "fileInput": {
             "cancelUpload": "إلغاء الرفع",
