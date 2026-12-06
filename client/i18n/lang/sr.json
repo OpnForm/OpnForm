@@ -36,7 +36,9 @@
             "label": "Uređivač formatiranog teksta",
             "textColor": "Boja teksta",
             "colorValue": "Boja {color}",
-            "defaultColor": "Podrazumevana boja"
+            "defaultColor": "Podrazumevana boja",
+            "highlightColor": "Boja isticanja",
+            "noHighlight": "Bez isticanja"
         },
         "password_protected": "Ovaj formular je zaštićen lozinkom.",
         "invalid_password": "Neispravna lozinka.",
