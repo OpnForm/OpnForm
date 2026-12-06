@@ -228,3 +228,17 @@ it('applies the field limit according to the effective disabled state', function
     'disabled by logic' => [false, 'disable-block', 200],
     'enabled by logic' => [true, 'enable-block', 422],
 ]);
+
+it('accepts a configured prefill when the field name is exempt from HTTP trimming', function () {
+    $form = formWithField($this, [
+        'id' => 'password',
+        'type' => 'text',
+        'hidden' => true,
+        'prefill' => ' Alice ',
+        'max_char_limit' => 3,
+    ]);
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        'password' => ' Alice ',
+    ])->assertSuccessful();
+});

@@ -211,16 +211,22 @@ class AnswerFormRequest extends FormRequest
     private function matchesConfiguredPrefill(array $property, mixed $answer): bool
     {
         $prefill = $property['prefill'];
-        if (is_string($prefill)) {
-            // HTTP middleware trims incoming strings before field-specific preparation.
-            $prefill = Str::trim($prefill);
-            if ($property['type'] === 'rich_text' && $prefill !== '') {
-                $prefill = Purify::clean($prefill);
-            }
-        }
-
         if ($answer === $prefill) {
             return true;
+        }
+
+        // HTTP middleware can trim incoming strings before field-specific preparation.
+        if (is_string($prefill)) {
+            $trimmed = Str::trim($prefill);
+            if ($property['type'] === 'rich_text') {
+                foreach (array_unique([$prefill, $trimmed]) as $candidate) {
+                    if ($candidate !== '' && $answer === Purify::clean($candidate)) {
+                        return true;
+                    }
+                }
+            } elseif ($answer === $trimmed) {
+                return true;
+            }
         }
 
         // The form hydrates numeric settings and their answers as numbers.
