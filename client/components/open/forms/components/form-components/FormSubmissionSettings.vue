@@ -70,6 +70,25 @@
               Learn more.
             </a>
           </p>
+          <UAlert
+            v-if="generatedMatchingFields.length"
+            class="mb-3"
+            color="warning"
+            variant="soft"
+            title="Matching fields include generated IDs"
+            description="New submissions create new records while generated IDs are selected. Remove them to use the remaining matching fields."
+          >
+            <template #actions>
+              <UButton
+                type="button"
+                color="warning"
+                variant="outline"
+                size="sm"
+                label="Remove generated IDs"
+                @click="removeGeneratedMatchingFields"
+              />
+            </template>
+          </UAlert>
           <select-input
             v-if="filterableFields.length"
             :form="form"
@@ -384,12 +403,29 @@ watch(pdfTemplates, (templates) => {
 
 const submissionOptions = ref({})
 
+const isGeneratedIdField = (field) => field.type === 'text' && (field.generates_uuid || field.generates_auto_increment_id)
+
+const generatedMatchingFields = computed(() => {
+  const matchingFields = (form.value.database_fields_update ?? [])
+    .filter(id => typeof id === 'string' || Number.isInteger(id))
+    .map(String)
+  return form.value.properties
+    .filter(field => isGeneratedIdField(field) && matchingFields.includes(String(field.id)))
+    .map(field => String(field.id))
+})
+
+const removeGeneratedMatchingFields = () => {
+  form.value.database_fields_update = form.value.database_fields_update.filter(
+    id => !generatedMatchingFields.value.includes(String(id))
+  )
+}
+
 const filterableFields = computed(() => {
   if (submissionOptions.value.databaseAction !== "update") return []
   return form.value.properties
     .filter((field) => {
       return (
-        !field.hidden &&
+        !field.hidden && !isGeneratedIdField(field) &&
         !["files", "signature", "multi_select", "matrix", 'payment'].includes(field.type)
       )
     })
