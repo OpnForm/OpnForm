@@ -227,6 +227,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $isNewSubmission = !$submission->exists;
+            $isCompletedEdit = !$isNewSubmission && $submission->status === FormSubmission::STATUS_COMPLETED;
 
             // Keep generated IDs through edits and plan changes. A sequence belongs to a completed submission.
             $existingData = $submission->exists ? ($submission->data ?? []) : [];
@@ -241,7 +242,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                     if (is_string($existingValue) && Str::isUuid($existingValue)) {
                         $formData[$fieldId] = $existingValue;
                     }
-                } elseif (($property['generates_auto_increment_id'] ?? false) && !$this->isPartial && is_numeric($existingValue)) {
+                } elseif (($property['generates_auto_increment_id'] ?? false) && $isCompletedEdit && is_numeric($existingValue)) {
                     $formData[$fieldId] = $existingValue;
                 }
             }
@@ -253,7 +254,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                     }
                 }
             } elseif (in_array(self::AUTO_INCREMENT_ID_PLACEHOLDER, $formData, true)) {
-                $isCompletedEdit = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
                 $generatedAutoIncrementId = null;
 
                 foreach ($formData as $fieldId => $value) {
@@ -261,7 +261,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData) && ($isCompletedEdit || is_numeric($existingData[$fieldId]))) {
+                    if ($isCompletedEdit && array_key_exists($fieldId, $existingData)) {
                         $formData[$fieldId] = $existingData[$fieldId];
                         continue;
                     }
