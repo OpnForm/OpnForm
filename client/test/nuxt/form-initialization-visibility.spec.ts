@@ -250,6 +250,19 @@ describe('form visibility before inputs mount', () => {
 
       expect(fixture.form.control).toBe(expected)
     })
+    it.each([[0, 10], [12, 10], [13, 15], [20, 15]])(`aligns a stale ${style} slider answer %s with its current settings`, async (value, expected) => {
+      const fixture = createFixture({ presentation_style: style })
+      fixture.config.value.properties[0] = {
+        id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 18, slider_step_value: 5,
+      }
+
+      await fixture.initialization.initialize({ defaultData: { control: value } })
+
+      expect(fixture.form.control).toBe(expected)
+      const historical = useFormInitialization(fixture.config, fixture.form, null, true)
+      historical.resetAndFill({ control: value })
+      expect(fixture.form.control).toBe(value)
+    })
     it.each([undefined, null, ''])(`keeps an empty ${style} scale unanswered (%s)`, async (value) => {
       const fixture = createFixture({ presentation_style: style })
       fixture.config.value.properties[0] = { id: 'control', type: 'scale' }
@@ -261,7 +274,7 @@ describe('form visibility before inputs mount', () => {
     for (const type of ['rating', 'slider']) {
       it.each([undefined, null, ''])(`initializes an empty ${style} ${type} before resolving visibility (%s)`, async (value) => {
         const fixture = createFixture({ presentation_style: style })
-        fixture.config.value.properties[0] = { id: 'control', type, hidden: true }
+        fixture.config.value.properties[0] = { id: 'control', type, hidden: true, ...(type === 'slider' ? { slider_step_value: 1 } : {}) }
         fixture.config.value.properties[1].logic.conditions = {
           identifier: 'control', value: {
             operator: 'equals', property_meta: { id: 'control', type }, value: 0,

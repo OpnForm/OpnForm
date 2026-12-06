@@ -1,4 +1,4 @@
-import { numericFieldSetting } from '../numeric-field-setting.js'
+import { normalizeSliderValue, numericFieldSetting } from '../numeric-field-setting.js'
 import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
@@ -8,7 +8,7 @@ import { createError } from '#app'
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
-export function useFormInitialization(formConfig, form, pendingSubmission) {
+export function useFormInitialization(formConfig, form, pendingSubmission, preserveHistoricalSliderValues = false) {
 
   /**
      * Main method to initialize the form data.
@@ -118,6 +118,13 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       // Skip only when value is truly undefined or null
       if (cleanData[field.id] === undefined || cleanData[field.id] === null) return
       
+      // A stale prefill can disagree with the native slider after its bounds or step change.
+      if (field.type === 'slider' && !toValue(preserveHistoricalSliderValues)) {
+        const numeric = numericFieldSetting(value, numericFieldSetting(field.slider_min_value, 0))
+        cleanData[field.id] = normalizeSliderValue(field, numeric)
+        return
+      }
+
       // Preserve fractional scale values; parseInt on mount used to truncate them.
       if (['rating', 'slider', 'scale'].includes(field.type) &&
           typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
