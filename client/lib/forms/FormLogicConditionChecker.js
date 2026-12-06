@@ -478,6 +478,10 @@ function numberConditionMet(propertyCondition, value) {
 }
 
 function checkboxConditionMet(propertyCondition, value) {
+  // A missing value counts as not checked, as on the server
+  if (value === null || value === undefined) {
+    value = false
+  }
   switch (propertyCondition.operator) {
     case "is_checked":
       return value === true

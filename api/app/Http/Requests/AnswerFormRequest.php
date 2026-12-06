@@ -82,7 +82,18 @@ class AnswerFormRequest extends FormRequest
             }
         }
 
+        // A submission does not keep the answers to fields the form's logic hides (see
+        // StoreFormSubmissionJob), so they are not validated, and the other fields' logic and custom
+        // validation are evaluated without them. A partial submission keeps them, as the respondent
+        // may still change their answers, and validates them like the others.
+        $hiddenByLogic = $this->boolean('is_partial') ? [] : FormLogicPropertyResolver::fieldsHiddenByLogic($data, $this->form);
+        $data = array_diff_key($data, array_flip($hiddenByLogic));
+
         foreach ($this->form->properties as $property) {
+            if (in_array($property['id'], $hiddenByLogic, true)) {
+                $this->requestRules[$property['id']] = ['nullable'];
+                continue;
+            }
             $rules = [];
 
             // User custom validation

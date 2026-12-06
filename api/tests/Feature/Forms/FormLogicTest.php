@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Forms\FormSubmission;
 use Illuminate\Testing\Fluent\AssertableJson;
 
 it('create form with logic', function () {
@@ -595,6 +596,185 @@ it('skips validation for fields hidden by logic conditions', function () {
                 ],
             ],
         ]);
+});
+
+it('does not keep answers to fields hidden by logic', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $when = fn (string $fieldId, string $operator, string $answer, string $action) => [
+        'conditions' => [
+            'operatorIdentifier' => 'and',
+            'children' => [
+                [
+                    'identifier' => $fieldId,
+                    'value' => [
+                        'operator' => $operator,
+                        'property_meta' => ['id' => $fieldId, 'type' => 'select'],
+                        'value' => $answer,
+                    ],
+                ],
+            ],
+        ],
+        'actions' => [$action],
+    ];
+    // Shown in the form, hidden by logic; or hidden in the form, shown by logic.
+    $hiddenUnless = fn (string $fieldId, string $answer) => $when($fieldId, 'does_not_equal', $answer, 'hide-block');
+    $shownIf = fn (string $fieldId, string $answer) => $when($fieldId, 'equals', $answer, 'show-block');
+    $form = $this->createForm($user, $workspace, [
+        'properties' => [
+            // Before the field its logic depends on: logic may refer to a later field.
+            [
+                'id' => 'second_payment',
+                'name' => 'Second payment date',
+                'type' => 'text',
+                'hidden' => false,
+                'logic' => $hiddenUnless('plan', 'Two payments'),
+            ],
+            [
+                'id' => 'program',
+                'name' => 'Program',
+                'type' => 'select',
+                'hidden' => false,
+                'select' => ['options' => [['id' => 'Full season', 'name' => 'Full season'], ['id' => 'Summer', 'name' => 'Summer']]],
+            ],
+            [
+                'id' => 'plan',
+                'name' => 'Payment plan',
+                'type' => 'select',
+                'hidden' => false,
+                'select' => ['options' => [['id' => 'In full', 'name' => 'In full'], ['id' => 'Two payments', 'name' => 'Two payments']]],
+                'logic' => $hiddenUnless('program', 'Full season'),
+            ],
+            [
+                'id' => 'months',
+                'name' => 'Summer months',
+                'type' => 'text',
+                'hidden' => true,
+                'logic' => $shownIf('program', 'Summer'),
+            ],
+            [
+                'id' => 'source',
+                'name' => 'Source',
+                'type' => 'text',
+                'hidden' => true,
+            ],
+        ],
+    ]);
+    $answers = [
+        'plan' => 'Two payments',
+        'second_payment' => 'March 1',
+        'months' => 'July',
+        'source' => 'newsletter',
+    ];
+
+    // Picked Full season, Two payments and a date, then changed Program: Payment plan is hidden,
+    // and so is the date, whose field depends on Payment plan. Summer months is shown.
+    $this->postJson(route('forms.answer', $form->slug), ['program' => 'Summer', ...$answers])
+        ->assertSuccessful();
+    expect($form->submissions()->latest('id')->first()->data)
+        ->toEqual(['program' => 'Summer', 'months' => 'July', 'source' => 'newsletter']);
+
+    // Picked Summer and a month, then changed Program: Summer months is hidden again.
+    $this->postJson(route('forms.answer', $form->slug), ['program' => 'Full season', ...$answers])
+        ->assertSuccessful();
+    expect($form->submissions()->latest('id')->first()->data)
+        ->toEqual([
+            'program' => 'Full season',
+            'plan' => 'Two payments',
+            'second_payment' => 'March 1',
+            'source' => 'newsletter',
+        ]);
+});
+
+it('decides fields from the answers that count, as the respondent sees them', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $when = fn (string $fieldId, string $type, string $operator, string $answer, string $action) => [
+        'conditions' => [
+            'operatorIdentifier' => 'and',
+            'children' => [
+                [
+                    'identifier' => $fieldId,
+                    'value' => [
+                        'operator' => $operator,
+                        'property_meta' => ['id' => $fieldId, 'type' => $type],
+                        'value' => $answer,
+                    ],
+                ],
+            ],
+        ],
+        'actions' => [$action],
+    ];
+    $form = $this->createForm($user, $workspace, [
+        'properties' => [
+            // Before Payment plan, which its logic depends on: logic may refer to a later field.
+            [
+                'id' => 'note',
+                'name' => 'Note',
+                'type' => 'text',
+                'hidden' => false,
+                'logic' => $when('plan', 'select', 'equals', 'Two payments', 'hide-block'),
+            ],
+            [
+                'id' => 'program',
+                'name' => 'Program',
+                'type' => 'select',
+                'hidden' => false,
+                'select' => ['options' => [['id' => 'Full season', 'name' => 'Full season'], ['id' => 'Summer', 'name' => 'Summer']]],
+            ],
+            [
+                'id' => 'plan',
+                'name' => 'Payment plan',
+                'type' => 'select',
+                'hidden' => false,
+                'prefill' => 'In full',
+                'select' => ['options' => [['id' => 'In full', 'name' => 'In full'], ['id' => 'Two payments', 'name' => 'Two payments']]],
+                'logic' => $when('program', 'select', 'does_not_equal', 'Full season', 'hide-block'),
+            ],
+            [
+                'id' => 'second_payment',
+                'name' => 'Second payment date',
+                'type' => 'text',
+                'hidden' => true,
+                'required' => true,
+                'logic' => $when('plan', 'select', 'equals', 'Two payments', 'show-block'),
+            ],
+            [
+                'id' => 'billing_email',
+                'name' => 'Billing email',
+                'type' => 'email',
+                'hidden' => false,
+                'logic' => $when('program', 'select', 'does_not_equal', 'Full season', 'hide-block'),
+            ],
+            [
+                'id' => 'source',
+                'name' => 'Source',
+                'type' => 'text',
+                'hidden' => true,
+                'prefill' => 'website',
+            ],
+        ],
+    ]);
+
+    // Picked Full season and Two payments, started a billing email, then changed Program. Payment plan
+    // and the billing email are hidden; the second payment date, which depends on Payment plan, too,
+    // so it is not required. The note, hidden only while Payment plan is Two payments, shows again.
+    $this->postJson(route('forms.answer', $form->slug), [
+        'program' => 'Summer',
+        'plan' => 'Two payments',
+        'billing_email' => 'jane@',
+        'note' => 'Pay at the dock',
+    ])->assertSuccessful();
+    // Payment plan's default is not added either, while Source, hidden in the form, gets its own.
+    expect($form->submissions()->latest('id')->first()->data)
+        ->toEqual(['program' => 'Summer', 'note' => 'Pay at the dock', 'source' => 'website']);
+
+    // With Full season, the second payment date is required, and the billing email checked.
+    $this->postJson(route('forms.answer', $form->slug), [
+        'program' => 'Full season',
+        'plan' => 'Two payments',
+        'billing_email' => 'jane@',
+    ])->assertStatus(422)->assertJsonValidationErrors(['second_payment', 'billing_email']);
 });
 
 it('cannot submit form with failed exists_in_submissions validation condition', function () {
@@ -1320,4 +1500,60 @@ it('validates date logic properly rejects invalid numeric condition values', fun
             'type' => 'success',
             'message' => 'Form submission saved.',
         ]);
+});
+
+it('keeps a stored answer to a field hidden before and after a submission is saved again', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, ['properties' => [
+        [
+            'id' => 'program',
+            'name' => 'Program',
+            'type' => 'select',
+            'hidden' => false,
+            'select' => ['options' => [['id' => 'Full season', 'name' => 'Full season'], ['id' => 'Summer', 'name' => 'Summer']]],
+        ],
+        [
+            'id' => 'plan',
+            'name' => 'Payment plan',
+            'type' => 'text',
+            'hidden' => false,
+            'logic' => [
+                'conditions' => ['operatorIdentifier' => 'and', 'children' => [['identifier' => 'program', 'value' => [
+                    'operator' => 'does_not_equal',
+                    'property_meta' => ['id' => 'program', 'type' => 'select'],
+                    'value' => 'Full season',
+                ]]]],
+                'actions' => ['hide-block'],
+            ],
+        ],
+        ['id' => 'notes', 'name' => 'Notes', 'type' => 'text', 'hidden' => false],
+    ]]);
+    $save = function (array $stored, array $sent, string $status = FormSubmission::STATUS_COMPLETED) use ($form) {
+        $submission = $form->submissions()->create(['data' => $stored, 'status' => $status]);
+        $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), $sent)
+            ->assertSuccessful();
+
+        return $submission->fresh()->data;
+    };
+
+    // Payment plan was answered before logic hid it: the team changing Notes keeps it, and what
+    // the team sends for the hidden field is not kept
+    expect($save(
+        ['program' => 'Summer', 'plan' => 'Two payments', 'notes' => 'a'],
+        ['program' => 'Summer', 'plan' => 'In full', 'notes' => 'b'],
+    ))->toEqual(['program' => 'Summer', 'plan' => 'Two payments', 'notes' => 'b']);
+
+    // Changing Program hides Payment plan, which loses its answer
+    expect($save(
+        ['program' => 'Full season', 'plan' => 'Two payments'],
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+    ))->toEqual(['program' => 'Summer']);
+
+    // A draft's answers were never checked against the logic
+    expect($save(
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+        ['program' => 'Summer', 'plan' => 'Two payments'],
+        FormSubmission::STATUS_PARTIAL,
+    ))->toEqual(['program' => 'Summer']);
 });

@@ -303,16 +303,18 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - Clean \ in select id values
      * - Stores file and replace value with url
      * - Generate auto increment id & unique id features for rich text field
+     * - Drop the answers to fields hidden by logic, before storing their files
      */
     private function getFormData()
     {
         $data = $this->submissionData;
         $finalData = [];
         $properties = collect($this->form->properties);
+        $hiddenByLogic = $this->fieldsHiddenByLogic();
 
         foreach ($data as $answerKey => $answerValue) {
             $field = $properties->where('id', $answerKey)->first();
-            if (!$field) {
+            if (!$field || in_array($answerKey, $hiddenByLogic, true)) {
                 continue;
             }
 
@@ -381,7 +383,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $finalData[$field['id']] = substr($answerValue, 2);
             }
         }
-        return $finalData;
+
+        return array_replace($finalData, $this->storedAnswersStillHidden($hiddenByLogic));
     }
 
     // This is use when updating a record, and file uploads aren't changed.
@@ -488,14 +491,53 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     /**
-     * Adds prefill from hidden fields
+     * The fields whose answers are not kept, as the form's logic hides them (see
+     * FormLogicPropertyResolver::fieldsHiddenByLogic). A respondent may fill a field in, then change
+     * an answer so that the field is hidden: its answer is still sent, but it is neither validated
+     * nor shown in notifications, so it is not kept either. They are decided from the answers as
+     * sent, as when validated. A partial submission keeps every answer, as the respondent may still
+     * change theirs.
+     */
+    private function fieldsHiddenByLogic(): array
+    {
+        if ($this->isPartial) {
+            return [];
+        }
+
+        return FormLogicPropertyResolver::fieldsHiddenByLogic($this->submissionData, $this->form);
+    }
+
+    /**
+     * The stored answers of a completed submission, saved again, to fields that logic hid before
+     * this save as well as after it: they stay as they were. Such an answer was kept before logic
+     * hid its field (the form's logic may have changed since), and this save does not take it
+     * away. A field this save hides loses its answer, and an answer sent to a field hidden all
+     * along is not kept. A draft's answers were never checked against the logic, so none is kept.
+     */
+    private function storedAnswersStillHidden(array $hiddenByLogic): array
+    {
+        $submissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+        $submission = ($hiddenByLogic && $submissionId) ? $this->form->submissions()->find($submissionId) : null;
+        if (!$submission || $submission->status !== FormSubmission::STATUS_COMPLETED) {
+            return [];
+        }
+
+        $stored = $submission->data ?? [];
+        $hiddenBefore = FormLogicPropertyResolver::fieldsHiddenByLogic($stored, $this->form);
+
+        return array_intersect_key($stored, array_flip(array_intersect($hiddenByLogic, $hiddenBefore)));
+    }
+
+    /**
+     * Adds prefill from hidden fields: those that carry a hidden value. A field the form's logic
+     * hides gets no default value, as its answer is not kept.
      *
      * @param  AnswerFormRequest  $request
      */
     private function addHiddenPrefills(array &$formData): void
     {
         collect($this->form->properties)->filter(function ($property) {
-            return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
+            return FormLogicPropertyResolver::carriesHiddenValue($property);
         })->each(function (array $property) use (&$formData) {
             // If a value is already set, we don't do anything for this property
             if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {
