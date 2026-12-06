@@ -217,6 +217,21 @@ export function useFormInitialization(
         form[fieldId] = value
       }
     }
+    // If a cycle has no fixed point, keep the remaining editable answers on valid steps.
+    // Once a value is normalized in this fallback it cannot be selected again.
+    while (true) {
+      const editable = conditionalPrefills.filter(({ field, value }) => {
+        if (form[field.id] !== value) return false
+        const { hidden, disabled } = getFieldState(field)
+        return !hidden && !disabled
+      })
+      if (editable.length === 0) break
+
+      for (const { field, normalized } of editable) {
+        form[field.id] = normalized
+      }
+    }
+
     hiddenSliderPrefills.value = conditionalPrefills.filter(({ field, value }) => {
       const { hidden, disabled } = getFieldState(field)
       return form[field.id] === value && (hidden || disabled)

@@ -129,6 +129,26 @@ describe('form visibility before inputs mount', () => {
     expect(form.amount).toBe(expected)
   })
 
+  it('uses a valid slider step when a self-referencing condition has no stable state', async () => {
+    const { form, initialization } = createFixture({
+      properties: [{
+        id: 'amount', type: 'slider', prefill: 13,
+        slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+        logic: {
+          conditions: {
+            identifier: 'amount',
+            value: { operator: 'equals', value: 15, property_meta: { id: 'amount', type: 'slider' } },
+          },
+          actions: ['disable-block'],
+        },
+      }],
+    })
+
+    await initialization.initialize()
+
+    expect(form.amount).toBe(15)
+  })
+
   it.each([undefined, null, ''])('treats a %s checkbox value as unchecked', async (value) => {
     const { config, form, initialization, fieldState } = createFixture()
 
