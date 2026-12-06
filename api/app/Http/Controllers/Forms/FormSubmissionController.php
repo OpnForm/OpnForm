@@ -72,6 +72,8 @@ class FormSubmissionController extends Controller
 
     public function fetch(Form $form, $submission_id)
     {
+        // The form first, so whether a submission exists is not told to those who may not see it
+        $this->authorize('view', $form);
         $submission = $form->submissions()->where('id', $submission_id)->firstOrFail();
         $this->authorize('view', $submission);
         return new FormSubmissionResource($submission);

@@ -792,6 +792,35 @@ paths:
                 "403":
                     description: Forbidden
     "/open/forms/{id}/submissions/{submission_id}":
+        get:
+            tags:
+                - Submissions
+            summary: Get Submission
+            description: "Retrieve one submission. Requires `forms-read` ability."
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: number
+                - name: submission_id
+                  in: path
+                  required: true
+                  schema:
+                      type: number
+            responses:
+                "200":
+                    description: Successful
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Submission"
+                "403":
+                    description: "Forbidden – token lacks forms-read ability"
+                "404":
+                    description: "The form has no submission with this ID"
         put:
             tags:
                 - Submissions
