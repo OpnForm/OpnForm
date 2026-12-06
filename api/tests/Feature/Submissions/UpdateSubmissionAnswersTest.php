@@ -2,11 +2,11 @@
 
 use App\Models\Forms\FormSubmission;
 
-function updateAnswersForm($test, array $extraProperties = [])
+function updateAnswersForm($test, array $extraProperties = [], array $formData = [], bool $business = false)
 {
-    $user = $test->actingAsUser();
+    $user = $business ? $test->actingAsBusinessUser() : $test->actingAsUser();
     $workspace = $test->createUserWorkspace($user);
-    $form = $test->createForm($user, $workspace, [
+    $form = $test->createForm($user, $workspace, $formData + [
         'properties' => array_merge([
             ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'hidden' => false, 'required' => true],
             ['id' => 'email', 'name' => 'Email', 'type' => 'email', 'hidden' => false, 'required' => true],
@@ -122,4 +122,33 @@ it('asks no captcha of the form\'s team when they update a submission', function
     $this->postJson(route('forms.answer', $form->slug), ['name' => 'Al', 'email' => 'al@example.com'])
         ->assertStatus(422)
         ->assertJsonValidationErrors('h-captcha-response');
+});
+
+it('checks a draft whole when an update would complete it', function () {
+    [$form, $submission] = updateAnswersForm($this);
+    $submission->update(['data' => ['name' => 'Jo'], 'status' => FormSubmission::STATUS_PARTIAL]);
+    $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+
+    // The draft still lacks the required email, so adding a note does not complete it
+    $this->putJson($url, ['notes' => 'Called back'])->assertStatus(422)->assertJsonValidationErrors('email');
+    expect($submission->fresh()->status)->toBe(FormSubmission::STATUS_PARTIAL);
+
+    $this->putJson($url, ['email' => 'jo@example.com'])->assertSuccessful();
+    $submission->refresh();
+    expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and($submission->data)->toMatchArray(['name' => 'Jo', 'email' => 'jo@example.com']);
+});
+
+it('ignores is_partial in an update, which keeps the answers sent', function () {
+    [$form, $submission] = updateAnswersForm($this, [], ['enable_partial_submissions' => true], business: true);
+    expect($form->workspace->hasFeature('partial_submissions'))->toBeTrue();
+
+    $this->putJson(route('open.forms.submissions.update', [
+        'form' => $form,
+        'submission_id' => $submission->id,
+    ]), ['notes' => 'Second', 'is_partial' => true])->assertSuccessful();
+
+    $submission->refresh();
+    expect($submission->data)->toMatchArray(['name' => 'Jo', 'email' => 'jo@example.com', 'notes' => 'Second'])
+        ->and($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
