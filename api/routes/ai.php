@@ -1,9 +1,11 @@
 <?php
 
-use App\Mcp\Servers\OpnFormServer;
 use App\Http\Controllers\McpOAuthRegisterController;
+use App\Http\Middleware\ChallengeMcpToolAuthentication;
+use App\Mcp\Servers\OpnFormServer;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
+use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
 
 if (config('oauth.enabled', false)) {
     Route::middleware('mcp.enabled')->group(function () {
@@ -28,6 +30,7 @@ if (config('oauth.enabled', false)) {
 
 Route::middleware('mcp.enabled')->group(function () {
     Mcp::web('/mcp', OpnFormServer::class)
-        ->middleware(['auth.mcp.optional', 'throttle:mcp', 'observe.mcp']);
+        ->withoutMiddleware(AddWwwAuthenticateHeader::class)
+        ->middleware(['auth.mcp.optional', 'throttle:mcp', 'observe.mcp', ChallengeMcpToolAuthentication::class]);
 });
 Mcp::local('opnform', OpnFormServer::class);
