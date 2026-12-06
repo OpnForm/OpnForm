@@ -9,6 +9,13 @@ class ValidPhoneInputRule implements ValidationRule
 {
     public \libphonenumber\ValidationResult|int|null $reason = 0;
 
+    /**
+     * @param  array  $unavailableCountries  Country codes the field's country list leaves out
+     */
+    public function __construct(public array $unavailableCountries = [])
+    {
+    }
+
     public function passes($attribute, $value)
     {
         if (! is_string($value) || ! $value) {
@@ -16,10 +23,21 @@ class ValidPhoneInputRule implements ValidationRule
         }
         try {
             if (ctype_alpha(substr($value, 0, 2))) {  // First 2 will be country code
+                if (in_array(strtoupper(substr($value, 0, 2)), $this->unavailableCountries, true)) {
+                    $this->reason = \libphonenumber\ValidationResult::INVALID_COUNTRY_CODE;
+
+                    return false;
+                }
                 $value = substr($value, 2);
             }
             $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
             $phone = $phoneUtil->parse($value);
+            if ($this->unavailableCountries !== []
+                && in_array($phoneUtil->getRegionCodeForNumber($phone), $this->unavailableCountries, true)) {
+                $this->reason = \libphonenumber\ValidationResult::INVALID_COUNTRY_CODE;
+
+                return false;
+            }
             $this->reason = $phoneUtil->isPossibleNumberWithReason($phone);
 
             return $this->reason === \libphonenumber\ValidationResult::IS_POSSIBLE;

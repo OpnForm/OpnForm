@@ -1,4 +1,6 @@
-import { toValue } from 'vue'
+import { normalizeSliderValue, numericFieldSetting } from '../numeric-field-setting.js'
+import { shallowRef, toValue, watch } from 'vue'
+import { useFieldState } from './useFieldState.js'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
 import { createError } from '#app'
@@ -7,7 +9,27 @@ import { createError } from '#app'
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
-export function useFormInitialization(formConfig, form, pendingSubmission) {
+export function useFormInitialization(
+  formConfig,
+  form,
+  pendingSubmission,
+  preserveHistoricalSliderValues = false,
+  getFieldState = useFieldState(() => form.data(), formConfig).getState,
+) {
+  const hiddenSliderPrefills = shallowRef([])
+
+  // A respondent can make an initially fixed slider editable by changing another answer.
+  watch(() => hiddenSliderPrefills.value.filter(({ field }) => {
+    const { hidden, disabled } = getFieldState(field)
+    return !hidden && !disabled
+  }), (editablePrefills) => {
+    if (editablePrefills.length === 0) return
+
+    hiddenSliderPrefills.value = hiddenSliderPrefills.value.filter(prefill => !editablePrefills.includes(prefill))
+    for (const { field, value, normalized } of editablePrefills) {
+      if (form[field.id] === value) form[field.id] = normalized
+    }
+  })
 
   /**
      * Main method to initialize the form data.
@@ -71,7 +93,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
    * Normalize input values before rendering and convert select option IDs to names.
    * @param {Object} formData - Form data to clean and fill
    */
-  const resetAndFill = (formData) => {
+  const resetAndFill = (formData, preserveSliderValues = toValue(preserveHistoricalSliderValues)) => {
+    hiddenSliderPrefills.value = []
     if (!formData) {
       form.reset()
       return
@@ -80,6 +103,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // Clone the data to avoid mutating the original
     const cleanData = clonedeep(formData)
     const implicitDefaults = {}
+    const slidersToNormalize = []
     
     // Process select fields to convert IDs to names
     if (!formConfig.value || !formConfig.value.properties || !Array.isArray(formConfig.value.properties)) {
@@ -108,7 +132,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       const value = cleanData[field.id]
       if ((field.type === 'rating' && (value == null || value === '')) ||
           (field.type === 'slider' && (value == null || value === '' || !Number.isFinite(Number(value))))) {
-        implicitDefaults[field.id] = 0
+        // An untouched slider starts at its minimum, as the server refuses a value out of its range
+        implicitDefaults[field.id] = field.type === 'slider' ? numericFieldSetting(field.slider_min_value, 0) : 0
         delete cleanData[field.id]
         return
       }
@@ -116,6 +141,11 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       // Skip only when value is truly undefined or null
       if (cleanData[field.id] === undefined || cleanData[field.id] === null) return
       
+      // A stale prefill can disagree with the native slider after its bounds or step change.
+      if (field.type === 'slider' && !preserveSliderValues) {
+        slidersToNormalize.push(field)
+      }
+
       // Preserve fractional scale values; parseInt on mount used to truncate them.
       if (['rating', 'slider', 'scale'].includes(field.type) &&
           typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
@@ -161,6 +191,50 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // This lets a new configured prefill apply when the form is reinitialized.
     Object.entries(implicitDefaults).forEach(([fieldId, value]) => {
       form[fieldId] = value
+    })
+
+    const conditionalPrefills = slidersToNormalize.flatMap((field) => {
+      const value = numericFieldSetting(form[field.id], numericFieldSetting(field.slider_min_value, 0))
+      const normalized = normalizeSliderValue(field, value)
+      if (value !== normalized && value === numericFieldSetting(field.prefill, null)) {
+        return [{ field, value, normalized }]
+      }
+      form[field.id] = normalized
+      return []
+    })
+
+    // Resolve each pass from the same answers so slider-to-slider rules do not depend on field order.
+    // Cap the passes because a form can contain mutually dependent visibility rules.
+    for (let pass = 0; pass <= conditionalPrefills.length; pass++) {
+      const changes = conditionalPrefills.flatMap(({ field, value, normalized }) => {
+        const { hidden, disabled } = getFieldState(field)
+        const nextValue = hidden || disabled ? value : normalized
+        return form[field.id] === nextValue ? [] : [[field.id, nextValue]]
+      })
+      if (changes.length === 0) break
+
+      for (const [fieldId, value] of changes) {
+        form[fieldId] = value
+      }
+    }
+    // If a cycle has no fixed point, keep the remaining editable answers on valid steps.
+    // Once a value is normalized in this fallback it cannot be selected again.
+    while (true) {
+      const editable = conditionalPrefills.filter(({ field, value }) => {
+        if (form[field.id] !== value) return false
+        const { hidden, disabled } = getFieldState(field)
+        return !hidden && !disabled
+      })
+      if (editable.length === 0) break
+
+      for (const { field, normalized } of editable) {
+        form[field.id] = normalized
+      }
+    }
+
+    hiddenSliderPrefills.value = conditionalPrefills.filter(({ field, value }) => {
+      const { hidden, disabled } = getFieldState(field)
+      return form[field.id] === value && (hidden || disabled)
     })
   }
 
@@ -259,9 +333,9 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       .then(submissionData => {
         if (submissionData.data) {
           resetAndFill({
-            ...submissionData.data, 
+            ...submissionData.data,
             submission_id: submissionIdValue
-          })
+          }, submissionData.status !== 'partial')
           return true
         } else {
           // No data returned - throw 404 error to show 404 page instead of rendering form
