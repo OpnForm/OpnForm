@@ -228,18 +228,17 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $isNewSubmission = !$submission->exists;
 
-            // A submission keeps the IDs generated for it when it is edited or completed
+            // Keep a UUID only if the stored answer is a UUID, including when a draft is finalized.
             $existingData = $submission->exists ? ($submission->data ?? []) : [];
             foreach ($this->form->properties as $property) {
-                $generatesUuid = $property['generates_uuid'] ?? false;
-                $generatesSequence = $property['generates_auto_increment_id'] ?? false;
-                if ($property['type'] !== 'text' || !array_key_exists($property['id'], $formData)) {
+                if ($property['type'] !== 'text' || !($property['generates_uuid'] ?? false)) {
                     continue;
                 }
 
-                $existingValue = $existingData[$property['id']] ?? null;
-                if ($generatesUuid ? is_string($existingValue) && Str::isUuid($existingValue) : $generatesSequence && !empty($existingValue)) {
-                    $formData[$property['id']] = $existingValue;
+                $fieldId = $property['id'];
+                $existingUuid = $existingData[$fieldId] ?? null;
+                if (array_key_exists($fieldId, $formData) && is_string($existingUuid) && Str::isUuid($existingUuid)) {
+                    $formData[$fieldId] = $existingUuid;
                 }
             }
 
@@ -250,7 +249,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                     }
                 }
             } elseif (in_array(self::AUTO_INCREMENT_ID_PLACEHOLDER, $formData, true)) {
-                $existingData = $submission->exists ? ($submission->data ?? []) : [];
                 $isCompletedEdit = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
                 $generatedAutoIncrementId = null;
 
@@ -259,7 +257,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData)) {
+                    if (array_key_exists($fieldId, $existingData) && ($isCompletedEdit || is_numeric($existingData[$fieldId]))) {
                         $formData[$fieldId] = $existingData[$fieldId];
                         continue;
                     }
