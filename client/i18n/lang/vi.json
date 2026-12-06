@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Nhập để thêm một tùy chọn",
             "noOptionAvailable": "Không có tùy chọn nào",
             "create": "Tạo",
-            "other": "Khác"
+            "other": "Khác",
+            "optionNoLongerAvailable": "“{option}” không còn khả dụng.",
+            "noOptionsAvailableNow": "Hiện không có tùy chọn nào khả dụng."
         },
         "fileInput": {
             "cancelUpload": "Hủy tải lên",

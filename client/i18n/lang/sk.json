@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Napíšte niečo pre pridanie možnosti",
             "noOptionAvailable": "Žiadne dostupné možnosti",
             "create": "Vytvoriť",
-            "other": "Iné"
+            "other": "Iné",
+            "optionNoLongerAvailable": "Možnosť „{option}“ už nie je dostupná.",
+            "noOptionsAvailableNow": "Momentálne nie sú dostupné žiadne možnosti."
         },
         "fileInput": {
             "cancelUpload": "Zrušiť nahrávanie",

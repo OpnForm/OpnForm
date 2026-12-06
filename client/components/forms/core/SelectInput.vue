@@ -118,6 +118,10 @@
               :class="ui.option({ class: props.ui?.slots?.option })"
             >
               {{ getOptionName(option) }}
+              <span
+                v-if="option.note"
+                class="ml-2 text-sm opacity-70"
+              >{{ option.note }}</span>
             </p>
             <span
               v-if="selected"
@@ -216,7 +220,12 @@ export default {
   },
   computed: {
     finalOptions() {
-      return this.options.concat(this.additionalOptions)
+      // Answers the respondent typed stay offered while they can create options; once they cannot
+      // (Other closed or hidden by logic), only one still chosen is shown
+      const additional = this.allowCreation
+        ? this.additionalOptions
+        : this.additionalOptions.filter(option => this.isChosen(option[this.optionKey]))
+      return this.options.concat(additional)
     },
     // Exclusive options are a whole answer, so the counter leaves them out (and hides when one is chosen)
     selectedCount() {
@@ -237,11 +246,11 @@ export default {
     },
   },
   watch: {
+    // Follow every change of the answer, including those made from outside, such as an option taken
+    // away by logic, so the choices shown are always the answer's
     compVal: {
-      handler(newVal, oldVal) {
-        if (!oldVal) {
-          this.handleCompValChanged()
-        }
+      handler() {
+        this.handleCompValChanged()
       },
       immediate: false
     }
@@ -296,9 +305,10 @@ export default {
       }
     },
     handleCompValChanged() {
-      if (this.compVal) {
-        this.selectedValues = this.compVal
-      }
+      this.selectedValues = this.compVal || []
+    },
+    isChosen(value) {
+      return Array.isArray(this.compVal) ? this.compVal.includes(value) : this.compVal === value
     }
   }
 }

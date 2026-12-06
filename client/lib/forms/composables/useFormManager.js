@@ -15,6 +15,7 @@ import { useIsIframe } from '~/composables/useIsIframe'
 import { useAmplitude } from '~/composables/useAmplitude'
 import { useConfetti } from '~/composables/useConfetti'
 import { useFieldState } from './useFieldState'
+import { useOptionAnswers } from './useOptionAnswers'
 import { useSubmissionAttribution } from './useSubmissionAttribution'
 import { setServerTime, refreshCurrentTime } from '~/lib/forms/current-time.js'
 
@@ -64,6 +65,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => strategy.value)
   )
 
+  // Takes away choices of options that cannot be chosen now (see option-states.js)
+  const optionAnswers = useOptionAnswers(config, form, formDataRef, strategy, () => state.isProcessing)
+
   // Instantiate pending submission service (handles localStorage saving)
   const pendingSubmissionService = usePendingSubmission(config, formDataRef)
   
@@ -106,6 +110,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   function restorePendingSubmission() {
     if (!initialization.restorePendingSubmission()) return false
+    optionAnswers.settle(true)
     replaceStructure()
     return true
   }
@@ -152,6 +157,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
     try {
       submissionAttribution.captureIframeAttribution(options.urlParams)
+      optionAnswers.reset()
       const initializationPromise = initialization.initialize({ ...options })
 
       if (options.eagerStructure) {
@@ -160,7 +166,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         timer.start()
       }
 
-      await initializationPromise
+      const source = await initializationPromise
+      // Choices from URL parameters and default values go without a notice
+      optionAnswers.settle(source !== 'new')
       if (!options.eagerStructure) {
         timer.reset()
         timer.start()
@@ -460,6 +468,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     structure,
     fieldState,     // Expose centralized field state service
     countedAnswers: fieldState.countedAnswers, // Answers to fields logic does not hide, for mentions
+    optionStates: fieldState.optionStatesById, // Select options' states, by field id (see option-states.js)
+    optionNotices: optionAnswers.notices, // Options taken away from the respondent's answers, by field id
     computedValues: fieldState.computedValues, // Computed variables' values from the answers that count
     payment,        // Expose payment service
 

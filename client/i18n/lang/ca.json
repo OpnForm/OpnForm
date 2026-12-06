@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Escriu alguna cosa per afegir una opció",
             "noOptionAvailable": "No hi ha opcions disponibles",
             "create": "Crear",
-            "other": "Altres"
+            "other": "Altres",
+            "optionNoLongerAvailable": "«{option}» ja no està disponible.",
+            "noOptionsAvailableNow": "Ara mateix no hi ha cap opció disponible."
         },
         "fileInput": {
             "cancelUpload": "Cancel·la la càrrega",

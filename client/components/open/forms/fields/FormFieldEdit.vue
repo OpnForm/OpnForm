@@ -82,6 +82,11 @@
           :form="form"
           :field="field"
         />
+        <OptionLogicEditor
+          class="px-4 pb-4"
+          :form="form"
+          :field="field"
+        />
       </div>
       <div v-else-if="activeTab === 'validation'">
         <custom-field-validation
@@ -108,6 +113,7 @@ import BlockOptions from './components/BlockOptions.vue'
 import BlockTypeIcon from '../components/BlockTypeIcon.vue'
 import blocksTypes from '~/data/blocks_types.json'
 import FormBlockLogicEditor from '../components/form-logic-components/FormBlockLogicEditor.vue'
+import OptionLogicEditor from '../components/form-logic-components/OptionLogicEditor.vue'
 import CustomFieldValidation from '../components/CustomFieldValidation.vue'
 
 const workingFormStore = useWorkingFormStore()

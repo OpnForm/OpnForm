@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "输入一些东西以添加选项",
             "noOptionAvailable": "没有选项可用",
             "create": "创建",
-            "other": "其他"
+            "other": "其他",
+            "optionNoLongerAvailable": "“{option}”已不可选。",
+            "noOptionsAvailableNow": "目前没有可选的选项。"
         },
         "fileInput": {
             "cancelUpload": "取消上传",

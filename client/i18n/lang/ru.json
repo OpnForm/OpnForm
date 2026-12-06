@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Введите что-нибудь, чтобы добавить вариант",
             "noOptionAvailable": "Нет доступных вариантов",
             "create": "Создать",
-            "other": "Другое"
+            "other": "Другое",
+            "optionNoLongerAvailable": "Вариант «{option}» больше недоступен.",
+            "noOptionsAvailableNow": "Сейчас нет доступных вариантов."
         },
         "fileInput": {
             "cancelUpload": "Отменить загрузку",

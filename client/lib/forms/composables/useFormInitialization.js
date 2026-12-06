@@ -22,6 +22,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
      * @param {URLSearchParams} [options.urlParams] - URL parameters
      * @param {Object} [options.defaultData] - Default data to apply
      * @param {Array} [options.fields] - Form fields for special handling
+     * @returns {Promise<String>} Where the answers came from: 'submission', 'draft' (the respondent's
+     *   own, from localStorage) or 'new' (URL parameters and default values)
      */
   const initialize = async (options = {}) => {
     const config = toValue(formConfig)
@@ -35,7 +37,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     if (options.submissionId) {
       try {
         const loaded = await tryLoadFromSubmissionId(options.submissionId)
-        if (loaded) return // Exit if loaded successfully
+        if (loaded) return 'submission' // Exit if loaded successfully
       } catch (error) {
         // If 404 error, re-throw to show 404 page
         if (error?.statusCode === 404) {
@@ -47,7 +49,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     
     // 3. Try loading from pendingSubmission
     if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission()) {
-      return // Exit if loaded successfully
+      return 'draft' // Exit if loaded successfully
     }
     
     // 4. Apply URL parameters
@@ -65,6 +67,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     
     // 7. Normalize field values before resolving visibility or rendering inputs.
     resetAndFill(form.data())
+    return 'new'
   }
   
   /**

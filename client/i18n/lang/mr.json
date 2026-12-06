@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "पर्याय जोडण्यासाठी काहीतरी टाइप करा",
             "noOptionAvailable": "कोणताही पर्याय उपलब्ध नाही",
             "create": "तयार करा",
-            "other": "इतर"
+            "other": "इतर",
+            "optionNoLongerAvailable": "“{option}” आता उपलब्ध नाही.",
+            "noOptionsAvailableNow": "सध्या कोणताही पर्याय उपलब्ध नाही."
         },
         "fileInput": {
             "cancelUpload": "अपलोड रद्द करा",

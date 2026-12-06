@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "कुछ लिखें जो विकल्प जोड़ने के लिए",
             "noOptionAvailable": "कोई विकल्प उपलब्ध नहीं है",
             "create": "बनाएं",
-            "other": "अन्य"
+            "other": "अन्य",
+            "optionNoLongerAvailable": "“{option}” अब उपलब्ध नहीं है।",
+            "noOptionsAvailableNow": "इस समय कोई विकल्प उपलब्ध नहीं है।"
         },
         "fileInput": {
             "cancelUpload": "अपलोड रद्द करें",

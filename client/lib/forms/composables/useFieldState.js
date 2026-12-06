@@ -2,6 +2,7 @@ import { computed, toValue } from 'vue'
 import FormLogicPropertyResolver from '~/lib/forms/FormLogicPropertyResolver.js'
 import { fieldsHiddenByLogic } from '~/lib/forms/hidden-by-logic.js'
 import { evaluateComputedVariables } from '~/composables/components/useParseMention.js'
+import { fieldOptionStates, hasOptionStates } from '~/lib/forms/option-states.js'
 
 /**
  * Centralized field state resolver for a form instance.
@@ -84,6 +85,22 @@ export function useFieldState(formDataRef, formRef, strategyRef) {
     return map
   })
 
+  // The states of the options of each select field that has option rules, by field id, decided from
+  // the answers that count (see option-states.js)
+  const optionStatesById = computed(() => {
+    const properties = toValue(formRef)?.properties || []
+    const map = new Map()
+    for (const field of properties) {
+      if (!field?.id || !hasOptionStates(field)) continue
+      try {
+        map.set(field.id, fieldOptionStates(field, answers.value.data, properties))
+      } catch {
+        // A malformed rule leaves the options as they are
+      }
+    }
+    return map
+  })
+
   /**
    * Get the unified state for a given field; prefers precomputed map entry.
    */
@@ -97,6 +114,8 @@ export function useFieldState(formDataRef, formRef, strategyRef) {
   return {
     getState,
     statesById,
+    // The states of select fields' options and of their Other, by field id (see option-states.js)
+    optionStatesById,
     // The answers that count: those to fields logic does not hide
     countedAnswers: computed(() => answers.value.counted),
     // The computed variables' values from the answers that count

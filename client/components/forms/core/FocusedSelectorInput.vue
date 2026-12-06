@@ -61,6 +61,10 @@
           <!-- Option text -->
           <span v-if="optionDisplayMode !== 'image_only'" :class="textClasses()">
             {{ getOptionName(option) }}
+            <span
+              v-if="option.note"
+              class="ml-2 text-sm opacity-70"
+            >{{ option.note }}</span>
           </span>
 
           <!-- Checkmark for selected state -->

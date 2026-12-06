@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Írj be valamit egy opció hozzáadásához",
             "noOptionAvailable": "Nincs elérhető opció",
             "create": "Létrehozás",
-            "other": "Egyéb"
+            "other": "Egyéb",
+            "optionNoLongerAvailable": "„{option}” már nem érhető el.",
+            "noOptionsAvailableNow": "Jelenleg nincs elérhető lehetőség."
         },
         "fileInput": {
             "cancelUpload": "Feltöltés megszakítása",

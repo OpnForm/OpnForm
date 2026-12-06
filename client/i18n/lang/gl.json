@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Escribe algo para engadir unha opción",
             "noOptionAvailable": "Non hai opcións dispoñibles",
             "create": "Crear",
-            "other": "Outro"
+            "other": "Outro",
+            "optionNoLongerAvailable": "«{option}» xa non está dispoñible.",
+            "noOptionsAvailableNow": "Neste momento non hai opcións dispoñibles."
         },
         "fileInput": {
             "cancelUpload": "Cancelar a subida",

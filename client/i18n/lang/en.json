@@ -34,7 +34,9 @@
             "typeSomethingToAddAnOption": "Type something to add an option",
             "noOptionAvailable": "No option available",
             "create": "Create",
-            "other": "Other"
+            "other": "Other",
+            "optionNoLongerAvailable": "“{option}” is no longer available.",
+            "noOptionsAvailableNow": "No options are currently available."
         },
         "dateInput": {
             "select": "Select date",

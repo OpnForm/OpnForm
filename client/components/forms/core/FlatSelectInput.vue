@@ -104,6 +104,10 @@
                   class="flex-grow"
                 >
                   {{ option[displayKey] }}
+                  <span
+                    v-if="option.note"
+                    class="ml-2 text-sm opacity-70"
+                  >{{ option.note }}</span>
                 </p>
               </div>
             </slot>
@@ -142,6 +146,10 @@
         />
         <div class="flex items-center gap-2 w-full min-w-0">
           <span class="shrink-0">{{ $t('forms.select.other') }}</span>
+          <span
+            v-if="otherNote"
+            class="shrink-0 text-sm opacity-70"
+          >{{ otherNote }}</span>
           <input
             ref="otherInput"
             type="text"
@@ -215,7 +223,12 @@ export default {
     optionDisplayMode: { type: String, default: 'text_only' },
     optionImageSize: { type: String, default: 'md' },
     // Adds an "Other" choice with a text box: the respondent's text is the answer
-    allowCreation: { type: Boolean, default: false }
+    allowCreation: { type: Boolean, default: false },
+    // Other greyed out, as a closed option is, and a note shown next to it
+    otherDisabled: { type: Boolean, default: false },
+    otherNote: { type: String, default: '' },
+    // Every option's value, those not shown included: an answer among them is not the respondent's own
+    knownValues: { type: Array, default: null }
   },
   setup(props, context) {
     const formInput = useFormInput(props, context, {
@@ -269,7 +282,7 @@ export default {
       return (this.options || []).map(option => option[this.optionKey])
     },
     isOtherDisabled() {
-      return !this.otherChosen && this.maxSelectionReached
+      return this.otherDisabled || (!this.otherChosen && this.maxSelectionReached)
     },
     // The option to reach with Tab: the first selected one, else "Other" when chosen, else the first
     focusIndex() {
@@ -327,7 +340,7 @@ export default {
     ownAnswers(value) {
       if (!this.allowCreation || value === null || value === undefined || value === '') return []
       const values = this.multiple ? (Array.isArray(value) ? value : []) : [value]
-      return values.filter(item => !this.optionValues.includes(item))
+      return values.filter(item => !this.optionValues.includes(item) && !(this.knownValues || []).includes(item))
     },
     onSelectOther() {
       if (this.disabled || this.isOtherDisabled) return
@@ -416,6 +429,8 @@ export default {
       return this.compVal === value
     },
     isOptionDisabled(value) {
+      // A closed option, greyed out
+      if (this.options.find(option => option[this.optionKey] === value)?.disabled) return true
       if (!this.multiple || !this.maxSelection) return false
       // Allow deselection of already selected options
       const isSelected = this.isSelected(value)

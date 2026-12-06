@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Bir seçenek eklemek için bir şeyl`er yazın",
             "noOptionAvailable": "Seçenek mevcut değil",
             "create": "Oluştur",
-            "other": "Diğer"
+            "other": "Diğer",
+            "optionNoLongerAvailable": "“{option}” artık mevcut değil.",
+            "noOptionsAvailableNow": "Şu anda kullanılabilir seçenek yok."
         },
         "fileInput": {
             "cancelUpload": "Yüklemeyi iptal et",

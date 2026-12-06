@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "اكتب شيءً لإضافة خيار جديد",
             "noOptionAvailable": "لا يوجد خيارات متاحة",
             "create": "إضافة",
-            "other": "أخرى"
+            "other": "أخرى",
+            "optionNoLongerAvailable": "الخيار «{option}» لم يعد متاحًا.",
+            "noOptionsAvailableNow": "لا توجد خيارات متاحة حاليًا."
         },
         "fileInput": {
             "cancelUpload": "إلغاء الرفع",

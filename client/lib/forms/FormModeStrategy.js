@@ -37,6 +37,9 @@ export function createFormModeStrategy(mode) {
       showFontLink: false,
       showBranding: true,
       disableFields: false,
+      // When true, every option is shown and can be chosen, marked (Hidden) or (Closed) when it is,
+      // and no answer is taken away for it: for staff, who are not held to option rules
+      showAllOptions: false,
       // When true, UI should force classic presentation regardless of form config
       forceClassicPresentation: false
     },
@@ -88,6 +91,7 @@ export function createFormModeStrategy(mode) {
       
       strategy.display.showHiddenFields = true
       strategy.display.enableDisabledFields = true
+      strategy.display.showAllOptions = true
       strategy.display.showBranding = false
       strategy.display.forceClassicPresentation = true
       
@@ -98,6 +102,7 @@ export function createFormModeStrategy(mode) {
       // Editing submission - same validation as LIVE mode, but show hidden fields
       // This ensures edit mode behaves like live mode for validation
       strategy.display.showHiddenFields = true
+      strategy.display.showAllOptions = true
       strategy.display.forceClassicPresentation = true
       strategy.display.showBranding = false
       strategy.submission.enablePartialSubmissions = false
@@ -134,6 +139,7 @@ export function createFormModeStrategy(mode) {
       strategy.validation.validateOnSubmit = false
       strategy.validation.performActualSubmission = false
       strategy.display.disableFields = true
+      strategy.display.showAllOptions = true
       strategy.display.forceClassicPresentation = true
       strategy.display.showBranding = false
       strategy.submission.enablePartialSubmissions = false

@@ -365,13 +365,65 @@ class FormDataNormalizer
                     ->all();
             }
 
-            if ($validator->validate($property, $index, $context) !== []) {
+            if ($validator->validateFieldLogic($property, $context) !== []) {
                 unset($property['logic']);
             }
         }
         unset($property);
 
+        foreach ($properties as &$property) {
+            if (is_array($property)) {
+                $property = $this->normalizeRecoverableOptionLogic($property, $references, $context, $validator);
+            }
+        }
+        unset($property);
+
         return $properties;
+    }
+
+    /**
+     * Option rules (see FormOptionStates) are recovered like field logic: references are repaired, and
+     * a rule that is still broken, such as one on a field since deleted, is dropped. The option then
+     * stays in its default state.
+     *
+     * @param  array<string, array{type: string}>  $references
+     */
+    private function normalizeRecoverableOptionLogic(array $property, array $references, array $context, LogicPropertyValidator $validator): array
+    {
+        $type = $property['type'] ?? null;
+        if (! in_array($type, ['select', 'multi_select'], true)) {
+            return $property;
+        }
+
+        $recover = function (array $option, string $path) use ($property, $references, $context, $validator): array {
+            if (! array_key_exists('logic', $option)) {
+                return $option;
+            }
+            if (is_array($option['logic']) && array_key_exists('conditions', $option['logic'])) {
+                // An option rule may look at its own field, so its references are all repaired
+                $this->repairConditionReferences($option['logic']['conditions'], null, $references);
+            }
+            $empty = $option['logic'] === null || $option['logic'] === []
+                || (is_array($option['logic']) && ($option['logic']['conditions'] ?? null) === null && ($option['logic']['actions'] ?? []) === []);
+            if ($empty || $validator->optionRuleErrors($option, $path, $property, $context) !== []) {
+                unset($option['logic']);
+            }
+
+            return $option;
+        };
+
+        if (is_array($property[$type]['options'] ?? null)) {
+            foreach ($property[$type]['options'] as $optionIndex => $option) {
+                if (is_array($option)) {
+                    $property[$type]['options'][$optionIndex] = $recover($option, "{$type}.options.{$optionIndex}");
+                }
+            }
+        }
+        if (is_array($property['other_option'] ?? null)) {
+            $property['other_option'] = $recover($property['other_option'], 'other_option');
+        }
+
+        return $property;
     }
 
     /** @param array<string, array{type: string}> $references */

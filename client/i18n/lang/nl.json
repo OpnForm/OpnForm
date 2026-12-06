@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Typ iets om een optie toe te voegen",
             "noOptionAvailable": "Geen optie beschikbaar",
             "create": "Aanmaken",
-            "other": "Anders"
+            "other": "Anders",
+            "optionNoLongerAvailable": "‘{option}’ is niet meer beschikbaar.",
+            "noOptionsAvailableNow": "Er zijn momenteel geen opties beschikbaar."
         },
         "fileInput": {
             "cancelUpload": "Upload annuleren",

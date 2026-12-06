@@ -3,6 +3,7 @@
 namespace App\Rules\PropertyValidators;
 
 use App\Service\Forms\FormLogicConditionChecker;
+use App\Service\Forms\FormOptionStates;
 use App\Service\Forms\FormRegex;
 
 /**
@@ -39,6 +40,14 @@ class LogicPropertyValidator implements PropertyValidatorInterface
     }
 
     public function validate(array $property, int $index, array $context): array
+    {
+        return array_merge(
+            $this->validateFieldLogic($property, $context),
+            $this->validateOptionLogic($property, $context),
+        );
+    }
+
+    public function validateFieldLogic(array $property, array $context): array
     {
         if (! array_key_exists('logic', $property) || $property['logic'] === null || $property['logic'] === []) {
             return [];
@@ -80,8 +89,95 @@ class LogicPropertyValidator implements PropertyValidatorInterface
     }
 
     /**
+     * The settings of each option of a select or multi-select, and of its "Other": a default state, a
+     * note shown while closed, and one logic rule, whose conditions may look at the field's own answer.
+     * See FormOptionStates.
+     *
+     * @return array<string, string>
+     */
+    private function validateOptionLogic(array $property, array $context): array
+    {
+        $type = $property['type'] ?? null;
+        if (! in_array($type, ['select', 'multi_select'], true)) {
+            return [];
+        }
+
+        $errors = [];
+        $targets = [];
+        foreach (is_array($property[$type]['options'] ?? null) ? $property[$type]['options'] : [] as $optionIndex => $option) {
+            if (is_array($option)) {
+                $targets["{$type}.options.{$optionIndex}"] = $option;
+            }
+        }
+        // Other's settings count only while the field has Other, as the editor shows them only then
+        if (FormOptionStates::allowsOther($property) && ($property['other_option'] ?? null) !== null) {
+            if (is_array($property['other_option'])) {
+                $targets['other_option'] = $property['other_option'];
+            } else {
+                $errors['other_option'] = 'The Other choice settings must be an object.';
+            }
+        }
+
+        foreach ($targets as $path => $option) {
+            $state = $option['default_state'] ?? null;
+            if ($state !== null && ! in_array($state, [FormOptionStates::AVAILABLE, FormOptionStates::CLOSED, FormOptionStates::HIDDEN], true)) {
+                $errors[$path.'.default_state'] = 'The default state must be available, closed or hidden.';
+            }
+            $note = $option['closed_note'] ?? null;
+            if ($note !== null && (! is_string($note) || mb_strlen($note) > 255)) {
+                $errors[$path.'.closed_note'] = 'The closed note must be text of at most 255 characters.';
+            }
+
+            $errors += $this->optionRuleErrors($option, $path, $property, $context);
+        }
+
+        return $errors;
+    }
+
+    /**
+     * The problems with an option's logic rule (an option, or a field's other_option), each message
+     * saying which option it is about.
+     *
+     * @return array<string, string>
+     */
+    public function optionRuleErrors(array $option, string $path, array $property, array $context): array
+    {
+        $logic = $option['logic'] ?? null;
+        if ($logic === null || $logic === []) {
+            return [];
+        }
+        $label = $path === 'other_option'
+            ? 'Other'
+            : 'Option "'.(is_scalar($option['name'] ?? null) ? $option['name'] : '').'"';
+        if (! is_array($logic)) {
+            return [$path.'.logic' => $label.': the option rule must be an object.'];
+        }
+        $conditions = $logic['conditions'] ?? null;
+        $actions = $logic['actions'] ?? [];
+        if ($conditions === null && $actions === []) {
+            return [];
+        }
+
+        $errors = [];
+        if ($conditions === null) {
+            $errors[$path.'.logic.conditions'] = 'Add at least one condition or remove this option rule.';
+        } else {
+            $conditionCount = 0;
+            $this->validateCondition($conditions, $path.'.logic.conditions', 1, $conditionCount, $property, $this->buildReferenceMap($context), $errors, true);
+        }
+
+        $allowed = FormOptionStates::ACTIONS[FormOptionStates::defaultState($option)];
+        if (! is_array($actions) || count($actions) !== 1 || ! in_array($actions[array_key_first($actions)], $allowed, true)) {
+            $errors[$path.'.logic.actions'] = 'Choose one action for this option rule: '.implode(' or ', $allowed).'.';
+        }
+
+        return array_map(fn ($message) => $label.': '.$message, $errors);
+    }
+
+    /**
      * @param  array<string, array{type: string, name: string, kind: string}>  $references
      * @param  array<string, string>  $errors
+     * @param  bool  $allowSelfReference  Whether the condition may look at the target field's own answer
      */
     private function validateCondition(
         mixed $condition,
@@ -91,6 +187,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
         array $targetProperty,
         array $references,
         array &$errors,
+        bool $allowSelfReference = false,
     ): void {
         if (! is_array($condition)) {
             $errors[$path] = 'The condition must be an object.';
@@ -134,6 +231,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
                     $targetProperty,
                     $references,
                     $errors,
+                    $allowSelfReference,
                 );
             }
 
@@ -146,7 +244,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
             return;
         }
 
-        $this->validateLeafCondition($condition, $path, $targetProperty, $references, $errors);
+        $this->validateLeafCondition($condition, $path, $targetProperty, $references, $errors, $allowSelfReference);
     }
 
     /**
@@ -159,6 +257,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
         array $targetProperty,
         array $references,
         array &$errors,
+        bool $allowSelfReference = false,
     ): void {
         $value = $condition['value'] ?? null;
         if (! is_array($value)) {
@@ -177,7 +276,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
         $referenceId = $propertyMeta['id'] ?? null;
         if (! is_string($referenceId) || $referenceId === '') {
             $errors[$path.'.value.property_meta.id'] = 'The referenced field or computed variable ID is required.';
-        } elseif ($references !== [] && ($targetProperty['id'] ?? null) === $referenceId) {
+        } elseif ($references !== [] && ! $allowSelfReference && ($targetProperty['id'] ?? null) === $referenceId) {
             $errors[$path.'.value.property_meta.id'] = 'A field logic rule cannot reference the same field.';
         } elseif ($references !== [] && ! isset($references[$referenceId])) {
             $errors[$path.'.value.property_meta.id'] = "The referenced field or computed variable [{$referenceId}] no longer exists.";

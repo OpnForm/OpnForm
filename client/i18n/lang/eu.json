@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Idatzi zerbait aukera bat gehitzeko",
             "noOptionAvailable": "Ez dago aukerarik eskuragarri",
             "create": "Sortu",
-            "other": "Beste bat"
+            "other": "Beste bat",
+            "optionNoLongerAvailable": "«{option}» ez dago eskuragarri jada.",
+            "noOptionsAvailableNow": "Une honetan ez dago aukerarik eskuragarri."
         },
         "fileInput": {
             "cancelUpload": "Utzi igoera bertan behera",

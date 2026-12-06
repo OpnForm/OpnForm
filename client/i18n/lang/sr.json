@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Ukucaj nešto da dodaš opciju",
             "noOptionAvailable": "Nema dostupnih opcija",
             "create": "Kreiraj",
-            "other": "Ostalo"
+            "other": "Ostalo",
+            "optionNoLongerAvailable": "Opcija „{option}“ više nije dostupna.",
+            "noOptionsAvailableNow": "Trenutno nema dostupnih opcija."
         },
         "fileInput": {
             "cancelUpload": "Otkaži otpremanje",

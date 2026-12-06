@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "একটি অপশন যোগ করতে কিছু টাইপ করুন",
             "noOptionAvailable": "কোন অপশন উপলব্ধ নেই",
             "create": "তৈরি করুন",
-            "other": "অন্যান্য"
+            "other": "অন্যান্য",
+            "optionNoLongerAvailable": "“{option}” আর উপলব্ধ নেই।",
+            "noOptionsAvailableNow": "এই মুহূর্তে কোনো অপশন উপলব্ধ নেই।"
         },
         "fileInput": {
             "cancelUpload": "আপলোড বাতিল করুন",

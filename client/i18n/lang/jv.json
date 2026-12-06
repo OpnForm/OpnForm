@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Ketik samubarang kanggo nambah pilihan",
             "noOptionAvailable": "Ora ana pilihan sing cumawis",
             "create": "Gawe",
-            "other": "Liyane"
+            "other": "Liyane",
+            "optionNoLongerAvailable": "“{option}” wis ora cumawis.",
+            "noOptionsAvailableNow": "Saiki ora ana pilihan sing cumawis."
         },
         "fileInput": {
             "cancelUpload": "Batalake unggahan",

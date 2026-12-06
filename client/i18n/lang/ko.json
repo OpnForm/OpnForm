@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "옵션을 추가하려면 입력하세요",
             "noOptionAvailable": "사용 가능한 옵션 없음",
             "create": "만들기",
-            "other": "기타"
+            "other": "기타",
+            "optionNoLongerAvailable": "“{option}”은(는) 더 이상 선택할 수 없습니다.",
+            "noOptionsAvailableNow": "현재 선택할 수 있는 옵션이 없습니다."
         },
         "fileInput": {
             "cancelUpload": "업로드 취소",

@@ -10,6 +10,19 @@
         <USkeleton class="w-full h-16 my-1.5" />
       </template>
     </Suspense>
+    <div
+      v-if="optionMessages.length"
+      role="status"
+      data-testid="option-notice"
+      class="-mt-1 mb-3 rounded-md bg-neutral-100 px-3 py-2 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+    >
+      <p
+        v-for="message in optionMessages"
+        :key="message"
+      >
+        {{ message }}
+      </p>
+    </div>
     <template #fallback>
       <USkeleton class="w-full h-16 my-1.5" />
     </template>
@@ -137,6 +150,7 @@ import { useComponentRegistry } from '~/composables/components/useComponentRegis
 import TextBlock from '~/components/forms/core/TextBlock.vue'
 import { shuffleArray } from '~/lib/utils.js'
 import { getFieldOptions } from '~/lib/forms/field-options.js'
+import { OPTION_AVAILABLE, OPTION_CLOSED, OPTION_HIDDEN } from '~/lib/forms/option-states.js'
 import { loadMentionParser } from '~/lib/forms/mention-parser-loader.js'
 
 const props = defineProps({
@@ -145,6 +159,7 @@ const props = defineProps({
 })
 
 const nuxtApp = useNuxtApp()
+const { t } = useI18n()
 const form = computed(() => props.formManager?.config?.value || {})
 const dataForm = computed(() => props.formManager?.form || {})
 const darkMode = computed(() => props.formManager?.darkMode?.value || false)
@@ -281,6 +296,50 @@ const selectOptions = computed(() => {
   return field.shuffle_options && options.length > 1 ? shuffleArray(options) : options
 })
 
+// The options' states, when the field has option rules (see option-states.js). Respondents see only
+// available and closed options, closed ones greyed out with their note; staff see every option, marked
+const showAllOptions = computed(() => strategy.value?.display?.showAllOptions === true)
+const optionStates = computed(() => props.formManager?.optionStates?.value?.get(props.block?.id) ?? null)
+const rawOptions = computed(() => {
+  const field = props.block
+  return field?.[field?.type]?.options ?? field?.options ?? []
+})
+const stateMark = state => (state === OPTION_HIDDEN ? ' (Hidden)' : (state === OPTION_CLOSED ? ' (Closed)' : ''))
+const displayedOptions = computed(() => {
+  const options = selectOptions.value ?? []
+  const states = optionStates.value?.options
+  if (!states) return options
+  if (showAllOptions.value) {
+    return options.map(option => (states[option.value] && states[option.value] !== OPTION_AVAILABLE
+      ? { ...option, name: option.name + stateMark(states[option.value]) }
+      : option))
+  }
+  const notes = new Map(rawOptions.value.map(option => [option.name, option.closed_note]))
+  return options
+    .filter(option => states[option.value] !== OPTION_HIDDEN)
+    .map(option => (states[option.value] === OPTION_CLOSED
+      ? { ...option, disabled: true, note: notes.get(option.value) || '' }
+      : option))
+})
+const otherState = computed(() => optionStates.value?.other ?? OPTION_AVAILABLE)
+
+// Under the field: the options taken away from the respondent's answers, and for a required field
+// whose options are all unavailable, that there are none to choose
+const optionMessages = computed(() => {
+  const field = props.block
+  if (!field || !['select', 'multi_select'].includes(field.type) || showAllOptions.value) return []
+  const messages = (props.formManager?.optionNotices?.value?.[field.id] ?? [])
+    .map(option => t('forms.select.optionNoLongerAvailable', { option }))
+  const states = optionStates.value
+  const required = !!fieldState.value?.getState(field)?.required
+  if (states && required
+    && Object.values(states.options).every(state => state !== OPTION_AVAILABLE)
+    && states.other !== OPTION_AVAILABLE) {
+    messages.push(t('forms.select.noOptionsAvailableNow'))
+  }
+  return messages
+})
+
 // Process mentions helper
 // Set asText=true to strip HTML (for plain text attributes like placeholder)
 const processMention = (content, { asText = false } = {}) => {
@@ -349,9 +408,21 @@ const boundProps = computed(() => {
   }
 
   if (['select', 'multi_select'].includes(field.type)) {
-    inputProperties.options = selectOptions.value ?? []
+    inputProperties.options = displayedOptions.value
     inputProperties.multiple = (field.type === 'multi_select')
+    // Other follows its own state: hidden, it is not offered; closed, it is greyed out (with the
+    // dropdown, which has no Other to show, new options cannot be created)
+    const other = showAllOptions.value ? OPTION_AVAILABLE : otherState.value
     inputProperties.allowCreation = field.allow_creation === true
+      && (usesFlatSelector.value ? other !== OPTION_HIDDEN : other === OPTION_AVAILABLE)
+    if (usesFlatSelector.value && field.allow_creation === true) {
+      inputProperties.otherDisabled = other === OPTION_CLOSED
+      inputProperties.otherNote = showAllOptions.value
+        ? stateMark(otherState.value).trim()
+        : (other === OPTION_CLOSED ? (field.other_option?.closed_note || '') : '')
+      // The respondent's own answer is one that is no option at all, hidden ones included
+      inputProperties.knownValues = rawOptions.value.map(option => option.name)
+    }
     if (!usesFlatSelector.value && !usesFocusedSelector.value) inputProperties.searchable = inputProperties.options.length > 4
     inputProperties.clearable = !unified.required
     // Image display options

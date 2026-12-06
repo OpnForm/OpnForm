@@ -12,6 +12,7 @@ use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\FormOptionStates;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -124,6 +125,22 @@ class AnswerFormRequest extends FormRequest
 
             // Clean id to escape "."
             $propertyId = $property['id'];
+
+            // An option that is closed or hidden now, or Other while it is, cannot be chosen. Staff
+            // editing a submission are not held to it, nor is a partial submission, which keeps what the
+            // respondent has so far. Keep in sync with client/lib/forms/option-states.js
+            if (
+                FormOptionStates::hasOptionStates($property)
+                && !$this->boolean('is_partial')
+                && !$this->routeIs('open.forms.submissions.update')
+            ) {
+                $states = FormOptionStates::fieldOptionStates($property, $data, $this->form);
+                if (FormOptionStates::unavailableAnswers($property, $data[$propertyId] ?? null, $states) !== []) {
+                    $rules[] = function ($attribute, $value, $fail) {
+                        $fail('This option is no longer available.');
+                    };
+                }
+            }
             if (in_array($property['type'], ['multi_select'])) {
                 $rules[] = 'array';
 

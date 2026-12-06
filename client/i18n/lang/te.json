@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "ఒక ఎంపికను జోడించడానికి ఏదైనా టైప్ చేయండి",
             "noOptionAvailable": "ఎంపిక అందుబాటులో లేదు",
             "create": "సృష్టించండి",
-            "other": "ఇతర"
+            "other": "ఇతర",
+            "optionNoLongerAvailable": "“{option}” ఇకపై అందుబాటులో లేదు.",
+            "noOptionsAvailableNow": "ప్రస్తుతం ఎంపికలు ఏవీ అందుబాటులో లేవు."
         },
         "fileInput": {
             "cancelUpload": "అప్‌లోడ్‌ను రద్దు చేయండి",

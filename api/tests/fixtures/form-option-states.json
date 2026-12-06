@@ -1,0 +1,891 @@
+[
+  {
+    "name": "an option another answer hides",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "XL",
+              "name": "XL",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "program",
+                      "value": {
+                        "operator": "equals",
+                        "property_meta": {
+                          "id": "program",
+                          "type": "select"
+                        },
+                        "value": "Summer"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "hide-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "program": "Summer",
+      "size": "XL"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "XL": "hidden"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": [
+        "XL"
+      ]
+    }
+  },
+  {
+    "name": "an option whose rule is not met keeps its default state",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "XL",
+              "name": "XL",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "program",
+                      "value": {
+                        "operator": "equals",
+                        "property_meta": {
+                          "id": "program",
+                          "type": "select"
+                        },
+                        "value": "Summer"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "program": "Full season",
+      "size": "XL"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "XL": "available"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": []
+    }
+  },
+  {
+    "name": "an option its own field's answer closes",
+    "properties": [
+      {
+        "id": "days",
+        "name": "days",
+        "type": "multi_select",
+        "hidden": false,
+        "multi_select": {
+          "options": [
+            {
+              "id": "Monday",
+              "name": "Monday"
+            },
+            {
+              "id": "Tuesday",
+              "name": "Tuesday"
+            },
+            {
+              "id": "Both",
+              "name": "Both",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "days",
+                      "value": {
+                        "operator": "contains",
+                        "property_meta": {
+                          "id": "days",
+                          "type": "multi_select"
+                        },
+                        "value": "Monday"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "days": [
+        "Monday",
+        "Both"
+      ]
+    },
+    "states": {
+      "days": {
+        "options": {
+          "Monday": "available",
+          "Tuesday": "available",
+          "Both": "closed"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "days": [
+        "Both"
+      ]
+    }
+  },
+  {
+    "name": "a hidden option no rule shows is no longer used",
+    "properties": [
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "XXS",
+              "name": "XXS",
+              "default_state": "hidden"
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "size": "XXS"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "XXS": "hidden"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": [
+        "XXS"
+      ]
+    }
+  },
+  {
+    "name": "a hidden option a rule shows",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "Kids",
+              "name": "Kids",
+              "default_state": "hidden",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "program",
+                      "value": {
+                        "operator": "equals",
+                        "property_meta": {
+                          "id": "program",
+                          "type": "select"
+                        },
+                        "value": "Summer"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "show-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "program": "Summer",
+      "size": "Kids"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "Kids": "available"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": []
+    }
+  },
+  {
+    "name": "a closed option a rule has not opened",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "Kids",
+              "name": "Kids",
+              "default_state": "closed",
+              "closed_note": "Full",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "program",
+                      "value": {
+                        "operator": "equals",
+                        "property_meta": {
+                          "id": "program",
+                          "type": "select"
+                        },
+                        "value": "Summer"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "open-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "program": "Full season",
+      "size": "Kids"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "Kids": "closed"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": [
+        "Kids"
+      ]
+    }
+  },
+  {
+    "name": "an action that does not suit the default state is ignored",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "size",
+        "name": "size",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "S",
+              "name": "S"
+            },
+            {
+              "id": "Kids",
+              "name": "Kids",
+              "default_state": "hidden",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "program",
+                      "value": {
+                        "operator": "equals",
+                        "property_meta": {
+                          "id": "program",
+                          "type": "select"
+                        },
+                        "value": "Summer"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "program": "Summer",
+      "size": "S"
+    },
+    "states": {
+      "size": {
+        "options": {
+          "S": "available",
+          "Kids": "hidden"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "size": []
+    }
+  },
+  {
+    "name": "a closed Other rejects the respondent's own answer, not the options",
+    "properties": [
+      {
+        "id": "program",
+        "name": "program",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Full season",
+              "name": "Full season"
+            },
+            {
+              "id": "Summer",
+              "name": "Summer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "role",
+        "name": "role",
+        "type": "multi_select",
+        "hidden": false,
+        "multi_select": {
+          "options": [
+            {
+              "id": "Paddler",
+              "name": "Paddler"
+            },
+            {
+              "id": "Coach",
+              "name": "Coach"
+            }
+          ]
+        },
+        "allow_creation": true,
+        "other_option": {
+          "logic": {
+            "conditions": {
+              "operatorIdentifier": "and",
+              "children": [
+                {
+                  "identifier": "program",
+                  "value": {
+                    "operator": "equals",
+                    "property_meta": {
+                      "id": "program",
+                      "type": "select"
+                    },
+                    "value": "Summer"
+                  }
+                }
+              ]
+            },
+            "actions": [
+              "close-option"
+            ]
+          }
+        }
+      }
+    ],
+    "values": {
+      "program": "Summer",
+      "role": [
+        "Paddler",
+        "Team manager"
+      ]
+    },
+    "states": {
+      "role": {
+        "options": {
+          "Paddler": "available",
+          "Coach": "available"
+        },
+        "other": "closed"
+      }
+    },
+    "unavailable": {
+      "role": [
+        "Team manager"
+      ]
+    }
+  },
+  {
+    "name": "a hidden option's name is not taken for the respondent's own answer",
+    "properties": [
+      {
+        "id": "role",
+        "name": "role",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Paddler",
+              "name": "Paddler"
+            },
+            {
+              "id": "Steerer",
+              "name": "Steerer",
+              "default_state": "hidden"
+            }
+          ]
+        },
+        "allow_creation": true,
+        "other_option": {
+          "default_state": "closed"
+        }
+      }
+    ],
+    "values": {
+      "role": "Steerer"
+    },
+    "states": {
+      "role": {
+        "options": {
+          "Paddler": "available",
+          "Steerer": "hidden"
+        },
+        "other": "closed"
+      }
+    },
+    "unavailable": {
+      "role": [
+        "Steerer"
+      ]
+    }
+  },
+  {
+    "name": "a field without Other has no Other state",
+    "properties": [
+      {
+        "id": "role",
+        "name": "role",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Paddler",
+              "name": "Paddler"
+            }
+          ]
+        },
+        "other_option": {
+          "default_state": "hidden"
+        }
+      },
+      {
+        "id": "level",
+        "name": "level",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "New",
+              "name": "New",
+              "default_state": "closed"
+            }
+          ]
+        }
+      }
+    ],
+    "values": {
+      "role": "Paddler",
+      "level": "Something else"
+    },
+    "states": {
+      "level": {
+        "options": {
+          "New": "closed"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "level": []
+    }
+  },
+  {
+    "name": "an option a computed variable closes",
+    "properties": [
+      {
+        "id": "age",
+        "name": "age",
+        "type": "number",
+        "hidden": false
+      },
+      {
+        "id": "group",
+        "name": "group",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Adult",
+              "name": "Adult"
+            },
+            {
+              "id": "Youth",
+              "name": "Youth",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "cv_years",
+                      "value": {
+                        "operator": "greater_than",
+                        "property_meta": {
+                          "id": "cv_years",
+                          "type": "computed",
+                          "result_type": "number"
+                        },
+                        "value": 18
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "computed_variables": [
+      {
+        "id": "cv_years",
+        "name": "Years",
+        "formula": "{age} + 1"
+      }
+    ],
+    "values": {
+      "age": 18,
+      "group": "Youth"
+    },
+    "states": {
+      "group": {
+        "options": {
+          "Adult": "available",
+          "Youth": "closed"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "group": [
+        "Youth"
+      ]
+    }
+  },
+  {
+    "name": "an early bird option closed after its deadline",
+    "properties": [
+      {
+        "id": "fee",
+        "name": "fee",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Early bird",
+              "name": "Early bird",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "current_date_time",
+                      "value": {
+                        "operator": "on_or_after",
+                        "property_meta": {
+                          "id": "current_date_time",
+                          "type": "current_date_time"
+                        },
+                        "value": "2026-03-01T00:00:00-08:00"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            },
+            {
+              "id": "Regular",
+              "name": "Regular"
+            }
+          ]
+        }
+      }
+    ],
+    "now": "2026-03-01T08:00:00Z",
+    "values": {
+      "fee": "Early bird"
+    },
+    "states": {
+      "fee": {
+        "options": {
+          "Early bird": "closed",
+          "Regular": "available"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "fee": [
+        "Early bird"
+      ]
+    }
+  },
+  {
+    "name": "an early bird option open before its deadline",
+    "properties": [
+      {
+        "id": "fee",
+        "name": "fee",
+        "type": "select",
+        "hidden": false,
+        "select": {
+          "options": [
+            {
+              "id": "Early bird",
+              "name": "Early bird",
+              "logic": {
+                "conditions": {
+                  "operatorIdentifier": "and",
+                  "children": [
+                    {
+                      "identifier": "current_date_time",
+                      "value": {
+                        "operator": "on_or_after",
+                        "property_meta": {
+                          "id": "current_date_time",
+                          "type": "current_date_time"
+                        },
+                        "value": "2026-03-01T00:00:00-08:00"
+                      }
+                    }
+                  ]
+                },
+                "actions": [
+                  "close-option"
+                ]
+              }
+            },
+            {
+              "id": "Regular",
+              "name": "Regular"
+            }
+          ]
+        }
+      }
+    ],
+    "now": "2026-03-01T07:59:59Z",
+    "values": {
+      "fee": "Early bird"
+    },
+    "states": {
+      "fee": {
+        "options": {
+          "Early bird": "available",
+          "Regular": "available"
+        },
+        "other": null
+      }
+    },
+    "unavailable": {
+      "fee": []
+    }
+  }
+]

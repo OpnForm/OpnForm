@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "Skriv något för att lägga till ett alternativ",
             "noOptionAvailable": "Inga alternativ tillgängliga",
             "create": "Skapa",
-            "other": "Annat"
+            "other": "Annat",
+            "optionNoLongerAvailable": "Alternativet ”{option}” är inte längre tillgängligt.",
+            "noOptionsAvailableNow": "Det finns inga tillgängliga alternativ just nu."
         },
         "fileInput": {
             "cancelUpload": "Avbryt uppladdning",

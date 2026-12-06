@@ -56,7 +56,9 @@
             "typeSomethingToAddAnOption": "ایک آپشن شامل کرنے کے لیے کچھ ٹائپ کریں",
             "noOptionAvailable": "کوئی آپشن دستیاب نہیں",
             "create": "بنائیں",
-            "other": "دیگر"
+            "other": "دیگر",
+            "optionNoLongerAvailable": "“{option}” اب دستیاب نہیں ہے۔",
+            "noOptionsAvailableNow": "اس وقت کوئی آپشن دستیاب نہیں۔"
         },
         "fileInput": {
             "cancelUpload": "اپ لوڈ منسوخ کریں",
