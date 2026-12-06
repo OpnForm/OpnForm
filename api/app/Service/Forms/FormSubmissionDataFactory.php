@@ -52,11 +52,13 @@ class FormSubmissionDataFactory
                     $value = $this->faker->numberBetween();
                     break;
                 case 'rating':
+                    $value = $this->faker->numberBetween(1, max(1, (int) ($property['rating_max_value'] ?? 5)));
+                    break;
                 case 'scale':
-                    $value = $this->faker->numberBetween(1, 5);
+                    $value = $this->generateRangeValue($property['scale_min_value'] ?? 1, $property['scale_max_value'] ?? 5, $property['scale_step_value'] ?? 1);
                     break;
                 case 'slider':
-                    $value = $this->faker->numberBetween(0, 50);
+                    $value = $this->generateRangeValue($property['slider_min_value'] ?? 0, $property['slider_max_value'] ?? 50, $property['slider_step_value'] ?? 5);
                     break;
                 case 'url':
                     $value = $this->faker->url();
@@ -90,6 +92,20 @@ class FormSubmissionDataFactory
     private function formatAsSubmissionData($data)
     {
         return $data;
+    }
+
+    /**
+     * A value the scale or slider input could produce: min, min + step, ... up to max
+     */
+    private function generateRangeValue($min, $max, $step)
+    {
+        $min = (float) $min;
+        $step = (float) $step;
+        $stepCount = $step > 0 ? (int) floor(((float) $max - $min) / $step) : 0;
+
+        $value = $min + $this->faker->numberBetween(0, max(0, $stepCount)) * $step;
+
+        return floor($value) == $value ? (int) $value : $value;
     }
 
     private function generateSelectValue($property)
