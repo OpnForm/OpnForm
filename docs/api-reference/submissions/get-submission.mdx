@@ -45,6 +45,6 @@ Authorization: Bearer <token>
 }
 ```
 
-`403 Forbidden` – the token lacks the `forms-read` ability or the form is not the token owner's.
+`403 Forbidden` – the token lacks the `forms-read` ability or the token holder does not have access to the form.
 
 `404 Not Found` – the form has no submission with this ID.

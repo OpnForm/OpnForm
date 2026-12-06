@@ -1,40 +1,45 @@
 <?php
 
 use App\Models\Forms\FormSubmission;
-use Laravel\Sanctum\Sanctum;
 
-function tokenFetchSubmission($test): array
-{
-    $user = $test->createUser();
-    $workspace = $test->createUserWorkspace($user);
-    $form = $test->createForm($user, $workspace);
-    $submission = $form->submissions()->create(['data' => ['a' => 'x'], 'status' => FormSubmission::STATUS_COMPLETED]);
-
-    return [$user, $form, $submission];
-}
+beforeEach(function () {
+    $this->user = $this->createUser();
+    $workspace = $this->createUserWorkspace($this->user);
+    $this->form = $this->createForm($this->user, $workspace);
+    $this->submission = $this->form->submissions()->create([
+        'data' => ['a' => 'x'],
+        'status' => FormSubmission::STATUS_COMPLETED,
+    ]);
+});
 
 it('fetches one submission with a forms-read token', function () {
-    [$user, $form, $submission] = tokenFetchSubmission($this);
-    Sanctum::actingAs($user, ['forms-read']);
-
-    $this->getJson(route('open.forms.submissions.fetch', [$form, $submission->id]))
-        ->assertSuccessful()
-        ->assertJsonPath('id', $submission->id)
-        ->assertJsonPath('form_id', $form->id)
+    $this->withToken($this->user->createToken('Read forms', ['forms-read'])->plainTextToken)
+        ->getJson(route('open.forms.submissions.fetch', [$this->form, $this->submission->id]))
+        ->assertOk()
+        ->assertJsonPath('id', $this->submission->id)
+        ->assertJsonPath('form_id', $this->form->id)
         ->assertJsonPath('data.a', 'x');
 });
 
-it('refuses a token without forms-read, another user\'s token and another form\'s submission', function () {
-    [$user, $form, $submission] = tokenFetchSubmission($this);
-    $otherForm = $this->createForm($user, $form->workspace);
+it('refuses tokens without the forms-read scope', function (string $ability) {
+    $this->withToken($this->user->createToken('Restricted token', [$ability])->plainTextToken)
+        ->getJson(route('open.forms.submissions.fetch', [$this->form, $this->submission->id]))
+        ->assertForbidden();
+})->with(['forms-write', 'manage-integrations']);
 
-    Sanctum::actingAs($user, ['forms-write']);
-    $this->getJson(route('open.forms.submissions.fetch', [$form, $submission->id]))->assertForbidden();
+it('denies access to another workspace before looking up the submission', function (bool $exists) {
+    $other = $this->createUser();
+    $submissionId = $exists ? $this->submission->id : $this->submission->id + 1000;
 
-    Sanctum::actingAs($this->createUser(), ['forms-read']);
-    $this->getJson(route('open.forms.submissions.fetch', [$form, $submission->id]))->assertForbidden();
-    $this->getJson(route('open.forms.submissions.fetch', [$form, $submission->id + 1000]))->assertForbidden();
+    $this->withToken($other->createToken('Read forms', ['forms-read'])->plainTextToken)
+        ->getJson(route('open.forms.submissions.fetch', [$this->form, $submissionId]))
+        ->assertForbidden();
+})->with([true, false]);
 
-    Sanctum::actingAs($user, ['forms-read']);
-    $this->getJson(route('open.forms.submissions.fetch', [$otherForm, $submission->id]))->assertNotFound();
+it('returns not found for a submission outside the requested form', function () {
+    $otherForm = $this->createForm($this->user, $this->form->workspace);
+
+    $this->withToken($this->user->createToken('Read forms', ['forms-read'])->plainTextToken)
+        ->getJson(route('open.forms.submissions.fetch', [$otherForm, $this->submission->id]))
+        ->assertNotFound();
 });
