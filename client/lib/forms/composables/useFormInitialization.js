@@ -72,7 +72,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
    * Normalize input values before rendering and convert select option IDs to names.
    * @param {Object} formData - Form data to clean and fill
    */
-  const resetAndFill = (formData) => {
+  const resetAndFill = (formData, preserveSliderValues = toValue(preserveHistoricalSliderValues)) => {
     if (!formData) {
       form.reset()
       return
@@ -119,7 +119,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
       if (cleanData[field.id] === undefined || cleanData[field.id] === null) return
       
       // A stale prefill can disagree with the native slider after its bounds or step change.
-      if (field.type === 'slider' && !toValue(preserveHistoricalSliderValues)) {
+      if (field.type === 'slider' && !preserveSliderValues) {
         const numeric = numericFieldSetting(value, numericFieldSetting(field.slider_min_value, 0))
         cleanData[field.id] = normalizeSliderValue(field, numeric)
         return
@@ -268,9 +268,9 @@ export function useFormInitialization(formConfig, form, pendingSubmission, prese
       .then(submissionData => {
         if (submissionData.data) {
           resetAndFill({
-            ...submissionData.data, 
+            ...submissionData.data,
             submission_id: submissionIdValue
-          })
+          }, submissionData.status !== 'partial')
           return true
         } else {
           // No data returned - throw 404 error to show 404 page instead of rendering form

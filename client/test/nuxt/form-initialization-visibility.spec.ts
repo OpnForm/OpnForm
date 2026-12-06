@@ -68,6 +68,17 @@ describe('form visibility before inputs mount', () => {
     expect(fieldState.getState(config.value.properties[1]).hidden).toBe(true)
   })
 
+  it.each([['completed', 0], ['partial', 10]])('handles a historical slider from a public %s submission', async (status, expected) => {
+    const { form, initialization } = createFixture({
+      properties: [{ id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 50 }],
+    })
+    vi.mocked(formsApi.submissions.get).mockResolvedValue({ data: { control: 0 }, status })
+
+    await initialization.initialize({ submissionId: 'submission-id' })
+
+    expect(form.control).toBe(expected)
+  })
+
   it.each([undefined, null, ''])('treats a %s checkbox value as unchecked', async (value) => {
     const { config, form, initialization, fieldState } = createFixture()
 
