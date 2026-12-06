@@ -3,6 +3,7 @@
 namespace App\Jobs\Form;
 
 use App\Events\Forms\FormSubmitted;
+use App\Exceptions\MaxSubmissionsReachedException;
 use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
@@ -228,6 +229,11 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $isNewSubmission = !$submission->exists;
 
+            // The form's team (allowCompletedUpdate) may complete a submission over the limit.
+            if (!$this->isPartial && !$this->allowCompletedUpdate && $submission->status !== FormSubmission::STATUS_COMPLETED) {
+                $this->ensureBelowMaxSubmissions();
+            }
+
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
                     if ($value === self::AUTO_INCREMENT_ID_PLACEHOLDER) {
@@ -295,6 +301,28 @@ class StoreFormSubmissionJob implements ShouldQueue
             $this->submissionId = $submission->id;
             $this->storedMeta = $submission->meta ?? [];
         });
+    }
+
+    /**
+     * With a maximum number of submissions, lock the form and count its completed submissions
+     * again before one more is completed: the check made when the request came in is not enough
+     * when several respondents submit the last places at the same time.
+     */
+    private function ensureBelowMaxSubmissions(): void
+    {
+        if (!$this->form->max_submissions_count) {
+            return;
+        }
+
+        Form::query()->whereKey($this->form->id)->lockForUpdate()->value('id');
+        $completed = FormSubmission::query()
+            ->where('form_id', $this->form->id)
+            ->where('status', FormSubmission::STATUS_COMPLETED)
+            ->count();
+
+        if ($completed >= $this->form->max_submissions_count) {
+            throw new MaxSubmissionsReachedException();
+        }
     }
 
     /**
