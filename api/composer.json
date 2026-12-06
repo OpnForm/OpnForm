@@ -26,7 +26,7 @@
         "jolicode/slack-php-api": "^4.8",
         "laragear/two-factor": "^4.0",
         "laravel/cashier": "^16.2",
-        "laravel/framework": "^12.70.1",
+        "laravel/framework": "^12.74.0",
         "laravel/horizon": "*",
         "laravel/mcp": "^1.1.1",
         "laravel/passport": "^12.4",
