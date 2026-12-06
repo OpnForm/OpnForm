@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, createSSRApp, h, reactive, ref, watch } from 'vue'
+import { computed, createSSRApp, h, nextTick, reactive, ref, watch } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { formsApi } from '~/api'
 import Form from '~/composables/lib/vForm/Form.js'
@@ -100,6 +100,33 @@ describe('form visibility before inputs mount', () => {
     await initialization.initialize({ defaultData: { control: disabled } })
 
     expect(form.amount).toBe(disabled ? 13 : 15)
+    form.control = false
+    await nextTick()
+    expect(form.amount).toBe(15)
+  })
+
+  it.each([[0, 15], [10, 13]])('checks slider conditions after aligning the controlling slider: %s', async (reference, expected) => {
+    const { form, initialization } = createFixture({
+      properties: [
+        {
+          id: 'amount', type: 'slider', prefill: 13,
+          slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+          logic: {
+            conditions: {
+              identifier: 'control',
+              value: { operator: 'equals', value: reference, property_meta: { id: 'control', type: 'slider' } },
+            },
+            actions: ['disable-block'],
+          },
+        },
+        { id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 20, slider_step_value: 5 },
+      ],
+    })
+
+    await initialization.initialize({ defaultData: { control: 0 } })
+
+    expect(form.control).toBe(10)
+    expect(form.amount).toBe(expected)
   })
 
   it.each([undefined, null, ''])('treats a %s checkbox value as unchecked', async (value) => {

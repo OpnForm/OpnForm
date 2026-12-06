@@ -182,7 +182,7 @@ const { compVal, inputStyle, inputWrapperProps, ui, resolvedTheme, descriptionId
 })
 const editor = ref(null)
 const editorRoot = shallowRef(null)
-const quill = shallowRef(null)
+const charCount = ref(0)
 const mentionState = ref(null)
 
 // Fullscreen functionality
@@ -266,7 +266,13 @@ const configureColorPicker = (quillInstance) => {
 
 const onEditorReady = (quillInstance) => {
   editorRoot.value = quillInstance.root
-  quill.value = quillInstance
+  const updateCharCount = () => {
+    if (editorRoot.value === quillInstance.root) {
+      charCount.value = Array.from(quillInstance.getText().replaceAll('\n', '')).length
+    }
+  }
+  quillInstance.on('editor-change', updateCharCount)
+  updateCharCount()
   configureColorPicker(quillInstance)
   // If we have a mention module, get its state
   if (props.enableMentions && quillInstance) {
@@ -395,10 +401,6 @@ const buildQuillOptions = (includeFullscreen = false) => {
 
 const quillOptions = computed(() => buildQuillOptions(true))
 const modalQuillOptions = computed(() => buildQuillOptions(false))
-
-const charCount = computed(() => {
-  return compVal.value && quill.value ? Array.from(quill.value.getText().replaceAll('\n', '')).length : 0
-})
 
 const showCharLimit = computed(() => {
   return props.maxCharLimit && props.maxCharLimit > 0

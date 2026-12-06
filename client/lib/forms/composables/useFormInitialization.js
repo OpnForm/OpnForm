@@ -1,5 +1,5 @@
 import { normalizeSliderValue, numericFieldSetting } from '../numeric-field-setting.js'
-import { toValue } from 'vue'
+import { shallowRef, toValue, watch } from 'vue'
 import { useFieldState } from './useFieldState.js'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
@@ -16,6 +16,20 @@ export function useFormInitialization(
   preserveHistoricalSliderValues = false,
   getFieldState = useFieldState(() => form.data(), formConfig).getState,
 ) {
+  const hiddenSliderPrefills = shallowRef([])
+
+  // A respondent can make an initially fixed slider editable by changing another answer.
+  watch(() => hiddenSliderPrefills.value.filter(({ field }) => {
+    const { hidden, disabled } = getFieldState(field)
+    return !hidden && !disabled
+  }), (editablePrefills) => {
+    if (editablePrefills.length === 0) return
+
+    hiddenSliderPrefills.value = hiddenSliderPrefills.value.filter(prefill => !editablePrefills.includes(prefill))
+    for (const { field, value, normalized } of editablePrefills) {
+      if (form[field.id] === value) form[field.id] = normalized
+    }
+  })
 
   /**
      * Main method to initialize the form data.
@@ -80,6 +94,7 @@ export function useFormInitialization(
    * @param {Object} formData - Form data to clean and fill
    */
   const resetAndFill = (formData, preserveSliderValues = toValue(preserveHistoricalSliderValues)) => {
+    hiddenSliderPrefills.value = []
     if (!formData) {
       form.reset()
       return
@@ -178,18 +193,34 @@ export function useFormInitialization(
       form[fieldId] = value
     })
 
-    // Resolve visibility against the prepared answers, including the implicit defaults.
-    const normalizedSliders = slidersToNormalize.flatMap((field) => {
+    const conditionalPrefills = slidersToNormalize.flatMap((field) => {
       const value = numericFieldSetting(form[field.id], numericFieldSetting(field.slider_min_value, 0))
-      if (value === numericFieldSetting(field.prefill, null)) {
-        const { hidden, disabled } = getFieldState(field)
-        if (hidden || disabled) return []
+      const normalized = normalizeSliderValue(field, value)
+      if (value !== normalized && value === numericFieldSetting(field.prefill, null)) {
+        return [{ field, value, normalized }]
       }
-      return [[field.id, normalizeSliderValue(field, value)]]
+      form[field.id] = normalized
+      return []
     })
-    for (const [fieldId, value] of normalizedSliders) {
-      form[fieldId] = value
+
+    // Resolve each pass from the same answers so slider-to-slider rules do not depend on field order.
+    // Cap the passes because a form can contain mutually dependent visibility rules.
+    for (let pass = 0; pass <= conditionalPrefills.length; pass++) {
+      const changes = conditionalPrefills.flatMap(({ field, value, normalized }) => {
+        const { hidden, disabled } = getFieldState(field)
+        const nextValue = hidden || disabled ? value : normalized
+        return form[field.id] === nextValue ? [] : [[field.id, nextValue]]
+      })
+      if (changes.length === 0) break
+
+      for (const [fieldId, value] of changes) {
+        form[fieldId] = value
+      }
     }
+    hiddenSliderPrefills.value = conditionalPrefills.filter(({ field, value }) => {
+      const { hidden, disabled } = getFieldState(field)
+      return form[field.id] === value && (hidden || disabled)
+    })
   }
 
   /**
