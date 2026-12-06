@@ -165,6 +165,7 @@ import { tailwindcssPaletteGenerator } from '~/lib/colors.js'
 import { useRouter } from 'vue-router'
 import { clearFormatterCache } from '~/components/forms/components/FormSubmissionFormatter.js'
 import { clearLoadedMentionCache } from '~/lib/forms/mention-parser-loader.js'
+import { submissionErrorMessage } from '~/lib/forms/submission-error.js'
 
 const OpenForm = defineAsyncComponent(() => import('./OpenForm.vue'))
 const OpenFormFocused = defineAsyncComponent(() => import('./OpenFormFocused.vue'))
@@ -498,8 +499,8 @@ const triggerSubmit = () => {
       
       if (error.response && error.response.status === 422 && error.data) {
         alert.formValidationError(error.data)
-      } else if (error.message) {
-        alert.error(error.message)
+      } else {
+        alert.error(submissionErrorMessage(error, t('forms.submission_error')))
       }
       focusValidationError()
     }).finally(() => {
