@@ -37,6 +37,7 @@ class Kernel extends HttpKernel
      */
     protected $middleware = [
         //         \App\Http\Middleware\TrustHosts::class,
+        \App\Http\Middleware\McpOAuthChallengeAsUnauthorized::class,
         \App\Http\Middleware\TrustProxies::class,
         DevCorsMiddleware::class,
         \Illuminate\Http\Middleware\HandleCors::class,

@@ -93,7 +93,7 @@ it('requires S256 PKCE for every delegated authorization request', function (arr
     ]],
 ]);
 
-it('returns a tool-level OAuth challenge when an account tool is called anonymously', function () {
+it('returns a tool-level OAuth challenge when ChatGPT calls an account tool anonymously', function () {
     $response = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -101,8 +101,10 @@ it('returns a tool-level OAuth challenge when an account tool is called anonymou
         'params' => [
             'name' => 'list_forms',
             'arguments' => [],
+            '_meta' => ['openai/locale' => 'en-US', 'openai/session' => 'conversation-1'],
         ],
     ], mcpHeaders())->assertOk()
+        ->assertHeaderMissing('WWW-Authenticate')
         ->assertJsonPath('result.isError', true);
 
     $challenge = $response->json('result._meta.mcp/www_authenticate.0');
@@ -112,6 +114,23 @@ it('returns a tool-level OAuth challenge when an account tool is called anonymou
         ->toContain('scope="mcp:use"')
         ->toContain('error="insufficient_scope"')
         ->toContain('error_description="Connect your OpnForm account to continue"');
+});
+
+it('answers other clients calling an account tool anonymously with a 401 carrying the same challenge', function () {
+    $response = $this->postJson('/mcp', [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'tools/call',
+        'params' => [
+            'name' => 'list_forms',
+            'arguments' => [],
+        ],
+    ], mcpHeaders())->assertUnauthorized()
+        ->assertJsonPath('result.isError', true);
+
+    expect($response->headers->get('WWW-Authenticate'))
+        ->toBe($response->json('result._meta.mcp/www_authenticate.0'))
+        ->toContain('error="insufficient_scope"');
 });
 
 it('creates and previews a guest form over HTTP without an OAuth challenge', function () {
@@ -172,7 +191,7 @@ it('does not treat a normal OpnForm web session as MCP authentication', function
             'name' => 'get_account_context',
             'arguments' => [],
         ],
-    ], mcpHeaders())->assertOk()
+    ], mcpHeaders())->assertUnauthorized()
         ->assertJsonPath('result.isError', true)
         ->assertJsonPath('result._meta.mcp/www_authenticate.0', fn (string $challenge) => str_contains(
             $challenge,
