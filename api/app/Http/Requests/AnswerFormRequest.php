@@ -88,9 +88,10 @@ class AnswerFormRequest extends FormRequest
         foreach ($this->form->properties as $property) {
             $rules = [];
             // Keep the new public input limits from blocking an uneditable configured answer.
-            $isUneditablePrefill = isset($property['prefill'])
-                && (($property['disabled'] ?? false) || FormLogicPropertyResolver::isHidden($property, $data, $this->form))
-                && $this->matchesConfiguredPrefill($property, $data[$property['id']] ?? null);
+            $isUneditablePrefill = !$isTeamUpdate && isset($property['prefill'])
+                && $this->matchesConfiguredPrefill($property, $data[$property['id']] ?? null)
+                && (FormLogicPropertyResolver::isHidden($property, $data, $this->form)
+                    || FormLogicPropertyResolver::isDisabled($property, $data, $this->form));
             $enforceFieldLimits = !$isTeamUpdate && !$isUneditablePrefill;
 
             // User custom validation

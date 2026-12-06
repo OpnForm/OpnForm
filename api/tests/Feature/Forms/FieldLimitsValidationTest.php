@@ -198,3 +198,31 @@ it('compares the normalized answer with an uneditable configured prefill', funct
         '<p>Other</p>',
     ],
 ]);
+
+it('applies the field limit according to the effective disabled state', function (bool $initiallyDisabled, string $action, int $status) {
+    $form = formWithField($this, [
+        'type' => 'text',
+        'max_char_limit' => 3,
+        'prefill' => 'Alice',
+        'disabled' => $initiallyDisabled,
+        'logic' => [
+            'actions' => [$action],
+            'conditions' => ['operatorIdentifier' => 'and', 'children' => [[
+                'identifier' => 'other',
+                'value' => [
+                    'operator' => 'is_empty',
+                    'property_meta' => ['id' => 'other', 'type' => 'email'],
+                    'value' => true,
+                ],
+            ]]],
+        ],
+    ]);
+    $form->update(['properties' => array_merge($form->properties, [
+        ['id' => 'other', 'name' => 'Other', 'type' => 'email', 'required' => false],
+    ])]);
+
+    answerField($this, $form, 'Alice')->assertStatus($status);
+})->with([
+    'disabled by logic' => [false, 'disable-block', 200],
+    'enabled by logic' => [true, 'enable-block', 422],
+]);
