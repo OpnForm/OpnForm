@@ -66,6 +66,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $editedByOwner = false;
 
+    /** Whether the submission was already completed before this save. */
+    private bool $wasCompleted = false;
+
     private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
@@ -102,7 +105,8 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->addHiddenPrefills($this->formData);
         $this->storeSubmission($this->formData);
         $this->formData['submission_id'] = $this->submissionId;
-        if ($this->editedByOwner) {
+        // The team completing a partial submission is its first completion, so it runs the integrations
+        if ($this->editedByOwner && $this->wasCompleted) {
             event(new FormSubmissionUpdated($this->form, $this->submissionId));
         } elseif (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
@@ -242,6 +246,7 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
+            $this->wasCompleted = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
