@@ -158,3 +158,14 @@ it('applies the public slider defaults to an incomplete legacy configuration', f
     answerField($this, $form, 15)->assertSuccessful();
     answerField($this, $form, 11)->assertUnprocessable();
 });
+
+it('accepts a legacy inverted slider at its only displayed value', function () {
+    $form = formWithField($this, [
+        'type' => 'slider',
+        'slider_min_value' => 60,
+        'slider_max_value' => 50,
+    ]);
+
+    answerField($this, $form, 60)->assertSuccessful();
+    answerField($this, $form, 61)->assertUnprocessable();
+});

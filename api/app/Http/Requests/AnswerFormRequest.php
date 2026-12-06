@@ -233,11 +233,15 @@ class AnswerFormRequest extends FormRequest
                     $this->getNumericSetting($property['scale_step_value'] ?? null, 1)
                 ) : ['numeric'];
             case 'slider':
-                return $enforceFieldLimits ? $this->getRangeRules(
-                    $this->getNumericSetting($property['slider_min_value'] ?? null, 0),
-                    $this->getNumericSetting($property['slider_max_value'] ?? null, 50),
-                    $this->getNumericSetting($property['slider_step_value'] ?? null, 5)
-                ) : ['numeric'];
+                if (!$enforceFieldLimits) {
+                    return ['numeric'];
+                }
+
+                $min = $this->getNumericSetting($property['slider_min_value'] ?? null, 0);
+                $max = max($min, $this->getNumericSetting($property['slider_max_value'] ?? null, 50));
+                $step = $this->getNumericSetting($property['slider_step_value'] ?? null, 5);
+
+                return $this->getRangeRules($min, $max, $step > 0 ? $step : 1);
             case 'select':
             case 'multi_select':
                 if (($property['allow_creation'] ?? false)) {
