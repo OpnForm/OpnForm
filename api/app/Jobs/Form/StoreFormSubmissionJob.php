@@ -228,17 +228,21 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $isNewSubmission = !$submission->exists;
 
-            // Keep a UUID only if the stored answer is a UUID, including when a draft is finalized.
+            // Keep generated IDs through edits and plan changes. A sequence belongs to a completed submission.
             $existingData = $submission->exists ? ($submission->data ?? []) : [];
             foreach ($this->form->properties as $property) {
-                if ($property['type'] !== 'text' || !($property['generates_uuid'] ?? false)) {
+                $fieldId = $property['id'];
+                if ($property['type'] !== 'text' || !array_key_exists($fieldId, $formData)) {
                     continue;
                 }
 
-                $fieldId = $property['id'];
-                $existingUuid = $existingData[$fieldId] ?? null;
-                if (array_key_exists($fieldId, $formData) && is_string($existingUuid) && Str::isUuid($existingUuid)) {
-                    $formData[$fieldId] = $existingUuid;
+                $existingValue = $existingData[$fieldId] ?? null;
+                if ($property['generates_uuid'] ?? false) {
+                    if (is_string($existingValue) && Str::isUuid($existingValue)) {
+                        $formData[$fieldId] = $existingValue;
+                    }
+                } elseif (($property['generates_auto_increment_id'] ?? false) && !$this->isPartial && is_numeric($existingValue)) {
+                    $formData[$fieldId] = $existingValue;
                 }
             }
 
