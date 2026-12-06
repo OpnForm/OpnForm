@@ -31,10 +31,11 @@ export const useSubdomainRedirect = () => {
    * Perform SSR redirect if possible, otherwise client-side redirect
    * @param {Object} options - Options for the redirect
    * @param {boolean} options.skipIfIframe - Skip redirect if in iframe (default: true)
+   * @param {number} options.redirectCode - HTTP status of the SSR redirect (default: 301)
    * @returns {Promise<void>} - Promise that resolves when redirect is complete
    */
   const performRedirect = async (options = {}) => {
-    const { skipIfIframe = true } = options
+    const { skipIfIframe = true, redirectCode = 301 } = options
     
     if (!shouldRedirect()) return
     
@@ -50,7 +51,7 @@ export const useSubdomainRedirect = () => {
     if (import.meta.server) {
       const event = useRequestEvent()
       if (event) {
-        await sendRedirect(event, redirectUrl, 301)
+        await sendRedirect(event, redirectUrl, redirectCode)
         return
       }
     }
