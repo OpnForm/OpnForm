@@ -34,6 +34,7 @@
         title="Checkbox"
       />
       <toggle-switch-input
+        :fill-missing="false"
         v-if="!isFocused"
         :form="field"
         name="use_toggle_switch"
@@ -64,11 +65,13 @@
         title="File uploads"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="multiple"
         label="Allow multiple files"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="camera_upload"
         label="Allow Camera uploads"
@@ -229,12 +232,14 @@
         title="Text Options"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="multi_lines"
         label="Multi-lines input"
         @update:model-value="onFieldMultiLinesChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="secret_input"
         help="Hide input content with * for privacy"
@@ -262,6 +267,7 @@
         title="Date Options"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         class="mt-3"
         name="date_range"
@@ -269,24 +275,28 @@
         @update:model-value="onFieldDateRangeChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="prefill_today"
         label="Prefill with 'today'"
         @update:model-value="onFieldPrefillTodayChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="disable_past_dates"
         label="Disable past dates"
         @update:model-value="onFieldDisablePastDatesChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="disable_future_dates"
         label="Disable future dates"
         @update:model-value="onFieldDisableFutureDatesChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="with_time"
         label="Include time"
@@ -336,12 +346,16 @@
       />
 
       <toggle-switch-input
+
+        :fill-missing="false"
         :form="field"
         name="hide_field_name"
         label="Hide field name"
       />
 
       <toggle-switch-input
+
+        :fill-missing="false"
         v-if="field.type === 'phone_number'"
         :form="field"
         name="use_simple_text_input"
@@ -412,6 +426,7 @@
 
       <!-- Pre-fill depends on type -->
       <toggle-switch-input
+        :fill-missing="false"
         v-if="field.type == 'checkbox'"
         :form="field"
         name="prefill"
@@ -599,6 +614,7 @@
           @update:model-value="onFieldMaxCharLimitChange"
         />
         <toggle-switch-input
+          :fill-missing="false"
           v-if="field.max_char_limit"
           name="show_char_limit"
           :form="field"
@@ -619,6 +635,8 @@
       />
       
       <toggle-switch-input
+      
+        :fill-missing="false"
         :form="field"
         name="generates_uuid"
         label="Generates a unique id"
@@ -626,6 +644,7 @@
         @update:model-value="onFieldGenUIdChange"
       />
       <toggle-switch-input
+        :fill-missing="false"
         :form="field"
         name="generates_auto_increment_id"
         label="Generates an auto-incremented id"
@@ -653,8 +672,7 @@ import EditorSectionHeader from '~/components/open/forms/components/form-compone
 import PlanTag from '~/components/app/PlanTag.vue'
 import MentionInput from '~/components/forms/heavy/MentionInput.vue'
 import { format } from 'date-fns'
-import { default as _has } from 'lodash/has'
-import blocksTypes from '~/data/blocks_types.json'
+import { applyFieldTypeDefaults } from '~/composables/forms/initForm.js'
 import BlockMediaOptions from '~/components/open/forms/components/media/BlockMediaOptions.vue'
 
 export default {
@@ -868,62 +886,7 @@ export default {
       })
     },
     setDefaultFieldValues() {
-      const defaultFieldValues = {
-        files: {
-          max_file_size: Math.min((this.field.max_file_size ?? this.mbLimit), this.mbLimit)
-        },
-        date: {
-          date_format: this.dateFormatOptions[0].value,
-          time_format: this.timeFormatOptions[0].value
-        }
-      }
-
-      // Apply type-specific defaults from blocks_types.json if available
-      if (this.field.type in blocksTypes && blocksTypes[this.field.type]?.default_values) {
-        Object.keys(blocksTypes[this.field.type].default_values).forEach(key => {
-          if (!_has(this.field, key)) {
-            this.field[key] = blocksTypes[this.field.type].default_values[key]
-          }
-        })
-      }
-
-      // Apply additional defaults from defaultFieldValues if needed
-      if (this.field.type in defaultFieldValues) {
-        Object.keys(defaultFieldValues[this.field.type]).forEach(key => {
-          if (!_has(this.field, key)) {
-            this.field[key] = defaultFieldValues[this.field.type][key]
-          }
-        })
-      }
-
-      // Ensure critical defaults for specific types
-      if (this.field.type === "rating" && !this.field.rating_max_value) {
-        this.field.rating_max_value = 5
-      } else if (this.field.type === "scale" && (!this.field.scale_min_value || !this.field.scale_max_value || !this.field.scale_step_value)) {
-        this.field.scale_min_value = 1
-        this.field.scale_max_value = 5
-        this.field.scale_step_value = 1
-      } else if (this.field.type === "slider" && (!this.field.slider_min_value || !this.field.slider_max_value || !this.field.slider_step_value)) {
-        this.field.slider_min_value = 0
-        this.field.slider_max_value = 50
-        this.field.slider_step_value = 1
-      } else if (["select", "multi_select"].includes(this.field.type)) {
-        if (!this.field[this.field.type]?.options) {
-          this.field[this.field.type] = { options: [] }
-        }
-        // Set default option display settings
-        if (!this.field.option_display_mode) {
-          this.field.option_display_mode = 'text_only'
-        }
-        if (!this.field.option_image_size) {
-          this.field.option_image_size = 'md'
-        }
-      }
-      if (this.field.type === "checkbox" && this.isFocused && !this.field.focused_checkbox_style) {
-        // Default to focused toggle in focused mode
-        this.field.focused_checkbox_style = 'focused_toggle'
-        this.field.use_focused_toggle = true
-      }
+      applyFieldTypeDefaults(this.field, this.form)
     },
     updateMatrixField(newField) {
       this.field = newField

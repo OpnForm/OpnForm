@@ -1,17 +1,71 @@
 import clonedeep from 'clone-deep'
 import { isReadonly } from 'vue'
+import { default as _has } from 'lodash/has'
 import { generateUUID } from "../../lib/utils.js"
+import blocksTypes from '../../data/blocks_types.json'
 export const DEFAULT_COLOR = '#2563EB'
 
 // Apply these before taking an editor's clean snapshot as well as on mount.
-export function applyEditorFieldDefaults(properties) {
+export function applyEditorFieldDefaults(properties, form = null) {
   return properties.map((field) => {
     field.placeholder = field.placeholder || null
-    field.prefill = field.prefill || null
+    // The matrix input keeps its value as an object, and makes an empty one when it shows
+    field.prefill = field.type === 'matrix'
+      ? (field.prefill && typeof field.prefill === 'object' ? field.prefill : {})
+      : field.prefill || null
     field.help = field.help || null
     field.help_position = field.help_position || 'below_input'
+    applyFieldTypeDefaults(field, form)
     return field
   })
+}
+
+// The values a field's Options panel fills in when it opens, for a field that lacks them
+// (one made through the API, say). The editor also applies them before its clean snapshot.
+export function applyFieldTypeDefaults(field, form = null) {
+  if (field.width === undefined || field.width === null) {
+    field.width = 'full'
+  }
+  if (field.align === undefined || field.align === null) {
+    field.align = 'left'
+  }
+
+  const maxFileSize = form?.workspace?.max_file_size || 10
+  const typeDefaults = {
+    ...(blocksTypes[field.type]?.default_values ?? {}),
+    ...{
+      files: { max_file_size: Math.min(field.max_file_size ?? maxFileSize, maxFileSize) },
+      date: { date_format: 'dd/MM/yyyy', time_format: '24' },
+    }[field.type],
+  }
+  Object.keys(typeDefaults).forEach((key) => {
+    if (!_has(field, key)) {
+      field[key] = clonedeep(typeDefaults[key])
+    }
+  })
+
+  if (field.type === 'rating' && !field.rating_max_value) {
+    field.rating_max_value = 5
+  } else if (field.type === 'scale' && (!field.scale_min_value || !field.scale_max_value || !field.scale_step_value)) {
+    field.scale_min_value = 1
+    field.scale_max_value = 5
+    field.scale_step_value = 1
+  } else if (field.type === 'slider' && (!field.slider_min_value || !field.slider_max_value || !field.slider_step_value)) {
+    field.slider_min_value = 0
+    field.slider_max_value = 50
+    field.slider_step_value = 1
+  } else if (['select', 'multi_select'].includes(field.type)) {
+    if (!field[field.type]?.options) {
+      field[field.type] = { options: [] }
+    }
+    field.option_display_mode = field.option_display_mode || 'text_only'
+    field.option_image_size = field.option_image_size || 'md'
+  }
+  if (field.type === 'checkbox' && form?.presentation_style === 'focused' && !field.focused_checkbox_style) {
+    field.focused_checkbox_style = 'focused_toggle'
+    field.use_focused_toggle = true
+  }
+  return field
 }
 
 // Settings panels add these values on mount. Include them in the clean baseline.
