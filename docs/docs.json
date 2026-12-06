@@ -113,6 +113,7 @@
             "group": "Submissions",
             "pages": [
               "api-reference/submissions/list-submissions",
+              "api-reference/submissions/list-submission-changes",
               "api-reference/submissions/create-submission",
               "api-reference/submissions/export-submissions-csv",
               "api-reference/submissions/export-status",

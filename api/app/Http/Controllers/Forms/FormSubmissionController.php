@@ -13,6 +13,7 @@ use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Service\Forms\FormExportService;
 use App\Service\Forms\DeleteFormSubmission;
+use App\Service\Forms\SubmissionChanges;
 use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Storage;
@@ -68,6 +69,18 @@ class FormSubmissionController extends Controller
         $perPage = min((int) request()->get('per_page', 100), 100);
 
         return FormSubmissionResource::collection($query->paginate($perPage));
+    }
+
+    public function changes(Request $request, Form $form, SubmissionChanges $changes)
+    {
+        $this->authorize('view', $form);
+
+        $validated = $request->validate([
+            'cursor' => 'nullable|string|max:200',
+            'limit' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        return response()->json($changes->page($form, $validated['cursor'] ?? null, (int) ($validated['limit'] ?? 100)));
     }
 
     public function fetch(Form $form, $submission_id)

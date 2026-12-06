@@ -20,9 +20,11 @@ class SubmissionUrlService
     {
         if (!$submission->public_id) {
             $publicId = Str::uuid()->toString();
+            // Without touching updated_at: giving an older submission its identifier is not a change to it.
             $updated = FormSubmission::query()
                 ->whereKey($submission->id)
                 ->whereNull('public_id')
+                ->toBase()
                 ->update(['public_id' => $publicId]);
 
             $submission->public_id = $updated ? $publicId : $submission->refresh()->public_id;

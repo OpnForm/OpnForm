@@ -34,6 +34,7 @@ class FormSubmissionResource extends JsonResource
             'form_id' => $this->form_id,
             'id' => $this->id,
             'submission_id' => SubmissionUrlService::getSubmissionIdentifier($this->resource),
+            'updated_at' => $this->updated_at?->toIso8601ZuluString(),
         ];
 
         $attribution = ($this->meta ?? [])['attribution'] ?? null;

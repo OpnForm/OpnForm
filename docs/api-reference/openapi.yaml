@@ -708,6 +708,81 @@ paths:
                 "403":
                     description: "Forbidden – token lacks forms-read ability"
 
+    "/open/forms/{id}/submissions/changes":
+        get:
+            tags:
+                - Submissions
+            summary: List Submission Changes
+            description: "Requires `forms-read`. Submissions and deletions in the order they last changed, oldest first, read with a cursor, to keep a copy of the submissions in sync."
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: number
+                - name: cursor
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: "The next_cursor of the previous response; leave it out for a first read"
+                - name: limit
+                  in: query
+                  required: false
+                  schema:
+                      type: number
+                      minimum: 1
+                      maximum: 100
+                      default: 100
+                  description: "Items per response"
+            responses:
+                "200":
+                    description: Successful
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        type: array
+                                        items:
+                                            oneOf:
+                                                - allOf:
+                                                      - $ref: "#/components/schemas/Submission"
+                                                      - type: object
+                                                        properties:
+                                                            type:
+                                                                type: string
+                                                                enum: [submission]
+                                                            status:
+                                                                type: string
+                                                - type: object
+                                                  properties:
+                                                      type:
+                                                          type: string
+                                                          enum: [deleted]
+                                                      id:
+                                                          type: number
+                                                      form_id:
+                                                          type: number
+                                                      status:
+                                                          type: string
+                                                      deleted_at:
+                                                          type: string
+                                                          format: date-time
+                                    next_cursor:
+                                        type: string
+                                    has_more:
+                                        type: boolean
+                "403":
+                    description: "Forbidden – token lacks forms-read ability"
+                "410":
+                    description: "The cursor needs deletions that are no longer kept (code cursor_expired): read again without a cursor"
+                "422":
+                    description: "The cursor or limit is not valid"
+
     "/open/forms/{id}/submissions/export":
         post:
             tags:
@@ -1566,6 +1641,11 @@ components:
                     type: number
                     nullable: true
                     description: "Time taken to complete the form in seconds"
+                    readOnly: true
+                updated_at:
+                    type: string
+                    format: date-time
+                    description: "When the submission last changed (UTC)"
                     readOnly: true
                 data:
                     type: object

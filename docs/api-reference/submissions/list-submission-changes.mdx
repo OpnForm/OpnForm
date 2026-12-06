@@ -1,0 +1,93 @@
+---
+openapi: get /open/forms/{id}/submissions/changes
+---
+
+# List Submission Changes
+
+Keep a copy of a form's submissions in sync: read every submission once, then only what changed since, including deletions.
+
+## Authentication & Scope
+
+Requires `forms-read` ability.
+
+## How it works
+
+Items come in the order they last changed, oldest first: a submission at its `updated_at`, a deletion at its `deleted_at`. Each response has a `next_cursor`: send it back to get what comes after. While `has_more` is `true`, call again straight away; once it is `false` you are up to date, and you keep the last `next_cursor` for the next time.
+
+1. **First read:** call without a cursor and follow the cursors until `has_more` is `false`. You get every submission once, in its current state.
+2. **Later reads:** call with the cursor you kept. A submission that was edited comes again, with its new state; a deleted one comes as `"type": "deleted"`.
+
+- Apply items in order. Items of the last minute before the end may come again in the next read, so a change committed a moment late is not missed: applying an item twice must be harmless. This relies on the clocks of the API and its queue workers agreeing within a few seconds.
+- Partial submissions come too, with `"status": "partial"`; a partial submission comes again once it is completed. Skip the ones you don't want.
+- Deletions are kept for `SUBMISSION_DELETION_RETENTION_DAYS` days (90 by default). A cursor you keep using stays valid even if the form does not change; one left unused for longer gets `410` with `"code": "cursor_expired"`: start again without a cursor, and replace your copy with what you read.
+- A first read lists only the deletions from about when it began, not older ones.
+- The cursor is opaque: don't build or change it.
+
+## Request
+
+```http
+GET /open/forms/{id}/submissions/changes?cursor=eyJ0Ijo...&limit=100 HTTP/1.1
+Host: api.opnform.com
+Authorization: Bearer <token>
+```
+
+### Path Parameters
+
+| Parameter | Type   | Description             |
+| --------- | ------ | ----------------------- |
+| id        | number | Numeric ID of the form. |
+
+### Query Parameters
+
+| Parameter | Type   | Required | Description                                                                 |
+| --------- | ------ | -------- | --------------------------------------------------------------------------- |
+| cursor    | string | No       | The `next_cursor` of the previous response. Leave it out for a first read. |
+| limit     | number | No       | Items per response (default `100`, max `100`).                               |
+
+## Response
+
+`200 OK`
+
+```json
+{
+    "data": [
+        {
+            "type": "submission",
+            "status": "completed",
+            "data": {
+                "field-id-1": "Sample text response",
+                "status": "completed",
+                "created_at": "2026-12-01 09:15:23",
+                "id": 615432
+            },
+            "completion_time": 45,
+            "form_id": 123,
+            "id": 615432,
+            "submission_id": "0b0f7f5e-5a8e-4bb1-9f3e-6b6c2b0f5d11",
+            "updated_at": "2026-12-02T10:00:00Z"
+        },
+        {
+            "type": "deleted",
+            "id": 615400,
+            "form_id": 123,
+            "status": "completed",
+            "deleted_at": "2026-12-02T10:05:00Z"
+        }
+    ],
+    "next_cursor": "eyJ0IjoxNzk2...",
+    "has_more": false
+}
+```
+
+`410 Gone` – the cursor needs deletions that are no longer kept.
+
+```json
+{
+    "message": "This cursor is older than the deleted submissions this instance keeps. Read all the submissions again, without a cursor.",
+    "code": "cursor_expired"
+}
+```
+
+`422 Unprocessable Entity` – the cursor or limit is not valid.
+
+`403 Forbidden` – the token lacks the `forms-read` ability or the form is not the token owner's.
