@@ -108,7 +108,9 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       const value = cleanData[field.id]
       if ((field.type === 'rating' && (value == null || value === '')) ||
           (field.type === 'slider' && (value == null || value === '' || !Number.isFinite(Number(value))))) {
-        implicitDefaults[field.id] = 0
+        // An untouched slider starts at its minimum, as the server refuses a value out of its range
+        const min = parseFloat(field.slider_min_value)
+        implicitDefaults[field.id] = field.type === 'slider' && Number.isFinite(min) ? min : 0
         delete cleanData[field.id]
         return
       }

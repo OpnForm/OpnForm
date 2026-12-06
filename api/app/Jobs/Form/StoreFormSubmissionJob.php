@@ -471,11 +471,11 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     private function storeSignature(?string $value)
     {
-        // If $value looks like a filename (already processed, e.g. during skip or previous handling)
-        if ($value && preg_match('/^[\/\w\-. ]+$/', $value)) {
-            return $this->storeFile($value); // Re-run through storeFile for consistency / skip logic
+        // A drawn signature is a data URL; anything else is an uploaded or stored file's name, which
+        // may hold any character, as validation (AnswerFormRequest) tells the two apart the same way
+        if ($value && !str_starts_with($value, 'data:')) {
+            return $this->storeFile($value);
         }
-        // If $value is base64 data
         if ($value == null || !isset(explode(',', $value)[1])) {
             return null;
         }
