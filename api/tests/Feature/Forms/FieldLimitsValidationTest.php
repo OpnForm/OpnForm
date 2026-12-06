@@ -169,3 +169,17 @@ it('accepts a legacy inverted slider at its only displayed value', function () {
     answerField($this, $form, 60)->assertSuccessful();
     answerField($this, $form, 61)->assertUnprocessable();
 });
+
+it('accepts a configured prefill that a respondent cannot change', function (array $state) {
+    $form = formWithField($this, array_merge([
+        'type' => 'text',
+        'max_char_limit' => 3,
+        'prefill' => 'Alice',
+    ], $state));
+
+    answerField($this, $form, 'Alice')->assertSuccessful();
+    answerField($this, $form, 'Other')->assertUnprocessable();
+})->with([
+    'hidden field' => [['hidden' => true]],
+    'disabled field' => [['disabled' => true]],
+]);

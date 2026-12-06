@@ -82,8 +82,17 @@ class AnswerFormRequest extends FormRequest
             }
         }
 
+        // Team updates can resend historical answers against a newer form definition.
+        $isTeamUpdate = $this->routeIs('open.forms.submissions.update');
+
         foreach ($this->form->properties as $property) {
             $rules = [];
+            $prefill = $property['prefill'] ?? null;
+            // Keep the new public input limits from blocking an uneditable configured answer.
+            $isUneditablePrefill = $prefill !== null
+                && ($data[$property['id']] ?? null) === $prefill
+                && (($property['disabled'] ?? false) || FormLogicPropertyResolver::isHidden($property, $data, $this->form));
+            $enforceFieldLimits = !$isTeamUpdate && !$isUneditablePrefill;
 
             // User custom validation
             if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
@@ -124,9 +133,9 @@ class AnswerFormRequest extends FormRequest
                     $rules[] = 'max:' . $property['max_selection'];
                 }
 
-                $this->requestRules[$propertyId . '.*'] = $this->getPropertyRules($property);
+                $this->requestRules[$propertyId . '.*'] = $this->getPropertyRules($property, $enforceFieldLimits);
             } else {
-                $rules = array_merge($rules, $this->getPropertyRules($property));
+                $rules = array_merge($rules, $this->getPropertyRules($property, $enforceFieldLimits));
             }
 
             $this->requestRules[$propertyId] = $rules;
@@ -202,12 +211,8 @@ class AnswerFormRequest extends FormRequest
     /**
      * Return validation rules for a given form property
      */
-    private function getPropertyRules($property): array
+    private function getPropertyRules($property, bool $enforceFieldLimits = true): array
     {
-        // Team updates can resend historical answers against a newer form definition.
-        // Keep their existing validation contract; the new limits govern public answers.
-        $enforceFieldLimits = !$this->routeIs('open.forms.submissions.update');
-
         switch ($property['type']) {
             case 'text':
                 if (isset($property['input_mask']) && $property['input_mask']) {
