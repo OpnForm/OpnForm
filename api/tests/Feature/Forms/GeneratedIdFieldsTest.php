@@ -81,15 +81,17 @@ it('generates a UUID when an existing text field is switched to UUID generation'
 it('allocates a sequence when a draft predates sequence generation', function (bool $autosave) {
     $form = formWithGeneratedIds($this);
     $properties = $form->properties;
+    $nameId = Str::uuid()->toString();
+    $properties[0]['id'] = $nameId;
     $properties[1]['generates_auto_increment_id'] = false;
     $form->update(['properties' => $properties, 'enable_partial_submissions' => true]);
 
     $response = $this->postJson(route('forms.answer', $form->slug), [
-        'name' => 'Draft',
+        $nameId => 'Draft',
         'ticket' => 'legacy-ticket',
         'is_partial' => true,
     ])->assertSuccessful();
-    $submissionId = $response->json('submission_id');
+    $submissionId = $response->json('submission_hash');
     $submission = $form->submissions()->first();
     expect($submission->data['ticket'])->toBe('legacy-ticket');
 
@@ -98,7 +100,7 @@ it('allocates a sequence when a draft predates sequence generation', function (b
 
     if ($autosave) {
         $this->postJson(route('forms.answer', $form->slug), [
-            'name' => 'Draft again',
+            $nameId => 'Draft again',
             'submission_id' => $submissionId,
             'is_partial' => true,
         ])->assertSuccessful();
@@ -106,7 +108,7 @@ it('allocates a sequence when a draft predates sequence generation', function (b
     }
 
     $this->postJson(route('forms.answer', $form->slug), [
-        'name' => 'Completed',
+        $nameId => 'Completed',
         'submission_id' => $submissionId,
     ])->assertSuccessful();
 
