@@ -32,6 +32,12 @@ class ValidPhoneInputRule implements ValidationRule
             }
             $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
             $phone = $phoneUtil->parse($value);
+            if ($this->unavailableCountries !== []
+                && in_array($phoneUtil->getRegionCodeForNumber($phone), $this->unavailableCountries, true)) {
+                $this->reason = \libphonenumber\ValidationResult::INVALID_COUNTRY_CODE;
+
+                return false;
+            }
             $this->reason = $phoneUtil->isPossibleNumberWithReason($phone);
 
             return $this->reason === \libphonenumber\ValidationResult::IS_POSSIBLE;

@@ -105,6 +105,10 @@ it('takes one file when the field does not allow multiple', function () {
 it('rejects a phone number of a country the field leaves out', function () {
     $form = formWithField($this, ['type' => 'phone_number', 'unavailable_countries' => ['US']]);
 
+    answerField($this, $form, '+12025550123')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['limited_field' => 'does not have a valid country code']);
+
     answerField($this, $form, 'FR+33749119783')->assertSuccessful();
     answerField($this, $form, 'US+12025550123')
         ->assertStatus(422)
