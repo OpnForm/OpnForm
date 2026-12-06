@@ -75,3 +75,19 @@ it('saves a submission already queued over the limit, as its respondent was told
 
     expect($form->submissions()->count())->toBe(3);
 });
+
+it('refuses a submission over the limit run while the respondent waits, such as with dispatchSync', function () {
+    [, $form] = fullFormWithStaleCount($this);
+
+    expect(fn () => StoreFormSubmissionJob::dispatchSync($form, []))->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
+    expect($form->submissions()->count())->toBe(2);
+});
+
+it('counts against the limit as it is when the submission is stored', function () {
+    [, $form] = fullFormWithStaleCount($this, ['max_submissions_count' => 3]);
+    $stale = $form->fresh();
+    $form->update(['max_submissions_count' => 2]);
+
+    expect(fn () => (new StoreFormSubmissionJob($stale, []))->handle())->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
+    expect($form->submissions()->count())->toBe(2);
+});
