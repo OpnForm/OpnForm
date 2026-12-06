@@ -93,7 +93,7 @@ class AnswerFormRequest extends FormRequest
             $rules = [];
             $fieldId = $property['id'];
             $answer = $data[$fieldId] ?? null;
-            // Keep unchanged historical answers when a respondent edits or completes a submission.
+            // Preserve historical values from a completed response when the respondent edits it.
             $isUnchanged = isset($storedAnswers[$fieldId])
                 && $this->matchesStoredAnswer($property, $answer, $storedAnswers[$fieldId]);
             // Keep the new public input limits from blocking an uneditable configured answer.
@@ -224,15 +224,13 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        $workspace = $this->form->workspace;
-        $canEdit = $this->form->editable_submissions && $workspace->hasFeature('editable_submissions');
-        $canResume = $this->form->enable_partial_submissions && $workspace->hasFeature('partial_submissions');
-        if (!$canEdit && !$canResume) {
+        if (!$this->form->editable_submissions || !$this->form->workspace->hasFeature('editable_submissions')) {
             return [];
         }
 
         $submission = SubmissionUrlService::resolveSubmission($this->form, $identifier);
-        if (!$submission || (!$canEdit && $submission->status !== FormSubmission::STATUS_PARTIAL)) {
+        // Draft saves skip full validation. Evaluate those answers again on first completion.
+        if ($submission?->status !== FormSubmission::STATUS_COMPLETED) {
             return [];
         }
 

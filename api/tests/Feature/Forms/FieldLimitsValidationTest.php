@@ -276,3 +276,26 @@ it('lets a respondent keep an existing hidden answer while editing the visible a
         'submission_id' => $response->json('submission_id'),
     ])->assertUnprocessable();
 });
+
+it('enforces field limits when a previously saved draft is finalized', function () {
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $fieldId = \Illuminate\Support\Str::uuid()->toString();
+    $form = $this->createForm($user, $workspace, [
+        'editable_submissions' => true,
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => $fieldId, 'name' => 'Channel', 'type' => 'text', 'max_char_limit' => 3],
+        ],
+    ]);
+
+    $draft = $this->postJson(route('forms.answer', $form->slug), [
+        $fieldId => 'Partner',
+        'is_partial' => true,
+    ])->assertSuccessful();
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        $fieldId => 'Partner',
+        'submission_id' => $draft->json('submission_hash'),
+    ])->assertUnprocessable()->assertJsonValidationErrors([$fieldId]);
+});
