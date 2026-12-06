@@ -221,7 +221,9 @@ it('applies the field limit according to the effective disabled state', function
         ['id' => 'other', 'name' => 'Other', 'type' => 'email', 'required' => false],
     ])]);
 
-    answerField($this, $form, 'Alice')->assertStatus($status);
+    $this->postJson(route('forms.answer', $form->slug), [
+        'limited_field' => 'Alice',
+    ])->assertStatus($status);
 })->with([
     'disabled by logic' => [false, 'disable-block', 200],
     'enabled by logic' => [true, 'enable-block', 422],
