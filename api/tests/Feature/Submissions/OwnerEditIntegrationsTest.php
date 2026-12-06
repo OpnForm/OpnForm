@@ -41,3 +41,25 @@ it('still runs the integrations when a respondent edits their submission', funct
     Event::assertDispatched(FormSubmitted::class);
     Event::assertNotDispatched(FormSubmissionUpdated::class);
 });
+
+it('runs the integrations when the form owner completes a partial submission', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace);
+    $formData = $this->generateFormSubmissionData($form, ['text' => 'John']);
+    $textFieldId = array_keys($formData)[0];
+    $submission = $form->submissions()->create([
+        'data' => [$textFieldId => 'John'],
+        'status' => \App\Models\Forms\FormSubmission::STATUS_PARTIAL,
+    ]);
+
+    Event::fake([FormSubmitted::class, FormSubmissionUpdated::class]);
+    $this->putJson(route('open.forms.submissions.update', [
+        'form' => $form,
+        'submission_id' => $submission->id,
+    ]), [$textFieldId => 'John Smith'])->assertSuccessful();
+
+    expect($submission->fresh()->status)->toBe(\App\Models\Forms\FormSubmission::STATUS_COMPLETED);
+    Event::assertDispatched(FormSubmitted::class);
+    Event::assertNotDispatched(FormSubmissionUpdated::class);
+});
