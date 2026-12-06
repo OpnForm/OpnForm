@@ -242,13 +242,13 @@ describe('form visibility before inputs mount', () => {
 
       expect(fixture.form.control).toBe(0)
     })
-    it(`starts an empty ${style} slider at its minimum`, async () => {
+    it.each([[3, 3], [' 3 ', 3], ['3legacy', 0]])(`initializes an empty ${style} slider for minimum %s`, async (minimum, expected) => {
       const fixture = createFixture({ presentation_style: style })
-      fixture.config.value.properties[0] = { id: 'control', type: 'slider', slider_min_value: 3, slider_max_value: 9 }
+      fixture.config.value.properties[0] = { id: 'control', type: 'slider', slider_min_value: minimum, slider_max_value: 9 }
 
       await fixture.initialization.initialize()
 
-      expect(fixture.form.control).toBe(3)
+      expect(fixture.form.control).toBe(expected)
     })
     it.each([undefined, null, ''])(`keeps an empty ${style} scale unanswered (%s)`, async (value) => {
       const fixture = createFixture({ presentation_style: style })

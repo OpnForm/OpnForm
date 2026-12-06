@@ -1,3 +1,4 @@
+import { numericFieldSetting } from '../numeric-field-setting.js'
 import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
@@ -109,8 +110,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       if ((field.type === 'rating' && (value == null || value === '')) ||
           (field.type === 'slider' && (value == null || value === '' || !Number.isFinite(Number(value))))) {
         // An untouched slider starts at its minimum, as the server refuses a value out of its range
-        const min = parseFloat(field.slider_min_value)
-        implicitDefaults[field.id] = field.type === 'slider' && Number.isFinite(min) ? min : 0
+        implicitDefaults[field.id] = field.type === 'slider' ? numericFieldSetting(field.slider_min_value, 0) : 0
         delete cleanData[field.id]
         return
       }

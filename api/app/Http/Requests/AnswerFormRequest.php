@@ -204,36 +204,40 @@ class AnswerFormRequest extends FormRequest
      */
     private function getPropertyRules($property): array
     {
+        // Team updates can resend historical answers against a newer form definition.
+        // Keep their existing validation contract; the new limits govern public answers.
+        $enforceFieldLimits = !$this->routeIs('open.forms.submissions.update');
+
         switch ($property['type']) {
             case 'text':
                 if (isset($property['input_mask']) && $property['input_mask']) {
-                    return ['string', new InputMaskRule($property['input_mask']), ...$this->getMaxCharLimitRules($property)];
+                    return ['string', new InputMaskRule($property['input_mask']), ...($enforceFieldLimits ? $this->getMaxCharLimitRules($property) : [])];
                 }
 
-                return ['string', ...$this->getMaxCharLimitRules($property)];
+                return ['string', ...($enforceFieldLimits ? $this->getMaxCharLimitRules($property) : [])];
             case 'rich_text':
-                return ['string', ...$this->getRichTextMaxCharLimitRules($property)];
+                return ['string', ...($enforceFieldLimits ? $this->getRichTextMaxCharLimitRules($property) : [])];
             case 'signature':
                 return ['string'];
             case 'number':
-                return ['numeric', ...$this->getNumberMaxCharLimitRules($property)];
+                return ['numeric', ...($enforceFieldLimits ? $this->getNumberMaxCharLimitRules($property) : [])];
             case 'rating':
                 // Same fallback as the star input: fewer than one star shows five
-                $maxStars = (int) ($property['rating_max_value'] ?? 5);
+                $maxStars = (int) $this->getNumericSetting($property['rating_max_value'] ?? null, 5);
 
-                return ['integer', 'between:0,' . ($maxStars < 1 ? 5 : $maxStars)];
+                return $enforceFieldLimits ? ['integer', 'between:0,' . ($maxStars < 1 ? 5 : $maxStars)] : ['numeric'];
             case 'scale':
-                return $this->getRangeRules(
-                    (float) ($property['scale_min_value'] ?? 1),
-                    (float) ($property['scale_max_value'] ?? 5),
-                    (float) ($property['scale_step_value'] ?? 1)
-                );
+                return $enforceFieldLimits ? $this->getRangeRules(
+                    $this->getNumericSetting($property['scale_min_value'] ?? null, 1),
+                    $this->getNumericSetting($property['scale_max_value'] ?? null, 5),
+                    $this->getNumericSetting($property['scale_step_value'] ?? null, 1)
+                ) : ['numeric'];
             case 'slider':
-                return $this->getRangeRules(
-                    (float) ($property['slider_min_value'] ?? 0),
-                    (float) ($property['slider_max_value'] ?? 50),
-                    (float) ($property['slider_step_value'] ?? 5)
-                );
+                return $enforceFieldLimits ? $this->getRangeRules(
+                    $this->getNumericSetting($property['slider_min_value'] ?? null, 0),
+                    $this->getNumericSetting($property['slider_max_value'] ?? null, 50),
+                    $this->getNumericSetting($property['slider_step_value'] ?? null, 5)
+                ) : ['numeric'];
             case 'select':
             case 'multi_select':
                 if (($property['allow_creation'] ?? false)) {
@@ -253,10 +257,10 @@ class AnswerFormRequest extends FormRequest
                 if (isset($property['file_upload']) && $property['file_upload']) {
                     $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->maxFileSize, [], $this->form)];
 
-                    return ['array', ...$this->getFileCountRules($property)];
+                    return ['array', ...($enforceFieldLimits ? $this->getFileCountRules($property) : [])];
                 }
 
-                return [new ValidUrl(), ...$this->getMaxCharLimitRules($property)];
+                return [new ValidUrl(), ...($enforceFieldLimits ? $this->getMaxCharLimitRules($property) : [])];
             case 'files':
                 $allowedFileTypes = [];
                 if (!empty($property['allowed_file_types'])) {
@@ -264,9 +268,9 @@ class AnswerFormRequest extends FormRequest
                 }
                 $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property)];
 
-                return ['array', ...$this->getFileCountRules($property)];
+                return ['array', ...($enforceFieldLimits ? $this->getFileCountRules($property) : [])];
             case 'email':
-                return ['email:filter', ...$this->getMaxCharLimitRules($property)];
+                return ['email:filter', ...($enforceFieldLimits ? $this->getMaxCharLimitRules($property) : [])];
             case 'date':
                 if (isset($property['date_range']) && $property['date_range']) {
                     $this->requestRules[$property['id'] . '.*'] = $this->getRulesForDate($property);
@@ -279,10 +283,14 @@ class AnswerFormRequest extends FormRequest
                 return $this->getRulesForDate($property);
             case 'phone_number':
                 if (isset($property['use_simple_text_input']) && $property['use_simple_text_input']) {
-                    return ['string', ...$this->getMaxCharLimitRules($property)];
+                    return ['string', ...($enforceFieldLimits ? $this->getMaxCharLimitRules($property) : [])];
                 }
 
-                return ['string', 'min:6', new ValidPhoneInputRule($property['unavailable_countries'] ?? [])];
+                $unavailableCountries = $property['unavailable_countries'] ?? [];
+
+                return ['string', 'min:6', new ValidPhoneInputRule(
+                    $enforceFieldLimits && is_array($unavailableCountries) ? $unavailableCountries : []
+                )];
             default:
                 return [];
         }
@@ -337,6 +345,11 @@ class AnswerFormRequest extends FormRequest
                 $fail('validation.max.string')->translate(['max' => $limit]);
             }
         }];
+    }
+
+    private function getNumericSetting(mixed $value, float $default): float
+    {
+        return is_numeric($value) && is_finite((float) $value) ? (float) $value : $default;
     }
 
     /**

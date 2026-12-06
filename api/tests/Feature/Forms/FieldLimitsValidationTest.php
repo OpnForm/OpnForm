@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Forms\FormSubmission;
+
 function formWithField($test, array $field)
 {
     $user = $test->actingAsUser();
@@ -107,4 +109,48 @@ it('rejects a phone number of a country the field leaves out', function () {
     answerField($this, $form, 'US+12025550123')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['limited_field' => 'does not have a valid country code']);
+});
+
+it('allows a team note edit alongside an unchanged historical long answer', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, [
+        'properties' => [
+            ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'hidden' => false, 'required' => false, 'max_char_limit' => 3],
+            ['id' => 'note', 'name' => 'Note', 'type' => 'text', 'hidden' => false, 'required' => false],
+        ],
+    ]);
+    $submission = $form->submissions()->create([
+        'data' => ['name' => 'Alice', 'note' => 'Old'],
+        'status' => FormSubmission::STATUS_COMPLETED,
+    ]);
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
+        'name' => 'Alice',
+        'note' => 'Edited',
+    ])->assertSuccessful();
+    expect($submission->fresh()->data['note'])->toBe('Edited');
+});
+
+it('accepts a submission omitting an optional phone with historical country configuration', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $fields = [
+        ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'required' => true],
+        ['id' => 'phone', 'name' => 'Phone', 'type' => 'phone_number', 'required' => false, 'unavailable_countries' => 'US'],
+    ];
+    expect(validator(['properties' => $fields], ['properties' => [new App\Rules\FormPropertiesRule($workspace)]])->passes())->toBeTrue();
+    $form = $this->createForm($user, $workspace, ['properties' => $fields]);
+    $this->postJson(route('forms.answer', ['form' => $form->slug]), ['name' => 'Alice'])->assertSuccessful();
+});
+
+it('applies the public slider defaults to an incomplete legacy configuration', function () {
+    $form = formWithField($this, [
+        'type' => 'slider',
+        'slider_min_value' => '10',
+        'slider_max_value' => '50',
+        'slider_step_value' => '',
+    ]);
+
+    answerField($this, $form, 15)->assertSuccessful();
+    answerField($this, $form, 11)->assertUnprocessable();
 });
