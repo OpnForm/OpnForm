@@ -87,11 +87,10 @@ class AnswerFormRequest extends FormRequest
 
         foreach ($this->form->properties as $property) {
             $rules = [];
-            $prefill = $property['prefill'] ?? null;
             // Keep the new public input limits from blocking an uneditable configured answer.
-            $isUneditablePrefill = $prefill !== null
-                && ($data[$property['id']] ?? null) === $prefill
-                && (($property['disabled'] ?? false) || FormLogicPropertyResolver::isHidden($property, $data, $this->form));
+            $isUneditablePrefill = isset($property['prefill'])
+                && (($property['disabled'] ?? false) || FormLogicPropertyResolver::isHidden($property, $data, $this->form))
+                && $this->matchesConfiguredPrefill($property, $data[$property['id']] ?? null);
             $enforceFieldLimits = !$isTeamUpdate && !$isUneditablePrefill;
 
             // User custom validation
@@ -206,6 +205,27 @@ class AnswerFormRequest extends FormRequest
         }
 
         return $messages;
+    }
+
+    private function matchesConfiguredPrefill(array $property, mixed $answer): bool
+    {
+        $prefill = $property['prefill'];
+        if (is_string($prefill)) {
+            // HTTP middleware trims incoming strings before field-specific preparation.
+            $prefill = Str::trim($prefill);
+            if ($property['type'] === 'rich_text' && $prefill !== '') {
+                $prefill = Purify::clean($prefill);
+            }
+        }
+
+        if ($answer === $prefill) {
+            return true;
+        }
+
+        // The form hydrates numeric settings and their answers as numbers.
+        return in_array($property['type'], ['number', 'rating', 'scale', 'slider'], true)
+            && is_numeric($answer) && is_numeric($prefill)
+            && is_finite((float) $answer) && (float) $answer === (float) $prefill;
     }
 
     /**

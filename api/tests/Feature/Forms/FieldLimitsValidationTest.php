@@ -183,3 +183,18 @@ it('accepts a configured prefill that a respondent cannot change', function (arr
     'hidden field' => [['hidden' => true]],
     'disabled field' => [['disabled' => true]],
 ]);
+
+it('compares the normalized answer with an uneditable configured prefill', function (array $field, mixed $answer, mixed $different) {
+    $form = formWithField($this, array_merge($field, ['hidden' => true]));
+
+    answerField($this, $form, $answer)->assertSuccessful();
+    answerField($this, $form, $different)->assertUnprocessable();
+})->with([
+    'numeric' => [['type' => 'scale', 'prefill' => '12'], 12, 13],
+    'trimmed' => [['type' => 'text', 'prefill' => ' Alice ', 'max_char_limit' => 3], ' Alice ', 'Other'],
+    'rich text' => [
+        ['type' => 'rich_text', 'prefill' => '<p class="editor-style">Alice</p>', 'max_char_limit' => 3],
+        '<p class="editor-style">Alice</p>',
+        '<p>Other</p>',
+    ],
+]);
