@@ -195,7 +195,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
             'share_submission_data_with_parent' => 'sometimes|boolean',
             'password' => 'sometimes|nullable',
             'use_captcha' => 'boolean',
-            'captcha_provider' => ['sometimes', Rule::in(['recaptcha', 'hcaptcha'])],
+            'captcha_provider' => ['sometimes', Rule::in(['recaptcha', 'hcaptcha', 'cap'])],
             'slug' => [new CustomSlugRule($this->form)],
 
             // Custom SEO
