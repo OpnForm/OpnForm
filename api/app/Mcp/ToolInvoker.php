@@ -2,6 +2,7 @@
 
 namespace App\Mcp;
 
+use App\Support\Mcp\McpOAuthChallenge;
 use Illuminate\Auth\AuthenticationException;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -23,14 +24,7 @@ class ToolInvoker extends \Laravel\Mcp\Server\ToolInvoker
 
     protected function authenticationRequired(AuthenticationException $exception): ResponseFactory
     {
-        $resourceMetadata = route('mcp.oauth.protected-resource.nested', ['path' => 'mcp']);
-        $challenge = sprintf(
-            'Bearer resource_metadata="%s", scope="mcp:use", error="insufficient_scope", error_description="%s"',
-            $resourceMetadata,
-            'Connect your OpnForm account to continue',
-        );
-
         return Response::make(Response::error($exception->getMessage()))
-            ->withMeta('mcp/www_authenticate', [$challenge]);
+            ->withMeta('mcp/www_authenticate', [McpOAuthChallenge::forAccountLinking()]);
     }
 }
