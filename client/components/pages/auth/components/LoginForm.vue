@@ -5,8 +5,9 @@
       @close="showForgotModal = false"
     />
 
+    <!-- A One Tap sign-in shows its own modal (GoogleOneTap.vue) -->
     <two-factor-verification-modal
-      v-if="pendingAuthToken"
+      v-if="pendingAuthToken && pendingAuthContext?.source !== 'google_one_tap'"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
@@ -165,7 +166,7 @@ const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
 const { login: loginMutationFactory } = useAuth()
 const authFlow = useAuthFlow()
-const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel, handleTwoFactorError } = authFlow
+const { showTwoFactorModal, pendingAuthToken, pendingAuthContext, handleTwoFactorVerified, handleTwoFactorCancel, handleTwoFactorError } = authFlow
 const { linkToken, completeLinkIfNeeded } = useOidcLinking({ publicCopy, publicLocale, publicRequestOptions })
 
 // Feature flags
