@@ -259,6 +259,8 @@ it('lets a respondent keep an existing hidden answer while editing the visible a
         'name' => 'Original', 'channel' => 'Partner',
     ])->assertSuccessful();
     expect($response->json('submission_id'))->not->toBeNull();
+    $this->getJson(route('forms.fetchSubmission', [$form->slug, $response->json('submission_id')]))
+        ->assertSuccessful()->assertJsonPath('status', FormSubmission::STATUS_COMPLETED);
 
     $fields[1]['max_char_limit'] = 3;
     $form->update(['properties' => $fields]);
@@ -293,6 +295,8 @@ it('enforces field limits when a previously saved draft is finalized', function 
         $fieldId => 'Partner',
         'is_partial' => true,
     ])->assertSuccessful();
+    $this->getJson(route('forms.fetchSubmission', [$form->slug, $draft->json('submission_hash')]))
+        ->assertSuccessful()->assertJsonPath('status', FormSubmission::STATUS_PARTIAL);
 
     $this->postJson(route('forms.answer', $form->slug), [
         $fieldId => 'Partner',
