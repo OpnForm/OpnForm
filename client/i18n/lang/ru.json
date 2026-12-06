@@ -36,7 +36,9 @@
             "label": "Редактор форматированного текста",
             "textColor": "Цвет текста",
             "colorValue": "Цвет {color}",
-            "defaultColor": "Цвет по умолчанию"
+            "defaultColor": "Цвет по умолчанию",
+            "highlightColor": "Цвет выделения",
+            "noHighlight": "Без выделения"
         },
         "password_protected": "Эта форма защищена паролем.",
         "invalid_password": "Неверный пароль.",
