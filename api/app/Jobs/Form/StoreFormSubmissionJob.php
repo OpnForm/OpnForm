@@ -171,6 +171,12 @@ class StoreFormSubmissionJob implements ShouldQueue
 
         $query = $this->form->submissions();
         foreach ($properties as $property) {
+            if ($property['type'] === 'text'
+                && (($property['generates_uuid'] ?? false) || ($property['generates_auto_increment_id'] ?? false))) {
+                // A server-owned field cannot be used to match an incoming response.
+                return null;
+            }
+
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
                 || $submissionData[$fieldId] === null

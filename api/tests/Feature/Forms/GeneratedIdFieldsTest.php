@@ -123,3 +123,20 @@ it('allocates a sequence when a draft predates sequence generation', function (s
     'without another autosave' => ['legacy-ticket', false],
     'with numeric text' => ['1', false],
 ]);
+
+
+it('does not use a generated ID in automatic response matching', function (string $generatedField) {
+    $form = formWithGeneratedIds($this);
+    $form->update(['database_fields_update' => ['name', $generatedField]]);
+
+    $this->postJson(route('forms.answer', $form->slug), ['name' => 'Original'])->assertSuccessful();
+    $original = $form->submissions()->sole();
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        'name' => 'Original',
+        $generatedField => $original->data[$generatedField],
+    ])->assertSuccessful();
+
+    expect($form->submissions()->count())->toBe(2);
+    expect($original->fresh()->data)->toBe($original->data);
+})->with(['ticket', 'reference']);
