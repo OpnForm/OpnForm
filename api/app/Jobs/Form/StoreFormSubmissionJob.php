@@ -163,7 +163,8 @@ class StoreFormSubmissionJob implements ShouldQueue
             $this->form->database_fields_update,
         );
         $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds) {
-            return in_array((string) $property['id'], $propertyIds, true);
+            $id = $property['id'] ?? null;
+            return (is_string($id) || is_int($id)) && in_array((string) $id, $propertyIds, true);
         });
 
         // Every configured match must have a value before running a lookup.

@@ -167,6 +167,15 @@ it('treats a numeric matching ID and its string form as the same generated field
         ->assertJsonValidationErrors('database_fields_update');
 });
 
+it('returns validation errors for malformed generated field IDs', function () {
+    $form = formWithGeneratedIds($this);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['properties'][2]['id'] = ['invalid'];
+    $payload['database_fields_update'] = ['name', 123];
+
+    $this->putJson(route('open.forms.update', $form), $payload)->assertUnprocessable();
+});
+
 it('rejects enabling ID generation on a saved matching field', function () {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name']]);

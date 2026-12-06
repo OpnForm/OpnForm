@@ -52,7 +52,8 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
             $generatedMatchingFields = fn (array $properties) => collect($properties)
                 ->filter(fn ($field) => ($field['type'] ?? null) === 'text'
                     && (($field['generates_uuid'] ?? false) || ($field['generates_auto_increment_id'] ?? false))
-                    && in_array((string) ($field['id'] ?? ''), $matchingIds, true))
+                    && is_string($field['id'] ?? null)
+                    && in_array($field['id'], $matchingIds, true))
                 ->pluck('id')
                 ->sort()
                 ->values()
