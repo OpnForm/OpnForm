@@ -6,7 +6,7 @@
       ref="editor"
       :is-edit="true"
       :has-unsaved-changes="hasUnsavedChanges"
-      @on-save="formInitialHash = null"
+      @on-save="onSaved"
       :loading="formsLoading"
     />
     <UAlert
@@ -81,6 +81,11 @@ function isDirty() {
   }
 }
 
+// The editor stays open after a save, and what it shows now counts as saved.
+function onSaved() {
+  formInitialHash.value = hash(JSON.stringify(updatedForm?.value?.data() ?? null))
+}
+
 function initUpdatedForm() {
   if (!form.value) {
     return
@@ -102,6 +107,12 @@ function initUpdatedForm() {
 watch(
   () => form.value,
   (newForm) => {
+    // A save puts the saved form in the query's cache while the editor is still saving it. That is
+    // the form the editor shows already: loading it again would close the open field and go back
+    // to the first page.
+    if (newForm && updatedForm.value?.busy && newForm.id === updatedForm.value.id) {
+      return
+    }
     workingFormStore.reset()
     if (newForm) {
       workingFormStore.set(newForm)

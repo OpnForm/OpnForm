@@ -469,11 +469,16 @@ const saveFormEdit = () => {
     emit("on-save")
     emitFormSaved(updatedForm, { isNew: false })
 
-    // Navigate to share page
-    useRouter().push({
-      name: "forms-slug-show-share",
-      params: { slug: updatedForm.slug },
-    })
+    // Stay in the editor, so that one can save and go on editing. Only a form whose address
+    // changed goes to its share page, as the address of this page has the old one.
+    if (updatedForm.slug !== route.params.slug) {
+      useRouter().push({
+        name: "forms-slug-show-share",
+        params: { slug: updatedForm.slug },
+      })
+    } else {
+      formEditorNavbar.value?.closeSettings()
+    }
 
     try{
     // Analytics / alerts
