@@ -182,7 +182,7 @@ definePageMeta({
 })
 
 useOpnSeoMeta({
-  title: 'OpnForm for ChatGPT | Create forms in ChatGPT',
+  title: 'ChatGPT Form Builder Plugin',
   description: 'Create and preview private form drafts in ChatGPT. Connect OpnForm to publish forms, find responses, and export submissions.',
 })
 
