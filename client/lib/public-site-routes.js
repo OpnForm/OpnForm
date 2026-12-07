@@ -7,9 +7,9 @@ export const publicSiteLocales = publicLocales
 const publicSitePaths = new Set([
   '/', '/pricing', '/enterprise', '/industry', '/ai-form-builder', '/mcp',
   '/integrations', '/integrations/:slug', '/self-hosted/license',
-  '/privacy-policy', '/terms-conditions', '/report-abuse',
+  '/chatgpt', '/privacy-policy', '/terms-conditions', '/report-abuse',
 ])
-const englishLegalPaths = new Set(['/privacy-policy', '/terms-conditions'])
+const englishOnlyPaths = new Set(['/chatgpt', '/privacy-policy', '/terms-conditions'])
 const coreSitePaths = new Set(['/', '/pricing'])
 const entryPaths = new Set([
   '/login', '/register', '/password/email', '/password/reset/:token', '/forms/create/guest',
@@ -68,7 +68,7 @@ export function getPublicPageLocales(path) {
   const original = unlocalizedPublicPath(path).split(/[?#]/, 1)[0].replace(/\/$/, '') || '/'
   const pattern = getRoutePattern(original)
   const isEntry = entryPaths.has(pattern)
-  if (englishLegalPaths.has(pattern)) return publicSiteLocales.filter(locale => locale.code === defaultPublicLocale)
+  if (englishOnlyPaths.has(pattern)) return publicSiteLocales.filter(locale => locale.code === defaultPublicLocale)
   if (!isEntry && !isIndexablePublicSitePath(original)) return []
 
   return publicSiteLocales.filter(locale => {
@@ -80,7 +80,7 @@ export function getPublicPageLocales(path) {
 }
 
 export function getPublicLegalRedirect(path) {
-  return getPublicLocalePrefix(path) && englishLegalPaths.has(getRoutePattern(path))
+  return getPublicLocalePrefix(path) && englishOnlyPaths.has(getRoutePattern(path))
     ? unlocalizedPublicPath(path)
     : null
 }
