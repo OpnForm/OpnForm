@@ -6,7 +6,7 @@ export const selfHostedMarketingPaths = [
   '/industry',
   '/ai-form-builder',
   '/mcp',
-  '/chatgpt',
+  '/form-builder-for-chatgpt',
   '/self-hosted/license',
   '/self-hosted/checkout/success',
   '/self-hosted/checkout/canceled',

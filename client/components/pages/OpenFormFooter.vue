@@ -304,7 +304,7 @@ const linkGroups = computed(() => [
       { label: publicCopy('pricing'), to: publicPath({ name: "pricing" }) },
       { label: publicCopy('features'), to: publicPath({ name: "index", hash: "#features" }) },
       { label: publicCopy('integrations'), to: publicPath({ name: "integrations" }) },
-      { label: "ChatGPT", to: publicPath({ name: "chatgpt" }) },
+      { label: "ChatGPT", to: publicPath({ name: "form-builder-for-chatgpt" }) },
       { label: publicCopy('enterprise'), to: publicPath({ name: "enterprise" }) },
       { label: publicCopy('industry'), to: publicPath({ name: "industry" }) },
       { label: publicCopy('templates'), to: publicPath({ name: "templates" }) },

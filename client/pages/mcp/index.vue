@@ -241,7 +241,7 @@
                 class="rounded-xl"
               />
               <UButton
-                to="/chatgpt"
+                to="/form-builder-for-chatgpt"
                 variant="link"
                 :label="publicCopy('chatgptPluginLearnMore')"
                 trailing-icon="i-heroicons-arrow-right-20-solid"

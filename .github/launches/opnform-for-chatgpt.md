@@ -20,7 +20,7 @@ Connect your OpnForm account to save the form to your workspace and publish it w
 
 ## Social copy
 
-Planning an event? Describe the signup form you need in ChatGPT and OpnForm will build a private draft you can preview and refine. Connect your OpnForm account when you're ready to publish. https://opnform.com/chatgpt
+Planning an event? Describe the signup form you need in ChatGPT and OpnForm will build a private draft you can preview and refine. Connect your OpnForm account when you're ready to publish. https://opnform.com/form-builder-for-chatgpt
 
 ## Publication checklist
 

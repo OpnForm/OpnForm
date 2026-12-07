@@ -4,7 +4,7 @@
       {{ publicCopy('chatgptPluginHeadline') }}
     </p>
     <UButton
-      to="/chatgpt"
+      to="/form-builder-for-chatgpt"
       variant="outline"
       trailing-icon="i-heroicons-arrow-right-20-solid"
       :label="publicCopy('chatgptPluginLearnMore')"

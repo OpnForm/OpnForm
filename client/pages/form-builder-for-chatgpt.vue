@@ -16,10 +16,10 @@
             OpnForm for ChatGPT
           </div>
           <h1 class="mt-5 max-w-xl text-[clamp(2.5rem,5vw,4.35rem)] leading-[1.04] font-semibold tracking-[-0.055em] text-neutral-950">
-            Build forms from a <span class="text-blue-600">ChatGPT conversation</span>
+            Create forms <span class="text-blue-600 sm:block">in ChatGPT</span>
           </h1>
           <p class="mt-5 max-w-lg text-base leading-7 text-neutral-600 sm:text-lg sm:leading-8">
-            Tell ChatGPT what you need to collect. OpnForm turns your prompt into a private, interactive draft you can refine in the chat or open in the visual editor.
+            Turn a prompt into a contact form, survey, or event registration. The OpnForm plugin gives you a private, interactive draft you can refine in ChatGPT or open in the visual editor.
           </p>
           <div class="mt-7 flex flex-wrap gap-3">
             <UButton
@@ -65,7 +65,7 @@
     <section class="bg-[#101b34] py-14 text-white sm:py-20">
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <h2 class="max-w-3xl text-3xl font-semibold tracking-[-0.04em] !text-white sm:text-5xl">
-          From first prompt to published form
+          How to create a form in ChatGPT
         </h2>
         <ol class="mt-8 grid gap-px overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/10 sm:mt-10 md:grid-cols-3">
           <li v-for="step in steps" :key="step.title" class="bg-[#172542] p-6 sm:p-8">
@@ -182,14 +182,14 @@ definePageMeta({
 })
 
 useOpnSeoMeta({
-  title: 'ChatGPT Form Builder Plugin',
-  description: 'Create and preview private form drafts in ChatGPT. Connect OpnForm to publish forms, find responses, and export submissions.',
+  title: 'ChatGPT Form Builder',
+  description: 'Create surveys, contact forms, and registrations from a prompt in ChatGPT. Preview a private draft, then connect OpnForm to publish and collect responses.',
 })
 
 const steps = [
   {
-    title: 'Describe your form',
-    description: 'Install the OpnForm plugin in ChatGPT and explain what you’re collecting. You can start with a short prompt.',
+    title: 'Install OpnForm and describe your form',
+    description: 'Select Install plugin in the ChatGPT directory. In your conversation, describe the form’s purpose and the fields you need.',
     icon: 'i-heroicons-chat-bubble-left-right',
   },
   {
