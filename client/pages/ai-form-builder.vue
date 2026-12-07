@@ -115,6 +115,10 @@
         </div>
       </div>
     </section>
+
+    <div class="px-5">
+      <ChatgptPluginPromo />
+    </div>
     <!-- END HERO -->
 
     <!-- START HOW IT WORKS -->

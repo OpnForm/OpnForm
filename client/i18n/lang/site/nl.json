@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Maak formulieren in ChatGPT met OpnForm",
+    "chatgptPluginLearnMore": "Ontdek de ChatGPT-plug-in",
     "1000Month": "1.000 reacties per maand",
     "100CallsDay": "100 oproepen/dag",
     "100OpenSourceAuditable": "100% open source en controleerbare code",
@@ -679,6 +681,11 @@
     "managedUpdates": "Ondersteunde updates",
     "manyApps": "Veel apps",
     "manyQuestionTypes": "Veel soorten vragen",
+    "mcpChooseConnection": "Kies hoe je wilt verbinden",
+    "mcpChatgptDirectoryDescription": "Installeer OpnForm via de ChatGPT-plug-incatalogus. Beschrijf je formulier en bekijk een privéconcept in het gesprek.",
+    "mcpOpenInChatgpt": "Openen in ChatGPT",
+    "mcpCustomConnectionTitle": "Andere assistenten en aangepaste MCP-verbindingen",
+    "mcpCustomConnectionDescription": "Volg de handleiding voor Cursor, Claude Code, Codex of om je eigen OpnForm-instantie te verbinden.",
     "mcpDemoBuilding": "Schepping in uitvoering",
     "mcpDemoListening": "Het verzoek lezen",
     "mcpDemoPrompt": "Maak een evenementregistratieformulier. Vraag naar de naam, het e-mailadres, dieetbeperkingen en of de persoon vergezeld komt.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "Koppel uw formulieren aan de tools die uw team al gebruikt.",
     "opnformForAiAgents": "OpnForm voor AI-assistenten",
     "opnformHelpsYouCreateFormsSurveysAnd": "Maak en deel formulieren in enkele minuten. Pas alles naar wens aan en kies zelf waar je gegevens worden gehost.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm werkt met ChatGPT en clients die compatibel zijn met externe MCP-servers of Agent Plugins. In de verbindingshandleiding wordt de procedure voor elke ondersteunde client beschreven.",
+    "opnformIsDesignedForChatgptAndOther": "Installeer OpnForm via de ChatGPT-plug-incatalogus of gebruik de MCP-handleiding om een compatibele client zoals Cursor, Claude Code of Codex te verbinden.",
     "opnformIsFullyOpenSourceAndBuilt": "De broncode van OpnForm is openbaar. Je kunt die bekijken en OpnForm op je eigen infrastructuur installeren.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "Als gast kun je je assistent een privéconcept laten maken. Koppel je account om toegang te geven tot de formulieren waarvoor je toestemming verleent.",
     "opnformMcpDocumentation": "MCP-documentatie van OpnForm",

@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Crie formulários no ChatGPT com o OpnForm",
+    "chatgptPluginLearnMore": "Conheça o plugin do ChatGPT",
     "1000Month": "1.000 respostas por mês",
     "100CallsDay": "100 ligações/dia",
     "100OpenSourceAuditable": "Código 100% aberto e auditável",
@@ -679,6 +681,11 @@
     "managedUpdates": "Atualizações suportadas",
     "manyApps": "Muitos aplicativos",
     "manyQuestionTypes": "Muitos tipos de perguntas",
+    "mcpChooseConnection": "Escolha como se conectar",
+    "mcpChatgptDirectoryDescription": "Instale o OpnForm no diretório de plugins do ChatGPT. Descreva seu formulário e visualize um rascunho privado na conversa.",
+    "mcpOpenInChatgpt": "Abrir no ChatGPT",
+    "mcpCustomConnectionTitle": "Outros assistentes e conexão MCP personalizada",
+    "mcpCustomConnectionDescription": "Siga o guia para Cursor, Claude Code, Codex ou para conectar sua própria instância do OpnForm.",
     "mcpDemoBuilding": "Criação em andamento",
     "mcpDemoListening": "Lendo o pedido",
     "mcpDemoPrompt": "Crie um formulário de inscrição no evento. Pergunte o nome, endereço de e-mail, restrições alimentares e se a pessoa vem acompanhada.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "Vincule seus formulários às ferramentas que sua equipe já usa.",
     "opnformForAiAgents": "OpnForm para assistentes de IA",
     "opnformHelpsYouCreateFormsSurveysAnd": "Crie e compartilhe formulários em poucos minutos. Personalize os detalhes e escolha onde hospedar seus dados com o OpnForm.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm funciona com ChatGPT e clientes compatíveis com servidores MCP remotos ou plug-ins de agente. O guia de conexão descreve o procedimento para cada cliente suportado.",
+    "opnformIsDesignedForChatgptAndOther": "Instale o OpnForm no diretório de plugins do ChatGPT ou siga o guia de MCP para conectar um cliente compatível como Cursor, Claude Code ou Codex.",
     "opnformIsFullyOpenSourceAndBuilt": "O código do OpnForm é público. Você pode revisá-lo e instalar o OpnForm na sua infraestrutura.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "No modo visitante, seu assistente pode criar um rascunho privado. A conexão dá a ele acesso aos formulários autorizados em sua conta.",
     "opnformMcpDocumentation": "documentação do MCP do OpnForm",

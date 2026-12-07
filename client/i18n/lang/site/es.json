@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Crea formularios en ChatGPT con OpnForm",
+    "chatgptPluginLearnMore": "Descubre el plugin de ChatGPT",
     "1000Month": "1000 respuestas por mes",
     "100CallsDay": "100 llamadas/día",
     "100OpenSourceAuditable": "Código 100% abierto y auditable",
@@ -679,6 +681,11 @@
     "managedUpdates": "Actualizaciones compatibles",
     "manyApps": "Muchas aplicaciones",
     "manyQuestionTypes": "Muchos tipos de preguntas.",
+    "mcpChooseConnection": "Elige cómo conectarte",
+    "mcpChatgptDirectoryDescription": "Instala OpnForm desde el directorio de plugins de ChatGPT. Describe tu formulario y previsualiza un borrador privado en la conversación.",
+    "mcpOpenInChatgpt": "Abrir en ChatGPT",
+    "mcpCustomConnectionTitle": "Otros asistentes y conexión MCP personalizada",
+    "mcpCustomConnectionDescription": "Consulta la guía para Cursor, Claude Code, Codex o para conectar tu propia instancia de OpnForm.",
     "mcpDemoBuilding": "Creación en progreso",
     "mcpDemoListening": "Leyendo la solicitud",
     "mcpDemoPrompt": "Crea un formulario de inscripción para un evento. Pregunta por el nombre, el correo electrónico, las restricciones alimentarias y si la persona vendrá acompañada.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "Vincula tus formularios a las herramientas que tu equipo ya utiliza.",
     "opnformForAiAgents": "OpnForm para asistentes de IA",
     "opnformHelpsYouCreateFormsSurveysAnd": "Crea y comparte formularios en minutos. Personaliza cada detalle y elige dónde alojar tus datos con OpnForm.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm funciona con ChatGPT y clientes compatibles con servidores MCP remotos o complementos de agente. La guía de conexión describe el procedimiento para cada cliente compatible.",
+    "opnformIsDesignedForChatgptAndOther": "Instala OpnForm desde el directorio de plugins de ChatGPT o conecta un cliente compatible, como Cursor, Claude Code o Codex, con la guía de MCP.",
     "opnformIsFullyOpenSourceAndBuilt": "El código de OpnForm es público. Puedes revisarlo e instalar OpnForm en tu infraestructura.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "En modo invitado, tu asistente puede crear un borrador privado. Si conectas tu cuenta, podrá acceder a los formularios para los que tenga permiso.",
     "opnformMcpDocumentation": "documentación de MCP de OpnForm",

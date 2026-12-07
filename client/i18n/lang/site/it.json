@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Crea moduli in ChatGPT con OpnForm",
+    "chatgptPluginLearnMore": "Scopri il plugin per ChatGPT",
     "1000Month": "1.000 risposte al mese",
     "100CallsDay": "100 chiamate al giorno",
     "100OpenSourceAuditable": "Codice open source e verificabile al 100%.",
@@ -679,6 +681,11 @@
     "managedUpdates": "Aggiornamenti supportati",
     "manyApps": "Molte app",
     "manyQuestionTypes": "Molti tipi di domande",
+    "mcpChooseConnection": "Scegli come connetterti",
+    "mcpChatgptDirectoryDescription": "Installa OpnForm dalla directory dei plugin di ChatGPT. Descrivi il tuo modulo e visualizza una bozza privata direttamente nella conversazione.",
+    "mcpOpenInChatgpt": "Apri in ChatGPT",
+    "mcpCustomConnectionTitle": "Altri assistenti e connessione MCP personalizzata",
+    "mcpCustomConnectionDescription": "Segui la guida per Cursor, Claude Code, Codex o per connettere la tua istanza di OpnForm.",
     "mcpDemoBuilding": "Creazione in corso",
     "mcpDemoListening": "Lettura della richiesta",
     "mcpDemoPrompt": "Creare un modulo di registrazione all'evento. Chiedi il nome, l'indirizzo email, i vincoli dietetici e se la persona verrà accompagnata.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "Collega i tuoi moduli agli strumenti che il tuo team già utilizza.",
     "opnformForAiAgents": "OpnForm per assistenti AI",
     "opnformHelpsYouCreateFormsSurveysAnd": "Crea e condividi moduli in pochi minuti. Personalizza ogni dettaglio e scegli dove ospitare i tuoi dati con OpnForm.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm funziona con ChatGPT e client compatibili con server MCP remoti o plugin agente. La guida alla connessione descrive la procedura per ciascun client supportato.",
+    "opnformIsDesignedForChatgptAndOther": "Installa OpnForm dalla directory dei plugin di ChatGPT oppure connetti un client compatibile come Cursor, Claude Code o Codex seguendo la guida MCP.",
     "opnformIsFullyOpenSourceAndBuilt": "Il codice sorgente di OpnForm è pubblico. Puoi esaminarlo e installare OpnForm sulla tua infrastruttura.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "In modalità ospite, il tuo assistente può creare una bozza privata. La connessione gli dà accesso ai moduli autorizzati nel tuo account.",
     "opnformMcpDocumentation": "documentazione di MCP di OpnForm",

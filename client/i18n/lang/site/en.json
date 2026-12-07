@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Create forms in ChatGPT with OpnForm",
+    "chatgptPluginLearnMore": "Explore the ChatGPT plugin",
     "1000Month": "1,000 / month",
     "100CallsDay": "100 calls/day",
     "100OpenSourceAuditable": "100% open-source & auditable",
@@ -679,6 +681,11 @@
     "managedUpdates": "Managed updates",
     "manyApps": "Many apps",
     "manyQuestionTypes": "Many question types",
+    "mcpChooseConnection": "Choose how to connect",
+    "mcpChatgptDirectoryDescription": "Install OpnForm from the ChatGPT plugin directory. Describe your form and preview a private draft directly in the conversation.",
+    "mcpOpenInChatgpt": "Open in ChatGPT",
+    "mcpCustomConnectionTitle": "Other assistants and custom MCP",
+    "mcpCustomConnectionDescription": "Use the setup guide for Cursor, Claude Code, Codex, or a custom connection to your own OpnForm instance.",
     "mcpDemoBuilding": "Building",
     "mcpDemoListening": "Listening",
     "mcpDemoPrompt": "Create a friendly event registration form. Ask for a name, email, dietary requirements, and one guest.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "OpnForm fits into your workflow — connect to tools your team already uses.",
     "opnformForAiAgents": "OpnForm for AI agents",
     "opnformHelpsYouCreateFormsSurveysAnd": "Create and share forms and surveys in minutes. Customize them to fit your work and choose between our EU-hosted cloud and your own servers.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm is designed for ChatGPT and other AI assistants or agent clients that support remote MCP servers or Agent Plugins. Setup details vary by client, so check the integration guide for current instructions.",
+    "opnformIsDesignedForChatgptAndOther": "Install OpnForm from the ChatGPT plugin directory or connect a compatible client such as Cursor, Claude Code, or Codex using the MCP setup guide.",
     "opnformIsFullyOpenSourceAndBuilt": "OpnForm is fully open-source and built for privacy-first organizations.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "OpnForm keeps the first experience frictionless without giving an agent more access than it needs.",
     "opnformMcpDocumentation": "OpnForm MCP documentation",

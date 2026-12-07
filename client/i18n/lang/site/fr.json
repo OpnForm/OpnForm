@@ -1,5 +1,7 @@
 {
   "publicSite": {
+    "chatgptPluginHeadline": "Créez des formulaires dans ChatGPT avec OpnForm",
+    "chatgptPluginLearnMore": "Découvrir le plugin ChatGPT",
     "1000Month": "1 000 réponses par mois",
     "100CallsDay": "100 appels/jour",
     "100OpenSourceAuditable": "Code 100 % open source et auditable",
@@ -679,6 +681,11 @@
     "managedUpdates": "Mises à jour prises en charge",
     "manyApps": "De nombreuses applications",
     "manyQuestionTypes": "Nombreux types de questions",
+    "mcpChooseConnection": "Choisissez votre mode de connexion",
+    "mcpChatgptDirectoryDescription": "Installez OpnForm depuis le répertoire de plugins ChatGPT. Décrivez votre formulaire et prévisualisez un brouillon privé directement dans la conversation.",
+    "mcpOpenInChatgpt": "Ouvrir dans ChatGPT",
+    "mcpCustomConnectionTitle": "Autres assistants et connexion MCP personnalisée",
+    "mcpCustomConnectionDescription": "Suivez le guide pour Cursor, Claude Code, Codex ou pour connecter votre propre instance OpnForm.",
     "mcpDemoBuilding": "Création en cours",
     "mcpDemoListening": "Lecture de la demande",
     "mcpDemoPrompt": "Crée un formulaire d’inscription à un événement. Demande le nom, l’adresse e-mail, les contraintes alimentaires et si la personne vient accompagnée.",
@@ -806,7 +813,7 @@
     "opnformFitsIntoYourWorkflowConnectTo": "Reliez vos formulaires aux outils que votre équipe utilise déjà.",
     "opnformForAiAgents": "OpnForm pour les assistants IA",
     "opnformHelpsYouCreateFormsSurveysAnd": "Créez et partagez vos formulaires en quelques minutes. Personnalisez chaque détail et choisissez où héberger vos données avec OpnForm.",
-    "opnformIsDesignedForChatgptAndOther": "OpnForm fonctionne avec ChatGPT et les clients compatibles avec les serveurs MCP distants ou les Agent Plugins. Le guide de connexion décrit la procédure pour chaque client pris en charge.",
+    "opnformIsDesignedForChatgptAndOther": "Installez OpnForm depuis le répertoire de plugins ChatGPT ou configurez un client compatible comme Cursor, Claude Code ou Codex à l’aide du guide MCP.",
     "opnformIsFullyOpenSourceAndBuilt": "Le code d’OpnForm est public. Vous pouvez l’examiner et l’installer sur votre infrastructure.",
     "opnformKeepsTheFirstExperienceFrictionlessWithout": "En mode invité, votre assistant peut créer un brouillon privé. La connexion lui donne accès aux formulaires autorisés dans votre compte.",
     "opnformMcpDocumentation": "documentation du MCP d’OpnForm",
