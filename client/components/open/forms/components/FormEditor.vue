@@ -592,6 +592,8 @@ onMounted(() => {
 
   if (!props.isEdit) {
     nextTick(() => {
+      // A new form starts with nothing selected, whatever was selected in the last form edited
+      workingFormStore.closeAllSidebars()
       workingFormStore.openAddFieldSidebar()
     })
   }
