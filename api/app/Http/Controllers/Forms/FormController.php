@@ -277,7 +277,10 @@ class FormController extends Controller
     public function uploadAsset(UploadAssetRequest $request, UploadSecurityService $uploadSecurityService)
     {
         $fileNameParser = StorageFileNameParser::parse($request->url);
-        if (!$fileNameParser->uuid || !$fileNameParser->getMovedFileName()) {
+        $assetFileName = $fileNameParser->getMovedFileName();
+        if (!$fileNameParser->uuid || !$assetFileName
+            || !FileUploadPathService::isValidFileName($request->url)
+            || !FileUploadPathService::isValidFileName($assetFileName)) {
             throw ValidationException::withMessages([
                 'url' => ['Invalid file.'],
             ]);
@@ -304,7 +307,7 @@ class FormController extends Controller
             ]);
         }
 
-        $newPath = self::ASSETS_UPLOAD_PATH . '/' . $fileNameParser->getMovedFileName();
+        $newPath = self::ASSETS_UPLOAD_PATH . '/' . $assetFileName;
         if ($inspection->isSvg) {
             if (!Storage::put($newPath, $inspection->sanitizedContents)) {
                 throw new \RuntimeException('File storage failed.');
@@ -323,7 +326,7 @@ class FormController extends Controller
         // that the browser cannot resolve (see #1293).
         // Keep the named route so the asset path stays in sync with api.php,
         // and only pin the scheme/host to the configured APP_URL.
-        $relativeUrl = route('forms.assets.show', [$fileNameParser->getMovedFileName()], false);
+        $relativeUrl = route('forms.assets.show', [$assetFileName], false);
         $assetUrl = rtrim((string) config('app.url'), '/') . $relativeUrl;
 
         return $this->success([

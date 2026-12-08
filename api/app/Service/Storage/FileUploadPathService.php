@@ -40,12 +40,20 @@ class FileUploadPathService
         }
 
         $fileName = FilenameUrlEncoder::isEncoded($segment) ? FilenameUrlEncoder::decode($segment) : $segment;
-        if ($fileName === '' || in_array($fileName, ['.', '..'], true)
-            || str_contains($fileName, '/') || str_contains($fileName, '\\') || str_contains($fileName, "\0")) {
+        if (!self::isValidFileName($fileName)) {
             return null;
         }
 
         return Storage::exists(self::getFileUploadPath($formId, $fileName)) ? $fileName : null;
+    }
+
+    public static function isValidFileName(string $fileName): bool
+    {
+        return $fileName !== ''
+            && !in_array($fileName, ['.', '..'], true)
+            && !str_contains($fileName, '/')
+            && !str_contains($fileName, '\\')
+            && !str_contains($fileName, "\0");
     }
 
     /** Only the persisted prefill for this field can authorize a shared asset copy. */

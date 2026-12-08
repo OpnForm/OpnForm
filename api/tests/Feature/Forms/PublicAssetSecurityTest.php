@@ -29,6 +29,23 @@ it('serves image assets inline with restrictive headers', function () {
         ->toContain('sandbox');
 });
 
+it('rejects invalid public asset names before accessing storage', function (string $fileName) {
+    Storage::shouldReceive('exists')->never();
+
+    $this->getJson('/forms/assets/' . rawurlencode($fileName))
+        ->assertBadRequest()
+        ->assertJsonPath('message', 'File not found.');
+})->with([
+    'backslash' => ['folder\\image.png'],
+    'control character' => ["image\t.png"],
+]);
+
+it('rejects invalid UTF-8 in the public asset route before accessing storage', function () {
+    Storage::shouldReceive('exists')->never();
+
+    $this->getJson('/forms/assets/' . rawurlencode("image\xFF.png"))->assertNotFound();
+});
+
 it('serves non-image public assets as attachments with restrictive headers', function () {
     Storage::fake();
 
