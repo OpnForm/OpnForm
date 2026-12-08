@@ -32,9 +32,11 @@
     <UAlert
       v-if="isSelfHosted"
       icon="i-heroicons-information-circle"
-      color="neutral"
+      :color="customDomainsEnabled ? 'neutral' : 'warning'"
       variant="subtle"
-      description="Point each domain to your instance and configure HTTPS for it. Add the domain below to get its DNS TXT verification record."
+      :description="customDomainsEnabled
+        ? 'Point each domain to your instance and configure HTTPS for it. Add the domain below to get its DNS TXT verification record.'
+        : 'Custom domains are disabled on this instance. See Help for the server configuration required to use them on forms.'"
     />
 
     <UAlert
@@ -130,6 +132,7 @@ const { openSubscriptionModal } = useAppModals()
 const { hasFeature } = usePlanFeatures()
 const canAccessDomains = computed(() => hasFeature('custom_domain'))
 const isSelfHosted = useFeatureFlag('self_hosted')
+const customDomainsEnabled = useFeatureFlag('custom_domains')
 
 const newDomain = ref('')
 const domains = ref([])
