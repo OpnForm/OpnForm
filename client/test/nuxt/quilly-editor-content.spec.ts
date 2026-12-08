@@ -22,6 +22,21 @@ describe('QuillyEditor external content changes', () => {
     wrapper.unmount()
   })
 
+  it('leaves the focus where it was when it shows content', async () => {
+    const button = document.createElement('button')
+    document.body.appendChild(button)
+    button.focus()
+    const wrapper = mount(QuillyEditor, {
+      attachTo: document.body,
+      props: { modelValue: '<p>Used only by the coaches.</p>' },
+    })
+    await wrapper.setProps({ modelValue: '<p>Used to balance the boat.</p>' })
+    expect(wrapper.get('.ql-editor').text()).toBe('Used to balance the boat.')
+    expect(document.activeElement).toBe(button)
+    wrapper.unmount()
+    button.remove()
+  })
+
   it('emits user edits and clearing after switching content', async () => {
     const wrapper = mount(QuillyEditor, {
       attachTo: document.body,

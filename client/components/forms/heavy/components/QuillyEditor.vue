@@ -46,8 +46,9 @@ const pasteHTML = (instance) => {
     if (!props.modelValue) {
       instance.setContents([], 'silent')
     } else {
-      // Without an insertion index, Quill replaces the previous document.
-      instance.clipboard.dangerouslyPasteHTML(props.modelValue, 'silent')
+      // Replaces the previous document. Not dangerouslyPasteHTML: it then selects the start,
+      // which moves the focus into the editor, as if the user had clicked it.
+      instance.setContents(instance.clipboard.convert({ html: props.modelValue, text: '' }), 'silent')
     }
   } catch (error) {
     console.error('Error pasting HTML:', error)
