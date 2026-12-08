@@ -10,6 +10,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use Carbon\Carbon;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
@@ -495,7 +496,9 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function addHiddenPrefills(array &$formData): void
     {
         collect($this->form->properties)->filter(function ($property) {
-            return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
+            // Decided as when the submission was made, which is when it was validated
+            $submittedAt = $this->submittedAt === null ? null : Carbon::createFromTimestampMs((int) round($this->submittedAt * 1000));
+            return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form, $submittedAt);
         })->each(function (array $property) use (&$formData) {
             // If a value is already set, we don't do anything for this property
             if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {

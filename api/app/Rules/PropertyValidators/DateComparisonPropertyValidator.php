@@ -3,6 +3,7 @@
 namespace App\Rules\PropertyValidators;
 
 use App\Service\Forms\FormDateValue;
+use App\Service\Forms\FormLogicConditionChecker;
 
 /** Validate date operands in both display logic and custom validation. */
 class DateComparisonPropertyValidator implements PropertyValidatorInterface
@@ -55,6 +56,13 @@ class DateComparisonPropertyValidator implements PropertyValidatorInterface
             return;
         }
         $conditionValue = $condition['value'] ?? null;
+        if (is_array($conditionValue) && ($conditionValue['property_meta']['type'] ?? null) === FormLogicConditionChecker::CURRENT_DATE_TIME) {
+            // The current time is compared to a fixed moment only
+            if (FormDateValue::timestamp($conditionValue['value'] ?? null) === null) {
+                $errors[$path.'.value.value'] = 'Choose a valid ISO date and time.';
+            }
+            return;
+        }
         if (! is_array($conditionValue) || ($conditionValue['property_meta']['type'] ?? null) !== 'date'
             || ! in_array($conditionValue['operator'] ?? null, ['equals', 'before', 'after', 'on_or_before', 'on_or_after'], true)) {
             return;

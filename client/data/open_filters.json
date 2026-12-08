@@ -1150,5 +1150,33 @@
         }
       }
     }
+  },
+  "current_date_time": {
+    "comparators": {
+      "before": {
+        "expected_type": "string",
+        "format": {
+          "type": "date"
+        }
+      },
+      "after": {
+        "expected_type": "string",
+        "format": {
+          "type": "date"
+        }
+      },
+      "on_or_before": {
+        "expected_type": "string",
+        "format": {
+          "type": "date"
+        }
+      },
+      "on_or_after": {
+        "expected_type": "string",
+        "format": {
+          "type": "date"
+        }
+      }
+    }
   }
 }
