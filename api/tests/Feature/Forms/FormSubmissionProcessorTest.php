@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Resources\FormResource;
+use App\Models\Forms\Form;
 use App\Service\Forms\FormSubmissionProcessor;
 
 it('processes synchronously with editable submissions', function () {
@@ -130,16 +132,94 @@ it('formats redirect data correctly for pro users', function () {
     ]);
 });
 
-it('ignores stored redirects outside HTTP and HTTPS', function () {
+it('returns the exact HTTPS destination after saving a public Pro submission', function (string $storedUrl, string $destination) {
+    $user = $this->actingAsProUser();
+    $workspace = $this->createUserWorkspace($user);
+    $draft = $this->makeForm($user, $workspace, ['redirect_url' => $storedUrl]);
+    $created = $this->postJson(route('open.forms.store'), (new FormResource($draft))->toArray(request()))
+        ->assertSuccessful();
+    $form = Form::findOrFail($created->json('form.id'));
+    $payload = $this->generateFormSubmissionData($form);
+    $this->actingAsGuest();
+
+    $response = $this->postJson(route('forms.answer', $form), $payload)->assertOk();
+
+    expect($form->submissions()->count())->toBe(1);
+    $response->assertJson(['redirect' => true, 'redirect_url' => $destination]);
+})->with([
+    'plain HTTPS URL' => ['https://destination.test/thanks', 'https://destination.test/thanks'],
+    'literal entity-like query parameter from the API' => [
+        'https://destination.test/thanks?source=form&copy;=receipt',
+        'https://destination.test/thanks?source=form&copy;=receipt',
+    ],
+    'literal entity-like fragment from the API' => [
+        'https://destination.test/thanks#step&num;2',
+        'https://destination.test/thanks#step&num;2',
+    ],
+    'editor-escaped query delimiter' => [
+        'https://destination.test/thanks?source=form&amp;status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy uppercase named delimiter' => [
+        'https://destination.test/thanks?source=form&AMP;status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy decimal delimiter' => [
+        'https://destination.test/thanks?source=form&#038;status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy hexadecimal delimiter' => [
+        'https://destination.test/thanks?source=form&#X026;status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy decimal delimiter without terminator' => [
+        'https://destination.test/thanks?source=form&#038status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy hexadecimal delimiter without terminator' => [
+        'https://destination.test/thanks?source=form&#x26status=ok',
+        'https://destination.test/thanks?source=form&status=ok',
+    ],
+    'legacy encoded whitespace at the end of the URL' => [
+        'https://destination.test/thanks?source=form&Tab;&#13;&NewLine;&#32;',
+        'https://destination.test/thanks?source=form',
+    ],
+    'legacy escaped newline at the end of the URL' => [
+        'https://destination.test/thanks?source=form\n',
+        'https://destination.test/thanks?source=form',
+    ],
+    'literal entity-like query parameter from the editor' => [
+        'https://destination.test/thanks?source=form&amp;copy;=receipt',
+        'https://destination.test/thanks?source=form&copy;=receipt',
+    ],
+    'editor-escaped comparison operators' => [
+        'https://destination.test/thanks?msg=&lt;3&amp;comparison=10&gt;5',
+        'https://destination.test/thanks?msg=<3&comparison=10>5',
+    ],
+    'literal entity text pasted into the editor' => [
+        'https://destination.test/thanks?source=form&amp;lt;',
+        'https://destination.test/thanks?source=form&lt;',
+    ],
+]);
+
+it('ignores invalid stored redirects', function (string $storedUrl) {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
-        'redirect_url' => 'ftp://example.com/thanks',
+        'redirect_url' => $storedUrl,
     ]);
 
     expect((new FormSubmissionProcessor())->getRedirectData($form, []))
         ->toBe(['redirect' => false]);
-});
+})->with([
+    'unsupported scheme' => 'ftp://example.com/thanks',
+    'malformed HTTPS URL' => 'https://',
+    'encoded non-breaking space from the editor' => 'https://destination.test/thanks?source=form&nbsp;',
+    'encoded tab inside the URL' => 'https://destination.test/thanks?source=form&Tab;status=ok',
+    'encoded line feed inside the URL' => 'https://destination.test/thanks?source=form&NewLine;status=ok',
+    'encoded carriage return inside the URL' => 'https://destination.test/thanks?source=form&#13;status=ok',
+    'escaped newline inside the URL' => 'https://destination.test/thanks?source=form\nstatus=ok',
+]);
 
 it('returns no redirect for non-pro users', function () {
     $user = $this->actingAsUser();
