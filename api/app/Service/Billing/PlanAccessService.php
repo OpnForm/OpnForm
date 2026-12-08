@@ -56,6 +56,10 @@ class PlanAccessService
             return false;
         }
 
+        if ($feature === Feature::FORM_CUSTOM_CODE && $this->hasFeature($workspace, Feature::CUSTOM_CODE)) {
+            return true;
+        }
+
         return $this->hasMappedFeature(
             $workspace,
             $feature,

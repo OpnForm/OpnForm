@@ -5,7 +5,7 @@ import blocksTypes from "~/data/blocks_types.json"
 import { useAlert } from '~/composables/useAlert'
 import { useIsAuthenticated } from '~/composables/useIsAuthenticated.js'
 
-import { isFormCustomCodeAllowed } from '~/lib/forms/custom-code-eligibility.js'
+import { FORM_CUSTOM_CODE_REQUIREMENTS, isFormCustomCodeAllowed } from '~/lib/forms/custom-code-eligibility.js'
 import { useForm } from '~/composables/useForm'
 
 export const useWorkingFormStore = defineStore("working_form", {
@@ -73,7 +73,7 @@ export const useWorkingFormStore = defineStore("working_form", {
         })
       } else {
         // Cloud requirements and Crisp help
-        message = 'Custom code requires workspace access to Custom Code and a registered custom domain on the form.'
+        message = FORM_CUSTOM_CODE_REQUIREMENTS
         actions.push({
           label: 'Help',
           icon: 'i-heroicons-question-mark-circle',
