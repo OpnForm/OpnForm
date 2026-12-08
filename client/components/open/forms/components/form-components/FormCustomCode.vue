@@ -5,7 +5,9 @@
         <div>
           <h3 class="text-lg font-medium text-neutral-900">
             Custom Code <PlanTag
+              v-if="editorWorkspace"
               feature="form_custom_code"
+              :workspace="editorWorkspace"
               class="mb-2 block"
               upgrade-modal-title="Upgrade to unlock form custom code"
               :upgrade-modal-description="FORM_CUSTOM_CODE_REQUIREMENTS"
@@ -89,11 +91,14 @@
 </template>
 
 <script setup>
+import { storeToRefs } from 'pinia'
 import PlanTag from "~/components/app/PlanTag.vue"
+import VForm from '~/components/forms/core/VForm.vue'
 import { FORM_CUSTOM_CODE_REQUIREMENTS } from '~/lib/forms/custom-code-eligibility.js'
+import { useWorkingFormStore } from '~/stores/working_form'
 
 const workingFormStore = useWorkingFormStore()
-const { content: form } = storeToRefs(workingFormStore)
+const { content: form, editorWorkspace } = storeToRefs(workingFormStore)
 const crisp = useCrisp()
 
 const canUseCustomCode = computed(() => workingFormStore.isCustomCodeAllowed)

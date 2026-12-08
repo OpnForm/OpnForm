@@ -2,12 +2,29 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import PlanTag from '~/components/app/PlanTag.vue'
+import FormCustomCode from '~/components/open/forms/components/form-components/FormCustomCode.vue'
 import FormCustomSeo from '~/components/open/forms/components/form-components/FormCustomSeo.vue'
 import { useWorkingFormStore } from '~/stores/working_form'
 
 const flags = vi.hoisted(() => ({ read: vi.fn() }))
+const billing = vi.hoisted(() => ({
+  activeWorkspace: { plan_tier: 'pro', features: ['form_custom_code'] },
+}))
 mockNuxtImport('useFeatureFlag', () => flags.read)
 mockNuxtImport('useCrisp', () => () => ({}))
+mockNuxtImport('useAppModals', () => () => ({ openSubscriptionModal: vi.fn() }))
+mockNuxtImport('useAuth', () => () => ({ user: () => ({ data: { value: { id: 1 } } }) }))
+mockNuxtImport('useCurrentWorkspace', () => () => ({ current: { value: billing.activeWorkspace } }))
+mockNuxtImport('usePlanFeatures', () => () => ({
+  getRequiredTier: () => 'pro',
+  hasFeature: (feature: string) => billing.activeWorkspace.features.includes(feature),
+}))
+mockNuxtImport('useBillingUpsell', () => () => ({
+  currentWorkspaceTier: { value: billing.activeWorkspace.plan_tier },
+  getTierDisplayName: (tier: string) => tier,
+  tierMeetsRequirement: (tier: string) => tier === 'pro',
+}))
 
 const domain = 'forms.example.test'
 
@@ -32,6 +49,29 @@ describe('form editor custom code eligibility', () => {
     store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     store.content.custom_domain = null
     expect(store.isCustomCodeAllowed).toBe(false)
+  })
+
+  it.each([
+    ['free', 'pro', 'PRO'],
+    ['pro', 'free', ''],
+  ])('uses the %s form workspace for the upgrade badge when the active workspace is %s', (formTier, activeTier, badge) => {
+    flags.read.mockImplementation((flag) => ['custom_domains', 'billing.enabled'].includes(flag))
+    billing.activeWorkspace = { plan_tier: activeTier, features: activeTier === 'pro' ? ['form_custom_code'] : [] }
+    const store = useWorkingFormStore()
+    store.set({ custom_domain: domain })
+    store.editorWorkspace = {
+      features: formTier === 'pro' ? ['form_custom_code'] : [],
+      plan_tier: formTier,
+      required_tiers: { form_custom_code: 'pro' },
+      custom_domains: [domain],
+    }
+
+    const wrapper = shallowMount(FormCustomCode, {
+      global: { renderStubDefaultSlot: true, stubs: { PlanTag: false, TrackClick: true, UButton: true } },
+    })
+    const codeTag = wrapper.findAllComponents(PlanTag).find(tag => tag.props('feature') === 'form_custom_code')
+    expect(codeTag?.text()).toBe(badge)
+    wrapper.unmount()
   })
 
   it('lists the form workspace domains without clearing a stored assignment on mount', () => {
