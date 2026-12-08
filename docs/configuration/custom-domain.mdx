@@ -63,7 +63,7 @@ ownership.
 1. Enter the domain and click **Add**.
 2. Copy the displayed **TXT name / host** and **TXT value** into your DNS
    provider. The name starts with `_opnform-verification.`.
-3. Keep the CNAME required by your hosting setup. The TXT record is additional.
+3. Keep the DNS record that points your domain to OpnForm.
 4. Wait for DNS propagation, then click **Save Domain(s)**. If verification
    fails, the domain list is not saved; check the record and retry.
 
@@ -71,6 +71,17 @@ The verification value belongs to that domain and workspace. A value from
 another workspace or domain cannot be reused. You can remove a domain without
 a DNS check. Domains already saved before this requirement remain active;
 they are not retroactively certified as verified.
+
+### Workspace domains on self-hosted
+
+You can use multiple domains for forms in the same workspace. Point each domain
+to your instance and manage HTTPS certificates through your hosting setup.
+Set `CADDY_SECRET` and `CADDY_AUTHORIZED_IPS` on the API to enable custom domains.
+Your reverse proxy must preserve the requested hostname and set the
+`User-Custom-Domain` header to that hostname when forwarding to the frontend.
+
+Use **Workspace Settings → Domains** to add and verify each domain with the TXT
+record shown above. Once saved, select the domain in the form settings.
 
 import CloudVersion from "/snippets/cloud-version.mdx";
 

@@ -10,6 +10,16 @@
 
       <div class="flex shrink-0 items-center gap-2">
         <UButton
+          v-if="isSelfHosted"
+          label="Help"
+          icon="i-heroicons-question-mark-circle"
+          variant="outline"
+          color="neutral"
+          to="https://docs.opnform.com/configuration/custom-domain#workspace-domains-on-self-hosted"
+          target="_blank"
+        />
+        <UButton
+          v-else
           label="Help"
           icon="i-heroicons-question-mark-circle"
           variant="outline"
@@ -18,6 +28,14 @@
         />
       </div>
     </div>
+
+    <UAlert
+      v-if="isSelfHosted"
+      icon="i-heroicons-information-circle"
+      color="neutral"
+      variant="subtle"
+      description="Point each domain to your instance and configure HTTPS for it. Add the domain below to get its DNS TXT verification record."
+    />
 
     <UAlert
       v-if="!canAccessDomains"
@@ -82,7 +100,7 @@
       </div>
       <div v-for="(record, domain) in verificationRecords" :key="domain" class="max-w-xl rounded-md border border-neutral-200 p-4 text-sm">
         <p class="font-medium">Verify ownership of {{ domain }}</p>
-        <p class="mt-1 text-neutral-600">Add this TXT record in your DNS provider, wait for propagation, then save your domains. Keep your existing CNAME pointing to OpnForm.</p>
+        <p class="mt-1 text-neutral-600">Add this TXT record in your DNS provider, wait for propagation, then save your domains. Keep the DNS record that points your domain to OpnForm.</p>
         <dl class="mt-3 space-y-2">
           <div><dt class="font-medium">TXT name / host</dt><dd class="break-all font-mono select-all">{{ record.host }}</dd></div>
           <div><dt class="font-medium">TXT value</dt><dd class="break-all font-mono select-all">{{ record.value }}</dd></div>
@@ -111,6 +129,7 @@ const workspaceId = computed(() => workspace.value?.id)
 const { openSubscriptionModal } = useAppModals()
 const { hasFeature } = usePlanFeatures()
 const canAccessDomains = computed(() => hasFeature('custom_domain'))
+const isSelfHosted = useFeatureFlag('self_hosted')
 
 const newDomain = ref('')
 const domains = ref([])

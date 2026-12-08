@@ -24,7 +24,7 @@
     </SettingsModalPage>
 
     <SettingsModalPage
-      v-if="showDomainsSettings"
+      v-if="workspace?.is_admin"
       id="domains"
       label="Domains"
       icon="i-heroicons-globe-alt"
@@ -91,10 +91,6 @@ const accountSettingsShortcut = {
   icon: 'i-heroicons-user',
   onClick: switchToUserSettings
 }
-const showDomainsSettings = computed(() => {
-  return !!workspace.value && workspace.value.is_admin && !useFeatureFlag('self_hosted')
-})
-
 // Modal state is now derived from the presence of an active tab
 const isOpen = computed({
   get: () => !!props.activeTab,
