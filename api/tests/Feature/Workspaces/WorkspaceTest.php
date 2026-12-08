@@ -279,6 +279,11 @@ describe('Custom Code Settings', function () {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
 
+        $response = $this->getJson(route('open.workspaces.index'))->assertOk();
+        $workspaceData = collect($response->json())->firstWhere('id', $workspace->id);
+        expect($workspaceData['features'])->toContain('form_custom_code')->not->toContain('custom_code')
+            ->and($workspaceData['required_tiers']['form_custom_code'])->toBe('pro');
+
         $this->putJson(route('open.workspaces.save-custom-code-settings', $workspace), [
             'custom_code' => '<script>test</script>',
         ])->assertStatus(402);

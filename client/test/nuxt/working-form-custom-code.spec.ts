@@ -23,13 +23,13 @@ describe('form editor custom code eligibility', () => {
     store.editorWorkspace = { features: ['custom_domain'], custom_domains: [domain] }
     expect(store.isCustomCodeAllowed).toBe(false)
 
-    store.editorWorkspace = { features: ['custom_domain', 'custom_code'], custom_domains: [domain] }
+    store.editorWorkspace = { features: ['custom_domain', 'form_custom_code'], custom_domains: [domain] }
     expect(store.isCustomCodeAllowed).toBe(true)
 
-    store.editorWorkspace = { features: ['custom_code'], custom_domains: ['other.example.test'] }
+    store.editorWorkspace = { features: ['form_custom_code'], custom_domains: ['other.example.test'] }
     expect(store.isCustomCodeAllowed).toBe(false)
 
-    store.editorWorkspace = { features: ['custom_code'], custom_domains: [domain] }
+    store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     store.content.custom_domain = null
     expect(store.isCustomCodeAllowed).toBe(false)
   })
@@ -60,7 +60,7 @@ describe('form editor custom code eligibility', () => {
     expect(store.formBlocks).toHaveLength(1)
     expect(blocked).toHaveBeenCalledOnce()
 
-    store.editorWorkspace = { features: ['custom_code'], custom_domains: [domain] }
+    store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     store.duplicateField(0)
     expect(store.formBlocks).toHaveLength(2)
     expect(store.formBlocks[1].id).not.toBe('existing')
@@ -79,7 +79,7 @@ describe('form editor custom code eligibility', () => {
     expect(blocked).toHaveBeenCalledOnce()
     expect(store.addGeneratedFields([code])).toBe(0)
 
-    store.editorWorkspace = { features: ['custom_code'], custom_domains: [domain] }
+    store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     expect(store.addGeneratedFields([code])).toBe(1)
     expect(store.formBlocks).toEqual([email, code])
   })
@@ -88,7 +88,7 @@ describe('form editor custom code eligibility', () => {
     flags.read.mockImplementation((flag) => flag !== 'custom_code.enable_self_hosted' || optIn)
     const store = useWorkingFormStore()
     store.set({ custom_domain: domain })
-    store.editorWorkspace = { features: ['custom_code'], custom_domains: [domain] }
+    store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     expect(store.isCustomCodeAllowed).toBe(optIn)
   })
 })

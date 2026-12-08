@@ -238,6 +238,13 @@
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
+                  {{ publicCopy('formCustomCodeOnCustomDomains') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
                   {{ publicCopy('customSeoLinkPreviewsFavicon') }}
                 </li>
                 <li class="flex items-center gap-2.5">
@@ -390,6 +397,13 @@
                     name="heroicons:check-20-solid"
                   />
                   {{ publicCopy('advancedBrandingCssFontsa0ff3b') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
+                  {{ publicCopy('workspaceCustomCodeOnCustomDomains') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon

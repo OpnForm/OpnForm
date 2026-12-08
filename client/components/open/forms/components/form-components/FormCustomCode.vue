@@ -5,15 +5,10 @@
         <div>
           <h3 class="text-lg font-medium text-neutral-900">
             Custom Code <PlanTag
+              feature="form_custom_code"
               class="mb-2 block"
-              upgrade-modal-title="Upgrade to Unlock Custom Code Capabilities"
-              upgrade-modal-description="On the Free plan, you can explore custom code features within the form editor. Upgrade your plan to implement custom scripts, styles, and advanced tracking in live forms. Elevate your form's functionality and design with unlimited customization options."
-            />
-            <PlanTag
-              v-if="isSelfHosted"
-              required-tier="self_hosted"
-              class="mb-2 block"
-              upgrade-modal-title="Upgrade to Unlock Custom Code"
+              upgrade-modal-title="Upgrade to unlock form custom code"
+              :upgrade-modal-description="FORM_CUSTOM_CODE_REQUIREMENTS"
             />
           </h3>
           <p class="mt-1 text-sm text-neutral-500">
@@ -95,6 +90,7 @@
 
 <script setup>
 import PlanTag from "~/components/app/PlanTag.vue"
+import { FORM_CUSTOM_CODE_REQUIREMENTS } from '~/lib/forms/custom-code-eligibility.js'
 
 const workingFormStore = useWorkingFormStore()
 const { content: form } = storeToRefs(workingFormStore)
@@ -110,7 +106,7 @@ const customCodeHelp = computed(() => {
   if (isSelfHosted.value) {
     return 'Custom code is disabled for safety on self-hosted. Enable via CUSTOM_CODE_ENABLE_SELF_HOSTED=true. See technical docs: https://docs.opnform.com/deployment/enterprise-features/custom-code'
   }
-  return 'Custom code requires workspace access to Custom Code and a registered custom domain on the form.'
+  return FORM_CUSTOM_CODE_REQUIREMENTS
 })
 
 </script>
