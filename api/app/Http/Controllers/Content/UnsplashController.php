@@ -17,7 +17,7 @@ class UnsplashController extends Controller
             return response()->json([]);
         }
 
-        $term = trim((string) $request->get('term', ''));
+        $term = trim((string) $request->input('term', ''));
 
         // If a search term is provided, fetch fresh results from the search endpoint (no cache)
         if ($term !== '') {

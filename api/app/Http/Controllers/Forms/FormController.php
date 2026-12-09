@@ -86,7 +86,7 @@ class FormController extends Controller
             // Verify that the version belongs to this form to prevent unauthorized access
             $version = Version::where('versionable_id', $form->id)
                 ->where('versionable_type', Form::class)
-                ->findOrFail(request()->get('version_id'));
+                ->findOrFail(request()->input('version_id'));
             $versionedForm = $version->getModel();
 
             // Fill any attributes missing from the version snapshot with values from the live form
@@ -139,7 +139,7 @@ class FormController extends Controller
 
     public function store(StoreFormRequest $request)
     {
-        $workspace = Workspace::findOrFail($request->get('workspace_id'));
+        $workspace = Workspace::findOrFail($request->input('workspace_id'));
         $this->authorize('ownsWorkspace', $workspace);
         $this->authorize('create', [Form::class, $workspace]);
 
