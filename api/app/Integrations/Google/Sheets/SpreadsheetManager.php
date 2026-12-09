@@ -23,7 +23,6 @@ class SpreadsheetManager
 {
     protected Sheets $driver;
     protected SpreadsheetData $data;
-    private bool $timestampSkipped = false;
 
     public function __construct(
         protected Google $google,
@@ -111,14 +110,14 @@ class SpreadsheetManager
         return $this->setHeaders($id, $headers);
     }
 
-    protected function setHeaders(string $id, array $headers, ?string $range = null): static
+    protected function setHeaders(string $id, array $headers): static
     {
         $valueRange = new ValueRange([
             'values' => [$headers],
         ]);
 
         $valueRange->setRange(
-            $range ?? $this->buildRange($headers)
+            $this->buildRange($headers)
         );
 
         $body = new BatchUpdateValuesRequest([
@@ -148,59 +147,35 @@ class SpreadsheetManager
             ->toArray();
     }
 
-    public function submit(array $submissionData, ?string $submittedAt = null): static
+    /**
+     * @return array{range: string, answers: array}|null
+     */
+    public function submit(array $submissionData): ?array
     {
         $id = $this->data->spreadsheet_id;
-        $headers = array_column($this->buildColumns(), 'name');
-        $range = $this->buildRange($headers);
-        $current = $submittedAt !== null ? $this->readHeaders($id, $range) : null;
-        $range = $current?->getRange() ?: $range;
-        if (($current?->getValues()[0] ?? null) !== $headers) {
-            $this->setHeaders($id, $headers, $range);
-        }
+        $this->updateHeaders($id);
 
         $row = $this->buildRow($submissionData);
-        $append = $this->addRow($id, $row, $range);
+        $range = $this->addRow($id, $row)->getUpdates()?->getUpdatedRange();
 
-        $this->timestampSkipped = $submittedAt !== null
-            && ($current === null || !$this->writeTimestampNote($id, $append, $row, $submittedAt));
-
-        return $this;
-    }
-
-    private function readHeaders(string $id, string $range): ?ValueRange
-    {
-        try {
-            return $this->optionalDriver()->spreadsheets_values->get($id, $range, ['valueRenderOption' => 'FORMULA']);
-        } catch (Throwable) {
-            // Preserve the usual header write and answer append if the optional read is unavailable.
-            return null;
-        }
+        return $range && array_filter($row, fn ($answer) => $answer !== '')
+            ? ['range' => $range, 'answers' => $row]
+            : null;
     }
 
     private function optionalDriver(): Sheets
     {
         $client = clone $this->driver->getClient();
         $client->setHttpClient(new HttpClient([
-            'connect_timeout' => 3,
-            'timeout' => 10,
+            'connect_timeout' => 2,
+            'timeout' => 3,
         ] + $client->getHttpClient()->getConfig()));
 
         return new Sheets($client);
     }
 
-    public function timestampWasSkipped(): bool
+    public function writeTimestampNote(string $id, string $range, array $answers, string $timestamp): bool
     {
-        return $this->timestampSkipped;
-    }
-
-    private function writeTimestampNote(string $id, AppendValuesResponse $append, array $answers, string $timestamp): bool
-    {
-        $range = $append->getUpdates()?->getUpdatedRange();
-        if (!$range || !array_filter($answers, fn ($answer) => $answer !== '')) {
-            return false;
-        }
-
         try {
             $driver = $this->optionalDriver();
             $spreadsheet = $driver->spreadsheets->get($id, [
@@ -215,6 +190,8 @@ class SpreadsheetManager
                 return false;
             }
 
+            // This range comes from values.append. Comparing answers detects most intervening
+            // edits, but Sheets cannot distinguish identical rows moved before this read.
             foreach ($answers as $index => $answer) {
                 $value = ($cells[$index] ?? null)?->getUserEnteredValue();
                 $liveValue = $value?->getStringValue() ?? $value?->getNumberValue() ?? $value?->getBoolValue() ?? '';
@@ -227,7 +204,7 @@ class SpreadsheetManager
                 }
             }
 
-            $note = $cells[0]?->getNote() ?? '';
+            $note = ($cells[0] ?? null)?->getNote() ?? '';
             $prefix = 'Submitted at (UTC): ';
             $line = $prefix . $timestamp;
             if (str_starts_with($note, $prefix)) {
@@ -256,7 +233,7 @@ class SpreadsheetManager
         }
     }
 
-    public function addRow(string $id, array $values, ?string $range = null): AppendValuesResponse
+    private function addRow(string $id, array $values): AppendValuesResponse
     {
         $valueRange = new ValueRange([
             'values' => [$values],
@@ -270,7 +247,7 @@ class SpreadsheetManager
             ->spreadsheets_values
             ->append(
                 $id,
-                $range ?? $this->buildRange($values),
+                $this->buildRange($values),
                 $valueRange,
                 $params
             );

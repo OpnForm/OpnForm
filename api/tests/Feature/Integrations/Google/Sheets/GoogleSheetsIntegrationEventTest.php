@@ -61,8 +61,7 @@ it('still syncs an older Sheets event if its optional timestamp lookup fails', f
     $google = Mockery::mock(Google::class);
     $sheets = Mockery::mock(SpreadsheetManager::class);
     $google->shouldReceive('sheets')->once()->andReturn($sheets);
-    $sheets->shouldReceive('submit')->once()->with(['submission_id' => 42], null)->andReturnSelf();
-    $sheets->shouldReceive('timestampWasSkipped')->once()->andReturnFalse();
+    $sheets->shouldReceive('submit')->once()->with(['submission_id' => 42])->andReturnNull();
     app()->bind(Google::class, fn () => $google);
 
     $event = new FormSubmitted($form, ['submission_id' => 42]);

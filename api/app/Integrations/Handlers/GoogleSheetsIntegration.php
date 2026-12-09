@@ -4,18 +4,21 @@ namespace App\Integrations\Handlers;
 
 use App\Events\Forms\FormSubmitted;
 use App\Integrations\Google\Google;
+use App\Jobs\Form\WriteGoogleSheetsSubmissionTimestamp;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Models\Integration\FormIntegrationsEvent;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class GoogleSheetsIntegration extends AbstractIntegrationHandler
 {
     protected Google $client;
-    private bool $timestampSkipped = false;
+    private ?array $timestampTarget = null;
     private bool $legacyTimestampResolved = false;
     private ?string $legacyTimestamp = null;
 
@@ -58,8 +61,7 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
             'form_slug' => $this->form->slug,
         ]);
 
-        $sheets = $this->client->sheets()->submit($this->submissionData, $this->submissionTimestamp());
-        $this->timestampSkipped = $sheets->timestampWasSkipped();
+        $this->timestampTarget = $this->client->sheets()->submit($this->submissionData);
     }
 
     protected function getEventMetadata(): array
@@ -98,11 +100,35 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
 
     protected function recordEvent(array $attributes, ?FormIntegrationsEvent $attempt = null): FormIntegrationsEvent
     {
-        if ($this->timestampSkipped && $attributes['status'] === FormIntegrationsEvent::STATUS_SUCCESS) {
-            $attributes['data']['warning'] = 'The submission was synced, but Google Sheets could not store its submission time as a cell note.';
+        $timestamp = $attributes['data']['submitted_at'] ?? null;
+        $shouldAddNote = $timestamp !== null && $attributes['status'] === FormIntegrationsEvent::STATUS_SUCCESS;
+        if ($shouldAddNote && $this->timestampTarget === null) {
+            $attributes['data']['warning'] = WriteGoogleSheetsSubmissionTimestamp::WARNING;
         }
 
-        return parent::recordEvent($attributes, $attempt);
+        $event = parent::recordEvent($attributes, $attempt);
+        if ($shouldAddNote && $this->timestampTarget !== null) {
+            try {
+                Bus::dispatch(new WriteGoogleSheetsSubmissionTimestamp(
+                    $event->id,
+                    $this->getSpreadsheetId(),
+                    $this->formIntegration->provider_id,
+                    $this->timestampTarget['range'],
+                    $this->timestampTarget['answers'],
+                    $timestamp,
+                    now()->addSeconds(30)->getTimestamp(),
+                ));
+            } catch (Throwable $exception) {
+                // A failed note dispatch must never turn a delivered answer into a retryable failure.
+                Log::warning('Could not dispatch a Sheets timestamp note', [
+                    'integration_event_id' => $event->id,
+                    'exception_type' => $exception::class,
+                ]);
+                WriteGoogleSheetsSubmissionTimestamp::recordWarning($event);
+            }
+        }
+
+        return $event;
     }
 
     protected function getSpreadsheetId(): string
