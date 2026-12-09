@@ -8,19 +8,27 @@ use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Service\Forms\FormSubmissionFormatter;
 use Google\Service\Sheets;
-use Google\Service\Sheets\AppendValuesResponse;
 use Google\Service\Sheets\BatchUpdateSpreadsheetRequest;
 use Google\Service\Sheets\BatchUpdateValuesRequest;
 use Google\Service\Sheets\Spreadsheet;
 use Google\Service\Sheets\ValueRange;
 use GuzzleHttp\Client as HttpClient;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
 class SpreadsheetManager
 {
+    private const SUBMISSION_ID = 'submission_id';
+    private const SUBMITTED_AT = 'submitted_at';
+    private const TIMESTAMP_HEADER = 'Submitted at (UTC)';
+    private const COLUMN_METADATA = 'opnform_submission_timestamp';
+    private const UNIX_EPOCH_AS_SHEETS_DATE = 25569;
+
     protected Sheets $driver;
     protected SpreadsheetData $data;
 
@@ -33,11 +41,11 @@ class SpreadsheetManager
         $this->data = empty($this->integration->data)
             ? new SpreadsheetData()
             : new SpreadsheetData(
-                url: $this->integration->data->url,
-                spreadsheet_id: $this->integration->data->spreadsheet_id,
+                url: $this->integration->data->url ?? '',
+                spreadsheet_id: $this->integration->data->spreadsheet_id ?? '',
                 columns: array_map(
                     fn ($column) => (array)$column,
-                    $this->integration->data->columns
+                    $this->integration->data->columns ?? []
                 )
             );
     }
@@ -56,15 +64,20 @@ class SpreadsheetManager
         $body = new Spreadsheet([
             'properties' => [
                 'title' => $form->title
-            ]
+            ],
+            'sheets' => [['properties' => ['sheetId' => 0]]],
         ]);
 
         $spreadsheet = $this->driver->spreadsheets->create($body);
 
         $this->data->url = $spreadsheet->spreadsheetUrl;
         $this->data->spreadsheet_id = $spreadsheet->spreadsheetId;
-        $this->data->columns = [];
+        $this->data->columns = [
+            ['kind' => self::SUBMISSION_ID, 'name' => 'Submission ID'],
+            $this->timestampColumn(),
+        ];
 
+        $this->initializeTimestampColumn($this->driver, $spreadsheet->spreadsheetId, 0, 1, false);
         $this->updateHeaders($spreadsheet->spreadsheetId);
 
         return $spreadsheet;
@@ -72,30 +85,36 @@ class SpreadsheetManager
 
     public function buildColumns(): array
     {
-        collect($this->integration->form->properties)->each(function ($property) {
-            // Skip custom blocks
-            if (Str::of($property['type'])->startsWith('nf-')) {
-                return;
+        return DB::transaction(function () {
+            $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
+            // A concurrent submission may have already reserved the timestamp column.
+            if (($stored->data->spreadsheet_id ?? null) === $this->data->spreadsheet_id) {
+                $this->data->columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
             }
 
-            $key = Arr::first(
-                array_keys($this->data->columns),
-                fn (int $key) => $this->data->columns[$key]['id'] === $property['id']
-            );
+            foreach ($this->integration->form->properties as $property) {
+                if (Str::of($property['type'])->startsWith('nf-')) {
+                    continue;
+                }
 
-            $column = Arr::only($property, ['id', 'name']);
+                $key = Arr::first(
+                    array_keys($this->data->columns),
+                    fn (int $key) => ($this->data->columns[$key]['id'] ?? null) === $property['id']
+                );
 
-            if (!is_null($key)) {
-                $this->data->columns[$key] = $column;
-            } else {
-                $this->data->columns[] = $column;
+                $column = Arr::only($property, ['id', 'name']);
+
+                if (!is_null($key)) {
+                    $this->data->columns[$key] = $column;
+                } else {
+                    $this->data->columns[] = $column;
+                }
             }
+
+            $this->integration->update(['data' => $this->data]);
+
+            return $this->data->columns;
         });
-
-        $this->integration->update([
-            'data' => $this->data,
-        ]);
-        return $this->data->columns;
     }
 
     public function updateHeaders(string $id): static
@@ -132,14 +151,24 @@ class SpreadsheetManager
         return $this;
     }
 
-    public function buildRow(array $submissionData): array
+    public function buildRow(array $submissionData, ?string $submittedAt = null): array
     {
         $formatter = (new FormSubmissionFormatter($this->integration->form, $submissionData))->useSignedUrlForFiles()->showHiddenFields()->outputStringsOnly();
 
         $fields = $formatter->getFieldsWithValue();
 
         return collect($this->data->columns)
-            ->map(function (array $column) use ($fields) {
+            ->map(function (array $column) use ($fields, $submissionData, $submittedAt) {
+                if (($column['kind'] ?? null) === self::SUBMISSION_ID) {
+                    return isset($submissionData['submission_id']) ? (string) $submissionData['submission_id'] : '';
+                }
+
+                if (($column['kind'] ?? null) === self::SUBMITTED_AT) {
+                    return $submittedAt === null
+                        ? ''
+                        : self::UNIX_EPOCH_AS_SHEETS_DATE + Carbon::parse($submittedAt)->getTimestamp() / 86400;
+                }
+
                 $field = Arr::first($fields, fn ($field) => $field['id'] === $column['id']);
 
                 return $field ? $field['value'] : '';
@@ -147,118 +176,193 @@ class SpreadsheetManager
             ->toArray();
     }
 
-    /**
-     * @return array{range: string, answers: array}|null
-     */
-    public function submit(array $submissionData, ?float $headerCheckDeadline = null): ?array
+    public function submit(array $submissionData, ?string $submittedAt = null, ?float $columnCheckDeadline = null): static
     {
-        $id = $this->data->spreadsheet_id;
-        $headers = array_column($this->buildColumns(), 'name');
-        // Spend a write on the timestamp only if we can skip the usual header write.
-        $headersMatch = $this->headersMatch($id, $headers, $headerCheckDeadline);
-        if (!$headersMatch) {
-            $this->setHeaders($id, $headers);
+        if ($submittedAt !== null && $columnCheckDeadline !== null && !in_array(self::SUBMITTED_AT, array_column($this->data->columns, 'kind'), true)) {
+            $this->tryAddTimestampColumn($columnCheckDeadline);
         }
 
-        $row = $this->buildRow($submissionData);
-        $range = $this->addRow($id, $row)->getUpdates()?->getUpdatedRange();
+        $this->updateHeaders($this->data->spreadsheet_id);
+        $this->addRow($this->data->spreadsheet_id, $this->buildRow($submissionData, $submittedAt));
 
-        return $headersMatch && $range && array_filter($row, fn ($answer) => $answer !== '')
-            ? ['range' => $range, 'answers' => $row]
-            : null;
+        return $this;
     }
 
-    private function headersMatch(string $id, array $headers, ?float $deadline): bool
+    private function tryAddTimestampColumn(float $deadline): void
     {
-        $remaining = $deadline === null ? 0 : $deadline - hrtime(true) / 1e9;
-        if ($remaining <= 0) {
-            return false;
+        $remaining = $deadline - hrtime(true) / 1e9;
+        if ($remaining <= 0 || $this->data->columns === []) {
+            return;
         }
 
         try {
-            $range = $this->optionalDriver($remaining)->spreadsheets_values->get(
-                $id,
-                $this->buildRange($headers),
-                ['valueRenderOption' => 'FORMULA'],
-            );
+            // Busy or customized sheets must not add a remote layout read on every submission.
+            if (!Cache::add('sheets-timestamp-column-check:' . $this->integration->id, true, 60)) {
+                return;
+            }
 
-            return ($range->getValues()[0] ?? null) === $headers;
-        } catch (Throwable) {
-            return false;
+            $stored = $this->integration->fresh();
+            if (($stored?->data->spreadsheet_id ?? null) !== $this->data->spreadsheet_id
+                || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {
+                return;
+            }
+            $this->data->columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+            if (in_array(self::SUBMITTED_AT, array_column($this->data->columns, 'kind'), true)) {
+                return;
+            }
+
+            $index = count($this->data->columns);
+            if ($index === 0 || $deadline - hrtime(true) / 1e9 <= 0) {
+                return;
+            }
+
+            $id = $this->data->spreadsheet_id;
+            $spreadsheet = $this->boundedDriver($deadline)->spreadsheets->get($id, [
+                'fields' => 'sheets(properties(sheetId,title,gridProperties(columnCount)),merges,protectedRanges(range,namedRangeId),developerMetadata(metadataKey,metadataValue,location(dimensionRange)))',
+            ]);
+            $sheet = $spreadsheet->getSheets()[0] ?? null;
+            $properties = $sheet?->getProperties();
+            $sheetId = $properties?->getSheetId();
+            $width = $properties?->getGridProperties()?->getColumnCount();
+            if ($sheetId === null || $width === null || $index > $width) {
+                return;
+            }
+
+            // Recover a completed remote setup if its local mapping could not be saved.
+            foreach ($sheet->getDeveloperMetadata() ?? [] as $metadata) {
+                if ($metadata->getMetadataKey() === self::COLUMN_METADATA
+                    && $metadata->getMetadataValue() === (string) $this->integration->id
+                    && $metadata->getLocation()?->getDimensionRange()?->getStartIndex() === $index) {
+                    $this->persistTimestampColumn($index);
+                    return;
+                }
+            }
+
+            if ($deadline - hrtime(true) / 1e9 <= 0) {
+                return;
+            }
+
+            // Only extend a contiguous response table. Check for values, formulas and validation
+            // to its right, including rows with no header.
+            if ($index < $width) {
+                $title = str_replace("'", "''", $properties->getTitle());
+                $firstColumn = $this->getColumnLetter($index + 1);
+                $lastColumn = $this->getColumnLetter($width);
+                $grid = $this->boundedDriver($deadline)->spreadsheets->get($id, [
+                    'ranges' => ["'$title'!$firstColumn:$lastColumn"],
+                    'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,dataValidation))))',
+                ]);
+                $checkedSheet = $grid->getSheets()[0] ?? null;
+                $data = $checkedSheet?->getData()[0] ?? null;
+                if ($checkedSheet?->getProperties()?->getSheetId() !== $sheetId || $data?->getStartColumn() !== $index) {
+                    return;
+                }
+
+                foreach ($data->getRowData() ?? [] as $row) {
+                    foreach ($row->getValues() ?? [] as $cell) {
+                        if ($cell->getUserEnteredValue() !== null || $cell->getDataValidation() !== null) {
+                            return;
+                        }
+                    }
+                }
+            }
+
+            foreach ($sheet->getMerges() ?? [] as $merge) {
+                if (($merge->getStartColumnIndex() ?? 0) <= $index && $merge->getEndColumnIndex() > $index) {
+                    return;
+                }
+            }
+
+            foreach ($sheet->getProtectedRanges() ?? [] as $protection) {
+                $range = $protection->getRange();
+                if ($range === null || (($range->getStartColumnIndex() ?? 0) <= $index
+                    && ($range->getEndColumnIndex() ?? PHP_INT_MAX) > $index)) {
+                    return;
+                }
+            }
+
+            if ($deadline - hrtime(true) / 1e9 <= 0) {
+                return;
+            }
+
+            $this->initializeTimestampColumn($this->boundedDriver($deadline), $id, $sheetId, $index, markExisting: true, extendGrid: $width === $index);
+            $this->persistTimestampColumn($index);
+        } catch (Throwable $exception) {
+            Log::warning('Could not safely add a Sheets submission timestamp column', [
+                'integration_id' => $this->integration->id,
+                'exception_type' => $exception::class,
+            ]);
         }
     }
 
-    private function optionalDriver(float $timeout = 3): Sheets
+    private function persistTimestampColumn(int $index): void
     {
+        DB::transaction(function () use ($index) {
+            $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
+            if (($stored->data->spreadsheet_id ?? null) !== $this->data->spreadsheet_id
+                || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {
+                return;
+            }
+
+            $columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+            if (count($columns) === $index) {
+                $columns[] = $this->timestampColumn();
+                $this->data->columns = $columns;
+                $this->integration->update(['data' => $this->data]);
+            }
+        });
+    }
+
+    private function boundedDriver(float $deadline): Sheets
+    {
+        $timeout = max(0.001, $deadline - hrtime(true) / 1e9);
         $client = clone $this->driver->getClient();
         $client->setHttpClient(new HttpClient([
-            'connect_timeout' => min(2, $timeout),
             'timeout' => $timeout,
+            'connect_timeout' => $timeout,
         ] + $client->getHttpClient()->getConfig()));
 
         return new Sheets($client);
     }
 
-    public function writeTimestampNote(string $id, string $range, array $answers, string $timestamp): bool
+    private function timestampColumn(): array
     {
-        try {
-            $driver = $this->optionalDriver();
-            $spreadsheet = $driver->spreadsheets->get($id, [
-                'ranges' => [$range],
-                'fields' => 'sheets(properties(sheetId),data(startRow,startColumn,rowData(values(userEnteredValue,note))))',
-            ]);
-            $sheet = $spreadsheet->getSheets()[0] ?? null;
-            $data = $sheet?->getData()[0] ?? null;
-            $cells = $data?->getRowData()[0]?->getValues() ?? [];
-            $sheetId = $sheet?->getProperties()?->getSheetId();
-            if ($sheetId === null || $data === null) {
-                return false;
-            }
-
-            // This range comes from values.append. Comparing answers detects most intervening
-            // edits, but Sheets cannot distinguish identical rows moved before this read.
-            foreach ($answers as $index => $answer) {
-                $value = ($cells[$index] ?? null)?->getUserEnteredValue();
-                $liveValue = $value?->getStringValue() ?? $value?->getNumberValue() ?? $value?->getBoolValue() ?? '';
-                $matches = is_int($answer) || is_float($answer)
-                    ? (is_int($liveValue) || is_float($liveValue)) && (float) $liveValue === (float) $answer
-                    : $liveValue === $answer;
-                if ($value?->getFormulaValue() !== null || !$matches) {
-                    // A change in Google Sheets may have moved the response after the append.
-                    return false;
-                }
-            }
-
-            $note = ($cells[0] ?? null)?->getNote() ?? '';
-            $prefix = 'Submitted at (UTC): ';
-            $line = $prefix . $timestamp;
-            if (str_starts_with($note, $prefix)) {
-                return strtok($note, "\n") === $line;
-            }
-            $driver->spreadsheets->batchUpdate($id, new BatchUpdateSpreadsheetRequest(['requests' => [
-                ['updateCells' => [
-                    'start' => [
-                        'sheetId' => $sheetId,
-                        'rowIndex' => $data->getStartRow() ?? 0,
-                        'columnIndex' => $data->getStartColumn() ?? 0,
-                    ],
-                    'rows' => [['values' => [['note' => $note === '' ? $line : $line . "\n" . $note]]]],
-                    'fields' => 'note',
-                ]],
-            ]]));
-
-            return true;
-        } catch (Throwable $exception) {
-            // Google already accepted the answers. An optional timestamp failure must not replay them.
-            Log::warning('Could not write an optional Sheets timestamp note', [
-                'integration_id' => $this->integration->id,
-                'exception_type' => $exception::class,
-            ]);
-            return false;
-        }
+        return ['kind' => self::SUBMITTED_AT, 'name' => self::TIMESTAMP_HEADER];
     }
 
-    private function addRow(string $id, array $values): AppendValuesResponse
+    private function initializeTimestampColumn(Sheets $driver, string $id, int $sheetId, int $index, bool $markExisting, bool $extendGrid = false): void
+    {
+        $range = ['sheetId' => $sheetId, 'startColumnIndex' => $index, 'endColumnIndex' => $index + 1];
+        $requests = [
+            ['updateCells' => [
+                'start' => ['sheetId' => $sheetId, 'rowIndex' => 0, 'columnIndex' => $index],
+                'rows' => [['values' => [['userEnteredValue' => ['stringValue' => self::TIMESTAMP_HEADER]]]]],
+                'fields' => 'userEnteredValue',
+            ]],
+            ['repeatCell' => [
+                'range' => [...$range, 'startRowIndex' => 1],
+                'cell' => ['userEnteredFormat' => ['numberFormat' => ['type' => 'DATE_TIME', 'pattern' => 'yyyy-mm-dd hh:mm:ss']]],
+                'fields' => 'userEnteredFormat.numberFormat',
+            ]],
+        ];
+
+        if ($extendGrid) {
+            array_unshift($requests, ['appendDimension' => ['sheetId' => $sheetId, 'dimension' => 'COLUMNS', 'length' => 1]]);
+        }
+
+        if ($markExisting) {
+            $requests[] = ['createDeveloperMetadata' => ['developerMetadata' => [
+                'metadataKey' => self::COLUMN_METADATA,
+                'metadataValue' => (string) $this->integration->id,
+                'location' => ['dimensionRange' => ['sheetId' => $sheetId, 'dimension' => 'COLUMNS', 'startIndex' => $index, 'endIndex' => $index + 1]],
+                'visibility' => 'DOCUMENT',
+            ]]];
+        }
+
+        $driver->spreadsheets->batchUpdate($id, new BatchUpdateSpreadsheetRequest(['requests' => $requests]));
+    }
+
+    public function addRow(string $id, array $values): static
     {
         $valueRange = new ValueRange([
             'values' => [$values],
@@ -268,7 +372,7 @@ class SpreadsheetManager
             'valueInputOption' => 'RAW',
         ];
 
-        return $this->driver
+        $this->driver
             ->spreadsheets_values
             ->append(
                 $id,
@@ -276,6 +380,8 @@ class SpreadsheetManager
                 $valueRange,
                 $params
             );
+
+        return $this;
     }
 
     protected function buildRange(array $values): string

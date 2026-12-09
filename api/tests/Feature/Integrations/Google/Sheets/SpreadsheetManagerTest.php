@@ -3,12 +3,7 @@
 use App\Integrations\Data\SpreadsheetData;
 use App\Integrations\Google\Google;
 use App\Integrations\Google\Sheets\SpreadsheetManager;
-use App\Events\Forms\FormSubmitted;
-use App\Events\Models\FormIntegrationSaved;
-use App\Events\Models\FormIntegrationsEventCreated;
 use App\Jobs\Form\StoreFormSubmissionJob;
-use App\Jobs\Form\WriteGoogleSheetsSubmissionTimestamp;
-use App\Listeners\Forms\NotifyFormSubmission;
 use App\Models\Integration\FormIntegration;
 use App\Models\OAuthProvider;
 use Google\Client as GoogleClient;
@@ -17,10 +12,6 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 
 use function PHPUnit\Framework\assertCount;
 use function PHPUnit\Framework\assertEquals;
@@ -254,19 +245,20 @@ function sheetResponse(array $data = [], int $status = 200): Response
     return new Response($status, [], json_encode((object) $data));
 }
 
-function currentSheetHeaders(): Response
+function existingSheetMetadata(array $metadata = [], array $protectedRanges = [], int $width = 4): Response
 {
-    return sheetResponse(['values' => [['Name']]]);
+    return sheetResponse(['sheets' => [[
+        'properties' => ['sheetId' => 5, 'title' => "Today's responses", 'gridProperties' => ['columnCount' => $width]],
+        'developerMetadata' => $metadata,
+        'protectedRanges' => $protectedRanges,
+    ]]]);
 }
 
-function liveSheetRow(string $answer, string $note = ''): Response
+function existingSheetTail(array $rows = []): Response
 {
     return sheetResponse(['sheets' => [[
         'properties' => ['sheetId' => 5],
-        'data' => [[
-            'startRow' => 30, 'startColumn' => 0,
-            'rowData' => [['values' => [['userEnteredValue' => ['stringValue' => $answer], 'note' => $note]]]],
-        ]],
+        'data' => [['startColumn' => 1, 'rowData' => $rows]],
     ]]]);
 }
 
@@ -289,145 +281,127 @@ function submittedSheetFixture($test, $user): array
     return [$form, $integration];
 }
 
-test('puts the date on the verified response row without changing values, existing notes or column addresses', function () {
-    [, $integration] = submittedSheetFixture($this, $this->createUser());
+test('creates a date column immediately after the submission ID for a new sheet', function () {
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $integration->updateQuietly(['data' => []]);
     $requests = [];
-    $range = "'Today''s responses'!A31";
-    $responses = [
-        currentSheetHeaders(),
-        sheetResponse(['updates' => ['updatedRange' => $range]]),
-        liveSheetRow('=example', 'Existing note'),
-        sheetResponse(),
-    ];
-    $manager = new SpreadsheetManager(mockSheetsClient($responses, $requests), $integration);
+    $manager = new SpreadsheetManager(mockSheetsClient([
+        sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']),
+        sheetResponse(), sheetResponse(),
+        sheetResponse(), sheetResponse(),
+    ], $requests), $integration);
 
-    $target = $manager->submit(['name' => '=example'], hrtime(true) / 1e9 + 2);
-    assertCount(2, $requests);
-    assertSame($range, $target['range']);
-    assertSame('GET', $requests[0]['request']->getMethod());
-    expect($requests[0]['options']['timeout'])->toBeGreaterThan(0)->toBeLessThanOrEqual(2);
-    expect(urldecode($requests[1]['request']->getUri()->getPath()))->toEndWith('/values/A1:A1:append');
-    expect($requests[1]['request']->getUri()->getQuery())->toContain('valueInputOption=RAW');
-    assertSame([['=example']], sheetPayload($requests, 1)['values']);
-    assertTrue(!isset($requests[1]['options']['timeout']));
+    $manager->create($form);
+    $manager->submit(['submission_id' => 12, 'name' => '=example'], '2026-12-09T08:30:00Z');
 
-    assertTrue($manager->writeTimestampNote('sp_test', $target['range'], $target['answers'], '2026-12-09T08:30:00Z'));
-    assertCount(4, $requests);
-    assertSame(3.0, $requests[2]['options']['timeout']);
-    assertSame(3.0, $requests[3]['options']['timeout']);
-    $write = sheetPayload($requests, 3)['requests'][0]['updateCells'];
-    assertEquals(['sheetId' => 5, 'rowIndex' => 30, 'columnIndex' => 0], $write['start']);
-    assertSame('note', $write['fields']);
-    assertSame([['values' => [['note' => "Submitted at (UTC): 2026-12-09T08:30:00Z\nExisting note"]]]], $write['rows']);
-    assertSame(['Name'], array_column($integration->fresh()->data->columns, 'name'));
+    assertSame(0, sheetPayload($requests, 0)['sheets'][0]['properties']['sheetId']);
+    assertSame(1, sheetPayload($requests, 1)['requests'][1]['repeatCell']['range']['startColumnIndex']);
+    assertSame('DATE_TIME', sheetPayload($requests, 1)['requests'][1]['repeatCell']['cell']['userEnteredFormat']['numberFormat']['type']);
+    assertSame([['Submission ID', 'Submitted at (UTC)', 'Name']], sheetPayload($requests, 2)['data'][0]['values']);
+    assertSame('RAW', sheetPayload($requests, 3)['valueInputOption']);
+    assertSame([['12', 46365.35416666667, '=example']], sheetPayload($requests, 4)['values']);
+    expect($requests[4]['request']->getUri()->getQuery())->toContain('valueInputOption=RAW');
 });
 
-test('keeps the normal write budget when headers need an update or the optional read is unavailable', function (string $reason) {
+test('appends a native date at the end of an existing integration without shifting its answers', function () {
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $requests = [];
+    $responses = [existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(), sheetResponse(), sheetResponse()];
+    $google = mockSheetsClient($responses, $requests);
+    $manager = new SpreadsheetManager($google, $integration);
+    $nextIntegration = $integration->fresh();
+    $nextManager = new SpreadsheetManager($google, $nextIntegration);
+
+    $manager->submit(['name' => 'First'], '2026-12-09T08:30:00Z', hrtime(true) / 1e9 + 2);
+    $form->update(['properties' => [
+        ['id' => 'name', 'name' => 'Full name', 'type' => 'text'],
+        ['id' => 'email', 'name' => 'Email', 'type' => 'email'],
+    ]]);
+    $nextIntegration->setRelation('form', $form);
+    $nextManager->submit(['name' => 'Second', 'email' => 'person@example.test'], '2026-12-09T12:00:00Z', hrtime(true) / 1e9 + 2);
+
+    assertCount(7, $requests);
+    assertSame('GET', $requests[0]['request']->getMethod());
+    expect(urldecode($requests[1]['request']->getUri()->getQuery()))->toContain("'Today''s responses'!B:D");
+    expect($requests[0]['options']['timeout'])->toBeGreaterThan(0)->toBeLessThanOrEqual(2);
+    $setup = sheetPayload($requests, 2)['requests'];
+    assertEquals(['sheetId' => 5, 'rowIndex' => 0, 'columnIndex' => 1], $setup[0]['updateCells']['start']);
+    assertSame('DATE_TIME', $setup[1]['repeatCell']['cell']['userEnteredFormat']['numberFormat']['type']);
+    assertSame([['Name', 'Submitted at (UTC)']], sheetPayload($requests, 3)['data'][0]['values']);
+    assertSame([['First', 46365.35416666667]], sheetPayload($requests, 4)['values']);
+    assertSame([['Full name', 'Submitted at (UTC)', 'Email']], sheetPayload($requests, 5)['data'][0]['values']);
+    assertSame([['Second', 46365.5, 'person@example.test']], sheetPayload($requests, 6)['values']);
+});
+
+test('extends a legacy worksheet by one column if existing answers fill its grid', function () {
+    [, $integration] = submittedSheetFixture($this, $this->createUser());
+    $requests = [];
+    $manager = new SpreadsheetManager(mockSheetsClient([
+        existingSheetMetadata(width: 1), sheetResponse(), sheetResponse(), sheetResponse(),
+    ], $requests), $integration);
+
+    $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z', hrtime(true) / 1e9 + 2);
+
+    assertCount(4, $requests);
+    assertEquals(['sheetId' => 5, 'dimension' => 'COLUMNS', 'length' => 1], sheetPayload($requests, 1)['requests'][0]['appendDimension']);
+    assertSame([['Name', 'Submitted at (UTC)']], sheetPayload($requests, 2)['data'][0]['values']);
+    assertSame([['New', 46365.35416666667]], sheetPayload($requests, 3)['values']);
+});
+
+test('preserves the original write path if adding a legacy date column is unsafe', function (string $reason) {
     [, $integration] = submittedSheetFixture($this, $this->createUser());
     $requests = [];
     $responses = match ($reason) {
-        'headers changed' => [sheetResponse(['values' => [['Previous name']]])],
+        'custom column to the right' => [existingSheetMetadata(), existingSheetTail([['values' => [[], ['userEnteredValue' => ['stringValue' => 'Custom']]]]])],
+        'formula below a blank header' => [existingSheetMetadata(), existingSheetTail([[], ['values' => [['userEnteredValue' => ['formulaValue' => '=ROW()']]]]])],
+        'protected cells below the header' => [existingSheetMetadata(protectedRanges: [['range' => [
+            'sheetId' => 5, 'startColumnIndex' => 1, 'endColumnIndex' => 2, 'startRowIndex' => 5,
+        ]]]), existingSheetTail()],
         'Google read quota exceeded' => [sheetResponse(['error' => ['message' => 'Quota exceeded']], 429)],
+        'Google refuses setup' => [existingSheetMetadata(), existingSheetTail(), sheetResponse(['error' => ['message' => 'Protected range']], 403)],
         'time budget exhausted' => [],
     };
     $responses[] = sheetResponse();
-    $responses[] = sheetResponse(['updates' => ['updatedRange' => 'Responses!A31']]);
+    $responses[] = sheetResponse();
     $manager = new SpreadsheetManager(mockSheetsClient($responses, $requests), $integration);
 
     $deadline = hrtime(true) / 1e9 + ($reason === 'time budget exhausted' ? -1 : 2);
-    assertSame(null, $manager->submit(['name' => 'New'], $deadline));
+    $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z', $deadline);
 
     assertCount(count($responses), $requests);
     $headerIndex = count($responses) - 2;
     assertSame([['Name']], sheetPayload($requests, $headerIndex)['data'][0]['values']);
     assertSame('A1:A1', sheetPayload($requests, $headerIndex)['data'][0]['range']);
     assertSame([['New']], sheetPayload($requests, $headerIndex + 1)['values']);
-})->with(['headers changed', 'Google read quota exceeded', 'time budget exhausted']);
+    assertSame(['Name'], array_column($integration->fresh()->data->columns, 'name'));
+})->with(['custom column to the right', 'formula below a blank header', 'protected cells below the header', 'Google read quota exceeded', 'Google refuses setup', 'time budget exhausted']);
 
-test('records answer delivery before its note job and never replays the append', function (string $failure) {
-    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
-    Bus::fake([WriteGoogleSheetsSubmissionTimestamp::class]);
+test('recovers the original timestamp column after a remote setup without a local mapping', function () {
+    [, $integration] = submittedSheetFixture($this, $this->createUser());
     $requests = [];
-    $responses = [
-        currentSheetHeaders(),
-        sheetResponse(['updates' => ['updatedRange' => 'Responses!A31']]),
-    ];
-    if (in_array($failure, ['answer moved', 'note rejected'], true)) {
-        $responses[] = liveSheetRow($failure === 'answer moved' ? 'Other response' : 'New');
-    }
-    if ($failure === 'note rejected') {
-        $responses[] = sheetResponse(['error' => ['message' => 'Protected cell']], 403);
-    }
-    $google = mockSheetsClient($responses, $requests);
-    $google->shouldReceive('sheets')->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
-    app()->bind(Google::class, fn () => $google);
+    $responses = [existingSheetMetadata([[
+        'metadataKey' => 'opnform_submission_timestamp',
+        'metadataValue' => (string) $integration->id,
+        'location' => ['dimensionRange' => ['sheetId' => 5, 'dimension' => 'COLUMNS', 'startIndex' => 1, 'endIndex' => 2]],
+    ]]), sheetResponse(), sheetResponse()];
+    $manager = new SpreadsheetManager(mockSheetsClient($responses, $requests), $integration);
 
-    $event = new FormSubmitted($form, ['name' => 'New']);
-    $event->completedAt = '2026-12-09T08:30:00Z';
-    $delivery = NotifyFormSubmission::getIntegrationHandler($event, $integration)->run();
+    $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z', hrtime(true) / 1e9 + 2);
 
-    assertSame('success', $delivery->status);
-    assertCount(2, $requests);
-    Bus::assertNotDispatched(WriteGoogleSheetsSubmissionTimestamp::class);
-    defer()->invoke();
-    Bus::assertDispatchedTimes(WriteGoogleSheetsSubmissionTimestamp::class);
-    if ($failure === 'job delayed') {
-        $this->travel(31)->seconds();
-    }
-    if ($failure === 'account reconnected') {
-        $provider = OAuthProvider::factory()->for($integration->provider->user)->create();
-        $integration->provider()->associate($provider)->save();
-    }
-    Bus::dispatched(WriteGoogleSheetsSubmissionTimestamp::class)->first()->handle();
-
-    $delivery->refresh();
-    assertSame('success', $delivery->status);
-    assertSame(WriteGoogleSheetsSubmissionTimestamp::WARNING, $delivery->data->warning);
-    assertCount(count($responses), $requests);
-    assertCount(1, array_filter($requests, fn ($item) => str_ends_with($item['request']->getUri()->getPath(), ':append')));
-})->with(['job delayed', 'account reconnected', 'answer moved', 'note rejected']);
-
-test('processes the encrypted timestamp job without appending again', function () {
-    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
-    config(['queue.default' => 'database']);
-    Event::fake([FormIntegrationSaved::class, FormIntegrationsEventCreated::class]);
-    $requests = [];
-    $answer = 'Private answer used for the queued comparison';
-    $google = mockSheetsClient([
-        currentSheetHeaders(),
-        sheetResponse(['updates' => ['updatedRange' => 'Responses!A31']]),
-        liveSheetRow($answer),
-        sheetResponse(),
-    ], $requests);
-    $google->shouldReceive('sheets')->twice()->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
-    app()->bind(Google::class, fn () => $google);
-
-    $event = new FormSubmitted($form, ['name' => $answer]);
-    $event->completedAt = '2026-12-09T08:30:00Z';
-    $delivery = NotifyFormSubmission::getIntegrationHandler($event, $integration)->run();
-
-    assertSame('success', $delivery->status);
-    assertCount(2, $requests);
-    expect(DB::table('jobs')->sole()->payload)->not->toContain($answer);
-    assertSame(0, Artisan::call('queue:work', ['connection' => 'database', '--once' => true, '--sleep' => 0]));
-
-    assertCount(4, $requests);
-    assertSame('Submitted at (UTC): 2026-12-09T08:30:00Z', sheetPayload($requests, 3)['requests'][0]['updateCells']['rows'][0]['values'][0]['note']);
-    assertSame(0, DB::table('jobs')->count());
-    assertSame('success', $delivery->fresh()->status);
+    assertCount(3, $requests);
+    assertSame([['Name', 'Submitted at (UTC)']], sheetPayload($requests, 1)['data'][0]['values']);
+    assertSame(['Name', 'Submitted at (UTC)'], array_column($integration->fresh()->data->columns, 'name'));
 });
 
 test('uses the original completion time when a partial response is later edited', function (bool $legacy) {
     [$form, $integration] = submittedSheetFixture($this, $this->actingAsProUser());
     $requests = [];
-    $headers = currentSheetHeaders();
-    $appended = sheetResponse(['updates' => ['updatedRange' => 'Responses!A31']]);
-    $responses = $legacy ? [sheetResponse(), $appended] : [
-        $headers, $appended, liveSheetRow('Completed'), sheetResponse(),
-        $headers, $appended, liveSheetRow('Edited'), sheetResponse(),
+    $responses = $legacy ? [sheetResponse(), sheetResponse()] : [
+        existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
+        sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
-    $google->shouldReceive('sheets')->times($legacy ? 1 : 4)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
+    $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
     app()->bind(Google::class, fn () => $google);
 
     $this->travelTo(now()->parse('2026-12-09T08:30:00Z'));
@@ -442,9 +416,8 @@ test('uses the original completion time when a partial response is later edited'
         $completion = new StoreFormSubmissionJob($form, ['submission_id' => $partial->submissionId, 'name' => 'Completed']);
         $this->travel(2)->hours();
         $completion->handle();
-        assertCount(2, $requests);
-        defer()->invoke();
-        assertSame('Submitted at (UTC): 2026-12-09T08:45:00Z', sheetPayload($requests, 3)['requests'][0]['updateCells']['rows'][0]['values'][0]['note']);
+        assertCount(5, $requests);
+        assertSame([['Completed', 46365.36458333333]], sheetPayload($requests, 4)['values']);
     }
 
     $this->travel(3)->hours();
@@ -455,6 +428,6 @@ test('uses the original completion time when a partial response is later edited'
     assertSame('success', $event->status);
     assertSame($legacy ? null : '2026-12-09T08:45:00Z', $event->data->submitted_at);
     if (!$legacy) {
-        assertSame('Submitted at (UTC): 2026-12-09T08:45:00Z', sheetPayload($requests, 7)['requests'][0]['updateCells']['rows'][0]['values'][0]['note']);
+        assertSame([['Edited', 46365.36458333333]], sheetPayload($requests, 6)['values']);
     }
 })->with(['completed after upgrade' => false, 'completed before upgrade' => true]);
