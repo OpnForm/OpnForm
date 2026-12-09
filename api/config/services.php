@@ -38,6 +38,7 @@ return [
     'h_captcha' => [
         'site_key' => env('H_CAPTCHA_SITE_KEY'),
         'secret_key' => env('H_CAPTCHA_SECRET_KEY'),
+        'verify_url' => env('H_CAPTCHA_VERIFY_URL', 'https://hcaptcha.com/siteverify'),
     ],
 
     're_captcha' => [
