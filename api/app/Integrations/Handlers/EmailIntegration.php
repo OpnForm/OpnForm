@@ -104,7 +104,8 @@ class EmailIntegration extends AbstractIntegrationHandler
             return $value;
         }
 
-        $address = preg_replace("~{$padding}\z~i", '', $address);
+        // Try each padding run once, even when a pasted value contains a long run.
+        $address = preg_replace("~(?<!\s)(?<!&nbsp;)(?<!\xC2\xA0){$padding}\z~i", '', $address);
         $address = trim($address ?? '');
 
         return filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : $value;
