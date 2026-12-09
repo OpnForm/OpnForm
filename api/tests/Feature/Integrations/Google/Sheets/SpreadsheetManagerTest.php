@@ -295,6 +295,7 @@ test('creates a date column immediately after the submission ID for a new sheet'
     $manager = new SpreadsheetManager(mockSheetsClient([
         sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']),
         sheetResponse(), sheetResponse(),
+        sheetResponse(['sheets' => [['properties' => ['sheetId' => 0, 'title' => 'Sheet1']]]]),
         sheetResponse(), sheetResponse(),
     ], $requests), $integration);
 
@@ -306,15 +307,18 @@ test('creates a date column immediately after the submission ID for a new sheet'
     assertSame(1, sheetPayload($requests, 1)['requests'][1]['repeatCell']['range']['startColumnIndex']);
     assertSame('DATE_TIME', sheetPayload($requests, 1)['requests'][1]['repeatCell']['cell']['userEnteredFormat']['numberFormat']['type']);
     assertSame([['Submission ID', 'Submitted at (UTC)', 'Name']], sheetPayload($requests, 2)['data'][0]['values']);
-    assertSame('RAW', sheetPayload($requests, 3)['valueInputOption']);
-    assertSame([['12', 46365.35416666667, '=example']], sheetPayload($requests, 4)['values']);
-    expect($requests[4]['request']->getUri()->getQuery())->toContain('valueInputOption=RAW');
+    assertSame('RAW', sheetPayload($requests, 4)['valueInputOption']);
+    assertSame([['12', 46365.35416666667, '=example']], sheetPayload($requests, 5)['values']);
+    expect($requests[5]['request']->getUri()->getQuery())->toContain('valueInputOption=RAW');
 });
 
 test('appends a native date at the end of an existing integration without shifting its answers', function () {
     [$form, $integration] = submittedSheetFixture($this, $this->createUser());
     $requests = [];
-    $responses = [existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(), sheetResponse(), sheetResponse()];
+    $responses = [
+        existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
+        existingSheetMetadata(), sheetResponse(), sheetResponse(),
+    ];
     $google = mockSheetsClient($responses, $requests);
     $manager = new SpreadsheetManager($google, $integration);
     $nextIntegration = $integration->fresh();
@@ -328,19 +332,19 @@ test('appends a native date at the end of an existing integration without shifti
     $nextIntegration->setRelation('form', $form);
     $nextManager->submit(['name' => 'Second', 'email' => 'person@example.test'], '2026-12-09T12:00:00Z', hrtime(true) / 1e9 + 2);
 
-    assertCount(7, $requests);
+    assertCount(8, $requests);
     assertSame('GET', $requests[0]['request']->getMethod());
     expect(urldecode($requests[1]['request']->getUri()->getQuery()))->toContain("'Today''s responses'!B:D");
     expect(urldecode($requests[4]['request']->getUri()->getPath()))->toContain("'Today''s responses'!A1:B1");
-    expect(urldecode($requests[6]['request']->getUri()->getPath()))->toContain("'Today''s responses'!A1:C1");
+    expect(urldecode($requests[7]['request']->getUri()->getPath()))->toContain("'Today''s responses'!A1:C1");
     expect($requests[0]['options']['timeout'])->toBeGreaterThan(0)->toBeLessThanOrEqual(2);
     $setup = sheetPayload($requests, 2)['requests'];
     assertEquals(['sheetId' => 5, 'rowIndex' => 0, 'columnIndex' => 1], $setup[0]['updateCells']['start']);
     assertSame('DATE_TIME', $setup[1]['repeatCell']['cell']['userEnteredFormat']['numberFormat']['type']);
     assertSame([['Name', 'Submitted at (UTC)']], sheetPayload($requests, 3)['data'][0]['values']);
     assertSame([['First', 46365.35416666667]], sheetPayload($requests, 4)['values']);
-    assertSame([['Full name', 'Submitted at (UTC)', 'Email']], sheetPayload($requests, 5)['data'][0]['values']);
-    assertSame([['Second', 46365.5, 'person@example.test']], sheetPayload($requests, 6)['values']);
+    assertSame([['Full name', 'Submitted at (UTC)', 'Email']], sheetPayload($requests, 6)['data'][0]['values']);
+    assertSame([['Second', 46365.5, 'person@example.test']], sheetPayload($requests, 7)['values']);
 });
 
 test('extends a legacy worksheet by one column if existing answers fill its grid', function () {
@@ -414,7 +418,10 @@ test('does not re-create a workbook if the first date format attempt fails', fun
     [$form, $integration] = submittedSheetFixture($this, $this->createUser());
     $integration->updateQuietly(['data' => []]);
     $requests = [];
-    $created = sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']);
+    $created = sheetResponse([
+        'spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new',
+        'sheets' => [['properties' => ['sheetId' => 0, 'title' => 'Sheet1']]],
+    ]);
     $google = mockSheetsClient([$created, sheetResponse(['error' => ['message' => 'Quota exceeded']], 429), $created, sheetResponse(), sheetResponse()], $requests);
 
     expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
@@ -462,12 +469,13 @@ test('keeps new fields clear of an unconfirmed timestamp slot and recovers it fr
     $google = mockSheetsClient([
         existingSheetMetadata(), existingSheetTail(),
         sheetResponse(['error' => ['message' => 'Outcome unclear']], 503), sheetResponse(), sheetResponse(),
-        sheetResponse(), sheetResponse(),
+        existingSheetMetadata(), sheetResponse(), sheetResponse(),
         existingSheetMetadata([[
             'metadataKey' => 'opnform_submission_timestamp',
             'metadataValue' => $integration->id . ':1',
             'location' => ['sheetId' => 5],
-        ]]), sheetResponse(), sheetResponse(),
+        ]], precedingSheets: [['properties' => ['sheetId' => 8, 'title' => 'New first tab', 'index' => 0]]]),
+        sheetResponse(), sheetResponse(),
     ], $requests);
     $timestamp = '2026-12-09T08:30:00Z';
 
@@ -480,33 +488,63 @@ test('keeps new fields clear of an unconfirmed timestamp slot and recovers it fr
         ['id' => 'email', 'name' => 'Email', 'type' => 'email'],
     ]]);
     (new SpreadsheetManager($google, $integration->fresh()))->submit(['name' => 'Second', 'email' => 'example@test.local'], $timestamp, hrtime(true) / 1e9 + 2);
-    assertSame([['Second', null, 'example@test.local']], sheetPayload($requests, 6)['values']);
+    assertSame([['Second', null, 'example@test.local']], sheetPayload($requests, 7)['values']);
 
     $this->travel(61)->seconds();
     (new SpreadsheetManager($google, $integration->fresh()))->submit(['name' => 'Third', 'email' => 'example@test.local'], $timestamp, hrtime(true) / 1e9 + 2);
-    assertCount(10, $requests);
-    assertSame([['Third', 46365.35416666667, 'example@test.local']], sheetPayload($requests, 9)['values']);
+    assertCount(11, $requests);
+    assertSame([['Third', 46365.35416666667, 'example@test.local']], sheetPayload($requests, 10)['values']);
 });
 
-test('finds the original worksheet by ID after it is renamed', function () {
+test('finds the original worksheet by ID when its old title is reused', function () {
     [, $integration] = submittedSheetFixture($this, $this->createUser());
     $integration->updateQuietly(['data' => new SpreadsheetData('https://google.com', 'sp_test', [
         ['id' => 'name', 'name' => 'Name'],
-        ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => 5, 'sheet_title' => 'Before rename'],
+        ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => 5],
     ])]);
     $requests = [];
     $google = mockSheetsClient([
-        sheetResponse(['error' => ['message' => 'Unable to parse range']], 400),
-        sheetResponse(['sheets' => [['properties' => ['sheetId' => 5, 'title' => 'New title']]]]),
+        sheetResponse(['sheets' => [
+            ['properties' => ['sheetId' => 8, 'title' => 'Before rename']],
+            ['properties' => ['sheetId' => 5, 'title' => 'New title']],
+        ]]),
         sheetResponse(), sheetResponse(),
     ], $requests);
 
     (new SpreadsheetManager($google, $integration))->submit(['name' => 'New'], '2026-12-09T08:30:00Z');
 
-    assertCount(4, $requests);
-    assertSame("'New title'!A1:B1", sheetPayload($requests, 2)['data'][0]['range']);
-    expect(urldecode($requests[3]['request']->getUri()->getPath()))->toContain("'New title'!A1:B1");
-    assertSame('New title', $integration->fresh()->data->columns[1]->sheet_title);
+    assertCount(3, $requests);
+    assertSame("'New title'!A1:B1", sheetPayload($requests, 1)['data'][0]['range']);
+    expect(urldecode($requests[2]['request']->getUri()->getPath()))->toContain("'New title'!A1:B1");
+});
+
+test('recovers new worksheet setup on submission when the original Google response was lost', function () {
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $integration->updateQuietly(['data' => []]);
+    $requests = [];
+    $google = mockSheetsClient([
+        sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']),
+        sheetResponse(['error' => ['message' => 'Outcome unclear']], 503),
+        sheetResponse(['sheets' => [[
+            'properties' => ['sheetId' => 0, 'title' => 'Sheet1', 'gridProperties' => ['columnCount' => 26]],
+            'developerMetadata' => [[
+                'metadataKey' => 'opnform_submission_timestamp',
+                'metadataValue' => $integration->id . ':1',
+                'location' => ['sheetId' => 0],
+            ]],
+        ]]]),
+        sheetResponse(), sheetResponse(),
+    ], $requests);
+
+    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
+    (new SpreadsheetManager($google, $integration->fresh()))->submit(
+        ['submission_id' => 12, 'name' => 'New'],
+        '2026-12-09T08:30:00Z',
+        hrtime(true) / 1e9 + 2,
+    );
+
+    assertCount(5, $requests);
+    assertSame([['12', 46365.35416666667, 'New']], sheetPayload($requests, 4)['values']);
 });
 
 test('uses the original completion time when a partial response is later edited', function (bool $legacy) {
@@ -514,7 +552,7 @@ test('uses the original completion time when a partial response is later edited'
     $requests = [];
     $responses = $legacy ? [sheetResponse(), sheetResponse()] : [
         existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
-        sheetResponse(), sheetResponse(),
+        existingSheetMetadata(), sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
     $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
@@ -544,6 +582,6 @@ test('uses the original completion time when a partial response is later edited'
     assertSame('success', $event->status);
     assertSame($legacy ? null : '2026-12-09T08:45:00Z', $event->data->submitted_at);
     if (!$legacy) {
-        assertSame([['Edited', 46365.36458333333]], sheetPayload($requests, 6)['values']);
+        assertSame([['Edited', 46365.36458333333]], sheetPayload($requests, 7)['values']);
     }
 })->with(['completed after upgrade' => false, 'completed before upgrade' => true]);
