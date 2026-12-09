@@ -88,16 +88,26 @@ class EmailIntegration extends AbstractIntegrationHandler
 
     private static function normalizeLiteralRecipient(string $value): string
     {
-        // A contenteditable line break can be stored after a single literal address.
-        $normalized = trim(preg_replace(
-            '~(?:(?:<br\s*/?>|<div>\s*<br\s*/?>\s*</div>)\s*)+\z~i',
+        // A contenteditable line break can be stored with non-breaking space padding.
+        $padding = '(?:\s|&nbsp;|\xC2\xA0)*+';
+        $lineBreak = '<br\s*/?>';
+        $emptyBlock = "<div>{$padding}{$lineBreak}{$padding}</div>";
+        $address = preg_replace(
+            "~(?:(?:{$lineBreak}|{$emptyBlock}){$padding})+\z~i",
             '',
             $value,
             -1,
             $removedBreaks
-        ));
+        );
 
-        return $removedBreaks && filter_var($normalized, FILTER_VALIDATE_EMAIL) ? $normalized : $value;
+        if ($address === null || !$removedBreaks) {
+            return $value;
+        }
+
+        $address = preg_replace("~{$padding}\z~i", '', $address);
+        $address = trim($address ?? '');
+
+        return filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : $value;
     }
 
     protected function shouldRun(): bool

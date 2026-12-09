@@ -872,4 +872,12 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     });
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($recipient->address)->toBe($user->email);
-})->with(['<br>', '<BR />', '<div><br></div>']);
+})->with([
+    'HTML break' => '<br>',
+    'uppercase self-closing break' => '<BR />',
+    'empty div' => '<div><br></div>',
+    'HTML space after break' => '<br>&nbsp;',
+    'HTML space before break' => '&nbsp;<br>',
+    'HTML space in empty div' => '<div>&nbsp;<br></div>',
+    'non-breaking space around the break' => "\u{00A0}<br>\u{00A0}",
+]);
