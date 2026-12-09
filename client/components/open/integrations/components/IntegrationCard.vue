@@ -79,14 +79,6 @@
       :show="showIntegrationModal"
       @close="showIntegrationModal = false"
     />
-
-    <IntegrationEventsModal
-      v-if="form && integration"
-      :form="form"
-      :form-integration-id="integration.id"
-      :show="showIntegrationEventsModal"
-      @close="showIntegrationEventsModal = false"
-    />
     </div>
   </DashboardPanel>
 </template>
@@ -96,7 +88,6 @@ import { computed } from "vue"
 import DashboardPanel from "~/components/dashboard/DashboardPanel.vue"
 import { useComponentRegistry } from "~/composables/components/useComponentRegistry"
 import IntegrationModal from "~/components/open/integrations/components/IntegrationModal.vue"
-import IntegrationEventsModal from "./IntegrationEventsModal.vue"
 
 const props = defineProps({
   integration: {
@@ -108,6 +99,7 @@ const props = defineProps({
     required: true,
   },
 })
+const emit = defineEmits(["show-events"])
 
 const alert = useAlert()
 const { availableIntegrations, deleteIntegration, updateIntegration } = useFormIntegrations()
@@ -118,7 +110,6 @@ const integrationTypeInfo = computed(() =>
 )
 
 const showIntegrationModal = ref(false)
-const showIntegrationEventsModal = ref(false)
 const loadingDelete = ref(false)
 
 const actionsComponent = computed(() => {
@@ -182,9 +173,7 @@ const dropdownItems = computed(() => {
   items.push({
     label: 'Past Events',
     icon: 'i-heroicons-clock',
-    onClick: () => {
-      showIntegrationEventsModal.value = true
-    }
+    onClick: () => emit("show-events", props.integration.id),
   })
 
   // Delete option
