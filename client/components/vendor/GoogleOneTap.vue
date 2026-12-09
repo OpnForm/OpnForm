@@ -153,8 +153,12 @@ const handleAuthenticationResponse = async (response) => {
     
     // If 2FA modal is shown, don't redirect yet (handled in handleTwoFactorVerifiedAndRedirect)
     if (showTwoFactorModal.value) {
-      if (!ownsTwoFactorModal.value) {
-        emit('twoFactorRequired', { onVerified: (tokenData) => finishSignIn(tokenData.new_user) })
+      const challengeToken = response.pending_auth_token
+      if (!ownsTwoFactorModal.value && response.requires_2fa && challengeToken && challengeToken === pendingAuthToken.value) {
+        emit('twoFactorRequired', {
+          challengeToken,
+          onVerified: (tokenData) => finishSignIn(tokenData.new_user),
+        })
       }
       return
     }

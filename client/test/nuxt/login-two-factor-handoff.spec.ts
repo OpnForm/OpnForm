@@ -133,12 +133,15 @@ describe('two-factor modal on the sign-in page', () => {
     it('shows the one modal for a challenge One Tap hands over, and lets One Tap redirect', async () => {
       const wrapper = mountLoginForm()
       await authFlow.handleAuthSuccess(challenge, 'google_one_tap', false)
-      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', { onVerified: oneTapNextStep })
+      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', {
+        challengeToken: challenge.pending_auth_token,
+        onVerified: oneTapNextStep,
+      })
       await flushPromises()
 
       expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 
-      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified)
+      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified, challenge.pending_auth_token)
       await flushPromises()
 
       expect(authFlow.handleTwoFactorVerified).toHaveBeenCalledWith(verified)
@@ -147,10 +150,34 @@ describe('two-factor modal on the sign-in page', () => {
       expect(router.push).not.toHaveBeenCalled()
     })
 
+    it('uses the password continuation when a later password challenge replaces One Tap', async () => {
+      const wrapper = mountLoginForm()
+      await authFlow.handleAuthSuccess(challenge, 'google_one_tap', false)
+      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', {
+        challengeToken: challenge.pending_auth_token,
+        onVerified: oneTapNextStep,
+      })
+
+      const passwordChallenge = { ...challenge, pending_auth_token: 'password-pending-token' }
+      await authFlow.handleAuthSuccess(passwordChallenge, 'credentials', false)
+      await flushPromises()
+      const modal = wrapper.findComponent(TwoFactorModalStub)
+      expect(modal.props('pendingAuthToken')).toBe(passwordChallenge.pending_auth_token)
+      modal.vm.$emit('verified', verified, passwordChallenge.pending_auth_token)
+      await flushPromises()
+
+      expect(oneTapNextStep).not.toHaveBeenCalled()
+      expect(completeLinkIfNeededSpy).toHaveBeenCalledOnce()
+      expect(router.push).toHaveBeenCalledWith({ name: 'home' })
+    })
+
     it('after a cancelled One Tap challenge, a password sign-in redirects as usual', async () => {
       const wrapper = mountLoginForm()
       await authFlow.handleAuthSuccess(challenge, 'google_one_tap', false)
-      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', { onVerified: oneTapNextStep })
+      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', {
+        challengeToken: challenge.pending_auth_token,
+        onVerified: oneTapNextStep,
+      })
       await flushPromises()
       wrapper.findComponent(TwoFactorModalStub).vm.$emit('cancel')
       await flushPromises()
@@ -158,7 +185,7 @@ describe('two-factor modal on the sign-in page', () => {
 
       await authFlow.handleAuthSuccess(challenge, 'credentials', false)
       await flushPromises()
-      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified)
+      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified, challenge.pending_auth_token)
       await flushPromises()
 
       expect(oneTapNextStep).not.toHaveBeenCalled()
@@ -205,6 +232,7 @@ describe('two-factor modal on the sign-in page', () => {
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
       const handedOver = wrapper.emitted('twoFactorRequired')
       expect(handedOver).toHaveLength(1)
+      expect(handedOver?.[0][0]).toMatchObject({ challengeToken: challenge.pending_auth_token })
 
       // its next step, run by the login form once the code is verified: One Tap's own redirect
       ;(handedOver![0][0] as { onVerified: (data: object) => void }).onVerified(verified)

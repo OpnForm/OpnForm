@@ -390,20 +390,26 @@ const signInwithGoogle = () => {
 
 // This form's 2FA modal is the only one on the sign-in page. Google One Tap hands over its
 // challenge with its own next step (its redirect), which runs once the code is verified.
-let handedOverNextStep = null
+let handedOverChallenge = null
 
-const takeOverTwoFactor = ({ onVerified }) => {
-  handedOverNextStep = onVerified
+const takeOverTwoFactor = (challenge) => {
+  if (challenge.challengeToken === pendingAuthToken.value) {
+    handedOverChallenge = challenge
+  }
 }
 
 const cancelTwoFactor = () => {
-  handedOverNextStep = null
+  handedOverChallenge = null
   handleTwoFactorCancel()
 }
 
-const handleTwoFactorVerifiedAndRedirect = (tokenData) => {
-  const nextStep = handedOverNextStep
-  handedOverNextStep = null
+const handleTwoFactorVerifiedAndRedirect = (tokenData, challengeToken) => {
+  if (challengeToken !== pendingAuthToken.value) return
+
+  const nextStep = handedOverChallenge?.challengeToken === challengeToken
+    ? handedOverChallenge.onVerified
+    : null
+  handedOverChallenge = null
   return handleTwoFactorVerified(tokenData).then(() => {
     if (nextStep) {
       return nextStep(tokenData)
