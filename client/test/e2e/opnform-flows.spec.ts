@@ -1961,6 +1961,8 @@ test("integration history uses the form workspace even with a different read-onl
   await expect.poll(async () => (await page.context().cookies()).find(cookie => cookie.name === "currentWorkspace")?.value)
     .toBe(String(workspaceId))
   await history.getByRole("button", { name: "Close", exact: true }).last().click()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toBeVisible()
   await page.getByRole("button", { name: /Slack Notification/ }).click()
   const integrationTitle = form.plan_tier === "free" ? "Upgrade to use this integration" : "Slack Notification"
   await expect(page.getByRole("heading", { name: integrationTitle, exact: true })).toBeVisible()
@@ -1968,6 +1970,8 @@ test("integration history uses the form workspace even with a different read-onl
   await page.context().addCookies([{ name: "currentWorkspace", value: String(workspaceId), url: baseURL! }])
   await page.goto(`/forms/${readonlyForm.slug}/show/integrations?integration_events=${integrationId}`)
   await expect(page.getByText("You need permission to manage integrations for this form.")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toHaveCount(0)
   await expect(page.getByRole("dialog", { name: "Integration events", exact: true })).toHaveCount(0)
 })
 

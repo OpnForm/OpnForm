@@ -94,7 +94,7 @@
                     </UButton>
                   </TrackClick>
                   <TrackClick
-                    v-if="!workspace?.is_readonly"
+                    v-if="!isReadonly"
                     name="edit_form_click"
                     :properties="{form_id: form.id, form_slug: form.slug}"
                   >
@@ -108,7 +108,7 @@
                     </UButton>
                   </TrackClick>
                   <extra-menu
-                    v-if="!workspace?.is_readonly"
+                    v-if="!isReadonly"
                     :form="form"
                     portal="#form-show-portals"
                   />
@@ -204,15 +204,14 @@ const { detail: formDetail } = useForms()
 
 const slug = route.params.slug
 
-// Get current workspace
-const { current: workspaceRef } = useCurrentWorkspace()
-const workspace = workspaceRef.value
+const { current: workspace } = useCurrentWorkspace()
 
 // Get form by slug using private authenticated endpoint
 const { data: form, isLoading: isFormLoading, isFetched: isFormFinished } = formDetail(slug, { usePrivate: true })
 
 // Combined loading state
 const isLoading = computed(() => isFormLoading.value)
+const isReadonly = computed(() => form.value?.workspace?.is_readonly ?? workspace.value?.is_readonly)
 
 // Disable sticky top-bar behaviour on the submissions page only
 const isSubmissionsPage = computed(() => route.name?.includes('submissions'))
