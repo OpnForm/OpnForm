@@ -32,6 +32,14 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
         return [];
     }
 
+    public static function formatData(array $data): array
+    {
+        // The spreadsheet destination and its columns are assigned by the integration.
+        $data['data'] = [];
+
+        return $data;
+    }
+
     public static function isOAuthRequired(): bool
     {
         return true;

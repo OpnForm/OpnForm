@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\Forms\FormSubmitted;
+use App\Events\Models\FormIntegrationCreated;
 use App\Integrations\Google\Google;
 use App\Integrations\Google\Sheets\SpreadsheetManager;
 use App\Listeners\Forms\NotifyFormSubmission;
@@ -11,6 +12,7 @@ use App\Models\OAuthProvider;
 use App\Service\Integrations\RetryIntegrationEvent;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 
 it('preserves the original Sheets submission time when a failed delivery is retried', function () {
@@ -68,4 +70,49 @@ it('still syncs an older Sheets event if its optional timestamp lookup fails', f
     $delivery = NotifyFormSubmission::getIntegrationHandler($event, $integration)->run();
     expect($delivery->status)->toBe('success')
         ->and($delivery->data->submitted_at)->toBeNull();
+});
+
+it('preserves the current Sheets destination and column reservation when saving stale settings', function () {
+    $user = $this->actingAsProUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $provider = OAuthProvider::factory()->for($user)->create();
+    $layout = [
+        'spreadsheet_id' => 'current',
+        'url' => 'https://docs.google.com/spreadsheets/d/current',
+        'columns' => [
+            ['id' => 'name', 'name' => 'Name'],
+            ['id' => null, 'name' => 'Submitted at (UTC)', 'kind' => 'submitted_at', 'sheet_id' => 5],
+        ],
+    ];
+    $integration = FormIntegration::factory()->for($form)->for($provider, 'provider')->createQuietly([
+        'integration_id' => 'google_sheets',
+        'status' => 'active',
+        'data' => $layout,
+    ]);
+
+    $this->putJson(route('open.forms.integrations.update', [$form, $integration->id]), [
+        'integration_id' => 'google_sheets',
+        'status' => 'inactive',
+        'oauth_id' => $provider->id,
+        'data' => [...$layout, 'columns' => [$layout['columns'][0]]],
+    ])->assertSuccessful()->assertJsonPath('form_integration.status', 'inactive');
+
+    expect(json_decode($integration->fresh()->getRawOriginal('data'), true))->toBe($layout);
+});
+
+it('lets only the Google Sheets setup assign the spreadsheet destination on creation', function () {
+    Event::fake([FormIntegrationCreated::class]);
+    $user = $this->actingAsProUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $provider = OAuthProvider::factory()->for($user)->create();
+
+    $response = $this->postJson(route('open.forms.integrations.create', $form), [
+        'integration_id' => 'google_sheets',
+        'status' => 'active',
+        'oauth_id' => $provider->id,
+        'data' => ['spreadsheet_id' => 'client-supplied', 'columns' => [['id' => 'name', 'name' => 'Name']]],
+    ])->assertSuccessful();
+
+    $integration = FormIntegration::findOrFail($response->json('form_integration.id'));
+    expect((array) $integration->data)->toBe([]);
 });

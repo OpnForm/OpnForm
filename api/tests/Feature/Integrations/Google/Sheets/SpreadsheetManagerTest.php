@@ -246,7 +246,6 @@ function sheetResponse(array $data = [], int $status = 200): Response
 }
 
 function existingSheetMetadata(
-    array $metadata = [],
     array $protectedRanges = [],
     int $width = 4,
     array $precedingSheets = [],
@@ -255,7 +254,6 @@ function existingSheetMetadata(
         ...$precedingSheets,
         [
             'properties' => ['sheetId' => 5, 'title' => "Today's responses", 'index' => count($precedingSheets), 'gridProperties' => ['columnCount' => $width]],
-            'developerMetadata' => $metadata,
             'protectedRanges' => $protectedRanges,
         ],
     ]]);
@@ -267,6 +265,27 @@ function existingSheetTail(array $rows = []): Response
         'properties' => ['sheetId' => 5],
         'data' => [['startColumn' => 1, 'rowData' => $rows]],
     ]]]);
+}
+
+function timestampWorksheet(
+    FormIntegration $integration,
+    int $sheetId = 5,
+    string $title = "Today's responses",
+    ?int $markerColumn = 1,
+    array $precedingSheets = [],
+): Response {
+    $metadata = $markerColumn === null ? [] : [['developerMetadata' => [[
+        'metadataKey' => 'opnform_submission_timestamp',
+        'metadataValue' => $integration->id . ':1',
+        'location' => ['dimensionRange' => [
+            'sheetId' => $sheetId, 'dimension' => 'COLUMNS', 'startIndex' => $markerColumn, 'endIndex' => $markerColumn + 1,
+        ]],
+    ]]]];
+
+    return sheetResponse(['sheets' => [
+        ...$precedingSheets,
+        ['properties' => ['sheetId' => $sheetId, 'title' => $title], 'data' => [['columnMetadata' => $metadata]]],
+    ]]);
 }
 
 function sheetPayload(array $requests, int $index): array
@@ -295,7 +314,7 @@ test('creates a date column immediately after the submission ID for a new sheet'
     $manager = new SpreadsheetManager(mockSheetsClient([
         sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']),
         sheetResponse(), sheetResponse(),
-        sheetResponse(['sheets' => [['properties' => ['sheetId' => 0, 'title' => 'Sheet1']]]]),
+        timestampWorksheet($integration, sheetId: 0, title: 'Sheet1'),
         sheetResponse(), sheetResponse(),
     ], $requests), $integration);
 
@@ -317,7 +336,7 @@ test('appends a native date at the end of an existing integration without shifti
     $requests = [];
     $responses = [
         existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
-        existingSheetMetadata(), sheetResponse(), sheetResponse(),
+        timestampWorksheet($integration), sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
     $manager = new SpreadsheetManager($google, $integration);
@@ -397,23 +416,6 @@ test('preserves the original write path if adding a legacy date column is unsafe
     }
 })->with(['custom column to the right', 'formula result from the response columns', 'hidden tab ahead of the visible tab', 'formula below a blank header', 'protected cells below the header', 'Google read quota exceeded', 'Google refuses setup', 'time budget exhausted']);
 
-test('recovers the original timestamp column after a remote setup without a local mapping', function () {
-    [, $integration] = submittedSheetFixture($this, $this->createUser());
-    $requests = [];
-    $responses = [existingSheetMetadata([[
-        'metadataKey' => 'opnform_submission_timestamp',
-        'metadataValue' => $integration->id . ':1',
-        'location' => ['sheetId' => 5],
-    ]]), sheetResponse(), sheetResponse()];
-    $manager = new SpreadsheetManager(mockSheetsClient($responses, $requests), $integration);
-
-    $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z', hrtime(true) / 1e9 + 2);
-
-    assertCount(3, $requests);
-    assertSame([['Name', 'Submitted at (UTC)']], sheetPayload($requests, 1)['data'][0]['values']);
-    assertSame(['Name', 'Submitted at (UTC)'], array_column($integration->fresh()->data->columns, 'name'));
-});
-
 test('does not re-create a workbook if the first date format attempt fails', function () {
     [$form, $integration] = submittedSheetFixture($this, $this->createUser());
     $integration->updateQuietly(['data' => []]);
@@ -422,15 +424,18 @@ test('does not re-create a workbook if the first date format attempt fails', fun
         'spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new',
         'sheets' => [['properties' => ['sheetId' => 0, 'title' => 'Sheet1']]],
     ]);
-    $google = mockSheetsClient([$created, sheetResponse(['error' => ['message' => 'Quota exceeded']], 429), $created, sheetResponse(), sheetResponse()], $requests);
+    $google = mockSheetsClient([
+        $created, sheetResponse(['error' => ['message' => 'Quota exceeded']], 429), $created,
+        timestampWorksheet($integration, sheetId: 0, title: 'Sheet1', markerColumn: null), sheetResponse(), sheetResponse(),
+    ], $requests);
 
     expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
     assertSame('new_sheet', $integration->fresh()->data->spreadsheet_id);
     (new SpreadsheetManager($google, $integration->fresh()))->create($form);
 
-    assertCount(5, $requests);
+    assertCount(6, $requests);
     assertSame('GET', $requests[2]['request']->getMethod());
-    assertSame([['Submission ID', 'Submitted at (UTC)', 'Name']], sheetPayload($requests, 4)['data'][0]['values']);
+    assertSame([['Submission ID', 'Submitted at (UTC)', 'Name']], sheetPayload($requests, 5)['data'][0]['values']);
 });
 
 test('does not configure a timestamp if a field claimed the slot after the remote check', function () {
@@ -469,13 +474,9 @@ test('keeps new fields clear of an unconfirmed timestamp slot and recovers it fr
     $google = mockSheetsClient([
         existingSheetMetadata(), existingSheetTail(),
         sheetResponse(['error' => ['message' => 'Outcome unclear']], 503), sheetResponse(), sheetResponse(),
-        existingSheetMetadata(), sheetResponse(), sheetResponse(),
-        existingSheetMetadata([[
-            'metadataKey' => 'opnform_submission_timestamp',
-            'metadataValue' => $integration->id . ':1',
-            'location' => ['sheetId' => 5],
-        ]], precedingSheets: [['properties' => ['sheetId' => 8, 'title' => 'New first tab', 'index' => 0]]]),
-        sheetResponse(), sheetResponse(),
+        timestampWorksheet($integration, markerColumn: null), sheetResponse(), sheetResponse(),
+        existingSheetMetadata(precedingSheets: [['properties' => ['sheetId' => 8, 'title' => 'New first tab', 'index' => 0]]]),
+        timestampWorksheet($integration), sheetResponse(), sheetResponse(),
     ], $requests);
     $timestamp = '2026-12-09T08:30:00Z';
 
@@ -492,8 +493,8 @@ test('keeps new fields clear of an unconfirmed timestamp slot and recovers it fr
 
     $this->travel(61)->seconds();
     (new SpreadsheetManager($google, $integration->fresh()))->submit(['name' => 'Third', 'email' => 'example@test.local'], $timestamp, hrtime(true) / 1e9 + 2);
-    assertCount(11, $requests);
-    assertSame([['Third', 46365.35416666667, 'example@test.local']], sheetPayload($requests, 10)['values']);
+    assertCount(12, $requests);
+    assertSame([['Third', 46365.35416666667, 'example@test.local']], sheetPayload($requests, 11)['values']);
 });
 
 test('finds the original worksheet by ID when its old title is reused', function () {
@@ -504,19 +505,35 @@ test('finds the original worksheet by ID when its old title is reused', function
     ])]);
     $requests = [];
     $google = mockSheetsClient([
-        sheetResponse(['sheets' => [
-            ['properties' => ['sheetId' => 8, 'title' => 'Before rename']],
-            ['properties' => ['sheetId' => 5, 'title' => 'New title']],
-        ]]),
+        timestampWorksheet($integration, title: 'New title', precedingSheets: [['properties' => ['sheetId' => 8, 'title' => 'Before rename']]]),
         sheetResponse(), sheetResponse(),
     ], $requests);
 
     (new SpreadsheetManager($google, $integration))->submit(['name' => 'New'], '2026-12-09T08:30:00Z');
 
     assertCount(3, $requests);
+    assertEquals(['sheetId' => 5, 'startRowIndex' => 0, 'endRowIndex' => 1], sheetPayload($requests, 0)['dataFilters'][0]['gridRange']);
     assertSame("'New title'!A1:B1", sheetPayload($requests, 1)['data'][0]['range']);
     expect(urldecode($requests[2]['request']->getUri()->getPath()))->toContain("'New title'!A1:B1");
 });
+
+test('fails before writing if a user moves or removes the timestamp column', function (?int $markerColumn, string $message) {
+    [, $integration] = submittedSheetFixture($this, $this->createUser());
+    $integration->updateQuietly(['data' => new SpreadsheetData('https://google.com', 'sp_test', [
+        ['id' => 'name', 'name' => 'Name'],
+        ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => 5],
+    ])]);
+    $requests = [];
+    $manager = new SpreadsheetManager(mockSheetsClient([
+        timestampWorksheet($integration, markerColumn: $markerColumn),
+    ], $requests), $integration);
+
+    expect(fn () => $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z'))->toThrow(RuntimeException::class, $message);
+    assertCount(1, $requests);
+})->with([
+    'moved' => [2, 'The Google Sheets submission date column has been moved.'],
+    'removed' => [null, 'The Google Sheets submission date column could not be found.'],
+]);
 
 test('recovers new worksheet setup on submission when the original Google response was lost', function () {
     [$form, $integration] = submittedSheetFixture($this, $this->createUser());
@@ -525,14 +542,8 @@ test('recovers new worksheet setup on submission when the original Google respon
     $google = mockSheetsClient([
         sheetResponse(['spreadsheetId' => 'new_sheet', 'spreadsheetUrl' => 'https://google.com/new']),
         sheetResponse(['error' => ['message' => 'Outcome unclear']], 503),
-        sheetResponse(['sheets' => [[
-            'properties' => ['sheetId' => 0, 'title' => 'Sheet1', 'gridProperties' => ['columnCount' => 26]],
-            'developerMetadata' => [[
-                'metadataKey' => 'opnform_submission_timestamp',
-                'metadataValue' => $integration->id . ':1',
-                'location' => ['sheetId' => 0],
-            ]],
-        ]]]),
+        sheetResponse(['sheets' => [['properties' => ['sheetId' => 0, 'title' => 'Sheet1', 'gridProperties' => ['columnCount' => 26]]]]]),
+        timestampWorksheet($integration, sheetId: 0, title: 'Sheet1'),
         sheetResponse(), sheetResponse(),
     ], $requests);
 
@@ -543,8 +554,8 @@ test('recovers new worksheet setup on submission when the original Google respon
         hrtime(true) / 1e9 + 2,
     );
 
-    assertCount(5, $requests);
-    assertSame([['12', 46365.35416666667, 'New']], sheetPayload($requests, 4)['values']);
+    assertCount(6, $requests);
+    assertSame([['12', 46365.35416666667, 'New']], sheetPayload($requests, 5)['values']);
 });
 
 test('uses the original completion time when a partial response is later edited', function (bool $legacy) {
@@ -552,7 +563,7 @@ test('uses the original completion time when a partial response is later edited'
     $requests = [];
     $responses = $legacy ? [sheetResponse(), sheetResponse()] : [
         existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
-        existingSheetMetadata(), sheetResponse(), sheetResponse(),
+        timestampWorksheet($integration), sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
     $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
