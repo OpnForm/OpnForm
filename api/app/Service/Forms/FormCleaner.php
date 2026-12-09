@@ -7,6 +7,7 @@ use App\Http\Requests\UserFormRequest;
 use App\Http\Resources\FormResource;
 use App\Models\Forms\Form;
 use App\Models\Workspace;
+use App\Service\Billing\Feature;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -119,7 +120,7 @@ class FormCleaner
         }
 
         if (!$workspace || !is_string($domain) || $domain === '' || !config('custom-domains.enabled')
-            || !$this->getPlanAccessService()->hasFeature($workspace, 'custom_code')) {
+            || !$this->getPlanAccessService()->hasFeature($workspace, Feature::FORM_CUSTOM_CODE)) {
             return false;
         }
 

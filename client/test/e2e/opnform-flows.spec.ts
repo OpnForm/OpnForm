@@ -1140,6 +1140,52 @@ test("public submissions are accepted and visible in the submissions dashboard",
   await expect(page.getByText(visitorEmail)).toBeVisible()
 })
 
+test("public submission preserves the redirect URL saved by the editor", async ({ page, request }, testInfo) => {
+  const destination = "https://destination.example.test/receipt?source=form&copy;=receipt"
+  const form = await apiCreateForm(request, {
+    title: "Redirect regression fixture",
+    payloadOverrides: { redirect_url: destination.replaceAll("&", "&amp;") },
+  })
+  await page.route(destination, (route) => route.fulfill({
+    contentType: "text/html",
+    body: "<h1>Test receipt</h1>",
+  }))
+  let redirectData: { redirect?: boolean, redirect_url?: string } | undefined
+  await page.route(`**/forms/${form.slug}/answer`, async (route) => {
+    if (route.request().method() !== "POST") {
+      return route.continue()
+    }
+
+    // Capture the real API response before the browser leaves the form.
+    const response = await route.fetch()
+    const { redirect, redirect_url } = await response.json()
+    redirectData = { redirect, redirect_url }
+    await route.fulfill({ response })
+  })
+
+  await openPublicForm(page, form.slug)
+  await fillFieldInput(page, "default_name", "Synthetic visitor")
+  const responsePromise = page.waitForResponse((response) =>
+    response.url().endsWith(`/forms/${form.slug}/answer`) && response.request().method() === "POST",
+  )
+  await page.getByRole("button", { name: "Submit", exact: true }).click()
+  const response = await responsePromise
+
+  const token = await apiLogin(request)
+  await expect.poll(async () => {
+    const submissions = await apiListSubmissions(request, token, form.slug)
+    return submissions.data.map((record: { data: Record<string, unknown> }) => record.data.default_name)
+  }).toEqual(["Synthetic visitor"])
+  await testInfo.attach("submission-and-redirect", {
+    contentType: "application/json",
+    body: JSON.stringify({ status: response.status(), saved: 1, ...redirectData, page: page.url() }, null, 2),
+  })
+  expect(response.status()).toBe(200)
+  expect(redirectData).toEqual({ redirect: true, redirect_url: destination })
+  await expect(page).toHaveURL(destination)
+  await expect(page.getByRole("heading", { name: "Test receipt" })).toBeVisible()
+})
+
 test("public form URL attribution is stored separately from submitted answers", async ({ page, request }) => {
   const form = await apiCreateForm(request, { title: uniqueTitle("Attributed Submission") })
   const visitorName = `Attributed Visitor ${Date.now()}`
