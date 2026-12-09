@@ -1955,6 +1955,11 @@ test("integration history uses the form workspace even with a different read-onl
     { name: "opnform_token", value: token, url: baseURL! },
     { name: "currentWorkspace", value: String(readonlyWorkspace), url: baseURL! },
   ])
+  await page.goto(`/forms/${form.slug}/show/submissions`)
+  await expect(page.getByRole("heading", { name: form.title, exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toHaveCount(0)
+
   await page.goto(`/forms/${form.slug}/show/integrations?integration_events=${integrationId}`)
   const history = page.getByRole("dialog", { name: "Integration events", exact: true })
   await expect(history.getByText("No integration events yet.")).toBeVisible()

@@ -211,7 +211,7 @@ const { data: form, isLoading: isFormLoading, isFetched: isFormFinished } = form
 
 // Combined loading state
 const isLoading = computed(() => isFormLoading.value)
-const isReadonly = computed(() => form.value?.workspace?.is_readonly ?? workspace.value?.is_readonly)
+const isReadonly = computed(() => form.value?.workspace?.is_readonly || workspace.value?.is_readonly)
 
 // Disable sticky top-bar behaviour on the submissions page only
 const isSubmissionsPage = computed(() => route.name?.includes('submissions'))

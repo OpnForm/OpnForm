@@ -59,7 +59,7 @@ const route = useRoute()
 const { sharedNavigationSections, createNavItem } = useSharedNavigation()
 
 const { current: workspace } = useCurrentWorkspace()
-const isReadonly = computed(() => props.form?.workspace?.is_readonly ?? workspace.value?.is_readonly)
+const isReadonly = computed(() => props.form?.workspace?.is_readonly || workspace.value?.is_readonly)
 
 // Check if current route matches a prefix
 function isActiveRoute(routeName) {
