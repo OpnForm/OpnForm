@@ -5,13 +5,12 @@
       @close="showForgotModal = false"
     />
 
-    <!-- A One Tap sign-in shows its own modal (GoogleOneTap.vue) -->
     <two-factor-verification-modal
-      v-if="pendingAuthToken && pendingAuthContext?.source !== 'google_one_tap'"
+      v-if="pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
-      @cancel="handleTwoFactorCancel"
+      @cancel="cancelTwoFactor"
     />
 
     <v-form
@@ -131,7 +130,10 @@
 
     <!-- Google One Tap -->
     <ClientOnly>
-      <GoogleOneTap context="signin" />
+      <GoogleOneTap
+        context="signin"
+        @two-factor-required="takeOverTwoFactor"
+      />
     </ClientOnly>
   </div>
 </template>
@@ -166,7 +168,7 @@ const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
 const { login: loginMutationFactory } = useAuth()
 const authFlow = useAuthFlow()
-const { showTwoFactorModal, pendingAuthToken, pendingAuthContext, handleTwoFactorVerified, handleTwoFactorCancel, handleTwoFactorError } = authFlow
+const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel, handleTwoFactorError } = authFlow
 const { linkToken, completeLinkIfNeeded } = useOidcLinking({ publicCopy, publicLocale, publicRequestOptions })
 
 // Feature flags
@@ -386,9 +388,27 @@ const signInwithGoogle = () => {
   }
 }
 
+// This form's 2FA modal is the only one on the sign-in page. Google One Tap hands over its
+// challenge with its own next step (its redirect), which runs once the code is verified.
+let handedOverNextStep = null
+
+const takeOverTwoFactor = ({ onVerified }) => {
+  handedOverNextStep = onVerified
+}
+
+const cancelTwoFactor = () => {
+  handedOverNextStep = null
+  handleTwoFactorCancel()
+}
+
 const handleTwoFactorVerifiedAndRedirect = (tokenData) => {
-  handleTwoFactorVerified(tokenData).then(() => {
-    completeLinkIfNeeded().then((shouldRedirect) => {
+  const nextStep = handedOverNextStep
+  handedOverNextStep = null
+  return handleTwoFactorVerified(tokenData).then(() => {
+    if (nextStep) {
+      return nextStep(tokenData)
+    }
+    return completeLinkIfNeeded().then((shouldRedirect) => {
       if (shouldRedirect) {
         redirect()
       }

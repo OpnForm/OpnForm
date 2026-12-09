@@ -1,0 +1,221 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { defineComponent, h, ref } from 'vue'
+import LoginForm from '~/components/pages/auth/components/LoginForm.vue'
+import GoogleOneTap from '~/components/vendor/GoogleOneTap.vue'
+
+// The pending 2FA state is shared by every useAuthFlow() caller, as in the real composable
+const { authFlow, completeLinkIfNeededSpy, widgetCallbackSpy, featureFlagValues } = vi.hoisted(() => ({
+  authFlow: {} as Record<string, any>,
+  completeLinkIfNeededSpy: vi.fn(() => Promise.resolve(true)),
+  widgetCallbackSpy: vi.fn(),
+  featureFlagValues: {} as Record<string, unknown>,
+}))
+
+mockNuxtImport('useIntendedUrl', () => () => () => null)
+mockNuxtImport('useAlert', () => () => ({ success: vi.fn(), error: vi.fn() }))
+
+vi.mock('~/composables/useAuthFlow', () => ({
+  useAuthFlow: () => authFlow,
+  useIsAuthenticated: () => ({ isAuthenticated: ref(false) }),
+}))
+
+vi.mock('~/composables/useOidcLinking', () => ({
+  useOidcLinking: () => ({
+    linkToken: ref(null),
+    startLink: vi.fn(),
+    clearLinkToken: vi.fn(),
+    completeLinkIfNeeded: completeLinkIfNeededSpy,
+  }),
+}))
+
+vi.mock('~/composables/query/useAuth', () => ({
+  useAuth: () => ({
+    user: () => ({ data: ref(null) }),
+    login: () => vi.fn(),
+  }),
+}))
+
+vi.mock('~/composables/query/useOAuth', () => ({
+  useOAuth: () => ({
+    guestConnect: vi.fn(),
+    widgetCallback: () => ({ mutateAsync: widgetCallbackSpy }),
+  }),
+}))
+
+vi.mock('~/composables/useFeatureFlag.js', () => ({
+  useFeatureFlag: (flag: string, defaultValue: unknown = null) => featureFlagValues[flag] ?? defaultValue,
+}))
+
+const TwoFactorModalStub = defineComponent({
+  name: 'TwoFactorVerificationModal',
+  props: ['show', 'pendingAuthToken'],
+  emits: ['verified', 'cancel'],
+  setup: () => () => h('div', { role: 'dialog' }),
+})
+
+const challenge = { requires_2fa: true, pending_auth_token: 'pending-token' }
+const verified = { token: 'verified-token', new_user: false }
+
+describe('two-factor modal on the sign-in page', () => {
+  let router: { push: ReturnType<typeof vi.fn> }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    Object.keys(featureFlagValues).forEach((key) => delete featureFlagValues[key])
+    const showTwoFactorModal = ref(false)
+    const pendingAuthToken = ref<string | null>(null)
+    Object.assign(authFlow, {
+      showTwoFactorModal,
+      pendingAuthToken,
+      handleAuthSuccess: vi.fn(async (tokenData) => {
+        if (tokenData.requires_2fa) {
+          pendingAuthToken.value = tokenData.pending_auth_token
+          showTwoFactorModal.value = true
+        }
+      }),
+      handleTwoFactorVerified: vi.fn(async () => {
+        showTwoFactorModal.value = false
+        pendingAuthToken.value = null
+      }),
+      handleTwoFactorCancel: vi.fn(() => {
+        showTwoFactorModal.value = false
+        pendingAuthToken.value = null
+      }),
+      handleTwoFactorError: vi.fn(() => null),
+    })
+
+    router = useRouter() as any
+    const nuxtApp = useNuxtApp()
+    if (!nuxtApp.$utm) nuxtApp.provide('utm', ref({}))
+    vi.spyOn(router, 'push').mockResolvedValue(undefined)
+    vi.stubGlobal('useRoute', () => ({ query: {} }))
+    vi.stubGlobal('useForm', () => ({ email: '', password: '', remember: false, busy: false, post: vi.fn(), mutate: vi.fn() }))
+    vi.stubGlobal('useWindowMessage', () => ({ listen: vi.fn(), send: vi.fn() }))
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    delete (window as any).google
+    delete (window as any)._googleOneTapLoadPromise
+  })
+
+  describe('LoginForm', () => {
+    // One Tap, standing in: hands over a challenge as the real component does on the sign-in page
+    const oneTapNextStep = vi.fn()
+    const OneTapStub = defineComponent({
+      name: 'GoogleOneTap',
+      props: ['context'],
+      emits: ['twoFactorRequired'],
+      setup: () => () => h('div'),
+    })
+
+    const mountLoginForm = () => mount(LoginForm, {
+      global: {
+        stubs: {
+          ForgotPasswordModal: true,
+          TwoFactorVerificationModal: TwoFactorModalStub,
+          VForm: { template: '<form><slot /></form>', props: ['form'] },
+          TextInput: true,
+          CheckboxInput: true,
+          UButton: true,
+          UAlert: true,
+          VTransition: true,
+          NuxtLink: true,
+          ClientOnly: { template: '<div><slot /></div>' },
+          GoogleOneTap: OneTapStub,
+        },
+      },
+    })
+
+    it('shows the one modal for a challenge One Tap hands over, and lets One Tap redirect', async () => {
+      const wrapper = mountLoginForm()
+      await authFlow.handleAuthSuccess(challenge, 'google_one_tap', false)
+      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', { onVerified: oneTapNextStep })
+      await flushPromises()
+
+      expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
+
+      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified)
+      await flushPromises()
+
+      expect(authFlow.handleTwoFactorVerified).toHaveBeenCalledWith(verified)
+      expect(oneTapNextStep).toHaveBeenCalledWith(verified)
+      expect(completeLinkIfNeededSpy).not.toHaveBeenCalled()
+      expect(router.push).not.toHaveBeenCalled()
+    })
+
+    it('after a cancelled One Tap challenge, a password sign-in redirects as usual', async () => {
+      const wrapper = mountLoginForm()
+      await authFlow.handleAuthSuccess(challenge, 'google_one_tap', false)
+      wrapper.findComponent(OneTapStub).vm.$emit('twoFactorRequired', { onVerified: oneTapNextStep })
+      await flushPromises()
+      wrapper.findComponent(TwoFactorModalStub).vm.$emit('cancel')
+      await flushPromises()
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+      await authFlow.handleAuthSuccess(challenge, 'credentials', false)
+      await flushPromises()
+      wrapper.findComponent(TwoFactorModalStub).vm.$emit('verified', verified)
+      await flushPromises()
+
+      expect(oneTapNextStep).not.toHaveBeenCalled()
+      expect(completeLinkIfNeededSpy).toHaveBeenCalled()
+      expect(router.push).toHaveBeenCalledWith({ name: 'home' })
+    })
+  })
+
+  describe('GoogleOneTap', () => {
+    // Google's script, standing in: One Tap passes it the callback that receives the credential
+    const signInWithOneTap = async (context: string) => {
+      Object.assign(featureFlagValues, {
+        'services.google.auth': true,
+        'services.google.client_id': 'client-id',
+        self_hosted: false,
+      })
+      let credentialCallback: (response: { credential: string }) => void = () => {}
+      ;(window as any).google = {
+        accounts: {
+          id: {
+            initialize: vi.fn((options) => { credentialCallback = options.callback }),
+            prompt: vi.fn(),
+            cancel: vi.fn(),
+          },
+        },
+      }
+      ;(window as any)._googleOneTapLoadPromise = Promise.resolve()
+      widgetCallbackSpy.mockResolvedValue(challenge)
+
+      const wrapper = mount(GoogleOneTap, {
+        props: { context },
+        global: { stubs: { TwoFactorVerificationModal: TwoFactorModalStub } },
+      })
+      await flushPromises()
+      credentialCallback({ credential: 'google-jwt' })
+      await flushPromises()
+      return wrapper
+    }
+
+    it('on the sign-in page hands its challenge to the login form instead of opening a modal', async () => {
+      const wrapper = await signInWithOneTap('signin')
+
+      expect(authFlow.handleAuthSuccess).toHaveBeenCalledWith(challenge, 'google_one_tap', undefined)
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+      const handedOver = wrapper.emitted('twoFactorRequired')
+      expect(handedOver).toHaveLength(1)
+
+      // its next step, run by the login form once the code is verified: One Tap's own redirect
+      ;(handedOver![0][0] as { onVerified: (data: object) => void }).onVerified(verified)
+      expect(router.push).toHaveBeenCalledWith({ name: 'home' })
+    })
+
+    it('on the sign-up page keeps its own modal', async () => {
+      const wrapper = await signInWithOneTap('signup')
+
+      expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
+      expect(wrapper.emitted('twoFactorRequired')).toBeUndefined()
+    })
+  })
+})

@@ -1,9 +1,7 @@
 <template>
   <div>
-    <!-- The 2FA state is shared by every page: only answer a One Tap sign-in, or the login form's
-         modal opens a second one on top of it -->
     <two-factor-verification-modal
-      v-if="pendingAuthToken && pendingAuthContext?.source === 'google_one_tap'"
+      v-if="ownsTwoFactorModal && pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
@@ -31,6 +29,12 @@ const { context = 'signin' } = defineProps({
   }
 })
 
+const emit = defineEmits(['twoFactorRequired'])
+
+// On the sign-in page the login form shows the page's one 2FA modal: One Tap hands it the
+// challenge, with the step to take once it is verified. On the sign-up page One Tap shows its own.
+const ownsTwoFactorModal = computed(() => context !== 'signin')
+
 // Use a global state to track script loading status
 const scriptLoaded = useState('google-one-tap-script-loaded', () => false)
 
@@ -41,7 +45,7 @@ const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
 const authFlow = useAuthFlow(publicCopy)
-const { showTwoFactorModal, pendingAuthToken, pendingAuthContext, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
+const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
 
@@ -149,6 +153,9 @@ const handleAuthenticationResponse = async (response) => {
     
     // If 2FA modal is shown, don't redirect yet (handled in handleTwoFactorVerifiedAndRedirect)
     if (showTwoFactorModal.value) {
+      if (!ownsTwoFactorModal.value) {
+        emit('twoFactorRequired', { onVerified: (tokenData) => finishSignIn(tokenData.new_user) })
+      }
       return
     }
     

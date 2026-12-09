@@ -197,7 +197,6 @@ export const useAuthFlow = (publicCopy) => {
     // 2FA modal state and handlers
     showTwoFactorModal,
     pendingAuthToken,
-    pendingAuthContext,
     handleTwoFactorVerified,
     handleTwoFactorCancel,
     handleTwoFactorError,
