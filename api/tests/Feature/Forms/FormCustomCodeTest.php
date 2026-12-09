@@ -51,6 +51,8 @@ it('applies the same custom code policy on create and update', function (
 })->with([
     'free, unregistered domain' => ['actingAsUser', false, false],
     'free, previously registered domain' => ['actingAsUser', true, false],
+    'Pro, unregistered domain' => ['actingAsProUser', false, false],
+    'Pro, registered domain' => ['actingAsProUser', true, true],
     'business, unregistered domain' => ['actingAsBusinessUser', false, false],
     'business, registered domain' => ['actingAsBusinessUser', true, true],
     'self-hosted opt-in disabled' => ['actingAsBusinessUser', true, false, true, false],
@@ -89,6 +91,9 @@ it('filters custom code from already stored public forms without changing storag
 })->with([
     'legacy bogus domain on main origin' => ['actingAsUser', [], 'forms.example.test', null, false, false, false],
     'registered domain on main origin' => ['actingAsBusinessUser', ['forms.example.test'], 'forms.example.test', null, false, false, false],
+    'Pro on matching origin' => ['actingAsProUser', ['forms.example.test'], 'forms.example.test', 'forms.example.test', false, false, true],
+    'Pro on main origin' => ['actingAsProUser', ['forms.example.test'], 'forms.example.test', null, false, false, false],
+    'Pro on a different registered origin' => ['actingAsProUser', ['forms.example.test', 'other.example.test'], 'forms.example.test', 'other.example.test', false, false, false],
     'registered domain on matching origin' => ['actingAsBusinessUser', ['forms.example.test'], 'forms.example.test', 'forms.example.test', false, false, true],
     'wrong registered origin' => ['actingAsBusinessUser', ['forms.example.test', 'other.example.test'], 'forms.example.test', 'other.example.test', false, false, false],
     'custom domains disabled' => ['actingAsBusinessUser', ['forms.example.test'], 'forms.example.test', 'forms.example.test', false, false, false, false],
@@ -99,7 +104,7 @@ it('filters custom code from already stored public forms without changing storag
 ]);
 
 it('preserves stored code when updating a form whose code access has been revoked', function () {
-    $user = $this->actingAsProUser();
+    $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
     $workspace->forceFill(['custom_domains' => [$domain]])->save();
@@ -130,7 +135,7 @@ it('preserves stored code when updating a form whose code access has been revoke
 });
 
 it('applies current code eligibility to a duplicate without changing the original', function (bool $allowed) {
-    $user = $allowed ? $this->actingAsBusinessUser() : $this->actingAsProUser();
+    $user = $allowed ? $this->actingAsProUser() : $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
     $workspace->forceFill(['custom_domains' => [$domain]])->save();
@@ -145,6 +150,23 @@ it('applies current code eligibility to a duplicate without changing the origina
         ->and($form->refresh()->custom_code)->toBe($this->code['custom_code'])
         ->and(array_column($form->properties, 'type'))->toBe(['text', 'nf-code']);
 })->with([false, true]);
+
+it('preserves explicit workspace custom code grants for form code', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $domain = 'forms.example.test';
+    $workspace->forceFill([
+        'custom_domains' => [$domain],
+        'plan_overrides' => ['features' => ['custom_code']],
+    ])->save();
+    $form = $this->createForm($user, $workspace, $this->code + ['custom_domain' => $domain, 'visibility' => 'public']);
+    $this->actingAsGuest();
+
+    $this->getJson(route('forms.show', $form->slug), ['x-custom-domain' => $domain])
+        ->assertOk()
+        ->assertJsonPath('custom_code', $this->code['custom_code'])
+        ->assertJsonPath('properties.1.content', $this->code['properties'][1]['content']);
+});
 
 it('withholds hosted custom code until a public form is unlocked on its assigned domain', function () {
     $user = $this->actingAsBusinessUser();
@@ -172,3 +194,60 @@ it('withholds hosted custom code until a public form is unlocked on its assigned
         ->assertJsonPath('custom_code', $this->code['custom_code'])
         ->assertJsonCount(2, 'properties');
 });
+
+it('serves stored Pro form code on its assigned domain before and after publication', function (
+    ?array $features,
+    ?string $subscriptionType = 'default'
+) {
+    $user = $subscriptionType === null ? $this->createAppSumoLicensedUser(tier: 3) : $this->createProUser();
+    $this->actingAsUser($user);
+    $subscription = $user->subscriptions()->first();
+    $subscription?->update(['type' => $subscriptionType]);
+    $workspace = $this->createUserWorkspace($user);
+    $domain = 'forms.example.test';
+    $code = [
+        'custom_code' => '<script>document.body.dataset.globalMarker = "enabled"</script>',
+        'properties' => $this->code['properties'],
+    ];
+    $workspace->forceFill([
+        'custom_domains' => [$domain],
+        'plan_overrides_subscription_id' => $features === null ? null : $subscription?->id,
+        'plan_overrides' => $features === null ? null : ['features' => $features],
+    ])->save();
+    $form = $this->createForm($user, $workspace, $code + ['custom_domain' => $domain, 'visibility' => 'public']);
+    $publicRoute = route('forms.show', $form->slug);
+    $this->actingAsGuest();
+
+    // The existing public form recovers on its assigned origin without a save.
+    $this->getJson($publicRoute, ['x-custom-domain' => $domain])
+        ->assertOk()
+        ->assertJsonPath('custom_code', $code['custom_code'])
+        ->assertJsonPath('properties.1.content', $code['properties'][1]['content']);
+
+    $this->getJson($publicRoute)
+        ->assertOk()
+        ->assertJsonPath('custom_code', null)
+        ->assertJsonCount(1, 'properties');
+
+    $this->actingAsUser($user);
+    $form->update(['visibility' => 'draft']);
+    $payload = (new FormResource($form))->toArray(request());
+    $payload['visibility'] = 'public';
+    $this->putJson(route('open.forms.update', $form), $payload)->assertSuccessful();
+
+    expect($form->refresh()->visibility)->toBe('public')
+        ->and($form->custom_code)->toBe($code['custom_code'])
+        ->and($form->properties[1]['content'])->toBe($code['properties'][1]['content']);
+
+    $this->actingAsGuest();
+    $this->getJson($publicRoute, ['x-custom-domain' => $domain])
+        ->assertOk()
+        ->assertJsonPath('custom_code', $code['custom_code'])
+        ->assertJsonCount(2, 'properties');
+})->with([
+    'legacy override without custom code' => [['custom_css']],
+    'explicit subscription-scoped custom code grant' => [['custom_css', 'custom_code']],
+    'legacy Pro without override' => [null],
+    'standard Pro' => [null, 'pro'],
+    'AppSumo lifetime without override' => [null, null],
+]);

@@ -26,14 +26,14 @@
 </template>
 
 <script setup>
-import { getPublicLegalRedirect } from "~/lib/public-site-routes"
+import { getPublicFallbackRedirect } from "~/lib/public-site-routes"
 
 const { publicPath, publicCopy } = usePublicSite()
 
 definePageMeta({
   middleware: [
     (to) => {
-      const target = getPublicLegalRedirect(to.fullPath)
+      const target = getPublicFallbackRedirect(to.fullPath)
       if (target) return navigateTo(target, { redirectCode: 301 })
     },
     'root-redirect',

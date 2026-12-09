@@ -58,6 +58,23 @@ it('rejects blocked active content when moving temp files to public assets', fun
         ->assertJsonValidationErrors('url');
 });
 
+it('rejects upload names with path separators without moving the temporary file', function (string $separator) {
+    Storage::fake();
+
+    $uuid = (string) Str::uuid();
+    $temporaryPath = 'tmp/' . $uuid;
+    Storage::put($temporaryPath, 'safe file');
+
+    $this->postJson('/open/forms/assets/upload', [
+        'url' => 'folder' . $separator . 'asset_' . $uuid . '.txt',
+    ])->assertUnprocessable()->assertJsonValidationErrors('url');
+
+    expect(Storage::allFiles())->toBe([$temporaryPath]);
+})->with([
+    'forward slash' => ['/'],
+    'backslash' => ['\\'],
+]);
+
 it('sanitizes svg files when moving them to public assets', function () {
     Storage::fake();
 

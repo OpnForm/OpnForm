@@ -21,6 +21,7 @@ export default {
     '/password/**',
     '/redirect/**',
     '/mcp/authorize',
+    '/chatgpt',
     ...publicSiteLocales.filter(locale => locale.code !== defaultPublicLocale)
       .map(locale => new RegExp(`^/${locale.code}(?:/|$)`)),
     '/templates/my-templates',
@@ -55,6 +56,11 @@ function getCloudMarketingUrls () {
       url: '/mcp',
       changefreq: 'monthly',
       priority: 0.9
+    },
+    {
+      url: '/form-builder-for-chatgpt',
+      changefreq: 'monthly',
+      priority: 0.8
     },
     {
       url: '/self-hosted/license',
