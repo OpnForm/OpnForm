@@ -150,25 +150,50 @@ class SpreadsheetManager
     /**
      * @return array{range: string, answers: array}|null
      */
-    public function submit(array $submissionData): ?array
+    public function submit(array $submissionData, ?float $headerCheckDeadline = null): ?array
     {
         $id = $this->data->spreadsheet_id;
-        $this->updateHeaders($id);
+        $headers = array_column($this->buildColumns(), 'name');
+        // Spend a write on the timestamp only if we can skip the usual header write.
+        $headersMatch = $this->headersMatch($id, $headers, $headerCheckDeadline);
+        if (!$headersMatch) {
+            $this->setHeaders($id, $headers);
+        }
 
         $row = $this->buildRow($submissionData);
         $range = $this->addRow($id, $row)->getUpdates()?->getUpdatedRange();
 
-        return $range && array_filter($row, fn ($answer) => $answer !== '')
+        return $headersMatch && $range && array_filter($row, fn ($answer) => $answer !== '')
             ? ['range' => $range, 'answers' => $row]
             : null;
     }
 
-    private function optionalDriver(): Sheets
+    private function headersMatch(string $id, array $headers, ?float $deadline): bool
+    {
+        $remaining = $deadline === null ? 0 : $deadline - hrtime(true) / 1e9;
+        if ($remaining <= 0) {
+            return false;
+        }
+
+        try {
+            $range = $this->optionalDriver($remaining)->spreadsheets_values->get(
+                $id,
+                $this->buildRange($headers),
+                ['valueRenderOption' => 'FORMULA'],
+            );
+
+            return ($range->getValues()[0] ?? null) === $headers;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private function optionalDriver(float $timeout = 3): Sheets
     {
         $client = clone $this->driver->getClient();
         $client->setHttpClient(new HttpClient([
-            'connect_timeout' => 2,
-            'timeout' => 3,
+            'connect_timeout' => min(2, $timeout),
+            'timeout' => $timeout,
         ] + $client->getHttpClient()->getConfig()));
 
         return new Sheets($client);

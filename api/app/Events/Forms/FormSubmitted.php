@@ -22,6 +22,7 @@ class FormSubmitted
     public ?float $submittedAt = null;
     public ?string $completedAt = null;
     public bool $isResubmission = false;
+    public ?float $sheetsHeaderCheckDeadline = null;
 
     /**
      * Create a new event instance.

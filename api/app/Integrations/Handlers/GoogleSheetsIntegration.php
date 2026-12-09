@@ -11,9 +11,7 @@ use App\Models\Integration\FormIntegrationsEvent;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 class GoogleSheetsIntegration extends AbstractIntegrationHandler
 {
@@ -61,7 +59,11 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
             'form_slug' => $this->form->slug,
         ]);
 
-        $this->timestampTarget = $this->client->sheets()->submit($this->submissionData);
+        // All Sheets integrations on one submission share a short budget for optional reads.
+        $headerCheckDeadline = $this->submissionTimestamp() === null
+            ? null
+            : ($this->event->sheetsHeaderCheckDeadline ??= hrtime(true) / 1e9 + 2);
+        $this->timestampTarget = $this->client->sheets()->submit($this->submissionData, $headerCheckDeadline);
     }
 
     protected function getEventMetadata(): array
@@ -108,24 +110,15 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
 
         $event = parent::recordEvent($attributes, $attempt);
         if ($shouldAddNote && $this->timestampTarget !== null) {
-            try {
-                Bus::dispatch(new WriteGoogleSheetsSubmissionTimestamp(
-                    $event->id,
-                    $this->getSpreadsheetId(),
-                    $this->formIntegration->provider_id,
-                    $this->timestampTarget['range'],
-                    $this->timestampTarget['answers'],
-                    $timestamp,
-                    now()->addSeconds(30)->getTimestamp(),
-                ));
-            } catch (Throwable $exception) {
-                // A failed note dispatch must never turn a delivered answer into a retryable failure.
-                Log::warning('Could not dispatch a Sheets timestamp note', [
-                    'integration_event_id' => $event->id,
-                    'exception_type' => $exception::class,
-                ]);
-                WriteGoogleSheetsSubmissionTimestamp::recordWarning($event);
-            }
+            (new WriteGoogleSheetsSubmissionTimestamp(
+                $event->id,
+                $this->getSpreadsheetId(),
+                (string) $this->formIntegration->oauth_id,
+                $this->timestampTarget['range'],
+                $this->timestampTarget['answers'],
+                $timestamp,
+                now()->addSeconds(30)->getTimestamp(),
+            ))->schedule($event);
         }
 
         return $event;

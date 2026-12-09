@@ -7,6 +7,7 @@ use App\Models\Integration\FormIntegrationsEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -23,12 +24,34 @@ class WriteGoogleSheetsSubmissionTimestamp implements ShouldBeEncrypted, ShouldQ
     public function __construct(
         private int $eventId,
         private string $spreadsheetId,
-        private ?int $providerId,
+        private string $oauthId,
         private string $range,
         private array $answers,
         private string $timestamp,
         private int $expiresAt,
     ) {
+    }
+
+    public function schedule(FormIntegrationsEvent $event): void
+    {
+        $dispatch = function () use ($event) {
+            try {
+                Bus::dispatch($this);
+            } catch (Throwable $exception) {
+                // A failed note dispatch must never turn a delivered answer into a retryable failure.
+                Log::warning('Could not dispatch a Sheets timestamp note', [
+                    'integration_event_id' => $event->id,
+                    'exception_type' => $exception::class,
+                ]);
+                self::recordWarning($event);
+            }
+        };
+
+        if (config('queue.connections.' . config('queue.default') . '.driver') === 'sync') {
+            defer($dispatch)->always();
+        } else {
+            $dispatch();
+        }
     }
 
     public function handle(): void
@@ -42,7 +65,7 @@ class WriteGoogleSheetsSubmissionTimestamp implements ShouldBeEncrypted, ShouldQ
         // A longer delay increases the chance that the append range has been reused.
         if (now()->getTimestamp() >= $this->expiresAt
             || !$integration
-            || $integration->provider_id !== $this->providerId
+            || (string) $integration->oauth_id !== $this->oauthId
             || ($integration->data->spreadsheet_id ?? null) !== $this->spreadsheetId
             || !app(Google::class, ['formIntegration' => $integration])->sheets()->writeTimestampNote(
                 $this->spreadsheetId,
@@ -62,7 +85,7 @@ class WriteGoogleSheetsSubmissionTimestamp implements ShouldBeEncrypted, ShouldQ
         }
     }
 
-    public static function recordWarning(FormIntegrationsEvent $event): void
+    private static function recordWarning(FormIntegrationsEvent $event): void
     {
         try {
             $event->update(['data' => [...(array) $event->data, 'warning' => self::WARNING]]);
