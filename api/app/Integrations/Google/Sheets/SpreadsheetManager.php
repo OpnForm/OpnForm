@@ -7,6 +7,7 @@ use App\Integrations\Google\Google;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Service\Forms\FormSubmissionFormatter;
+use Google\Service\Exception as GoogleServiceException;
 use Google\Service\Sheets;
 use Google\Service\Sheets\BatchUpdateSpreadsheetRequest;
 use Google\Service\Sheets\BatchUpdateValuesRequest;
@@ -25,12 +26,15 @@ class SpreadsheetManager
 {
     private const SUBMISSION_ID = 'submission_id';
     private const SUBMITTED_AT = 'submitted_at';
+    private const TIMESTAMP_PENDING = 'timestamp_pending';
+    private const NEW_SHEET_TITLE = 'Sheet1';
     private const TIMESTAMP_HEADER = 'Submitted at (UTC)';
     private const COLUMN_METADATA = 'opnform_submission_timestamp';
     private const UNIX_EPOCH_AS_SHEETS_DATE = 25569;
 
     protected Sheets $driver;
     protected SpreadsheetData $data;
+    private ?string $sheetTitle = null;
 
     public function __construct(
         protected Google $google,
@@ -61,23 +65,29 @@ class SpreadsheetManager
 
     public function create(Form $form): Spreadsheet
     {
-        $body = new Spreadsheet([
-            'properties' => [
-                'title' => $form->title
-            ],
-            'sheets' => [['properties' => ['sheetId' => 0]]],
-        ]);
+        if ($this->data->spreadsheet_id === '') {
+            $spreadsheet = $this->driver->spreadsheets->create(new Spreadsheet([
+                'properties' => ['title' => $form->title],
+                'sheets' => [['properties' => ['sheetId' => 0, 'title' => self::NEW_SHEET_TITLE]]],
+            ]));
 
-        $spreadsheet = $this->driver->spreadsheets->create($body);
+            $this->data->url = $spreadsheet->spreadsheetUrl;
+            $this->data->spreadsheet_id = $spreadsheet->spreadsheetId;
+            $this->data->columns = [
+                ['id' => null, 'kind' => self::SUBMISSION_ID, 'name' => 'Submission ID'],
+                $this->timestampColumn(0, self::NEW_SHEET_TITLE, pending: true),
+            ];
+            $this->integration->update(['data' => $this->data]);
+        } else {
+            $spreadsheet = $this->get($this->data->spreadsheet_id);
+        }
 
-        $this->data->url = $spreadsheet->spreadsheetUrl;
-        $this->data->spreadsheet_id = $spreadsheet->spreadsheetId;
-        $this->data->columns = [
-            ['kind' => self::SUBMISSION_ID, 'name' => 'Submission ID'],
-            $this->timestampColumn(),
-        ];
-
-        $this->initializeTimestampColumn($this->driver, $spreadsheet->spreadsheetId, 0, 1, false);
+        $pending = $this->pendingTimestampIndex($this->data->columns);
+        if ($pending !== null && ($this->data->columns[0]['kind'] ?? null) === self::SUBMISSION_ID) {
+            $column = $this->data->columns[$pending];
+            $this->initializeTimestampColumn($this->driver, $spreadsheet->spreadsheetId, $column['sheet_id'], $pending, markExisting: false);
+            $this->saveTimestampColumn($pending, $column['sheet_id'], $this->timestampColumn($column['sheet_id'], $column['sheet_title']));
+        }
         $this->updateHeaders($spreadsheet->spreadsheetId);
 
         return $spreadsheet;
@@ -119,20 +129,43 @@ class SpreadsheetManager
 
     public function updateHeaders(string $id): static
     {
-        $columns = $this->buildColumns();
+        $this->buildColumns();
+        $columns = $this->writableColumns();
 
         $headers = array_map(
-            fn ($column) => $column['name'],
+            fn ($column) => ($column['kind'] ?? null) === self::TIMESTAMP_PENDING ? null : $column['name'],
             $columns
         );
 
-        return $this->setHeaders($id, $headers);
+        try {
+            return $this->setHeaders($id, $headers);
+        } catch (GoogleServiceException $exception) {
+            $timestamp = $this->sheetLayout($this->data->columns);
+            if ($exception->getCode() !== 400 || !isset($timestamp['sheet_id'])) {
+                throw $exception;
+            }
+
+            // A renamed tab no longer resolves by A1 title. Look up its original sheet ID
+            // before retrying headers. The answer append happens only after headers succeed.
+            $spreadsheet = $this->driver->spreadsheets->get($id, ['fields' => 'sheets(properties(sheetId,title))']);
+            $sheet = Arr::first($spreadsheet->getSheets() ?? [], fn ($sheet) => $sheet->getProperties()?->getSheetId() === $timestamp['sheet_id']);
+            $title = $sheet?->getProperties()?->getTitle();
+            if ($title === null || $title === $timestamp['sheet_title']) {
+                throw $exception;
+            }
+
+            $this->sheetTitle = $title;
+            $this->setHeaders($id, $headers);
+            $this->saveSheetTitle($id, $timestamp['sheet_id'], $title);
+
+            return $this;
+        }
     }
 
     protected function setHeaders(string $id, array $headers): static
     {
         $valueRange = new ValueRange([
-            'values' => [$headers],
+            'values' => [array_map(fn ($header) => $header ?? ValueRange::NULL_VALUE, $headers)],
         ]);
 
         $valueRange->setRange(
@@ -157,8 +190,11 @@ class SpreadsheetManager
 
         $fields = $formatter->getFieldsWithValue();
 
-        return collect($this->data->columns)
+        return collect($this->writableColumns())
             ->map(function (array $column) use ($fields, $submissionData, $submittedAt) {
+                if (($column['kind'] ?? null) === self::TIMESTAMP_PENDING) {
+                    return null;
+                }
                 if (($column['kind'] ?? null) === self::SUBMISSION_ID) {
                     return isset($submissionData['submission_id']) ? (string) $submissionData['submission_id'] : '';
                 }
@@ -211,29 +247,35 @@ class SpreadsheetManager
                 return;
             }
 
-            $index = count($this->data->columns);
+            $pending = $this->pendingTimestampIndex($this->data->columns);
+            $index = $pending ?? count($this->data->columns);
             if ($index === 0 || $deadline - hrtime(true) / 1e9 <= 0) {
                 return;
             }
 
             $id = $this->data->spreadsheet_id;
             $spreadsheet = $this->boundedDriver($deadline)->spreadsheets->get($id, [
-                'fields' => 'sheets(properties(sheetId,title,gridProperties(columnCount)),merges,protectedRanges(range,namedRangeId),developerMetadata(metadataKey,metadataValue,location(dimensionRange)))',
+                'fields' => 'sheets(properties(sheetId,title,index,hidden,gridProperties(columnCount)),merges,protectedRanges(range,namedRangeId),developerMetadata(metadataKey,metadataValue,location(sheetId)))',
             ]);
-            $sheet = $spreadsheet->getSheets()[0] ?? null;
+            $sheet = collect($spreadsheet->getSheets())
+                ->reject(fn ($candidate) => $candidate->getProperties()?->getHidden())
+                ->sortBy(fn ($candidate) => $candidate->getProperties()?->getIndex() ?? 0)
+                ->first();
             $properties = $sheet?->getProperties();
             $sheetId = $properties?->getSheetId();
             $width = $properties?->getGridProperties()?->getColumnCount();
-            if ($sheetId === null || $width === null || $index > $width) {
+            $title = $properties?->getTitle();
+            if ($sheetId === null || $title === null || $width === null || $index > $width
+                || ($pending !== null && ($this->data->columns[$pending]['sheet_id'] ?? null) !== $sheetId)) {
                 return;
             }
 
             // Recover a completed remote setup if its local mapping could not be saved.
             foreach ($sheet->getDeveloperMetadata() ?? [] as $metadata) {
                 if ($metadata->getMetadataKey() === self::COLUMN_METADATA
-                    && $metadata->getMetadataValue() === (string) $this->integration->id
-                    && $metadata->getLocation()?->getDimensionRange()?->getStartIndex() === $index) {
-                    $this->persistTimestampColumn($index);
+                    && $metadata->getMetadataValue() === $this->timestampMetadataValue($index)
+                    && $metadata->getLocation()?->getSheetId() === $sheetId) {
+                    $this->saveTimestampColumn($index, $sheetId, $this->timestampColumn($sheetId, $title));
                     return;
                 }
             }
@@ -245,12 +287,11 @@ class SpreadsheetManager
             // Only extend a contiguous response table. Check for values, formulas and validation
             // to its right, including rows with no header.
             if ($index < $width) {
-                $title = str_replace("'", "''", $properties->getTitle());
                 $firstColumn = $this->getColumnLetter($index + 1);
-                $lastColumn = $this->getColumnLetter($width);
+                $lastColumn = $pending === null ? $this->getColumnLetter($width) : $firstColumn;
                 $grid = $this->boundedDriver($deadline)->spreadsheets->get($id, [
-                    'ranges' => ["'$title'!$firstColumn:$lastColumn"],
-                    'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,dataValidation))))',
+                    'ranges' => [$this->sheetRange("$firstColumn:$lastColumn", $title)],
+                    'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,effectiveValue,dataValidation))))',
                 ]);
                 $checkedSheet = $grid->getSheets()[0] ?? null;
                 $data = $checkedSheet?->getData()[0] ?? null;
@@ -260,7 +301,7 @@ class SpreadsheetManager
 
                 foreach ($data->getRowData() ?? [] as $row) {
                     foreach ($row->getValues() ?? [] as $cell) {
-                        if ($cell->getUserEnteredValue() !== null || $cell->getDataValidation() !== null) {
+                        if ($cell->getUserEnteredValue() !== null || $cell->getEffectiveValue() !== null || $cell->getDataValidation() !== null) {
                             return;
                         }
                     }
@@ -281,12 +322,30 @@ class SpreadsheetManager
                 }
             }
 
-            if ($deadline - hrtime(true) / 1e9 <= 0) {
+            if ($deadline - hrtime(true) / 1e9 <= 0
+                || !$this->saveTimestampColumn($index, $sheetId, $this->timestampColumn($sheetId, $title, pending: true))) {
                 return;
             }
 
-            $this->initializeTimestampColumn($this->boundedDriver($deadline), $id, $sheetId, $index, markExisting: true, extendGrid: $width === $index);
-            $this->persistTimestampColumn($index);
+            try {
+                if ($deadline - hrtime(true) / 1e9 <= 0) {
+                    if ($pending === null) {
+                        $this->saveTimestampColumn($index, $sheetId, null);
+                    }
+                    return;
+                }
+
+                $this->initializeTimestampColumn($this->boundedDriver($deadline), $id, $sheetId, $index, markExisting: true, extendGrid: $width === $index);
+            } catch (GoogleServiceException $exception) {
+                // On an explicit rejection the range was left untouched. Ambiguous failures
+                // keep the reservation so later form fields cannot claim an in-flight slot.
+                if ($pending === null && in_array($exception->getCode(), [400, 401, 403, 404, 429], true)) {
+                    $this->saveTimestampColumn($index, $sheetId, null);
+                }
+                throw $exception;
+            }
+
+            $this->saveTimestampColumn($index, $sheetId, $this->timestampColumn($sheetId, $title));
         } catch (Throwable $exception) {
             Log::warning('Could not safely add a Sheets submission timestamp column', [
                 'integration_id' => $this->integration->id,
@@ -295,22 +354,76 @@ class SpreadsheetManager
         }
     }
 
-    private function persistTimestampColumn(int $index): void
+    private function saveTimestampColumn(int $index, int $sheetId, ?array $replacement): bool
     {
-        DB::transaction(function () use ($index) {
+        return DB::transaction(function () use ($index, $sheetId, $replacement) {
             $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
             if (($stored->data->spreadsheet_id ?? null) !== $this->data->spreadsheet_id
                 || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {
-                return;
+                return false;
             }
 
             $columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
-            if (count($columns) === $index) {
-                $columns[] = $this->timestampColumn();
-                $this->data->columns = $columns;
-                $this->integration->update(['data' => $this->data]);
+            $pending = $this->pendingTimestampIndex($columns);
+            if (in_array(self::SUBMITTED_AT, array_column($columns, 'kind'), true)
+                || ($pending === null ? count($columns) !== $index : $pending !== $index || $columns[$pending]['sheet_id'] !== $sheetId)) {
+                return false;
             }
+
+            if ($replacement === null) {
+                if ($pending !== $index || count($columns) !== $index + 1) {
+                    return false;
+                }
+                array_pop($columns);
+            } else {
+                $columns[$index] = $replacement;
+            }
+
+            $this->data->columns = $columns;
+            $this->integration->update(['data' => $this->data]);
+
+            return true;
         });
+    }
+
+    private function saveSheetTitle(string $spreadsheetId, int $sheetId, string $title): void
+    {
+        DB::transaction(function () use ($spreadsheetId, $sheetId, $title) {
+            $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
+            $columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+            $layout = $this->sheetLayout($columns);
+            if (($stored->data->spreadsheet_id ?? null) !== $spreadsheetId
+                || (string) $stored->oauth_id !== (string) $this->integration->oauth_id
+                || ($layout['sheet_id'] ?? null) !== $sheetId) {
+                return;
+            }
+
+            $stored->update(['data' => new SpreadsheetData(
+                $stored->data->url ?? '',
+                $spreadsheetId,
+                array_map(fn ($column) => $column === $layout ? [...$column, 'sheet_title' => $title] : $column, $columns)
+            )]);
+        });
+    }
+
+    private function sheetLayout(array $columns): ?array
+    {
+        return Arr::first($columns, fn ($column) => in_array($column['kind'] ?? null, [self::SUBMITTED_AT, self::TIMESTAMP_PENDING], true));
+    }
+
+    private function pendingTimestampIndex(array $columns): ?int
+    {
+        return Arr::first(array_keys($columns), fn ($index) => ($columns[$index]['kind'] ?? null) === self::TIMESTAMP_PENDING);
+    }
+
+    private function writableColumns(): array
+    {
+        $columns = $this->data->columns;
+        if ($this->pendingTimestampIndex($columns) === count($columns) - 1) {
+            array_pop($columns);
+        }
+
+        return $columns;
     }
 
     private function boundedDriver(float $deadline): Sheets
@@ -325,9 +438,25 @@ class SpreadsheetManager
         return new Sheets($client);
     }
 
-    private function timestampColumn(): array
+    private function timestampColumn(int $sheetId, string $title, bool $pending = false): array
     {
-        return ['kind' => self::SUBMITTED_AT, 'name' => self::TIMESTAMP_HEADER];
+        return [
+            'id' => null,
+            'kind' => $pending ? self::TIMESTAMP_PENDING : self::SUBMITTED_AT,
+            'name' => self::TIMESTAMP_HEADER,
+            'sheet_id' => $sheetId,
+            'sheet_title' => $title,
+        ];
+    }
+
+    private function timestampMetadataValue(int $index): string
+    {
+        return $this->integration->id . ':' . $index;
+    }
+
+    private function sheetRange(string $range, ?string $title): string
+    {
+        return $title === null ? $range : "'" . str_replace("'", "''", $title) . "'!" . $range;
     }
 
     private function initializeTimestampColumn(Sheets $driver, string $id, int $sheetId, int $index, bool $markExisting, bool $extendGrid = false): void
@@ -353,8 +482,8 @@ class SpreadsheetManager
         if ($markExisting) {
             $requests[] = ['createDeveloperMetadata' => ['developerMetadata' => [
                 'metadataKey' => self::COLUMN_METADATA,
-                'metadataValue' => (string) $this->integration->id,
-                'location' => ['dimensionRange' => ['sheetId' => $sheetId, 'dimension' => 'COLUMNS', 'startIndex' => $index, 'endIndex' => $index + 1]],
+                'metadataValue' => $this->timestampMetadataValue($index),
+                'location' => ['sheetId' => $sheetId],
                 'visibility' => 'DOCUMENT',
             ]]];
         }
@@ -365,7 +494,7 @@ class SpreadsheetManager
     public function addRow(string $id, array $values): static
     {
         $valueRange = new ValueRange([
-            'values' => [$values],
+            'values' => [array_map(fn ($value) => $value ?? ValueRange::NULL_VALUE, $values)],
         ]);
 
         $params = [
@@ -388,7 +517,9 @@ class SpreadsheetManager
     {
         $columnsCount = count($values);
         $endColumn = $this->getColumnLetter($columnsCount);
-        return "A1:{$endColumn}1";
+        $timestampColumn = $this->sheetLayout($this->data->columns);
+
+        return $this->sheetRange("A1:{$endColumn}1", $this->sheetTitle ?? $timestampColumn['sheet_title'] ?? null);
     }
 
 
