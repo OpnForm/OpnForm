@@ -22,7 +22,7 @@ class EmailIntegration extends AbstractIntegrationHandler
     public static function getValidationRules(?Form $form): array
     {
         $rules = [
-            'send_to' => ['required'],
+            'send_to' => ['bail', 'required', 'string'],
             'sender_name' => 'required',
             'sender_email' => 'email|nullable',
             'subject' => 'required',
@@ -46,7 +46,8 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         // Free plan users can only send to a single email address (avoid spam)
-        $rules['send_to'][] = function ($attribute, $value, $fail) use ($form) {
+        $rules['send_to'][] = function ($attribute, $value, $fail) {
+            $value = self::normalizeLiteralRecipient($value);
             if (count(explode("\n", trim($value))) > 1 || count(explode(',', $value)) > 1) {
                 $fail('You can only send to a single email address on the free plan. Please upgrade to the Pro plan to create a new integration.');
             }
@@ -56,7 +57,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         $rules['send_to'][] = function ($attribute, $value, $fail) {
             $currentUser = Auth::user();
             $userEmail = $currentUser->email;
-            $sendToEmail = trim($value);
+            $sendToEmail = trim(self::normalizeLiteralRecipient($value));
 
             if ($sendToEmail !== $userEmail) {
                 $fail("You can only send email notification to your own email address ({$userEmail}). Please upgrade to the Pro plan to send to other email addresses.");
@@ -76,6 +77,27 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         return $rules;
+    }
+
+    public static function formatData(array $data): array
+    {
+        $data['data']['send_to'] = self::normalizeLiteralRecipient($data['data']['send_to']);
+
+        return $data;
+    }
+
+    private static function normalizeLiteralRecipient(string $value): string
+    {
+        // A contenteditable line break can be stored after a single literal address.
+        $normalized = trim(preg_replace(
+            '~(?:(?:<br\s*/?>|<div>\s*<br\s*/?>\s*</div>)\s*)+\z~i',
+            '',
+            $value,
+            -1,
+            $removedBreaks
+        ));
+
+        return $removedBreaks && filter_var($normalized, FILTER_VALIDATE_EMAIL) ? $normalized : $value;
     }
 
     protected function shouldRun(): bool
@@ -130,7 +152,7 @@ class EmailIntegration extends AbstractIntegrationHandler
             );
             $recipients = $parser->parseRecipientEntries();
         } else {
-            $recipients = preg_split("/\r\n|\n|\r/", $this->integrationData?->send_to);
+            $recipients = preg_split("/\r\n|\n|\r/", self::normalizeLiteralRecipient($this->integrationData->send_to));
         }
 
         $this->sendTrackedEmails($recipients);
