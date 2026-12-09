@@ -20,6 +20,8 @@ class FormSubmitted
     public array $meta;
 
     public ?float $submittedAt = null;
+    public ?string $completedAt = null;
+    public bool $isResubmission = false;
 
     /**
      * Create a new event instance.

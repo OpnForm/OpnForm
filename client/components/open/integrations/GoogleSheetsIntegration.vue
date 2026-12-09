@@ -6,7 +6,7 @@
   >
     <div class="mb-4">
       <p class="text-neutral-500 mb-4">
-        Adds new entry to spreadsheets on each form submission.
+        Adds a spreadsheet row for each form submission. Look for the submission time in the first answer cell’s note.
       </p>
       <FlatSelectInput
         v-if="providers.length"

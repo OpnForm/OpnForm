@@ -8,16 +8,22 @@ use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Service\Forms\FormSubmissionFormatter;
 use Google\Service\Sheets;
+use Google\Service\Sheets\AppendValuesResponse;
+use Google\Service\Sheets\BatchUpdateSpreadsheetRequest;
 use Google\Service\Sheets\BatchUpdateValuesRequest;
 use Google\Service\Sheets\Spreadsheet;
 use Google\Service\Sheets\ValueRange;
+use GuzzleHttp\Client as HttpClient;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class SpreadsheetManager
 {
     protected Sheets $driver;
     protected SpreadsheetData $data;
+    private bool $timestampSkipped = false;
 
     public function __construct(
         protected Google $google,
@@ -105,14 +111,14 @@ class SpreadsheetManager
         return $this->setHeaders($id, $headers);
     }
 
-    protected function setHeaders(string $id, array $headers): static
+    protected function setHeaders(string $id, array $headers, ?string $range = null): static
     {
         $valueRange = new ValueRange([
             'values' => [$headers],
         ]);
 
         $valueRange->setRange(
-            $this->buildRange($headers)
+            $range ?? $this->buildRange($headers)
         );
 
         $body = new BatchUpdateValuesRequest([
@@ -142,21 +148,115 @@ class SpreadsheetManager
             ->toArray();
     }
 
-    public function submit(array $submissionData): static
+    public function submit(array $submissionData, ?string $submittedAt = null): static
     {
-        $this->updateHeaders($this->data->spreadsheet_id);
+        $id = $this->data->spreadsheet_id;
+        $headers = array_column($this->buildColumns(), 'name');
+        $range = $this->buildRange($headers);
+        $current = $submittedAt !== null ? $this->readHeaders($id, $range) : null;
+        $range = $current?->getRange() ?: $range;
+        if (($current?->getValues()[0] ?? null) !== $headers) {
+            $this->setHeaders($id, $headers, $range);
+        }
 
         $row = $this->buildRow($submissionData);
+        $append = $this->addRow($id, $row, $range);
 
-        $this->addRow(
-            $this->data->spreadsheet_id,
-            $row
-        );
+        $this->timestampSkipped = $submittedAt !== null
+            && ($current === null || !$this->writeTimestampNote($id, $append, $row, $submittedAt));
 
         return $this;
     }
 
-    public function addRow(string $id, array $values): static
+    private function readHeaders(string $id, string $range): ?ValueRange
+    {
+        try {
+            return $this->optionalDriver()->spreadsheets_values->get($id, $range, ['valueRenderOption' => 'FORMULA']);
+        } catch (Throwable) {
+            // Preserve the usual header write and answer append if the optional read is unavailable.
+            return null;
+        }
+    }
+
+    private function optionalDriver(): Sheets
+    {
+        $client = clone $this->driver->getClient();
+        $client->setHttpClient(new HttpClient([
+            'connect_timeout' => 3,
+            'timeout' => 10,
+        ] + $client->getHttpClient()->getConfig()));
+
+        return new Sheets($client);
+    }
+
+    public function timestampWasSkipped(): bool
+    {
+        return $this->timestampSkipped;
+    }
+
+    private function writeTimestampNote(string $id, AppendValuesResponse $append, array $answers, string $timestamp): bool
+    {
+        $range = $append->getUpdates()?->getUpdatedRange();
+        if (!$range || !array_filter($answers, fn ($answer) => $answer !== '')) {
+            return false;
+        }
+
+        try {
+            $driver = $this->optionalDriver();
+            $spreadsheet = $driver->spreadsheets->get($id, [
+                'ranges' => [$range],
+                'fields' => 'sheets(properties(sheetId),data(startRow,startColumn,rowData(values(userEnteredValue,note))))',
+            ]);
+            $sheet = $spreadsheet->getSheets()[0] ?? null;
+            $data = $sheet?->getData()[0] ?? null;
+            $cells = $data?->getRowData()[0]?->getValues() ?? [];
+            $sheetId = $sheet?->getProperties()?->getSheetId();
+            if ($sheetId === null || $data === null) {
+                return false;
+            }
+
+            foreach ($answers as $index => $answer) {
+                $value = ($cells[$index] ?? null)?->getUserEnteredValue();
+                $liveValue = $value?->getStringValue() ?? $value?->getNumberValue() ?? $value?->getBoolValue() ?? '';
+                $matches = is_int($answer) || is_float($answer)
+                    ? (is_int($liveValue) || is_float($liveValue)) && (float) $liveValue === (float) $answer
+                    : $liveValue === $answer;
+                if ($value?->getFormulaValue() !== null || !$matches) {
+                    // A change in Google Sheets may have moved the response after the append.
+                    return false;
+                }
+            }
+
+            $note = $cells[0]?->getNote() ?? '';
+            $prefix = 'Submitted at (UTC): ';
+            $line = $prefix . $timestamp;
+            if (str_starts_with($note, $prefix)) {
+                return strtok($note, "\n") === $line;
+            }
+            $driver->spreadsheets->batchUpdate($id, new BatchUpdateSpreadsheetRequest(['requests' => [
+                ['updateCells' => [
+                    'start' => [
+                        'sheetId' => $sheetId,
+                        'rowIndex' => $data->getStartRow() ?? 0,
+                        'columnIndex' => $data->getStartColumn() ?? 0,
+                    ],
+                    'rows' => [['values' => [['note' => $note === '' ? $line : $line . "\n" . $note]]]],
+                    'fields' => 'note',
+                ]],
+            ]]));
+
+            return true;
+        } catch (Throwable $exception) {
+            // Google already accepted the answers. An optional timestamp failure must not replay them.
+            Log::warning('Could not write an optional Sheets timestamp note', [
+                'integration_id' => $this->integration->id,
+                'exception_type' => $exception::class,
+            ]);
+            return false;
+        }
+    }
+
+    public function addRow(string $id, array $values, ?string $range = null): AppendValuesResponse
     {
         $valueRange = new ValueRange([
             'values' => [$values],
@@ -166,16 +266,14 @@ class SpreadsheetManager
             'valueInputOption' => 'RAW',
         ];
 
-        $this->driver
+        return $this->driver
             ->spreadsheets_values
             ->append(
                 $id,
-                $this->buildRange($values),
+                $range ?? $this->buildRange($values),
                 $valueRange,
                 $params
             );
-
-        return $this;
     }
 
     protected function buildRange(array $values): string

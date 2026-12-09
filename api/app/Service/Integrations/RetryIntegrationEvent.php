@@ -30,14 +30,18 @@ class RetryIntegrationEvent
                 throw ValidationException::withMessages(['event' => ['The completed submission is no longer available.']]);
             }
 
-            $handler = NotifyFormSubmission::getIntegrationHandler(
-                new FormSubmitted(
-                    $integration->form,
-                    array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
-                    $submission->meta ?? []
-                ),
-                $integration
+            $formSubmitted = new FormSubmitted(
+                $integration->form,
+                array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
+                $submission->meta ?? []
             );
+            if ($integration->integration_id === 'google_sheets') {
+                $formSubmitted->isResubmission = true;
+                $formSubmitted->completedAt = $submission->submitted_at?->toIso8601ZuluString()
+                    ?? data_get($event->data, 'submitted_at');
+            }
+
+            $handler = NotifyFormSubmission::getIntegrationHandler($formSubmitted, $integration);
             $attempt = $integration->events()->createQuietly([
                 'status' => 'processing',
                 'data' => ['submission_id' => $submission->id, 'retry_of' => $event->id],
