@@ -100,7 +100,6 @@ class PublicFormController extends Controller
     /**
      * Handle partial form submissions
      *
-     * @param array $submissionData
      * @return \Illuminate\Http\JsonResponse
      */
     private function handlePartialSubmissions(array $submissionData, Form $form)
@@ -200,9 +199,6 @@ class PublicFormController extends Controller
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
      *
-     * @param Request $request
-     * @param array $submissionData
-     * @param Form $form
      * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array

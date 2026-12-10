@@ -72,8 +72,6 @@ class OpenPanelClient
     /**
      * Send an event to OpenPanel.
      *
-     * @param string $eventName
-     * @param array $properties
      * @param string $profileId The instance ID to use as profileId to link event to identified user
      * @return bool
      */
@@ -128,7 +126,6 @@ class OpenPanelClient
     /**
      * Send a request to the OpenPanel API.
      *
-     * @param array $payload
      * @return \Illuminate\Http\Client\Response
      */
     private function sendRequest(array $payload)

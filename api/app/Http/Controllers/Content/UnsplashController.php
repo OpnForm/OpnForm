@@ -80,8 +80,6 @@ class UnsplashController extends Controller
     /**
      * Perform Unsplash HTTP GET and normalize response.
      *
-     * @param string $url
-     * @param array $params
      * @param callable|null $transform Receives decoded JSON and returns array
      * @return array
      */

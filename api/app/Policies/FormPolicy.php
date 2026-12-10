@@ -146,8 +146,6 @@ class FormPolicy
      * Determine whether a user can answer/submit to the form.
      * This method checks if the form is open for public submissions.
      *
-     * @param  \App\Models\User|null  $user
-     * @param  \App\Models\Forms\Form  $form
      * @return bool
      */
     public function answer(?User $user, Form $form)

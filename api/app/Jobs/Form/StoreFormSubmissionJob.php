@@ -154,7 +154,6 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Resolve the record to update
      *
-     * @param array $submissionData
      * @return int|null
      */
     private function resolveRecordToUpdate(array $submissionData)
@@ -204,8 +203,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Store the submission in the database
-     *
-     * @param array $formData
      */
     private function storeSubmission(array &$formData)
     {
