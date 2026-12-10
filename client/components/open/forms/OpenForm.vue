@@ -89,7 +89,7 @@
       </div>
 
       <!-- Captcha -->
-      <LazyCaptchaWrapper v-if="form.use_captcha && !isSubmitted" :form-manager="formManager" />
+      <LazyCaptchaWrapper v-if="form.use_captcha && strategy.display.showCaptcha && !isSubmitted" :form-manager="formManager" />
 
       <!--  Submit, Next and previous buttons  -->
       <div v-if="shouldDisplayForm" class="flex flex-wrap justify-center w-full">
