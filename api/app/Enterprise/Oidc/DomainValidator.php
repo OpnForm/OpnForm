@@ -13,8 +13,6 @@ class DomainValidator
      * Checks that:
      * 1. Domain is not a blocked email provider
      * 2. Domain matches the user's email domain (exact or root domain)
-     *
-     * @return bool
      */
     public function validateDomainForUser(string $domain, User $user): bool
     {
@@ -31,8 +29,6 @@ class DomainValidator
      * Extract root domain from a domain string.
      *
      * Example: mail.company.com -> company.com
-     *
-     * @return string
      */
     public function extractRootDomain(string $domain): string
     {
@@ -51,8 +47,6 @@ class DomainValidator
 
     /**
      * Check if domain is a blocked email provider.
-     *
-     * @return bool
      */
     public function isBlockedProvider(string $domain): bool
     {
@@ -71,8 +65,6 @@ class DomainValidator
 
     /**
      * Check if domain matches user's email domain (exact or root domain).
-     *
-     * @return bool
      */
     public function matchesUserDomain(string $domain, string $userEmail): bool
     {
@@ -98,8 +90,6 @@ class DomainValidator
 
     /**
      * Get email domain from user's email address.
-     *
-     * @return string|null
      */
     public function getUserEmailDomain(User $user): ?string
     {
@@ -108,8 +98,6 @@ class DomainValidator
 
     /**
      * Extract domain from email address.
-     *
-     * @return string|null
      */
     protected function extractDomainFromEmail(string $email): ?string
     {

@@ -20,8 +20,6 @@ class TelemetryService
      *
      * Telemetry only runs when BOTH production environment AND self-hosted mode
      * are enabled. It can be explicitly disabled via OPNFORM_TELEMETRY_DISABLED.
-     *
-     * @return bool
      */
     public function shouldSendTelemetry(): bool
     {
@@ -42,8 +40,6 @@ class TelemetryService
      *
      * Instance ID is cached since it's read frequently (on every telemetry event)
      * but only set once during initialization and never changes.
-     *
-     * @return string|null
      */
     public function getInstanceId(): ?string
     {
@@ -54,8 +50,6 @@ class TelemetryService
 
     /**
      * Get the telemetry endpoint URL.
-     *
-     * @return string
      */
     public function getEndpoint(): string
     {
@@ -64,8 +58,6 @@ class TelemetryService
 
     /**
      * Get the OpenPanel client ID.
-     *
-     * @return string|null
      */
     public function getClientId(): ?string
     {
@@ -74,8 +66,6 @@ class TelemetryService
 
     /**
      * Get the OpenPanel client secret.
-     *
-     * @return string|null
      */
     public function getClientSecret(): ?string
     {
@@ -84,8 +74,6 @@ class TelemetryService
 
     /**
      * Get the application version.
-     *
-     * @return string|null
      */
     public function getAppVersion(): ?string
     {
@@ -136,8 +124,6 @@ class TelemetryService
 
     /**
      * Create a configured OpenPanel client instance.
-     *
-     * @return OpenPanelClient
      */
     public function createClient(): OpenPanelClient
     {

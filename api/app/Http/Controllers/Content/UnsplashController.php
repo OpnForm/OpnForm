@@ -81,7 +81,6 @@ class UnsplashController extends Controller
      * Perform Unsplash HTTP GET and normalize response.
      *
      * @param callable|null $transform Receives decoded JSON and returns array
-     * @return array
      */
     private function fetchUnsplash(string $url, array $params = [], ?callable $transform = null): array
     {

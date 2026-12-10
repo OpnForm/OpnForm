@@ -278,8 +278,6 @@ class Workspace extends Model implements CachableAttributes
 
     /**
      * Check if the given OAuthProvider ID belongs to any user in this workspace.
-     *
-     * @return bool
      */
     public function hasProvider(int $providerId): bool
     {

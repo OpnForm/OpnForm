@@ -198,8 +198,6 @@ class PublicFormController extends Controller
      * Processes submission identifiers to ensure consistent format
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
-     *
-     * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {

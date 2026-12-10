@@ -41,8 +41,6 @@ if (!function_exists('pricing_enabled')) {
 if (!function_exists('telemetry')) {
     /**
      * Send a telemetry event asynchronously.
-     *
-     * @return void
      */
     function telemetry(\App\Service\Telemetry\TelemetryEvent $event, array $properties = []): void
     {

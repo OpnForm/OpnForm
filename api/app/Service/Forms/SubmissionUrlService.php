@@ -12,8 +12,6 @@ class SubmissionUrlService
 {
     /**
      * Get the public submission identifier for a submission.
-     *
-     * @return string
      */
     public static function getSubmissionIdentifier(FormSubmission $submission): string
     {
@@ -32,8 +30,6 @@ class SubmissionUrlService
 
     /**
      * Get the submission identifier by submission ID.
-     *
-     * @return string
      */
     public static function getSubmissionIdentifierById(Form $form, int $submissionId): string
     {
@@ -50,7 +46,6 @@ class SubmissionUrlService
      * Resolve a submission from its public UUID identifier.
      *
      * @param string $identifier UUID
-     * @return FormSubmission|null
      */
     public static function resolveSubmission(Form $form, string $identifier): ?FormSubmission
     {
@@ -85,7 +80,6 @@ class SubmissionUrlService
      * Build the edit URL for a submission.
      *
      * @param FormSubmission|int $submission Submission instance or submission ID
-     * @return string
      */
     public static function buildEditUrl(Form $form, FormSubmission|int $submission): string
     {

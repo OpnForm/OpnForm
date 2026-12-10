@@ -12,8 +12,6 @@ class TelemetrySubscriber
 {
     /**
      * Register the listeners for the subscriber.
-     *
-     * @return void
      */
     public function subscribe(Dispatcher $events): void
     {
@@ -25,8 +23,6 @@ class TelemetrySubscriber
 
     /**
      * Handle all telemetry events.
-     *
-     * @return void
      */
     public function handleEvent(mixed $event): void
     {
