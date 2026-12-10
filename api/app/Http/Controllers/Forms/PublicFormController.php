@@ -203,7 +203,6 @@ class PublicFormController extends Controller
      * @param Request $request
      * @param array $submissionData
      * @param Form $form
-     * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {

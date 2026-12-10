@@ -44,7 +44,6 @@ if (!function_exists('telemetry')) {
      *
      * @param \App\Service\Telemetry\TelemetryEvent $event
      * @param array $properties
-     * @return void
      */
     function telemetry(\App\Service\Telemetry\TelemetryEvent $event, array $properties = []): void
     {

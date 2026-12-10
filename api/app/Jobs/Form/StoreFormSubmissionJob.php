@@ -544,8 +544,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Get the processed form data including the submission ID
-     *
-     * @return array
      */
     public function getProcessedData(): array
     {
