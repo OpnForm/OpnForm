@@ -558,15 +558,14 @@ test('recovers new worksheet setup on submission when the original Google respon
     assertSame([['12', 46365.35416666667, 'New']], sheetPayload($requests, 5)['values']);
 });
 
-test('uses the original completion time when a partial response is later edited', function (bool $legacy) {
+test('does not send a partial response to the sheet again when the team later edits it', function (bool $legacy) {
     [$form, $integration] = submittedSheetFixture($this, $this->actingAsProUser());
     $requests = [];
-    $responses = $legacy ? [sheetResponse(), sheetResponse()] : [
+    $responses = $legacy ? [] : [
         existingSheetMetadata(), existingSheetTail(), sheetResponse(), sheetResponse(), sheetResponse(),
-        timestampWorksheet($integration), sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
-    $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
+    $google->shouldReceive('sheets')->times($legacy ? 0 : 1)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
     app()->bind(Google::class, fn () => $google);
 
     $this->travelTo(now()->parse('2026-12-09T08:30:00Z'));
@@ -585,14 +584,10 @@ test('uses the original completion time when a partial response is later edited'
         assertSame([['Completed', 46365.36458333333]], sheetPayload($requests, 4)['values']);
     }
 
+    // The team's edit is not a new response, so it adds no row (fix/team-edits-skip-integrations)
     $this->travel(3)->hours();
     $this->putJson(route('open.forms.submissions.update', [$form, $partial->submissionId]), ['name' => 'Edited'])->assertSuccessful();
 
     assertCount(count($responses), $requests);
-    $event = $integration->events()->latest('id')->firstOrFail();
-    assertSame('success', $event->status);
-    assertSame($legacy ? null : '2026-12-09T08:45:00Z', $event->data->submitted_at);
-    if (!$legacy) {
-        assertSame([['Edited', 46365.36458333333]], sheetPayload($requests, 7)['values']);
-    }
+    assertSame($legacy ? 0 : 1, $integration->events()->count());
 })->with(['completed after upgrade' => false, 'completed before upgrade' => true]);
