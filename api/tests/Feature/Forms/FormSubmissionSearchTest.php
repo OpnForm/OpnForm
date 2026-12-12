@@ -426,10 +426,13 @@ it('recognizes nonstandard historical names only when stored on the same form', 
     expect($paths->fromData($form, $answer))->toBe([]);
     \Illuminate\Support\Facades\Storage::put($path, 'legacy');
     expect($paths->fromData($form, $answer))->toBe([$path]);
+    if ($type === 'url') {
+        expect($paths->fromData($form, ['reused' => $file]))->toBe([$path]);
+    }
     $answer['reused'][] = 'document.pdf';
     $form->submissions()->create(['data' => $answer]);
-    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'logo']))
+    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => $file]))
         ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)
         ->assertJsonPath('data.0.data.reused.1.file_name', 'document.pdf')->json('data.0.data.reused.0.file_url');
     $this->get($url)->assertOk()->assertDownload($file);
-})->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png'])->with(['multi_select', 'url']);
+})->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png', 'README'])->with(['multi_select', 'url']);

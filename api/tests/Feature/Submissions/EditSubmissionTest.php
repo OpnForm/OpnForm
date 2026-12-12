@@ -159,7 +159,8 @@ it('keeps a saved signature and historical text when editing a note in the submi
         ->not->toHaveKey('old');
 })->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf'])->with(['files', 'url'])->with([true, false]);
 
-it('keeps an existing URL when enabling file upload on the same field', function () {
+it('keeps an existing URL when enabling file upload on the same field', function (string $link) {
+    Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
@@ -167,14 +168,14 @@ it('keeps an existing URL when enabling file upload on the same field', function
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
     ]);
-    $link = 'https://example.com/doc.pdf';
+    expect(app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($form, ['doc' => $link]))->toBe([]);
     $submission = $form->submissions()->create(['data' => ['doc' => $link, 'note' => 'First']]);
     $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
         ->assertOk()->assertJsonPath('data.0.data.doc', $link);
     $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), ['note' => 'Updated'])
         ->assertOk()->assertJsonPath('data.data.doc', $link);
     expect($submission->fresh()->data)->toMatchArray(['doc' => $link, 'note' => 'Updated']);
-});
+})->with(['https://example.com/doc.pdf', 'example.com', 'www.example.org']);
 
 it('does not restore historical answers on a public field match', function () {
     $user = $this->actingAsBusinessUser();

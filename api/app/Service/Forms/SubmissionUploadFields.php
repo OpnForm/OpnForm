@@ -27,7 +27,7 @@ final class SubmissionUploadFields
         return false;
     }
 
-    public function looksLikeStoredUpload(Form $form, mixed $value): bool
+    public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
     {
         $items = is_array($value) ? $value : [$value];
         if (!array_is_list($items)) {
@@ -48,8 +48,12 @@ final class SubmissionUploadFields
             if ($uuid && !str_contains($item, '@')) {
                 continue;
             }
-            if (pathinfo($item, PATHINFO_EXTENSION) === '' || (!FilenameUrlEncoder::isPlausibleFilename($item)
-                && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item)))) {
+            // Enabling upload mode keeps old URL answers, including bare domains.
+            // Only a stored file can disambiguate a scalar name without a UUID.
+            $verify = ($urlUpload && is_string($value))
+                || pathinfo($item, PATHINFO_EXTENSION) === ''
+                || !FilenameUrlEncoder::isPlausibleFilename($item);
+            if ($verify && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item))) {
                 return false;
             }
         }
@@ -97,7 +101,7 @@ final class SubmissionUploadFields
 
             if (in_array($type, ['files', 'signature'], true)
                 && ($isUrlUpload || $removedAnswers->has($fieldId))
-                && !$this->looksLikeStoredUpload($form, $value)) {
+                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload)) {
                 continue;
             }
             $types[$fieldId] = $type;
