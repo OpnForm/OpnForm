@@ -14,11 +14,20 @@ export function applyEditorFieldDefaults(properties) {
   })
 }
 
-// Settings panels add these values on mount. Include them in the clean baseline.
+export function normalizeFormAnalytics(analytics) {
+  const settings = analytics && typeof analytics === 'object' && !Array.isArray(analytics) ? analytics : {}
+  return {
+    ...settings,
+    provider: settings.provider ?? null,
+    tracking_id: settings.tracking_id ?? null,
+  }
+}
+
+// Include settings defaults in the editor's clean baseline.
 export function applyEditorSettingsDefaults(formData) {
+  formData.analytics = normalizeFormAnalytics(formData.analytics)
   const defaults = {
     seo_meta: { page_title: null, page_description: null, page_thumbnail: null, page_favicon: null },
-    analytics: { provider: null, tracking_id: null },
     translations: {},
   }
   for (const [key, values] of Object.entries(defaults)) {
@@ -81,6 +90,7 @@ export const initForm = (defaultValue = {}, withDefaultProperties = false) => {
     settings: {},
 
     ...defaultValue,
+    analytics: normalizeFormAnalytics(defaultValue.analytics),
   })
 }
 
