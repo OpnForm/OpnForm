@@ -237,3 +237,28 @@ it('retains all historical uploads when only some matrix keys overlap or URLs st
     [['type' => 'matrix', 'rows' => ['0', 'Year'], 'columns' => ['Yes', 'No']], 'files'],
     [['type' => 'matrix', 'rows' => ['0', '1'], 'columns' => ['Yes', 'No']], 'files'],
 ]);
+
+it('does not turn answers from an earlier field into fictitious uploads', function (string $type, string $previous, mixed $value) {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [
+            ['id' => '0', 'name' => 'Upload', 'type' => $type],
+            ['id' => '1', 'name' => 'Count', 'type' => 'number'],
+        ],
+        'removed_properties' => [['id' => '0', 'name' => 'Previous', 'type' => $previous]],
+    ]);
+    $form->submissions()->create(['data' => [$value, 10]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => '10']))
+        ->assertOk()->assertJsonPath('data.0.data.0', $value);
+    $file = 'signed_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
+    $form->submissions()->create(['data' => [$type === 'files' ? [$file] : $file, 42]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'signed']))
+        ->assertOk()->assertJsonPath('data.0.data.0.0.file_name', $file);
+})->with(['files', 'signature'])->with([
+    ['number', 25],
+    ['number', '25'],
+    ['checkbox', true],
+    ['text', 'Previous answer'],
+    ['date', ['2025-01-01', '2025-02-01']],
+    ['matrix', ['Year' => '2025']],
+]);

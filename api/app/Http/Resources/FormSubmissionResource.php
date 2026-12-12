@@ -69,6 +69,27 @@ class FormSubmissionResource extends JsonResource
         $this->data = array_replace($this->data, $extraData);
     }
 
+    private function looksLikeStoredUpload(mixed $value): bool
+    {
+        $items = is_array($value) ? $value : [$value];
+        if (!array_is_list($items)) {
+            return false;
+        }
+        foreach ($items as $item) {
+            if (!is_string($item) || is_numeric($item) || strpbrk($item, '/\\:@') !== false) {
+                return false;
+            }
+            if (FilenameUrlEncoder::isEncoded($item)) {
+                $item = FilenameUrlEncoder::decode($item);
+            }
+            if (!StorageFileNameParser::parse($item)->uuid
+                && !(FilenameUrlEncoder::isPlausibleFilename($item) && pathinfo($item, PATHINFO_EXTENSION) !== '')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private function canBeUploadList(array $field, array $value): bool
     {
         if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
@@ -109,6 +130,7 @@ class FormSubmissionResource extends JsonResource
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
         $removedUploads = $removed->whereIn('type', ['files', 'signature'])->keyBy('id');
+        $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
         $formFields = $removed->concat($this->form->properties ?? [])
             ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
@@ -131,6 +153,10 @@ class FormSubmissionResource extends JsonResource
 
             // Files and signatures → signed URLs array
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
+                // An active file field can also replace a former non-file answer.
+                if ($removedAnswers->has($fieldId) && !$this->looksLikeStoredUpload($value)) {
+                    continue;
+                }
                 $fileItems = is_array($value) ? $value : [$value];
                 $mapped = collect($fileItems)
                     ->filter(fn ($file) => !is_null($file) && $file !== '')
