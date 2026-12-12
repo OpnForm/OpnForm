@@ -158,6 +158,12 @@ class PublicFormController extends Controller
         $canPartialSubmit = $form->enable_partial_submissions && $form->workspace->hasFeature('partial_submissions');
         $isPartialSubmission = $isPartial && $canPartialSubmit;
 
+        // An open tab may still send draft updates after autosave is disabled.
+        // Never interpret a save for an existing draft as a final submission.
+        if ($isPartial && !$canPartialSubmit && $request->filled('submission_hash')) {
+            return $this->error(['message' => 'Partial submissions are no longer enabled.'], 422);
+        }
+
         // Use raw data for partial submissions (don't validate all required fields)
         // Use validated data for complete submissions
         $submissionData = $isPartialSubmission

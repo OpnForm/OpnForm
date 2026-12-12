@@ -690,3 +690,25 @@ it('skips empty signatures for partial updates matched by value without a client
     $this->postJson($endpoint, $input + ['signed' => []])->assertSuccessful()->assertJsonPath('submission_hash', $hash);
     expect($form->submissions()->sole()->data)->not->toHaveKey('signed');
 });
+
+it('rejects repeated draft saves after autosave is disabled without completing the response', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form);
+    $hash = $this->postJson($url, $payload + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $form->update(['enable_partial_submissions' => false]);
+    $payload['submission_hash'] = $hash;
+    foreach ([1, 2] as $attempt) {
+        $this->postJson($url, $payload + ['is_partial' => true])->assertUnprocessable();
+    }
+    expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_PARTIAL);
+
+    $this->postJson($url, $payload)->assertSuccessful()->assertJsonPath('submission_id', $hash);
+    $this->postJson($url, $payload + ['is_partial' => true])->assertUnprocessable();
+    expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
+});
