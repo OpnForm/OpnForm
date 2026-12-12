@@ -220,6 +220,9 @@ try {
         sort($httpIds);
         sort($mcpIds);
         check($http['meta']['total'] === count($ids) && $httpIds === $ids, "HTTP submission search for {$search}");
+        if ($target === $numericForm && $search === '25') {
+            check(($http['data'][0]['data'][1] ?? null) === 25 && !isset($http['data'][0]['data'][0]), 'HTTP preserves sparse numeric field identifiers');
+        }
         check($mcp['pagination']['total'] === count($ids) && $mcpIds === $ids, "MCP submission search for {$search}");
     }
     check($form->submissions()->count() === 11 && $numericForm->submissions()->count() === 5, 'Search preserves all submission rows');

@@ -65,7 +65,7 @@ class FormSubmissionResource extends JsonResource
             $extraData['ip_address'] = $this->meta['ip_address'] ?? null;
         }
 
-        $this->data = array_merge($this->data, $extraData);
+        $this->data = array_replace($this->data, $extraData);
     }
 
     /**

@@ -86,6 +86,20 @@ it('searches public answers stored as lists for consecutive numeric field IDs', 
     expect($answer->fresh()->getRawOriginal('data'))->toBe($answer->getRawOriginal('data'));
 })->with(['Needle', '0']);
 
+it('preserves the original field ID when searching a sparse numeric answer', function () {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
+        ['id' => '0', 'name' => 'Comment', 'type' => 'text'],
+        ['id' => '1', 'name' => 'Count', 'type' => 'number'],
+    ]]);
+    $form->submissions()->create(['data' => ['1' => 25]]);
+
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => '25']))
+        ->assertOk()
+        ->assertJsonMissingPath('data.0.data.0')
+        ->assertJsonPath('data.0.data.1', 25);
+});
+
 it('only accepts list indexes covered by current or removed answer fields', function () {
     $user = $this->actingAsUser();
     $form = createForm($user, createUserWorkspace($user), [
