@@ -133,6 +133,18 @@ it('formats redirect data correctly for pro users', function () {
     ]);
 });
 
+it('keeps a redirect with a mention private even when the answer matches its fallback', function () {
+    $user = $this->actingAsProUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'redirect_url' => 'https://example.com/<span mention mention-field-id="field_1" mention-fallback="Yes"></span>',
+    ]);
+
+    $data = (new FormSubmissionProcessor())->getRedirectData($form, ['field_1' => 'Yes']);
+
+    expect($data['redirect_url'])->toBe('https://example.com/Yes')
+        ->and($data['redirect_url_is_static'])->toBeFalse();
+});
+
 it('returns the exact HTTPS destination after saving a public Pro submission', function (string $storedUrl, string $destination) {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);

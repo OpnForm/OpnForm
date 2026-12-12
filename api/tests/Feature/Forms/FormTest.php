@@ -846,7 +846,7 @@ it('preserves redirect URLs wrapped in editor markup', function () {
     $form->refresh();
     expect($form->redirect_url)->toBe($formData['redirect_url']);
     expect((new \App\Service\Forms\FormSubmissionProcessor())->getRedirectData($form, []))
-        ->toBe(['redirect' => true, 'redirect_url' => 'https://example.com/thanks']);
+        ->toBe(['redirect' => true, 'redirect_url' => 'https://example.com/thanks', 'redirect_url_is_static' => true]);
 });
 
 it('allows unrelated edits to forms with a legacy redirect URL', function (string $storedUrl) {

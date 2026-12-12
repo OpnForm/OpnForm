@@ -12,6 +12,7 @@ class MentionParser
     private $data;
     private $computedValues;
     private $urlFriendly = false;
+    private bool $hasMentions = false;
 
     public function __construct($content, $data, array $computedValues = [])
     {
@@ -33,6 +34,11 @@ class MentionParser
     {
         $this->urlFriendly = $enable;
         return $this;
+    }
+
+    public function hasParsedMentions(): bool
+    {
+        return $this->hasMentions;
     }
 
     public function parse()
@@ -59,6 +65,7 @@ class MentionParser
 
         $mentionElements = $xpath->query("//span[@mention or @mention='true']");
 
+        $this->hasMentions = $mentionElements->length > 0;
         foreach ($mentionElements as $element) {
             if ($element instanceof DOMElement) {
                 $fieldId = $element->getAttribute('mention-field-id');
