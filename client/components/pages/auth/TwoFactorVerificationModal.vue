@@ -104,8 +104,8 @@ let verificationVersion = 0
 const error = ref(null)
 const hasAttemptedVerification = ref(false) // Track if we've actually tried to verify
 
-// Clear error and reset state when modal opens
-watch(() => props.show, (isShowing) => {
+// Opening the modal or replacing its challenge starts a fresh verification.
+watch([() => props.show, () => props.pendingAuthToken], ([isShowing]) => {
   verificationVersion++
   if (isShowing) {
     error.value = null
@@ -142,8 +142,8 @@ const verifyCode = async (codeValue, isRecovery = false) => {
     return
   }
 
-  // Validate pending auth token exists
-  if (!props.pendingAuthToken) {
+  const challengeToken = props.pendingAuthToken
+  if (!challengeToken) {
     error.value = publicCopy('twoFactorSessionExpired')
     return
   }
@@ -153,15 +153,17 @@ const verifyCode = async (codeValue, isRecovery = false) => {
   hasAttemptedVerification.value = true
 
   const attemptVersion = verificationVersion
+  const isCurrentAttempt = () => attemptVersion === verificationVersion
+    && challengeToken === props.pendingAuthToken
   try {
     const response = await authApi.twoFactor.verify({
-      pending_auth_token: props.pendingAuthToken,
+      pending_auth_token: challengeToken,
       code: codeValue,
     }, publicRequestOptions())
 
-    if (attemptVersion === verificationVersion && isOpen.value) emit('verified', response)
+    if (isCurrentAttempt() && isOpen.value) emit('verified', response, challengeToken)
   } catch (err) {
-    if (attemptVersion !== verificationVersion) return
+    if (!isCurrentAttempt()) return
     // TanStack Query errors have different structure - check for response or data
     if (err.response) {
       error.value = err.response?._data?.message || err.response?._data?.errors?.code?.[0] || publicCopy('twoFactorInvalidCode')
@@ -174,7 +176,7 @@ const verifyCode = async (codeValue, isRecovery = false) => {
     }
     code.value = []
   } finally {
-    if (attemptVersion === verificationVersion) verifying.value = false
+    if (isCurrentAttempt()) verifying.value = false
   }
 }
 
