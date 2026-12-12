@@ -10,6 +10,7 @@ use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFile;
 use App\Models\Forms\FormSubmissionFileDeletion;
 use App\Service\Billing\Feature;
+use App\Service\Forms\DeleteFormSubmission;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
@@ -108,7 +109,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     {
         // Decide which row owns the files before reusing any existing upload.
         $draft = $this->submissionId
-            ? $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId)
+            ? $this->form->submissions()->lockForUpdate()->find($this->submissionId)
             : null;
         if (!$draft || $draft->status === FormSubmission::STATUS_COMPLETED) {
             $previous = ($draft->meta['draft_completion_id'] ?? null) === $this->draftCompletionId
@@ -130,6 +131,12 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $this->storedMeta = $previous->meta ?? [];
                 $this->completedAt = $previous->submitted_at?->toIso8601ZuluString();
                 return true;
+            }
+
+            if (!$draft && $this->submissionId) {
+                // A successfully matched draft is consumed in the same transaction.
+                // Without a retry marker a missing draft must not be recreated.
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
             }
 
             // The retired hash cannot authorize an edit. Apply the same
@@ -217,9 +224,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    private function resolveRecordToUpdate(array $submissionData)
+    private function resolveRecordToUpdate(array $submissionData, bool $completedOnly = false)
     {
-        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
+        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || ($this->submissionId && !$completedOnly)) {
             return null;
         }
 
@@ -235,6 +242,9 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $query = $this->form->submissions();
+        if ($completedOnly) {
+            $query->where('status', FormSubmission::STATUS_COMPLETED)->lockForUpdate();
+        }
         foreach ($properties as $property) {
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
@@ -254,7 +264,7 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $query->where("data->$fieldId", $newValue);
         }
-        $record = $query->first();
+        $record = $query->orderBy('id')->first();
 
         if ($record) {
             return $record->id;
@@ -270,6 +280,16 @@ class StoreFormSubmissionJob implements ShouldQueue
         DB::transaction(function () {
             if ($this->draftCompletionId !== null && $this->resumeDraftCompletion()) {
                 return;
+            }
+
+            // A draft may have been saved with different match values. Resolve
+            // the final destination before transferring any of its attachments.
+            $consumedDraftId = null;
+            if ($this->draftCompletionId && $this->submissionId
+                && ($match = $this->resolveRecordToUpdate($this->submissionData, completedOnly: true))) {
+                $consumedDraftId = $this->submissionId;
+                $this->submissionId = $match;
+                $this->isClientProvidedSubmissionId = false;
             }
 
             // Prepare inside the same transaction as the save so every new file
@@ -377,6 +397,9 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $submission->save();
+            if ($consumedDraftId) {
+                app(DeleteFormSubmission::class)->execute($this->form, $consumedDraftId, invalidateCaches: false);
+            }
             $this->formData = $formData;
             $this->submissionId = $submission->id;
             $this->storedMeta = $submission->meta ?? [];

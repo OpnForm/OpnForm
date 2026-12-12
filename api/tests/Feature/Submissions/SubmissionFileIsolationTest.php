@@ -425,3 +425,38 @@ it('isolates an upload whose previous owner has already queued its deletion', fu
     Storage::assertMissing($path);
     expect(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $saved)))->toBe('existing upload');
 });
+
+it('matches the final email after an intermediate draft unless editing explicitly', function (bool $edit) {
+    $user = $this->actingAsBusinessUser();
+    $file = '550e8400-e29b-41d4-a716-446655440002';
+    $email = '550e8400-e29b-41d4-a716-446655440003';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+        'database_fields_update' => [$email],
+        'properties' => [
+            ['id' => $email, 'name' => 'Email', 'type' => 'email'],
+            ['id' => $file, 'name' => 'Attachment', 'type' => 'files'],
+        ],
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $answer = [$email => 'match@example.com'];
+    $first = $this->postJson($url, $answer)->assertSuccessful()->json('submission_id');
+    $this->postJson($url, $answer + ['is_partial' => true])->assertSuccessful()
+        ->assertJsonPath('already_completed', true)->assertJsonPath('submission_hash', null);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
+    $answer[$file] = ['receipt_' . $uuid . '.pdf'];
+    $hash = $this->postJson($url, [$email => 'temporary@example.com', 'is_partial' => true] + $answer)
+        ->assertSuccessful()->json('submission_hash');
+    expect($hash)->not->toBeEmpty();
+    $answer[$edit ? 'submission_id' : 'submission_hash'] = $hash;
+    $this->postJson($url, $answer)->assertSuccessful()->assertJsonPath('submission_id', $edit ? $hash : $first);
+    expect($form->submissions()->count())->toBe($edit ? 2 : 1);
+    $target = $form->submissions()->where('public_id', $edit ? $hash : $first)->sole();
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $target->data[$file][0])))->toBe('uploaded PDF');
+})->with([false, true]);

@@ -646,7 +646,7 @@ it('matches a different configured record without overwriting the completed draf
         ->and($second->refresh()->data[$name])->toBe('Changed');
 });
 
-it('resumes a queued draft completion after a field-matched answer changed', function (bool $changeMatch) {
+it('resumes a queued draft completion after a field-matched answer changed', function (bool $changeMatch, bool $alreadyCompleted) {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
     $fields = collect($form->properties);
@@ -660,7 +660,9 @@ it('resumes a queued draft completion after a field-matched answer changed', fun
     ]);
     $job->markDraftCompletion();
     $payload = serialize($job);
-    $draft->update(['status' => FormSubmission::STATUS_COMPLETED]);
+    if ($alreadyCompleted) {
+        $draft->update(['status' => FormSubmission::STATUS_COMPLETED]);
+    }
     $job->handle();
     expect($matched->refresh()->data[$name])->toBe('Second');
     $matched->update(['data' => [$name => 'Later', $email => $changeMatch ? 'later@example.test' : 'match@example.test']]);
@@ -668,8 +670,8 @@ it('resumes a queued draft completion after a field-matched answer changed', fun
     $retry->handle();
     expect($retry->getSubmissionId())->toBe($matched->id)
         ->and($matched->refresh()->data[$name])->toBe('Later')
-        ->and($form->submissions()->count())->toBe(2);
-})->with([false, true]);
+        ->and($form->submissions()->count())->toBe($alreadyCompleted ? 2 : 1);
+})->with([false, true])->with([false, true]);
 
 it('skips empty signatures for partial updates matched by value without a client ID', function () {
     $user = $this->actingAsBusinessUser();

@@ -282,8 +282,7 @@ class PublicFormController extends Controller
         // Editing also permits finishing an existing draft after autosave is
         // disabled. Only an explicit edit can replace an already completed row.
         $explicitEdit = !$isPartialSubmission && $canEditSubmissions && $editId !== null;
-        $editingCompleted = $explicitEdit && $submission->status === FormSubmission::STATUS_COMPLETED;
-        $draftId = !$isPartialSubmission && !$editingCompleted ? $submission->id : null;
+        $draftId = !$isPartialSubmission && !$explicitEdit ? $submission->id : null;
         // An already completed draft must not be a dependency of a queued answer.
         if (!$draftId || $submission->status !== FormSubmission::STATUS_COMPLETED) {
             $submissionData['submission_id'] = $submission->id;
