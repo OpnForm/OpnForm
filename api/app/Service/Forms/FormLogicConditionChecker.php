@@ -580,7 +580,7 @@ class FormLogicConditionChecker
         return $fieldDate >= $today && $fieldDate <= $targetDate;
     }
 
-    private function checkLength(array $condition, $fieldValue, $operator = '==='): bool
+    private function checkLength(array $condition, $fieldValue, string $operator = '==='): bool
     {
         if (!$fieldValue || !is_string($fieldValue) || strlen($fieldValue) === 0) {
             return false;

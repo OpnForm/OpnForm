@@ -152,7 +152,7 @@ class BrowserDetection
      * @return boolean Returns true if case insensitive $data found in $useragent property, false otherwise.
      */
 
-    private function matchi_ua($data)
+    private function matchi_ua(string $data)
     {
         return $this->match_ua($data, true);
     }
