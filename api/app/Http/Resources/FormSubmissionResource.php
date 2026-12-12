@@ -78,7 +78,7 @@ class FormSubmissionResource extends JsonResource
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
             'text', 'rich_text', 'number', 'rating', 'scale', 'slider', 'checkbox',
-            'email', 'phone_number', 'signature', 'barcode', 'select' => true,
+            'email', 'phone_number', 'signature', 'barcode', 'select', 'payment' => true,
             'date' => empty($field['date_range']) || count($value) < 2
                 || strtotime($value[0]) === false || strtotime($value[1]) === false,
             'matrix' => !empty($field['rows']) && !array_intersect(array_keys($value), $field['rows']),
@@ -89,12 +89,12 @@ class FormSubmissionResource extends JsonResource
 
     private function canBeHistoricalSignature(array $field, mixed $value): bool
     {
-        if (!is_string($value) || !StorageFileNameParser::parse($value)->uuid) {
+        if (!is_string($value) || strpbrk($value, '/\\:@') !== false || !StorageFileNameParser::parse($value)->uuid) {
             return false;
         }
 
         return match ($field['type'] ?? null) {
-            'number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'url', 'multi_select', 'matrix' => true,
+            'number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'url', 'multi_select', 'matrix', 'payment' => true,
             'phone_number' => empty($field['use_simple_text_input']),
             default => false,
         };

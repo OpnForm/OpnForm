@@ -197,3 +197,21 @@ it('separates historical uploads from structured answers with the same ID', func
     [['type' => 'matrix', 'rows' => ['Year'], 'columns' => ['2025']], ['Year' => '2025']],
     [['type' => 'date', 'date_range' => true], ['2025-01-01', '2025-01-03']],
 ]);
+
+it('distinguishes stored uploads from payment identifiers and URLs', function (string $oldType, string $type, string $answer) {
+    $user = $this->actingAsUser();
+    $file = 'doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => '0', 'name' => 'Current', 'type' => $type]],
+        'removed_properties' => [['id' => '0', 'name' => 'Previous', 'type' => $oldType]],
+    ]);
+    $form->submissions()->create(['data' => [$oldType === 'signature' ? $file : [$file]]]);
+    $form->submissions()->create(['data' => [$answer]]);
+    $results = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
+    $values = collect($results)->pluck('data.0');
+    expect($values)->toContain($answer);
+    expect($values->first(fn ($item) => is_array($item))[0]['file_name'])->toBe($file);
+})->with(['files', 'signature'])->with([
+    ['payment', 'pi_123'],
+    ['url', 'https://example.com/doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'],
+]);
