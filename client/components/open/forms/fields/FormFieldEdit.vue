@@ -66,11 +66,13 @@
       </div>
       <div v-if="activeTab === 'options'">
         <FieldOptions
+          :key="field.id"
           v-if="!isBlockField"
           :form="form"
           :field="field"
         />
         <BlockOptions
+          :key="field.id"
           v-else
           :form="form"
           :field="field"

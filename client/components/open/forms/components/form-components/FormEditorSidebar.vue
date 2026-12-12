@@ -10,8 +10,8 @@
     >
       <transition name="fade" mode="out-in">
         <form-field-edit
-          v-if="showEditFieldSidebar && form?.properties?.[editFieldIndex]"
-          :key="form?.properties?.[editFieldIndex]?.id"
+          v-if="showEditFieldSidebar"
+          :key="editFieldIndex"
         />
         <add-form-block
           v-else-if="showAddFieldSidebar"
