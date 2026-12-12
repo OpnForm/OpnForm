@@ -108,7 +108,7 @@ class FormSubmissionFormatter
      * - If createLink enabled, returns html link for emails and links
      * Used for CSV exports
      */
-    public function getCleanKeyValue()
+    public function getCleanKeyValue(): array
     {
         $data = $this->formData;
 
@@ -200,7 +200,7 @@ class FormSubmissionFormatter
      * Return a list of fields, with a filled value attribute.
      * Used for humans.
      */
-    public function getFieldsWithValue()
+    public function getFieldsWithValue(): array
     {
         $data = $this->formData;
         $fields = $this->form->properties;

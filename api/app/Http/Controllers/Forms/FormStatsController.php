@@ -19,7 +19,7 @@ class FormStatsController extends Controller
         $this->middleware('auth');
     }
 
-    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form)
+    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);

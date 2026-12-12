@@ -159,7 +159,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function attributes()
+    public function attributes(): array
     {
         $fields = [];
         foreach ($this->form->properties as $property) {
@@ -174,7 +174,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         $messages = [];
         foreach ($this->form->properties as $property) {

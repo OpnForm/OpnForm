@@ -73,7 +73,7 @@ class FormIntegrationsRequest extends FormRequest
      *
      * @return array
      */
-    public function attributes()
+    public function attributes(): array
     {
         $attributes = $this->integrationClassName ? $this->integrationClassName::getValidationAttributes() : [];
 
