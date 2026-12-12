@@ -30,4 +30,9 @@ describe('OAuth browser initiation', () => {
     cache.setItem('opnform:oauth-state:legacy', JSON.stringify({ provider: 'google', expiresAt: 100 }))
     expect(consumeOAuthState('google', 'legacy', cache, 1)).toEqual({ locale: null })
   })
+  it.each(['https://example.test', '//example.test', '/\\example.test', '/\n/example.test'])('ignores a non-local recovery path %j', returnPath => {
+    const cache = storage()
+    rememberOAuthState('google', 'state', { storage: cache, returnPath })
+    expect(consumeOAuthState('google', 'state', cache)).toEqual({ locale: null })
+  })
 })

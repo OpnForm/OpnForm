@@ -115,7 +115,7 @@ class OAuthFlowOrchestrator
 
         // Get context using state token from OAuth callback
         $stateToken = $params['state'] ?? null;
-        $context = $this->contextService->getContext($stateToken);
+        $context = is_string($stateToken) ? $this->contextService->getContext($stateToken) : null;
 
         if (!$context || ($context['provider'] ?? null) !== $provider
             || ($context['user_id'] ?? null) !== Auth::id()) {
@@ -128,6 +128,18 @@ class OAuthFlowOrchestrator
         }
 
         try {
+            // A declined or incomplete redirect also ends this single-use attempt.
+            if ($providerService === OAuthProviderService::Google) {
+                if (($params['error'] ?? null) === 'access_denied') {
+                    return response()->json(['error' => 'oauth_access_denied'], 400);
+                }
+
+                $code = $params['code'] ?? null;
+                if (array_key_exists('error', $params) || !is_string($code) || trim($code) === '') {
+                    return response()->json(['error' => 'oauth_incomplete'], 400);
+                }
+            }
+
             $userData = $this->userDataService->extractFromRedirect($providerService);
             return $this->handleIntent(
                 $context['intent'],

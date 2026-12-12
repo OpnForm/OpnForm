@@ -132,7 +132,7 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
       intent: additionalData.intent ?? 'integration'
     })
       .then((data) => {
-        rememberOAuthState(service, data.state)
+        rememberOAuthState(service, data.state, { returnPath: service === 'google' ? intention : undefined })
         if (newtab) {
           navigatePopupOrFallback(popupWindow, data.url, service)
         } else {
