@@ -60,13 +60,13 @@ const tiers = {
   1: {
     form_quantity: "Unlimited",
     file_upload_size: "25mb",
-    domain_names: "5",
+    domain_names: "1",
     users: 1
   },
   2: {
     form_quantity: "Unlimited",
     file_upload_size: "50mb",
-    domain_names: "25",
+    domain_names: "10",
     users: 5
   },
   3: {
