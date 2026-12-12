@@ -292,7 +292,7 @@ class AnswerFormRequest extends FormRequest
         return array_column($options, 'name');
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         // Set locale based on form language
         if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {

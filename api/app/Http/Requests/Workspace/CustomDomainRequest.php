@@ -66,7 +66,7 @@ class CustomDomainRequest extends FormRequest
         ];
     }
 
-    protected function passedValidation()
+    protected function passedValidation(): void
     {
         $this->replace(['custom_domains' => $this->customDomains]);
     }

@@ -33,7 +33,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
         $this->form = $request?->route('form') ?? null;
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         $this->merge(app(FormDataNormalizer::class)->normalize($this->all()));
     }
