@@ -65,6 +65,11 @@ class FormIntegration extends Model
         });
     }
 
+    public function usesSanitizedHttpDiagnostics(): bool
+    {
+        return in_array($this->integration_id, ['webhook', 'telegram'], true);
+    }
+
     public function pausesOnRepeatedFailures(): bool
     {
         return in_array($this->integration_id, ['webhook', 'zapier'], true);

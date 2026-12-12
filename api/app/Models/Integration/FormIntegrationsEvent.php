@@ -5,6 +5,7 @@ namespace App\Models\Integration;
 use App\Events\Models\FormIntegrationsEventCreated;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class FormIntegrationsEvent extends Model
 {
@@ -12,6 +13,12 @@ class FormIntegrationsEvent extends Model
 
     public const STATUS_SUCCESS = 'success';
     public const STATUS_ERROR = 'error';
+    public const TELEGRAM_REJECTED = 'Telegram rejected the message.';
+    public const TELEGRAM_UNCONFIRMED = 'Telegram did not confirm delivery. Check the chat before sending again.';
+    public const HTTP_FAILURE = 'The integration endpoint returned a non-success HTTP status.';
+    public const CONNECTION_FAILURE = 'The integration endpoint could not be reached or timed out.';
+    public const UNCONFIRMED_FAILURE = 'The integration failed before delivery could be confirmed.';
+    public const UNKNOWN_OUTCOME = 'The integration outcome could not be recorded. Check the destination before sending again.';
 
     protected $fillable = [
         'integration_id',
@@ -51,6 +58,43 @@ class FormIntegrationsEvent extends Model
     public function integration()
     {
         return $this->belongsTo(FormIntegration::class, 'integration_id');
+    }
+
+    public function displayData(): mixed
+    {
+        if (!in_array($this->status, [self::STATUS_ERROR, 'unknown'], true)) {
+            return $this->data;
+        }
+
+        // The integration may have changed type or been deleted since this event was queued.
+        // Recognize email and Sheets diagnostics by their stored fields instead.
+        $fields = (array) $this->data;
+        if (!array_key_exists('response', $fields) && (
+            $this->tracking_id || isset($fields['email']) || isset($fields['operation']) || isset($fields['exception_type'])
+        )) {
+            return $this->data;
+        }
+
+        $data = Arr::only($fields, ['submission_id', 'retry_of', 'status', 'automatic_deactivation']);
+        $message = $fields['message'] ?? null;
+        if ($this->status === 'unknown') {
+            $data['message'] = $message === self::TELEGRAM_UNCONFIRMED ? $message : self::UNKNOWN_OUTCOME;
+
+            return (object) $data;
+        }
+
+        $safeMessages = [
+            self::HTTP_FAILURE,
+            self::CONNECTION_FAILURE,
+            self::UNCONFIRMED_FAILURE,
+            self::TELEGRAM_REJECTED,
+            'The webhook URL is missing',
+        ];
+        $data['message'] = in_array($message, $safeMessages, true)
+            ? $message
+            : (isset($data['status']) ? self::HTTP_FAILURE : self::UNCONFIRMED_FAILURE);
+
+        return (object) $data;
     }
 
     public function getSubmissionId(): ?int

@@ -26,12 +26,13 @@ class RecordWebhookOutcome
         $code = $attributes['data']['status'] ?? null;
         $code = $attributes['status'] === FormIntegrationsEvent::STATUS_ERROR
             && in_array($code, self::CONFIGURATION_ERRORS, true) ? $code : null;
-        $reachedLimit = $attributes['status'] === 'skipped' ? false : $this->redisFailureStreak->reachedLimit(
+        $trackFailures = $snapshot->pausesOnRepeatedFailures() && $attributes['status'] !== 'skipped';
+        $reachedLimit = $trackFailures ? $this->redisFailureStreak->reachedLimit(
             $snapshot,
             $code,
             self::WINDOW_SECONDS,
             self::FAILURE_LIMIT,
-        );
+        ) : false;
 
         $event = DB::transaction(function () use ($snapshot, $attributes, $attempt, $code, $reachedLimit) {
             if ($reachedLimit !== false) {
