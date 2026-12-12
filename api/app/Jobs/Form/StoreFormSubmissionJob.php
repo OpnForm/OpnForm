@@ -519,8 +519,20 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     private function reuseStoredFile(?string $file): ?string
     {
-        if (!$file || !$this->draftCompletionId || $this->submissionId) {
+        if (!$file || (!$this->draftCompletionId && !$this->form->enable_partial_submissions)) {
             return $file;
+        }
+
+        // A tab can retire its hash and still hold the previous upload name.
+        // Keep a stable mapping when the new draft posts that name again.
+        $copyKey = hash('sha256', 'upload:' . $file);
+        $targetId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+        if ($targetId) {
+            $target = $this->form->submissions()->findOrFail($targetId);
+            return $target->meta['prefilled_files'][$copyKey] ?? $file;
+        }
+        if (isset($this->prefilledFileCopies[$copyKey])) {
+            return $this->prefilledFileCopies[$copyKey];
         }
 
         // Deleting either answer must not remove the other answer's upload.
@@ -533,6 +545,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         )) {
             throw new \RuntimeException('File storage failed.');
         }
+        $this->prefilledFileCopies[$copyKey] = $copy;
         return $copy;
     }
 

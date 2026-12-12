@@ -582,3 +582,18 @@ it('retries each serialized completion without inserting a second answer or undo
             ->and($row->fresh()->data[$field])->toBe('Edited');
     }
 });
+
+it('uses the active draft instead of an obsolete edit link when editing is disabled', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => false,
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form);
+    $hash = $this->postJson($url, $payload + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $payload + ['submission_hash' => $hash, 'submission_id' => (string) \Illuminate\Support\Str::uuid()])
+        ->assertSuccessful();
+    expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
+});

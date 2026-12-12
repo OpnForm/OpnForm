@@ -234,3 +234,38 @@ it('isolates files when two tabs finish the same draft', function (int $deleted)
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('shared cover');
 })->with([0, 1]);
+
+it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, bool $saveFirst) {
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+        'properties' => [['id' => $id, 'name' => 'Attachment', 'type' => 'files']],
+    ]);
+    $this->actingAsGuest();
+    $endpoint = route('forms.answer', $form->slug);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
+    $answers = [$id => ['receipt_' . $uuid . '.pdf']];
+    $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($endpoint, $answers + ['submission_hash' => $hash])->assertSuccessful();
+    $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'is_partial' => true])
+        ->assertSuccessful()->assertJsonPath('already_completed', true);
+    if ($saveFirst) {
+        $answers['submission_hash'] = $this->postJson($endpoint, $answers + ['is_partial' => true])
+            ->assertSuccessful()->json('submission_hash');
+    }
+    $this->postJson($endpoint, $answers)->assertSuccessful();
+    $rows = $form->submissions()->orderBy('id')->get();
+    expect($rows)->toHaveCount(2);
+    $paths = $rows->map(fn ($row) => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
+    expect($paths[0])->not->toBe($paths[1]);
+
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $rows[$deleted]->id);
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    Storage::assertMissing($paths[$deleted]);
+    expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
+})->with([0, 1])->with([false, true]);

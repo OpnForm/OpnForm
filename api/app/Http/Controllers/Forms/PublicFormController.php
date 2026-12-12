@@ -234,11 +234,10 @@ class PublicFormController extends Controller
         // Explicit edits take precedence over a background draft on final submit.
         $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
         $draftHash = $request->get('submission_hash');
-        $submissionIdentifier = $isPartialSubmission ? ($draftHash ?? $editId) : ($editId ?? $draftHash);
 
         unset($submissionData['submission_id'], $submissionData['submission_hash']);
 
-        if ($submissionIdentifier === null) {
+        if ($draftHash === null && $editId === null) {
             return $submissionData;
         }
 
@@ -253,6 +252,10 @@ class PublicFormController extends Controller
         if (!$canEditSubmissions && !$canPartialSubmit) {
             return $submissionData;
         }
+
+        $submissionIdentifier = !$isPartialSubmission && $canEditSubmissions
+            ? ($editId ?? $draftHash)
+            : ($draftHash ?? $editId);
 
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
