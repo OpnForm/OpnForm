@@ -10,10 +10,10 @@ it('renders answers with a reused multi-select ID without treating choices as at
   expect(choices.text()).toContain('Option A')
   const files = mount(OpenFile, { props: { value }, global: { stubs: { UModal: true } } })
   expect(files.find('.open-file').exists()).toBe(false)
-  const attachment = { file_name: 'note.txt', file_url: '/note.txt' }
+  const attachment = { file_name: 'note.txt', file_url: '/api/open/forms/1/submissions/file/note.txt?signature=example&expires=1000' }
   await files.setProps({ value: [null, 'Option A', attachment] })
   expect(files.findAll('a')).toHaveLength(1)
-  expect(files.get('a').attributes('href')).toBe('/note.txt')
+  expect(files.get('a').attributes('href')).toBe(attachment.file_url)
   expect(files.get('a').text()).toBe('note.txt')
   files.unmount()
   choices.unmount()
@@ -50,5 +50,12 @@ it.each([true, false])('does not preview respondent-provided image URLs in URL f
   })
   expect(cell.findComponent(OpenFile).exists()).toBe(false)
   expect(cell.find('img, a').exists()).toBe(false)
+  cell.unmount()
+})
+
+it('rejects external previews in historical upload columns', () => {
+  const attachment = { file_name: 'image.png', file_url: 'https://external.example/forms/42/submissions/file/image.png?signature=example&expires=1000' }
+  const cell = mount(OpenFile, { props: { value: [attachment] }, global: { stubs: { UModal: true } } })
+  expect(cell.find('.open-file-img, .open-file').exists()).toBe(false)
   cell.unmount()
 })

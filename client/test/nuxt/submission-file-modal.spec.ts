@@ -16,12 +16,13 @@ afterEach(() => {
 })
 
 it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attachments in the submission modal %#', async (modal) => {
-  const file = { file_name: 'saved.pdf', file_url: '/saved.pdf?signature=fixture' }
+  const file = { file_name: 'saved.pdf', file_url: '/api/open/forms/1/submissions/file/saved.pdf?signature=fixture&expires=1000' }
   const submission = {
     id: 1, submission_id: 'stored', old: 'Previous answer',
     link: 'https://example.test/other', keep: [file],
+    structured: [{ file_name: 'image.png', file_url: 'https://external.example/forms/42/submissions/file/image.png?signature=example&expires=1000' }],
   }
-  const fields = ['old', 'link', 'keep'].map(id => ({ id, type: 'files', name: id }))
+  const fields = ['old', 'link', 'keep', 'structured'].map(id => ({ id, type: 'files', name: id }))
   const form = {
     id: 1, slug: 'fixture', properties: fields,
     removed_properties: fields.map(field => ({ ...field, type: 'text' })),
@@ -38,7 +39,7 @@ it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attach
         UModal: { template: '<div><slot name="body" /></div>' },
         OpenForm: {
           props: ['formManager'], components: { FileInput },
-          template: `<div><FileInput v-for="name in ['old','link','keep']" :key="name" :name="name" :form="formManager.form" /></div>`,
+          template: `<div><FileInput v-for="name in ['old','link','keep','structured']" :key="name" :name="name" :form="formManager.form" /></div>`,
         },
         InputWrapper: { template: '<div><slot /></div>' },
         UploadedFile: true, UButton: true, ClientOnly: { template: '<div><slot /></div>' },
@@ -56,7 +57,7 @@ it('edits a note without sending historical text or attachment objects as signat
   const name = 'sign_550e8400-e29b-41d4-a716-446655440000.png'
   const submission = {
     id: 1, old: 'Previous answer', note: 'First',
-    0: [{ file_name: name, file_url: '/signature?signature=fixture' }],
+    0: [{ file_name: name, file_url: '/api/open/forms/1/submissions/file/signature?signature=fixture&expires=1000' }],
   }
   const form = {
     id: 1, slug: 'fixture', properties: [

@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+import { useSubmissionFileFilter } from '~/lib/forms/submissionFilePreviews'
 import OpenFile from './OpenFile.vue'
 
 const props = defineProps({
@@ -28,22 +29,6 @@ const props = defineProps({
   },
 })
 
-// Partial URL answers can contain arbitrary objects. Only let the signed
-// submission-file endpoint serve previews, including on split API hosts.
-const origin = useRequestURL().origin
-const { apiBase, appUrl } = useRuntimeConfig().public
-const attachments = computed(() => {
-  if (!Array.isArray(props.value)) return []
-  return props.value.filter((file) => {
-    if (typeof file?.file_url !== 'string') return false
-    try {
-      const url = new URL(file.file_url, origin)
-      return [origin, apiBase, appUrl].some(base => base && new URL(base, origin).origin === url.origin)
-        && /\/forms\/[^/]+\/submissions\/file\/[^/]+$/.test(url.pathname)
-        && !!url.searchParams.get('signature') && !!url.searchParams.get('expires')
-    } catch {
-      return false
-    }
-  })
-})
+const isSubmissionFile = useSubmissionFileFilter()
+const attachments = computed(() => Array.isArray(props.value) ? props.value.filter(isSubmissionFile) : [])
 </script>

@@ -36,8 +36,8 @@ afterEach(() => {
 
 function mountTable(expires = Math.floor(Date.now() / 1000) - 1) {
   const files = ref([
-    { file_name: 'first.jpg', file_url: `/first.jpg?expires=${expires}` },
-    { file_name: 'second.jpg', file_url: `/second.jpg?expires=${expires}` },
+    { file_name: 'first.jpg', file_url: `/api/open/forms/1/submissions/file/first.jpg?signature=fixture&expires=${expires}` },
+    { file_name: 'second.jpg', file_url: `/api/open/forms/1/submissions/file/second.jpg?signature=fixture&expires=${expires}` },
   ])
   const wrapper = mount(FormSubmissions, {
     props: { form: { id: 1 } },

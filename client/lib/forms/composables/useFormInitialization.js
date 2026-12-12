@@ -2,13 +2,14 @@ import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
 import { createError } from '#app'
-import { submissionFilePreviews } from '../submissionFilePreviews'
+import { isSubmissionFile, submissionFilePreviews, useSubmissionFileFilter } from '../submissionFilePreviews'
 
 /**
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
 export function useFormInitialization(formConfig, form, pendingSubmission) {
+  const canPreview = useSubmissionFileFilter()
 
   /**
      * Main method to initialize the form data.
@@ -129,14 +130,12 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       // An earlier answer sharing this ID may be plain text or an external URL.
       const isFileField = field.type === 'files' || (field.type === 'url' && field.file_upload)
       if (storedSubmission && (field.type === 'signature' || isFileField)) {
-        const files = Array.isArray(value) ? value.filter(file =>
-          typeof file?.file_name === 'string' && file.file_name && typeof file.file_url === 'string' && file.file_url
-        ) : []
+        const files = Array.isArray(value) ? value.filter(isSubmissionFile) : []
         if (field.type === 'signature') {
           if (value.length === 1 && files.length === 1) cleanData[field.id] = files[0].file_name
           else delete cleanData[field.id]
         } else if (files.length) {
-          form[submissionFilePreviews].set(field.id, new Map(files.map(file => [file.file_name, file.file_url])))
+          form[submissionFilePreviews].set(field.id, new Map(files.filter(canPreview).map(file => [file.file_name, file.file_url])))
           cleanData[field.id] = files.map(file => file.file_name)
         } else {
           delete cleanData[field.id]

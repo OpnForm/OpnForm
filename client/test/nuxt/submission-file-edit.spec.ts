@@ -25,7 +25,7 @@ it.each(['files', 'url'])('keeps mounted and hidden %s references in partial and
   const expires = Math.floor(Date.now() / 1000) + 600
   const files = ['first', 'second', 'hidden'].map((name, index) => ({
     file_name: `${name}_550e8400-e29b-41d4-a716-44665544000${index}.pdf`,
-    file_url: `/preview/${name}?signature=fixture&expires=${expires}`,
+    file_url: `/api/open/forms/1/submissions/file/${name}?signature=fixture&expires=${expires}`,
   }))
   const data = { visible: files.slice(0, 2), hidden: [files[2]], previous: 'old answer', note: 'First' }
   const get = vi.spyOn(apiService, 'get').mockResolvedValue({ data })
@@ -85,7 +85,7 @@ it.each(['files', 'url'])('keeps mounted and hidden %s references in partial and
 
 it('sends only durable names through the edit modal PUT after preview expiry', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
-  const file = { file_name: 'legacy.pdf', file_url: '/preview/legacy?signature=fixture' }
+  const file = { file_name: 'legacy.pdf', file_url: '/api/open/forms/1/submissions/file/legacy?signature=fixture&expires=1000' }
   const data = { id: 2, note: 'First', attachment: [file], link: [file] }
   vi.spyOn(apiService, 'get').mockResolvedValue({ data })
   const mutate = vi.spyOn(apiService, 'mutate').mockResolvedValue({ message: 'Saved' })

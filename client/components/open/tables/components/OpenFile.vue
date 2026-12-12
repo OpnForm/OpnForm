@@ -138,6 +138,7 @@
 </template>
 
 <script setup>
+import { useSubmissionFileFilter } from '~/lib/forms/submissionFilePreviews'
 import OpenFileThumbnail from './OpenFileThumbnail.vue'
 
 const props = defineProps({
@@ -292,11 +293,12 @@ const hasHiddenPdfPages = computed(() => {
   return pdfTotalPages.value > pdfPages.value.length
 })
 
+const isSubmissionFile = useSubmissionFileFilter()
 const parsedFiles = computed(() => {
   if (!Array.isArray(props.value)) return []
   // A deleted upload column may share an ID with a new multi-select.
   return props.value
-    .filter(file => typeof file?.file_name === 'string' && typeof file.file_url === 'string')
+    .filter(isSubmissionFile)
     .map((file) => {
       return {
         file_name: file.file_name,
