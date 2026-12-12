@@ -16,6 +16,7 @@ use App\Service\Forms\FormCleaner;
 use App\Service\Forms\SubmissionUrlService;
 use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\SafeFileResponseService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -147,7 +148,10 @@ class PublicFormController extends Controller
             : $request->validated();
 
         // Process submission hash and ID
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form);
+        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission);
+        if ($submissionData instanceof JsonResponse) {
+            return $submissionData;
+        }
 
         // Add IP address for tracking if enabled
         unset($submissionData['submitter_ip']);
@@ -199,8 +203,12 @@ class PublicFormController extends Controller
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
      */
-    private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
-    {
+    private function processSubmissionIdentifiers(
+        Request $request,
+        array $submissionData,
+        Form $form,
+        bool $isPartialSubmission
+    ): array|JsonResponse {
         $submissionIdentifier = $request->get('submission_hash')
             ?? $request->get('submission_id')
             ?? ($submissionData['submission_id'] ?? null);
@@ -240,6 +248,14 @@ class PublicFormController extends Controller
             ->first();
         if (!$submission) {
             abort(404, 'Submission not found');
+        }
+        // A late autosave must not fall through to creating a new draft.
+        // The job also checks under a row lock if completion races this lookup.
+        if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
+            return $this->success([
+                'message' => 'Submission already completed.',
+                'submission_hash' => $submission->public_id,
+            ]);
         }
         if (!$canUseResolvedSubmission($submission)) {
             return $submissionData;

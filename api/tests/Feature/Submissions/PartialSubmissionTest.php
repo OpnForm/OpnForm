@@ -376,14 +376,17 @@ it('allows partial submissions on enterprise tier forms', function () {
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
 });
 
-it('cannot revert a completed submission back to partial', function () {
+it('cannot revert a completed submission back to partial', function (bool $editable) {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
-        'enable_partial_submissions' => true
+        'enable_partial_submissions' => true,
+        'editable_submissions' => $editable,
     ]);
 
     $targetField = collect($form->properties)->where('name', 'Name')->first();
+
+    $this->actingAsGuest();
 
     // Step 1: Create a partial submission
     $formData = $this->generateFormSubmissionData($form, [$targetField['id'] => 'Initial']);
@@ -412,13 +415,20 @@ it('cannot revert a completed submission back to partial', function () {
     $latePartialData['submission_hash'] = $submissionHash;
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
-        ->assertSuccessful();
+        ->assertSuccessful()
+        ->assertJsonPath('submission_hash', $submissionHash);
+
+    expect($form->submissions()->count())->toBe(1);
+
+    $other = $this->createForm($user, $workspace, ['enable_partial_submissions' => true]);
+    $this->postJson(route('forms.answer', $other->slug), $latePartialData)->assertNotFound();
+    expect($other->submissions()->count())->toBe(0);
 
     // Verify the completed submission was not overwritten
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
-});
+})->with([false, true]);
 
 it('validates required fields when is_partial sent to form without partial submissions', function () {
     $user = $this->actingAsBusinessUser();
