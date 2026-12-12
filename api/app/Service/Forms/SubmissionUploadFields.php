@@ -36,7 +36,7 @@ final class SubmissionUploadFields
         return false;
     }
 
-    private function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
+    private function looksLikeStoredUpload(Form $form, mixed $value, bool $verifyScalar = false): bool
     {
         $items = self::items($value);
         if (!$items || !array_is_list($items)) {
@@ -50,8 +50,8 @@ final class SubmissionUploadFields
             if (!SubmissionFilePathService::validKey($item)) {
                 return false;
             }
-            // A scalar can be a URL from before upload mode, even with a UUID.
-            if ($urlUpload && is_string($value)) {
+            // A URL field in either mode can have held a bare domain, even one containing a UUID.
+            if ($verifyScalar && is_string($value)) {
                 return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item));
             }
             $uuid = StorageFileNameParser::parse($item)->uuid;
@@ -78,7 +78,7 @@ final class SubmissionUploadFields
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($form->removed_properties);
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
-        $removedUrlUploads = $removed->where('type', 'url')->filter(fn ($field) => !empty($field['file_upload']))->keyBy('id');
+        $removedUrls = $removed->where('type', 'url')->keyBy('id');
         $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
             || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
@@ -113,7 +113,7 @@ final class SubmissionUploadFields
 
             if (in_array($type, ['files', 'signature'], true)
                 && ($isUrlUpload || $removedAnswers->has($fieldId))
-                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrlUploads->has($fieldId))) {
+                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
                 continue;
             }
             $types[$fieldId] = $type;

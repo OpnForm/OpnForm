@@ -399,24 +399,24 @@ it('keeps a UUID-bearing domain after replacing an upload with a plain URL', fun
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['url', 'files', 'signature']);
 
-it('retains a former domain omitted by a replacement file or signature input', function (string $type, string $domain) {
+it('retains a former domain omitted by a replacement file or signature input', function (string $type, string $domain, string $id, bool $upload) {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
-            ['id' => 'doc', 'type' => $type, 'name' => 'Attachment'],
+            ['id' => $id, 'type' => $type, 'name' => 'Attachment'],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
-        'removed_properties' => [['id' => 'doc', 'type' => 'url', 'file_upload' => true, 'name' => 'Old URL']],
+        'removed_properties' => [['id' => $id, 'type' => 'url', 'file_upload' => $upload, 'name' => 'Old URL']],
     ]);
-    $submission = $form->submissions()->create(['data' => ['doc' => $domain, 'note' => 'First']]);
+    $submission = $form->submissions()->create(['data' => [$id => $domain, 'note' => 'First']]);
     $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
-        ->assertOk()->assertJsonPath('data.0.data.doc', $domain);
+        ->assertOk()->assertJsonPath('data.0.data.' . $id, $domain);
     $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), ['note' => 'Updated'])
-        ->assertOk()->assertJsonPath('data.data.doc', $domain);
-    expect($submission->fresh()->data)->toMatchArray(['doc' => $domain, 'note' => 'Updated'])
+        ->assertOk()->assertJsonPath('data.data.' . $id, $domain);
+    expect($submission->fresh()->data)->toMatchArray([$id => $domain, 'note' => 'Updated'])
         ->and($submission->storedFiles()->count())->toBe(0);
-})->with(['files', 'signature'])->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
+})->with(['files', 'signature'])->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org'])->with(['doc', '0'])->with([true, false]);
 
 it('compacts stored file lists before a note-only edit', function ($empty, string $type, bool $reused) {
     Storage::fake('local');
