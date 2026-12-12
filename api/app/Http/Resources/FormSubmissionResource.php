@@ -88,7 +88,10 @@ class FormSubmissionResource extends JsonResource
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
         $removedUploads = $removed->where('type', 'files')->keyBy('id');
-        $formFields = $removed->concat($this->form->properties ?? [])->keyBy('id');
+        $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
+        $formFields = $removed->concat($this->form->properties ?? [])
+            ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
+            ->keyBy('id');
 
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;
@@ -103,6 +106,12 @@ class FormSubmissionResource extends JsonResource
             // produce a list itself. Multi-select and other lists remain ambiguous.
             if (is_array($value) && $removedUploads->has($fieldId) && $this->storesScalar($field)) {
                 $type = 'files';
+            } elseif ($removedSignatures->has($fieldId)
+                && in_array($type, ['number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'phone_number', 'url', 'multi_select'], true)
+                && is_string($value)
+                && preg_match('/^sign_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.png$/iD', $value)) {
+                // A stored signature filename cannot be a valid answer of the replacement type.
+                $type = 'signature';
             }
 
             // Files and signatures → signed URLs array
