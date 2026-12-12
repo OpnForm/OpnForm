@@ -712,3 +712,30 @@ it('rejects repeated draft saves after autosave is disabled without completing t
     $this->postJson($url, $payload + ['is_partial' => true])->assertUnprocessable();
     expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
+
+it('does not finalize an automatic retry with a retired draft hash', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form, [$field => 'First']);
+    $hash = $this->postJson($url, $payload + ['is_partial' => true, 'submission_hash' => null])
+        ->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $payload + ['submission_hash' => $hash])->assertSuccessful();
+    $payload[$field] = 'Second';
+    $this->postJson($url, $payload + ['is_partial' => true, 'submission_hash' => $hash])
+        ->assertSuccessful()->assertJsonPath('already_completed', true);
+
+    $form->update(['enable_partial_submissions' => false]);
+    $this->postJson($url, $payload + ['is_partial' => true, 'submission_hash' => null])
+        ->assertUnprocessable();
+    expect($form->submissions()->sole()->data[$field])->toBe('First');
+
+    $this->postJson($url, $payload)->assertSuccessful();
+    expect($form->submissions()->orderBy('id')->get()->map(fn ($row) => $row->data[$field])->all())
+        ->toBe(['First', 'Second']);
+});
