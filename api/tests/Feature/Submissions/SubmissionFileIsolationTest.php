@@ -207,3 +207,30 @@ it('reuses the prefilled copy when matching an existing submission by field valu
     expect(Storage::allFiles(FileUploadPathService::getFileUploadPath($form->id)))->toHaveCount(1);
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 });
+
+it('isolates files when two tabs finish the same draft', function (int $deleted) {
+    $user = $this->actingAsBusinessUser();
+    $url = route('forms.assets.show', $this->fileName);
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'properties' => [['id' => $id, 'name' => 'Attachment', 'type' => 'files', 'prefill' => [$url]]],
+    ]);
+    $this->actingAsGuest();
+    $endpoint = route('forms.answer', $form->slug);
+    $hash = $this->postJson($endpoint, [$id => [$url], 'is_partial' => true])->assertSuccessful()->json('submission_hash');
+    foreach ([1, 2] as $tab) {
+        $this->postJson($endpoint, [$id => [$url], 'submission_hash' => $hash])->assertSuccessful();
+    }
+    $rows = $form->submissions()->orderBy('id')->get();
+    expect($rows)->toHaveCount(2);
+    $paths = $rows->map(fn ($row) => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
+    expect($paths[0])->not->toBe($paths[1]);
+
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $rows[$deleted]->id);
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    Storage::assertMissing($paths[$deleted]);
+    expect(Storage::get($paths[1 - $deleted]))->toBe('shared cover');
+})->with([0, 1]);

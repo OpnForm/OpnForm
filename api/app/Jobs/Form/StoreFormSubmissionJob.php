@@ -58,7 +58,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * When true, allows updating a completed submission (admin edit path only).
      */
     public bool $allowCompletedUpdate = false;
-    public bool $completingDraft = false;
+    private ?string $draftCompletionId = null;
 
     private ?float $submittedAt = null;
     private ?array $formData = null;
@@ -84,17 +84,52 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->submittedAt = (float) now()->format('U.u');
     }
 
-    /**
-     * Execute the job.
-     *
-     * @return void
-     */
-    public function handle()
+    public function markDraftCompletion(): void
     {
-        $this->extractMetadata();
+        // Created once before dispatch so queue retries carry the same identifier.
+        $this->draftCompletionId = (string) Str::uuid();
+    }
+
+    private function prepareAndStore(): void
+    {
         $this->formData = $this->getFormData();
         $this->addHiddenPrefills($this->formData);
         $this->storeSubmission($this->formData);
+    }
+
+    private function completeDraft(): void
+    {
+        // Decide which row owns the files before reusing any existing upload.
+        $draft = $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId);
+        if ($draft->status === FormSubmission::STATUS_COMPLETED) {
+            $previous = ($draft->meta['draft_completion_id'] ?? null) === $this->draftCompletionId
+                ? $draft
+                : $this->form->submissions()->where('public_id', $this->draftCompletionId)->first();
+            if ($previous) {
+                // Storage committed before a later step failed. Resume notification
+                // without rewriting a respondent's subsequent edits or moving files.
+                $this->submissionId = $previous->id;
+                $this->formData = $previous->data;
+                $this->storedMeta = $previous->meta ?? [];
+                $this->completedAt = $previous->submitted_at?->toIso8601ZuluString();
+                return;
+            }
+
+            // Another tab finished first. Start a separate answer.
+            $this->submissionId = null;
+            $this->isClientProvidedSubmissionId = false;
+        }
+        $this->prepareAndStore();
+    }
+
+    public function handle()
+    {
+        $this->extractMetadata();
+        if ($this->draftCompletionId !== null) {
+            DB::transaction(fn () => $this->completeDraft());
+        } else {
+            $this->prepareAndStore();
+        }
         $this->formData['submission_id'] = $this->submissionId;
         if (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
@@ -159,7 +194,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function resolveRecordToUpdate(array $submissionData)
     {
-        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
+        if ($this->draftCompletionId !== null || !$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
             return null;
         }
 
@@ -224,15 +259,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 ) {
                     return;
                 }
-
-                // Two tabs may finalize the same draft. Only an explicit edit
-                // can replace a completed answer, even if it won this lock first.
-                if ($this->completingDraft && $submission->status === FormSubmission::STATUS_COMPLETED) {
-                    $this->submissionId = null;
-                }
-            }
-
-            if (!$this->submissionId) {
+            } else {
                 $submission = new FormSubmission();
                 $submission->form_id = $this->form->id;
             }
@@ -278,11 +305,15 @@ class StoreFormSubmissionJob implements ShouldQueue
                 : FormSubmission::STATUS_COMPLETED;
 
             if (!$this->submissionId) {
-                $submission->public_id = Str::uuid()->toString();
+                $submission->public_id = $this->draftCompletionId ?? Str::uuid()->toString();
             }
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
+            if ($this->draftCompletionId !== null && !$isNewSubmission) {
+                $existingMeta['draft_completion_id'] = $this->draftCompletionId;
+                $metaChanged = true;
+            }
 
             if (!$this->isPartial && !$this->isResubmission && $this->submittedAt !== null) {
                 $submission->submitted_at = Carbon::createFromTimestampUTC($this->submittedAt);
@@ -453,7 +484,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $this->prefilledFileCopies[$copyKey] = $newFileName;
                 return $newFileName;
             }
-            return FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id);
+            return $this->reuseStoredFile(FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id));
         }
 
         $shouldSkip = $this->isSkipForUpload($value);
@@ -462,7 +493,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             // File (based on canonical name derived from $value) already exists in permanent storage.
             // Return its canonical name.
             $parser = StorageFileNameParser::parse($value);
-            return $parser->getMovedFileName() ?? $value; // Fallback to $value if canonical somehow fails (defensive)
+            return $this->reuseStoredFile($parser->getMovedFileName() ?? $value);
         }
 
         // Process as a new file upload (or one whose temp version needs to be moved)
@@ -484,6 +515,25 @@ class StoreFormSubmissionJob implements ShouldQueue
             throw new \RuntimeException('File storage failed.');
         }
         return $movedFileName;
+    }
+
+    private function reuseStoredFile(?string $file): ?string
+    {
+        if (!$file || !$this->draftCompletionId || $this->submissionId) {
+            return $file;
+        }
+
+        // Deleting either answer must not remove the other answer's upload.
+        $parser = StorageFileNameParser::parse($file);
+        $parser->uuid = (string) Str::uuid();
+        $copy = $parser->getMovedFileName();
+        if (!Storage::copy(
+            FileUploadPathService::getFileUploadPath($this->form->id, $file),
+            FileUploadPathService::getFileUploadPath($this->form->id, $copy)
+        )) {
+            throw new \RuntimeException('File storage failed.');
+        }
+        return $copy;
     }
 
     private function storeSignature(?string $value)

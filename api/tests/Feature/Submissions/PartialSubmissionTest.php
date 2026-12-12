@@ -554,10 +554,31 @@ it('rechecks draft status after another job finishes before the row lock', funct
     $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
     $draft = $form->submissions()->create(['status' => FormSubmission::STATUS_PARTIAL, 'data' => [$field => 'Draft']]);
     $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, ['submission_id' => $draft->id, $field => 'Second']);
-    $job->completingDraft = true;
+    $job->markDraftCompletion();
     $draft->update(['status' => FormSubmission::STATUS_COMPLETED, 'data' => [$field => 'First']]);
     $job->handle();
     expect($draft->refresh()->data[$field])->toBe('First')
         ->and($job->getSubmissionId())->not->toBe($draft->id)
         ->and($form->submissions()->findOrFail($job->getSubmissionId())->data[$field])->toBe('Second');
+});
+
+it('retries each serialized completion without inserting a second answer or undoing edits', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
+    $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
+    $draft = $form->submissions()->create(['status' => FormSubmission::STATUS_PARTIAL, 'data' => [$field => 'Draft']]);
+    foreach (['First', 'Second'] as $index => $answer) {
+        $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, ['submission_id' => $draft->id, $field => $answer]);
+        $job->markDraftCompletion();
+        $payload = serialize($job);
+        $job->handle();
+        $row = $form->submissions()->findOrFail($job->getSubmissionId());
+        $row->update(['data' => [$field => 'Edited']]);
+
+        $retry = unserialize($payload);
+        $retry->handle();
+        expect($form->submissions()->count())->toBe($index + 1)
+            ->and($retry->getSubmissionId())->toBe($row->id)
+            ->and($row->fresh()->data[$field])->toBe('Edited');
+    }
 });

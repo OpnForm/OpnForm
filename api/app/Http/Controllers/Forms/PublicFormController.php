@@ -184,7 +184,9 @@ class PublicFormController extends Controller
 
         // Create the job with all data (including metadata)
         $job = new StoreFormSubmissionJob($form, $submissionData);
-        $job->completingDraft = $completingDraft;
+        if ($completingDraft) {
+            $job->markDraftCompletion();
+        }
 
         // Process the submission
         if ($formSubmissionProcessor->shouldProcessSynchronously($form)) {
