@@ -235,7 +235,7 @@ it('isolates files when two tabs finish the same draft', function (int $deleted)
     expect(Storage::get($paths[1 - $deleted]))->toBe('shared cover');
 })->with([0, 1]);
 
-it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, bool $saveFirst, string $prefix) {
+it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, string $action, string $prefix) {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -252,7 +252,11 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash])->assertSuccessful();
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'is_partial' => true])
         ->assertSuccessful()->assertJsonPath('already_completed', true);
-    if ($saveFirst) {
+    if ($action === 'disabled') {
+        $form->update(['enable_partial_submissions' => false]);
+        $this->postJson($endpoint, $answers + ['is_partial' => true, 'submission_hash' => null])
+            ->assertUnprocessable();
+    } elseif ($action === 'saved') {
         $answers['submission_hash'] = $this->postJson($endpoint, $answers + ['is_partial' => true])
             ->assertSuccessful()->json('submission_hash');
     }
@@ -269,7 +273,7 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     );
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
-})->with([0, 1])->with([false, true])->with(['receipt', '文件']);
+})->with([0, 1])->with(['direct', 'saved', 'disabled'])->with(['receipt', '文件']);
 
 it('separates the edited answer from the background draft file', function (bool $autosave) {
     $user = $this->actingAsBusinessUser();
@@ -407,3 +411,17 @@ it('completes the same editable draft after disabling further autosaves', functi
         ->and($row->data[$id])->toBe([$name]);
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $name)))->toBe('document');
 })->with(['submission_id', 'submission_hash']);
+
+it('isolates an upload whose previous owner has already queued its deletion', function () {
+    $file = 'receipt_550e8400-e29b-41d4-a716-446655440001.pdf';
+    $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
+    Storage::put($path, 'existing upload');
+    $deletion = \App\Models\Forms\FormSubmissionFileDeletion::create(['path' => $path]);
+
+    (new StoreFormSubmissionJob($this->form, ['attachment' => [$file]]))->handle();
+    $saved = $this->form->submissions()->sole()->data['attachment'][0];
+    (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
+
+    Storage::assertMissing($path);
+    expect(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $saved)))->toBe('existing upload');
+});

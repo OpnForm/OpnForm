@@ -8,6 +8,7 @@ use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFile;
+use App\Models\Forms\FormSubmissionFileDeletion;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
@@ -557,9 +558,7 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     private function reuseStoredFile(?string $file): ?string
     {
-        // An explicit edit can still include a file from a different draft
-        // after the owner has disabled further partial submissions.
-        if (!$file || (!$this->submissionId && !$this->draftCompletionId && !$this->form->enable_partial_submissions)) {
+        if (!$file) {
             return $file;
         }
 
@@ -567,16 +566,23 @@ class StoreFormSubmissionJob implements ShouldQueue
         // Keep a stable mapping when the new draft posts that name again.
         $copyKey = hash('sha256', 'upload:' . $file);
         $targetId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+        $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
+        $pathHash = hash('sha256', $path);
         if ($targetId) {
             $target = $this->form->submissions()->findOrFail($targetId);
             if ($existing = $target->meta['prefilled_files'][$copyKey] ?? null) {
                 return $existing;
             }
-            $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
-            if ($target->storedFiles()->where('path_hash', hash('sha256', $path))->exists()
+            if ($target->storedFiles()->where('path_hash', $pathHash)->exists()
                 || in_array($path, app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($this->form, $target->data ?? []), true)) {
                 return $file;
             }
+        } elseif (!$this->draftCompletionId && !$this->form->enable_partial_submissions
+            && !FormSubmissionFile::where('path_hash', $pathHash)->exists()
+            && !FormSubmissionFileDeletion::where('path', $path)->exists()) {
+            // Keep an unclaimed upload in place. Disabling autosave does not
+            // release an earlier answer's ownership or cancel a queued deletion.
+            return $file;
         }
         if (isset($this->prefilledFileCopies[$copyKey])) {
             return $this->prefilledFileCopies[$copyKey];
@@ -590,7 +596,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
         $parser->uuid = (string) Str::uuid();
         $copy = $parser->getMovedFileName();
-        $this->copyFile(FileUploadPathService::getFileUploadPath($this->form->id, $file), $copy);
+        $this->copyFile($path, $copy);
         $this->prefilledFileCopies[$copyKey] = $copy;
         return $copy;
     }
