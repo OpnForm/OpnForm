@@ -108,7 +108,7 @@ class FormSubmissionResource extends JsonResource
         $data = $this->data;
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
-        $removedUploads = $removed->where('type', 'files')->keyBy('id');
+        $removedUploads = $removed->whereIn('type', ['files', 'signature'])->keyBy('id');
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
         $formFields = $removed->concat($this->form->properties ?? [])
             ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
