@@ -722,3 +722,24 @@ it('reads and removes historical uploads independently of live matrix rules', fu
         ],
     ]],
 ]);
+
+it('signs only actual uploads after a matrix becomes a file field in MCP and exports', function (string $channel) {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'doc', 'name' => 'Document', 'type' => 'files']],
+        'removed_properties' => [['id' => 'doc', 'name' => 'Choices', 'type' => 'matrix']],
+    ]);
+    $matrix = ['Line' => 'A%20B.pdf'];
+    $answer = $form->submissions()->create(['data' => ['doc' => $matrix]]);
+    $owner = $form->submissions()->create(['data' => ['doc' => ['A%20B.pdf']]]);
+    \Illuminate\Support\Facades\Storage::put("forms/{$form->id}/submissions/A B.pdf", 'owner');
+
+    $read = fn ($row) => $channel === 'mcp'
+        ? app(\App\Service\Forms\McpSubmissionService::class)->get($user, $form->id, $row->id)['responses']['Document (doc)']
+        : app(\App\Service\Forms\FormExportService::class)->formatSubmissionForExport($form, $row, ['doc' => true])['Document (doc)'];
+
+    expect($read($answer))->toBe($channel === 'mcp' ? $matrix : 'A%20B.pdf');
+    $file = $read($owner);
+    $this->get($channel === 'mcp' ? $file[0]['file_url'] : $file)->assertOk();
+})->with(['mcp', 'csv']);

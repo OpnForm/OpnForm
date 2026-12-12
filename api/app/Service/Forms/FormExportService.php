@@ -109,7 +109,7 @@ class FormExportService
         ?Carbon $fileLinkExpiresAt = null,
         array $numericColumns = []
     ): array {
-        $formatter = (new FormSubmissionFormatter($form, $submission->data))
+        $formatter = (new FormSubmissionFormatter($form, $submission->data, $submission))
             ->outputStringsOnly()
             ->setEmptyForNoValue()
             ->showRemovedFields()

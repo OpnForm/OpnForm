@@ -177,7 +177,7 @@ class McpSubmissionService
     /** @return array<string, mixed> */
     private function serialize(Form $form, FormSubmission $submission): array
     {
-        $responses = (new FormSubmissionFormatter($form, $submission->data ?? []))
+        $responses = (new FormSubmissionFormatter($form, $submission->data ?? [], $submission))
             ->showHiddenFields()
             ->showRemovedFields()
             ->useSignedUrlForFiles()

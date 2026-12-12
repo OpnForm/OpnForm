@@ -3,6 +3,7 @@
 namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\StorageFileNameParser;
 use Carbon\Carbon;
@@ -43,7 +44,9 @@ class FormSubmissionFormatter
      */
     private $idFormData = null;
 
-    public function __construct(private Form $form, private array $formData)
+    private ?array $uploadReferences = null;
+
+    public function __construct(private Form $form, private array $formData, private ?FormSubmission $submission = null)
     {
         $this->initIdFormData();
     }
@@ -165,12 +168,12 @@ class FormSubmissionFormatter
                 }
             } elseif ($field['type'] == 'matrix' && is_array($data[$field['id']])) {
                 $returnArray[$field['name']] = $this->getMatrixString($data[$field['id']]);
-            } elseif (in_array($field['type'], ['files', 'signature'])) {
+            } elseif (in_array($field['type'], ['files', 'signature']) && ($names = $this->attachmentNames($field['id']))->isNotEmpty()) {
                 if ($this->outputStringsOnly) {
                     $formId = $this->form->id;
                     $returnArray[$field['name']] = implode(
                         ', ',
-                        $this->attachmentNames($data[$field['id']])->filter(function ($file) {
+                        $names->filter(function ($file) {
                             return !is_null($file) && !empty($file);
                         })->map(function ($file) use ($formId) {
                             return $this->getFileUrl($formId, $file);
@@ -178,7 +181,7 @@ class FormSubmissionFormatter
                     );
                 } else {
                     $formId = $this->form->id;
-                    $returnArray[$field['name']] = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
+                    $returnArray[$field['name']] = $names->map(function ($file) use ($formId) {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -253,10 +256,10 @@ class FormSubmissionFormatter
                 } else {
                     $field['value'] = $value;
                 }
-            } elseif (in_array($field['type'], ['files', 'signature'])) {
+            } elseif (in_array($field['type'], ['files', 'signature']) && ($names = $this->attachmentNames($field['id']))->isNotEmpty()) {
                 if ($this->outputStringsOnly) {
                     $formId = $this->form->id;
-                    $emailData = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
+                    $emailData = $names->map(function ($file) use ($formId) {
                         $displayName = $this->getFileDisplayName($file);
 
                         return [
@@ -287,7 +290,7 @@ class FormSubmissionFormatter
                     $field['email_data'] = $emailData;
                 } else {
                     $formId = $this->form->id;
-                    $field['value'] = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
+                    $field['value'] = $names->map(function ($file) use ($formId) {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -358,10 +361,19 @@ class FormSubmissionFormatter
         return '<a href="' . e($href) . '">' . e($label) . '</a>';
     }
 
-    private function attachmentNames(mixed $value): \Illuminate\Support\Collection
+    private function attachmentNames(string $fieldId): \Illuminate\Support\Collection
     {
-        // Historical responses may already contain URL-encoded storage names.
-        return collect(SubmissionUploadFields::items($value))->map(fn ($file) => is_string($file) ? SubmissionFilePathService::storedName($this->form, $file) : $file);
+        // Only decode eligible references. A previous matrix or choice can
+        // contain encoded text matching a different submission's file.
+        $this->uploadReferences ??= app(SubmissionUploadFields::class)->resolveWithUploads(
+            $this->form,
+            $this->formData,
+            $this->submission?->status === FormSubmission::STATUS_PARTIAL,
+            $this->submission
+        )[1];
+
+        return collect($this->uploadReferences[$fieldId] ?? [])
+            ->map(fn ($file) => SubmissionFilePathService::storedName($this->form, $file));
     }
 
     private function getFileDisplayName(string $fileName): string
