@@ -545,7 +545,7 @@ class GenerateTaxExport extends Command
         return $aggregatedReport;
     }
 
-    private function isEuropeanCountry($countryCode)
+    private function isEuropeanCountry($countryCode): bool
     {
         return isset(self::EU_TAX_RATES[$countryCode]);
     }

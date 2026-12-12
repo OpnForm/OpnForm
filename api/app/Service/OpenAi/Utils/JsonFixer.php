@@ -121,7 +121,7 @@ class JsonFixer
         return $match;
     }
 
-    protected function isValid($json)
+    protected function isValid($json): bool
     {
         \json_decode($json, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
 

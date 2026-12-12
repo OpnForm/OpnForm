@@ -31,7 +31,7 @@ class S3KeyCleaner
         return preg_replace($SAFE_CHARACTERS, '', $value);
     }
 
-    private function isValidSeparator($separator)
+    private function isValidSeparator($separator): bool
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return $separator && !preg_match($SAFE_CHARACTERS, $separator);
