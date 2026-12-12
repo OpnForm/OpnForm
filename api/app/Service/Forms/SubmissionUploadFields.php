@@ -112,7 +112,6 @@ final class SubmissionUploadFields
             }
 
             if (in_array($type, ['files', 'signature'], true)
-                && ($isUrlUpload || $removedAnswers->has($fieldId))
                 && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
                 continue;
             }

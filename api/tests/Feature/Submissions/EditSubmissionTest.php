@@ -418,6 +418,25 @@ it('retains a former domain omitted by a replacement file or signature input', f
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['files', 'signature'])->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org'])->with(['doc', '0'])->with([true, false]);
 
+it('retains an invalid upload key after a direct field type change', function (string $type, string $domain) {
+    Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'doc', 'type' => $type, 'name' => 'Attachment'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [],
+    ]);
+    $submission = $form->submissions()->create(['data' => ['doc' => $domain, 'note' => 'First']]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.doc', $domain);
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), ['note' => 'Updated'])
+        ->assertOk()->assertJsonPath('data.data.doc', $domain);
+    expect($submission->fresh()->data)->toMatchArray(['doc' => $domain, 'note' => 'Updated'])
+        ->and($submission->storedFiles()->count())->toBe(0);
+})->with(['files', 'signature'])->with(['https://example.test/ancien.pdf', 'https%3A%2F%2Fexample.test%2Fancien.pdf']);
+
 it('compacts stored file lists before a note-only edit', function ($empty, string $type, bool $reused) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
