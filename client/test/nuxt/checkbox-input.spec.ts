@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import CheckboxInput from '../../components/forms/core/CheckboxInput.vue'
 
 describe('CheckboxInput', () => {
-  const createWrapper = (props = {}) => {
+  const createWrapper = (props = {}, options = {}) => {
     return mount(CheckboxInput, {
+      ...options,
       props: {
         name: 'terms',
         label: 'I accept the terms',
@@ -46,5 +47,29 @@ describe('CheckboxInput', () => {
 
     expect(input.attributes('id')).toBe('terms')
     expect(visibleLabel?.attributes('for')).toBe('terms')
+  })
+
+  it('toggles the checkbox when the help text is clicked', async () => {
+    const wrapper = createWrapper({ help: 'Tick to confirm' }, { attachTo: document.body })
+
+    await wrapper.find('.field-help').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([true])
+  })
+
+  it('opens a link in the help text without toggling the checkbox', async () => {
+    const wrapper = createWrapper({ help: 'Read the <a href="#terms">terms</a>' }, { attachTo: document.body })
+
+    await wrapper.find('.field-help a').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('update:modelValue')?.some(([value]) => value === true)).toBeFalsy()
+  })
+
+  it('does not toggle a disabled checkbox from the help text', async () => {
+    const wrapper = createWrapper({ help: 'Tick to confirm', disabled: true }, { attachTo: document.body })
+
+    await wrapper.find('.field-help').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('update:modelValue')?.some(([value]) => value === true)).toBeFalsy()
   })
 })
