@@ -2,8 +2,8 @@
 
 namespace App\Logging;
 
-use JoliCode\Slack\Api\Client;
-use JoliCode\Slack\ClientFactory;
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\LogRecord;
 use Monolog\Level;
@@ -11,20 +11,19 @@ use Exception;
 
 class SlackLogHandler extends AbstractProcessingHandler
 {
-    protected Client $client;
     protected ?string $channel;
     protected string $username;
     protected string $emoji;
 
     public function __construct(
-        string $token,
+        private readonly string $token,
         ?string $channel = null,
         string $username = 'OpenForm Bot',
         string $emoji = ':robot_face:',
         int|string|Level $level = Level::Debug,
-        bool $bubble = true
+        bool $bubble = true,
+        private readonly ClientInterface $client = new Client()
     ) {
-        $this->client = ClientFactory::create($token);
         $this->channel = $channel;
         $this->username = $username;
         $this->emoji = $emoji;
@@ -40,16 +39,26 @@ class SlackLogHandler extends AbstractProcessingHandler
         try {
             $blocks = $this->buildSlackBlocks($record);
 
-            $this->client->chatPostMessage([
-                'channel' => $this->channel,
-                'username' => $this->username,
-                'icon_emoji' => $this->emoji,
-                'blocks' => json_encode($blocks),
-                'text' => $record->message, // Fallback for notifications
+            $response = $this->client->request('POST', 'https://slack.com/api/chat.postMessage', [
+                'headers' => ['Authorization' => 'Bearer ' . $this->token],
+                'allow_redirects' => false,
+                'timeout' => 5,
+                'json' => [
+                    'channel' => $this->channel,
+                    'username' => $this->username,
+                    'icon_emoji' => $this->emoji,
+                    'blocks' => $blocks,
+                    'text' => $record->message,
+                ],
             ]);
-        } catch (Exception $e) {
-            // Log the error without causing recursion
-            error_log("Failed to send Slack message: " . $e->getMessage());
+
+            $result = json_decode((string) $response->getBody(), true);
+            if (($result['ok'] ?? false) !== true) {
+                error_log('Slack did not accept the log message.');
+            }
+        } catch (Exception) {
+            // Avoid logging request credentials or message contents on transport errors.
+            error_log('Slack log delivery failed.');
         }
     }
 
