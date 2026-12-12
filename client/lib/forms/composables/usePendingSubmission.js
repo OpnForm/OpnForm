@@ -1,3 +1,4 @@
+import { retireDraftFields } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
 import { useStorage } from "@vueuse/core"
 import { computed, onScopeDispose, toValue, watch } from 'vue'
@@ -193,21 +194,22 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     clearTimeout(saveTimeout)
     saveTimeout = null
   }
-  // A sibling's paid submit can retire the shared hash while this tab
-  // stays open. Reclaim only the exact answers we owned, never a newer edit.
-  const reconcileRetiredHash = () => {
+  // Adopt only the exact snapshot left by a sibling's paid submit.
+  // Never claim an unrelated edit or restore the consumed payment on a save.
+  const reconcileRetiredDraft = () => {
     if (!sessionDraft?.value || sessionDraft.key !== formPendingSubmissionKey.value) return
     try {
       const current = window.localStorage.getItem(sessionDraft.key)
       if (!current || current === sessionDraft.value) return
       const previous = JSON.parse(sessionDraft.value)
-      if (!previous?.submission_hash) return
-      const retiredHash = previous.submission_hash
-      delete previous.submission_hash
-      if (JSON.stringify(previous) === current) {
-        sessionDraft.value = current
-        sessionDraft.retiredHash = retiredHash
-      }
+      const remaining = JSON.parse(current)
+      const hash = !remaining?.submission_hash && previous?.submission_hash
+      const intent = !remaining?.stripe_payment_intent_id && previous?.stripe_payment_intent_id
+      const block = intent && config.value?.properties?.find(field => field.type === 'payment' && previous[field.id] === intent)
+      if (!retireDraftFields(previous, block?.id, block && intent, hash) || JSON.stringify(previous) !== current) return
+      sessionDraft.value = current
+      if (hash) sessionDraft.retiredHash = hash
+      if (block) return payment?.retireIntent(block.id, intent)
     } catch {
       // Keep the ownership check unchanged when storage cannot be read.
     }
@@ -216,8 +218,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
+    reconcileRetiredDraft()
     const answers = formDataRef.value
-    reconcileRetiredHash()
     const saved = saveData(snapshotDraft(mergeStoredMetadata(answers)))
     if (!payment?.receipt || !sessionDraft) return
     if (saved) {
@@ -338,7 +340,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
 
   const clear = () => {
-    reconcileRetiredHash()
+    reconcileRetiredDraft()
     remove()
     removeTimer()
   }
@@ -365,7 +367,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
 
   return {
     get currentDraft() { return sessionDraft },
-    reconcileRetiredHash,
+    reconcileRetiredDraft,
     snapshotDraft,
     saveDetachedDraft,
     clearForSubmit,

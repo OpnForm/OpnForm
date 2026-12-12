@@ -31,7 +31,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     if (session.hash) {
       // A paid submit in another tab can retire our hash without changing
       // our answers. Treat the next request as a first save, even on remount.
-      pendingSubmissionService.reconcileRetiredHash?.()
+      pendingSubmissionService.reconcileRetiredDraft?.()
       if (session.hash === pendingSubmissionService.currentDraft?.retiredHash) session.hash = null
     }
     return session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
@@ -109,10 +109,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   const syncToServer = () => {
     if (!dataWatcher || inFlight) return inFlight?.promise
 
+    const hash = getSubmissionHash()
     const current = snapshot()
     if (!current) return
-
-    const hash = getSubmissionHash()
     return trackSave(current, hash, save(current, hash))
   }
 

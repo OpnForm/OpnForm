@@ -1592,6 +1592,53 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it.each([false, true].flatMap(partials => ['restart', 'edit', 'submit', 'replacement'].map(action => ({ partials, action }))))(
+    'retires an accepted payment from an open sibling on $action (partials $partials)', async ({ partials, action }) => {
+      const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: partials })
+      const form = manager.config.value
+      expect(await manager.nextPage()).toBe(true)
+      manager.pendingSubmission.saveDraft()
+      if (partials) manager.partialSubmission.setSubmissionHash('closed')
+      const payer = manager
+      const payerWrapper = wrapper
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form.payment).toBe('pi_current')
+      manager.form.email = 'sibling@example.test'
+      manager.pendingSubmission.saveDraft()
+      await payer.submit()
+      payerWrapper.unmount()
+      expect(manager.pendingSubmission.get().email).toBe('sibling@example.test')
+      expect(manager.pendingSubmission.get().payment).toBeFalsy()
+      if (action === 'replacement') {
+        localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify({ email: 'other@example.test' }))
+        await manager.restart()
+        expect(manager.pendingSubmission.get()).toEqual({ email: 'other@example.test' })
+      } else if (action === 'submit') {
+        await expect(manager.submit()).rejects.toThrow(/already submitted/i)
+        expect(submit).toHaveBeenCalledOnce()
+        expect(manager.form.payment).toBeFalsy()
+      } else {
+        if (action === 'restart') {
+          await manager.restart()
+          expect(manager.pendingSubmission.get().email).toBeFalsy()
+        }
+        manager.form.email = 'latest@example.test'
+        await vi.advanceTimersByTimeAsync(1500)
+        expect(manager.payment.receipt).toBeNull()
+        expect(manager.form.payment).toBeFalsy()
+        expect(manager.pendingSubmission.get().email).toBe('latest@example.test')
+        expect(manager.pendingSubmission.get().stripe_payment_intent_id).toBeFalsy()
+        wrapper.unmount()
+        createManager(form)
+        await manager.initialize()
+        expect(manager.form.email).toBe('latest@example.test')
+        expect(manager.form.payment).toBeFalsy()
+      }
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+    },
+  )
+
   it.each(['unpaid', 'different payment'])('drops the submitted hash from a sibling edit made before payment (%s)', async kind => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

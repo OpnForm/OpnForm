@@ -405,7 +405,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
       return Promise.reject('Processing')
     }
-    if (state.isSubmitted && form.stripe_payment_intent_id) throw new Error('Payment already submitted')
+    if ((state.isSubmitted && form.stripe_payment_intent_id) || pendingSubmissionService.reconcileRetiredDraft()) {
+      throw new Error('Payment already submitted')
+    }
     const formConfig = config.value
     if (!formConfig) throw new Error('Form is unavailable')
     const isActive = currentSession()

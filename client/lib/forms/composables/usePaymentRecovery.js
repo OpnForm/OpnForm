@@ -1,5 +1,20 @@
 import { hash } from '~/lib/utils.js'
 
+// Use the same projection when the payer retires a draft and when an
+// open sibling checks whether it still owns the remaining answers.
+export function retireDraftFields(draft, id, intent, submittedHash) {
+  const sameHash = submittedHash && draft?.submission_hash === submittedHash
+  const samePayment = intent && draft?.stripe_payment_intent_id === intent && draft[id] === intent
+  if (sameHash) delete draft.submission_hash
+  if (samePayment) {
+    delete draft[id]
+    delete draft.stripe_payment_intent_id
+    delete draft.payment_status
+    delete draft._stripeReceipt
+  }
+  return sameHash || samePayment
+}
+
 // A full reload loses the original POST's outcome. Keep its payment separate
 // from shared drafts so neither another tab nor a fresh answer inherits it.
 const posting = new Map()
@@ -269,16 +284,7 @@ export function usePaymentRecovery(config, draftKey) {
       const draft = JSON.parse(value)
       // A sibling may have edited the shared draft before we paid. Its hash
       // is consumed even if the sibling has no payment or paid separately.
-      const sameHash = submittedHash && draft?.submission_hash === submittedHash
-      const samePayment = draft?.stripe_payment_intent_id === intent && draft[id] === intent
-      if (!samePayment && !sameHash) return
-      if (sameHash) delete draft.submission_hash
-      if (samePayment) {
-        delete draft[id]
-        delete draft.stripe_payment_intent_id
-        delete draft.payment_status
-        delete draft._stripeReceipt
-      }
+      if (!retireDraftFields(draft, id, intent, submittedHash)) return
       if (storage.getItem(key) !== value) return
       if (Object.keys(draft).length) storage.setItem(key, JSON.stringify(draft))
       else storage.removeItem(key)

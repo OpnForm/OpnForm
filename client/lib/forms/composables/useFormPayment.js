@@ -434,6 +434,13 @@ export function useFormPayment(formConfig, form) {
   return {
     processPayment,
     retainConfirmation,
+    retireIntent(id, intent) {
+      if (form.stripe_payment_intent_id !== intent || form[id] !== intent) return false
+      if (savedReceipt.value?.id === intent) savedReceipt.value = null
+      if (stripeElements.value?.state.intentId === intent) stripeElements.value.resetStripeState()
+      form.update({ [id]: null, stripe_payment_intent_id: null, payment_status: null })
+      return true
+    },
     get isConfirming() { return !!confirmation.value },
     get receipt() { return savedReceipt.value },
     setReceipt,
