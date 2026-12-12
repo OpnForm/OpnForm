@@ -271,3 +271,32 @@ it('rejects a legacy file name from another submission or field even when the fi
     $this->postJson($url, ['is_partial' => true, ...$answers])->assertOk();
     expect($draft->fresh()->data[$id])->toBe([]);
 });
+
+it('includes the legacy signature returned by a public editor without exposing omitted answers', function (bool $encoded) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'editable_submissions' => true,
+        'properties' => [
+            ['id' => 'signed', 'type' => 'signature', 'name' => 'Signature'],
+            ['id' => 'omitted', 'type' => 'signature', 'name' => 'Previous uploads'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [['id' => 'omitted', 'type' => 'files', 'name' => 'Uploads']],
+    ]);
+    $stored = $encoded ? FilenameUrlEncoder::encode('document.pdf') : 'document.pdf';
+    Storage::put(FileUploadPathService::getFileUploadPath($form->id, 'document.pdf'), 'signature');
+    $submission = $form->submissions()->create([
+        'public_id' => (string) Str::uuid(),
+        'status' => FormSubmission::STATUS_COMPLETED,
+        'data' => ['signed' => $stored, 'omitted' => ['a.pdf', 'b.pdf'], 'note' => 'First'],
+    ]);
+    $this->actingAsGuest();
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
+    $this->postJson(route('forms.answer', $form->slug), [
+        'submission_id' => $submission->public_id, 'signed' => 'document.pdf', 'note' => 'Updated',
+    ])->assertOk();
+    expect($submission->fresh()->data)->toMatchArray(['signed' => $stored, 'omitted' => ['a.pdf', 'b.pdf'], 'note' => 'Updated']);
+    $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
+    expect($event->data)->toMatchArray(['signed' => $stored, 'note' => 'Updated'])->not->toHaveKey('omitted');
+})->with([false, true]);

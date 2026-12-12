@@ -274,6 +274,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             if ($submission->exists && $this->isClientProvidedSubmissionId) {
                 $previous = $submission->getOriginal('data') ?? [];
                 $storedAnswers = $submission->data ?? [];
+                $echoedSignatures = [];
                 $removed = collect($this->form->removed_properties);
                 $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
                 foreach ($this->form->properties as $field) {
@@ -293,6 +294,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
                             && ($stored === $incoming || FilenameUrlEncoder::decodeIfEncoded($stored) === $incoming)) {
                             $storedAnswers[$id] = $original;
+                            $echoedSignatures[$id] = $original;
                         }
                         continue;
                     }
@@ -303,13 +305,14 @@ class StoreFormSubmissionJob implements ShouldQueue
                     }
                 }
                 $submission->data = $storedAnswers;
-                // Keep authenticated edits consistent with later integration
-                // retries. Never add unrelated historical text to the event.
-                if ($this->allowCompletedUpdate) {
-                    $types = app(SubmissionUploadFields::class)->resolve($this->form, $storedAnswers);
+                // An authenticated editor can retain omitted attachments. A
+                // respondent can only echo a signature they actually supplied.
+                $eventAnswers = $this->allowCompletedUpdate ? $storedAnswers : $echoedSignatures;
+                if ($eventAnswers) {
+                    $types = app(SubmissionUploadFields::class)->resolve($this->form, $eventAnswers);
                     foreach ($types as $id => $type) {
                         if (in_array($type, ['files', 'signature'], true)) {
-                            $formData[$id] = $storedAnswers[$id];
+                            $formData[$id] = $eventAnswers[$id];
                         }
                     }
                 }
