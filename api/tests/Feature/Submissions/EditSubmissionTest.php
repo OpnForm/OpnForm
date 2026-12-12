@@ -544,7 +544,7 @@ it('checks historical names a bounded number of times per file during editing', 
         ->and($calls)->toBeLessThanOrEqual(10 * count($names));
 });
 
-it('recovers registered attachments after a direct change to signature without claiming other answers', function (bool $encoded) {
+it('recovers registered attachments after a direct change to signature without claiming other answers', function (bool $encoded, ?string $previousType) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -552,12 +552,15 @@ it('recovers registered attachments after a direct change to signature without c
             ['id' => 'doc', 'type' => 'files', 'name' => 'Upload', 'multiple' => true],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
-        'removed_properties' => [],
+        'removed_properties' => $previousType ? [['id' => 'doc', 'type' => $previousType, 'name' => 'Previous']] : [],
     ]);
     $file = 'legacy.pdf';
     $path = FileUploadPathService::getFileUploadPath($form->id, $file);
     Storage::put($path, 'original');
-    $stored = ['README', $encoded ? FilenameUrlEncoder::encode($file) : $file];
+    $stored = [$encoded ? FilenameUrlEncoder::encode($file) : $file];
+    if (!$previousType) {
+        array_unshift($stored, 'README');
+    }
     $row = $form->submissions()->create(['data' => ['doc' => $stored, 'note' => 'Uploaded']]);
     expect($row->storedFiles()->where('path', $path)->exists())->toBeTrue();
     $form->update(['properties' => [
@@ -577,5 +580,5 @@ it('recovers registered attachments after a direct change to signature without c
     ])->assertOk();
     expect($row->fresh()->data)->toMatchArray(['doc' => $stored, 'note' => 'Edited']);
     $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
-    expect($event->data['doc'])->toBe([$stored[1]]);
-})->with([false, true]);
+    expect($event->data['doc'])->toBe([last($stored)]);
+})->with([false, true])->with([null, 'number', 'multi_select']);

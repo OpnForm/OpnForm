@@ -108,12 +108,10 @@ final class SubmissionUploadFields
 
             $value = $data[$fieldId];
 
-            // A signature stores a single name. A list from a previous choice
-            // field is not an upload, even if an option looks like a filename.
-            if ($type === 'signature' && is_array($value) && $removedAnswers->has($fieldId)
-                && !$removedFileLists->has($fieldId)) {
-                continue;
-            }
+            // A signature is scalar. Older definitions may identify a choice
+            // list, but a direct type change can also leave a registered upload.
+            $needsOwner = $type === 'signature' && is_array($value)
+                && $removedAnswers->has($fieldId) && !$removedFileLists->has($fieldId);
 
             // Partial submissions can store a single file as a scalar, just like a signature.
             $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
@@ -131,7 +129,7 @@ final class SubmissionUploadFields
                 if (is_array($value) && array_is_list($items) && $type === 'files'
                     && !array_filter($items, fn ($item) => !is_string($item))) {
                     $items = array_values(array_filter($items, fn ($item) => $this->looksLikeStoredUpload($form, $item)));
-                } elseif (!$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
+                } elseif ($needsOwner || !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
                     // After a direct change to signature there may be no old
                     // field definition. Only recover mixed lists from this row's registry.
                     if (!$submission || $type !== 'signature' || !is_array($value) || !array_is_list($items)) {
