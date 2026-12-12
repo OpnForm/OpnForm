@@ -204,7 +204,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Store the submission in the database
      */
-    private function storeSubmission(array &$formData)
+    private function storeSubmission(array &$formData): void
     {
         DB::transaction(function () use (&$formData) {
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {

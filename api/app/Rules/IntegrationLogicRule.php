@@ -17,7 +17,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
 
     private $data = [];
 
-    private function checkBaseCondition($condition)
+    private function checkBaseCondition($condition): void
     {
 
         if (!isset($condition['value'])) {
@@ -105,7 +105,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
         return true;
     }
 
-    private function checkConditions($conditions)
+    private function checkConditions($conditions): void
     {
         if (!is_array($conditions) || $conditions === []) {
             $this->isConditionCorrect = false;

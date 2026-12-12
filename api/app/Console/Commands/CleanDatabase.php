@@ -44,7 +44,7 @@ class CleanDatabase extends Command
     /**
      * Manage FormViews & FormSubmissions records
      */
-    private function cleanFormStatistics()
+    private function cleanFormStatistics(): void
     {
         $this->line('Aggregating form views...');
         $statistics = app(FormViewStatistics::class);

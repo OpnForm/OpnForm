@@ -550,7 +550,7 @@ class GenerateTaxExport extends Command
         return isset(self::EU_TAX_RATES[$countryCode]);
     }
 
-    private function exportAsXlsx($data, $filename)
+    private function exportAsXlsx($data, $filename): void
     {
         if (count($data) == 0) {
             $this->info('Empty data. No file generated.');

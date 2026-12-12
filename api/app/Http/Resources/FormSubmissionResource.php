@@ -53,7 +53,7 @@ class FormSubmissionResource extends JsonResource
         return $this;
     }
 
-    private function addExtraData()
+    private function addExtraData(): void
     {
         $extraData = [
             'status' => $this->status,

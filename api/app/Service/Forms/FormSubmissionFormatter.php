@@ -397,7 +397,7 @@ class FormSubmissionFormatter
         return e((string) $value);
     }
 
-    private function initIdFormData()
+    private function initIdFormData(): void
     {
         $formProperties = collect($this->form->properties);
         foreach ($this->formData as $key => $value) {

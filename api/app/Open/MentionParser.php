@@ -168,7 +168,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text)
+    private function domToText($node, &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
