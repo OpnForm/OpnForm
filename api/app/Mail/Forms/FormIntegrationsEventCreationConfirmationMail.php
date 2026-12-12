@@ -43,7 +43,7 @@ class FormIntegrationsEventCreationConfirmationMail extends OpenFormMail impleme
                 'events_url' => $this->form->edit_url . '/integrations?' . http_build_query([
                     'integration_events' => $this->formIntegration->id,
                 ]),
-                'error' => json_encode($this->formIntegrationsEvent->data)
+                'error' => json_encode($this->formIntegrationsEvent->displayData())
             ])->subject("Integration issue with your form: '" . $this->form->title . "'");
     }
 }

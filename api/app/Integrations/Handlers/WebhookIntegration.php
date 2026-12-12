@@ -83,7 +83,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookUrl(): ?string
     {
-        return $this->integrationData->webhook_url;
+        return $this->integrationData->webhook_url ?? null;
     }
 
     protected function getWebhookHeaders(): array
@@ -102,7 +102,12 @@ class WebhookIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl()) && parent::shouldRun();
+        return filled($this->getWebhookUrl()) && parent::shouldRun();
+    }
+
+    protected function skipReason(): string
+    {
+        return blank($this->getWebhookUrl()) ? 'Webhook URL is missing. No request was sent.' : parent::skipReason();
     }
 
     /**
@@ -114,7 +119,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
             return;
         }
 
-        $this->sendJsonWebhook(Http::throw()->timeout(5)->withHeaders($this->getWebhookHeaders()));
+        $this->checkHttpResponse($this->sendJsonWebhook(Http::timeout(5)->withHeaders($this->getWebhookHeaders())));
     }
 
     public static function formatData(array $data): array

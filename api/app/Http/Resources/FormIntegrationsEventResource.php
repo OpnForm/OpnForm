@@ -54,7 +54,7 @@ class FormIntegrationsEventResource extends JsonResource
             'email_tracking' => $this->tracking_id !== null,
             'legacy_email' => !$this->tracking_id && $this->integration?->integration_id === 'email',
             'updated_at' => $this->updated_at?->toIso8601String(),
-            'data' => $this->data,
+            'data' => $this->resource->displayData(),
             'can_retry' => $reason === null,
             'retry_unavailable_reason' => $reason,
         ];

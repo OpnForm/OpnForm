@@ -41,12 +41,22 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        $hasValidProvider = $this->formIntegration->oauth_id && $this->provider;
-        $shouldRun = !is_null($this->getWebhookUrl())
-            && $hasValidProvider
-            && $this->form->workspace?->hasFeature('integrations.telegram')
-            && parent::shouldRun();
-        return $shouldRun;
+        return $this->configurationSkipReason() === null && parent::shouldRun();
+    }
+
+    protected function skipReason(): string
+    {
+        return $this->configurationSkipReason() ?? parent::skipReason();
+    }
+
+    private function configurationSkipReason(): ?string
+    {
+        return match (true) {
+            !$this->getWebhookUrl() => 'Telegram bot token is missing. No request was sent.',
+            !$this->formIntegration->oauth_id || blank($this->getChatId()) => 'Telegram chat is missing. No request was sent.',
+            !$this->form->workspace?->hasFeature('integrations.telegram') => 'Telegram is unavailable for this workspace. No request was sent.',
+            default => null,
+        };
     }
 
     protected function getWebhookData(): array
@@ -132,43 +142,6 @@ class TelegramIntegration extends AbstractIntegrationHandler
         if (!$this->shouldRun()) {
             return;
         }
-        $url = $this->getWebhookUrl();
-        if (!$url) {
-            logger()->error('TelegramIntegration failed: Missing bot token.', [
-                'form_id' => $this->form?->id,
-                'integration_id' => $this->formIntegration?->id,
-            ]);
-            return;
-        }
-
-        $data = $this->getWebhookData();
-        if (empty($data['chat_id'])) {
-            logger()->error('TelegramIntegration failed: Missing chat_id.', [
-                'form_id' => $this->form?->id,
-                'integration_id' => $this->formIntegration?->id,
-                'provider_id' => $this->provider?->id
-            ]);
-            return;
-        }
-
-        try {
-            $response = Http::post($url, $data);
-
-            if ($response->failed()) {
-                logger()->warning('TelegramIntegration request failed', [
-                    'form_id' => $this->form->id,
-                    'integration_id' => $this->formIntegration->id,
-                    'status' => $response->status(),
-                    'response' => $response->json() ?? $response->body()
-                ]);
-            }
-        } catch (\Exception $e) {
-            logger()->error('TelegramIntegration failed during API call', [
-                'form_id' => $this->form->id,
-                'integration_id' => $this->formIntegration->id,
-                'message' => $e->getMessage(),
-                'exception' => $e
-            ]);
-        }
+        $this->checkHttpResponse(Http::withoutRedirecting()->post($this->getWebhookUrl(), $this->getWebhookData()));
     }
 }
