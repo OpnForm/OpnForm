@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, createSSRApp, h, reactive, ref, watch } from 'vue'
+import { computed, createSSRApp, h, nextTick, reactive, ref, watch } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { formsApi } from '~/api'
 import Form from '~/composables/lib/vForm/Form.js'
@@ -66,6 +66,87 @@ describe('form visibility before inputs mount', () => {
     expect(fieldState.getState(config.value.properties[1]).hidden).toBe(false)
     form.include_files = false
     expect(fieldState.getState(config.value.properties[1]).hidden).toBe(true)
+  })
+
+  it.each([['completed', 0], ['partial', 10]])('handles a historical slider from a public %s submission', async (status, expected) => {
+    const { form, initialization } = createFixture({
+      properties: [{ id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 50 }],
+    })
+    vi.mocked(formsApi.submissions.get).mockResolvedValue({ data: { control: 0 }, status })
+
+    await initialization.initialize({ submissionId: 'submission-id' })
+
+    expect(form.control).toBe(expected)
+  })
+
+  it.each([true, false])('keeps a configured slider prefill when its condition disables it: %s', async (disabled) => {
+    const { form, initialization } = createFixture({
+      properties: [
+        { id: 'control', type: 'checkbox' },
+        {
+          id: 'amount', type: 'slider', prefill: 13,
+          slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+          logic: {
+            conditions: {
+              identifier: 'control',
+              value: { operator: 'is_checked', property_meta: { id: 'control', type: 'checkbox' } },
+            },
+            actions: ['disable-block'],
+          },
+        },
+      ],
+    })
+
+    await initialization.initialize({ defaultData: { control: disabled } })
+
+    expect(form.amount).toBe(disabled ? 13 : 15)
+    form.control = false
+    await nextTick()
+    expect(form.amount).toBe(15)
+  })
+
+  it.each([[0, 15], [10, 13]])('checks slider conditions after aligning the controlling slider: %s', async (reference, expected) => {
+    const { form, initialization } = createFixture({
+      properties: [
+        {
+          id: 'amount', type: 'slider', prefill: 13,
+          slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+          logic: {
+            conditions: {
+              identifier: 'control',
+              value: { operator: 'equals', value: reference, property_meta: { id: 'control', type: 'slider' } },
+            },
+            actions: ['disable-block'],
+          },
+        },
+        { id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 20, slider_step_value: 5 },
+      ],
+    })
+
+    await initialization.initialize({ defaultData: { control: 0 } })
+
+    expect(form.control).toBe(10)
+    expect(form.amount).toBe(expected)
+  })
+
+  it('uses a valid slider step when a self-referencing condition has no stable state', async () => {
+    const { form, initialization } = createFixture({
+      properties: [{
+        id: 'amount', type: 'slider', prefill: 13,
+        slider_min_value: 10, slider_max_value: 20, slider_step_value: 5,
+        logic: {
+          conditions: {
+            identifier: 'amount',
+            value: { operator: 'equals', value: 15, property_meta: { id: 'amount', type: 'slider' } },
+          },
+          actions: ['disable-block'],
+        },
+      }],
+    })
+
+    await initialization.initialize()
+
+    expect(form.amount).toBe(15)
   })
 
   it.each([undefined, null, ''])('treats a %s checkbox value as unchecked', async (value) => {
@@ -242,6 +323,27 @@ describe('form visibility before inputs mount', () => {
 
       expect(fixture.form.control).toBe(0)
     })
+    it.each([[3, 3], [' 3 ', 3], ['3legacy', 0]])(`initializes an empty ${style} slider for minimum %s`, async (minimum, expected) => {
+      const fixture = createFixture({ presentation_style: style })
+      fixture.config.value.properties[0] = { id: 'control', type: 'slider', slider_min_value: minimum, slider_max_value: 9 }
+
+      await fixture.initialization.initialize()
+
+      expect(fixture.form.control).toBe(expected)
+    })
+    it.each([[0, 10], [12, 10], [13, 15], [20, 15]])(`aligns a stale ${style} slider answer %s with its current settings`, async (value, expected) => {
+      const fixture = createFixture({ presentation_style: style })
+      fixture.config.value.properties[0] = {
+        id: 'control', type: 'slider', slider_min_value: 10, slider_max_value: 18, slider_step_value: 5,
+      }
+
+      await fixture.initialization.initialize({ defaultData: { control: value } })
+
+      expect(fixture.form.control).toBe(expected)
+      const historical = useFormInitialization(fixture.config, fixture.form, null, true)
+      historical.resetAndFill({ control: value })
+      expect(fixture.form.control).toBe(value)
+    })
     it.each([undefined, null, ''])(`keeps an empty ${style} scale unanswered (%s)`, async (value) => {
       const fixture = createFixture({ presentation_style: style })
       fixture.config.value.properties[0] = { id: 'control', type: 'scale' }
@@ -253,7 +355,7 @@ describe('form visibility before inputs mount', () => {
     for (const type of ['rating', 'slider']) {
       it.each([undefined, null, ''])(`initializes an empty ${style} ${type} before resolving visibility (%s)`, async (value) => {
         const fixture = createFixture({ presentation_style: style })
-        fixture.config.value.properties[0] = { id: 'control', type, hidden: true }
+        fixture.config.value.properties[0] = { id: 'control', type, hidden: true, ...(type === 'slider' ? { slider_step_value: 1 } : {}) }
         fixture.config.value.properties[1].logic.conditions = {
           identifier: 'control', value: {
             operator: 'equals', property_meta: { id: 'control', type }, value: 0,
