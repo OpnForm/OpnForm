@@ -538,13 +538,17 @@ class StoreFormSubmissionJob implements ShouldQueue
             && StorageFileNameParser::parse($value)->uuid) {
             return $this->storeFile($value); // Re-run through storeFile for consistency / skip logic
         }
-        // If $value is base64 data
-        if ($value == null || !isset(explode(',', $value)[1])) {
+        // A legacy filename can itself contain a comma.
+        if (!$value || !preg_match('~^data:image/[\w.+-]+;base64,~i', $value, $header)) {
+            return null;
+        }
+        $image = base64_decode(substr($value, strlen($header[0])), true);
+        if ($image === false || $image === '') {
             return null;
         }
         $fileName = 'sign_' . (string) Str::uuid() . '.png';
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
-        if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
+        if (!Storage::put($completeNewFilename, $image)) {
             throw new \RuntimeException('File storage failed.');
         }
         return $fileName;

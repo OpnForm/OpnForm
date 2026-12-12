@@ -309,3 +309,34 @@ it('includes the legacy signature returned by a public editor without exposing o
         ->outputStringsOnly()->useSignedUrlForFiles()->getFieldsWithValue();
     $this->get($email[0]['value'])->assertOk()->assertDownload('document.pdf');
 })->with([false, true]);
+
+it('only creates a signature file for a new image and not a returned name containing a comma', function () {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'signed', 'type' => 'signature', 'name' => 'Signature'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+    ]);
+    $name = 'Paraphe,final.png';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $name);
+    Storage::put($path, 'original');
+    $submission = $form->submissions()->create(['data' => ['signed' => $name, 'note' => 'First']]);
+    $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+    $returned = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->json('data.0.data.signed.0.file_name');
+    expect($returned)->toBe($name);
+    foreach (['Second', 'Third'] as $note) {
+        $this->putJson($url, ['signed' => $returned, 'note' => $note])->assertOk();
+        expect($submission->fresh()->data)->toMatchArray(['signed' => $name, 'note' => $note])
+            ->and(Storage::allFiles(dirname($path)))->toBe([$path])
+            ->and(Storage::get($path))->toBe('original');
+    }
+
+    $image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    $this->putJson($url, ['signed' => 'data:image/png;base64,' . $image, 'note' => 'Redrawn'])->assertOk();
+    $newName = $submission->fresh()->data['signed'];
+    expect($newName)->toStartWith('sign_')
+        ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $newName)))->toBe(base64_decode($image));
+});
