@@ -61,6 +61,11 @@ class TwoFactorVerificationController extends Controller
                     ]);
                 }
 
+                if ($user->is_blocked) {
+                    $this->twoFactorService->clearPendingAuth($request->pending_auth_token);
+                    abort(403, trans('auth.blocked'));
+                }
+
                 // Verify code (TOTP or recovery code - validateTwoFactorCode handles both automatically)
                 if (!$user->validateTwoFactorCode($request->code)) {
                     throw ValidationException::withMessages([
@@ -70,14 +75,11 @@ class TwoFactorVerificationController extends Controller
 
                 // Issue JWT token
                 $guard = auth('api');
-                $token = $guard->login($user);
-
-                // Set remember TTL if needed
                 if ($pendingAuth['remember'] ?? false) {
                     $guard->setTTL(config('jwt.remember_ttl'));
-                    $token = $guard->login($user); // Re-login with new TTL
                 }
 
+                $token = $guard->login($user);
                 $expiration = $guard->getPayload()->get('exp');
 
                 $this->twoFactorService->clearPendingAuth($request->pending_auth_token);

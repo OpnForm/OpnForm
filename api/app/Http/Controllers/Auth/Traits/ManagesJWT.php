@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth\Traits;
 use App\Models\User;
 use App\Service\Auth\TwoFactorAuthService;
 use Illuminate\Http\JsonResponse;
+use Tymon\JWTAuth\JWTGuard;
 
 trait ManagesJWT
 {
@@ -15,20 +16,23 @@ trait ManagesJWT
      * @param User $user The authenticated user
      * @param array $context Additional context (method, remember, etc.) for 2FA
      * @param array $additionalData Additional data to include in response
+     * @param JWTGuard|null $attemptGuard Only the password attempt has already issued a JWT.
      */
     protected function sendLoginResponse(
         User $user,
         array $context = [],
-        array $additionalData = []
+        array $additionalData = [],
+        ?JWTGuard $attemptGuard = null
     ): JsonResponse {
         // Check if user is blocked
         if ($user->is_blocked) {
-            // Clear any authentication before throwing exception
-            // Wrap in try-catch because logout may fail if user isn't authenticated
             try {
-                auth('api')->logout();
-            } catch (\Exception $e) {
-                // Ignore logout errors - user may not be authenticated yet
+                $attemptGuard?->logout();
+            } catch (\Exception $error) {
+                // Even when revocation is unavailable, discard the attempt and deny access.
+                $attemptGuard->forgetUser();
+                $attemptGuard->unsetToken();
+                report($error);
             }
 
             throw new \Symfony\Component\HttpKernel\Exception\HttpException(
@@ -41,17 +45,17 @@ trait ManagesJWT
         $twoFactorService = app(TwoFactorAuthService::class);
 
         if ($twoFactorService->requiresVerification($user)) {
-            // Logout the user since 2FA verification is required
-            // The TwoFactorVerificationController uses 'guest' middleware
-            auth('api')->logout();
+            // Never invalidate a bearer supplied by the caller of an OAuth callback.
+            $attemptGuard?->logout();
 
             $pendingToken = $twoFactorService->storePendingAuth($user, $context);
 
-            return response()->json(array_merge([
+            // A callback's success payload must not replace the minimal challenge user.
+            return response()->json([
                 'requires_2fa' => true,
                 'pending_auth_token' => $pendingToken,
-                'user' => $user->only(['id', 'name', 'email']), // Minimal user data
-            ], $additionalData), 422);
+                'user' => $user->only(['id', 'name', 'email']),
+            ] + $additionalData, 422);
         }
 
         // No 2FA required, issue token normally
