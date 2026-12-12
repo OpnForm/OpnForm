@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="user.active_license"
+    v-if="user?.active_license"
     class="border p-5 shadow-md rounded-md"
   >
     <div class="w-auto flex flex-col items-center">
@@ -52,59 +52,30 @@
   </div>
 </template>
 
-<script>
-import { computed } from "vue"
+<script setup>
+const { data: user } = useAuth().user()
+const licenseTier = computed(() => user.value?.active_license?.meta?.tier)
 
-export default {
-  name: "AppSumoBilling",
-
-  setup() {
-          return {
-        user: computed(() => useAuth().user().data.value),
-      }
+const tiers = {
+  1: {
+    form_quantity: "Unlimited",
+    file_upload_size: "25mb",
+    domain_names: "1",
+    users: 1
   },
-
-  data() {
-    return {}
+  2: {
+    form_quantity: "Unlimited",
+    file_upload_size: "50mb",
+    domain_names: "10",
+    users: 5
   },
-
-  computed: {
-    licenseTier() {
-      return this.user?.active_license?.meta?.tier
-    },
-    tierFeatures() {
-      if (!this.licenseTier) return {}
-      return {
-        1: {
-          form_quantity: "Unlimited",
-          file_upload_size: "25mb",
-          domain_names: "5",
-          users: 1
-        },
-        2: {
-          form_quantity: "Unlimited",
-          file_upload_size: "50mb",
-          domain_names: "25",
-          users: 5
-        },
-        3: {
-          form_quantity: "Unlimited",
-          file_upload_size: "75mb",
-          domain_names: "Unlimited",
-          users: 20
-        },
-      }[this.licenseTier]
-    },
+  3: {
+    form_quantity: "Unlimited",
+    file_upload_size: "75mb",
+    domain_names: "Unlimited",
+    users: 20
   },
-
-  watch: {},
-
-  mounted() {},
-
-  created() {},
-
-  unmounted() {},
-
-  methods: {},
 }
+
+const tierFeatures = computed(() => tiers[licenseTier.value] ?? {})
 </script>
