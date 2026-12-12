@@ -7,6 +7,7 @@ use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Models\Forms\FormSubmissionFile;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
@@ -72,6 +73,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     private ?string $completedAt = null;
     private bool $isResubmission = false;
     private array $prefilledFileCopies = [];
+    /** @var array<string, string|null> New destination => original temporary path, or null for a copy or signature. */
+    private array $createdFiles = [];
 
     /**
      * Create a new job instance.
@@ -92,13 +95,6 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->originalDraftId = $draftId ?? $this->submissionData['submission_id'] ?? null;
     }
 
-    private function prepareAndStore(): void
-    {
-        // Partial saves must check the locked row before moving or copying files.
-        $this->formData = $this->isPartial ? [] : $this->prepareData();
-        $this->storeSubmission($this->formData);
-    }
-
     private function prepareData(): array
     {
         $data = $this->getFormData();
@@ -106,7 +102,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $data;
     }
 
-    private function completeDraft(): void
+    private function resumeDraftCompletion(): bool
     {
         // Decide which row owns the files before reusing any existing upload.
         $draft = $this->submissionId
@@ -131,24 +127,31 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $this->formData = $previous->data;
                 $this->storedMeta = $previous->meta ?? [];
                 $this->completedAt = $previous->submitted_at?->toIso8601ZuluString();
-                return;
+                return true;
             }
 
             // Another tab finished first. Start a separate answer.
             $this->submissionId = null;
             $this->isClientProvidedSubmissionId = false;
         }
-        $this->prepareAndStore();
+        return false;
     }
 
     public function handle()
     {
         $this->extractMetadata();
-        if ($this->draftCompletionId !== null) {
-            DB::transaction(fn () => $this->completeDraft());
-        } else {
-            $this->prepareAndStore();
+        $this->prefilledFileCopies = [];
+        $this->createdFiles = [];
+        $this->formData = [];
+        $this->storeSubmission();
+
+        // Laravel drops a successful savepoint's rollback callbacks. If the caller
+        // owns a transaction, keep this attempt's files tied to its outcome too.
+        if ($this->createdFiles && DB::transactionLevel() > 0) {
+            $files = $this->createdFiles;
+            DB::afterRollBack(static fn () => self::rollBackFiles($files));
         }
+
         $this->formData['submission_id'] = $this->submissionId;
         if (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
@@ -264,9 +267,18 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Store the submission in the database
      */
-    private function storeSubmission(array &$formData)
+    private function storeSubmission(): void
     {
-        DB::transaction(function () use (&$formData) {
+        DB::transaction(function () {
+            if ($this->draftCompletionId !== null && $this->resumeDraftCompletion()) {
+                return;
+            }
+
+            // Prepare inside the same transaction as the save so every new file
+            // has a rollback callback. Partial saves must check the locked row first.
+            DB::afterRollBack(fn () => self::rollBackFiles($this->createdFiles));
+            $formData = $this->isPartial ? [] : $this->prepareData();
+
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
                 $this->isClientProvidedSubmissionId = true;
@@ -367,6 +379,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $submission->save();
+            $this->formData = $formData;
             $this->submissionId = $submission->id;
             $this->storedMeta = $submission->meta ?? [];
             $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
@@ -506,9 +519,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $parser = StorageFileNameParser::parse($assetName);
                 $parser->uuid = (string) Str::uuid();
                 $newFileName = $parser->getMovedFileName();
-                if (!Storage::copy('assets/forms/' . $assetName, FileUploadPathService::getFileUploadPath($this->form->id, $newFileName))) {
-                    throw new \RuntimeException('File storage failed.');
-                }
+                $this->copyFile('assets/forms/' . $assetName, $newFileName);
                 $this->prefilledFileCopies[$copyKey] = $newFileName;
                 return $newFileName;
             }
@@ -542,6 +553,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (!Storage::move($fileNameInTmp, $completeNewFilename)) {
             throw new \RuntimeException('File storage failed.');
         }
+        $this->createdFiles[$completeNewFilename] = $fileNameInTmp;
         return $movedFileName;
     }
 
@@ -574,12 +586,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         $parser = StorageFileNameParser::parse($file);
         $parser->uuid = (string) Str::uuid();
         $copy = $parser->getMovedFileName();
-        if (!Storage::copy(
-            FileUploadPathService::getFileUploadPath($this->form->id, $file),
-            FileUploadPathService::getFileUploadPath($this->form->id, $copy)
-        )) {
-            throw new \RuntimeException('File storage failed.');
-        }
+        $this->copyFile(FileUploadPathService::getFileUploadPath($this->form->id, $file), $copy);
         $this->prefilledFileCopies[$copyKey] = $copy;
         return $copy;
     }
@@ -599,7 +606,36 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
             throw new \RuntimeException('File storage failed.');
         }
+        $this->createdFiles[$completeNewFilename] = null;
         return $fileName;
+    }
+
+    private function copyFile(string $source, string $fileName): void
+    {
+        $path = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
+        if (!Storage::copy($source, $path)) {
+            throw new \RuntimeException('File storage failed.');
+        }
+        $this->createdFiles[$path] = null;
+    }
+
+    private static function rollBackFiles(array $files): void
+    {
+        foreach ($files as $path => $temporaryPath) {
+            // Report cleanup failures without masking the SQL error or skipping later files.
+            rescue(static fn () => retry(3, static function () use ($path, $temporaryPath) {
+                if ($temporaryPath !== null && FormSubmissionFile::where('path_hash', hash('sha256', $path))->exists()) {
+                    return;
+                }
+
+                $restored = $temporaryPath !== null && !Storage::exists($temporaryPath)
+                    ? Storage::move($path, $temporaryPath)
+                    : Storage::delete($path);
+                if (!$restored) {
+                    throw new \RuntimeException("Could not roll back submission file {$path}.");
+                }
+            }, 100));
+        }
     }
 
     /**
