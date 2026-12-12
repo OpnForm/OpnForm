@@ -232,7 +232,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     if (options.forSubmit && pending && !pending.hash && toValue(formConfig).auto_save &&
       pending.snapshot.draft === pendingSubmissionService.currentDraft && !hasCompletedAnswers()) {
       return pendingSubmissionService.saveDetachedDraft(
-        pending.snapshot, formDataRef.value, () => pending.promise
+        pending.snapshot, pendingSubmissionService.snapshotDraft(formDataRef.value), () => pending.promise
       ) ?? pending.promise
     }
     if (!latest) return pending?.promise
@@ -252,8 +252,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     }
 
     // On departure there is no watcher left to schedule the fresh draft.
-    // Use the last snapshot, never the live answers of a replacement form.
-    const answers = toValue(formConfig).auto_save ? latest.answers : null
+    // Capture the receipt with the answers before the next form resets payment.
+    const answers = toValue(formConfig).auto_save ? pendingSubmissionService.snapshotDraft(latest.answers) : null
     const saveFreshDraft = (send) => {
       if (session !== stoppedSession && latest.draft?.key === pendingSubmissionService.formPendingSubmissionKey.value) return
       return pendingSubmissionService.saveDetachedDraft(latest, answers, send)

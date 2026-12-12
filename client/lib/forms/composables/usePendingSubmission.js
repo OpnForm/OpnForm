@@ -65,12 +65,16 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
   let sessionDraft
   const beginSession = (fresh = false) => {
     const key = formPendingSubmissionKey.value
-    sessionDraft = null
-    if (import.meta.server || !canUsePendingStorage.value || !key) return
+    if (import.meta.server || !canUsePendingStorage.value || !key) {
+      sessionDraft = null
+      return
+    }
     const value = fresh ? null : storageSnapshot(key).value
     // A new session supersedes any cleared POST on this key. Only an exact
     // match with a saved draft can inherit the outstanding partial request.
     const pending = pendingDrafts.get(key)
+    // Keep the live owner (and its first request) across a same-draft reload.
+    if (!fresh && !pending && sessionDraft?.key === key && sessionDraft.value === value) return
     pendingDrafts.delete(key)
     const matchingDraft = enabled.value
       ? value && pending?.value === value
@@ -115,6 +119,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     return { ...answers, _stripeReceipt: receipt }
   }
 
+  const snapshotDraft = answers => withReceipt(answers, payment?.receipt)
+
   // A departing form can still receive a replacement hash after navigation.
   // Reserve only its own slot and recheck it before attaching that hash.
   const saveDetachedDraft = (snapshot, answers, send) => {
@@ -125,7 +131,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     // an existing draft to make room for a late hash.
     const metadataOnly = answers === null
     if (metadataOnly && (draft.value !== null || storageSnapshot(key).value !== null)) return
-    const saved = metadataOnly ? { key, value: null } : writeDraft(key, withReceipt(answers, payment?.receipt), draft)
+    const saved = metadataOnly ? { key, value: null } : writeDraft(key, answers, draft)
     if (!saved) return
     // A submit awaiting its first hash still needs to clear this exact snapshot
     // before dispatch, including any edits autosaved while it was waiting.
@@ -188,7 +194,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
-    saveData(withReceipt(mergeStoredMetadata(formDataRef.value), payment?.receipt))
+    saveData(snapshotDraft(mergeStoredMetadata(formDataRef.value)))
   }
   const flushAutosave = () => {
     if (saveTimeout) saveDraft()
@@ -324,6 +330,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
 
   return {
     get currentDraft() { return sessionDraft },
+    snapshotDraft,
     saveDetachedDraft,
     clearForSubmit,
     formPendingSubmissionKey, // Keep for potential external use (e.g., partial submission hash map key)

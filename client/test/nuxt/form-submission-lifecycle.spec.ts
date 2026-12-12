@@ -116,6 +116,54 @@ describe('form submission lifecycle', () => {
     expect(manager.form.data()).toEqual({})
   })
 
+  it.each(['initialize', 'updateConfig'])('uses the replacement draft hash after same-form %s', async action => {
+    const form = { ...config(), auto_save: true }
+    createManager(form)
+    await manager.initialize({ defaultData: { text: 'first' } })
+    manager.partialSubmission.setSubmissionHash('A')
+    const replacement = { text: 'second', submission_hash: 'B' }
+    localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(replacement))
+    if (action === 'initialize') await manager.initialize()
+    else await manager.updateConfig({ ...form })
+    expect(manager.form.text).toBe('second')
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject(replacement)
+  })
+
+  it('starts syncing the replacement draft immediately and ignores the earlier response', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise).mockResolvedValueOnce({ submission_hash: 'B' })
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'first' } })
+    manager.partialSubmission.setSubmissionHash('A')
+    const previous = manager.partialSubmission.syncImmediately()
+    const replacement = { text: 'second', submission_hash: 'B' }
+    localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(replacement))
+    await manager.initialize()
+    const current = manager.partialSubmission.syncImmediately()
+    expect(partial.mock.calls[1][1]).toMatchObject(replacement)
+    await current
+    request.resolve({ submission_hash: 'A' })
+    await previous
+    expect(manager.pendingSubmission.get()).toEqual(replacement)
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('B')
+  })
+
+  it('keeps the first save in flight when reinitializing the same draft', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'same' } })
+    manager.partialSubmission.syncImmediately()
+    await manager.initialize()
+    const finished = manager.submit()
+    expect(submit).not.toHaveBeenCalled()
+    request.resolve({ submission_hash: 'first' })
+    await finished
+    expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'same', submission_hash: 'first' })
+    expect(partial).toHaveBeenCalledOnce()
+  })
+
   it('blocks partial and final writes when the editable response failed to load', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(formsApi.submissions.get).mockRejectedValueOnce({ response: { status: 500 } })
@@ -534,6 +582,10 @@ describe('form submission lifecycle', () => {
       block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' }, ...laterFields,
     ] })
     await manager.initialize()
+    return mockStripe(block)
+  }
+
+  function mockStripe(block) {
     const elements = manager.payment.getPaymentData(block).stripeElements
     const confirmCardPayment = vi.fn().mockResolvedValue({ paymentIntent: { id: 'pi_current', status: 'succeeded' } })
     elements.setStripeInstance({ confirmCardPayment, createToken: vi.fn() })
@@ -557,6 +609,27 @@ describe('form submission lifecycle', () => {
     return { ...stripe, form: manager.config.value }
   }
 
+  function refuseDraftWrites(key) {
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
+      if (this === localStorage && k === key) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, k, value)
+    })
+  }
+
+  it('keeps the paid answers in memory when the trailing autosave exceeds local storage quota', async () => {
+    const { createIntent, confirmCardPayment } = await payPrefilledTotal()
+    refuseDraftWrites(manager.pendingSubmission.formPendingSubmissionKey.value)
+    manager.form.email = 'paid@example.test'
+    await manager.initialize()
+    expect(manager.pendingSubmission.get()).toEqual({ total: 10 })
+    expect(manager.form.data()).toMatchObject({ email: 'paid@example.test', payment: 'pi_current', total: 10 })
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it('clears the last persisted paid draft after an autosave exceeds local storage quota', async () => {
     const { form } = await payPrefilledTotal()
     manager.form.email = 'old@example.test'
@@ -564,11 +637,7 @@ describe('form submission lifecycle', () => {
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     expect(localStorage.getItem(key)).toContain('pi_current')
 
-    const setItem = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
-      if (this === localStorage && k === key) throw new DOMException('Full', 'QuotaExceededError')
-      setItem.call(this, k, value)
-    })
+    refuseDraftWrites(key)
     manager.form.email = 'corrected@example.test'
     manager.pendingSubmission.saveDraft()
     expect(localStorage.getItem(key)).toContain('old@example.test')
@@ -609,6 +678,30 @@ describe('form submission lifecycle', () => {
     expect(submit).toHaveBeenCalledOnce()
     expect(createIntent).toHaveBeenCalledOnce()
     expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['initialize', 'updateConfig'])('keeps a confirmed payment before the trailing autosave on %s', async action => {
+    const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
+    expect(manager.pendingSubmission.get()).toEqual({ total: 10 })
+    if (action === 'initialize') await manager.initialize()
+    else await manager.updateConfig({ ...form })
+    expect(manager.form.data()).toMatchObject({ payment: 'pi_current', stripe_payment_intent_id: 'pi_current', total: 10 })
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it('does not apply the previous receipt to a replacement unpaid draft', async () => {
+    await payPrefilledTotal()
+    const replacement = { total: 20, submission_hash: 'new' }
+    localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(replacement))
+    await manager.initialize()
+    expect(manager.form.total).toBe(20)
+    expect(manager.payment.receipt).toBeNull()
+    expect(manager.pendingSubmission.get()).toEqual(replacement)
   })
 
   it('flushes the verified receipt before switching forms during the autosave delay', async () => {
@@ -1649,12 +1742,13 @@ describe('form submission lifecycle', () => {
       : { text: 'second', ...(partials ? { submission_hash: 'draft' } : {}) })
   })
 
-  async function restoreInTwoTabs() {
-    const form = { ...config(), auto_save: true }
+  async function restoreInTwoTabs(form = { ...config(), auto_save: true }) {
     createManager(form)
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     localStorage.setItem(key, JSON.stringify({ rows: [['shared']], submission_hash: 'closed' }))
     await manager.initialize()
+    const payment = form.properties.find(field => field.type === 'payment')
+    if (payment) mockStripe(payment).elements.setCardElement({ _empty: true })
     const first = manager
     const firstWrapper = wrapper
     createManager(form)
@@ -1728,6 +1822,39 @@ describe('form submission lifecycle', () => {
     } else {
       expect(manager.pendingSubmission.get()).toEqual(newer)
     }
+  })
+
+  it('keeps the confirmed receipt with the detached answers when switching forms before already_completed', async () => {
+    const block = { id: 'payment', type: 'payment', required: false, currency: 'USD',
+      amount: '<span mention="true" mention-field-id="total">Total</span>' }
+    const form = { ...config(), auto_save: true, properties: [
+      block, { id: 'break', type: 'nf-page-break' }, { type: 'number', id: 'total', prefill: 10 },
+    ] }
+    const key = await restoreInTwoTabs(form)
+    submit.mockClear()
+    const { createIntent, confirmCardPayment } = mockStripe(block)
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_second', status: 'succeeded', amount: 1000, currency: 'usd' },
+    })
+    expect(await manager.nextPage()).toBe(true)
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    await manager.updateConfig(config('other'))
+    expect(manager.payment.receipt).toBeNull()
+    request.resolve(completed)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
+    expect(partial.mock.calls[1][1]).not.toHaveProperty('_stripeReceipt')
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
+      submission_hash: 'draft', payment: 'pi_second', stripe_payment_intent_id: 'pi_second',
+      _stripeReceipt: { id: 'pi_second', amount: 1000, currency: 'usd' },
+    })
+    await manager.updateConfig(form)
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ submission_hash: 'draft', payment: 'pi_second' })
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
   it.each(['before', 'after'])('keeps the first save across interrupted submit when remounted %s the response', async timing => {

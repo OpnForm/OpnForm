@@ -224,8 +224,20 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
       const record = recovery.beginSession(mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh)
       paidSubmissionUnresolved = !!record
+      // A page payment can still be waiting for the trailing autosave.
+      if (payment.receipt && !record && !options.skipPendingSubmission) pendingSubmissionService.flushAutosave()
+      const previousDraft = pendingSubmissionService.currentDraft
       // A paid retry must not adopt a newer draft or hash written by another tab.
       pendingSubmissionService.beginSession(!!record || fresh)
+      let paidDraft
+      if (previousDraft && previousDraft !== pendingSubmissionService.currentDraft) {
+        // Invalidate the old request before initialization can yield to its response.
+        partialSubmissionService.stopSync({ skipFinalSync: true })
+      } else if (previousDraft && payment.receipt && payment.receipt.id === form.stripe_payment_intent_id && !toValue(options.submissionId)) {
+        // Storage may have refused the write. Keep the confirmed answers together
+        // with their receipt only while we still own this draft.
+        paidDraft = pendingSubmissionService.snapshotDraft(form.data())
+      }
       state.paymentRecovery = null
       if (record) {
         partialSubmissionService.stopSync({ skipFinalSync: true })
@@ -244,7 +256,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         options = { ...options, skipPendingSubmission: true }
       }
       submissionAttribution.captureIframeAttribution(options.urlParams)
-      const initializationPromise = initialization.initialize({ ...options }, isActive)
+      const initializationPromise = initialization.initialize({ ...options }, isActive, paidDraft)
 
       if (options.eagerStructure) {
         replaceStructure()

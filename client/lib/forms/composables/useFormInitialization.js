@@ -22,8 +22,10 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
      * @param {URLSearchParams} [options.urlParams] - URL parameters
      * @param {Object} [options.defaultData] - Default data to apply
      * @param {Array} [options.fields] - Form fields for special handling
+     * @param {Function} isActive - Whether this initialization is still current
+     * @param {Object} [paidDraft] - Confirmed answers and receipt from the same live draft
      */
-  const initialize = async (options = {}, isActive = () => true) => {
+  const initialize = async (options = {}, isActive = () => true, paidDraft) => {
     const config = toValue(formConfig)
     
 
@@ -40,7 +42,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     }
 
     // 3. Try loading from pendingSubmission
-    if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission()) {
+    if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission(paidDraft)) {
       return // Exit if loaded successfully
     }
     
@@ -286,7 +288,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
    * Attempts to load form data from pendingSubmission in localStorage.
    * @returns {Boolean} - Whether loading was successful
    */
-  const tryLoadFromPendingSubmission = () => {
+  const tryLoadFromPendingSubmission = (paidDraft) => {
     // Skip on server or if pendingSubmission is not available
     if (import.meta.server || !pendingSubmission) {
       return false
@@ -299,7 +301,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     
     // Get the saved data
     // Neither the draft hash nor the receipt is a serializable answer.
-    const { _stripeReceipt: receipt, ...pendingData } = pendingSubmission.get() ?? {}
+    const { _stripeReceipt: receipt, ...pendingData } = paidDraft ?? pendingSubmission.get() ?? {}
     delete pendingData.submission_hash
     
     if (Object.keys(pendingData).length === 0) {
@@ -310,6 +312,9 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     if (typeof intent === 'string' && intent.startsWith('pi_')) {
       // Missing or unrelated receipts cannot verify a dynamic payment.
       payment?.setReceipt(intent, receipt?.id === intent ? receipt : null)
+    } else if (payment?.receipt) {
+      // An unpaid replacement cannot inherit the previous draft’s receipt.
+      payment.resetPayment()
     }
 
     // Apply configured prefill to omitted draft fields before initializing checkbox defaults.
@@ -317,8 +322,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     return true
   }
 
-  const restorePendingSubmission = () => {
-    if (!tryLoadFromPendingSubmission()) return false
+  const restorePendingSubmission = (paidDraft) => {
+    if (!tryLoadFromPendingSubmission(paidDraft)) return false
     updateSpecialFields()
     resetAndFill(form.data())
     return true
