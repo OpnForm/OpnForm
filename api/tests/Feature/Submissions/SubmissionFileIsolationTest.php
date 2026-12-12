@@ -582,8 +582,8 @@ it('matches a draft after a previous URL field becomes an upload', function (str
     $form->update(['properties' => $fields]);
     if ($next !== 'active') {
         $upload = array_pop($fields);
-        if ($next === 'reused') {
-            $fields[] = ['id' => $file, 'name' => 'Title', 'type' => 'text'];
+        if ($next !== 'removed') {
+            $fields[] = ['id' => $file, 'name' => 'Replacement', 'type' => $next];
         }
         $form->update(['properties' => $fields, 'removed_properties' => [$upload]]);
     }
@@ -591,4 +591,36 @@ it('matches a draft after a previous URL field becomes an upload', function (str
     $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
     expect($form->submissions()->sole()->id)->toBe($matched->id)
         ->and($matched->storedFiles()->count())->toBe(0);
-})->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE'])->with(['active', 'removed', 'reused']);
+})->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE'])->with(['active', 'removed', 'text', 'number']);
+
+it('retains a single registered upload on field ID zero through repeated saves and finalization', function () {
+    $user = $this->actingAsBusinessUser();
+    $text = '550e8400-e29b-41d4-a716-446655440003';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => $text, 'type' => 'text', 'name' => 'Title'],
+            ['id' => '0', 'type' => 'files', 'name' => 'Attachment'],
+        ],
+    ]);
+    $this->actingAsGuest();
+    $endpoint = route('forms.answer', $form->slug);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    $file = 'report_' . $uuid . '.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $file);
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
+    $answers = [$text => 'Title', '0' => [$file]];
+    $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($endpoint, $answers + ['is_partial' => true, 'submission_hash' => $hash])->assertSuccessful();
+    expect($form->submissions()->sole()->data[0])->toBe([$file]);
+    $this->postJson($endpoint, $answers + ['submission_hash' => $hash])->assertSuccessful();
+    $row = $form->submissions()->sole();
+    expect($row->data[0])->toBe([$file])
+        ->and($row->storedFiles()->sole()->path)->toBe($path)
+        ->and(Storage::allFiles(dirname($path)))->toBe([$path]);
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $row->id);
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    Storage::assertMissing($path);
+});
