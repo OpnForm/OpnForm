@@ -185,15 +185,36 @@ try {
     // Exercise both pagination queries against mixed JSON roots on the actual database.
     $match = $form->submissions()->create(['data' => ['feedback' => 'Answer 0']]);
     $number = $form->submissions()->create(['data' => ['feedback' => 0]]);
+    $ten = $form->submissions()->create(['data' => ['feedback' => 10]]);
     $form->submissions()->create(['data' => ['Answer0' => 'unrelated', 'checked' => false]]);
     $form->submissions()->create(['data' => ['feedback' => 'Answer 0'], 'status' => 'partial']);
     foreach (['[]', '["Answer 0"]', '"Answer 0"', '0', 'false', 'null'] as $json) {
         DB::table('form_submissions')->insert(['form_id' => $form->id, 'data' => $json]);
     }
 
-    foreach ([['Answer', [$match->id]], ['0', [$match->id, $number->id]]] as [$search, $ids]) {
-        $http = requestJson('GET', "/open/forms/{$form->id}/submissions?status=completed&search={$search}", [], 200, $login['token']);
-        $mcp = app(McpSubmissionService::class)->list($user, $form->id, $search, 'completed', null, null, 1, 10);
+    $numericForm = Form::factory()->forWorkspace($workspace)->createdBy($user)->create([
+        'properties' => [
+            ['id' => '0', 'name' => 'Comment', 'type' => 'text'],
+            ['id' => '1', 'name' => 'Count', 'type' => 'number'],
+        ],
+    ]);
+    requestJson('POST', '/forms/'.$numericForm->slug.'/answer', ['0' => 'Needle', '1' => 10, 'completion_time' => 5], 200);
+    $answer = $numericForm->submissions()->sole();
+    check(json_decode($answer->getRawOriginal('data')) === ['Needle', 10], 'Public numeric field IDs stored as a JSON list');
+    $numericForm->submissions()->create(['data' => ['unrelated']]);
+    $sparse = $numericForm->submissions()->create(['data' => ['1' => 25]]);
+    $numericForm->submissions()->create(['data' => ['Needle', 10, 'unknown index']]);
+    DB::table('form_submissions')->insert(['form_id' => $numericForm->id, 'data' => '"Needle 0"']);
+
+    foreach ([
+        [$form, 'Answer', [$match->id]],
+        [$form, '0', [$match->id, $number->id, $ten->id]],
+        [$numericForm, 'Needle', [$answer->id]],
+        [$numericForm, '0', [$answer->id]],
+        [$numericForm, '25', [$sparse->id]],
+    ] as [$target, $search, $ids]) {
+        $http = requestJson('GET', "/open/forms/{$target->id}/submissions?status=completed&search={$search}", [], 200, $login['token']);
+        $mcp = app(McpSubmissionService::class)->list($user, $target->id, $search, 'completed', null, null, 1, 10);
         $httpIds = array_column($http['data'], 'id');
         $mcpIds = array_column($mcp['submissions'], 'id');
         sort($httpIds);
@@ -201,7 +222,8 @@ try {
         check($http['meta']['total'] === count($ids) && $httpIds === $ids, "HTTP submission search for {$search}");
         check($mcp['pagination']['total'] === count($ids) && $mcpIds === $ids, "MCP submission search for {$search}");
     }
-    check($form->submissions()->count() === 10, 'Search preserves all submission rows');
+    check($form->submissions()->count() === 11 && $numericForm->submissions()->count() === 5, 'Search preserves all submission rows');
+    check($answer->fresh()->getRawOriginal('data') === $answer->getRawOriginal('data'), 'Search preserves numeric field storage');
 
     $outsider = User::factory()->create();
     try {

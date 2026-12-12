@@ -34,7 +34,7 @@ class FormSubmissionController extends Controller
         $this->authorize('view', $form);
 
         $filters = request()->validate(['search' => ['nullable', 'string']]);
-        $query = $form->submissions()->with('form')->searchValues($filters['search'] ?? null);
+        $query = $form->submissions()->with('form')->searchValues($form, $filters['search'] ?? null);
 
         // Handle status filtering for pro forms with partial submissions
         if (request()->has('status') && request()->get('status') !== 'all') {

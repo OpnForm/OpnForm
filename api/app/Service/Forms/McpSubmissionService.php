@@ -37,7 +37,7 @@ class McpSubmissionService
     ): array {
         $form = $this->forms->form($user, $formId);
         $submissions = $this->submissionQuery($form, $status, $dateFrom, $dateTo)
-            ->searchValues($search)
+            ->searchValues($form, $search)
             ->orderByDesc('created_at')
             ->paginate($perPage, ['*'], 'page', $page);
 

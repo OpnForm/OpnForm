@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Resources\FormResource;
 use App\Mcp\Servers\OpnFormServer;
 use App\Mcp\Tools\ListSubmissionsTool;
+use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +14,7 @@ it('paginates matching response values within the requested form and status', fu
     $field = $form->properties[0]['id'];
 
     $this->travel(-1)->minutes();
-    $oldest = $form->submissions()->create(['data' => [$field => 'Match 0']]);
+    $oldest = $form->submissions()->create(['data' => [$field => 'Match', $form->properties[2]['id'] => 10]]);
     $this->travelBack();
 
     $form->submissions()->create(['data' => [$field => 'Another Match', $form->properties[2]['id'] => 0]]);
@@ -47,3 +49,57 @@ it('paginates matching response values within the requested form and status', fu
 
     expect($form->submissions()->count())->toBe(10);
 })->with(['http', 'mcp'])->with(['Match', '0']);
+
+it('searches public answers stored as lists for consecutive numeric field IDs', function (string $search) {
+    $user = $this->actingAsUser();
+    $draft = $this->makeForm($user, createUserWorkspace($user), ['properties' => [
+        ['id' => '0', 'name' => 'Comment', 'type' => 'text'],
+        ['id' => '1', 'name' => 'Count', 'type' => 'number'],
+    ]]);
+    $created = $this->postJson(route('open.forms.store'), (new FormResource($draft))->toArray(request()))
+        ->assertSuccessful();
+    $form = Form::findOrFail($created->json('form.id'));
+
+    $this->postJson(route('forms.answer', $form), ['0' => 'Needle', '1' => 10, 'completion_time' => 5])
+        ->assertOk();
+    $answer = $form->submissions()->sole();
+    expect(json_decode($answer->getRawOriginal('data')))->toBe(['Needle', 10]);
+
+    $form->submissions()->create(['data' => ['unrelated']]);
+    $form->submissions()->create(['data' => ['Needle', 10, 'unknown index']]);
+    DB::table('form_submissions')->insert(['form_id' => $form->id, 'data' => json_encode('Needle 0')]);
+
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => $search]))
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.id', $answer->id)
+        ->assertJsonPath('data.0.data.0', 'Needle')
+        ->assertJsonPath('data.0.data.1', 10);
+
+    OpnFormServer::actingAs($user, 'oauth')->tool(ListSubmissionsTool::class, ['form_id' => $form->id, 'search' => $search])
+        ->assertOk()
+        ->assertStructuredContentPath('pagination.total', 1)
+        ->assertStructuredContentPath('submissions.0.id', $answer->id)
+        ->assertStructuredContentPath('submissions.0.responses.Comment (0)', 'Needle')
+        ->assertStructuredContentPath('submissions.0.responses.Count (1)', 10);
+
+    expect($answer->fresh()->getRawOriginal('data'))->toBe($answer->getRawOriginal('data'));
+})->with(['Needle', '0']);
+
+it('only accepts list indexes covered by current or removed answer fields', function () {
+    $user = $this->actingAsUser();
+    $form = createForm($user, createUserWorkspace($user), [
+        'properties' => [
+            ['id' => '0', 'name' => 'First', 'type' => 'text'],
+            ['id' => '2', 'name' => 'Layout', 'type' => 'nf-text'],
+            ['id' => '3', 'name' => 'Last', 'type' => 'text'],
+        ],
+        'removed_properties' => [['id' => '1', 'name' => 'Previous', 'type' => 'text']],
+    ]);
+    $first = $form->submissions()->create(['data' => ['Needle']]);
+    $previous = $form->submissions()->create(['data' => ['other', 'Needle']]);
+    $form->submissions()->create(['data' => ['other', 'other', 'Needle']]);
+
+    expect($form->submissions()->searchValues($form, 'Needle')->orderBy('id')->pluck('id')->all())
+        ->toBe([$first->id, $previous->id]);
+});
