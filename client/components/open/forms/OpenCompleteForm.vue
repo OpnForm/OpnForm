@@ -290,9 +290,14 @@ if (props.form) {
 }
 
 // Watch for changes to the form prop and update formManager
-watch(() => props.form, (newForm) => {
+watch(() => props.form, (newForm, previousForm) => {
   // Only update if the form has changed and formManager is initialized
   if (formManager && newForm) {
+    if (newForm.id !== previousForm?.id || newForm.slug !== previousForm?.slug) {
+      submittedData.value = null
+      pdfDownloadUrl.value = null
+      submissionId.value = route.query.submission_id || null
+    }
     // Update form manager with the new config
     formManager.updateConfig(newForm, {
       submissionId: submissionId.value,
@@ -465,12 +470,14 @@ const triggerSubmit = () => {
   if (restoreDraftAfterHydration) return draftRestoration.then(triggerSubmit)
   if (!formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
 
+  const submittedForm = props.form
   // Emit SDK submitStart event
   callSdkBridge('onSubmitStart')
 
   formManager.submit({
     submissionId: submissionId.value
   }).then(result => {
+      if (props.form !== submittedForm) return
       if (result) {
         submittedData.value = formManager.form.data()
         pdfDownloadUrl.value = result.pdf_download_url || null
@@ -503,7 +510,8 @@ const triggerSubmit = () => {
     })
     .catch(error => {
       console.error(error)
-      
+      if (props.form !== submittedForm) return
+
       // Emit SDK submit error event
       const errors = error.data?.errors || error.data || { general: error.message }
       callSdkBridge('onSubmitError', errors)

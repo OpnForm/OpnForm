@@ -6,3 +6,13 @@ export function parentSubmissionPayload(payload, shareAnswers) {
   delete notification.meta
   return notification
 }
+
+export function postSubmissionMessage(target, payload, origin) {
+  try {
+    target.postMessage(payload, origin)
+  } catch (error) {
+    // Surface bridge and structured clone errors without rejecting a completed submission.
+    if (window.reportError) window.reportError(error)
+    else console.error('[OpnForm] Submission notification failed', error)
+  }
+}

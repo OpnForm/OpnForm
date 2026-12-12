@@ -35,7 +35,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     if (options.submissionId) {
       try {
         const loaded = await tryLoadFromSubmissionId(options.submissionId)
-        if (loaded) return // Exit if loaded successfully
+        if (loaded || config !== toValue(formConfig)) return
       } catch (error) {
         // If 404 error, re-throw to show 404 page
         if (error?.statusCode === 404) {
@@ -257,6 +257,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // Use the correct route format: /forms/{slug}/submissions/{submission_id}
     return formsApi.submissions.get(slug, submissionIdValue)
       .then(submissionData => {
+        if (config !== toValue(formConfig)) return false
         if (submissionData.data) {
           resetAndFill({
             ...submissionData.data, 
@@ -280,7 +281,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
           })
         } else {
           console.error(`Error loading submission ${submissionIdValue} for form ${slug}:`, error)
-          form.reset()
+          if (config === toValue(formConfig)) form.reset()
           return false
         }
       })

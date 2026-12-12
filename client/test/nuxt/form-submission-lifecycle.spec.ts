@@ -1,0 +1,280 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick } from 'vue'
+import { apiService, formsApi } from '~/api'
+import { useFormManager } from '~/lib/forms/composables/useFormManager'
+import { FormMode } from '~/lib/forms/FormModeStrategy'
+
+vi.mock('~/api', () => ({
+  apiService: { mutate: vi.fn() },
+  formsApi: { submissions: { answer: vi.fn(), get: vi.fn() } },
+}))
+vi.mock('~/composables/useAmplitude', () => ({ useAmplitude: () => ({ logEvent: vi.fn() }) }))
+
+const partial = vi.mocked(formsApi.submissions.answer)
+const submit = vi.mocked(apiService.mutate)
+const success = { success: true, submission_id: 'complete' }
+const config = (slug = 'first') => ({
+  slug, id: slug, properties: [], form_pending_submission_key: slug,
+  enable_partial_submissions: true, auto_save: false,
+})
+
+describe('form submission lifecycle', () => {
+  let wrapper
+  let manager
+
+  function createManager(form = config(), mode = FormMode.LIVE) {
+    wrapper = mount(defineComponent({
+      setup() {
+        manager = useFormManager(form, mode)
+        return () => h('div')
+      },
+    }))
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    partial.mockResolvedValue({ submission_hash: 'draft' })
+    submit.mockResolvedValue(success)
+    vi.spyOn(window, 'postMessage').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    wrapper?.unmount()
+    vi.restoreAllMocks()
+    vi.resetAllMocks()
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  it('can cancel the editor before the formula preview has a form', () => {
+    createManager(null, FormMode.PREFILL)
+    expect(() => wrapper.unmount()).not.toThrow()
+  })
+
+  it('leaves no scheduled save or active listeners after navigation', async () => {
+    const timers = vi.getTimerCount()
+    const add = vi.spyOn(window, 'addEventListener')
+    const remove = vi.spyOn(window, 'removeEventListener')
+    const addDocument = vi.spyOn(document, 'addEventListener')
+    const removeDocument = vi.spyOn(document, 'removeEventListener')
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'answer' } })
+    await vi.advanceTimersByTimeAsync(250)
+    manager.form.text = 'edit'
+    await nextTick()
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(timers)
+    expect(manager.pendingSubmission.get()).toEqual({ text: 'edit' })
+    for (const [type, handler] of add.mock.calls) {
+      if (['blur', 'beforeunload', 'storage'].includes(type)) {
+        expect(remove.mock.calls.some(([event, fn]) => event === type && fn === handler), type).toBe(true)
+      }
+    }
+    const visibility = addDocument.mock.calls.find(([type]) => type === 'visibilitychange')
+    expect(removeDocument).toHaveBeenCalledWith('visibilitychange', visibility[1])
+    manager.form.text = 'detached'
+    window.dispatchEvent(new Event('blur'))
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).not.toHaveBeenCalled()
+  })
+
+  it('flushes an existing draft to its own form and respects deferred initialization of the next one', async () => {
+    createManager()
+    await manager.initialize({ defaultData: { previous: 'old' } })
+    manager.partialSubmission.setSubmissionHash('old-hash')
+    await nextTick()
+    await manager.updateConfig(config('second'), { deferBackgroundSync: true, defaultData: { current: 'new' } })
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).toHaveBeenCalledExactlyOnceWith('first', {
+      previous: 'old', submission_hash: 'old-hash', is_partial: true,
+    }, expect.objectContaining({ timeout: expect.any(Number) }))
+    manager.startBackgroundSync()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial).toHaveBeenLastCalledWith('second', {
+      current: 'new', submission_hash: null, is_partial: true,
+    }, expect.objectContaining({ timeout: expect.any(Number) }))
+  })
+
+  it('does not attach a late partial response to another form', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { previous: 'old' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    await manager.updateConfig(config('second'))
+    request.resolve({ submission_hash: 'first-only' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+    expect(manager.form.data()).toEqual({})
+  })
+
+  it('does not hydrate or sync a replacement form from a late editable submission', async () => {
+    const load = Promise.withResolvers()
+    vi.mocked(formsApi.submissions.get).mockReturnValueOnce(load.promise)
+    createManager()
+    const first = manager.initialize({ submissionId: 'old-submission' })
+    await manager.updateConfig(config('second'), { deferBackgroundSync: true, defaultData: { current: 'new' } })
+    load.resolve({ data: { previous: 'old' } })
+    await first
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.form.data()).toEqual({ current: 'new' })
+    expect(partial).not.toHaveBeenCalled()
+  })
+
+  it('coalesces edits during a slow save and reuses the returned hash', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'start' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    manager.form.text = 'updated'
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(partial).toHaveBeenCalledOnce()
+    request.resolve({ submission_hash: 'first-save' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'updated', submission_hash: 'first-save' })
+  })
+
+  it('finishes the first partial request before completing the same record', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'start' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    manager.form.text = 'done'
+    window.dispatchEvent(new Event('beforeunload'))
+    const finished = manager.submit()
+    request.resolve({ submission_hash: 'in-flight' })
+    await expect(finished).resolves.toEqual(success)
+    expect(submit).toHaveBeenCalledExactlyOnceWith('/forms/first/answer', expect.objectContaining({
+      body: expect.objectContaining({ text: 'done', submission_hash: 'in-flight' }),
+    }))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+  })
+
+  it('retries a rejected submission with the in-memory hash even without storage', async () => {
+    const failure = new Error('Rejected')
+    submit.mockRejectedValueOnce(failure)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'answer' } })
+    vi.spyOn(manager.pendingSubmission, 'getSubmissionHash').mockReturnValue(null)
+    await vi.advanceTimersByTimeAsync(2000)
+    await expect(manager.submit()).rejects.toBe(failure)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[1][1].submission_hash).toBe('draft')
+    await expect(manager.submit()).resolves.toEqual(success)
+    expect(submit.mock.calls.map(([, options]) => options.body.submission_hash)).toEqual(['draft', 'draft'])
+  })
+
+  it('clears a stored draft after success even when the last partial save fails', async () => {
+    const request = Promise.withResolvers()
+    const failure = new Error('Partial failed')
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'answer' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    partial.mockReturnValueOnce(request.promise)
+    manager.form.text = 'updated'
+    await vi.advanceTimersByTimeAsync(2100)
+    const finished = manager.submit()
+    request.reject(failure)
+    await expect(finished).resolves.toEqual(success)
+    expect(report).toHaveBeenCalledWith(failure)
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('draft')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(manager.pendingSubmission.get()).toEqual({})
+    expect(partial).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the new form and its draft intact when the old form finishes', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'first' } })
+    const finished = manager.submit()
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+    await manager.updateConfig(config('second'), { defaultData: { text: 'second' } })
+    manager.partialSubmission.setSubmissionHash('second-draft')
+    request.resolve(success)
+    await expect(finished).resolves.toEqual(success)
+    expect(manager.state.isSubmitted).toBe(false)
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('second-draft')
+    expect(window.postMessage).not.toHaveBeenCalled()
+  })
+
+  it('does not restart sync on a late rejection after unmount', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'answer' } })
+    const finished = manager.submit()
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+    wrapper.unmount()
+    request.reject(new Error('Rejected'))
+    await expect(finished).rejects.toThrow('Rejected')
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+  })
+
+  it('uses the same-origin target for local messages in a srcdoc frame', async () => {
+    createManager({ ...config(), enable_partial_submissions: false })
+    await manager.initialize()
+    const frame = { location: { origin: 'null', href: 'about:srcdoc' }, parent: { postMessage: vi.fn() }, postMessage: vi.fn() }
+    vi.stubGlobal('window', frame)
+    await expect(manager.submit()).resolves.toEqual(success)
+    expect(frame.postMessage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: 'form-submitted' }), '/')
+  })
+
+  it('retains explicit sharing and redirects even if the local bridge throws', async () => {
+    createManager({ ...config(), enable_partial_submissions: false, share_submission_data_with_parent: true })
+    await manager.initialize({ defaultData: { choice: false } })
+    const frame = {
+      location: { origin: 'https://form.example', href: 'https://form.example/start' },
+      parent: { postMessage: vi.fn() },
+      postMessage: vi.fn(() => { throw new Error('Injected bridge error') }),
+      reportError: vi.fn(),
+    }
+    vi.stubGlobal('window', frame)
+    const result = { ...success, redirect: true, redirect_url: 'https://form.example/thanks' }
+    submit.mockResolvedValueOnce(result)
+    await expect(manager.submit()).resolves.toEqual(result)
+    expect(frame.parent.postMessage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      submission_data: { choice: false },
+    }), '*')
+    expect(frame.reportError).toHaveBeenCalledOnce()
+    expect(frame.location.href).toBe(result.redirect_url)
+  })
+
+  it.each(['parent', 'self'])('keeps success and delivers the other notification when %s throws', async (target) => {
+    const parent = { postMessage: vi.fn() }
+    vi.spyOn(window, 'parent', 'get').mockReturnValue(parent as unknown as Window)
+    const error = new DOMException('Cannot clone', 'DataCloneError')
+    const report = vi.fn()
+    vi.stubGlobal('reportError', report)
+    vi.mocked(target === 'parent' ? parent.postMessage : window.postMessage).mockImplementationOnce(() => { throw error })
+    createManager()
+    await manager.initialize({ urlParams: new URLSearchParams('utm_source=sample') })
+    manager.form.answer = { rows: [[false, 0, 'été']] }
+    await expect(manager.submit()).resolves.toEqual(success)
+    expect(manager.state.isSubmitted).toBe(true)
+    expect(report).toHaveBeenCalledExactlyOnceWith(error)
+    expect(parent.postMessage).toHaveBeenCalledOnce()
+    expect(parent.postMessage.mock.calls[0][0]).not.toHaveProperty('submission_data')
+    expect(parent.postMessage.mock.calls[0][0]).not.toHaveProperty('meta')
+    expect(window.postMessage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      submission_data: { answer: { rows: [[false, 0, 'été']] } },
+      meta: { attribution: { utm_source: 'sample' } },
+    }), window.location.origin)
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).not.toHaveBeenCalled()
+  })
+})

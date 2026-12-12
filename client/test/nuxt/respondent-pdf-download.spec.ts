@@ -97,6 +97,34 @@ describe('respondent PDF download', () => {
     wrapper.unmount()
   }, 5000)
 
+  it('ignores a late submission result after navigating to another form', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const wrapper = await mountForm()
+    await wrapper.get('[data-test="submit"]').trigger('click')
+    expect(submit).toHaveBeenCalledOnce()
+    await wrapper.setProps({ form: { ...wrapper.props('form'), id: 5, slug: 'next' } })
+    request.resolve({ submission_id: 'previous', pdf_download_url: 'https://example.test/previous' })
+    await flushPromises()
+    expect(wrapper.emitted('submitted')).toBeUndefined()
+    expect(wrapper.findAll('button').some(button => button.text() === 'Download PDF')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('drops the previous download and submission ID on a form switch', async () => {
+    submit.mockResolvedValueOnce({ submission_id: 'first', pdf_download_url: 'https://example.test/first' })
+    const wrapper = await mountForm()
+    await wrapper.get('[data-test="submit"]').trigger('click')
+    await flushPromises()
+    await wrapper.setProps({ form: { ...wrapper.props('form'), id: 5, slug: 'next' } })
+    expect(wrapper.findAll('button').some(button => button.text() === 'Download PDF')).toBe(false)
+    submit.mockResolvedValueOnce({ submission_id: 'second' })
+    await wrapper.get('[data-test="submit"]').trigger('click')
+    await flushPromises()
+    expect(submit).toHaveBeenLastCalledWith({ submissionId: null })
+    wrapper.unmount()
+  })
+
   it('does not offer an unusable download when the server supplied no signed URL', async () => {
     submit.mockResolvedValue({ submission_id: 'test', pdf_download_url: null })
     const wrapper = await mountForm()

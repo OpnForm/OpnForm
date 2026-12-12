@@ -1,6 +1,12 @@
 import { hash } from "~/lib/utils.js"
-import { useStorage, watchThrottled } from "@vueuse/core"
-import { computed, toValue } from 'vue'
+import { useStorage } from "@vueuse/core"
+import { computed, onScopeDispose, toValue, watch } from 'vue'
+
+// Each operation reads a fresh snapshot. A queued write can undo a subsequent
+// clear, and these short-lived refs must not subscribe to future storage events.
+function storageSnapshot(key, defaultValue = null) {
+  return useStorage(key, defaultValue, undefined, { flush: 'sync', listenToStorageChanges: false })
+}
 
 const PENDING_SUBMISSION_METADATA_KEYS = ['submission_hash']
 
@@ -54,7 +60,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const saveData = (value) => {
     if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return
     try {
-      useStorage(formPendingSubmissionKey.value).value =
+      storageSnapshot(formPendingSubmissionKey.value).value =
         value === null ? null : JSON.stringify(value)
     } catch (e) {
       console.error("Error saving pending submission to localStorage:", e)
@@ -65,7 +71,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const retrieveData = (defaultValue = {}) => {
     if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return defaultValue
     try {
-      const storageValue = useStorage(formPendingSubmissionKey.value).value
+      const storageValue = storageSnapshot(formPendingSubmissionKey.value).value
       return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
@@ -82,29 +88,44 @@ export function usePendingSubmission(formConfig, formDataRef) {
     }
   }
 
-  // Watch formDataRef with throttling
-  let autosavePaused = false
-  const autosave = watchThrottled(
-    formDataRef,
-    () => {
-      // Only persist full draft when auto-save is on (not only partial-submission metadata)
-      // A trailing throttle callback can still run after the watcher is paused.
-      if (import.meta.client && enabled.value && !autosavePaused) {
-        saveData(mergeStoredMetadata(formDataRef.value))
-      }
-    },
-    { deep: true, throttle: 1000 } // Throttle saving to once per second
-  )
+  // Keep the leading write and at most one trailing write per second. Vue
+  // stops the watcher on unmount, but a throttle timer needs explicit cleanup.
+  let lastSavedAt = -Infinity
+  let saveTimeout
+  const cancelSave = () => {
+    clearTimeout(saveTimeout)
+    saveTimeout = null
+  }
+  const saveDraft = () => {
+    saveTimeout = null
+    if (!enabled.value) return
+    lastSavedAt = Date.now()
+    saveData(mergeStoredMetadata(formDataRef.value))
+  }
+  const flushAutosave = () => {
+    if (!saveTimeout) return
+    cancelSave()
+    saveDraft()
+  }
+  onScopeDispose(flushAutosave)
 
-  // --- Exposed Methods ---
+  const autosave = watch(formDataRef, () => {
+    cancelSave()
+    if (!import.meta.client || !enabled.value) return
+    const delay = 1000 - (Date.now() - lastSavedAt)
+    if (delay <= 0) {
+      saveDraft()
+    } else {
+      saveTimeout = setTimeout(saveDraft, delay)
+    }
+  }, { deep: true })
 
   const pauseAutosave = () => {
-    autosavePaused = true
     autosave.pause()
+    cancelSave()
   }
 
   const resumeAutosave = () => {
-    autosavePaused = false
     autosave.resume()
   }
 
@@ -133,7 +154,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
 
   const setTimer = (value) => {
     if (import.meta.server || !formPendingSubmissionTimerKey.value) return
-    useStorage(formPendingSubmissionTimerKey.value).value = value
+    storageSnapshot(formPendingSubmissionTimerKey.value).value = value
   }
 
   const removeTimer = () => {
@@ -142,7 +163,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
 
   const getTimer = (defaultValue = null) => {
     if (import.meta.server || !formPendingSubmissionTimerKey.value) return defaultValue
-    return useStorage(formPendingSubmissionTimerKey.value, defaultValue).value
+    return storageSnapshot(formPendingSubmissionTimerKey.value, defaultValue).value
   }
 
   const clear = () => {
@@ -153,6 +174,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   return {
     formPendingSubmissionKey, // Keep for potential external use (e.g., partial submission hash map key)
     enabled,
+    flushAutosave,
     pauseAutosave,
     resumeAutosave,
     get,                  // Method to retrieve stored data
