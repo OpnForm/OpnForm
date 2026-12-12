@@ -149,9 +149,13 @@ it('keeps a saved signature and historical text when editing a note in the submi
     ]);
 
     $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
     $this->putJson($url, [0 => $name, 'single' => 'document.pdf', 'note' => 'Updated'])->assertOk()
         ->assertJsonPath('data.data.0.0.file_name', $name);
     expect($submission->fresh()->data)->toMatchArray([0 => $name, 'single' => [$stored], 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'Updated']);
+    $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
+    expect($event->data)->toMatchArray(['single' => [$stored], 'previous' => ['a.pdf', 'b.pdf']])
+        ->not->toHaveKey('old');
 })->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf'])->with(['files', 'url'])->with([true, false]);
 
 it('keeps an existing URL when enabling file upload on the same field', function () {

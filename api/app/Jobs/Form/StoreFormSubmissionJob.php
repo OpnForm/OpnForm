@@ -303,6 +303,16 @@ class StoreFormSubmissionJob implements ShouldQueue
                     }
                 }
                 $submission->data = $storedAnswers;
+                // Keep authenticated edits consistent with later integration
+                // retries. Never add unrelated historical text to the event.
+                if ($this->allowCompletedUpdate) {
+                    $types = app(\App\Service\Forms\SubmissionUploadFields::class)->resolve($this->form, $storedAnswers);
+                    foreach ($types as $id => $type) {
+                        if (in_array($type, ['files', 'signature'], true)) {
+                            $formData[$id] = $storedAnswers[$id];
+                        }
+                    }
+                }
             }
 
             if (!$this->submissionId) {

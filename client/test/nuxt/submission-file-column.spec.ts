@@ -20,7 +20,7 @@ it('renders answers with a reused multi-select ID without treating choices as at
 })
 
 it('renders signed URL uploads as files and plain URLs as links', async () => {
-  const attachment = { file_name: 'note.txt', file_url: '/note.txt?signature=example' }
+  const attachment = { file_name: 'note.txt', file_url: '/api/forms/42/submissions/file/note.txt?signature=example&expires=1000' }
   const cell = mount(OpenUrl, {
     props: { property: { type: 'url', file_upload: true }, value: [attachment] },
     global: { stubs: { UModal: true } },
@@ -39,5 +39,16 @@ it('keeps legacy upload names visible after a URL field becomes a plain link', (
   expect(cell.text()).toContain('first.pdf')
   expect(cell.text()).toContain('second.pdf')
   expect(cell.find('a').exists()).toBe(false)
+  cell.unmount()
+})
+
+it.each([true, false])('does not preview respondent-provided image URLs in URL fields (upload %s)', (file_upload) => {
+  const attachment = { file_name: 'image.png', file_url: 'https://external.example/forms/42/submissions/file/image.png?signature=example&expires=1000' }
+  const cell = mount(OpenUrl, {
+    props: { property: { type: 'url', file_upload }, value: [attachment] },
+    global: { stubs: { UModal: true } },
+  })
+  expect(cell.findComponent(OpenFile).exists()).toBe(false)
+  expect(cell.find('img, a').exists()).toBe(false)
   cell.unmount()
 })
