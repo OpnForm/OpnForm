@@ -132,8 +132,10 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
         else delete cleanData[field.id]
         return
       }
-      if ((storedSubmission || cleanData.submission_id) && field.type === 'files') {
-        const files = Array.isArray(value) ? value.filter(file => typeof file?.file_url === 'string') : []
+      const isFileField = field.type === 'files' || (field.type === 'url' && field.file_upload)
+      if ((storedSubmission || cleanData.submission_id) && isFileField) {
+        // Hidden inputs never mount. Prepare the same signed URLs for preview and submission.
+        const files = Array.isArray(value) ? value.map(file => file?.file_url).filter(url => typeof url === 'string' && url) : []
         if (files.length) cleanData[field.id] = files
         else delete cleanData[field.id]
         return

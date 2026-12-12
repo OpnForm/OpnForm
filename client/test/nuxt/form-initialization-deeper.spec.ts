@@ -62,3 +62,16 @@ describe('initialization source priority with real form state', () => {
     expect(form.consent).toBe(false)
   })
 })
+
+it.each([
+  { id: '0', type: 'files', hidden: true },
+  { id: 'attachment', type: 'url', file_upload: true, hidden: true },
+])('normalizes hidden $type uploads for public editing before any input mounts', async (field) => {
+  const { formsApi } = await import('~/api')
+  const file = { file_name: 'saved.pdf', file_url: 'https://example.test/saved.pdf?signature=fixture' }
+  const { form, initialization } = fixture({ properties: [field, { id: 'note', type: 'text' }] })
+  vi.mocked(formsApi.submissions.get).mockResolvedValueOnce({ data: { [field.id]: [file], note: 'First' } })
+  await initialization.initialize({ submissionId: 'stored' })
+  form.note = 'Updated'
+  expect(form.data()).toMatchObject({ [field.id]: [file.file_url], note: 'Updated' })
+})
