@@ -164,11 +164,14 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
 
   // Internal function to retrieve data from localStorage
-  const retrieveData = (defaultValue = {}, ownedOnly = false) => {
+  const retrieveData = (defaultValue = {}, { ownedOnly = false, restore = false } = {}) => {
     if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return defaultValue
     try {
       const key = formPendingSubmissionKey.value
-      const storageValue = storageSnapshot(key).value
+      // Hydration may finish after another tab saved its first hash. Restore
+      // answers from the same snapshot that owns the hash and future writes.
+      if (restore) beginSession()
+      const storageValue = restore ? sessionDraft.value : storageSnapshot(key).value
       // With no autosaved answers, dropping a removed hash also releases its
       // snapshot. A fresh sync can claim the slot only if it stays empty.
       if (ownedOnly && !enabled.value && storageValue === null && sessionDraft?.key === key) {
@@ -194,7 +197,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   const mergeStoredMetadata = (value = {}) => {
     return {
       ...value,
-      ...pickPendingSubmissionMetadata(retrieveData({}, true))
+      ...pickPendingSubmissionMetadata(retrieveData({}, { ownedOnly: true }))
     }
   }
 
@@ -320,11 +323,6 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     saveData(null)
   }
 
-  const get = (defaultValue = {}) => {
-    // Retrieve the currently stored data
-    return retrieveData(defaultValue)
-  }
-
   const setSubmissionHash = (hash) => {
     if (!canUsePendingStorage.value) return
     const currentData = retrieveData()
@@ -335,7 +333,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
 
   const getSubmissionHash = ({ ownedOnly = false } = {}) => {
-    return retrieveData({}, ownedOnly)?.submission_hash ?? null
+    return retrieveData({}, { ownedOnly })?.submission_hash ?? null
   }
 
   // A detached request may settle after the manager switched to another URL.
@@ -428,7 +426,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     flushAutosave,
     pauseAutosave,
     resumeAutosave,
-    get,                  // Method to retrieve stored data
+    get: retrieveData,
     remove,               // Method to clear stored data
     setSubmissionHash,    // Method to specifically set the submission hash
     getSubmissionHash,    // Method to specifically get the submission hash

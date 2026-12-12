@@ -913,6 +913,31 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it.each(['first hash', 'new draft', 'changed answers', 'replacement after restore'])('adopts the snapshot actually restored during deferred hydration (%s)', async kind => {
+    createManager({ ...config(), auto_save: true })
+    const pending = manager.pendingSubmission
+    const key = pending.formPendingSubmissionKey.value
+    if (kind !== 'new draft') localStorage.setItem(key, JSON.stringify({ email: 'original@example.test' }))
+    pending.pauseAutosave()
+    await manager.initialize({ skipPendingSubmission: true, deferBackgroundSync: true })
+
+    const email = kind === 'changed answers' ? 'edited@example.test' : 'original@example.test'
+    localStorage.setItem(key, JSON.stringify({ email, submission_hash: 'first' }))
+    expect(manager.restorePendingSubmission()).toBe(true)
+    const replacement = { email: 'other@example.test', submission_hash: 'other' }
+    const replaced = kind === 'replacement after restore'
+    if (replaced) localStorage.setItem(key, JSON.stringify(replacement))
+    manager.startBackgroundSync()
+    expect(manager.form.email).toBe(email)
+    expect(manager.form.data()).not.toHaveProperty('submission_hash')
+    await manager.submit()
+    const body = submit.mock.calls[0][1].body
+    expect(body.email).toBe(email)
+    if (replaced) expect(body).not.toHaveProperty('submission_hash')
+    else expect(body.submission_hash).toBe('first')
+    expect(JSON.parse(localStorage.getItem(key) ?? 'null')).toEqual(replaced ? replacement : null)
+  })
+
   it.each(['active', 'unmounted'])('restores a verifiable paid draft after a 422 while %s', async action => {
     const { createIntent, confirmCardPayment, form } = await payPrefilledTotal()
     if (action === 'active') {

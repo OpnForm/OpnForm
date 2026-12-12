@@ -301,7 +301,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     
     // Get the saved data
     // Neither the draft hash nor the receipt is a serializable answer.
-    const { _stripeReceipt: receipt, ...pendingData } = paidDraft ?? pendingSubmission.get() ?? {}
+    const { _stripeReceipt: receipt, ...pendingData } = paidDraft ?? pendingSubmission.get({}, { restore: true }) ?? {}
     delete pendingData.submission_hash
     
     if (Object.keys(pendingData).length === 0) {
