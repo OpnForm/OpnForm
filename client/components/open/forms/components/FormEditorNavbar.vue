@@ -36,7 +36,7 @@
       v-model:active-tab="settingsModalActiveTab"
       :computed-variable-edit-request="computedVariableEditRequest"
       :saving="updateFormLoading"
-      :save-label="isEdit ? 'Save and close' : 'Done'"
+      :save-label="isEdit ? 'Save' : 'Done'"
       @save="saveSettings"
       @close="settingsModal = false"
     />

@@ -58,11 +58,13 @@ for (const [visibility, label] of [
     page.on('request', request => {
       if (request.method() === 'PUT' && request.url() === `${api}/open/forms/${form.id}`) saves++
     })
-    await settings.getByRole('button', { name: 'Save and close', exact: true }).click()
-    await expect(page).toHaveURL(`/forms/${form.slug}/show/share`)
+    await settings.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByTestId('form-save-status')).toHaveText('All changes saved', { timeout: 15_000 })
+    await expect(settings).not.toBeVisible()
+    await expect(page).toHaveURL(`/forms/${form.slug}/edit`)
     expect(saves).toBe(1)
     await page.reload()
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await expect(page.locator('#form-editor-title')).toHaveText(title)
     const stored = await request.get(`${api}/open/forms/${form.id}`, { headers })
     expect(stored.ok()).toBeTruthy()
     expect(await stored.json()).toMatchObject({ title, visibility })
@@ -98,18 +100,41 @@ test('design status follows edits and reversions; cancelling departure keeps the
   const storedBefore = await request.get(`${api}/open/forms/${form.id}`, { headers })
   expect((await storedBefore.json()).uppercase_labels).toBe(false)
   await page.getByTestId('save-form-button').click()
-  await expect(page).toHaveURL(`/forms/${form.slug}/show/share`)
-  // A saved form must not leave a stale beforeunload warning on its next page.
+  // The editor stays open, and what it shows now counts as saved.
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  await expect(page).toHaveURL(`/forms/${form.slug}/edit`)
+  await expect(uppercase).toBeChecked()
+  // A saved form must not leave a stale beforeunload warning.
   page.on('dialog', async dialog => {
     confirmations++
     await dialog.dismiss()
   })
   await page.reload()
   expect(confirmations).toBe(1)
-  await page.getByRole('link', { name: 'Edit form', exact: true }).click()
   await page.getByRole('tab', { name: 'Design', exact: true }).click()
   await expect(uppercase).toBeChecked()
   await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+})
+
+test('saving keeps the editor open on the field being edited', async ({ page, request }) => {
+  await page.goto(`/forms/${form.slug}/edit`)
+  const status = page.getByTestId('form-save-status')
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  await page.locator('.field-settings-button').first().click()
+  const fieldSettings = page.getByTestId('form-field-settings')
+  const fieldName = fieldSettings.getByLabel('Field Name', { exact: true })
+  await fieldName.fill('First answer')
+  await expect(status).toHaveText('Unsaved changes')
+  await page.getByTestId('save-form-button').click()
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  await expect(page).toHaveURL(`/forms/${form.slug}/edit`)
+  await expect(fieldSettings).toBeVisible()
+  await expect(fieldName).toHaveValue('First answer')
+  const stored = await request.get(`${api}/open/forms/${form.id}`, { headers })
+  expect((await stored.json()).properties[0].name).toBe('First answer')
+  // Later edits count as unsaved again.
+  await fieldName.fill('Second answer')
+  await expect(status).toHaveText('Unsaved changes')
 })
 
 test('settings keep edits after a failed save and allow retry', async ({ page }) => {
@@ -127,7 +152,7 @@ test('settings keep edits after a failed save and allow retry', async ({ page })
     await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Local test failure' }) })
   })
   try {
-    await settings.getByRole('button', { name: 'Save and close', exact: true }).click()
+    await settings.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByTestId('form-save-status')).toHaveText('Saving changes…')
     await expect(settings.getByTestId('save-form-settings-button')).toBeDisabled()
   } finally {
@@ -136,11 +161,13 @@ test('settings keep edits after a failed save and allow retry', async ({ page })
   await expect(page.getByTestId('form-save-status')).toHaveText('Unsaved changes')
   await expect(settings).toBeVisible()
   await expect(settings.getByRole('textbox', { name: 'Form Name', exact: true })).toHaveValue('Retry these settings')
-  await expect(settings.getByRole('button', { name: 'Save and close', exact: true })).toBeEnabled()
+  await expect(settings.getByRole('button', { name: 'Save', exact: true })).toBeEnabled()
   await page.unroute(endpoint)
-  await settings.getByRole('button', { name: 'Save and close', exact: true }).click()
-  await expect(page).toHaveURL(`/forms/${form.slug}/show/share`)
-  await expect(page.getByRole('heading', { name: 'Retry these settings', exact: true })).toBeVisible()
+  await settings.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByTestId('form-save-status')).toHaveText('All changes saved', { timeout: 15_000 })
+  await expect(settings).not.toBeVisible()
+  await expect(page).toHaveURL(`/forms/${form.slug}/edit`)
+  await expect(page.locator('#form-editor-title')).toHaveText('Retry these settings')
 })
 
 test('new form settings apply with Done without creating a form', async ({ page }) => {
@@ -176,7 +203,7 @@ test('settings cannot change or close while a successful save is pending', async
     await route.continue()
   })
   try {
-    await settings.getByRole('button', { name: 'Save and close', exact: true }).click()
+    await settings.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByTestId('form-save-status')).toHaveText('Saving changes…')
     await expect(settings.getByRole('button', { name: 'Close', exact: true })).toBeDisabled()
     // Inert content ignores both pointer focus and subsequent keyboard input.
@@ -189,7 +216,8 @@ test('settings cannot change or close while a successful save is pending', async
   } finally {
     release()
   }
-  await expect(page).toHaveURL(`/forms/${form.slug}/show/share`)
+  await expect(settings).not.toBeVisible()
+  await expect(page).toHaveURL(`/forms/${form.slug}/edit`)
   const stored = await request.get(`${api}/open/forms/${form.id}`, { headers })
   expect(stored.ok()).toBeTruthy()
   expect((await stored.json()).title).toBe('Submitted title')
@@ -207,7 +235,7 @@ test('validation errors from Settings lead to an accessible field editor', async
       message: 'The name is invalid.', errors: { 'properties.0.name': ['The name is invalid.'] },
     }) })
   })
-  await settings.getByRole('button', { name: 'Save and close', exact: true }).click()
+  await settings.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByTestId('form-save-error-modal')).toBeVisible()
   await page.getByTestId('edit-form-field-answer').click()
   await expect(settings).not.toBeVisible()

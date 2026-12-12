@@ -784,8 +784,10 @@ test("editing an existing form title persists after save", async ({ page, reques
   await renameEditorTitle(page, updatedTitle)
 
   await page.getByTestId("save-form-button").click()
-  await expect(page).toHaveURL(new RegExp(`/forms/${form.slug}/show/share$`), { timeout: 30_000 })
-  await expect(page.getByRole("heading", { name: updatedTitle, exact: true })).toBeVisible()
+  await expect(page.getByTestId("form-save-status")).toHaveText("All changes saved", { timeout: 30_000 })
+  await expect(page).toHaveURL(new RegExp(`/forms/${form.slug}/edit$`))
+  await page.reload()
+  await expect(page.locator("#form-editor-title")).toHaveText(updatedTitle)
 })
 
 test("editor undo and redo preserve a renamed form through save", async ({ page, request }) => {
@@ -807,8 +809,10 @@ test("editor undo and redo preserve a renamed form through save", async ({ page,
   await redo.click()
   await expect(page.locator("#form-editor-title")).toHaveText(updatedTitle)
   await page.getByTestId("save-form-button").click()
-  await expect(page).toHaveURL(new RegExp(`/forms/${form.slug}/show/share$`), { timeout: 30_000 })
-  await expect(page.getByRole("heading", { name: updatedTitle, exact: true })).toBeVisible()
+  await expect(page.getByTestId("form-save-status")).toHaveText("All changes saved", { timeout: 30_000 })
+  await expect(page).toHaveURL(new RegExp(`/forms/${form.slug}/edit$`))
+  await page.reload()
+  await expect(page.locator("#form-editor-title")).toHaveText(updatedTitle)
 })
 
 test("calendar selection and clear preserve the submitted day", async ({ page, request }) => {
