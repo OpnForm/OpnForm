@@ -276,6 +276,11 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     }
   }
 
+  const backupPaidDraft = () => {
+    const fingerprint = paidDraftFingerprint(sessionDraft.key, sessionDraft.value, payment.receipt.id)
+    sessionDraft.discardBackup = backupPayment?.(formDataRef.value, payment.receipt, fingerprint)
+  }
+
   const saveDraft = () => {
     cancelSave()
     if (paused || !enabled.value) return
@@ -290,8 +295,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       sessionDraft.discardBackup?.(answers)
       delete sessionDraft.discardBackup
     } else {
-      const fingerprint = paidDraftFingerprint(sessionDraft.key, sessionDraft.value, payment.receipt.id)
-      sessionDraft.discardBackup = backupPayment?.(answers, payment.receipt, fingerprint)
+      backupPaidDraft()
     }
   }
   const flushAutosave = () => {
@@ -343,10 +347,14 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   const setSubmissionHash = (hash) => {
     if (!canUsePendingStorage.value) return
     const currentData = retrieveData()
-    saveData({
+    if (currentData?.submission_hash === hash) return
+    const saved = saveData({
       ...currentData,
       submission_hash: hash
     })
+    // A small metadata update may fit even when the edited answers do not.
+    // Only advance the private snapshot after a verified, owned write.
+    if (saved && sessionDraft?.discardBackup && payment?.receipt) backupPaidDraft()
   }
 
   const getSubmissionHash = ({ ownedOnly = false } = {}) => {

@@ -162,6 +162,8 @@ async function reloadWidget(page: Page, frame: Frame) {
   const navigated = page.waitForEvent('framenavigated', f => f === frame)
   await frame.evaluate(() => location.reload())
   await navigated
+  // A last partial save can also trigger a same-document history update.
+  await frame.waitForFunction(() => !window.manager)
   await frame.waitForLoadState()
   await frame.evaluate(() => { window.autosave = true })
   await frame.addScriptTag({ content: script })
@@ -795,23 +797,30 @@ for (const outcome of ['success', '422']) {
 
 for (const embedded of [false, true]) {
   test(`new response abandons the paid local copy after quota fallback and reload (embedded=${embedded})`, async ({ page }) => {
-    const frame = embedded ? await widget(page, 'quota') : page.mainFrame()
+    const frame = embedded ? await widget(page, 'quota', true) : page.mainFrame()
     if (!embedded) await reloadWidget(page, frame)
-    await frame.evaluate(() => {
+    await frame.evaluate(async partials => {
       const { manager } = window
       manager.form.update({
         payment: 'pi_old', stripe_payment_intent_id: 'pi_old', payment_status: 'succeeded', email: 'old@example.test',
       })
       manager.payment.setReceipt('pi_old', { amount: 1000, currency: 'usd' })
       manager.pendingSubmission.saveDraft()
+      const pending = Promise.withResolvers()
+      window.savePartial = () => pending.promise
+      const sync = partials && manager.partialSubmission.syncImmediately()
+      const limit = JSON.stringify(manager.pendingSubmission.get()).length + 100
       const setItem = Storage.prototype.setItem
       Storage.prototype.setItem = function (key, value) {
-        if (this === localStorage) throw new DOMException('Full', 'QuotaExceededError')
+        if (this === localStorage && value.length > limit) throw new DOMException('Full', 'QuotaExceededError')
         return setItem.call(this, key, value)
       }
-      manager.form.email = 'private@example.test'
+      manager.form.email = 'a'.repeat(200) + '@example.test'
       manager.pendingSubmission.saveDraft()
-    })
+      pending.resolve({ submission_hash: 'small' })
+      await sync
+    }, embedded)
+    if (embedded) expect(await frame.evaluate(() => window.manager.pendingSubmission.get().submission_hash)).toBe('small')
     expect(await frame.evaluate(() => window.manager.pendingSubmission.get().email)).toBe('old@example.test')
     await reloadWidget(page, frame)
     expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')

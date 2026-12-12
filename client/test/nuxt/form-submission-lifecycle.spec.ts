@@ -609,10 +609,10 @@ describe('form submission lifecycle', () => {
     return { ...stripe, form: manager.config.value }
   }
 
-  function refuseDraftWrites(key, sessionFull = false) {
+  function refuseDraftWrites(key, sessionFull = false, capacity = 0) {
     const setItem = Storage.prototype.setItem
     return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
-      if ((this === localStorage && k === key) || (sessionFull && this === sessionStorage)) {
+      if ((this === localStorage && k === key && value.length > capacity) || (sessionFull && this === sessionStorage)) {
         throw new DOMException('Full', 'QuotaExceededError')
       }
       setItem.call(this, k, value)
@@ -791,6 +791,43 @@ describe('form submission lifecycle', () => {
       expect(manager.form.stripe_payment_intent_id).toBeFalsy()
     }
     expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['owned', 'sibling before hash', 'sibling after hash'])('keeps the private backup tied to the last owned draft when a smaller hash write fits (%s)', async action => {
+    const { form } = await payPrefilledTotal()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    manager.form.email = 'old@example.test'
+    manager.pendingSubmission.saveDraft()
+    const pending = Promise.withResolvers()
+    partial.mockReturnValueOnce(pending.promise)
+    const sync = manager.partialSubmission.syncImmediately()
+    expect(partial.mock.calls.at(-1)[1].submission_hash).toBeNull()
+
+    const original = manager.pendingSubmission.get()
+    const sibling = JSON.stringify({ ...original, submission_hash: 'sibling' })
+    const writes = refuseDraftWrites(key, false, JSON.stringify(original).length + 100)
+    manager.form.email = 'a'.repeat(200) + '@example.test'
+    await nextTick()
+    manager.pendingSubmission.saveDraft()
+    expect(manager.pendingSubmission.get()).toEqual(original)
+    if (action === 'sibling before hash') localStorage.setItem(key, sibling)
+    pending.resolve({ submission_hash: 'first' })
+    await sync
+    if (action !== 'sibling before hash') expect(manager.pendingSubmission.get()).toEqual({ ...original, submission_hash: 'first' })
+    if (action === 'sibling after hash') localStorage.setItem(key, sibling)
+    wrapper.unmount()
+    writes.mockRestore()
+
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('available')
+    await manager.restart()
+    if (action === 'owned') expect(manager.pendingSubmission.get()).toEqual({ total: 10 })
+    else expect(localStorage.getItem(key)).toBe(sibling)
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.payment || null).toBe(action === 'owned' ? null : 'pi_current')
   })
 
   async function reloadPaidForm(form) {
