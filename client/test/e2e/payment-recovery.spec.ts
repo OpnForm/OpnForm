@@ -168,6 +168,30 @@ async function reloadWidget(page: Page, frame: Frame) {
   await frame.evaluate(() => window.ready)
 }
 
+test('SDK reload keeps the receipt belonging to each frame and skips ambiguous receipts', async ({ page }) => {
+  const { first, second } = await openBeforePayment(page)
+  await pay(second, 'pi_second', 'second@example.test')
+  await finish(second, '422')
+  for (const [frame, name] of [[first, 'first'], [second, 'second']] as const) {
+    await reloadWidget(page, frame)
+    await frame.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+    await frame.evaluate(() => window.manager.resumePayment())
+    expect(await frame.evaluate(() => window.manager.form.payment)).toBe('pi_' + name)
+    expect(await frame.evaluate(() => window.manager.form.email)).toBe(name + '@example.test')
+  }
+
+  const unrelated = await widget(page, 'unrelated')
+  await unrelated.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+  expect(await unrelated.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  expect(await unrelated.evaluate(() => window.sdkForm.reset())).toBe(true)
+  expect(await second.evaluate(() => window.sdkForm.reset())).toBe(true)
+  await submit(first, 'corrected@example.test')
+  await expectPost(first, 'pi_first', 'corrected@example.test')
+  await finish(first, 'success')
+  await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+})
+
 for (const denial of ['session storage', 'missing lock', 'rejected lock']) {
   test(`SDK keeps the history receipt through a second rejection and a reload (${denial})`, async ({ page }) => {
     await page.addInitScript(denial => {

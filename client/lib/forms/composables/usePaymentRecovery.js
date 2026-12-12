@@ -63,6 +63,18 @@ function readHistoryRecord(key) {
 
 // A new iframe may need to recover a payment from a previous document.
 // Each intent has its own entry so concurrent writers never replace a sibling.
+// History belongs to this frame, even when sessionStorage belongs to the tab.
+// Only remember a fingerprint, never another copy of a shared payment.
+function frameReceipt(scope, key) {
+  const marker = 'opnform-payment-owner:' + hash(scope)
+  try {
+    if (!key) return window.history.state?.[marker]
+    writeHistoryRecord(marker, hash(key))
+  } catch {
+    // When history is denied only an unambiguous receipt can be offered.
+  }
+}
+
 function receiptKeys(scope, previousKey) {
   // When the same manager reinitializes, prefer its own unresolved payment.
   const keys = new Set([previousKey, ...memoryOnly.keys()])
@@ -125,12 +137,27 @@ export function usePaymentRecovery(config, draftKey) {
     const current = context()
     if (!current) return
     const keys = receiptKeys(current.key, previousKey)
+    const owner = current.embedded ? frameReceipt(current.key) : null
+    let selected
     for (const key of keys) {
-      const record = readRecord(current, key, { waitForPost: true })
-      if (!record) continue
-      sessionKey = key
-      return record
+      if (owner != null && hash(key) !== owner) continue
+      const candidate = readRecord(current, key)
+      if (!candidate) continue
+      if (key === previousKey || candidate.local || !current.embedded) {
+        selected = key
+        break
+      }
+      // A replacement frame without its own history may take over one
+      // interrupted payment, but must never choose between siblings.
+      if (selected) return
+      selected = key
     }
+    if (!selected) return
+    const record = readRecord(current, selected, { waitForPost: true })
+    if (!record) return
+    sessionKey = selected
+    if (current.embedded) frameReceipt(current.key, selected)
+    return record
   }
 
   function read(options) {
@@ -280,6 +307,7 @@ export function usePaymentRecovery(config, draftKey) {
       throw new Error('This payment is no longer available for retry.')
     }
     sessionKey = key
+    if (current.embedded) frameReceipt(current.key, key)
     const localKey = draftKey.value
     const payment = paymentFields(id, intent, answers.payment_status)
     // Never persist the client secret, retired hash or submission response.
