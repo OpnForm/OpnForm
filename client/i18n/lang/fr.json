@@ -84,7 +84,9 @@
             "label": "Éditeur de texte enrichi",
             "textColor": "Couleur du texte",
             "colorValue": "Couleur {color}",
-            "defaultColor": "Couleur par défaut"
+            "defaultColor": "Couleur par défaut",
+            "highlightColor": "Couleur de surlignage",
+            "noHighlight": "Aucun surlignage"
         },
         "payment": {
             "amount_to_pay": "Montant à payer",
