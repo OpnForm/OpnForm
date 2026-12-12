@@ -52,7 +52,47 @@ class GoogleOAuthClient
 
     public function refreshToken(): static
     {
-        if ($this->provider?->provider !== OAuthProviderService::Google || blank($this->provider->refresh_token)) {
+        if ($this->provider?->provider !== OAuthProviderService::Google) {
+            throw new GoogleAuthenticationException(true);
+        }
+
+        try {
+            $attributes = $this->requestNewCredentials();
+        } catch (GoogleAuthenticationException $error) {
+            // A reconnect may invalidate the old grant while the request is in flight.
+            $current = $this->provider->fresh();
+            if (!$current || $current->access_token === $this->provider->access_token
+                || $current->user_id !== $this->provider->user_id
+                || $current->provider !== $this->provider->provider
+                || $current->provider_user_id !== $this->provider->provider_user_id) {
+                throw $error;
+            }
+            $this->provider = $current;
+            if (!$this->hasUsableToken()) {
+                throw $error;
+            }
+            $this->refreshed = true;
+
+            return $this;
+        }
+
+        // A reconnect or another worker may have replaced the credentials during the request.
+        OAuthProvider::whereKey($this->provider->id)
+            ->where('refresh_token', $this->provider->refresh_token)
+            ->where('access_token', $this->provider->access_token)
+            ->update($attributes);
+        $this->provider->refresh();
+        if (!$this->hasUsableToken()) {
+            throw new GoogleAuthenticationException(false);
+        }
+        $this->refreshed = true;
+
+        return $this;
+    }
+
+    private function requestNewCredentials(): array
+    {
+        if (blank($this->provider->refresh_token)) {
             throw new GoogleAuthenticationException(true);
         }
 
@@ -67,7 +107,11 @@ class GoogleOAuthClient
         } catch (RequestException $e) {
             $response = $e->getResponse();
             $error = json_decode((string) $response?->getBody(), true)['error'] ?? null;
-            throw new GoogleAuthenticationException($response?->getStatusCode() === 401 || $error === 'invalid_grant');
+
+            throw new GoogleAuthenticationException(
+                $error === 'invalid_grant'
+                || ($response?->getStatusCode() === 401 && ($error === null || $error === 'unauthorized'))
+            );
         } catch (\Exception | \TypeError) {
             throw new GoogleAuthenticationException(false);
         }
@@ -92,18 +136,7 @@ class GoogleOAuthClient
             $attributes['refresh_token'] = $token['refresh_token'];
         }
 
-        // A reconnect or another worker may have replaced the credentials during the request.
-        OAuthProvider::whereKey($this->provider->id)
-            ->where('refresh_token', $this->provider->refresh_token)
-            ->where('access_token', $this->provider->access_token)
-            ->update($attributes);
-        $this->provider->refresh();
-        if (!$this->hasUsableToken()) {
-            throw new GoogleAuthenticationException(false);
-        }
-        $this->refreshed = true;
-
-        return $this;
+        return $attributes;
     }
 
     public function wasRefreshed(): bool

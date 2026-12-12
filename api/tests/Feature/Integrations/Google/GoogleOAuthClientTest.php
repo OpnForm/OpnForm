@@ -125,6 +125,8 @@ it('does not persist or return an unusable renewal', function ($status, $payload
         ->and($this->requests)->toHaveCount(1);
 })->with([
     'revoked' => [400, ['error' => 'invalid_grant', 'error_description' => 'sensitive'], true],
+    'invalid client' => [401, ['error' => 'invalid_client'], false],
+    'unauthorized client' => [401, ['error' => 'unauthorized_client'], false],
     'unauthorized' => [401, ['error' => 'unauthorized'], true],
     'transient' => [503, ['error' => 'temporarily_unavailable'], false],
     'missing token' => [200, ['expires_in' => 3600], false],
@@ -145,14 +147,20 @@ it('does not overwrite a concurrent Google reconnect', function () {
     expect($provider->refresh()->access_token)->toBe('other')->and($provider->refresh_token)->toBe('new');
 });
 
-it('creates exactly one workbook after renewing a legacy link and uses the new token throughout setup', function () {
+it('creates exactly one workbook after renewing a legacy link and uses the new token throughout setup', function (bool $reconnect) {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => null]);
     $integration = FormIntegration::factory()->for($form)->for($provider, 'provider')->createQuietly([
         'integration_id' => 'google_sheets',
     ]);
     $this->responses->append(
-        new Response(200, [], '{"access_token":"renewed","expires_in":600}'),
+        $reconnect ? function () use ($provider) {
+            $provider->fresh()->update([
+                'access_token' => 'renewed', 'refresh_token' => 'reconnected', 'token_expires_at' => now()->addHour(),
+            ]);
+
+            return new Response(400, [], '{"error":"invalid_grant"}');
+        } : new Response(200, [], '{"access_token":"renewed","expires_in":600}'),
         new Response(200, [], '{"spreadsheetId":"saved","spreadsheetUrl":"fixture"}'),
         new Response(200, [], '{}'),
         new Response(200, [], '{}'),
@@ -170,7 +178,7 @@ it('creates exactly one workbook after renewing a legacy link and uses the new t
     foreach ($writes as $request) {
         expect($request->getHeaderLine('Authorization'))->toBe('Bearer renewed');
     }
-});
+})->with(['normal renewal' => false, 'concurrent reconnect before refusal' => true]);
 
 it('records a setup reconnect without replaying workbook creation', function ($operation, $expectedRequests) {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
