@@ -680,7 +680,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (scope?.active === false) return
     onRestart?.(options.submissionId)
     if (mode.value === FormMode.LIVE) recovery.discard(recovery.read())
-    payment.resetPayment()
+    payment.resetPayment({ detach: true })
     partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
     state.currentPage = 0

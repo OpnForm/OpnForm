@@ -302,10 +302,15 @@ onBeforeUnmount(() => {
   stripeElements.value?.resetStripeState()
 })
 
-// A same-page SDK reset clears the resolved account without changing the provider.
-watch([() => props.oauthProviderId, () => stripeState.value.stripeAccountId], ([provider, account], [oldProvider, oldAccount]) => {
+// The classic form can keep this input mounted across respondents.
+watch([stripeElements, () => props.oauthProviderId, () => stripeState.value.stripeAccountId], ([instance, provider, account], [previous, oldProvider, oldAccount]) => {
+  if (instance !== previous) {
+    cardHolderName.value = props.prefillName ?? ''
+    cardHolderEmail.value = props.prefillEmail ?? ''
+    isCardFocused.value = false
+  }
   const reset = oldAccount && !account && !stripeState.value.isLoadingAccount
-  if (!provider || !formSlug.value || (provider === oldProvider && !reset)) return
+  if (!provider || !formSlug.value || (instance === previous && provider === oldProvider && !reset)) return
   prepareStripeState.value?.(formSlug.value, provider, props.isAdminPreview)
 })
 

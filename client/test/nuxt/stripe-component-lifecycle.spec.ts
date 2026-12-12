@@ -209,6 +209,22 @@ describe('PaymentInput with real payment state and a simulated Stripe SDK contra
     expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it('clears manual billing details even when the SDK resets before payment', async () => {
+    const form = { ...paymentForm, properties: [{ ...paymentBlock, prefill_name: '', prefill_email: '' }] }
+    const { manager, wrapper } = await renderPaymentForm(form)
+    await wrapper.get('input[name="cardholder_name"]').setValue('Previous payer')
+    await wrapper.get('input[name="billing_email"]').setValue('previous@example.test')
+    await manager.restart()
+    await flushPromises()
+    expect(wrapper.get('input[name="cardholder_name"]').element.value).toBe('')
+    expect(wrapper.get('input[name="billing_email"]').element.value).toBe('')
+    expect(manager.payment.getPaymentData(form.properties[0]).stripeElements.state).toMatchObject({
+      cardHolderName: '', cardHolderEmail: '',
+    })
+    expect(sdk.cards[0].destroyed).toBe(true)
+    expect(sdk.cards).toHaveLength(2)
+  })
+
   it('prepares a fresh card on the same classic page after a 422 and SDK reset', async () => {
     const block = { id: 'payment', type: 'payment', stripe_account_id: '123', required: true }
     const slug = 'payment-contract'
@@ -226,12 +242,15 @@ describe('PaymentInput with real payment state and a simulated Stripe SDK contra
     mounted.push(wrapper)
     await manager.initialize()
     await flushPromises()
+    await wrapper.get('input[name="cardholder_name"]').setValue('Previous payer')
+    await wrapper.get('input[name="billing_email"]').setValue('previous@example.test')
     const rejected = { response: { status: 422 } }
     vi.mocked(apiService.mutate).mockRejectedValueOnce(rejected).mockResolvedValueOnce({ success: true })
     await expect(manager.submit()).rejects.toBe(rejected)
     await flushPromises()
     expect(wrapper.text()).toContain('forms.payment.success')
 
+    expect(sdk.confirmCardPayment.mock.calls[0][1].receipt_email).toBe('previous@example.test')
     const sdkForm = new OpnFormLocalSDK()._registerForm(slug, { formManager: manager })
     expect(sdkForm.reset()).toBe(true)
     await flushPromises()
@@ -239,9 +258,15 @@ describe('PaymentInput with real payment state and a simulated Stripe SDK contra
     expect(sdk.cards[0].destroyed).toBe(true)
     expect(sdk.cards).toHaveLength(2)
     expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
+    expect(wrapper.get('input[name="cardholder_name"]').element.value).toBe('Ada')
+    expect(wrapper.get('input[name="billing_email"]').element.value).toBe('ada@example.test')
     sdk.confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: 'pi_new', status: 'succeeded' } })
     await manager.submit()
     expect(sdk.confirmCardPayment).toHaveBeenCalledTimes(2)
+    expect(sdk.confirmCardPayment.mock.calls[1][1]).toMatchObject({
+      payment_method: { billing_details: { name: 'Ada', email: 'ada@example.test' } },
+      receipt_email: 'ada@example.test',
+    })
     expect(manager.form.payment).toBe('pi_new')
   })
 
