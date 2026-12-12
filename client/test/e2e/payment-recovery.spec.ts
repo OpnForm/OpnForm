@@ -355,6 +355,27 @@ test('SDK reset before a 422 releases the waiting document without confirming or
   }))).toEqual({ submitted: false, recovery: null, confirmed: false, payment: false })
 })
 
+test('a different confirmed payment can be sent after a sibling completed the previous retry', async ({ page }) => {
+  const { first, second } = await startPayment(page, 'independent-draft')
+  await finish(first, '422')
+  await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+  await second.evaluate(() => window.manager.resumePayment())
+  await submit(second, 'second@example.test')
+  await expectPost(second, 'pi_test', 'second@example.test')
+  await finish(second, 'success')
+
+  await submit(first, 'updated@example.test')
+  expect(await first.evaluate(() => window.finished)).toBe('Payment already submitted')
+  expect(await first.evaluate(() => window.manager.form.email)).toBe('updated@example.test')
+  expect(await first.evaluate(() => window.manager.payment.receipt)).toBeNull()
+  await pay(first, 'pi_new', 'updated@example.test')
+  expect(await first.evaluate(() => window.posted.submission_hash)).toBe('independent-draft')
+  await finish(first, '422')
+  await submit(first, 'corrected@example.test')
+  await expectPost(first, 'pi_new', 'corrected@example.test')
+  await finish(first, 'success')
+})
+
 for (const concurrent of [false, true]) {
   test(`SDK retries post only once across documents after a 422 (concurrent=${concurrent})`, async ({ page }) => {
     const { first, second } = await startPayment(page, 'original-hash')
