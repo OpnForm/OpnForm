@@ -507,3 +507,53 @@ it('keeps draft files available to a second tab even if the first drops them', f
     expect($other->data[$email])->toBe('second@example.com')
         ->and($other->data[$file][0])->not->toBe($name);
 })->with([false, true])->with([false, true])->with([false, true]);
+
+it('retains a file found only in an earlier version of an unregistered draft for a queued tab', function () {
+    $user = $this->actingAsBusinessUser();
+    $file = '550e8400-e29b-41d4-a716-446655440002';
+    $email = '550e8400-e29b-41d4-a716-446655440003';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'database_fields_update' => [$email],
+        'properties' => [
+            ['id' => $email, 'name' => 'Email', 'type' => 'email'],
+            ['id' => $file, 'name' => 'Attachment', 'type' => 'files'],
+        ],
+    ]);
+    $name = 'report_550e8400-e29b-41d4-a716-446655440001.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $name);
+    Storage::put($path, 'old PDF');
+    $matched = $form->submissions()->create(['data' => [$email => 'match@example.com'], 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
+    $draft = $form->submissions()->create([
+        'data' => [$email => 'temporary@example.com', $file => [$name]], 'status' => 'partial', 'public_id' => (string) Str::uuid(),
+    ]);
+    $job = new StoreFormSubmissionJob($form, ['submission_id' => $draft->id, $email => 'second@example.com', $file => [$name]]);
+    $job->markDraftCompletion();
+    $draft->update(['data' => [$email => 'temporary@example.com', $file => []]]);
+    $draft->storedFiles()->delete();
+    expect($draft->versions()->count())->toBeGreaterThan(0);
+
+    $this->actingAsGuest();
+    $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    expect(Storage::get($path))->toBe('old PDF');
+    $job->handle();
+    $copy = $form->submissions()->whereKeyNot($matched->id)->sole()->data[$file][0];
+    expect($copy)->not->toBe($name)
+        ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $copy)))->toBe('old PDF');
+});
+
+it('preserves the extension of a signed legacy file when isolating a new answer', function () {
+    $name = 'legacy.pdf';
+    $path = FileUploadPathService::getFileUploadPath($this->form->id, $name);
+    Storage::put($path, 'original');
+    $this->form->submissions()->create(['data' => ['attachment' => [$name]]]);
+    $url = URL::publicSignedRoute('open.forms.submissions.file', [$this->form->id, FilenameUrlEncoder::encode($name)]);
+    $job = new StoreFormSubmissionJob($this->form, ['attachment' => [$url]]);
+    $job->handle();
+    $copy = $this->form->submissions()->findOrFail($job->getSubmissionId())->data['attachment'][0];
+    expect($copy)->toStartWith('legacy_')->toEndWith('.pdf')
+        ->and(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $copy)))->toBe('original');
+});

@@ -706,6 +706,11 @@ class StoreFormSubmissionJob implements ShouldQueue
 
         // Deleting either answer must not remove the other answer's upload.
         $parser = StorageFileNameParser::parse($file);
+        // Older signed files predate the UUID suffix used by the parser.
+        if (!$parser->uuid && pathinfo($file, PATHINFO_EXTENSION) !== '') {
+            $parser->fileName = pathinfo($file, PATHINFO_FILENAME);
+            $parser->extension = pathinfo($file, PATHINFO_EXTENSION);
+        }
         // Sanitizing an international upload name can leave only "_<uuid>.ext".
         if ($parser->extension && !$parser->fileName) {
             $parser->fileName = 'file';

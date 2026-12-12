@@ -43,7 +43,7 @@ class StageFormSubmissionFileDeletions
         }
     }
 
-    private function filePaths(FormSubmission $submission): array
+    public function filePaths(FormSubmission $submission): array
     {
         return collect($submission->storedFiles()->pluck('path'))
             ->concat(
