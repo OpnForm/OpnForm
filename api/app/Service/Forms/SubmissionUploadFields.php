@@ -86,7 +86,7 @@ final class SubmissionUploadFields
     }
 
     /** Return the field types and the original references eligible for signing and tracking. */
-    public function resolveWithUploads(Form $form, array $data, bool $partial = false, ?FormSubmission $submission = null): array
+    public function resolveWithUploads(Form $form, array $data, bool $partial = false, FormSubmission|int|null $submission = null): array
     {
         $types = [];
         $uploads = [];
@@ -136,6 +136,14 @@ final class SubmissionUploadFields
                     // field definition. Only recover mixed lists from this row's registry.
                     if (!$submission || $type !== 'signature' || !is_array($value) || !array_is_list($items)) {
                         continue;
+                    }
+                    // Integration events carry the row ID, but only their
+                    // original answers may be rendered, including on retry.
+                    if (is_int($submission)) {
+                        $submission = $form->submissions()->select('id')->find($submission);
+                        if (!$submission) {
+                            continue;
+                        }
                     }
                     $owned ??= $submission->storedFiles()->pluck('path')->flip();
                     $items = array_values(array_filter($items, function ($item) use ($form, $owned) {

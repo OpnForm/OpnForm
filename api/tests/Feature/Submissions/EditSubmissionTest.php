@@ -581,4 +581,28 @@ it('recovers registered attachments after a direct change to signature without c
     expect($row->fresh()->data)->toMatchArray(['doc' => $stored, 'note' => 'Edited']);
     $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
     expect($event->data['doc'])->toBe([last($stored)]);
+
+    $integration = $this->createFormIntegration('email', $form->id, [
+        'send_to' => $user->email, 'sender_name' => 'OpnForm', 'subject' => 'Test',
+        'email_content' => 'New submission', 'include_submission_data' => true,
+    ]);
+    foreach ([$row, $other] as $source) {
+        // Replay only the authorized event fields. The note must stay omitted.
+        $data = ['submission_id' => $source->id, 'doc' => $stored];
+        $webhook = \App\Integrations\Handlers\AbstractIntegrationHandler::formatWebhookData($form, $data);
+        $value = $webhook['data']['doc']['value'];
+        $mail = new \App\Notifications\Forms\FormEmailNotification(new \App\Events\Forms\FormSubmitted($form, $data), $integration);
+        $html = html_entity_decode($mail->toMail(new \Illuminate\Notifications\AnonymousNotifiable())->render());
+        expect($webhook['data'])->not->toHaveKey('note');
+        expect($html)->not->toContain('Edited');
+        if ($source === $row) {
+            $attachment = collect($value)->sole();
+            expect($attachment)->toBeArray();
+            $this->get($attachment['file_url'])->assertOk();
+            expect($html)->toContain('/submissions/file/' . FilenameUrlEncoder::encode($file));
+        } else {
+            expect($value)->toBe($stored);
+            expect($html)->not->toContain('/submissions/file/');
+        }
+    }
 })->with([false, true])->with([null, 'number', 'multi_select']);

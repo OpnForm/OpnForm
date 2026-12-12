@@ -365,11 +365,12 @@ class FormSubmissionFormatter
     {
         // Only decode eligible references. A previous matrix or choice can
         // contain encoded text matching a different submission's file.
+        $eventId = $this->formData['submission_id'] ?? null;
         $this->uploadReferences ??= app(SubmissionUploadFields::class)->resolveWithUploads(
             $this->form,
             $this->formData,
             $this->submission?->status === FormSubmission::STATUS_PARTIAL,
-            $this->submission
+            $this->submission ?? (is_int($eventId) ? $eventId : null)
         )[1];
 
         return collect($this->uploadReferences[$fieldId] ?? [])

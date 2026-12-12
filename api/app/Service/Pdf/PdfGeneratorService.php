@@ -248,7 +248,7 @@ class PdfGeneratorService
      */
     private function getFormattedSubmissionData(Form $form, FormSubmission $submission): array
     {
-        $formatter = new FormSubmissionFormatter($form, $submission->data);
+        $formatter = new FormSubmissionFormatter($form, $submission->data, $submission);
         $formatted = $formatter->outputStringsOnly()->showHiddenFields()->getFieldsWithValue();
         $rawData = $submission->data ?? [];
 
