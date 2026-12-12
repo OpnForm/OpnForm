@@ -117,6 +117,9 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     const { key } = draft
     const saved = writeDraft(key, withReceipt(answers, payment?.receipt), draft)
     if (!saved) return
+    // A submit awaiting its first hash still needs to clear this exact snapshot
+    // before dispatch, including any edits autosaved while it was waiting.
+    if (sessionDraft === draft) sessionDraft = saved
     const promise = send().then(response => {
       // Once claimed by startSync, the live watcher owns the response.
       if (saved.pendingSave && response?.submission_hash && !response.already_completed) {

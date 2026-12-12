@@ -789,6 +789,68 @@ describe('form submission lifecycle', () => {
     expect(manager.state.paymentRecovery).toBeNull()
   })
 
+  it.each(['interrupted', 'pending'])('recovers only the same SDK payment context after create rotates the token (%s)', async outcome => {
+    const original = location.href
+    const widget = (token, parent = 'shop', order = 'one') =>
+      `/forms/first?order=${order}&_sdkToken=${token}&_sdkParentOrigin=https%3A%2F%2F${parent}.example.test#checkout`
+    try {
+      history.replaceState(history.state, '', widget('original-token'))
+      const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
+      const form = manager.config.value
+      const draftKey = manager.pendingSubmission.formPendingSubmissionKey.value
+      manager.form.email = 'private@example.test'
+      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: 'pi_current', status: 'processing' } })
+      const request = Promise.withResolvers()
+      submit.mockReturnValueOnce(request.promise)
+      const finished = manager.submit()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(submit).toHaveBeenCalledOnce()
+      wrapper.unmount()
+      if (outcome === 'interrupted') {
+        request.reject(new Error('interrupted'))
+        await expect(finished).rejects.toThrow('interrupted')
+      }
+
+      for (const url of [widget('new', 'other'), widget('new', 'shop', 'two'), widget('new').replace('#checkout', '#other')]) {
+        history.replaceState(history.state, '', url)
+        createManager(form)
+        await manager.initialize()
+        expect(manager.state.paymentRecovery).toBeNull()
+        expect(manager.form.email).toBeFalsy()
+        wrapper.unmount()
+      }
+
+      history.replaceState(history.state, '', widget('new-token'))
+      const onRecoveredSubmission = vi.fn()
+      createManager(form, FormMode.LIVE, { onRecoveredSubmission })
+      await manager.initialize()
+      expect(manager.pendingSubmission.formPendingSubmissionKey.value).not.toBe(draftKey)
+      expect(location.search).toContain('_sdkToken=new-token')
+      expect(manager.form.email).toBeFalsy()
+      if (outcome === 'pending') {
+        expect(manager.state.paymentRecovery).toBe('waiting')
+        await expect(manager.submit()).rejects.toBe('Processing')
+        request.resolve({ ...success, pdf_download_url: '/signed' })
+        await finished
+        await nextTick()
+        expect(manager.state.isSubmitted).toBe(true)
+        expect(onRecoveredSubmission).toHaveBeenCalledWith(undefined, undefined)
+        expect(submit).toHaveBeenCalledOnce()
+      } else {
+        expect(manager.state.paymentRecovery).toBe('available')
+        manager.resumePayment()
+        expect(manager.form.email).toBe('private@example.test')
+        await manager.submit()
+        expect(submit.mock.calls[1][1].body).toMatchObject({ payment: 'pi_current', payment_status: 'processing' })
+      }
+      expect(createIntent).toHaveBeenCalledOnce()
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+      expect(sessionStorage.length).toBe(0)
+    } finally {
+      history.replaceState(history.state, '', original)
+    }
+  })
+
   function fillSessionStorage() {
     const setItem = Storage.prototype.setItem
     return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
@@ -1444,6 +1506,86 @@ describe('form submission lifecycle', () => {
     } else {
       expect(manager.pendingSubmission.get()).toEqual(newer)
     }
+  })
+
+  it.each(['before', 'after'])('keeps the first save across interrupted submit when remounted %s the response', async timing => {
+    const form = { ...config(), auto_save: true }
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise).mockResolvedValue({ submission_hash: 'original' })
+    createManager(form)
+    await manager.initialize({ defaultData: { text: 'first' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    manager.form.text = 'latest'
+    await nextTick()
+    const finished = manager.submit()
+    wrapper.unmount()
+    const remount = async () => {
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form.text).toBe('latest')
+    }
+    if (timing === 'before') {
+      await remount()
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(partial).toHaveBeenCalledOnce()
+    }
+    request.resolve({ submission_hash: 'original' })
+    await expect(finished).rejects.toThrow('no longer active')
+    expect(submit).not.toHaveBeenCalled()
+    if (timing === 'after') await remount()
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'latest', submission_hash: 'original' })
+    expect(partial.mock.calls.slice(1).every(([, body]) => body.submission_hash === 'original')).toBe(true)
+    expect(manager.pendingSubmission.get()).toEqual({})
+  })
+
+  it.each(['restart', 'sibling'])('does not attach a late first hash to a replacement draft after %s', async action => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'first' } })
+    manager.partialSubmission.syncImmediately()
+    const finished = manager.submit()
+    const replacement = { text: action === 'restart' ? 'first' : 'different' }
+    if (action === 'restart') {
+      await manager.restart()
+      manager.form.text = replacement.text
+      await vi.advanceTimersByTimeAsync(1100)
+    } else {
+      wrapper.unmount()
+      localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(replacement))
+    }
+    request.resolve({ submission_hash: 'obsolete' })
+    await expect(finished).rejects.toThrow('no longer active')
+    expect(manager.pendingSubmission.get()).toEqual(replacement)
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('retires the first autosaved hash before a paid POST and never restores it on remount', async () => {
+    const { form, confirmCardPayment } = await payPrefilledTotal()
+    const saving = Promise.withResolvers()
+    const posting = Promise.withResolvers()
+    partial.mockReturnValueOnce(saving.promise)
+    submit.mockReturnValueOnce(posting.promise)
+    manager.partialSubmission.syncImmediately()
+    const finished = manager.submit()
+    expect(submit).not.toHaveBeenCalled()
+    saving.resolve({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(submit.mock.calls[0][1].body).toMatchObject({ payment: 'pi_current', submission_hash: 'original' })
+    expect(manager.pendingSubmission.get()).toEqual({})
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('waiting')
+    posting.resolve(success)
+    await finished
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.state.isSubmitted).toBe(true)
+    expect(manager.pendingSubmission.get()).toEqual({})
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+    expect(partial).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
   it.each(['before', 'after'])('adopts the first pending hash when remounted %s the response', async timing => {

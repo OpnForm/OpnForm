@@ -385,7 +385,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       let pendingSave
       if (partialSyncEnabled()) {
         submissionHash = partialSubmissionService.getSubmissionHash()
-        pendingSave = partialSubmissionService.stopSync({ skipFinalSync: true })
+        pendingSave = partialSubmissionService.stopSync({ forSubmit: true })
       }
 
       // 1. Stop Timer & Get Time

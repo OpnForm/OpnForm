@@ -1,3 +1,5 @@
+import { hash } from '~/lib/utils.js'
+
 // A full reload loses the original POST's outcome. Keep its payment separate
 // from shared drafts so neither another tab nor a fresh answer inherits it.
 const posting = new Map()
@@ -40,11 +42,21 @@ function readHistoryRecord(key) {
 }
 
 export function usePaymentRecovery(config, draftKey) {
+  function recoveryScope() {
+    // create() rotates the bridge token. Keep the parent origin, prefills and
+    // fragment in the receipt scope without changing the URL or shared drafts.
+    const url = new URL(window.location.href)
+    const parent = url.searchParams.get('_sdkParentOrigin')
+    if (!url.searchParams.get('_sdkToken') || !parent || parent === 'null') return draftKey.value
+    url.searchParams.delete('_sdkToken')
+    return [config.value.form_pending_submission_key, hash(url.href)]
+  }
+
   function context() {
     if (import.meta.server) return
     const block = config.value?.properties?.find(field => field?.type === 'payment')
     if (!block) return
-    const key = JSON.stringify(['opnform-payment', draftKey.value, config.value.slug, block.id,
+    const key = JSON.stringify(['opnform-payment', recoveryScope(), config.value.slug, block.id,
       block.stripe_account_id, block.amount, block.currency])
     return { key, id: block.id }
   }
@@ -60,9 +72,13 @@ export function usePaymentRecovery(config, draftKey) {
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
       const request = posting.get(key)
+      let pending = request?.value === value ? request.pending : null
+      // A replacement SDK instance may wait for the outcome, but private links
+      // belong only to the original instance.
+      if (pending && request.localKey !== draftKey.value) pending = pending.then(({ saved }) => ({ saved }))
       // Autosave may have been turned off since the interrupted submission.
       const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
-      return { key, value, data: answers, receipt, pending: request?.value === value ? request.pending : null }
+      return { key, value, data: answers, receipt, pending }
     } catch {
       // Storage may be disabled in an embedded form.
     }
@@ -129,7 +145,7 @@ export function usePaymentRecovery(config, draftKey) {
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
-    const request = { value, pending }
+    const request = { value, pending, localKey }
     posting.set(key, request)
     return (saved, rejected, result) => {
       if (saved && inHistory) completedHistoryIntents.add(intent)

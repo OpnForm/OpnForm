@@ -194,7 +194,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   /**
    * Stops the partial submission sync.
    * @param {Object} options - Options for stopping
-   * @param {boolean} options.skipFinalSync - If true, skip the final sync (use when about to do a complete submission)
+   * @param {boolean} options.skipFinalSync - Skip the final sync when discarding a session.
+   * @param {boolean} options.forSubmit - Wait for the current save without sending a trailing edit.
    */
   const stopSync = (options = {}) => {
     if (import.meta.server) return
@@ -204,13 +205,14 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     }
 
     const pending = inFlight
-    const hash = options.skipFinalSync ? null : getSubmissionHash()
+    const skipFinalSync = options.skipFinalSync || options.forSubmit
+    const hash = skipFinalSync ? null : getSubmissionHash()
     const stoppedSession = session
     const previousMatch = session.completedAnswers || session.matchedAnswers
-    const latest = !options.skipFinalSync && (pending || hash || previousMatch) ? snapshot() : null
+    const latest = !skipFinalSync && (pending || hash || previousMatch) ? snapshot() : null
 
     // Invalidate before any continuation runs, even if a new watcher starts
-    // immediately. The submitter can still await the hash without persisting it.
+    // immediately. Only the draft owner may adopt the pending request.
     inFlight = null
     session.hash = null
     dataWatcher()
@@ -225,6 +227,14 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     window.removeEventListener('blur', handleBlur)
     window.removeEventListener('beforeunload', handleBeforeUnload)
+    // Until the final POST is dispatched, a remount can still own this draft.
+    // Reuse the first request even if storage is unavailable or changed hands.
+    if (options.forSubmit && pending && !pending.hash && toValue(formConfig).auto_save &&
+      pending.snapshot.draft === pendingSubmissionService.currentDraft && !hasCompletedAnswers()) {
+      return pendingSubmissionService.saveDetachedDraft(
+        pending.snapshot, formDataRef.value, () => pending.promise
+      ) ?? pending.promise
+    }
     if (!latest) return pending?.promise
 
     const flush = () => {
