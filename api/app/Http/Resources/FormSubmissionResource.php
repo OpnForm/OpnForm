@@ -28,6 +28,8 @@ class FormSubmissionResource extends JsonResource
 
         if (!$this->publiclyAccessed) {
             $this->addExtraData();
+        } else {
+            $this->data = array_diff_key($this->data ?? [], array_flip($this->form->internalFieldIds()));
         }
 
         $privateData = [

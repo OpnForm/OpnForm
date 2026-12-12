@@ -319,7 +319,7 @@ const boundProps = computed(() => {
     key: field.id,
     name: field.id,
     form: dataForm.value,
-    label: (field.hide_field_name) ? null : field.name + (unified.hiddenIndicator ? ' (Hidden Field)' : ''),
+    label: (field.hide_field_name) ? null : field.name + (unified.hiddenIndicator ? (field.internal ? ' (Internal)' : ' (Hidden Field)') : ''),
     accessibleLabel: field.hide_field_name ? field.name : undefined,
     color: form.value.color,
     placeholder: processedPlaceholder.value,

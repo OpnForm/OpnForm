@@ -64,7 +64,29 @@
                 </EditableTag>
               </div>
 
-              <UTooltip arrow :text="element.hidden ? 'Show Block' : 'Hide Block'">
+              <!-- An internal block is hidden from respondents for your team to fill in: its own icon,
+                   which opens its settings rather than showing it to respondents by mistake -->
+              <UTooltip
+                v-if="element.internal"
+                arrow
+                text="Internal: only your team fills it in"
+              >
+                <button
+                  class="hidden md:flex !cursor-pointer rounded-sm p-1 transition-colors hover:bg-blue-100 items-center justify-center text-neutral-400 hover:text-blue-500"
+                  aria-label="Internal block"
+                  @click="editOptions(index)"
+                >
+                  <Icon
+                    name="heroicons:user-group-solid"
+                    class="h-5 w-5"
+                  />
+                </button>
+              </UTooltip>
+              <UTooltip
+                v-else
+                arrow
+                :text="element.hidden ? 'Show Block' : 'Hide Block'"
+              >
                 <button
                   class="hidden !cursor-pointer rounded-sm p-1 transition-colors hover:bg-blue-100 items-center justify-center"
                   :class="{
@@ -87,8 +109,9 @@
                   </template>
                 </button>
               </UTooltip>
+              <!-- Not for an internal block: making it required would show it and ask respondents for it -->
               <UTooltip
-                v-if="element.type && typeof element.type === 'string' && !element.type.startsWith('nf-')"
+                v-if="!element.internal && element.type && typeof element.type === 'string' && !element.type.startsWith('nf-')"
                 :text="element.required ? 'Make it optional' : 'Make it required'"
                 arrow
               >
@@ -189,6 +212,7 @@ export default {
       if (field.hidden) {
         field.required = false
       } else {
+        field.internal = false
         field.generates_uuid = false
         field.generates_auto_increment_id = false
       }

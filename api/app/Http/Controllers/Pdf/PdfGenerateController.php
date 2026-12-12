@@ -97,6 +97,12 @@ class PdfGenerateController extends Controller
             abort(404, 'Submission not found.');
         }
 
+        // The respondent's copy leaves out the answers to internal fields. The change is not saved,
+        // and the cached PDF follows the submission's data, so the team's copy is cached apart.
+        if ($request->boolean('respondent')) {
+            $submission->data = array_diff_key($submission->data ?? [], array_flip($form->internalFieldIds()));
+        }
+
         return $this->servePdfFromTemplate($form, $submission, $pdfTemplate, true);
     }
 

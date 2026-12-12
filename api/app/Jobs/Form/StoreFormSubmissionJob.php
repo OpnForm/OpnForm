@@ -55,7 +55,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     public ?int $submissionId = null;
 
     /**
-     * When true, allows updating a completed submission (admin edit path only).
+     * When true, allows updating a completed submission and writing internal fields (form owner edit path only).
      */
     public bool $allowCompletedUpdate = false;
 
@@ -92,6 +92,10 @@ class StoreFormSubmissionJob implements ShouldQueue
     {
         $this->extractMetadata();
         $this->formData = $this->getFormData();
+        if (!$this->allowCompletedUpdate) {
+            // Only the form's team fills internal fields: drop what a respondent sent.
+            $this->formData = array_diff_key($this->formData, array_flip($this->form->internalFieldIds()));
+        }
         $this->addHiddenPrefills($this->formData);
         $this->storeSubmission($this->formData);
         $this->formData['submission_id'] = $this->submissionId;
@@ -225,6 +229,14 @@ class StoreFormSubmissionJob implements ShouldQueue
                     && $submission->status === FormSubmission::STATUS_COMPLETED
                 ) {
                     return;
+                }
+
+                if (!$this->allowCompletedUpdate) {
+                    // A respondent saving their submission again keeps what the team wrote in internal fields
+                    $formData = array_replace(
+                        $formData,
+                        array_intersect_key($submission->data ?? [], array_flip($this->form->internalFieldIds()))
+                    );
                 }
             } else {
                 $submission = new FormSubmission();
