@@ -244,6 +244,15 @@ export function usePaymentRecovery(config, draftKey) {
             return previous.value
           }
         }
+      } else if (previous && readHistoryRecord(key) === previous.value) {
+        // Keep a private history receipt reloadable until this POST succeeds.
+        if (previous.value !== value) {
+          try {
+            writeHistoryRecord(key, value)
+          } catch {
+            return previous.value
+          }
+        }
       } else {
         memoryOnly.set(key, value)
       }

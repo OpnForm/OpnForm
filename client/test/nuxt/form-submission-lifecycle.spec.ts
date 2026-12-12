@@ -557,6 +557,30 @@ describe('form submission lifecycle', () => {
     return { ...stripe, form: manager.config.value }
   }
 
+  it('clears the last persisted paid draft after an autosave exceeds local storage quota', async () => {
+    const { form } = await payPrefilledTotal()
+    manager.form.email = 'old@example.test'
+    manager.pendingSubmission.saveDraft()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    expect(localStorage.getItem(key)).toContain('pi_current')
+
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
+      if (this === localStorage && k === key) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, k, value)
+    })
+    manager.form.email = 'corrected@example.test'
+    manager.pendingSubmission.saveDraft()
+    expect(localStorage.getItem(key)).toContain('old@example.test')
+    await manager.submit()
+    expect(localStorage.getItem(key)).toBeNull()
+
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.payment).toBeFalsy()
+  })
+
   async function reloadPaidForm(form) {
     wrapper.unmount()
     createManager(form)

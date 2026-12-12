@@ -90,8 +90,11 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     try {
       const storage = storageSnapshot(key)
       if (!ownsDraft(key, storage.value, expected)) return
-      storage.value = value === null ? null : JSON.stringify(value)
-      return { key, value: storage.value }
+      const serialized = value === null ? null : JSON.stringify(value)
+      storage.value = serialized
+      // VueUse updates the ref even if the browser rejects a quota-limited write.
+      if (window.localStorage.getItem(key) !== serialized) return
+      return { key, value: serialized }
     } catch (e) {
       console.error("Error saving pending submission to localStorage:", e)
     }
@@ -263,8 +266,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
         if (!ownsDraft(key, storage.value, draft)) return
         if (keepAnswers) {
           delete answers.submission_hash
-          storage.value = Object.keys(answers).length ? JSON.stringify(answers) : null
-          draft.value = storage.value
+          const saved = writeDraft(key, Object.keys(answers).length ? answers : null, draft)
+          if (saved) draft.value = saved.value
           return
         }
       }

@@ -158,6 +158,33 @@ test('SDK reinitialization keeps each document on its own rejected payment', asy
   }
 })
 
+test('SDK keeps the history receipt through a second rejection and a reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Denied', 'SecurityError') } })
+  })
+  const frame = await widget(page, 'first')
+  await pay(frame, 'pi_history', 'first@example.test')
+  await finish(frame, '422')
+  await submit(frame, 'second@example.test')
+  await expectPost(frame, 'pi_history', 'second@example.test')
+  await finish(frame, '422')
+
+  const navigated = page.waitForEvent('framenavigated', f => f === frame)
+  await frame.evaluate(() => location.reload())
+  await navigated
+  await frame.waitForLoadState()
+  await frame.evaluate(() => { window.autosave = true })
+  await frame.addScriptTag({ content: script })
+  await frame.evaluate(() => window.ready)
+  expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+  await frame.evaluate(() => window.manager.resumePayment())
+  expect(await frame.evaluate(() => window.manager.form.email)).toBe('second@example.test')
+  await submit(frame, 'fixed@example.test')
+  await expectPost(frame, 'pi_history', 'fixed@example.test')
+  await finish(frame, 'success')
+  expect(await frame.evaluate(() => JSON.stringify(history.state))).not.toContain('pi_history')
+})
+
 for (const fallback of ['history', 'memory']) {
   test(`SDK recovers through ${fallback} when session storage is denied from the start`, async ({ page }) => {
     await page.addInitScript(fallback => {
