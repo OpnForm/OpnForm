@@ -8,7 +8,7 @@ const memoryOnly = new Map()
 // intent ID for this document so Back can retire that entry when it returns.
 const completedHistoryIntents = new Set()
 
-// Separate SDK documents share sessionStorage but not the posting Map. Queue
+// Separate embedded documents share sessionStorage but not the posting Map. Queue
 // behind the original POST without passing its result between documents.
 // The browser releases the lock even if the posting iframe is removed.
 function withPaymentLock(key, intent, callback) {
@@ -57,9 +57,9 @@ function readHistoryRecord(key) {
   }
 }
 
-// Only a new SDK session needs to discover receipts after token rotation.
+// A new iframe may need to recover a payment from a previous document.
 // Each intent has its own entry so concurrent writers never replace a sibling.
-function sdkReceiptKeys(scope, previousKey) {
+function embeddedReceiptKeys(scope, previousKey) {
   // When the same manager reinitializes, prefer its own unresolved payment.
   const keys = new Set([previousKey, ...memoryOnly.keys()])
   try {
@@ -94,7 +94,8 @@ export function usePaymentRecovery(config, draftKey) {
     const scope = recoveryScope()
     const key = JSON.stringify(['opnform-payment', scope, config.value.slug, block.id,
       block.stripe_account_id, block.amount, block.currency])
-    return { key, id: block.id, sdk: Array.isArray(scope) }
+    // Classic embeds receive their SDK token by message, outside the URL.
+    return { key, id: block.id, embedded: window.self !== window.top || Array.isArray(scope) }
   }
 
   // If access is revoked during the wait, the respondent can still resume
@@ -119,7 +120,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!canRecover) return
     const current = context()
     if (!current) return
-    const keys = current.sdk ? sdkReceiptKeys(current.key, previousKey) : [current.key]
+    const keys = current.embedded ? embeddedReceiptKeys(current.key, previousKey) : [current.key]
     for (const key of keys) {
       const record = readRecord(current, key, true)
       if (!record) continue
@@ -135,7 +136,7 @@ export function usePaymentRecovery(config, draftKey) {
   }
 
   function receiptKey(current, intent) {
-    return current.sdk ? current.key + ':' + intent : current.key
+    return current.embedded ? current.key + ':' + intent : current.key
   }
 
   function readRecord(current, key, waitForPost = false) {
@@ -155,7 +156,7 @@ export function usePaymentRecovery(config, draftKey) {
       if (pending && request.localKey !== draftKey.value) {
         pending = pending.then(({ saved }) => ({ saved }))
       }
-      if (!pending && waitForPost && current.sdk && !local) {
+      if (!pending && waitForPost && current.embedded && !local) {
         observed = { key, value }
         pending = withPaymentLock(key, intent, () => ({ saved: readSession(key) === completionMarker(intent) }))
       }
@@ -235,7 +236,7 @@ export function usePaymentRecovery(config, draftKey) {
       !['processing', 'succeeded'].includes(answers.payment_status)) return
 
     const key = receiptKey(current, intent)
-    if (current.sdk && retry && sessionKey !== key) throw new Error('This payment is no longer available for retry.')
+    if (current.embedded && retry && sessionKey !== key) throw new Error('This payment is no longer available for retry.')
     sessionKey = key
     const localKey = draftKey.value
     const payment = paymentFields(id, intent, answers.payment_status)
@@ -244,16 +245,16 @@ export function usePaymentRecovery(config, draftKey) {
     // Publish a new payment immediately, even before a pending partial save.
     // A retry must never recreate a receipt another document already consumed.
     const previous = readRecord(current, key)
-    const value = current.sdk && retry ? previous?.value : storeSnapshot(key, answers, payment, previous)
+    const value = current.embedded && retry ? previous?.value : storeSnapshot(key, answers, payment, previous)
     // A retry can write to sessionStorage while its original history copy remains.
     let inHistory = !!value && readHistoryRecord(key) === value
 
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
-    const request = { value, pending, localKey, sdk: current.sdk, refresh, finish }
+    const request = { value, pending, localKey, embedded: current.embedded, refresh, finish }
     let locked = false
-    if (current.sdk) {
+    if (current.embedded) {
       if (value) observed = { key, value }
       let grant
       const ready = new Promise(resolve => { grant = resolve })
@@ -271,11 +272,11 @@ export function usePaymentRecovery(config, draftKey) {
 
     function refresh(submitted) {
       const update = config.value.auto_save && (submitted !== answers || retry)
-      if (!current.sdk && !update) return
+      if (!current.embedded && !update) return
       const record = read()
       if (posting.get(key) !== request || record?.key !== key || record.value !== request.value ||
         record.data.stripe_payment_intent_id !== intent || submitted.stripe_payment_intent_id !== intent || submitted[id] !== intent) {
-        if (current.sdk) throw new Error('This payment is no longer available for retry.')
+        if (current.embedded) throw new Error('This payment is no longer available for retry.')
         return
       }
       if (!update) return

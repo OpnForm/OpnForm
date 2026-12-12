@@ -20,7 +20,7 @@ const script = buildSync({
     createApp({
       setup() {
         window.manager = useFormManager({
-          slug: 'first', form_pending_submission_key: 'first', auto_save: true, enable_partial_submissions: window.partials,
+          slug: 'first', form_pending_submission_key: 'first', auto_save: window.autosave, enable_partial_submissions: window.partials,
           properties: [{ type: 'payment', id: 'payment', amount: 10, currency: 'USD' }, { type: 'nf-page-break', id: 'break' }, { type: 'email', id: 'email' }]
         }, undefined, { onRecoveredSubmission: (...args) => { window.confirmation = args } })
         window.sdkForm = new OpnFormLocalSDK()._registerForm('first', { formManager: manager })
@@ -36,16 +36,19 @@ test.beforeEach(async ({ page }) => {
   await page.goto('https://shop.example.test/')
 })
 
-async function widget(page: Page, token: string, partials = false) {
+async function widget(page: Page, token: string, partials = false, classic = false) {
   const loaded = page.waitForEvent('framenavigated', frame => frame.name() === token)
-  await page.evaluate(token => {
+  await page.evaluate(({ token, classic }) => {
     const iframe = document.createElement('iframe')
     iframe.name = token
-    iframe.src = 'https://forms.example.test/forms/first?_sdkParentOrigin=https%3A%2F%2Fshop.example.test&_sdkToken=' + token
+    iframe.src = 'https://forms.example.test/forms/first' + (classic ? '' : '?_sdkParentOrigin=https%3A%2F%2Fshop.example.test&_sdkToken=' + token)
     document.body.append(iframe)
-  }, token)
+  }, { token, classic })
   const frame = await loaded
-  await frame.evaluate(enabled => { window.partials = enabled }, partials)
+  await frame.evaluate(({ partials, classic }) => {
+    window.partials = partials
+    window.autosave = !classic
+  }, { partials, classic })
   await frame.addScriptTag({ content: script })
   await frame.evaluate(() => window.ready)
   return frame
@@ -321,3 +324,17 @@ for (const outcome of ['422', '500']) {
     expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
   })
 }
+
+test('classic embeds wait for an in-flight payment without SDK URL parameters or autosave', async ({ page }) => {
+  const first = await widget(page, 'first', false, true)
+  await pay(first, 'pi_classic', 'first@example.test')
+  const second = await widget(page, 'second', false, true)
+  expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
+  await second.evaluate(() => window.manager.resumePayment())
+  expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
+  await finish(first, 'success')
+  await second.waitForFunction(() => window.manager.state.isSubmitted)
+  expect(await second.evaluate(() => window.confirmation)).toEqual([undefined, undefined])
+  expect(await second.evaluate(() => window.posted)).toBeUndefined()
+  await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+})

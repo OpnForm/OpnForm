@@ -481,9 +481,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // A validation rejection is definitive. A network failure could still
       // have reached the server, so don't resurrect a detached or paid draft.
       const status = error?.response?.status ?? error?.statusCode ?? error?.status
-      // An SDK token can rotate in a different document. Keep the receipt
+      // An iframe can be replaced during the request. Keep the receipt
       // scoped to this tab instead of restoring it under the old token.
-      if (status === 422 && !paymentAttempt?.sdk) rejectedAnswers = eventSubmissionData
+      if (status === 422 && !paymentAttempt?.embedded) rejectedAnswers = eventSubmissionData
       if (!isActive()) throw error
 
       if (rejectedAnswers || !paidSubmissionUnresolved) {
@@ -494,8 +494,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
           partialSubmissionService.startSync()
         }
-      } else if (submissionHash && (!eventSubmissionData || (paymentAttempt?.sdk && status === 422))) {
-        // Local validation and a definitive SDK rejection leave this partial open.
+      } else if (submissionHash && (!eventSubmissionData || (paymentAttempt?.embedded && status === 422))) {
+        // Local validation and a definitive rejection in an iframe leave this partial open.
         // Keep its hash only for a correction in the same active session.
         partialSubmissionService.setSubmissionHash(submissionHash, { persist: false })
       }
