@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import QuestionsEditor from '~/components/open/forms/components/templates/QuestionsEditor.vue'
 import QuillyEditor from '~/components/forms/heavy/components/QuillyEditor.vue'
 
 describe('QuillyEditor external content changes', () => {
@@ -19,6 +20,33 @@ describe('QuillyEditor external content changes', () => {
     await wrapper.setProps({ modelValue: '' })
     expect(wrapper.get('.ql-editor').text()).toBe('')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('keeps the surviving FAQ answer in its own editor when removing the first question', async () => {
+    const wrapper = mount(QuestionsEditor, {
+      props: {
+        name: 'questions',
+        questions: [{ question: 'A', answer: 'First' }, { question: 'B', answer: 'Second' }],
+      },
+      global: {
+        stubs: {
+          InputLabel: true,
+          TextInput: true,
+          UButton: { template: '<button />' },
+          RichTextAreaInput: {
+            props: ['form'],
+            components: { QuillyEditor },
+            template: '<QuillyEditor :model-value="form.answer" />',
+          },
+        },
+      },
+    })
+    await nextTick()
+    const second = wrapper.findAllComponents(QuillyEditor)[1].element
+    await wrapper.get('button').trigger('click')
+    expect(wrapper.findAllComponents(QuillyEditor)).toHaveLength(1)
+    expect(wrapper.getComponent(QuillyEditor).element).toBe(second)
     wrapper.unmount()
   })
 

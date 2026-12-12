@@ -17,7 +17,7 @@
     >
       <div
         v-for="(questionForm, quesKey) in allQuestions"
-        :key="quesKey"
+        :key="questionKey(questionForm)"
         class="bg-neutral-100 p-2 mb-4"
       >
         <UButton
@@ -86,6 +86,12 @@ const { hasValidation, inputWrapperProps } = useFormInput(props, { emit })
 
 // Component-specific state
 const allQuestions = ref(null)
+// Keep each editor's selection and undo history with its question after a removal.
+const questionKeys = new WeakMap()
+const questionKey = (question) => {
+  if (!questionKeys.has(question)) questionKeys.set(question, Symbol())
+  return questionKeys.get(question)
+}
 const newQuestion = ref({
   question: "",
   answer: "",
