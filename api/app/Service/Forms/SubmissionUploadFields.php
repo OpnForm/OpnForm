@@ -133,8 +133,13 @@ final class SubmissionUploadFields
         return match ($field['type'] ?? null) {
             'multi_select' => $this->excludesChoices($field, $value)
                 && $this->looksLikeStoredUpload($form, $value),
-            'date' => empty($field['date_range']) || count($value) < 2
-                || strtotime($value[0]) === false || strtotime($value[1]) === false,
+            // Validate the stored format, not time-relative restrictions that
+            // may have changed since the respondent selected the dates.
+            'date' => empty($field['date_range']) || validator(['range' => $value], [
+                'range' => 'array|min:2',
+                'range.*' => 'date',
+                'range.0' => 'before_or_equal:range.1',
+            ])->fails(),
             'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
                 || (bool) array_diff($value, $field['columns'] ?? []),
             // Both file inputs and URL inputs in upload mode store file names.
@@ -151,16 +156,21 @@ final class SubmissionUploadFields
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
         $incompatible = match ($field['type'] ?? null) {
-            'text' => !empty($field['input_mask']) && validator(
-                ['value' => $value],
-                ['value' => [new \App\Rules\InputMaskRule($field['input_mask'])]]
-            )->fails(),
+            'text' => match (true) {
+                !empty($field['generates_uuid']) => !\Illuminate\Support\Str::isUuid($value),
+                !empty($field['generates_auto_increment_id']) => !is_numeric($value),
+                !empty($field['input_mask']) => validator(
+                    ['value' => $value],
+                    ['value' => [new \App\Rules\InputMaskRule($field['input_mask'])]]
+                )->fails(),
+                default => false,
+            },
             'email' => !filter_var($value, FILTER_VALIDATE_EMAIL),
             'select' => $this->excludesChoices($field, [$value]),
             'number', 'rating', 'scale', 'slider' => !is_numeric($value),
             'checkbox' => !in_array($value, ['0', '1'], true),
             'matrix', 'multi_select', 'payment' => true,
-            'date' => !empty($field['date_range']) || strtotime($value) === false,
+            'date' => !empty($field['date_range']) || validator(['value' => $value], ['value' => 'date'])->fails(),
             'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
                 || StorageFileNameParser::parse(FilenameUrlEncoder::decodeIfEncoded($value))->uuid !== null,
             'phone_number' => empty($field['use_simple_text_input']) && !(new \App\Rules\ValidPhoneInputRule())->passes('phone_number', $value),

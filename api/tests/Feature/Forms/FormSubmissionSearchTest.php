@@ -359,6 +359,11 @@ it('respects the current field constraints when recovering older uploads', funct
     'mask' => [['type' => 'text', 'input_mask' => '99999'], 'sign_550e8400-e29b-41d4-a716-446655440000.png', '12345'],
     'upper limit' => [['type' => 'multi_select', 'allow_creation' => true, 'max_selection' => 1], ['one.pdf', 'two.pdf'], ['one.pdf']],
     'lower limit' => [['type' => 'multi_select', 'allow_creation' => true, 'min_selection' => 2], ['one.pdf'], ['one.pdf', 'two.pdf']],
+    'generated UUID' => [['type' => 'text', 'generates_uuid' => true], 'sign_550e8400-e29b-41d4-a716-446655440000.png', '550e8400-e29b-41d4-a716-446655440000'],
+    'generated counter' => [['type' => 'text', 'generates_auto_increment_id' => true], 'sign_550e8400-e29b-41d4-a716-446655440000.png', '12345'],
+    'reverse dates' => [['type' => 'date', 'date_range' => true], ['2025-03-02', '2025-03-01'], ['2025-03-01', '2025-03-02']],
+    'invalid date' => [['type' => 'date'], '2025-02-30', '2025-02-28'],
+    'invalid range element' => [['type' => 'date', 'date_range' => true], ['2025-01-01', '2025-02-30'], ['2025-01-01', '2025-02-28']],
     'numeric filename' => [['type' => 'email'], '001.001', 'name@example.com'],
     'valid numeric answer' => [['type' => 'number'], 'one.pdf', '001.001'],
 ]);
