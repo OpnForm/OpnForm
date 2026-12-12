@@ -13,7 +13,7 @@ use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionUrlService;
-use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Forms\SubmissionUploadFields;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -376,7 +376,7 @@ class AnswerFormRequest extends FormRequest
             }
 
             $stored = (array) ($this->editedAnswers()[$id] ?? []);
-            $names = array_map(fn ($name) => is_string($name) ? FilenameUrlEncoder::decodeIfEncoded($name) : null, $stored);
+            $names = array_map(fn ($name) => is_string($name) ? app(SubmissionUploadFields::class)->storedName($this->form, $name) : null, $stored);
             $values = (array) $value;
             foreach ((array) $raw[$id] as $index => $name) {
                 if (is_string($name) && Str::trim($name) === ($values[$index] ?? null) && in_array($name, $names, true)) {

@@ -3,6 +3,7 @@
 namespace App\Listeners\Forms;
 
 use App\Events\Models\FormSubmissionUpdating;
+use App\Models\Forms\FormSubmission;
 use App\Service\Forms\SubmissionFileRegistryService;
 
 class TrackOriginalFormSubmissionFiles
@@ -20,7 +21,7 @@ class TrackOriginalFormSubmissionFiles
         }
 
         if (is_array($originalData)) {
-            $this->fileRegistry->track($event->submission, $originalData);
+            $this->fileRegistry->track($event->submission, $originalData, $event->submission->getRawOriginal('status') === FormSubmission::STATUS_PARTIAL);
         }
     }
 }

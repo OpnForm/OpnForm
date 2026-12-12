@@ -397,6 +397,14 @@ it('distinguishes an old upload from an incomplete matrix using submission statu
     } else {
         $response->assertJsonPath('data.0.data.reused', ['notice.pdf']);
     }
+    expect($submission->storedFiles()->where('path', $path)->exists())->toBe($historical);
+    // Simulate a submission predating the registry. Only the original snapshot
+    // can retain this path once the version containing the upload rotates out.
+    $submission->storedFiles()->delete();
+    foreach (range(1, 6) as $revision) {
+        $submission->update(['status' => 'completed', 'data' => ['reused' => ['Yes', 'No'], 'revision' => $revision]]);
+    }
+    expect($submission->storedFiles()->where('path', $path)->exists())->toBe($historical);
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
     expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBe($historical);
 })->with([[true, false, false], [true, true, false], [false, false, false], [true, false, true]]);

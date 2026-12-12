@@ -20,7 +20,7 @@ final class SubmissionUploadFields
         }
 
         foreach ((array) $data[$fieldId] as $file) {
-            if (is_string($file) && FilenameUrlEncoder::decodeIfEncoded($file) === $name) {
+            if (is_string($file) && $this->storedName($form, $file) === $name) {
                 return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name));
             }
         }
@@ -36,7 +36,7 @@ final class SubmissionUploadFields
             return $name;
         }
 
-        return $decoded;
+        return FilenameUrlEncoder::decodeIfEncoded($decoded);
     }
 
     public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
@@ -49,7 +49,7 @@ final class SubmissionUploadFields
             if (!is_string($item)) {
                 return false;
             }
-            $item = FilenameUrlEncoder::decodeIfEncoded($this->storedName($form, $item));
+            $item = $this->storedName($form, $item);
             if (!FileUploadPathService::isValidFileName($item)) {
                 return false;
             }

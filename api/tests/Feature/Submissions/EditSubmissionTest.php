@@ -341,3 +341,37 @@ it('only creates a signature file for a new image and not a returned name contai
     expect($newName)->toStartWith('sign_')
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $newName)))->toBe(base64_decode($image));
 })->with(['Paraphe,final.png', ' Paraphe.png']);
+
+it('keeps the physical name of an escaped upload across edits', function (string $type, string $stored, string $physical) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'attachment', 'type' => $type, 'name' => 'Attachment'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+    ]);
+    $path = FileUploadPathService::getFileUploadPath($form->id, $physical);
+    Storage::put($path, 'original');
+    $submission = $form->submissions()->create([
+        'data' => ['attachment' => $type === 'files' ? [$stored] : $stored, 'note' => 'First'],
+    ]);
+    $read = route('open.forms.submissions.index', ['form' => $form]);
+    $write = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+    foreach (['Second', 'Third'] as $note) {
+        $name = $this->getJson($read)->assertOk()->json('data.0.data.attachment.0.file_name');
+        expect($name)->toBe($physical);
+        $this->putJson($write, ['attachment' => $type === 'files' ? [$name] : $name, 'note' => $note])->assertOk();
+        $row = $submission->fresh();
+        expect($row->data['note'])->toBe($note);
+        $webhook = \App\Integrations\Handlers\AbstractIntegrationHandler::formatWebhookData($form, $row->data);
+        $attachment = $webhook['data']['attachment']['value']->sole();
+        expect($attachment['file_name'])->toBe($physical);
+        $this->get($attachment['file_url'])->assertOk();
+        expect($row->storedFiles()->pluck('path')->all())->toBe([$path]);
+    }
+})->with(['signature', 'files'])->with([
+    'URL encoded' => ['scan%20final.png', 'scan final.png'],
+    'literal escape' => ['scan%20final.png', 'scan%20final.png'],
+    'encoded leading space' => ['%20scan.png', ' scan.png'],
+]);
