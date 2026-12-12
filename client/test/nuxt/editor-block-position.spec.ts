@@ -57,6 +57,20 @@ describe('where the editor adds a block and what it selects after a move', () =>
     expect(store.selectedFieldIndex).toBe(2)
   })
 
+  it('clears a removed last selection without reopening the add panel', () => {
+    const store = useWorkingFormStore()
+    store.set({ properties })
+    store.openAddFieldSidebar(2)
+    store.removeField(2)
+    expect(store.showAddFieldSidebar).toBe(true)
+    expect(store.selectedFieldIndex).toBeNull()
+
+    store.openSettingsForField(1)
+    store.removeField(1)
+    expect(store.showEditFieldSidebar).toBe(false)
+    expect(store.selectedFieldIndex).toBeNull()
+  })
+
   it('keeps the selection on its block when a block is dragged in, moved or removed above it', () => {
     const store = useWorkingFormStore()
     store.set({ properties })

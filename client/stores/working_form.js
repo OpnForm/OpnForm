@@ -168,7 +168,12 @@ export const useWorkingFormStore = defineStore("working_form", {
     keepSelectedField(selected) {
       if (!selected) return
       const index = this.objectToIndex(selected)
-      if (index !== -1) this.selectedFieldIndex = index
+      if (index !== -1) {
+        this.selectedFieldIndex = index
+      } else if (!this.hasSelectedField()) {
+        this.selectedFieldIndex = null
+        this.closeEditFieldSidebar()
+      }
     },
     closeAddFieldSidebar() {
       this.selectedFieldIndex = null
