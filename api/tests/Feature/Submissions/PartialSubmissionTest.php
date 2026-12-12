@@ -178,13 +178,15 @@ it('handles file uploads in partial submissions', function () {
         'clear_empty_fields_on_update' => true
     ]);
 
-    // Create a fake file
-    $file = UploadedFile::fake()->create('test.pdf', 100);
+    // Upload a file the way the form does
+    $upload = $this->post('/upload-file', [
+        'file' => UploadedFile::fake()->createWithContent('test.txt', 'safe content'),
+    ])->assertCreated();
 
     // First partial submission with file
     $formData = $this->generateFormSubmissionData($form);
     $fileFieldId = collect($form->properties)->where('type', 'files')->first()['id'];
-    $formData[$fileFieldId] = $file;
+    $formData[$fileFieldId] = ['test_' . $upload->json('uuid') . '.txt'];
     $formData['is_partial'] = true;
 
     $response = $this->postJson(route('forms.answer', $form->slug), $formData)
@@ -216,10 +218,14 @@ it('handles signature field in partial submissions', function () {
         'clear_empty_fields_on_update' => true
     ]);
 
+    $signatureFieldId = \Illuminate\Support\Str::uuid()->toString();
+    $form->update(['properties' => array_merge($form->properties, [
+        ['id' => $signatureFieldId, 'name' => 'Signature', 'type' => 'signature', 'hidden' => false, 'required' => false],
+    ])]);
+
     // Create partial submission with signature
     $formData = $this->generateFormSubmissionData($form);
-    $signatureFieldId = collect($form->properties)->where('type', 'files')->first()['id'];
-    $formData[$signatureFieldId] = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...'; // Base64 signature data
+    $formData[$signatureFieldId] = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='; // Base64 signature data
     $formData['is_partial'] = true;
 
     $response = $this->postJson(route('forms.answer', $form->slug), $formData)
@@ -487,4 +493,62 @@ it('stores completed submission when is_partial is string false on partial-enabl
 
     $submission = FormSubmission::first();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
+});
+
+it('rejects a partial submission with a value beyond the field limits', function (array $field, $value) {
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, [
+        'enable_partial_submissions' => true,
+    ]);
+    $fieldId = \Illuminate\Support\Str::uuid()->toString();
+    $form->update(['properties' => [array_merge(['id' => $fieldId, 'name' => 'Limited', 'hidden' => false, 'required' => false], $field)]]);
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        $fieldId => $value,
+        'is_partial' => true,
+    ])->assertStatus(422)->assertJsonValidationErrors([$fieldId]);
+
+    expect(FormSubmission::count())->toBe(0);
+})->with([
+    'text over its character limit' => [['type' => 'text', 'max_char_limit' => 10], str_repeat('a', 11)],
+    'number over its character limit' => [['type' => 'number', 'max_char_limit' => 3], '1000'],
+    'scale out of range' => [['type' => 'scale', 'scale_min_value' => 1, 'scale_max_value' => 5, 'scale_step_value' => 1], 99],
+    'option that is not offered' => [['type' => 'select', 'select' => ['options' => [['id' => 'One', 'name' => 'One']]]], 'Other'],
+]);
+
+it('saves a partial submission with answers that are still being typed', function () {
+    $user = $this->actingAsBusinessUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, [
+        'enable_partial_submissions' => true,
+    ]);
+    $ids = collect(['required', 'email', 'url', 'number', 'phone', 'masked', 'dates', 'multi'])
+        ->mapWithKeys(fn ($key) => [$key => \Illuminate\Support\Str::uuid()->toString()]);
+    $form->update(['properties' => [
+        ['id' => $ids['required'], 'name' => 'Required', 'type' => 'text', 'required' => true, 'hidden' => false],
+        ['id' => $ids['email'], 'name' => 'Email', 'type' => 'email', 'required' => false, 'hidden' => false],
+        ['id' => $ids['url'], 'name' => 'Website', 'type' => 'url', 'required' => false, 'hidden' => false],
+        ['id' => $ids['number'], 'name' => 'Number', 'type' => 'number', 'required' => false, 'hidden' => false],
+        ['id' => $ids['phone'], 'name' => 'Phone', 'type' => 'phone_number', 'required' => false, 'hidden' => false],
+        ['id' => $ids['masked'], 'name' => 'Code', 'type' => 'text', 'input_mask' => '999-999', 'required' => false, 'hidden' => false],
+        ['id' => $ids['dates'], 'name' => 'Dates', 'type' => 'date', 'date_range' => true, 'required' => false, 'hidden' => false],
+        ['id' => $ids['multi'], 'name' => 'Multi', 'type' => 'multi_select', 'min_selection' => 2, 'required' => false, 'hidden' => false,
+            'multi_select' => ['options' => [['id' => 'One', 'name' => 'One'], ['id' => 'Two', 'name' => 'Two']]]],
+    ]]);
+
+    $this->postJson(route('forms.answer', $form->slug), [
+        $ids['email'] => 'john@',
+        $ids['url'] => 'https://',
+        $ids['number'] => '1.',
+        $ids['phone'] => 'CA+1604',
+        $ids['masked'] => '12',
+        $ids['dates'] => ['2026-01-01', null],
+        $ids['multi'] => ['One'],
+        'is_partial' => true,
+    ])->assertSuccessful();
+
+    $submission = FormSubmission::first();
+    expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
+    expect($submission->data[$ids['email']])->toBe('john@');
 });
