@@ -60,30 +60,18 @@ const verified = { token: 'verified-token', new_user: false }
 
 describe('two-factor modal on the sign-in page', () => {
   let router: { push: ReturnType<typeof vi.fn> }
+  const setToken = vi.fn()
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks()
     Object.keys(featureFlagValues).forEach((key) => delete featureFlagValues[key])
-    const showTwoFactorModal = ref(false)
-    const pendingAuthToken = ref<string | null>(null)
-    Object.assign(authFlow, {
-      showTwoFactorModal,
-      pendingAuthToken,
-      handleAuthSuccess: vi.fn(async (tokenData) => {
-        if (tokenData.requires_2fa) {
-          pendingAuthToken.value = tokenData.pending_auth_token
-          showTwoFactorModal.value = true
-        }
-      }),
-      handleTwoFactorVerified: vi.fn(async () => {
-        showTwoFactorModal.value = false
-        pendingAuthToken.value = null
-      }),
-      handleTwoFactorCancel: vi.fn(() => {
-        showTwoFactorModal.value = false
-        pendingAuthToken.value = null
-      }),
-      handleTwoFactorError: vi.fn(() => null),
+    vi.stubGlobal('useAuthStore', () => ({ setToken }))
+    const { useAuthFlow } = await vi.importActual<typeof import('~/composables/useAuthFlow')>('~/composables/useAuthFlow')
+    const flow = useAuthFlow()
+    flow.handleTwoFactorCancel()
+    Object.assign(authFlow, flow, {
+      handleAuthSuccess: vi.fn(flow.handleAuthSuccess),
+      handleTwoFactorVerified: vi.fn(flow.handleTwoFactorVerified),
     })
 
     router = useRouter() as any
@@ -213,7 +201,7 @@ describe('two-factor modal on the sign-in page', () => {
         },
       }
       ;(window as any)._googleOneTapLoadPromise = Promise.resolve()
-      widgetCallbackSpy.mockResolvedValue(challenge)
+      widgetCallbackSpy.mockRejectedValue({ response: { status: 422, _data: challenge } })
 
       const wrapper = mount(GoogleOneTap, {
         props: { context },
@@ -239,11 +227,66 @@ describe('two-factor modal on the sign-in page', () => {
       expect(router.push).toHaveBeenCalledWith({ name: 'home' })
     })
 
-    it('on the sign-up page keeps its own modal', async () => {
+    it('ignores a late One Tap 422 when a password challenge has taken over', async () => {
+      const widget = Promise.withResolvers()
+      widgetCallbackSpy.mockReturnValueOnce(widget.promise)
+      const wrapper = await signInWithOneTap('signin')
+      const passwordChallenge = { ...challenge, pending_auth_token: 'password-pending-token' }
+      await authFlow.handleAuthSuccess(passwordChallenge, 'credentials')
+      widget.reject({ response: { status: 422, _data: challenge } })
+      await flushPromises()
+
+      expect(authFlow.pendingAuthToken.value).toBe(passwordChallenge.pending_auth_token)
+      expect(wrapper.emitted('twoFactorRequired')).toBeUndefined()
+    })
+
+    it('ignores a late One Tap success after the password challenge was cancelled', async () => {
+      const widget = Promise.withResolvers()
+      widgetCallbackSpy.mockReturnValueOnce(widget.promise)
+      await signInWithOneTap('signin')
+      await authFlow.handleAuthSuccess(challenge, 'credentials')
+      authFlow.handleTwoFactorCancel()
+      widget.resolve(verified)
+      await flushPromises()
+
+      expect(setToken).not.toHaveBeenCalled()
+      expect(router.push).not.toHaveBeenCalled()
+    })
+
+    it('ignores a late One Tap 422 after leaving the page', async () => {
+      const widget = Promise.withResolvers()
+      widgetCallbackSpy.mockReturnValueOnce(widget.promise)
+      const wrapper = await signInWithOneTap('signin')
+      wrapper.unmount()
+      widget.reject({ response: { status: 422, _data: challenge } })
+      await flushPromises()
+
+      expect(authFlow.pendingAuthToken.value).toBeNull()
+      expect(authFlow.showTwoFactorModal.value).toBe(false)
+    })
+
+    it('signs in directly when One Tap returns a token without a challenge', async () => {
+      widgetCallbackSpy.mockResolvedValueOnce(verified)
+      await signInWithOneTap('signin')
+
+      expect(setToken).toHaveBeenCalledWith(verified.token, undefined)
+      expect(router.push).toHaveBeenCalledWith({ name: 'home' })
+    })
+
+    it('on the sign-up page keeps its own modal and only accepts the current challenge', async () => {
       const wrapper = await signInWithOneTap('signup')
 
       expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
       expect(wrapper.emitted('twoFactorRequired')).toBeUndefined()
+      const modal = wrapper.findComponent(TwoFactorModalStub)
+      modal.vm.$emit('verified', verified, 'superseded-token')
+      await flushPromises()
+      expect(setToken).not.toHaveBeenCalled()
+
+      modal.vm.$emit('verified', verified, challenge.pending_auth_token)
+      await flushPromises()
+      expect(setToken).toHaveBeenCalledWith(verified.token, undefined)
+      expect(router.push).toHaveBeenCalledWith({ name: 'home' })
     })
   })
 })

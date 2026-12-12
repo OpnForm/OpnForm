@@ -43,6 +43,8 @@ const { publicCopy, publicLocale, publicRequestOptions } = usePublicSite()
 const { widgetCallback } = useOAuth()
 const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
+let disposed = false
+let credentialVersion = 0
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
 const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
@@ -100,7 +102,7 @@ const loadGoogleScript = () => {
 }
 
 const initializeOneTap = () => {
-  if (!window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
+  if (disposed || !window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
 
   oneTapInitialized.value = true
 
@@ -130,7 +132,8 @@ const handleTwoFactorCancel = () => {
   // No redirect needed as they're still on the same page
 }
 
-const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
+const handleTwoFactorVerifiedAndRedirect = async (tokenData, challengeToken) => {
+  if (challengeToken !== pendingAuthToken.value) return
   await handleTwoFactorVerified(tokenData)
   finishSignIn(tokenData.new_user)
 }
@@ -175,9 +178,11 @@ const handleAuthenticationResponse = async (response) => {
   }
 }
 
-
+// An intervening challenge supersedes the widget request, even if it is later cancelled.
+watch(pendingAuthToken, () => { credentialVersion++ }, { flush: 'sync' })
 
 const handleCredentialResponse = (response) => {
+  if (disposed || pendingAuthToken.value || user.value) return
   if (!response.credential) {
     console.error('Google One Tap: No credential in response')
     useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
@@ -201,13 +206,16 @@ const handleCredentialResponse = (response) => {
     requestData.invite_token = inviteToken
   }
 
+  const version = ++credentialVersion
+  const isCurrent = () => !disposed && !user.value && version === credentialVersion
+
   // Send JWT to backend widget callback
   widgetCallbackMutation.mutateAsync({
     service: 'google_one_tap',
     data: requestData,
     requestOptions: publicRequestOptions(),
   }).then((response) => {
-    // Handle both authentication and integration responses
+    if (!isCurrent()) return
     if (response.token || (response.requires_2fa && response.pending_auth_token)) {
       // Authentication flow - user was not logged in
       // handleAuthSuccess will check for requires_2fa and show modal if needed
@@ -216,6 +224,7 @@ const handleCredentialResponse = (response) => {
       useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     }
   }).catch((error) => {
+    if (!isCurrent()) return
     // Handle 422 responses that indicate 2FA is required (not validation errors)
     const twoFactorResponse = handleTwoFactorError(error)
     if (twoFactorResponse) {
@@ -254,7 +263,8 @@ watch(user, (newUser) => {
 })
 
 // Cleanup on unmount
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  disposed = true
   if (window.google?.accounts?.id) {
     window.google.accounts.id.cancel()
   }
