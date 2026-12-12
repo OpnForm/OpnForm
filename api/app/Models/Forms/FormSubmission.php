@@ -5,6 +5,7 @@ namespace App\Models\Forms;
 use App\Events\Models\FormSubmissionDeleting;
 use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Version;
@@ -58,6 +59,39 @@ class FormSubmission extends Model implements VersionableNestedDiff
         'saved' => FormSubmissionSaved::class,
         'updating' => FormSubmissionUpdating::class,
     ];
+
+    public function scopeSearchValues(Builder $query, ?string $search): Builder
+    {
+        if ($search === null || $search === '') {
+            return $query;
+        }
+
+        $pattern = "%{$search}%";
+
+        // Only objects map field IDs to answers. Guard the function input even during pagination counts.
+        return match ($query->getConnection()->getDriverName()) {
+            'pgsql' => $query->whereRaw("EXISTS (
+                SELECT 1 FROM jsonb_each_text(
+                    CASE WHEN jsonb_typeof(data) = 'object' THEN data ELSE '{}'::jsonb END
+                ) AS answer
+                WHERE answer.value ILIKE ?
+            )", [$pattern]),
+            'sqlite' => $query->whereRaw("json_type(data) = 'object' AND EXISTS (
+                SELECT 1 FROM json_each(data) AS answer
+                WHERE CASE WHEN answer.type IN ('true', 'false') THEN answer.type
+                           ELSE CAST(answer.value AS TEXT) END LIKE ?
+            )", [$pattern]),
+            'mysql' => $query->whereRaw("JSON_TYPE(data) = 'OBJECT'")
+                ->where(function (Builder $values) use ($pattern, $search) {
+                    $values->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", [$pattern]);
+
+                    // JSON_SEARCH only matches strings. Also match exact JSON numbers, including zero.
+                    if (is_numeric($search) && json_validate($search)) {
+                        $values->orWhereRaw("JSON_CONTAINS(JSON_EXTRACT(data, '$.*'), ?)", [$search]);
+                    }
+                }),
+        };
+    }
 
     /**
      * RelationShips

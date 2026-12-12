@@ -5,6 +5,7 @@ use App\Models\Forms\Form;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Service\Forms\McpFormManagementService;
+use App\Service\Forms\McpSubmissionService;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
@@ -180,6 +181,28 @@ try {
 
     $management = app(McpFormManagementService::class);
     check($management->form($user, $form->id)->id === $form->id, 'MCP authorized form lookup');
+
+    // Exercise both pagination queries against mixed JSON roots on the actual database.
+    $match = $form->submissions()->create(['data' => ['feedback' => 'Answer 0']]);
+    $number = $form->submissions()->create(['data' => ['feedback' => 0]]);
+    $form->submissions()->create(['data' => ['Answer0' => 'unrelated', 'checked' => false]]);
+    $form->submissions()->create(['data' => ['feedback' => 'Answer 0'], 'status' => 'partial']);
+    foreach (['[]', '["Answer 0"]', '"Answer 0"', '0', 'false', 'null'] as $json) {
+        DB::table('form_submissions')->insert(['form_id' => $form->id, 'data' => $json]);
+    }
+
+    foreach ([['Answer', [$match->id]], ['0', [$match->id, $number->id]]] as [$search, $ids]) {
+        $http = requestJson('GET', "/open/forms/{$form->id}/submissions?status=completed&search={$search}", [], 200, $login['token']);
+        $mcp = app(McpSubmissionService::class)->list($user, $form->id, $search, 'completed', null, null, 1, 10);
+        $httpIds = array_column($http['data'], 'id');
+        $mcpIds = array_column($mcp['submissions'], 'id');
+        sort($httpIds);
+        sort($mcpIds);
+        check($http['meta']['total'] === count($ids) && $httpIds === $ids, "HTTP submission search for {$search}");
+        check($mcp['pagination']['total'] === count($ids) && $mcpIds === $ids, "MCP submission search for {$search}");
+    }
+    check($form->submissions()->count() === 10, 'Search preserves all submission rows');
+
     $outsider = User::factory()->create();
     try {
         $management->form($outsider, $form->id);

@@ -10,7 +10,6 @@ use App\Service\Billing\Feature;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class McpSubmissionService
@@ -37,27 +36,10 @@ class McpSubmissionService
         int $perPage,
     ): array {
         $form = $this->forms->form($user, $formId);
-        $query = $this->submissionQuery($form, $status, $dateFrom, $dateTo);
-
-        if ($search) {
-            $driver = DB::connection()->getDriverName();
-
-            if ($driver === 'mysql') {
-                $query->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", ['%'.$search.'%']);
-            } elseif ($driver === 'sqlite') {
-                $query->whereRaw("EXISTS (
-                    SELECT 1 FROM json_each(data)
-                    WHERE CAST(json_each.value AS TEXT) LIKE ?
-                )", ['%'.$search.'%']);
-            } else {
-                $query->whereRaw("EXISTS (
-                    SELECT 1 FROM jsonb_each_text(data) AS kv(key, value)
-                    WHERE kv.value ILIKE ?
-                )", ['%'.$search.'%']);
-            }
-        }
-
-        $submissions = $query->orderByDesc('created_at')->paginate($perPage, ['*'], 'page', $page);
+        $submissions = $this->submissionQuery($form, $status, $dateFrom, $dateTo)
+            ->searchValues($search)
+            ->orderByDesc('created_at')
+            ->paginate($perPage, ['*'], 'page', $page);
 
         return [
             'submissions' => collect($submissions->items())
