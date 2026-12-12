@@ -293,19 +293,21 @@ const hasHiddenPdfPages = computed(() => {
 })
 
 const parsedFiles = computed(() => {
-  return props.value && Array.isArray(props.value)
-    ? props.value.map((file) => {
-        return {
-          file_name: file.file_name,
-          file_url: file.file_url,
-          displayed_file_name: displayedFileName(file.file_name),
-          is_image:
-            !failedImages.value.includes(file.file_url) &&
-            isImage(file.file_name),
-          is_pdf: isPdf(file.file_name),
-        }
-      })
-    : []
+  if (!Array.isArray(props.value)) return []
+  // A deleted upload column may share an ID with a new multi-select.
+  return props.value
+    .filter(file => typeof file?.file_name === 'string' && typeof file.file_url === 'string')
+    .map((file) => {
+      return {
+        file_name: file.file_name,
+        file_url: file.file_url,
+        displayed_file_name: displayedFileName(file.file_name),
+        is_image:
+          !failedImages.value.includes(file.file_url) &&
+          isImage(file.file_name),
+        is_pdf: isPdf(file.file_name),
+      }
+    })
 })
 
 const isImage = (fileName) => {

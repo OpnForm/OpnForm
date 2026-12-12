@@ -107,7 +107,8 @@ class FormSubmissionResource extends JsonResource
             if (is_array($value) && $removedUploads->has($fieldId) && $this->storesScalar($field)) {
                 $type = 'files';
             } elseif ($removedSignatures->has($fieldId)
-                && in_array($type, ['number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'phone_number', 'url', 'multi_select'], true)
+                && empty($field['use_simple_text_input'])
+                && in_array($type, ['number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'phone_number', 'url', 'multi_select', 'matrix'], true)
                 && is_string($value)
                 && preg_match('/^sign_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.png$/iD', $value)) {
                 // A stored signature filename cannot be a valid answer of the replacement type.

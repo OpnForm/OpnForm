@@ -164,7 +164,7 @@ it('preserves old attachments and new scalar values when a field ID is reused', 
 
 it('keeps historical signed URLs when the replacement cannot own the value', function (string $oldType, string $type) {
     $user = $this->actingAsUser();
-    $file = $oldType === 'signature' ? 'sign_' . \Illuminate\Support\Str::uuid() . '.png' : 'document.pdf';
+    $file = $oldType === 'signature' ? 'sign_f18d161e-44a9-4bf8-a334-6ecf847436cf.png' : 'document.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => 'previous', 'name' => 'Current', 'type' => $type]],
         'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => $oldType]],
@@ -178,4 +178,4 @@ it('keeps historical signed URLs when the replacement cannot own the value', fun
     $old = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => $file]))
         ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
     expect($old->json('data.0.data.previous.0.file_url'))->toContain('signature=');
-})->with([['signature', 'number'], ['files', 'nf-text']]);
+})->with([['signature', 'number'], ['signature', 'matrix'], ['files', 'nf-text']]);
