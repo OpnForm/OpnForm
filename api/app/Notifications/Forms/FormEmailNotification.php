@@ -49,6 +49,13 @@ class FormEmailNotification extends Notification
     public function __construct(FormSubmitted $event, private $integrationData)
     {
         $this->event = $event;
+        // A field match grants no access to the full record. Both PDF
+        // generation and edit links otherwise use that record directly.
+        if (isset($event->meta['matched_submission_fields'])) {
+            $this->integrationData = clone $integrationData;
+            $this->integrationData->pdf_template_ids = [];
+            $this->integrationData->link_edit_submission = false;
+        }
     }
 
     /**
@@ -522,7 +529,7 @@ class FormEmailNotification extends Notification
     private function getEncodedSubmissionId(): ?string
     {
         $submissionId = $this->event->data['submission_id'] ?? null;
-        if (!$submissionId) {
+        if (!$submissionId || isset($this->event->meta['matched_submission_fields'])) {
             return null;
         }
 

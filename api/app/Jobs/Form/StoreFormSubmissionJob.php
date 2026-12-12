@@ -408,6 +408,15 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
+            // Manual email retries rebuild the event from storage. Preserve the
+            // submitted field set, never a second copy of the respondent's data.
+            if ($this->matchedByValue) {
+                $existingMeta['matched_submission_fields'] = array_keys($formData);
+                $metaChanged = true;
+            } elseif (isset($existingMeta['matched_submission_fields'])) {
+                unset($existingMeta['matched_submission_fields']);
+                $metaChanged = true;
+            }
             if ($consumedDraftId) {
                 $hash = $this->form->submissions()->whereKey($consumedDraftId)->value('public_id');
                 $existingMeta['consumed_drafts'][] = hash('sha256', (string) $consumedDraftId);

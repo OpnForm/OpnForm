@@ -165,8 +165,12 @@ it('rejects legacy email events whose recipient outcomes are unavailable', funct
     Mail::assertNothingSent();
 });
 
-it('returns the new tracked email event for a safe retry without claiming delivery', function () {
+it('retries tracked email with only the fields submitted by the respondent', function (bool $matched) {
     \Illuminate\Support\Facades\Notification::fake();
+    $this->submission->update([
+        'data' => ['name' => 'New name', 'note' => 'Private note'],
+        'meta' => $matched ? ['matched_submission_fields' => ['name']] : [],
+    ]);
     $this->integration->update(['integration_id' => 'email', 'data' => [
         'send_to' => 'recipient@example.com', 'subject' => 'Submission', 'sender_name' => 'OpnForm',
         'email_content' => 'New submission', 'include_submission_data' => false,
@@ -182,8 +186,11 @@ it('returns the new tracked email event for a safe retry without claiming delive
         ->assertJsonPath('event.email_tracking', true);
     expect($result->json('event.id'))->toBeGreaterThan($this->failedEvent->id);
     expect($result->json('event.tracking_id'))->not->toBe($this->failedEvent->tracking_id);
-    \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\Forms\FormEmailNotification::class);
-});
+    \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\Forms\FormEmailNotification::class, function ($notification) use ($matched) {
+        $expected = $matched ? ['name' => 'New name'] : $this->submission->data;
+        return $notification->event->data === $expected + ['submission_id' => $this->submission->id];
+    });
+})->with([true, false]);
 
 it('denies read-only workspace members and users outside the workspace', function ($role) {
     $otherUser = $this->createProUser();
