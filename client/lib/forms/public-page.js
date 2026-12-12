@@ -123,3 +123,24 @@ export function focusOnFirstFormElement () {
     }
   }
 }
+
+/**
+ * In a frame, report the page's height to the embedding page whenever it changes. iframe-resizer
+ * measures the page only on DOM changes and some events, such as the start and the end of a
+ * transition, so while a field's height animates, the frame stays behind it and then jumps.
+ */
+export function useEmbeddedHeight () {
+  let observer = null
+
+  onMounted(() => {
+    if (!useIsIframe() || typeof ResizeObserver === 'undefined')
+      return
+    observer = new ResizeObserver(() => window.parentIFrame?.size())
+    observer.observe(document.body)
+  })
+
+  onUnmounted(() => {
+    observer?.disconnect()
+    observer = null
+  })
+}
