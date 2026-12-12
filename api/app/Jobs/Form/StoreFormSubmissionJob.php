@@ -312,7 +312,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - Stores file and replace value with url
      * - Generate auto increment id & unique id features for rich text field
      */
-    private function getFormData()
+    private function getFormData(): array
     {
         $data = $this->submissionData;
         $finalData = [];
