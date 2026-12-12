@@ -16,7 +16,7 @@ class SubmissionFilePathService
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
             // A reused field ID may contain an earlier URL, not a local file.
             ->filter(fn ($fileName) => is_string($fileName))
-            ->map(fn (string $fileName) => urldecode($fileName))
+            ->map(fn (string $fileName) => rawurldecode($fileName))
             ->filter(fn (string $fileName) => FileUploadPathService::isValidFileName($fileName))
             ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath($form->id, $fileName))
             ->unique()

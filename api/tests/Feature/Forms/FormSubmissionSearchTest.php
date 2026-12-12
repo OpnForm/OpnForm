@@ -410,7 +410,7 @@ it('never registers choices as historical signatures when deleting a response', 
     \Illuminate\Support\Facades\Storage::assertExists($path);
 });
 
-it('recognizes legacy UUID uploads with an at sign only on their own storage disk', function () {
+it('recognizes nonstandard historical names only when stored on the same form', function (string $file) {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -420,15 +420,16 @@ it('recognizes legacy UUID uploads with an at sign only on their own storage dis
         ]],
         'removed_properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Old']],
     ]);
-    $file = 'logo@2x_550e8400-e29b-41d4-a716-446655440000.png';
     $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file);
     $answer = ['reused' => [$file]];
     $paths = app(\App\Service\Forms\SubmissionFilePathService::class);
     expect($paths->fromData($form, $answer))->toBe([]);
     \Illuminate\Support\Facades\Storage::put($path, 'legacy');
     expect($paths->fromData($form, $answer))->toBe([$path]);
+    $answer['reused'][] = 'document.pdf';
     $form->submissions()->create(['data' => $answer]);
     $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'logo']))
-        ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)->json('data.0.data.reused.0.file_url');
+        ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)
+        ->assertJsonPath('data.0.data.reused.1.file_name', 'document.pdf')->json('data.0.data.reused.0.file_url');
     $this->get($url)->assertOk()->assertDownload($file);
-});
+})->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png']);

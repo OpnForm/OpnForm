@@ -43,14 +43,13 @@ final class SubmissionUploadFields
             }
             $item = FilenameUrlEncoder::decodeIfEncoded($item);
             $uuid = StorageFileNameParser::parse($item)->uuid;
-            // A legacy upload can contain @. Require a real file on this form
-            // so that email addresses are never treated as attachment paths.
-            if (str_contains($item, '@') && (!$uuid
-                || !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item)))) {
-                return false;
+            // Legacy names can predate both the UUID suffix and the filename
+            // sanitizer. Check unusual names against this form's storage.
+            if ($uuid && !str_contains($item, '@')) {
+                continue;
             }
-            if (!$uuid
-                && !(FilenameUrlEncoder::isPlausibleFilename($item) && pathinfo($item, PATHINFO_EXTENSION) !== '')) {
+            if (pathinfo($item, PATHINFO_EXTENSION) === '' || (!FilenameUrlEncoder::isPlausibleFilename($item)
+                && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item)))) {
                 return false;
             }
         }
@@ -134,20 +133,22 @@ final class SubmissionUploadFields
 
     private function canBeHistoricalUpload(Form $form, array $field, mixed $value): bool
     {
-        if (!is_string($value) || !$this->looksLikeStoredUpload($form, $value)) {
+        if (!is_string($value)) {
             return false;
         }
 
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
-        return match ($field['type'] ?? null) {
+        $incompatible = match ($field['type'] ?? null) {
+            'email' => !str_contains($value, '@'),
             'select' => $this->excludesChoices($field, [$value]),
-            'number', 'rating', 'scale', 'slider', 'checkbox', 'email', 'matrix', 'multi_select', 'payment' => true,
+            'number', 'rating', 'scale', 'slider', 'checkbox', 'matrix', 'multi_select', 'payment' => true,
             'date' => !empty($field['date_range']) || strtotime($value) === false,
             'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
                 || StorageFileNameParser::parse(FilenameUrlEncoder::decodeIfEncoded($value))->uuid !== null,
             'phone_number' => empty($field['use_simple_text_input']) && !(new \App\Rules\ValidPhoneInputRule())->passes('phone_number', $value),
             default => false,
         };
+        return $incompatible && $this->looksLikeStoredUpload($form, $value);
     }
 }
