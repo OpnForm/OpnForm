@@ -25,7 +25,11 @@ class StorageFileNameParser
             return false;
         }
         foreach ($items as $item) {
-            if (!is_string($item) || is_numeric($item) || strpbrk($item, '/\\:@') !== false) {
+            if (!is_string($item) || is_numeric($item)) {
+                return false;
+            }
+            $item = rawurldecode($item);
+            if (!FileUploadPathService::isValidFileName($item) || strpbrk($item, ':@') !== false) {
                 return false;
             }
             if (FilenameUrlEncoder::isEncoded($item)) {

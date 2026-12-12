@@ -116,7 +116,13 @@ it('retains a historical answer when editing another field after an upload repla
 
     $this->putJson($url, ['note' => 'Changed', $key => []])->assertOk();
     expect($submission->fresh()->data[$key] ?? null)->toBeEmpty();
-})->with([['old', 'Previous answer'], ['old', 'https://example.com/previous'], ['old', 'https%3A%2F%2Fexample.com%2Fprevious'], ['0', 'https://example.com/previous']]);
+})->with([
+    ['old', 'Previous answer'],
+    ['old', 'https://example.com/previous'],
+    ['old', 'https%3A%2F%2Fexample.com%2Fprevious'],
+    ['old', 'https%3A%2F%2Fexample.com%2Fdoc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'],
+    ['0', 'https://example.com/previous'],
+]);
 
 it('keeps a saved signature and historical text when editing a note in the submission modal', function (string $name, string $previousType) {
     Storage::fake('local');

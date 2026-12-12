@@ -89,7 +89,7 @@ class FormSubmissionResource extends JsonResource
 
     private function canBeHistoricalUpload(array $field, mixed $value): bool
     {
-        if (!is_string($value) || strpbrk($value, '/\\:@') !== false || !StorageFileNameParser::parse($value)->uuid) {
+        if (!is_string($value) || !StorageFileNameParser::looksLikeStoredUpload($value) || !StorageFileNameParser::parse($value)->uuid) {
             return false;
         }
 
