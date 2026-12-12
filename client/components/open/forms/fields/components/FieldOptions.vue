@@ -517,6 +517,7 @@
         :mentions="form.properties"
         :computed-variables="form.computed_variables"
         label="Empty Input Text - Placeholder"
+        :help="field.type === 'phone_number' && !field.use_simple_text_input ? 'Leave empty to show an example number of the selected country' : null"
       />
 
       <OptionSelectorInput
