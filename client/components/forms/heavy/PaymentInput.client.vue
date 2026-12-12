@@ -5,7 +5,15 @@
     </template>
 
     <div :class="ui.container({ class: props.ui?.slots?.container })">
-      <div v-if="!oauthProviderId">
+      <div
+        v-if="showSuccessState && paymentData?.unverifiedAmount"
+        role="alert"
+        class="space-y-2 rounded-md bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+      >
+        <p>{{ $t('forms.payment.unverified_amount') }}</p>
+        <code v-if="/^pi_[a-zA-Z0-9]+$/.test(compVal)" class="block select-all break-all" dir="ltr">{{ compVal }}</code>
+      </div>
+      <div v-else-if="!oauthProviderId">
         <div class="space-y-4 mt-3">
           <div class="animate-pulse flex flex-col gap-3">
             <div class="h-6 bg-neutral-200 dark:bg-neutral-800 rounded-md" />

@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Votre paiement a été traité, mais nous ne pouvons pas confirmer que votre réponse a été enregistrée. Vérifiez avant de la renvoyer pour éviter un doublon.",
             "resume": "Continuer sans payer à nouveau",
+            "unverified_amount": "Impossible de vérifier le montant payé. Ne payez pas à nouveau. Communiquez votre référence de paiement au responsable du formulaire.",
             "start_new": "Commencer une nouvelle réponse avec un nouveau paiement",
             "amount_to_pay": "Montant à payer",
             "success": "Paiement réussi",

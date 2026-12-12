@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Your payment was processed, but we could not confirm that your response was saved. Check before resubmitting to avoid a duplicate.",
             "resume": "Continue without paying again",
+            "unverified_amount": "We couldn’t verify the amount paid. Do not pay again. Contact the form owner with your payment reference.",
             "start_new": "Start a new response with a new payment",
             "amount_to_pay": "Amount to pay",
             "success": "Payment successful",

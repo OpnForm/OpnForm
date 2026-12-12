@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "S’ha processat el pagament, però no podem confirmar que s’hagi desat la resposta. Comprova-ho abans de tornar-la a enviar per evitar duplicats.",
             "resume": "Continua sense tornar a pagar",
+            "unverified_amount": "No hem pogut verificar l’import pagat. No tornis a pagar. Contacta amb el propietari del formulari i indica-li la referència del pagament.",
             "start_new": "Inicia una resposta nova amb un pagament nou",
             "amount_to_pay": "Quantitat a pagar",
             "success": "Pagament realitzat amb èxit",

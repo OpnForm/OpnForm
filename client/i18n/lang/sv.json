@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Betalningen har behandlats, men vi kunde inte bekräfta att ditt svar sparades. Kontrollera detta innan du skickar igen för att undvika dubbletter.",
             "resume": "Fortsätt utan att betala igen",
+            "unverified_amount": "Vi kunde inte verifiera det betalda beloppet. Betala inte igen. Kontakta formulärets ägare och ange din betalningsreferens.",
             "start_new": "Påbörja ett nytt svar med en ny betalning",
             "amount_to_pay": "Belopp att betala",
             "success": "Betalning lyckades",

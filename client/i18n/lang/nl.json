@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Je betaling is verwerkt, maar we konden niet bevestigen dat je antwoord is opgeslagen. Controleer dit voor je het opnieuw verstuurt om een dubbele inzending te voorkomen.",
             "resume": "Doorgaan zonder opnieuw te betalen",
+            "unverified_amount": "We konden het betaalde bedrag niet verifiëren. Betaal niet opnieuw. Neem contact op met de eigenaar van het formulier en vermeld je betalingskenmerk.",
             "start_new": "Een nieuw antwoord starten met een nieuwe betaling",
             "amount_to_pay": "Te betalen bedrag",
             "success": "Betaling succesvol",

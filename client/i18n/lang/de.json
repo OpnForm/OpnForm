@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Deine Zahlung wurde verarbeitet. Wir konnten aber nicht bestätigen, dass deine Antwort gespeichert wurde. Prüfe dies vor dem erneuten Absenden, um ein Duplikat zu vermeiden.",
             "resume": "Ohne erneute Zahlung fortfahren",
+            "unverified_amount": "Der gezahlte Betrag konnte nicht überprüft werden. Zahlen Sie nicht erneut. Kontaktieren Sie den Inhaber des Formulars und geben Sie Ihre Zahlungsreferenz an.",
             "start_new": "Neue Antwort mit neuer Zahlung beginnen",
             "amount_to_pay": "Zu zahlender Betrag",
             "success": "Zahlung erfolgreich",

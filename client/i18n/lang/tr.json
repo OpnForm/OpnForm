@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Ödemeniz işlendi ancak yanıtınızın kaydedildiğini doğrulayamadık. Yinelenen yanıtları önlemek için tekrar göndermeden önce kontrol edin.",
             "resume": "Tekrar ödeme yapmadan devam et",
+            "unverified_amount": "Ödenen tutar doğrulanamadı. Tekrar ödeme yapmayın. Ödeme referansınızı belirterek form sahibiyle iletişime geçin.",
             "start_new": "Yeni bir ödemeyle yeni bir yanıt başlat",
             "amount_to_pay": "Ödenecek tutar",
             "success": "Ödeme başarılı",

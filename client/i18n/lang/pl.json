@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Płatność została przetworzona, ale nie udało się potwierdzić zapisania odpowiedzi. Przed ponownym wysłaniem sprawdź, czy odpowiedź została zapisana, aby uniknąć duplikatu.",
             "resume": "Kontynuuj bez ponownej płatności",
+            "unverified_amount": "Nie udało się potwierdzić zapłaconej kwoty. Nie płać ponownie. Skontaktuj się z właścicielem formularza i podaj numer referencyjny płatności.",
             "start_new": "Rozpocznij nową odpowiedź z nową płatnością",
             "amount_to_pay": "Kwota do zapłaty",
             "success": "Płatność zakończona sukcesem",

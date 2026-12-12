@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Khoản thanh toán đã được xử lý nhưng chúng tôi chưa thể xác nhận câu trả lời đã được lưu. Hãy kiểm tra trước khi gửi lại để tránh trùng lặp.",
             "resume": "Tiếp tục mà không thanh toán lại",
+            "unverified_amount": "Không thể xác minh số tiền đã thanh toán. Đừng thanh toán lại. Hãy liên hệ với chủ biểu mẫu và cung cấp mã tham chiếu thanh toán.",
             "start_new": "Bắt đầu câu trả lời mới với khoản thanh toán mới",
             "amount_to_pay": "Số tiền cần thanh toán",
             "success": "Thanh toán thành công",

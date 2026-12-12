@@ -105,6 +105,30 @@ async function renderPaymentForm(form, paymentPage = 0) {
 }
 
 describe('PaymentInput with real payment state and a simulated Stripe SDK contract', () => {
+  it('directs a legacy dynamic payment to the form owner without another charge', async () => {
+    const form = { ...paymentForm, auto_save: true, form_pending_submission_key: 'old-payment', properties: [
+      { ...paymentBlock, amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD' },
+    ] }
+    const { manager, wrapper } = await renderPaymentForm(form)
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    localStorage.setItem(key, JSON.stringify({
+      payment: 'pi_legacy', stripe_payment_intent_id: 'pi_legacy', payment_status: 'succeeded',
+    }))
+    try {
+      await manager.initialize()
+      await flushPromises()
+      expect(wrapper.get('[role="alert"]').text()).toContain('forms.payment.unverified_amount')
+      expect(wrapper.text()).toContain('pi_legacy')
+      expect(wrapper.text()).not.toContain('forms.payment.success')
+      await expect(manager.submit()).rejects.toThrow(/amount/i)
+      expect(apiService.mutate).not.toHaveBeenCalled()
+      expect(sdk.confirmCardPayment).not.toHaveBeenCalled()
+      expect(formsApi.stripe.createPaymentIntent).not.toHaveBeenCalled()
+    } finally {
+      localStorage.removeItem(key)
+    }
+  })
+
   it('keeps the mounted card and shows its delayed confirmation after a same-form refresh', async () => {
     const { manager, wrapper } = await renderPaymentForm(paymentForm)
     const confirmation = Promise.withResolvers()

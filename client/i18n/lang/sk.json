@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Platba bola spracovaná, ale uloženie odpovede sa nepodarilo potvrdiť. Pred opätovným odoslaním overte, či sa odpoveď už neuložila.",
             "resume": "Pokračovať bez ďalšej platby",
+            "unverified_amount": "Zaplatenú sumu sa nepodarilo overiť. Neplaťte znova. Kontaktujte vlastníka formulára a uveďte referenčné číslo platby.",
             "start_new": "Začať novú odpoveď s novou platbou",
             "amount_to_pay": "Suma na zaplatenie",
             "success": "Platba úspešná",

@@ -1,7 +1,7 @@
 import { toValue, ref, shallowRef } from 'vue'
 import { createStripeElements } from '~/composables/components/stripe/useStripeElements'
 import { formsApi } from '~/api'
-import { matchesPaymentAmount } from '../paymentAmount'
+import { matchesPaymentAmount, missingPaymentAmount } from '../paymentAmount'
 // Assume Stripe is loaded globally or via another mechanism if needed client-side
 // For server-side/Nuxt API routes, import Stripe library properly.
 
@@ -12,16 +12,19 @@ export function useFormPayment(formConfig, form) {
   const stripeElements = ref(null)
   const confirmation = shallowRef(null)
   // Keep the receipt across page unmounts, outside the answers sent to the API.
-  let receipt = null
+  const savedReceipt = shallowRef(null)
   function setReceipt(id, intent) {
-    receipt = { id, amount: intent?.amount, currency: intent?.currency }
+    savedReceipt.value = { id, amount: intent?.amount, currency: intent?.currency }
   }
 
   function paymentAmountError(block, isLaterField) {
+    const receipt = savedReceipt.value
     if (!receipt) return
     if (receipt.id === form.stripe_payment_intent_id && form[block.id] === receipt.id &&
       matchesPaymentAmount(block, form.data(), receipt, isLaterField)) return
-    const error = 'The amount does not match your payment. Check your answers before submitting again.'
+    const error = missingPaymentAmount(block, receipt)
+      ? 'We could not verify the payment amount. Do not pay again. Contact the form owner.'
+      : 'The amount does not match your payment. Check your answers before submitting again.'
     form.errors.set(block.id, error)
     return error
   }
@@ -48,7 +51,7 @@ export function useFormPayment(formConfig, form) {
         if (typeof stripeElements.value.setAccountId === 'function') {
           const changed = stripeElements.value.setAccountId(accountId)
           if (changed && paymentBlock.id && isPaymentIntentId(form[paymentBlock.id])) {
-            receipt = null
+            savedReceipt.value = null
             form.update({ [paymentBlock.id]: null, stripe_payment_intent_id: null, payment_status: null })
           }
         }
@@ -56,6 +59,7 @@ export function useFormPayment(formConfig, form) {
       
       return {
         stripeElements: stripeElements.value,
+        unverifiedAmount: missingPaymentAmount(paymentBlock, savedReceipt.value),
         oauthProviderId: accountId
       }
     }
@@ -431,12 +435,12 @@ export function useFormPayment(formConfig, form) {
     processPayment,
     retainConfirmation,
     get isConfirming() { return !!confirmation.value },
-    get receipt() { return receipt },
+    get receipt() { return savedReceipt.value },
     setReceipt,
     paymentAmountError,
     resetPayment: ({ detach = false } = {}) => {
       confirmation.value = null
-      receipt = null
+      savedReceipt.value = null
       if (detach || stripeElements.value?.state.intentId) stripeElements.value?.resetStripeState()
       if (detach) stripeElements.value = null
     },

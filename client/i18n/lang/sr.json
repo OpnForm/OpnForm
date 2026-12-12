@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "Uplata je obrađena, ali nismo mogli da potvrdimo da je odgovor sačuvan. Proveri pre ponovnog slanja da ne bi došlo do dupliranja.",
             "resume": "Nastavi bez ponovnog plaćanja",
+            "unverified_amount": "Није могуће потврдити уплаћени износ. Немојте поново плаћати. Обратите се власнику обрасца и наведите референтни број уплате.",
             "start_new": "Započni novi odgovor uz novu uplatu",
             "amount_to_pay": "Iznos za plaćanje",
             "success": "Plaćanje uspešno",

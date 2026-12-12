@@ -39,12 +39,23 @@ function paymentMention(answer, fallback) {
   }).join(', ')
 }
 
+function amountTemplate(block) {
+  const template = document.createElement('template')
+  template.innerHTML = String(block.amount ?? '')
+  return template
+}
+
+// Drafts saved before receipts were introduced cannot prove a dynamic total.
+export function missingPaymentAmount(block, receipt) {
+  return !!receipt && (receipt.amount == null || !receipt.currency) &&
+    !!amountTemplate(block).content.querySelector('span[mention]')
+}
+
 // Match CreatePaymentIntentRequest: resolve mentions from the raw submission,
 // not the debounced or formatted answers displayed by the renderer.
 export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
   const currency = String(block.currency ?? '').toUpperCase()
-  const template = document.createElement('template')
-  template.innerHTML = String(block.amount ?? '')
+  const template = amountTemplate(block)
   const mentions = template.content.querySelectorAll('span[mention]')
   // Older records have no receipt. Only fixed amounts are bound by the recovery key.
   if (receipt.amount == null && !mentions.length) return true

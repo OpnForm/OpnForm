@@ -1592,6 +1592,31 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it.each(['unpaid', 'different payment'])('drops the submitted hash from a sibling edit made before payment (%s)', async kind => {
+    await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('shared')
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    const edit = { email: 'sibling@example.test', ...(kind === 'unpaid' ? {} : {
+      payment: 'pi_other', stripe_payment_intent_id: 'pi_other', payment_status: 'succeeded',
+      _stripeReceipt: { id: 'pi_other', amount: 500, currency: 'usd' },
+    }) }
+    localStorage.setItem(key, JSON.stringify({ ...edit, submission_hash: 'shared' }))
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('shared')
+    wrapper.unmount()
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(edit)
+
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.email).toBe(edit.email)
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls.at(-1)[1].submission_hash).toBeNull()
+    expect(manager.pendingSubmission.get().submission_hash).toBe('draft')
+  })
+
   it.each(['shared', 'distinct'])('keeps sibling edits on remount after a paid submit with a %s hash', async scenario => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

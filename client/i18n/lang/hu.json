@@ -89,6 +89,7 @@
         "payment": {
             "interrupted": "A fizetés feldolgozása megtörtént, de nem tudtuk megerősíteni a válasz mentését. Újraküldés előtt ellenőrizd, hogy elkerüld a dupla beküldést.",
             "resume": "Folytatás újabb fizetés nélkül",
+            "unverified_amount": "A befizetett összeget nem sikerült ellenőrizni. Ne fizessen újra. Adja meg a fizetés azonosítóját az űrlap tulajdonosának.",
             "start_new": "Új válasz indítása új fizetéssel",
             "amount_to_pay": "Fizetendő összeg",
             "success": "Sikeres fizetés",
