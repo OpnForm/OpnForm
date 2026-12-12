@@ -1648,6 +1648,53 @@ describe('form submission lifecycle', () => {
     expect(manager.form.email).toBe(replaced ? 'newer@example.test' : 'edited@example.test')
   })
 
+  it.each(['submit', 'restart', 'submit with replacement', 'restart with replacement'])('clears only the edited sibling after hash retirement on %s', async action => {
+    const form = { ...config(), auto_save: true, properties: [{ id: 'email', type: 'email' }] }
+    createManager(form)
+    await manager.initialize()
+    manager.form.email = 'sibling@example.test'
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('closed')
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    const replaced = action.includes('replacement')
+    localStorage.setItem(key, JSON.stringify({ email: replaced ? 'other@example.test' : 'sibling@example.test' }))
+    if (action.startsWith('submit')) {
+      await manager.submit()
+      if (!replaced) expect(submit.mock.calls[0][1].body.submission_hash).toBeFalsy()
+    } else {
+      await manager.restart()
+    }
+    expect(manager.pendingSubmission.get()).toEqual(replaced ? { email: 'other@example.test' } : {})
+  })
+
+  it('adopts the pending replacement on remount after a sibling retired only the hash', async () => {
+    const form = { ...config(), auto_save: true, properties: [{ id: 'email', type: 'email' }] }
+    createManager(form)
+    await manager.initialize()
+    manager.form.email = 'sibling@example.test'
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('closed')
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    const saved = manager.pendingSubmission.get()
+    delete saved.submission_hash
+    localStorage.setItem(key, JSON.stringify(saved))
+    manager.form.email = 'edited@example.test'
+    await vi.advanceTimersByTimeAsync(1200)
+    const replacement = Promise.withResolvers<{ submission_hash: string }>()
+    partial.mockReturnValueOnce(replacement.promise)
+    const pending = manager.partialSubmission.syncImmediately()
+    expect(partial.mock.calls.at(-1)[1].submission_hash).toBeNull()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.email).toBe('edited@example.test')
+    const resumed = manager.partialSubmission.syncImmediately()
+    expect(partial).toHaveBeenCalledOnce()
+    replacement.resolve({ submission_hash: 'fresh' })
+    await Promise.all([pending, resumed])
+    expect(manager.pendingSubmission.get().submission_hash).toBe('fresh')
+  })
+
   it.each(['shared', 'distinct'])('keeps sibling edits on remount after a paid submit with a %s hash', async scenario => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

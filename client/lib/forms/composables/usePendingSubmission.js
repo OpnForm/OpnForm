@@ -202,8 +202,12 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       if (!current || current === sessionDraft.value) return
       const previous = JSON.parse(sessionDraft.value)
       if (!previous?.submission_hash) return
+      const retiredHash = previous.submission_hash
       delete previous.submission_hash
-      if (JSON.stringify(previous) === current) sessionDraft.value = current
+      if (JSON.stringify(previous) === current) {
+        sessionDraft.value = current
+        sessionDraft.retiredHash = retiredHash
+      }
     } catch {
       // Keep the ownership check unchanged when storage cannot be read.
     }
@@ -334,6 +338,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
 
   const clear = () => {
+    reconcileRetiredHash()
     remove()
     removeTimer()
   }
@@ -360,6 +365,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
 
   return {
     get currentDraft() { return sessionDraft },
+    reconcileRetiredHash,
     snapshotDraft,
     saveDetachedDraft,
     clearForSubmit,

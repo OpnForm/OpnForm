@@ -27,7 +27,15 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   // A match on a single value can prevent a partial write without saving the other fields.
   const skipPartialSave = () => hasCompletedAnswers() ||
     (!!session.matchedAnswers && isEqual(formDataRef.value, session.matchedAnswers))
-  const getSubmissionHash = () => session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
+  const getSubmissionHash = () => {
+    if (session.hash) {
+      // A paid submit in another tab can retire our hash without changing
+      // our answers. Treat the next request as a first save, even on remount.
+      pendingSubmissionService.reconcileRetiredHash?.()
+      if (session.hash === pendingSubmissionService.currentDraft?.retiredHash) session.hash = null
+    }
+    return session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
+  }
 
   const setSubmissionHash = (hash, { persist = true } = {}) => {
     session.hash = hash
