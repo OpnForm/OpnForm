@@ -17,6 +17,7 @@
 
 <script setup>
 import CaptchaInput from './CaptchaInput.vue'
+import { captchaFieldName as fieldNameFor } from './captchaFieldName.js'
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -49,16 +50,14 @@ const isCaptchaRequired = computed(() => {
     return !!runtimeConfig.reCaptchaSiteKey
   } else if (captchaProvider === 'hcaptcha') {
     return !!runtimeConfig.hCaptchaSiteKey
+  } else if (captchaProvider === 'cap') {
+    return !!runtimeConfig.capApiEndpoint
   }
   return false
 })
 
 // Get field name based on provider
-const captchaFieldName = computed(() => {
-  return provider.value === 'recaptcha' 
-    ? 'g-recaptcha-response' 
-    : 'h-captcha-response'
-})
+const captchaFieldName = computed(() => fieldNameFor(provider.value))
 
 // Reset captcha when page changes
 watch(() => props.formManager.state.currentPage, () => {
