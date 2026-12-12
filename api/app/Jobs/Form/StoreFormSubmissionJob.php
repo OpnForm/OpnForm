@@ -15,6 +15,7 @@ use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Forms\SubmissionUrlService;
+use App\Service\Forms\SubmissionFileRegistryService;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -359,7 +360,11 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
-            $submission->data = $formData;
+            // Only merge into storage. Previously recorded values must not
+            // become part of this respondent's redirect or submission payload.
+            $preserveEmpty = $submission->exists && !$this->isClientProvidedSubmissionId
+                && !$this->form->clear_empty_fields_on_update;
+            $submission->data = $preserveEmpty ? array_replace($submission->data ?? [], $formData) : $formData;
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
                 ? FormSubmission::STATUS_PARTIAL
@@ -413,6 +418,10 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $submission->save();
             if ($consumedDraftId) {
+                // A second accepted completion can still name an upload the
+                // first omitted. Keep draft uploads with the target's history.
+                $draft = $this->form->submissions()->findOrFail($consumedDraftId);
+                app(SubmissionFileRegistryService::class)->inheritDraftFiles($submission, $draft);
                 app(DeleteFormSubmission::class)->execute($this->form, $consumedDraftId, invalidateCaches: false);
             }
             $this->formData = $formData;

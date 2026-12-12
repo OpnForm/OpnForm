@@ -13,8 +13,21 @@ class SubmissionFileRegistryService
 
     public function track(FormSubmission $submission, array $data): void
     {
+        $this->trackPaths($submission, $this->filePathService->fromData($submission->form, $data));
+    }
+
+    public function inheritDraftFiles(FormSubmission $submission, FormSubmission $draft): void
+    {
+        $paths = $draft->storedFiles()->pluck('path')
+            ->concat($this->filePathService->fromData($submission->form, $draft->data ?? []))
+            ->unique();
+        $this->trackPaths($submission, $paths->all());
+    }
+
+    private function trackPaths(FormSubmission $submission, array $paths): void
+    {
         $now = now();
-        $rows = collect($this->filePathService->fromData($submission->form, $data))
+        $rows = collect($paths)
             ->map(fn (string $path) => [
                 'form_submission_id' => $submission->id,
                 'path' => $path,

@@ -461,7 +461,7 @@ it('matches the final email after an intermediate draft unless editing explicitl
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $target->data[$file][0])))->toBe('uploaded PDF');
 })->with([false, true]);
 
-it('accepts a second tab after matching a draft with an already shared upload', function (bool $queued) {
+it('keeps draft files available to a second tab even if the first drops them', function (bool $queued, bool $shared, bool $keep) {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -480,14 +480,14 @@ it('accepts a second tab after matching a draft with an already shared upload', 
     $path = FileUploadPathService::getFileUploadPath($form->id, $name);
     Storage::put($path, 'shared PDF');
     $data = [$file => [$name], $email => 'match@example.com'];
-    $matched = $form->submissions()->create(['data' => $data, 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
+    $matched = $form->submissions()->create(['data' => $shared ? $data : [$email => $data[$email]], 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
     $draft = $form->submissions()->create([
         'data' => [$email => 'temporary@example.com'] + $data, 'status' => 'partial', 'public_id' => (string) Str::uuid(),
     ]);
     $second = [$email => 'second@example.com'] + $data;
     $job = new StoreFormSubmissionJob($form, ['submission_id' => $draft->id] + $second);
     $job->markDraftCompletion();
-    $this->postJson($url, ['submission_hash' => $draft->public_id] + $data)->assertSuccessful();
+    $this->postJson($url, ['submission_hash' => $draft->public_id, $file => $keep ? [$name] : []] + $data)->assertSuccessful();
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
         fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
@@ -506,4 +506,4 @@ it('accepts a second tab after matching a draft with an already shared upload', 
     $other = $form->submissions()->whereKeyNot($matched->id)->sole();
     expect($other->data[$email])->toBe('second@example.com')
         ->and($other->data[$file][0])->not->toBe($name);
-})->with([false, true]);
+})->with([false, true])->with([false, true])->with([false, true]);

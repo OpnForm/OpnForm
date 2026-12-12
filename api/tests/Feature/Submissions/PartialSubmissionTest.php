@@ -775,3 +775,29 @@ it('honours the configured field match before and after a tab retires the draft 
         ->and($result->data[$name])->toBe('Second')
         ->and($result->meta['draft_completion_id'])->toBe($firstCompletion);
 })->with([false, true]);
+
+it('respects clearing preferences when a draft matches an existing answer on completion', function (bool $clear) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'clear_empty_fields_on_update' => $clear,
+        'database_fields_update' => ['email'],
+        'properties' => [
+            ['id' => 'email', 'type' => 'email', 'name' => 'Email'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+            ['id' => 'amount', 'type' => 'number', 'name' => 'Amount'],
+        ],
+    ]);
+    $draft = $form->submissions()->create(['status' => 'partial', 'data' => ['email' => 'temporary@example.com']]);
+    $target = $form->submissions()->create(['status' => 'completed', 'data' => [
+        'email' => 'match@example.com', 'note' => 'Keep', 'amount' => 42,
+    ]]);
+    $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, [
+        'submission_id' => $draft->id, 'email' => 'match@example.com', 'note' => null, 'amount' => 0,
+    ]);
+    $job->markDraftCompletion();
+    $job->handle();
+    expect($target->refresh()->data['note'] ?? null)->toBe($clear ? null : 'Keep')
+        ->and($target->data['amount'])->toBe(0)
+        ->and($job->getProcessedData()['note'] ?? null)->toBeNull();
+})->with([false, true]);
