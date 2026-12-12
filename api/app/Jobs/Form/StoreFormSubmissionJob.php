@@ -557,7 +557,9 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     private function reuseStoredFile(?string $file): ?string
     {
-        if (!$file || (!$this->draftCompletionId && !$this->form->enable_partial_submissions)) {
+        // An explicit edit can still include a file from a different draft
+        // after the owner has disabled further partial submissions.
+        if (!$file || (!$this->submissionId && !$this->draftCompletionId && !$this->form->enable_partial_submissions)) {
             return $file;
         }
 

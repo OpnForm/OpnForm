@@ -271,7 +271,7 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
 })->with([0, 1])->with([false, true])->with(['receipt', '文件']);
 
-it('separates the edited answer from the background draft file', function () {
+it('separates the edited answer from the background draft file', function (bool $autosave) {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -286,6 +286,7 @@ it('separates the edited answer from the background draft file', function () {
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'upload');
     $answers = [$id => ['receipt_' . $uuid . '.pdf']];
     $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $form->update(['enable_partial_submissions' => $autosave]);
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'submission_id' => $edit])
         ->assertSuccessful()->assertJsonPath('submission_id', $edit);
     $draft = $form->submissions()->where('public_id', $hash)->sole();
@@ -295,7 +296,7 @@ it('separates the edited answer from the background draft file', function () {
         fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $edited->data[$id][0])))->toBe('upload');
-});
+})->with([true, false]);
 
 it('does not copy files before declining an autosave matched to a completed submission', function () {
     $user = $this->actingAsBusinessUser();
