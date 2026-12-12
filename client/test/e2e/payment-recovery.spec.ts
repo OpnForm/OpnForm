@@ -17,6 +17,8 @@ const script = buildSync({
     import { useFormManager } from '~/lib/forms/composables/useFormManager'
     import { OpnFormLocalSDK } from '~/lib/sdk/useSdkBridge'
     window.reactive = reactive
+    window.useRequestURL = () => new URL(window.location.href)
+    window.useRuntimeConfig = () => ({ public: {} })
     createApp({
       setup() {
         window.manager = useFormManager({
