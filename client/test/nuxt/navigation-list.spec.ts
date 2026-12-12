@@ -16,11 +16,13 @@ vi.mock('@nuxt/ui/components/Avatar.vue', () => ({ default: {} }))
 
 enableAutoUnmount(afterEach)
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
   vi.stubGlobal('defineShortcuts', defineShortcuts)
   vi.spyOn(window, 'open').mockReturnValue(null)
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.clearAllMocks()
@@ -51,6 +53,9 @@ function mountList(item: Record<string, unknown>, props = {}) {
 }
 
 function pressKey(key: string, modifiers: KeyboardEventInit = {}) {
+  // Vue ignores a bubbling click timestamped at or before listener attachment.
+  // Native .click() from a shortcut can otherwise share the mount millisecond in jsdom.
+  vi.setSystemTime(Date.now() + 1)
   window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers }))
 }
 
