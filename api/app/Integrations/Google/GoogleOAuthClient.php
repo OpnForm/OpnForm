@@ -56,34 +56,32 @@ class GoogleOAuthClient
             throw new GoogleAuthenticationException(true);
         }
 
+        $failure = null;
         try {
             $attributes = $this->requestNewCredentials();
+            // Never replace credentials saved by a reconnect or a different worker.
+            OAuthProvider::whereKey($this->provider->id)
+                ->where('refresh_token', $this->provider->refresh_token)
+                ->where('access_token', $this->provider->access_token)
+                ->update($attributes);
         } catch (GoogleAuthenticationException $error) {
-            // A reconnect may invalidate the old grant while the request is in flight.
-            $current = $this->provider->fresh();
-            if (!$current || $current->access_token === $this->provider->access_token
-                || $current->user_id !== $this->provider->user_id
-                || $current->provider !== $this->provider->provider
-                || $current->provider_user_id !== $this->provider->provider_user_id) {
-                throw $error;
-            }
-            $this->provider = $current;
-            if (!$this->hasUsableToken()) {
-                throw $error;
-            }
-            $this->refreshed = true;
-
-            return $this;
+            $failure = $error;
         }
 
-        // A reconnect or another worker may have replaced the credentials during the request.
-        OAuthProvider::whereKey($this->provider->id)
-            ->where('refresh_token', $this->provider->refresh_token)
-            ->where('access_token', $this->provider->access_token)
-            ->update($attributes);
-        $this->provider->refresh();
+        // Re-read on either outcome. A reconnect can invalidate an in-flight grant,
+        // and a disconnect can remove the account even after a successful renewal.
+        $current = $this->provider->fresh();
+        if (!$current || $current->user_id !== $this->provider->user_id
+            || $current->provider !== $this->provider->provider
+            || $current->provider_user_id !== $this->provider->provider_user_id) {
+            throw new GoogleAuthenticationException(true);
+        }
+        if ($failure && $current->access_token === $this->provider->access_token) {
+            throw $failure;
+        }
+        $this->provider = $current;
         if (!$this->hasUsableToken()) {
-            throw new GoogleAuthenticationException(false);
+            throw $failure ?? new GoogleAuthenticationException(false);
         }
         $this->refreshed = true;
 

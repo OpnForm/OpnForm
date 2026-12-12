@@ -147,6 +147,21 @@ it('does not overwrite a concurrent Google reconnect', function () {
     expect($provider->refresh()->access_token)->toBe('other')->and($provider->refresh_token)->toBe('new');
 });
 
+it('requests a reconnect if the provider is removed during a renewal', function (int $status) {
+    $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => now()->subMinute()]);
+    $this->responses->append(function () use ($provider, $status) {
+        $provider->fresh()->delete();
+
+        return new Response($status, [], $status === 200
+            ? '{"access_token":"late","expires_in":900}'
+            : '{"error":"temporarily_unavailable"}');
+    });
+
+    expect(fn () => (new GoogleOAuthClient($provider))->getClient())
+        ->toThrow(GoogleAuthenticationException::class, GoogleAuthenticationException::RECONNECT);
+    expect($provider->fresh())->toBeNull()->and($this->requests)->toHaveCount(1);
+})->with([200, 503]);
+
 it('creates exactly one workbook after renewing a legacy link and uses the new token throughout setup', function (bool $reconnect) {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => null]);
