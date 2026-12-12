@@ -391,3 +391,21 @@ it('distinguishes stored uploads from permitted choices in a closed list', funct
         $response->assertJsonPath('data.0.data.reused.0.file_name', $file);
     }
 })->with([['select', 'signature'], ['multi_select', 'files']])->with([true, false]);
+
+it('never registers choices as historical signatures when deleting a response', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => '0', 'type' => 'multi_select', 'name' => 'Choice', 'allow_creation' => true]],
+        'removed_properties' => [['id' => '0', 'type' => 'signature', 'name' => 'Previous']],
+    ]);
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, 'Choice.pdf');
+    \Illuminate\Support\Facades\Storage::put($path, 'signature');
+    $owner = $form->submissions()->create(['data' => ['Choice.pdf']]);
+    $choice = $form->submissions()->create(['data' => [['Choice.pdf']]]);
+    expect($owner->storedFiles()->sole()->path)->toBe($path)
+        ->and($choice->storedFiles()->count())->toBe(0);
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $choice->id);
+    expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBeFalse();
+    \Illuminate\Support\Facades\Storage::assertExists($path);
+});

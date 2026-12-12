@@ -1,6 +1,9 @@
 <template>
+  <span v-if="Array.isArray(value) && value.every(item => typeof item === 'string')">
+    {{ value.join(', ') }}
+  </span>
   <OpenFile
-    v-if="Array.isArray(value)"
+    v-else-if="Array.isArray(value)"
     :value="value"
     :property="property"
   />

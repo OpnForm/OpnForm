@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Service\Forms;
+
+use App\Models\Forms\Form;
+use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Storage\StorageFileNameParser;
+
+final class SubmissionUploadFields
+{
+    /** Resolve the type once for both presentation and ownership tracking. */
+    public function resolve(Form $form, array $data): array
+    {
+        $types = [];
+        // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
+        $removed = collect($form->removed_properties);
+        $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
+        $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
+            || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
+        $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
+        $formFields = $removed->concat($form->properties ?? [])
+            ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
+            ->keyBy('id');
+
+        foreach ($formFields as $field) {
+            $fieldId = $field['id'] ?? null;
+            $type = $field['type'] ?? null;
+            if ($fieldId === null || $fieldId === '' || !array_key_exists($fieldId, $data)) {
+                continue;
+            }
+
+            $value = $data[$fieldId];
+
+            // A signature stores a single name. A list from a previous choice
+            // field is not an upload, even if an option looks like a filename.
+            if ($type === 'signature' && is_array($value) && $removedAnswers->has($fieldId)
+                && !$removedFileLists->has($fieldId)) {
+                continue;
+            }
+
+            // Partial submissions can store a single file as a scalar, just like a signature.
+            $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
+            $historicalUpload = is_array($value)
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($field, $value)
+                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($field, $value);
+            if ($isUrlUpload || $historicalUpload) {
+                $type = 'files';
+            }
+
+            if (in_array($type, ['files', 'signature'], true)
+                && ($isUrlUpload || $removedAnswers->has($fieldId))
+                && !StorageFileNameParser::looksLikeStoredUpload($value)) {
+                continue;
+            }
+            $types[$fieldId] = $type;
+        }
+        return $types;
+    }
+
+    private function excludesChoices(array $field, array $values): bool
+    {
+        $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
+        return empty($field['allow_creation']) && $options
+            && (bool) array_diff($values, array_column($options, 'name'));
+    }
+
+    private function canBeUploadList(array $field, array $value): bool
+    {
+        if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
+            return false;
+        }
+
+        // Preserve the active answer whenever the two storage formats overlap.
+        return match ($field['type'] ?? null) {
+            'multi_select' => $this->excludesChoices($field, $value)
+                && StorageFileNameParser::looksLikeStoredUpload($value),
+            'date' => empty($field['date_range']) || count($value) < 2
+                || strtotime($value[0]) === false || strtotime($value[1]) === false,
+            'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
+                || (bool) array_diff($value, $field['columns'] ?? []),
+            // Both file inputs and URL inputs in upload mode store file names.
+            default => true,
+        };
+    }
+
+    private function canBeHistoricalUpload(array $field, mixed $value): bool
+    {
+        if (!is_string($value) || !StorageFileNameParser::looksLikeStoredUpload($value)) {
+            return false;
+        }
+
+        // Older files may not have a UUID suffix. A plain name is sufficient
+        // when the active field cannot accept it (unlike a bare domain).
+        return match ($field['type'] ?? null) {
+            'select' => $this->excludesChoices($field, [$value]),
+            'number', 'rating', 'scale', 'slider', 'checkbox', 'email', 'matrix', 'multi_select', 'payment' => true,
+            'date' => !empty($field['date_range']) || strtotime($value) === false,
+            'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
+                || StorageFileNameParser::parse(FilenameUrlEncoder::decodeIfEncoded($value))->uuid !== null,
+            'phone_number' => empty($field['use_simple_text_input']) && !(new \App\Rules\ValidPhoneInputRule())->passes('phone_number', $value),
+            default => false,
+        };
+    }
+}

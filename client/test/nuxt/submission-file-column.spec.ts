@@ -33,3 +33,11 @@ it('renders signed URL uploads as files and plain URLs as links', async () => {
   expect(cell.get('a').text()).toBe('https://example.test')
   cell.unmount()
 })
+
+it('keeps legacy upload names visible after a URL field becomes a plain link', () => {
+  const cell = mount(OpenUrl, { props: { property: { type: 'url' }, value: ['first.pdf', 'second.pdf'] } })
+  expect(cell.text()).toContain('first.pdf')
+  expect(cell.text()).toContain('second.pdf')
+  expect(cell.find('a').exists()).toBe(false)
+  cell.unmount()
+})

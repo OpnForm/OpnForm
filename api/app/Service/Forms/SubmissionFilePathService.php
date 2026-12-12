@@ -9,21 +9,10 @@ class SubmissionFilePathService
 {
     public function fromData(Form $form, array $data): array
     {
-        $fileFieldIds = collect($form->properties)
-            ->concat(collect($form->removed_properties))
-            ->filter(function ($property) {
-                $type = $property['type'] ?? null;
-
-                return in_array($type, ['files', 'signature'], true)
-                    || ($type === 'url' && ($property['file_upload'] ?? false));
-            })
-            ->pluck('id')
-            ->filter(fn ($id) => $id !== null && $id !== '')
-            ->map(fn ($id) => (string) $id)
-            ->all();
+        $types = app(SubmissionUploadFields::class)->resolve($form, $data);
 
         return collect($data)
-            ->filter(fn ($value, $key) => $value && in_array((string) $key, $fileFieldIds, true))
+            ->filter(fn ($value, $key) => $value && in_array($types[$key] ?? null, ['files', 'signature'], true))
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
             // A reused field ID may contain an earlier URL, not a local file.
             ->filter(fn ($fileName) => is_string($fileName))
