@@ -72,6 +72,11 @@ class FormIntegration extends Model
 
     public function updateSettings(array $attributes, bool $reactivate): void
     {
+        if ($this->integration_id === 'google_sheets' && ($attributes['integration_id'] ?? null) === 'google_sheets') {
+            // Settings may have been opened before the sheet reserved or added columns.
+            unset($attributes['data']);
+        }
+
         if (($attributes['status'] ?? null) === self::STATUS_ACTIVE
             && isset($this->failure_streak['auto_disabled'])
             && !$reactivate) {

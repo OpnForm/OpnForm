@@ -28,6 +28,10 @@ services:
       FRONT_API_SECRET: secret
       APP_KEY: base64:dD8AFEB45nKZ0VWmIPiW495rDYb+ywRJnCCSdycw0pI=
       JWT_SECRET: 38hjE96gYu4ceKSSHNnzgeynMr2m3WkNBN2u7zzpVeiITtxFEloxAjcr7TCKuiiy
+      # Playwright's device presets fake the user agent, but requests still in flight when a page
+      # navigates away can go out with the browser's real one; a token checked against the user
+      # agent was then revoked at random ("Your session has expired"). The check has its own tests.
+      JWT_SKIP_IP_UA_VALIDATION: "true"
       SELF_HOSTED: "false"
       DB_CONNECTION: pgsql
       DB_HOST: db

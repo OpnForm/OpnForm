@@ -33,7 +33,10 @@
         </div>
       </div>
       <form @submit.prevent="onSubmit">
-        <div class="my-4">
+        <div
+          v-if="workspacesSelectOptions.length"
+          class="my-4"
+        >
           <select-input
             v-model="selectedWorkspace"
             name="workspace"
@@ -43,6 +46,12 @@
             label="Select destination workspace"
           />
         </div>
+        <p
+          v-else
+          class="my-4 text-sm text-neutral-500"
+        >
+          You don't have access to any other writable workspaces.
+        </p>
       </form>
     </template>
 
@@ -56,6 +65,7 @@
         />
         <UButton
           :loading="loading"
+          :disabled="workspacesSelectOptions.length === 0"
           @click="onSubmit"
           label="Change workspace"
         />
@@ -96,9 +106,9 @@ const workspace = computed(() =>
 )
 const loading = ref(false)
 const workspacesSelectOptions = computed(() =>
-  workspaces.value
+  (workspaces.value ?? [])
     .filter((w) => {
-      return w.id !== workspace.value.id
+      return w.id !== workspace.value?.id && !w.is_readonly
     })
     .map((workspace) => ({ name: workspace.name, value: workspace.id })),
 )

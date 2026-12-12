@@ -834,3 +834,50 @@ it('tracks a real email integration from handler through SES response and subseq
     expect(data_get($event->fresh()->data, 'email.recipients.'.$recipientId.'.status'))->toBe('delivered');
     expect($integration->events()->count())->toBe(1);
 });
+
+it('normalizes a trailing HTML break on save and for a stored free email recipient', function (string $suffix) {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace);
+    $settings = [
+        'send_to' => $user->email.$suffix,
+        'sender_name' => 'OpnForm',
+        'subject' => 'New form submission',
+        'email_content' => 'Test content',
+    ];
+    $saved = $this->createFormIntegration('email', $form->id, $settings);
+    expect($saved->send_to)->toBe($user->email);
+
+    $integration = \App\Models\Integration\FormIntegration::where('form_id', $form->id)->sole();
+    $updateUrl = route('open.forms.integrations.update', [$form, $integration->id]);
+    $update = ['integration_id' => 'email', 'status' => 'active', 'data' => $settings];
+
+    foreach (['other@example.test'.$suffix, $user->email.'<br>other@example.test'.$suffix] as $recipient) {
+        $this->putJson($updateUrl, array_replace_recursive($update, ['data' => ['send_to' => $recipient]]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('data.send_to');
+    }
+
+    $this->putJson($updateUrl, $update)->assertSuccessful()
+        ->assertJsonPath('form_integration.data.send_to', $user->email);
+
+    $integration->data = $settings;
+    $integration->saveQuietly();
+    Notification::fake();
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Models\FormIntegrationsEventCreated::class]);
+    $handler = new \App\Integrations\Handlers\EmailIntegration(new \App\Events\Forms\FormSubmitted($form, []), $integration->fresh(), []);
+    $event = $handler->run();
+    Notification::assertSentOnDemand(FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($user) {
+        return $notifiable->routeNotificationFor('mail') === $user->email;
+    });
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($recipient->address)->toBe($user->email);
+})->with([
+    'HTML break' => '<br>',
+    'uppercase self-closing break' => '<BR />',
+    'empty div' => '<div><br></div>',
+    'HTML space after break' => '<br>&nbsp;',
+    'HTML space before break' => '&nbsp;<br>',
+    'HTML space in empty div' => '<div>&nbsp;<br></div>',
+    'non-breaking space around the break' => "\u{00A0}<br>\u{00A0}",
+]);
