@@ -31,8 +31,10 @@ class SubmissionFilePathService
                 if (!is_string($value)) {
                     return true;
                 }
-                $field = collect($form->properties)->firstWhere('id', (string) $key);
-                if (($field['type'] ?? null) !== 'url') {
+                $urlUpload = collect($form->properties)->concat($form->removed_properties ?? [])
+                    ->contains(fn ($field) => (string) ($field['id'] ?? '') === (string) $key
+                        && ($field['type'] ?? null) === 'url' && !empty($field['file_upload']));
+                if (!$urlUpload) {
                     return true;
                 }
 

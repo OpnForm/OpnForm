@@ -558,7 +558,7 @@ it('preserves the extension of a signed legacy file when isolating a new answer'
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $copy)))->toBe('original');
 });
 
-it('matches a draft after a previous URL field becomes an upload', function (string $old) {
+it('matches a draft after a previous URL field becomes an upload', function (string $old, string $next) {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -580,8 +580,15 @@ it('matches a draft after a previous URL field becomes an upload', function (str
     expect($draft->versions()->count())->toBeGreaterThan(0);
     $fields[1]['file_upload'] = true;
     $form->update(['properties' => $fields]);
+    if ($next !== 'active') {
+        $upload = array_pop($fields);
+        if ($next === 'reused') {
+            $fields[] = ['id' => $file, 'name' => 'Title', 'type' => 'text'];
+        }
+        $form->update(['properties' => $fields, 'removed_properties' => [$upload]]);
+    }
     $this->actingAsGuest();
     $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
     expect($form->submissions()->sole()->id)->toBe($matched->id)
         ->and($matched->storedFiles()->count())->toBe(0);
-})->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE']);
+})->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE'])->with(['active', 'removed', 'reused']);
