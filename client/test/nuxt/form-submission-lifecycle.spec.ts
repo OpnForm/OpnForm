@@ -326,13 +326,35 @@ describe('form submission lifecycle', () => {
     expect(partial.mock.calls[1][1]).toMatchObject({ text: 'next answer', submission_hash: null })
   })
 
+  it('drops a metadata-only hash removed by the submitting tab before the first sync', async () => {
+    createManager()
+    await manager.initialize({ defaultData: { text: 'first tab' } })
+    await manager.partialSubmission.syncImmediately()
+    const first = manager
+    const firstWrapper = wrapper
+    createManager()
+    await manager.initialize({ defaultData: { text: 'second tab' } })
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('draft')
+    await first.submit()
+    firstWrapper.unmount()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('draft')
+    expect(submit.mock.calls[1][1].body.text).toBe('second tab')
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+    expect(partial).toHaveBeenCalledOnce()
+  })
+
   it('retries a rejected submission with the in-memory hash even without storage', async () => {
     const failure = new Error('Rejected')
     submit.mockRejectedValueOnce(failure)
+    const denied = new DOMException('Storage denied', 'SecurityError')
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw denied })
     createManager()
     await manager.initialize({ defaultData: { text: 'answer' } })
-    vi.spyOn(manager.pendingSubmission, 'getSubmissionHash').mockReturnValue(null)
     await vi.advanceTimersByTimeAsync(2000)
+    expect(report).toHaveBeenCalledWith(denied)
     await expect(manager.submit()).rejects.toBe(failure)
     await vi.advanceTimersByTimeAsync(2000)
     expect(partial).toHaveBeenCalledTimes(2)
@@ -717,7 +739,7 @@ describe('form submission lifecycle', () => {
     }
   })
 
-  it('attaches the first pending hash to the restored autosave after departure', async () => {
+  it.each(['before', 'after'])('adopts the first pending hash when remounted %s the response', async timing => {
     const form = { ...config(), auto_save: true }
     const request = Promise.withResolvers()
     partial.mockReturnValueOnce(request.promise)
@@ -725,13 +747,38 @@ describe('form submission lifecycle', () => {
     await manager.initialize({ defaultData: { text: 'first' } })
     await vi.advanceTimersByTimeAsync(2100)
     wrapper.unmount()
+    const remount = async () => {
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form.text).toBe('first')
+    }
+    if (timing === 'before') await remount()
     request.resolve({ submission_hash: 'original' })
     await vi.advanceTimersByTimeAsync(0)
-    createManager(form)
-    await manager.initialize()
-    expect(manager.form.text).toBe('first')
+    if (timing === 'after') await remount()
+    manager.form.text = 'edited'
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(manager.pendingSubmission.get()).toEqual({ text: 'edited', submission_hash: 'original' })
+    partial.mockResolvedValueOnce({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'edited', submission_hash: 'original' })
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'edited', submission_hash: 'original' })
+    expect(manager.pendingSubmission.get()).toEqual({})
+  })
+
+  it.each(['answers', 'hash'])('rejects a sibling draft that changed existing %s', async change => {
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'original' } })
+    if (change === 'hash') manager.partialSubmission.setSubmissionHash('original-hash')
+    const sibling = { text: change === 'answers' ? 'other' : 'original', submission_hash: 'other-hash' }
+    localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(sibling))
+    manager.form.text = 'edited'
     await vi.advanceTimersByTimeAsync(2100)
-    expect(partial.mock.calls[1][1].submission_hash).toBe('original')
+    expect(partial.mock.calls[0][1].submission_hash).toBe(change === 'hash' ? 'original-hash' : null)
+    expect(manager.pendingSubmission.get()).toEqual(sibling)
+    await manager.submit()
+    expect(manager.pendingSubmission.get()).toEqual(sibling)
   })
 
   it('does not recreate a completed answer in the original tab after a successful sync', async () => {
@@ -760,17 +807,20 @@ describe('form submission lifecycle', () => {
     expect(manager.pendingSubmission.get()).toEqual({ rows: [['edited']], submission_hash: 'fresh' })
   })
 
-  it('does not discard a sibling edit still using the same completed hash', async () => {
+  it.each(['unmount', 'switch'])('preserves sibling edits with the same completed hash on %s', async action => {
     const key = await restoreInTwoTabs()
     const request = Promise.withResolvers()
     partial.mockReturnValueOnce(request.promise)
     manager.form.rows[0][0] = 'edited'
-    wrapper.unmount()
+    if (action === 'unmount') wrapper.unmount()
+    else await manager.updateConfig({ ...config('second'), auto_save: true, enable_partial_submissions: false },
+      { defaultData: { text: 'next form' } })
     const sibling = { rows: [['sibling']], submission_hash: 'closed' }
     localStorage.setItem(key, JSON.stringify(sibling))
     request.resolve(completed)
     await vi.advanceTimersByTimeAsync(3000)
-    expect(manager.pendingSubmission.get()).toEqual(sibling)
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(sibling)
+    if (action === 'switch') expect(manager.pendingSubmission.get()).toEqual({ text: 'next form' })
     expect(partial).toHaveBeenCalledOnce()
   })
 
@@ -872,6 +922,28 @@ describe('form submission lifecycle', () => {
     expect(partial).toHaveBeenCalledTimes(2)
     expect(partial.mock.calls[1][1]).toMatchObject({ text: 'second tab', submission_hash: null })
     expect(manager.pendingSubmission.get()).toEqual({ text: 'second tab', submission_hash: 'draft' })
+  })
+
+  it.each(['unchanged', 'edited'])('restores only uncompleted answers on a detached 422 after already_completed (%s)', async action => {
+    const saving = Promise.withResolvers()
+    const posting = Promise.withResolvers()
+    partial.mockReturnValueOnce(saving.promise)
+    submit.mockReturnValueOnce(posting.promise)
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'old' } })
+    manager.partialSubmission.setSubmissionHash('closed')
+    await vi.advanceTimersByTimeAsync(2100)
+    if (action === 'edited') manager.form.text = 'new'
+    const finished = manager.submit()
+    saving.resolve(completed)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(submit.mock.calls[0][1].body).not.toHaveProperty('submission_hash')
+    wrapper.unmount()
+    const error = { response: { status: 422 }, data: { errors: { text: ['invalid'] } } }
+    posting.reject(error)
+    await expect(finished).rejects.toBe(error)
+    expect(manager.pendingSubmission.get()).toEqual(action === 'edited' ? { text: 'new' } : {})
+    expect(partial).toHaveBeenCalledOnce()
   })
 
   it('does not silently recreate unchanged completed answers on final validation failure', async () => {

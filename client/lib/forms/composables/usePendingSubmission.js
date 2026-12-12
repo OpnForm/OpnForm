@@ -83,15 +83,19 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const saveData = (value) => {
     const key = formPendingSubmissionKey.value
     if (import.meta.server || !canUsePendingStorage.value || !key) return
-    sessionDraft = writeDraft(key, value, sessionDraft) || sessionDraft
+    // Keep the same owner across autosaves until beginSession switches forms.
+    const saved = writeDraft(key, value, sessionDraft)
+    if (!saved) return
+    if (sessionDraft) sessionDraft.value = saved.value
+    else sessionDraft = saved
   }
 
   // A departing form can still receive a replacement hash after navigation.
   // Reserve only its own slot and recheck it before attaching that hash.
-  const saveDetachedDraft = (key, answers) => {
-    if (!key || import.meta.server) return
-    const expected = sessionDraft?.key === key ? sessionDraft : { key, value: null }
-    const saved = writeDraft(key, answers, expected)
+  const saveDetachedDraft = (draft, answers) => {
+    if (!draft || import.meta.server) return
+    const { key } = draft
+    const saved = writeDraft(key, answers, draft)
     if (!saved) return
     return hash => writeDraft(key, { ...answers, submission_hash: hash }, saved)
   }
@@ -100,9 +104,18 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const retrieveData = (defaultValue = {}, ownedOnly = false) => {
     if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return defaultValue
     try {
-      const storageValue = storageSnapshot(formPendingSubmissionKey.value).value
-      if (ownedOnly && !ownsDraft(formPendingSubmissionKey.value, storageValue)) return defaultValue
-      return storageValue ? JSON.parse(storageValue) : defaultValue
+      const key = formPendingSubmissionKey.value
+      const storageValue = storageSnapshot(key).value
+      const data = storageValue ? JSON.parse(storageValue) : defaultValue
+      if (ownedOnly && !ownsDraft(key, storageValue)) {
+        // A previous mount may have attached its first hash after we restored
+        // these answers. Accept only that addition, never edits or a new hash.
+        if (sessionDraft.key !== key || !storageValue) return defaultValue
+        const { submission_hash, ...answers } = data ?? {}
+        if (!submission_hash || JSON.stringify(answers) !== sessionDraft.value) return defaultValue
+        sessionDraft.value = storageValue
+      }
+      return data
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
       // Attempt to clear corrupted data
@@ -114,7 +127,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const mergeStoredMetadata = (value = {}) => {
     return {
       ...value,
-      ...pickPendingSubmissionMetadata(retrieveData({}))
+      ...pickPendingSubmissionMetadata(retrieveData({}, true))
     }
   }
 
@@ -185,8 +198,9 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   // A detached request may settle after the manager switched to another URL.
-  const retireCompletedDraft = (key, hash) => {
-    if (!key || !hash || import.meta.server) return
+  const retireCompletedDraft = (draft, hash) => {
+    if (!draft || !hash || import.meta.server) return
+    const { key } = draft
     const storage = storageSnapshot(key)
     try {
       // A sibling tab may already have removed the same hash. In that case
@@ -194,11 +208,11 @@ export function usePendingSubmission(formConfig, formDataRef) {
       if (storage.value !== null) {
         if (JSON.parse(storage.value)?.submission_hash !== hash) return
         // Another tab may have edited the same restored draft in the meantime.
-        if (sessionDraft?.key === key && !ownsDraft(key, storage.value)) return
+        if (!ownsDraft(key, storage.value, draft)) return
       }
-      if (sessionDraft?.key === key && JSON.parse(sessionDraft.value)?.submission_hash === hash) {
-        cancelSave()
-        sessionDraft.value = null
+      if (JSON.parse(draft.value)?.submission_hash === hash) {
+        if (sessionDraft === draft) cancelSave()
+        draft.value = null
       }
     } catch {
       return
@@ -227,9 +241,9 @@ export function usePendingSubmission(formConfig, formDataRef) {
     removeTimer()
   }
 
-  const clearForSubmit = (hash) => {
+  const clearForSubmit = (hash, alreadyCompleted) => {
     clear()
-    if (!enabled.value) return
+    if (!enabled.value || alreadyCompleted) return
 
     // beginSession replaces the snapshot on an explicit reset. saveData also
     // verifies that another tab hasn't filled the slot since dispatch.
@@ -242,6 +256,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   return {
+    get currentDraft() { return sessionDraft },
     saveDetachedDraft,
     clearForSubmit,
     formPendingSubmissionKey, // Keep for potential external use (e.g., partial submission hash map key)

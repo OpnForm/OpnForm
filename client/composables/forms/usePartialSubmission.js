@@ -68,13 +68,13 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const tracking = toValue(attribution)
     return {
       slug: config.slug,
-      key: pendingSubmissionService.formPendingSubmissionKey.value,
+      draft: pendingSubmissionService.currentDraft,
       answers: cloneDeep(data),
       tracking: Object.keys(tracking || {}).length ? cloneDeep(tracking) : null,
     }
   }
 
-  const save = ({ slug, key, answers, tracking }, hash) => {
+  const save = ({ slug, draft, answers, tracking }, hash) => {
     return formsApi.submissions.answer(slug, {
       ...answers,
       is_partial: true,
@@ -82,7 +82,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       submission_hash: hash,
     }, { timeout: 10000 }).then(response => {
       if (response.already_completed && hash) {
-        pendingSubmissionService.retireCompletedDraft(key, hash)
+        pendingSubmissionService.retireCompletedDraft(draft, hash)
       }
       return response
     }).catch(error => {
@@ -103,7 +103,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
         // Only the last synced or restored values are known to belong to the completed draft.
         // A hashless match, however, must not trigger another identical save.
         request.session.completedAnswers = request.hash ? request.session.syncedAnswers : current.answers
-        if (inFlight === request && session.hash === request.hash) {
+        if (inFlight === request && (!session.hash || session.hash === request.hash)) {
           session.hash = null
           if (!hasCompletedAnswers()) {
             pendingSubmissionService.saveDraft()
@@ -149,7 +149,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     if (newSession || !session.syncedAnswers) {
       session = { hash: null, syncedAnswers: cloneDeep(formDataRef.value), completedAnswers: null }
     }
-    session.hash = getSubmissionHash()
+    // Without restored answers a stored hash is only a hint. Recheck it on
+    // use until this tab has synced, since another tab may finish first.
+    if (toValue(formConfig)?.auto_save) session.hash = getSubmissionHash()
 
     // Watch formDataRef using Vue's reactivity
     dataWatcher = watch(
@@ -219,8 +221,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     // Use the last snapshot, never the live answers of a replacement form.
     const answers = toValue(formConfig).auto_save ? latest.answers : null
     const saveFreshDraft = (send) => {
-      if (session !== stoppedSession && latest.key === pendingSubmissionService.formPendingSubmissionKey.value) return
-      const attachHash = pendingSubmissionService.saveDetachedDraft(latest.key, answers)
+      if (session !== stoppedSession && latest.draft?.key === pendingSubmissionService.formPendingSubmissionKey.value) return
+      const attachHash = pendingSubmissionService.saveDetachedDraft(latest.draft, answers)
       if (!attachHash) return
       return send().then(response => {
         if (response?.submission_hash && !response.already_completed) attachHash(response.submission_hash)
