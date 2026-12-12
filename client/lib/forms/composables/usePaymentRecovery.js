@@ -20,6 +20,10 @@ function withPaymentLock(key, intent, callback) {
   }
 }
 
+function completionMarker(intent) {
+  return JSON.stringify({ completed: intent })
+}
+
 // A full sessionStorage must not turn a charged response back into a shared,
 // editable draft. The current history entry survives reload in this tab only.
 function writeHistoryRecord(key, value) {
@@ -79,7 +83,9 @@ export function usePaymentRecovery(config, draftKey) {
   let observed
   function readSession(key) {
     try {
-      return window.sessionStorage.getItem(key)
+      const value = window.sessionStorage.getItem(key)
+      if (observed?.key === key) observed = value ? { key, value } : null
+      return value
     } catch {
       if (observed?.key === key) return observed.value
     }
@@ -106,7 +112,7 @@ export function usePaymentRecovery(config, draftKey) {
       }
       if (!pending && waitForPost && current.sdk && !local) {
         observed = { key, value }
-        pending = withPaymentLock(key, intent, () => ({ saved: readSession(key) === null }))
+        pending = withPaymentLock(key, intent, () => ({ saved: readSession(key) === completionMarker(intent) }))
       }
       // Autosave may have been turned off since the interrupted submission.
       const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
@@ -116,7 +122,7 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  function discard(record) {
+  function discard(record, completedIntent) {
     if (!record) return
     const { key, value } = record
     if (observed?.key === key && observed.value === value) observed = null
@@ -127,7 +133,19 @@ export function usePaymentRecovery(config, draftKey) {
       // The history entry may no longer be active.
     }
     try {
-      if (window.sessionStorage.getItem(key) === value) window.sessionStorage.removeItem(key)
+      if (window.sessionStorage.getItem(key) !== value) return
+      if (completedIntent) {
+        // Only queued documents need the outcome. Replace the receipt while
+        // holding the lock, then queue cleanup behind them. A reset just removes it.
+        const marker = completionMarker(completedIntent)
+        try {
+          window.sessionStorage.setItem(key, marker)
+          if (withPaymentLock(key, completedIntent, () => discard({ key, value: marker }))) return
+        } catch {
+          // A full store can still allow removal.
+        }
+      }
+      window.sessionStorage.removeItem(key)
     } catch {
       // Storage access can change during the request.
     }
@@ -163,7 +181,7 @@ export function usePaymentRecovery(config, draftKey) {
     return value
   }
 
-  function remember(answers, receipt) {
+  function remember(answers, receipt, retry) {
     const current = context()
     if (!current) return
     const { key, id } = current
@@ -175,23 +193,45 @@ export function usePaymentRecovery(config, draftKey) {
     const payment = paymentFields(id, intent, answers.payment_status)
     // Never persist the client secret, retired hash or submission response.
     if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
-    const value = storeSnapshot(key, answers, payment, read())
+    // Publish a new payment immediately, even before a pending partial save.
+    // A retry must never recreate a receipt another document already consumed.
+    const previous = read()
+    const value = current.sdk && retry ? previous?.value : storeSnapshot(key, answers, payment, previous)
     // A retry can write to sessionStorage while its original history copy remains.
-    let inHistory = readHistoryRecord(key) === value
+    let inHistory = !!value && readHistoryRecord(key) === value
 
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
     const request = { value, pending, localKey, sdk: current.sdk, refresh, finish }
-    if (current.sdk) withPaymentLock(key, intent, () => pending)
+    let locked = false
+    if (current.sdk) {
+      if (value) observed = { key, value }
+      let grant
+      const ready = new Promise(resolve => { grant = resolve })
+      const lock = withPaymentLock(key, intent, () => {
+        locked = true
+        grant()
+        return pending
+      })
+      // Wait for the grant before posting. If access is denied, the lock
+      // request settles instead and we still check the receipt locally.
+      if (lock) request.ready = Promise.race([ready, lock])
+    }
     posting.set(key, request)
     return request
 
     function refresh(submitted) {
-      if (!config.value.auto_save || posting.get(key) !== request) return
-      const previous = read()
-      if (previous?.key !== key || previous.value !== request.value) return
-      request.value = storeSnapshot(key, submitted, payment, previous)
+      const update = config.value.auto_save && (submitted !== answers || retry)
+      if (!current.sdk && !update) return
+      const record = read()
+      if (posting.get(key) !== request || record?.key !== key || record.value !== request.value ||
+        record.data.stripe_payment_intent_id !== intent || submitted.stripe_payment_intent_id !== intent || submitted[id] !== intent) {
+        if (current.sdk) throw new Error('This payment is no longer available for retry.')
+        return
+      }
+      if (!update) return
+      request.value = storeSnapshot(key, submitted, payment, record)
       inHistory = readHistoryRecord(key) === request.value
     }
 
@@ -201,7 +241,7 @@ export function usePaymentRecovery(config, draftKey) {
         posting.delete(key)
         // A definitive 422 may have restored the regular, editable draft.
         if (saved || (rejected && hasSavedPayment(localKey, intent))) {
-          discard({ key, value: request.value })
+          discard({ key, value: request.value }, saved && locked && intent)
         }
       }
       settle({ saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url })

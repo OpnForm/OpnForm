@@ -135,10 +135,17 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     return true
   }
 
+  function releaseRecovery() {
+    paidSubmissionUnresolved = false
+    state.paymentRecovery = null
+    startBackgroundSync()
+  }
+
   function resumePayment() {
     if (state.paymentRecovery !== 'available') return
     const record = recovery.read()
-    if (!record || record.pending) return
+    if (!record) return releaseRecovery()
+    if (record.pending) return
     // Keep an uncertain submission out of autosave and partial sync. Only a
     // deliberate retry may send it, and never with the retired draft hash.
     initialization.resetAndFill(config.value.auto_save ? record.data : { ...form.data(), ...record.data })
@@ -228,6 +235,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         state.paymentRecovery = record.pending ? 'waiting' : 'available'
         record.pending?.then(({ saved, submissionId, pdfDownloadUrl }) => {
           if (!isActive()) return
+          if (!saved && !recovery.read()) return releaseRecovery()
           paidSubmissionUnresolved = !saved
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
@@ -396,7 +404,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // A previous page may already have charged the card. Even an autosaved
       // draft is tied to a widget token that can rotate during this wait.
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
-        paymentAttempt = recovery.remember(form.data(), payment.receipt)
+        paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved)
         if (paymentAttempt) {
           paidSubmissionUnresolved = true
           // A paid attempt now belongs to this tab. Retire only our own local
@@ -437,18 +445,27 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         if (error) throw new Error(error)
       }
 
-      eventSubmissionData = cloneDeep(form.data())
-
       // Retire both answers and hash before dispatch. A remount can happen
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
       alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
+      let answers = form.data()
       if (canRecover && !alreadyCompleted) {
-        // Fields can change while the first partial save is outstanding.
-        if (paymentAttempt) paymentAttempt.refresh(eventSubmissionData)
-        else paymentAttempt = recovery.remember(eventSubmissionData, payment.receipt)
-        if (eventSubmissionData.stripe_payment_intent_id) paidSubmissionUnresolved = true
+        paymentAttempt ??= recovery.remember(answers, payment.receipt, paidSubmissionUnresolved)
+        if (answers.stripe_payment_intent_id) paidSubmissionUnresolved = true
+        if (paymentAttempt?.ready) {
+          await paymentAttempt.ready
+          if (!isActive()) throw new Error('Form is no longer active')
+          // The SDK may have edited the answers while another document held the lock.
+          const block = formConfig.properties.find(field => field?.type === 'payment')
+          const error = block && payment.paymentAmountError(block)
+          if (error) throw new Error(error)
+          answers = form.data()
+        }
       }
+      eventSubmissionData = cloneDeep(answers)
+      // Recheck ownership under the lock before updating the snapshot or posting.
+      if (!alreadyCompleted) paymentAttempt?.refresh(answers)
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
@@ -477,9 +494,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
           partialSubmissionService.startSync()
         }
-      } else if (!eventSubmissionData && submissionHash) {
-        // An earlier page was paid, but local validation stopped this first POST.
-        // Keep the partial for an explicit retry without sharing the hash or restarting sync.
+      } else if (submissionHash && (!eventSubmissionData || (paymentAttempt?.sdk && status === 422))) {
+        // Local validation and a definitive SDK rejection leave this partial open.
+        // Keep its hash only for a correction in the same active session.
         partialSubmissionService.setSubmissionHash(submissionHash, { persist: false })
       }
 
