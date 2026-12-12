@@ -30,13 +30,17 @@ final class SubmissionUploadFields
     public function storedName(Form $form, string $name): string
     {
         $decoded = rawurldecode($name);
-        // A percent escape may be literal in an older storage key.
+        if (!mb_check_encoding($decoded, 'UTF-8')) {
+            return $name;
+        }
+        $decoded = FilenameUrlEncoder::decodeIfEncoded($decoded);
+        // A percent escape or base64url sequence may be a literal storage key.
         if ($decoded !== $name && FileUploadPathService::isValidFileName($name)
             && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name))) {
             return $name;
         }
 
-        return FilenameUrlEncoder::decodeIfEncoded($decoded);
+        return $decoded;
     }
 
     public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool

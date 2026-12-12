@@ -583,3 +583,35 @@ it('distinguishes existing signature names containing an at sign from valid emai
         ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)->json('data.0.data.reused.0.file_url');
     $this->get($url)->assertOk()->assertDownload($file);
 });
+
+it('preserves the literal storage key when its name also decodes as base64url', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Queue::fake();
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'file', 'name' => 'Attachment', 'type' => 'files']],
+    ]);
+    $file = 'c2Nhbi5wZGY';
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file);
+    \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+    $submission = $form->submissions()->create(['data' => ['file' => [$file]]]);
+    $submission->storedFiles()->delete();
+    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.file.0.file_name', $file)->json('data.0.data.file.0.file_url');
+    $this->get($url)->assertOk()->assertDownload($file);
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
+    $deletion = \App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->sole();
+    (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
+    \Illuminate\Support\Facades\Storage::assertMissing($path);
+});
+
+it('keeps text serializable when an earlier upload field contains a percent sequence', function () {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'key', 'name' => 'Discount', 'type' => 'text']],
+        'removed_properties' => [['id' => 'key', 'name' => 'Document', 'type' => 'files']],
+    ]);
+    $data = ['key' => '50%DE REMISE'];
+    $output = (new \App\Service\Forms\FormSubmissionFormatter($form, $data))->showRemovedFields()->getCleanKeyValue();
+    expect(json_encode($output, JSON_THROW_ON_ERROR))->toContain('50%DE REMISE');
+});
