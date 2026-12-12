@@ -63,7 +63,7 @@ function readHistoryRecord(key) {
 
 // A new iframe may need to recover a payment from a previous document.
 // Each intent has its own entry so concurrent writers never replace a sibling.
-function embeddedReceiptKeys(scope, previousKey) {
+function receiptKeys(scope, previousKey) {
   // When the same manager reinitializes, prefer its own unresolved payment.
   const keys = new Set([previousKey, ...memoryOnly.keys()])
   try {
@@ -124,7 +124,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!canRecover) return
     const current = context()
     if (!current) return
-    const keys = current.embedded ? embeddedReceiptKeys(current.key, previousKey) : [current.key]
+    const keys = receiptKeys(current.key, previousKey)
     for (const key of keys) {
       const record = readRecord(current, key, { waitForPost: true })
       if (!record) continue
@@ -140,7 +140,7 @@ export function usePaymentRecovery(config, draftKey) {
   }
 
   function receiptKey(current, intent) {
-    return current.embedded ? current.key + ':' + intent : current.key
+    return current.key + ':' + intent
   }
 
   function readRecord(current, key, { waitForPost, allowSnapshot } = {}) {
@@ -173,7 +173,7 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  function discard(record, completedIntent) {
+  function discard(record, completedIntent, locked = false) {
     if (!record) return
     const { key, value } = record
     if (observed?.key === key && observed.value === value) observed = null
@@ -186,12 +186,12 @@ export function usePaymentRecovery(config, draftKey) {
     try {
       if (window.sessionStorage.getItem(key) !== value) return
     } catch {
-      // Only a successful writer holding the lock owns this intent-specific
+      // Only a successful writer may retire its own intent-specific
       // key unconditionally. Writes or removal can still work without reads.
       if (!completedIntent) return
     }
     try {
-      if (completedIntent) {
+      if (completedIntent && locked) {
         // Only queued documents need the outcome. Replace the receipt while
         // holding the lock, then queue cleanup behind them. A reset just removes it.
         const marker = completionMarker(completedIntent)
@@ -234,7 +234,16 @@ export function usePaymentRecovery(config, draftKey) {
       if (previous && !previous.local) {
         // Never fork a shared receipt into a private, independently retryable
         // copy if updating the answers exceeds the storage quota.
-        if (previous.value !== value) window.sessionStorage.setItem(key, value)
+        if (previous.value !== value) {
+          try {
+            window.sessionStorage.setItem(key, value)
+          } catch (error) {
+            // Posting the corrected answers is safe while the same shared
+            // receipt is still present under our lock. Keep it for cleanup.
+            if (readSession(key) !== previous.value) throw error
+            return previous.value
+          }
+        }
       } else {
         memoryOnly.set(key, value)
       }
@@ -321,7 +330,7 @@ export function usePaymentRecovery(config, draftKey) {
         posting.delete(key)
         // A definitive 422 may have restored the regular, editable draft.
         if (saved || (rejected && hasSavedPayment(localKey, intent))) {
-          discard({ key, value: request.value }, saved && locked && intent)
+          discard({ key, value: request.value }, saved && intent, locked)
         }
       }
       settle({ saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url })

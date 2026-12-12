@@ -1378,7 +1378,9 @@ describe('form submission lifecycle', () => {
     wrapper.unmount()
     if (action === 'different payment') {
       const key = sessionStorage.key(0)!
-      sessionStorage.setItem(key, sessionStorage.getItem(key)!.replaceAll('pi_current', 'pi_other'))
+      const other = sessionStorage.getItem(key)!.replaceAll('pi_current', 'pi_other')
+      sessionStorage.removeItem(key)
+      sessionStorage.setItem(key.replace('pi_current', 'pi_other'), other)
     }
     const onRecoveredSubmission = vi.fn()
     createManager(form, FormMode.LIVE, { onRecoveredSubmission })

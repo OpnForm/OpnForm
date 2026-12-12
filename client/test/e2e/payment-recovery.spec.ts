@@ -469,3 +469,47 @@ for (const lost of ['lock', 'session reads']) {
     await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
   })
 }
+
+test('standalone success retires its own receipt when session reads are revoked', async ({ page }) => {
+  await page.goto('https://forms.example.test/forms/first')
+  await page.evaluate(() => {
+    window.autosave = false
+    window.partials = false
+  })
+  await page.addScriptTag({ content: script })
+  const frame = page.mainFrame()
+  await frame.evaluate(() => window.ready)
+  await pay(frame, 'pi_standalone', 'first@example.test')
+  await denySessionReads(frame)
+  await finish(frame, 'success')
+  await frame.evaluate(() => window.restoreStorage())
+  await page.reload()
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+  await page.addScriptTag({ content: script })
+  await page.evaluate(() => window.ready)
+  expect(await page.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+})
+
+test('an embedded correction can outgrow the shared receipt without forking it', async ({ page }) => {
+  const { first, second } = await startPayment(page)
+  await finish(first, '422')
+  await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+  await second.evaluate(() => {
+    window.manager.resumePayment()
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (this === sessionStorage && value.includes('corrected')) throw new DOMException('Full', 'QuotaExceededError')
+      return write.call(this, key, value)
+    }
+  })
+  await submit(second, 'corrected@example.test')
+  await expectPost(second, 'pi_test', 'corrected@example.test')
+  expect(await second.evaluate(() => JSON.stringify(history.state))).not.toContain('pi_test')
+  await finish(second, 'success')
+  await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+  await second.evaluate(() => window.manager.initialize())
+  expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  await submit(first, 'stale@example.test')
+  await first.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+  expect(await first.evaluate(() => !!window.request)).toBe(false)
+})
