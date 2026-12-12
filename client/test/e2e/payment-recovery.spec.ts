@@ -192,6 +192,40 @@ test('SDK reload keeps the receipt belonging to each frame and skips ambiguous r
   await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
 })
 
+test('SDK keeps only the receipt across a real reload and serializes competing retries when the snapshot cannot fit', async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (this === sessionStorage && value.includes('"email"')) throw new DOMException('Full', 'QuotaExceededError')
+      return write.call(this, key, value)
+    }
+    history.replaceState = () => { throw new DOMException('Denied', 'SecurityError') }
+  })
+  const first = await widget(page, 'first')
+  await pay(first, 'pi_small', 'private@example.test')
+  await finish(first, '422')
+  await reloadWidget(page, first)
+  await first.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+  expect(await first.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+  const second = await widget(page, 'second')
+  for (const frame of [first, second]) {
+    await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await frame.evaluate(() => window.manager.resumePayment())
+    expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ id: 'pi_small', amount: 1000, currency: 'usd' })
+    expect(await frame.evaluate(() => window.manager.form.email)).toBeFalsy()
+  }
+  await submit(first, 'corrected@example.test')
+  await expectPost(first, 'pi_small', 'corrected@example.test')
+  await submit(second, 'duplicate@example.test')
+  await first.waitForFunction(async () => (await navigator.locks.query()).pending.length === 1)
+  await finish(first, 'success')
+  await second.waitForFunction(() => !window.manager.state.isProcessing)
+  await expectNoPost(second)
+  await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+  await reloadWidget(page, first)
+  expect(await first.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+})
+
 for (const denial of ['session storage', 'missing lock', 'rejected lock']) {
   test(`SDK keeps the history receipt through a second rejection and a reload (${denial})`, async ({ page }) => {
     await page.addInitScript(denial => {
@@ -528,6 +562,69 @@ for (const lost of ['lock', 'session reads']) {
     await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
   })
 }
+
+test('a completed shared hash leaves the optional payment recoverable only in the paying tab', async ({ page, context }) => {
+  const payer = await context.newPage()
+  await payer.route('**/*', route => route.fulfill({ contentType: 'text/html', body: '<div id="app"></div>' }))
+  async function load(tab: Page) {
+    const url = 'https://forms.example.test/forms/first'
+    if (tab.url() === url) await tab.reload()
+    else await tab.goto(url)
+    await tab.evaluate(() => {
+      window.autosave = true
+      window.partials = true
+      window.saves = []
+      window.savePartial = body => {
+        window.saves.push(body)
+        return Promise.resolve({ submission_hash: 'shared', already_completed: !!window.closedDraft })
+      }
+    })
+    await tab.addScriptTag({ content: script })
+    await tab.evaluate(() => window.ready)
+  }
+  await load(page)
+  await page.evaluate(() => {
+    window.manager.form.email = 'shared@example.test'
+    window.manager.pendingSubmission.saveDraft()
+    window.manager.partialSubmission.setSubmissionHash('shared')
+  })
+  await load(payer)
+  await payer.evaluate(async () => {
+    const { manager } = window
+    manager.form.update({ payment: 'pi_tab', stripe_payment_intent_id: 'pi_tab', payment_status: 'succeeded' })
+    manager.payment.setReceipt('pi_tab', { amount: 1000, currency: 'usd' })
+    manager.pendingSubmission.saveDraft()
+    await manager.partialSubmission.syncImmediately()
+  })
+  expect(await payer.evaluate(() => window.saves[0])).toMatchObject({ payment: 'pi_tab', submission_hash: 'shared' })
+  await submit(page.mainFrame(), 'first@example.test')
+  await page.waitForFunction(() => window.request)
+  expect(await page.evaluate(() => window.posted.submission_hash)).toBe('shared')
+  expect(await page.evaluate(() => window.posted.payment)).toBeFalsy()
+  await finish(page.mainFrame(), 'success')
+
+  await payer.evaluate(() => {
+    window.closedDraft = true
+    window.dispatchEvent(new Event('blur'))
+  })
+  await payer.waitForFunction(() => window.manager.partialSubmission.getSubmissionHash() === null, undefined, { timeout: 5000 })
+  expect(await payer.evaluate(() => window.saves.at(-1))).toMatchObject({ payment: 'pi_tab', submission_hash: 'shared' })
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain('pi_tab')
+  for (const outcome of ['422', 'success']) {
+    await load(payer)
+    expect(await payer.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+    await payer.evaluate(() => window.manager.resumePayment())
+    await submit(payer.mainFrame(), 'retry@example.test')
+    await expectPost(payer.mainFrame(), 'pi_tab', 'retry@example.test')
+    expect(await payer.evaluate(() => window.posted)).not.toHaveProperty('submission_hash')
+    await finish(payer.mainFrame(), outcome)
+    await payer.evaluate(() => window.dispatchEvent(new Event('beforeunload')))
+    expect(await payer.evaluate(() => window.saves)).toEqual([])
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('pi_tab')
+  }
+  expect(await payer.evaluate(() => sessionStorage.length)).toBe(0)
+  await payer.close()
+})
 
 test('standalone success retires its own receipt when session reads are revoked', async ({ page }) => {
   await page.goto('https://forms.example.test/forms/first')

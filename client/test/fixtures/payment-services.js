@@ -5,7 +5,9 @@ export const apiService = {
     return window.request.promise
   },
 }
-export const formsApi = {}
+export const formsApi = {
+  submissions: { answer: (_slug, body) => window.savePartial?.(body) ?? Promise.resolve({}) },
+}
 export const useAmplitude = () => ({ logEvent() {} })
 export const useConfetti = () => ({ play() {} })
 export const useI18n = () => ({ t: key => key })

@@ -38,16 +38,24 @@ function writeHistoryRecord(key, value) {
 function store(key, value, { publish = false } = {}) {
   try {
     // Some embeds can write but cannot read. Keep these receipts private too.
-    if (publish && window.sessionStorage.getItem(key) !== null) return false
+    if (publish && window.sessionStorage.getItem(key) !== null) return null
     window.sessionStorage.setItem(key, value)
   } catch {
     try {
       writeHistoryRecord(key, value)
     } catch {
-      return false
+      return
     }
   }
-  return true
+  return value
+}
+
+function storeWithFallback(key, value, payment, options) {
+  const stored = value && store(key, value, options)
+  // null means another document already owns the key. Never replace it.
+  if (stored !== undefined) return stored
+  const receipt = JSON.stringify(payment)
+  if (receipt !== value) return store(key, receipt, options)
 }
 
 function readHistoryRecord(key) {
@@ -111,7 +119,10 @@ export function usePaymentRecovery(config, draftKey) {
     const key = JSON.stringify(['opnform-payment', scope, config.value.slug, block.id,
       block.stripe_account_id, block.amount, block.currency])
     // Classic embeds receive their SDK token by message, outside the URL.
-    return { key, id: block.id, embedded: window.self !== window.top || Array.isArray(scope) }
+    return {
+      key, id: block.id, embedded: window.self !== window.top || Array.isArray(scope),
+      autoSave: config.value.auto_save, localKey: draftKey.value,
+    }
   }
 
   // A snapshot can repopulate the form during a temporary outage. It is never
@@ -249,9 +260,9 @@ export function usePaymentRecovery(config, draftKey) {
     return { [id]: intent, stripe_payment_intent_id: intent, payment_status: status }
   }
 
-  function storeSnapshot(key, answers, payment, previous, embedded) {
+  function storeSnapshot(key, answers, payment, previous, { embedded, autoSave }) {
     let value
-    if (config.value.auto_save) {
+    if (autoSave) {
       try {
         value = JSON.stringify({ ...answers, submission_hash: undefined, ...payment })
       } catch {
@@ -285,13 +296,12 @@ export function usePaymentRecovery(config, draftKey) {
       } else {
         memoryOnly.set(key, value)
       }
-    } else if (!value || !store(key, value)) {
-      const receiptOnly = JSON.stringify(payment)
-      // A smaller receipt may fit. If neither store works, keep the full
-      // autosaved answers in this document, including hidden amount fields.
-      if (store(key, receiptOnly)) value = receiptOnly
+    } else {
+      const stored = storeWithFallback(key, value, payment)
+      if (stored) value = stored
       else {
-        value ??= receiptOnly
+        // Keep the full autosaved answers in memory, including hidden totals.
+        value ??= JSON.stringify(payment)
         memoryOnly.set(key, value)
       }
     }
@@ -299,10 +309,22 @@ export function usePaymentRecovery(config, draftKey) {
     return value
   }
 
-  function remember(answers, receipt, retry) {
+  function prepareClosedDraft(answers, receipt, detached) {
     const current = context()
+    if (!current || !receipt || answers[current.id] !== receipt.id || receipt.id !== answers.stripe_payment_intent_id) return
+    const key = receiptKey(current, receipt.id)
+    return () => {
+      // Do not replace an existing recovery or interfere with a real POST.
+      if (posting.has(key) || readRecord(current, key)) return
+      const request = remember(answers, receipt, false, { current, detached, closedDraft: true })
+      if (request?.ready) request.ready.then(() => request.finish(false))
+      else request?.finish(false)
+    }
+  }
+
+  function remember(answers, receipt, retry, { current = context(), detached = false, closedDraft = false } = {}) {
     if (!current) return
-    const { id } = current
+    const { id, localKey } = current
     const intent = answers.stripe_payment_intent_id
     if (typeof intent !== 'string' || !intent.startsWith('pi_') || answers[id] !== intent ||
       !['processing', 'succeeded'].includes(answers.payment_status)) return
@@ -313,24 +335,27 @@ export function usePaymentRecovery(config, draftKey) {
     if (current.embedded && (posting.has(key) || invalidRetry || (!retry && previous))) {
       throw new Error('This payment is no longer available for retry.')
     }
-    sessionKey = key
+    if (!detached) sessionKey = key
     if (current.embedded) frameReceipt(current.key, key)
-    const localKey = draftKey.value
     const payment = paymentFields(id, intent, answers.payment_status)
     // Never persist the client secret, retired hash or submission response.
     if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
+    // Even a later 422 cannot tell us whether another tab used this payment.
+    if (previous?.receipt?.closedDraft || closedDraft) payment._stripeReceipt = { ...payment._stripeReceipt, closedDraft: true }
     // A sibling may have lock access even when we don't. Keep a new receipt
     // private until the lock is held, including during a pending partial save.
     const value = current.embedded && retry
       ? previous.value
-      : storeSnapshot(key, answers, payment, previous, current.embedded)
+      : storeSnapshot(key, answers, payment, previous, current)
     // A successful POST may need to retire an inactive history entry.
     let inHistory = !!value && readHistoryRecord(key) === value
 
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
-    const request = { value, pending, localKey, embedded: current.embedded, refresh, finish }
+    const request = {
+      value, pending, localKey, embedded: current.embedded, closedDraft: !!payment._stripeReceipt?.closedDraft, refresh, finish,
+    }
     posting.set(key, request)
     let locked = false
     if (current.embedded && !previous?.local) {
@@ -339,10 +364,14 @@ export function usePaymentRecovery(config, draftKey) {
       const lock = withPaymentLock(key, intent, () => {
         locked = true
         // Reset or an early validation failure may have retired this attempt.
-        if (!retry && posting.get(key) === request && memoryOnly.get(key) === value &&
-          store(key, value, { publish: true })) {
-          memoryOnly.delete(key)
-          inHistory = readHistoryRecord(key) === value
+        if (!retry && posting.get(key) === request && memoryOnly.get(key) === value) {
+          const stored = storeWithFallback(key, value, payment, { publish: true })
+          if (stored !== undefined) {
+            memoryOnly.delete(key)
+            // Ownership checks and cleanup must compare the exact stored bytes.
+            request.value = stored
+            inHistory = !!stored && readHistoryRecord(key) === stored
+          }
         }
         grant()
         return pending
@@ -367,7 +396,9 @@ export function usePaymentRecovery(config, draftKey) {
     return request
 
     function refresh(submitted) {
-      const update = config.value.auto_save && (submitted !== answers || retry)
+      const reopened = !request.closedDraft && payment._stripeReceipt?.closedDraft
+      if (reopened) delete payment._stripeReceipt.closedDraft
+      const update = reopened || (config.value.auto_save && (submitted !== answers || retry))
       if (!current.embedded && !update) return
       const record = read()
       if (posting.get(key) !== request || record?.key !== key || record.value !== request.value ||
@@ -377,7 +408,7 @@ export function usePaymentRecovery(config, draftKey) {
         return
       }
       if (!update) return
-      request.value = storeSnapshot(key, submitted, payment, record, current.embedded)
+      request.value = storeSnapshot(key, submitted, payment, record, current)
       inHistory = readHistoryRecord(key) === request.value
     }
 
@@ -394,5 +425,5 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  return { beginSession, read, remember, discard }
+  return { beginSession, read, remember, prepareClosedDraft, discard }
 }

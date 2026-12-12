@@ -1962,6 +1962,115 @@ describe('form submission lifecycle', () => {
     }
   })
 
+  it('restores a rejected paid draft when the in-flight save confirms its hash is still open', async () => {
+    const { confirmCardPayment } = await payPrefilledTotal()
+    await manager.partialSubmission.syncImmediately()
+    const saving = Promise.withResolvers()
+    partial.mockReturnValueOnce(saving.promise)
+    manager.partialSubmission.syncImmediately()
+    submit.mockRejectedValueOnce({ status: 422 })
+    const finished = manager.submit()
+    saving.resolve({ submission_hash: 'draft' })
+    await expect(finished).rejects.toMatchObject({ status: 422 })
+    manager.form.email = 'corrected@example.test'
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls.at(-1)[1]).toMatchObject({
+      email: 'corrected@example.test', payment: 'pi_current', submission_hash: 'draft',
+    })
+    expect(manager.pendingSubmission.get().payment).toBe('pi_current')
+    expect(sessionStorage.length).toBe(0)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  async function completeSharedDraftWithoutPayment() {
+    const block = { id: 'payment', type: 'payment', required: false, currency: 'USD', amount: 10 }
+    const form = { ...config(), auto_save: true, properties: [
+      block, { id: 'break', type: 'nf-page-break' }, { type: 'email', id: 'email' },
+    ] }
+    createManager(form)
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    localStorage.setItem(key, JSON.stringify({ email: 'shared@example.test', submission_hash: 'closed' }))
+    await manager.initialize()
+    mockStripe(block).elements.setCardElement({ _empty: true })
+    const first = manager
+    const firstWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    const { createIntent, confirmCardPayment } = mockStripe(block)
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_optional', status: 'succeeded', amount: 1000, currency: 'usd' },
+    })
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'paid@example.test'
+    await vi.advanceTimersByTimeAsync(1100)
+    partial.mockResolvedValueOnce({ submission_hash: 'closed' })
+    await manager.partialSubmission.syncImmediately()
+    expect(partial.mock.calls[0][1]).toMatchObject({ payment: 'pi_optional', submission_hash: 'closed' })
+    await first.submit()
+    firstWrapper.unmount()
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('closed')
+    expect(submit.mock.calls[0][1].body.payment).toBeFalsy()
+    expect(manager.pendingSubmission.get().payment).toBe('pi_optional')
+    submit.mockClear()
+    partial.mockClear()
+    return { form, createIntent, confirmCardPayment }
+  }
+
+  it.each(['blur', 'during submit', 'on departure', 'switch form'])('isolates a synced payment when another tab completes its hash (%s)', async timing => {
+    const { form, createIntent, confirmCardPayment } = await completeSharedDraftWithoutPayment()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    partial.mockResolvedValueOnce(completed)
+    if (timing === 'blur') {
+      window.dispatchEvent(new Event('blur'))
+      await vi.advanceTimersByTimeAsync(2100)
+      expect(manager.partialSubmission.getSubmissionHash()).toBeNull()
+      expect(manager.partialSubmission.hasCompletedAnswers()).toBe(false)
+      manager.form.email = 'edited@example.test'
+      window.dispatchEvent(new Event('beforeunload'))
+      await vi.advanceTimersByTimeAsync(3000)
+    } else if (timing === 'during submit') {
+      manager.partialSubmission.syncImmediately()
+      submit.mockRejectedValueOnce(new Error('offline'))
+      await expect(manager.submit()).rejects.toThrow('offline')
+      expect(submit.mock.calls[0][1].body).not.toHaveProperty('submission_hash')
+    } else if (timing === 'switch form') {
+      manager.form.email = 'departing@example.test'
+      await manager.updateConfig({ ...config('other'), enable_partial_submissions: false })
+      expect(manager.payment.receipt).toBeNull()
+      expect(manager.state.paymentRecovery).toBeNull()
+    }
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(partial.mock.calls[0][1].submission_hash).toBe('closed')
+    expect(localStorage.getItem(key)).toBeNull()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('available')
+    manager.resumePayment()
+    expect(manager.form.email).toBe(timing === 'switch form' ? 'departing@example.test' : 'paid@example.test')
+    expect(manager.payment.receipt).toEqual({ id: 'pi_optional', amount: 1000, currency: 'usd' })
+    expect(await manager.nextPage()).toBe(true)
+    submit.mockRejectedValueOnce({ status: 422 })
+    await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
+    manager.form.email = 'corrected@example.test'
+    window.dispatchEvent(new Event('blur'))
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    await manager.submit()
+    for (const [, { body }] of submit.mock.calls) {
+      expect(body).toMatchObject({ payment: 'pi_optional', stripe_payment_intent_id: 'pi_optional' })
+      expect(body).not.toHaveProperty('submission_hash')
+      expect(body).not.toHaveProperty('_stripeReceipt')
+    }
+    expect(submit.mock.calls.at(-1)[1].body.email).toBe('corrected@example.test')
+    expect(sessionStorage.length).toBe(0)
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    await expect(manager.submit()).rejects.toThrow('Payment already submitted')
+  })
+
   it('keeps the confirmed receipt with the detached answers when switching forms before already_completed', async () => {
     const block = { id: 'payment', type: 'payment', required: false, currency: 'USD',
       amount: '<span mention="true" mention-field-id="total">Total</span>' }

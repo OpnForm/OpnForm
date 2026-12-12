@@ -9,8 +9,10 @@ import { watch, onBeforeUnmount, toValue } from 'vue'
  * @param {Object} formConfig - The form configuration object (not reactive needed here, just for slug).
  * @param {import('vue').ComputedRef<Object>} formDataRef - Computed reference to the reactive form data.
  * @param {Object} pendingSubmissionService - The instantiated service from usePendingSubmission.
+ * @param {Object} [attribution] - Tracking parameters for the current form.
+ * @param {Function} [preparePaymentRecovery] - Capture a paid draft before its form can change.
  */
-export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionService, attribution = null) {
+export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionService, attribution = null, preparePaymentRecovery) {
 
   let syncTimeout = null
   let dataWatcher = null
@@ -19,6 +21,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let disposed = false
 
   const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
+  // An echoed hash identifies a closed draft, not which tab's payment it consumed.
+  const hasSyncedPayment = (answers = formDataRef.value) => !!answers?.stripe_payment_intent_id &&
+    answers.stripe_payment_intent_id === session.syncedAnswers?.stripe_payment_intent_id
   // A match on a single value can prevent a partial write without saving the other fields.
   const skipPartialSave = () => hasCompletedAnswers() ||
     (!!session.matchedAnswers && isEqual(formDataRef.value, session.matchedAnswers))
@@ -107,14 +112,23 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const request = { snapshot: current, hash, session }
     request.promise = promise.then(response => {
       if (response?.already_completed) {
+        const active = inFlight === request && (!session.hash || session.hash === request.hash)
         // Only an echoed hash identifies a completed draft. Even then, edits
         // made since the last sync may not have been saved.
         if (request.hash && response.submission_hash === request.hash) {
-          request.session.completedAnswers = request.session.syncedAnswers
+          const preserve = active && hasSyncedPayment() && preparePaymentRecovery?.(formDataRef.value)
+          if (preserve) {
+            stopSync({ skipFinalSync: true })
+            preserve()
+            return response
+          }
+          if (!request.session.syncedAnswers?.stripe_payment_intent_id) {
+            request.session.completedAnswers = request.session.syncedAnswers
+          }
         } else {
           request.session.matchedAnswers = current.answers
         }
-        if (inFlight === request && (!session.hash || session.hash === request.hash)) {
+        if (active) {
           session.hash = null
           if (!skipPartialSave()) {
             pendingSubmissionService.saveDraft()
@@ -259,9 +273,16 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       return pendingSubmissionService.saveDetachedDraft(latest, answers, send)
     }
     if (!hash && (previousMatch || (pending && !pending.hash))) return saveFreshDraft(flush) ?? pending?.promise
-    if (!hash || isEqual(latest.answers, stoppedSession.syncedAnswers)) return flush()
+    // A departing form can switch configuration and reset its Stripe state
+    // before the response arrives. Capture its own receipt and scope now.
+    const preserve = hash && hasSyncedPayment(latest.answers) && preparePaymentRecovery?.(latest.answers, true)
+    const edited = !isEqual(latest.answers, stoppedSession.syncedAnswers)
+    if (!hash || (!preserve && !edited)) return flush()
     return flush().then(response => {
-      if (response?.already_completed) return saveFreshDraft(() => save(latest, null))
+      if (response?.already_completed) {
+        if (preserve && response.submission_hash === hash) preserve()
+        else if (edited) return saveFreshDraft(() => save(latest, null))
+      }
       return response
     })
   }
@@ -279,6 +300,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     syncImmediately, // Also expose the immediate sync for critical situations
     getSubmissionHash,
     hasCompletedAnswers,
+    hasSyncedPayment,
     setSubmissionHash
   }
 }

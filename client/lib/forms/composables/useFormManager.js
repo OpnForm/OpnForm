@@ -99,6 +99,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     formDataRef,
     pendingSubmissionService,
     submissionAttribution.attribution,
+    preparePaymentRecovery,
   )
 
   // --- Instantiate Other Composables (Services) ---
@@ -131,6 +132,16 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         }
       }
     } catch { /* no-op */ }
+  }
+
+  function preparePaymentRecovery(answers, detached = false) {
+    if (mode.value !== FormMode.LIVE) return
+    const preserve = recovery.prepareClosedDraft(answers, payment.receipt, detached)
+    if (preserve && !detached) {
+      paidSubmissionUnresolved = true
+      pendingSubmissionService.pauseAutosave()
+    }
+    return preserve
   }
 
   function restorePendingSubmission() {
@@ -403,7 +414,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let eventSubmissionData
     let paymentAttempt
     let saved = false
-    let alreadyCompleted = false
     let finishDraft
     let rejectedAnswers
     let completionTime
@@ -424,8 +434,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const canRecover = mode.value === FormMode.LIVE && !submitOptions.submissionId
       // A previous page may already have charged the card. Even an autosaved
       // draft is tied to a widget token that can rotate during this wait.
-      if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
-        paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved)
+      // The form can disappear before this partial save tells us if another
+      // tab completed the paid draft. Keep retries private during that wait.
+      const checkingPaidDraft = pendingSave && submissionHash && partialSubmissionService.hasSyncedPayment()
+      if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id) {
+        paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved, {
+          closedDraft: !!checkingPaidDraft,
+        })
         if (paymentAttempt) {
           paidSubmissionUnresolved = true
           // A paid attempt now belongs to this tab. Retire only our own local
@@ -437,6 +452,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       if (pendingSave) {
         const response = await pendingSave
+        if (checkingPaidDraft && paymentAttempt) {
+          paymentAttempt.closedDraft = !!response?.already_completed && response.submission_hash === submissionHash
+        }
         submissionHash = response?.already_completed ? null : response?.submission_hash || submissionHash
         if (!isActive()) throw new Error('Form is no longer active')
       }
@@ -469,9 +487,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // Retire both answers and hash before dispatch. A remount can happen
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
-      alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
+      const alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
       let answers = form.data()
-      if (canRecover && !alreadyCompleted) {
+      if (canRecover) {
         paymentAttempt ??= recovery.remember(answers, payment.receipt, paidSubmissionUnresolved)
         if (answers.stripe_payment_intent_id) paidSubmissionUnresolved = true
         if (paymentAttempt?.ready) {
@@ -489,7 +507,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       }
       eventSubmissionData = cloneDeep(answers)
       // Recheck ownership under the lock before updating the snapshot or posting.
-      if (!alreadyCompleted) paymentAttempt?.refresh(answers)
+      paymentAttempt?.refresh(answers)
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
@@ -507,7 +525,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const status = error?.response?.status ?? error?.statusCode ?? error?.status
       // An iframe can be replaced during the request. Keep the receipt
       // scoped to this tab instead of restoring it under the old token.
-      if (status === 422 && !paymentAttempt?.embedded) rejectedAnswers = eventSubmissionData
+      if (status === 422 && !paymentAttempt?.embedded && !paymentAttempt?.closedDraft) rejectedAnswers = eventSubmissionData
       if (!isActive()) throw error
 
       if (rejectedAnswers || !paidSubmissionUnresolved) {
@@ -534,7 +552,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      paymentAttempt?.finish(saved || alreadyCompleted, !!rejectedAnswers, submissionResult)
+      paymentAttempt?.finish(saved, !!rejectedAnswers, submissionResult)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.
