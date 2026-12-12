@@ -39,6 +39,7 @@ const ownsTwoFactorModal = computed(() => context !== 'signin')
 const scriptLoaded = useState('google-one-tap-script-loaded', () => false)
 
 const { data: user } = useAuth().user()
+const { isAuthenticated } = useIsAuthenticated()
 const { publicCopy, publicLocale, publicRequestOptions } = usePublicSite()
 const { widgetCallback } = useOAuth()
 const widgetCallbackMutation = widgetCallback()
@@ -53,7 +54,7 @@ const consumeIntendedUrl = useIntendedUrl()
 
 // Only show One Tap if Google auth is enabled and user is not authenticated
 const shouldShowOneTap = computed(() => {
-  return !user.value && 
+  return !user.value && !isAuthenticated.value &&
          useFeatureFlag('services.google.auth') && 
          !useFeatureFlag('self_hosted') &&
          googleClientId.value &&
@@ -178,11 +179,11 @@ const handleAuthenticationResponse = async (response) => {
   }
 }
 
-// An intervening challenge supersedes the widget request, even if it is later cancelled.
-watch(pendingAuthToken, () => { credentialVersion++ }, { flush: 'sync' })
+// A new challenge or session supersedes the widget request, even before the profile loads.
+watch([pendingAuthToken, isAuthenticated], () => { credentialVersion++ }, { flush: 'sync' })
 
 const handleCredentialResponse = (response) => {
-  if (disposed || pendingAuthToken.value || user.value) return
+  if (disposed || pendingAuthToken.value || user.value || isAuthenticated.value) return
   if (!response.credential) {
     console.error('Google One Tap: No credential in response')
     useAlert().error(publicCopy('signInFailedPleaseTryAgain'))

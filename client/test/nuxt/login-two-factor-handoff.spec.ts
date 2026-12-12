@@ -65,7 +65,9 @@ describe('two-factor modal on the sign-in page', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     Object.keys(featureFlagValues).forEach((key) => delete featureFlagValues[key])
-    vi.stubGlobal('useAuthStore', () => ({ setToken }))
+    const token = ref<string | null>(null)
+    setToken.mockImplementation((value: string) => { token.value = value })
+    vi.stubGlobal('useAuthStore', () => ({ setToken, get token() { return token.value } }))
     const { useAuthFlow } = await vi.importActual<typeof import('~/composables/useAuthFlow')>('~/composables/useAuthFlow')
     const flow = useAuthFlow()
     flow.handleTwoFactorCancel()
@@ -225,6 +227,21 @@ describe('two-factor modal on the sign-in page', () => {
       // its next step, run by the login form once the code is verified: One Tap's own redirect
       ;(handedOver![0][0] as { onVerified: (data: object) => void }).onVerified(verified)
       expect(router.push).toHaveBeenCalledWith({ name: 'home' })
+    })
+
+    it.each([200, 422])('ignores a late One Tap %i after password login while the profile loads', async (status) => {
+      const widget = Promise.withResolvers()
+      widgetCallbackSpy.mockReturnValueOnce(widget.promise)
+      const wrapper = await signInWithOneTap('signin')
+      await authFlow.handleAuthSuccess({ token: 'password-session' }, 'credentials')
+      if (status === 200) widget.resolve(verified)
+      else widget.reject({ response: { status: 422, _data: challenge } })
+      await flushPromises()
+
+      expect(setToken).toHaveBeenCalledExactlyOnceWith('password-session', undefined)
+      expect(authFlow.pendingAuthToken.value).toBeNull()
+      expect(wrapper.emitted('twoFactorRequired')).toBeUndefined()
+      expect(router.push).not.toHaveBeenCalled()
     })
 
     it('ignores a late One Tap 422 when a password challenge has taken over', async () => {
