@@ -103,7 +103,7 @@ class BrowserDetection
      * @return boolean Returns true if $data found in $useragent property, false otherwise.
      */
 
-    private function match_ua($data, $case_s = false)
+    private function match_ua($data, bool $case_s = false)
     {
         if (empty($data)) {
             return false;
