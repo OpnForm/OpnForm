@@ -416,6 +416,31 @@ test('classic embeds cannot replay a success when session reads fail during the 
   await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
 })
 
+for (const canWrite of [true, false]) {
+  test(`classic embeds retire a successful receipt when the writer loses session reads (writes=${canWrite})`, async ({ page }) => {
+    const first = await widget(page, 'first', false, true)
+    await pay(first, 'pi_classic', 'first@example.test')
+    const second = await widget(page, 'second', false, true)
+    expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
+    await denySessionReads(first)
+    if (!canWrite) {
+      await first.evaluate(() => {
+        Storage.prototype.setItem = () => { throw new DOMException('Denied', 'SecurityError') }
+      })
+    }
+    await finish(first, 'success')
+    await second.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+    expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+    expect(await second.evaluate(() => window.manager.state.isSubmitted)).toBe(canWrite)
+    await second.evaluate(() => window.manager.resumePayment())
+    expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
+    expect(await second.evaluate(() => window.posted)).toBeUndefined()
+    await expect.poll(() => second.evaluate(() => sessionStorage.length)).toBe(0)
+    const third = await widget(page, 'third', false, true)
+    expect(await third.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  })
+}
+
 for (const lost of ['lock', 'session reads']) {
   test(`classic embeds recheck access after resume when losing ${lost}`, async ({ page }) => {
     const first = await widget(page, 'first', false, true)

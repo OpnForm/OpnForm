@@ -185,13 +185,19 @@ export function usePaymentRecovery(config, draftKey) {
     }
     try {
       if (window.sessionStorage.getItem(key) !== value) return
+    } catch {
+      // Only a successful writer holding the lock owns this intent-specific
+      // key unconditionally. Writes or removal can still work without reads.
+      if (!completedIntent) return
+    }
+    try {
       if (completedIntent) {
         // Only queued documents need the outcome. Replace the receipt while
         // holding the lock, then queue cleanup behind them. A reset just removes it.
         const marker = completionMarker(completedIntent)
         try {
           window.sessionStorage.setItem(key, marker)
-          if (withPaymentLock(key, completedIntent, () => discard({ key, value: marker }))) return
+          if (withPaymentLock(key, completedIntent, () => window.sessionStorage.removeItem(key))) return
         } catch {
           // A full store can still allow removal.
         }
