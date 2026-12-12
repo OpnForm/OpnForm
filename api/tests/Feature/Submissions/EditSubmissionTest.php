@@ -95,3 +95,25 @@ it('keeps an existing upload canonical when an edited submission submits its sig
 
     expect($submission->fresh()->data[$fileFieldId])->toBe([$fileName]);
 });
+
+it('retains a historical answer when editing another field after an upload replaces it', function (string $key, mixed $original) {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => $key, 'type' => 'files', 'name' => 'Upload', 'required' => false],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [['id' => $key, 'type' => 'text', 'name' => 'Original']],
+    ]);
+    $submission = $form->submissions()->create([
+        'data' => [$key => $original, 'note' => 'First'],
+        'status' => FormSubmission::STATUS_COMPLETED,
+    ]);
+
+    $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
+    $this->putJson($url, ['note' => 'Updated'])->assertOk();
+    expect($submission->fresh()->data)->toMatchArray([$key => $original, 'note' => 'Updated']);
+
+    $this->putJson($url, ['note' => 'Changed', $key => []])->assertOk();
+    expect($submission->fresh()->data[$key] ?? null)->toBeEmpty();
+})->with([['old', 'Previous answer'], ['0', 'https://example.com/previous']]);

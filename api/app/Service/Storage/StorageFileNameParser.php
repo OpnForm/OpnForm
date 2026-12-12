@@ -18,6 +18,27 @@ class StorageFileNameParser
 
     public ?string $extension = null;
 
+    public static function looksLikeStoredUpload(mixed $value): bool
+    {
+        $items = is_array($value) ? $value : [$value];
+        if (!array_is_list($items)) {
+            return false;
+        }
+        foreach ($items as $item) {
+            if (!is_string($item) || is_numeric($item) || strpbrk($item, '/\\:@') !== false) {
+                return false;
+            }
+            if (FilenameUrlEncoder::isEncoded($item)) {
+                $item = FilenameUrlEncoder::decode($item);
+            }
+            if (!self::parse($item)->uuid
+                && !(FilenameUrlEncoder::isPlausibleFilename($item) && pathinfo($item, PATHINFO_EXTENSION) !== '')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public function __construct(string $fileName)
     {
         $this->parseFileName($fileName);

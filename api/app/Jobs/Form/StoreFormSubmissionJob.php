@@ -262,6 +262,21 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
+            // A saved answer from an earlier field type cannot be sent back
+            // through a file input. Keep it only when the editor omitted the key.
+            if ($submission->exists && $this->form->removed_properties) {
+                $previous = $submission->data ?? [];
+                $removedAnswers = collect($this->form->removed_properties)->whereNotIn('type', ['files', 'signature'])->keyBy('id');
+                foreach ($this->form->properties as $field) {
+                    $id = $field['id'] ?? null;
+                    if ($id !== null && in_array($field['type'] ?? null, ['files', 'signature'], true)
+                        && $removedAnswers->has($id) && !array_key_exists($id, $this->submissionData)
+                        && isset($previous[$id]) && !StorageFileNameParser::looksLikeStoredUpload($previous[$id])) {
+                        $formData[$id] = $previous[$id];
+                    }
+                }
+            }
+
             $submission->data = $formData;
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
