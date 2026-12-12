@@ -3,9 +3,11 @@
 namespace App\Integrations\Handlers;
 
 use App\Models\Forms\Form;
+use App\Models\Integration\FormIntegrationsEvent;
 use App\Open\MentionParser;
 use App\Service\Forms\FormSubmissionFormatter;
 use App\Service\Forms\SubmissionUrlService;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Arr;
 
@@ -33,7 +35,7 @@ class TelegramIntegration extends AbstractIntegrationHandler
     protected function getWebhookUrl(): ?string
     {
         $token = config('services.telegram.bot_token');
-        if (!$token) {
+        if (!is_string($token) || !trim($token)) {
             return null;
         }
         return self::TELEGRAM_API_BASE . $token . '/sendMessage';
@@ -51,9 +53,10 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
     private function configurationSkipReason(): ?string
     {
+        $chatId = trim($this->getChatId() ?? '');
         return match (true) {
             !$this->getWebhookUrl() => 'Telegram bot token is missing. No request was sent.',
-            !$this->formIntegration->oauth_id || blank($this->getChatId()) => 'Telegram chat is missing. No request was sent.',
+            !$this->formIntegration->oauth_id || !$chatId => 'Telegram chat is missing. No request was sent.',
             !$this->form->workspace?->hasFeature('integrations.telegram') => 'Telegram is unavailable for this workspace. No request was sent.',
             default => null,
         };
@@ -137,11 +140,31 @@ class TelegramIntegration extends AbstractIntegrationHandler
         return true;
     }
 
-    public function handle(): void
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
-        $this->checkHttpResponse(Http::withoutRedirecting()->post($this->getWebhookUrl(), $this->getWebhookData()));
+
+        return Http::withoutRedirecting()->post($this->getWebhookUrl(), $this->getWebhookData());
+    }
+
+    protected function httpOutcome(Response $response): array
+    {
+        if (!$response->successful()) {
+            return parent::httpOutcome($response);
+        }
+
+        return match ($response->json('ok')) {
+            true => parent::httpOutcome($response),
+            false => [
+                'status' => FormIntegrationsEvent::STATUS_ERROR,
+                'data' => ['status' => $response->status(), 'message' => FormIntegrationsEvent::TELEGRAM_REJECTED],
+            ],
+            default => [
+                'status' => 'unknown',
+                'data' => ['status' => $response->status(), 'message' => FormIntegrationsEvent::TELEGRAM_UNCONFIRMED],
+            ],
+        };
     }
 }

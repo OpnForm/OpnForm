@@ -4,6 +4,7 @@ namespace App\Integrations\Handlers;
 
 use App\Models\Forms\Form;
 use App\Rules\PublicWebhookUrlRule;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class WebhookIntegration extends AbstractIntegrationHandler
@@ -83,7 +84,12 @@ class WebhookIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookUrl(): ?string
     {
-        return $this->integrationData->webhook_url ?? null;
+        $url = $this->integrationData->webhook_url ?? null;
+        if ($url !== null && !is_string($url)) {
+            throw new \InvalidArgumentException('Invalid webhook URL.');
+        }
+
+        return $url;
     }
 
     protected function getWebhookHeaders(): array
@@ -113,13 +119,13 @@ class WebhookIntegration extends AbstractIntegrationHandler
     /**
      * Override handle to inject signature and custom headers
      */
-    public function handle(): void
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
-        $this->checkHttpResponse($this->sendJsonWebhook(Http::timeout(5)->withHeaders($this->getWebhookHeaders())));
+        return $this->sendJsonWebhook(Http::timeout(5)->withHeaders($this->getWebhookHeaders()));
     }
 
     public static function formatData(array $data): array
