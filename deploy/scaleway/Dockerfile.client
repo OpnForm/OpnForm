@@ -5,7 +5,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
 COPY client/package.json client/package-lock.json ./
-COPY client/scripts/patch-node-pre-gyp.mjs ./scripts/
+COPY client/scripts/patch-node-pre-gyp.mjs client/scripts/patch-v-calendar.mjs ./scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 # Only the image revision may provide this route or its compressed variants.
 COPY --exclude=public/release.json --exclude=public/release.json.gz --exclude=public/release.json.br client/ ./
