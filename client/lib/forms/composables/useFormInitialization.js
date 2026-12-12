@@ -294,8 +294,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
       return false
     }
     
-    // Check if auto-save is enabled for this form
-    if (!pendingSubmission.enabled?.value) {
+    // A live payment snapshot stays in memory even when autosave is off.
+    if (!paidDraft && !pendingSubmission.enabled?.value) {
       return false
     }
     

@@ -1,4 +1,4 @@
-import { toValue, ref } from 'vue'
+import { toValue, ref, shallowRef } from 'vue'
 import { createStripeElements } from '~/composables/components/stripe/useStripeElements'
 import { formsApi } from '~/api'
 import { matchesPaymentAmount } from '../paymentAmount'
@@ -10,6 +10,7 @@ import { matchesPaymentAmount } from '../paymentAmount'
  */
 export function useFormPayment(formConfig, form) {
   const stripeElements = ref(null)
+  const confirmation = shallowRef(null)
   // Keep the receipt across page unmounts, outside the answers sent to the API.
   let receipt = null
   function setReceipt(id, intent) {
@@ -61,16 +62,37 @@ export function useFormPayment(formConfig, form) {
     return null
   }
 
-  const capturePaymentContext = () => ({
-    stripe: stripeElements.value?.state?.stripe,
-    card: stripeElements.value?.state?.card,
-    accountId: stripeElements.value?.state?.stripeAccountId,
-    slug: toValue(formConfig)?.slug,
-  })
+  const capturePaymentContext = (paymentBlockId) => {
+    const config = toValue(formConfig)
+    const block = config?.properties?.find(field => field?.type === 'payment' && field.id === paymentBlockId)
+    return {
+      stripe: stripeElements.value?.state?.stripe,
+      card: stripeElements.value?.state?.card,
+      accountId: stripeElements.value?.state?.stripeAccountId,
+      slug: config?.slug,
+      formId: config?.id,
+      draftKey: config?.form_pending_submission_key,
+      blockId: block?.id,
+      provider: block?.provider || 'stripe',
+      providerId: block?.stripe_account_id ? String(block.stripe_account_id) : null,
+    }
+  }
 
   const isPaymentContextCurrent = (context) => {
-    const current = capturePaymentContext()
+    const current = capturePaymentContext(context.blockId)
     return Object.keys(context).every(key => context[key] === current[key])
+  }
+
+  // Only a successful confirmation can outlive its requesting session. The
+  // original submit/navigation and any errors still belong to that session.
+  function retainConfirmation(isActive) {
+    const pending = confirmation.value
+    if (!pending) return
+    if (!isActive || !isPaymentContextCurrent(pending.context)) {
+      confirmation.value = null
+      return
+    }
+    pending.isOwner = isActive
   }
 
   const changedPaymentResult = (paymentBlockId) => {
@@ -145,7 +167,7 @@ export function useFormPayment(formConfig, form) {
     
     const state = stripeElements.value.state
     const { stripe, card } = state
-    const context = capturePaymentContext()
+    const context = capturePaymentContext(paymentBlockId)
     
     if (!stripe || !card) {
       const error = 'Stripe or card element not available'
@@ -153,7 +175,9 @@ export function useFormPayment(formConfig, form) {
       return { success: false, error }
     }
     
-    try {      
+    const pending = { context }
+    confirmation.value = pending
+    try {
       const result = await stripe.confirmCardPayment(clientSecret, {
         payment_method: {
           card: card,
@@ -164,8 +188,15 @@ export function useFormPayment(formConfig, form) {
         },
         receipt_email: state.cardHolderEmail
       })
-      if (!isActive()) return { success: false, stale: true }
-      if (!isPaymentContextCurrent(context)) return changedPaymentResult(paymentBlockId)
+      const confirmed = !result.error && ['succeeded', 'processing'].includes(result.paymentIntent?.status)
+      const active = isActive()
+      const retained = confirmed && pending.isOwner?.()
+      if (confirmation.value !== pending || (!active && !retained)) {
+        return { success: false, stale: true }
+      }
+      if (!isPaymentContextCurrent(context)) {
+        return active ? changedPaymentResult(paymentBlockId) : { success: false, stale: true }
+      }
       
       // Check for errors
       if (result.error) {
@@ -190,7 +221,7 @@ export function useFormPayment(formConfig, form) {
         const intentId = result.paymentIntent.id
         
         // Store successful payment intent ID
-        if (status === 'succeeded' || status === 'processing') {
+        if (confirmed) {
           setReceipt(intentId, result.paymentIntent)
           // Update form data with payment information
           const updateData = {}
@@ -253,6 +284,8 @@ export function useFormPayment(formConfig, form) {
         code: error.code,
         type: error.type
       }
+    } finally {
+      if (confirmation.value === pending) confirmation.value = null
     }
   }
 
@@ -344,7 +377,7 @@ export function useFormPayment(formConfig, form) {
       }
       
       // Create payment intent
-      const context = capturePaymentContext()
+      const context = capturePaymentContext(paymentBlockId)
       const intentResult = await _createPaymentIntent(
         paymentBlock.amount,
         paymentBlock.currency || 'usd',
@@ -396,12 +429,16 @@ export function useFormPayment(formConfig, form) {
   // Expose the main payment processing function
   return {
     processPayment,
+    retainConfirmation,
+    get isConfirming() { return !!confirmation.value },
     get receipt() { return receipt },
     setReceipt,
     paymentAmountError,
-    resetPayment: () => {
+    resetPayment: ({ detach = false } = {}) => {
+      confirmation.value = null
       receipt = null
-      if (stripeElements.value?.state.intentId) stripeElements.value.resetStripeState()
+      if (detach || stripeElements.value?.state.intentId) stripeElements.value?.resetStripeState()
+      if (detach) stripeElements.value = null
     },
     getPaymentData,
     createPaymentIntent: _createPaymentIntent,

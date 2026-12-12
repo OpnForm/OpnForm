@@ -1534,6 +1534,120 @@ describe('form submission lifecycle', () => {
     expect(manager.state.currentPage).toBe(0)
   })
 
+  it.each([
+    { action: 'submit', reload: 'initialize', auto_save: true, enable_partial_submissions: true },
+    { action: 'nextPage', reload: 'updateConfig', auto_save: true, enable_partial_submissions: false },
+    { action: 'submit', reload: 'updateConfig', auto_save: false, enable_partial_submissions: false },
+    { action: 'nextPage', reload: 'initialize', auto_save: false, enable_partial_submissions: true },
+  ])('keeps only the Stripe confirmation on same-draft $reload during $action (autosave $auto_save)', async ({
+    action, reload, auto_save, enable_partial_submissions,
+  }) => {
+    const { createIntent, confirmCardPayment } = await preparePayment({ auto_save, enable_partial_submissions }, {
+      stripe_account_id: '123', amount: 10, currency: 'USD',
+    })
+    manager.form.email = 'same@example.test'
+    const confirmation = Promise.withResolvers()
+    confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const original = manager[action]()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    if (reload === 'initialize') await manager.initialize()
+    else await manager.updateConfig({ ...manager.config.value })
+    if (action === 'submit') {
+      expect(manager.state.isProcessing).toBe(true)
+      await expect(manager.submit()).rejects.toBe('Processing')
+      expect(await manager.nextPage()).toBe(false)
+    }
+
+    const intent = { id: 'pi_once', status: action === 'submit' ? 'processing' : 'succeeded', amount: 1000, currency: 'usd' }
+    confirmation.resolve({ paymentIntent: intent })
+    if (action === 'submit') await expect(original).rejects.toThrow('Form is no longer active')
+    else expect(await original).toBe(false)
+    expect(manager.state.currentPage).toBe(0)
+    expect(manager.state.isProcessing).toBe(false)
+    expect(submit).not.toHaveBeenCalled()
+    expect(manager.payment.receipt).toEqual({ id: intent.id, amount: 1000, currency: 'usd' })
+    expect(manager.form.data()).toMatchObject({ payment: intent.id, stripe_payment_intent_id: intent.id, payment_status: intent.status })
+    await manager.initialize()
+    if (!auto_save) expect(manager.pendingSubmission.get()).toEqual({})
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ payment: intent.id, email: 'same@example.test' })
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['draft', 'provider', 'form', 'reset', 'card'])('isolates a pending confirmation after changing the %s', async change => {
+    const { elements, confirmCardPayment } = await preparePayment({ auto_save: true }, { stripe_account_id: '123' })
+    const form = manager.config.value
+    const confirmation = Promise.withResolvers()
+    confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const original = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    await manager.initialize()
+    if (change === 'draft') {
+      localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify({ email: 'other@example.test' }))
+      await manager.initialize()
+    } else if (change === 'provider') {
+      await manager.updateConfig({ ...form, properties: [{ ...form.properties[0], stripe_account_id: '456' }] })
+    } else if (change === 'form') {
+      await manager.updateConfig({ ...config('other'), properties: form.properties })
+    } else if (change === 'reset') {
+      await resetFromSdk()
+    } else {
+      elements.setCardElement({ _empty: false })
+    }
+    await manager.initialize()
+    confirmation.resolve({ paymentIntent: { id: 'pi_old', status: 'processing' } })
+    await expect(original).rejects.toThrow('Form is no longer active')
+    expect(manager.state.isProcessing).toBe(false)
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.payment.receipt).toBeNull()
+    expect(manager.state.paymentRecovery).toBeNull()
+    expect(elements.state.intentId).toBeNull()
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('does not release the new confirmation when a payment abandoned by the SDK finishes', async () => {
+    const { confirmCardPayment } = await preparePayment({ enable_partial_submissions: false })
+    const old = Promise.withResolvers()
+    const current = Promise.withResolvers()
+    confirmCardPayment.mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise)
+    const abandoned = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    await resetFromSdk()
+    const retry = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(confirmCardPayment).toHaveBeenCalledTimes(2)
+    await manager.initialize()
+    old.resolve({ paymentIntent: { id: 'pi_abandoned', status: 'succeeded' } })
+    await expect(abandoned).rejects.toThrow('Form is no longer active')
+    expect(manager.form.payment).toBeFalsy()
+    await expect(manager.submit()).rejects.toBe('Processing')
+    current.resolve({ paymentIntent: { id: 'pi_new', status: 'succeeded' } })
+    await expect(retry).rejects.toThrow('Form is no longer active')
+    expect(manager.form.payment).toBe('pi_new')
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('allows a retry after a retained confirmation fails without overwriting current errors', async () => {
+    const { confirmCardPayment } = await preparePayment()
+    const confirmation = Promise.withResolvers()
+    confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const original = manager.nextPage()
+    await vi.advanceTimersByTimeAsync(0)
+    await manager.initialize()
+    manager.form.errors.set('payment', 'current error')
+    confirmation.resolve({ error: { message: 'old error' } })
+    expect(await original).toBe(false)
+    expect(manager.form.errors.get('payment')).toBe('current error')
+    expect(manager.payment.receipt).toBeNull()
+    expect(await manager.nextPage()).toBe(true)
+    expect(confirmCardPayment).toHaveBeenCalledTimes(2)
+  })
+
   it.each(['success', 'error', 'reject'])('ignores a late Stripe confirmation after reset (%s)', async outcome => {
     const { elements, confirmCardPayment } = await preparePayment()
     const confirmation = Promise.withResolvers()

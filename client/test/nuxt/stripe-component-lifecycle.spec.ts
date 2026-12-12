@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { defineComponent, h, reactive, ref } from 'vue'
+import BlockRenderer from '~/components/open/forms/BlockRenderer.vue'
 import PaymentInput from '~/components/forms/heavy/PaymentInput.client.vue'
 import { useFormPayment } from '~/lib/forms/composables/useFormPayment'
 import { useFormManager } from '~/lib/forms/composables/useFormManager'
@@ -10,8 +11,12 @@ import { apiService, formsApi } from '~/api'
 import { loadStripe } from '@stripe/stripe-js'
 
 const sdk = vi.hoisted(() => ({
+  route: { params: { slug: 'payment-contract' }, query: {} },
   confirmCardPayment: vi.fn(), createToken: vi.fn(),
   instances: [] as any[], cards: [] as any[],
+}))
+vi.mock('~/composables/components/useComponentRegistry', () => ({
+  useComponentRegistry: () => ({ getFormComponent: () => 'PaymentInput' }),
 }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('~/api', () => ({ apiService: { mutate: vi.fn() }, formsApi: { stripe: { getAccount: vi.fn(), createPaymentIntent: vi.fn() } } }))
@@ -19,7 +24,7 @@ vi.mock('~/composables/useAmplitude', () => ({ useAmplitude: () => ({ logEvent: 
 vi.mock('~/composables/useFeatureFlag', () => ({ useFeatureFlag: () => 'pk_test_contract_only' }))
 vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: vi.fn() }) }))
 vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn() }))
-mockNuxtImport('useRoute', () => () => ({ params: { slug: 'payment-contract' }, query: {} }))
+mockNuxtImport('useRoute', () => () => sdk.route)
 
 const mounted: ReturnType<typeof mount>[] = []
 const componentGlobals = {
@@ -48,6 +53,7 @@ function fixture(props = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  sdk.route.params.slug = 'payment-contract'
   sdk.instances.length = 0
   sdk.cards.length = 0
   ;(window as any).Stripe = vi.fn((_key, options) => {
@@ -76,7 +82,79 @@ beforeEach(() => {
 })
 afterEach(() => mounted.splice(0).forEach(wrapper => wrapper.unmount()))
 
+const paymentBlock = {
+  id: 'payment', name: 'Payment', type: 'payment', stripe_account_id: '123', required: true,
+  prefill_name: 'Ada', prefill_email: 'ada@example.test',
+}
+const paymentForm = { id: 1, slug: 'payment-contract', properties: [paymentBlock] }
+
+async function renderPaymentForm(form) {
+  let manager
+  const wrapper = mount(defineComponent({
+    setup() {
+      manager = useFormManager(form)
+      return () => manager.state.paymentRecovery ? null : h(BlockRenderer, {
+        block: manager.config.value.properties[0], formManager: manager,
+      })
+    },
+  }), { global: { ...componentGlobals, components: { PaymentInput } } })
+  mounted.push(wrapper)
+  await manager.initialize()
+  await flushPromises()
+  return { manager, wrapper }
+}
+
 describe('PaymentInput with real payment state and a simulated Stripe SDK contract', () => {
+  it('keeps the mounted card and shows its delayed confirmation after a same-form refresh', async () => {
+    const { manager, wrapper } = await renderPaymentForm(paymentForm)
+    const confirmation = Promise.withResolvers()
+    sdk.confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const original = manager.submit()
+    await flushPromises()
+    expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
+    await manager.updateConfig({ ...paymentForm, properties: [{ ...paymentBlock }] })
+    await flushPromises()
+    expect(sdk.cards).toHaveLength(1)
+    expect(sdk.cards[0].destroyed).toBe(false)
+    confirmation.resolve({ paymentIntent: { id: 'pi_delayed', status: 'succeeded' } })
+    await expect(original).rejects.toThrow('Form is no longer active')
+    await flushPromises()
+    expect(wrapper.text()).toContain('forms.payment.success')
+    expect(apiService.mutate).not.toHaveBeenCalled()
+  })
+
+  it('renders the interrupted payment again after visiting another form with a different Stripe provider', async () => {
+    const second = { id: 2, slug: 'other', properties: [{ ...paymentBlock, stripe_account_id: '456' }] }
+    const { manager, wrapper } = await renderPaymentForm(paymentForm)
+    await wrapper.get('input[name="cardholder_name"]').setValue('Private name')
+    vi.mocked(apiService.mutate).mockRejectedValueOnce(new Error('interrupted')).mockResolvedValueOnce({ success: true })
+    await expect(manager.submit()).rejects.toThrow('interrupted')
+    await flushPromises()
+    expect(wrapper.text()).toContain('forms.payment.success')
+
+    vi.mocked(formsApi.stripe.getAccount).mockResolvedValueOnce({ type: 'success', stripeAccount: 'acct_second' })
+    sdk.route.params.slug = second.slug
+    await manager.updateConfig(second)
+    await flushPromises()
+    expect(formsApi.stripe.getAccount).toHaveBeenLastCalledWith(second.slug, {})
+    expect(sdk.instances.at(-1).account).toBe('acct_second')
+    expect(manager.form.payment).toBeFalsy()
+    expect(wrapper.get('input[name="cardholder_name"]').element.value).toBe('Ada')
+    sdk.route.params.slug = paymentForm.slug
+    await manager.updateConfig(paymentForm)
+    await flushPromises()
+    expect(manager.state.paymentRecovery).toBe('available')
+    manager.resumePayment()
+    await flushPromises()
+    expect(wrapper.text()).toContain('forms.payment.success')
+    expect(manager.payment.receipt?.id).toBe('pi_confirmed')
+    expect(formsApi.stripe.getAccount).toHaveBeenLastCalledWith(paymentForm.slug, {})
+    await manager.submit()
+    expect(vi.mocked(apiService.mutate).mock.calls[1][1].body.payment).toBe('pi_confirmed')
+    expect(formsApi.stripe.createPaymentIntent).toHaveBeenCalledOnce()
+    expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it('prepares a fresh card on the same classic page after a 422 and SDK reset', async () => {
     const block = { id: 'payment', type: 'payment', stripe_account_id: '123', required: true }
     const slug = 'payment-contract'

@@ -44,13 +44,18 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     ? options.darkMode 
     : ref(options.darkMode || false)
 
+  const payment = useFormPayment(config, form)
+  const processing = ref(false)
   const state = reactive({
     sessionId: 0,
     editLoadFailed: false,
     paymentRecovery: null,
     currentPage: 0,
     isSubmitted: false,
-    isProcessing: false, // Unified flag for async ops
+    isProcessing: computed({
+      get: () => processing.value || payment.isConfirming,
+      set: value => { processing.value = value },
+    }),
   })
   // The SDK can restart without changing the form config or the vForm instance.
   function invalidateSession() {
@@ -86,7 +91,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => computedVariables.values.value)
   )
 
-  const payment = useFormPayment(config, form)
   const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment)
   
   // Instantiate partial submission service (handles server auto-sync)
@@ -186,7 +190,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     }
     if (changedForm) {
       pendingSubmissionService.flushAutosave()
-      payment.resetPayment()
+      payment.resetPayment({ detach: true })
       form.resetAndFill({})
     }
 
@@ -229,13 +233,17 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const previousDraft = pendingSubmissionService.currentDraft
       // A paid retry must not adopt a newer draft or hash written by another tab.
       pendingSubmissionService.beginSession(!!record || fresh)
+      // With both storage features off, the live form is the only draft.
+      const sameDraft = previousDraft === pendingSubmissionService.currentDraft &&
+        !record && !options.skipPendingSubmission && !toValue(options.submissionId)
+      payment.retainConfirmation(sameDraft ? isActive : null)
       let paidDraft
       if (previousDraft && previousDraft !== pendingSubmissionService.currentDraft) {
         // Invalidate the old request before initialization can yield to its response.
         partialSubmissionService.stopSync({ skipFinalSync: true })
-      } else if (previousDraft && payment.receipt && payment.receipt.id === form.stripe_payment_intent_id && !toValue(options.submissionId)) {
-        // Storage may have refused the write. Keep the confirmed answers together
-        // with their receipt only while we still own this draft.
+      } else if (sameDraft && (payment.isConfirming || (payment.receipt && payment.receipt.id === form.stripe_payment_intent_id))) {
+        // Preserve the answers used to charge the card, including edits that
+        // have not reached storage or only exist in memory.
         paidDraft = pendingSubmissionService.snapshotDraft(form.data())
       }
       state.paymentRecovery = null

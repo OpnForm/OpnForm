@@ -395,6 +395,8 @@ const boundProps = computed(() => {
     inputProperties.mask = field.input_mask
     inputProperties.slotChar = field.slot_char
   } else if (field.type === 'payment') {
+    // A different form may reuse the field ID and provider. Mount its own card and billing inputs.
+    inputProperties.key = JSON.stringify([form.value.id, form.value.slug, field.id])
     inputProperties.direction = form.value.layout_rtl ? 'rtl' : 'ltr'
     inputProperties.currency = field.currency
     // Parse amount with mentions - field.amount may contain mention HTML
