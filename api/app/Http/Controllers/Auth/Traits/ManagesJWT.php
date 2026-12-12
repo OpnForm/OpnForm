@@ -15,7 +15,6 @@ trait ManagesJWT
      * @param User $user The authenticated user
      * @param array $context Additional context (method, remember, etc.) for 2FA
      * @param array $additionalData Additional data to include in response
-     * @return JsonResponse
      */
     protected function sendLoginResponse(
         User $user,
