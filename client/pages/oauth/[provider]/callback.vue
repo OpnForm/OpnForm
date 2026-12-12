@@ -23,10 +23,16 @@
         v-else
         class="m-6 flex flex-col items-center space-y-4"
       >
-        <p class="text-center">
-          {{ publicCopy('signInFailedPleaseTryAgain') }}
+        <p class="text-center" role="alert">
+          {{ publicCopy(failureKey || 'signInFailedPleaseTryAgain') }}
         </p>
         <UButton
+          v-if="failureKey"
+          :label="publicCopy('oauthReturnToRetry')"
+          @click="returnToRetry"
+        />
+        <UButton
+          v-else
           :to="publicPath({ name: 'login' })"
           :label="publicCopy('backToLogIn')"
         />
@@ -49,28 +55,53 @@ const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
 const route = useRoute()
 const loading = ref(true)
+const failureKey = ref(null)
+const returnPath = ref(null)
 const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 
 const loginMessage = useWindowMessage(WindowMessageTypes.LOGIN_COMPLETE)
 const providerMessage = useWindowMessage(WindowMessageTypes.OAUTH_PROVIDER_CONNECTED)
 
+// Release the opener as soon as the refusal is known, including when the
+// user dismisses the tab instead of clicking the return button.
+watch(failureKey, (failure) => {
+  if (failure && window.opener && !window.opener.closed) {
+    window.opener.postMessage(WindowMessageTypes.OAUTH_PROVIDER_CANCELLED, window.location.origin)
+  }
+})
+
+function returnToRetry() {
+  // Return to the original invitation or integration without replaying the callback.
+  if (!returnPath.value && window.opener && !window.opener.closed) {
+    window.close()
+    return
+  }
+  router.replace(returnPath.value || publicPath({ name: 'login' }))
+}
+
 const handleCallback = async () => {
   const provider = route.params.provider
+  const { state, code, error: providerError } = route.query
   
   try {
-    const flow = consumeOAuthState(provider, route.query.state)
+    const flow = consumeOAuthState(provider, state)
     if (!flow) {
+      if (provider === 'google') {
+        failureKey.value = 'oauthAttemptExpired'
+        loading.value = false
+        return
+      }
       throw new Error("OAuth was not initiated in this browser or has expired")
     }
     await restoreLocale(flow.locale)
-    let payloadData = {
-      code: route.query.code
-    }
-    
-    // Get state token from URL query parameters (OAuth provider includes it)
-    if (route.query.state) {
-      payloadData.state = route.query.state
+    returnPath.value = flow.returnPath
+    // Let the API consume the state even when Google returns no usable code.
+    const payloadData = { state }
+    if (provider === 'google' && providerError !== undefined) {
+      payloadData.error = providerError === 'access_denied' ? 'access_denied' : 'unknown'
+    } else if (provider !== 'google' || (typeof code === 'string' && code.trim())) {
+      payloadData.code = code
     }
     
     // Call the OAuth callback endpoint directly to get the raw response
@@ -78,6 +109,17 @@ const handleCallback = async () => {
     try {
       response = await authApi.oauth.callback(provider, payloadData, publicRequestOptions())
     } catch (error) {
+      if (provider === 'google') {
+        const reason = error.response?._data?.error
+        if (error.response?.status === 419) failureKey.value = 'oauthAttemptExpired'
+        else if (reason === 'oauth_access_denied') failureKey.value = 'oauthGoogleDenied'
+        else if (reason === 'oauth_incomplete') failureKey.value = 'oauthGoogleIncomplete'
+        if (failureKey.value) {
+          loading.value = false
+          return
+        }
+      }
+
       // Handle 422 responses that indicate 2FA is required (not validation errors)
       const twoFactorResponse = handleTwoFactorError(error)
       if (twoFactorResponse) {

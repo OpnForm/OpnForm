@@ -1,5 +1,6 @@
 <?php
 
+use App\Integrations\OAuth\OAuthProviderService;
 use App\Service\OAuth\OAuthContextService;
 use App\Service\OAuth\OAuthFlowOrchestrator;
 use App\Service\OAuth\OAuthUserDataService;
@@ -32,8 +33,22 @@ it('consumes a valid state even if the provider exchange fails', function () {
     $state = $this->context->storeContext(['provider' => 'google', 'intent' => 'auth', 'user_id' => Auth::id()]);
     $this->userData->shouldReceive('extractFromRedirect')->once()->andThrow(new RuntimeException('Provider unavailable'));
     $flow = app(OAuthFlowOrchestrator::class);
-    expect(fn () => $flow->processCallback('google', ['state' => $state]))->toThrow(RuntimeException::class);
+    expect(fn () => $flow->processCallback('google', ['state' => $state, 'code' => 'test-code']))->toThrow(RuntimeException::class);
     expect($flow->processCallback('google', ['state' => $state])->status())->toBe(419);
+});
+
+it('keeps the existing Stripe integration callback and consumes its state once', function () {
+    $owner = $this->actingAsUser();
+    $state = $this->context->storeContext([
+        'provider' => 'stripe', 'intent' => 'integration', 'user_id' => $owner->id, 'autoClose' => true,
+    ]);
+    $this->userData->shouldReceive('extractFromRedirect')->once()->with(OAuthProviderService::Stripe)
+        ->andReturn(['provider_user_id' => 'stripe-test', 'name' => 'Stripe', 'access_token' => 'test-token']);
+
+    $params = ['state' => $state, 'code' => 'stripe-code'];
+    $this->postJson('/oauth/stripe/callback', $params)
+        ->assertOk()->assertJsonPath('provider.provider', 'stripe')->assertJsonPath('autoClose', true);
+    $this->postJson('/oauth/stripe/callback', $params)->assertStatus(419);
 });
 
 it('keeps attribution available only for the consuming request', function () {

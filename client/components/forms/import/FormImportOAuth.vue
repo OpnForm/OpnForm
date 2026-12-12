@@ -89,7 +89,7 @@ const props = defineProps({
 
 defineEmits(['submit'])
 
-const oAuth = useOAuth()
+const oAuth = useOAuth({ onPopupCancel: () => { connecting.value = false } })
 const { data: providersData, isLoading: loadingProviders } = oAuth.providers()
 const connecting = ref(false)
 const selectedProviderId = ref(null)
