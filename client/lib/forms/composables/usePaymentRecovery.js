@@ -256,6 +256,26 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
+  // The owner check can leave a sibling's edits in local storage. Once the
+  // server accepts the payment, keep those edits without offering it again.
+  function retireSavedPayment(key, id, intent) {
+    try {
+      const storage = window.localStorage
+      const value = storage.getItem(key)
+      const draft = JSON.parse(value)
+      if (draft?.stripe_payment_intent_id !== intent || draft[id] !== intent) return
+      delete draft[id]
+      delete draft.stripe_payment_intent_id
+      delete draft.payment_status
+      delete draft._stripeReceipt
+      if (storage.getItem(key) !== value) return
+      if (Object.keys(draft).length) storage.setItem(key, JSON.stringify(draft))
+      else storage.removeItem(key)
+    } catch {
+      // Storage can be unavailable or malformed after the POST succeeds.
+    }
+  }
+
   function paymentFields(id, intent, status) {
     return { [id]: intent, stripe_payment_intent_id: intent, payment_status: status }
   }
@@ -413,6 +433,7 @@ export function usePaymentRecovery(config, draftKey) {
     }
 
     function finish(saved, rejected, result) {
+      if (saved) retireSavedPayment(localKey, id, intent)
       if (saved && inHistory) completedHistoryIntents.add(intent)
       if (posting.get(key) === request) {
         posting.delete(key)

@@ -1446,6 +1446,51 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it.each(['same', 'distinct', 'rejected'])('retires only the consumed payment from a sibling edit (%s)', async scenario => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: false })
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    await vi.advanceTimersByTimeAsync(1500)
+    const first = manager
+    const firstWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.payment).toBe('pi_current')
+    if (scenario === 'distinct') {
+      manager.payment.setReceipt('pi_other', { amount: 500, currency: 'usd' })
+      manager.form.update({ payment: 'pi_other', stripe_payment_intent_id: 'pi_other' })
+    }
+    manager.form.email = 'sibling@example.test'
+    await vi.advanceTimersByTimeAsync(1500)
+    wrapper.unmount()
+    const edited = first.pendingSubmission.get()
+    expect(edited.email).toBe('sibling@example.test')
+    expect(edited._stripeReceipt.id).toBe(scenario === 'distinct' ? 'pi_other' : 'pi_current')
+    if (scenario === 'rejected') {
+      const error = { response: { status: 422 } }
+      submit.mockRejectedValueOnce(error)
+      await expect(first.submit()).rejects.toBe(error)
+    } else {
+      await first.submit()
+    }
+    firstWrapper.unmount()
+    const remaining = first.pendingSubmission.get()
+    if (scenario !== 'same') {
+      expect(remaining).toEqual(edited)
+    } else {
+      expect(remaining.email).toBe('sibling@example.test')
+      for (const key of ['payment', '_stripeReceipt', 'payment_status', 'stripe_payment_intent_id']) {
+        expect(remaining).not.toHaveProperty(key)
+      }
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form.email).toBe('sibling@example.test')
+      expect(manager.form.payment).toBeFalsy()
+      expect(manager.payment.receipt).toBeNull()
+    }
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it('preserves a newer shared draft while retrying a payment confirmed on an earlier page', async () => {
     const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
     const form = manager.config.value
