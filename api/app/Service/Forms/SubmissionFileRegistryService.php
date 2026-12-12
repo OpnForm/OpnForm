@@ -13,21 +13,8 @@ class SubmissionFileRegistryService
 
     public function track(FormSubmission $submission, array $data): void
     {
-        $this->trackPaths($submission, $this->filePathService->fromData($submission->form, $data));
-    }
-
-    public function inheritDraftFiles(FormSubmission $submission, FormSubmission $draft): void
-    {
-        $paths = $draft->storedFiles()->pluck('path')
-            ->concat($this->filePathService->fromData($submission->form, $draft->data ?? []))
-            ->unique();
-        $this->trackPaths($submission, $paths->all());
-    }
-
-    private function trackPaths(FormSubmission $submission, array $paths): void
-    {
         $now = now();
-        $rows = collect($paths)
+        $rows = collect($this->filePathService->fromData($submission->form, $data))
             ->map(fn (string $path) => [
                 'form_submission_id' => $submission->id,
                 'path' => $path,
@@ -40,5 +27,16 @@ class SubmissionFileRegistryService
         if ($rows !== []) {
             FormSubmissionFile::query()->insertOrIgnore($rows);
         }
+    }
+
+    public function inheritDraftFiles(FormSubmission $submission, FormSubmission $draft): void
+    {
+        // Backfill older drafts before transferring all registered paths,
+        // including files replaced in a revision that has since rotated out.
+        $this->track($draft, $draft->data ?? []);
+        FormSubmissionFile::query()->insertOrIgnoreUsing(
+            ['form_submission_id', 'path', 'path_hash', 'created_at', 'updated_at'],
+            $draft->storedFiles()->selectRaw('? as form_submission_id, path, path_hash, created_at, updated_at', [$submission->id])
+        );
     }
 }
