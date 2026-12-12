@@ -111,7 +111,10 @@ it('formats files and rich text from field zero in HTTP search results', functio
         'signature' => 'Needle.png',
         default => ['Needle.png'],
     };
-    $form->submissions()->create(['data' => [$value]]);
+    $record = $form->submissions()->create(['data' => [$value]]);
+    if ($type !== 'rich_text') {
+        expect($record->storedFiles()->sole()->path)->toEndWith('Needle.png');
+    }
 
     $response = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Needle']))
         ->assertOk()->assertJsonPath('meta.total', 1);
@@ -364,3 +367,27 @@ it('round trips a scalar upload from a URL field through public editing', functi
     ])->assertSuccessful();
     expect($form->submissions()->sole()->data)->toMatchArray([$id => [$file], 'note' => 'Updated']);
 });
+
+it('distinguishes stored uploads from permitted choices in a closed list', function (string $type, string $previous, bool $open) {
+    $user = $this->actingAsUser();
+    $file = 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [[
+            'id' => 'reused', 'type' => $type, 'name' => 'New', 'allow_creation' => $open,
+            $type => ['options' => [['name' => 'Choice.pdf'], ['name' => 'Yes']]],
+        ]],
+        'removed_properties' => [['id' => 'reused', 'type' => $previous, 'name' => 'Old']],
+    ]);
+    $answer = $type === 'select' ? 'Choice.pdf' : ['Choice.pdf'];
+    $stored = $previous === 'signature' ? $file : [$file];
+    $form->submissions()->create(['data' => ['reused' => $stored]]);
+    $form->submissions()->create(['data' => ['reused' => $answer]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Choice']))
+        ->assertOk()->assertJsonPath('data.0.data.reused', $answer);
+    $response = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'document']))->assertOk();
+    if ($open) {
+        $response->assertJsonPath('data.0.data.reused', $stored);
+    } else {
+        $response->assertJsonPath('data.0.data.reused.0.file_name', $file);
+    }
+})->with([['select', 'signature'], ['multi_select', 'files']])->with([true, false]);

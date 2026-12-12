@@ -263,16 +263,24 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
+            $submission->data = $formData;
+            $submission->completion_time = $this->completionTime;
+            $submission->status = $this->isPartial
+                ? FormSubmission::STATUS_PARTIAL
+                : FormSubmission::STATUS_COMPLETED;
+
             // The editor omits historical answers that no longer fit an upload.
             // A signature input can also echo the name of a single attachment.
-            if ($submission->exists) {
-                $previous = $submission->data ?? [];
+            if ($submission->exists && $this->isClientProvidedSubmissionId) {
+                $previous = $submission->getOriginal('data') ?? [];
+                $storedAnswers = $submission->data ?? [];
                 $removed = collect($this->form->removed_properties);
                 $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
                     $type = $field['type'] ?? null;
-                    if ($type === 'url' && !empty($field['file_upload'])) {
+                    $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
+                    if ($isUrlUpload) {
                         $type = 'files';
                     }
                     if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)) {
@@ -284,23 +292,18 @@ class StoreFormSubmissionJob implements ShouldQueue
                         $stored = is_array($original) && array_keys($original) === [0] ? $original[0] : $original;
                         if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
                             && ($stored === $incoming || FilenameUrlEncoder::decodeIfEncoded($stored) === $incoming)) {
-                            $formData[$id] = $original;
+                            $storedAnswers[$id] = $original;
                         }
                         continue;
                     }
                     // A signature never stores an array, irrespective of the previous field type.
-                    if (($removedAnswers->has($id) && !StorageFileNameParser::looksLikeStoredUpload($original))
+                    if ((($isUrlUpload || $removedAnswers->has($id)) && !StorageFileNameParser::looksLikeStoredUpload($original))
                         || ($type === 'signature' && is_array($original))) {
-                        $formData[$id] = $original;
+                        $storedAnswers[$id] = $original;
                     }
                 }
+                $submission->data = $storedAnswers;
             }
-
-            $submission->data = $formData;
-            $submission->completion_time = $this->completionTime;
-            $submission->status = $this->isPartial
-                ? FormSubmission::STATUS_PARTIAL
-                : FormSubmission::STATUS_COMPLETED;
 
             if (!$this->submissionId) {
                 $submission->public_id = Str::uuid()->toString();

@@ -69,6 +69,13 @@ class FormSubmissionResource extends JsonResource
         $this->data = array_replace($this->data, $extraData);
     }
 
+    private function excludesChoices(array $field, array $values): bool
+    {
+        $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
+        return empty($field['allow_creation']) && $options
+            && (bool) array_diff($values, array_column($options, 'name'));
+    }
+
     private function canBeUploadList(array $field, array $value): bool
     {
         if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
@@ -77,7 +84,8 @@ class FormSubmissionResource extends JsonResource
 
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
-            'multi_select' => false,
+            'multi_select' => $this->excludesChoices($field, $value)
+                && StorageFileNameParser::looksLikeStoredUpload($value),
             'date' => empty($field['date_range']) || count($value) < 2
                 || strtotime($value[0]) === false || strtotime($value[1]) === false,
             'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
@@ -96,6 +104,7 @@ class FormSubmissionResource extends JsonResource
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
         return match ($field['type'] ?? null) {
+            'select' => $this->excludesChoices($field, [$value]),
             'number', 'rating', 'scale', 'slider', 'checkbox', 'email', 'matrix', 'multi_select', 'payment' => true,
             'date' => !empty($field['date_range']) || strtotime($value) === false,
             'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
@@ -149,7 +158,7 @@ class FormSubmissionResource extends JsonResource
             // Files and signatures → signed URLs array
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
                 // An active file field can also replace a former non-file answer.
-                if ($removedAnswers->has($fieldId) && !StorageFileNameParser::looksLikeStoredUpload($value)) {
+                if (($isUrlUpload || $removedAnswers->has($fieldId)) && !StorageFileNameParser::looksLikeStoredUpload($value)) {
                     continue;
                 }
                 $fileItems = is_array($value) ? $value : [$value];
