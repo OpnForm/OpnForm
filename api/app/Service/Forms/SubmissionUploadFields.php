@@ -157,7 +157,9 @@ final class SubmissionUploadFields
                 'range.*' => 'date',
                 'range.0' => 'before_or_equal:range.1',
             ])->fails(),
-            'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
+            'matrix' => !is_array($field['rows'] ?? null) || !is_array($field['columns'] ?? null)
+                || !collect($field['rows'])->every(fn ($row) => is_string($row) || is_int($row))
+                || (bool) array_diff(array_keys($value), $field['rows'])
                 || validator(['answer' => $value], ['answer' => [new \App\Rules\MatrixValidationRule(
                     $field,
                     !$partial && FormLogicPropertyResolver::isRequired($field, $data, $form)
