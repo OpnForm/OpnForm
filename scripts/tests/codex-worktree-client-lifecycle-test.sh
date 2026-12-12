@@ -106,4 +106,14 @@ ensure_node_dependencies
 [ "$(cat "$install_count_file")" = "5" ]
 [ ! -e "$CODEX_CLIENT_INSTALL_LOCK" ]
 
+mkdir -p "$ROOT_DIR/client/scripts"
+patch_file="$ROOT_DIR/client/scripts/patch-v-calendar.mjs"
+echo "// first patch" >"$patch_file"
+ensure_node_dependencies
+[ "$(cat "$install_count_file")" = "6" ]
+echo "// updated patch" >"$patch_file"
+ensure_node_dependencies
+ensure_node_dependencies
+[ "$(cat "$install_count_file")" = "7" ]
+
 echo "Codex client lifecycle tests passed."
