@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth\Traits;
 use App\Models\User;
 use App\Service\Auth\TwoFactorAuthService;
 use Illuminate\Http\JsonResponse;
+use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\JWTGuard;
 
 trait ManagesJWT
@@ -26,7 +27,14 @@ trait ManagesJWT
     ): JsonResponse {
         // Check if user is blocked
         if ($user->is_blocked) {
-            $attemptGuard?->logout();
+            try {
+                $attemptGuard?->logout();
+            } catch (JWTException $error) {
+                // Even when revocation is unavailable, discard the attempt and deny access.
+                $attemptGuard->forgetUser();
+                $attemptGuard->unsetToken();
+                report($error);
+            }
 
             throw new \Symfony\Component\HttpKernel\Exception\HttpException(
                 403,

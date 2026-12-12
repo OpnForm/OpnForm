@@ -171,6 +171,16 @@ describe('two-factor sign-in', function () {
             ->and($payload['exp'] - $payload['iat'])->toBe(config('jwt.remember_ttl') * 60);
     });
 
+    it('still refuses a blocked password login when JWT blacklisting is disabled', function () {
+        app('tymon.jwt.manager')->setBlacklistEnabled(false);
+        $this->user->update(['blocked_at' => now()]);
+
+        startTwoFactorLogin($this->user, 'password')->assertForbidden()
+            ->assertJsonMissingPath('token')->assertJsonMissingPath('pending_auth_token');
+        $this->assertGuest('api');
+        expect(auth('api')->getToken())->toBeNull();
+    });
+
     it('surfaces password JWT invalidation failures', function () {
         app('tymon.jwt.manager')->setBlacklistEnabled(false);
 
