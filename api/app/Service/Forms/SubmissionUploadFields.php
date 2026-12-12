@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 final class SubmissionUploadFields
 {
+    // A previous upload may contain empty slots. Keep every other value
+    // for validation and never flatten a structured answer into file names.
+    public static function items(mixed $value): array
+    {
+        $items = is_array($value) ? $value : [$value];
+        $items = array_filter($items, static fn ($item) => $item !== null && $item !== '');
+        return array_filter(array_keys($items), 'is_string') ? $items : array_values($items);
+    }
+
     // Older names may have no UUID or predate the current filename sanitizer.
     // They can only be retained on the same field of the explicitly edited row.
     public function canRetainFile(Form $form, array $data, string $fieldId, string $name): bool
@@ -29,8 +38,8 @@ final class SubmissionUploadFields
 
     private function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
     {
-        $items = is_array($value) ? $value : [$value];
-        if (!array_is_list($items)) {
+        $items = self::items($value);
+        if (!$items || !array_is_list($items)) {
             return false;
         }
         foreach ($items as $item) {
@@ -128,13 +137,14 @@ final class SubmissionUploadFields
 
     private function canBeUploadList(Form $form, array $field, array $value, array $data, bool $partial): bool
     {
-        if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
+        $items = self::items($value);
+        if (!array_is_list($items) || !$items || !collect($items)->every(fn ($item) => is_string($item))) {
             return false;
         }
 
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
-            'multi_select' => $this->excludesChoices($field, $value, $partial)
+            'multi_select' => $this->excludesChoices($field, $items, $partial)
                 && $this->looksLikeStoredUpload($form, $value),
             // Validate the stored format, not time-relative restrictions that
             // may have changed since the respondent selected the dates.

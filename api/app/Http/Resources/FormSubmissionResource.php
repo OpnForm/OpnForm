@@ -81,9 +81,7 @@ class FormSubmissionResource extends JsonResource
         foreach ($uploads->resolve($this->form, $data, $partial) as $fieldId => $type) {
             $value = $data[$fieldId];
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
-                $fileItems = is_array($value) ? $value : [$value];
-                $mapped = collect($fileItems)
-                    ->filter(fn ($file) => !is_null($file) && $file !== '')
+                $mapped = collect(SubmissionUploadFields::items($value))
                     ->values()
                     ->map(function ($file) {
                         $file = SubmissionFilePathService::storedName($this->form, (string) $file);

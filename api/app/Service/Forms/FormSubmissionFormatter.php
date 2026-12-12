@@ -361,7 +361,7 @@ class FormSubmissionFormatter
     private function attachmentNames(mixed $value): \Illuminate\Support\Collection
     {
         // Historical responses may already contain URL-encoded storage names.
-        return collect($value)->map(fn ($file) => is_string($file) ? SubmissionFilePathService::storedName($this->form, $file) : $file);
+        return collect(SubmissionUploadFields::items($value))->map(fn ($file) => is_string($file) ? SubmissionFilePathService::storedName($this->form, $file) : $file);
     }
 
     private function getFileDisplayName(string $fileName): string

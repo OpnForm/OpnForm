@@ -418,26 +418,55 @@ it('retains a former domain omitted by a replacement file or signature input', f
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['files', 'signature'])->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
 
-it('compacts stored file lists before a note-only edit', function ($empty) {
+it('compacts stored file lists before a note-only edit', function ($empty, string $type, bool $reused) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
-            ['id' => 'doc', 'type' => 'files', 'name' => 'Attachment'],
+            ['id' => 'doc', 'type' => $type, 'file_upload' => true, 'name' => 'Attachment'],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
+        'removed_properties' => $reused ? [['id' => 'doc', 'type' => 'text', 'name' => 'Old']] : [],
     ]);
     $file = 'report_' . Str::uuid() . '.pdf';
     $path = FileUploadPathService::getFileUploadPath($form->id, $file);
     Storage::put($path, 'original');
-    $submission = $form->submissions()->create(['data' => ['doc' => [$empty, $file], 'note' => 'First']]);
+    $submission = $form->submissions()->create(['data' => ['doc' => [$empty, $file, $empty], 'note' => 'First']]);
     $read = route('open.forms.submissions.index', ['form' => $form]);
     $files = $this->getJson($read)->assertOk()->json('data.0.data.doc');
-    expect(array_is_list($files))->toBeTrue();
+    expect(array_is_list($files))->toBeTrue()
+        ->and(array_column($files, 'file_name'))->toBe([$file])
+        ->and($submission->storedFiles()->pluck('path')->all())->toBe([$path]);
     $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
         'doc' => array_column($files, 'file_name'), 'note' => 'Updated',
     ])->assertOk();
     $this->getJson($read)->assertOk()->assertJsonPath('data.0.data.doc.0.file_name', $file);
     expect($submission->fresh()->data)->toMatchArray(['doc' => [$file], 'note' => 'Updated'])
         ->and(Storage::get($path))->toBe('original');
-})->with([null, '']);
+})->with([null, ''])->with(['files', 'url'])->with([false, true]);
+
+it('retains the single attachment among empty slots echoed by a signature input', function (bool $encoded, string $oldType) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'doc', 'type' => 'signature', 'name' => 'Signature'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [['id' => 'doc', 'type' => $oldType, 'file_upload' => true, 'name' => 'Attachment']],
+    ]);
+    $file = 'legacy.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $file);
+    Storage::put($path, 'original');
+    $old = [null, $encoded ? FilenameUrlEncoder::encode($file) : $file, ''];
+    $submission = $form->submissions()->create(['data' => ['doc' => $old, 'note' => 'First']]);
+    $read = route('open.forms.submissions.index', ['form' => $form]);
+    $name = $this->getJson($read)->assertOk()->assertJsonCount(1, 'data.0.data.doc')->json('data.0.data.doc.0.file_name');
+    expect($name)->toBe($file);
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
+        'doc' => $name, 'note' => 'Updated',
+    ])->assertOk();
+    expect($submission->fresh()->data)->toMatchArray(['doc' => $old, 'note' => 'Updated']);
+    $this->getJson($read)->assertOk()->assertJsonPath('data.0.data.doc.0.file_name', $file);
+    expect(Storage::get($path))->toBe('original');
+})->with([false, true])->with(['files', 'url']);

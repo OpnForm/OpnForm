@@ -289,7 +289,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                     $original = $previous[$id];
                     if (array_key_exists($id, $this->submissionData)) {
                         $incoming = $this->submissionData[$id];
-                        $stored = is_array($original) && array_keys($original) === [0] ? $original[0] : $original;
+                        $items = SubmissionUploadFields::items($original);
+                        $stored = array_keys($items) === [0] ? $items[0] : null;
                         if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
                             && ($stored === $incoming || SubmissionFilePathService::storedName($this->form, $stored) === $incoming)) {
                             $storedAnswers[$id] = $original;
