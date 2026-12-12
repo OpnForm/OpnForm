@@ -268,7 +268,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $previous = $submission->data ?? [];
                 $removed = collect($this->form->removed_properties);
                 $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
-                $removedFiles = $removed->where('type', 'files')->keyBy('id');
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
                     $type = $field['type'] ?? null;
@@ -284,8 +283,9 @@ class StoreFormSubmissionJob implements ShouldQueue
                         }
                         continue;
                     }
+                    // A signature never stores an array, irrespective of the previous field type.
                     if (($removedAnswers->has($id) && !StorageFileNameParser::looksLikeStoredUpload($original))
-                        || ($type === 'signature' && $removedFiles->has($id) && is_array($original))) {
+                        || ($type === 'signature' && is_array($original))) {
                         $formData[$id] = $original;
                     }
                 }

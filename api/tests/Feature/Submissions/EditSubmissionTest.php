@@ -118,7 +118,7 @@ it('retains a historical answer when editing another field after an upload repla
     expect($submission->fresh()->data[$key] ?? null)->toBeEmpty();
 })->with([['old', 'Previous answer'], ['0', 'https://example.com/previous']]);
 
-it('keeps a saved signature and historical text when editing a note in the submission modal', function (string $name) {
+it('keeps a saved signature and historical text when editing a note in the submission modal', function (string $name, string $previousType) {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -132,7 +132,7 @@ it('keeps a saved signature and historical text when editing a note in the submi
         'removed_properties' => [
             ['id' => 'old', 'type' => 'text', 'name' => 'Original'],
             ['id' => 'single', 'type' => 'files', 'name' => 'Attachment'],
-            ['id' => 'previous', 'type' => 'files', 'name' => 'Uploads'],
+            ['id' => 'previous', 'type' => $previousType, 'name' => 'Uploads', 'file_upload' => true, 'multiple' => true],
         ],
     ]);
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $name), 'signature');
@@ -145,4 +145,4 @@ it('keeps a saved signature and historical text when editing a note in the submi
     $this->putJson($url, [0 => $name, 'single' => 'document.pdf', 'note' => 'Updated'])->assertOk()
         ->assertJsonPath('data.data.0.0.file_name', $name);
     expect($submission->fresh()->data)->toMatchArray([0 => $name, 'single' => ['document.pdf'], 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'Updated']);
-})->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf']);
+})->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf'])->with(['files', 'url']);
