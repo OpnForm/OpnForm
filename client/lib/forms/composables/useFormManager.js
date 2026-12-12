@@ -688,7 +688,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const restart = async (options = {}) => {
     if (scope?.active === false) return
     onRestart?.(options.submissionId)
-    if (mode.value === FormMode.LIVE) recovery.discard(recovery.read())
+    // A waiting frame only observes another session's POST. Reset detaches
+    // this observer, leaving the payer's receipt available if the POST fails.
+    if (mode.value === FormMode.LIVE && state.paymentRecovery !== 'waiting') recovery.discard(recovery.read())
     payment.resetPayment({ detach: true })
     partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
