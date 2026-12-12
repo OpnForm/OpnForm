@@ -60,17 +60,26 @@ async function submit(frame: Frame, email: string) {
   }, email)
 }
 
+async function expectPost(frame: Frame, payment: string, email: string) {
+  await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+  expect(await frame.evaluate(() => window.request ? window.posted : window.finished))
+    .toMatchObject({ payment, stripe_payment_intent_id: payment, email })
+}
+
+async function pay(frame: Frame, intent: string, email: string, hash?: string) {
+  await frame.evaluate(({ intent, hash }) => {
+    const { manager } = window
+    manager.form.update({ payment: intent, stripe_payment_intent_id: intent, payment_status: 'succeeded' })
+    manager.payment.setReceipt(intent, { amount: 1000, currency: 'usd' })
+    if (hash) manager.partialSubmission.setSubmissionHash(hash)
+  }, { intent, hash })
+  await submit(frame, email)
+  await expectPost(frame, intent, email)
+}
+
 async function startPayment(page: Page, hash?: string) {
   const first = await widget(page, 'first', !!hash)
-  await first.evaluate(hash => {
-    const { manager } = window
-    manager.form.update({ payment: 'pi_test', stripe_payment_intent_id: 'pi_test', payment_status: 'succeeded' })
-    manager.payment.setReceipt('pi_test', { amount: 1000, currency: 'usd' })
-    if (hash) manager.partialSubmission.setSubmissionHash(hash)
-  }, hash)
-  await submit(first, 'paid@example.test')
-  await first.waitForFunction(() => window.request)
-  expect(await first.evaluate(() => window.posted.payment)).toBe('pi_test')
+  await pay(first, 'pi_test', 'paid@example.test', hash)
   const second = await widget(page, 'second')
   expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
   return { first, second }
@@ -83,6 +92,108 @@ async function finish(frame: Frame, outcome: string) {
     else window.request.reject({ status: Number(outcome) })
     return window.finished
   }, outcome)
+}
+
+async function openBeforePayment(page: Page) {
+  const first = await widget(page, 'first')
+  const second = await widget(page, 'second')
+  expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  await pay(first, 'pi_first', 'first@example.test')
+  await finish(first, '422')
+  return { first, second }
+}
+
+for (const other of ['empty reset', 'paid reset', 'paid retry']) {
+  test(`SDK documents opened before payment isolate the first 422 from a second ${other}`, async ({ page }) => {
+    const { first, second } = await openBeforePayment(page)
+    if (other !== 'empty reset') {
+      await pay(second, 'pi_second', 'second@example.test')
+    }
+    if (other !== 'paid retry') {
+      if (other === 'paid reset') await finish(second, '422')
+      expect(await second.evaluate(() => window.sdkForm.reset())).toBe(true)
+      await second.waitForFunction(() => !window.manager.state.isProcessing)
+    }
+
+    await submit(first, 'corrected@example.test')
+    await expectPost(first, 'pi_first', 'corrected@example.test')
+    await finish(first, 'success')
+    if (other === 'paid retry') {
+      // The first retry can finish while the other intent still holds its own lock.
+      await finish(second, '422')
+      await submit(second, 'other@example.test')
+      await expectPost(second, 'pi_second', 'other@example.test')
+      await finish(second, 'success')
+    }
+    await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+    expect(await second.evaluate(() => window.confirmation)).toBeUndefined()
+  })
+}
+
+test('SDK reinitialization keeps each document on its own rejected payment', async ({ page }) => {
+  const { first, second } = await openBeforePayment(page)
+  await pay(second, 'pi_second', 'second@example.test')
+  await finish(second, '422')
+  for (const [frame, intent] of [[first, 'pi_first'], [second, 'pi_second']] as const) {
+    await frame.evaluate(() => window.manager.initialize())
+    await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await frame.evaluate(() => window.manager.resumePayment())
+    expect(await frame.evaluate(() => window.manager.form.payment)).toBe(intent)
+  }
+})
+
+for (const fallback of ['history', 'memory']) {
+  test(`SDK recovers through ${fallback} when session storage is denied from the start`, async ({ page }) => {
+    await page.addInitScript(fallback => {
+      const deny = () => { throw new DOMException('Denied', 'SecurityError') }
+      Object.defineProperty(window, 'sessionStorage', { get: deny })
+      if (fallback === 'memory') history.replaceState = deny
+    }, fallback)
+    const frame = await widget(page, 'first')
+    await pay(frame, 'pi_denied', 'initial@example.test')
+    await finish(frame, '422')
+    await frame.evaluate(() => window.manager.initialize())
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+    await frame.evaluate(() => window.manager.resumePayment())
+    await submit(frame, 'retry@example.test')
+    await expectPost(frame, 'pi_denied', 'retry@example.test')
+    await finish(frame, 'success')
+    await frame.evaluate(() => window.manager.initialize())
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  })
+}
+
+for (const action of ['reset', 'resume']) {
+  test(`SDK ${action} stays bound to the offered receipt after another document pays`, async ({ page }) => {
+    const { first, second } = await openBeforePayment(page)
+    const replacement = await widget(page, 'rotated')
+    await replacement.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await pay(second, 'pi_second', 'second@example.test')
+    await finish(second, '422')
+
+    if (action === 'reset') {
+      expect(await replacement.evaluate(() => window.sdkForm.reset())).toBe(true)
+      await submit(first, 'stale@example.test')
+      await first.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+      expect(await first.evaluate(() => !!window.request)).toBe(false)
+    } else {
+      await replacement.evaluate(() => window.manager.resumePayment())
+      expect(await replacement.evaluate(() => window.manager.form.payment)).toBe('pi_first')
+      await submit(replacement, 'resumed@example.test')
+      await expectPost(replacement, 'pi_first', 'resumed@example.test')
+      await finish(replacement, 'success')
+    }
+
+    const remaining = await widget(page, 'new-token')
+    await remaining.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await remaining.evaluate(() => window.manager.resumePayment())
+    expect(await remaining.evaluate(() => window.manager.form.payment)).toBe('pi_second')
+    await submit(remaining, 'second-retry@example.test')
+    await expectPost(remaining, 'pi_second', 'second-retry@example.test')
+    await finish(remaining, 'success')
+    await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+    expect(await first.evaluate(() => window.confirmation)).toBeUndefined()
+  })
 }
 
 for (const outcome of ['422', 'success', 'removed', 'storage denied']) {

@@ -57,6 +57,25 @@ function readHistoryRecord(key) {
   }
 }
 
+// Only a new SDK session needs to discover receipts after token rotation.
+// Each intent has its own entry so concurrent writers never replace a sibling.
+function sdkReceiptKeys(scope, previousKey) {
+  // When the same manager reinitializes, prefer its own unresolved payment.
+  const keys = new Set([previousKey, ...memoryOnly.keys()])
+  try {
+    for (const key of Object.keys(window.history.state ?? {})) keys.add(key)
+  } catch {
+    // History and session storage can be denied independently.
+  }
+  try {
+    const storage = window.sessionStorage
+    for (let i = 0; i < storage.length; i++) keys.add(storage.key(i))
+  } catch {
+    // Same-document receipts are still available.
+  }
+  return [...keys].filter(key => key?.startsWith(scope + ':pi_'))
+}
+
 export function usePaymentRecovery(config, draftKey) {
   function recoveryScope() {
     // create() rotates the bridge token. Keep the parent origin, prefills and
@@ -91,18 +110,44 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  function read({ waitForPost = false } = {}) {
-    if (waitForPost) observed = null
+  // A reset or resume must never discover a payment made after initialization.
+  let sessionKey
+  function beginSession(canRecover) {
+    const previousKey = sessionKey
+    observed = null
+    sessionKey = null
+    if (!canRecover) return
     const current = context()
     if (!current) return
+    const keys = current.sdk ? sdkReceiptKeys(current.key, previousKey) : [current.key]
+    for (const key of keys) {
+      const record = readRecord(current, key, true)
+      if (!record) continue
+      sessionKey = key
+      return record
+    }
+  }
+
+  function read() {
+    if (!sessionKey) return
+    const current = context()
+    if (current) return readRecord(current, sessionKey)
+  }
+
+  function receiptKey(current, intent) {
+    return current.sdk ? current.key + ':' + intent : current.key
+  }
+
+  function readRecord(current, key, waitForPost = false) {
     try {
-      const { key, id } = current
+      const { id } = current
       const local = memoryOnly.get(key) ?? readHistoryRecord(key)
       const value = local ?? readSession(key)
       if (!value) return
       const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
+      if (key !== receiptKey(current, intent)) return
       const request = posting.get(key)
       let pending = request?.value === value ? request.pending : null
       // A replacement SDK instance may wait for the outcome, but private links
@@ -184,18 +229,21 @@ export function usePaymentRecovery(config, draftKey) {
   function remember(answers, receipt, retry) {
     const current = context()
     if (!current) return
-    const { key, id } = current
+    const { id } = current
     const intent = answers.stripe_payment_intent_id
     if (typeof intent !== 'string' || !intent.startsWith('pi_') || answers[id] !== intent ||
       !['processing', 'succeeded'].includes(answers.payment_status)) return
 
+    const key = receiptKey(current, intent)
+    if (current.sdk && retry && sessionKey !== key) throw new Error('This payment is no longer available for retry.')
+    sessionKey = key
     const localKey = draftKey.value
     const payment = paymentFields(id, intent, answers.payment_status)
     // Never persist the client secret, retired hash or submission response.
     if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
     // Publish a new payment immediately, even before a pending partial save.
     // A retry must never recreate a receipt another document already consumed.
-    const previous = read()
+    const previous = readRecord(current, key)
     const value = current.sdk && retry ? previous?.value : storeSnapshot(key, answers, payment, previous)
     // A retry can write to sessionStorage while its original history copy remains.
     let inHistory = !!value && readHistoryRecord(key) === value
@@ -248,5 +296,5 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  return { read, remember, discard }
+  return { beginSession, read, remember, discard }
 }

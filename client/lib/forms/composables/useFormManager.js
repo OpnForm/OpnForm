@@ -223,7 +223,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingSubmissionService.pauseAutosave()
       }
       const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
-      const record = mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh && recovery.read({ waitForPost: true })
+      const record = recovery.beginSession(mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh)
       paidSubmissionUnresolved = !!record
       // A paid retry must not adopt a newer draft or hash written by another tab.
       pendingSubmissionService.beginSession(!!record || fresh)
