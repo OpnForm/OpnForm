@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Klik kanggo nggawe kamera"
         },
         "payment": {
+            "interrupted": "Pembayaran sampeyan wis diproses, nanging durung bisa dipesthekake apa wangsulan wis disimpen. Priksa sadurunge ngirim maneh supaya ora dobel.",
+            "resume": "Terusake tanpa mbayar maneh",
+            "start_new": "Wiwiti wangsulan anyar nganggo pembayaran anyar",
             "amount_to_pay": "Jumlah sing kudu dibayar",
             "success": "Pembayaran kasil",
             "name_on_card": "Jeneng ing kertu",

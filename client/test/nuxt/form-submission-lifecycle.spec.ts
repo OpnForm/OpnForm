@@ -125,7 +125,7 @@ describe('form submission lifecycle', () => {
     expect(await manager.nextPage()).toBe(false)
     expect(partial).not.toHaveBeenCalled()
     expect(submit).not.toHaveBeenCalled()
-    expect(localStorage.getItem('first')).toBeNull()
+    expect(localStorage.getItem(manager.pendingSubmission.formPendingSubmissionKey.value)).toBeNull()
   })
 
   it('does not hydrate or sync a replacement form from a late editable submission', async () => {

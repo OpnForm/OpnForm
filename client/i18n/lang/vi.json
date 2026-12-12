@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Nhấp để mở Camera"
         },
         "payment": {
+            "interrupted": "Khoản thanh toán đã được xử lý nhưng chúng tôi chưa thể xác nhận câu trả lời đã được lưu. Hãy kiểm tra trước khi gửi lại để tránh trùng lặp.",
+            "resume": "Tiếp tục mà không thanh toán lại",
+            "start_new": "Bắt đầu câu trả lời mới với khoản thanh toán mới",
             "amount_to_pay": "Số tiền cần thanh toán",
             "success": "Thanh toán thành công",
             "name_on_card": "Tên trên thẻ",

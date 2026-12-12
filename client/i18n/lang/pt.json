@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Clique para abrir a câmera"
         },
         "payment": {
+            "interrupted": "O pagamento foi processado, mas não foi possível confirmar se a resposta foi salva. Verifique antes de reenviar para evitar duplicatas.",
+            "resume": "Continuar sem pagar novamente",
+            "start_new": "Iniciar uma nova resposta com um novo pagamento",
             "amount_to_pay": "Valor a pagar",
             "success": "Pagamento bem-sucedido",
             "name_on_card": "Nome no cartão",

@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Klicka för att öppna kameran"
         },
         "payment": {
+            "interrupted": "Betalningen har behandlats, men vi kunde inte bekräfta att ditt svar sparades. Kontrollera detta innan du skickar igen för att undvika dubbletter.",
+            "resume": "Fortsätt utan att betala igen",
+            "start_new": "Påbörja ett nytt svar med en ny betalning",
             "amount_to_pay": "Belopp att betala",
             "success": "Betalning lyckades",
             "name_on_card": "Namn på kort",

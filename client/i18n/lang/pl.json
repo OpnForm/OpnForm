@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Kliknij, aby otworzyć kamerę"
         },
         "payment": {
+            "interrupted": "Płatność została przetworzona, ale nie udało się potwierdzić zapisania odpowiedzi. Przed ponownym wysłaniem sprawdź, czy odpowiedź została zapisana, aby uniknąć duplikatu.",
+            "resume": "Kontynuuj bez ponownej płatności",
+            "start_new": "Rozpocznij nową odpowiedź z nową płatnością",
             "amount_to_pay": "Kwota do zapłaty",
             "success": "Płatność zakończona sukcesem",
             "name_on_card": "Imię i nazwisko na karcie",

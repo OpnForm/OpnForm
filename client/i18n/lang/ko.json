@@ -87,6 +87,9 @@
             "clickToOpenCamera": "클릭하여 카메라 열기"
         },
         "payment": {
+            "interrupted": "결제가 처리되었지만 응답이 저장되었는지 확인할 수 없습니다. 중복 제출을 피하려면 다시 보내기 전에 확인해 주세요.",
+            "resume": "다시 결제하지 않고 계속하기",
+            "start_new": "새로 결제하고 새 응답 시작하기",
             "amount_to_pay": "결제 금액",
             "success": "결제 성공",
             "name_on_card": "카드 소유자 이름",

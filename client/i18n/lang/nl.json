@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Klik om een camera te openen"
         },
         "payment": {
+            "interrupted": "Je betaling is verwerkt, maar we konden niet bevestigen dat je antwoord is opgeslagen. Controleer dit voor je het opnieuw verstuurt om een dubbele inzending te voorkomen.",
+            "resume": "Doorgaan zonder opnieuw te betalen",
+            "start_new": "Een nieuw antwoord starten met een nieuwe betaling",
             "amount_to_pay": "Te betalen bedrag",
             "success": "Betaling succesvol",
             "name_on_card": "Naam op kaart",
