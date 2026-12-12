@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Forms\SubmissionFilePathService;
+use App\Service\Forms\SubmissionUploadFields;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
 use Stevebauman\Purify\Facades\Purify;
@@ -65,7 +67,7 @@ class FormSubmissionResource extends JsonResource
             $extraData['ip_address'] = $this->meta['ip_address'] ?? null;
         }
 
-        $this->data = array_merge($this->data, $extraData);
+        $this->data = array_replace($this->data, $extraData);
     }
 
     /**
@@ -74,27 +76,15 @@ class FormSubmissionResource extends JsonResource
     private function transformDataByFieldTypes(): void
     {
         $data = $this->data;
-        $formFields = collect($this->form->properties)->concat(collect($this->form->removed_properties));
-
-        foreach ($formFields as $field) {
-            $fieldId = $field['id'] ?? null;
-            $type = $field['type'] ?? null;
-            if (!$fieldId || !array_key_exists($fieldId, $data)) {
-                continue;
-            }
-
+        $uploads = app(SubmissionUploadFields::class);
+        $partial = $this->status === \App\Models\Forms\FormSubmission::STATUS_PARTIAL;
+        foreach ($uploads->resolve($this->form, $data, $partial) as $fieldId => $type) {
             $value = $data[$fieldId];
-
-            // Files and signatures → signed URLs array
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
-                $fileItems = is_array($value) ? $value : [$value];
-                $mapped = collect($fileItems)
-                    ->filter(fn ($file) => !is_null($file) && $file !== '')
+                $mapped = collect(SubmissionUploadFields::items($value))
+                    ->values()
                     ->map(function ($file) {
-                        $file = (string) $file;
-                        if (FilenameUrlEncoder::isEncoded($file)) {
-                            $file = FilenameUrlEncoder::decode($file);
-                        }
+                        $file = SubmissionFilePathService::storedName($this->form, (string) $file);
 
                         // Use base64url encoding to avoid URL encoding issues with special characters
                         // See: https://github.com/OpnForm/OpnForm/issues/1024

@@ -33,23 +33,8 @@ class FormSubmissionController extends Controller
     {
         $this->authorize('view', $form);
 
-        $query = $form->submissions()->with('form');
-
-        // Handle search parameter - search only in JSON values, not keys
-        if (request()->has('search') && !empty(request()->get('search'))) {
-            $searchTerm = request()->get('search');
-
-            if (config('database.default') === 'mysql') {
-                // MySQL: Use JSON_SEARCH to find values containing the search term
-                $query->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", ["%{$searchTerm}%"]);
-            } else {
-                // PostgreSQL: Use jsonb_each_text to search only in values
-                $query->whereRaw("EXISTS (
-                    SELECT 1 FROM jsonb_each_text(data) AS kv(key, value) 
-                    WHERE kv.value ILIKE ?
-                )", ["%{$searchTerm}%"]);
-            }
-        }
+        $filters = request()->validate(['search' => ['nullable', 'string']]);
+        $query = $form->submissions()->with('form')->searchValues($form, $filters['search'] ?? null);
 
         // Handle status filtering for pro forms with partial submissions
         if (request()->has('status') && request()->get('status') !== 'all') {

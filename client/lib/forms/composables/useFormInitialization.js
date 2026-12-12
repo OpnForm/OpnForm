@@ -2,6 +2,7 @@ import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
 import { createError } from '#app'
+import { isSubmissionFile, submissionFilePreviews, useSubmissionFileFilter } from '../submissionFilePreviews'
 
 /**
  * @fileoverview Composable for initializing form data, with complete handling of 
@@ -26,6 +27,13 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
   const initialize = async (options = {}) => {
     const config = toValue(formConfig)
     
+
+    // A stored response is a complete snapshot, independent of the previous
+    // modal session, URL parameters and defaults for new submissions.
+    if (options.storedSubmission) {
+      resetAndFill(options.defaultData ?? {}, true)
+      return
+    }
 
     // 1. Reset form state
     form.reset()
@@ -67,11 +75,14 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     resetAndFill(form.data())
   }
   
+  const canPreview = useSubmissionFileFilter()
+
   /**
    * Normalize input values before rendering and convert select option IDs to names.
    * @param {Object} formData - Form data to clean and fill
    */
-  const resetAndFill = (formData) => {
+  const resetAndFill = (formData, storedSubmission = false) => {
+    form[submissionFilePreviews] = new Map()
     if (!formData) {
       form.reset()
       return
@@ -116,6 +127,23 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       // Skip only when value is truly undefined or null
       if (cleanData[field.id] === undefined || cleanData[field.id] === null) return
       
+      // Only API attachment objects are previewable on saved submissions.
+      // An earlier answer sharing this ID may be plain text or an external URL.
+      const isFileField = field.type === 'files' || (field.type === 'url' && field.file_upload)
+      if (storedSubmission && (field.type === 'signature' || isFileField)) {
+        const files = Array.isArray(value) ? value.filter(isSubmissionFile) : []
+        if (field.type === 'signature') {
+          if (value.length === 1 && files.length === 1) cleanData[field.id] = files[0].file_name
+          else delete cleanData[field.id]
+        } else if (files.length) {
+          form[submissionFilePreviews].set(field.id, new Map(files.filter(canPreview).map(file => [file.file_name, file.file_url])))
+          cleanData[field.id] = files.map(file => file.file_name)
+        } else {
+          delete cleanData[field.id]
+        }
+        return
+      }
+
       // Preserve fractional scale values; parseInt on mount used to truncate them.
       if (['rating', 'slider', 'scale'].includes(field.type) &&
           typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
@@ -261,7 +289,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
           resetAndFill({
             ...submissionData.data, 
             submission_id: submissionIdValue
-          })
+          }, true)
           return true
         } else {
           // No data returned - throw 404 error to show 404 page instead of rendering form

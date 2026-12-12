@@ -11,10 +11,10 @@ class SubmissionFileRegistryService
     {
     }
 
-    public function track(FormSubmission $submission, array $data): void
+    public function track(FormSubmission $submission, array $data, bool $partial = true): void
     {
         $now = now();
-        $rows = collect($this->filePathService->fromData($submission->form, $data))
+        $rows = collect($this->filePathService->fromData($submission->form, $data, $partial))
             ->map(fn (string $path) => [
                 'form_submission_id' => $submission->id,
                 'path' => $path,

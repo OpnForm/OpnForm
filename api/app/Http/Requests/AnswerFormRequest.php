@@ -12,6 +12,8 @@ use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\SubmissionUrlService;
+use App\Service\Forms\SubmissionFilePathService;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -236,7 +238,9 @@ class AnswerFormRequest extends FormRequest
                 return ['boolean'];
             case 'url':
                 if (isset($property['file_upload']) && $property['file_upload']) {
-                    $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->maxFileSize, [], $this->form)];
+                    $this->requestRules[$property['id'] . '.*'] = [
+                        new StorageFile($this->maxFileSize, [], $this->form, $property, $this->editedAnswers(...)),
+                    ];
 
                     return ['array'];
                 }
@@ -247,7 +251,9 @@ class AnswerFormRequest extends FormRequest
                 if (!empty($property['allowed_file_types'])) {
                     $allowedFileTypes = explode(',', $property['allowed_file_types']);
                 }
-                $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property)];
+                $this->requestRules[$property['id'] . '.*'] = [
+                    new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property, $this->editedAnswers(...)),
+                ];
 
                 return ['array'];
             case 'email':
@@ -271,6 +277,23 @@ class AnswerFormRequest extends FormRequest
             default:
                 return [];
         }
+    }
+
+    private function editedAnswers(): array
+    {
+        return once(function () {
+            if ($this->routeIs('open.forms.submissions.update')) {
+                $submission = $this->form->submissions()->find($this->route('submission_id'));
+                return $submission && $this->user()?->can('update', $submission) ? ($submission->data ?? []) : [];
+            }
+
+            $id = $this->input('submission_id');
+            if ($this->routeIs('forms.answer') && is_string($id) && $this->form->editable_submissions
+                && $this->form->workspace->hasFeature('editable_submissions')) {
+                return SubmissionUrlService::resolveSubmission($this->form, $id)?->data ?? [];
+            }
+            return [];
+        });
     }
 
     private function getRulesForDate($property)
@@ -300,6 +323,7 @@ class AnswerFormRequest extends FormRequest
         }
 
 
+        $this->restoreEditedUploadNames();
         $receivedData = $this->toArray();
         $mergeData = [];
         $countryCodeMapper = json_decode(file_get_contents(resource_path('data/country_code_mapper.json')), true);
@@ -323,5 +347,43 @@ class AnswerFormRequest extends FormRequest
         });
 
         $this->merge($mergeData);
+    }
+
+    // TrimStrings can change a legacy storage key. Only restore the exact
+    // names echoed by the editor for this submission and field, before validation.
+    private function restoreEditedUploadNames(): void
+    {
+        if (!$this->isJson() || (!$this->routeIs('open.forms.submissions.update') && !$this->filled('submission_id'))) {
+            return;
+        }
+
+        $raw = null;
+        $input = $this->json()->all();
+        foreach ($this->form->properties as $field) {
+            $id = $field['id'];
+            $type = $field['type'];
+            if (!in_array($type, ['files', 'signature'], true) && !($type === 'url' && !empty($field['file_upload']))) {
+                continue;
+            }
+
+            $value = $input[$id] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $raw ??= json_decode($this->getContent(), true) ?? [];
+            if (!isset($raw[$id]) || $raw[$id] === $value) {
+                continue;
+            }
+
+            $stored = (array) ($this->editedAnswers()[$id] ?? []);
+            $names = array_map(fn ($name) => is_string($name) ? SubmissionFilePathService::storedName($this->form, $name) : null, $stored);
+            $values = (array) $value;
+            foreach ((array) $raw[$id] as $index => $name) {
+                if (is_string($name) && Str::trim($name) === ($values[$index] ?? null) && in_array($name, $names, true)) {
+                    $values[$index] = $name;
+                }
+            }
+            $this->json()->set((string) $id, is_array($value) ? $values : $values[0]);
+        }
     }
 }

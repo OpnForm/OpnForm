@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createSSRApp, h, reactive, ref, watch } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -10,6 +11,9 @@ import { useFormInitialization } from '~/lib/forms/composables/useFormInitializa
 import { useFocusedStructure } from '~/lib/forms/composables/useFocusedStructure'
 import { useFormStructure } from '~/lib/forms/composables/useFormStructure'
 import { useComputedVariables } from '~/composables/forms/useComputedVariables'
+
+mockNuxtImport('useRequestURL', () => () => new URL('http://localhost'))
+mockNuxtImport('useRuntimeConfig', () => () => ({ public: { apiBase: 'https://api.example.test' } }))
 
 vi.mock('~/api', () => ({
   apiService: {},

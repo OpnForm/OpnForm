@@ -10,6 +10,8 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\SubmissionFilePathService;
+use App\Service\Forms\SubmissionUploadFields;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
@@ -209,7 +211,6 @@ class StoreFormSubmissionJob implements ShouldQueue
         DB::transaction(function () use (&$formData) {
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
-                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {
@@ -267,6 +268,60 @@ class StoreFormSubmissionJob implements ShouldQueue
             $submission->status = $this->isPartial
                 ? FormSubmission::STATUS_PARTIAL
                 : FormSubmission::STATUS_COMPLETED;
+
+            // The editor omits historical answers that no longer fit an upload.
+            // A signature input can also echo the name of a single attachment.
+            if ($submission->exists && $this->isClientProvidedSubmissionId) {
+                $previous = $submission->getOriginal('data') ?? [];
+                $storedAnswers = $submission->data ?? [];
+                $echoedSignatures = [];
+                $previousTypes = null;
+                foreach ($this->form->properties as $field) {
+                    $id = $field['id'] ?? null;
+                    $type = $field['type'] ?? null;
+                    $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
+                    if ($isUrlUpload) {
+                        $type = 'files';
+                    }
+                    if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)) {
+                        continue;
+                    }
+                    $original = $previous[$id];
+                    if (array_key_exists($id, $this->submissionData)) {
+                        $incoming = $this->submissionData[$id];
+                        $items = SubmissionUploadFields::items($original);
+                        $stored = array_keys($items) === [0] ? $items[0] : null;
+                        if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
+                            && ($stored === $incoming || SubmissionFilePathService::storedName($this->form, $stored) === $incoming)) {
+                            $storedAnswers[$id] = $original;
+                            $echoedSignatures[$id] = $original;
+                        }
+                        continue;
+                    }
+                    // The editor omits answers that the resource did not expose as uploads.
+                    $previousTypes ??= app(SubmissionUploadFields::class)->resolve(
+                        $this->form,
+                        $previous,
+                        $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL
+                    );
+                    if (!in_array($previousTypes[$id] ?? null, ['files', 'signature'], true)
+                        || ($type === 'signature' && is_array($original))) {
+                        $storedAnswers[$id] = $original;
+                    }
+                }
+                $submission->data = $storedAnswers;
+                // An authenticated editor can retain omitted attachments. A
+                // respondent can only echo a signature they actually supplied.
+                $eventAnswers = $this->allowCompletedUpdate ? $storedAnswers : $echoedSignatures;
+                if ($eventAnswers) {
+                    $types = app(SubmissionUploadFields::class)->resolve($this->form, $eventAnswers);
+                    foreach ($types as $id => $type) {
+                        if (in_array($type, ['files', 'signature'], true)) {
+                            $formData[$id] = $eventAnswers[$id];
+                        }
+                    }
+                }
+            }
 
             if (!$this->submissionId) {
                 $submission->public_id = Str::uuid()->toString();
@@ -392,14 +447,10 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $finalData;
     }
 
-    // This is use when updating a record, and file uploads aren't changed.
-    private function isSkipForUpload($value)
+    private function hasStoredUpload(?string $canonicalStoredName): bool
     {
-        $parser = StorageFileNameParser::parse($value);
-        $canonicalStoredName = $parser->getMovedFileName();
-
         if (!$canonicalStoredName) {
-            return false; // Input $value couldn't be resolved to a canonical stored name format
+            return false;
         }
 
         $fullPathToCheck = FileUploadPathService::getFileUploadPath($this->form->id, $canonicalStoredName);
@@ -447,7 +498,15 @@ class StoreFormSubmissionJob implements ShouldQueue
             return FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id);
         }
 
-        $shouldSkip = $this->isSkipForUpload($value);
+        $storedName = StorageFileNameParser::parse($value)->getMovedFileName();
+        if ($field && $this->isClientProvidedSubmissionId && $storedName !== $value) {
+            $previous = once(fn () => $this->form->submissions()->findOrFail($this->submissionId)->data ?? []);
+            if (app(SubmissionUploadFields::class)->canRetainFile($this->form, $previous, $field['id'], $value)) {
+                return $value;
+            }
+        }
+
+        $shouldSkip = $this->hasStoredUpload($storedName);
 
         if ($shouldSkip) {
             // File (based on canonical name derived from $value) already exists in permanent storage.
@@ -480,16 +539,21 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function storeSignature(?string $value)
     {
         // If $value looks like a filename (already processed, e.g. during skip or previous handling)
-        if ($value && preg_match('/^[\/\w\-. ]+$/', $value)) {
+        if ($value && !str_starts_with($value, 'data:') && !str_contains($value, '/')
+            && StorageFileNameParser::parse($value)->uuid) {
             return $this->storeFile($value); // Re-run through storeFile for consistency / skip logic
         }
-        // If $value is base64 data
-        if ($value == null || !isset(explode(',', $value)[1])) {
+        // A legacy filename can itself contain a comma.
+        if (!$value || !preg_match('~^data:image/[\w.+-]+(?:;[\w.+-]+=[^;,\r\n]+)*;base64,~i', $value, $header)) {
+            return null;
+        }
+        $image = base64_decode(substr($value, strlen($header[0])), true);
+        if ($image === false || $image === '') {
             return null;
         }
         $fileName = 'sign_' . (string) Str::uuid() . '.png';
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
-        if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
+        if (!Storage::put($completeNewFilename, $image)) {
             throw new \RuntimeException('File storage failed.');
         }
         return $fileName;

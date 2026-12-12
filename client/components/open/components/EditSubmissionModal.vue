@@ -81,12 +81,13 @@ const setupFormManager = () => {
 // Initialize form manager
 formManager = setupFormManager()
 
-watch(() => props.show, (newShow) => {
+watch([() => props.show, () => props.submission?.id], ([newShow]) => {
   if (newShow) {
     nextTick(() => {
       formManager.initialize({
         skipPendingSubmission: true,
         skipUrlParams: true,
+        storedSubmission: true,
         defaultData: props.submission
       })
     })

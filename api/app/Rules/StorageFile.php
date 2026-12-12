@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Service\Forms\SubmissionUploadFields;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Service\Storage\StorageFileNameParser;
@@ -13,8 +14,13 @@ class StorageFile implements ValidationRule
 {
     public string $error = 'Invalid file.';
 
-    public function __construct(public int $maxSize, public array $fileTypes = [], public ?Form $form = null, public ?array $field = null)
-    {
+    public function __construct(
+        public int $maxSize,
+        public array $fileTypes = [],
+        public ?Form $form = null,
+        public ?array $field = null,
+        private ?Closure $editedAnswers = null,
+    ) {
         $this->fileTypes = array_values(array_filter(array_map(
             fn ($type) => strtolower(ltrim(trim($type), '.')),
             $fileTypes
@@ -43,14 +49,17 @@ class StorageFile implements ValidationRule
         }
         $fileNameParser = StorageFileNameParser::parse($value);
 
-        // This is use when updating a record, and file uploads aren't changed.
-        if ($this->form) {
-            if (Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $fileNameParser->getMovedFileName()))) {
-                return true;
-            }
+        $storedName = $fileNameParser->getMovedFileName();
+        if ($this->form && $this->field && $this->editedAnswers && $storedName !== $value
+            && app(SubmissionUploadFields::class)->canRetainFile($this->form, ($this->editedAnswers)(), $this->field['id'], $value)) {
+            return true;
         }
 
-        $fileNameParser = StorageFileNameParser::parse($value);
+        // A null name resolves to the submissions directory, not an upload.
+        if ($this->form && $storedName && Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $storedName))) {
+            return true;
+        }
+
         if (! $uuid = $fileNameParser->uuid) {
             return false;
         }

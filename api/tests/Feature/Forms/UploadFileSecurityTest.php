@@ -209,3 +209,13 @@ it('keeps public upload endpoint rate limit buckets separate for the same client
         'type' => 'files',
     ])->assertOk();
 });
+
+it('accepts a joined emoji in an original asset name and stores the sanitized key', function () {
+    Storage::fake();
+    $uuid = (string) Str::uuid();
+    Storage::put('tmp/' . $uuid, 'safe file');
+    $this->postJson('/open/forms/assets/upload', [
+        'url' => 'team-👩‍💻_' . $uuid . '.txt', 'type' => 'files',
+    ])->assertOk();
+    Storage::assertExists(FormController::ASSETS_UPLOAD_PATH . '/team-_' . $uuid . '.txt');
+});
