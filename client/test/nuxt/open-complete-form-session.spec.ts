@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { apiService } from '~/api'
+import { apiService, formsApi } from '~/api'
 import { OpnFormLocalSDK } from '~/lib/sdk/useSdkBridge'
 import OpenCompleteForm from '~/components/open/forms/OpenCompleteForm.vue'
 
 enableAutoUnmount(afterEach)
 
-vi.mock('~/api', () => ({ apiService: { mutate: vi.fn() }, formsApi: {} }))
+vi.mock('~/api', () => ({ apiService: { mutate: vi.fn() }, formsApi: { submissions: { get: vi.fn() } } }))
 vi.mock('~/composables/useAmplitude', () => ({ useAmplitude: () => ({ logEvent: vi.fn() }) }))
 vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: vi.fn() }) }))
 vi.mock('vue-i18n', async () => {
@@ -34,8 +34,8 @@ const renderer = {
     <slot name="after-submit" />
   </div>`,
 }
-const mountForm = (style = 'classic') => mountSuspended(OpenCompleteForm, {
-  route: '/__form_session',
+const mountForm = (style = 'classic', route = '/__form_session') => mountSuspended(OpenCompleteForm, {
+  route,
   props: { form: {
     id: 8, slug: 'session', properties: [], language: 'en', form_pending_submission_key: 'session',
     presentation_style: style, editable_submissions: true, editable_submissions_button_text: 'Edit', pdf_download_enabled: true,
@@ -62,6 +62,18 @@ describe('respondent form sessions', () => {
     await wrapper.get('[data-test="next"]').trigger('click')
     await flushPromises()
     expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  it('keeps the edit form closed until the existing response can be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const get = vi.mocked(formsApi.submissions.get)
+    get.mockRejectedValueOnce({ response: { status: 500 } }).mockResolvedValueOnce({ data: { text: 'original' } })
+    const wrapper = await mountForm('classic', '/__form_session?submission_id=previous')
+    expect(wrapper.find('[data-test="submit"]').exists()).toBe(false)
+    await wrapper.get('[data-test="retry-edit"]').trigger('click')
+    await flushPromises()
+    expect(get).toHaveBeenLastCalledWith('session', 'previous')
+    expect(wrapper.getComponent(renderer).props('formManager').form.text).toBe('original')
   })
 
   it('discards the previous editable ID and download on direct SDK reset', async () => {

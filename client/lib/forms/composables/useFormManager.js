@@ -45,6 +45,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   const state = reactive({
     sessionId: 0,
+    editLoadFailed: false,
     currentPage: 0,
     isSubmitted: false,
     isProcessing: false, // Unified flag for async ops
@@ -134,7 +135,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function startBackgroundSync() {
-    if (!config.value || scope?.active === false) return
+    if (!config.value || state.editLoadFailed || scope?.active === false) return
     pendingSubmissionService.resumeAutosave()
     if (partialSyncEnabled()) {
       partialSubmissionService.startSync({ newSession: true })
@@ -189,6 +190,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     state.currentPage = 0
 
     try {
+      if (toValue(options.submissionId)) {
+        partialSubmissionService.stopSync({ skipFinalSync: true })
+        pendingSubmissionService.pauseAutosave()
+      }
       pendingSubmissionService.beginSession(options.skipPendingSubmission && !options.deferBackgroundSync)
       submissionAttribution.captureIframeAttribution(options.urlParams)
       const initializationPromise = initialization.initialize({ ...options }, isActive)
@@ -199,8 +204,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         timer.start()
       }
 
-      await initializationPromise
+      const initialized = await initializationPromise
       if (!isActive()) return
+      state.editLoadFailed = initialized === false
+      if (state.editLoadFailed) return
       if (!options.eagerStructure) {
         timer.reset()
         timer.start()
@@ -209,6 +216,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       // Resume draft saving and partial sync only once the answers are ready.
       if (!options.deferBackgroundSync) startBackgroundSync()
+    } catch (error) {
+      if (isActive() && toValue(options.submissionId)) state.editLoadFailed = true
+      throw error
     } finally {
       if (isActive()) state.isProcessing = false
     }
@@ -223,7 +233,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * Navigates to the next page, handling validation and payment intent creation.
    */
   const nextPage = async () => {
-    if (state.isProcessing || hasPendingFileUploads.value) {
+    if (state.editLoadFailed || state.isProcessing || hasPendingFileUploads.value) {
       return false
     }
 
@@ -307,7 +317,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @returns {Promise<Object>} Result from submission composable.
    */
   const submit = async (submitOptions = {}) => {
-    if (state.isProcessing || hasPendingFileUploads.value) {
+    if (state.editLoadFailed || state.isProcessing || hasPendingFileUploads.value) {
       return Promise.reject('Processing')
     }
     const formConfig = config.value

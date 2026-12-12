@@ -113,6 +113,20 @@ describe('form submission lifecycle', () => {
     expect(manager.form.data()).toEqual({})
   })
 
+  it('blocks partial and final writes when the editable response failed to load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(formsApi.submissions.get).mockRejectedValueOnce({ response: { status: 500 } })
+    createManager({ ...config(), editable_submissions: true, auto_save: true })
+    await manager.initialize({ submissionId: 'original' })
+    manager.form.text = 'unloaded'
+    await vi.advanceTimersByTimeAsync(3000)
+    await expect(manager.submit({ submissionId: 'original' })).rejects.toBeTruthy()
+    expect(await manager.nextPage()).toBe(false)
+    expect(partial).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
+    expect(localStorage.getItem('first')).toBeNull()
+  })
+
   it('does not hydrate or sync a replacement form from a late editable submission', async () => {
     const load = Promise.withResolvers()
     vi.mocked(formsApi.submissions.get).mockReturnValueOnce(load.promise)

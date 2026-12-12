@@ -32,19 +32,13 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     form.errors.clear()
     
     // 2. Try loading from submission ID
-    if (options.submissionId) {
-      try {
-        const loaded = await tryLoadFromSubmissionId(options.submissionId, isActive)
-        if (loaded || !isActive() || config !== toValue(formConfig)) return
-      } catch (error) {
-        // If 404 error, re-throw to show 404 page
-        if (error?.statusCode === 404) {
-          throw error
-        }
-        // For other errors, continue with form initialization
-      }
+    if (toValue(options.submissionId)) {
+      const loaded = await tryLoadFromSubmissionId(options.submissionId, isActive)
+      if (loaded || !isActive() || config !== toValue(formConfig)) return
+      // Never substitute a local draft or blank answers for an editable response.
+      if (config?.editable_submissions) return false
     }
-    
+
     // 3. Try loading from pendingSubmission
     if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission()) {
       return // Exit if loaded successfully

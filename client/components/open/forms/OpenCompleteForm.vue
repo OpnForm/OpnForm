@@ -18,7 +18,17 @@
       />
     </ClientOnly>
     <v-transition name="fade" mode="out-in">
-      <div v-if="isAutoSubmit" key="auto-submit" class="text-center p-6">
+      <div v-if="formManager.state.editLoadFailed" key="retry-edit" class="text-center p-6">
+        <UButton
+          data-test="retry-edit"
+          icon="i-heroicons-arrow-path"
+          :loading="formManager.state.isProcessing"
+          @click="formManager.initialize({ submissionId, urlParams: getUrlParams() })"
+        >
+          {{ t('publicSite.publicUnexpectedError', 'Something went wrong. Please try again.') }}
+        </UButton>
+      </div>
+      <div v-else-if="isAutoSubmit" key="auto-submit" class="text-center p-6">
         <Loader class="h-6 w-6 text-blue-500 mx-auto" />
       </div>
 
@@ -338,7 +348,7 @@ watch(() => formManager?.state.sessionId, () => {
 
 // If auto_submit is true, trigger submit after component is mounted
 onMounted(() => {
-  if (isAutoSubmit.value && formManager) {
+  if (isAutoSubmit.value && formManager && !formManager.state.editLoadFailed) {
     const isActive = currentSession()
     // Using nextTick to ensure form is fully rendered and initialized
     nextTick(async () => {
