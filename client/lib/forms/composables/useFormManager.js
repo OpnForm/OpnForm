@@ -466,6 +466,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
           partialSubmissionService.startSync()
         }
+      } else if (!paidSubmissionUnresolved && submissionHash) {
+        // An earlier page was paid, but local validation stopped this first POST.
+        // Keep the partial for an explicit retry without sharing the hash or restarting sync.
+        partialSubmissionService.setSubmissionHash(submissionHash, { persist: false })
       }
 
       // Handle validation or submission errors using validation composable's handler

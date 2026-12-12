@@ -522,8 +522,8 @@ describe('form submission lifecycle', () => {
     return { elements, createIntent, confirmCardPayment }
   }
 
-  async function payPrefilledTotal() {
-    const stripe = await preparePayment({ auto_save: true }, {
+  async function payPrefilledTotal(auto_save = true) {
+    const stripe = await preparePayment({ auto_save }, {
       amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD',
     }, [{ type: 'number', id: 'total', prefill: 10 }])
     stripe.confirmCardPayment.mockResolvedValueOnce({
@@ -598,6 +598,31 @@ describe('form submission lifecycle', () => {
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()
     expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    { type: 'matrix', total: { Tarif: '10' }, changed: { Tarif: '20' } },
+    { type: 'multi_select', total: ['10', '20'], changed: ['20', '10'] },
+    { type: 'select', total: '10', changed: '20' },
+  ])('rechecks the raw $type answer on the page after payment', async ({ type, total, changed }) => {
+    const { createIntent, confirmCardPayment } = await preparePayment({}, {
+      amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'EUR',
+    }, [{ type, id: 'total' }])
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'eur' },
+    })
+    manager.form.total = total
+    expect(await manager.nextPage()).toBe(true)
+    expect(createIntent.mock.calls[0][1].submission_data.total).toEqual(total)
+    manager.form.total = changed
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).not.toHaveBeenCalled()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = total
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body.total).toEqual(total)
     expect(createIntent).toHaveBeenCalledOnce()
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
@@ -766,7 +791,7 @@ describe('form submission lifecycle', () => {
 
   function fillSessionStorage() {
     const setItem = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
       if (this === sessionStorage) throw new DOMException('Full', 'QuotaExceededError')
       setItem.call(this, key, value)
     })
@@ -789,6 +814,8 @@ describe('form submission lifecycle', () => {
 
   it.each([true, false])('isolates an interrupted payment when session storage is full (autosave %s)', async auto_save => {
     const { createIntent, confirmCardPayment } = await preparePayment({ auto_save })
+    const intent = 'pi_full_' + auto_save
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded' } })
     const form = manager.config.value
     const previousState = history.state
     history.replaceState({ ...previousState, router: 'keep' }, '')
@@ -799,7 +826,7 @@ describe('form submission lifecycle', () => {
       submit.mockRejectedValueOnce(new Error('interrupted'))
       await expect(manager.submit()).rejects.toThrow('interrupted')
       expect(manager.pendingSubmission.get()).toEqual({})
-      expect(JSON.stringify(localStorage)).not.toContain('pi_current')
+      expect(JSON.stringify(localStorage)).not.toContain(intent)
       expect(JSON.stringify(history.state)).not.toMatch(/retired|fake_secret/)
       if (!auto_save) expect(JSON.stringify(history.state)).not.toContain('private@example.test')
       wrapper.unmount()
@@ -815,7 +842,7 @@ describe('form submission lifecycle', () => {
       await manager.initialize()
       expect(manager.state.paymentRecovery).toBe('available')
       manager.resumePayment()
-      expect(manager.form.payment).toBe('pi_current')
+      expect(manager.form.payment).toBe(intent)
       if (auto_save) expect(manager.form.email).toBe('private@example.test')
       else expect(manager.form.email).toBeFalsy()
       manager.form.email = 'retry@example.test'
@@ -830,6 +857,98 @@ describe('form submission lifecycle', () => {
     } finally {
       history.replaceState(previousState, '')
     }
+  })
+
+  it.each(['success', 'retry', 'interrupted'])('checks the original history receipt after a late POST %s on another page', async outcome => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    const request = Promise.withResolvers()
+    const original = history.state
+    const url = location.href
+    const intent = 'pi_history_' + outcome
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded' } })
+    const full = fillSessionStorage()
+    try {
+      history.replaceState({ ...original, router: 'A' }, '')
+      if (outcome === 'retry') {
+        submit.mockRejectedValueOnce(new Error('offline'))
+        await expect(manager.submit()).rejects.toThrow('offline')
+        full.mockRestore()
+      }
+      submit.mockReturnValueOnce(request.promise)
+      const finished = manager.submit()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(JSON.stringify(history.state)).toContain(intent)
+      wrapper.unmount()
+      history.pushState({ router: 'B' }, '', '?other')
+      if (outcome !== 'interrupted') {
+        request.resolve(success)
+        await finished
+      } else {
+        request.reject(new Error('interrupted'))
+        await expect(finished).rejects.toThrow('interrupted')
+      }
+      expect(history.state).toEqual({ router: 'B' })
+
+      // Exercise browser history without navigating the surrounding Nuxt test app.
+      const returned = new Promise<void>(resolve => window.addEventListener('popstate', event => {
+        event.stopImmediatePropagation()
+        resolve()
+      }, { capture: true, once: true }))
+      history.back()
+      await vi.advanceTimersByTimeAsync(10)
+      await returned
+      expect(location.href).toBe(url)
+      createManager(form)
+      await manager.initialize()
+      expect(manager.state.paymentRecovery).toBe(outcome === 'interrupted' ? 'available' : null)
+      manager.resumePayment()
+      if (outcome !== 'interrupted') {
+        expect(manager.form.payment).toBeFalsy()
+        expect(history.state).toEqual({ ...original, router: 'A' })
+      } else {
+        expect(manager.form.payment).toBe(intent)
+      }
+      expect(submit).toHaveBeenCalledTimes(outcome === 'retry' ? 2 : 1)
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+    } finally {
+      history.replaceState(original, '', url)
+    }
+  })
+
+  it('keeps the first partial hash in memory when the paid total fails locally without autosave', async () => {
+    const { createIntent, confirmCardPayment } = await payPrefilledTotal(false)
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial).toHaveBeenCalledOnce()
+    manager.form.total = 20
+    const finished = manager.submit()
+    request.resolve({ submission_hash: 'first-partial' })
+    await expect(finished).rejects.toThrow(/amount/i)
+    expect(submit).not.toHaveBeenCalled()
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('first-partial')
+    expect(manager.pendingSubmission.get()).toEqual({})
+    expect(JSON.stringify(sessionStorage)).not.toContain('first-partial')
+
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    submit.mockRejectedValueOnce(new Error('interrupted'))
+    await expect(manager.submit()).rejects.toThrow('interrupted')
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('first-partial')
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+
+    manager.form.total = 20
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    manager.startBackgroundSync()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
   it('recovers an earlier payment without autosave when unmounted while waiting for a partial save', async () => {

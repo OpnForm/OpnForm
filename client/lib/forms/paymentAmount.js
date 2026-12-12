@@ -24,6 +24,21 @@ export function parsePaymentAmount(value) {
   return amount > 0 ? amount : 0
 }
 
+function paymentMention(answer, fallback) {
+  // The intent endpoint trims strings and converts empty strings to null.
+  if (typeof answer === 'string') answer = answer.trim()
+  if (answer == null || answer === '') return fallback ?? ''
+  if (typeof answer === 'boolean') return answer ? 'Yes' : 'No'
+  if (typeof answer !== 'object') return String(answer)
+
+  // MentionParser uses implode for lists and associative arrays (matrix rows).
+  // Only top-level booleans get labels. Inside an array PHP casts them to strings.
+  return Object.values(answer).map(value => {
+    if (typeof value === 'boolean') return value ? '1' : ''
+    return typeof value === 'string' ? value.trim() : value
+  }).join(', ')
+}
+
 // Match CreatePaymentIntentRequest: resolve mentions from the raw submission,
 // not the debounced or formatted answers displayed by the renderer.
 export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
@@ -39,11 +54,7 @@ export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
     const id = mention.getAttribute('mention-field-id')
     // Only intermediate navigation may defer the comparison until final submission.
     if (isLaterField?.(id)) return true
-    // The intent endpoint trims strings and converts empty strings to null.
-    const answer = typeof answers[id] === 'string' ? answers[id].trim() : answers[id]
-    const value = answer == null || answer === '' ? mention.getAttribute('mention-fallback') : answer
-    const replacement = typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value
-    mention.replaceWith(Array.isArray(replacement) ? replacement.join(', ') : String(replacement ?? ''))
+    mention.replaceWith(paymentMention(answers[id], mention.getAttribute('mention-fallback')))
   }
   const amount = parsePaymentAmount(template.innerHTML)
   // Keep the zero-decimal list in sync with FormPaymentController::toMinorUnits.

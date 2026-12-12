@@ -2,6 +2,9 @@
 // from shared drafts so neither another tab nor a fresh answer inherits it.
 const posting = new Map()
 const memoryOnly = new Map()
+// A late success cannot replace an inactive history entry. Keep only the
+// intent ID for this document so Back can retire that entry when it returns.
+const completedHistoryIntents = new Set()
 
 // A full sessionStorage must not turn a charged response back into a shared,
 // editable draft. The current history entry survives reload in this tab only.
@@ -25,6 +28,17 @@ function store(key, value) {
   return true
 }
 
+function readHistoryRecord(key) {
+  try {
+    const value = window.history.state?.[key]
+    if (!value || !completedHistoryIntents.size) return value
+    if (!completedHistoryIntents.has(JSON.parse(value).stripe_payment_intent_id)) return value
+    writeHistoryRecord(key, null)
+  } catch {
+    // History access can be blocked. Never return a completed receipt.
+  }
+}
+
 export function usePaymentRecovery(config, draftKey) {
   function context() {
     if (import.meta.server) return
@@ -40,7 +54,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!current) return
     try {
       const { key, id } = current
-      const value = memoryOnly.get(key) ?? window.history.state?.[key] ?? window.sessionStorage.getItem(key)
+      const value = memoryOnly.get(key) ?? readHistoryRecord(key) ?? window.sessionStorage.getItem(key)
       if (!value) return
       const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
       const intent = data.stripe_payment_intent_id
@@ -109,6 +123,8 @@ export function usePaymentRecovery(config, draftKey) {
       if (!store(key, value)) memoryOnly.set(key, value)
     }
     if (previous && previous.value !== value) discard(previous)
+    // A retry can write to sessionStorage while its original history copy remains.
+    const inHistory = readHistoryRecord(key) === value
 
     // Only a remount awaiting this exact request can receive its private links.
     let settle
@@ -116,6 +132,7 @@ export function usePaymentRecovery(config, draftKey) {
     const request = { value, pending }
     posting.set(key, request)
     return (saved, rejected, result) => {
+      if (saved && inHistory) completedHistoryIntents.add(intent)
       if (posting.get(key) === request) {
         posting.delete(key)
         // A definitive 422 may have restored the regular, editable draft.

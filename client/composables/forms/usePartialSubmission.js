@@ -24,9 +24,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     (!!session.matchedAnswers && isEqual(formDataRef.value, session.matchedAnswers))
   const getSubmissionHash = () => session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
 
-  const setSubmissionHash = (hash) => {
+  const setSubmissionHash = (hash, { persist = true } = {}) => {
     session.hash = hash
-    pendingSubmissionService.setSubmissionHash(hash)
+    if (persist) pendingSubmissionService.setSubmissionHash(hash)
   }
 
   const debouncedSync = () => {
