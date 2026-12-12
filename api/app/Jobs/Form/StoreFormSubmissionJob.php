@@ -276,9 +276,11 @@ class StoreFormSubmissionJob implements ShouldQueue
             return null;
         }
 
-        $query = $this->form->submissions();
+        // A competing finalization can consume a matched draft. Lock it in
+        // the lookup itself, before resolving any attachment ownership.
+        $query = $this->form->submissions()->lockForUpdate();
         if ($completedOnly) {
-            $query->where('status', FormSubmission::STATUS_COMPLETED)->lockForUpdate();
+            $query->where('status', FormSubmission::STATUS_COMPLETED);
         }
         foreach ($properties as $property) {
             $fieldId = $property['id'];
@@ -327,11 +329,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $this->isClientProvidedSubmissionId = false;
             }
 
-            // Prepare inside the same transaction as the save so every new file
-            // has a rollback callback. Partial saves must check the locked row first.
-            DB::afterRollBack(fn () => self::rollBackFiles($this->createdFiles));
-            $formData = $this->isPartial ? [] : $this->prepareData();
-
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
             }
@@ -361,8 +358,10 @@ class StoreFormSubmissionJob implements ShouldQueue
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
+            // Files belong to the locked destination and roll back with it.
+            DB::afterRollBack(fn () => self::rollBackFiles($this->createdFiles));
+            $formData = $this->prepareData();
             if ($this->isPartial) {
-                $formData = $this->prepareData();
                 foreach ($formData as $fieldId => $value) {
                     if ($this->autoIncrementMarker !== null && $value === $this->autoIncrementMarker) {
                         unset($formData[$fieldId]);
@@ -616,8 +615,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (filter_var($value, FILTER_VALIDATE_URL) !== false) {
             if ($assetName = FileUploadPathService::resolvePrefilledAssetUrl($value, $field)) {
                 if ($this->existingFileCopies === null) {
-                    $existingSubmissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
-                    $existingSubmission = $existingSubmissionId ? $this->form->submissions()->findOrFail($existingSubmissionId) : null;
+                    $existingSubmission = $this->submissionId ? $this->form->submissions()->findOrFail($this->submissionId) : null;
                     $this->existingFileCopies = $existingSubmission?->meta['prefilled_files'] ?? [];
                 }
                 $copyKey = hash('sha256', json_encode([$field['id'], $assetName]));
@@ -675,7 +673,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         // A tab can retire its hash and still hold the previous upload name.
         // Keep a stable mapping when the new draft posts that name again.
         $copyKey = hash('sha256', 'upload:' . $file);
-        $targetId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+        $targetId = $this->submissionId;
         $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
         $pathHash = hash('sha256', $path);
         if ($targetId) {
