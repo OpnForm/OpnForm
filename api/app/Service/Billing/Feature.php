@@ -17,6 +17,7 @@ final class Feature
     public const EDITABLE_SUBMISSIONS = 'editable_submissions';
     public const BRANDING_ADVANCED = 'branding.advanced';
     public const CUSTOM_CODE = 'custom_code';
+    public const FORM_CUSTOM_CODE = 'form_custom_code';
     public const FORM_VERSIONING = 'form_versioning';
     public const ENABLE_IP_TRACKING = 'enable_ip_tracking';
     public const PARTIAL_SUBMISSIONS = 'partial_submissions';
@@ -39,6 +40,7 @@ final class Feature
             self::EDITABLE_SUBMISSIONS,
             self::BRANDING_ADVANCED,
             self::CUSTOM_CODE,
+            self::FORM_CUSTOM_CODE,
             self::FORM_VERSIONING,
             self::ENABLE_IP_TRACKING,
             self::PARTIAL_SUBMISSIONS,

@@ -24,9 +24,6 @@ class Setting extends Model
 
     /**
      * Get a setting value by key.
-     *
-     * @param SettingsKey $key
-     * @return mixed|null
      */
     public static function get(SettingsKey $key): mixed
     {
@@ -37,10 +34,6 @@ class Setting extends Model
 
     /**
      * Set a setting value by key.
-     *
-     * @param SettingsKey $key
-     * @param mixed $value
-     * @return void
      */
     public static function set(SettingsKey $key, mixed $value): void
     {
@@ -52,9 +45,6 @@ class Setting extends Model
 
     /**
      * Delete a setting value by key.
-     *
-     * @param SettingsKey $key
-     * @return void
      */
     public static function forget(SettingsKey $key): void
     {

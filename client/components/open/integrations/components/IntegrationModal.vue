@@ -16,6 +16,7 @@
           <PlanTag
             v-if="integration?.required_tier && integration.required_tier !== 'free'"
             :required-tier="integration.required_tier"
+            :workspace="form.workspace"
           />
         </h2>
       </div>

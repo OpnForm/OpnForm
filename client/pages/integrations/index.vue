@@ -32,6 +32,10 @@
       <div class="pointer-events-none absolute inset-0 h-full w-full bg-linear-to-b from-white from-35% via-blue-50 via-60% to-white to-85%" />
     </section>
 
+    <div class="px-5">
+      <ChatgptPluginPromo />
+    </div>
+
     <section class="px-5 pb-12 sm:px-8 sm:pb-16 lg:px-12">
       <div class="mx-auto max-w-7xl">
         <div

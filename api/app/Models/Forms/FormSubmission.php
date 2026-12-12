@@ -22,7 +22,9 @@ class FormSubmission extends Model implements VersionableNestedDiff
     protected $dontVersionFields = [
         'created_at',
         'updated_at',
+        'submitted_at',
     ];
+    protected $hidden = ['submitted_at'];
 
     public const STATUS_PARTIAL = 'partial';
     public const STATUS_COMPLETED = 'completed';
@@ -42,6 +44,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
             'completion_time' => 'integer',
             'meta' => 'array',
             'public_id' => 'string',
+            'submitted_at' => 'datetime',
         ];
     }
 

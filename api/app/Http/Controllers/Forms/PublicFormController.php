@@ -14,6 +14,7 @@ use App\Service\Forms\Analytics\UserAgentHelper;
 use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Forms\FormCleaner;
 use App\Service\Forms\SubmissionUrlService;
+use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\SafeFileResponseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -80,6 +81,11 @@ class PublicFormController extends Controller
 
     public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService)
     {
+        if (!FileUploadPathService::isValidFileName($assetFileName)
+            || preg_match('/\p{C}/u', $assetFileName) !== 0) {
+            return $this->error(['message' => 'File not found.']);
+        }
+
         $path = FormController::ASSETS_UPLOAD_PATH . '/' . $assetFileName;
         if (!Storage::exists($path)) {
             return $this->error([
@@ -94,7 +100,6 @@ class PublicFormController extends Controller
     /**
      * Handle partial form submissions
      *
-     * @param array $submissionData
      * @return \Illuminate\Http\JsonResponse
      */
     private function handlePartialSubmissions(array $submissionData, Form $form)
@@ -193,11 +198,6 @@ class PublicFormController extends Controller
      * Processes submission identifiers to ensure consistent format
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
-     *
-     * @param Request $request
-     * @param array $submissionData
-     * @param Form $form
-     * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {
