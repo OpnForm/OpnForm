@@ -3,13 +3,15 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 import { apiService, formsApi } from '~/api'
 import { useFormManager } from '~/lib/forms/composables/useFormManager'
+import { OpnFormLocalSDK } from '~/lib/sdk/useSdkBridge'
 import { FormMode } from '~/lib/forms/FormModeStrategy'
 
 vi.mock('~/api', () => ({
   apiService: { mutate: vi.fn() },
-  formsApi: { submissions: { answer: vi.fn(), get: vi.fn() } },
+  formsApi: { stripe: { createPaymentIntent: vi.fn() }, submissions: { answer: vi.fn(), get: vi.fn() } },
 }))
 vi.mock('~/composables/useAmplitude', () => ({ useAmplitude: () => ({ logEvent: vi.fn() }) }))
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 
 const partial = vi.mocked(formsApi.submissions.answer)
 const submit = vi.mocked(apiService.mutate)
@@ -459,6 +461,103 @@ describe('form submission lifecycle', () => {
     expect(manager.state.isProcessing).toBe(false)
   })
 
+  async function resetFromSdk() {
+    const sdkForm = new OpnFormLocalSDK()._registerForm('first', { formManager: manager })
+    expect(sdkForm.reset()).toBe(true)
+    await nextTick()
+  }
+
+  async function preparePayment() {
+    const block = { id: 'payment', type: 'payment', provider: 'stripe', required: true }
+    createManager({ ...config(), properties: [
+      block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' },
+    ] })
+    await manager.initialize()
+    const elements = manager.payment.getPaymentData(block).stripeElements
+    const confirmCardPayment = vi.fn().mockResolvedValue({ paymentIntent: { id: 'pi_current', status: 'succeeded' } })
+    elements.setStripeInstance({ confirmCardPayment, createToken: vi.fn() })
+    elements.setCardElement({ _empty: false })
+    elements.setBillingDetails({ name: 'Test', email: 'test@example.test' })
+    const createIntent = vi.mocked(formsApi.stripe.createPaymentIntent)
+    createIntent.mockResolvedValue({ type: 'success', intent: { secret: 'fake_secret' } })
+    return { elements, createIntent, confirmCardPayment }
+  }
+
+  it.each(['nextPage', 'submit'])('stops before confirming Stripe if reset during intent creation on %s', async action => {
+    const { createIntent, confirmCardPayment } = await preparePayment()
+    const intent = Promise.withResolvers()
+    createIntent.mockReturnValueOnce(intent.promise)
+    const result = manager[action]()
+    expect(createIntent).toHaveBeenCalledOnce()
+    await resetFromSdk()
+    intent.resolve({ type: 'success', intent: { secret: 'old_secret' } })
+    if (action === 'submit') await expect(result).rejects.toThrow('Form is no longer active')
+    else expect(await result).toBe(false)
+    expect(confirmCardPayment).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
+    expect(manager.state.currentPage).toBe(0)
+  })
+
+  it.each(['success', 'error', 'reject'])('ignores a late Stripe confirmation after reset (%s)', async outcome => {
+    const { elements, confirmCardPayment } = await preparePayment()
+    const confirmation = Promise.withResolvers()
+    confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const result = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    await resetFromSdk()
+    manager.form.errors.set('payment', 'current error')
+    elements.setIntentId('pi_new')
+    if (outcome === 'reject') confirmation.reject(new Error('old error'))
+    else if (outcome === 'error') confirmation.resolve({ error: { message: 'old error' } })
+    else confirmation.resolve({ paymentIntent: { id: 'pi_old', status: 'succeeded' } })
+    await expect(result).rejects.toThrow('Form is no longer active')
+    expect(manager.form.errors.get('payment')).toBe('current error')
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.form.stripe_payment_intent_id).toBeFalsy()
+    expect(manager.form.payment_status).toBeFalsy()
+    expect(elements.state.intentId).toBe('pi_new')
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('reports an active Stripe error and submits the successful retry', async () => {
+    const { confirmCardPayment } = await preparePayment()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    confirmCardPayment.mockResolvedValueOnce({ error: { message: 'declined' } })
+    await expect(manager.submit()).rejects.toThrow('declined')
+    expect(manager.form.errors.get('payment')).toBe('declined')
+    expect(submit).not.toHaveBeenCalled()
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ payment: 'pi_current' })
+  })
+
+  it.each([
+    ['unmount', { rows: [['posted']] }],
+    ['newer draft', { text: 'newer' }],
+    ['restart then unmount', {}],
+  ])('recovers the dispatched autosave on a late 422 only when still eligible (%s)', async (action, expected) => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    createManager({ ...config(), auto_save: true, enable_partial_submissions: false })
+    await manager.initialize({ defaultData: { rows: [['original']] } })
+    manager.form.rows[0][0] = 'posted'
+    const finished = manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    manager.form.rows[0][0] = 'later'
+    if (action === 'restart then unmount') await manager.restart()
+    wrapper.unmount()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    if (action === 'newer draft') localStorage.setItem(key, JSON.stringify({ text: 'newer' }))
+    const error = { response: { status: 422 }, data: { errors: { rows: ['invalid'] } } }
+    request.reject(error)
+    await expect(finished).rejects.toBe(error)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.pendingSubmission.get()).toEqual(expected)
+    expect(manager.form.errors.any()).toBe(false)
+    expect(partial).not.toHaveBeenCalled()
+  })
+
   it.each([true, false])('retires all autosaved answers before unmount during final submit (partials %s)', async (partials) => {
     const request = Promise.withResolvers()
     submit.mockReturnValueOnce(request.promise)
@@ -533,6 +632,124 @@ describe('form submission lifecycle', () => {
   })
 
   const completed = { already_completed: true, submission_hash: 'closed' }
+
+  async function restoreInTwoTabs() {
+    const form = { ...config(), auto_save: true }
+    createManager(form)
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    localStorage.setItem(key, JSON.stringify({ rows: [['shared']], submission_hash: 'closed' }))
+    await manager.initialize()
+    const first = manager
+    const firstWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    await first.submit()
+    firstWrapper.unmount()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    return key
+  }
+
+  it('keeps edits made before the first save of a completed shared draft and syncs them once', async () => {
+    await restoreInTwoTabs()
+    partial.mockResolvedValueOnce(completed)
+    manager.form.rows[0][0] = 'second tab'
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls[0][1]).toMatchObject({ rows: [['second tab']], submission_hash: 'closed' })
+    expect(manager.pendingSubmission.get()).toEqual({ rows: [['second tab']] })
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[1][1]).toMatchObject({ rows: [['second tab']], submission_hash: null })
+    expect(manager.pendingSubmission.get()).toEqual({ rows: [['second tab']], submission_hash: 'draft' })
+    await manager.submit()
+    expect(submit.mock.calls.at(-1)[1].body.submission_hash).toBe('draft')
+  })
+
+  it.each(['before', 'during', 'after', 'unchanged'])('keeps only local edits on unmount around a completed save (%s)', async timing => {
+    await restoreInTwoTabs()
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    if (timing === 'before') manager.form.rows[0][0] = 'edited'
+    if (timing !== 'before') manager.partialSubmission.syncImmediately()
+    if (timing === 'after') {
+      request.resolve(completed)
+      await vi.advanceTimersByTimeAsync(0)
+    }
+    if (timing === 'during' || timing === 'after') manager.form.rows[0][0] = 'edited'
+    wrapper.unmount()
+    manager.form.rows[0][0] = 'detached'
+    request.resolve(completed)
+    await vi.advanceTimersByTimeAsync(10000)
+    if (timing === 'unchanged') {
+      expect(manager.pendingSubmission.get()).toEqual({})
+      expect(partial).toHaveBeenCalledOnce()
+    } else {
+      expect(manager.pendingSubmission.get().rows).toEqual([['edited']])
+      expect(manager.pendingSubmission.get().submission_hash).not.toBe('closed')
+      expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
+    }
+  })
+
+  it.each(['switch form', 'newer draft'])('isolates the replacement draft on departure (%s)', async action => {
+    const key = await restoreInTwoTabs()
+    const fresh = Promise.withResolvers()
+    partial.mockResolvedValueOnce(completed).mockReturnValueOnce(fresh.promise)
+    manager.form.rows[0][0] = 'edited'
+    if (action === 'switch form') {
+      await manager.updateConfig({ ...config('second'), auto_save: true, enable_partial_submissions: false },
+        { defaultData: { text: 'next form' } })
+    } else {
+      wrapper.unmount()
+    }
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial.mock.calls.map(([slug, body]) => [slug, body.submission_hash])).toEqual([['first', 'closed'], ['first', null]])
+    const newer = { text: 'newer', submission_hash: 'another' }
+    if (action === 'newer draft') localStorage.setItem(key, JSON.stringify(newer))
+    fresh.resolve({ submission_hash: 'fresh' })
+    await vi.advanceTimersByTimeAsync(3000)
+    if (action === 'switch form') {
+      expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ rows: [['edited']], submission_hash: 'fresh' })
+      expect(manager.pendingSubmission.get()).toEqual({ text: 'next form' })
+    } else {
+      expect(manager.pendingSubmission.get()).toEqual(newer)
+    }
+  })
+
+  it('keeps the replacement hash when leaving while the fresh save is in flight', async () => {
+    await restoreInTwoTabs()
+    const fresh = Promise.withResolvers()
+    partial.mockResolvedValueOnce(completed).mockReturnValueOnce(fresh.promise)
+    manager.form.rows[0][0] = 'edited'
+    await vi.advanceTimersByTimeAsync(4100)
+    wrapper.unmount()
+    fresh.resolve({ submission_hash: 'fresh' })
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
+    expect(manager.pendingSubmission.get()).toEqual({ rows: [['edited']], submission_hash: 'fresh' })
+  })
+
+  it('does not discard a sibling edit still using the same completed hash', async () => {
+    const key = await restoreInTwoTabs()
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    manager.form.rows[0][0] = 'edited'
+    wrapper.unmount()
+    const sibling = { rows: [['sibling']], submission_hash: 'closed' }
+    localStorage.setItem(key, JSON.stringify(sibling))
+    request.resolve(completed)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.pendingSubmission.get()).toEqual(sibling)
+    expect(partial).toHaveBeenCalledOnce()
+  })
+
+  it('does not retry a fresh save indefinitely when the API reports completion without a hash', async () => {
+    await restoreInTwoTabs()
+    partial.mockResolvedValueOnce(completed).mockResolvedValue({ already_completed: true, submission_hash: null })
+    manager.form.rows[0][0] = 'edited'
+    await vi.advanceTimersByTimeAsync(12000)
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
+  })
 
   it('retires a completed restored draft, waits for an edit and never recycles its hash', async () => {
     partial.mockResolvedValueOnce(completed)

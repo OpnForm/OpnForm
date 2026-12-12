@@ -265,7 +265,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
         
         // Pass required refs if Stripe needs them now (unlikely for just intent creation)
-        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired)
+        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive)
         if (!isActive()) return false
         if (!paymentResult.success) {
           throw paymentResult.error || new Error('Payment intent creation failed')
@@ -318,6 +318,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let submissionHash = null
     let submissionResult
     let eventSubmissionData
+    let restoreDraft
     let completionTime
 
     try {
@@ -346,7 +347,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
         
-        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired)
+        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive)
         
         if (!isActive()) throw new Error('Form is no longer active')
         if (!paymentResult.success) {
@@ -364,7 +365,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // Retire both answers and hash before dispatch. A remount can happen
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
-      pendingSubmissionService.clear()
+      restoreDraft = pendingSubmissionService.clearForSubmit()
 
       // 3. Perform Submission (using submission composable)
       submissionResult = await submission.submit({
@@ -375,7 +376,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         isActive
       })
     } catch (error) {
-      if (!isActive()) throw error
+      if (!isActive()) {
+        // A validation rejection is definitive. A network failure could still
+        // have reached the server, so don't resurrect those answers.
+        const status = error?.response?.status ?? error?.statusCode ?? error?.status
+        if (scope?.active === false && status === 422) restoreDraft?.(eventSubmissionData)
+        throw error
+      }
       pendingSubmissionService.resumeAutosave()
       if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
       if (partialSyncEnabled()) {

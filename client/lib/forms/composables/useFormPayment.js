@@ -115,9 +115,10 @@ export function useFormPayment(formConfig, form) {
    * Confirms the Stripe payment on the client-side using Stripe.js.
    * @param {String} clientSecret - The Stripe client secret.
    * @param {String} paymentBlockId - The ID of the payment block for setting errors.
+   * @param {Function} isActive - Whether the requesting form session is still current.
    * @returns {Promise<Object>} The result of the payment confirmation.
    */
-  const _confirmStripePayment = async (clientSecret, paymentBlockId) => {
+  const _confirmStripePayment = async (clientSecret, paymentBlockId, isActive = () => true) => {
     if (!import.meta.client) {
       return { success: false, error: 'Client-side only operation' }
     }
@@ -147,6 +148,7 @@ export function useFormPayment(formConfig, form) {
         },
         receipt_email: state.cardHolderEmail
       })
+      if (!isActive()) return { success: false, stale: true }
       if (!isPaymentContextCurrent(context)) return changedPaymentResult(paymentBlockId)
       
       // Check for errors
@@ -219,6 +221,7 @@ export function useFormPayment(formConfig, form) {
       return { success: false, error: unexpectedError }
       
     } catch (error) {
+      if (!isActive()) return { success: false, stale: true }
       console.error('Payment confirmation error:', error)
       
       const errorMessage = error.message || 'Payment confirmation failed'
@@ -240,9 +243,11 @@ export function useFormPayment(formConfig, form) {
    * Process a payment for the form
    * @param {Object} paymentBlock - The payment block from the form config
    * @param {Boolean} isRequired - Whether payment is required
+   * @param {Function} isActive - Whether the requesting form session is still current.
    * @returns {Promise<Object>} The result of the payment processing
    */
-  const processPayment = async (paymentBlock, isRequired = true) => {
+  const processPayment = async (paymentBlock, isRequired = true, isActive = () => true) => {
+    if (!isActive()) return { success: false, stale: true }
     // Only process payments on the client side
     if (!import.meta.client) {
       console.warn('Payment processing attempted on server')
@@ -325,6 +330,7 @@ export function useFormPayment(formConfig, form) {
         paymentBlock.currency || 'usd',
         paymentBlock.description || ''
       )
+      if (!isActive()) return { success: false, stale: true }
       if (!isPaymentContextCurrent(context)) return changedPaymentResult(paymentBlockId)
       
       if (!intentResult.success || !intentResult.client_secret) {
@@ -335,12 +341,10 @@ export function useFormPayment(formConfig, form) {
       }
       
       // Step 2: Confirm payment with Stripe
-      const confirmResult = await _confirmStripePayment(intentResult.client_secret, paymentBlockId)
-      
-      // Return the result from confirmation
-      return confirmResult
+      return await _confirmStripePayment(intentResult.client_secret, paymentBlockId, isActive)
       
     } catch (error) {
+      if (!isActive()) return { success: false, stale: true }
       console.error('Payment processing error:', error)
       const errorMessage = error.message || 'Payment processing failed'
       if (paymentBlockId) form.errors.set(paymentBlockId, errorMessage)

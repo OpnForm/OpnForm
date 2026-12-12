@@ -15,7 +15,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let syncTimeout = null
   let dataWatcher = null
   let inFlight = null
-  let session = { hash: null, completedAnswers: null }
+  let session = { hash: null, initialAnswers: null, completedAnswers: null }
   let disposed = false
 
   const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
@@ -81,7 +81,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       ...(tracking ? { tracking_parameters: tracking } : {}),
       submission_hash: hash,
     }, { timeout: 10000 }).then(response => {
-      if (response.already_completed && response.submission_hash === hash) {
+      if (response.already_completed && hash) {
         pendingSubmissionService.retireCompletedDraft(key, hash)
       }
       return response
@@ -99,12 +99,16 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const request = { snapshot: current, hash: getSubmissionHash(), session }
     request.promise = save(current, request.hash).then(response => {
       if (response?.already_completed) {
-        // A final submit can be waiting on this detached save. Keep the
-        // completed snapshot for retries, but never attach it to a new session.
-        request.session.completedAnswers = current.answers
+        // The rejected save may already include edits made in this tab.
+        // Only the restored values are known to belong to the completed draft.
+        // A hashless match, however, must not trigger another identical save.
+        request.session.completedAnswers = request.hash ? request.session.initialAnswers : current.answers
         if (inFlight === request && session.hash === request.hash) {
           session.hash = null
-          if (!hasCompletedAnswers()) pendingSubmissionService.saveDraft()
+          if (!hasCompletedAnswers()) {
+            pendingSubmissionService.saveDraft()
+            debouncedSync()
+          }
         }
       } else if (inFlight === request && response?.submission_hash) {
         session.completedAnswers = null
@@ -141,7 +145,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       return
     }
 
-    if (newSession) session = { hash: null, completedAnswers: null }
+    if (newSession || !session.initialAnswers) {
+      session = { hash: null, initialAnswers: cloneDeep(formDataRef.value), completedAnswers: null }
+    }
     session.hash = getSubmissionHash()
 
     // Watch formDataRef using Vue's reactivity
@@ -175,7 +181,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
 
     const pending = inFlight
     const hash = options.skipFinalSync ? null : getSubmissionHash()
-    const latest = !options.skipFinalSync && (pending || hash) ? snapshot() : null
+    const stoppedSession = session
+    const latest = !options.skipFinalSync && (pending || hash || session.completedAnswers) ? snapshot() : null
 
     // Invalidate before any continuation runs, even if a new watcher starts
     // immediately. The submitter can still await the hash without persisting it.
@@ -194,14 +201,36 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     window.removeEventListener('blur', handleBlur)
     window.removeEventListener('beforeunload', handleBeforeUnload)
     if (!latest) return pending?.promise
-    if (!pending) return save(latest, hash)
-    if (isEqual(latest, pending.snapshot)) return pending.promise
 
-    // Flush only the edits made during the request, using the old slug and
-    // the newly issued hash (or the original hash if that request failed).
-    return pending.promise.then(response => {
-      if (response?.already_completed) return response
-      return save(latest, response?.submission_hash || pending.hash)
+    const flush = () => {
+      if (!pending) return save(latest, hash)
+      if (isEqual(latest, pending.snapshot)) return pending.promise
+
+      // Flush only edits made during the request, using the newly issued hash
+      // (or the original hash if that request failed).
+      return pending.promise.then(response => {
+        if (response?.already_completed) return response
+        return save(latest, response?.submission_hash || pending.hash)
+      })
+    }
+
+    // On departure there is no watcher left to schedule the fresh draft.
+    // Use the last snapshot, never the live answers of a replacement form.
+    const answers = toValue(formConfig).auto_save ? latest.answers : null
+    const saveFreshDraft = (send) => {
+      if (session !== stoppedSession && latest.key === pendingSubmissionService.formPendingSubmissionKey.value) return
+      const attachHash = pendingSubmissionService.saveDetachedDraft(latest.key, answers)
+      if (!attachHash) return
+      return send().then(response => {
+        if (response?.submission_hash && !response.already_completed) attachHash(response.submission_hash)
+        return response
+      })
+    }
+    if (!hash && stoppedSession.completedAnswers) return saveFreshDraft(flush)
+    if (!hash || isEqual(latest.answers, stoppedSession.initialAnswers)) return flush()
+    return flush().then(response => {
+      if (response?.already_completed) return saveFreshDraft(() => save(latest, null))
+      return response
     })
   }
 
