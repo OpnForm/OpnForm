@@ -269,3 +269,29 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
 })->with([0, 1])->with([false, true]);
+
+it('separates the edited answer from the background draft file', function () {
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+        'properties' => [['id' => $id, 'name' => 'Attachment', 'type' => 'files']],
+    ]);
+    $this->actingAsGuest();
+    $endpoint = route('forms.answer', $form->slug);
+    $edit = $this->postJson($endpoint, [$id => []])->assertSuccessful()->json('submission_id');
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'upload');
+    $answers = [$id => ['receipt_' . $uuid . '.pdf']];
+    $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'submission_id' => $edit])
+        ->assertSuccessful()->assertJsonPath('submission_id', $edit);
+    $draft = $form->submissions()->where('public_id', $hash)->sole();
+    $edited = $form->submissions()->where('public_id', $edit)->sole();
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $draft->id);
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $edited->data[$id][0])))->toBe('upload');
+});

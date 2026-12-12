@@ -100,8 +100,10 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function completeDraft(): void
     {
         // Decide which row owns the files before reusing any existing upload.
-        $draft = $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId);
-        if ($draft->status === FormSubmission::STATUS_COMPLETED) {
+        $draft = $this->submissionId
+            ? $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId)
+            : null;
+        if (!$draft || $draft->status === FormSubmission::STATUS_COMPLETED) {
             $previous = ($draft->meta['draft_completion_id'] ?? null) === $this->draftCompletionId
                 ? $draft
                 : $this->form->submissions()->where('public_id', $this->draftCompletionId)->first();
@@ -529,7 +531,14 @@ class StoreFormSubmissionJob implements ShouldQueue
         $targetId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
         if ($targetId) {
             $target = $this->form->submissions()->findOrFail($targetId);
-            return $target->meta['prefilled_files'][$copyKey] ?? $file;
+            if ($existing = $target->meta['prefilled_files'][$copyKey] ?? null) {
+                return $existing;
+            }
+            $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
+            if ($target->storedFiles()->where('path_hash', hash('sha256', $path))->exists()
+                || in_array($path, app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($this->form, $target->data ?? []), true)) {
+                return $file;
+            }
         }
         if (isset($this->prefilledFileCopies[$copyKey])) {
             return $this->prefilledFileCopies[$copyKey];

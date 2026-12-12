@@ -277,7 +277,10 @@ class PublicFormController extends Controller
             return $submissionData;
         }
         $completingDraft = !$isPartialSubmission && !$explicitEdit;
-        $submissionData['submission_id'] = $submission->id;
+        // An already completed draft must not be a dependency of a queued answer.
+        if (!$completingDraft || $submission->status !== FormSubmission::STATUS_COMPLETED) {
+            $submissionData['submission_id'] = $submission->id;
+        }
 
         return $submissionData;
     }

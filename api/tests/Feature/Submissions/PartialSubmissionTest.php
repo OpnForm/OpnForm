@@ -597,3 +597,26 @@ it('uses the active draft instead of an obsolete edit link when editing is disab
         ->assertSuccessful();
     expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
+
+it('can store a queued answer after the already completed draft is deleted', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => false,
+        'redirect_url' => null,
+        'pdf_download_enabled' => false,
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form);
+    $this->postJson($url, $payload)->assertSuccessful();
+    $first = $form->submissions()->sole();
+    \Illuminate\Support\Facades\Queue::fake();
+    $this->postJson($url, $payload + ['submission_hash' => $first->public_id])->assertSuccessful();
+    $queued = \Illuminate\Support\Facades\Queue::pushed(\App\Jobs\Form\StoreFormSubmissionJob::class)->sole();
+    $first->delete();
+    $job = serialize($queued);
+    unserialize($job)->handle();
+    unserialize($job)->handle();
+    expect($form->submissions()->sole()->public_id)->not->toBe($first->public_id);
+});
