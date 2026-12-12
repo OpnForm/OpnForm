@@ -84,7 +84,8 @@ class FormSubmissionResource extends JsonResource
                 $fileItems = is_array($value) ? $value : [$value];
                 $mapped = collect($fileItems)
                     ->filter(fn ($file) => !is_null($file) && $file !== '')
-                    ->map(function ($file) use ($uploads) {
+                    ->values()
+                    ->map(function ($file) {
                         $file = SubmissionFilePathService::storedName($this->form, (string) $file);
 
                         // Use base64url encoding to avoid URL encoding issues with special characters
