@@ -87,7 +87,7 @@ class FormSubmissionResource extends JsonResource
         };
     }
 
-    private function canBeHistoricalSignature(array $field, mixed $value): bool
+    private function canBeHistoricalUpload(array $field, mixed $value): bool
     {
         if (!is_string($value) || strpbrk($value, '/\\:@') !== false || !StorageFileNameParser::parse($value)->uuid) {
             return false;
@@ -110,7 +110,6 @@ class FormSubmissionResource extends JsonResource
         $removed = collect($this->form->removed_properties);
         $removedUploads = $removed->whereIn('type', ['files', 'signature'])->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
-        $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
         $formFields = $removed->concat($this->form->properties ?? [])
             ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
             ->keyBy('id');
@@ -124,10 +123,11 @@ class FormSubmissionResource extends JsonResource
 
             $value = $data[$fieldId];
 
-            if (is_array($value) && $removedUploads->has($fieldId) && $this->canBeUploadList($field, $value)) {
+            // Partial submissions can store a single file as a scalar, just like a signature.
+            if ($removedUploads->has($fieldId) && (is_array($value)
+                ? $this->canBeUploadList($field, $value)
+                : $this->canBeHistoricalUpload($field, $value))) {
                 $type = 'files';
-            } elseif ($removedSignatures->has($fieldId) && $this->canBeHistoricalSignature($field, $value)) {
-                $type = 'signature';
             }
 
             // Files and signatures → signed URLs array

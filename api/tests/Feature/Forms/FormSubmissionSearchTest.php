@@ -262,3 +262,23 @@ it('does not turn answers from an earlier field into fictitious uploads', functi
     ['date', ['2025-01-01', '2025-02-01']],
     ['matrix', ['Year' => '2025']],
 ]);
+
+it('keeps scalar partial uploads signed after an ID is reused by a number', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => $id, 'name' => 'Upload', 'type' => 'files']],
+        'enable_partial_submissions' => true,
+    ]);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    $file = 'document_' . $uuid . '.pdf';
+    \Illuminate\Support\Facades\Storage::put(\App\Service\Storage\FileUploadPathService::getTmpFileUploadPath($uuid), 'test');
+    $this->postJson(route('forms.answer', $form->slug), [$id => $file, 'is_partial' => true])->assertSuccessful();
+    expect($form->submissions()->sole()->data[$id])->toBe($file);
+    $updates = app(\App\Service\Forms\FormUpdateService::class);
+    $updates->update($form, ['properties' => []]);
+    $updates->update($form, ['properties' => [['id' => $id, 'name' => 'Count', 'type' => 'number']]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'status' => 'partial', 'search' => 'document']))
+        ->assertOk()->assertJsonPath("data.0.data.$id.0.file_name", $file);
+});
