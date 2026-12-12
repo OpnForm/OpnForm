@@ -34,7 +34,7 @@ final class SubmissionUploadFields
             return false;
         }
         foreach ($items as $item) {
-            if (!is_string($item) || is_numeric($item)) {
+            if (!is_string($item)) {
                 return false;
             }
             $item = FilenameUrlEncoder::decodeIfEncoded(rawurldecode($item));
@@ -50,7 +50,7 @@ final class SubmissionUploadFields
             }
             // Enabling upload mode keeps old URL answers, including bare domains.
             // Only a stored file can disambiguate a scalar name without a UUID.
-            $verify = ($urlUpload && is_string($value))
+            $verify = is_numeric($item) || ($urlUpload && is_string($value))
                 || pathinfo($item, PATHINFO_EXTENSION) === ''
                 || !$standardName;
             if ($verify && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item))) {
@@ -111,8 +111,15 @@ final class SubmissionUploadFields
 
     private function excludesChoices(array $field, array $values): bool
     {
+        if ($field['type'] === 'multi_select') {
+            $count = count($values);
+            $max = $field['max_selection'] ?? 0;
+            if ($count < ($field['min_selection'] ?? 0) || ($max > 0 && $count > $max)) {
+                return true;
+            }
+        }
         $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
-        return empty($field['allow_creation']) && $options
+        return empty($field['allow_creation'])
             && (bool) array_diff($values, array_column($options, 'name'));
     }
 
@@ -144,9 +151,15 @@ final class SubmissionUploadFields
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
         $incompatible = match ($field['type'] ?? null) {
+            'text' => !empty($field['input_mask']) && validator(
+                ['value' => $value],
+                ['value' => [new \App\Rules\InputMaskRule($field['input_mask'])]]
+            )->fails(),
             'email' => !filter_var($value, FILTER_VALIDATE_EMAIL),
             'select' => $this->excludesChoices($field, [$value]),
-            'number', 'rating', 'scale', 'slider', 'checkbox', 'matrix', 'multi_select', 'payment' => true,
+            'number', 'rating', 'scale', 'slider' => !is_numeric($value),
+            'checkbox' => !in_array($value, ['0', '1'], true),
+            'matrix', 'multi_select', 'payment' => true,
             'date' => !empty($field['date_range']) || strtotime($value) === false,
             'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
                 || StorageFileNameParser::parse(FilenameUrlEncoder::decodeIfEncoded($value))->uuid !== null,

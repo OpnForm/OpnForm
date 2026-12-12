@@ -324,6 +324,45 @@ it('downloads and removes historical signatures with a colon only when the exact
     \Illuminate\Support\Facades\Storage::assertMissing($path);
 })->with(['scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
 
+it('respects the current field constraints when recovering older uploads', function (array $field, mixed $old, mixed $current) {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'key', 'name' => 'New'] + $field],
+        'removed_properties' => [['id' => 'key', 'name' => 'Previous', 'type' => is_array($old) ? 'files' : 'signature']],
+    ]);
+    $paths = app(\App\Service\Forms\SubmissionFilePathService::class);
+    if (is_numeric($old)) {
+        expect($paths->fromData($form, ['key' => $old]))->toBe([]);
+    }
+    $stored = [];
+    foreach ((array) $old as $name) {
+        $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $name);
+        \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+        $stored[] = $path;
+    }
+    if (is_numeric($current)) {
+        // A valid active answer wins even if a different row has a file with that name.
+        \Illuminate\Support\Facades\Storage::put(\App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $current), 'other');
+    }
+    $form->submissions()->create(['data' => ['key' => $old]]);
+    $form->submissions()->create(['data' => ['key' => $current]]);
+    $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
+    $values = collect($rows)->pluck('data.key');
+    expect($values)->toContain($current);
+    $files = $values->first(fn ($value) => isset($value[0]['file_url']));
+    expect(array_column($files ?? [], 'file_name'))->toBe((array) $old)
+        ->and($paths->fromData($form, ['key' => $old]))->toBe($stored)
+        ->and($paths->fromData($form, ['key' => $current]))->toBe([]);
+    $this->get($files[0]['file_url'])->assertOk()->assertDownload(((array) $old)[0]);
+})->with([
+    'mask' => [['type' => 'text', 'input_mask' => '99999'], 'sign_550e8400-e29b-41d4-a716-446655440000.png', '12345'],
+    'upper limit' => [['type' => 'multi_select', 'allow_creation' => true, 'max_selection' => 1], ['one.pdf', 'two.pdf'], ['one.pdf']],
+    'lower limit' => [['type' => 'multi_select', 'allow_creation' => true, 'min_selection' => 2], ['one.pdf'], ['one.pdf', 'two.pdf']],
+    'numeric filename' => [['type' => 'email'], '001.001', 'name@example.com'],
+    'valid numeric answer' => [['type' => 'number'], 'one.pdf', '001.001'],
+]);
+
 it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation) {
     $user = $this->actingAsUser();
     $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
