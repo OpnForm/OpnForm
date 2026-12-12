@@ -436,3 +436,41 @@ it('recognizes nonstandard historical names only when stored on the same form', 
         ->assertJsonPath('data.0.data.reused.1.file_name', 'document.pdf')->json('data.0.data.reused.0.file_url');
     $this->get($url)->assertOk()->assertDownload($file);
 })->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png', 'README'])->with(['multi_select', 'url']);
+
+it('keeps multiline answers out of the upload registry after a field change', function (string $answer) {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'reused', 'type' => 'text', 'name' => 'Old']],
+    ]);
+    $form->submissions()->create(['data' => ['reused' => $answer]]);
+    $form->update([
+        'properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Upload']],
+        'removed_properties' => $form->properties,
+    ]);
+
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.reused', $answer);
+    expect(app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($form, ['reused' => $answer]))->toBe([]);
+})->with(["First line\nSecond line", 'First%0D%0ASecond', "First\tSecond.pdf", \App\Service\Storage\FilenameUrlEncoder::encode("First\nSecond.pdf")]);
+
+it('distinguishes existing signature names containing an at sign from valid email answers', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'reused', 'type' => 'email', 'name' => 'Email']],
+        'removed_properties' => [['id' => 'reused', 'type' => 'signature', 'name' => 'Signature']],
+    ]);
+    $file = 'logo@2x_550e8400-e29b-41d4-a716-446655440000.png';
+    $email = 'name@example.com';
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file);
+    \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+    $form->submissions()->create(['data' => ['reused' => $file]]);
+    $form->submissions()->create(['data' => ['reused' => $email]]);
+
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'example']))
+        ->assertOk()->assertJsonPath('data.0.data.reused', $email);
+    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'logo']))
+        ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)->json('data.0.data.reused.0.file_url');
+    $this->get($url)->assertOk()->assertDownload($file);
+});

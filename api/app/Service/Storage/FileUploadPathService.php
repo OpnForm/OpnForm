@@ -53,7 +53,7 @@ class FileUploadPathService
             && !in_array($fileName, ['.', '..'], true)
             && !str_contains($fileName, '/')
             && !str_contains($fileName, '\\')
-            && !str_contains($fileName, "\0");
+            && preg_match('/\p{C}/u', $fileName) === 0;
     }
 
     /** Only the persisted prefill for this field can authorize a shared asset copy. */

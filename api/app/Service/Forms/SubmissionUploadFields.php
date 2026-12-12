@@ -37,11 +37,10 @@ final class SubmissionUploadFields
             if (!is_string($item) || is_numeric($item)) {
                 return false;
             }
-            $item = rawurldecode($item);
+            $item = FilenameUrlEncoder::decodeIfEncoded(rawurldecode($item));
             if (!FileUploadPathService::isValidFileName($item) || str_contains($item, ':')) {
                 return false;
             }
-            $item = FilenameUrlEncoder::decodeIfEncoded($item);
             $uuid = StorageFileNameParser::parse($item)->uuid;
             // Legacy names can predate both the UUID suffix and the filename
             // sanitizer. Check unusual names against this form's storage.
@@ -144,7 +143,7 @@ final class SubmissionUploadFields
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
         $incompatible = match ($field['type'] ?? null) {
-            'email' => !str_contains($value, '@'),
+            'email' => !filter_var($value, FILTER_VALIDATE_EMAIL),
             'select' => $this->excludesChoices($field, [$value]),
             'number', 'rating', 'scale', 'slider', 'checkbox', 'matrix', 'multi_select', 'payment' => true,
             'date' => !empty($field['date_range']) || strtotime($value) === false,
