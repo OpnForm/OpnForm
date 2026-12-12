@@ -28,7 +28,7 @@ function messages() {
   return parent.postMessage.mock.calls.map(([message]) => message)
 }
 
-function start(sharing) {
+function start(sharing, waitForReady = true) {
   const form = reactive({ slug: 'demo', id: 42, share_submission_data_with_parent: sharing })
   const answers = reactive({ email: 'private-prefill' })
   const validation = ref({})
@@ -43,7 +43,7 @@ function start(sharing) {
   const wrapper = mount(SdkBridgeHost, { props: { form, formManager: manager } })
   const bridge = wrapper.vm
   const local = window.opnform.get('demo')
-  vi.advanceTimersByTime(100)
+  if (waitForReady) vi.advanceTimersByTime(100)
   return { bridge, local, form, answers, validation, manager }
 }
 
@@ -64,6 +64,17 @@ describe('SDK parent privacy', () => {
     vi.restoreAllMocks()
     vi.useRealTimers()
     parent.postMessage.mockClear()
+  })
+
+  it.each([false, true])('includes early validation in ready only with answer sharing (%s)', async sharing => {
+    const { validation } = start(sharing, false)
+    validation.value = errors
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(100)
+    expect(messages().map(message => message.event)).toEqual(['error', 'ready'])
+    const ready = messages()[1].payload
+    if (sharing) expect(ready.errors).toEqual(errors)
+    else expect(ready).not.toHaveProperty('errors')
   })
 
   it.each([undefined, false, 'true', 1])('limits notifications to metadata with sharing = %s', async (sharing) => {

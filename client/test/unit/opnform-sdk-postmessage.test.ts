@@ -121,8 +121,8 @@ describe('OpnForm public SDK postMessage security', () => {
       source: iframe.contentWindow,
     }))
     try {
-      emit('ready', { data: { email: 'previous@example.test' } })
       emit('error', { errors: { email: 'Invalid address' } })
+      emit('ready', { data: { email: 'previous@example.test' }, errors: { email: 'Invalid address' } })
       expect(form.getField('email')).toBe('previous@example.test')
       expect(form.hasError('email')).toBe(true)
 

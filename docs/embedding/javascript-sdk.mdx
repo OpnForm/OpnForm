@@ -84,12 +84,12 @@ Listen to form events to trigger custom actions, send data to analytics, or inte
 
 The table shows the full payload with sharing enabled. With sharing off,
 `submit` includes only `form` and `completionTime`. The `dataChange`, `error`,
-and `submitError` events include only `form`. The `ready` event omits `data`.
+and `submitError` events include only `form`. The `ready` event omits `data` and `errors`.
 Command responses report success or a generic failure without answer details.
 
 | Event          | Description                        | Payload                                                 |
 | -------------- | ---------------------------------- | ------------------------------------------------------- |
-| `ready`        | Form iframe loaded and ready       | `{ form, slug, id, currentPage, darkMode, data }`                                    |
+| `ready`        | Form iframe loaded and ready       | `{ form, slug, id, currentPage, darkMode, data, errors }`                                    |
 | `submit`       | Form submitted successfully        | `{ form, data, submissionId?, completionTime, meta? }`   |
 | `submitStart`  | Submission started                 | `{ form }`                                              |
 | `submitError`  | Submission failed                  | `{ form, errors }`                                      |

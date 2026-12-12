@@ -1001,6 +1001,7 @@ export function useSdkBridge(options) {
       slug: config?.slug,
       id: config?.id,
       data: data,
+      errors: toValue(formErrors) || {},
       currentPage: { index: currentPage, total: pageCount },
       darkMode: toValue(darkMode)
     })
