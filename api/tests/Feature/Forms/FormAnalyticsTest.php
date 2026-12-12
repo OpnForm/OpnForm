@@ -252,6 +252,18 @@ describe('Form Analytics Validation', function () {
 });
 
 describe('Form Analytics Pro Feature Gating', function () {
+    it('does not warn free users about unconfigured analytics', function () {
+        $user = $this->actingAsUser();
+        $form = $this->makeForm($user, $this->createUserWorkspace($user), [
+            'analytics' => ['provider' => null, 'tracking_id' => null],
+        ]);
+        $data = (new FormResource($form))->toArray(request());
+
+        $response = $this->postJson(route('open.forms.store'), $data)->assertSuccessful();
+
+        expect($response->json('message'))->not->toContain('Pro features you used will be disabled');
+    });
+
     it('warns about analytics cleaning for non-pro users on form create', function () {
         $user = $this->actingAsUser(); // Free tier user
         $workspace = $this->createUserWorkspace($user);
