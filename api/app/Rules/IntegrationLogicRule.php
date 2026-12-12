@@ -87,7 +87,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
         }
     }
 
-    private function valueHasCorrectType($type, $value)
+    private function valueHasCorrectType($type, $value): bool
     {
         if (is_string($value) && str_contains($value, 'mention-field-id')) {
             return true;

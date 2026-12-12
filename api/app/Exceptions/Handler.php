@@ -119,7 +119,7 @@ class Handler extends ExceptionHandler
         return parent::render($request, $e);
     }
 
-    private function sentryShouldReport(Throwable $e)
+    private function sentryShouldReport(Throwable $e): bool
     {
         foreach ($this->sentryDontReport as $exceptionType) {
             if ($e instanceof $exceptionType) {

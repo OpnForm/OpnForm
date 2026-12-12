@@ -164,7 +164,7 @@ class BrowserDetection
      * @return bool
      */
 
-    private function match_ios()
+    private function match_ios(): bool
     {
         if ($this->match_ua('iPhone|iphone|iPad;|iPod') && !$this->match_ua('x86_64|i386')) {
             $this->result_ios = true;
