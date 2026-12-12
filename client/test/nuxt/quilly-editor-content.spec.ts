@@ -50,6 +50,40 @@ describe('QuillyEditor external content changes', () => {
     wrapper.unmount()
   })
 
+  it('renders the remaining answers when a legacy FAQ entry is null', async () => {
+    const wrapper = mount(QuestionsEditor, {
+      props: { name: 'questions', questions: [null, { question: 'B', answer: 'Second' }] },
+      global: {
+        stubs: {
+          InputLabel: true,
+          TextInput: true,
+          UButton: true,
+          RichTextAreaInput: { props: ['form'], template: '<div>{{ form?.answer }}</div>' },
+        },
+      },
+    })
+    await nextTick()
+    expect(wrapper.text()).toContain('Second')
+    wrapper.unmount()
+  })
+
+  it('does not apply the previous field selection when formatting replacement help text', async () => {
+    const wrapper = mount(QuillyEditor, {
+      attachTo: document.body,
+      props: { modelValue: '<p>First help</p>' },
+    })
+    const editor = wrapper.emitted('ready')![0][0] as any
+    vi.spyOn(editor, 'scrollSelectionIntoView').mockImplementation(() => {})
+    editor.setSelection(2, 5, 'silent')
+    editor.blur()
+    await wrapper.setProps({ modelValue: '<p>Second help</p>' })
+    editor.focus()
+    editor.format('bold', true, 'user')
+    expect(editor.getSemanticHTML()).toBe('<p>Second help</p>')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it('leaves the focus where it was when it shows content', async () => {
     const button = document.createElement('button')
     document.body.appendChild(button)

@@ -57,6 +57,9 @@ const pasteHTML = (instance) => {
   } finally {
     // An external document must not inherit undo/redo entries from another zone.
     instance.history?.clear()
+    // Quill restores savedRange on focus. setSelection would steal focus from another input.
+    if (instance.hasFocus()) instance.setSelection(0, 0, 'silent')
+    else instance.selection.savedRange = { index: 0, length: 0 }
   }
 }
 
