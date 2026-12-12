@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, getCurrentInstance, h, ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import OpenCompleteForm from '~/components/open/forms/OpenCompleteForm.vue'
 
-const { manager } = vi.hoisted(() => ({ manager: {} }))
+const { manager, loadLocaleMessages } = vi.hoisted(() => ({ manager: {}, loadLocaleMessages: vi.fn() }))
 
 vi.mock('vue-i18n', async () => {
   const { ref } = await import('vue')
@@ -12,7 +12,7 @@ vi.mock('vue-i18n', async () => {
       t: (key, fallback) => fallback || key,
       locale: ref('en'),
       localeCodes: ref(['en']),
-      loadLocaleMessages: vi.fn(),
+      loadLocaleMessages,
     }),
   }
 })
@@ -37,6 +37,22 @@ vi.mock('~/components/forms/components/FormSubmissionFormatter.js', () => ({ cle
 vi.mock('~/lib/forms/mention-parser-loader.js', () => ({ clearLoadedMentionCache: vi.fn() }))
 
 describe('OpenCompleteForm in a parent template ref', () => {
+  it('can restart from the parent while locale messages are loading', async () => {
+    loadLocaleMessages.mockImplementationOnce(async () => {
+      const exposed = getCurrentInstance()!.exposed as { restart: () => Promise<void> }
+      await exposed.restart()
+    })
+    const Parent = defineComponent({
+      setup: () => () => h(OpenCompleteForm, { form: { id: 4, slug: 'loading', language: 'en' } }),
+    })
+    const wrapper = await mountSuspended(Parent, {
+      route: '/__open_complete_form_loading',
+      global: { stubs: { OpenForm: true, UAlert: true, OpenFormButton: true, VTransition: true } },
+    })
+    expect(manager.restart).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
   it('exposes restart and the form manager, as the editor preview uses them', async () => {
     const child = ref()
     const Parent = defineComponent({
