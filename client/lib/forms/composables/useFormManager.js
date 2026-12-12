@@ -92,8 +92,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => computedVariables.values.value)
   )
 
-  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment, (answers, receipt) => {
-    if (mode.value === FormMode.LIVE) return recovery.backupDraft(answers, receipt)
+  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment, (answers, receipt, fingerprint) => {
+    if (mode.value === FormMode.LIVE) return recovery.backupDraft(answers, receipt, fingerprint)
   })
   
   // Instantiate partial submission service (handles server auto-sync)
@@ -286,7 +286,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       if (payment.receipt && !record && !options.skipPendingSubmission) pendingSubmissionService.flushAutosave()
       const previousDraft = pendingSubmissionService.currentDraft
       // A paid retry must not adopt a newer draft or hash written by another tab.
-      pendingSubmissionService.beginSession(!!record || fresh)
+      pendingSubmissionService.beginSession(!!record || fresh, record)
       // With both storage features off, the live form is the only draft.
       const sameDraft = previousDraft === pendingSubmissionService.currentDraft &&
         !record && !options.skipPendingSubmission && !toValue(options.submissionId)

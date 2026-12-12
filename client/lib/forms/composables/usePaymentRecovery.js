@@ -419,7 +419,7 @@ export function usePaymentRecovery(config, draftKey) {
     return record?.receipt?.draftOnly && (!current.embedded || record.local)
   }
 
-  function backupDraft(answers, receipt) {
+  function backupDraft(answers, receipt, fingerprint) {
     const current = context()
     const snapshot = paymentSnapshot(current, answers, receipt)
     if (!snapshot?.payment._stripeReceipt || wasPaymentSubmitted(current.formKey, snapshot.intent)) return
@@ -431,6 +431,7 @@ export function usePaymentRecovery(config, draftKey) {
     sessionKey = key
     if (current.embedded) frameReceipt(current.key, key)
     payment._stripeReceipt.draftOnly = true
+    if (fingerprint != null) payment._stripeReceipt.localDraft = fingerprint
     const value = storeSnapshot(key, answers, payment, previous, current)
     // A detached partial can reclaim its draft after the manager switched
     // forms. Retire only these bytes, never a subsequent POST or retry.

@@ -66,7 +66,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   // Another tab can replace this URL's draft while this session is saving.
   // Only modify the snapshot we loaded or last wrote, including after removal.
   let sessionDraft
-  const beginSession = (fresh = false) => {
+  const beginSession = (fresh = false, recovery) => {
     const key = formPendingSubmissionKey.value
     if (import.meta.server || !canUsePendingStorage.value || !key) {
       sessionDraft = null
@@ -87,6 +87,9 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     } else {
       if (pending) delete pending.pendingSave
       sessionDraft = { key, value }
+      if (recovery?.receipt?.localDraft != null) {
+        sessionDraft.backup = { fingerprint: recovery.receipt.localDraft, intent: recovery.data.stripe_payment_intent_id }
+      }
     }
   }
 
@@ -260,6 +263,19 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     return (block && payment?.retireIntent(block.id, intent)) || retired
   }
   const hasCompletedAnswers = () => !!sessionDraft?.completedAnswers && isEqual(formDataRef.value, sessionDraft.completedAnswers)
+  // Bind a private quota fallback to the last snapshot we actually owned.
+  // Never fingerprint a newer draft read from a sibling tab.
+  function paidDraftFingerprint(key, value, intent) {
+    if (!value || !intent) return
+    try {
+      const draft = JSON.parse(value)
+      const block = config.value.properties.find(field => field.type === 'payment')
+      if (block && draft[block.id] === intent && draft.stripe_payment_intent_id === intent) return hash(key + '\n' + value)
+    } catch {
+      // Unrecognized local data must not be claimed by the recovery.
+    }
+  }
+
   const saveDraft = () => {
     cancelSave()
     if (paused || !enabled.value) return
@@ -274,7 +290,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       sessionDraft.discardBackup?.(answers)
       delete sessionDraft.discardBackup
     } else {
-      sessionDraft.discardBackup = backupPayment?.(answers, payment.receipt)
+      const fingerprint = paidDraftFingerprint(sessionDraft.key, sessionDraft.value, payment.receipt.id)
+      sessionDraft.discardBackup = backupPayment?.(answers, payment.receipt, fingerprint)
     }
   }
   const flushAutosave = () => {
@@ -386,6 +403,14 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
 
   const clear = () => {
+    // A recovery starts without a shared draft. Claim the matching local
+    // copy only for removal, never for restoring its answers or hash.
+    if (sessionDraft?.backup && sessionDraft.key === formPendingSubmissionKey.value) {
+      const { key, backup } = sessionDraft
+      const current = storageSnapshot(key).value
+      if (paidDraftFingerprint(key, current, backup.intent) === backup.fingerprint) sessionDraft.value = current
+      delete sessionDraft.backup
+    }
     reconcileRetiredDraft()
     remove()
     removeTimer()

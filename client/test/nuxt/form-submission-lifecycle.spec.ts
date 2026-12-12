@@ -746,6 +746,53 @@ describe('form submission lifecycle', () => {
     expect(manager.form.payment).toBeFalsy()
   })
 
+  it.each(['discard', 'resume then discard', 'sibling edit', 'sibling payment', 'history'])('abandons only the last owned copy of a paid draft after a quota failure (%s)', async action => {
+    const { form, confirmCardPayment } = await payPrefilledTotal()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    manager.form.email = 'old@example.test'
+    manager.pendingSubmission.saveDraft()
+    const saved = manager.pendingSubmission.get()
+    expect(saved).toMatchObject({ email: 'old@example.test', payment: 'pi_current' })
+    const writes = refuseDraftWrites(key, action === 'history')
+    manager.form.email = 'corrected@example.test'
+    manager.pendingSubmission.saveDraft()
+    wrapper.unmount()
+    writes.mockRestore()
+    expect(manager.pendingSubmission.get()).toEqual(saved)
+
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('available')
+    if (action === 'resume then discard') {
+      manager.resumePayment()
+      expect(manager.form.email).toBe('corrected@example.test')
+    }
+    const sibling = action.startsWith('sibling')
+    const intent = action === 'sibling payment' ? 'pi_other' : 'pi_current'
+    const replacement = {
+      ...saved, email: 'other@example.test', payment: intent, stripe_payment_intent_id: intent,
+      _stripeReceipt: { ...saved._stripeReceipt, id: intent },
+    }
+    if (sibling) localStorage.setItem(key, JSON.stringify(replacement))
+    await manager.restart()
+    expect(manager.form.payment).toBeFalsy()
+    expect(JSON.stringify([sessionStorage, history.state])).not.toContain('pi_current')
+    if (sibling) expect(manager.pendingSubmission.get()).toEqual(replacement)
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBeNull()
+    if (sibling) {
+      expect(manager.form.email).toBe('other@example.test')
+      expect(manager.form.payment).toBe(intent)
+    } else {
+      expect(manager.form.payment).toBeFalsy()
+      expect(manager.form.email).toBeFalsy()
+      expect(manager.form.stripe_payment_intent_id).toBeFalsy()
+    }
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   async function reloadPaidForm(form) {
     wrapper.unmount()
     createManager(form)

@@ -792,3 +792,34 @@ for (const outcome of ['success', '422']) {
     }
   })
 }
+
+for (const embedded of [false, true]) {
+  test(`new response abandons the paid local copy after quota fallback and reload (embedded=${embedded})`, async ({ page }) => {
+    const frame = embedded ? await widget(page, 'quota') : page.mainFrame()
+    if (!embedded) await reloadWidget(page, frame)
+    await frame.evaluate(() => {
+      const { manager } = window
+      manager.form.update({
+        payment: 'pi_old', stripe_payment_intent_id: 'pi_old', payment_status: 'succeeded', email: 'old@example.test',
+      })
+      manager.payment.setReceipt('pi_old', { amount: 1000, currency: 'usd' })
+      manager.pendingSubmission.saveDraft()
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage) throw new DOMException('Full', 'QuotaExceededError')
+        return setItem.call(this, key, value)
+      }
+      manager.form.email = 'private@example.test'
+      manager.pendingSubmission.saveDraft()
+    })
+    expect(await frame.evaluate(() => window.manager.pendingSubmission.get().email)).toBe('old@example.test')
+    await reloadWidget(page, frame)
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+    await frame.evaluate(() => window.manager.restart())
+    await reloadWidget(page, frame)
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+    expect(await frame.evaluate(() => window.manager.form.payment)).toBeFalsy()
+    expect(await frame.evaluate(() => window.manager.form.email)).toBeFalsy()
+    expect(await frame.evaluate(() => JSON.stringify([localStorage, sessionStorage, history.state]))).not.toContain('pi_old')
+  })
+}
