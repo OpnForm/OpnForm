@@ -179,3 +179,21 @@ it('keeps historical signed URLs when the replacement cannot own the value', fun
         ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
     expect($old->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with([['signature', 'number'], ['signature', 'matrix'], ['files', 'nf-text']]);
+
+it('separates historical uploads from structured answers with the same ID', function (string $oldType, array $newField, array $answer) {
+    $user = $this->actingAsUser();
+    $file = 'paraphe_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'previous', 'name' => 'Current'] + $newField],
+        'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => $oldType]],
+    ]);
+    $form->submissions()->create(['data' => ['previous' => $oldType === 'signature' ? $file : [$file]]]);
+    $form->submissions()->create(['data' => ['previous' => $answer]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => '2025']))
+        ->assertOk()->assertJsonPath('data.0.data.previous', $answer);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'paraphe']))
+        ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
+})->with(['files', 'signature'])->with([
+    [['type' => 'matrix', 'rows' => ['Year'], 'columns' => ['2025']], ['Year' => '2025']],
+    [['type' => 'date', 'date_range' => true], ['2025-01-01', '2025-01-03']],
+]);

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
 use Stevebauman\Purify\Facades\Purify;
@@ -68,13 +69,33 @@ class FormSubmissionResource extends JsonResource
         $this->data = array_replace($this->data, $extraData);
     }
 
-    private function storesScalar(array $field): bool
+    private function canBeUploadList(array $field, array $value): bool
     {
+        if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
+            return false;
+        }
+
+        // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
             'text', 'rich_text', 'number', 'rating', 'scale', 'slider', 'checkbox',
             'email', 'phone_number', 'signature', 'barcode', 'select' => true,
-            'date' => empty($field['date_range']),
+            'date' => empty($field['date_range']) || count($value) < 2
+                || strtotime($value[0]) === false || strtotime($value[1]) === false,
+            'matrix' => !empty($field['rows']) && !array_intersect(array_keys($value), $field['rows']),
             'url' => empty($field['file_upload']),
+            default => false,
+        };
+    }
+
+    private function canBeHistoricalSignature(array $field, mixed $value): bool
+    {
+        if (!is_string($value) || !StorageFileNameParser::parse($value)->uuid) {
+            return false;
+        }
+
+        return match ($field['type'] ?? null) {
+            'number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'url', 'multi_select', 'matrix' => true,
+            'phone_number' => empty($field['use_simple_text_input']),
             default => false,
         };
     }
@@ -102,16 +123,9 @@ class FormSubmissionResource extends JsonResource
 
             $value = $data[$fieldId];
 
-            // Only recover an older upload list when the current field cannot
-            // produce a list itself. Multi-select and other lists remain ambiguous.
-            if (is_array($value) && $removedUploads->has($fieldId) && $this->storesScalar($field)) {
+            if (is_array($value) && $removedUploads->has($fieldId) && $this->canBeUploadList($field, $value)) {
                 $type = 'files';
-            } elseif ($removedSignatures->has($fieldId)
-                && empty($field['use_simple_text_input'])
-                && in_array($type, ['number', 'rating', 'scale', 'slider', 'checkbox', 'date', 'email', 'phone_number', 'url', 'multi_select', 'matrix'], true)
-                && is_string($value)
-                && preg_match('/^sign_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.png$/iD', $value)) {
-                // A stored signature filename cannot be a valid answer of the replacement type.
+            } elseif ($removedSignatures->has($fieldId) && $this->canBeHistoricalSignature($field, $value)) {
                 $type = 'signature';
             }
 
