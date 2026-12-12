@@ -88,7 +88,7 @@ class FormResource extends JsonResource
         return $this;
     }
 
-    private function getProtectedForm()
+    private function getProtectedForm(): array
     {
         return [
             'id' => $this->id,

@@ -273,7 +273,7 @@ class AnswerFormRequest extends FormRequest
         }
     }
 
-    private function getRulesForDate($property)
+    private function getRulesForDate($property): array
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
