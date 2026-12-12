@@ -68,6 +68,17 @@ class FormSubmissionResource extends JsonResource
         $this->data = array_replace($this->data, $extraData);
     }
 
+    private function storesScalar(array $field): bool
+    {
+        return match ($field['type'] ?? null) {
+            'text', 'rich_text', 'number', 'rating', 'scale', 'slider', 'checkbox',
+            'email', 'phone_number', 'signature', 'barcode', 'select' => true,
+            'date' => empty($field['date_range']),
+            'url' => empty($field['file_upload']),
+            default => false,
+        };
+    }
+
     /**
      * Transform data based on field types in a single pass.
      */
@@ -76,6 +87,7 @@ class FormSubmissionResource extends JsonResource
         $data = $this->data;
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
+        $removedUploads = $removed->where('type', 'files')->keyBy('id');
         $formFields = $removed->concat($this->form->properties ?? [])->keyBy('id');
 
         foreach ($formFields as $field) {
@@ -87,11 +99,9 @@ class FormSubmissionResource extends JsonResource
 
             $value = $data[$fieldId];
 
-            // Text fields store scalars. A list for a reused text ID can still
-            // belong to a previous upload field, even after it was removed.
-            if (in_array($type, ['text', 'rich_text'], true) && is_array($value)
-                && $removed->contains(fn ($old) => ($old['type'] ?? null) === 'files'
-                    && (string) ($old['id'] ?? '') === (string) $fieldId)) {
+            // Only recover an older upload list when the current field cannot
+            // produce a list itself. Multi-select and other lists remain ambiguous.
+            if (is_array($value) && $removedUploads->has($fieldId) && $this->storesScalar($field)) {
                 $type = 'files';
             }
 
