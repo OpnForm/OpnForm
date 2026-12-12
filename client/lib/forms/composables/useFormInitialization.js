@@ -304,9 +304,11 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     }
     
     // Get the saved data
-    const pendingData = pendingSubmission.get()
+    // A draft hash is synchronization metadata, never a serializable answer.
+    const pendingData = { ...pendingSubmission.get() }
+    delete pendingData.submission_hash
     
-    if (!pendingData || Object.keys(pendingData).length === 0) {
+    if (Object.keys(pendingData).length === 0) {
       return false
     }
     

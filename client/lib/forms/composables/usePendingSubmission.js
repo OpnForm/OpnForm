@@ -56,22 +56,38 @@ export function usePendingSubmission(formConfig, formDataRef) {
     return enabled.value || (config.value?.enable_partial_submissions ?? false)
   })
 
-  // Internal function to save data to localStorage
+  // Another tab can replace this URL's draft while this session is saving.
+  // Only modify the snapshot we loaded or last wrote, including after removal.
+  let sessionDraft
+  const beginSession = (fresh = false) => {
+    const key = formPendingSubmissionKey.value
+    sessionDraft = null
+    if (import.meta.server || !canUsePendingStorage.value || !key) return
+    sessionDraft = { key, value: fresh ? null : storageSnapshot(key).value }
+  }
+
+  const ownsDraft = (key, value) => !sessionDraft ||
+    (sessionDraft.key === key && sessionDraft.value === value)
+
   const saveData = (value) => {
-    if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return
+    const key = formPendingSubmissionKey.value
+    if (import.meta.server || !canUsePendingStorage.value || !key) return
     try {
-      storageSnapshot(formPendingSubmissionKey.value).value =
-        value === null ? null : JSON.stringify(value)
+      const storage = storageSnapshot(key)
+      if (!ownsDraft(key, storage.value)) return
+      storage.value = value === null ? null : JSON.stringify(value)
+      sessionDraft = { key, value: storage.value }
     } catch (e) {
       console.error("Error saving pending submission to localStorage:", e)
     }
   }
 
   // Internal function to retrieve data from localStorage
-  const retrieveData = (defaultValue = {}) => {
+  const retrieveData = (defaultValue = {}, ownedOnly = false) => {
     if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return defaultValue
     try {
       const storageValue = storageSnapshot(formPendingSubmissionKey.value).value
+      if (ownedOnly && !ownsDraft(formPendingSubmissionKey.value, storageValue)) return defaultValue
       return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
@@ -91,27 +107,26 @@ export function usePendingSubmission(formConfig, formDataRef) {
   // Keep the leading write and at most one trailing write per second. Vue
   // stops the watcher on unmount, but a throttle timer needs explicit cleanup.
   let lastSavedAt = -Infinity
+  let paused = false
   let saveTimeout
   const cancelSave = () => {
     clearTimeout(saveTimeout)
     saveTimeout = null
   }
   const saveDraft = () => {
-    saveTimeout = null
-    if (!enabled.value) return
+    cancelSave()
+    if (paused || !enabled.value) return
     lastSavedAt = Date.now()
     saveData(mergeStoredMetadata(formDataRef.value))
   }
   const flushAutosave = () => {
-    if (!saveTimeout) return
-    cancelSave()
-    saveDraft()
+    if (saveTimeout) saveDraft()
   }
   onScopeDispose(flushAutosave)
 
   const autosave = watch(formDataRef, () => {
     cancelSave()
-    if (!import.meta.client || !enabled.value) return
+    if (paused || !import.meta.client || !enabled.value) return
     const delay = 1000 - (Date.now() - lastSavedAt)
     if (delay <= 0) {
       saveDraft()
@@ -121,11 +136,14 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }, { deep: true })
 
   const pauseAutosave = () => {
+    // Vue can already have queued the watcher before pause() was called.
+    paused = true
     autosave.pause()
     cancelSave()
   }
 
   const resumeAutosave = () => {
+    paused = false
     autosave.resume()
   }
 
@@ -148,12 +166,32 @@ export function usePendingSubmission(formConfig, formDataRef) {
     })
   }
 
-  const getSubmissionHash = () => {
-    return retrieveData()?.submission_hash ?? null
+  const getSubmissionHash = ({ ownedOnly = false } = {}) => {
+    return retrieveData({}, ownedOnly)?.submission_hash ?? null
+  }
+
+  // A detached request may settle after the manager switched to another URL.
+  const retireCompletedDraft = (key, hash) => {
+    if (!key || !hash || import.meta.server) return
+    const storage = storageSnapshot(key)
+    try {
+      // A sibling tab may already have removed the same hash. In that case
+      // the empty slot is available for this tab's next edit.
+      if (storage.value !== null && JSON.parse(storage.value)?.submission_hash !== hash) return
+      if (sessionDraft?.key === key && JSON.parse(sessionDraft.value)?.submission_hash === hash) {
+        cancelSave()
+        sessionDraft.value = null
+      }
+    } catch {
+      return
+    }
+    storage.value = null
   }
 
   const setTimer = (value) => {
     if (import.meta.server || !formPendingSubmissionTimerKey.value) return
+    const key = formPendingSubmissionKey.value
+    if (sessionDraft && !ownsDraft(key, storageSnapshot(key).value)) return
     storageSnapshot(formPendingSubmissionTimerKey.value).value = value
   }
 
@@ -174,6 +212,9 @@ export function usePendingSubmission(formConfig, formDataRef) {
   return {
     formPendingSubmissionKey, // Keep for potential external use (e.g., partial submission hash map key)
     enabled,
+    beginSession,
+    retireCompletedDraft,
+    saveDraft,
     flushAutosave,
     pauseAutosave,
     resumeAutosave,

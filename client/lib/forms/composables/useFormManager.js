@@ -27,6 +27,7 @@ import { useSubmissionAttribution } from './useSubmissionAttribution'
 export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, options = {}) {
   // --- Reactive State ---
   const scope = getCurrentScope()
+  const { onRestart } = options
   const config = ref(initialFormConfig) // Use ref for potentially replaceable config
   const form = useForm() // Core vForm instance
   
@@ -136,7 +137,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (!config.value || scope?.active === false) return
     pendingSubmissionService.resumeAutosave()
     if (partialSyncEnabled()) {
-      partialSubmissionService.startSync()
+      partialSubmissionService.startSync({ newSession: true })
     }
   }
 
@@ -188,6 +189,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     state.currentPage = 0
 
     try {
+      pendingSubmissionService.beginSession(options.skipPendingSubmission && !options.deferBackgroundSync)
       submissionAttribution.captureIframeAttribution(options.urlParams)
       const initializationPromise = initialization.initialize({ ...options }, isActive)
 
@@ -247,12 +249,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       return true
     }
 
+    const isActive = currentSession()
     state.isProcessing = true
 
     try {
       // 1. Validate current page if needed
       if (needsValidation) {
-        await validation.validateCurrentPage(currentPageFields, strategy.value)
+        await validation.validateCurrentPage(currentPageFields, strategy.value, isActive)
+        if (!isActive()) return false
       }
 
       // 2. Process payment (Create Payment Intent if applicable)
@@ -262,6 +266,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         
         // Pass required refs if Stripe needs them now (unlikely for just intent creation)
         const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired)
+        if (!isActive()) return false
         if (!paymentResult.success) {
           throw paymentResult.error || new Error('Payment intent creation failed')
         }
@@ -275,6 +280,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       return true
 
     } catch (error) {
+      if (!isActive()) return false
       console.error('[useFormManager] nextPage: Error occurred', error)
       // Use validation composable's failure handler
       validation.onValidationFailure({
@@ -328,7 +334,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       completionTime = timer.getCompletionTime()
 
       if (pendingSave) {
-        submissionHash = (await pendingSave) || submissionHash
+        const response = await pendingSave
+        submissionHash = response?.already_completed ? null : response?.submission_hash || submissionHash
         if (!isActive()) throw new Error('Form is no longer active')
       }
 
@@ -354,11 +361,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       eventSubmissionData = cloneDeep(form.data())
 
-      // A remount must not reuse this draft while its final request is in flight.
-      // An active, failed attempt restores the hash in the catch block below.
-      if (submissionHash && pendingSubmissionService.getSubmissionHash() === submissionHash) {
-        partialSubmissionService.clearSubmissionHash()
-      }
+      // Retire both answers and hash before dispatch. A remount can happen
+      // before the server replies, even when partial submissions are disabled.
+      pendingSubmissionService.pauseAutosave()
+      pendingSubmissionService.clear()
 
       // 3. Perform Submission (using submission composable)
       submissionResult = await submission.submit({
@@ -370,6 +376,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       })
     } catch (error) {
       if (!isActive()) throw error
+      pendingSubmissionService.resumeAutosave()
+      if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
       if (partialSyncEnabled()) {
         if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
         partialSubmissionService.startSync()
@@ -389,8 +397,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (!isActive()) return submissionResult
     state.isSubmitted = true
     state.isProcessing = false
-    pendingSubmissionService.pauseAutosave()
-    pendingSubmissionService.clear()
     if (!import.meta.client) return submissionResult
 
     if (formConfig.confetti_on_submission) useConfetti().play()
@@ -437,6 +443,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   /** Resets the form to its initial state for refilling with optional URL parameters. */
   const restart = async (options = {}) => {
     if (scope?.active === false) return
+    onRestart?.(options.submissionId)
     partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
     state.currentPage = 0

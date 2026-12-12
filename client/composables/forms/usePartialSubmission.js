@@ -15,17 +15,16 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let syncTimeout = null
   let dataWatcher = null
   let inFlight = null
-  let memoryHash = null
+  let session = { hash: null, completedAnswers: null }
   let disposed = false
 
-  const getSubmissionHash = () => pendingSubmissionService.getSubmissionHash() || memoryHash
+  const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
+  const getSubmissionHash = () => session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
 
   const setSubmissionHash = (hash) => {
-    memoryHash = hash
+    session.hash = hash
     pendingSubmissionService.setSubmissionHash(hash)
   }
-
-  const clearSubmissionHash = () => setSubmissionHash(null)
 
   const debouncedSync = () => {
     if (!dataWatcher) return
@@ -63,23 +62,30 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const data = formDataRef.value
     if (!config?.enable_partial_submissions || !data || !Object.keys(data).length) return null
 
+    // Blur, unload and queued saves must not recreate a completed answer.
+    if (hasCompletedAnswers()) return null
+
     const tracking = toValue(attribution)
     return {
       slug: config.slug,
-      body: cloneDeep({
-        ...data,
-        is_partial: true,
-        ...(Object.keys(tracking || {}).length ? { tracking_parameters: tracking } : {}),
-      }),
+      key: pendingSubmissionService.formPendingSubmissionKey.value,
+      answers: cloneDeep(data),
+      tracking: Object.keys(tracking || {}).length ? cloneDeep(tracking) : null,
     }
   }
 
-  // Detached final saves must never write to the current session's storage.
-  const save = ({ slug, body }, hash) => {
+  const save = ({ slug, key, answers, tracking }, hash) => {
     return formsApi.submissions.answer(slug, {
-      ...body,
+      ...answers,
+      is_partial: true,
+      ...(tracking ? { tracking_parameters: tracking } : {}),
       submission_hash: hash,
-    }, { timeout: 10000 }).then(response => response.submission_hash).catch(error => {
+    }, { timeout: 10000 }).then(response => {
+      if (response.already_completed && response.submission_hash === hash) {
+        pendingSubmissionService.retireCompletedDraft(key, hash)
+      }
+      return response
+    }).catch(error => {
       console.error(error)
     })
   }
@@ -90,10 +96,21 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const current = snapshot()
     if (!current) return
 
-    const request = { snapshot: current, hash: getSubmissionHash() }
-    request.promise = save(current, request.hash).then(hash => {
-      if (hash && inFlight === request) setSubmissionHash(hash)
-      return hash
+    const request = { snapshot: current, hash: getSubmissionHash(), session }
+    request.promise = save(current, request.hash).then(response => {
+      if (response?.already_completed) {
+        // A final submit can be waiting on this detached save. Keep the
+        // completed snapshot for retries, but never attach it to a new session.
+        request.session.completedAnswers = current.answers
+        if (inFlight === request && session.hash === request.hash) {
+          session.hash = null
+          if (!hasCompletedAnswers()) pendingSubmissionService.saveDraft()
+        }
+      } else if (inFlight === request && response?.submission_hash) {
+        session.completedAnswers = null
+        setSubmissionHash(response.submission_hash)
+      }
+      return response
     }).finally(() => {
       if (inFlight === request) inFlight = null
     })
@@ -119,10 +136,13 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     syncImmediately()
   }
 
-  const startSync = () => {
+  const startSync = ({ newSession = false } = {}) => {
     if (disposed || dataWatcher || import.meta.server) { // Prevent starting multiple times or on server
       return
     }
+
+    if (newSession) session = { hash: null, completedAnswers: null }
+    session.hash = getSubmissionHash()
 
     // Watch formDataRef using Vue's reactivity
     dataWatcher = watch(
@@ -149,7 +169,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   const stopSync = (options = {}) => {
     if (import.meta.server) return
     if (!dataWatcher) {
-      memoryHash = null
+      session.hash = null
       return
     }
 
@@ -160,7 +180,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     // Invalidate before any continuation runs, even if a new watcher starts
     // immediately. The submitter can still await the hash without persisting it.
     inFlight = null
-    memoryHash = null
+    session.hash = null
     dataWatcher()
     dataWatcher = null
 
@@ -179,7 +199,10 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
 
     // Flush only the edits made during the request, using the old slug and
     // the newly issued hash (or the original hash if that request failed).
-    return pending.promise.then(savedHash => save(latest, savedHash || pending.hash))
+    return pending.promise.then(response => {
+      if (response?.already_completed) return response
+      return save(latest, response?.submission_hash || pending.hash)
+    })
   }
 
   // Ensure cleanup when component is unmounted
@@ -194,7 +217,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     syncToServer: debouncedSync, // Expose the debounced version externally
     syncImmediately, // Also expose the immediate sync for critical situations
     getSubmissionHash,
-    setSubmissionHash,
-    clearSubmissionHash
+    hasCompletedAnswers,
+    setSubmissionHash
   }
 }

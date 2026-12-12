@@ -256,7 +256,8 @@ defineExpose({
 if (props.form) {
   formManager = useFormManager(props.form, props.mode, {
     darkMode: darkModeRef,
-    mode: modeRef
+    mode: modeRef,
+    onRestart: resetSubmissionMetadata,
   })
 
   // Hydrate the server's answers first. Browser-only drafts must update mounted
@@ -295,9 +296,7 @@ watch(() => props.form, (newForm, previousForm) => {
   // Only update if the form has changed and formManager is initialized
   if (formManager && newForm) {
     if (newForm.id !== previousForm?.id || newForm.slug !== previousForm?.slug) {
-      submittedData.value = null
-      pdfDownloadUrl.value = null
-      submissionId.value = route.query.submission_id || null
+      resetSubmissionMetadata(route.query.submission_id || null)
     }
     // Update form manager with the new config
     formManager.updateConfig(newForm, {
@@ -458,7 +457,7 @@ onBeforeUnmount(() => {
   clearLoadedMentionCache()
 })
 
-const focusValidationError = (isActive) => {
+const focusValidationError = (isActive = currentSession()) => {
   if (import.meta.server || props.mode !== FormMode.LIVE) return
 
   nextTick(() => {
@@ -547,12 +546,16 @@ const triggerSubmit = () => {
     })
 }
 
+function resetSubmissionMetadata(id = null) {
+  submittedData.value = null
+  submissionId.value = id
+  pdfDownloadUrl.value = null
+  showFirstSubmissionModal.value = false
+}
+
 async function restart() {
   if (!formManager) return
   await initialization
-  submittedData.value = null
-  submissionId.value = null
-  pdfDownloadUrl.value = null
   const urlParams = getUrlParams()
   
   // Determine if we should clear the form completely for a fresh start

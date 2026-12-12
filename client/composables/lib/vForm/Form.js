@@ -172,7 +172,7 @@ class Form {
     })
   }
 
-  validate(method, url, config = {}, fieldsToValidate = {}) {
+  validate(method, url, { isActive = () => true, ...config } = {}, fieldsToValidate = {}) {
     this.startProcessing()
     const headers = {
       'Precognition': true,
@@ -199,11 +199,11 @@ class Form {
     return new Promise((resolve, reject) => {
       apiService.mutate(config.url, config)
         .then((data) => {
-          this.finishProcessing()
+          if (isActive()) this.finishProcessing()
           resolve(data)
         })
         .catch((error) => {
-          this.handleErrors(error)
+          if (isActive()) this.handleErrors(error)
           reject(error)
         })
     })

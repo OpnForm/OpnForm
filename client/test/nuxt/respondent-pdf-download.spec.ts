@@ -32,7 +32,7 @@ vi.mock('~/api', () => ({
 vi.mock('~/lib/forms/composables/useFormManager', async () => {
   const { ref } = await import('vue')
   return {
-    useFormManager: () => ({
+    useFormManager: (_form, _mode, { onRestart }) => ({
       initialize: vi.fn().mockResolvedValue(undefined),
       form: { data: () => ({ name: 'TEST' }) },
       state,
@@ -40,7 +40,10 @@ vi.mock('~/lib/forms/composables/useFormManager', async () => {
       structure: ref(null),
       pendingSubmission: { enabled: ref(false) },
       submit,
-      restart,
+      restart: () => {
+        onRestart()
+        return restart()
+      },
       setDarkMode: vi.fn(),
       updateConfig: vi.fn(),
     }),
