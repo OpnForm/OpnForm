@@ -312,7 +312,7 @@ it('includes the legacy signature returned by a public editor without exposing o
     $this->get($email[0]['value'])->assertOk()->assertDownload('document.pdf');
 })->with([false, true]);
 
-it('only creates a signature file for a new image and not a returned name containing a comma', function (string $name) {
+it('only creates a signature file for a new image and not a returned name containing a comma', function (string $name, string $parameters) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -336,11 +336,11 @@ it('only creates a signature file for a new image and not a returned name contai
     }
 
     $image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-    $this->putJson($url, ['signed' => 'data:image/png;base64,' . $image, 'note' => 'Redrawn'])->assertOk();
+    $this->putJson($url, ['signed' => 'data:image/png' . $parameters . ';base64,' . $image, 'note' => 'Redrawn'])->assertOk();
     $newName = $submission->fresh()->data['signed'];
     expect($newName)->toStartWith('sign_')
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $newName)))->toBe(base64_decode($image));
-})->with(['Paraphe,final.png', ' Paraphe.png']);
+})->with(['Paraphe,final.png', ' Paraphe.png'])->with(['', ';name=signature.png', ';charset=utf-8;name=signature.png']);
 
 it('keeps the physical name of an escaped upload across edits', function (string $type, string $stored, string $physical) {
     Storage::fake('local');
@@ -372,6 +372,8 @@ it('keeps the physical name of an escaped upload across edits', function (string
     }
 })->with(['signature', 'files'])->with([
     'URL encoded' => ['scan%20final.png', 'scan final.png'],
+    'form encoded' => ['scan+final.png', 'scan final.png'],
+    'literal plus' => ['scan+final.png', 'scan+final.png'],
     'literal escape' => ['scan%20final.png', 'scan%20final.png'],
     'encoded leading space' => ['%20scan.png', ' scan.png'],
 ]);

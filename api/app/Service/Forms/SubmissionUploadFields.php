@@ -34,10 +34,20 @@ final class SubmissionUploadFields
             return $name;
         }
         $decoded = FilenameUrlEncoder::decodeIfEncoded($decoded);
-        // A percent escape or base64url sequence may be a literal storage key.
-        if ($decoded !== $name && FileUploadPathService::isValidFileName($name)
-            && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name))) {
-            return $name;
+        // Historical keys may be literal, URL-escaped, or form-encoded.
+        // Prefer an existing literal key, including a literal plus sign.
+        if ($decoded !== $name || str_contains($name, '+')) {
+            $exists = fn (string $key) => FileUploadPathService::isValidFileName($key)
+                && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $key));
+            if ($exists($name)) {
+                return $name;
+            }
+            if (str_contains($name, '+') && ($decoded === $name || !$exists($decoded))) {
+                $formDecoded = urldecode($name);
+                if ($exists($formDecoded)) {
+                    return $formDecoded;
+                }
+            }
         }
 
         return $decoded;

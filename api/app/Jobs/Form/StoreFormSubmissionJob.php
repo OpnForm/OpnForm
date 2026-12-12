@@ -538,7 +538,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             return $this->storeFile($value); // Re-run through storeFile for consistency / skip logic
         }
         // A legacy filename can itself contain a comma.
-        if (!$value || !preg_match('~^data:image/[\w.+-]+;base64,~i', $value, $header)) {
+        if (!$value || !preg_match('~^data:image/[\w.+-]+(?:;[\w.+-]+=[^;,\r\n]+)*;base64,~i', $value, $header)) {
             return null;
         }
         $image = base64_decode(substr($value, strlen($header[0])), true);
