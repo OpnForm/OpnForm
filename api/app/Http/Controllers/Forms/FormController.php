@@ -359,6 +359,7 @@ class FormController extends Controller
     {
         $this->authorize('update', $form);
         $this->authorize('ownsWorkspace', $workspace);
+        $this->authorize('create', [Form::class, $workspace]);
 
         $form->workspace_id = $workspace->id;
         $form->creator_id = auth()->user()->id;
