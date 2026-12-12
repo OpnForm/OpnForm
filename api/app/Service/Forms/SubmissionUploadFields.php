@@ -69,6 +69,7 @@ final class SubmissionUploadFields
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($form->removed_properties);
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
+        $removedUrlUploads = $removed->where('type', 'url')->filter(fn ($field) => !empty($field['file_upload']))->keyBy('id');
         $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
             || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
@@ -103,7 +104,7 @@ final class SubmissionUploadFields
 
             if (in_array($type, ['files', 'signature'], true)
                 && ($isUrlUpload || $removedAnswers->has($fieldId))
-                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload)) {
+                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrlUploads->has($fieldId))) {
                 continue;
             }
             $types[$fieldId] = $type;

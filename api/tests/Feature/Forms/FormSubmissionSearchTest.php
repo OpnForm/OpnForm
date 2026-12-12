@@ -657,3 +657,16 @@ it('protects another registered owner when deleting an ambiguous encoded answer'
         expect(\Illuminate\Support\Facades\Storage::exists($path))->toBe($answer === $old);
     }
 });
+
+it('never signs a former upload URL without a backing file after another field replaces it', function (string $domain) {
+    Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [['id' => 'reused', 'type' => 'number', 'name' => 'Amount']],
+        'removed_properties' => [['id' => 'reused', 'type' => 'url', 'file_upload' => true, 'name' => 'Old URL']],
+    ]);
+    $submission = $form->submissions()->create(['data' => ['reused' => $domain]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.reused', $domain);
+    expect($submission->storedFiles()->count())->toBe(0);
+})->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
