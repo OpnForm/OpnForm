@@ -181,6 +181,19 @@ describe('two-factor sign-in', function () {
         expect(auth('api')->getToken())->toBeNull();
     });
 
+    it('still refuses a blocked login if the revocation store is unavailable', function () {
+        $storage = Mockery::mock(\Tymon\JWTAuth\Contracts\Providers\Storage::class);
+        $storage->shouldReceive('get')->andReturnNull();
+        $storage->shouldReceive('add')->once()->andThrow(new RuntimeException('Cache offline'));
+        $this->app->instance('tymon.jwt.provider.storage', $storage);
+        $this->user->update(['blocked_at' => now()]);
+
+        startTwoFactorLogin($this->user, 'password')->assertForbidden()
+            ->assertJsonMissingPath('token')->assertJsonMissingPath('pending_auth_token');
+        $this->assertGuest('api');
+        expect(auth('api')->getToken())->toBeNull();
+    });
+
     it('surfaces password JWT invalidation failures', function () {
         app('tymon.jwt.manager')->setBlacklistEnabled(false);
 
