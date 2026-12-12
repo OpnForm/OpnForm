@@ -801,3 +801,59 @@ it('respects clearing preferences when a draft matches an existing answer on com
         ->and($target->data['amount'])->toBe(0)
         ->and($job->getProcessedData()['note'] ?? null)->toBeNull();
 })->with([false, true]);
+
+it('never gives a value match access to the existing answer or its PDF', function (bool $partial) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'editable_submissions' => true,
+        'enable_partial_submissions' => true,
+        'database_fields_update' => ['email'],
+        'clear_empty_fields_on_update' => false,
+        'properties' => [
+            ['id' => 'email', 'type' => 'email', 'name' => 'Email'],
+            ['id' => 'amount', 'type' => 'number', 'name' => 'Amount'],
+        ],
+    ]);
+    $target = $form->submissions()->create([
+        'status' => $partial ? 'partial' : 'completed', 'public_id' => (string) Str::uuid(),
+        'data' => ['email' => 'match@example.com', 'amount' => $partial ? 'invalid' : 123],
+    ]);
+    $this->actingAsGuest();
+    $this->postJson(route('forms.answer', $form->slug), ['email' => 'match@example.com'])
+        ->assertSuccessful()->assertJsonPath('submission_id', null)->assertJsonPath('pdf_download_url', null);
+    expect($target->refresh()->data['amount'] ?? null)->toBe($partial ? null : 123);
+})->with([false, true]);
+
+it('retries a failed completion event with only the originally submitted values', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true, 'database_fields_update' => ['email'],
+        'clear_empty_fields_on_update' => false,
+        'properties' => [
+            ['id' => 'email', 'type' => 'email', 'name' => 'Email'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+    ]);
+    $draft = $form->submissions()->create(['status' => 'partial', 'data' => ['email' => 'draft@example.com']]);
+    $target = $form->submissions()->create(['status' => 'completed', 'data' => [
+        'email' => 'match@example.com', 'note' => 'Private',
+    ]]);
+    $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, ['submission_id' => $draft->id, 'email' => 'match@example.com']);
+    $job->markDraftCompletion();
+    $queued = serialize($job);
+    $events = [];
+    \Illuminate\Support\Facades\Event::listen(\App\Events\Forms\FormSubmitted::class, function ($event) use (&$events) {
+        $events[] = $event->data;
+        if (count($events) === 1) {
+            throw new \RuntimeException('post-commit failure');
+        }
+    });
+    expect(fn () => $job->handle())->toThrow(\RuntimeException::class, 'post-commit failure');
+    expect($target->refresh()->data['note'])->toBe('Private');
+    $target->update(['data' => ['email' => 'later@example.com', 'note' => 'Later']]);
+    unserialize($queued)->handle();
+    expect($events)->toHaveCount(2)
+        ->and($events[0])->not->toHaveKey('note')
+        ->and($events[1])->toBe($events[0]);
+    expect($target->refresh()->meta)->not->toHaveKey('pending_completion_events');
+});

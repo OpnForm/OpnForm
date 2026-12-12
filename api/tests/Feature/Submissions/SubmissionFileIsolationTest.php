@@ -452,7 +452,7 @@ it('matches the final email after an intermediate draft unless editing explicitl
         ->assertSuccessful()->json('submission_hash');
     expect($hash)->not->toBeEmpty();
     $answer[$edit ? 'submission_id' : 'submission_hash'] = $hash;
-    $this->postJson($url, $answer)->assertSuccessful()->assertJsonPath('submission_id', $edit ? $hash : $first);
+    $this->postJson($url, $answer)->assertSuccessful()->assertJsonPath('submission_id', $edit ? $hash : null);
     expect($form->submissions()->count())->toBe($edit ? 2 : 1);
     $target = $form->submissions()->where('public_id', $edit ? $hash : $first)->sole();
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(

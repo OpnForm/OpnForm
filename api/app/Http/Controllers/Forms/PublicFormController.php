@@ -204,11 +204,15 @@ class PublicFormController extends Controller
             $job->handle();
 
             $submission = $form->submissions()->findOrFail($job->getSubmissionId());
-            $encodedSubmissionId = SubmissionUrlService::getSubmissionIdentifier($submission);
+            // Matching configured values permits a write only. Do not grant
+            // access to previously stored answers or their attachments.
+            if (!$job->matchedByValue()) {
+                $encodedSubmissionId = SubmissionUrlService::getSubmissionIdentifier($submission);
+            }
 
             // Only the completed submission response grants its respondent a download URL.
             // The owner-only signed-URL endpoint remains authenticated.
-            if ($form->pdf_download_enabled) {
+            if ($form->pdf_download_enabled && !$job->matchedByValue()) {
                 $template = $form->pdfTemplates()->find($form->pdf_template_id);
                 if ($template) {
                     $pdfDownloadUrl = SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission);

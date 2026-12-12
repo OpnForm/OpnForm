@@ -65,6 +65,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     public bool $allowCompletedUpdate = false;
     private ?string $draftCompletionId = null;
     private ?int $originalDraftId = null;
+    private bool $matchedByValue = false;
+    private bool $eventDelivered = false;
 
     private ?float $submittedAt = null;
     private ?array $formData = null;
@@ -129,9 +131,14 @@ class StoreFormSubmissionJob implements ShouldQueue
                 // Storage committed before a later step failed. Resume notification
                 // without rewriting a respondent's subsequent edits or moving files.
                 $this->submissionId = $previous->id;
-                $this->formData = $previous->data;
-                $this->storedMeta = $previous->meta ?? [];
-                $this->completedAt = $previous->submitted_at?->toIso8601ZuluString();
+                // Never rebuild an integration event from the current row. It
+                // can include preserved fields and edits by another respondent.
+                $snapshot = $previous->meta['pending_completion_events'][$this->draftCompletionId] ?? null;
+                if ($snapshot) {
+                    [$this->formData, $this->storedMeta, $this->completedAt, $this->isResubmission] = decrypt($snapshot);
+                } else {
+                    $this->eventDelivered = true;
+                }
                 return true;
             }
 
@@ -165,13 +172,38 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $this->formData['submission_id'] = $this->submissionId;
-        if (!$this->isPartial) {
+        if (!$this->isPartial && !$this->eventDelivered) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
             $event->completedAt = $this->completedAt;
             $event->isResubmission = $this->isResubmission;
             event($event);
+            if ($this->draftCompletionId) {
+                $this->forgetCompletionEvent();
+            }
         }
+    }
+
+    public function matchedByValue(): bool
+    {
+        return $this->matchedByValue;
+    }
+
+    private function forgetCompletionEvent(): void
+    {
+        DB::transaction(function () {
+            $row = $this->form->submissions()->lockForUpdate()->find($this->submissionId);
+            if (!$row) {
+                return;
+            }
+            $meta = $row->meta ?? [];
+            unset($meta['pending_completion_events'][$this->draftCompletionId]);
+            if (empty($meta['pending_completion_events'])) {
+                unset($meta['pending_completion_events']);
+            }
+            // Internal bookkeeping must not create another submission version.
+            DB::table('form_submissions')->where('id', $row->id)->update(['meta' => json_encode($meta, JSON_THROW_ON_ERROR)]);
+        });
     }
 
     /**
@@ -362,8 +394,8 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             // Only merge into storage. Previously recorded values must not
             // become part of this respondent's redirect or submission payload.
-            $preserveEmpty = $submission->exists && !$this->isClientProvidedSubmissionId
-                && !$this->form->clear_empty_fields_on_update;
+            $this->matchedByValue = $submission->exists && !$this->isClientProvidedSubmissionId;
+            $preserveEmpty = $this->matchedByValue && $this->isResubmission && !$this->form->clear_empty_fields_on_update;
             $submission->data = $preserveEmpty ? array_replace($submission->data ?? [], $formData) : $formData;
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
@@ -412,6 +444,17 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
+            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
+            $this->storedMeta = $existingMeta;
+            unset($this->storedMeta['pending_completion_events']);
+            if ($this->draftCompletionId) {
+                // Commit the exact processed payload with the retry marker, then
+                // remove it once the event has been dispatched successfully.
+                $existingMeta['pending_completion_events'][$this->draftCompletionId] = encrypt([
+                    $formData, $this->storedMeta, $this->completedAt, $this->isResubmission,
+                ]);
+                $metaChanged = true;
+            }
             if ($metaChanged) {
                 $submission->meta = $existingMeta;
             }
@@ -426,8 +469,6 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
             $this->formData = $formData;
             $this->submissionId = $submission->id;
-            $this->storedMeta = $submission->meta ?? [];
-            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
         });
     }
 
