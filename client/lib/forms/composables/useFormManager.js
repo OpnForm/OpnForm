@@ -397,6 +397,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // draft is tied to a widget token that can rotate during this wait.
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
         finishPayment = recovery.remember(form.data(), payment.receipt)
+        if (finishPayment && formConfig.auto_save) {
+          // A paid attempt now belongs to this tab. Retire only our own local
+          // copy before a remount can adopt the same payment as a new draft.
+          pendingSubmissionService.pauseAutosave()
+          pendingSubmissionService.clear()
+        }
       }
 
       if (pendingSave) {

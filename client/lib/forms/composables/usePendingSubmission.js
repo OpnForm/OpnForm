@@ -122,7 +122,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     if (sessionDraft === draft) sessionDraft = saved
     const promise = send().then(response => {
       // Once claimed by startSync, the live watcher owns the response.
-      if (saved.pendingSave && response?.submission_hash && !response.already_completed) {
+      if (saved.pendingSave && saved.value && response?.submission_hash && !response.already_completed) {
         const updated = writeDraft(key, { ...JSON.parse(saved.value), submission_hash: response.submission_hash }, saved)
         if (updated) saved.value = updated.value
       }
@@ -182,11 +182,15 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
   const autosave = watch(formDataRef, () => {
     cancelSave()
     if (paused || !import.meta.client || !enabled.value) return
-    // Only a new edit can reclaim a local-only draft cleared by another
-    // tab. A delayed flush must still compare against its original snapshot.
-    if (!config.value?.enable_partial_submissions && sessionDraft?.value != null &&
-      sessionDraft.key === formPendingSubmissionKey.value && storageSnapshot(sessionDraft.key).value === null) {
-      sessionDraft.value = null
+    // Only a new edit can reclaim an empty slot. Drafts that have already
+    // synced must first check the server's status for their existing hash.
+    if (sessionDraft?.value != null && sessionDraft.key === formPendingSubmissionKey.value &&
+      storageSnapshot(sessionDraft.key).value === null) {
+      try {
+        if (!config.value?.enable_partial_submissions || !JSON.parse(sessionDraft.value)?.submission_hash) sessionDraft.value = null
+      } catch {
+        // Leave an unrecognized snapshot alone.
+      }
     }
     const delay = 1000 - (Date.now() - lastSavedAt)
     if (delay <= 0) {
