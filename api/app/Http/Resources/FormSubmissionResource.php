@@ -113,7 +113,7 @@ class FormSubmissionResource extends JsonResource
         $data = $this->data;
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
-        $removedUploads = $removed->whereIn('type', ['files', 'signature'])->keyBy('id');
+        $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
         $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
             || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
@@ -138,9 +138,10 @@ class FormSubmissionResource extends JsonResource
             }
 
             // Partial submissions can store a single file as a scalar, just like a signature.
-            if ($removedUploads->has($fieldId) && (is_array($value)
-                ? $this->canBeUploadList($field, $value)
-                : $this->canBeHistoricalUpload($field, $value))) {
+            $acceptsFileList = $type === 'files' || ($type === 'url' && !empty($field['file_upload']));
+            if (is_array($value)
+                ? ($acceptsFileList || $removedFileLists->has($fieldId)) && $this->canBeUploadList($field, $value)
+                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($field, $value)) {
                 $type = 'files';
             }
 

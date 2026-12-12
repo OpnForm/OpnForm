@@ -314,15 +314,20 @@ it('distinguishes scalar signatures from multi-select answers allowing new choic
     expect($signature[0]['file_url'])->toContain('signature=');
 })->with([false, true]);
 
-it('does not present earlier choices as signature files', function (string $key) {
+it('does not present earlier choices as signature files', function (string $key, bool $reuseAgain) {
     $user = $this->actingAsUser();
     $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
+    $signature = ['id' => $key, 'name' => 'Signature', 'type' => 'signature'];
+    $removed = [['id' => $key, 'name' => 'Previous', 'type' => 'multi_select']];
+    if ($reuseAgain) {
+        $removed[] = $signature;
+    }
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [
-            ['id' => $key, 'name' => 'Current', 'type' => 'signature'],
+            $reuseAgain ? ['id' => $key, 'name' => 'Count', 'type' => 'number'] : $signature,
             ['id' => 'note', 'name' => 'Note', 'type' => 'text'],
         ],
-        'removed_properties' => [['id' => $key, 'name' => 'Previous', 'type' => 'multi_select']],
+        'removed_properties' => $removed,
     ]);
     $form->submissions()->create(['data' => [$key => ['Choice.pdf'], 'note' => 'choices']]);
     $form->submissions()->create(['data' => [$key => $file, 'note' => 'signed']]);
@@ -331,4 +336,4 @@ it('does not present earlier choices as signature files', function (string $key)
     expect($values['choices'])->toBe(['Choice.pdf'])
         ->and($values['signed'][0]['file_name'])->toBe($file)
         ->and($values['signed'][0]['file_url'])->toContain('signature=');
-})->with(['0', 'previous']);
+})->with(['0', 'previous'])->with([false, true]);
