@@ -6,7 +6,7 @@ use App\Rules\ValidHCaptcha;
 use App\Rules\ValidReCaptcha;
 use Illuminate\Support\Facades\Http;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->user);
     Http::fake([
@@ -16,7 +16,7 @@ beforeEach(function () {
 });
 
 
-it('can register with invite token', function () {
+it('can register with invite token', function (): void {
     $email = 'invitee@gmail.com';
     $inviteData = ['email' => $email, 'role' => 'user'];
     $this->postJson(route('open.workspaces.users.add', ['workspace' => $this->workspace]), $inviteData)
@@ -45,7 +45,7 @@ it('can register with invite token', function () {
     expect($this->workspace->users()->count())->toBe(2);
 });
 
-it('cannot register with expired invite token', function () {
+it('cannot register with expired invite token', function (): void {
     $email = 'invitee@gmail.com';
     $inviteData = ['email' => $email, 'role' => 'user'];
     $this->postJson(route('open.workspaces.users.add', ['workspace' => $this->workspace]), $inviteData)
@@ -77,7 +77,7 @@ it('cannot register with expired invite token', function () {
     expect($this->workspace->users()->count())->toBe(1);
 });
 
-it('cannot re-register with accepted invite token', function () {
+it('cannot re-register with accepted invite token', function (): void {
     $email = 'invitee@gmail.com';
     $inviteData = ['email' => $email, 'role' => 'user'];
     $this->postJson(route('open.workspaces.users.add', ['workspace' => $this->workspace]), $inviteData)
@@ -127,7 +127,7 @@ it('cannot re-register with accepted invite token', function () {
     expect($this->workspace->users()->count())->toBe(2);
 });
 
-it('can cancel user invite', function () {
+it('can cancel user invite', function (): void {
     $email = 'invitee@gmail.com';
     $inviteData = ['email' => $email, 'role' => 'user'];
     $response = $this->postJson(route('open.workspaces.users.add', ['workspace' => $this->workspace]), $inviteData)

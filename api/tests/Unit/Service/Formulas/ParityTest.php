@@ -19,9 +19,9 @@ if (file_exists($parityTestsPath)) {
     $parityTests = $json['tests'] ?? [];
 }
 
-describe('Formula Engine Parity Tests', function () use ($parityTests) {
+describe('Formula Engine Parity Tests', function () use ($parityTests): void {
     if (empty($parityTests)) {
-        it('has parity test cases loaded', function () {
+        it('has parity test cases loaded', function (): void {
             $this->markTestSkipped('Parity test cases not found at shared/formula-parity-tests.json');
         });
 
@@ -34,7 +34,7 @@ describe('Formula Engine Parity Tests', function () use ($parityTests) {
         $context = $testCase['context'] ?? [];
         $expected = $testCase['expected'];
 
-        it("parity: {$name}", function () use ($formula, $context, $expected) {
+        it("parity: {$name}", function () use ($formula, $context, $expected): void {
             $result = Evaluator::evaluate($formula, $context);
 
             // Handle floating point comparison

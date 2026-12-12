@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('rejects blocked html files by extension', function () {
+it('rejects blocked html files by extension', function (): void {
     $service = new UploadSecurityService();
 
     expect(fn () => $service->inspectUploadedFile(
@@ -16,7 +16,7 @@ it('rejects blocked html files by extension', function () {
     ))->toThrow(UploadSecurityException::class);
 });
 
-it('allows non-image files that are not active content', function () {
+it('allows non-image files that are not active content', function (): void {
     $service = new UploadSecurityService();
 
     $inspection = $service->inspectUploadedFile(
@@ -27,7 +27,7 @@ it('allows non-image files that are not active content', function () {
     expect($inspection->isSvg)->toBeFalse();
 });
 
-it('sanitizes svg uploads', function () {
+it('sanitizes svg uploads', function (): void {
     $service = new UploadSecurityService();
 
     $inspection = $service->inspectUploadedFile(
@@ -40,7 +40,7 @@ it('sanitizes svg uploads', function () {
         ->toContain('<svg');
 });
 
-it('uses detected mime when the extension is misleading', function () {
+it('uses detected mime when the extension is misleading', function (): void {
     Storage::fake();
 
     $service = new UploadSecurityService();

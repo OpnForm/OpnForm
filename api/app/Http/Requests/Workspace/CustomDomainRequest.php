@@ -32,7 +32,7 @@ class CustomDomainRequest extends FormRequest
                 'bail',
                 'present',
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $domains = collect($value)->map(function ($domain) {
                         return is_string($domain) ? strtolower(trim($domain)) : $domain;
                     })->filter(fn ($domain) => $domain !== '' && $domain !== null)->unique()->values();

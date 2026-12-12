@@ -109,7 +109,7 @@ class DependencyResolver
         $visited = [];
         $temp = [];
 
-        $visit = function ($nodeId) use (&$visit, &$sorted, &$visited, &$temp) {
+        $visit = function ($nodeId) use (&$visit, &$sorted, &$visited, &$temp): void {
             if (isset($visited[$nodeId])) {
                 return;
             }

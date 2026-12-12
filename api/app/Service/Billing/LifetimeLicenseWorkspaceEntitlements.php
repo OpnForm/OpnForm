@@ -62,8 +62,8 @@ class LifetimeLicenseWorkspaceEntitlements
         $extraProEmails = $this->extraProEmails();
 
         $admin = $workspace->owners()
-            ->where(function (Builder $query) use ($extraProEmails) {
-                $query->whereHas('licenses', function (Builder $licenseQuery) {
+            ->where(function (Builder $query) use ($extraProEmails): void {
+                $query->whereHas('licenses', function (Builder $licenseQuery): void {
                     $licenseQuery
                         ->where('license_provider', 'appsumo')
                         ->where('status', License::STATUS_ACTIVE);

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Http::preventStrayRequests();
     Mail::fake();
     config(['services.telegram.bot_token' => 'synthetic-bot-token']);
@@ -38,7 +38,7 @@ function createTelegramDeliveryIntegration($user, $form, string $chatId = '12345
     ]);
 }
 
-it('records the HTTP outcome without exposing the response body or request URL', function ($integrationName, $httpStatus, $eventStatus) {
+it('records the HTTP outcome without exposing the response body or request URL', function ($integrationName, $httpStatus, $eventStatus): void {
     $url = $integrationName === 'webhook'
         ? 'https://example.com/synthetic-webhook-secret'
         : 'https://api.telegram.org/botsynthetic-bot-token/sendMessage';
@@ -104,7 +104,7 @@ it('records the HTTP outcome without exposing the response body or request URL',
     'Telegram connection failure' => ['telegram', null, 'error'],
 ]);
 
-it('records why a configured integration was skipped without sending a request', function ($integrationName, $token, $reason) {
+it('records why a configured integration was skipped without sending a request', function ($integrationName, $token, $reason): void {
     Http::fake();
     config(['services.telegram.bot_token' => $token]);
 
@@ -127,7 +127,7 @@ it('records why a configured integration was skipped without sending a request',
     'missing Telegram chat' => ['telegram', 'synthetic-bot-token', 'Telegram chat is missing.'],
 ]);
 
-it('allows retrying a failed edit even if the original submission was delivered', function () {
+it('allows retrying a failed edit even if the original submission was delivered', function (): void {
     Http::fake(['https://example.com/*' => Http::sequence()->push('', 204)->push('', 503)->push('', 204)]);
     $form = $this->form;
     $form->update(['editable_submissions' => true]);
@@ -157,7 +157,7 @@ it('allows retrying a failed edit even if the original submission was delivered'
         ->and($requests[2][0]->data()['data'])->toBe($requests[1][0]->data()['data']);
 });
 
-it('redacts legacy diagnostics in the event history and queued error mail', function ($integrationName, $httpStatus) {
+it('redacts legacy diagnostics in the event history and queued error mail', function ($integrationName, $httpStatus): void {
     $integration = $this->form->integrations()->createQuietly([
         'integration_id' => $integrationName,
         'status' => 'active',
@@ -197,7 +197,7 @@ it('redacts legacy diagnostics in the event history and queued error mail', func
     'legacy Telegram failure' => ['telegram', 400],
 ]);
 
-it('redacts legacy response bodies when a webhook outcome could not be recorded', function () {
+it('redacts legacy response bodies when a webhook outcome could not be recorded', function (): void {
     $integration = $this->form->integrations()->createQuietly([
         'integration_id' => 'webhook',
         'status' => 'active',
@@ -222,7 +222,7 @@ it('redacts legacy response bodies when a webhook outcome could not be recorded'
         ->assertDontSee('synthetic-response-secret');
 });
 
-it('loads the entire history when an older event has no metadata', function () {
+it('loads the entire history when an older event has no metadata', function (): void {
     $integration = $this->form->integrations()->createQuietly([
         'integration_id' => 'webhook',
         'status' => 'active',
@@ -237,7 +237,7 @@ it('loads the entire history when an older event has no metadata', function () {
         ->assertJsonPath('1.data', []);
 });
 
-it('checks Telegram acknowledgement through submission, history and retry', function () {
+it('checks Telegram acknowledgement through submission, history and retry', function (): void {
     Http::fake(['https://api.telegram.org/*' => Http::sequence()
         ->push(['ok' => false, 'description' => 'synthetic-response-secret'], 200)
         ->push(['ok' => true, 'result' => ['message_id' => 42]], 200)]);
@@ -272,7 +272,7 @@ it('checks Telegram acknowledgement through submission, history and retry', func
     }
 });
 
-it('blocks replay when Telegram did not confirm delivery', function ($body) {
+it('blocks replay when Telegram did not confirm delivery', function ($body): void {
     Http::fake(['https://api.telegram.org/*' => Http::response($body, 200)]);
     $integration = createTelegramDeliveryIntegration($this->user, $this->form);
     $this->postJson(route('forms.answer', $this->form), ['name' => 'Alice'])->assertSuccessful();
@@ -294,7 +294,7 @@ it('blocks replay when Telegram did not confirm delivery', function ($body) {
     'non-boolean acknowledgement' => [['ok' => 'false']],
 ]);
 
-it('isolates a malformed webhook configuration from the next delivery', function ($invalidConfig) {
+it('isolates a malformed webhook configuration from the next delivery', function ($invalidConfig): void {
     Http::fake(['https://example.com/valid' => Http::response('', 204)]);
     $invalid = $this->form->integrations()->createQuietly([
         'integration_id' => 'webhook',
@@ -318,7 +318,7 @@ it('isolates a malformed webhook configuration from the next delivery', function
     'invalid signing secret' => [['webhook_url' => 'https://example.com/invalid', 'webhook_secret' => ['synthetic-secret']]],
 ]);
 
-it('skips a retry when Telegram credentials are unavailable', function ($token, $chatId, $reason) {
+it('skips a retry when Telegram credentials are unavailable', function ($token, $chatId, $reason): void {
     Http::fake();
     config(['services.telegram.bot_token' => $token]);
     $integration = createTelegramDeliveryIntegration($this->user, $this->form, $chatId);
@@ -343,7 +343,7 @@ it('skips a retry when Telegram credentials are unavailable', function ($token, 
     'blank token' => [' ', '12345', 'Telegram bot token is missing.'],
 ]);
 
-it('keeps one Telegram outcome when the notification queue fails', function ($retry) {
+it('keeps one Telegram outcome when the notification queue fails', function ($retry): void {
     $integration = createTelegramDeliveryIntegration($this->user, $this->form);
     $submission = $this->form->submissions()->create([
         'status' => FormSubmission::STATUS_COMPLETED, 'data' => ['name' => 'Alice'],
@@ -370,7 +370,7 @@ it('keeps one Telegram outcome when the notification queue fails', function ($re
         ->and($integration->events()->latest('id')->first()->status)->toBe('error');
 })->with(['first attempt' => false, 'retry' => true]);
 
-it('keeps old webhook diagnostics private when the integration changes before mail delivery', function ($change, $legacyData) {
+it('keeps old webhook diagnostics private when the integration changes before mail delivery', function ($change, $legacyData): void {
     $integration = $this->form->integrations()->createQuietly([
         'integration_id' => 'webhook',
         'status' => 'active',
@@ -393,7 +393,7 @@ it('keeps old webhook diagnostics private when the integration changes before ma
     'changed after timeout' => ['changed', ['message' => 'Timeout at https://example.com/synthetic-secret']],
 ]);
 
-it('preserves useful non-webhook diagnostics', function ($type, $data) {
+it('preserves useful non-webhook diagnostics', function ($type, $data): void {
     $integration = $this->form->integrations()->createQuietly(['integration_id' => $type, 'status' => 'active']);
     $integration->events()->createQuietly(['status' => 'error', 'data' => $data]);
 

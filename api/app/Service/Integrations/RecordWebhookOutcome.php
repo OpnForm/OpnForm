@@ -61,7 +61,7 @@ class RecordWebhookOutcome
         });
 
         if (!$attempt || $event->status === FormIntegrationsEvent::STATUS_ERROR) {
-            DB::afterCommit(function () use ($event) {
+            DB::afterCommit(function () use ($event): void {
                 try {
                     FormIntegrationsEventCreated::dispatch($event);
                 } catch (\Throwable $exception) {

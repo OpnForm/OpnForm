@@ -36,7 +36,7 @@ class FormSubmissionDataFactory
         $data = [];
 
         // for all non-hidden fields in form, create some fake data
-        collect($this->form->properties)->each(function ($property) use (&$data) {
+        collect($this->form->properties)->each(function ($property) use (&$data): void {
             $value = null;
             switch ($property['type']) {
                 case 'text':

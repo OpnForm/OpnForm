@@ -6,14 +6,14 @@ use App\Service\Formulas\ComputedVariableEvaluator;
 
 uses(\Tests\TestHelpers::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = $this->createUser();
     $this->workspace = $this->createUserWorkspace($this->user);
 });
 
-describe('Computed Variables Integration', function () {
-    describe('Form storage', function () {
-        it('stores computed variables on form', function () {
+describe('Computed Variables Integration', function (): void {
+    describe('Form storage', function (): void {
+        it('stores computed variables on form', function (): void {
             $form = $this->createForm($this->user, $this->workspace, [
                 'computed_variables' => [
                     [
@@ -28,7 +28,7 @@ describe('Computed Variables Integration', function () {
             expect($form->computed_variables[0]['id'])->toBe('cv_total');
         });
 
-        it('returns computed variables in API response', function () {
+        it('returns computed variables in API response', function (): void {
             $form = $this->createForm($this->user, $this->workspace, [
                 'computed_variables' => [
                     ['id' => 'cv_test', 'name' => 'Test', 'formula' => '1 + 1']
@@ -43,8 +43,8 @@ describe('Computed Variables Integration', function () {
         });
     });
 
-    describe('MentionParser with computed variables', function () {
-        it('replaces computed variable mentions', function () {
+    describe('MentionParser with computed variables', function (): void {
+        it('replaces computed variable mentions', function (): void {
             $content = '<p>Total: <span mention mention-field-id="cv_total">Total</span></p>';
             $data = [
                 ['id' => 'price', 'value' => 100],
@@ -58,7 +58,7 @@ describe('Computed Variables Integration', function () {
             expect($result)->toBe('<p>Total: 500</p>');
         });
 
-        it('prioritizes regular fields over computed variables', function () {
+        it('prioritizes regular fields over computed variables', function (): void {
             $content = '<p>Value: <span mention mention-field-id="field1">Value</span></p>';
             $data = [['id' => 'field1', 'value' => 'regular']];
             $computedValues = ['field1' => 'computed'];
@@ -69,7 +69,7 @@ describe('Computed Variables Integration', function () {
             expect($result)->toBe('<p>Value: regular</p>');
         });
 
-        it('uses fallback when computed variable has no value', function () {
+        it('uses fallback when computed variable has no value', function (): void {
             $content = '<p>Result: <span mention mention-field-id="cv_missing" mention-fallback="N/A">Result</span></p>';
             $computedValues = [];
 
@@ -79,7 +79,7 @@ describe('Computed Variables Integration', function () {
             expect($result)->toBe('<p>Result: N/A</p>');
         });
 
-        it('renders boolean true as Yes', function () {
+        it('renders boolean true as Yes', function (): void {
             $content = '<p>Active: <span mention mention-field-id="cv_active">Active</span></p>';
             $computedValues = ['cv_active' => true];
 
@@ -89,7 +89,7 @@ describe('Computed Variables Integration', function () {
             expect($result)->toBe('<p>Active: Yes</p>');
         });
 
-        it('renders boolean false as No', function () {
+        it('renders boolean false as No', function (): void {
             $content = '<p>Active: <span mention mention-field-id="cv_active">Active</span></p>';
             $computedValues = ['cv_active' => false];
 
@@ -100,8 +100,8 @@ describe('Computed Variables Integration', function () {
         });
     });
 
-    describe('FormLogicConditionChecker with computed variables', function () {
-        it('evaluates conditions with numeric computed variables', function () {
+    describe('FormLogicConditionChecker with computed variables', function (): void {
+        it('evaluates conditions with numeric computed variables', function (): void {
             $form = $this->createForm($this->user, $this->workspace, [
                 'computed_variables' => [
                     ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{price} * {quantity}']
@@ -129,7 +129,7 @@ describe('Computed Variables Integration', function () {
             expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $formData2, $form))->toBeFalse();
         });
 
-        it('evaluates conditions with text computed variables', function () {
+        it('evaluates conditions with text computed variables', function (): void {
             $form = $this->createForm($this->user, $this->workspace, [
                 'computed_variables' => [
                     ['id' => 'cv_greeting', 'name' => 'Greeting', 'formula' => 'CONCAT("Hello, ", {name})']
@@ -154,7 +154,7 @@ describe('Computed Variables Integration', function () {
             expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $formData2, $form))->toBeFalse();
         });
 
-        it('handles is_empty operator for computed variables', function () {
+        it('handles is_empty operator for computed variables', function (): void {
             $form = $this->createForm($this->user, $this->workspace, [
                 'computed_variables' => [
                     ['id' => 'cv_result', 'name' => 'Result', 'formula' => 'IFBLANK({optional}, "")']
@@ -180,8 +180,8 @@ describe('Computed Variables Integration', function () {
         });
     });
 
-    describe('Computed variable evaluation', function () {
-        it('evaluates chained computed variables', function () {
+    describe('Computed variable evaluation', function (): void {
+        it('evaluates chained computed variables', function (): void {
             $variables = [
                 ['id' => 'cv_subtotal', 'name' => 'Subtotal', 'formula' => '{price} * {qty}'],
                 ['id' => 'cv_tax', 'name' => 'Tax', 'formula' => '{cv_subtotal} * {tax_rate}'],

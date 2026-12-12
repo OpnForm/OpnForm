@@ -13,7 +13,7 @@ class CreateOauthProvidersTable extends Migration
      */
     public function up()
     {
-        Schema::create('oauth_providers', function (Blueprint $table) {
+        Schema::create('oauth_providers', function (Blueprint $table): void {
             $table->id();
             $table->bigInteger('user_id')->unsigned();
             $table->string('provider');

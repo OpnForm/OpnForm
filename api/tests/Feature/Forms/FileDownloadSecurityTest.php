@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
-it('forces attachment download with safe headers for submission files', function () {
+it('forces attachment download with safe headers for submission files', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -47,7 +47,7 @@ it('forces attachment download with safe headers for submission files', function
         ->toBe('nosniff');
 });
 
-it('does not eager load workspace users for signed submission file downloads', function () {
+it('does not eager load workspace users for signed submission file downloads', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -89,7 +89,7 @@ it('does not eager load workspace users for signed submission file downloads', f
 });
 
 
-it('keeps signed attachment requests separate from the general API quota', function () {
+it('keeps signed attachment requests separate from the general API quota', function (): void {
     $this->withMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
     $router = app('router');
     $middleware = $router->getMiddlewareGroups()['api'];
@@ -124,7 +124,7 @@ it('keeps signed attachment requests separate from the general API quota', funct
     $this->get(strtok($url, '?'))->assertForbidden();
 });
 
-it('still rate limits signed attachment downloads per form and client', function () {
+it('still rate limits signed attachment downloads per form and client', function (): void {
     $this->withMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

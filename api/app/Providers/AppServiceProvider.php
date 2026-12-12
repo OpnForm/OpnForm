@@ -68,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
 
         Validator::includeUnvalidatedArrayKeys();
 
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
+        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event): void {
             $event->extendSocialite('stripe', \SocialiteProviders\Stripe\Provider::class);
         });
 

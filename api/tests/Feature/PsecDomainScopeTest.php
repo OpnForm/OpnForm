@@ -4,7 +4,7 @@ use App\Http\Middleware\CustomDomainRestriction;
 use App\Models\Forms\Form;
 use Illuminate\Http\Request;
 
-it('rejects unknown domains and restores scopes after successful or failed requests', function () {
+it('rejects unknown domains and restores scopes after successful or failed requests', function (): void {
     config(['custom-domains.enabled' => true]);
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);

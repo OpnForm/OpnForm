@@ -8,8 +8,8 @@ use App\Service\Telemetry\TelemetryService;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 
-describe('SendTelemetryJob', function () {
-    beforeEach(function () {
+describe('SendTelemetryJob', function (): void {
+    beforeEach(function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true); // Enable self-hosted for tests
         Config::set('telemetry.endpoint', 'https://test-endpoint.com/track');
@@ -20,7 +20,7 @@ describe('SendTelemetryJob', function () {
         app()->detectEnvironment(fn () => 'production');
     });
 
-    it('sends event when telemetry is enabled', function () {
+    it('sends event when telemetry is enabled', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
 
@@ -45,7 +45,7 @@ describe('SendTelemetryJob', function () {
         });
     });
 
-    it('does not send event when telemetry is disabled', function () {
+    it('does not send event when telemetry is disabled', function (): void {
         Config::set('telemetry.enabled', false);
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
@@ -64,7 +64,7 @@ describe('SendTelemetryJob', function () {
         Http::assertNothingSent();
     });
 
-    it('does not send event when instance id is missing', function () {
+    it('does not send event when instance id is missing', function (): void {
         Setting::where('key', SettingsKey::INSTANCE_ID->value)->delete();
 
         Http::fake();
@@ -81,7 +81,7 @@ describe('SendTelemetryJob', function () {
         Http::assertNothingSent();
     });
 
-    it('includes profileId in event payload', function () {
+    it('includes profileId in event payload', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
 
@@ -105,7 +105,7 @@ describe('SendTelemetryJob', function () {
         });
     });
 
-    it('includes paid license flag in event properties', function () {
+    it('includes paid license flag in event properties', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
         $this->storeSelfHostedLicense([
@@ -134,7 +134,7 @@ describe('SendTelemetryJob', function () {
         });
     });
 
-    it('handles errors gracefully', function () {
+    it('handles errors gracefully', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
 

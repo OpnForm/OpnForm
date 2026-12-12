@@ -3,7 +3,7 @@
 use App\Models\Integration\FormIntegration;
 use Illuminate\Support\Facades\Http;
 
-test('make integration fires webhook on form submission with correct payload', function () {
+test('make integration fires webhook on form submission with correct payload', function (): void {
     Http::fake([
         'https://example.com/*' => Http::response(['ok' => true], 200),
     ]);
@@ -53,7 +53,7 @@ test('make integration fires webhook on form submission with correct payload', f
     });
 });
 
-test('make integration rejects private webhook urls', function () {
+test('make integration rejects private webhook urls', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -77,7 +77,7 @@ test('make integration rejects private webhook urls', function () {
     }
 });
 
-test('make integration stores and returns provider_url', function () {
+test('make integration stores and returns provider_url', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -98,7 +98,7 @@ test('make integration stores and returns provider_url', function () {
         ->toBe('https://www.make.com/scenario/12345/edit');
 });
 
-test('make integration provider_url is optional', function () {
+test('make integration provider_url is optional', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -116,7 +116,7 @@ test('make integration provider_url is optional', function () {
         ->toBe('https://example.com/make-hook/test123');
 });
 
-test('make integration logs success event after webhook fires', function () {
+test('make integration logs success event after webhook fires', function (): void {
     Http::fake([
         'https://example.com/*' => Http::response(['ok' => true], 200),
     ]);

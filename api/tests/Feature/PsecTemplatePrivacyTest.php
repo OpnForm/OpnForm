@@ -2,7 +2,7 @@
 
 use App\Models\Template;
 
-it('does not disclose private template slugs to guests or other users', function () {
+it('does not disclose private template slugs to guests or other users', function (): void {
     $this->owner = $this->actingAsUser();
     $template = Template::create(['name' => 'Private', 'description' => '', 'slug' => 'private-template', 'structure' => [], 'publicly_listed' => false]);
     $template->creator_id = $this->owner->id;

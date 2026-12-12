@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
-describe('UserCreated event during setup', function () {
-    beforeEach(function () {
+describe('UserCreated event during setup', function (): void {
+    beforeEach(function (): void {
         Queue::fake();
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
@@ -25,7 +25,7 @@ describe('UserCreated event during setup', function () {
         ]);
     });
 
-    it('fires UserCreated event when first user is created during setup', function () {
+    it('fires UserCreated event when first user is created during setup', function (): void {
         // Initialize instance first (simulating setup flow)
         $instanceId = (string) Str::uuid();
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
@@ -58,7 +58,7 @@ describe('UserCreated event during setup', function () {
         });
     });
 
-    it('sends telemetry with profileId when instance is initialized', function () {
+    it('sends telemetry with profileId when instance is initialized', function (): void {
         // Initialize instance first
         $instanceId = (string) Str::uuid();
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
@@ -77,7 +77,7 @@ describe('UserCreated event during setup', function () {
         Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class);
     });
 
-    it('dispatches telemetry job even when instance is not initialized', function () {
+    it('dispatches telemetry job even when instance is not initialized', function (): void {
         // Don't initialize instance
         expect(Setting::get(SettingsKey::INSTANCE_ID))->toBeNull();
 

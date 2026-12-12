@@ -32,9 +32,9 @@ class WorkspaceController extends Controller
         $user = Auth::user();
         if ($user instanceof \App\Models\User) {
             $user->load([
-                'workspaces' => function ($query) {
+                'workspaces' => function ($query): void {
                     $query->withPivot('role')->with([
-                        'users' => function ($subQuery) {
+                        'users' => function ($subQuery): void {
                             $subQuery->withPivot('role');
                         }
                     ]);

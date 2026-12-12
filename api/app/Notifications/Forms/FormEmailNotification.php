@@ -117,7 +117,7 @@ class FormEmailNotification extends Notification
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
-            ->withSymfonyMessage(function ($message) use ($mailer) {
+            ->withSymfonyMessage(function ($message) use ($mailer): void {
                 $this->emailTransport = config("mail.mailers.$mailer.transport", $mailer);
                 if ($this->emailTracking) {
                     $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $this->emailTracking['event']);
@@ -132,7 +132,7 @@ class FormEmailNotification extends Notification
         $this->attachPdfTemplatesIfRequested($mail);
 
         return $mail
-            ->withSymfonyMessage(function (Email $message) {
+            ->withSymfonyMessage(function (Email $message): void {
                 $this->addCustomHeaders($message);
                 $this->addInlineImages($message);
             })

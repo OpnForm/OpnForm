@@ -4,7 +4,7 @@ use App\Notifications\Forms\FormEmailNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 
-it('can not save custom SMTP settings if not pro user', function () {
+it('can not save custom SMTP settings if not pro user', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -17,7 +17,7 @@ it('can not save custom SMTP settings if not pro user', function () {
     ])->assertStatus(402);
 });
 
-it('send email with custom SMTP settings', function () {
+it('send email with custom SMTP settings', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

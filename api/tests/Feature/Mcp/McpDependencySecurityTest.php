@@ -5,7 +5,7 @@ use Laravel\Mcp\Client;
 use Laravel\Mcp\Client\Exceptions\OAuthException;
 use Laravel\Mcp\Client\OAuth\AuthServerDiscovery;
 
-it('rejects unadvertised OAuth discovery before disclosing client credentials (GHSA-m25c-38v7-94p8)', function () {
+it('rejects unadvertised OAuth discovery before disclosing client credentials (GHSA-m25c-38v7-94p8)', function (): void {
     Http::preventStrayRequests();
     Http::fake([
         'https://mcp.example.test/mcp' => Http::response('', 401, [
@@ -29,7 +29,7 @@ it('rejects unadvertised OAuth discovery before disclosing client credentials (G
     }
 });
 
-it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm44)', function (string $redirect) {
+it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm44)', function (string $redirect): void {
     $this->postJson('/oauth/register', [
         'client_name' => 'Deceptive loopback client',
         'redirect_uris' => [$redirect],
@@ -43,7 +43,7 @@ it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm4
     'untrusted HTTPS' => 'https://attacker.example.test/callback',
 ]);
 
-it('registers exactly one protected dynamic client registration route', function () {
+it('registers exactly one protected dynamic client registration route', function (): void {
     $routes = collect(app('router')->getRoutes())->filter(
         fn ($route) => $route->uri() === 'oauth/register' && in_array('POST', $route->methods(), true),
     );

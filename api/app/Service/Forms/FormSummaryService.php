@@ -108,7 +108,7 @@ class FormSummaryService
             ->select(['id', 'data', 'created_at'])
             ->orderByDesc('created_at')
             ->limit(self::MAX_SUBMISSIONS_FOR_SUMMARY)
-            ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators) {
+            ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators): void {
                 foreach ($submissions as $submission) {
                     $data = $submission->data ?? [];
 

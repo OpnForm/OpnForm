@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 require_once __DIR__.'/../../TestHelpers/TrustedProxyTestHelpers.php';
 
-it('recognizes forwarded HTTPS according to the proxy configuration', function ($setting, bool $selfHosted, string $remoteAddress, ?string $protocol, bool $secure, bool $forwardedMetadata) {
+it('recognizes forwarded HTTPS according to the proxy configuration', function ($setting, bool $selfHosted, string $remoteAddress, ?string $protocol, bool $secure, bool $forwardedMetadata): void {
     $originalContainer = Container::getInstance();
     $originalProxies = Request::getTrustedProxies();
     $originalHeaders = Request::getTrustedHeaderSet();

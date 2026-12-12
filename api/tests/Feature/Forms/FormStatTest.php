@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-it('check formstat chart data', function () {
+it('check formstat chart data', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, []);
@@ -67,7 +67,7 @@ it('check formstat chart data', function () {
 });
 
 
-it('attributes recent views to their creation date across midnight', function () {
+it('attributes recent views to their creation date across midnight', function (): void {
     $this->travelTo(now()->startOfDay()->addMinute());
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
@@ -90,7 +90,7 @@ it('attributes recent views to their creation date across midnight', function ()
     ]);
 });
 
-it('checks form stats details', function () {
+it('checks form stats details', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, []);
@@ -158,7 +158,7 @@ it('checks form stats details', function () {
         });
 });
 
-it('returns 404 when workspace and form do not match on stats endpoints', function () {
+it('returns 404 when workspace and form do not match on stats endpoints', function (): void {
     $user = $this->actingAsProUser();
     $workspaceA = $this->createUserWorkspace($user);
     $workspaceB = $this->createUserWorkspace($user);

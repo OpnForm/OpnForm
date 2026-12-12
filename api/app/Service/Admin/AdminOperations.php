@@ -129,7 +129,7 @@ class AdminOperations
         ]);
         $user = User::findOrFail($request->get("user_id"));
 
-        $activeSubscriptions = $user->subscriptions()->where(function ($q) {
+        $activeSubscriptions = $user->subscriptions()->where(function ($q): void {
             $q->where('stripe_status', 'trialing')
                 ->orWhere('stripe_status', 'active');
         })->get();

@@ -19,7 +19,7 @@ function createSubscriptionForPlanOverrideTest($user, string $status = 'active')
     ]);
 }
 
-it('keeps plan overrides permanent when no subscription is linked', function () {
+it('keeps plan overrides permanent when no subscription is linked', function (): void {
     $user = $this->createUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([
@@ -40,7 +40,7 @@ it('keeps plan overrides permanent when no subscription is linked', function () 
     expect($access->getLimits($workspace)['custom_domain_count'])->toBe(5);
 });
 
-it('applies linked plan overrides while the subscription is active', function () {
+it('applies linked plan overrides while the subscription is active', function (): void {
     $user = $this->createUser();
     $subscription = createSubscriptionForPlanOverrideTest($user);
     $workspace = $this->createUserWorkspace($user);
@@ -63,7 +63,7 @@ it('applies linked plan overrides while the subscription is active', function ()
     expect($access->getLimits($workspace)['custom_domain_count'])->toBe(5);
 });
 
-it('ignores linked plan overrides when the subscription is not active', function () {
+it('ignores linked plan overrides when the subscription is not active', function (): void {
     $user = $this->createUser();
     $subscription = createSubscriptionForPlanOverrideTest($user, 'canceled');
     $workspace = $this->createUserWorkspace($user);
@@ -86,7 +86,7 @@ it('ignores linked plan overrides when the subscription is not active', function
     expect($access->getLimits($workspace)['custom_domain_count'])->toBe(0);
 });
 
-it('ignores linked plan overrides when the subscription owner is not a workspace admin', function () {
+it('ignores linked plan overrides when the subscription owner is not a workspace admin', function (): void {
     $admin = $this->createUser();
     $subscriber = $this->createUser();
     $subscription = createSubscriptionForPlanOverrideTest($subscriber);
@@ -104,7 +104,7 @@ it('ignores linked plan overrides when the subscription owner is not a workspace
     expect(app(PlanAccessService::class)->hasFeature($workspace->fresh(), Feature::FORM_VERSIONING))->toBeFalse();
 });
 
-it('preserves permanent overrides when linked plan overrides are inactive', function () {
+it('preserves permanent overrides when linked plan overrides are inactive', function (): void {
     $user = $this->createUser();
     $subscription = createSubscriptionForPlanOverrideTest($user, 'canceled');
     $workspace = $this->createUserWorkspace($user);

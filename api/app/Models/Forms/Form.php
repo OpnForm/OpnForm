@@ -473,7 +473,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     public static function booted(): void
     {
-        static::deleting(function (Form $form) {
+        static::deleting(function (Form $form): void {
             $form->integrations()
                 ->lazyById()
                 ->each(function (FormIntegration $integration): void {

@@ -6,7 +6,7 @@ use App\Service\Storage\FileUploadPathService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
-it('can update form submission', function () {
+it('can update form submission', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->makeForm($user, $workspace);
@@ -37,7 +37,7 @@ it('can update form submission', function () {
     expect($updatedSubmission->data[$textFieldId])->toBe($updatedFormTextValue);
 });
 
-it('cannot update form submission as non admin', function () {
+it('cannot update form submission as non admin', function (): void {
     $secondUser = $this->createUser();
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -62,7 +62,7 @@ it('cannot update form submission as non admin', function () {
         ->assertStatus(403);
 });
 
-it('keeps an existing upload canonical when an edited submission submits its signed URL', function () {
+it('keeps an existing upload canonical when an edited submission submits its signed URL', function (): void {
     Storage::fake('local');
 
     $user = $this->actingAsUser();

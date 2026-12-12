@@ -24,7 +24,7 @@ class StageFormSubmissionFileDeletions
                 'next_attempt_at' => now(),
             ]);
 
-            DB::afterCommit(function () use ($deletion) {
+            DB::afterCommit(function () use ($deletion): void {
                 try {
                     $deletion->forceFill([
                         'next_attempt_at' => now()->addMinutes(15),

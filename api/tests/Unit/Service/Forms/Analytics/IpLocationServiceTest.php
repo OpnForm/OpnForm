@@ -148,7 +148,7 @@ class IpLocationServiceTest extends TestCase
     public function test_lookup_does_not_emit_global_http_events_with_the_visitor_ip()
     {
         $events = 0;
-        Event::listen([RequestSending::class, ResponseReceived::class], function () use (&$events) {
+        Event::listen([RequestSending::class, ResponseReceived::class], function () use (&$events): void {
             $events++;
         });
         Http::fake();

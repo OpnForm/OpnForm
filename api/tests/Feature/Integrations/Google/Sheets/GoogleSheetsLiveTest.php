@@ -6,7 +6,7 @@ use App\Models\OAuthProvider;
 use Google\Service\Sheets;
 use Illuminate\Support\Facades\Mail;
 
-test('reads back one row per new submission from a disposable Google spreadsheet', function () {
+test('reads back one row per new submission from a disposable Google spreadsheet', function (): void {
     Mail::fake();
     $user = $this->createUser();
     $properties = [

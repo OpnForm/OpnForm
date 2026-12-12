@@ -2,7 +2,7 @@
 
 use App\Models\Version;
 
-it('can delete form submission', function () {
+it('can delete form submission', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -28,7 +28,7 @@ it('can delete form submission', function () {
     expect(Version::query()->whereIn('version_id', $versionIds)->count())->toBe(0);
 });
 
-it('can submit a select whose public options are stored at the field root', function () {
+it('can submit a select whose public options are stored at the field root', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -54,7 +54,7 @@ it('can submit a select whose public options are stored at the field root', func
         ]);
 });
 
-it('can delete multiple form submissions', function () {
+it('can delete multiple form submissions', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

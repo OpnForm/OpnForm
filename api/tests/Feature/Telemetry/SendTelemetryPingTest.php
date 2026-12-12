@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 
-describe('SendTelemetryPing command', function () {
-    beforeEach(function () {
+describe('SendTelemetryPing command', function (): void {
+    beforeEach(function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
         Config::set('telemetry.endpoint', 'https://test-endpoint.com/track');
@@ -19,11 +19,11 @@ describe('SendTelemetryPing command', function () {
         app()->detectEnvironment(fn () => 'production');
     });
 
-    afterEach(function () {
+    afterEach(function (): void {
         Carbon::setTestNow();
     });
 
-    it('includes paid license flag in ping identification and event properties', function () {
+    it('includes paid license flag in ping identification and event properties', function (): void {
         Carbon::setTestNow(Carbon::parse('2026-01-01 05:00:00'));
 
         $instanceId = collect(range(1, 1000))
@@ -59,7 +59,7 @@ describe('SendTelemetryPing command', function () {
         });
     });
 
-    it('does not identify the instance or send a ping when telemetry is disabled', function () {
+    it('does not identify the instance or send a ping when telemetry is disabled', function (): void {
         Config::set('telemetry.enabled', false);
         Http::fake();
 

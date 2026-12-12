@@ -206,7 +206,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function storeSubmission(array &$formData)
     {
-        DB::transaction(function () use (&$formData) {
+        DB::transaction(function () use (&$formData): void {
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
                 $this->isClientProvidedSubmissionId = true;
@@ -504,7 +504,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     {
         collect($this->form->properties)->filter(function ($property) {
             return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
-        })->each(function (array $property) use (&$formData) {
+        })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property
             if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {
                 return;

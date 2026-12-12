@@ -4,7 +4,7 @@ use App\Http\Controllers\Content\FeatureFlagsController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 
-it('returns feature flags', function () {
+it('returns feature flags', function (): void {
     // Arrange
     Config::set('app.self_hosted', false);
     Config::set('custom-domains.enabled', true);
@@ -51,7 +51,7 @@ it('returns feature flags', function () {
         ]);
 });
 
-it('caches feature flags', function () {
+it('caches feature flags', function (): void {
     // Arrange
     Cache::shouldReceive('remember')
         ->once()

@@ -18,7 +18,7 @@ class SitemapController extends Controller
     private function getTemplatesUrls()
     {
         $urls = [];
-        Template::where('publicly_listed', true)->chunk(100, function ($templates) use (&$urls) {
+        Template::where('publicly_listed', true)->chunk(100, function ($templates) use (&$urls): void {
             foreach ($templates as $template) {
                 $urls[] = [
                     'loc' => '/templates/' . $template->slug,

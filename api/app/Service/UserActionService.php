@@ -16,7 +16,7 @@ class UserActionService
         $user->blockUser($reason, $moderatorId);
 
         // Store current visibility status in tags before setting to draft
-        $user->forms()->get()->each(function ($form) {
+        $user->forms()->get()->each(function ($form): void {
             if ($form->visibility !== 'draft') {
                 $this->storePreviousFormStatus($form);
                 $form->update(['visibility' => 'draft']);
@@ -45,7 +45,7 @@ class UserActionService
 
         // Restore form visibility from previous-status tags
         $restoredFormsCount = 0;
-        $user->forms()->get()->each(function ($form) use (&$restoredFormsCount) {
+        $user->forms()->get()->each(function ($form) use (&$restoredFormsCount): void {
             $wasModified = $this->restorePreviousFormStatus($form);
             // Save the form if it was modified (either restored or cleaned up)
             // Use saveQuietly() to avoid triggering spam checks - forms are already admin-approved

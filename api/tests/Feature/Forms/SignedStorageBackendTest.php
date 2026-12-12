@@ -4,7 +4,7 @@ use App\Http\Controllers\Content\SignedStorageUrlController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('filesystems.disks.s3', [
         'driver' => 's3',
         'key' => 'fictional-storage-key',
@@ -17,7 +17,7 @@ beforeEach(function () {
     Storage::forgetDisk('s3');
 });
 
-it('signs uploads with the configured storage endpoint and credentials without AWS environment variables', function () {
+it('signs uploads with the configured storage endpoint and credentials without AWS environment variables', function (): void {
     $response = app(SignedStorageUrlController::class)->store(new Request([
         'content_type' => 'image/png',
     ]));
@@ -32,7 +32,7 @@ it('signs uploads with the configured storage endpoint and credentials without A
     expect($query['X-Amz-Credential'])->toStartWith('fictional-storage-key/');
 });
 
-it('preserves legacy AWS S3 signing when no custom endpoint is configured', function () {
+it('preserves legacy AWS S3 signing when no custom endpoint is configured', function (): void {
     config()->set('filesystems.disks.s3.endpoint', null);
     config()->set('filesystems.disks.s3.region', 'eu-west-3');
     Storage::forgetDisk('s3');
@@ -43,13 +43,13 @@ it('preserves legacy AWS S3 signing when no custom endpoint is configured', func
         ->and($data['bucket'])->toBe('fixture-documents');
 });
 
-it('fails before signing when no bucket is configured', function () {
+it('fails before signing when no bucket is configured', function (): void {
     config()->set('filesystems.disks.s3.bucket', null);
 
     $this->postJson('/vapor/signed-storage-url')->assertStatus(503);
 });
 
-it('rejects a different or malformed bucket before signing an anonymous upload', function ($bucket) {
+it('rejects a different or malformed bucket before signing an anonymous upload', function ($bucket): void {
     $this->postJson('/vapor/signed-storage-url', ['bucket' => $bucket])
         ->assertUnprocessable()->assertJsonValidationErrors('bucket');
 })->with([
@@ -58,12 +58,12 @@ it('rejects a different or malformed bucket before signing an anonymous upload',
     'number' => [123],
 ]);
 
-it('accepts the configured bucket and blank legacy bucket values', function ($bucket) {
+it('accepts the configured bucket and blank legacy bucket values', function ($bucket): void {
     $this->postJson('/vapor/signed-storage-url', ['bucket' => $bucket])
         ->assertCreated()->assertJsonPath('bucket', 'fixture-documents');
 })->with(['fixture-documents', '', null]);
 
-it('returns cache metadata with canonically ordered signed headers and independent upload expiry', function () {
+it('returns cache metadata with canonically ordered signed headers and independent upload expiry', function (): void {
     $data = app(SignedStorageUrlController::class)->store(new Request([
         'content_type' => 'application/pdf',
         'cache_control' => 'private, max-age=0',
@@ -81,7 +81,7 @@ it('returns cache metadata with canonically ordered signed headers and independe
         ->and($query['X-Amz-Expires'])->toBe('300');
 });
 
-it('preserves explicit public assets and default private upload headers', function () {
+it('preserves explicit public assets and default private upload headers', function (): void {
     $private = app(SignedStorageUrlController::class)->store(new Request())->getData(true);
     $public = app(SignedStorageUrlController::class)->store(new Request([
         'visibility' => 'public-read',
@@ -93,7 +93,7 @@ it('preserves explicit public assets and default private upload headers', functi
         ->and($private['headers'])->not->toHaveKey('Expires');
 });
 
-it('uses the application signing expiry independently of object expiration', function () {
+it('uses the application signing expiry independently of object expiration', function (): void {
     config(['filesystems.signed_storage_url_expires_after' => 2]);
     $data = app(SignedStorageUrlController::class)->store(new Request([
         'expires' => '2030-01-01T00:00:00Z',

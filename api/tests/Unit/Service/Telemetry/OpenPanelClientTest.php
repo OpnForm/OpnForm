@@ -7,8 +7,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-describe('OpenPanelClient', function () {
-    it('can be instantiated', function () {
+describe('OpenPanelClient', function (): void {
+    it('can be instantiated', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -18,7 +18,7 @@ describe('OpenPanelClient', function () {
         expect($client)->toBeInstanceOf(OpenPanelClient::class);
     });
 
-    it('sends event successfully with valid credentials', function () {
+    it('sends event successfully with valid credentials', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -48,7 +48,7 @@ describe('OpenPanelClient', function () {
         });
     });
 
-    it('returns false when client id is missing', function () {
+    it('returns false when client id is missing', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             null,
@@ -64,7 +64,7 @@ describe('OpenPanelClient', function () {
         expect($result)->toBeFalse();
     });
 
-    it('returns false when client secret is missing', function () {
+    it('returns false when client secret is missing', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -80,7 +80,7 @@ describe('OpenPanelClient', function () {
         expect($result)->toBeFalse();
     });
 
-    it('handles HTTP errors gracefully', function () {
+    it('handles HTTP errors gracefully', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -105,7 +105,7 @@ describe('OpenPanelClient', function () {
             ->once();
     });
 
-    it('handles exceptions gracefully', function () {
+    it('handles exceptions gracefully', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -130,7 +130,7 @@ describe('OpenPanelClient', function () {
             ->once();
     });
 
-    it('includes profileId in event payload', function () {
+    it('includes profileId in event payload', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',
@@ -154,7 +154,7 @@ describe('OpenPanelClient', function () {
         });
     });
 
-    it('returns false when profileId is empty', function () {
+    it('returns false when profileId is empty', function (): void {
         $client = new OpenPanelClient(
             'https://test-endpoint.com/track',
             'client-id',

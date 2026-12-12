@@ -128,7 +128,7 @@ class PdfTemplate extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (self $template) {
+        static::creating(function (self $template): void {
             if (!is_array($template->page_manifest) || empty($template->page_manifest)) {
                 $template->page_manifest = self::buildDefaultPageManifest((int) ($template->page_count ?: 1));
             }

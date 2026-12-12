@@ -64,7 +64,7 @@ class CleanDatabase extends Command
 
                 $statistics->groupedViews((clone $views)->select('form_id')->selectRaw('DATE(created_at) as date'))
                     ->groupBy('form_id')->groupByRaw('DATE(created_at)')->orderBy('form_id')->orderBy('date')
-                    ->get()->each(function ($row) use (&$finalData, $statistics) {
+                    ->get()->each(function ($row) use (&$finalData, $statistics): void {
                         $key = $row->form_id . '-' . $row->date;
                         $finalData[$key] ??= [
                             'form_id' => $row->form_id,
