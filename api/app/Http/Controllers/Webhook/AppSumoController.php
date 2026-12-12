@@ -41,12 +41,12 @@ class AppSumoController extends Controller
         ]);
     }
 
-    private function handleActivateEvent($request): void
+    private function handleActivateEvent(Request $request): void
     {
         $this->createLicense($request->json()->all());
     }
 
-    private function handleChangeEvent($request): void
+    private function handleChangeEvent(Request $request): void
     {
         $license = $this->deactivateLicense($request->prev_license_key);
         $this->createLicense(array_merge($request->json()->all(), [
@@ -54,7 +54,7 @@ class AppSumoController extends Controller
         ]));
     }
 
-    private function handleDeactivateEvent($request): void
+    private function handleDeactivateEvent(Request $request): void
     {
         $license = $this->deactivateLicense($request->license_key);
         RemoveWorkspaceGuests::dispatch($license->user);
