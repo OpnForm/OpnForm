@@ -132,7 +132,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                 return true;
             }
 
-            // Another tab finished first. Start a separate answer.
+            // The retired hash cannot authorize an edit. Apply the same
+            // configured field matching as a new submission without a hash.
             $this->submissionId = null;
             $this->isClientProvidedSubmissionId = false;
         }
@@ -234,11 +235,6 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $query = $this->form->submissions();
-        if ($this->originalDraftId !== null) {
-            // Keep field matching available for other records, never for the
-            // completed draft that another tab just retired.
-            $query->whereKeyNot($this->originalDraftId);
-        }
         foreach ($properties as $property) {
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
@@ -348,7 +344,8 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
-            if ($this->draftCompletionId !== null && $this->originalDraftId === $submission->id) {
+            // A field match on the same row must preserve the first job's retry marker.
+            if ($this->draftCompletionId !== null && !$this->isResubmission && $this->originalDraftId === $submission->id) {
                 $existingMeta['draft_completion_id'] = $this->draftCompletionId;
                 $metaChanged = true;
             } elseif ($this->draftCompletionId !== null && !$isNewSubmission) {

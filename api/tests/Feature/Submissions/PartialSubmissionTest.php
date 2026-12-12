@@ -739,3 +739,37 @@ it('does not finalize an automatic retry with a retired draft hash', function ()
     expect($form->submissions()->orderBy('id')->get()->map(fn ($row) => $row->data[$field])->all())
         ->toBe(['First', 'Second']);
 });
+
+it('honours the configured field match before and after a tab retires the draft hash', function (bool $autosave) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $fields = collect($form->properties);
+    $name = $fields->firstWhere('name', 'Name')['id'];
+    $email = $fields->firstWhere('type', 'email')['id'];
+    $form->update(['database_fields_update' => [$email]]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form, [$name => 'First', $email => 'match@example.com']);
+    $hash = $this->postJson($url, $payload + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $payload + ['submission_hash' => $hash])->assertSuccessful();
+    $completed = $form->submissions()->sole();
+    $firstCompletion = $completed->meta['draft_completion_id'];
+    $payload[$name] = 'Second';
+    if ($autosave) {
+        $this->postJson($url, $payload + ['is_partial' => true, 'submission_hash' => $hash])
+            ->assertSuccessful()->assertJsonPath('already_completed', true);
+        $this->postJson($url, $payload + ['is_partial' => true, 'submission_hash' => null])
+            ->assertSuccessful()->assertJsonPath('already_completed', true)->assertJsonPath('submission_hash', null);
+    } else {
+        $payload['submission_hash'] = $hash;
+    }
+    expect($completed->refresh()->data[$name])->toBe('First');
+    $this->postJson($url, $payload)->assertSuccessful();
+    $result = $form->submissions()->sole();
+    expect($result->public_id)->toBe($hash)
+        ->and($result->data[$name])->toBe('Second')
+        ->and($result->meta['draft_completion_id'])->toBe($firstCompletion);
+})->with([false, true]);
