@@ -235,7 +235,7 @@ it('isolates files when two tabs finish the same draft', function (int $deleted)
     expect(Storage::get($paths[1 - $deleted]))->toBe('shared cover');
 })->with([0, 1]);
 
-it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, bool $saveFirst) {
+it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, bool $saveFirst, string $prefix) {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -247,7 +247,7 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     $endpoint = route('forms.answer', $form->slug);
     $uuid = '550e8400-e29b-41d4-a716-446655440001';
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
-    $answers = [$id => ['receipt_' . $uuid . '.pdf']];
+    $answers = [$id => [$prefix . '_' . $uuid . '.pdf']];
     $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash])->assertSuccessful();
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'is_partial' => true])
@@ -261,6 +261,7 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     expect($rows)->toHaveCount(2);
     $paths = $rows->map(fn ($row) => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
     expect($paths[0])->not->toBe($paths[1]);
+    expect($paths[1])->toEndWith('.pdf');
 
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $rows[$deleted]->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
@@ -268,7 +269,7 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     );
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
-})->with([0, 1])->with([false, true]);
+})->with([0, 1])->with([false, true])->with(['receipt', '文件']);
 
 it('separates the edited answer from the background draft file', function () {
     $user = $this->actingAsBusinessUser();

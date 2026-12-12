@@ -583,6 +583,10 @@ class StoreFormSubmissionJob implements ShouldQueue
 
         // Deleting either answer must not remove the other answer's upload.
         $parser = StorageFileNameParser::parse($file);
+        // Sanitizing an international upload name can leave only "_<uuid>.ext".
+        if ($parser->extension && !$parser->fileName) {
+            $parser->fileName = 'file';
+        }
         $parser->uuid = (string) Str::uuid();
         $copy = $parser->getMovedFileName();
         $this->copyFile(FileUploadPathService::getFileUploadPath($this->form->id, $file), $copy);
