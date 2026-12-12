@@ -215,3 +215,24 @@ it('distinguishes stored uploads from payment identifiers and URLs', function (s
     ['payment', 'pi_123'],
     ['url', 'https://example.com/doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'],
 ]);
+
+it('retains all historical uploads when only some matrix keys overlap or URLs store files', function (array $replacement) {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'upload', 'name' => 'Current'] + $replacement],
+        'removed_properties' => [['id' => 'upload', 'name' => 'Previous', 'type' => 'files']],
+    ]);
+    $form->submissions()->create(['data' => ['upload' => ['first.pdf', 'second.pdf']]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'first']))
+        ->assertOk()->assertJsonPath('data.0.data.upload.0.file_name', 'first.pdf')
+        ->assertJsonPath('data.0.data.upload.1.file_name', 'second.pdf');
+    if ($replacement['type'] === 'matrix') {
+        $form->submissions()->create(['data' => ['upload' => ['Yes']]]);
+        $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Yes']))
+            ->assertOk()->assertJsonPath('data.0.data.upload', ['Yes']);
+    }
+})->with([
+    [['type' => 'url', 'file_upload' => true]],
+    [['type' => 'matrix', 'rows' => ['0', 'Year'], 'columns' => ['Yes', 'No']]],
+    [['type' => 'matrix', 'rows' => ['0', '1'], 'columns' => ['Yes', 'No']]],
+]);

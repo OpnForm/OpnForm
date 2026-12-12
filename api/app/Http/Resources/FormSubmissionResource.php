@@ -77,13 +77,13 @@ class FormSubmissionResource extends JsonResource
 
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
-            'text', 'rich_text', 'number', 'rating', 'scale', 'slider', 'checkbox',
-            'email', 'phone_number', 'signature', 'barcode', 'select', 'payment' => true,
+            'multi_select' => false,
             'date' => empty($field['date_range']) || count($value) < 2
                 || strtotime($value[0]) === false || strtotime($value[1]) === false,
-            'matrix' => !empty($field['rows']) && !array_intersect(array_keys($value), $field['rows']),
-            'url' => empty($field['file_upload']),
-            default => false,
+            'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
+                || (bool) array_diff($value, $field['columns'] ?? []),
+            // Both file inputs and URL inputs in upload mode store file names.
+            default => true,
         };
     }
 
