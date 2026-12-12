@@ -309,6 +309,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     getSubmissionHash,
     hasCompletedAnswers,
     hasSyncedPayment,
+    get syncedAnswers() { return session.syncedAnswers },
     setSubmissionHash
   }
 }

@@ -1668,7 +1668,7 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
-  it.each(['before', 'after', 'after resave', 'during edit', 'before success', 'storage before success', 'edit before success'])('does not recreate an unchanged paid draft on blur (partial resolves %s)', async timing => {
+  it.each(['before', 'after', 'after resave', 'during edit', 'during submit', 'during submit edit', 'during submit first page', 'during submit stale save', 'before success', 'storage before success', 'edit before success'])('does not recreate an unchanged paid draft on blur (partial resolves %s)', async timing => {
     await preparePayment({ auto_save: true, enable_partial_submissions: true, editable_submissions: true })
     const form = manager.config.value
     expect(await manager.nextPage()).toBe(true)
@@ -1680,6 +1680,7 @@ describe('form submission lifecycle', () => {
     const payerWrapper = wrapper
     createManager(form)
     await manager.initialize()
+    if (timing.startsWith('during submit') && timing !== 'during submit first page') expect(await manager.nextPage()).toBe(true)
     const request = Promise.withResolvers()
     partial.mockReturnValueOnce(request.promise)
     const pending = manager.partialSubmission.syncImmediately()
@@ -1687,6 +1688,8 @@ describe('form submission lifecycle', () => {
       request.resolve({ submission_hash: 'closed' })
       await pending
     }
+    const siblingSubmit = timing.startsWith('during submit') ? expect(manager.submit()).rejects.toThrow('Payment already submitted') : null
+    if (timing === 'during submit edit') manager.form.email = 'new@example.test'
     const lateSuccess = timing.endsWith('before success')
     const response = Promise.withResolvers()
     if (lateSuccess) submit.mockReturnValueOnce(response.promise)
@@ -1695,8 +1698,13 @@ describe('form submission lifecycle', () => {
     else await posting
     if (timing === 'during edit') manager.form.email = 'new@example.test'
     if (timing !== 'before') {
-      request.resolve({ already_completed: true, submission_hash: 'closed' })
+      request.resolve({ already_completed: timing !== 'during submit stale save', submission_hash: 'closed' })
       await pending
+    }
+    if (siblingSubmit) {
+      await siblingSubmit
+      expect(submit).toHaveBeenCalledOnce()
+      expect(manager.payment.receipt).toBeNull()
     }
     if (lateSuccess) {
       expect(submit).toHaveBeenCalledOnce()
@@ -1709,7 +1717,7 @@ describe('form submission lifecycle', () => {
     payerWrapper.unmount()
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     partial.mockClear()
-    if (!['during edit', 'edit before success'].includes(timing)) {
+    if (!['during edit', 'during submit edit', 'edit before success'].includes(timing)) {
       expect(localStorage.getItem(key)).toBeNull()
       window.dispatchEvent(new Event('blur'))
       await vi.advanceTimersByTimeAsync(5000)

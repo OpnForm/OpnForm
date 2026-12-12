@@ -150,13 +150,18 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   function reconcileClosedPayment() {
     if (!closedPayment || !paidSubmissionUnresolved || state.isProcessing || state.isSubmitted) return false
     const { intent, syncedAnswers } = closedPayment
-    if (form.stripe_payment_intent_id !== intent || !wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
+    return releaseConsumedPayment(intent, syncedAnswers)
+  }
+
+  function releaseConsumedPayment(intent, syncedAnswers) {
+    if (!wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
     const block = config.value.properties.find(field => field.type === 'payment')
-    if (!block || !payment.retireIntent(block.id, intent)) return false
+    // A detached partial may already have cleared this exact intent.
+    if (!block || ((form.stripe_payment_intent_id || form[block.id]) && !payment.retireIntent(block.id, intent))) return false
     stopWaitingForPayment()
     recovery.read() // Drop this tab's consumed receipt.
     const draft = pendingSubmissionService.currentDraft
-    if (draft) draft.completedAnswers = { ...syncedAnswers, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
+    if (draft && syncedAnswers) draft.completedAnswers = { ...syncedAnswers, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
     releaseRecovery()
     pendingSubmissionService.saveDraft()
     return true
@@ -447,6 +452,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let submissionResult
     let eventSubmissionData
     let paymentAttempt
+    const initialIntent = form.stripe_payment_intent_id
+    let pendingPaymentAnswers
+    let posted = false
     let saved = false
     let finishDraft
     let rejectedAnswers
@@ -471,6 +479,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // The form can disappear before this partial save tells us if another
       // tab completed the paid draft. Keep retries private during that wait.
       const checkingPaidDraft = pendingSave && submissionHash && partialSubmissionService.hasSyncedPayment()
+      if (checkingPaidDraft) pendingPaymentAnswers = partialSubmissionService.syncedAnswers
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id) {
         paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved, {
           closedDraft: !!checkingPaidDraft,
@@ -491,6 +500,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         }
         submissionHash = response?.already_completed ? null : response?.submission_hash || submissionHash
         if (!isActive()) throw new Error('Form is no longer active')
+      }
+
+      if (paymentAttempt && wasPaymentSubmitted(formConfig.form_pending_submission_key, initialIntent)) {
+        throw new Error('Payment already submitted')
       }
 
       // 2. Process payment if applicable
@@ -545,6 +558,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
+      posted = true
       submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
         completionTime,
@@ -563,6 +577,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       if (paymentAttempt && rejectedAnswers) paymentAttempt.rejected = true
       if (!isActive()) throw error
 
+      // The paying tab can finish while this one waits for a partial save
+      // or a lock. Its receipt is resolved even if our own POST never ran.
+      if (!posted && paymentAttempt && releaseConsumedPayment(initialIntent, pendingPaymentAnswers)) {
+        state.isProcessing = false
+        throw error
+      }
       if (rejectedAnswers || !paidSubmissionUnresolved) {
         paidSubmissionUnresolved = false
         pendingSubmissionService.resumeAutosave()
