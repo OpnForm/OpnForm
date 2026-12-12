@@ -300,6 +300,30 @@ it('signs historical uploads when a numeric field replaces them', function (stri
     expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with(['files', 'signature'])->with(['Needle.png', 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'])->with([true, false]);
 
+it('downloads and removes historical signatures with a colon only when the exact file exists', function (string $file) {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Queue::fake();
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'previous', 'name' => 'Count', 'type' => 'number']],
+        'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => 'signature']],
+    ]);
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file);
+    $answer = ['previous' => $file];
+    $paths = app(\App\Service\Forms\SubmissionFilePathService::class);
+    expect($paths->fromData($form, $answer))->toBe([]);
+    $submission = $form->submissions()->create(['data' => $answer]);
+    \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file)->json('data.0.data.previous.0.file_url');
+    $this->get($url)->assertOk()->assertDownload($file);
+    expect($paths->fromData($form, $answer))->toBe([$path]);
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
+    $deletion = \App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->sole();
+    (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
+    \Illuminate\Support\Facades\Storage::assertMissing($path);
+})->with(['scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
+
 it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation) {
     $user = $this->actingAsUser();
     $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';

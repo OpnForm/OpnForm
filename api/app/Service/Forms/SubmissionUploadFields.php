@@ -38,20 +38,21 @@ final class SubmissionUploadFields
                 return false;
             }
             $item = FilenameUrlEncoder::decodeIfEncoded(rawurldecode($item));
-            if (!FileUploadPathService::isValidFileName($item) || str_contains($item, ':')) {
+            if (!FileUploadPathService::isValidFileName($item)) {
                 return false;
             }
             $uuid = StorageFileNameParser::parse($item)->uuid;
             // Legacy names can predate both the UUID suffix and the filename
             // sanitizer. Check unusual names against this form's storage.
-            if ($uuid && !str_contains($item, '@')) {
+            $standardName = FilenameUrlEncoder::isPlausibleFilename($item);
+            if ($uuid && $standardName) {
                 continue;
             }
             // Enabling upload mode keeps old URL answers, including bare domains.
             // Only a stored file can disambiguate a scalar name without a UUID.
             $verify = ($urlUpload && is_string($value))
                 || pathinfo($item, PATHINFO_EXTENSION) === ''
-                || !FilenameUrlEncoder::isPlausibleFilename($item);
+                || !$standardName;
             if ($verify && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item))) {
                 return false;
             }
