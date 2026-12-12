@@ -140,6 +140,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     // Keep an uncertain submission out of autosave and partial sync. Only a
     // deliberate retry may send it, and never with the retired draft hash.
     initialization.resetAndFill(config.value.auto_save ? record.data : { ...form.data(), ...record.data })
+    payment.setReceipt(record.data.stripe_payment_intent_id, record.receipt)
     replaceStructure()
     state.paymentRecovery = null
   }
@@ -366,6 +367,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let eventSubmissionData
     let finishPayment
     let saved = false
+    let alreadyCompleted = false
     let finishDraft
     let rejectedAnswers
     let completionTime
@@ -382,6 +384,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // 1. Stop Timer & Get Time
       timer.stop()
       completionTime = timer.getCompletionTime()
+
+      const canRecover = mode.value === FormMode.LIVE && !submitOptions.submissionId
+      // A previous page may already have charged the card. Without autosave
+      // this is the only copy if the form disappears while the partial save runs.
+      if (canRecover && !formConfig.auto_save && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
+        finishPayment = recovery.remember(form.data(), payment.receipt)
+      }
 
       if (pendingSave) {
         const response = await pendingSave
@@ -407,6 +416,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
             throw new Error(paymentResult.error || 'Payment failed')
           }
         }
+      } else if (payment.receipt) {
+        // A later answer can change an earlier page's total. Only verify it here.
+        const earlierBlock = formConfig.properties?.find(field => field?.type === 'payment')
+        const error = earlierBlock && payment.paymentAmountError(earlierBlock)
+        if (error) throw new Error(error)
       }
 
       eventSubmissionData = cloneDeep(form.data())
@@ -414,9 +428,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // Retire both answers and hash before dispatch. A remount can happen
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
-      const alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
-      if (mode.value === FormMode.LIVE && !submitOptions.submissionId && !alreadyCompleted) {
-        finishPayment = recovery.remember(eventSubmissionData)
+      alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
+      if (canRecover && !alreadyCompleted) {
+        finishPayment ??= recovery.remember(eventSubmissionData, payment.receipt)
       }
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
@@ -455,7 +469,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      finishPayment?.(saved, !!rejectedAnswers)
+      finishPayment?.(saved || alreadyCompleted, !!rejectedAnswers)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.

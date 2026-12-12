@@ -506,8 +506,8 @@ describe('form submission lifecycle', () => {
     await nextTick()
   }
 
-  async function preparePayment(options = {}) {
-    const block = { id: 'payment', type: 'payment', provider: 'stripe', required: true }
+  async function preparePayment(options = {}, paymentOptions = {}) {
+    const block = { id: 'payment', type: 'payment', provider: 'stripe', required: true, ...paymentOptions }
     createManager({ ...config(), ...options, properties: [
       block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' },
     ] })
@@ -568,6 +568,124 @@ describe('form submission lifecycle', () => {
     await manager.restart()
     expect(manager.form.payment).toBeFalsy()
     expect(manager.state.paymentRecovery).toBeNull()
+  })
+
+  it('recovers an earlier payment without autosave when unmounted while waiting for a partial save', async () => {
+    const { createIntent, confirmCardPayment } = await preparePayment()
+    const form = manager.config.value
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'private@example.test'
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial).toHaveBeenCalledOnce()
+
+    const finished = manager.submit()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('waiting')
+    expect(sessionStorage.getItem(sessionStorage.key(0)!)).not.toContain('private@example.test')
+    request.resolve({ submission_hash: 'detached' })
+    await expect(finished).rejects.toThrow('no longer active')
+    expect(submit).not.toHaveBeenCalled()
+    expect(manager.state.paymentRecovery).toBe('available')
+    manager.resumePayment()
+    expect(manager.form.email).toBeFalsy()
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body.payment).toBe('pi_current')
+    expect(submit.mock.calls[0][1].body).not.toHaveProperty('submission_hash')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  it('does not restore the old payment after an SDK reset during the partial save', async () => {
+    const { confirmCardPayment } = await preparePayment()
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    expect(await manager.nextPage()).toBe(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    const finished = manager.submit()
+    expect(sessionStorage.length).toBe(1)
+    await resetFromSdk()
+    request.resolve({ submission_hash: 'old' })
+    await expect(finished).rejects.toThrow('no longer active')
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.payment.receipt).toBeNull()
+    expect(sessionStorage.length).toBe(0)
+    expect(submit).not.toHaveBeenCalled()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    { currency: 'USD', amount: 1025, answer: '10.25' },
+    { currency: 'EUR', amount: 1008, answer: '10.075' },
+    { currency: 'JPY', amount: 1025, answer: '1,025' },
+  ])('checks the confirmed $currency amount on recovery and on final submit without autosave', async ({ currency, amount, answer }) => {
+    const { createIntent, confirmCardPayment } = await preparePayment({}, {
+      amount: '<span mention="true" mention-field-id="total">Total</span>', currency,
+    })
+    const form = manager.config.value
+    form.properties.push({ type: 'number', id: 'total' })
+    manager.form.total = answer
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount, currency: currency.toLowerCase() },
+    })
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    wrapper.unmount()
+
+    createManager(form)
+    await manager.initialize()
+    manager.resumePayment()
+    expect(manager.form.total).toBeFalsy()
+    const record = JSON.parse(sessionStorage.getItem(sessionStorage.key(0)!)!)
+    expect(record).not.toHaveProperty('total')
+    expect(record._stripeReceipt).toEqual({ amount, currency: currency.toLowerCase() })
+    expect(manager.pendingSubmission.get()).toEqual({})
+    manager.form.total = '20'
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(manager.form.errors.get('payment')).toMatch(/amount/i)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+    manager.form.total = answer
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = '30'
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).toHaveBeenCalledOnce()
+    manager.form.total = answer
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).toMatchObject({ payment: 'pi_current', total: answer })
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('_stripeReceipt')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  it('blocks a dynamic payment recovery with no confirmed amount instead of charging again', async () => {
+    const { createIntent, confirmCardPayment } = await preparePayment({}, {
+      amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD',
+    })
+    const form = manager.config.value
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    wrapper.unmount()
+    const key = sessionStorage.key(0)!
+    const record = JSON.parse(sessionStorage.getItem(key)!)
+    delete record._stripeReceipt
+    sessionStorage.setItem(key, JSON.stringify(record))
+
+    createManager(form)
+    await manager.initialize()
+    manager.resumePayment()
+    manager.form.total = 10
+    expect(await manager.nextPage()).toBe(false)
+    expect(manager.form.errors.get('payment')).toMatch(/amount/i)
+    expect(manager.form.payment).toBe('pi_current')
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
   it('preserves a newer shared draft while retrying a payment confirmed on an earlier page', async () => {

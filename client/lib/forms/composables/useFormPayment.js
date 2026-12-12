@@ -1,6 +1,7 @@
 import { toValue, ref } from 'vue'
 import { createStripeElements } from '~/composables/components/stripe/useStripeElements'
 import { formsApi } from '~/api'
+import { matchesPaymentAmount } from '../paymentAmount'
 // Assume Stripe is loaded globally or via another mechanism if needed client-side
 // For server-side/Nuxt API routes, import Stripe library properly.
 
@@ -9,6 +10,19 @@ import { formsApi } from '~/api'
  */
 export function useFormPayment(formConfig, form) {
   const stripeElements = ref(null)
+  // Keep the receipt across page unmounts, outside the answers sent to the API.
+  let receipt = null
+  function setReceipt(id, intent) {
+    receipt = { id, amount: intent?.amount, currency: intent?.currency }
+  }
+
+  function paymentAmountError(block) {
+    if (!receipt || receipt.id !== form.stripe_payment_intent_id) return
+    if (form[block.id] === receipt.id && matchesPaymentAmount(block, form.data(), receipt)) return
+    const error = 'The amount does not match your payment. Check your answers before submitting again.'
+    form.errors.set(block.id, error)
+    return error
+  }
   
   /**
    * Gets payment-related data for a specific payment block
@@ -32,6 +46,7 @@ export function useFormPayment(formConfig, form) {
         if (typeof stripeElements.value.setAccountId === 'function') {
           const changed = stripeElements.value.setAccountId(accountId)
           if (changed && paymentBlock.id && isPaymentIntentId(form[paymentBlock.id])) {
+            receipt = null
             form.update({ [paymentBlock.id]: null, stripe_payment_intent_id: null, payment_status: null })
           }
         }
@@ -175,6 +190,7 @@ export function useFormPayment(formConfig, form) {
         
         // Store successful payment intent ID
         if (status === 'succeeded' || status === 'processing') {
+          setReceipt(intentId, result.paymentIntent)
           // Update form data with payment information
           const updateData = {}
           updateData['stripe_payment_intent_id'] = intentId
@@ -263,6 +279,8 @@ export function useFormPayment(formConfig, form) {
     const paymentBlockId = paymentBlock.id
 
     // First check for existing payment in form data
+    const error = paymentAmountError(paymentBlock)
+    if (error) return { success: false, error }
     const existingPaymentId = form[paymentBlockId]
     if (existingPaymentId && isPaymentIntentId(existingPaymentId)) {
       return { success: true, intentId: existingPaymentId }
@@ -376,7 +394,11 @@ export function useFormPayment(formConfig, form) {
   // Expose the main payment processing function
   return {
     processPayment,
+    get receipt() { return receipt },
+    setReceipt,
+    paymentAmountError,
     resetPayment: () => {
+      receipt = null
       if (stripeElements.value?.state.intentId) stripeElements.value.resetStripeState()
     },
     getPaymentData,

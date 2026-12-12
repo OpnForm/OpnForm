@@ -19,10 +19,10 @@ export function usePaymentRecovery(config, draftKey) {
       const { key, id } = current
       const value = window.sessionStorage.getItem(key)
       if (!value) return
-      const data = JSON.parse(value)
+      const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
-      return { key, value, data, pending: posting.get(key) }
+      return { key, value, data, receipt, pending: posting.get(key) }
     } catch {
       // Storage may be disabled in an embedded form.
     }
@@ -46,7 +46,7 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  function remember(answers) {
+  function remember(answers, receipt) {
     const current = context()
     if (!current) return
     const { key, id } = current
@@ -60,6 +60,9 @@ export function usePaymentRecovery(config, draftKey) {
     }
     delete data.submission_hash
     try {
+      // Only Stripe's minor-unit amount and currency belong here, never the
+      // client secret or the answers used to calculate a dynamic amount.
+      if (receipt?.id === intent) data._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
       const value = JSON.stringify(data)
       window.sessionStorage.setItem(key, value)
       // A same-document remount can still observe the original request.
