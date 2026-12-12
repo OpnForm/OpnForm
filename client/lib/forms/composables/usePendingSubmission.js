@@ -142,6 +142,11 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     try {
       const key = formPendingSubmissionKey.value
       const storageValue = storageSnapshot(key).value
+      // With no autosaved answers, dropping a removed hash also releases its
+      // snapshot. A fresh sync can claim the slot only if it stays empty.
+      if (ownedOnly && !enabled.value && storageValue === null && sessionDraft?.key === key) {
+        sessionDraft.value = null
+      }
       if (ownedOnly && !ownsDraft(key, storageValue)) return defaultValue
       return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {

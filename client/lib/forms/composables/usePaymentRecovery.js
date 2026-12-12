@@ -75,7 +75,11 @@ export function usePaymentRecovery(config, draftKey) {
       let pending = request?.value === value ? request.pending : null
       // A replacement SDK instance may wait for the outcome, but private links
       // belong only to the original instance.
-      if (pending && request.localKey !== draftKey.value) pending = pending.then(({ saved }) => ({ saved }))
+      if (pending && request.localKey !== draftKey.value) {
+        // Restoring a 422 under the original token would leave a duplicate paid draft.
+        request.tokenRotated = true
+        pending = pending.then(({ saved }) => ({ saved }))
+      }
       // Autosave may have been turned off since the interrupted submission.
       const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
       return { key, value, data: answers, receipt, pending }
@@ -112,19 +116,7 @@ export function usePaymentRecovery(config, draftKey) {
     return { [id]: intent, stripe_payment_intent_id: intent, payment_status: status }
   }
 
-  function remember(answers, receipt) {
-    const current = context()
-    if (!current) return
-    const { key, id } = current
-    const intent = answers.stripe_payment_intent_id
-    if (typeof intent !== 'string' || !intent.startsWith('pi_') || answers[id] !== intent ||
-      !['processing', 'succeeded'].includes(answers.payment_status)) return
-
-    const localKey = draftKey.value
-    const payment = paymentFields(id, intent, answers.payment_status)
-    // Never persist the client secret, retired hash or submission response.
-    if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
-    const previous = read()
+  function storeSnapshot(key, answers, payment, previous) {
     let value
     if (config.value.auto_save) {
       try {
@@ -139,20 +131,48 @@ export function usePaymentRecovery(config, draftKey) {
       if (!store(key, value)) memoryOnly.set(key, value)
     }
     if (previous && previous.value !== value) discard(previous)
+    return value
+  }
+
+  function remember(answers, receipt) {
+    const current = context()
+    if (!current) return
+    const { key, id } = current
+    const intent = answers.stripe_payment_intent_id
+    if (typeof intent !== 'string' || !intent.startsWith('pi_') || answers[id] !== intent ||
+      !['processing', 'succeeded'].includes(answers.payment_status)) return
+
+    const localKey = draftKey.value
+    const payment = paymentFields(id, intent, answers.payment_status)
+    // Never persist the client secret, retired hash or submission response.
+    if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
+    const value = storeSnapshot(key, answers, payment, read())
     // A retry can write to sessionStorage while its original history copy remains.
-    const inHistory = readHistoryRecord(key) === value
+    let inHistory = readHistoryRecord(key) === value
 
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
-    const request = { value, pending, localKey }
+    const request = { value, pending, localKey, tokenRotated: false, refresh, finish }
     posting.set(key, request)
-    return (saved, rejected, result) => {
+    return request
+
+    function refresh(submitted) {
+      if (!config.value.auto_save || posting.get(key) !== request) return
+      const previous = read()
+      if (previous?.key !== key || previous.value !== request.value) return
+      request.value = storeSnapshot(key, submitted, payment, previous)
+      inHistory = readHistoryRecord(key) === request.value
+    }
+
+    function finish(saved, rejected, result) {
       if (saved && inHistory) completedHistoryIntents.add(intent)
       if (posting.get(key) === request) {
         posting.delete(key)
         // A definitive 422 may have restored the regular, editable draft.
-        if (saved || (rejected && hasSavedPayment(localKey, intent))) discard({ key, value })
+        if (saved || (rejected && hasSavedPayment(localKey, intent))) {
+          discard({ key, value: request.value })
+        }
       }
       settle({ saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url })
     }

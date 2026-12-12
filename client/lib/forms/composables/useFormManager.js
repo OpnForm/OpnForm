@@ -372,7 +372,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let submissionHash = null
     let submissionResult
     let eventSubmissionData
-    let finishPayment
+    let paymentAttempt
     let saved = false
     let alreadyCompleted = false
     let finishDraft
@@ -396,8 +396,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // A previous page may already have charged the card. Even an autosaved
       // draft is tied to a widget token that can rotate during this wait.
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
-        finishPayment = recovery.remember(form.data(), payment.receipt)
-        if (finishPayment && formConfig.auto_save) {
+        paymentAttempt = recovery.remember(form.data(), payment.receipt)
+        if (paymentAttempt && formConfig.auto_save) {
           // A paid attempt now belongs to this tab. Retire only our own local
           // copy before a remount can adopt the same payment as a new draft.
           pendingSubmissionService.pauseAutosave()
@@ -443,7 +443,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       pendingSubmissionService.pauseAutosave()
       alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
       if (canRecover && !alreadyCompleted) {
-        finishPayment ??= recovery.remember(eventSubmissionData, payment.receipt)
+        // Fields can change while the first partial save is outstanding.
+        if (paymentAttempt) paymentAttempt.refresh(eventSubmissionData)
+        else paymentAttempt = recovery.remember(eventSubmissionData, payment.receipt)
         if (eventSubmissionData.stripe_payment_intent_id) paidSubmissionUnresolved = true
       }
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
@@ -461,10 +463,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // A validation rejection is definitive. A network failure could still
       // have reached the server, so don't resurrect a detached or paid draft.
       const status = error?.response?.status ?? error?.statusCode ?? error?.status
-      if (status === 422) rejectedAnswers = eventSubmissionData
+      // After token rotation only the replacement widget can resume the payment.
+      if (status === 422 && !paymentAttempt?.tokenRotated) rejectedAnswers = eventSubmissionData
       if (!isActive()) throw error
 
-      if (rejectedAnswers || (!paidSubmissionUnresolved && !finishPayment)) {
+      if (rejectedAnswers || (!paidSubmissionUnresolved && !paymentAttempt)) {
         paidSubmissionUnresolved = false
         pendingSubmissionService.resumeAutosave()
         if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
@@ -488,7 +491,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      finishPayment?.(saved || alreadyCompleted, !!rejectedAnswers, submissionResult)
+      paymentAttempt?.finish(saved || alreadyCompleted, !!rejectedAnswers, submissionResult)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.

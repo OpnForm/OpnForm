@@ -343,7 +343,7 @@ describe('form submission lifecycle', () => {
     expect(partial.mock.calls[1][1]).toMatchObject({ text: 'next answer', submission_hash: null })
   })
 
-  it('drops a metadata-only hash removed by the submitting tab before the first sync', async () => {
+  it.each(['submit', 'sync', 'sibling'])('drops a metadata-only hash removed by the submitting tab before the first sync (%s)', async action => {
     createManager()
     await manager.initialize({ defaultData: { text: 'first tab' } })
     await manager.partialSubmission.syncImmediately()
@@ -355,11 +355,31 @@ describe('form submission lifecycle', () => {
     await first.submit()
     firstWrapper.unmount()
     expect(manager.pendingSubmission.get()).toEqual({})
-    await manager.submit()
     expect(submit.mock.calls[0][1].body.submission_hash).toBe('draft')
-    expect(submit.mock.calls[1][1].body.text).toBe('second tab')
-    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
-    expect(partial).toHaveBeenCalledOnce()
+    if (action === 'submit') {
+      await manager.submit()
+      expect(submit.mock.calls[1][1].body.text).toBe('second tab')
+      expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+      expect(partial).toHaveBeenCalledOnce()
+      return
+    }
+
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    const syncing = manager.partialSubmission.syncImmediately()
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'second tab', submission_hash: null })
+    if (action === 'sibling') {
+      localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify({ submission_hash: 'other' }))
+    }
+    request.resolve({ submission_hash: 'replacement' })
+    await syncing
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('replacement')
+    const expected = action === 'sibling' ? 'other' : 'replacement'
+    expect(manager.pendingSubmission.get()).toEqual({ submission_hash: expected })
+    wrapper.unmount()
+    createManager()
+    await manager.initialize()
+    expect(manager.partialSubmission.getSubmissionHash()).toBe(expected)
   })
 
   it('retries a rejected submission with the in-memory hash even without storage', async () => {
@@ -1041,6 +1061,83 @@ describe('form submission lifecycle', () => {
     expect(createIntent).toHaveBeenCalledOnce()
     expect(confirmCardPayment).toHaveBeenCalledOnce()
     expect(sessionStorage.length).toBe(0)
+  })
+
+  it.each(['session', 'history'])('recovers the answers posted after edits during the first partial save (%s)', async storage => {
+    const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    const intent = 'pi_refresh_' + storage
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded' } })
+    expect(await manager.nextPage()).toBe(true)
+    const saving = Promise.withResolvers()
+    partial.mockReturnValueOnce(saving.promise)
+    manager.form.email = 'before@example.test'
+    manager.partialSubmission.syncImmediately()
+    submit.mockRejectedValueOnce(new Error('offline'))
+    const finished = manager.submit()
+    expect(submit).not.toHaveBeenCalled()
+    if (storage === 'history') fillSessionStorage()
+    manager.form.email = 'posted@example.test'
+    saving.resolve({ submission_hash: 'retired' })
+    await expect(finished).rejects.toThrow('offline')
+    expect(submit.mock.calls[0][1].body).toMatchObject({ email: 'posted@example.test', submission_hash: 'retired' })
+    await reloadPaidForm(form)
+    expect(manager.form.email).toBe('posted@example.test')
+    expect(manager.form.payment).toBe(intent)
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+    expect(sessionStorage.length).toBe(0)
+    expect(JSON.stringify(history.state)).not.toContain(intent)
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it('resumes a late 422 after SDK token rotation without leaving the paid draft behind', async () => {
+    const original = location.href
+    const widget = token => `/forms/first?_sdkParentOrigin=https%3A%2F%2Fshop.example.test&_sdkToken=${token}`
+    try {
+      history.replaceState(history.state, '', widget('first'))
+      const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
+      const firstKey = manager.pendingSubmission.formPendingSubmissionKey.value
+      manager.form.email = 'paid@example.test'
+      manager.partialSubmission.setSubmissionHash('retired')
+      const request = Promise.withResolvers()
+      submit.mockReturnValueOnce(request.promise)
+      const finished = manager.submit()
+      expect(submit).toHaveBeenCalledOnce()
+      wrapper.unmount()
+      history.replaceState(history.state, '', widget('second'))
+      createManager(form)
+      const sibling = { email: 'other@example.test', submission_hash: 'other' }
+      localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(sibling))
+      await manager.initialize()
+      expect(manager.state.paymentRecovery).toBe('waiting')
+      const error = { response: { status: 422 } }
+      request.reject(error)
+      await expect(finished).rejects.toBe(error)
+      expect(manager.state.paymentRecovery).toBe('available')
+      manager.resumePayment()
+      expect(manager.form.email).toBe('paid@example.test')
+      expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+      expect(localStorage.getItem(firstKey)).toBeNull()
+      expect(await manager.nextPage()).toBe(true)
+      manager.form.email = 'fixed@example.test'
+      await manager.submit()
+      expect(submit.mock.calls[1][1].body).toMatchObject({ email: 'fixed@example.test', payment: 'pi_current' })
+      expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+      expect(manager.pendingSubmission.get()).toEqual(sibling)
+      expect(createIntent).toHaveBeenCalledOnce()
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+      expect(sessionStorage.length).toBe(0)
+      wrapper.unmount()
+      history.replaceState(history.state, '', widget('first'))
+      createManager(form)
+      await manager.initialize()
+      expect(manager.state.paymentRecovery).toBeNull()
+      expect(manager.form.payment).toBeFalsy()
+    } finally {
+      history.replaceState(history.state, '', original)
+    }
   })
 
   it.each(['first', 'second'])('retires the paid draft across remounts while awaiting the first partial hash (%s token)', async token => {
