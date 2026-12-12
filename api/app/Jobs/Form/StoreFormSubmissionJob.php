@@ -262,9 +262,9 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
-            // A saved answer from an earlier field type cannot be sent back
-            // through a file input. Keep it only when the editor omitted the key.
-            if ($submission->exists && $this->form->removed_properties) {
+            // The editor omits historical answers that no longer fit an upload.
+            // A signature input can also echo the name of a single attachment.
+            if ($submission->exists) {
                 $previous = $submission->data ?? [];
                 $removed = collect($this->form->removed_properties);
                 $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
@@ -272,13 +272,21 @@ class StoreFormSubmissionJob implements ShouldQueue
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
                     $type = $field['type'] ?? null;
-                    if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)
-                        || array_key_exists($id, $this->submissionData)) {
+                    if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)) {
                         continue;
                     }
-                    if (($removedAnswers->has($id) && !StorageFileNameParser::looksLikeStoredUpload($previous[$id]))
-                        || ($type === 'signature' && $removedFiles->has($id) && is_array($previous[$id]))) {
-                        $formData[$id] = $previous[$id];
+                    $original = $previous[$id];
+                    if (array_key_exists($id, $this->submissionData)) {
+                        $incoming = $this->submissionData[$id];
+                        if ($type === 'signature' && is_string($incoming) && $incoming !== ''
+                            && ($original === $incoming || $original === [$incoming])) {
+                            $formData[$id] = $original;
+                        }
+                        continue;
+                    }
+                    if (($removedAnswers->has($id) && !StorageFileNameParser::looksLikeStoredUpload($original))
+                        || ($type === 'signature' && $removedFiles->has($id) && is_array($original))) {
+                        $formData[$id] = $original;
                     }
                 }
             }

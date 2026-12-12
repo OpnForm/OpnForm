@@ -125,22 +125,24 @@ it('keeps a saved signature and historical text when editing a note in the submi
         'properties' => [
             ['id' => '0', 'type' => 'signature', 'name' => 'Signature'],
             ['id' => 'old', 'type' => 'signature', 'name' => 'New signature'],
+            ['id' => 'single', 'type' => 'signature', 'name' => 'Reused single upload'],
             ['id' => 'previous', 'type' => 'signature', 'name' => 'Reused upload'],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
         'removed_properties' => [
             ['id' => 'old', 'type' => 'text', 'name' => 'Original'],
+            ['id' => 'single', 'type' => 'files', 'name' => 'Attachment'],
             ['id' => 'previous', 'type' => 'files', 'name' => 'Uploads'],
         ],
     ]);
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $name), 'signature');
     $submission = $form->submissions()->create([
-        'data' => [0 => $name, 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'First'],
+        'data' => [0 => $name, 'single' => ['document.pdf'], 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'First'],
         'status' => FormSubmission::STATUS_COMPLETED,
     ]);
 
     $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
-    $this->putJson($url, [0 => $name, 'note' => 'Updated'])->assertOk()
+    $this->putJson($url, [0 => $name, 'single' => 'document.pdf', 'note' => 'Updated'])->assertOk()
         ->assertJsonPath('data.data.0.0.file_name', $name);
-    expect($submission->fresh()->data)->toMatchArray([0 => $name, 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'Updated']);
+    expect($submission->fresh()->data)->toMatchArray([0 => $name, 'single' => ['document.pdf'], 'previous' => ['a.pdf', 'b.pdf'], 'old' => 'Previous answer', 'note' => 'Updated']);
 })->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf']);
