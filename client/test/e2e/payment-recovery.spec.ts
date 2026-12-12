@@ -326,7 +326,7 @@ for (const outcome of ['422', 'success', 'removed', 'storage denied']) {
     }
     if (outcome === 'success') {
       await second.waitForFunction(() => window.manager.state.isSubmitted)
-      expect(await second.evaluate(() => window.confirmation)).toEqual([undefined, undefined])
+      expect(await second.evaluate(() => window.confirmation)).toEqual([undefined, undefined, {}])
     } else {
       await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
       await second.evaluate(() => {
@@ -461,7 +461,7 @@ test('classic embeds wait for an in-flight payment without SDK URL parameters or
   expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
   await finish(first, 'success')
   await second.waitForFunction(() => window.manager.state.isSubmitted)
-  expect(await second.evaluate(() => window.confirmation)).toEqual([undefined, undefined])
+  expect(await second.evaluate(() => window.confirmation)).toEqual([undefined, undefined, {}])
   expect(await second.evaluate(() => window.posted)).toBeUndefined()
   await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
 })

@@ -574,8 +574,8 @@ const triggerSubmit = () => {
     })
 }
 
-function setSubmissionMetadata(id = null, pdfUrl = null) {
-  submittedData.value = null
+function setSubmissionMetadata(id = null, pdfUrl = null, answers = null) {
+  submittedData.value = answers
   submissionId.value = id
   pdfDownloadUrl.value = pdfUrl
   showFirstSubmissionModal.value = false

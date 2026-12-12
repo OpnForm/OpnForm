@@ -1297,7 +1297,7 @@ describe('form submission lifecycle', () => {
         await finished
         await nextTick()
         expect(manager.state.isSubmitted).toBe(true)
-        expect(onRecoveredSubmission).toHaveBeenCalledWith(undefined, undefined)
+        expect(onRecoveredSubmission).toHaveBeenCalledWith(undefined, undefined, {})
         expect(submit).toHaveBeenCalledOnce()
       } else {
         expect(manager.state.paymentRecovery).toBe('available')

@@ -21,9 +21,6 @@ vi.mock('vue-i18n', async () => {
     }),
   }
 })
-vi.mock('~/components/forms/components/FormSubmissionFormatter.js', () => ({ clearFormatterCache: vi.fn() }))
-vi.mock('~/lib/forms/mention-parser-loader.js', () => ({ clearLoadedMentionCache: vi.fn() }))
-
 const renderer = {
   props: ['formManager'],
   emits: ['submit', 'invalid'],
@@ -104,24 +101,31 @@ describe('respondent form sessions', () => {
     expect(apiService.mutate).toHaveBeenCalledOnce()
   })
 
-  it('restores the signed PDF and edit action only for the remount awaiting the paid request', async () => {
+  it.each([true, false])('restores authorized confirmation details on a paid remount (autosave %s)', async autoSave => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {})
-    const options = { properties: [{ type: 'payment', id: 'charge', required: true }] }
+    const options = {
+      auto_save: autoSave,
+      submitted_text: 'Merci <span mention="true" mention-field-id="first" mention-fallback="à vous">Prénom</span>',
+      properties: [{ type: 'text', id: 'first', name: 'Prénom' }, { type: 'payment', id: 'charge', required: true }],
+    }
     const original = await mountForm('classic', '/__form_session', options)
     const manager = original.getComponent(renderer).props('formManager')
-    manager.form.update({ charge: 'pi_test', stripe_payment_intent_id: 'pi_test', payment_status: 'processing' })
+    manager.form.update({ first: 'Alice', charge: 'pi_test', stripe_payment_intent_id: 'pi_test', payment_status: 'processing' })
     const request = Promise.withResolvers()
     vi.mocked(apiService.mutate).mockReturnValueOnce(request.promise)
     await original.get('[data-test="submit"]').trigger('click')
     await flushPromises()
     expect(apiService.mutate).toHaveBeenCalledOnce()
+    manager.form.first = 'Changed after submit'
     original.unmount()
 
     const waiting = await mountForm('classic', '/__form_session', options)
     expect(waiting.find('[data-test="submit"]').exists()).toBe(false)
     request.resolve({ submission_id: 'paid-id', pdf_download_url: '/signed-pdf' })
     await flushPromises()
+    await vi.waitFor(() => expect(waiting.text()).toContain(autoSave ? 'Merci Alice' : 'Merci à vous'))
+    expect(waiting.text()).not.toContain('Changed after submit')
     expect(waiting.text()).toContain('Edit')
     await waiting.findAll('button').find(button => button.text() === 'Download PDF')!.trigger('click')
     expect(open).toHaveBeenCalledExactlyOnceWith('/signed-pdf', '_blank', 'noopener,noreferrer')

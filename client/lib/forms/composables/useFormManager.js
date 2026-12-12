@@ -309,14 +309,15 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingSubmissionService.pauseAutosave()
         form.resetAndFill({})
         state.paymentRecovery = record.pending ? 'waiting' : 'available'
-        record.pending?.then(({ saved, submissionId, pdfDownloadUrl, unavailable }) => {
+        record.pending?.then(({ saved, submissionId, pdfDownloadUrl, unavailable, answers }) => {
           if (!isActive()) return
           if (unavailable || (!saved && !recovery.read({ allowSnapshot: true }))) return releaseRecovery()
           unresolvedIntent = saved ? null : record.intent
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
           // Only restore the confirmation UI. The original submit owns notifications.
-          if (saved) onRecoveredSubmission?.(submissionId, pdfDownloadUrl)
+          // An empty object resolves mention fallbacks without exposing another widget's answers.
+          if (saved) onRecoveredSubmission?.(submissionId, pdfDownloadUrl, formConfig.auto_save && answers ? answers : {})
         })
         options = { ...options, skipPendingSubmission: true }
       }
@@ -625,7 +626,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      paymentAttempt?.finish(saved, submissionResult, submissionHash)
+      paymentAttempt?.finish(saved, submissionResult, submissionHash, eventSubmissionData)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.

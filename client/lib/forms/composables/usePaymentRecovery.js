@@ -535,7 +535,7 @@ export function usePaymentRecovery(config, draftKey) {
       inHistory = readHistoryRecord(key) === request.value
     }
 
-    function finish(saved, result, submittedHash) {
+    function finish(saved, result, submittedHash, submittedAnswers) {
       if (saved) {
         retirePaidSubmission(localKey, current.form, id, intent, submittedHash)
         if (current.autoSave) recordSubmittedPayment(current.formKey, intent, submittedHash)
@@ -548,7 +548,12 @@ export function usePaymentRecovery(config, draftKey) {
           discard({ key, value: request.value }, saved && intent, locked)
         }
       }
-      settle({ saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url })
+      // Like the edit and PDF links, these answers stay with the exact request
+      // in this document. Other widgets only receive the success flag.
+      settle({
+        saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url,
+        answers: saved && current.autoSave ? submittedAnswers : undefined,
+      })
     }
   }
 
