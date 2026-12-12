@@ -1,3 +1,4 @@
+import { draftReceipt, parseDraft, serializeDraft } from '../paymentDraft'
 import { retireDraftFields, wasPaymentSubmitted } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
 import isEqual from 'lodash/isEqual'
@@ -101,11 +102,11 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       const storage = storageSnapshot(key)
       if (!ownsDraft(key, storage.value, expected)) return
       if (wasPaymentSubmitted(config.value?.form_pending_submission_key, value?.stripe_payment_intent_id)) return
-      const serialized = value === null ? null : JSON.stringify(value)
+      const serialized = value === null ? null : serializeDraft(value)
       // Reordering receipt and hash keys during restoration is not an edit.
       // Keep the original bytes so a sibling can still clear this draft.
-      if (value?._stripeReceipt && storage.value && serialized !== storage.value &&
-        isEqual(JSON.parse(storage.value), JSON.parse(serialized))) return { key, value: storage.value }
+      if (value?.[draftReceipt] && storage.value && serialized !== storage.value &&
+        isEqual(parseDraft(storage.value), parseDraft(serialized))) return { key, value: storage.value }
       storage.value = serialized
       // VueUse updates the ref even if the browser rejects a quota-limited write.
       if (window.localStorage.getItem(key) !== serialized) return
@@ -128,7 +129,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
 
   function withReceipt(answers, receipt) {
     if (!receipt || answers?.stripe_payment_intent_id !== receipt.id) return answers
-    return { ...answers, _stripeReceipt: receipt }
+    return { ...answers, [draftReceipt]: receipt }
   }
 
   const snapshotDraft = answers => withReceipt(answers, payment?.receipt)
@@ -152,7 +153,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     const promise = send().then(response => {
       // Once claimed by startSync, the live watcher owns the response.
       if (saved.pendingSave && (metadataOnly || saved.value) && response?.submission_hash && !response.already_completed) {
-        const data = metadataOnly ? {} : JSON.parse(saved.value)
+        const data = metadataOnly ? {} : parseDraft(saved.value)
         const updated = writeDraft(key, { ...data, submission_hash: response.submission_hash }, saved)
         if (updated) saved.value = updated.value
       }
@@ -182,7 +183,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       }
       if (ownedOnly && !ownsDraft(key, storageValue)) return defaultValue
       if (!storageValue) return defaultValue
-      const answers = JSON.parse(storageValue)
+      const answers = parseDraft(storageValue)
       const intent = answers?.stripe_payment_intent_id
       if (wasPaymentSubmitted(config.value?.form_pending_submission_key, intent)) {
         const block = config.value?.properties?.find(field => field.type === 'payment')
@@ -220,12 +221,12 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     try {
       const current = window.localStorage.getItem(sessionDraft.key)
       if (!current || current === sessionDraft.value) return
-      const previous = JSON.parse(sessionDraft.value)
-      const remaining = JSON.parse(current)
+      const previous = parseDraft(sessionDraft.value)
+      const remaining = parseDraft(current)
       const hash = !remaining?.submission_hash && previous?.submission_hash
       const intent = !remaining?.stripe_payment_intent_id && previous?.stripe_payment_intent_id
       const block = intent && config.value?.properties?.find(field => field.type === 'payment' && previous[field.id] === intent)
-      if (!retireDraftFields(previous, block?.id, block && intent, hash) || JSON.stringify(previous) !== current) return
+      if (!retireDraftFields(previous, block?.id, block && intent, hash) || serializeDraft(previous) !== current) return
       sessionDraft.value = current
       if (hash) sessionDraft.retiredHash = hash
       if (block) return payment?.retireIntent(block.id, intent)
@@ -244,7 +245,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     // Release only its exact hash. A different draft still needs a server check.
     if (sessionDraft?.value && sessionDraft.key === formPendingSubmissionKey.value) {
       try {
-        const stored = JSON.parse(sessionDraft.value)
+        const stored = parseDraft(sessionDraft.value)
         const draftHash = stored?.submission_hash
         if (draftHash && wasPaymentSubmitted(formKey, intent, draftHash) && window.localStorage.getItem(sessionDraft.key) === null) {
           // A blur may be the first event after the other tab's success.
@@ -268,7 +269,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   function paidDraftFingerprint(key, value, intent) {
     if (!value || !intent) return
     try {
-      const draft = JSON.parse(value)
+      const draft = parseDraft(value)
       const block = config.value.properties.find(field => field.type === 'payment')
       if (block && draft[block.id] === intent && draft.stripe_payment_intent_id === intent) return hash(key + '\n' + value)
     } catch {
@@ -311,7 +312,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     if (sessionDraft?.value != null && sessionDraft.key === formPendingSubmissionKey.value &&
       storageSnapshot(sessionDraft.key).value === null) {
       try {
-        if (!config.value?.enable_partial_submissions || !JSON.parse(sessionDraft.value)?.submission_hash) sessionDraft.value = null
+        if (!config.value?.enable_partial_submissions || !parseDraft(sessionDraft.value)?.submission_hash) sessionDraft.value = null
       } catch {
         // Leave an unrecognized snapshot alone.
       }
@@ -373,7 +374,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       // A sibling tab may already have removed the same hash. In that case
       // the empty slot is available for this tab's next edit.
       if (storage.value !== null) {
-        const answers = JSON.parse(storage.value)
+        const answers = parseDraft(storage.value)
         if (answers?.submission_hash !== hash) return
         // Another tab may have edited the same restored draft in the meantime.
         if (!ownsDraft(key, storage.value, draft)) return
@@ -384,7 +385,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
           return
         }
       }
-      if (JSON.parse(draft.value)?.submission_hash === hash) {
+      if (parseDraft(draft.value)?.submission_hash === hash) {
         if (sessionDraft === draft) cancelSave()
         draft.value = null
       }

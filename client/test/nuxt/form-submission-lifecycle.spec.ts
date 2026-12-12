@@ -4,6 +4,7 @@ import { defineComponent, h, nextTick } from 'vue'
 import { apiService, formsApi } from '~/api'
 import { useFormManager } from '~/lib/forms/composables/useFormManager'
 import { OpnFormLocalSDK } from '~/lib/sdk/useSdkBridge'
+import { draftReceipt, parseDraft, serializeDraft } from '~/lib/forms/paymentDraft'
 import { FormMode } from '~/lib/forms/FormModeStrategy'
 
 vi.mock('~/api', () => ({
@@ -771,9 +772,9 @@ describe('form submission lifecycle', () => {
     const intent = action === 'sibling payment' ? 'pi_other' : 'pi_current'
     const replacement = {
       ...saved, email: 'other@example.test', payment: intent, stripe_payment_intent_id: intent,
-      _stripeReceipt: { ...saved._stripeReceipt, id: intent },
+      [draftReceipt]: { ...saved[draftReceipt], id: intent },
     }
-    if (sibling) localStorage.setItem(key, JSON.stringify(replacement))
+    if (sibling) localStorage.setItem(key, serializeDraft(replacement))
     await manager.restart()
     expect(manager.form.payment).toBeFalsy()
     expect(JSON.stringify([sessionStorage, history.state])).not.toContain('pi_current')
@@ -804,8 +805,8 @@ describe('form submission lifecycle', () => {
     expect(partial.mock.calls.at(-1)[1].submission_hash).toBeNull()
 
     const original = manager.pendingSubmission.get()
-    const sibling = JSON.stringify({ ...original, submission_hash: 'sibling' })
-    const writes = refuseDraftWrites(key, false, JSON.stringify(original).length + 100)
+    const sibling = serializeDraft({ ...original, submission_hash: 'sibling' })
+    const writes = refuseDraftWrites(key, false, serializeDraft(original).length + 100)
     manager.form.email = 'a'.repeat(200) + '@example.test'
     await nextTick()
     manager.pendingSubmission.saveDraft()
@@ -828,6 +829,52 @@ describe('form submission lifecycle', () => {
     createManager(form)
     await manager.initialize()
     expect(manager.form.payment || null).toBe(action === 'owned' ? null : 'pi_current')
+  })
+
+  it('restores a text answer named _stripeReceipt from an existing draft', async () => {
+    createManager({ ...config(), auto_save: true, properties: [{ type: 'text', id: '_stripeReceipt' }] })
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    localStorage.setItem(key, JSON.stringify({ _stripeReceipt: 'answer' }))
+    await manager.initialize()
+    expect(manager.form._stripeReceipt).toBe('answer')
+    expect(manager.payment.receipt).toBeNull()
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body._stripeReceipt).toBe('answer')
+  })
+
+  it.each(['text', 'payment'])('keeps the %s field named _stripeReceipt across paid autosave and iframe recovery', async type => {
+    const url = location.href
+    const state = history.state
+    try {
+      history.replaceState(state, '', '/forms/first?_sdkToken=x&_sdkParentOrigin=https%3A%2F%2Fshop.example.test')
+      const intent = 'pi_collision_' + type
+      const paymentId = type === 'payment' ? '_stripeReceipt' : 'payment'
+      const fields = type === 'text' ? [{ type, id: '_stripeReceipt' }] : []
+      const { confirmCardPayment } = await preparePayment({ auto_save: true }, { id: paymentId, amount: 10, currency: 'USD' }, fields)
+      const form = manager.config.value
+      const answer = type === 'text' ? 'answer' : intent
+      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded', amount: 1000, currency: 'usd' } })
+      expect(await manager.nextPage()).toBe(true)
+      if (type === 'text') manager.form._stripeReceipt = answer
+      manager.pendingSubmission.saveDraft()
+      wrapper.unmount()
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form._stripeReceipt).toBe(answer)
+      expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd' })
+      expect(await manager.nextPage()).toBe(true)
+      submit.mockRejectedValueOnce({ status: 422 })
+      await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
+      await reloadPaidForm(form)
+      await manager.submit()
+      expect(submit).toHaveBeenCalledTimes(2)
+      for (const [, request] of submit.mock.calls) {
+        expect(request.body).toMatchObject({ _stripeReceipt: answer, [paymentId]: intent })
+      }
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+    } finally {
+      history.replaceState(state, '', url)
+    }
   })
 
   async function reloadPaidForm(form) {
@@ -1077,10 +1124,10 @@ describe('form submission lifecycle', () => {
     await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     wrapper.unmount()
-    const draft = JSON.parse(localStorage.getItem(key)!)
-    if (kind === 'missing') delete draft._stripeReceipt
-    else draft._stripeReceipt.id = 'pi_other'
-    localStorage.setItem(key, JSON.stringify(draft))
+    const draft = parseDraft(localStorage.getItem(key)!)
+    if (kind === 'missing') delete draft[draftReceipt]
+    else draft[draftReceipt].id = 'pi_other'
+    localStorage.setItem(key, serializeDraft(draft))
 
     createManager(form)
     await manager.initialize()
@@ -1608,9 +1655,9 @@ describe('form submission lifecycle', () => {
     await manager.initialize()
     manager.resumePayment()
     expect(manager.form.total).toBeFalsy()
-    const record = JSON.parse(sessionStorage.getItem(sessionStorage.key(0)!)!)
+    const record = parseDraft(sessionStorage.getItem(sessionStorage.key(0)!)!)
     expect(record).not.toHaveProperty('total')
-    expect(record._stripeReceipt).toEqual({ amount, currency: currency.toLowerCase() })
+    expect(record[draftReceipt]).toEqual({ amount, currency: currency.toLowerCase() })
     expect(manager.pendingSubmission.get()).toEqual({})
     manager.form.total = '20'
     await expect(manager.submit()).rejects.toThrow(/amount/i)
@@ -1640,9 +1687,9 @@ describe('form submission lifecycle', () => {
     await expect(manager.submit()).rejects.toThrow('offline')
     wrapper.unmount()
     const key = sessionStorage.key(0)!
-    const record = JSON.parse(sessionStorage.getItem(key)!)
-    delete record._stripeReceipt
-    sessionStorage.setItem(key, JSON.stringify(record))
+    const record = parseDraft(sessionStorage.getItem(key)!)
+    delete record[draftReceipt]
+    sessionStorage.setItem(key, serializeDraft(record))
 
     createManager(form)
     await manager.initialize()
@@ -1675,7 +1722,7 @@ describe('form submission lifecycle', () => {
     wrapper.unmount()
     const edited = first.pendingSubmission.get()
     expect(edited.email).toBe('sibling@example.test')
-    expect(edited._stripeReceipt.id).toBe(scenario === 'distinct' ? 'pi_other' : 'pi_current')
+    expect(edited[draftReceipt].id).toBe(scenario === 'distinct' ? 'pi_other' : 'pi_current')
     if (scenario === 'rejected') {
       const error = { response: { status: 422 } }
       submit.mockRejectedValueOnce(error)
@@ -1689,6 +1736,7 @@ describe('form submission lifecycle', () => {
       expect(remaining).toEqual(edited)
     } else {
       expect(remaining.email).toBe('sibling@example.test')
+      expect(remaining[draftReceipt]).toBeUndefined()
       for (const key of ['payment', '_stripeReceipt', 'payment_status', 'stripe_payment_intent_id']) {
         expect(remaining).not.toHaveProperty(key)
       }
@@ -1888,14 +1936,14 @@ describe('form submission lifecycle', () => {
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     const edit = { email: 'sibling@example.test', ...(kind === 'unpaid' ? {} : {
       payment: 'pi_other', stripe_payment_intent_id: 'pi_other', payment_status: 'succeeded',
-      _stripeReceipt: { id: 'pi_other', amount: 500, currency: 'usd' },
+      [draftReceipt]: { id: 'pi_other', amount: 500, currency: 'usd' },
     }) }
-    localStorage.setItem(key, JSON.stringify({ ...edit, submission_hash: 'shared' }))
+    localStorage.setItem(key, serializeDraft({ ...edit, submission_hash: 'shared' }))
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()
     expect(submit.mock.calls[0][1].body.submission_hash).toBe('shared')
     wrapper.unmount()
-    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(edit)
+    expect(parseDraft(localStorage.getItem(key)!)).toEqual(edit)
 
     createManager(form)
     await manager.initialize()
@@ -2666,10 +2714,9 @@ describe('form submission lifecycle', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
     expect(partial.mock.calls[1][1]).not.toHaveProperty('_stripeReceipt')
-    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
-      submission_hash: 'draft', payment: 'pi_second', stripe_payment_intent_id: 'pi_second',
-      _stripeReceipt: { id: 'pi_second', amount: 1000, currency: 'usd' },
-    })
+    const [answers, receipt] = JSON.parse(localStorage.getItem(key)!)
+    expect(answers).toMatchObject({ submission_hash: 'draft', payment: 'pi_second', stripe_payment_intent_id: 'pi_second' })
+    expect(receipt).toEqual({ id: 'pi_second', amount: 1000, currency: 'usd' })
     await manager.updateConfig(form)
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()

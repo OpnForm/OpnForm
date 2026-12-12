@@ -1,3 +1,4 @@
+import { draftReceipt, parseDraft, serializeDraft } from '../paymentDraft'
 import { getCurrentScope, onScopeDispose } from 'vue'
 import { hash } from '~/lib/utils.js'
 
@@ -11,7 +12,7 @@ export function retireDraftFields(draft, id, intent, submittedHash) {
     delete draft[id]
     delete draft.stripe_payment_intent_id
     delete draft.payment_status
-    delete draft._stripeReceipt
+    delete draft[draftReceipt]
   }
   return sameHash || samePayment
 }
@@ -104,7 +105,7 @@ function storeWithFallback(key, value, payment, options) {
   const stored = value && store(key, value, options)
   // null means another document already owns the key. Never replace it.
   if (stored !== undefined) return stored
-  const receipt = JSON.stringify(payment)
+  const receipt = serializeDraft(payment)
   if (receipt !== value) return store(key, receipt, options)
 }
 
@@ -112,7 +113,7 @@ function readHistoryRecord(key) {
   try {
     const value = window.history.state?.[key]
     if (!value || !completedHistoryIntents.size) return value
-    if (!completedHistoryIntents.has(JSON.parse(value).stripe_payment_intent_id)) return value
+    if (!completedHistoryIntents.has(parseDraft(value).stripe_payment_intent_id)) return value
     writeHistoryRecord(key, null)
   } catch {
     // History access can be blocked. Never return a completed receipt.
@@ -255,7 +256,7 @@ export function usePaymentRecovery(config, draftKey) {
       const local = memoryOnly.get(key) ?? readHistoryRecord(key)
       const value = local ?? readSession(key, allowSnapshot)
       if (!value) return
-      const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
+      const { [draftReceipt]: receipt, ...data } = parseDraft(value)
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
       if (key !== receiptKey(current, intent)) return
@@ -322,7 +323,7 @@ export function usePaymentRecovery(config, draftKey) {
 
   function hasSavedPayment(key, intent) {
     try {
-      return JSON.parse(window.localStorage.getItem(key))?.stripe_payment_intent_id === intent
+      return parseDraft(window.localStorage.getItem(key))?.stripe_payment_intent_id === intent
     } catch {
       return false
     }
@@ -334,12 +335,12 @@ export function usePaymentRecovery(config, draftKey) {
     try {
       const storage = window.localStorage
       const value = storage.getItem(key)
-      const draft = JSON.parse(value)
+      const draft = parseDraft(value)
       // A sibling may have edited the shared draft before we paid. Its hash
       // is consumed even if the sibling has no payment or paid separately.
       if (!retireDraftFields(draft, id, intent, submittedHash)) return
       if (storage.getItem(key) !== value) return
-      if (Object.keys(draft).length) storage.setItem(key, JSON.stringify(draft))
+      if (Object.keys(draft).length) storage.setItem(key, serializeDraft(draft))
       else storage.removeItem(key)
     } catch {
       // Storage can be unavailable or malformed after the POST succeeds.
@@ -354,13 +355,13 @@ export function usePaymentRecovery(config, draftKey) {
     let value
     if (autoSave) {
       try {
-        value = JSON.stringify({ ...answers, submission_hash: undefined, ...payment })
+        value = serializeDraft({ ...answers, submission_hash: undefined, ...payment })
       } catch {
         // A non-serializable answer can still fall back to the receipt alone.
       }
     }
-    if (embedded && !payment._stripeReceipt?.draftOnly) {
-      value ??= JSON.stringify(payment)
+    if (embedded && !payment[draftReceipt]?.draftOnly) {
+      value ??= serializeDraft(payment)
       if (previous && !previous.local) {
         // Never fork a shared receipt into a private, independently retryable
         // copy if updating the answers exceeds the storage quota.
@@ -392,7 +393,7 @@ export function usePaymentRecovery(config, draftKey) {
       if (stored) value = stored
       else {
         // Keep the full autosaved answers in memory, including hidden totals.
-        value ??= JSON.stringify(payment)
+        value ??= serializeDraft(payment)
         memoryOnly.set(key, value)
       }
     }
@@ -411,7 +412,7 @@ export function usePaymentRecovery(config, draftKey) {
     const previous = readRecord(current, key)
     const payment = paymentFields(id, intent, answers.payment_status)
     // Never persist the client secret, retired hash or submission response.
-    if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
+    if (receipt?.id === intent) payment[draftReceipt] = { amount: receipt.amount, currency: receipt.currency }
     return { key, previous, payment, intent }
   }
 
@@ -422,7 +423,7 @@ export function usePaymentRecovery(config, draftKey) {
   function backupDraft(answers, receipt, fingerprint) {
     const current = context()
     const snapshot = paymentSnapshot(current, answers, receipt)
-    if (!snapshot?.payment._stripeReceipt || wasPaymentSubmitted(current.formKey, snapshot.intent)) return
+    if (!snapshot?.payment[draftReceipt] || wasPaymentSubmitted(current.formKey, snapshot.intent)) return
     const { key, previous, payment, intent } = snapshot
     // A definitive 422 reopens the editable draft before finish() runs.
     const request = posting.get(key)
@@ -430,8 +431,8 @@ export function usePaymentRecovery(config, draftKey) {
 
     sessionKey = key
     if (current.embedded) frameReceipt(current.key, key)
-    payment._stripeReceipt.draftOnly = true
-    if (fingerprint != null) payment._stripeReceipt.localDraft = fingerprint
+    payment[draftReceipt].draftOnly = true
+    if (fingerprint != null) payment[draftReceipt].localDraft = fingerprint
     const value = storeSnapshot(key, answers, payment, previous, current)
     // A detached partial can reclaim its draft after the manager switched
     // forms. Retire only these bytes, never a subsequent POST or retry.
@@ -468,7 +469,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!detached) sessionKey = key
     if (current.embedded) frameReceipt(current.key, key)
     // Even a later 422 cannot tell us whether another tab used this payment.
-    if (previous?.receipt?.closedDraft || closedDraft) payment._stripeReceipt = { ...payment._stripeReceipt, closedDraft: true }
+    if (previous?.receipt?.closedDraft || closedDraft) payment[draftReceipt] = { ...payment[draftReceipt], closedDraft: true }
     // A sibling may have lock access even when we don't. Keep a new receipt
     // private until the lock is held, including during a pending partial save.
     const value = current.embedded && retry
@@ -481,7 +482,7 @@ export function usePaymentRecovery(config, draftKey) {
     let settle
     const pending = new Promise(resolve => { settle = resolve })
     const request = {
-      value, pending, localKey, embedded: current.embedded, closedDraft: !!payment._stripeReceipt?.closedDraft, refresh, finish,
+      value, pending, localKey, embedded: current.embedded, closedDraft: !!payment[draftReceipt]?.closedDraft, refresh, finish,
     }
     posting.set(key, request)
     let locked = false
@@ -524,8 +525,8 @@ export function usePaymentRecovery(config, draftKey) {
 
     function refresh(submitted) {
       if (completedInSibling(intent) || wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
-      const reopened = !request.closedDraft && payment._stripeReceipt?.closedDraft
-      if (reopened) delete payment._stripeReceipt.closedDraft
+      const reopened = !request.closedDraft && payment[draftReceipt]?.closedDraft
+      if (reopened) delete payment[draftReceipt].closedDraft
       const update = reopened || (config.value.auto_save && (submitted !== answers || retry))
       if (!current.embedded && !update) return
       const record = read()

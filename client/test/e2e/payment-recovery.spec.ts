@@ -832,3 +832,37 @@ for (const embedded of [false, true]) {
     expect(await frame.evaluate(() => JSON.stringify([localStorage, sessionStorage, history.state]))).not.toContain('pi_old')
   })
 }
+
+test('an iframe can submit and recover a payment field named _stripeReceipt', async ({ page }) => {
+  const frame = await widget(page, 'named')
+  const configure = () => frame.evaluate(async () => {
+    const { manager } = window
+    const config = manager.config.value
+    await manager.updateConfig({
+      ...config, properties: config.properties.map(field => field.type === 'payment' ? { ...field, id: '_stripeReceipt' } : field),
+    })
+  })
+  await configure()
+  await frame.evaluate(() => {
+    window.manager.form.update({
+      _stripeReceipt: 'pi_named', stripe_payment_intent_id: 'pi_named', payment_status: 'succeeded',
+    })
+    window.manager.payment.setReceipt('pi_named', { amount: 1000, currency: 'usd' })
+  })
+  for (const outcome of ['422', 'success']) {
+    await submit(frame, 'named@example.test')
+    await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+    expect(await frame.evaluate(() => window.request ? window.posted : window.finished))
+      .toMatchObject({ _stripeReceipt: 'pi_named', stripe_payment_intent_id: 'pi_named', email: 'named@example.test' })
+    await finish(frame, outcome)
+    await reloadWidget(page, frame)
+    await configure()
+    if (outcome === '422') {
+      await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available', undefined, { timeout: 5000 })
+      await frame.evaluate(() => window.manager.resumePayment())
+      expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ id: 'pi_named', amount: 1000, currency: 'usd' })
+    }
+  }
+  expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  expect(await frame.evaluate(() => window.manager.form._stripeReceipt)).toBeFalsy()
+})
