@@ -16,8 +16,10 @@ final class SubmissionUploadFields
     public static function items(mixed $value): array
     {
         $items = is_array($value) ? $value : [$value];
-        $items = array_filter($items, static fn ($item) => $item !== null && $item !== '');
-        return array_filter(array_keys($items), 'is_string') ? $items : array_values($items);
+        if (array_filter(array_keys($items), 'is_string')) {
+            return $items;
+        }
+        return array_values(array_filter($items, static fn ($item) => $item !== null && $item !== ''));
     }
 
     // Older names may have no UUID or predate the current filename sanitizer.
