@@ -268,9 +268,8 @@ class PublicFormController extends Controller
             return $submissionData;
         }
 
-        $submissionIdentifier = !$isPartialSubmission && $canEditSubmissions
-            ? ($editId ?? $draftHash)
-            : ($draftHash ?? $editId);
+        $explicitEdit = !$isPartialSubmission && $canEditSubmissions && $editId !== null;
+        $submissionIdentifier = $explicitEdit ? $editId : ($draftHash ?? $editId);
 
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
@@ -282,7 +281,7 @@ class PublicFormController extends Controller
         if (!$submission) {
             // A consumed draft is terminal for autosaves. Its old UUID cannot
             // authorize editing, or reveal the matching record's UUID.
-            if ($submissionIdentifier === $draftHash && $editId === null
+            if (!$explicitEdit && $submissionIdentifier === $draftHash
                 && ($matched = SubmissionUrlService::consumedDraft($form, $draftHash))) {
                 if ($isPartialSubmission) {
                     return $this->completedDraftResponse($draftHash);
@@ -299,7 +298,6 @@ class PublicFormController extends Controller
         }
         // Editing also permits finishing an existing draft after autosave is
         // disabled. Only an explicit edit can replace an already completed row.
-        $explicitEdit = !$isPartialSubmission && $canEditSubmissions && $editId !== null;
         $draftId = !$isPartialSubmission && !$explicitEdit ? $submission->id : null;
         // An already completed draft must not be a dependency of a queued answer.
         if (!$draftId || $submission->status !== FormSubmission::STATUS_COMPLETED) {

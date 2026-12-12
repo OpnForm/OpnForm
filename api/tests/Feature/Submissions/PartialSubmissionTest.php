@@ -888,3 +888,26 @@ it('keeps existing generated IDs private on a draft match and treats ordinary te
         ->and($event->data)->toBe($job->getProcessedData())
         ->and($event->meta['matched_submission_fields'])->not->toContain('ticket', 'unique');
 })->with([true, false]);
+
+it('accepts a consumed draft alongside an inapplicable edit link but never as an explicit edit', function (bool $editable) {
+    $user = $this->actingAsBusinessUser();
+    $email = (string) Str::uuid();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true, 'editable_submissions' => $editable,
+        'database_fields_update' => [$email],
+        'properties' => [['id' => $email, 'name' => 'Email', 'type' => 'email']],
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $this->postJson($url, [$email => 'first@example.com'])->assertSuccessful();
+    $hash = $this->postJson($url, ['is_partial' => true, $email => 'draft@example.com'])
+        ->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, ['submission_hash' => $hash, $email => 'first@example.com'])->assertSuccessful();
+    $matched = $form->submissions()->sole();
+    $other = ['submission_hash' => $hash, 'submission_id' => (string) Str::uuid(), $email => 'second@example.com'];
+    $this->postJson($url, ['is_partial' => true] + $other)->assertSuccessful()
+        ->assertJsonPath('already_completed', true)->assertJsonPath('submission_hash', $hash);
+    $this->postJson($url, $other)->assertStatus($editable ? 404 : 200);
+    expect($matched->refresh()->data[$email])->toBe('first@example.com')
+        ->and($form->submissions()->count())->toBe($editable ? 1 : 2);
+})->with([true, false]);
