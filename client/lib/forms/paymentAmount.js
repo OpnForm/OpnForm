@@ -19,7 +19,9 @@ export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
     const id = mention.getAttribute('mention-field-id')
     // Only intermediate navigation may defer the comparison until final submission.
     if (isLaterField?.(id)) return true
-    const value = answers[id] ?? mention.getAttribute('mention-fallback')
+    // The intent endpoint trims strings and converts empty strings to null.
+    const answer = typeof answers[id] === 'string' ? answers[id].trim() : answers[id]
+    const value = answer == null || answer === '' ? mention.getAttribute('mention-fallback') : answer
     mention.replaceWith(Array.isArray(value) ? value.join(', ') : String(value ?? ''))
   }
   const amount = parsePaymentAmount(template.content.textContent)

@@ -544,6 +544,27 @@ describe('form submission lifecycle', () => {
     expect(await manager.nextPage()).toBe(true)
   }
 
+  it.each(['', '  ', null])('accepts a paid fallback for a cleared optional amount (%j) on a later page', async value => {
+    const { createIntent, confirmCardPayment } = await preparePayment({}, {
+      amount: '<span mention="true" mention-field-id="total" mention-fallback="10">Total</span>', currency: 'EUR',
+    }, [{ type: 'number', id: 'total' }])
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'eur' },
+    })
+    manager.form.total = value
+    expect(await manager.nextPage()).toBe(true)
+    expect(manager.state.currentPage).toBe(1)
+    manager.form.total = 0
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).not.toHaveBeenCalled()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = value
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it('lets the respondent return to the later price field while still checking the total on submit', async () => {
     const { createIntent, confirmCardPayment } = await payPrefilledTotal()
     manager.form.total = 20
