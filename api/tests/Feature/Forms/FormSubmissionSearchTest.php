@@ -203,12 +203,14 @@ it('separates historical uploads from structured answers with the same ID', func
 ]);
 
 it('distinguishes stored uploads from payment identifiers and URLs', function (string $oldType, string $type, string $answer) {
+    \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $file = 'doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => '0', 'name' => 'Current', 'type' => $type]],
         'removed_properties' => [['id' => '0', 'name' => 'Previous', 'type' => $oldType]],
     ]);
+    \Illuminate\Support\Facades\Storage::put(\App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file), 'original');
     $form->submissions()->create(['data' => [$oldType === 'signature' ? $file : [$file]]]);
     $form->submissions()->create(['data' => [$answer]]);
     $results = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');

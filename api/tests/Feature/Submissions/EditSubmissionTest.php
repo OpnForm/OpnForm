@@ -377,3 +377,24 @@ it('keeps the physical name of an escaped upload across edits', function (string
     'literal escape' => ['scan%20final.png', 'scan%20final.png'],
     'encoded leading space' => ['%20scan.png', ' scan.png'],
 ]);
+
+it('keeps a UUID-bearing domain after replacing an upload with a plain URL', function (string $previous) {
+    Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'doc', 'type' => 'url', 'name' => 'Link'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [['id' => 'doc', 'type' => $previous, 'file_upload' => true, 'name' => 'Upload']],
+    ]);
+    $link = 'portal_550e8400-e29b-41d4-a716-446655440000.example.org';
+    $submission = $form->submissions()->create(['data' => ['doc' => $link, 'note' => 'Original']]);
+    $data = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.doc', $link)->json('data.0.data');
+    $data['note'] = 'Updated';
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), $data)
+        ->assertOk()->assertJsonPath('data.data.doc', $link);
+    expect($submission->fresh()->data)->toMatchArray(['doc' => $link, 'note' => 'Updated'])
+        ->and($submission->storedFiles()->count())->toBe(0);
+})->with(['url', 'files', 'signature']);

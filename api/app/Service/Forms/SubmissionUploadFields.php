@@ -181,6 +181,7 @@ final class SubmissionUploadFields
             'phone_number' => empty($field['use_simple_text_input']) && !(new \App\Rules\ValidPhoneInputRule())->passes('phone_number', $value),
             default => false,
         };
-        return $incompatible && $this->looksLikeStoredUpload($form, $value);
+        // A domain with a UUID can still be a valid answer to the new URL field.
+        return $incompatible && $this->looksLikeStoredUpload($form, $value, ($field['type'] ?? null) === 'url');
     }
 }
