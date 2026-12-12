@@ -11,6 +11,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\SubmissionUploadFields;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
@@ -305,7 +306,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 // Keep authenticated edits consistent with later integration
                 // retries. Never add unrelated historical text to the event.
                 if ($this->allowCompletedUpdate) {
-                    $types = app(\App\Service\Forms\SubmissionUploadFields::class)->resolve($this->form, $storedAnswers);
+                    $types = app(SubmissionUploadFields::class)->resolve($this->form, $storedAnswers);
                     foreach ($types as $id => $type) {
                         if (in_array($type, ['files', 'signature'], true)) {
                             $formData[$id] = $storedAnswers[$id];
@@ -438,14 +439,10 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $finalData;
     }
 
-    // This is use when updating a record, and file uploads aren't changed.
-    private function isSkipForUpload($value)
+    private function hasStoredUpload(?string $canonicalStoredName): bool
     {
-        $parser = StorageFileNameParser::parse($value);
-        $canonicalStoredName = $parser->getMovedFileName();
-
         if (!$canonicalStoredName) {
-            return false; // Input $value couldn't be resolved to a canonical stored name format
+            return false;
         }
 
         $fullPathToCheck = FileUploadPathService::getFileUploadPath($this->form->id, $canonicalStoredName);
@@ -493,7 +490,15 @@ class StoreFormSubmissionJob implements ShouldQueue
             return FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id);
         }
 
-        $shouldSkip = $this->isSkipForUpload($value);
+        $storedName = StorageFileNameParser::parse($value)->getMovedFileName();
+        if ($field && $this->isClientProvidedSubmissionId && $storedName !== $value) {
+            $previous = once(fn () => $this->form->submissions()->findOrFail($this->submissionId)->data ?? []);
+            if (app(SubmissionUploadFields::class)->canRetainFile($this->form, $previous, $field['id'], $value)) {
+                return $value;
+            }
+        }
+
+        $shouldSkip = $this->hasStoredUpload($storedName);
 
         if ($shouldSkip) {
             // File (based on canonical name derived from $value) already exists in permanent storage.

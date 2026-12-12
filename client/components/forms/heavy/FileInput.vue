@@ -116,6 +116,7 @@ import UploadedFile from './components/UploadedFile.vue'
 import CameraUpload from './components/CameraUpload.vue'
 import { abortableFileRequest, storeFile, withFormFileRequestTimeout } from "~/lib/file-uploads.js"
 import { formsApi } from '~/api'
+import { submissionFilePreviews } from '~/lib/forms/submissionFilePreviews'
 import { fileInputTheme } from '~/lib/forms/themes/file-input.theme.js'
 
 export default {
@@ -213,24 +214,35 @@ export default {
   },
 
   methods: {
-    storedFileUrls() {
+    storedFiles() {
       const values = Array.isArray(this.compVal) ? this.compVal : [this.compVal]
+      const previews = this.form?.[submissionFilePreviews]?.get(this.name)
       return values.map(value => typeof value === 'object' ? value?.file_url : value)
         .filter(value => typeof value === 'string' && value)
+        .map(url => ({
+          url,
+          // A restored upload key without a signed preview is not a relative URL.
+          preview: previews?.get(url) ?? (/^(https?:\/\/|\/)/i.test(url) ? url : null)
+        }))
     },
     handleCompValChange() {
-      const urls = this.storedFileUrls()
-      if (!urls.length || this.loading) return
+      const stored = this.storedFiles()
+      if (!stored.length || this.loading) return
 
       let changed = false
 
       this.loading = true
-      return Promise.all(urls.map(url => this.getFileFromUrl(url)
-        .then(file => ({ file, url, src: this.getFileSrc(file) }))
-        .catch(() => ({ file: { name: url.split(/[?#]/, 1)[0].split('/').pop() || url }, url }))))
+      return Promise.all(stored.map(({ url, preview }) => {
+        const fallback = { file: { name: url.split(/[?#]/, 1)[0].split('/').pop() || url }, url }
+        if (!preview) return fallback
+        return this.getFileFromUrl(preview, fallback.file.name)
+          .then(file => ({ file, url, src: this.getFileSrc(file) }))
+          .catch(() => fallback)
+      }))
         .then(files => {
-          const currentUrls = this.storedFileUrls()
-          changed = currentUrls.length !== urls.length || urls.some((url, index) => url !== currentUrls[index])
+          const current = this.storedFiles()
+          changed = current.length !== stored.length || stored.some(({ url, preview }, index) =>
+            url !== current[index].url || preview !== current[index].preview)
           if (this.unmounting || changed) {
             files.forEach(file => { if (file.src) URL.revokeObjectURL(file.src) })
             return
@@ -376,16 +388,12 @@ export default {
         return this.moveToFormAssets && !signal.aborted ? formsApi.assets.upload({ type: 'files', url }, { signal }) : { url }
       })).then(({ url }) => ({ file, url, src: this.getFileSrc(file) }))
     },
-    getFileFromUrl(url, defaultType = 'image/jpeg') {
-      if (typeof url === 'object') {
-        url = url?.file_url
-      }
+    getFileFromUrl(url, name) {
       return withFormFileRequestTimeout(async signal => {
         const response = await fetch(url, { signal })
         if (!response.ok) throw new Error('Could not retrieve the file')
         const data = await response.blob()
-        const name = url.replace(/^.*(\\|\/|:)/, '')
-        return new File([data], name, { type: data.type || defaultType })
+        return new File([data], name, { type: data.type || 'image/jpeg' })
       })
     },
     getFileSrc(file) {

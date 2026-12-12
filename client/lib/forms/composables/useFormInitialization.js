@@ -2,6 +2,7 @@ import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
 import { createError } from '#app'
+import { submissionFilePreviews } from '../submissionFilePreviews'
 
 /**
  * @fileoverview Composable for initializing form data, with complete handling of 
@@ -79,6 +80,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
    * @param {Object} formData - Form data to clean and fill
    */
   const resetAndFill = (formData, storedSubmission = false) => {
+    form[submissionFilePreviews] = new Map()
     if (!formData) {
       form.reset()
       return
@@ -125,19 +127,20 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       
       // Only API attachment objects are previewable on saved submissions.
       // An earlier answer sharing this ID may be plain text or an external URL.
-      if ((storedSubmission || cleanData.submission_id) && field.type === 'signature') {
-        // A signature is stored as one name but presented as a signed attachment.
-        const file = Array.isArray(value) && value.length === 1 ? value[0] : null
-        if (typeof file?.file_name === 'string' && file.file_name && file.file_url) cleanData[field.id] = file.file_name
-        else delete cleanData[field.id]
-        return
-      }
       const isFileField = field.type === 'files' || (field.type === 'url' && field.file_upload)
-      if ((storedSubmission || cleanData.submission_id) && isFileField) {
-        // Hidden inputs never mount. Prepare the same signed URLs for preview and submission.
-        const files = Array.isArray(value) ? value.map(file => file?.file_url).filter(url => typeof url === 'string' && url) : []
-        if (files.length) cleanData[field.id] = files
-        else delete cleanData[field.id]
+      if (storedSubmission && (field.type === 'signature' || isFileField)) {
+        const files = Array.isArray(value) ? value.filter(file =>
+          typeof file?.file_name === 'string' && file.file_name && typeof file.file_url === 'string' && file.file_url
+        ) : []
+        if (field.type === 'signature') {
+          if (value.length === 1 && files.length === 1) cleanData[field.id] = files[0].file_name
+          else delete cleanData[field.id]
+        } else if (files.length) {
+          form[submissionFilePreviews].set(field.id, new Map(files.map(file => [file.file_name, file.file_url])))
+          cleanData[field.id] = files.map(file => file.file_name)
+        } else {
+          delete cleanData[field.id]
+        }
         return
       }
 
@@ -286,7 +289,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
           resetAndFill({
             ...submissionData.data, 
             submission_id: submissionIdValue
-          })
+          }, true)
           return true
         } else {
           // No data returned - throw 404 error to show 404 page instead of rendering form

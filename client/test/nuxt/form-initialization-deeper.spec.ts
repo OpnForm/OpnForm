@@ -73,5 +73,22 @@ it.each([
   vi.mocked(formsApi.submissions.get).mockResolvedValueOnce({ data: { [field.id]: [file], note: 'First' } })
   await initialization.initialize({ submissionId: 'stored' })
   form.note = 'Updated'
-  expect(form.data()).toMatchObject({ [field.id]: [file.file_url], note: 'Updated' })
+  expect(form.data()).toMatchObject({ [field.id]: [file.file_name], note: 'Updated' })
+})
+
+it('restores normalized attachments and a signature from a draft with a submission ID', async () => {
+  const draft = {
+    submission_id: 'stored',
+    signature: 'sign_550e8400-e29b-41d4-a716-446655440000.png',
+    attachment: ['report_550e8400-e29b-41d4-a716-446655440001.pdf'],
+    link: ['document_550e8400-e29b-41d4-a716-446655440002.pdf'],
+  }
+  const { form, initialization } = fixture({ properties: [
+    { id: 'signature', type: 'signature' },
+    { id: 'attachment', type: 'files' },
+    { id: 'link', type: 'url', file_upload: true },
+  ] }, draft)
+
+  await initialization.initialize()
+  expect(form.data()).toEqual(draft)
 })

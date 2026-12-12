@@ -5,6 +5,7 @@ use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 it('can update form submission', function () {
     $user = $this->actingAsUser();
@@ -191,4 +192,82 @@ it('does not restore historical answers on a public field match', function () {
     $this->actingAsGuest();
     $this->postJson(route('forms.answer', $form->slug), ['reference' => 'A'])->assertSuccessful();
     expect($form->submissions()->sole()->data)->not->toHaveKey('old');
+});
+
+it('retains the saved upload after its preview expires on an explicit edit', function (string $type, string $editor, string $name) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'editable_submissions' => true,
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => $id, 'name' => 'Upload', 'type' => $type, 'file_upload' => true],
+            ['id' => 'note', 'name' => 'Note', 'type' => 'text'],
+        ],
+    ]);
+    $path = FileUploadPathService::getFileUploadPath($form->id, $name);
+    Storage::put($path, 'original');
+    $submission = $form->submissions()->create([
+        'public_id' => (string) Str::uuid(),
+        'status' => $editor === 'public' ? FormSubmission::STATUS_PARTIAL : FormSubmission::STATUS_COMPLETED,
+        'data' => [$id => [$name], 'note' => 'First'],
+    ]);
+
+    if ($editor === 'public') {
+        $this->actingAsGuest();
+        $get = route('forms.fetchSubmission', [$form->slug, $submission->public_id]);
+    } else {
+        $get = route('open.forms.submissions.fetch', [$form, $submission->id]);
+    }
+    $attachment = $this->getJson($get)->assertOk()->json("data.$id.0");
+    expect($attachment['file_name'])->toBe($name);
+    $this->get($attachment['file_url'])->assertOk();
+    $this->travel(11)->minutes();
+    $this->get($attachment['file_url'])->assertForbidden();
+
+    $answers = [$id => [$attachment['file_name']], 'note' => 'Updated'];
+    if ($editor === 'public') {
+        $answers['submission_id'] = $submission->public_id;
+        $url = route('forms.answer', $form->slug);
+        $this->postJson($url, ['is_partial' => true, ...$answers])->assertOk();
+        expect($submission->fresh()->data[$id])->toBe([$name]);
+        $this->postJson($url, $answers)->assertOk();
+    } else {
+        $this->putJson(route('open.forms.submissions.update', [$form, $submission->id]), $answers)->assertOk();
+    }
+    expect($form->submissions()->sole()->data)->toMatchArray([$id => [$name], 'note' => 'Updated'])
+        ->and($submission->fresh()->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and(Storage::get($path))->toBe('original');
+})->with(['files', 'url'])->with(['public', 'admin'])->with([
+    'report_550e8400-e29b-41d4-a716-446655440000.pdf',
+    'legacy.pdf',
+    "reçu (client's copy)_550e8400-e29b-41d4-a716-446655440000.pdf",
+]);
+
+it('rejects a legacy file name from another submission or field even when the file exists', function () {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'editable_submissions' => true,
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => $id, 'name' => 'Attachment', 'type' => 'files'],
+            ['id' => 'other', 'name' => 'Other', 'type' => 'url', 'file_upload' => true],
+        ],
+    ]);
+    Storage::put(FileUploadPathService::getFileUploadPath($form->id, 'legacy.pdf'), 'original');
+    $form->submissions()->create(['data' => [$id => ['legacy.pdf']]]);
+    $draft = $form->submissions()->create([
+        'public_id' => (string) Str::uuid(),
+        'status' => FormSubmission::STATUS_PARTIAL,
+        'data' => ['other' => ['legacy.pdf']],
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $answers = [$id => ['legacy.pdf'], 'submission_id' => $draft->public_id];
+    $this->postJson($url, $answers)->assertUnprocessable()->assertJsonValidationErrors("$id.0");
+    $this->postJson($url, ['is_partial' => true, ...$answers])->assertOk();
+    expect($draft->fresh()->data[$id])->toBe([]);
 });

@@ -4,10 +4,29 @@ namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
 use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\StorageFileNameParser;
+use Illuminate\Support\Facades\Storage;
 
 final class SubmissionUploadFields
 {
+    // Older names may have no UUID or predate the current filename sanitizer.
+    // They can only be retained on the same field of the explicitly edited row.
+    public function canRetainFile(Form $form, array $data, string $fieldId, string $name): bool
+    {
+        if (!isset($data[$fieldId]) || !FileUploadPathService::isValidFileName($name)
+            || ($this->resolve($form, [$fieldId => $data[$fieldId]])[$fieldId] ?? null) !== 'files') {
+            return false;
+        }
+
+        foreach ((array) $data[$fieldId] as $file) {
+            if (is_string($file) && FilenameUrlEncoder::decodeIfEncoded($file) === $name) {
+                return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name));
+            }
+        }
+        return false;
+    }
+
     /** Resolve the type once for both presentation and ownership tracking. */
     public function resolve(Form $form, array $data): array
     {

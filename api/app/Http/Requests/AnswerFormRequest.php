@@ -12,6 +12,7 @@ use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\SubmissionUrlService;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -236,7 +237,9 @@ class AnswerFormRequest extends FormRequest
                 return ['boolean'];
             case 'url':
                 if (isset($property['file_upload']) && $property['file_upload']) {
-                    $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->maxFileSize, [], $this->form)];
+                    $this->requestRules[$property['id'] . '.*'] = [
+                        new StorageFile($this->maxFileSize, [], $this->form, $property, $this->editedAnswers(...)),
+                    ];
 
                     return ['array'];
                 }
@@ -247,7 +250,9 @@ class AnswerFormRequest extends FormRequest
                 if (!empty($property['allowed_file_types'])) {
                     $allowedFileTypes = explode(',', $property['allowed_file_types']);
                 }
-                $this->requestRules[$property['id'] . '.*'] = [new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property)];
+                $this->requestRules[$property['id'] . '.*'] = [
+                    new StorageFile($this->getFieldMaxFileSize($property), $allowedFileTypes, $this->form, $property, $this->editedAnswers(...)),
+                ];
 
                 return ['array'];
             case 'email':
@@ -271,6 +276,23 @@ class AnswerFormRequest extends FormRequest
             default:
                 return [];
         }
+    }
+
+    private function editedAnswers(): array
+    {
+        return once(function () {
+            if ($this->routeIs('open.forms.submissions.update')) {
+                $submission = $this->form->submissions()->find($this->route('submission_id'));
+                return $submission && $this->user()?->can('update', $submission) ? ($submission->data ?? []) : [];
+            }
+
+            $id = $this->input('submission_id');
+            if ($this->routeIs('forms.answer') && is_string($id) && $this->form->editable_submissions
+                && $this->form->workspace->hasFeature('editable_submissions')) {
+                return SubmissionUrlService::resolveSubmission($this->form, $id)?->data ?? [];
+            }
+            return [];
+        });
     }
 
     private function getRulesForDate($property)
