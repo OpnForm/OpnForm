@@ -1,3 +1,5 @@
+import { DEFAULT_HCAPTCHA_SCRIPT_URL } from './lib/captcha/hcaptcha.js'
+
 if (process.env.NODE_ENV === 'production' && (
   process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN === 'true' ||
   process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN_EMAIL || process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN_PASSWORD
@@ -24,6 +26,7 @@ export default {
     codexAutoLoginEmail: process.env.NODE_ENV !== 'production' ? (process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN_EMAIL || null) : null,
     codexAutoLoginPassword: process.env.NODE_ENV !== 'production' ? (process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN_PASSWORD || null) : null,
     hCaptchaSiteKey: process.env.NUXT_PUBLIC_H_CAPTCHA_SITE_KEY || null,
+    hCaptchaScriptUrl: process.env.NUXT_PUBLIC_H_CAPTCHA_SCRIPT_URL || DEFAULT_HCAPTCHA_SCRIPT_URL,
     reCaptchaSiteKey: process.env.NUXT_PUBLIC_RE_CAPTCHA_SITE_KEY || null,
     amplitudeCode: process.env.NUXT_PUBLIC_AMPLITUDE_CODE || null,
     crispWebsiteId: process.env.NUXT_PUBLIC_CRISP_WEBSITE_ID || null,

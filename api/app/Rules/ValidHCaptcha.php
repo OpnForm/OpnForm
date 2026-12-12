@@ -27,7 +27,7 @@ class ValidHCaptcha implements ImplicitRule
             return false;
         }
 
-        return Http::asForm()->post(self::H_CAPTCHA_VERIFY_URL, [
+        return Http::asForm()->post(config('services.h_captcha.verify_url', self::H_CAPTCHA_VERIFY_URL), [
             'secret' => config('services.h_captcha.secret_key'),
             'response' => $value,
         ])->json('success');
