@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Forms;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AnswerFormRequest;
 use App\Http\Requests\FormSubmissionExportRequest;
+use App\Http\Requests\UpdateFormSubmissionRequest;
 use App\Http\Resources\FormSubmissionResource;
 use App\Http\Resources\ExportJobStatusResource;
 use App\Jobs\Form\StoreFormSubmissionJob;
@@ -83,16 +83,17 @@ class FormSubmissionController extends Controller
         return new FormSubmissionResource($submission);
     }
 
-    public function update(AnswerFormRequest $request, Form $form, $submission_id)
+    public function update(UpdateFormSubmissionRequest $request, Form $form, $submission_id)
     {
-        $submission = $form->submissions()->where('id', $submission_id)->firstOrFail();
+        $submission = $request->submission();
         $submission->setRelation('form', $form);
         $this->authorize('update', $submission);
 
-        $submissionData = $request->validated();
+        $submissionData = array_merge($request->keptAnswers(), $request->validated());
         $submissionData['submission_id'] = $submission->id;
         $job = new StoreFormSubmissionJob($form, $submissionData);
         $job->allowCompletedUpdate = true;
+        $job->editedByOwner = true;
         $job->handle();
 
         $submission = $submission->fresh()->setRelation('form', $form);
