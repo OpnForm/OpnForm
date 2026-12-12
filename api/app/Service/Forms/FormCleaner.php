@@ -25,7 +25,7 @@ class FormCleaner
     private array $data;
 
     // For remove keys those have empty value
-    private array $customKeys = ['seo_meta'];
+    private array $customKeys = ['seo_meta', 'analytics'];
 
     private array $cleaningMessages = [
         // For form
