@@ -461,7 +461,7 @@ it('bridges normal frontend authentication into a one-time Passport web session'
         ->postJson('/mcp-oauth/session', [
             'authorization_request_token' => $frontendQuery['request'],
         ])->assertOk()
-        ->assertJsonPath('authorization_url', fn (string $url) => str_contains($url, 'mcp_login_ticket='));
+        ->assertJsonPath('authorization_url', fn (string $url): bool => str_contains($url, 'mcp_login_ticket='));
 
     $authorizationUrl = $this->actingAs($user, 'api')
         ->postJson('/mcp-oauth/session', [

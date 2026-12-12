@@ -246,7 +246,7 @@ describe('TypeformImporter', function (): void {
 
     it('keeps long Typeform dropdowns as a real dropdown (not a flat list)', function (): void {
         $choices = array_map(
-            fn ($i) => ['label' => "Option {$i}"],
+            fn ($i): array => ['label' => "Option {$i}"],
             range(1, 16)
         );
 
@@ -325,7 +325,7 @@ describe('TypeformImporter', function (): void {
 
         // 16-option country dropdown stays as a proper dropdown.
         $country = collect($result['properties'])
-            ->firstWhere(fn ($p) => str_contains($p['name'] ?? '', 'country'));
+            ->firstWhere(fn ($p): bool => str_contains($p['name'] ?? '', 'country'));
         expect($country['type'])->toBe('select');
         expect($country['select']['options'])->toHaveCount(16);
         expect($country)->not->toHaveKey('without_dropdown');
@@ -439,7 +439,7 @@ describe('TallyImporter', function (): void {
         expect($result['submitted_text'])->toContain('<a href="https://tally.so/"');
 
         expect(
-            collect($result['properties'])->contains(fn ($p) => str_contains($p['name'] ?? '', 'Thanks for downloading'))
+            collect($result['properties'])->contains(fn ($p): bool => str_contains($p['name'] ?? '', 'Thanks for downloading'))
         )->toBeFalse();
     });
 
@@ -592,7 +592,7 @@ describe('FilloutImporter', function (): void {
 
     it('keeps long Fillout dropdowns as a real dropdown', function (): void {
         $options = array_map(
-            fn ($i) => ['label' => "Country {$i}"],
+            fn ($i): array => ['label' => "Country {$i}"],
             range(1, 16)
         );
         $pageProps = [
@@ -646,7 +646,7 @@ describe('FilloutImporter', function (): void {
         // Step order follows firstStep → nextStep (button or step-level),
         // not the insertion order of the steps dictionary.
         $names = array_column($result['properties'], 'name');
-        $orderedFieldNames = array_values(array_filter($names, fn ($n) => $n !== 'Page Break' && $n !== 'Register with us online!'));
+        $orderedFieldNames = array_values(array_filter($names, fn ($n): bool => $n !== 'Page Break' && $n !== 'Register with us online!'));
         expect($orderedFieldNames[0])->toBe("What's your full name?");
         expect($orderedFieldNames[1])->toBe("What's your primary email address?");
         expect($orderedFieldNames[2])->toBe("Anything else you'd like to share?");
@@ -872,7 +872,7 @@ describe('GoogleFormsImporter', function (): void {
                     'choiceQuestion' => [
                         'type' => 'DROP_DOWN',
                         'options' => array_map(
-                            fn ($i) => ['value' => "Country {$i}"],
+                            fn ($i): array => ['value' => "Country {$i}"],
                             range(1, 16)
                         ),
                     ],

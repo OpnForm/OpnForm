@@ -163,7 +163,7 @@ class Evaluator
             }
 
             // Evaluate all arguments
-            $args = array_map(fn ($arg) => $this->evaluateNode($arg), $node['args']);
+            $args = array_map(fn ($arg): mixed => $this->evaluateNode($arg), $node['args']);
 
             return FunctionRegistry::call($funcName, $args);
         } catch (FormulaException $e) {

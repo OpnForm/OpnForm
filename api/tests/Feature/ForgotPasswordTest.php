@@ -47,7 +47,7 @@ it('normalizes the email before dispatching the reset job', function (): void {
 
     Bus::assertDispatchedAfterResponse(
         SendPasswordResetLink::class,
-        fn (SendPasswordResetLink $job) => $job->email === 'registered@example.com'
+        fn (SendPasswordResetLink $job): bool => $job->email === 'registered@example.com'
     );
 });
 
@@ -103,7 +103,7 @@ it('carries the public language through the queue and renders the localized rese
         ->postJson('/password/email', ['email' => $user->email])
         ->assertOk();
 
-    Bus::assertDispatchedAfterResponse(SendPasswordResetLink::class, fn ($job) => $job->locale === 'pt-BR');
+    Bus::assertDispatchedAfterResponse(SendPasswordResetLink::class, fn ($job): bool => $job->locale === 'pt-BR');
 
     app()->setLocale('en');
     (new SendPasswordResetLink($user->email, 'pt-BR'))->handle();

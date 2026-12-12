@@ -44,7 +44,7 @@ class McpFormManagementService
             ->withPivot('role')
             ->orderBy('workspaces.name')
             ->get()
-            ->map(fn (Workspace $workspace) => $this->serializeWorkspace($workspace))
+            ->map(fn (Workspace $workspace): array => $this->serializeWorkspace($workspace))
             ->all();
     }
 
@@ -92,7 +92,7 @@ class McpFormManagementService
         $forms = $query->paginate($perPage, ['*'], 'page', $page);
 
         return [
-            'forms' => collect($forms->items())->map(fn (Form $form) => $this->serializeFormSummary($form))->all(),
+            'forms' => collect($forms->items())->map(fn (Form $form): array => $this->serializeFormSummary($form))->all(),
             'pagination' => [
                 'page' => $forms->currentPage(),
                 'per_page' => $forms->perPage(),

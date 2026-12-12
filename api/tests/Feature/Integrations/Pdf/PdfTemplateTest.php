@@ -149,17 +149,17 @@ describe('PDF Template Create from Scratch', function (): void {
         expect(Storage::exists($template->file_path))->toBeTrue();
 
         $titleZone = collect($template->zone_mappings)
-            ->first(fn ($zone) => isset($zone['static_text']) && str_contains($zone['static_text'], '<h1>'));
+            ->first(fn ($zone): bool => isset($zone['static_text']) && str_contains($zone['static_text'], '<h1>'));
         expect($titleZone)->not->toBeNull();
         expect($titleZone['static_text'])->toBe('<h1>' . e($form->title) . '</h1>');
 
         $requiredLabelZone = collect($template->zone_mappings)
-            ->first(fn ($zone) => ($zone['static_text'] ?? null) === 'Name <strong style="color: #EF4444">*</strong>');
+            ->first(fn ($zone): bool => ($zone['static_text'] ?? null) === 'Name <strong style="color: #EF4444">*</strong>');
         expect($requiredLabelZone)->not->toBeNull();
 
         // Each form input field should have a field_id zone
         $inputFields = collect($form->properties)
-            ->filter(fn ($f) => !str_starts_with($f['type'], 'nf-'))
+            ->filter(fn ($f): bool => !str_starts_with($f['type'], 'nf-'))
             ->pluck('id')
             ->toArray();
         $zoneFieldIds = collect($template->zone_mappings)

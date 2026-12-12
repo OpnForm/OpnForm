@@ -17,7 +17,7 @@ describe('SendTelemetryJob', function (): void {
         Config::set('telemetry.client_secret', 'test-client-secret');
         Config::set('app.front_url', 'https://forms.example.com/private?token=secret');
         // Set production environment (telemetry requires both production AND self-hosted)
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
     });
 
     it('sends event when telemetry is enabled', function (): void {

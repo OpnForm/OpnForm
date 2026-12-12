@@ -284,7 +284,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         }
 
         // Redis may return cached numeric values as strings on a cache hit.
-        return (int) $this->remember('views_count', 15 * 60, fn () => $this->calculateTotalViews());
+        return (int) $this->remember('views_count', 15 * 60, fn (): int => $this->calculateTotalViews());
     }
 
     /**

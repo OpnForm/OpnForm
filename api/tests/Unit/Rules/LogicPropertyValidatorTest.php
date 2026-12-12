@@ -438,7 +438,7 @@ describe('LogicPropertyValidator reference integrity', function (): void {
             'computed_variables' => [],
         ]);
 
-        expect(collect($errors)->contains(fn (string $message) => str_contains($message, 'cannot be nested')))->toBeTrue();
+        expect(collect($errors)->contains(fn (string $message): bool => str_contains($message, 'cannot be nested')))->toBeTrue();
     });
 
     it('limits the total number of conditions', function (): void {
@@ -470,7 +470,7 @@ describe('LogicPropertyValidator reference integrity', function (): void {
             'computed_variables' => [],
         ]);
 
-        expect(collect($errors)->contains(fn (string $message) => str_contains($message, 'cannot contain more than')))->toBeTrue();
+        expect(collect($errors)->contains(fn (string $message): bool => str_contains($message, 'cannot contain more than')))->toBeTrue();
     });
 });
 

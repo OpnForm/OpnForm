@@ -26,12 +26,12 @@ describe('FileUploadPathService', function (): void {
         });
 
         it('throws exception for unsafe form id', function (): void {
-            expect(fn () => FileUploadPathService::getFileUploadPath('../etc'))
+            expect(fn (): string => FileUploadPathService::getFileUploadPath('../etc'))
                 ->toThrow(\InvalidArgumentException::class, 'Path component contains invalid characters');
         });
 
         it('throws exception for unsafe filename', function (): void {
-            expect(fn () => FileUploadPathService::getFileUploadPath(123, '../config.php'))
+            expect(fn (): string => FileUploadPathService::getFileUploadPath(123, '../config.php'))
                 ->toThrow(\InvalidArgumentException::class, 'Path component contains invalid characters');
         });
     });
@@ -49,7 +49,7 @@ describe('FileUploadPathService', function (): void {
         });
 
         it('throws exception for unsafe filename in tmp path', function (): void {
-            expect(fn () => FileUploadPathService::getTmpFileUploadPath('../config.php'))
+            expect(fn (): string => FileUploadPathService::getTmpFileUploadPath('../config.php'))
                 ->toThrow(\InvalidArgumentException::class, 'Path component contains invalid characters');
         });
     });

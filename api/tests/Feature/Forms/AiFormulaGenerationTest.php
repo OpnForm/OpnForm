@@ -465,7 +465,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
 
             $prompt->setGptCompleter($mockCompleter);
 
-            expect(fn () => $prompt->execute())
+            expect(fn (): array => $prompt->execute())
                 ->toThrow(\RuntimeException::class, 'Failed to generate a valid formula after 3 attempts');
         });
 
@@ -498,7 +498,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
 
             $prompt->setGptCompleter($mockCompleter);
 
-            expect(fn () => $prompt->execute())
+            expect(fn (): array => $prompt->execute())
                 ->toThrow(\RuntimeException::class, 'AI returned an empty formula');
         });
 

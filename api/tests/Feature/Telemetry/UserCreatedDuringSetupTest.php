@@ -18,7 +18,7 @@ describe('UserCreated event during setup', function (): void {
         Config::set('services.re_captcha.secret_key', 'test-secret');
 
         // Set production environment (telemetry requires both production AND self-hosted)
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         Http::fake([
             ValidReCaptcha::RECAPTCHA_VERIFY_URL => Http::response(['success' => true])

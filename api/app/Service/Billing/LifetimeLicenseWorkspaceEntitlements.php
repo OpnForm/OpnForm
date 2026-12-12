@@ -92,7 +92,7 @@ class LifetimeLicenseWorkspaceEntitlements
     public function extraProEmails(): array
     {
         return array_values(array_unique(array_filter(array_map(
-            fn (mixed $email) => is_string($email) ? strtolower(trim($email)) : '',
+            fn (mixed $email): string => is_string($email) ? strtolower(trim($email)) : '',
             (array) config('opnform.extra_pro_users_emails', []),
         ))));
     }

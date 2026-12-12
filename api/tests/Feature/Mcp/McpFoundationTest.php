@@ -231,7 +231,7 @@ it('returns authoring quality warnings with their persistence severity', functio
             ->has('definition')
             ->has(
                 'quality_warnings',
-                fn (AssertableJson $warnings) => $warnings
+                fn (AssertableJson $warnings): AssertableJson => $warnings
                 ->each(
                     fn (AssertableJson $warning) => $warning
                     ->hasAll(['code', 'message', 'path', 'blocking'])

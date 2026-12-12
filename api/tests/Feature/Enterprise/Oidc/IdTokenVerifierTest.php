@@ -147,7 +147,7 @@ describe('IdTokenVerifier', function (): void {
 
         // Verify custom URI was called
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             $request->url() === 'https://8.8.8.8/keys'
         );
     });
@@ -190,7 +190,7 @@ describe('IdTokenVerifier', function (): void {
 
         // Verify fallback URI was called
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             $request->url() === "{$connection->issuer}/.well-known/jwks.json"
         );
     });

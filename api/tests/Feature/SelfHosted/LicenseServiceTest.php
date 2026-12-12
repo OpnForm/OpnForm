@@ -69,7 +69,7 @@ describe('checkLicense', function (): void {
         expect($result->activationId)->toBe('20');
 
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             str_contains($request->url(), '/licenses/validate')
             && $request['licenseKey'] === 'lic_testkey12345'
             && is_string($request['instanceId'])

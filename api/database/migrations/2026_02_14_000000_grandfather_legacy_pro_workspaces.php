@@ -320,7 +320,7 @@ return new class () extends Migration {
 
         return array_values(array_filter(
             $emails,
-            fn ($email) => is_string($email) && $email !== '',
+            fn ($email): bool => is_string($email) && $email !== '',
         ));
     }
 

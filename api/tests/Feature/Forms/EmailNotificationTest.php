@@ -376,7 +376,7 @@ it('rejects a malformed recipient mention while notifying the configured fixed a
     Notification::assertSentOnDemandTimes(FormEmailNotification::class, 1);
     Notification::assertSentOnDemand(
         FormEmailNotification::class,
-        fn ($notification, $channels, $notifiable) => $notifiable->routes['mail'] === $fixedAddress,
+        fn ($notification, $channels, $notifiable): bool => $notifiable->routes['mail'] === $fixedAddress,
     );
 
     $event = $form->integrations()->sole()->events()->sole();
@@ -811,7 +811,7 @@ it('tracks a real email integration from handler through SES response and subseq
         },
     ]);
     config(['mail.default' => 'ses']);
-    \Illuminate\Support\Facades\Mail::extend('ses', fn () => new \Illuminate\Mail\Transport\SesTransport($ses));
+    \Illuminate\Support\Facades\Mail::extend('ses', fn (): \Illuminate\Mail\Transport\SesTransport => new \Illuminate\Mail\Transport\SesTransport($ses));
     \Illuminate\Support\Facades\Mail::purge('ses');
     \Illuminate\Support\Facades\Event::forget(\Illuminate\Mail\Events\MessageSending::class);
     (new \App\Integrations\Handlers\EmailIntegration(new \App\Events\Forms\FormSubmitted($form, []), $integration, []))->run();

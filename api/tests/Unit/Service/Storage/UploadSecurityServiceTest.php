@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\UploadSecurityException;
+use App\Service\Storage\UploadSecurityInspection;
 use App\Service\Storage\UploadSecurityService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,7 @@ uses(TestCase::class);
 it('rejects blocked html files by extension', function (): void {
     $service = new UploadSecurityService();
 
-    expect(fn () => $service->inspectUploadedFile(
+    expect(fn (): UploadSecurityInspection => $service->inspectUploadedFile(
         UploadedFile::fake()->createWithContent('evil.html', 'plain text')
     ))->toThrow(UploadSecurityException::class);
 });

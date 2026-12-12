@@ -334,7 +334,7 @@ it('updates a canonical form without changing publication state and rejects stal
     expect($form->refresh()->visibility)->toBe('public');
 
     if (DB::connection()->getDriverName() !== 'sqlite') {
-        expect(collect($queries)->contains(fn (string $query) => str_contains(strtolower($query), 'for update')))->toBeTrue();
+        expect(collect($queries)->contains(fn (string $query): bool => str_contains(strtolower($query), 'for update')))->toBeTrue();
     }
 
     OpnFormServer::actingAs($user, 'oauth')->tool(UpdateFormTool::class, [

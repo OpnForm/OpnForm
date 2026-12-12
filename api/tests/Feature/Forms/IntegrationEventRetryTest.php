@@ -81,7 +81,7 @@ it('returns the actual retry result when another submission creates a newer even
 
 it('preserves attribution metadata and uses the current stored answers', function (): void {
     $this->postJson($this->retryUrl)->assertSuccessful();
-    Http::assertSent(fn ($request) => $request['submission_id'] === $this->submission->id
+    Http::assertSent(fn ($request): bool => $request['submission_id'] === $this->submission->id
         && $request['data']['name']['value'] === 'Latest answer'
         && $request['meta']['attribution']['utm_source'] === 'newsletter');
 });
@@ -270,7 +270,7 @@ it('continues other integrations without making a sent event retryable when its 
     ));
 
     Http::assertSentCount(2);
-    Http::assertSent(fn ($request) => $request->url() === 'https://example.com/other');
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://example.com/other');
     $uncertain = $this->integration->events()->latest('id')->first();
     expect($uncertain->status)->toBe('unknown');
     expect($uncertain->canRetry())->toBeFalse();

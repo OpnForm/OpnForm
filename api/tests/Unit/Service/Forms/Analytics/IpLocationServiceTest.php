@@ -95,7 +95,7 @@ class IpLocationServiceTest extends TestCase
         $this->assertSame($sent, IpLocationService::lookupAddress($ip));
         $this->assertSame('United States', $this->service()->lookup($ip)?->country);
         app(IpLocationHttpClient::class)->assertSentCount(1);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === "https://api.internetdata.io/{$sent}");
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === "https://api.internetdata.io/{$sent}");
     }
 
     public function test_no_lookup_when_ipinfo_has_no_token()
@@ -117,7 +117,7 @@ class IpLocationServiceTest extends TestCase
 
         $this->assertSame('US', $location->countryCode);
         $this->assertSame('United States', $location->country);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === 'https://api.ipinfo.io/lite/8.8.8.8?token=test-token');
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === 'https://api.ipinfo.io/lite/8.8.8.8?token=test-token');
     }
 
     public function test_internetdata_answer()
@@ -312,7 +312,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(self::internetDataAnswer(), 200)]);
 
         $this->assertSame('United States', $this->service()->lookup('8.8.8.8')->country);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === 'https://api.internetdata.io/8.8.8.8');
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === 'https://api.internetdata.io/8.8.8.8');
     }
 
     public function test_self_hosted_uses_ipinfo_when_token_configured()

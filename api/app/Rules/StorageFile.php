@@ -16,7 +16,7 @@ class StorageFile implements ValidationRule
     public function __construct(public int $maxSize, public array $fileTypes = [], public ?Form $form = null, public ?array $field = null)
     {
         $this->fileTypes = array_values(array_filter(array_map(
-            fn ($type) => strtolower(ltrim(trim($type), '.')),
+            fn ($type): string => strtolower(ltrim(trim($type), '.')),
             $fileTypes
         )));
     }

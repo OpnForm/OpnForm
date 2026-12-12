@@ -34,7 +34,7 @@ it('can get stripe account for form', function (): void {
         ->assertSuccessful()
         ->assertJson(function (AssertableJson $json) {
             return $json->has('stripeAccount')
-                ->where('stripeAccount', fn ($id) => str_starts_with($id, 'acct_'))
+                ->where('stripeAccount', fn ($id): bool => str_starts_with($id, 'acct_'))
                 ->etc();
         });
 });
@@ -53,7 +53,7 @@ it('cannot create payment intent for non-public form', function (): void {
 it('cannot create payment intent for form without payment block', function (): void {
     // Remove payment block entirely
     $properties = collect($this->form->properties)
-        ->reject(fn ($block) => $block['type'] === 'payment')
+        ->reject(fn ($block): bool => $block['type'] === 'payment')
         ->values()
         ->all();
 

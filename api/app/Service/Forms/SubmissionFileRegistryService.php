@@ -15,7 +15,7 @@ class SubmissionFileRegistryService
     {
         $now = now();
         $rows = collect($this->filePathService->fromData($submission->form, $data))
-            ->map(fn (string $path) => [
+            ->map(fn (string $path): array => [
                 'form_submission_id' => $submission->id,
                 'path' => $path,
                 'path_hash' => hash('sha256', $path),

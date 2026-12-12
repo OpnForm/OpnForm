@@ -214,7 +214,7 @@ it('contains valid JSON, no local endpoints, and only the registered ChatGPT app
         }
 
         if ($file->getExtension() === 'json') {
-            expect(fn () => json_decode($contents, true, flags: JSON_THROW_ON_ERROR))->not->toThrow(JsonException::class);
+            expect(fn (): mixed => json_decode($contents, true, flags: JSON_THROW_ON_ERROR))->not->toThrow(JsonException::class);
         }
     }
 });

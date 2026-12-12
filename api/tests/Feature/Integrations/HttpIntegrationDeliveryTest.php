@@ -77,7 +77,7 @@ it('records the HTTP outcome without exposing the response body or request URL',
             : 'The integration endpoint returned a non-success HTTP status.';
         expect($event->data->message)->toBe($message);
         Log::shouldHaveReceived('error')->with('Integration failed', Mockery::on(
-            fn (array $context) => $context['message'] === $message
+            fn (array $context): bool => $context['message'] === $message
                 && !str_contains(json_encode($context), 'synthetic-')
         ))->once();
 

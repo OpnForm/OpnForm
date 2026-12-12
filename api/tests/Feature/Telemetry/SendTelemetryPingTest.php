@@ -16,7 +16,7 @@ describe('SendTelemetryPing command', function (): void {
         Config::set('telemetry.client_id', 'test-client-id');
         Config::set('telemetry.client_secret', 'test-client-secret');
         Config::set('app.front_url', 'https://forms.example.com');
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
     });
 
     afterEach(function (): void {
@@ -27,8 +27,8 @@ describe('SendTelemetryPing command', function (): void {
         Carbon::setTestNow(Carbon::parse('2026-01-01 05:00:00'));
 
         $instanceId = collect(range(1, 1000))
-            ->map(fn ($index) => "instance-{$index}")
-            ->first(fn ($candidate) => hexdec(substr(md5($candidate), 0, 2)) % 24 === 5);
+            ->map(fn ($index): string => "instance-{$index}")
+            ->first(fn ($candidate): bool => hexdec(substr(md5($candidate), 0, 2)) % 24 === 5);
 
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
         $this->storeSelfHostedLicense([

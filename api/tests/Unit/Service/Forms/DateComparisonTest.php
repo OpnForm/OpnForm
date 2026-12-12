@@ -9,7 +9,7 @@ it('compares strict ISO dates consistently with the frontend', function (array $
         'value' => '<span mention="true" mention-field-id="start">Start</span>',
     ]];
     expect(FormLogicConditionChecker::conditionsMet($condition, ['end' => $case['left'], 'start' => $case['right']]))->toBe($case['expected']);
-})->with(array_map(fn ($case) => [$case], json_decode(file_get_contents(dirname(__DIR__, 5).'/client/test/fixtures/date-comparisons.json'), true)));
+})->with(array_map(fn ($case): array => [$case], json_decode(file_get_contents(dirname(__DIR__, 5).'/client/test/fixtures/date-comparisons.json'), true)));
 
 it('resolves and validates computed date references and missing variables', function (): void {
     $form = new \App\Models\Forms\Form();

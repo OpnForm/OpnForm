@@ -30,7 +30,7 @@ describe('TelemetryService', function (): void {
     it('returns false when not in production and not self-hosted', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', false);
-        app()->detectEnvironment(fn () => 'local');
+        app()->detectEnvironment(fn (): string => 'local');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
@@ -38,7 +38,7 @@ describe('TelemetryService', function (): void {
     it('returns false when only in production environment (needs self-hosted too)', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', false);
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
@@ -46,7 +46,7 @@ describe('TelemetryService', function (): void {
     it('returns false when only self-hosted mode is enabled (needs production too)', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
-        app()->detectEnvironment(fn () => 'local');
+        app()->detectEnvironment(fn (): string => 'local');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
@@ -54,7 +54,7 @@ describe('TelemetryService', function (): void {
     it('returns true when both production and self-hosted', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         expect($this->service->shouldSendTelemetry())->toBeTrue();
     });

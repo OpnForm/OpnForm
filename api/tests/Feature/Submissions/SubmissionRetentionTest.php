@@ -451,7 +451,7 @@ it('deletes files referenced by removed form properties', function (): void {
     Storage::put($filePath, 'expired contents');
     $form->forceFill([
         'properties' => collect($form->properties)
-            ->reject(fn ($property) => $property['id'] === $fileProperty['id'])
+            ->reject(fn ($property): bool => $property['id'] === $fileProperty['id'])
             ->values()
             ->all(),
         'removed_properties' => array_merge($form->removed_properties, [$fileProperty]),
@@ -532,7 +532,7 @@ it('dispatches a purge job for a soft-deleted form', function (): void {
 
     Queue::assertPushed(
         PurgeExpiredFormSubmissionsJob::class,
-        fn (PurgeExpiredFormSubmissionsJob $job) => $job->formId === $form->id
+        fn (PurgeExpiredFormSubmissionsJob $job): bool => $job->formId === $form->id
     );
 
     (new PurgeExpiredFormSubmissionsJob($form->id))
@@ -555,7 +555,7 @@ it('dispatches independent purge jobs for every configured form', function (): v
     Queue::assertPushed(PurgeExpiredFormSubmissionsJob::class, 2);
     Queue::assertPushed(
         PurgeExpiredFormSubmissionsJob::class,
-        fn (PurgeExpiredFormSubmissionsJob $job) => in_array($job->formId, [
+        fn (PurgeExpiredFormSubmissionsJob $job): bool => in_array($job->formId, [
             $firstForm->id,
             $secondForm->id,
         ], true)
@@ -597,7 +597,7 @@ it('redispatches stale pending file deletions', function (): void {
     Queue::assertPushed(DeletePendingSubmissionFile::class, 1);
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) =>
+        fn (DeletePendingSubmissionFile $job): bool =>
         $job->deletionId === $deletion->id
     );
 });
@@ -619,10 +619,10 @@ it('rotates retry claims so older pending jobs cannot starve newer ones', functi
     Queue::assertPushed(DeletePendingSubmissionFile::class, 2);
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) => $job->deletionId === $firstDeletion->id
+        fn (DeletePendingSubmissionFile $job): bool => $job->deletionId === $firstDeletion->id
     );
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) => $job->deletionId === $secondDeletion->id
+        fn (DeletePendingSubmissionFile $job): bool => $job->deletionId === $secondDeletion->id
     );
 });

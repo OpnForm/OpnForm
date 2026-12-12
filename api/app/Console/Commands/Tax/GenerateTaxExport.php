@@ -111,7 +111,7 @@ class GenerateTaxExport extends Command
             $stats = $payload['stats'];
         }
 
-        $processedInvoices = array_map(fn (array $row) => $collector->toTaxExportRow($row), $datasetRows);
+        $processedInvoices = array_map(fn (array $row): array => $collector->toTaxExportRow($row), $datasetRows);
 
         $aggregatedReport = $this->aggregateReport($processedInvoices);
         $balanceSummary = $this->resolveBalanceSummary(

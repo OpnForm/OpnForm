@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
 beforeEach(function (): void {
-    Route::get('/signed-url-test/{value}', fn () => 'ok')
+    Route::get('/signed-url-test/{value}', fn (): string => 'ok')
         ->name('signed-url-test')
         ->middleware('signed:relative');
     Route::getRoutes()->refreshNameLookups();

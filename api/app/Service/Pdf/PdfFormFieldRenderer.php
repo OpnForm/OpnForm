@@ -43,7 +43,7 @@ class PdfFormFieldRenderer
         $this->cursorY += 1;
 
         $properties = collect($form->properties ?? [])
-            ->filter(fn ($field) => !str_starts_with($field['type'] ?? '', 'nf-'))
+            ->filter(fn ($field): bool => !str_starts_with($field['type'] ?? '', 'nf-'))
             ->values();
 
         foreach ($properties as $field) {

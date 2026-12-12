@@ -153,7 +153,7 @@ class AdminOperations
             'expand' => ['discounts'],
         ]);
         if ($request->attributes->has('admin_api_action_id')) {
-            abort_unless(collect($updated->discounts)->contains(fn ($discount) => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
+            abort_unless(collect($updated->discounts)->contains(fn ($discount): bool => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
         }
 
         self::log('Applying NGO/Student discount to sub', [

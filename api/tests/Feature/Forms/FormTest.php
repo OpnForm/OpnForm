@@ -81,7 +81,7 @@ it('supports a bounded form list page size', function (): void {
         ->assertSuccessful()
         ->assertJsonPath('meta.per_page', 5)
         ->assertJsonPath('meta.last_page', 3)
-        ->assertJsonPath('links.next', fn (string $url) => str_contains($url, 'per_page=5'));
+        ->assertJsonPath('links.next', fn (string $url): bool => str_contains($url, 'per_page=5'));
 
     $this->getJson(route('open.workspaces.forms.index', [
         'workspace' => $workspace->id,
@@ -323,7 +323,7 @@ it('applies the shared field count limit to human form saves', function (): void
     $form = $this->createForm($user, $workspace);
     $formData = (new \App\Http\Resources\FormResource($form))->toArray(request());
     $formData['properties'] = collect(range(1, \App\Service\Forms\FormStructureValidator::MAX_PROPERTY_COUNT + 1))
-        ->map(fn (int $index) => [
+        ->map(fn (int $index): array => [
             'id' => "field-{$index}",
             'name' => "Field {$index}",
             'type' => 'text',

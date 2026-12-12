@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Client;
 use Laravel\Mcp\Client\Exceptions\OAuthException;
@@ -13,17 +14,17 @@ it('rejects unadvertised OAuth discovery before disclosing client credentials (G
         ]),
     ]);
 
-    AuthServerDiscovery::resolveHostsUsing(fn () => ['93.184.216.34']);
+    AuthServerDiscovery::resolveHostsUsing(fn (): array => ['93.184.216.34']);
 
     try {
-        expect(fn () => Client::web('https://mcp.example.test/mcp')
+        expect(fn (): RedirectResponse => Client::web('https://mcp.example.test/mcp')
         ->withOAuth(clientId: 'test-client', clientSecret: 'test-secret', redirectUri: 'https://opnform.test/callback')
         ->oAuthClient('https://attacker.example.test/resource')
         ->redirect())
         ->toThrow(OAuthException::class, 'was not advertised by the resource');
 
         Http::assertSentCount(1);
-        Http::assertNotSent(fn ($request) => str_starts_with($request->url(), 'https://attacker.example.test'));
+        Http::assertNotSent(fn ($request): bool => str_starts_with($request->url(), 'https://attacker.example.test'));
     } finally {
         AuthServerDiscovery::resolveHostsUsing(null);
     }
@@ -45,7 +46,7 @@ it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm4
 
 it('registers exactly one protected dynamic client registration route', function (): void {
     $routes = collect(app('router')->getRoutes())->filter(
-        fn ($route) => $route->uri() === 'oauth/register' && in_array('POST', $route->methods(), true),
+        fn ($route): bool => $route->uri() === 'oauth/register' && in_array('POST', $route->methods(), true),
     );
 
     expect($routes)->toHaveCount(1)

@@ -947,7 +947,7 @@ describe('FormLogicConditionChecker', function (): void {
                 'operatorIdentifier' => 'invalid',
                 'children' => []
             ];
-            expect(fn () => FormLogicConditionChecker::conditionsMet($condition, []))->toThrow(\Exception::class);
+            expect(fn (): bool => FormLogicConditionChecker::conditionsMet($condition, []))->toThrow(\Exception::class);
         });
 
         it('preserves computed variable support inside nested groups', function (): void {

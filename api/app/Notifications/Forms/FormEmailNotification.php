@@ -508,7 +508,7 @@ class FormEmailNotification extends Notification
                     $replacements[] = [...$styleAttribute, 'value' => ''];
                 }
 
-                usort($replacements, fn ($left, $right) => $right['offset'] <=> $left['offset']);
+                usort($replacements, fn ($left, $right): int => $right['offset'] <=> $left['offset']);
                 foreach ($replacements as $replacement) {
                     $attributes = substr_replace($attributes, $replacement['value'], $replacement['offset'], $replacement['length']);
                 }

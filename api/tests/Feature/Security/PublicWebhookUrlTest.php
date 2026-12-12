@@ -41,7 +41,7 @@ it('rejects special-use destinations for webhook validation and delivery', funct
 
     expect(PublicWebhookUrl::validate($url))
         ->toBe('The webhook URL must resolve only to public IP addresses.');
-    expect(fn () => PublicWebhookUrl::requestOptions($url))
+    expect(fn (): array => PublicWebhookUrl::requestOptions($url))
         ->toThrow(\InvalidArgumentException::class);
 })->with('non-public webhook destinations');
 
@@ -51,7 +51,7 @@ it('rejects special-use destinations in public-only paths even with private webh
 
     expect(fn () => PublicWebhookUrl::assertPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
-    expect(fn () => PublicWebhookUrl::requestOptionsPublicOnly($url))
+    expect(fn (): array => PublicWebhookUrl::requestOptionsPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
 })->with('non-public webhook destinations');
 
@@ -105,6 +105,6 @@ it('still rejects private urls when public-only validation is requested', functi
 it('does not allow private webhook destinations through public-only request options', function (): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
 
-    expect(fn () => PublicWebhookUrl::requestOptionsPublicOnly('https://127.0.0.1/webhook'))
+    expect(fn (): array => PublicWebhookUrl::requestOptionsPublicOnly('https://127.0.0.1/webhook'))
         ->toThrow(\InvalidArgumentException::class);
 });

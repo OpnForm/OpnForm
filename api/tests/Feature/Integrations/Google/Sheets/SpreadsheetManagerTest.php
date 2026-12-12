@@ -8,6 +8,7 @@ use App\Models\Forms\FormSubmission;
 use App\Models\Integration\FormIntegration;
 use App\Models\OAuthProvider;
 use Google\Client as GoogleClient;
+use Google\Service\Sheets\Spreadsheet;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -313,7 +314,7 @@ function submittedSheetFixture($test, $user): array
 function bindSubmissionSheetsClient(FormIntegration $integration, array $responses, array &$requests): void
 {
     $google = mockSheetsClient($responses, $requests);
-    $google->shouldReceive('sheets')->andReturnUsing(fn () => new SpreadsheetManager($google, $integration->fresh()));
+    $google->shouldReceive('sheets')->andReturnUsing(fn (): SpreadsheetManager => new SpreadsheetManager($google, $integration->fresh()));
     app()->bind(Google::class, fn () => $google);
 }
 
@@ -347,7 +348,7 @@ test('sends one row per stored submission and updates a renamed header', functio
             ->and($submission->data)->toMatchArray($answers);
 
         $offset = $index * 3;
-        $paths = array_map(fn ($entry) => urldecode($entry['request']->getUri()->getPath()), array_slice($requests, $offset, 3));
+        $paths = array_map(fn ($entry): string => urldecode($entry['request']->getUri()->getPath()), array_slice($requests, $offset, 3));
         expect($paths)->toBe([
             '/v4/spreadsheets/sp_test:getByDataFilter',
             '/v4/spreadsheets/sp_test/values:batchUpdate',
@@ -422,7 +423,7 @@ test('correlates a Sheets rejection with the failed request and stored submissio
         ->and($event->getRawOriginal('data'))->not->toContain('synthetic-credential', 'example-answer');
 
     Log::shouldHaveReceived('error')->once()->withArgs(
-        fn (string $message, array $context) =>
+        fn (string $message, array $context): bool =>
         $message === 'Integration failed'
         && ($context['operation'] ?? null) === $operation
         && ($context['submission_id'] ?? null) === $submission->id
@@ -457,7 +458,7 @@ test('records a rejected optional Sheets metadata read without interrupting deli
         ->and($requests)->toHaveCount(3)
         ->and(sheetPayload($requests, 2)['values'])->toBe([['example-answer']]);
     Log::shouldHaveReceived('warning')->once()->withArgs(
-        fn (string $message, array $context) =>
+        fn (string $message, array $context): bool =>
         $message === 'Could not safely add a Sheets submission timestamp column'
         && ($context['operation'] ?? null) === 'spreadsheets.get'
         && ($context['submission_id'] ?? null) === $submissionId
@@ -588,7 +589,7 @@ test('does not re-create a workbook if the first date format attempt fails', fun
         timestampWorksheet($integration, sheetId: 0, title: 'Sheet1', markerColumn: null), sheetResponse(), sheetResponse(),
     ], $requests);
 
-    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
+    expect(fn (): Spreadsheet => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
     assertSame('new_sheet', $integration->fresh()->data->spreadsheet_id);
     (new SpreadsheetManager($google, $integration->fresh()))->create($form);
 
@@ -687,7 +688,7 @@ test('fails before writing if a user moves or removes the timestamp column', fun
         timestampWorksheet($integration, markerColumn: $markerColumn),
     ], $requests), $integration);
 
-    expect(fn () => $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z'))->toThrow(RuntimeException::class, $message);
+    expect(fn (): SpreadsheetManager => $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z'))->toThrow(RuntimeException::class, $message);
     assertCount(1, $requests);
 })->with([
     'moved' => [2, 'The Google Sheets submission date column has been moved.'],
@@ -706,7 +707,7 @@ test('recovers new worksheet setup on submission when the original Google respon
         sheetResponse(), sheetResponse(),
     ], $requests);
 
-    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
+    expect(fn (): Spreadsheet => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
     (new SpreadsheetManager($google, $integration->fresh()))->submit(
         ['submission_id' => 12, 'name' => 'New'],
         '2026-12-09T08:30:00Z',
@@ -725,7 +726,7 @@ test('uses the original completion time when a partial response is later edited'
         timestampWorksheet($integration), sheetResponse(), sheetResponse(),
     ];
     $google = mockSheetsClient($responses, $requests);
-    $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn () => new SpreadsheetManager($google, $integration));
+    $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn (): SpreadsheetManager => new SpreadsheetManager($google, $integration));
     app()->bind(Google::class, fn () => $google);
 
     $this->travelTo(now()->parse('2026-12-09T08:30:00Z'));

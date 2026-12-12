@@ -20,7 +20,7 @@ it('stores every supported attribution parameter outside submission data', funct
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
     $trackingParameters = collect(SubmissionAttribution::PARAMETERS)
-        ->mapWithKeys(fn (string $parameter) => [$parameter => $parameter . '-value'])
+        ->mapWithKeys(fn (string $parameter): array => [$parameter => $parameter . '-value'])
         ->all();
 
     $payload = attributionSubmissionData($this, $form);

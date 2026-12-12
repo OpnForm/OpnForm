@@ -33,7 +33,7 @@ it('can submit a select whose public options are stored at the field root', func
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
     $properties = $form->properties;
-    $selectIndex = collect($properties)->search(fn ($property) => $property['type'] === 'select');
+    $selectIndex = collect($properties)->search(fn ($property): bool => $property['type'] === 'select');
     $select = $properties[$selectIndex];
     $select['options'] = $select['select']['options'];
     $select['options'][0]['id'] = 'first-option-id';

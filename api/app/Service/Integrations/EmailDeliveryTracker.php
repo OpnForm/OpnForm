@@ -70,7 +70,7 @@ class EmailDeliveryTracker
     public function prepare(string $id, array $addresses): array
     {
         $recipients = [];
-        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address) => $address !== '')) as $address) {
+        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address): bool => $address !== '')) as $address) {
             $valid = (bool) filter_var($address, FILTER_VALIDATE_EMAIL);
             $recipients[(string) Str::uuid()] = [
                 'address' => $address,

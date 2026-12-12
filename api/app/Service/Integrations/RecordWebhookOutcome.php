@@ -90,7 +90,7 @@ class RecordWebhookOutcome
 
         $now = now()->getTimestamp();
         $failures = $code === ($streak['code'] ?? null)
-            ? array_values(array_filter($streak['failures'], fn (int $time) => $time >= $now - self::WINDOW_SECONDS))
+            ? array_values(array_filter($streak['failures'], fn (int $time): bool => $time >= $now - self::WINDOW_SECONDS))
             : [];
         $failures[] = $now;
 

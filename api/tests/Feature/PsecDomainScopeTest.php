@@ -22,6 +22,6 @@ it('rejects unknown domains and restores scopes after successful or failed reque
         return response('ok');
     });
     expect(Form::whereKey($outside->id)->exists())->toBeTrue();
-    expect(fn () => $middleware->handle($request, fn () => throw new RuntimeException('test')))->toThrow(RuntimeException::class);
+    expect(fn () => $middleware->handle($request, fn (): never => throw new RuntimeException('test')))->toThrow(RuntimeException::class);
     expect(Form::whereKey($outside->id)->exists())->toBeTrue();
 });

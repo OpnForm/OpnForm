@@ -205,7 +205,7 @@ it('queues private CSV exports and scopes status polling to the requesting accou
     ]);
     $response->assertOk()->assertSee(['job_id', 'queued', 'get_submission_export']);
 
-    Queue::assertPushed(ExportFormSubmissionsJob::class, fn (ExportFormSubmissionsJob $job) => $job->userId === $fixture['user']->id
+    Queue::assertPushed(ExportFormSubmissionsJob::class, fn (ExportFormSubmissionsJob $job): bool => $job->userId === $fixture['user']->id
         && $job->form->is($fixture['form'])
         && $job->submissionIds === [$selectedId]);
 

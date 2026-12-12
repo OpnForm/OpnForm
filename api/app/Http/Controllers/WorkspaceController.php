@@ -52,7 +52,7 @@ class WorkspaceController extends Controller
         $this->authorize('adminAction', $request->workspace);
         $request->workspace->requireFeature('custom_domain');
 
-        $existing = array_map(fn ($domain) => strtolower(trim($domain)), $request->workspace->custom_domains ?? []);
+        $existing = array_map(fn ($domain): string => strtolower(trim($domain)), $request->workspace->custom_domains ?? []);
         foreach (array_diff($request->customDomains, $existing) as $domain) {
             if (! $ownership->verify($request->workspace->id, $domain)) {
                 throw ValidationException::withMessages([

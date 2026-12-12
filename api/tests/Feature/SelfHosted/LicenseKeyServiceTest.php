@@ -101,7 +101,7 @@ describe('sendLicenseKeyEmail', function (): void {
 
         app(LicenseKeyService::class)->sendLicenseKeyEmail($licenseKey, 'cs_email_test', 'fr');
 
-        Notification::assertSentOnDemand(LicenseKeyNotification::class, fn ($notification, $channels, $notifiable) =>
+        Notification::assertSentOnDemand(LicenseKeyNotification::class, fn ($notification, $channels, $notifiable): bool =>
             $notification->locale === 'fr'
             && $notification->toMail($notifiable)->subject === 'Votre clé de licence OpnForm Enterprise');
         expect(class_implements(LicenseKeyNotification::class))->not->toContain(ShouldQueue::class);

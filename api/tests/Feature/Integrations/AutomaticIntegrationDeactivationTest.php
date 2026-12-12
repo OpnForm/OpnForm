@@ -165,7 +165,7 @@ it('persists the pause only after Redis reports that the threshold was reached',
         'data' => ['webhook_url' => 'https://example.com/test'],
     ]);
     $connection->shouldReceive('command')->times(3)->withArgs(
-        fn ($command, $arguments) => $command === 'eval'
+        fn ($command, $arguments): bool => $command === 'eval'
             && $arguments[1][0] === "test:integration-failure-streak:{$integration->id}:initial"
             && $arguments[1][1] === '405'
     )->andReturn(1, 2, 3);

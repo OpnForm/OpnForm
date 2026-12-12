@@ -19,14 +19,14 @@ class SubmissionFilePathService
             })
             ->pluck('id')
             ->filter()
-            ->map(fn ($id) => (string) $id)
+            ->map(fn ($id): string => (string) $id)
             ->all();
 
         return collect($data)
-            ->filter(fn ($value, $key) => $value && in_array((string) $key, $fileFieldIds, true))
+            ->filter(fn ($value, $key): bool => $value && in_array((string) $key, $fileFieldIds, true))
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
-            ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
-            ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath(
+            ->filter(fn ($fileName): bool => is_string($fileName) && $fileName !== '')
+            ->map(fn (string $fileName): string => FileUploadPathService::getFileUploadPath(
                 $form->id,
                 urldecode($fileName)
             ))

@@ -161,7 +161,7 @@ it('confirms only the allowlisted SNS topic without following the supplied URL',
     $body['SubscribeURL'] = 'http://localhost/internal';
     $this->postJson('/aws/sns/ses/integration-events', $body)->assertOk();
     Http::assertSentCount(1);
-    Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://sns.eu-west-2.amazonaws.com/'));
+    Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://sns.eu-west-2.amazonaws.com/'));
 });
 
 it('keeps a timeout visible and continues other recipients without replaying the accepted one', function (): void {
@@ -219,7 +219,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
         },
     ]);
     config(['mail.mailers.tracking_test' => ['transport' => 'tracking_test']]);
-    \Illuminate\Support\Facades\Mail::extend('tracking_test', fn () => new \Illuminate\Mail\Transport\SesTransport($ses));
+    \Illuminate\Support\Facades\Mail::extend('tracking_test', fn (): \Illuminate\Mail\Transport\SesTransport => new \Illuminate\Mail\Transport\SesTransport($ses));
     $notification = new class () extends \Illuminate\Notifications\Notification {
         public array $emailTracking;
         public string $emailTransport = 'ses';
@@ -237,7 +237,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
     Event::forget(\Illuminate\Mail\Events\MessageSending::class);
     \Illuminate\Support\Facades\Notification::route('mail', 'person@example.com')->notify($notification);
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.provider_message_id'))->toBe('sdk-message-id');
-    Event::listen(\Illuminate\Mail\Events\MessageSending::class, fn () => false);
+    Event::listen(\Illuminate\Mail\Events\MessageSending::class, fn (): bool => false);
     $notification->emailTracking['recipient'] = array_key_last($this->recipients);
     \Illuminate\Support\Facades\Notification::route('mail', 'other@example.com')->notify($notification);
     expect($calls)->toBe(1);

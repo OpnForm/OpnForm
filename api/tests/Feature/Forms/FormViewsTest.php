@@ -56,7 +56,7 @@ it('saves the view as Unknown and queues the country lookup', function (string $
 
     $view = $form->views()->sole();
     expect($view->meta['country'])->toBe('Unknown');
-    Queue::assertPushedOn(ResolveFormViewCountry::QUEUE, ResolveFormViewCountry::class, fn ($job) => $job->viewId === $view->id && $job->ip === $queued);
+    Queue::assertPushedOn(ResolveFormViewCountry::QUEUE, ResolveFormViewCountry::class, fn ($job): bool => $job->viewId === $view->id && $job->ip === $queued);
     app(IpLocationHttpClient::class)->assertNothingSent();
 })->with([
     'IPv4' => ['8.8.8.8', '8.8.8.8'],

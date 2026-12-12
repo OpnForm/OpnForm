@@ -171,7 +171,7 @@ describe('POST /settings/license/activate', function (): void {
             ]);
 
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             str_contains($request->url(), '/licenses/portal')
             && $request['licenseKey'] === 'lic_portalkey1234567890'
         );

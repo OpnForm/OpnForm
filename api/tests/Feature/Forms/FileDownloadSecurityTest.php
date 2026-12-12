@@ -83,9 +83,9 @@ it('does not eager load workspace users for signed submission file downloads', f
 
     $queries = collect(DB::getQueryLog())
         ->pluck('query')
-        ->map(fn (string $sql) => strtolower($sql));
+        ->map(fn (string $sql): string => strtolower($sql));
 
-    expect($queries->contains(fn (string $sql) => str_contains($sql, 'user_workspace')))->toBeFalse();
+    expect($queries->contains(fn (string $sql): bool => str_contains($sql, 'user_workspace')))->toBeFalse();
 });
 
 

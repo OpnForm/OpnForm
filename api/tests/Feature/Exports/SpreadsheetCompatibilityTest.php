@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Files\LocalTemporaryFile;
 use Maatwebsite\Excel\Files\TemporaryFileFactory;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -75,7 +76,7 @@ it('keeps Excel scratch files private and removes them after writing', function 
 
     try {
         if ($fails) {
-            expect(fn () => $export->write($rows()))->toThrow(RuntimeException::class, 'Simulated row read failure');
+            expect(fn (): LocalTemporaryFile => $export->write($rows()))->toThrow(RuntimeException::class, 'Simulated row read failure');
             expect(glob($directory.'/*.xlsx'))->toBeEmpty();
         } else {
             $file = $export->write($rows());

@@ -101,8 +101,8 @@ class FormDataNormalizer
         $aliases = AgentFormFieldCatalog::normalizationAliases();
 
         return collect($properties)
-            ->filter(fn ($property) => is_array($property))
-            ->reject(fn (array $property) => is_string($property['type'] ?? null)
+            ->filter(fn ($property): bool => is_array($property))
+            ->reject(fn (array $property): bool => is_string($property['type'] ?? null)
                 && in_array($property['type'], AgentFormFieldCatalog::OBSOLETE_NON_FIELD_TYPES, true))
             ->map(function (array $property) use ($aliases, $backfillIds): array {
                 $propertyType = $property['type'] ?? null;
@@ -287,7 +287,7 @@ class FormDataNormalizer
 
                 return $option;
             })
-            ->filter(fn ($option) => is_array($option)
+            ->filter(fn ($option): bool => is_array($option)
                 && is_string($option['name'] ?? null)
                 && $option['name'] !== '')
             ->map(function (array $option): array {
@@ -308,7 +308,7 @@ class FormDataNormalizer
 
         if (in_array($property['option_display_mode'] ?? 'text_only', ['text_and_image', 'image_only'], true)) {
             $hasUnusableImage = collect($property[$type]['options'])->contains(
-                fn (array $option) => ! is_string($option['image'] ?? null)
+                fn (array $option): bool => ! is_string($option['image'] ?? null)
                     || filter_var($option['image'], FILTER_VALIDATE_URL) === false,
             );
 
@@ -359,7 +359,7 @@ class FormDataNormalizer
             if (is_array($property['logic']['actions'] ?? null)) {
                 $allowedActions = LogicPropertyValidator::allowedActionsFor($property);
                 $property['logic']['actions'] = collect($property['logic']['actions'])
-                    ->filter(fn ($action) => is_string($action) && in_array($action, $allowedActions, true))
+                    ->filter(fn ($action): bool => is_string($action) && in_array($action, $allowedActions, true))
                     ->unique()
                     ->values()
                     ->all();
@@ -490,7 +490,7 @@ class FormDataNormalizer
                     ? (int) $matches[1]
                     : null;
             })
-            ->filter(fn (?int $index) => $index !== null)
+            ->filter(fn (?int $index): bool => $index !== null)
             ->unique()
             ->values()
             ->all();

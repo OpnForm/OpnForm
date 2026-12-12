@@ -29,7 +29,7 @@ final class PublicSiteLocale
         // Preserve query strings, fragments and Stripe's raw session placeholder.
         return preg_replace_callback(
             '~^(https?://[^/?#]+)(/self-hosted/checkout/(?:success|canceled)/?)(?=[?#]|$)~i',
-            fn ($match) => $match[1].self::path($match[2], $language),
+            fn ($match): string => $match[1].self::path($match[2], $language),
             $url,
         ) ?? $url;
     }
