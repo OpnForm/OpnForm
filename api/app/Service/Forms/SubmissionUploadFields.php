@@ -27,6 +27,36 @@ final class SubmissionUploadFields
         return false;
     }
 
+    public function looksLikeStoredUpload(Form $form, mixed $value): bool
+    {
+        $items = is_array($value) ? $value : [$value];
+        if (!array_is_list($items)) {
+            return false;
+        }
+        foreach ($items as $item) {
+            if (!is_string($item) || is_numeric($item)) {
+                return false;
+            }
+            $item = rawurldecode($item);
+            if (!FileUploadPathService::isValidFileName($item) || str_contains($item, ':')) {
+                return false;
+            }
+            $item = FilenameUrlEncoder::decodeIfEncoded($item);
+            $uuid = StorageFileNameParser::parse($item)->uuid;
+            // A legacy upload can contain @. Require a real file on this form
+            // so that email addresses are never treated as attachment paths.
+            if (str_contains($item, '@') && (!$uuid
+                || !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item)))) {
+                return false;
+            }
+            if (!$uuid
+                && !(FilenameUrlEncoder::isPlausibleFilename($item) && pathinfo($item, PATHINFO_EXTENSION) !== '')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Resolve the type once for both presentation and ownership tracking. */
     public function resolve(Form $form, array $data): array
     {
@@ -60,15 +90,15 @@ final class SubmissionUploadFields
             // Partial submissions can store a single file as a scalar, just like a signature.
             $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
             $historicalUpload = is_array($value)
-                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($field, $value)
-                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($field, $value);
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value)
+                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($form, $field, $value);
             if ($isUrlUpload || $historicalUpload) {
                 $type = 'files';
             }
 
             if (in_array($type, ['files', 'signature'], true)
                 && ($isUrlUpload || $removedAnswers->has($fieldId))
-                && !StorageFileNameParser::looksLikeStoredUpload($value)) {
+                && !$this->looksLikeStoredUpload($form, $value)) {
                 continue;
             }
             $types[$fieldId] = $type;
@@ -83,7 +113,7 @@ final class SubmissionUploadFields
             && (bool) array_diff($values, array_column($options, 'name'));
     }
 
-    private function canBeUploadList(array $field, array $value): bool
+    private function canBeUploadList(Form $form, array $field, array $value): bool
     {
         if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
             return false;
@@ -92,7 +122,7 @@ final class SubmissionUploadFields
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
             'multi_select' => $this->excludesChoices($field, $value)
-                && StorageFileNameParser::looksLikeStoredUpload($value),
+                && $this->looksLikeStoredUpload($form, $value),
             'date' => empty($field['date_range']) || count($value) < 2
                 || strtotime($value[0]) === false || strtotime($value[1]) === false,
             'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
@@ -102,9 +132,9 @@ final class SubmissionUploadFields
         };
     }
 
-    private function canBeHistoricalUpload(array $field, mixed $value): bool
+    private function canBeHistoricalUpload(Form $form, array $field, mixed $value): bool
     {
-        if (!is_string($value) || !StorageFileNameParser::looksLikeStoredUpload($value)) {
+        if (!is_string($value) || !$this->looksLikeStoredUpload($form, $value)) {
             return false;
         }
 

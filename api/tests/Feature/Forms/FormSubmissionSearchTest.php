@@ -409,3 +409,26 @@ it('never registers choices as historical signatures when deleting a response', 
     expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBeFalse();
     \Illuminate\Support\Facades\Storage::assertExists($path);
 });
+
+it('recognizes legacy UUID uploads with an at sign only on their own storage disk', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [[
+            'id' => 'reused', 'type' => 'multi_select', 'name' => 'New', 'allow_creation' => false,
+            'multi_select' => ['options' => [['name' => 'Yes'], ['name' => 'No']]],
+        ]],
+        'removed_properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Old']],
+    ]);
+    $file = 'logo@2x_550e8400-e29b-41d4-a716-446655440000.png';
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $file);
+    $answer = ['reused' => [$file]];
+    $paths = app(\App\Service\Forms\SubmissionFilePathService::class);
+    expect($paths->fromData($form, $answer))->toBe([]);
+    \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+    expect($paths->fromData($form, $answer))->toBe([$path]);
+    $form->submissions()->create(['data' => $answer]);
+    $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'logo']))
+        ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)->json('data.0.data.reused.0.file_url');
+    $this->get($url)->assertOk()->assertDownload($file);
+});

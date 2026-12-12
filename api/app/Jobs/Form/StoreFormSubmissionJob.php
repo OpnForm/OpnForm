@@ -297,7 +297,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
                     // A signature never stores an array, irrespective of the previous field type.
-                    if ((($isUrlUpload || $removedAnswers->has($id)) && !StorageFileNameParser::looksLikeStoredUpload($original))
+                    if ((($isUrlUpload || $removedAnswers->has($id)) && !app(SubmissionUploadFields::class)->looksLikeStoredUpload($this->form, $original))
                         || ($type === 'signature' && is_array($original))) {
                         $storedAnswers[$id] = $original;
                     }
