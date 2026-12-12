@@ -227,7 +227,7 @@ it('retains the saved upload after its preview expires on an explicit edit', fun
     $this->travel(11)->minutes();
     $this->get($attachment['file_url'])->assertForbidden();
 
-    $answers = [$id => [$attachment['file_name']], 'note' => 'Updated'];
+    $answers = [$id => [$attachment['file_name']], 'note' => $editor === 'admin' ? '  Updated  ' : 'Updated'];
     if ($editor === 'public') {
         $answers['submission_id'] = $submission->public_id;
         $url = route('forms.answer', $form->slug);
@@ -243,6 +243,8 @@ it('retains the saved upload after its preview expires on an explicit edit', fun
 })->with(['files', 'url'])->with(['public', 'admin'])->with([
     'report_550e8400-e29b-41d4-a716-446655440000.pdf',
     'legacy.pdf',
+    ' rapport.pdf',
+    'rapport.pdf ',
     "reçu (client's copy)_550e8400-e29b-41d4-a716-446655440000.pdf",
 ]);
 
@@ -310,7 +312,7 @@ it('includes the legacy signature returned by a public editor without exposing o
     $this->get($email[0]['value'])->assertOk()->assertDownload('document.pdf');
 })->with([false, true]);
 
-it('only creates a signature file for a new image and not a returned name containing a comma', function () {
+it('only creates a signature file for a new image and not a returned name containing a comma', function (string $name) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -319,7 +321,6 @@ it('only creates a signature file for a new image and not a returned name contai
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
     ]);
-    $name = 'Paraphe,final.png';
     $path = FileUploadPathService::getFileUploadPath($form->id, $name);
     Storage::put($path, 'original');
     $submission = $form->submissions()->create(['data' => ['signed' => $name, 'note' => 'First']]);
@@ -339,4 +340,4 @@ it('only creates a signature file for a new image and not a returned name contai
     $newName = $submission->fresh()->data['signed'];
     expect($newName)->toStartWith('sign_')
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $newName)))->toBe(base64_decode($image));
-});
+})->with(['Paraphe,final.png', ' Paraphe.png']);

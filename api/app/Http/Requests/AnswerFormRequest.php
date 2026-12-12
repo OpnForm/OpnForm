@@ -13,6 +13,7 @@ use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionUrlService;
+use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -322,6 +323,7 @@ class AnswerFormRequest extends FormRequest
         }
 
 
+        $this->restoreEditedUploadNames();
         $receivedData = $this->toArray();
         $mergeData = [];
         $countryCodeMapper = json_decode(file_get_contents(resource_path('data/country_code_mapper.json')), true);
@@ -345,5 +347,43 @@ class AnswerFormRequest extends FormRequest
         });
 
         $this->merge($mergeData);
+    }
+
+    // TrimStrings can change a legacy storage key. Only restore the exact
+    // names echoed by the editor for this submission and field, before validation.
+    private function restoreEditedUploadNames(): void
+    {
+        if (!$this->isJson() || (!$this->routeIs('open.forms.submissions.update') && !$this->filled('submission_id'))) {
+            return;
+        }
+
+        $raw = null;
+        $input = $this->json()->all();
+        foreach ($this->form->properties as $field) {
+            $id = $field['id'];
+            $type = $field['type'];
+            if (!in_array($type, ['files', 'signature'], true) && !($type === 'url' && !empty($field['file_upload']))) {
+                continue;
+            }
+
+            $value = $input[$id] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $raw ??= json_decode($this->getContent(), true) ?? [];
+            if (!isset($raw[$id]) || $raw[$id] === $value) {
+                continue;
+            }
+
+            $stored = (array) ($this->editedAnswers()[$id] ?? []);
+            $names = array_map(fn ($name) => is_string($name) ? FilenameUrlEncoder::decodeIfEncoded($name) : null, $stored);
+            $values = (array) $value;
+            foreach ((array) $raw[$id] as $index => $name) {
+                if (is_string($name) && Str::trim($name) === ($values[$index] ?? null) && in_array($name, $names, true)) {
+                    $values[$index] = $name;
+                }
+            }
+            $this->json()->set((string) $id, is_array($value) ? $values : $values[0]);
+        }
     }
 }
