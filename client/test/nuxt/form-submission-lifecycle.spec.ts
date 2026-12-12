@@ -565,6 +565,37 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it('flushes the verified receipt before switching forms during the autosave delay', async () => {
+    const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
+    manager.form.email = 'later@example.test'
+    await nextTick()
+    await manager.updateConfig(config('other'))
+    expect(manager.payment.receipt).toBeNull()
+    await manager.updateConfig(form)
+    expect(manager.form.email).toBe('later@example.test')
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['<br>', '<p></p>', '<div> </div>'])('checks the first amount in a multiline payment (%s)', async separator => {
+    const { createIntent, confirmCardPayment } = await preparePayment({}, {
+      amount: '<span mention="true" mention-field-id="total">Total</span>' + separator
+        + '<span mention="true" mention-field-id="other">Other</span>', currency: 'EUR',
+    }, [{ type: 'number', id: 'total', prefill: 10 }, { type: 'number', id: 'other', prefill: 20 }])
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'eur' },
+    })
+    expect(await manager.nextPage()).toBe(true)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it('lets the respondent return to the later price field while still checking the total on submit', async () => {
     const { createIntent, confirmCardPayment } = await payPrefilledTotal()
     manager.form.total = 20

@@ -24,6 +24,11 @@ export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
     const value = answer == null || answer === '' ? mention.getAttribute('mention-fallback') : answer
     mention.replaceWith(Array.isArray(value) ? value.join(', ') : String(value ?? ''))
   }
+  // Match MentionParser::domToText so separate lines cannot become one number.
+  for (const element of template.content.querySelectorAll('div, p, br, h1, h2, h3, h4, h5, h6, ul, ol, li')) {
+    element.before('\n')
+    element.after('\n')
+  }
   const amount = parsePaymentAmount(template.content.textContent)
   // Keep the zero-decimal list in sync with FormPaymentController::toMinorUnits.
   const zeroDecimal = ['JPY', 'KRW', 'VND'].includes(currency)

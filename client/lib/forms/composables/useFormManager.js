@@ -177,8 +177,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       partialSubmissionService.stopSync({ skipFinalSync: !changedForm })
     }
     if (changedForm) {
-      payment.resetPayment()
       pendingSubmissionService.flushAutosave()
+      payment.resetPayment()
       form.resetAndFill({})
     }
 
