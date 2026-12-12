@@ -271,6 +271,9 @@ const formId = computed(() => form.value?.id)
 const updateMutation = updateFormMutationFactory(formId)
 
 const workingFormStore = useWorkingFormStore()
+// Clear stale selection before the sidebar mounts with the new form's fields.
+if (!props.isEdit) workingFormStore.closeAllSidebars()
+
 watch(
   () => formId.value
     ? workspaces.value?.find(({ id }) => id === form.value?.workspace_id)
