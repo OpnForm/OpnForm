@@ -7,7 +7,7 @@ import { createError } from '#app'
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
-export function useFormInitialization(formConfig, form, pendingSubmission) {
+export function useFormInitialization(formConfig, form, pendingSubmission, payment) {
 
   /**
      * Main method to initialize the form data.
@@ -298,14 +298,20 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     }
     
     // Get the saved data
-    // A draft hash is synchronization metadata, never a serializable answer.
-    const pendingData = { ...pendingSubmission.get() }
+    // Neither the draft hash nor the receipt is a serializable answer.
+    const { _stripeReceipt: receipt, ...pendingData } = pendingSubmission.get() ?? {}
     delete pendingData.submission_hash
     
     if (Object.keys(pendingData).length === 0) {
       return false
     }
     
+    const intent = pendingData.stripe_payment_intent_id
+    if (typeof intent === 'string' && intent.startsWith('pi_')) {
+      // Missing or unrelated receipts cannot verify a dynamic payment.
+      payment?.setReceipt(intent, receipt?.id === intent ? receipt : null)
+    }
+
     // Apply configured prefill to omitted draft fields before initializing checkbox defaults.
     form.resetAndFill(pendingData)
     return true

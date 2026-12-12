@@ -33,8 +33,9 @@ function pickPendingSubmissionMetadata(value) {
  *
  * @param {import('vue').Ref<Object>} formConfig - Reactive reference to the form configuration object.
  * @param {import('vue').ComputedRef<Object>} formDataRef - Computed reference to the reactive form data object.
+ * @param {Object} [payment] - Holds the confirmed receipt outside the submitted answers.
  */
-export function usePendingSubmission(formConfig, formDataRef) {
+export function usePendingSubmission(formConfig, formDataRef, payment) {
   const config = computed(() => toValue(formConfig)) // Ensure reactivity to config changes
 
   const formPendingSubmissionKey = computed(() => {
@@ -103,13 +104,18 @@ export function usePendingSubmission(formConfig, formDataRef) {
     else sessionDraft = saved
   }
 
+  function withReceipt(answers, receipt) {
+    if (!receipt || answers?.stripe_payment_intent_id !== receipt.id) return answers
+    return { ...answers, _stripeReceipt: receipt }
+  }
+
   // A departing form can still receive a replacement hash after navigation.
   // Reserve only its own slot and recheck it before attaching that hash.
   const saveDetachedDraft = (snapshot, answers, send) => {
     const { draft } = snapshot
     if (!draft || import.meta.server) return
     const { key } = draft
-    const saved = writeDraft(key, answers, draft)
+    const saved = writeDraft(key, withReceipt(answers, payment?.receipt), draft)
     if (!saved) return
     const promise = send().then(response => {
       // Once claimed by startSync, the live watcher owns the response.
@@ -163,7 +169,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
-    saveData(mergeStoredMetadata(formDataRef.value))
+    saveData(withReceipt(mergeStoredMetadata(formDataRef.value), payment?.receipt))
   }
   const flushAutosave = () => {
     if (saveTimeout) saveDraft()
@@ -274,13 +280,15 @@ export function usePendingSubmission(formConfig, formDataRef) {
     // A different form may be active when validation fails. Only restore the
     // original empty slot if no newer session has claimed it since dispatch.
     const cleared = sessionDraft
+    const receipt = payment?.receipt
     const { key } = cleared
     pendingDrafts.set(key, cleared)
     return (answers) => {
       if (pendingDrafts.get(key) !== cleared) return
       pendingDrafts.delete(key)
       if (answers && cleared.value === null) {
-        writeDraft(key, hash ? { ...answers, submission_hash: hash } : answers, cleared)
+        const draft = withReceipt(answers, receipt)
+        writeDraft(key, hash ? { ...draft, submission_hash: hash } : draft, cleared)
       }
     }
   }

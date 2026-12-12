@@ -506,10 +506,10 @@ describe('form submission lifecycle', () => {
     await nextTick()
   }
 
-  async function preparePayment(options = {}, paymentOptions = {}) {
+  async function preparePayment(options = {}, paymentOptions = {}, laterFields = []) {
     const block = { id: 'payment', type: 'payment', provider: 'stripe', required: true, ...paymentOptions }
     createManager({ ...config(), ...options, properties: [
-      block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' },
+      block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' }, ...laterFields,
     ] })
     await manager.initialize()
     const elements = manager.payment.getPaymentData(block).stripeElements
@@ -521,6 +521,142 @@ describe('form submission lifecycle', () => {
     createIntent.mockResolvedValue({ type: 'success', intent: { secret: 'fake_secret' } })
     return { elements, createIntent, confirmCardPayment }
   }
+
+  async function payPrefilledTotal() {
+    const stripe = await preparePayment({ auto_save: true }, {
+      amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD',
+    }, [{ type: 'number', id: 'total', prefill: 10 }])
+    stripe.confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'usd' },
+    })
+    expect(manager.form.total).toBe(10)
+    expect(await manager.nextPage()).toBe(true)
+    expect(manager.state.currentPage).toBe(1)
+    return { ...stripe, form: manager.config.value }
+  }
+
+  async function reloadPaidForm(form) {
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('available')
+    manager.resumePayment()
+    expect(await manager.nextPage()).toBe(true)
+  }
+
+  it('lets the respondent return to the later price field while still checking the total on submit', async () => {
+    const { createIntent, confirmCardPayment } = await payPrefilledTotal()
+    manager.form.total = 20
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(manager.state.currentPage).toBe(0)
+    expect(await manager.nextPage()).toBe(true)
+    expect(manager.state.currentPage).toBe(1)
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).not.toHaveBeenCalled()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ payment: 'pi_current', total: 10 })
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['retry', 'reload'])('keeps an interrupted payment isolated after a local error on %s', async action => {
+    const { createIntent, confirmCardPayment, form } = await payPrefilledTotal()
+    manager.partialSubmission.setSubmissionHash('retired')
+    submit.mockRejectedValueOnce(new Error('interrupted'))
+    await expect(manager.submit()).rejects.toThrow('interrupted')
+    if (action === 'reload') {
+      await reloadPaidForm(form)
+    }
+    manager.form.total = 20
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    manager.form.email = 'private@example.test'
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.pendingSubmission.get()).toEqual({})
+    manager.startBackgroundSync()
+    window.dispatchEvent(new Event('beforeunload'))
+    expect(partial).not.toHaveBeenCalled()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(sessionStorage.length).toBe(1)
+
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+    expect(sessionStorage.length).toBe(0)
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['active', 'unmounted'])('restores a verifiable paid draft after a 422 while %s', async action => {
+    const { createIntent, confirmCardPayment, form } = await payPrefilledTotal()
+    if (action === 'active') {
+      submit.mockRejectedValueOnce(new Error('interrupted'))
+      await expect(manager.submit()).rejects.toThrow('interrupted')
+      await reloadPaidForm(form)
+      submit.mockClear()
+    }
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const result = manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    if (action === 'unmounted') wrapper.unmount()
+    const error = { response: { status: 422 } }
+    request.reject(error)
+    await expect(result).rejects.toBe(error)
+    if (action === 'active') {
+      manager.form.email = 'fixed@example.test'
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(partial).toHaveBeenCalledOnce()
+      expect(partial.mock.calls[0][1]).not.toHaveProperty('_stripeReceipt')
+      wrapper.unmount()
+    }
+
+    createManager(form)
+    if (action === 'active') {
+      manager.pendingSubmission.pauseAutosave()
+      await manager.initialize({ skipPendingSubmission: true, deferBackgroundSync: true })
+      expect(manager.restorePendingSubmission()).toBe(true)
+      manager.startBackgroundSync()
+      expect(manager.form.email).toBe('fixed@example.test')
+    } else {
+      await manager.initialize()
+    }
+    expect(manager.state.paymentRecovery).toBeNull()
+    expect(manager.form.data()).not.toHaveProperty('_stripeReceipt')
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 20
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).toHaveBeenCalledOnce()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('_stripeReceipt')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['missing', 'unrelated'])('blocks a paid dynamic draft with a %s receipt after reload', async kind => {
+    const { createIntent, confirmCardPayment, form } = await payPrefilledTotal()
+    submit.mockRejectedValueOnce({ status: 422 })
+    await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    wrapper.unmount()
+    const draft = JSON.parse(localStorage.getItem(key)!)
+    if (kind === 'missing') delete draft._stripeReceipt
+    else draft._stripeReceipt.id = 'pi_other'
+    localStorage.setItem(key, JSON.stringify(draft))
+
+    createManager(form)
+    await manager.initialize()
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+    expect(submit).toHaveBeenCalledOnce()
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
 
   it.each([
     { auto_save: true, enable_partial_submissions: true },

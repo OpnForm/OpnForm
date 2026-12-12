@@ -6,7 +6,7 @@ export function parsePaymentAmount(value) {
 
 // Match CreatePaymentIntentRequest: resolve mentions from the raw submission,
 // not the debounced or formatted answers displayed by the renderer.
-export function matchesPaymentAmount(block, answers, receipt) {
+export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
   const currency = String(block.currency ?? '').toUpperCase()
   const template = document.createElement('template')
   template.innerHTML = String(block.amount ?? '')
@@ -14,8 +14,12 @@ export function matchesPaymentAmount(block, answers, receipt) {
   // Older records have no receipt. Only fixed amounts are bound by the recovery key.
   if (receipt.amount == null && !mentions.length) return true
   if (!currency || currency !== String(receipt.currency ?? '').toUpperCase()) return false
+  if (!Number.isInteger(receipt.amount) || receipt.amount <= 0) return false
   for (const mention of mentions) {
-    const value = answers[mention.getAttribute('mention-field-id')] ?? mention.getAttribute('mention-fallback')
+    const id = mention.getAttribute('mention-field-id')
+    // Only intermediate navigation may defer the comparison until final submission.
+    if (isLaterField?.(id)) return true
+    const value = answers[id] ?? mention.getAttribute('mention-fallback')
     mention.replaceWith(Array.isArray(value) ? value.join(', ') : String(value ?? ''))
   }
   const amount = parsePaymentAmount(template.content.textContent)

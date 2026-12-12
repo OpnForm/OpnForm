@@ -86,8 +86,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => computedVariables.values.value)
   )
 
-  // Instantiate pending submission service (handles localStorage saving)
-  const pendingSubmissionService = usePendingSubmission(config, formDataRef)
+  const payment = useFormPayment(config, form)
+  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment)
   
   // Instantiate partial submission service (handles server auto-sync)
   const partialSubmissionService = usePartialSubmission(
@@ -99,8 +99,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   // --- Instantiate Other Composables (Services) ---
   const recovery = usePaymentRecovery(config, pendingSubmissionService.formPendingSubmissionKey)
+  // The recovery prompt closes on resume, but the original POST is still unresolved.
+  let paidSubmissionUnresolved = false
   const timer = useFormTimer(pendingSubmissionService)
-  const initialization = useFormInitialization(config, form, pendingSubmissionService)
+  const initialization = useFormInitialization(config, form, pendingSubmissionService, payment)
   // Structure adapter (hot-swappable)
   const structure = shallowRef(null)
 
@@ -128,7 +130,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function restorePendingSubmission() {
-    if (state.isSubmitted || state.paymentRecovery || !initialization.restorePendingSubmission()) return false
+    if (state.isSubmitted || paidSubmissionUnresolved || !initialization.restorePendingSubmission()) return false
     replaceStructure()
     return true
   }
@@ -150,7 +152,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function startBackgroundSync() {
-    if (!config.value || state.editLoadFailed || state.paymentRecovery || state.isSubmitted || scope?.active === false) return
+    if (!config.value || state.editLoadFailed || paidSubmissionUnresolved || state.isSubmitted || scope?.active === false) return
     pendingSubmissionService.resumeAutosave()
     if (partialSyncEnabled()) {
       partialSubmissionService.startSync({ newSession: true })
@@ -158,7 +160,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   const validation = useFormValidation(config, form, state)
-  const payment = useFormPayment(config, form)
   const submission = useFormSubmission(config, form, submissionAttribution.attribution)
 
   /**
@@ -216,6 +217,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       }
       const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
       const record = mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh && recovery.read()
+      paidSubmissionUnresolved = !!record
       // A paid retry must not adopt a newer draft or hash written by another tab.
       pendingSubmissionService.beginSession(!!record || fresh)
       state.paymentRecovery = null
@@ -226,6 +228,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         state.paymentRecovery = record.pending ? 'waiting' : 'available'
         record.pending?.then(saved => {
           if (!isActive()) return
+          paidSubmissionUnresolved = !saved
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
         })
@@ -310,8 +313,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
         
-        // Pass required refs if Stripe needs them now (unlikely for just intent creation)
-        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive)
+        // A confirmed amount may depend on an answer the respondent can only fix later.
+        const isLaterField = id => structure.value.fieldGroups.value
+          .some((group, index) => index > state.currentPage && group.some(field => field.id === id))
+        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive, isLaterField)
         if (!isActive()) return false
         if (!paymentResult.success) {
           throw paymentResult.error || new Error('Payment intent creation failed')
@@ -431,6 +436,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
       if (canRecover && !alreadyCompleted) {
         finishPayment ??= recovery.remember(eventSubmissionData, payment.receipt)
+        if (eventSubmissionData.stripe_payment_intent_id) paidSubmissionUnresolved = true
       }
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
@@ -450,7 +456,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       if (status === 422) rejectedAnswers = eventSubmissionData
       if (!isActive()) throw error
 
-      if (!finishPayment || rejectedAnswers) {
+      if (rejectedAnswers || (!paidSubmissionUnresolved && !finishPayment)) {
+        paidSubmissionUnresolved = false
         pendingSubmissionService.resumeAutosave()
         if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
         if (partialSyncEnabled()) {
@@ -474,6 +481,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
     // Once the request succeeds, notification errors must never resume partial saves.
     if (!isActive()) return submissionResult
+    paidSubmissionUnresolved = false
     state.isSubmitted = true
     state.isProcessing = false
     if (!import.meta.client) return submissionResult

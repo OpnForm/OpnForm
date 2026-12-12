@@ -16,9 +16,10 @@ export function useFormPayment(formConfig, form) {
     receipt = { id, amount: intent?.amount, currency: intent?.currency }
   }
 
-  function paymentAmountError(block) {
-    if (!receipt || receipt.id !== form.stripe_payment_intent_id) return
-    if (form[block.id] === receipt.id && matchesPaymentAmount(block, form.data(), receipt)) return
+  function paymentAmountError(block, isLaterField) {
+    if (!receipt) return
+    if (receipt.id === form.stripe_payment_intent_id && form[block.id] === receipt.id &&
+      matchesPaymentAmount(block, form.data(), receipt, isLaterField)) return
     const error = 'The amount does not match your payment. Check your answers before submitting again.'
     form.errors.set(block.id, error)
     return error
@@ -260,9 +261,10 @@ export function useFormPayment(formConfig, form) {
    * @param {Object} paymentBlock - The payment block from the form config
    * @param {Boolean} isRequired - Whether payment is required
    * @param {Function} isActive - Whether the requesting form session is still current.
+   * @param {Function} [isLaterField] - Only during navigation, identifies answers on later pages.
    * @returns {Promise<Object>} The result of the payment processing
    */
-  const processPayment = async (paymentBlock, isRequired = true, isActive = () => true) => {
+  const processPayment = async (paymentBlock, isRequired = true, isActive = () => true, isLaterField) => {
     if (!isActive()) return { success: false, stale: true }
     // Only process payments on the client side
     if (!import.meta.client) {
@@ -279,7 +281,7 @@ export function useFormPayment(formConfig, form) {
     const paymentBlockId = paymentBlock.id
 
     // First check for existing payment in form data
-    const error = paymentAmountError(paymentBlock)
+    const error = paymentAmountError(paymentBlock, isLaterField)
     if (error) return { success: false, error }
     const existingPaymentId = form[paymentBlockId]
     if (existingPaymentId && isPaymentIntentId(existingPaymentId)) {
