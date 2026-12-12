@@ -311,7 +311,8 @@ class AnswerFormRequest extends FormRequest
             $id = $field['id'] ?? null;
             $type = $field['type'] ?? null;
             $isUpload = $type === 'files' || ($type === 'url' && !empty($field['file_upload']));
-            if (!$isUpload || empty($data[$id]) || !is_array($data[$id])) {
+            $isSignature = $type === 'signature' && is_string($data[$id] ?? null) && !str_starts_with($data[$id], 'data:');
+            if (empty($data[$id]) || (!$isSignature && !($isUpload && is_array($data[$id])))) {
                 continue;
             }
 
@@ -322,16 +323,17 @@ class AnswerFormRequest extends FormRequest
             if (!$draft || empty($draft->meta['prefilled_files'])) {
                 return [];
             }
-            $attachments = $draft->data[$id] ?? [];
-            foreach ($data[$id] as $index => $value) {
+            $attachments = (array) ($draft->data[$id] ?? []);
+            $values = (array) $data[$id];
+            foreach ($values as $index => $value) {
                 if (!is_string($value) || filter_var($value, FILTER_VALIDATE_URL)) {
                     continue;
                 }
                 $name = StorageFileNameParser::parse($value)->getMovedFileName();
                 $copy = $draft->meta['prefilled_files'][hash('sha256', 'upload:' . $name)] ?? null;
-                if ($copy && is_array($attachments) && in_array($copy, $attachments, true)) {
-                    $resolved[$id] ??= $data[$id];
-                    $resolved[$id][$index] = $copy;
+                if ($copy && in_array($copy, $attachments, true)) {
+                    $values[$index] = $copy;
+                    $resolved[$id] = $isSignature ? $copy : $values;
                 }
             }
         }

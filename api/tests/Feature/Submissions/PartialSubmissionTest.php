@@ -670,3 +670,23 @@ it('resumes a queued draft completion after a field-matched answer changed', fun
         ->and($matched->refresh()->data[$name])->toBe('Later')
         ->and($form->submissions()->count())->toBe(2);
 })->with([false, true]);
+
+it('skips empty signatures for partial updates matched by value without a client ID', function () {
+    $user = $this->actingAsBusinessUser();
+    $field = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'database_fields_update' => [$field],
+        'clear_empty_fields_on_update' => false,
+        'properties' => [
+            ['id' => $field, 'name' => 'Key', 'type' => 'text'],
+            ['id' => 'signed', 'name' => 'Signature', 'type' => 'signature'],
+        ],
+    ]);
+    $this->actingAsGuest();
+    $input = ['is_partial' => true, $field => 'Match'];
+    $endpoint = route('forms.answer', $form->slug);
+    $hash = $this->postJson($endpoint, $input)->assertSuccessful()->json('submission_hash');
+    $this->postJson($endpoint, $input + ['signed' => []])->assertSuccessful()->assertJsonPath('submission_hash', $hash);
+    expect($form->submissions()->sole()->data)->not->toHaveKey('signed');
+});

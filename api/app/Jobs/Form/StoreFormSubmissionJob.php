@@ -282,7 +282,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
-                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {

@@ -318,36 +318,39 @@ it('does not copy files before declining an autosave matched to a completed subm
     expect($form->submissions()->count())->toBe(2);
 });
 
-it('finishes the second draft using its own copy after the original upload was deleted', function () {
+it('finishes the second draft using its own copy after the original upload was deleted', function (string $type) {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
-        'properties' => [['id' => $id, 'name' => 'Attachment', 'type' => 'files']],
+        'properties' => [['id' => $id, 'name' => 'Attachment', 'type' => $type]],
     ]);
     $this->actingAsGuest();
     $endpoint = route('forms.answer', $form->slug);
     $uuid = '550e8400-e29b-41d4-a716-446655440001';
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
-    $answers = [$id => ['receipt_' . $uuid . '.pdf']];
+    $name = 'receipt_' . $uuid . '.pdf';
+    $answers = [$id => $type === 'files' ? [$name] : $name];
     $this->postJson($endpoint, $answers)->assertSuccessful();
     $original = $form->submissions()->sole();
     $hash = $this->postJson($endpoint, $answers + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
     $draft = $form->submissions()->where('public_id', $hash)->sole();
-    $copy = $draft->data[$id][0];
-    expect($copy)->not->toBe($answers[$id][0]);
+    $copy = ((array) $draft->data[$id])[0];
+    expect($copy)->not->toBe($name);
 
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $original->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
         fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
-    Storage::assertMissing(FileUploadPathService::getFileUploadPath($form->id, $answers[$id][0]));
-    $this->postJson($endpoint, $answers)->assertUnprocessable();
+    Storage::assertMissing(FileUploadPathService::getFileUploadPath($form->id, $name));
+    if ($type === 'files') {
+        $this->postJson($endpoint, $answers)->assertUnprocessable();
+    }
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash, 'is_partial' => true])->assertSuccessful();
     $this->postJson($endpoint, $answers + ['submission_hash' => $hash])->assertSuccessful();
-    expect($draft->fresh()->data[$id])->toBe([$copy]);
+    expect($draft->fresh()->data[$id])->toBe($type === 'files' ? [$copy] : $copy);
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $copy)))->toBe('uploaded PDF');
-});
+})->with(['files', 'signature']);
 
 it('retains the prefilled copy when the next save also imports another upload', function (bool $uploadFirst) {
     $user = $this->actingAsBusinessUser();
