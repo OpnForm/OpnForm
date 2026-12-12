@@ -646,7 +646,7 @@ describe('form submission lifecycle', () => {
     expect(backup).not.toMatch(/shared|fake_secret/)
     await reloadPaidForm(form)
     expect(manager.form.email).toBe('corrected@example.test')
-    expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd', status: 'succeeded' })
     partial.mockClear()
     window.dispatchEvent(new Event('beforeunload'))
     await vi.advanceTimersByTimeAsync(3000)
@@ -861,7 +861,7 @@ describe('form submission lifecycle', () => {
       createManager(form)
       await manager.initialize()
       expect(manager.form._stripeReceipt).toBe(answer)
-      expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd' })
+      expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd', status: 'succeeded' })
       expect(await manager.nextPage()).toBe(true)
       submit.mockRejectedValueOnce({ status: 422 })
       await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
@@ -875,6 +875,49 @@ describe('form submission lifecycle', () => {
     } finally {
       history.replaceState(state, '', url)
     }
+  })
+
+  it.each(['succeeded', 'processing'])('recovers a %s payment with a block named payment_status after a network failure', async status => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: false }, { id: 'payment_status', amount: 10, currency: 'USD' })
+    const form = manager.config.value
+    const id = 'pi_status_' + status
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id, status, amount: 1000, currency: 'usd' } })
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'paid@example.test'
+    manager.pendingSubmission.saveDraft()
+    expect(manager.pendingSubmission.get().payment_status).toBe(id)
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    await reloadPaidForm(form)
+    expect(manager.form.email).toBe('paid@example.test')
+    expect(manager.payment.receipt.status).toBe(status)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledTimes(2)
+    for (const [, request] of submit.mock.calls) {
+      expect(request.body).toMatchObject({ payment_status: id, stripe_payment_intent_id: id })
+    }
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['ordinary answer', 'pi_ordinary'])('keeps a text field named stripe_payment_intent_id editable after a failed submit (%s)', async answer => {
+    const form = { ...config(), auto_save: true, properties: [{ type: 'text', id: 'stripe_payment_intent_id' }] }
+    createManager(form)
+    await manager.initialize()
+    manager.form.stripe_payment_intent_id = answer
+    manager.pendingSubmission.saveDraft()
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    expect(manager.pendingSubmission.get().stripe_payment_intent_id).toBe(answer)
+    manager.form.stripe_payment_intent_id += ' edited'
+    await vi.advanceTimersByTimeAsync(2200)
+    expect(partial.mock.calls.at(-1)[1].stripe_payment_intent_id).toBe(answer + ' edited')
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.stripe_payment_intent_id).toBe(answer + ' edited')
+    expect(manager.payment.receipt).toBeNull()
+    await manager.submit()
+    expect(submit.mock.calls.at(-1)[1].body.stripe_payment_intent_id).toBe(answer + ' edited')
   })
 
   async function reloadPaidForm(form) {
@@ -918,7 +961,7 @@ describe('form submission lifecycle', () => {
     else await manager.updateConfig({ ...form })
     expect(manager.form.email).toBe('later@example.test')
     expect(manager.form.data()).toMatchObject({ payment: 'pi_current', stripe_payment_intent_id: 'pi_current', total: 10 })
-    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd', status: 'succeeded' })
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()
     expect(submit).toHaveBeenCalledOnce()
@@ -944,7 +987,7 @@ describe('form submission lifecycle', () => {
     expect(manager.payment.receipt).toBeNull()
     await manager.updateConfig(form)
     expect(manager.form.email).toBe('later@example.test')
-    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd', status: 'succeeded' })
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()
     expect(submit).toHaveBeenCalledOnce()
@@ -1105,7 +1148,7 @@ describe('form submission lifecycle', () => {
     }
     expect(manager.state.paymentRecovery).toBeNull()
     expect(manager.form.data()).not.toHaveProperty('_stripeReceipt')
-    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd', status: 'succeeded' })
     expect(await manager.nextPage()).toBe(true)
     manager.form.total = 20
     await expect(manager.submit()).rejects.toThrow(/amount/i)
@@ -1551,7 +1594,7 @@ describe('form submission lifecycle', () => {
       expect(manager.state.paymentRecovery).toBe('available')
       manager.resumePayment()
       expect(manager.form.email).toBe('paid@example.test')
-      expect(manager.payment.receipt).toEqual({ id: 'pi_sdk_rejected', amount: 1000, currency: 'usd' })
+      expect(manager.payment.receipt).toEqual({ id: 'pi_sdk_rejected', amount: 1000, currency: 'usd', status: 'succeeded' })
       expect(localStorage.getItem(firstKey)).toBeNull()
       expect(await manager.nextPage()).toBe(true)
       manager.form.email = 'fixed@example.test'
@@ -1657,7 +1700,7 @@ describe('form submission lifecycle', () => {
     expect(manager.form.total).toBeFalsy()
     const record = parseDraft(sessionStorage.getItem(sessionStorage.key(0)!)!)
     expect(record).not.toHaveProperty('total')
-    expect(record[draftReceipt]).toEqual({ amount, currency: currency.toLowerCase() })
+    expect(record[draftReceipt]).toEqual({ amount, currency: currency.toLowerCase(), status: 'succeeded' })
     expect(manager.pendingSubmission.get()).toEqual({})
     manager.form.total = '20'
     await expect(manager.submit()).rejects.toThrow(/amount/i)
@@ -2207,7 +2250,7 @@ describe('form submission lifecycle', () => {
     expect(manager.state.currentPage).toBe(0)
     expect(manager.state.isProcessing).toBe(false)
     expect(submit).not.toHaveBeenCalled()
-    expect(manager.payment.receipt).toEqual({ id: intent.id, amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: intent.id, amount: 1000, currency: 'usd', status: intent.status })
     expect(manager.form.data()).toMatchObject({ payment: intent.id, stripe_payment_intent_id: intent.id, payment_status: intent.status })
     await manager.initialize()
     if (!auto_save) expect(manager.pendingSubmission.get()).toEqual({})
@@ -2671,7 +2714,7 @@ describe('form submission lifecycle', () => {
     expect(manager.state.paymentRecovery).toBe('available')
     manager.resumePayment()
     expect(manager.form.email).toBe(timing === 'switch form' ? 'departing@example.test' : 'paid@example.test')
-    expect(manager.payment.receipt).toEqual({ id: 'pi_optional', amount: 1000, currency: 'usd' })
+    expect(manager.payment.receipt).toEqual({ id: 'pi_optional', amount: 1000, currency: 'usd', status: 'succeeded' })
     expect(await manager.nextPage()).toBe(true)
     submit.mockRejectedValueOnce({ status: 422 })
     await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
@@ -2716,7 +2759,7 @@ describe('form submission lifecycle', () => {
     expect(partial.mock.calls[1][1]).not.toHaveProperty('_stripeReceipt')
     const [answers, receipt] = JSON.parse(localStorage.getItem(key)!)
     expect(answers).toMatchObject({ submission_hash: 'draft', payment: 'pi_second', stripe_payment_intent_id: 'pi_second' })
-    expect(receipt).toEqual({ id: 'pi_second', amount: 1000, currency: 'usd' })
+    expect(receipt).toEqual({ id: 'pi_second', amount: 1000, currency: 'usd', status: 'succeeded' })
     await manager.updateConfig(form)
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()

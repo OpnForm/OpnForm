@@ -1,4 +1,4 @@
-import { draftReceipt } from '../paymentDraft'
+import { draftReceipt, paymentIntent } from '../paymentDraft'
 import { toValue } from 'vue'
 import { formsApi } from '~/api'
 import clonedeep from 'clone-deep'
@@ -309,8 +309,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
       return false
     }
     
-    const intent = pendingData.stripe_payment_intent_id
-    if (typeof intent === 'string' && intent.startsWith('pi_')) {
+    const intent = paymentIntent(toValue(formConfig), pendingData)
+    if (intent) {
       // Missing or unrelated receipts cannot verify a dynamic payment.
       payment?.setReceipt(intent, receipt?.id === intent ? receipt : null)
     } else if (payment?.receipt) {

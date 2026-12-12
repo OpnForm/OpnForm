@@ -348,7 +348,7 @@ export function usePaymentRecovery(config, draftKey) {
   }
 
   function paymentFields(id, intent, status) {
-    return { [id]: intent, stripe_payment_intent_id: intent, payment_status: status }
+    return { stripe_payment_intent_id: intent, payment_status: status, [id]: intent }
   }
 
   function storeSnapshot(key, answers, payment, previous, { embedded, autoSave }) {
@@ -405,14 +405,16 @@ export function usePaymentRecovery(config, draftKey) {
     if (!current) return
     const { id } = current
     const intent = answers.stripe_payment_intent_id
+    // A block named payment_status holds the intent, not the Stripe status.
+    const status = (receipt?.id === intent && receipt?.status) || answers.payment_status
     if (typeof intent !== 'string' || !intent.startsWith('pi_') || answers[id] !== intent ||
-      !['processing', 'succeeded'].includes(answers.payment_status)) return
+      !['processing', 'succeeded'].includes(status)) return
 
     const key = receiptKey(current, intent)
     const previous = readRecord(current, key)
-    const payment = paymentFields(id, intent, answers.payment_status)
+    const payment = paymentFields(id, intent, status)
     // Never persist the client secret, retired hash or submission response.
-    if (receipt?.id === intent) payment[draftReceipt] = { amount: receipt.amount, currency: receipt.currency }
+    if (receipt?.id === intent) payment[draftReceipt] = { amount: receipt.amount, currency: receipt.currency, status }
     return { key, previous, payment, intent }
   }
 

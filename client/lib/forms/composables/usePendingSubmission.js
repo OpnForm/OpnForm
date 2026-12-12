@@ -1,4 +1,4 @@
-import { draftReceipt, parseDraft, serializeDraft } from '../paymentDraft'
+import { draftReceipt, parseDraft, paymentIntent, serializeDraft } from '../paymentDraft'
 import { retireDraftFields, wasPaymentSubmitted } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
 import isEqual from 'lodash/isEqual'
@@ -101,7 +101,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     try {
       const storage = storageSnapshot(key)
       if (!ownsDraft(key, storage.value, expected)) return
-      if (wasPaymentSubmitted(config.value?.form_pending_submission_key, value?.stripe_payment_intent_id)) return
+      if (wasPaymentSubmitted(config.value?.form_pending_submission_key, paymentIntent(config.value, value))) return
       const serialized = value === null ? null : serializeDraft(value)
       // Reordering receipt and hash keys during restoration is not an edit.
       // Keep the original bytes so a sibling can still clear this draft.
@@ -184,7 +184,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       if (ownedOnly && !ownsDraft(key, storageValue)) return defaultValue
       if (!storageValue) return defaultValue
       const answers = parseDraft(storageValue)
-      const intent = answers?.stripe_payment_intent_id
+      const intent = paymentIntent(config.value, answers)
       if (wasPaymentSubmitted(config.value?.form_pending_submission_key, intent)) {
         const block = config.value?.properties?.find(field => field.type === 'payment')
         if (block) retireDraftFields(answers, block.id, intent)
@@ -236,7 +236,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
   const reconcileRetiredDraft = () => {
     const retired = reconcileSnapshot()
-    const intent = formDataRef.value?.stripe_payment_intent_id
+    const intent = paymentIntent(config.value, formDataRef.value)
     const formKey = config.value?.form_pending_submission_key
     if (!wasPaymentSubmitted(formKey, intent)) return retired
 

@@ -1,5 +1,6 @@
 import cloneDeep from 'clone-deep'
 import isEqual from 'lodash/isEqual'
+import { paymentIntent } from '~/lib/forms/paymentDraft'
 import { formsApi } from "~/api"
 import { watch, onBeforeUnmount, toValue } from 'vue'
 
@@ -23,8 +24,11 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   const hasCompletedAnswers = () => pendingSubmissionService.hasCompletedAnswers?.() ||
     (!!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers))
   // An echoed hash identifies a closed draft, not which tab's payment it consumed.
-  const hasSyncedPayment = (answers = formDataRef.value) => !!answers?.stripe_payment_intent_id &&
-    answers.stripe_payment_intent_id === session.syncedAnswers?.stripe_payment_intent_id
+  const syncedIntent = answers => paymentIntent(toValue(formConfig), answers)
+  const hasSyncedPayment = (answers = formDataRef.value) => {
+    const intent = syncedIntent(answers)
+    return !!intent && intent === syncedIntent(session.syncedAnswers)
+  }
   // A match on a single value can prevent a partial write without saving the other fields.
   const skipPartialSave = () => hasCompletedAnswers() ||
     (!!session.matchedAnswers && isEqual(formDataRef.value, session.matchedAnswers))
@@ -130,7 +134,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
             preserve()
             return response
           }
-          if (!request.session.syncedAnswers?.stripe_payment_intent_id) {
+          if (!syncedIntent(request.session.syncedAnswers)) {
             request.session.completedAnswers = request.session.syncedAnswers
           }
         } else {

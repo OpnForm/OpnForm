@@ -213,7 +213,7 @@ test('SDK keeps only the receipt across a real reload and serializes competing r
   for (const frame of [first, second]) {
     await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
     await frame.evaluate(() => window.manager.resumePayment())
-    expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ id: 'pi_small', amount: 1000, currency: 'usd' })
+    expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ status: 'succeeded', id: 'pi_small', amount: 1000, currency: 'usd' })
     expect(await frame.evaluate(() => window.manager.form.email)).toBeFalsy()
   }
   await submit(first, 'corrected@example.test')
@@ -833,36 +833,38 @@ for (const embedded of [false, true]) {
   })
 }
 
-test('an iframe can submit and recover a payment field named _stripeReceipt', async ({ page }) => {
-  const frame = await widget(page, 'named')
-  const configure = () => frame.evaluate(async () => {
-    const { manager } = window
-    const config = manager.config.value
-    await manager.updateConfig({
-      ...config, properties: config.properties.map(field => field.type === 'payment' ? { ...field, id: '_stripeReceipt' } : field),
-    })
-  })
-  await configure()
-  await frame.evaluate(() => {
-    window.manager.form.update({
-      _stripeReceipt: 'pi_named', stripe_payment_intent_id: 'pi_named', payment_status: 'succeeded',
-    })
-    window.manager.payment.setReceipt('pi_named', { amount: 1000, currency: 'usd' })
-  })
-  for (const outcome of ['422', 'success']) {
-    await submit(frame, 'named@example.test')
-    await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
-    expect(await frame.evaluate(() => window.request ? window.posted : window.finished))
-      .toMatchObject({ _stripeReceipt: 'pi_named', stripe_payment_intent_id: 'pi_named', email: 'named@example.test' })
-    await finish(frame, outcome)
-    await reloadWidget(page, frame)
+for (const paymentId of ['_stripeReceipt', 'payment_status', 'stripe_payment_intent_id']) {
+  test(`an iframe can submit and recover a payment field named ${paymentId}`, async ({ page }) => {
+    const frame = await widget(page, 'named')
+    const configure = () => frame.evaluate(async id => {
+      const { manager } = window
+      const config = manager.config.value
+      await manager.updateConfig({
+        ...config, properties: config.properties.map(field => field.type === 'payment' ? { ...field, id } : field),
+      })
+    }, paymentId)
     await configure()
-    if (outcome === '422') {
-      await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available', undefined, { timeout: 5000 })
-      await frame.evaluate(() => window.manager.resumePayment())
-      expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ id: 'pi_named', amount: 1000, currency: 'usd' })
+    await frame.evaluate(id => {
+      window.manager.form.update({
+        stripe_payment_intent_id: 'pi_named', payment_status: 'succeeded', [id]: 'pi_named',
+      })
+      window.manager.payment.setReceipt('pi_named', { amount: 1000, currency: 'usd', status: 'succeeded' })
+    }, paymentId)
+    for (const outcome of ['422', 'success']) {
+      await submit(frame, 'named@example.test')
+      await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+      expect(await frame.evaluate(() => window.request ? window.posted : window.finished))
+        .toMatchObject({ [paymentId]: 'pi_named', stripe_payment_intent_id: 'pi_named', email: 'named@example.test' })
+      await finish(frame, outcome)
+      await reloadWidget(page, frame)
+      await configure()
+      if (outcome === '422') {
+        await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available', undefined, { timeout: 5000 })
+        await frame.evaluate(() => window.manager.resumePayment())
+        expect(await frame.evaluate(() => window.manager.payment.receipt)).toEqual({ status: 'succeeded', id: 'pi_named', amount: 1000, currency: 'usd' })
+      }
     }
-  }
-  expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
-  expect(await frame.evaluate(() => window.manager.form._stripeReceipt)).toBeFalsy()
-})
+    expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+    expect(await frame.evaluate(id => window.manager.form[id], paymentId)).toBeFalsy()
+  })
+}

@@ -8,6 +8,7 @@ import { useFocusedStructure } from './useFocusedStructure'
 import { useFormInitialization } from './useFormInitialization'
 import { useFormValidation } from './useFormValidation'
 import { useFormSubmission } from './useFormSubmission'
+import { paymentIntent } from '../paymentDraft'
 import { useFormPayment } from './useFormPayment'
 import { usePaymentRecovery, wasPaymentSubmitted } from './usePaymentRecovery'
 import { useFormTimer } from './useFormTimer'
@@ -265,7 +266,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (!formConfig || scope?.active === false) return
     // A resumed intent also lives in the form's reset data. Only a current
     // recovery record can restore it after another frame may have submitted.
-    if ((state.isSubmitted || unresolvedIntent) && form.stripe_payment_intent_id) {
+    if ((state.isSubmitted || unresolvedIntent) && paymentIntent(formConfig, form)) {
       payment.resetPayment()
       form.resetAndFill({})
     }
@@ -446,7 +447,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
       return Promise.reject('Processing')
     }
-    const initialIntent = form.stripe_payment_intent_id
+    const initialIntent = paymentIntent(config.value, form)
     if ((state.isSubmitted && initialIntent) || reconcileClosedPayment()) {
       throw new Error('Payment already submitted')
     }
@@ -496,7 +497,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingPaymentAnswers = partialSubmissionService.syncedAnswers
       }
       const checkingPaidDraft = submissionHash && pendingPaymentAnswers
-      if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id) {
+      if (canRecover && (pendingSave || !formConfig.auto_save) && initialIntent) {
         paymentAttempt = recovery.remember(form.data(), payment.receipt, unresolvedIntent === initialIntent, {
           closedDraft: !!checkingPaidDraft,
         })
@@ -554,7 +555,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       let answers = form.data()
       if (canRecover) {
         paymentAttempt ??= recovery.remember(answers, payment.receipt, unresolvedIntent === answers.stripe_payment_intent_id)
-        if (answers.stripe_payment_intent_id) unresolvedIntent = answers.stripe_payment_intent_id
+        if (paymentAttempt) unresolvedIntent = answers.stripe_payment_intent_id
         if (paymentAttempt?.ready) {
           // A remount while queuing for a lock will adopt the receipt alone.
           // Retire this session's paid draft before it loses ownership.

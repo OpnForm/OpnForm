@@ -14,7 +14,7 @@ export function useFormPayment(formConfig, form) {
   // Keep the receipt across page unmounts, outside the answers sent to the API.
   const savedReceipt = shallowRef(null)
   function setReceipt(id, intent) {
-    savedReceipt.value = { id, amount: intent?.amount, currency: intent?.currency }
+    savedReceipt.value = { id, amount: intent?.amount, currency: intent?.currency, status: intent?.status }
   }
 
   function paymentAmountError(block, isLaterField) {
