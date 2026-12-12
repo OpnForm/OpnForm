@@ -464,7 +464,7 @@ it('compacts stored file lists before a note-only edit', function ($empty, strin
         ->and(Storage::get($path))->toBe('original');
 })->with([null, ''])->with(['files', 'url'])->with([false, true]);
 
-it('retains the single attachment among empty slots echoed by a signature input', function (bool $encoded, string $oldType) {
+it('retains the single available attachment echoed by a signature input', function (bool $encoded, string $oldType, ?string $missing) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -477,7 +477,7 @@ it('retains the single attachment among empty slots echoed by a signature input'
     $file = 'legacy.pdf';
     $path = FileUploadPathService::getFileUploadPath($form->id, $file);
     Storage::put($path, 'original');
-    $old = [null, $encoded ? FilenameUrlEncoder::encode($file) : $file, ''];
+    $old = [$missing, $encoded ? FilenameUrlEncoder::encode($file) : $file, ''];
     $submission = $form->submissions()->create(['data' => ['doc' => $old, 'note' => 'First']]);
     $read = route('open.forms.submissions.index', ['form' => $form]);
     $name = $this->getJson($read)->assertOk()->assertJsonCount(1, 'data.0.data.doc')->json('data.0.data.doc.0.file_name');
@@ -488,16 +488,17 @@ it('retains the single attachment among empty slots echoed by a signature input'
     expect($submission->fresh()->data)->toMatchArray(['doc' => $old, 'note' => 'Updated']);
     $this->getJson($read)->assertOk()->assertJsonPath('data.0.data.doc.0.file_name', $file);
     expect(Storage::get($path))->toBe('original');
-})->with([false, true])->with(['files', 'url']);
+})->with([false, true])->with(['files', 'url'])->with([null, 'README']);
 
 it('keeps an available attachment when another historical file is missing', function (string $type) {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
-            ['id' => 'doc', 'type' => $type, 'file_upload' => true, 'name' => 'Upload', 'multiple' => true],
+            ['id' => 'doc', 'type' => $type, 'file_upload' => true, 'name' => 'Upload', 'multiple' => true, 'options' => [['name' => 'Yes'], ['name' => 'No']]],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
         ],
+        'removed_properties' => $type === 'multi_select' ? [['id' => 'doc', 'type' => 'files', 'name' => 'Old']] : [],
     ]);
     $file = 'report_' . Str::uuid() . '.pdf';
     $path = FileUploadPathService::getFileUploadPath($form->id, $file);
@@ -508,11 +509,17 @@ it('keeps an available attachment when another historical file is missing', func
     expect(array_column($files, 'file_name'))->toBe([$file])
         ->and($submission->storedFiles()->pluck('path')->all())->toBe([$path]);
     $this->get($files[0]['file_url'])->assertOk();
+    if ($type === 'multi_select') {
+        $submission->storedFiles()->delete();
+        app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
+        Storage::assertMissing($path);
+        return;
+    }
     $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
         'doc' => [$file], 'note' => 'Edited',
     ])->assertOk();
     expect($submission->fresh()->data['doc'])->toBe([$file]);
-})->with(['files', 'url']);
+})->with(['files', 'url', 'multi_select']);
 
 it('checks historical names a bounded number of times per file during editing', function () {
     $disk = Storage::fake('local');

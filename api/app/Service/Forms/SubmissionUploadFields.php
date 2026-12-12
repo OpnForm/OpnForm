@@ -117,7 +117,7 @@ final class SubmissionUploadFields
             // Partial submissions can store a single file as a scalar, just like a signature.
             $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
             $historicalUpload = is_array($value)
-                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value, $partial)
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($field, $value, $partial)
                 : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($form, $field, $value);
             if ($isUrlUpload || $historicalUpload) {
                 $type = 'files';
@@ -157,7 +157,7 @@ final class SubmissionUploadFields
             && (bool) array_diff($values, array_column($options, 'name'));
     }
 
-    private function canBeUploadList(Form $form, array $field, array $value, bool $partial): bool
+    private function canBeUploadList(array $field, array $value, bool $partial): bool
     {
         // A named matrix row identifies a structured answer even when its cell is null.
         if (array_filter(array_keys($value), 'is_string')) {
@@ -170,8 +170,7 @@ final class SubmissionUploadFields
 
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
-            'multi_select' => $this->excludesChoices($field, $items, $partial)
-                && $this->looksLikeStoredUpload($form, $value),
+            'multi_select' => $this->excludesChoices($field, $items, $partial),
             // Validate the stored format, not time-relative restrictions that
             // may have changed since the respondent selected the dates.
             'date' => empty($field['date_range']) || validator(['range' => $value], [

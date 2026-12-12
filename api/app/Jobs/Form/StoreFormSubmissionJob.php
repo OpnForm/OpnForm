@@ -275,7 +275,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $previous = $submission->getOriginal('data') ?? [];
                 $storedAnswers = $submission->data ?? [];
                 $echoedSignatures = [];
-                $previousTypes = null;
+                $resolved = null;
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
                     $type = $field['type'] ?? null;
@@ -286,12 +286,24 @@ class StoreFormSubmissionJob implements ShouldQueue
                     if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)) {
                         continue;
                     }
+                    $provided = array_key_exists($id, $this->submissionData);
+                    if ($provided && $type !== 'signature') {
+                        continue;
+                    }
                     $original = $previous[$id];
-                    if (array_key_exists($id, $this->submissionData)) {
+                    $resolved ??= app(SubmissionUploadFields::class)->resolveWithUploads(
+                        $this->form,
+                        $previous,
+                        $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL
+                    );
+                    [$previousTypes, $references] = $resolved;
+                    if ($provided) {
                         $incoming = $this->submissionData[$id];
-                        $items = SubmissionUploadFields::items($original);
-                        $stored = array_keys($items) === [0] ? $items[0] : null;
-                        if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
+                        // Compare exactly what the editor received, even when a
+                        // missing legacy file was filtered from the original list.
+                        $items = $references[$id] ?? [];
+                        $stored = count($items) === 1 ? $items[0] : null;
+                        if (is_string($incoming) && $incoming !== '' && is_string($stored)
                             && ($stored === $incoming || SubmissionFilePathService::storedName($this->form, $stored) === $incoming)) {
                             $storedAnswers[$id] = $original;
                             $echoedSignatures[$id] = $original;
@@ -299,11 +311,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
                     // The editor omits answers that the resource did not expose as uploads.
-                    $previousTypes ??= app(SubmissionUploadFields::class)->resolve(
-                        $this->form,
-                        $previous,
-                        $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL
-                    );
                     if (!in_array($previousTypes[$id] ?? null, ['files', 'signature'], true)
                         || ($type === 'signature' && is_array($original))) {
                         $storedAnswers[$id] = $original;
