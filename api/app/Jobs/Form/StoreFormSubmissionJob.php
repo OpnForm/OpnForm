@@ -361,7 +361,6 @@ class StoreFormSubmissionJob implements ShouldQueue
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
-            $retainedIds = [];
             if ($this->isPartial) {
                 $formData = $this->prepareData();
                 foreach ($formData as $fieldId => $value) {
@@ -379,13 +378,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData) && ($this->isClientProvidedSubmissionId || $isCompletedEdit)) {
-                        if ($this->isClientProvidedSubmissionId) {
-                            $formData[$fieldId] = $existingData[$fieldId];
-                        } else {
-                            $retainedIds[$fieldId] = $existingData[$fieldId];
-                            unset($formData[$fieldId]);
-                        }
+                    if ($this->isClientProvidedSubmissionId && array_key_exists($fieldId, $existingData)) {
+                        $formData[$fieldId] = $existingData[$fieldId];
                         continue;
                     }
 
@@ -403,7 +397,22 @@ class StoreFormSubmissionJob implements ShouldQueue
             // become part of this respondent's redirect or submission payload.
             $this->matchedByValue = $submission->exists && !$this->isClientProvidedSubmissionId;
             $preserveEmpty = $this->matchedByValue && $this->isResubmission && !$this->form->clear_empty_fields_on_update;
-            $submission->data = array_replace($preserveEmpty ? ($submission->data ?? []) : [], $formData, $retainedIds);
+            $retained = $preserveEmpty ? ($submission->data ?? []) : [];
+            if ($this->matchedByValue && $this->isResubmission) {
+                // Both kinds of generated ID identify the existing record. Keep
+                // them in storage even when empty answers normally clear fields.
+                foreach ($this->form->properties as $field) {
+                    if ($field['type'] !== 'text' || (empty($field['generates_uuid']) && empty($field['generates_auto_increment_id']))) {
+                        continue;
+                    }
+                    $id = $field['id'];
+                    if (isset($submission->data[$id])) {
+                        $retained[$id] = $submission->data[$id];
+                        unset($formData[$id]);
+                    }
+                }
+            }
+            $submission->data = array_replace($retained, $formData);
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
                 ? FormSubmission::STATUS_PARTIAL

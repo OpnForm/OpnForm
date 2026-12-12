@@ -866,12 +866,14 @@ it('keeps existing generated IDs private on a draft match and treats ordinary te
         'properties' => [
             ['id' => 'email', 'type' => 'email', 'name' => 'Email'],
             ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+            ['id' => 'unique', 'type' => 'text', 'name' => 'Unique', 'hidden' => true, 'generates_uuid' => true],
             ['id' => 'ticket', 'type' => 'text', 'name' => 'Ticket', 'hidden' => true, 'generates_auto_increment_id' => true],
         ],
     ]);
     $draft = $form->submissions()->create(['status' => 'partial', 'data' => ['email' => 'draft@example.com']]);
+    $uuid = (string) Str::uuid();
     $target = $form->submissions()->create(['status' => 'completed', 'data' => [
-        'email' => 'match@example.com', 'note' => 'Private', 'ticket' => '42',
+        'email' => 'match@example.com', 'note' => 'Private', 'ticket' => '42', 'unique' => $uuid,
     ]]);
     \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
     $literal = '__opnform_auto_increment_id__';
@@ -881,8 +883,8 @@ it('keeps existing generated IDs private on a draft match and treats ordinary te
     $job->markDraftCompletion();
     $job->handle();
     $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
-    expect($target->refresh()->data)->toMatchArray(['ticket' => '42', 'note' => $literal])
-        ->and($job->getProcessedData())->not->toHaveKey('ticket')
+    expect($target->refresh()->data)->toMatchArray(['ticket' => '42', 'unique' => $uuid, 'note' => $literal])
+        ->and($job->getProcessedData())->not->toHaveKey('ticket')->not->toHaveKey('unique')
         ->and($event->data)->toBe($job->getProcessedData())
-        ->and($event->meta['matched_submission_fields'])->not->toContain('ticket');
+        ->and($event->meta['matched_submission_fields'])->not->toContain('ticket', 'unique');
 })->with([true, false]);
