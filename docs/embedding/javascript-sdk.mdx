@@ -410,11 +410,11 @@ opnform.on("pageChange", function (data) {
 
 ### Send to Custom API
 
-Enable answer sharing before using this example on the embedding page.
+Enable answer sharing before using this example on the embedding page. Replace `email` and `name` with your field IDs. This example requires a nonempty email address.
 
 ```javascript
 opnform.on("submit", async function (data) {
-    if (!data.data) return;
+    if (typeof data.data?.email !== "string" || !data.data.email.trim()) return;
     await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

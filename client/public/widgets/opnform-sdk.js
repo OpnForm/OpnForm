@@ -530,7 +530,8 @@
       switch (event) {
         case EVENTS.READY:
           form._ready = true
-          if (payload.data) form._cachedData = payload.data
+          form._cachedData = payload.data || {}
+          form._cachedErrors = {}
           if (payload.currentPage) form._currentPage = payload.currentPage
           if (payload.darkMode !== undefined) form._darkMode = payload.darkMode
           break

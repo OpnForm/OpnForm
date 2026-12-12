@@ -109,6 +109,34 @@ describe('OpnForm public SDK postMessage security', () => {
     expect(form.getData()).toEqual({ trusted: true })
   })
 
+  it.each([
+    ['source', sdkSource],
+    ['minified', sdkMinSource],
+  ])('clears answers and errors when the same frame reloads without sharing (%s)', (_variant, source) => {
+    const { window, iframe } = createSdkWindow(source)
+    const form = window.opnform.get('demo')
+    const emit = (event: string, payload: object) => window.dispatchEvent(new window.MessageEvent('message', {
+      data: { type: 'opnform:event', formSlug: 'demo', event, payload },
+      origin: getIframeOrigin(window, iframe),
+      source: iframe.contentWindow,
+    }))
+    try {
+      emit('ready', { data: { email: 'previous@example.test' } })
+      emit('error', { errors: { email: 'Invalid address' } })
+      expect(form.getField('email')).toBe('previous@example.test')
+      expect(form.hasError('email')).toBe(true)
+
+      emit('ready', { slug: 'demo' })
+      expect(form.getData()).toEqual({})
+      expect(form.getField('email')).toBeUndefined()
+      expect(form.getErrors()).toEqual({})
+      expect(form.hasError('email')).toBe(false)
+      expect(form.getError('email')).toBeNull()
+    } finally {
+      window.close()
+    }
+  })
+
   it('sends commands to the iframe origin instead of a wildcard target', async () => {
     const { window, iframe } = createSdkWindow()
     const form = window.opnform.get('demo')
