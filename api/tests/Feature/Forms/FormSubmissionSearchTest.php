@@ -5,6 +5,7 @@ use App\Mcp\Servers\OpnFormServer;
 use App\Mcp\Tools\ListSubmissionsTool;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\DB;
 
 it('paginates matching response values within the requested form and status', function (string $channel, string $search) {
@@ -282,3 +283,16 @@ it('keeps scalar partial uploads signed after an ID is reused by a number', func
     $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'status' => 'partial', 'search' => 'document']))
         ->assertOk()->assertJsonPath("data.0.data.$id.0.file_name", $file);
 });
+
+it('signs an encoded historical upload after the field is replaced', function (string $oldType) {
+    $user = $this->actingAsUser();
+    $file = 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'previous', 'name' => 'Count', 'type' => 'number']],
+        'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => $oldType]],
+    ]);
+    $form->submissions()->create(['data' => ['previous' => FilenameUrlEncoder::encode($file)]]);
+    $result = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
+    expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
+})->with(['files', 'signature']);

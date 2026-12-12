@@ -4,6 +4,7 @@ namespace App\Jobs\Form;
 
 use App\Events\Forms\FormSubmitted;
 use App\Http\Requests\AnswerFormRequest;
+use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
@@ -277,8 +278,9 @@ class StoreFormSubmissionJob implements ShouldQueue
                     $original = $previous[$id];
                     if (array_key_exists($id, $this->submissionData)) {
                         $incoming = $this->submissionData[$id];
-                        if ($type === 'signature' && is_string($incoming) && $incoming !== ''
-                            && ($original === $incoming || $original === [$incoming])) {
+                        $stored = is_array($original) && array_keys($original) === [0] ? $original[0] : $original;
+                        if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
+                            && ($stored === $incoming || FilenameUrlEncoder::decodeIfEncoded($stored) === $incoming)) {
                             $formData[$id] = $original;
                         }
                         continue;

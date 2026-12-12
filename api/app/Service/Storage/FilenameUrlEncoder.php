@@ -51,6 +51,11 @@ class FilenameUrlEncoder
         return $decoded;
     }
 
+    public static function decodeIfEncoded(string $value): string
+    {
+        return self::isEncoded($value) ? self::decode($value) : $value;
+    }
+
     public static function isEncoded(string $value): bool
     {
         if ($value === '') {

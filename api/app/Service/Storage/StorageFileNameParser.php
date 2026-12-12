@@ -32,9 +32,7 @@ class StorageFileNameParser
             if (!FileUploadPathService::isValidFileName($item) || strpbrk($item, ':@') !== false) {
                 return false;
             }
-            if (FilenameUrlEncoder::isEncoded($item)) {
-                $item = FilenameUrlEncoder::decode($item);
-            }
+            $item = FilenameUrlEncoder::decodeIfEncoded($item);
             if (!self::parse($item)->uuid
                 && !(FilenameUrlEncoder::isPlausibleFilename($item) && pathinfo($item, PATHINFO_EXTENSION) !== '')) {
                 return false;
