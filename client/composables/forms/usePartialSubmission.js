@@ -15,7 +15,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let syncTimeout = null
   let dataWatcher = null
   let inFlight = null
-  let session = { hash: null, initialAnswers: null, completedAnswers: null }
+  let session = { hash: null, syncedAnswers: null, completedAnswers: null }
   let disposed = false
 
   const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
@@ -100,9 +100,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     request.promise = save(current, request.hash).then(response => {
       if (response?.already_completed) {
         // The rejected save may already include edits made in this tab.
-        // Only the restored values are known to belong to the completed draft.
+        // Only the last synced or restored values are known to belong to the completed draft.
         // A hashless match, however, must not trigger another identical save.
-        request.session.completedAnswers = request.hash ? request.session.initialAnswers : current.answers
+        request.session.completedAnswers = request.hash ? request.session.syncedAnswers : current.answers
         if (inFlight === request && session.hash === request.hash) {
           session.hash = null
           if (!hasCompletedAnswers()) {
@@ -111,6 +111,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
           }
         }
       } else if (inFlight === request && response?.submission_hash) {
+        session.syncedAnswers = current.answers
         session.completedAnswers = null
         setSubmissionHash(response.submission_hash)
       }
@@ -145,8 +146,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       return
     }
 
-    if (newSession || !session.initialAnswers) {
-      session = { hash: null, initialAnswers: cloneDeep(formDataRef.value), completedAnswers: null }
+    if (newSession || !session.syncedAnswers) {
+      session = { hash: null, syncedAnswers: cloneDeep(formDataRef.value), completedAnswers: null }
     }
     session.hash = getSubmissionHash()
 
@@ -226,8 +227,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
         return response
       })
     }
-    if (!hash && stoppedSession.completedAnswers) return saveFreshDraft(flush)
-    if (!hash || isEqual(latest.answers, stoppedSession.initialAnswers)) return flush()
+    if (!hash && (stoppedSession.completedAnswers || (pending && answers))) return saveFreshDraft(flush)
+    if (!hash || isEqual(latest.answers, stoppedSession.syncedAnswers)) return flush()
     return flush().then(response => {
       if (response?.already_completed) return saveFreshDraft(() => save(latest, null))
       return response

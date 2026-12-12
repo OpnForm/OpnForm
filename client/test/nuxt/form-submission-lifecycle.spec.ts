@@ -533,13 +533,16 @@ describe('form submission lifecycle', () => {
 
   it.each([
     ['unmount', { rows: [['posted']] }],
+    ['before first partial', { rows: [['posted']] }],
+    ['after first partial', { rows: [['posted']], submission_hash: 'existing' }],
     ['newer draft', { text: 'newer' }],
     ['restart then unmount', {}],
   ])('recovers the dispatched autosave on a late 422 only when still eligible (%s)', async (action, expected) => {
     const request = Promise.withResolvers()
     submit.mockReturnValueOnce(request.promise)
-    createManager({ ...config(), auto_save: true, enable_partial_submissions: false })
+    createManager({ ...config(), auto_save: true, enable_partial_submissions: action.includes('partial') })
     await manager.initialize({ defaultData: { rows: [['original']] } })
+    if (action === 'after first partial') manager.partialSubmission.setSubmissionHash('existing')
     manager.form.rows[0][0] = 'posted'
     const finished = manager.submit()
     expect(submit).toHaveBeenCalledOnce()
@@ -712,6 +715,36 @@ describe('form submission lifecycle', () => {
     } else {
       expect(manager.pendingSubmission.get()).toEqual(newer)
     }
+  })
+
+  it('attaches the first pending hash to the restored autosave after departure', async () => {
+    const form = { ...config(), auto_save: true }
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager(form)
+    await manager.initialize({ defaultData: { text: 'first' } })
+    await vi.advanceTimersByTimeAsync(2100)
+    wrapper.unmount()
+    request.resolve({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(0)
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.text).toBe('first')
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls[1][1].submission_hash).toBe('original')
+  })
+
+  it('does not recreate a completed answer in the original tab after a successful sync', async () => {
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: '' } })
+    manager.form.text = 'saved'
+    partial.mockResolvedValueOnce({ submission_hash: 'closed' }).mockResolvedValueOnce(completed)
+    await vi.advanceTimersByTimeAsync(2100)
+    localStorage.removeItem(manager.pendingSubmission.formPendingSubmissionKey.value)
+    await manager.partialSubmission.syncImmediately()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(manager.pendingSubmission.get()).toEqual({})
   })
 
   it('keeps the replacement hash when leaving while the fresh save is in flight', async () => {

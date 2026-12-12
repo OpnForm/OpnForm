@@ -227,15 +227,17 @@ export function usePendingSubmission(formConfig, formDataRef) {
     removeTimer()
   }
 
-  const clearForSubmit = () => {
+  const clearForSubmit = (hash) => {
     clear()
-    if (!enabled.value || config.value?.enable_partial_submissions) return
+    if (!enabled.value) return
 
     // beginSession replaces the snapshot on an explicit reset. saveData also
     // verifies that another tab hasn't filled the slot since dispatch.
     const cleared = sessionDraft
     return (answers) => {
-      if (cleared?.value === null && sessionDraft === cleared) saveData(answers)
+      if (cleared?.value === null && sessionDraft === cleared) {
+        saveData(hash ? { ...answers, submission_hash: hash } : answers)
+      }
     }
   }
 

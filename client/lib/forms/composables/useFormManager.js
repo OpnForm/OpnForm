@@ -365,7 +365,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // Retire both answers and hash before dispatch. A remount can happen
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
-      restoreDraft = pendingSubmissionService.clearForSubmit()
+      restoreDraft = pendingSubmissionService.clearForSubmit(submissionHash)
 
       // 3. Perform Submission (using submission composable)
       submissionResult = await submission.submit({
