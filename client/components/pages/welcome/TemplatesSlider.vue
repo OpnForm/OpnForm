@@ -53,6 +53,6 @@ import SingleTemplate from "../templates/SingleTemplate.vue"
 
 const { list } = useTemplates()
 const { publicCopy } = usePublicSite()
-const { data: templates } = list({ limit: 10 })
+const { data: templates } = list({ params: { limit: 10 } })
 const sliderTemplates = computed(() => templates.value ?? [])
 </script>
