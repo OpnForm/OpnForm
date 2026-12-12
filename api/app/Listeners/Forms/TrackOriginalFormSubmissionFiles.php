@@ -5,9 +5,9 @@ namespace App\Listeners\Forms;
 use App\Events\Models\FormSubmissionUpdating;
 use App\Service\Forms\SubmissionFileRegistryService;
 
-class TrackOriginalFormSubmissionFiles
+readonly class TrackOriginalFormSubmissionFiles
 {
-    public function __construct(private readonly SubmissionFileRegistryService $fileRegistry)
+    public function __construct(private SubmissionFileRegistryService $fileRegistry)
     {
     }
 

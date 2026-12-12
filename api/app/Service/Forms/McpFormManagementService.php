@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class McpFormManagementService
+readonly class McpFormManagementService
 {
     public function __construct(
-        private readonly AgentFormDefinition $definitions,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly FormCreationService $formCreation,
-        private readonly FormUpdateService $formUpdate,
+        private AgentFormDefinition $definitions,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private FormCreationService $formCreation,
+        private FormUpdateService $formUpdate,
     ) {
     }
 

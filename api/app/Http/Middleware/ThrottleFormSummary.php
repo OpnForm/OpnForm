@@ -8,9 +8,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ThrottleFormSummary
+readonly class ThrottleFormSummary
 {
-    public function __construct(private readonly FormSummaryRateLimiter $rateLimiter)
+    public function __construct(private FormSummaryRateLimiter $rateLimiter)
     {
     }
 

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\IpUtils;
 
-class IpLocationService
+readonly class IpLocationService
 {
     private const string CACHE_PREFIX = 'ip_location:';
 
@@ -26,7 +26,7 @@ class IpLocationService
     /**
      * @param IpLocationProvider|null $provider null when external lookups are off
      */
-    public function __construct(private readonly ?IpLocationProvider $provider = null)
+    public function __construct(private ?IpLocationProvider $provider = null)
     {
     }
 

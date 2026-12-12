@@ -5,9 +5,9 @@ namespace App\Service\Forms;
 use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFile;
 
-class SubmissionFileRegistryService
+readonly class SubmissionFileRegistryService
 {
-    public function __construct(private readonly SubmissionFilePathService $filePathService)
+    public function __construct(private SubmissionFilePathService $filePathService)
     {
     }
 

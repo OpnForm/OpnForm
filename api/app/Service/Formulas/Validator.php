@@ -4,7 +4,7 @@ namespace App\Service\Formulas;
 
 use App\Service\Formulas\Functions\FunctionRegistry;
 
-class Validator
+readonly class Validator
 {
     private const array FUNCTION_ARGUMENTS = [
         // Math functions
@@ -59,9 +59,9 @@ class Validator
         'JOIN' => ['min' => 1, 'max' => 2],
     ];
 
-    private readonly array $availableFields;
-    private readonly array $availableVariables;
-    private readonly ?string $currentVariableId;
+    private array $availableFields;
+    private array $availableVariables;
+    private ?string $currentVariableId;
 
     public function __construct(array $options = [])
     {

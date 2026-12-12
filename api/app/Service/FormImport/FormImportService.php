@@ -2,10 +2,10 @@
 
 namespace App\Service\FormImport;
 
-class FormImportService
+readonly class FormImportService
 {
     public function __construct(
-        private readonly FormImportRegistry $registry,
+        private FormImportRegistry $registry,
     ) {
     }
 

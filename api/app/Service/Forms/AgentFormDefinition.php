@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 use JsonException;
 use Stevebauman\Purify\Facades\Purify;
 
-class AgentFormDefinition
+readonly class AgentFormDefinition
 {
     public const SCHEMA_VERSION = 1;
 
@@ -72,8 +72,8 @@ class AgentFormDefinition
     ];
 
     public function __construct(
-        private readonly FormDataNormalizer $normalizer,
-        private readonly FormValidationIssueMapper $issueMapper,
+        private FormDataNormalizer $normalizer,
+        private FormValidationIssueMapper $issueMapper,
     ) {
     }
 

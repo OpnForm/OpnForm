@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
-class DeleteFormSubmission
+readonly class DeleteFormSubmission
 {
-    public function __construct(private readonly FormSummaryService $summaryService)
+    public function __construct(private FormSummaryService $summaryService)
     {
     }
 

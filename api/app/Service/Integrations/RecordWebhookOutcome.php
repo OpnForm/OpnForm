@@ -8,13 +8,13 @@ use App\Models\Integration\FormIntegrationsEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class RecordWebhookOutcome
+readonly class RecordWebhookOutcome
 {
     private const int FAILURE_LIMIT = 3;
     private const int WINDOW_SECONDS = 900;
     private const array CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
 
-    public function __construct(private readonly RedisWebhookFailureStreak $redisFailureStreak)
+    public function __construct(private RedisWebhookFailureStreak $redisFailureStreak)
     {
     }
 
