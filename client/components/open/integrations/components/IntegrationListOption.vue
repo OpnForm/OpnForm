@@ -34,6 +34,7 @@
       <PlanTag
         v-if="integration.required_tier && integration.required_tier !== 'free'"
         :required-tier="integration.required_tier"
+        :workspace="workspace"
         class="absolute top-2 right-2"
       />
       <Icon
@@ -57,6 +58,10 @@ const props = defineProps({
   integration: {
     type: Object,
     required: true,
+  },
+  workspace: {
+    type: Object,
+    default: null,
   },
 })
 

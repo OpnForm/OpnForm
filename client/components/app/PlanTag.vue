@@ -31,6 +31,10 @@ const props = defineProps({
     type: String,
     default: null
   },
+  workspace: {
+    type: Object,
+    default: undefined
+  },
   requiredTier: {
     type: String,
     default: null
@@ -47,14 +51,19 @@ const props = defineProps({
 
 const { openSubscriptionModal } = useAppModals()
 const { data: user } = useAuth().user()
-const { current: workspace } = useCurrentWorkspace()
+const { current: activeWorkspace } = useCurrentWorkspace()
 const { getRequiredTier, hasFeature } = usePlanFeatures()
 const { currentWorkspaceTier, getTierDisplayName, tierMeetsRequirement } = useBillingUpsell()
+const workspace = computed(() => props.workspace ?? activeWorkspace.value)
 
 // Determine the display tier (either explicit or from feature)
 const displayTier = computed(() => {
   if (props.requiredTier) return props.requiredTier
-  if (props.feature) return getRequiredTier(props.feature)
+  if (props.feature) {
+    return props.workspace
+      ? props.workspace.required_tiers?.[props.feature]
+      : getRequiredTier(props.feature)
+  }
   return 'pro' // Default fallback
 })
 
@@ -64,11 +73,16 @@ const shouldDisplayTag = computed(() => {
   if (!isSelfHostedRequired && useFeatureFlag('self_hosted')) return false
   if (!isSelfHostedRequired && !useFeatureFlag('billing.enabled')) return false
   if (!displayTier.value) return false
-  if (props.feature && hasFeature(props.feature)) return false
+  if (props.feature) {
+    const hasRequiredFeature = props.workspace
+      ? props.workspace.features?.includes(props.feature)
+      : hasFeature(props.feature)
+    if (hasRequiredFeature) return false
+  }
   if (!user.value || !workspace.value) return true
 
-  // Show tag if current tier doesn't meet requirement
-  return !tierMeetsRequirement(currentWorkspaceTier.value, displayTier.value)
+  const tier = props.workspace?.plan_tier ?? currentWorkspaceTier.value
+  return !tierMeetsRequirement(tier, displayTier.value)
 })
 
 // Tag label based on tier

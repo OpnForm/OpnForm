@@ -36,12 +36,13 @@ describe('self-hosted sitemap', () => {
     const { createFilter } = await import('nuxtseo-shared/utils')
     const include = createFilter({ exclude: sitemap.exclude })
 
-    for (const path of ['/', '/enterprise', '/pricing', '/industry', '/mcp', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/privacy-policy', '/terms-conditions']) {
+    for (const path of ['/', '/enterprise', '/pricing', '/industry', '/mcp', '/form-builder-for-chatgpt', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/privacy-policy', '/terms-conditions']) {
       expect(include(path), path).toBe(false)
     }
     expect(include('/templates')).toBe(true)
     expect(include('/templates/contact')).toBe(true)
     const urls = await sitemap.urls()
+    expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/templates'))).toBe(true)
   })
@@ -57,7 +58,10 @@ describe('self-hosted sitemap', () => {
     expect(include('/')).toBe(true)
     expect(include('/enterprise')).toBe(true)
     expect(include('/opnform-vs-typeform')).toBe(true)
-    expect((await sitemap.urls()).some(({ url }) => url.startsWith('/integrations'))).toBe(true)
+    expect(include('/chatgpt')).toBe(false)
+    const urls = await sitemap.urls()
+    expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(true)
+    expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(true)
   })
 })
 

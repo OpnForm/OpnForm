@@ -29,6 +29,7 @@
 
 <script setup>
 import { captureException } from '@sentry/core'
+import { hasChunkReload } from '~/lib/chunk-error-recovery.js'
 
 const props = defineProps({
   error: { type: Object, default: null }
@@ -39,8 +40,8 @@ const errorTitle = computed(() => publicCopy(props.error?.statusCode === 404 ? '
 useHead({ htmlAttrs: { lang: publicLanguage } })
 useOpnSeoMeta({ title: errorTitle })
 
-if (props.error?.statusCode === 500) {
-  // Track in Sentry 500 errors
+// Check the original cause chain before constructing a new exception for Sentry.
+if (props.error?.statusCode === 500 && !hasChunkReload(props.error)) {
   const exception = new Error(props.error?.message ?? props.error?.statusMessage)
   exception.code = props.error?.statusCode
   exception.stack = props.error?.stack

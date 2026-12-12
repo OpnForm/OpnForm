@@ -117,14 +117,15 @@ abstract class AbstractIntegrationHandler
                 ];
             }
         } catch (\Exception $e) {
+            $failureData = array_merge($eventMetadata, $this->extractEventDataFromException($e));
             $attributes = [
                 'status' => FormIntegrationsEvent::STATUS_ERROR,
-                'data' => array_merge($eventMetadata, $this->extractEventDataFromException($e)),
+                'data' => $failureData,
             ];
             Log::error('Integration failed', array_merge([
                 'form_id' => $this->form->id,
                 'integration_id' => $this->formIntegration->id,
-            ], $this->extractEventDataFromException($e)));
+            ], $failureData));
         }
 
         try {
