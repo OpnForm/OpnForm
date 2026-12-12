@@ -9,7 +9,6 @@ import { isSubmissionFile, submissionFilePreviews, useSubmissionFileFilter } fro
  * form state persistence, URL parameters, and default values.
  */
 export function useFormInitialization(formConfig, form, pendingSubmission) {
-  const canPreview = useSubmissionFileFilter()
 
   /**
      * Main method to initialize the form data.
@@ -76,6 +75,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     resetAndFill(form.data())
   }
   
+  const canPreview = useSubmissionFileFilter()
+
   /**
    * Normalize input values before rendering and convert select option IDs to names.
    * @param {Object} formData - Form data to clean and fill
