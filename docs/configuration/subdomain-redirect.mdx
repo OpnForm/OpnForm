@@ -21,6 +21,7 @@ When `NUXT_PUBLIC_ROOT_REDIRECT_URL` is set, OpnForm redirects users visiting th
 -   **Root path** (`/`) - The landing page
 -   **Marketing pages** — Integrations, pricing, Enterprise, industry, comparisons, and cloud product pages (HTTP 302)
 -   **Any non-existent pages** (404 errors) - Undefined routes
+-   **Forms that can't be shown** - A draft or deleted form, or a wrong form address (HTTP 302, as a draft is published later)
 
 ### What Still Works
 
@@ -82,7 +83,7 @@ NUXT_PUBLIC_ROOT_REDIRECT_URL=https://docs.mycompany.com
 
 ## Implementation Notes
 
--   Root and unknown-page redirects use **HTTP 301**; marketing-page redirects use **HTTP 302**
+-   Root and unknown-page redirects use **HTTP 301**; marketing-page and form redirects use **HTTP 302**
 -   The redirect happens during server rendering and client-side navigation (Nuxt)
 -   You must recreate your Docker containers after changing this environment variable
 -   The URL should include the protocol (`https://` or `http://`)
