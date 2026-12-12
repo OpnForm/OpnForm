@@ -16,6 +16,7 @@ use App\Service\Forms\FormCleaner;
 use App\Service\Forms\SubmissionUrlService;
 use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\SafeFileResponseService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -122,9 +123,30 @@ class PublicFormController extends Controller
         $job = new StoreFormSubmissionJob($form, $submissionData);
         $job->handle();
 
+        $submission = $form->submissions()->find($job->getSubmissionId());
+        if (!$submission && SubmissionUrlService::consumedDraft($form, $job->getSubmissionId())) {
+            return $this->completedDraftResponse(request()->get('submission_hash'));
+        }
+        abort_unless($submission, 404, 'Submission not found');
+        if ($submission->status === FormSubmission::STATUS_COMPLETED) {
+            // Completion can win the row lock. Only echo a hash the client already supplied.
+            return $this->completedDraftResponse(
+                ($submissionData['submission_id'] ?? null) === $submission->id ? $submission->public_id : null
+            );
+        }
+
         return $this->success([
             'message' => 'Partial submission saved',
-            'submission_hash' => SubmissionUrlService::getSubmissionIdentifierById($form, $job->getSubmissionId())
+            'submission_hash' => SubmissionUrlService::getSubmissionIdentifier($submission),
+        ]);
+    }
+
+    private function completedDraftResponse(?string $hash): JsonResponse
+    {
+        return $this->success([
+            'message' => 'Submission already completed.',
+            'already_completed' => true,
+            'submission_hash' => $hash,
         ]);
     }
 
@@ -140,6 +162,13 @@ class PublicFormController extends Controller
         $canPartialSubmit = $form->enable_partial_submissions && $form->workspace->hasFeature('partial_submissions');
         $isPartialSubmission = $isPartial && $canPartialSubmit;
 
+        // The form client always sends submission_hash on autosave, including
+        // null before the first save or after retiring a completed draft.
+        // Legacy requests that omit the key retain their full validation flow.
+        if ($isPartial && !$canPartialSubmit && $request->has('submission_hash')) {
+            return $this->error(['message' => 'Partial submissions are no longer enabled.'], 422);
+        }
+
         // Use raw data for partial submissions (don't validate all required fields)
         // Use validated data for complete submissions
         $submissionData = $isPartialSubmission
@@ -147,7 +176,11 @@ class PublicFormController extends Controller
             : $request->validated();
 
         // Process submission hash and ID
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form);
+        $draftId = null;
+        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $draftId);
+        if ($submissionData instanceof JsonResponse) {
+            return $submissionData;
+        }
 
         // Add IP address for tracking if enabled
         unset($submissionData['submitter_ip']);
@@ -162,17 +195,24 @@ class PublicFormController extends Controller
 
         // Create the job with all data (including metadata)
         $job = new StoreFormSubmissionJob($form, $submissionData);
+        if ($draftId) {
+            $job->markDraftCompletion($draftId);
+        }
 
         // Process the submission
         if ($formSubmissionProcessor->shouldProcessSynchronously($form)) {
             $job->handle();
 
             $submission = $form->submissions()->findOrFail($job->getSubmissionId());
-            $encodedSubmissionId = SubmissionUrlService::getSubmissionIdentifier($submission);
+            // Matching configured values permits a write only. Do not grant
+            // access to previously stored answers or their attachments.
+            if (!$job->matchedByValue()) {
+                $encodedSubmissionId = SubmissionUrlService::getSubmissionIdentifier($submission);
+            }
 
             // Only the completed submission response grants its respondent a download URL.
             // The owner-only signed-URL endpoint remains authenticated.
-            if ($form->pdf_download_enabled) {
+            if ($form->pdf_download_enabled && !$job->matchedByValue()) {
                 $template = $form->pdfTemplates()->find($form->pdf_template_id);
                 if ($template) {
                     $pdfDownloadUrl = SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission);
@@ -199,15 +239,20 @@ class PublicFormController extends Controller
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
      */
-    private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
-    {
-        $submissionIdentifier = $request->get('submission_hash')
-            ?? $request->get('submission_id')
-            ?? ($submissionData['submission_id'] ?? null);
+    private function processSubmissionIdentifiers(
+        Request $request,
+        array $submissionData,
+        Form $form,
+        bool $isPartialSubmission,
+        ?int &$draftId
+    ): array|JsonResponse {
+        // Explicit edits take precedence over a background draft on final submit.
+        $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
+        $draftHash = $request->get('submission_hash');
 
         unset($submissionData['submission_id'], $submissionData['submission_hash']);
 
-        if ($submissionIdentifier === null) {
+        if ($draftHash === null && $editId === null) {
             return $submissionData;
         }
 
@@ -223,13 +268,8 @@ class PublicFormController extends Controller
             return $submissionData;
         }
 
-        $canUseResolvedSubmission = function (?FormSubmission $submission) use ($canEditSubmissions, $canPartialSubmit): bool {
-            if ($canEditSubmissions) {
-                return true;
-            }
-
-            return $canPartialSubmit && $submission?->status === FormSubmission::STATUS_PARTIAL;
-        };
+        $explicitEdit = !$isPartialSubmission && $canEditSubmissions && $editId !== null;
+        $submissionIdentifier = $explicitEdit ? $editId : ($draftHash ?? $editId);
 
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
@@ -239,12 +279,30 @@ class PublicFormController extends Controller
             ->where('public_id', $submissionIdentifier)
             ->first();
         if (!$submission) {
+            // A consumed draft is terminal for autosaves. Its old UUID cannot
+            // authorize editing, or reveal the matching record's UUID.
+            if (!$explicitEdit && $submissionIdentifier === $draftHash
+                && ($matched = SubmissionUrlService::consumedDraft($form, $draftHash))) {
+                if ($isPartialSubmission) {
+                    return $this->completedDraftResponse($draftHash);
+                }
+                $draftId = $matched;
+                return $submissionData;
+            }
             abort(404, 'Submission not found');
         }
-        if (!$canUseResolvedSubmission($submission)) {
-            return $submissionData;
+        // A late autosave must not fall through to creating a new draft.
+        // The job also checks under a row lock if completion races this lookup.
+        if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
+            return $this->completedDraftResponse($submission->public_id);
         }
-        $submissionData['submission_id'] = $submission->id;
+        // Editing also permits finishing an existing draft after autosave is
+        // disabled. Only an explicit edit can replace an already completed row.
+        $draftId = !$isPartialSubmission && !$explicitEdit ? $submission->id : null;
+        // An already completed draft must not be a dependency of a queued answer.
+        if (!$draftId || $submission->status !== FormSubmission::STATUS_COMPLETED) {
+            $submissionData['submission_id'] = $submission->id;
+        }
 
         return $submissionData;
     }

@@ -218,6 +218,38 @@ try {
     requestJson('GET', '/open/workspaces', [], 401, $resetLogin['token']);
     $changedLogin = requestJson('POST', '/login', ['email' => $user->email, 'password' => 'Changed-Compatibility-1234!'], 200);
     requestJson('GET', '/open/workspaces', [], 200, $changedLogin['token']);
+
+    // Another finalization can consume the matched draft immediately after
+    // the lookup. Probe that window with a second, non-blocking transaction.
+    $field = 'b7ba9332-5601-40f7-878b-f60d9251f06e';
+    $matchedForm = Form::factory()->forWorkspace($workspace)->createdBy($user)->create([
+        'enable_partial_submissions' => true, 'database_fields_update' => [$field],
+        'properties' => [['id' => $field, 'name' => 'Reference', 'type' => 'text']],
+    ]);
+    $reference = 'draft-lock-check';
+    $hash = requestJson('POST', '/forms/'.$matchedForm->slug.'/answer', [$field => $reference, 'is_partial' => true], 200)['submission_hash'];
+    $draft = $matchedForm->submissions()->where('public_id', $hash)->sole();
+    $other = DB::build(array_replace($connection->getConfig(), ['name' => 'competing-finalization']));
+    $locked = null;
+    DB::listen(function ($query) use ($other, $reference, $draft, &$locked) {
+        if ($locked !== null || ! in_array($reference, $query->bindings, true) || ! str_contains($query->sql, 'form_submissions')) {
+            return;
+        }
+
+        $locked = false;
+        try {
+            $other->transaction(fn () => $other->table('form_submissions')->where('id', $draft->id)->lock('for update nowait')->first());
+        } catch (QueryException $error) {
+            if ($error->getCode() !== '55P03' && ($error->errorInfo[1] ?? null) !== 3572) {
+                throw $error;
+            }
+            $locked = true;
+        }
+    });
+    $job = new App\Jobs\Form\StoreFormSubmissionJob($matchedForm, [$field => $reference]);
+    $job->handle();
+    check($locked && $job->getSubmissionId() === $draft->id && $draft->refresh()->status === 'completed',
+        'Matching locks the draft before another finalization can consume it');
     echo "Database compatibility checks passed for {$expected}.\n";
 
 } catch (Throwable $error) {

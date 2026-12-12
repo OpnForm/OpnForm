@@ -30,9 +30,13 @@ class RetryIntegrationEvent
                 throw ValidationException::withMessages(['event' => ['The completed submission is no longer available.']]);
             }
 
+            $answers = $submission->data ?? [];
+            if ($integration->integration_id === 'email' && isset($submission->meta['matched_submission_fields'])) {
+                $answers = array_intersect_key($answers, array_flip($submission->meta['matched_submission_fields']));
+            }
             $formSubmitted = new FormSubmitted(
                 $integration->form,
-                array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
+                array_replace($answers, ['submission_id' => $submission->id]),
                 $submission->meta ?? []
             );
             if ($integration->integration_id === 'google_sheets') {

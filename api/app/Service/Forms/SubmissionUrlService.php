@@ -10,6 +10,15 @@ use Illuminate\Support\Str;
 
 class SubmissionUrlService
 {
+    // Matching consumes a draft, but its hash is not an edit link for the
+    // destination. Other tabs and queued jobs can only check for completion.
+    public static function consumedDraft(Form $form, string|int $identifier): ?int
+    {
+        return $form->submissions()
+            ->whereJsonContains('meta->consumed_drafts', hash('sha256', (string) $identifier))
+            ->value('id');
+    }
+
     /**
      * Get the public submission identifier for a submission.
      */

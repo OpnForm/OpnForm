@@ -104,3 +104,35 @@ it('does not issue a download URL for a partial draft', function () {
         ->assertJsonStructure(['submission_hash'])
         ->assertJsonMissingPath('pdf_download_url');
 });
+
+it('does not disclose the matched record through a respondent PDF, email or edit link', function () {
+    $form = $this->pdfForm;
+    $form->update([
+        'editable_submissions' => true,
+        'database_fields_update' => ['reference'],
+        'clear_empty_fields_on_update' => false,
+        'properties' => [
+            ['id' => 'reference', 'name' => 'Reference', 'type' => 'text'],
+            ['id' => 'email', 'name' => 'Email', 'type' => 'email'],
+            ['id' => 'note', 'name' => 'Note', 'type' => 'text'],
+        ],
+    ]);
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
+    $url = route('forms.answer', $form->slug);
+    $first = $this->postJson($url, ['reference' => 'A', 'email' => 'one@example.com', 'note' => 'Private note'])->assertSuccessful();
+    expect($first->json('pdf_download_url'))->toContain('signature=');
+    $this->postJson($url, ['reference' => 'A', 'email' => 'two@example.com'])
+        ->assertSuccessful()->assertJsonPath('submission_id', null)->assertJsonPath('pdf_download_url', null);
+
+    $submission = $form->submissions()->sole();
+    expect($submission->data['note'])->toBe('Private note');
+    $events = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class);
+    $config = (object) [
+        'email_content' => 'New submission', 'include_submission_data' => true,
+        'link_edit_submission' => true, 'pdf_template_ids' => [$this->pdfTemplate->id],
+    ];
+    $mail = (new \App\Notifications\Forms\FormEmailNotification($events->last()[0], $config))
+        ->toMail(new \Illuminate\Notifications\AnonymousNotifiable());
+    expect($mail->rawAttachments)->toBeEmpty()
+        ->and((string) $mail->render())->toContain('two@example.com')->not->toContain('Private note', '?submission_id=', $submission->public_id);
+});

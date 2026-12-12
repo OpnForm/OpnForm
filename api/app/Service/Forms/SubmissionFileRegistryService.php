@@ -28,4 +28,19 @@ class SubmissionFileRegistryService
             FormSubmissionFile::query()->insertOrIgnore($rows);
         }
     }
+
+    public function inheritDraftFiles(FormSubmission $submission, FormSubmission $draft): void
+    {
+        // Inherit precisely the paths the pending deletion will consider,
+        // including older versions created before registration was introduced.
+        $paths = app(StageFormSubmissionFileDeletions::class)->filePaths($draft);
+        $now = now();
+        FormSubmissionFile::query()->insertOrIgnore(array_map(fn (string $path) => [
+            'form_submission_id' => $submission->id,
+            'path' => $path,
+            'path_hash' => hash('sha256', $path),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $paths));
+    }
 }

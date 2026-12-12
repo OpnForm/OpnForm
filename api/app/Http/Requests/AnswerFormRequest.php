@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
 use App\Rules\CustomFieldValidationRule;
 use App\Rules\InputMaskRule;
 use App\Rules\MatrixValidationRule;
@@ -13,6 +14,7 @@ use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
+use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -292,6 +294,53 @@ class AnswerFormRequest extends FormRequest
         return array_column($options, 'name');
     }
 
+    // A second tab may still send the original upload name after this draft
+    // received its own copy. Only resolve files already attached to this field.
+    private function resolveDraftUploads(array $data): array
+    {
+        $hash = $data['submission_hash'] ?? null;
+        if (!is_string($hash) || !Str::isUuid($hash) || !$this->routeIs('forms.answer')
+            || !$this->form->enable_partial_submissions
+            || !$this->form->workspace->hasFeature('partial_submissions')) {
+            return [];
+        }
+
+        $draft = null;
+        $resolved = [];
+        foreach ($this->form->properties as $field) {
+            $id = $field['id'] ?? null;
+            $type = $field['type'] ?? null;
+            $isUpload = $type === 'files' || ($type === 'url' && !empty($field['file_upload']));
+            $isSignature = $type === 'signature' && is_string($data[$id] ?? null) && !str_starts_with($data[$id], 'data:');
+            if (empty($data[$id]) || (!$isSignature && !($isUpload && is_array($data[$id])))) {
+                continue;
+            }
+
+            $draft ??= $this->form->submissions()
+                ->where('public_id', $hash)
+                ->where('status', FormSubmission::STATUS_PARTIAL)
+                ->first();
+            if (!$draft || empty($draft->meta['prefilled_files'])) {
+                return [];
+            }
+            $attachments = (array) ($draft->data[$id] ?? []);
+            $values = (array) $data[$id];
+            foreach ($values as $index => $value) {
+                if (!is_string($value) || filter_var($value, FILTER_VALIDATE_URL)) {
+                    continue;
+                }
+                $name = StorageFileNameParser::parse($value)->getMovedFileName();
+                $copy = $draft->meta['prefilled_files'][hash('sha256', 'upload:' . $name)] ?? null;
+                if ($copy && in_array($copy, $attachments, true)) {
+                    $values[$index] = $copy;
+                    $resolved[$id] = $isSignature ? $copy : $values;
+                }
+            }
+        }
+
+        return $resolved;
+    }
+
     protected function prepareForValidation()
     {
         // Set locale based on form language
@@ -301,7 +350,7 @@ class AnswerFormRequest extends FormRequest
 
 
         $receivedData = $this->toArray();
-        $mergeData = [];
+        $mergeData = $this->resolveDraftUploads($receivedData);
         $countryCodeMapper = json_decode(file_get_contents(resource_path('data/country_code_mapper.json')), true);
         collect($this->form->properties)->each(function ($property) use ($countryCodeMapper, $receivedData, &$mergeData) {
             $receivedValue = $receivedData[$property['id']] ?? null;

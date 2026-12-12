@@ -7,10 +7,15 @@ use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Models\Forms\FormSubmissionFile;
+use App\Models\Forms\FormSubmissionFileDeletion;
 use App\Service\Billing\Feature;
+use App\Service\Forms\DeleteFormSubmission;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
+use App\Service\Forms\SubmissionUrlService;
+use App\Service\Forms\SubmissionFileRegistryService;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -50,7 +55,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private const AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
+    // An internal marker must never compare equal to a submitted answer.
+    private ?\stdClass $autoIncrementMarker = null;
 
     public ?int $submissionId = null;
 
@@ -58,6 +64,10 @@ class StoreFormSubmissionJob implements ShouldQueue
      * When true, allows updating a completed submission (admin edit path only).
      */
     public bool $allowCompletedUpdate = false;
+    private ?string $draftCompletionId = null;
+    private ?int $originalDraftId = null;
+    private bool $matchedByValue = false;
+    private bool $eventDelivered = false;
 
     private ?float $submittedAt = null;
     private ?array $formData = null;
@@ -70,6 +80,9 @@ class StoreFormSubmissionJob implements ShouldQueue
     private ?string $completedAt = null;
     private bool $isResubmission = false;
     private array $prefilledFileCopies = [];
+    private ?array $existingFileCopies = null;
+    /** @var array<string, string|null> New destination => original temporary path, or null for a copy or signature. */
+    private array $createdFiles = [];
 
     /**
      * Create a new job instance.
@@ -83,25 +96,115 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->submittedAt = (float) now()->format('U.u');
     }
 
-    /**
-     * Execute the job.
-     *
-     * @return void
-     */
+    public function markDraftCompletion(?int $draftId = null): void
+    {
+        // Created once before dispatch so queue retries carry the same identifier.
+        $this->draftCompletionId = (string) Str::uuid();
+        $this->originalDraftId = $draftId ?? $this->submissionData['submission_id'] ?? null;
+    }
+
+    private function prepareData(): array
+    {
+        $data = $this->getFormData();
+        $this->addHiddenPrefills($data);
+        return $data;
+    }
+
+    private function resumeDraftCompletion(): bool
+    {
+        // Decide which row owns the files before reusing any existing upload.
+        $draft = $this->submissionId
+            ? $this->form->submissions()->lockForUpdate()->find($this->submissionId)
+            : null;
+        if (!$draft || $draft->status === FormSubmission::STATUS_COMPLETED) {
+            $previous = ($draft->meta['draft_completion_id'] ?? null) === $this->draftCompletionId
+                ? $draft
+                : $this->form->submissions()->where('public_id', $this->draftCompletionId)->first();
+            if (!$previous) {
+                // A field match keeps its own public ID, and the values used to
+                // find it may have changed since the first delivery.
+                $previous = $this->form->submissions()
+                    ->whereJsonContains('meta->matched_draft_completions', $this->draftCompletionId)
+                    ->first();
+                $this->isResubmission = $previous !== null;
+            }
+            if ($previous) {
+                // Storage committed before a later step failed. Resume notification
+                // without rewriting a respondent's subsequent edits or moving files.
+                $this->submissionId = $previous->id;
+                // Never rebuild an integration event from the current row. It
+                // can include preserved fields and edits by another respondent.
+                $snapshot = $previous->meta['pending_completion_events'][$this->draftCompletionId] ?? null;
+                if ($snapshot) {
+                    [$this->formData, $this->storedMeta, $this->completedAt, $this->isResubmission] = decrypt($snapshot);
+                } else {
+                    $this->eventDelivered = true;
+                }
+                return true;
+            }
+
+            if (!$draft && $this->submissionId && !SubmissionUrlService::consumedDraft($this->form, $this->submissionId)) {
+                // A successfully matched draft is consumed in the same transaction.
+                // Without a retry marker a missing draft must not be recreated.
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
+            }
+
+            // The retired hash cannot authorize an edit. Apply the same
+            // configured field matching as a new submission without a hash.
+            $this->submissionId = null;
+            $this->isClientProvidedSubmissionId = false;
+        }
+        return false;
+    }
+
     public function handle()
     {
         $this->extractMetadata();
-        $this->formData = $this->getFormData();
-        $this->addHiddenPrefills($this->formData);
-        $this->storeSubmission($this->formData);
+        $this->prefilledFileCopies = [];
+        $this->createdFiles = [];
+        $this->formData = [];
+        $this->storeSubmission();
+
+        // Laravel drops a successful savepoint's rollback callbacks. If the caller
+        // owns a transaction, keep this attempt's files tied to its outcome too.
+        if ($this->createdFiles && DB::transactionLevel() > 0) {
+            $files = $this->createdFiles;
+            DB::afterRollBack(static fn () => self::rollBackFiles($files));
+        }
+
         $this->formData['submission_id'] = $this->submissionId;
-        if (!$this->isPartial) {
+        if (!$this->isPartial && !$this->eventDelivered) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
             $event->completedAt = $this->completedAt;
             $event->isResubmission = $this->isResubmission;
             event($event);
+            if ($this->draftCompletionId) {
+                $this->forgetCompletionEvent();
+            }
         }
+    }
+
+    public function matchedByValue(): bool
+    {
+        return $this->matchedByValue;
+    }
+
+    private function forgetCompletionEvent(): void
+    {
+        DB::transaction(function () {
+            $row = $this->form->submissions()->lockForUpdate()->find($this->submissionId);
+            if (!$row) {
+                return;
+            }
+            $meta = $row->meta ?? [];
+            unset($meta['pending_completion_events'][$this->draftCompletionId]);
+            if (empty($meta['pending_completion_events'])) {
+                unset($meta['pending_completion_events']);
+            }
+            // Internal bookkeeping must not create another submission version.
+            DB::table('form_submissions')->where('id', $row->id)->update(['meta' => json_encode($meta, JSON_THROW_ON_ERROR)]);
+        });
     }
 
     /**
@@ -156,9 +259,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    private function resolveRecordToUpdate(array $submissionData)
+    private function resolveRecordToUpdate(array $submissionData, bool $completedOnly = false)
     {
-        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
+        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || ($this->submissionId && !$completedOnly)) {
             return null;
         }
 
@@ -173,7 +276,12 @@ class StoreFormSubmissionJob implements ShouldQueue
             return null;
         }
 
-        $query = $this->form->submissions();
+        // A competing finalization can consume a matched draft. Lock it in
+        // the lookup itself, before resolving any attachment ownership.
+        $query = $this->form->submissions()->lockForUpdate();
+        if ($completedOnly) {
+            $query->where('status', FormSubmission::STATUS_COMPLETED);
+        }
         foreach ($properties as $property) {
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
@@ -193,7 +301,7 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $query->where("data->$fieldId", $newValue);
         }
-        $record = $query->first();
+        $record = $query->orderBy('id')->first();
 
         if ($record) {
             return $record->id;
@@ -204,16 +312,35 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Store the submission in the database
      */
-    private function storeSubmission(array &$formData)
+    private function storeSubmission(): void
     {
-        DB::transaction(function () use (&$formData) {
+        DB::transaction(function () {
+            if ($this->draftCompletionId !== null && $this->resumeDraftCompletion()) {
+                return;
+            }
+
+            // A draft may have been saved with different match values. Resolve
+            // the final destination before transferring any of its attachments.
+            $consumedDraftId = null;
+            if ($this->draftCompletionId && $this->submissionId
+                && ($match = $this->resolveRecordToUpdate($this->submissionData, completedOnly: true))) {
+                $consumedDraftId = $this->submissionId;
+                $this->submissionId = $match;
+                $this->isClientProvidedSubmissionId = false;
+            }
+
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
-                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {
-                $submission = $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId);
+                $submission = $this->form->submissions()->lockForUpdate()->find($this->submissionId);
+                if (!$submission && $this->isPartial && SubmissionUrlService::consumedDraft($this->form, $this->submissionId)) {
+                    return;
+                }
+                if (!$submission) {
+                    throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
+                }
 
                 // Completed submissions are terminal for public/partial saves (prevents race overwrites)
                 if (
@@ -231,23 +358,26 @@ class StoreFormSubmissionJob implements ShouldQueue
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
+            // Files belong to the locked destination and roll back with it.
+            DB::afterRollBack(fn () => self::rollBackFiles($this->createdFiles));
+            $formData = $this->prepareData();
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
-                    if ($value === self::AUTO_INCREMENT_ID_PLACEHOLDER) {
+                    if ($this->autoIncrementMarker !== null && $value === $this->autoIncrementMarker) {
                         unset($formData[$fieldId]);
                     }
                 }
-            } elseif (in_array(self::AUTO_INCREMENT_ID_PLACEHOLDER, $formData, true)) {
+            } elseif ($this->autoIncrementMarker !== null) {
                 $existingData = $submission->exists ? ($submission->data ?? []) : [];
                 $isCompletedEdit = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
                 $generatedAutoIncrementId = null;
 
                 foreach ($formData as $fieldId => $value) {
-                    if ($value !== self::AUTO_INCREMENT_ID_PLACEHOLDER) {
+                    if ($value !== $this->autoIncrementMarker) {
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData)) {
+                    if ($this->isClientProvidedSubmissionId && array_key_exists($fieldId, $existingData)) {
                         $formData[$fieldId] = $existingData[$fieldId];
                         continue;
                     }
@@ -262,18 +392,62 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
-            $submission->data = $formData;
+            // Only merge into storage. Previously recorded values must not
+            // become part of this respondent's redirect or submission payload.
+            $this->matchedByValue = $submission->exists && !$this->isClientProvidedSubmissionId;
+            $preserveEmpty = $this->matchedByValue && $this->isResubmission && !$this->form->clear_empty_fields_on_update;
+            $retained = $preserveEmpty ? ($submission->data ?? []) : [];
+            if ($this->matchedByValue && $this->isResubmission) {
+                // Both kinds of generated ID identify the existing record. Keep
+                // them in storage even when empty answers normally clear fields.
+                foreach ($this->form->properties as $field) {
+                    if ($field['type'] !== 'text' || (empty($field['generates_uuid']) && empty($field['generates_auto_increment_id']))) {
+                        continue;
+                    }
+                    $id = $field['id'];
+                    if (isset($submission->data[$id])) {
+                        $retained[$id] = $submission->data[$id];
+                        unset($formData[$id]);
+                    }
+                }
+            }
+            $submission->data = array_replace($retained, $formData);
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
                 ? FormSubmission::STATUS_PARTIAL
                 : FormSubmission::STATUS_COMPLETED;
 
             if (!$this->submissionId) {
-                $submission->public_id = Str::uuid()->toString();
+                $submission->public_id = $this->draftCompletionId ?? Str::uuid()->toString();
             }
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
+            // Manual email retries rebuild the event from storage. Preserve the
+            // submitted field set, never a second copy of the respondent's data.
+            if ($this->matchedByValue) {
+                $existingMeta['matched_submission_fields'] = array_keys($formData);
+                $metaChanged = true;
+            } elseif (isset($existingMeta['matched_submission_fields'])) {
+                unset($existingMeta['matched_submission_fields']);
+                $metaChanged = true;
+            }
+            if ($consumedDraftId) {
+                $hash = $this->form->submissions()->whereKey($consumedDraftId)->value('public_id');
+                $existingMeta['consumed_drafts'][] = hash('sha256', (string) $consumedDraftId);
+                if ($hash) {
+                    $existingMeta['consumed_drafts'][] = hash('sha256', $hash);
+                }
+                $metaChanged = true;
+            }
+            // A field match on the same row must preserve the first job's retry marker.
+            if ($this->draftCompletionId !== null && !$this->isResubmission && $this->originalDraftId === $submission->id) {
+                $existingMeta['draft_completion_id'] = $this->draftCompletionId;
+                $metaChanged = true;
+            } elseif ($this->draftCompletionId !== null && !$isNewSubmission) {
+                $existingMeta['matched_draft_completions'][] = $this->draftCompletionId;
+                $metaChanged = true;
+            }
 
             if (!$this->isPartial && !$this->isResubmission && $this->submittedAt !== null) {
                 $submission->submitted_at = Carbon::createFromTimestampUTC($this->submittedAt);
@@ -294,14 +468,31 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
+            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
+            $this->storedMeta = $existingMeta;
+            unset($this->storedMeta['pending_completion_events']);
+            if ($this->draftCompletionId) {
+                // Commit the exact processed payload with the retry marker, then
+                // remove it once the event has been dispatched successfully.
+                $existingMeta['pending_completion_events'][$this->draftCompletionId] = encrypt([
+                    $formData, $this->storedMeta, $this->completedAt, $this->isResubmission,
+                ]);
+                $metaChanged = true;
+            }
             if ($metaChanged) {
                 $submission->meta = $existingMeta;
             }
 
             $submission->save();
+            if ($consumedDraftId) {
+                // A second accepted completion can still name an upload the
+                // first omitted. Keep draft uploads with the target's history.
+                $draft = $this->form->submissions()->findOrFail($consumedDraftId);
+                app(SubmissionFileRegistryService::class)->inheritDraftFiles($submission, $draft);
+                app(DeleteFormSubmission::class)->execute($this->form, $consumedDraftId, invalidateCaches: false);
+            }
+            $this->formData = $formData;
             $this->submissionId = $submission->id;
-            $this->storedMeta = $submission->meta ?? [];
-            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
         });
     }
 
@@ -423,28 +614,23 @@ class StoreFormSubmissionJob implements ShouldQueue
         // Submission processing must never move shared form assets.
         if (filter_var($value, FILTER_VALIDATE_URL) !== false) {
             if ($assetName = FileUploadPathService::resolvePrefilledAssetUrl($value, $field)) {
-                if ($this->prefilledFileCopies === []) {
-                    $existingSubmissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
-                    if ($existingSubmissionId) {
-                        $existingSubmission = $this->form->submissions()->findOrFail($existingSubmissionId);
-                        $this->prefilledFileCopies = $existingSubmission->meta['prefilled_files'] ?? [];
-                    }
+                if ($this->existingFileCopies === null) {
+                    $existingSubmission = $this->submissionId ? $this->form->submissions()->findOrFail($this->submissionId) : null;
+                    $this->existingFileCopies = $existingSubmission?->meta['prefilled_files'] ?? [];
                 }
                 $copyKey = hash('sha256', json_encode([$field['id'], $assetName]));
-                $existingCopy = $this->prefilledFileCopies[$copyKey] ?? null;
+                $existingCopy = $this->prefilledFileCopies[$copyKey] ?? $this->existingFileCopies[$copyKey] ?? null;
                 if ($existingCopy && Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $existingCopy))) {
                     return $existingCopy;
                 }
                 $parser = StorageFileNameParser::parse($assetName);
                 $parser->uuid = (string) Str::uuid();
                 $newFileName = $parser->getMovedFileName();
-                if (!Storage::copy('assets/forms/' . $assetName, FileUploadPathService::getFileUploadPath($this->form->id, $newFileName))) {
-                    throw new \RuntimeException('File storage failed.');
-                }
+                $this->copyFile('assets/forms/' . $assetName, $newFileName);
                 $this->prefilledFileCopies[$copyKey] = $newFileName;
                 return $newFileName;
             }
-            return FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id);
+            return $this->reuseStoredFile(FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id));
         }
 
         $shouldSkip = $this->isSkipForUpload($value);
@@ -453,7 +639,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             // File (based on canonical name derived from $value) already exists in permanent storage.
             // Return its canonical name.
             $parser = StorageFileNameParser::parse($value);
-            return $parser->getMovedFileName() ?? $value; // Fallback to $value if canonical somehow fails (defensive)
+            return $this->reuseStoredFile($parser->getMovedFileName() ?? $value);
         }
 
         // Process as a new file upload (or one whose temp version needs to be moved)
@@ -474,7 +660,66 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (!Storage::move($fileNameInTmp, $completeNewFilename)) {
             throw new \RuntimeException('File storage failed.');
         }
+        $this->createdFiles[$completeNewFilename] = $fileNameInTmp;
         return $movedFileName;
+    }
+
+    private function reuseStoredFile(?string $file): ?string
+    {
+        if (!$file) {
+            return $file;
+        }
+
+        // A tab can retire its hash and still hold the previous upload name.
+        // Keep a stable mapping when the new draft posts that name again.
+        $copyKey = hash('sha256', 'upload:' . $file);
+        $targetId = $this->submissionId;
+        $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
+        $pathHash = hash('sha256', $path);
+        if ($targetId) {
+            $target = $this->form->submissions()->findOrFail($targetId);
+            if ($existing = $target->meta['prefilled_files'][$copyKey] ?? null) {
+                return $existing;
+            }
+            // The matched record takes ownership of files from a consumed
+            // draft, so a second tab can still submit the original name.
+            if ($this->originalDraftId && $this->originalDraftId !== $targetId
+                && $this->form->submissions()->whereKey($this->originalDraftId)
+                    ->where('status', FormSubmission::STATUS_PARTIAL)
+                    ->whereHas('storedFiles', fn ($query) => $query->where('path_hash', $pathHash))->exists()) {
+                return $file;
+            }
+            if ($target->storedFiles()->where('path_hash', $pathHash)->exists()
+                || in_array($path, app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($this->form, $target->data ?? []), true)) {
+                return $file;
+            }
+        } elseif (!$this->draftCompletionId && !$this->form->enable_partial_submissions
+            && !FormSubmissionFile::where('path_hash', $pathHash)->exists()
+            && !FormSubmissionFileDeletion::where('path', $path)->exists()) {
+            // Keep an unclaimed upload in place. Disabling autosave does not
+            // release an earlier answer's ownership or cancel a queued deletion.
+            return $file;
+        }
+        if (isset($this->prefilledFileCopies[$copyKey])) {
+            return $this->prefilledFileCopies[$copyKey];
+        }
+
+        // Deleting either answer must not remove the other answer's upload.
+        $parser = StorageFileNameParser::parse($file);
+        // Older signed files predate the UUID suffix used by the parser.
+        if (!$parser->uuid && pathinfo($file, PATHINFO_EXTENSION) !== '') {
+            $parser->fileName = pathinfo($file, PATHINFO_FILENAME);
+            $parser->extension = pathinfo($file, PATHINFO_EXTENSION);
+        }
+        // Sanitizing an international upload name can leave only "_<uuid>.ext".
+        if ($parser->extension && !$parser->fileName) {
+            $parser->fileName = 'file';
+        }
+        $parser->uuid = (string) Str::uuid();
+        $copy = $parser->getMovedFileName();
+        $this->copyFile($path, $copy);
+        $this->prefilledFileCopies[$copyKey] = $copy;
+        return $copy;
     }
 
     private function storeSignature(?string $value)
@@ -492,7 +737,36 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
             throw new \RuntimeException('File storage failed.');
         }
+        $this->createdFiles[$completeNewFilename] = null;
         return $fileName;
+    }
+
+    private function copyFile(string $source, string $fileName): void
+    {
+        $path = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
+        if (!Storage::copy($source, $path)) {
+            throw new \RuntimeException('File storage failed.');
+        }
+        $this->createdFiles[$path] = null;
+    }
+
+    private static function rollBackFiles(array $files): void
+    {
+        foreach ($files as $path => $temporaryPath) {
+            // Report cleanup failures without masking the SQL error or skipping later files.
+            rescue(static fn () => retry(3, static function () use ($path, $temporaryPath) {
+                if ($temporaryPath !== null && FormSubmissionFile::where('path_hash', hash('sha256', $path))->exists()) {
+                    return;
+                }
+
+                $restored = $temporaryPath !== null && !Storage::exists($temporaryPath)
+                    ? Storage::move($path, $temporaryPath)
+                    : Storage::delete($path);
+                if (!$restored) {
+                    throw new \RuntimeException("Could not roll back submission file {$path}.");
+                }
+            }, 100));
+        }
     }
 
     /**
@@ -562,12 +836,12 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $workspace->hasFeature(Feature::ID_GENERATION);
     }
 
-    private function autoIncrementIdPlaceholder(): string
+    private function autoIncrementIdPlaceholder(): string|\stdClass
     {
         if (!$this->workspaceHasIdGenerationAccess()) {
             return 'Please upgrade your OpenForm subscription to use our ID generation features';
         }
 
-        return self::AUTO_INCREMENT_ID_PLACEHOLDER;
+        return $this->autoIncrementMarker ??= new \stdClass();
     }
 }
