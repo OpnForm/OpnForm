@@ -65,3 +65,26 @@ it('waits for the destination workspace before consuming an import with eligible
     wrapper.unmount()
   }
 })
+
+it.each(['read', 'remove'])('initializes the editor when storage denies %s access', async (operation) => {
+  mocks.workspace = ref({ id: 12, features: [], custom_domains: [] })
+  mocks.loading = ref(false)
+  mocks.error = ref(false)
+  mocks.store = reactive({ content: ref(null) })
+  const denied = () => { throw new DOMException('Storage is disabled', 'SecurityError') }
+  if (operation === 'read') {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(denied)
+  } else {
+    localStorage.setItem('importedFormData', JSON.stringify({ title: 'Imported' }))
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(denied)
+  }
+
+  try {
+    const wrapper = await mountSuspended(CreateForm, { shallow: true })
+    expect(mocks.store.content.workspace_id).toBe(12)
+    if (operation === 'remove') expect(mocks.store.content.title).toBe('Imported')
+    wrapper.unmount()
+  } finally {
+    vi.restoreAllMocks()
+  }
+})
