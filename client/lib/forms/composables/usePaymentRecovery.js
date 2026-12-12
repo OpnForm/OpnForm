@@ -17,18 +17,32 @@ export function retireDraftFields(draft, id, intent, submittedHash) {
 
 // A private backup in another tab cannot be removed through sessionStorage.
 // Keep a bounded list of fingerprints only, with no answers or payment IDs.
-export function wasPaymentSubmitted(formKey, intent, { record = false } = {}) {
-  if (!formKey || !intent) return false
+function submissionLog(formKey) {
+  const key = 'opnform-submitted:' + hash(formKey)
+  const entries = JSON.parse(window.localStorage.getItem(key) || '[]')
+  return { key, entries }
+}
+
+function recordSubmittedPayment(formKey, intent, submittedHash) {
+  if (!formKey) return
   try {
-    const key = 'opnform-submitted:' + hash(formKey)
-    const fingerprint = hash(intent)
-    const previous = JSON.parse(window.localStorage.getItem(key) || '[]')
-    if (previous.includes(fingerprint)) return true
-    if (record) window.localStorage.setItem(key, JSON.stringify([...previous.slice(-63), fingerprint]))
+    const { key, entries } = submissionLog(formKey)
+    const entry = { payment: hash(intent), draft: submittedHash ? hash(submittedHash) : null }
+    window.localStorage.setItem(key, JSON.stringify([...entries.slice(-63), entry]))
   } catch {
     // Cross-tab cleanup is best effort when local storage is unavailable.
   }
-  return false
+}
+
+export function wasPaymentSubmitted(formKey, intent, draftHash) {
+  if (!formKey || !intent) return false
+  try {
+    const { entries } = submissionLog(formKey)
+    const fingerprint = hash(intent)
+    return entries.some(entry => entry.payment === fingerprint && (!draftHash || entry.draft === hash(draftHash)))
+  } catch {
+    return false
+  }
 }
 
 // A full reload loses the original POST's outcome. Keep its payment separate
@@ -509,7 +523,7 @@ export function usePaymentRecovery(config, draftKey) {
     function finish(saved, result, submittedHash) {
       if (saved) {
         retirePaidSubmission(localKey, id, intent, submittedHash)
-        if (current.autoSave) wasPaymentSubmitted(current.formKey, intent, { record: true })
+        if (current.autoSave) recordSubmittedPayment(current.formKey, intent, submittedHash)
       }
       if (saved && inHistory) completedHistoryIntents.add(intent)
       if (posting.get(key) === request) {

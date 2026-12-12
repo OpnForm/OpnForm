@@ -1639,6 +1639,35 @@ describe('form submission lifecycle', () => {
     },
   )
 
+  it.each([false, true])('saves new answers when a sibling submitted the unchanged paid draft (partials %s)', async partials => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: partials })
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    manager.pendingSubmission.saveDraft()
+    if (partials) manager.partialSubmission.setSubmissionHash('closed')
+    const payer = manager
+    const payerWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.payment).toBe('pi_current')
+    await payer.submit()
+    payerWrapper.unmount()
+    expect(localStorage.getItem(manager.pendingSubmission.formPendingSubmissionKey.value)).toBeNull()
+
+    manager.form.email = 'later@example.test'
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(manager.payment.receipt).toBeNull()
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.pendingSubmission.get().email).toBe('later@example.test')
+    expect(manager.pendingSubmission.get().submission_hash).not.toBe('closed')
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.email).toBe('later@example.test')
+    expect(manager.form.payment).toBeFalsy()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it.each(['unpaid', 'different payment'])('drops the submitted hash from a sibling edit made before payment (%s)', async kind => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

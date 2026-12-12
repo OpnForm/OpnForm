@@ -204,7 +204,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   }
   // Adopt only the exact snapshot left by a sibling's paid submit.
   // Never claim an unrelated edit or restore the consumed payment on a save.
-  const reconcileRetiredDraft = () => {
+  const reconcileSnapshot = () => {
     if (!sessionDraft?.value || sessionDraft.key !== formPendingSubmissionKey.value) return
     try {
       const current = window.localStorage.getItem(sessionDraft.key)
@@ -221,6 +221,28 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     } catch {
       // Keep the ownership check unchanged when storage cannot be read.
     }
+  }
+  const reconcileRetiredDraft = () => {
+    const retired = reconcileSnapshot()
+    const intent = formDataRef.value?.stripe_payment_intent_id
+    const formKey = config.value?.form_pending_submission_key
+    if (!wasPaymentSubmitted(formKey, intent)) return retired
+
+    // A sibling can consume the whole draft before we make our first edit.
+    // Release only its exact hash. A different draft still needs a server check.
+    if (sessionDraft?.value && sessionDraft.key === formPendingSubmissionKey.value) {
+      try {
+        const draftHash = JSON.parse(sessionDraft.value)?.submission_hash
+        if (draftHash && wasPaymentSubmitted(formKey, intent, draftHash) && window.localStorage.getItem(sessionDraft.key) === null) {
+          sessionDraft.retiredHash = draftHash
+          sessionDraft.value = null
+        }
+      } catch {
+        // Keep ownership unchanged if the local draft cannot be checked.
+      }
+    }
+    const block = config.value?.properties?.find(field => field.type === 'payment')
+    return (block && payment?.retireIntent(block.id, intent)) || retired
   }
   const saveDraft = () => {
     cancelSave()
