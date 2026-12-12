@@ -266,12 +266,18 @@ class StoreFormSubmissionJob implements ShouldQueue
             // through a file input. Keep it only when the editor omitted the key.
             if ($submission->exists && $this->form->removed_properties) {
                 $previous = $submission->data ?? [];
-                $removedAnswers = collect($this->form->removed_properties)->whereNotIn('type', ['files', 'signature'])->keyBy('id');
+                $removed = collect($this->form->removed_properties);
+                $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
+                $removedFiles = $removed->where('type', 'files')->keyBy('id');
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
-                    if ($id !== null && in_array($field['type'] ?? null, ['files', 'signature'], true)
-                        && $removedAnswers->has($id) && !array_key_exists($id, $this->submissionData)
-                        && isset($previous[$id]) && !StorageFileNameParser::looksLikeStoredUpload($previous[$id])) {
+                    $type = $field['type'] ?? null;
+                    if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)
+                        || array_key_exists($id, $this->submissionData)) {
+                        continue;
+                    }
+                    if (($removedAnswers->has($id) && !StorageFileNameParser::looksLikeStoredUpload($previous[$id]))
+                        || ($type === 'signature' && $removedFiles->has($id) && is_array($previous[$id]))) {
                         $formData[$id] = $previous[$id];
                     }
                 }
@@ -495,7 +501,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function storeSignature(?string $value)
     {
         // If $value looks like a filename (already processed, e.g. during skip or previous handling)
-        if ($value && preg_match('/^[\/\w\-. ]+$/', $value)) {
+        if ($value && !str_starts_with($value, 'data:') && !str_contains($value, '/')
+            && StorageFileNameParser::parse($value)->uuid) {
             return $this->storeFile($value); // Re-run through storeFile for consistency / skip logic
         }
         // If $value is base64 data

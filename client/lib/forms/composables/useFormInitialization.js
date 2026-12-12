@@ -118,6 +118,13 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       
       // Only API attachment objects are previewable on saved submissions.
       // An earlier answer sharing this ID may be plain text or an external URL.
+      if ((storedSubmission || cleanData.submission_id) && field.type === 'signature') {
+        // A signature is stored as one name but presented as a signed attachment.
+        const file = Array.isArray(value) && value.length === 1 ? value[0] : null
+        if (typeof file?.file_name === 'string' && file.file_name && file.file_url) cleanData[field.id] = file.file_name
+        else delete cleanData[field.id]
+        return
+      }
       if ((storedSubmission || cleanData.submission_id) && field.type === 'files') {
         const files = Array.isArray(value) ? value.filter(file => typeof file?.file_url === 'string') : []
         if (files.length) cleanData[field.id] = files
