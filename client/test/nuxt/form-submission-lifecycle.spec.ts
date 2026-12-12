@@ -583,6 +583,54 @@ describe('form submission lifecycle', () => {
     expect(partial).not.toHaveBeenCalled()
   })
 
+  it.each(['free', 'without partials', 'newer draft', 'restart', 'network error'])('recovers a rejected submit on its original key after switching forms (%s)', async action => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const partials = action !== 'without partials'
+    createManager({ ...config(), auto_save: true, enable_partial_submissions: partials })
+    await manager.initialize({ defaultData: { text: 'posted' } })
+    if (partials) manager.partialSubmission.setSubmissionHash('original')
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    const finished = manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(localStorage.getItem(key)).toBeNull()
+
+    if (action === 'restart') await manager.restart()
+    await manager.updateConfig({ ...config('second'), auto_save: true }, { defaultData: { text: 'second' } })
+    manager.pendingSubmission.saveDraft()
+    if (action === 'restart') localStorage.removeItem(key)
+    const newer = { text: 'other tab', submission_hash: 'other' }
+    if (action === 'newer draft') localStorage.setItem(key, JSON.stringify(newer))
+    const error = action === 'network error' ? new Error('offline') : { response: { status: 422 } }
+    request.reject(error)
+    await expect(finished).rejects.toBe(error)
+    expect(manager.form.data()).toEqual({ text: 'second' })
+    expect(manager.pendingSubmission.get()).toEqual({ text: 'second' })
+    const expected = {
+      free: { text: 'posted', submission_hash: 'original' },
+      'without partials': { text: 'posted' },
+      'newer draft': newer,
+    }
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(expected[action] ?? null)
+  })
+
+  it('does not restore a late 422 after returning to the form and submitting a new draft', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const first = { ...config(), auto_save: true }
+    createManager(first)
+    await manager.initialize({ defaultData: { text: 'old' } })
+    const finished = manager.submit()
+    await manager.updateConfig(config('second'))
+    await manager.updateConfig(first, { defaultData: { text: 'new' } })
+    await manager.submit()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    const error = { response: { status: 422 } }
+    request.reject(error)
+    await expect(finished).rejects.toBe(error)
+    expect(manager.pendingSubmission.get()).toEqual({})
+  })
+
   it.each([true, false])('retires all autosaved answers before unmount during final submit (partials %s)', async (partials) => {
     const request = Promise.withResolvers()
     submit.mockReturnValueOnce(request.promise)
@@ -765,6 +813,68 @@ describe('form submission lifecycle', () => {
     await manager.submit()
     expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'edited', submission_hash: 'original' })
     expect(manager.pendingSubmission.get()).toEqual({})
+  })
+
+  it.each(['local edit', 'autosave', 'submit', 'sibling', 'restart'])('coordinates a slow first save across remount and edits (%s)', async action => {
+    const form = { ...config(), auto_save: true }
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise).mockResolvedValue({ submission_hash: 'original' })
+    createManager(form)
+    await manager.initialize({ defaultData: { text: 'A' } })
+    manager.partialSubmission.syncImmediately()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.text).toBe('A')
+    if (action === 'restart') await manager.restart()
+    manager.form.text = 'B'
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(manager.pendingSubmission.get()).toEqual({ text: 'B' })
+
+    const sibling = { text: 'B', submission_hash: 'other' }
+    if (action === 'sibling') localStorage.setItem(manager.pendingSubmission.formPendingSubmissionKey.value, JSON.stringify(sibling))
+    const finished = action === 'submit' ? manager.submit() : null
+    if (action === 'autosave') await vi.advanceTimersByTimeAsync(1000)
+    expect(submit).not.toHaveBeenCalled()
+    expect(partial).toHaveBeenCalledOnce()
+    request.resolve({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(0)
+    if (action === 'restart') {
+      expect(manager.pendingSubmission.get()).toEqual({ text: 'B' })
+      expect(manager.partialSubmission.getSubmissionHash()).toBeNull()
+      return
+    }
+    if (action === 'local edit' || action === 'autosave') {
+      expect(manager.pendingSubmission.get()).toEqual({ text: 'B', submission_hash: 'original' })
+    }
+    if (action === 'autosave') expect(partial.mock.calls[1][1]).toMatchObject({ text: 'B', submission_hash: 'original' })
+    await (finished ?? manager.submit())
+    expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'B', submission_hash: 'original' })
+    expect(manager.pendingSubmission.get()).toEqual(action === 'sibling' ? sibling : {})
+    expect(partial).toHaveBeenCalledTimes(action === 'autosave' ? 2 : 1)
+  })
+
+  it.each(['invalid', 'completed'])('handles the first hash when the last field is cleared before unmount (%s)', async action => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    const error = { response: { status: 422 } }
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    if (action === 'invalid') partial.mockRejectedValueOnce(error)
+    else partial.mockResolvedValueOnce({ already_completed: true, submission_hash: 'original' })
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'A' } })
+    manager.partialSubmission.syncImmediately()
+    manager.form.text = ''
+    wrapper.unmount()
+    request.resolve({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: '', submission_hash: 'original' })
+    if (action === 'invalid') {
+      expect(report).toHaveBeenCalledWith(error)
+      expect(manager.pendingSubmission.get()).toEqual({ text: '', submission_hash: 'original' })
+    } else {
+      expect(manager.pendingSubmission.getSubmissionHash()).toBeNull()
+    }
   })
 
   it.each(['answers', 'hash'])('rejects a sibling draft that changed existing %s', async change => {

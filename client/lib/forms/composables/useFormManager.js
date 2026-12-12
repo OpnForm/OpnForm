@@ -318,7 +318,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     let submissionHash = null
     let submissionResult
     let eventSubmissionData
-    let restoreDraft
+    let finishDraft
+    let rejectedAnswers
     let completionTime
 
     try {
@@ -366,7 +367,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // before the server replies, even when partial submissions are disabled.
       pendingSubmissionService.pauseAutosave()
       const alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
-      restoreDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
+      finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
       submissionResult = await submission.submit({
@@ -381,7 +382,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         // A validation rejection is definitive. A network failure could still
         // have reached the server, so don't resurrect those answers.
         const status = error?.response?.status ?? error?.statusCode ?? error?.status
-        if (scope?.active === false && status === 422) restoreDraft?.(eventSubmissionData)
+        if (status === 422) rejectedAnswers = eventSubmissionData
         throw error
       }
       pendingSubmissionService.resumeAutosave()
@@ -399,6 +400,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       })
       state.isProcessing = false
       throw error
+    } finally {
+      finishDraft?.(rejectedAnswers)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.

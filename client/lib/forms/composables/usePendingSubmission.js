@@ -9,6 +9,9 @@ function storageSnapshot(key, defaultValue = null) {
 }
 
 const PENDING_SUBMISSION_METADATA_KEYS = ['submission_hash']
+// Track ownership only while a detached partial save or a final POST is
+// outstanding. Other tabs still have to pass the storage snapshot check.
+const pendingDrafts = new Map()
 
 function pickPendingSubmissionMetadata(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -63,7 +66,17 @@ export function usePendingSubmission(formConfig, formDataRef) {
     const key = formPendingSubmissionKey.value
     sessionDraft = null
     if (import.meta.server || !canUsePendingStorage.value || !key) return
-    sessionDraft = { key, value: fresh ? null : storageSnapshot(key).value }
+    const value = fresh ? null : storageSnapshot(key).value
+    // A new session supersedes any cleared POST on this key. Only an exact
+    // match with a saved draft can inherit the outstanding partial request.
+    const pending = pendingDrafts.get(key)
+    pendingDrafts.delete(key)
+    if (enabled.value && value && pending?.value === value) {
+      sessionDraft = pending
+    } else {
+      if (pending) delete pending.pendingSave
+      sessionDraft = { key, value }
+    }
   }
 
   const ownsDraft = (key, value, draft = sessionDraft) => !draft ||
@@ -92,12 +105,26 @@ export function usePendingSubmission(formConfig, formDataRef) {
 
   // A departing form can still receive a replacement hash after navigation.
   // Reserve only its own slot and recheck it before attaching that hash.
-  const saveDetachedDraft = (draft, answers) => {
+  const saveDetachedDraft = (snapshot, answers, send) => {
+    const { draft } = snapshot
     if (!draft || import.meta.server) return
     const { key } = draft
     const saved = writeDraft(key, answers, draft)
     if (!saved) return
-    return hash => writeDraft(key, { ...answers, submission_hash: hash }, saved)
+    const promise = send().then(response => {
+      // Once claimed by startSync, the live watcher owns the response.
+      if (saved.pendingSave && response?.submission_hash && !response.already_completed) {
+        const updated = writeDraft(key, { ...JSON.parse(saved.value), submission_hash: response.submission_hash }, saved)
+        if (updated) saved.value = updated.value
+      }
+      return response
+    }).finally(() => {
+      delete saved.pendingSave
+      if (pendingDrafts.get(key) === saved) pendingDrafts.delete(key)
+    })
+    saved.pendingSave = { snapshot, promise }
+    if (answers) pendingDrafts.set(key, saved)
+    return promise
   }
 
   // Internal function to retrieve data from localStorage
@@ -106,16 +133,8 @@ export function usePendingSubmission(formConfig, formDataRef) {
     try {
       const key = formPendingSubmissionKey.value
       const storageValue = storageSnapshot(key).value
-      const data = storageValue ? JSON.parse(storageValue) : defaultValue
-      if (ownedOnly && !ownsDraft(key, storageValue)) {
-        // A previous mount may have attached its first hash after we restored
-        // these answers. Accept only that addition, never edits or a new hash.
-        if (sessionDraft.key !== key || !storageValue) return defaultValue
-        const { submission_hash, ...answers } = data ?? {}
-        if (!submission_hash || JSON.stringify(answers) !== sessionDraft.value) return defaultValue
-        sessionDraft.value = storageValue
-      }
-      return data
+      if (ownedOnly && !ownsDraft(key, storageValue)) return defaultValue
+      return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
       // Attempt to clear corrupted data
@@ -243,14 +262,18 @@ export function usePendingSubmission(formConfig, formDataRef) {
 
   const clearForSubmit = (hash, alreadyCompleted) => {
     clear()
-    if (!enabled.value || alreadyCompleted) return
+    if (!enabled.value || alreadyCompleted || sessionDraft?.value !== null) return
 
-    // beginSession replaces the snapshot on an explicit reset. saveData also
-    // verifies that another tab hasn't filled the slot since dispatch.
+    // A different form may be active when validation fails. Only restore the
+    // original empty slot if no newer session has claimed it since dispatch.
     const cleared = sessionDraft
+    const { key } = cleared
+    pendingDrafts.set(key, cleared)
     return (answers) => {
-      if (cleared?.value === null && sessionDraft === cleared) {
-        saveData(hash ? { ...answers, submission_hash: hash } : answers)
+      if (pendingDrafts.get(key) !== cleared) return
+      pendingDrafts.delete(key)
+      if (answers && cleared.value === null) {
+        writeDraft(key, hash ? { ...answers, submission_hash: hash } : answers, cleared)
       }
     }
   }

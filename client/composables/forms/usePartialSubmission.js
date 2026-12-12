@@ -96,8 +96,13 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const current = snapshot()
     if (!current) return
 
-    const request = { snapshot: current, hash: getSubmissionHash(), session }
-    request.promise = save(current, request.hash).then(response => {
+    const hash = getSubmissionHash()
+    return trackSave(current, hash, save(current, hash))
+  }
+
+  const trackSave = (current, hash, promise) => {
+    const request = { snapshot: current, hash, session }
+    request.promise = promise.then(response => {
       if (response?.already_completed) {
         // The rejected save may already include edits made in this tab.
         // Only the last synced or restored values are known to belong to the completed draft.
@@ -152,6 +157,15 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     // Without restored answers a stored hash is only a hint. Recheck it on
     // use until this tab has synced, since another tab may finish first.
     if (toValue(formConfig)?.auto_save) session.hash = getSubmissionHash()
+
+    // Reuse the same in-flight path for debounced edits, another departure
+    // and a final submit that must wait for the first hash.
+    const draft = pendingSubmissionService.currentDraft
+    if (draft?.pendingSave) {
+      const { snapshot, promise } = draft.pendingSave
+      delete draft.pendingSave
+      trackSave({ ...snapshot, draft }, null, promise)
+    }
 
     // Watch formDataRef using Vue's reactivity
     dataWatcher = watch(
@@ -213,7 +227,9 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       // (or the original hash if that request failed).
       return pending.promise.then(response => {
         if (response?.already_completed) return response
-        return save(latest, response?.submission_hash || pending.hash)
+        // A rejected trailing edit (e.g. clearing the last field) does not
+        // invalidate the hash already issued by the first save.
+        return save(latest, response?.submission_hash || pending.hash).then(result => result ?? response)
       })
     }
 
@@ -222,12 +238,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const answers = toValue(formConfig).auto_save ? latest.answers : null
     const saveFreshDraft = (send) => {
       if (session !== stoppedSession && latest.draft?.key === pendingSubmissionService.formPendingSubmissionKey.value) return
-      const attachHash = pendingSubmissionService.saveDetachedDraft(latest.draft, answers)
-      if (!attachHash) return
-      return send().then(response => {
-        if (response?.submission_hash && !response.already_completed) attachHash(response.submission_hash)
-        return response
-      })
+      return pendingSubmissionService.saveDetachedDraft(latest, answers, send)
     }
     if (!hash && (stoppedSession.completedAnswers || (pending && answers))) return saveFreshDraft(flush)
     if (!hash || isEqual(latest.answers, stoppedSession.syncedAnswers)) return flush()
