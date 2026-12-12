@@ -21,19 +21,24 @@ final class SubmissionUploadFields
 
     // Older names may have no UUID or predate the current filename sanitizer.
     // They can only be retained on the same field of the explicitly edited row.
-    public function canRetainFile(Form $form, array $data, string $fieldId, string $name): bool
+    public function retainedNames(Form $form, array $data, string $fieldId): array
     {
-        if (!isset($data[$fieldId]) || !SubmissionFilePathService::validKey($name)
-            || ($this->resolve($form, [$fieldId => $data[$fieldId]])[$fieldId] ?? null) !== 'files') {
-            return false;
+        if (!isset($data[$fieldId])) {
+            return [];
+        }
+        [$types, $uploads] = $this->resolveWithUploads($form, [$fieldId => $data[$fieldId]]);
+        if (($types[$fieldId] ?? null) !== 'files') {
+            return [];
         }
 
-        foreach ((array) $data[$fieldId] as $file) {
-            if (is_string($file) && SubmissionFilePathService::storedName($form, $file) === $name) {
-                return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name));
+        $names = [];
+        foreach ($uploads[$fieldId] as $file) {
+            $name = SubmissionFilePathService::storedName($form, $file);
+            if (Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name))) {
+                $names[$name] = true;
             }
         }
-        return false;
+        return $names;
     }
 
     private function looksLikeStoredUpload(Form $form, mixed $value, bool $verifyScalar = false): bool
@@ -74,7 +79,14 @@ final class SubmissionUploadFields
     /** Resolve the type once for both presentation and ownership tracking. */
     public function resolve(Form $form, array $data, bool $partial = false): array
     {
+        return $this->resolveWithUploads($form, $data, $partial)[0];
+    }
+
+    /** Return the field types and the original references eligible for signing and tracking. */
+    public function resolveWithUploads(Form $form, array $data, bool $partial = false): array
+    {
         $types = [];
+        $uploads = [];
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($form->removed_properties);
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
@@ -111,13 +123,24 @@ final class SubmissionUploadFields
                 $type = 'files';
             }
 
-            if (in_array($type, ['files', 'signature'], true)
-                && !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
-                continue;
+            if (in_array($type, ['files', 'signature'], true)) {
+                $items = self::items($value);
+                // A missing legacy file must not hide a different, available attachment.
+                // Keep structured answers and ambiguous choice lists intact.
+                if (is_array($value) && array_is_list($items) && $type === 'files'
+                    && !array_filter($items, fn ($item) => !is_string($item))) {
+                    $items = array_values(array_filter($items, fn ($item) => $this->looksLikeStoredUpload($form, $item)));
+                    if (!$items) {
+                        continue;
+                    }
+                } elseif (!$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
+                    continue;
+                }
+                $uploads[$fieldId] = $items;
             }
             $types[$fieldId] = $type;
         }
-        return $types;
+        return [$types, $uploads];
     }
 
     private function excludesChoices(array $field, array $values, bool $partial = false): bool

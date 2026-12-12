@@ -78,10 +78,11 @@ class FormSubmissionResource extends JsonResource
         $data = $this->data;
         $uploads = app(SubmissionUploadFields::class);
         $partial = $this->status === \App\Models\Forms\FormSubmission::STATUS_PARTIAL;
-        foreach ($uploads->resolve($this->form, $data, $partial) as $fieldId => $type) {
+        [$types, $references] = $uploads->resolveWithUploads($this->form, $data, $partial);
+        foreach ($types as $fieldId => $type) {
             $value = $data[$fieldId];
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
-                $mapped = collect(SubmissionUploadFields::items($value))
+                $mapped = collect($references[$fieldId])
                     ->values()
                     ->map(function ($file) {
                         $file = SubmissionFilePathService::storedName($this->form, (string) $file);

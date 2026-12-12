@@ -500,8 +500,12 @@ class StoreFormSubmissionJob implements ShouldQueue
 
         $storedName = StorageFileNameParser::parse($value)->getMovedFileName();
         if ($field && $this->isClientProvidedSubmissionId && $storedName !== $value) {
-            $previous = once(fn () => $this->form->submissions()->findOrFail($this->submissionId)->data ?? []);
-            if (app(SubmissionUploadFields::class)->canRetainFile($this->form, $previous, $field['id'], $value)) {
+            $fieldId = $field['id'];
+            $names = once(function () use ($fieldId) {
+                $previous = once(fn () => $this->form->submissions()->findOrFail($this->submissionId)->data ?? []);
+                return app(SubmissionUploadFields::class)->retainedNames($this->form, $previous, $fieldId);
+            });
+            if (is_string($value) && isset($names[$value])) {
                 return $value;
             }
         }

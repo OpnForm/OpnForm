@@ -12,7 +12,7 @@ class SubmissionFilePathService
     // Without a status, never claim a valid partial answer as a file.
     public function fromData(Form $form, array $data, bool $partial = true): array
     {
-        $types = app(SubmissionUploadFields::class)->resolve($form, $data, $partial);
+        [$types, $data] = app(SubmissionUploadFields::class)->resolveWithUploads($form, $data, $partial);
         $fileFieldIds = collect($form->properties)
             ->concat(collect($form->removed_properties))
             ->filter(fn ($field) => in_array($types[$field['id'] ?? ''] ?? null, ['files', 'signature'], true))

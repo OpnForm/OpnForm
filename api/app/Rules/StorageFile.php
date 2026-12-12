@@ -50,9 +50,11 @@ class StorageFile implements ValidationRule
         $fileNameParser = StorageFileNameParser::parse($value);
 
         $storedName = $fileNameParser->getMovedFileName();
-        if ($this->form && $this->field && $this->editedAnswers && $storedName !== $value
-            && app(SubmissionUploadFields::class)->canRetainFile($this->form, ($this->editedAnswers)(), $this->field['id'], $value)) {
-            return true;
+        if ($this->form && $this->field && $this->editedAnswers && $storedName !== $value) {
+            $names = once(fn () => app(SubmissionUploadFields::class)->retainedNames($this->form, ($this->editedAnswers)(), $this->field['id']));
+            if (isset($names[$value])) {
+                return true;
+            }
         }
 
         // A null name resolves to the submissions directory, not an upload.

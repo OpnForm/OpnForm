@@ -489,3 +489,50 @@ it('retains the single attachment among empty slots echoed by a signature input'
     $this->getJson($read)->assertOk()->assertJsonPath('data.0.data.doc.0.file_name', $file);
     expect(Storage::get($path))->toBe('original');
 })->with([false, true])->with(['files', 'url']);
+
+it('keeps an available attachment when another historical file is missing', function (string $type) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'doc', 'type' => $type, 'file_upload' => true, 'name' => 'Upload', 'multiple' => true],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+    ]);
+    $file = 'report_' . Str::uuid() . '.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $file);
+    Storage::put($path, 'original');
+    $submission = $form->submissions()->create(['data' => ['doc' => ['README', $file], 'note' => 'First']]);
+    $files = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
+        ->assertOk()->json('data.0.data.doc');
+    expect(array_column($files, 'file_name'))->toBe([$file])
+        ->and($submission->storedFiles()->pluck('path')->all())->toBe([$path]);
+    $this->get($files[0]['file_url'])->assertOk();
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
+        'doc' => [$file], 'note' => 'Edited',
+    ])->assertOk();
+    expect($submission->fresh()->data['doc'])->toBe([$file]);
+})->with(['files', 'url']);
+
+it('checks historical names a bounded number of times per file during editing', function () {
+    $disk = Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [['id' => 'doc', 'type' => 'files', 'name' => 'Upload', 'multiple' => true]],
+    ]);
+    $names = array_map(fn ($i) => "logo@{$i}.png", range(1, 10));
+    foreach ($names as $name) {
+        $disk->put(FileUploadPathService::getFileUploadPath($form->id, $name), 'image');
+    }
+    $submission = $form->submissions()->create(['data' => ['doc' => $names]]);
+    $calls = 0;
+    Storage::shouldReceive('exists')->andReturnUsing(function ($path) use ($disk, &$calls) {
+        $calls++;
+        return $disk->exists($path);
+    });
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), [
+        'doc' => $names,
+    ])->assertOk();
+    expect($submission->fresh()->data['doc'])->toBe($names)
+        ->and($calls)->toBeLessThanOrEqual(10 * count($names));
+});
