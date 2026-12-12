@@ -153,7 +153,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (record.pending) return
     // Keep an uncertain submission out of autosave and partial sync. Only a
     // deliberate retry may send it, and never with the retired draft hash.
-    initialization.resetAndFill(config.value.auto_save ? record.data : { ...form.data(), ...record.data })
+    // A receipt alone must not replace initialized defaults such as a hidden total.
+    initialization.resetAndFill(record.receiptOnly ? { ...form.data(), ...record.data } : record.data)
     payment.setReceipt(record.data.stripe_payment_intent_id, record.receipt)
     replaceStructure()
     state.paymentRecovery = null
@@ -218,7 +219,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     const isActive = currentSession()
     state.isProcessing = true
     state.isSubmitted = false
-    state.currentPage = 0
 
     try {
       if (toValue(options.submissionId)) {
@@ -237,6 +237,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const sameDraft = previousDraft === pendingSubmissionService.currentDraft &&
         !record && !options.skipPendingSubmission && !toValue(options.submissionId)
       payment.retainConfirmation(sameDraft ? isActive : null)
+      // Moving away would unmount the card while Stripe is confirming it.
+      if (!payment.isConfirming) state.currentPage = 0
       let paidDraft
       if (previousDraft && previousDraft !== pendingSubmissionService.currentDraft) {
         // Invalidate the old request before initialization can yield to its response.

@@ -193,8 +193,10 @@ export function usePaymentRecovery(config, draftKey) {
         observed = { key, value }
       }
       // Autosave may have been turned off since the interrupted submission.
-      const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
-      return { key, value, data: answers, receipt, pending, local: !!local }
+      const payment = paymentFields(id, intent, data.payment_status)
+      const answers = config.value.auto_save ? data : payment
+      const receiptOnly = Object.keys(answers).every(field => Object.hasOwn(payment, field))
+      return { key, value, data: answers, receipt, receiptOnly, pending, local: !!local }
     } catch {
       // Storage may be disabled in an embedded form.
     }
@@ -284,9 +286,14 @@ export function usePaymentRecovery(config, draftKey) {
         memoryOnly.set(key, value)
       }
     } else if (!value || !store(key, value)) {
-      value = JSON.stringify(payment)
-      // If the browser blocks both stores, still cover same-document remounts.
-      if (!store(key, value)) memoryOnly.set(key, value)
+      const receiptOnly = JSON.stringify(payment)
+      // A smaller receipt may fit. If neither store works, keep the full
+      // autosaved answers in this document, including hidden amount fields.
+      if (store(key, receiptOnly)) value = receiptOnly
+      else {
+        value ??= receiptOnly
+        memoryOnly.set(key, value)
+      }
     }
     if (previous && previous.value !== value) discard(previous)
     return value

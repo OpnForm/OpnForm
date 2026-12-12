@@ -88,13 +88,13 @@ const paymentBlock = {
 }
 const paymentForm = { id: 1, slug: 'payment-contract', properties: [paymentBlock] }
 
-async function renderPaymentForm(form) {
+async function renderPaymentForm(form, paymentPage = 0) {
   let manager
   const wrapper = mount(defineComponent({
     setup() {
       manager = useFormManager(form)
-      return () => manager.state.paymentRecovery ? null : h(BlockRenderer, {
-        block: manager.config.value.properties[0], formManager: manager,
+      return () => manager.state.paymentRecovery || manager.state.currentPage !== paymentPage ? null : h(BlockRenderer, {
+        block: manager.config.value.properties.find(field => field.type === 'payment'), formManager: manager,
       })
     },
   }), { global: { ...componentGlobals, components: { PaymentInput } } })
@@ -121,6 +121,36 @@ describe('PaymentInput with real payment state and a simulated Stripe SDK contra
     await flushPromises()
     expect(wrapper.text()).toContain('forms.payment.success')
     expect(apiService.mutate).not.toHaveBeenCalled()
+  })
+
+  it('keeps the card mounted on the second page during a pending confirmation', async () => {
+    const form = {
+      ...paymentForm,
+      properties: [{ id: 'name', type: 'text' }, { id: 'split', type: 'nf-page-break' }, paymentBlock],
+    }
+    const { manager, wrapper } = await renderPaymentForm(form, 1)
+    vi.mocked(apiService.mutate).mockResolvedValueOnce({})
+    expect(await manager.nextPage()).toBe(true)
+    vi.mocked(apiService.mutate).mockClear()
+    await flushPromises()
+    const confirmation = Promise.withResolvers()
+    sdk.confirmCardPayment.mockReturnValueOnce(confirmation.promise)
+    const original = manager.submit()
+    await flushPromises()
+    expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
+    await manager.updateConfig({ ...form })
+    await flushPromises()
+    expect(manager.state.currentPage).toBe(1)
+    expect(sdk.cards[0].destroyed).toBe(false)
+    confirmation.resolve({ paymentIntent: { id: 'pi_second_page', status: 'succeeded' } })
+    await expect(original).rejects.toThrow('Form is no longer active')
+    await flushPromises()
+    expect(wrapper.text()).toContain('forms.payment.success')
+    expect(apiService.mutate).not.toHaveBeenCalled()
+    vi.mocked(apiService.mutate).mockResolvedValueOnce({ success: true })
+    await manager.submit()
+    expect(sdk.confirmCardPayment).toHaveBeenCalledOnce()
+    expect(vi.mocked(apiService.mutate).mock.calls[0][1].body.payment).toBe('pi_second_page')
   })
 
   it('renders the interrupted payment again after visiting another form with a different Stripe provider', async () => {

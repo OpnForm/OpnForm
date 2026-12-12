@@ -1000,17 +1000,41 @@ describe('form submission lifecycle', () => {
 
   it('keeps the receipt in memory for remounts if both browser stores refuse writes', async () => {
     const { form, confirmCardPayment } = await payPrefilledTotal()
+    form.properties.find(field => field.id === 'total').hidden = true
+    manager.form.email = 'saved@example.test'
     fillSessionStorage()
     vi.spyOn(history, 'replaceState').mockImplementation(() => { throw new DOMException('Denied') })
     submit.mockRejectedValueOnce(new Error('offline'))
     await expect(manager.submit()).rejects.toThrow('offline')
     await reloadPaidForm(form)
     expect(manager.payment.receipt).toMatchObject({ amount: 1000, currency: 'usd' })
-    manager.form.total = 10
+    expect(manager.form.total).toBe(10)
+    expect(manager.form.email).toBe('saved@example.test')
     await manager.submit()
     expect(confirmCardPayment).toHaveBeenCalledOnce()
     await manager.initialize()
     expect(manager.state.paymentRecovery).toBeNull()
+  })
+
+  it('keeps hidden defaults when only the receipt fits in session storage', async () => {
+    const { form, confirmCardPayment } = await payPrefilledTotal()
+    form.properties.find(field => field.id === 'total').hidden = true
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (this === sessionStorage && value.includes('"total"')) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, key, value)
+    })
+    vi.spyOn(history, 'replaceState').mockImplementation(() => { throw new DOMException('Denied') })
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    const key = Object.keys(sessionStorage).find(key => key.endsWith(':pi_current'))
+    expect(key).toBeTruthy()
+    expect(JSON.parse(sessionStorage.getItem(key))).not.toHaveProperty('total')
+    await reloadPaidForm(form)
+    expect(manager.form.total).toBe(10)
+    await manager.submit()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    expect(sessionStorage.getItem(key)).toBeNull()
   })
 
   it.each([true, false])('isolates an interrupted payment when session storage is full (autosave %s)', async auto_save => {
