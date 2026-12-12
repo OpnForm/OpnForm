@@ -7,7 +7,7 @@ use App\Service\Forms\SubmissionFileRegistryService;
 
 class TrackOriginalFormSubmissionFiles
 {
-    public function __construct(private SubmissionFileRegistryService $fileRegistry)
+    public function __construct(private readonly SubmissionFileRegistryService $fileRegistry)
     {
     }
 

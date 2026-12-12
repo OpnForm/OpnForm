@@ -26,8 +26,8 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 class OAuthUserService
 {
     public function __construct(
-        private OAuthContextService $contextService,
-        private ExternalUserFactory $userFactory,
+        private readonly OAuthContextService $contextService,
+        private readonly ExternalUserFactory $userFactory,
     ) {
     }
 

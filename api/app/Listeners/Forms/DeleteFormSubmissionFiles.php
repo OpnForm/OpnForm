@@ -7,7 +7,7 @@ use App\Service\Forms\StageFormSubmissionFileDeletions;
 
 class DeleteFormSubmissionFiles
 {
-    public function __construct(private StageFormSubmissionFileDeletions $stageFileDeletions)
+    public function __construct(private readonly StageFormSubmissionFileDeletions $stageFileDeletions)
     {
     }
 

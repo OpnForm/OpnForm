@@ -7,7 +7,7 @@ use App\Models\Forms\FormSubmissionFile;
 
 class SubmissionFileRegistryService
 {
-    public function __construct(private SubmissionFilePathService $filePathService)
+    public function __construct(private readonly SubmissionFilePathService $filePathService)
     {
     }
 

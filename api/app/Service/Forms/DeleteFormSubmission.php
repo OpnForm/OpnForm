@@ -12,7 +12,7 @@ use Throwable;
 
 class DeleteFormSubmission
 {
-    public function __construct(private FormSummaryService $summaryService)
+    public function __construct(private readonly FormSummaryService $summaryService)
     {
     }
 

@@ -33,7 +33,7 @@ class FormController extends Controller
 {
     public const ASSETS_UPLOAD_PATH = 'assets/forms';
 
-    private FormCleaner $formCleaner;
+    private readonly FormCleaner $formCleaner;
 
     public function __construct(
         private readonly FormCreationService $formCreation,

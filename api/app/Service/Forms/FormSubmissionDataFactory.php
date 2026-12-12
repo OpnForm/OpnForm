@@ -7,7 +7,7 @@ use Faker;
 
 class FormSubmissionDataFactory
 {
-    private ?Faker\Generator $faker;
+    private readonly ?Faker\Generator $faker;
 
     /**
      * If true, then format expected by answer endpoint
@@ -15,7 +15,7 @@ class FormSubmissionDataFactory
      */
     private bool $answerFormat = true;
 
-    public function __construct(private Form $form)
+    public function __construct(private readonly Form $form)
     {
         $this->faker = Faker\Factory::create();
     }

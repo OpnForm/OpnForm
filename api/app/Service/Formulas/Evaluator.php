@@ -8,7 +8,7 @@ class Evaluator
 {
     private const int MAX_DEPTH = 10;
 
-    private array $context;
+    private readonly array $context;
 
     private int $depth = 0;
 

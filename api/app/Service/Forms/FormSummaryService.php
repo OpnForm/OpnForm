@@ -16,7 +16,7 @@ class FormSummaryService
     private const int CACHE_TTL_MINUTES = 15;
     private const int MAX_SUBMISSIONS_FOR_SUMMARY = 10000;
 
-    private array $blockTypes;
+    private readonly array $blockTypes;
 
     public function __construct()
     {

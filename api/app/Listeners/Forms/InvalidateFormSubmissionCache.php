@@ -8,7 +8,7 @@ use App\Service\Forms\FormSummaryService;
 class InvalidateFormSubmissionCache
 {
     public function __construct(
-        private FormSummaryService $summaryService
+        private readonly FormSummaryService $summaryService
     ) {
     }
 

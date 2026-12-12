@@ -59,9 +59,9 @@ class Validator
         'JOIN' => ['min' => 1, 'max' => 2],
     ];
 
-    private array $availableFields;
-    private array $availableVariables;
-    private ?string $currentVariableId;
+    private readonly array $availableFields;
+    private readonly array $availableVariables;
+    private readonly ?string $currentVariableId;
 
     public function __construct(array $options = [])
     {

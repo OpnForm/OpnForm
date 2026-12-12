@@ -6,7 +6,7 @@ beforeEach(function () {
     $this->datasetDirectory = sys_get_temp_dir() . '/psec-dataset-' . bin2hex(random_bytes(8));
     mkdir($this->datasetDirectory);
     $this->datasetStore = new class ($this->datasetDirectory) extends StripeExportDatasetStore {
-        public function __construct(private string $directory)
+        public function __construct(private readonly string $directory)
         {
         }
         public function basePath(): string

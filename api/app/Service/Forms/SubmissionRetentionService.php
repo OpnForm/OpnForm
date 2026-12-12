@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 
 class SubmissionRetentionService
 {
-    public function __construct(private DeleteFormSubmission $deleteSubmission)
+    public function __construct(private readonly DeleteFormSubmission $deleteSubmission)
     {
     }
 

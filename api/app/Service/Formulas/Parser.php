@@ -4,7 +4,7 @@ namespace App\Service\Formulas;
 
 class Parser
 {
-    private array $tokens;
+    private readonly array $tokens;
     private int $current = 0;
 
     public function __construct(array $tokens)

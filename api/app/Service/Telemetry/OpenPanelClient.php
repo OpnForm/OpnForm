@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Log;
 class OpenPanelClient
 {
     public function __construct(
-        private string $endpoint,
-        private ?string $clientId,
-        private ?string $clientSecret
+        private readonly string $endpoint,
+        private readonly ?string $clientId,
+        private readonly ?string $clientSecret
     ) {
     }
 

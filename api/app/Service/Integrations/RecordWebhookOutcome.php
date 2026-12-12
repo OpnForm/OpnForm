@@ -14,7 +14,7 @@ class RecordWebhookOutcome
     private const int WINDOW_SECONDS = 900;
     private const array CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
 
-    public function __construct(private RedisWebhookFailureStreak $redisFailureStreak)
+    public function __construct(private readonly RedisWebhookFailureStreak $redisFailureStreak)
     {
     }
 

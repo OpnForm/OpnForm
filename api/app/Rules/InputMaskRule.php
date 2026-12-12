@@ -7,7 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class InputMaskRule implements ValidationRule
 {
-    private string $mask;
+    private readonly string $mask;
 
     public function __construct(string $mask)
     {

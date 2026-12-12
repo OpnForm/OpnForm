@@ -12,7 +12,7 @@ use Throwable;
 
 class StageFormSubmissionFileDeletions
 {
-    public function __construct(private SubmissionFilePathService $filePathService)
+    public function __construct(private readonly SubmissionFilePathService $filePathService)
     {
     }
 
