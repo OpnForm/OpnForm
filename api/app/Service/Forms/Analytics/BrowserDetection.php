@@ -246,7 +246,7 @@ class BrowserDetection
      * @return string Returns MacOS codename string
      */
 
-    private function macos_codename($version)
+    private function macos_codename($version): string
     {
         switch ($version) {
             case 0:

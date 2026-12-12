@@ -35,7 +35,7 @@ class MentionParser
         return $this;
     }
 
-    public function parse()
+    public function parse(): string
     {
         return $this->render();
     }
