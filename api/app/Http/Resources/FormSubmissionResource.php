@@ -75,7 +75,8 @@ class FormSubmissionResource extends JsonResource
     {
         $data = $this->data;
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
-        $formFields = collect($this->form->removed_properties)->concat($this->form->properties ?? [])->keyBy('id');
+        $removed = collect($this->form->removed_properties);
+        $formFields = $removed->concat($this->form->properties ?? [])->keyBy('id');
 
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;
@@ -85,6 +86,14 @@ class FormSubmissionResource extends JsonResource
             }
 
             $value = $data[$fieldId];
+
+            // Text fields store scalars. A list for a reused text ID can still
+            // belong to a previous upload field, even after it was removed.
+            if (in_array($type, ['text', 'rich_text'], true) && is_array($value)
+                && $removed->contains(fn ($old) => ($old['type'] ?? null) === 'files'
+                    && (string) ($old['id'] ?? '') === (string) $fieldId)) {
+                $type = 'files';
+            }
 
             // Files and signatures → signed URLs array
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {

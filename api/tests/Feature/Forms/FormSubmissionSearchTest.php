@@ -140,20 +140,24 @@ it('only accepts list indexes covered by current or removed answer fields', func
         ->toBe([$first->id, $previous->id]);
 });
 
-it('uses the active type when a deleted file field ID is reused', function () {
+it('preserves old attachments and new text when a field ID is reused', function (string $id) {
     $user = $this->actingAsUser();
     $kept = ['id' => '1', 'name' => 'Count', 'type' => 'number'];
     $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
-        ['id' => '0', 'name' => 'Upload', 'type' => 'files'], $kept,
+        ['id' => $id, 'name' => 'Upload', 'type' => 'files'], $kept,
     ]]);
+    $form->submissions()->create(['data' => [$id => ['document.pdf']]]);
     $updates = app(\App\Service\Forms\FormUpdateService::class);
     $updates->update($form, ['properties' => [$kept]]);
     $updates->update($form, ['properties' => [
-        ['id' => '0', 'name' => 'Comment', 'type' => 'text'], $kept,
+        ['id' => $id, 'name' => 'Comment', 'type' => 'text'], $kept,
     ]]);
     expect($form->removed_properties[0]['type'])->toBe('files');
-    $form->submissions()->create(['data' => ['Needle']]);
+    $form->submissions()->create(['data' => [$id => 'Needle']]);
 
     $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Needle']))
-        ->assertOk()->assertJsonPath('data.0.data.0', 'Needle');
-});
+        ->assertOk()->assertJsonPath("data.0.data.$id", 'Needle');
+    $old = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'document']))
+        ->assertOk()->assertJsonPath("data.0.data.$id.0.file_name", 'document.pdf');
+    expect($old->json("data.0.data.$id.0.file_url"))->toContain('signature=');
+})->with(['0', 'upload']);
