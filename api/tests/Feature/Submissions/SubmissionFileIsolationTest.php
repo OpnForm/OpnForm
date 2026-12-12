@@ -557,3 +557,31 @@ it('preserves the extension of a signed legacy file when isolating a new answer'
     expect($copy)->toStartWith('legacy_')->toEndWith('.pdf')
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $copy)))->toBe('original');
 });
+
+it('matches a draft after a previous URL field becomes an upload', function () {
+    $user = $this->actingAsBusinessUser();
+    $file = '550e8400-e29b-41d4-a716-446655440002';
+    $email = '550e8400-e29b-41d4-a716-446655440003';
+    $fields = [
+        ['id' => $email, 'name' => 'Email', 'type' => 'email'],
+        ['id' => $file, 'name' => 'Website', 'type' => 'url'],
+    ];
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'database_fields_update' => [$email],
+        'properties' => $fields,
+    ]);
+    $matched = $form->submissions()->create(['data' => [$email => 'match@example.com'], 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
+    $draft = $form->submissions()->create([
+        'data' => [$email => 'temporary@example.com', $file => 'https://example.test/old.pdf'],
+        'status' => 'partial', 'public_id' => (string) Str::uuid(),
+    ]);
+    $draft->update(['data' => [$email => 'temporary@example.com']]);
+    expect($draft->versions()->count())->toBeGreaterThan(0);
+    $fields[1]['file_upload'] = true;
+    $form->update(['properties' => $fields]);
+    $this->actingAsGuest();
+    $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
+    expect($form->submissions()->sole()->id)->toBe($matched->id)
+        ->and($matched->storedFiles()->count())->toBe(0);
+});

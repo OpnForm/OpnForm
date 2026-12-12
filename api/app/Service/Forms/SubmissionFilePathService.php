@@ -25,6 +25,8 @@ class SubmissionFilePathService
         return collect($data)
             ->filter(fn ($value, $key) => $value && in_array((string) $key, $fileFieldIds, true))
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
+            // Older versions can contain ordinary URLs from before upload mode.
+            ->reject(fn ($fileName) => is_string($fileName) && !FileUploadPathService::isValidFileName(urldecode($fileName)))
             ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
             ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath(
                 $form->id,
