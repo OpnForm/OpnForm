@@ -14,43 +14,17 @@ final class SubmissionUploadFields
     // They can only be retained on the same field of the explicitly edited row.
     public function canRetainFile(Form $form, array $data, string $fieldId, string $name): bool
     {
-        if (!isset($data[$fieldId]) || !FileUploadPathService::isValidFileName($name)
+        if (!isset($data[$fieldId]) || !SubmissionFilePathService::validKey($name)
             || ($this->resolve($form, [$fieldId => $data[$fieldId]])[$fieldId] ?? null) !== 'files') {
             return false;
         }
 
         foreach ((array) $data[$fieldId] as $file) {
-            if (is_string($file) && $this->storedName($form, $file) === $name) {
+            if (is_string($file) && SubmissionFilePathService::storedName($form, $file) === $name) {
                 return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name));
             }
         }
         return false;
-    }
-
-    public function storedName(Form $form, string $name): string
-    {
-        $decoded = rawurldecode($name);
-        if (!mb_check_encoding($decoded, 'UTF-8')) {
-            return $name;
-        }
-        $decoded = FilenameUrlEncoder::decodeIfEncoded($decoded);
-        // Historical keys may be literal, URL-escaped, or form-encoded.
-        // Prefer an existing literal key, including a literal plus sign.
-        if ($decoded !== $name || str_contains($name, '+')) {
-            $exists = fn (string $key) => FileUploadPathService::isValidFileName($key)
-                && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $key));
-            if ($exists($name)) {
-                return $name;
-            }
-            if (str_contains($name, '+') && ($decoded === $name || !$exists($decoded))) {
-                $formDecoded = urldecode($name);
-                if ($exists($formDecoded)) {
-                    return $formDecoded;
-                }
-            }
-        }
-
-        return $decoded;
     }
 
     public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
@@ -63,8 +37,8 @@ final class SubmissionUploadFields
             if (!is_string($item)) {
                 return false;
             }
-            $item = $this->storedName($form, $item);
-            if (!FileUploadPathService::isValidFileName($item)) {
+            $item = SubmissionFilePathService::storedName($form, $item);
+            if (!SubmissionFilePathService::validKey($item)) {
                 return false;
             }
             $uuid = StorageFileNameParser::parse($item)->uuid;
@@ -135,12 +109,12 @@ final class SubmissionUploadFields
         return $types;
     }
 
-    private function excludesChoices(array $field, array $values): bool
+    private function excludesChoices(array $field, array $values, bool $partial = false): bool
     {
         if ($field['type'] === 'multi_select') {
             $count = count($values);
             $max = $field['max_selection'] ?? 0;
-            if ($count < ($field['min_selection'] ?? 0) || ($max > 0 && $count > $max)) {
+            if ((!$partial && $count < ($field['min_selection'] ?? 0)) || ($max > 0 && $count > $max)) {
                 return true;
             }
         }
@@ -157,7 +131,7 @@ final class SubmissionUploadFields
 
         // Preserve the active answer whenever the two storage formats overlap.
         return match ($field['type'] ?? null) {
-            'multi_select' => $this->excludesChoices($field, $value)
+            'multi_select' => $this->excludesChoices($field, $value, $partial)
                 && $this->looksLikeStoredUpload($form, $value),
             // Validate the stored format, not time-relative restrictions that
             // may have changed since the respondent selected the dates.

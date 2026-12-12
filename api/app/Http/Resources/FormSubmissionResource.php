@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Service\Storage\FilenameUrlEncoder;
+use App\Service\Forms\SubmissionFilePathService;
 use App\Service\Forms\SubmissionUploadFields;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
@@ -84,7 +85,7 @@ class FormSubmissionResource extends JsonResource
                 $mapped = collect($fileItems)
                     ->filter(fn ($file) => !is_null($file) && $file !== '')
                     ->map(function ($file) use ($uploads) {
-                        $file = $uploads->storedName($this->form, (string) $file);
+                        $file = SubmissionFilePathService::storedName($this->form, (string) $file);
 
                         // Use base64url encoding to avoid URL encoding issues with special characters
                         // See: https://github.com/OpnForm/OpnForm/issues/1024

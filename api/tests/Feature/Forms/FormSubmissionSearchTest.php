@@ -326,7 +326,7 @@ it('downloads and removes historical signatures with unusual names only when the
     $deletion = \App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->sole();
     (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
     \Illuminate\Support\Facades\Storage::assertMissing($path);
-})->with(['scan%23final.png', 'scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
+})->with(['scan%2Ffinal.png', 'scan%23final.png', 'scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
 
 it('respects the current field constraints when recovering older uploads', function (array $field, mixed $old, mixed $current) {
     \Illuminate\Support\Facades\Storage::fake('local');
@@ -349,15 +349,16 @@ it('respects the current field constraints when recovering older uploads', funct
         // A valid active answer wins even if a different row has a file with that name.
         \Illuminate\Support\Facades\Storage::put(\App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, $current), 'other');
     }
-    $form->submissions()->create(['data' => ['key' => $old]]);
+    $previous = $form->submissions()->create(['status' => 'completed', 'data' => ['key' => $old]]);
     $form->submissions()->create(['data' => ['key' => $current]]);
     $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
     $values = collect($rows)->pluck('data.key');
     expect($values)->toContain($current);
     $files = $values->first(fn ($value) => isset($value[0]['file_url']));
     expect(array_column($files ?? [], 'file_name'))->toBe((array) $old)
-        ->and($paths->fromData($form, ['key' => $old]))->toBe($stored)
-        ->and($paths->fromData($form, ['key' => $current]))->toBe([]);
+        ->and($paths->fromData($form, ['key' => $old], partial: false))->toBe($stored)
+        ->and($previous->storedFiles()->pluck('path')->all())->toEqualCanonicalizing($stored)
+        ->and($paths->fromData($form, ['key' => $current], partial: false))->toBe([]);
     $this->get($files[0]['file_url'])->assertOk()->assertDownload(((array) $old)[0]);
 })->with([
     'mask' => [['type' => 'text', 'input_mask' => '99999'], 'sign_550e8400-e29b-41d4-a716-446655440000.png', '12345'],
@@ -614,4 +615,19 @@ it('keeps text serializable when an earlier upload field contains a percent sequ
     $data = ['key' => '50%DE REMISE'];
     $output = (new \App\Service\Forms\FormSubmissionFormatter($form, $data))->showRemovedFields()->getCleanKeyValue();
     expect(json_encode($output, JSON_THROW_ON_ERROR))->toContain('50%DE REMISE');
+});
+
+it('keeps an incomplete selection in a draft when a multi-select replaces a URL upload', function () {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [[
+            'id' => 'reused', 'type' => 'multi_select', 'name' => 'New', 'min_selection' => 2,
+            'options' => [['name' => 'Version 1.0'], ['name' => 'Version 2.0']],
+        ]],
+        'removed_properties' => [['id' => 'reused', 'type' => 'url', 'file_upload' => true, 'name' => 'Old']],
+    ]);
+    $draft = $form->submissions()->create(['status' => 'partial', 'data' => ['reused' => ['Version 1.0']]]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'status' => 'all']))
+        ->assertOk()->assertJsonPath('data.0.data.reused', ['Version 1.0']);
+    expect($draft->storedFiles()->count())->toBe(0);
 });

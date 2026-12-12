@@ -10,6 +10,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\SubmissionFilePathService;
 use App\Service\Forms\SubmissionUploadFields;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
@@ -291,7 +292,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         $incoming = $this->submissionData[$id];
                         $stored = is_array($original) && array_keys($original) === [0] ? $original[0] : $original;
                         if ($type === 'signature' && is_string($incoming) && $incoming !== '' && is_string($stored)
-                            && ($stored === $incoming || app(SubmissionUploadFields::class)->storedName($this->form, $stored) === $incoming)) {
+                            && ($stored === $incoming || SubmissionFilePathService::storedName($this->form, $stored) === $incoming)) {
                             $storedAnswers[$id] = $original;
                             $echoedSignatures[$id] = $original;
                         }
