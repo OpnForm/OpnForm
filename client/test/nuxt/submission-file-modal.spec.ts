@@ -16,10 +16,11 @@ afterEach(() => {
 })
 
 it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attachments in the submission modal %#', async (modal) => {
-  const file = { file_name: 'saved.pdf', file_url: '/api/open/forms/1/submissions/file/saved.pdf?signature=fixture&expires=1000' }
+  const file = { file_name: 'scan#final.pdf', file_url: '/api/open/forms/1/submissions/file/saved.pdf?signature=fixture&expires=1000' }
+  const second = { file_name: 'scan?initial.pdf', file_url: file.file_url.replace('saved.pdf', 'second.pdf') }
   const submission = {
     id: 1, submission_id: 'stored', old: 'Previous answer',
-    link: 'https://example.test/other', keep: [file],
+    link: 'https://example.test/other', keep: [file, second],
     structured: [{ file_name: 'image.png', file_url: 'https://external.example/forms/42/submissions/file/image.png?signature=example&expires=1000' }],
   }
   const fields = ['old', 'link', 'keep', 'structured'].map(id => ({ id, type: 'files', name: id }))
@@ -27,7 +28,8 @@ it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attach
     id: 1, slug: 'fixture', properties: fields,
     removed_properties: fields.map(field => ({ ...field, type: 'text' })),
   }
-  const fetchPreview = vi.fn().mockResolvedValue(new Response(null, { status: 403 }))
+  const fetchPreview = vi.fn().mockResolvedValueOnce(new Response('file', { headers: { 'Content-Type': 'application/pdf' } }))
+    .mockResolvedValue(new Response(null, { status: 403 }))
   vi.stubGlobal('useClipboard', () => ({ copy: vi.fn() }))
   vi.stubGlobal('fetch', fetchPreview)
   const wrapper = mount(modal, {
@@ -47,7 +49,9 @@ it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attach
     },
   })
   await flushPromises()
-  expect(fetchPreview.mock.calls.map(([url]) => url)).toEqual([file.file_url])
+  expect(fetchPreview.mock.calls.map(([url]) => url)).toEqual([file.file_url, second.file_url])
+  const input = wrapper.findAllComponents(FileInput).find(input => input.props('name') === 'keep')
+  expect(input.vm.files.map(item => item.file.name)).toEqual([file.file_name, second.file_name])
   expect(submission.old).toBe('Previous answer')
   wrapper.unmount()
 })

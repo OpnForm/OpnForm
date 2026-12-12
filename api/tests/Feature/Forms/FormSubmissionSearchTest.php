@@ -670,3 +670,21 @@ it('never signs a former upload URL without a backing file after another field r
         ->assertOk()->assertJsonPath('data.0.data.reused', $domain);
     expect($submission->storedFiles()->count())->toBe(0);
 })->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
+
+it('preserves nullable matrix rows after an upload field is replaced', function (string $row, bool $draft) {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [[
+            'id' => 'reused', 'type' => 'matrix', 'name' => 'New', 'required' => $draft,
+            'rows' => ['0', $row], 'columns' => ['Version 1.0'],
+        ]],
+        'removed_properties' => [['id' => 'reused', 'type' => 'url', 'file_upload' => true, 'name' => 'Old']],
+    ]);
+    $answer = [0 => 'Version 1.0', $row => null];
+    $submission = $form->submissions()->create([
+        'status' => $draft ? 'partial' : 'completed', 'data' => ['reused' => $answer],
+    ]);
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'status' => 'all']))
+        ->assertOk()->assertJsonPath('data.0.data.reused', $answer);
+    expect($submission->storedFiles()->count())->toBe(0);
+})->with(['Year', '1'])->with([true, false]);

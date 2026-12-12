@@ -137,8 +137,12 @@ final class SubmissionUploadFields
 
     private function canBeUploadList(Form $form, array $field, array $value, array $data, bool $partial): bool
     {
+        // A named matrix row identifies a structured answer even when its cell is null.
+        if (array_filter(array_keys($value), 'is_string')) {
+            return false;
+        }
         $items = self::items($value);
-        if (!array_is_list($items) || !$items || !collect($items)->every(fn ($item) => is_string($item))) {
+        if (!$items || !collect($items)->every(fn ($item) => is_string($item))) {
             return false;
         }
 
@@ -154,10 +158,11 @@ final class SubmissionUploadFields
                 'range.0' => 'before_or_equal:range.1',
             ])->fails(),
             'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
-                || (bool) array_diff($value, $field['columns'] ?? [])
-                || (!$partial && array_diff($field['rows'] ?? [], array_keys($value))
-                    && FormLogicPropertyResolver::isRequired($field, $data, $form)
-                    && !FormLogicPropertyResolver::isHidden($field, $data, $form)),
+                || validator(['answer' => $value], ['answer' => [new \App\Rules\MatrixValidationRule(
+                    $field,
+                    !$partial && FormLogicPropertyResolver::isRequired($field, $data, $form)
+                        && !FormLogicPropertyResolver::isHidden($field, $data, $form)
+                )]])->fails(),
             // Both file inputs and URL inputs in upload mode store file names.
             default => true,
         };

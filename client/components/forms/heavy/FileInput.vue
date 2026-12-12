@@ -233,7 +233,8 @@ export default {
 
       this.loading = true
       return Promise.all(stored.map(({ url, preview }) => {
-        const fallback = { file: { name: url.split(/[?#]/, 1)[0].split('/').pop() || url }, url }
+        const name = preview === url ? url.split(/[?#]/, 1)[0].split('/').pop() || url : url
+        const fallback = { file: { name }, url }
         if (!preview) return fallback
         return this.getFileFromUrl(preview, fallback.file.name)
           .then(file => ({ file, url, src: this.getFileSrc(file) }))
