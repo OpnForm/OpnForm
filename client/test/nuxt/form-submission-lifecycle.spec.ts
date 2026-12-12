@@ -107,9 +107,11 @@ describe('form submission lifecycle', () => {
     createManager()
     await manager.initialize({ defaultData: { previous: 'old' } })
     await vi.advanceTimersByTimeAsync(2000)
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
     await manager.updateConfig(config('second'))
     request.resolve({ submission_hash: 'first-only' })
     await vi.advanceTimersByTimeAsync(0)
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ submission_hash: 'first-only' })
     expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
     expect(manager.form.data()).toEqual({})
   })
@@ -998,6 +1000,39 @@ describe('form submission lifecycle', () => {
     }
   })
 
+  it('isolates a paid draft through repeated local errors while keeping its first hash until dispatch', async () => {
+    const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    manager.partialSubmission.syncImmediately()
+    manager.form.total = 20
+    const first = manager.submit()
+    request.resolve({ submission_hash: 'first-partial' })
+    await expect(first).rejects.toThrow(/amount/i)
+    expect(await manager.nextPage()).toBe(true)
+    await expect(manager.submit()).rejects.toThrow(/amount/i)
+
+    manager.form.email = 'private@example.test'
+    manager.startBackgroundSync()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.pendingSubmission.get()).toEqual({})
+    expect(partial).toHaveBeenCalledOnce()
+    expect(submit).not.toHaveBeenCalled()
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body).toMatchObject({ payment: 'pi_current', submission_hash: 'first-partial' })
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBeNull()
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.form.email).toBeFalsy()
+    expect(sessionStorage.length).toBe(0)
+  })
+
   it('keeps the first partial hash in memory when the paid total fails locally without autosave', async () => {
     const { createIntent, confirmCardPayment } = await payPrefilledTotal(false)
     const request = Promise.withResolvers()
@@ -1745,6 +1780,52 @@ describe('form submission lifecycle', () => {
     expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
     expect(partial).toHaveBeenCalledOnce()
     expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  async function detachFirstSave() {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'private' } })
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    manager.partialSubmission.syncImmediately()
+    wrapper.unmount()
+    expect(localStorage.getItem(key)).toBeNull()
+    return { key, request }
+  }
+
+  it.each(['before', 'after', 'submit'])('reuses the detached first hash without autosaving answers (%s)', async action => {
+    const { key, request } = await detachFirstSave()
+    const remount = async () => {
+      createManager()
+      await manager.initialize({ defaultData: { text: 'new' } })
+      expect(manager.form.text).toBe('new')
+    }
+    if (action !== 'after') await remount()
+    const finished = action === 'submit' ? manager.submit() : null
+    expect(submit).not.toHaveBeenCalled()
+    request.resolve({ submission_hash: 'first' })
+    await vi.advanceTimersByTimeAsync(0)
+    if (!finished) expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ submission_hash: 'first' })
+    if (action === 'after') await remount()
+    await (finished ?? manager.submit())
+    expect(submit.mock.calls[0][1].body).toMatchObject({ text: 'new', submission_hash: 'first' })
+    expect(partial).toHaveBeenCalledOnce()
+    expect(localStorage.getItem(key)).toBeNull()
+  })
+
+  it.each(['sibling', 'restart', 'remount'])('protects ownership of the metadata-only slot on %s', async action => {
+    const { key, request } = await detachFirstSave()
+    const sibling = { text: 'other', submission_hash: 'other' }
+    if (action !== 'sibling') {
+      createManager()
+      await manager.initialize()
+    }
+    if (action === 'restart') await manager.restart()
+    else localStorage.setItem(key, JSON.stringify(sibling))
+    request.resolve({ submission_hash: 'obsolete' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(localStorage.getItem(key)).toBe(action === 'restart' ? null : JSON.stringify(sibling))
   })
 
   it.each(['before', 'after'])('adopts the first pending hash when remounted %s the response', async timing => {

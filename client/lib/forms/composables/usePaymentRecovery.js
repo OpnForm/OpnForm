@@ -8,6 +8,18 @@ const memoryOnly = new Map()
 // intent ID for this document so Back can retire that entry when it returns.
 const completedHistoryIntents = new Set()
 
+// Separate SDK documents share sessionStorage but not the posting Map. Queue
+// behind the original POST without passing its result between documents.
+// The browser releases the lock even if the posting iframe is removed.
+function withPaymentLock(key, intent, callback) {
+  try {
+    return window.navigator.locks?.request('opnform-payment-' + hash(key + intent), callback)
+      .catch(() => ({ saved: false }))
+  } catch {
+    // Embedded contexts can deny access to the lock manager.
+  }
+}
+
 // A full sessionStorage must not turn a charged response back into a shared,
 // editable draft. The current history entry survives reload in this tab only.
 function writeHistoryRecord(key, value) {
@@ -56,17 +68,31 @@ export function usePaymentRecovery(config, draftKey) {
     if (import.meta.server) return
     const block = config.value?.properties?.find(field => field?.type === 'payment')
     if (!block) return
-    const key = JSON.stringify(['opnform-payment', recoveryScope(), config.value.slug, block.id,
+    const scope = recoveryScope()
+    const key = JSON.stringify(['opnform-payment', scope, config.value.slug, block.id,
       block.stripe_account_id, block.amount, block.currency])
-    return { key, id: block.id }
+    return { key, id: block.id, sdk: Array.isArray(scope) }
   }
 
-  function read() {
+  // If access is revoked during the wait, the respondent can still resume
+  // the receipt they saw. A successful read, including a removal, wins.
+  let observed
+  function readSession(key) {
+    try {
+      return window.sessionStorage.getItem(key)
+    } catch {
+      if (observed?.key === key) return observed.value
+    }
+  }
+
+  function read({ waitForPost = false } = {}) {
+    if (waitForPost) observed = null
     const current = context()
     if (!current) return
     try {
       const { key, id } = current
-      const value = memoryOnly.get(key) ?? readHistoryRecord(key) ?? window.sessionStorage.getItem(key)
+      const local = memoryOnly.get(key) ?? readHistoryRecord(key)
+      const value = local ?? readSession(key)
       if (!value) return
       const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
       const intent = data.stripe_payment_intent_id
@@ -76,9 +102,11 @@ export function usePaymentRecovery(config, draftKey) {
       // A replacement SDK instance may wait for the outcome, but private links
       // belong only to the original instance.
       if (pending && request.localKey !== draftKey.value) {
-        // Restoring a 422 under the original token would leave a duplicate paid draft.
-        request.tokenRotated = true
         pending = pending.then(({ saved }) => ({ saved }))
+      }
+      if (!pending && waitForPost && current.sdk && !local) {
+        observed = { key, value }
+        pending = withPaymentLock(key, intent, () => ({ saved: readSession(key) === null }))
       }
       // Autosave may have been turned off since the interrupted submission.
       const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
@@ -91,6 +119,7 @@ export function usePaymentRecovery(config, draftKey) {
   function discard(record) {
     if (!record) return
     const { key, value } = record
+    if (observed?.key === key && observed.value === value) observed = null
     if (memoryOnly.get(key) === value) memoryOnly.delete(key)
     try {
       if (window.history.state?.[key] === value) writeHistoryRecord(key, null)
@@ -153,7 +182,8 @@ export function usePaymentRecovery(config, draftKey) {
     // Only a remount awaiting this exact request can receive its private links.
     let settle
     const pending = new Promise(resolve => { settle = resolve })
-    const request = { value, pending, localKey, tokenRotated: false, refresh, finish }
+    const request = { value, pending, localKey, sdk: current.sdk, refresh, finish }
+    if (current.sdk) withPaymentLock(key, intent, () => pending)
     posting.set(key, request)
     return request
 

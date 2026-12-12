@@ -216,7 +216,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingSubmissionService.pauseAutosave()
       }
       const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
-      const record = mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh && recovery.read()
+      const record = mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh && recovery.read({ waitForPost: true })
       paidSubmissionUnresolved = !!record
       // A paid retry must not adopt a newer draft or hash written by another tab.
       pendingSubmissionService.beginSession(!!record || fresh)
@@ -397,7 +397,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // draft is tied to a widget token that can rotate during this wait.
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
         paymentAttempt = recovery.remember(form.data(), payment.receipt)
-        if (paymentAttempt && formConfig.auto_save) {
+        if (paymentAttempt) {
+          paidSubmissionUnresolved = true
           // A paid attempt now belongs to this tab. Retire only our own local
           // copy before a remount can adopt the same payment as a new draft.
           pendingSubmissionService.pauseAutosave()
@@ -463,11 +464,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // A validation rejection is definitive. A network failure could still
       // have reached the server, so don't resurrect a detached or paid draft.
       const status = error?.response?.status ?? error?.statusCode ?? error?.status
-      // After token rotation only the replacement widget can resume the payment.
-      if (status === 422 && !paymentAttempt?.tokenRotated) rejectedAnswers = eventSubmissionData
+      // An SDK token can rotate in a different document. Keep the receipt
+      // scoped to this tab instead of restoring it under the old token.
+      if (status === 422 && !paymentAttempt?.sdk) rejectedAnswers = eventSubmissionData
       if (!isActive()) throw error
 
-      if (rejectedAnswers || (!paidSubmissionUnresolved && !paymentAttempt)) {
+      if (rejectedAnswers || !paidSubmissionUnresolved) {
         paidSubmissionUnresolved = false
         pendingSubmissionService.resumeAutosave()
         if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
@@ -475,7 +477,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
           partialSubmissionService.startSync()
         }
-      } else if (!paidSubmissionUnresolved && submissionHash) {
+      } else if (!eventSubmissionData && submissionHash) {
         // An earlier page was paid, but local validation stopped this first POST.
         // Keep the partial for an explicit retry without sharing the hash or restarting sync.
         partialSubmissionService.setSubmissionHash(submissionHash, { persist: false })

@@ -258,7 +258,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       if (session !== stoppedSession && latest.draft?.key === pendingSubmissionService.formPendingSubmissionKey.value) return
       return pendingSubmissionService.saveDetachedDraft(latest, answers, send)
     }
-    if (!hash && (previousMatch || (pending && answers))) return saveFreshDraft(flush)
+    if (!hash && (previousMatch || (pending && !pending.hash))) return saveFreshDraft(flush) ?? pending?.promise
     if (!hash || isEqual(latest.answers, stoppedSession.syncedAnswers)) return flush()
     return flush().then(response => {
       if (response?.already_completed) return saveFreshDraft(() => save(latest, null))

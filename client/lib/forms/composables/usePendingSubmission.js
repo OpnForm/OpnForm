@@ -72,7 +72,10 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     // match with a saved draft can inherit the outstanding partial request.
     const pending = pendingDrafts.get(key)
     pendingDrafts.delete(key)
-    if (enabled.value && value && pending?.value === value) {
+    const matchingDraft = enabled.value
+      ? value && pending?.value === value
+      : value === null && pending?.pendingSave?.metadataOnly
+    if (!fresh && matchingDraft) {
       sessionDraft = pending
     } else {
       if (pending) delete pending.pendingSave
@@ -115,15 +118,20 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     const { draft } = snapshot
     if (!draft || import.meta.server) return
     const { key } = draft
-    const saved = writeDraft(key, withReceipt(answers, payment?.receipt), draft)
+    // With autosave off, reserve an empty slot in memory only. Never clear
+    // an existing draft to make room for a late hash.
+    const metadataOnly = answers === null
+    if (metadataOnly && (draft.value !== null || storageSnapshot(key).value !== null)) return
+    const saved = metadataOnly ? { key, value: null } : writeDraft(key, withReceipt(answers, payment?.receipt), draft)
     if (!saved) return
     // A submit awaiting its first hash still needs to clear this exact snapshot
     // before dispatch, including any edits autosaved while it was waiting.
-    if (sessionDraft === draft) sessionDraft = saved
+    if (!metadataOnly && sessionDraft === draft) sessionDraft = saved
     const promise = send().then(response => {
       // Once claimed by startSync, the live watcher owns the response.
-      if (saved.pendingSave && saved.value && response?.submission_hash && !response.already_completed) {
-        const updated = writeDraft(key, { ...JSON.parse(saved.value), submission_hash: response.submission_hash }, saved)
+      if (saved.pendingSave && (metadataOnly || saved.value) && response?.submission_hash && !response.already_completed) {
+        const data = metadataOnly ? {} : JSON.parse(saved.value)
+        const updated = writeDraft(key, { ...data, submission_hash: response.submission_hash }, saved)
         if (updated) saved.value = updated.value
       }
       return response
@@ -131,8 +139,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
       delete saved.pendingSave
       if (pendingDrafts.get(key) === saved) pendingDrafts.delete(key)
     })
-    saved.pendingSave = { snapshot, promise }
-    if (answers) pendingDrafts.set(key, saved)
+    saved.pendingSave = { snapshot, promise, metadataOnly }
+    pendingDrafts.set(key, saved)
     return promise
   }
 
