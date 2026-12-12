@@ -214,6 +214,7 @@ it('distinguishes stored uploads from payment identifiers and URLs', function (s
     expect($values->first(fn ($item) => is_array($item))[0]['file_name'])->toBe($file);
 })->with(['files', 'signature'])->with([
     ['payment', 'pi_123'],
+    ['url', 'example.com'],
     ['url', 'https://example.com/doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'],
 ]);
 
@@ -284,15 +285,14 @@ it('keeps scalar partial uploads signed after an ID is reused by a number', func
         ->assertOk()->assertJsonPath("data.0.data.$id.0.file_name", $file);
 });
 
-it('signs an encoded historical upload after the field is replaced', function (string $oldType) {
+it('signs historical uploads when a numeric field replaces them', function (string $oldType, string $file, bool $encoded) {
     $user = $this->actingAsUser();
-    $file = 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => 'previous', 'name' => 'Count', 'type' => 'number']],
         'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => $oldType]],
     ]);
-    $form->submissions()->create(['data' => ['previous' => FilenameUrlEncoder::encode($file)]]);
+    $form->submissions()->create(['data' => ['previous' => $encoded ? FilenameUrlEncoder::encode($file) : $file]]);
     $result = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
         ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
     expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
-})->with(['files', 'signature']);
+})->with(['files', 'signature'])->with(['Needle.png', 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'])->with([true, false]);
