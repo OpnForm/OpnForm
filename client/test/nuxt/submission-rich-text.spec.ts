@@ -23,3 +23,24 @@ it('limits historical rich text to formatted text and links without remote media
   expect(wrapper.html()).not.toContain('external.example')
   wrapper.unmount()
 })
+
+it('keeps links to both supported Notion hosts without opening other custom links', async () => {
+  const links = [
+    'notion://www.notion.so/page', 'notion://notion.so/page?view=1#notes',
+    'https://example.test', 'mailto:test@example.test', 'tel:1234', '/forms/first',
+  ]
+  const blocked = [
+    'notion://other.test/page', 'notion://notion.so.other.test/page',
+    'notion://notion.so@other.test/page', 'unknown://notion.so/page', 'javascript:void(0)',
+  ]
+  const value = [...links, ...blocked].map(url => `<a href="${url}">Link</a>`).join('')
+  const wrapper = mount(OpenRichText, { props: { value } })
+  await nextTick()
+  const rendered = wrapper.findAll('a[href]')
+  expect(rendered.map(link => link.attributes('href'))).toEqual(links)
+  for (const link of rendered) {
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toContain('noopener')
+  }
+  wrapper.unmount()
+})
