@@ -354,6 +354,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       eventSubmissionData = cloneDeep(form.data())
 
+      // A remount must not reuse this draft while its final request is in flight.
+      // An active, failed attempt restores the hash in the catch block below.
+      if (submissionHash && pendingSubmissionService.getSubmissionHash() === submissionHash) {
+        partialSubmissionService.clearSubmissionHash()
+      }
+
       // 3. Perform Submission (using submission composable)
       submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
@@ -417,7 +423,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     })
 
     if (useIsIframe()) {
-      postSubmissionMessage(window.parent, parentSubmissionPayload(payload, formConfig.share_submission_data_with_parent), '*')
+      postSubmissionMessage(window.parent, parentSubmissionPayload(
+        payload, formConfig.share_submission_data_with_parent, submissionResult?.redirect_url_is_static
+      ), '*')
     }
     // srcdoc and opaque WebView documents can expose "null", which is not a valid target origin.
     postSubmissionMessage(window, payload, window.location.origin === 'null' ? '/' : window.location.origin)

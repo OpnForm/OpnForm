@@ -128,7 +128,8 @@ it('formats redirect data correctly for pro users', function () {
 
     expect($redirectData)->toBe([
         'redirect' => true,
-        'redirect_url' => 'https://example.com/test-value'
+        'redirect_url' => 'https://example.com/test-value',
+        'redirect_url_is_static' => false,
     ]);
 });
 
@@ -145,7 +146,7 @@ it('returns the exact HTTPS destination after saving a public Pro submission', f
     $response = $this->postJson(route('forms.answer', $form), $payload)->assertOk();
 
     expect($form->submissions()->count())->toBe(1);
-    $response->assertJson(['redirect' => true, 'redirect_url' => $destination]);
+    $response->assertJson(['redirect' => true, 'redirect_url' => $destination, 'redirect_url_is_static' => true]);
 })->with([
     'plain HTTPS URL' => ['https://destination.test/thanks', 'https://destination.test/thanks'],
     'literal entity-like query parameter from the API' => [

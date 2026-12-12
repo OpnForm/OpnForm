@@ -85,6 +85,9 @@ class FormSubmissionProcessor
         return $hasRedirectAccess && $redirectUrl ? [
             'redirect' => true,
             'redirect_url' => $redirectUrl,
+            // Only destinations independent of answers may be forwarded to an embedding page by default.
+            'redirect_url_is_static' => !str_contains($form->redirect_url, '<')
+                || $redirectUrl === (new MentionParser($form->redirect_url, []))->urlFriendlyOutput()->parseAsText(),
         ] : [
             'redirect' => false,
         ];

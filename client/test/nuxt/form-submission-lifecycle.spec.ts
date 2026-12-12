@@ -375,6 +375,26 @@ describe('form submission lifecycle', () => {
     expect(window.postMessage).not.toHaveBeenCalled()
   })
 
+  it('does not reuse a completed hash on the same URL after leaving during submission', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'first' } })
+    manager.partialSubmission.setSubmissionHash('submitted')
+    const finished = manager.submit()
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('submitted')
+    wrapper.unmount()
+    request.resolve(success)
+    await finished
+
+    createManager()
+    await manager.initialize({ defaultData: { text: 'fresh' } })
+    expect(manager.partialSubmission.getSubmissionHash()).toBeNull()
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls.at(-1)[1].submission_hash).toBeNull()
+  })
+
   it('does not clear a remounted draft when a previous submit succeeds after unmount', async () => {
     const request = Promise.withResolvers()
     submit.mockReturnValueOnce(request.promise)
