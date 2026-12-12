@@ -1617,6 +1617,37 @@ describe('form submission lifecycle', () => {
     expect(manager.pendingSubmission.get().submission_hash).toBe('draft')
   })
 
+  it.each([false, true])('keeps autosaving in an open sibling after only its hash was retired (replaced %s)', async replaced => {
+    await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('closed')
+    const payer = manager
+    const payerWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    manager.form.email = 'sibling@example.test'
+    manager.pendingSubmission.saveDraft()
+    expect(await payer.nextPage()).toBe(true)
+    await payer.submit()
+    payerWrapper.unmount()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    expect(manager.pendingSubmission.get().submission_hash).toBeUndefined()
+    if (replaced) localStorage.setItem(key, JSON.stringify({ email: 'newer@example.test' }))
+    partial.mockImplementation((_slug, body) => Promise.resolve(body.submission_hash === 'closed'
+      ? { already_completed: true, submission_hash: 'closed' }
+      : { submission_hash: body.submission_hash || 'fresh' }))
+    manager.form.email = 'edited@example.test'
+    await vi.advanceTimersByTimeAsync(4500)
+    expect(manager.pendingSubmission.get()).toMatchObject(replaced
+      ? { email: 'newer@example.test' }
+      : { email: 'edited@example.test', submission_hash: 'fresh' })
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.email).toBe(replaced ? 'newer@example.test' : 'edited@example.test')
+  })
+
   it.each(['shared', 'distinct'])('keeps sibling edits on remount after a paid submit with a %s hash', async scenario => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

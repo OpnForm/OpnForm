@@ -193,11 +193,27 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     clearTimeout(saveTimeout)
     saveTimeout = null
   }
+  // A sibling's paid submit can retire the shared hash while this tab
+  // stays open. Reclaim only the exact answers we owned, never a newer edit.
+  const reconcileRetiredHash = () => {
+    if (!sessionDraft?.value || sessionDraft.key !== formPendingSubmissionKey.value) return
+    try {
+      const current = window.localStorage.getItem(sessionDraft.key)
+      if (!current || current === sessionDraft.value) return
+      const previous = JSON.parse(sessionDraft.value)
+      if (!previous?.submission_hash) return
+      delete previous.submission_hash
+      if (JSON.stringify(previous) === current) sessionDraft.value = current
+    } catch {
+      // Keep the ownership check unchanged when storage cannot be read.
+    }
+  }
   const saveDraft = () => {
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
     const answers = formDataRef.value
+    reconcileRetiredHash()
     const saved = saveData(snapshotDraft(mergeStoredMetadata(answers)))
     if (!payment?.receipt || !sessionDraft) return
     if (saved) {
