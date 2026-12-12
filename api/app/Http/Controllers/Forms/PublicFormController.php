@@ -272,11 +272,9 @@ class PublicFormController extends Controller
         if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
             return $this->completedDraftResponse($submission->public_id);
         }
-        // A public edit link can still load a draft after autosave is disabled.
+        // Editing also permits finishing an existing draft after autosave is
+        // disabled. Only an explicit edit can replace an already completed row.
         $explicitEdit = !$isPartialSubmission && $canEditSubmissions && $editId !== null;
-        if (!$canPartialSubmit && !$explicitEdit) {
-            return $submissionData;
-        }
         $editingCompleted = $explicitEdit && $submission->status === FormSubmission::STATUS_COMPLETED;
         $draftId = !$isPartialSubmission && !$editingCompleted ? $submission->id : null;
         // An already completed draft must not be a dependency of a queued answer.

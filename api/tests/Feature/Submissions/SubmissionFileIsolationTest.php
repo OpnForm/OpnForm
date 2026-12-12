@@ -381,7 +381,7 @@ it('retains the prefilled copy when the next save also imports another upload', 
     }
 })->with([true, false]);
 
-it('completes the same editable draft after disabling further autosaves', function () {
+it('completes the same editable draft after disabling further autosaves', function (string $identifier) {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -398,11 +398,11 @@ it('completes the same editable draft after disabling further autosaves', functi
     $form->update(['enable_partial_submissions' => false]);
     $url = $this->getJson(route('forms.fetchSubmission', ['form' => $form->slug, 'submission_id' => $hash]))
         ->assertOk()->json("data.$id.0.file_url");
-    $this->postJson($endpoint, [$id => [$url], 'submission_id' => $hash])->assertSuccessful();
+    $this->postJson($endpoint, [$id => [$url], $identifier => $hash])->assertSuccessful();
 
     $row = $form->submissions()->sole();
     expect($row->public_id)->toBe($hash)
         ->and($row->status)->toBe('completed')
         ->and($row->data[$id])->toBe([$name]);
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $name)))->toBe('document');
-});
+})->with(['submission_id', 'submission_hash']);
