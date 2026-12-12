@@ -17,7 +17,7 @@ use Throwable;
 class PdfGeneratorService
 {
     // Use a consistent temp folder for lifecycle management
-    private const TEMP_FOLDER = 'tmp/pdf-output';
+    private const string TEMP_FOLDER = 'tmp/pdf-output';
 
     private ?Form $form = null;
 

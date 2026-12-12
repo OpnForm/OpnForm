@@ -18,7 +18,7 @@ class FormPaymentController extends Controller
     /**
      * Currencies without a minor unit, see https://docs.stripe.com/currencies#zero-decimal
      */
-    private const ZERO_DECIMAL_CURRENCIES = ['JPY', 'KRW', 'VND'];
+    private const array ZERO_DECIMAL_CURRENCIES = ['JPY', 'KRW', 'VND'];
 
     /**
      * Get the Stripe Connect Account ID for the form's payment block.

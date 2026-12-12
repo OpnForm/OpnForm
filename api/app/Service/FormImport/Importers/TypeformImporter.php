@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class TypeformImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'short_text' => 'text',
         'long_text' => 'text',
         'email' => 'email',
@@ -30,15 +30,15 @@ class TypeformImporter extends AbstractImporter
         'statement' => 'nf-text',
     ];
 
-    private const COMPOSITE_TYPES = ['contact_info', 'address', 'group', 'inline_group'];
+    private const array COMPOSITE_TYPES = ['contact_info', 'address', 'group', 'inline_group'];
 
     /**
      * Typeform appends a generic "Thanks for completing this typeform…"
      * screen to every form. We don't want that in imported submitted_text.
      */
-    private const DEFAULT_THANKYOU_REFS = ['default_tys'];
+    private const array DEFAULT_THANKYOU_REFS = ['default_tys'];
 
-    private const DEFAULT_THANKYOU_IDS = ['DefaultTyScreen'];
+    private const array DEFAULT_THANKYOU_IDS = ['DefaultTyScreen'];
 
     public function import(array $importData): array
     {

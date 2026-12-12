@@ -56,8 +56,8 @@ class GenerateDesXmlExport extends Command
      */
     protected $description = 'Generate DES XML file for French customs';
 
-    private const DECLARATION_TYPE = 'DES';
-    private const FLUX_TYPE = 'INTRODUCTION';
+    private const string DECLARATION_TYPE = 'DES';
+    private const string FLUX_TYPE = 'INTRODUCTION';
 
     public function handle(StripeExportDatasetService $collector, StripeExportDatasetStore $store)
     {

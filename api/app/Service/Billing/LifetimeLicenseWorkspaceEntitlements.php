@@ -15,7 +15,7 @@ class LifetimeLicenseWorkspaceEntitlements
 
     public const MARKER_KEY = 'legacy_pro_grandfathering';
 
-    private const LEGACY_PRO_FEATURES = [
+    private const array LEGACY_PRO_FEATURES = [
         'branding.advanced',
         'multi_user.roles',
         'partial_submissions',

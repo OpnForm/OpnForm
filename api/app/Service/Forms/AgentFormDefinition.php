@@ -23,7 +23,7 @@ class AgentFormDefinition
 
     public const MAX_DEFINITION_BYTES = 1_000_000;
 
-    private const ALLOWED_TOP_LEVEL_KEYS = [
+    private const array ALLOWED_TOP_LEVEL_KEYS = [
         'schema_version',
         'title',
         'visibility',

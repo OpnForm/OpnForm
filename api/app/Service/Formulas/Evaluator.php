@@ -6,7 +6,7 @@ use App\Service\Formulas\Functions\FunctionRegistry;
 
 class Evaluator
 {
-    private const MAX_DEPTH = 10;
+    private const int MAX_DEPTH = 10;
 
     private array $context;
 

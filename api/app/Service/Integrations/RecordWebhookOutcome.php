@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Log;
 
 class RecordWebhookOutcome
 {
-    private const FAILURE_LIMIT = 3;
-    private const WINDOW_SECONDS = 900;
-    private const CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
+    private const int FAILURE_LIMIT = 3;
+    private const int WINDOW_SECONDS = 900;
+    private const array CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
 
     public function __construct(private RedisWebhookFailureStreak $redisFailureStreak)
     {

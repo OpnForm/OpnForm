@@ -12,7 +12,7 @@ use App\Service\License\LicenseService;
 
 class BillingStateResolver
 {
-    private const ACTIVE_STATUSES = ['trialing', 'active'];
+    private const array ACTIVE_STATUSES = ['trialing', 'active'];
 
     public function __construct(protected PlanOverrideResolver $planOverrideResolver)
     {

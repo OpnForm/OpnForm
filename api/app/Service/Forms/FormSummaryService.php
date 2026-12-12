@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\URL;
 
 class FormSummaryService
 {
-    private const TEXT_LIST_LIMIT = 10;
-    private const CACHE_TTL_MINUTES = 15;
-    private const MAX_SUBMISSIONS_FOR_SUMMARY = 10000;
+    private const int TEXT_LIST_LIMIT = 10;
+    private const int CACHE_TTL_MINUTES = 15;
+    private const int MAX_SUBMISSIONS_FOR_SUMMARY = 10000;
 
     private array $blockTypes;
 

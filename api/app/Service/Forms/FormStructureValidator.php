@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 final class FormStructureValidator
 {
-    public const MAX_PROPERTY_COUNT = 500;
+    public const int MAX_PROPERTY_COUNT = 500;
 
     public function __construct(private readonly FormValidationIssueMapper $issueMapper)
     {

@@ -10,7 +10,7 @@ final class IpLocation
 {
     // Keep the IPinfo display names already used in analytics where the shared list differs.
     // https://ipinfo.io/countries
-    private const ANALYTICS_COUNTRY_NAMES = [
+    private const array ANALYTICS_COUNTRY_NAMES = [
         'AX' => 'Aland Islands',
         'BN' => 'Brunei',
         'BO' => 'Bolivia',

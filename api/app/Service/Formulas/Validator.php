@@ -6,7 +6,7 @@ use App\Service\Formulas\Functions\FunctionRegistry;
 
 class Validator
 {
-    private const FUNCTION_ARGUMENTS = [
+    private const array FUNCTION_ARGUMENTS = [
         // Math functions
         'SUM' => ['min' => 1],
         'AVERAGE' => ['min' => 1],
