@@ -104,7 +104,7 @@ class FormDataNormalizer
             ->filter(fn ($property) => is_array($property))
             ->reject(fn (array $property) => is_string($property['type'] ?? null)
                 && in_array($property['type'], AgentFormFieldCatalog::OBSOLETE_NON_FIELD_TYPES, true))
-            ->map(function (array $property) use ($aliases, $backfillIds) {
+            ->map(function (array $property) use ($aliases, $backfillIds): array {
                 $propertyType = $property['type'] ?? null;
                 if (is_string($propertyType) && isset($aliases[$propertyType])) {
                     if ($propertyType === 'html'
@@ -290,7 +290,7 @@ class FormDataNormalizer
             ->filter(fn ($option) => is_array($option)
                 && is_string($option['name'] ?? null)
                 && $option['name'] !== '')
-            ->map(function (array $option) {
+            ->map(function (array $option): array {
                 if (! is_string($option['id'] ?? null) || $option['id'] === '') {
                     $option['id'] = $option['name'];
                 }

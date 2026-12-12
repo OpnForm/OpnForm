@@ -316,7 +316,7 @@ it('sends a email if needed', function (): void {
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -346,7 +346,7 @@ it('sends a email if needed', function (): void {
     Notification::assertSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
@@ -389,7 +389,7 @@ it('does not send a email if not needed', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
     $formData = [
@@ -408,7 +408,7 @@ it('does not send a email if not needed', function (): void {
     Notification::assertNotSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
@@ -484,7 +484,7 @@ it('send email with mention as sender name', function (): void {
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -515,7 +515,7 @@ it('send email with mention as reply to', function (): void {
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -546,7 +546,7 @@ it('send email with empty reply to', function (): void {
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -604,7 +604,7 @@ it('send email with hidden field as mention to send email', function (): void {
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -634,7 +634,7 @@ it('send email with hidden field as mention to send email', function (): void {
     Notification::assertSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
@@ -805,7 +805,7 @@ it('tracks a real email integration from handler through SES response and subseq
     $raw = null;
     $ses = new \Aws\Ses\SesClient([
         'version' => 'latest', 'region' => 'eu-west-2', 'credentials' => ['key' => 'local', 'secret' => 'local'],
-        'handler' => function ($command) use (&$raw) {
+        'handler' => function ($command) use (&$raw): \GuzzleHttp\Promise\PromiseInterface {
             $raw = (string) $command['RawMessage']['Data'];
             return \GuzzleHttp\Promise\Create::promiseFor(new \Aws\Result(['MessageId' => 'real-handler-ses-id']));
         },
@@ -867,7 +867,7 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     \Illuminate\Support\Facades\Event::fake([\App\Events\Models\FormIntegrationsEventCreated::class]);
     $handler = new \App\Integrations\Handlers\EmailIntegration(new \App\Events\Forms\FormSubmitted($form, []), $integration->fresh(), []);
     $event = $handler->run();
-    Notification::assertSentOnDemand(FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($user) {
+    Notification::assertSentOnDemand(FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($user): bool {
         return $notifiable->routeNotificationFor('mail') === $user->email;
     });
     $recipient = array_values((array) $event->data->email->recipients)[0];

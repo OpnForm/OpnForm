@@ -194,7 +194,7 @@ class GenerateFormulaPrompt extends Prompt
             return $formula;
         }
 
-        return preg_replace_callback('/\{([^}]+)\}/', function (array $matches) use ($nameToId) {
+        return preg_replace_callback('/\{([^}]+)\}/', function (array $matches) use ($nameToId): string {
             $name = trim($matches[1]);
             $id = $nameToId[strtolower($name)] ?? null;
 

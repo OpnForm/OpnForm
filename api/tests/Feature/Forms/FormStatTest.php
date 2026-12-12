@@ -44,7 +44,7 @@ it('check formstat chart data', function (): void {
         ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) use ($views, $submissions) {
             return $json->whereType('views', 'array')
                 ->whereType('submissions', 'array')
-                ->where('views', function ($values) use ($views) {
+                ->where('views', function ($values) use ($views): bool {
                     foreach ($values as $date => $count) {
                         if ((isset($views[$date]) && $views[$date] != $count) || (!isset($views[$date]) && $count != 0)) {
                             return false;
@@ -53,7 +53,7 @@ it('check formstat chart data', function (): void {
 
                     return true;
                 })
-                ->where('submissions', function ($values) use ($submissions) {
+                ->where('submissions', function ($values) use ($submissions): bool {
                     foreach ($values as $date => $count) {
                         if ((isset($submissions[$date]) && $submissions[$date] != $count) || (!isset($submissions[$date]) && $count != 0)) {
                             return false;

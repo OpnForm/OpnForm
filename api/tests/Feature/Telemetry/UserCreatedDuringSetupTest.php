@@ -53,7 +53,7 @@ describe('UserCreated event during setup', function (): void {
         // We verify it by checking that the telemetry job was dispatched
 
         // Assert telemetry job was dispatched with USER_CREATED event
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::USER_CREATED->value();
         });
     });
@@ -95,7 +95,7 @@ describe('UserCreated event during setup', function (): void {
 
         // Telemetry job is still dispatched, but will check for instance_id
         // and return early in the job handler if not found
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::USER_CREATED->value();
         });
     });

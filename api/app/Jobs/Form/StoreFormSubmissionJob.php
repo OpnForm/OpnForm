@@ -163,7 +163,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $propertyIds = $this->form->database_fields_update;
-        $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds) {
+        $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds): bool {
             return in_array($property['id'], $propertyIds);
         });
 
@@ -502,7 +502,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function addHiddenPrefills(array &$formData): void
     {
-        collect($this->form->properties)->filter(function ($property) {
+        collect($this->form->properties)->filter(function ($property): bool {
             return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
         })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property

@@ -121,7 +121,7 @@ class FormController extends Controller
             $this->authorize('viewAny', Form::class);
 
             $workspaceHasBrandingRemoval = $workspace->hasFeature(Feature::BRANDING_REMOVAL);
-            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval) {
+            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval): Form {
                 $form->extra = (object) [
                     'loadedWorkspace' => $workspace,
                     'workspaceHasBrandingRemoval' => $workspaceHasBrandingRemoval,

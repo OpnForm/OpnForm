@@ -26,7 +26,7 @@ class OidcConnectionController extends Controller
                     ->orWhereNull('workspace_id');
             })
             ->get()
-            ->map(function ($connection) {
+            ->map(function ($connection): array {
                 return $this->formatConnection($connection);
             });
 

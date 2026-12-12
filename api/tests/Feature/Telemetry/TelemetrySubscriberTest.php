@@ -25,7 +25,7 @@ describe('TelemetrySubscriber', function (): void {
 
         event($event);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::FORM_CREATED->value();
         });
     });
@@ -36,7 +36,7 @@ describe('TelemetrySubscriber', function (): void {
 
         event($event);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::WORKSPACE_CREATED->value();
         });
     });
@@ -47,7 +47,7 @@ describe('TelemetrySubscriber', function (): void {
 
         event($event);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::USER_CREATED->value();
         });
     });
@@ -60,7 +60,7 @@ describe('TelemetrySubscriber', function (): void {
 
         event($event);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::FORM_SUBMISSION->value();
         });
     });
@@ -73,7 +73,7 @@ describe('TelemetrySubscriber', function (): void {
 
         event($event);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return empty($job->properties);
         });
     });

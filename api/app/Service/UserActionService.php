@@ -86,7 +86,7 @@ class UserActionService
         $currentTags = $form->tags ?? [];
 
         // Remove any existing previous-status tags to avoid duplicates
-        $currentTags = array_filter($currentTags, function ($tag) {
+        $currentTags = array_filter($currentTags, function ($tag): bool {
             return !str_starts_with($tag, 'previous-status-');
         });
 
@@ -107,7 +107,7 @@ class UserActionService
 
         // Find the previous-status tag
         $previousStatusTag = collect($currentTags)
-            ->first(function ($tag) {
+            ->first(function ($tag): bool {
                 return str_starts_with($tag, 'previous-status-');
             });
 
@@ -119,7 +119,7 @@ class UserActionService
         $previousStatus = str_replace('previous-status-', '', $previousStatusTag);
 
         // Remove the previous-status tag regardless of validity
-        $updatedTags = array_filter($currentTags, function ($tag) {
+        $updatedTags = array_filter($currentTags, function ($tag): bool {
             return !str_starts_with($tag, 'previous-status-');
         });
 

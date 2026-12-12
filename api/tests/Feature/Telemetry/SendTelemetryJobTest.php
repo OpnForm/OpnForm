@@ -37,7 +37,7 @@ describe('SendTelemetryJob', function (): void {
             app(TelemetryService::class)
         );
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return $request->url() === 'https://test-endpoint.com/track'
                 && $request['type'] === 'track'
                 && $request['payload']['properties']['instance_hostname'] === 'forms.example.com'
@@ -98,7 +98,7 @@ describe('SendTelemetryJob', function (): void {
             app(TelemetryService::class)
         );
 
-        Http::assertSent(function ($request) use ($instanceId) {
+        Http::assertSent(function ($request) use ($instanceId): bool {
             $payload = $request['payload'];
             return $payload['profileId'] === $instanceId
                 && $payload['properties']['custom'] === 'property';
@@ -127,7 +127,7 @@ describe('SendTelemetryJob', function (): void {
             app(TelemetryService::class)
         );
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return $request['payload']['properties']['has_paid_license'] === true
                 && !array_key_exists('license_key', $request['payload']['properties'])
                 && !array_key_exists('license_id', $request['payload']['properties']);

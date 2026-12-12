@@ -55,7 +55,7 @@ it('caches feature flags', function (): void {
     // Arrange
     Cache::shouldReceive('remember')
         ->once()
-        ->withArgs(function ($key, $ttl, $callback) {
+        ->withArgs(function ($key, $ttl, $callback): bool {
             return $key === 'feature_flags' && $ttl === 3600 && is_callable($callback);
         })
         ->andReturn(['some' => 'data']);

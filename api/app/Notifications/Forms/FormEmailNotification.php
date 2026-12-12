@@ -464,7 +464,7 @@ class FormEmailNotification extends Notification
         // Match tags once, consuming large quoted attributes without backtracking.
         return preg_replace_callback(
             '/<([a-z]+)\b((?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+)>/i',
-            function ($match) use ($alignments) {
+            function ($match) use ($alignments): string {
                 $attributes = $match[2];
                 preg_match_all(
                     '/\s+([a-z_:][a-z0-9_.:-]*)\s*=\s*(?:"([^"]*+)"|\'([^\']*+)\'|([^\s>]+))/i',

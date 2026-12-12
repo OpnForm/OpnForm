@@ -55,7 +55,7 @@ it('send email with custom SMTP settings', function (): void {
     Notification::assertSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             $renderedMail = $notification->toMail($notifiable);
             return $notifiable->routes['mail'] === 'test@test.com' &&
                 config('mail.mailers.custom_smtp.host') === 'custom.smtp.host' &&

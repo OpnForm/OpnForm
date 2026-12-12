@@ -305,7 +305,7 @@ it('deletes replaced files after their submission versions have rotated out', fu
         ]]);
     }
 
-    expect($submission->versions()->get()->contains(function (Version $version) use ($fileFieldId, $oldFileName) {
+    expect($submission->versions()->get()->contains(function (Version $version) use ($fileFieldId, $oldFileName): bool {
         return $version->getModel()->data[$fileFieldId] === [$oldFileName];
     }))->toBeFalse();
     expect(FormSubmissionFile::query()

@@ -53,7 +53,7 @@ class FormSummaryService
     ): array {
         $cacheKey = $this->getCacheKey($form, $dateFrom, $dateTo, $status);
 
-        return Cache::remember($cacheKey, self::CACHE_TTL_MINUTES * 60, function () use ($form, $dateFrom, $dateTo, $status) {
+        return Cache::remember($cacheKey, self::CACHE_TTL_MINUTES * 60, function () use ($form, $dateFrom, $dateTo, $status): array {
             return $this->computeSummary($form, $dateFrom, $dateTo, $status);
         });
     }
@@ -558,7 +558,7 @@ class FormSummaryService
             $rowTotal = array_sum($columns);
 
             $rowsData[$row] = [
-                'distribution' => collect($columns)->map(function ($count, $column) use ($rowTotal) {
+                'distribution' => collect($columns)->map(function ($count, $column) use ($rowTotal): array {
                     return [
                         'value' => $column,
                         'count' => $count,
@@ -681,7 +681,7 @@ class FormSummaryService
 
     private function getInputProperties(Form $form): Collection
     {
-        return collect($form->properties ?? [])->filter(function ($prop) {
+        return collect($form->properties ?? [])->filter(function ($prop): bool {
             $type = $prop['type'] ?? null;
 
             if (!$type || !isset($this->blockTypes[$type])) {

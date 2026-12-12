@@ -40,7 +40,7 @@ it('create form with logic', function (): void {
         ->assertSuccessful()
         ->assertJson(function (AssertableJson $json) use ($form) {
             return $json->where('id', $form->id)
-                ->where('properties', function ($values) {
+                ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
                 })
                 ->etc();
@@ -94,7 +94,7 @@ it('create form with multi select logic', function (): void {
         ->assertSuccessful()
         ->assertJson(function (AssertableJson $json) use ($form) {
             return $json->where('id', $form->id)
-                ->where('properties', function ($values) {
+                ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
                 })
                 ->etc();

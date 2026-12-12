@@ -56,7 +56,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        $selectionFields = collect($this->form->properties)->filter(function ($pro) {
+        $selectionFields = collect($this->form->properties)->filter(function ($pro): bool {
             return in_array($pro['type'], ['select', 'multi_select']);
         });
         $data = $this->toArray();
@@ -69,13 +69,13 @@ class AnswerFormRequest extends FormRequest
 
             if (isset($data[$field['id']]) && is_array($data[$field['id']])) {
                 $data[$field['id']] = array_map(function ($val) use ($options) {
-                    $tmpop = collect($options)->first(function ($op) use ($val) {
+                    $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });
                     return isset($tmpop['name']) ? $tmpop['name'] : $val;
                 }, $data[$field['id']]);
             } elseif (isset($data[$field['id']])) {
-                $tmpop = collect($options)->first(function ($op) use ($field, $data) {
+                $tmpop = collect($options)->first(function ($op) use ($field, $data): bool {
                     return isset($op['id'], $op['name']) && ($op['id'] === $data[$field['id']] || $op['name'] === $data[$field['id']]);
                 });
                 $data[$field['id']] = isset($tmpop['name']) ? $tmpop['name'] : $data[$field['id']];

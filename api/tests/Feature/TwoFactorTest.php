@@ -382,7 +382,7 @@ describe('TwoFactorVerificationController - Verify', function (): void {
 
         // Verify 2FA code - use recovery code for more reliable testing (TOTP codes are time-sensitive)
         // Get the first unused recovery code
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -455,7 +455,7 @@ describe('TwoFactorVerificationController - Verify', function (): void {
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
         // Get the first unused recovery code
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -705,7 +705,7 @@ describe('TwoFactorVerificationController - Verify', function (): void {
         auth('api')->login($user);
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -813,7 +813,7 @@ describe('TwoFactorVerificationController - Verify', function (): void {
         auth('api')->logout();
 
         // Get one unused recovery code
-        $unusedCode = $recoveryCodes->first(function ($code) {
+        $unusedCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -883,7 +883,7 @@ describe('TwoFactorVerificationController - Verify', function (): void {
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
 
-        $unusedCodes = $recoveryCodes->filter(function ($code) {
+        $unusedCodes = $recoveryCodes->filter(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         })->take(2);

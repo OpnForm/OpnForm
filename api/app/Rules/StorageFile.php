@@ -68,7 +68,7 @@ class StorageFile implements ValidationRule
 
         if (count($this->fileTypes) > 0) {
             $this->error = 'Incorrect file type. Allowed only: ' . implode(',', $this->fileTypes);
-            return collect($this->fileTypes)->map(function ($type) {
+            return collect($this->fileTypes)->map(function ($type): string {
                 return strtolower($type);
             })->contains(strtolower($fileNameParser->extension));
         }

@@ -14,7 +14,7 @@ describe('telemetry helper function', function (): void {
     it('dispatches job when telemetry is enabled', function (): void {
         telemetry(TelemetryEvent::FORM_CREATED);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::FORM_CREATED->value()
                 && empty($job->properties);
         });
@@ -24,7 +24,7 @@ describe('telemetry helper function', function (): void {
         $properties = ['foo' => 'bar', 'baz' => 'qux'];
         telemetry(TelemetryEvent::FORM_CREATED, $properties);
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) use ($properties) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) use ($properties): bool {
             return $job->eventName === TelemetryEvent::FORM_CREATED->value()
                 && $job->properties === $properties;
         });
@@ -36,7 +36,7 @@ describe('telemetry helper function', function (): void {
         telemetry(TelemetryEvent::FORM_CREATED);
 
         // Job is dispatched, but will check and return early in handle()
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::FORM_CREATED->value();
         });
     });

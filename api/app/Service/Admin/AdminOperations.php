@@ -69,7 +69,7 @@ class AdminOperations
         $workspaces = $user->workspaces()
             ->withCount('forms')
             ->get()
-            ->map(function ($workspace) {
+            ->map(function ($workspace): array {
                 $plan = $workspace->is_trialing ? 'trialing' : $workspace->plan_tier;
                 return [
                     'id' => $workspace->id,

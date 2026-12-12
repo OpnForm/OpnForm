@@ -52,7 +52,7 @@ class CleanDatabase extends Command
         $maxId = FormView::max('id') ?? 0;
 
         do {
-            $batch = DB::transaction(function () use ($statistics, $cutoff, $maxId) {
+            $batch = DB::transaction(function () use ($statistics, $cutoff, $maxId): ?array {
                 $ids = DB::table('form_views')->where('created_at', '<', $cutoff)->where('id', '<=', $maxId)
                     ->orderBy('id')->limit(self::VIEW_BATCH_SIZE)->lockForUpdate()->pluck('id');
                 if ($ids->isEmpty()) {

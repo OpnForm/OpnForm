@@ -108,7 +108,7 @@ class SpreadsheetManager
 
     public function buildColumns(): array
     {
-        return DB::transaction(function () {
+        return DB::transaction(function (): ?array {
             $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
             // A concurrent submission may have already reserved the timestamp column.
             if (($stored->data->spreadsheet_id ?? null) === $this->data->spreadsheet_id) {
@@ -368,7 +368,7 @@ class SpreadsheetManager
 
     private function saveTimestampColumn(int $index, int $sheetId, ?array $replacement): bool
     {
-        return DB::transaction(function () use ($index, $sheetId, $replacement) {
+        return DB::transaction(function () use ($index, $sheetId, $replacement): bool {
             $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
             if (($stored->data->spreadsheet_id ?? null) !== $this->data->spreadsheet_id
                 || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {

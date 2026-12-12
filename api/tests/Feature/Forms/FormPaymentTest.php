@@ -102,7 +102,7 @@ describe('payment amount in the smallest currency unit', function (): void {
         $sentAmount = null;
         $http = Mockery::mock(ClientInterface::class);
         $http->shouldReceive('request')->once()
-            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentAmount) {
+            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentAmount): array {
                 $sentAmount = $params['amount'];
 
                 return ['{"id": "pi_123", "object": "payment_intent", "client_secret": "secret"}', 200, []];

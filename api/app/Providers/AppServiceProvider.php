@@ -125,7 +125,7 @@ class AppServiceProvider extends ServiceProvider
             )
         ));
 
-        $this->app->singleton(StripeClient::class, function () {
+        $this->app->singleton(StripeClient::class, function (): StripeClient {
             return new StripeClient(config('cashier.secret'));
         });
 

@@ -460,7 +460,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     {
         return SlugOptions::create()
             ->doNotGenerateSlugsOnUpdate()
-            ->generateSlugsFrom(function (Form $form) {
+            ->generateSlugsFrom(function (Form $form): string {
                 return $form->title . ' ' . Str::random(6);
             })
             ->saveSlugsTo('slug');

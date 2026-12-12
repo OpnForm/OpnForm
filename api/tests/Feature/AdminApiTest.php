@@ -97,7 +97,7 @@ it('refunds through the shared service with a provider key and verifies the remo
     $refundRequests = [];
     $invoiceReadsForbidden = false;
     $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
-    $fake->shouldReceive('request')->andReturnUsing(function ($method, $url, $headers, $params) use (&$refundRequests, &$invoiceReadsForbidden, $refundStatus) {
+    $fake->shouldReceive('request')->andReturnUsing(function ($method, $url, $headers, $params) use (&$refundRequests, &$invoiceReadsForbidden, $refundStatus): array {
         if ($invoiceReadsForbidden && str_contains($url, '/invoices')) {
             throw new RuntimeException('Current invoice unavailable');
         }
@@ -183,7 +183,7 @@ it('queues only the template job and rechecks token revocation before generation
     $id = (string) Str::uuid();
     $this->withToken($token->plainTextToken)->withHeader('Idempotency-Key', 'template-key-1')->postJson('/external/admin/v1/actions/create-template', ['action_id' => $id, 'template_prompt' => 'Contact template'])->assertAccepted()->assertJsonPath('status', 'running');
     $token->accessToken->delete();
-    \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\Template\GenerateTemplateJob::class, function ($job) {
+    \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\Template\GenerateTemplateJob::class, function ($job): bool {
         $job->handle();
         return true;
     });

@@ -213,7 +213,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
     $ses = new \Aws\Ses\SesClient([
         'version' => 'latest', 'region' => 'eu-west-2',
         'credentials' => ['key' => 'local-test', 'secret' => 'local-test'],
-        'handler' => function () use (&$calls) {
+        'handler' => function () use (&$calls): \GuzzleHttp\Promise\PromiseInterface {
             $calls++;
             return \GuzzleHttp\Promise\Create::promiseFor(new \Aws\Result(['MessageId' => 'sdk-message-id']));
         },

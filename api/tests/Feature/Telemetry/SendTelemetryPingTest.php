@@ -44,14 +44,14 @@ describe('SendTelemetryPing command', function (): void {
         Artisan::call('telemetry:ping');
 
         Http::assertSentCount(2);
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return $request['type'] === 'identify'
                 && $request['payload']['properties']['instance_hostname'] === 'forms.example.com'
                 && $request['payload']['properties']['has_paid_license'] === true
                 && $request['payload']['properties']['users_count'] === 0;
         });
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return $request['type'] === 'track'
                 && $request['payload']['name'] === TelemetryEvent::INSTANCE_PING->value()
                 && $request['payload']['properties']['instance_hostname'] === 'forms.example.com'

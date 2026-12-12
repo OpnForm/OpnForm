@@ -9,7 +9,7 @@ it('can update form with existing record', function (): void {
         'editable_submissions' => true,
     ]);
 
-    $nameProperty = collect($form->properties)->filter(function ($property) {
+    $nameProperty = collect($form->properties)->filter(function ($property): bool {
         return $property['name'] == 'Name';
     })->first();
 

@@ -457,7 +457,7 @@ it('can regenerate a form url', function (): void {
         ->assertSuccessful()
         ->assertJson(function (AssertableJson $json) {
             return $json->where('type', 'success')
-                ->where('form.slug', function ($value) {
+                ->where('form.slug', function ($value): bool {
                     if (!is_string($value) || (preg_match(
                         '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
                         $value
@@ -474,7 +474,7 @@ it('can regenerate a form url', function (): void {
         ->assertSuccessful()
         ->assertJson(function (AssertableJson $json) use ($newSlug) {
             return $json->where('type', 'success')
-                ->where('form.slug', function ($slug) use ($newSlug) {
+                ->where('form.slug', function ($slug) use ($newSlug): bool {
                     return substr($slug, 0, -6) == substr($newSlug, 0, -6);
                 })
                 ->etc();

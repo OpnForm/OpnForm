@@ -37,7 +37,7 @@ describe('OpenPanelClient', function (): void {
 
         expect($result)->toBeTrue();
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return $request->url() === 'https://test-endpoint.com/track'
                 && $request->hasHeader('openpanel-client-id', 'client-id')
                 && $request->hasHeader('openpanel-client-secret', 'client-secret')
@@ -147,7 +147,7 @@ describe('OpenPanelClient', function (): void {
             'test-instance-id'
         );
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             $payload = $request['payload'];
             return $payload['profileId'] === 'test-instance-id'
                 && $payload['properties']['custom'] === 'property';

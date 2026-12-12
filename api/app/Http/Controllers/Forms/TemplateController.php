@@ -29,7 +29,7 @@ class TemplateController extends Controller
             }
         });
         if ($slug) {
-            return collect($prodTemplates)->filter(function ($item) use ($slug) {
+            return collect($prodTemplates)->filter(function ($item) use ($slug): bool {
                 return $item['slug'] === $slug;
             })->toArray();
         }

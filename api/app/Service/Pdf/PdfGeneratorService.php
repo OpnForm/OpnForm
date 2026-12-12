@@ -291,7 +291,7 @@ class PdfGeneratorService
         }
 
         if (is_array($value)) {
-            return implode(', ', array_map(function ($item) {
+            return implode(', ', array_map(function ($item): string {
                 if (is_bool($item)) {
                     return $item ? 'Yes' : 'No';
                 }

@@ -140,7 +140,7 @@ class McpFormManagementService
     /** @return array<string, mixed> */
     public function update(User $user, int $formId, string $expectedRevision, array $definition): array
     {
-        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);
@@ -167,7 +167,7 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);
@@ -189,7 +189,7 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);

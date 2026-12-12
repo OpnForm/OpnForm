@@ -303,7 +303,7 @@ describe('Webhook Integration', function (): void {
         $this->postJson(route('forms.answer', $form->slug), $submissionData)
             ->assertSuccessful();
 
-        Http::assertSent(function ($request) use ($form, $submissionData, $integrationId) {
+        Http::assertSent(function ($request) use ($form, $submissionData, $integrationId): bool {
             $payload = json_decode($request->body(), true);
             $expectedSignature = 'sha256=' . hash_hmac(
                 'sha256',

@@ -11,7 +11,7 @@ class SubmissionFilePathService
     {
         $fileFieldIds = collect($form->properties)
             ->concat(collect($form->removed_properties))
-            ->filter(function ($property) {
+            ->filter(function ($property): bool {
                 $type = $property['type'] ?? null;
 
                 return in_array($type, ['files', 'signature'], true)

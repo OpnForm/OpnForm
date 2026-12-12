@@ -53,7 +53,7 @@ describe('SsoController - Redirect', function (): void {
         $mockDriver = Mockery::mock(\App\Enterprise\Oidc\Adapters\OAuthOidcDriver::class);
         $mockDriver->shouldReceive('setState')
             ->once()
-            ->with(Mockery::on(function ($state) use (&$capturedState) {
+            ->with(Mockery::on(function ($state) use (&$capturedState): bool {
                 $capturedState = $state;
 
                 return is_string($state) && strlen($state) === 32;

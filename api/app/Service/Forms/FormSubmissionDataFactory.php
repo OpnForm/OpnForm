@@ -119,7 +119,7 @@ class FormSubmissionDataFactory
                 return $option['id'];
             }
             return is_scalar($option) ? $option : null;
-        }, $property['options']), function ($value) {
+        }, $property['options']), function ($value): bool {
             return $value !== null && $value !== '';
         }));
 

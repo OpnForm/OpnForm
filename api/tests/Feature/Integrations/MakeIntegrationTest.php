@@ -37,7 +37,7 @@ test('make integration fires webhook on form submission with correct payload', f
     $this->postJson(route('forms.answer', $form->slug), $submissionData)
         ->assertSuccessful();
 
-    Http::assertSent(function ($request) use ($form) {
+    Http::assertSent(function ($request) use ($form): bool {
         $payload = json_decode($request->body(), true);
 
         return $request->url() === 'https://example.com/make-hook/test123'

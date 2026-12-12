@@ -55,7 +55,7 @@ class DependencyResolver
         $recursionStack = [];
         $path = [];
 
-        $dfs = function ($nodeId) use (&$dfs, &$cycles, &$visited, &$recursionStack, &$path) {
+        $dfs = function ($nodeId) use (&$dfs, &$cycles, &$visited, &$recursionStack, &$path): bool {
             if (isset($recursionStack[$nodeId])) {
                 // Found a cycle
                 $cycleStart = array_search($nodeId, $path);

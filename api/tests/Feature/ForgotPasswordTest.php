@@ -108,7 +108,7 @@ it('carries the public language through the queue and renders the localized rese
     app()->setLocale('en');
     (new SendPasswordResetLink($user->email, 'pt-BR'))->handle();
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user): bool {
         $message = $notification->toMail($user);
         $previousLocale = app()->getLocale();
         app()->setLocale($notification->locale);

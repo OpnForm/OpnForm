@@ -1042,7 +1042,7 @@ describe('Google Forms controller flow', function (): void {
             ->assertSuccessful()
             ->assertJsonPath('form.title', 'Google Test Form');
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return str_contains($request->url(), 'forms.googleapis.com')
                 && $request->hasHeader('Authorization', 'Bearer valid-google-token');
         });

@@ -103,7 +103,7 @@ class PdfTemplate extends Model
             ->where('form_id', $formId)
             ->where('name', 'like', $pattern . '%')
             ->pluck('name')
-            ->map(function (string $name) use ($pattern) {
+            ->map(function (string $name) use ($pattern): ?int {
                 $suffix = trim(substr($name, strlen($pattern)));
                 return ctype_digit($suffix) ? (int) $suffix : null;
             })

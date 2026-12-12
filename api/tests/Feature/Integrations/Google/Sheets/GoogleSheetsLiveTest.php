@@ -24,7 +24,7 @@ test('reads back one row per new submission from a disposable Google spreadsheet
         'integration_id' => 'google_sheets',
         'data' => [],
     ]);
-    app()->bind(Google::class, function ($app, array $parameters) {
+    app()->bind(Google::class, function ($app, array $parameters): Google {
         $integration = $parameters['formIntegration'];
         $integration->provider->access_token = trim(file_get_contents(getenv('OPNFORM_SHEETS_TEST_TOKEN_FILE')));
         $integration->provider->refresh_token = '';

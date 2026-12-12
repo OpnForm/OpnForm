@@ -50,7 +50,7 @@ describe('InitializeInstance Command', function (): void {
     it('tracks instance created event on first initialization', function (): void {
         Artisan::call('telemetry:initialize-instance');
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === 'instance.created';
         });
     });
