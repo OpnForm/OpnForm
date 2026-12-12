@@ -3,7 +3,7 @@ title: "JavaScript SDK"
 description: "Programmatically interact with embedded OpnForm forms using our JavaScript SDK"
 ---
 
-The OpnForm JavaScript SDK enables you to programmatically control embedded forms, listen to events, and build dynamic integrations. It includes automatic iframe resizing and full backward compatibility with existing embeds.
+The OpnForm JavaScript SDK enables you to programmatically control embedded forms, listen to events, and build dynamic integrations. It automatically resizes embedded forms.
 
 ## Installation
 
@@ -22,6 +22,25 @@ Include the SDK script after your form iframe:
     The SDK automatically discovers OpnForm iframes on your page and initializes
     them. No additional setup required.
 </Note>
+
+## Sharing answers with the embedding page
+
+By default, the page hosting the iframe receives event notifications, form and
+page information, and submission duration. It can still set fields and control
+navigation. It does not receive answers, field changes, validation details,
+submission IDs, or attribution metadata in those notifications.
+
+If your integration reads answers or errors, open the form editor, go to
+**Settings → Security & Access**, enable **Share answers with the embedding page**,
+and save the form. Reload the embed to apply the setting.
+
+<Warning>
+  Enable sharing only if you trust the pages embedding this form. They can read
+  answers as respondents type, including values from hidden fields.
+</Warning>
+
+The local SDK used by [Custom Code](#custom-code-integration) runs inside the
+form and retains access to its data regardless of this setting.
 
 ## Automatic campaign attribution
 
@@ -45,7 +64,7 @@ can only capture parameters included directly in its own `src`.
 // Listen to form submission
 opnform.on("submit", function (data) {
     console.log("Form submitted!", data);
-    console.log("Submission data:", data.data);
+    if (data.data) console.log("Submission data:", data.data);
 });
 
 // Set a field value
@@ -63,10 +82,15 @@ Listen to form events to trigger custom actions, send data to analytics, or inte
 
 ### Available Events
 
+The table shows the full payload with sharing enabled. With sharing off,
+`submit` includes only `form` and `completionTime`. The `dataChange`, `error`,
+and `submitError` events include only `form`. The `ready` event omits `data`.
+Command responses report success or a generic failure without answer details.
+
 | Event          | Description                        | Payload                                                 |
 | -------------- | ---------------------------------- | ------------------------------------------------------- |
-| `ready`        | Form iframe loaded and ready       | `{ form, slug, id }`                                    |
-| `submit`       | Form submitted successfully        | `{ form, data, submissionId, completionTime, meta? }`   |
+| `ready`        | Form iframe loaded and ready       | `{ form, slug, id, currentPage, darkMode, data }`                                    |
+| `submit`       | Form submitted successfully        | `{ form, data, submissionId?, completionTime, meta? }`   |
 | `submitStart`  | Submission started                 | `{ form }`                                              |
 | `submitError`  | Submission failed                  | `{ form, errors }`                                      |
 | `dataChange`   | Form data changed                  | `{ form, data, changedField, previousValue, newValue }` |
@@ -157,7 +181,7 @@ opnform.get("my-form").setFields({
 </Accordion>
 
 <Accordion title="getField(fieldId)">
-Get the current value of a field.
+Get the cached value of a field. In the parent page, this returns `undefined` when sharing is off.
 
 ```javascript
 const email = opnform.get("my-form").getField("email");
@@ -167,7 +191,7 @@ console.log(email); // "user@example.com"
 </Accordion>
 
 <Accordion title="getData()">
-Get all current form data.
+Get the cached answers. In the parent page, this returns `{}` when sharing is off.
 
 ```javascript
 const formData = opnform.get("my-form").getData();
@@ -192,6 +216,10 @@ opnform.get("my-form").clearAll();
 </AccordionGroup>
 
 ### Error Handling
+
+With sharing off, the parent SDK has no validation details. `hasError()` returns
+`false`, `getError()` returns `null`, and `getErrors()` returns `{}`. Respondents
+still see validation errors inside the form.
 
 ```javascript
 // Check if a field has an error
@@ -382,8 +410,11 @@ opnform.on("pageChange", function (data) {
 
 ### Send to Custom API
 
+Enable answer sharing before using this example on the embedding page.
+
 ```javascript
 opnform.on("submit", async function (data) {
+    if (!data.data) return;
     await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -399,13 +430,15 @@ opnform.on("submit", async function (data) {
 
 ### Error Tracking
 
+You can track failures with sharing off. Only include field errors if sharing is enabled and your error tracker should receive them.
+
 ```javascript
 opnform.on("submitError", function (data) {
     console.error("Form submission failed:", data.errors);
 
     // Send to error tracking service
     Sentry.captureMessage("Form submission failed", {
-        extra: { formId: data.form.id, errors: data.errors },
+        extra: { formId: data.form.id },
     });
 });
 

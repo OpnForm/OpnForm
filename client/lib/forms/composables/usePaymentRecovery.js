@@ -1,3 +1,4 @@
+import { getCurrentScope, onScopeDispose } from 'vue'
 import { hash } from '~/lib/utils.js'
 
 // Use the same projection when the payer retires a draft and when an
@@ -189,6 +190,24 @@ export function usePaymentRecovery(config, draftKey) {
 
   // A reset or resume must never discover a payment made after initialization.
   let sessionKey
+  // A sibling publishes a completion marker under the lock, then removes
+  // it. Remember only the observed outcome of our own receipt in this frame.
+  // This also works without storing a payment log when autosave is off.
+  let completedKey
+  if (import.meta.client && getCurrentScope()) {
+    const observeCompletion = event => {
+      if (!sessionKey || event.key !== sessionKey || !event.newValue) return
+      const intent = sessionKey.slice(sessionKey.lastIndexOf(':') + 1)
+      if (event.newValue === completionMarker(intent)) completedKey = sessionKey
+    }
+    window.addEventListener('storage', observeCompletion)
+    onScopeDispose(() => window.removeEventListener('storage', observeCompletion))
+  }
+
+  function completedInSibling(intent) {
+    return !!intent && !!sessionKey && completedKey === sessionKey && sessionKey.endsWith(':' + intent)
+  }
+
   function beginSession(canRecover) {
     const previousKey = sessionKey
     observed = null
@@ -440,7 +459,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!snapshot) return
     const { id, localKey } = current
     const { key, previous, payment, intent } = snapshot
-    if (wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
+    if (completedInSibling(intent) || wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
     const invalidRetry = retry && (sessionKey !== key || !previous)
     if (current.embedded && (posting.has(key) || invalidRetry || (!retry && previous && !isDraftBackup(current, previous)))) {
       throw new Error('This payment is no longer available for retry.')
@@ -503,7 +522,7 @@ export function usePaymentRecovery(config, draftKey) {
     return request
 
     function refresh(submitted) {
-      if (wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
+      if (completedInSibling(intent) || wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
       const reopened = !request.closedDraft && payment._stripeReceipt?.closedDraft
       if (reopened) delete payment._stripeReceipt.closedDraft
       const update = reopened || (config.value.auto_save && (submitted !== answers || retry))
@@ -537,5 +556,5 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  return { beginSession, read, remember, prepareClosedDraft, backupDraft, discard }
+  return { beginSession, read, remember, prepareClosedDraft, backupDraft, discard, completedInSibling }
 }

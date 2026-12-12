@@ -154,7 +154,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function releaseConsumedPayment(intent, syncedAnswers, draftHash) {
-    if (!wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
+    if (!recovery.completedInSibling(intent) && !wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
     const block = config.value.properties.find(field => field.type === 'payment')
     // A detached partial may already have cleared this exact intent.
     if (!block || ((form.stripe_payment_intent_id || form[block.id]) && !payment.retireIntent(block.id, intent))) return false
@@ -450,7 +450,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if ((state.isSubmitted && initialIntent) || reconcileClosedPayment()) {
       throw new Error('Payment already submitted')
     }
-    if (pendingSubmissionService.reconcileRetiredDraft()) {
+    if (pendingSubmissionService.reconcileRetiredDraft() || recovery.completedInSibling(initialIntent)) {
       // A sibling may have resumed our rejected POST without our draft hash.
       // Release only that payment and keep an independent partial editable.
       if (unresolvedIntent === initialIntent) {
@@ -518,7 +518,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         if (!isActive()) throw new Error('Form is no longer active')
       }
 
-      if (paymentAttempt && wasPaymentSubmitted(formConfig.form_pending_submission_key, initialIntent)) {
+      if (paymentAttempt && (recovery.completedInSibling(initialIntent) || wasPaymentSubmitted(formConfig.form_pending_submission_key, initialIntent))) {
         throw new Error('Payment already submitted')
       }
 
