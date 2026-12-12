@@ -16,7 +16,7 @@ final class SubmissionUploadFields
     public static function items(mixed $value): array
     {
         $items = is_array($value) ? $value : [$value];
-        if (array_filter(array_keys($items), 'is_string')) {
+        if (!array_is_list($items)) {
             return $items;
         }
         return array_values(array_filter($items, static fn ($item) => $item !== null && $item !== ''));
@@ -172,8 +172,8 @@ final class SubmissionUploadFields
 
     private function canBeUploadList(array $field, array $value, bool $partial): bool
     {
-        // A named matrix row identifies a structured answer even when its cell is null.
-        if (array_filter(array_keys($value), 'is_string')) {
+        // A matrix may have numeric row labels. Preserve keys before dropping empty cells.
+        if (!array_is_list($value)) {
             return false;
         }
         $items = self::items($value);

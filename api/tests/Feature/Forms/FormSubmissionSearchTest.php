@@ -752,4 +752,6 @@ it('signs only actual uploads after a matrix becomes a file field in MCP and exp
 })->with(['mcp', 'csv', 'http'])->with([
     [['Line' => 'A%20B.pdf']],
     [[0 => 'A%20B.pdf', 'Year' => null]],
+    [[2025 => 'A%20B.pdf']],
+    [[0 => null, 2 => 'A%20B.pdf']],
 ]);

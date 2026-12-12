@@ -15,6 +15,9 @@ use App\Service\Forms\SubmissionUrlService;
  */
 class FormSubmissionResource extends JsonResource
 {
+    // Numeric field IDs and matrix row labels are not list positions.
+    public bool $preserveKeys = true;
+
     public bool $publiclyAccessed = false;
 
     /**
