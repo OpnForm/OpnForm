@@ -114,6 +114,8 @@ class FormSubmissionResource extends JsonResource
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
         $removed = collect($this->form->removed_properties);
         $removedUploads = $removed->whereIn('type', ['files', 'signature'])->keyBy('id');
+        $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
+            || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
         $formFields = $removed->concat($this->form->properties ?? [])
             ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
@@ -127,6 +129,13 @@ class FormSubmissionResource extends JsonResource
             }
 
             $value = $data[$fieldId];
+
+            // A signature stores a single name. A list from a previous choice
+            // field is not an upload, even if an option looks like a filename.
+            if ($type === 'signature' && is_array($value) && $removedAnswers->has($fieldId)
+                && !$removedFileLists->has($fieldId)) {
+                continue;
+            }
 
             // Partial submissions can store a single file as a scalar, just like a signature.
             if ($removedUploads->has($fieldId) && (is_array($value)

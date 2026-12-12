@@ -313,3 +313,22 @@ it('distinguishes scalar signatures from multi-select answers allowing new choic
     expect($signature[0]['file_name'] ?? null)->toBe($file);
     expect($signature[0]['file_url'])->toContain('signature=');
 })->with([false, true]);
+
+it('does not present earlier choices as signature files', function (string $key) {
+    $user = $this->actingAsUser();
+    $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [
+            ['id' => $key, 'name' => 'Current', 'type' => 'signature'],
+            ['id' => 'note', 'name' => 'Note', 'type' => 'text'],
+        ],
+        'removed_properties' => [['id' => $key, 'name' => 'Previous', 'type' => 'multi_select']],
+    ]);
+    $form->submissions()->create(['data' => [$key => ['Choice.pdf'], 'note' => 'choices']]);
+    $form->submissions()->create(['data' => [$key => $file, 'note' => 'signed']]);
+    $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
+    $values = collect($rows)->pluck("data.$key", 'data.note');
+    expect($values['choices'])->toBe(['Choice.pdf'])
+        ->and($values['signed'][0]['file_name'])->toBe($file)
+        ->and($values['signed'][0]['file_url'])->toContain('signature=');
+})->with(['0', 'previous']);
