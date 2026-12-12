@@ -1668,6 +1668,37 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
+  it.each([true, false])('does not recreate an unchanged paid draft on blur (resaved %s)', async resaved => {
+    await preparePayment({ auto_save: true, enable_partial_submissions: true, editable_submissions: true })
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'original@example.test'
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('closed')
+    if (resaved) manager.pendingSubmission.saveDraft()
+    const payer = manager
+    const payerWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    partial.mockResolvedValueOnce({ submission_hash: 'closed' })
+    await manager.partialSubmission.syncImmediately()
+    await payer.submit()
+    payerWrapper.unmount()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    expect(localStorage.getItem(key)).toBeNull()
+
+    partial.mockClear()
+    window.dispatchEvent(new Event('blur'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).not.toHaveBeenCalled()
+    expect(localStorage.getItem(key)).toBeNull()
+    manager.form.email = 'new@example.test'
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(partial.mock.calls[0][1]).toMatchObject({ email: 'new@example.test', submission_hash: null })
+    expect(manager.pendingSubmission.get().email).toBe('new@example.test')
+  })
+
   it.each(['unpaid', 'different payment'])('drops the submitted hash from a sibling edit made before payment (%s)', async kind => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

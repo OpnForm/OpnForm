@@ -20,7 +20,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let session = { hash: null, syncedAnswers: null, completedAnswers: null, matchedAnswers: null }
   let disposed = false
 
-  const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
+  const hasCompletedAnswers = () => pendingSubmissionService.hasCompletedAnswers?.() ||
+    (!!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers))
   // An echoed hash identifies a closed draft, not which tab's payment it consumed.
   const hasSyncedPayment = (answers = formDataRef.value) => !!answers?.stripe_payment_intent_id &&
     answers.stripe_payment_intent_id === session.syncedAnswers?.stripe_payment_intent_id

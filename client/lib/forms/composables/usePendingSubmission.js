@@ -1,5 +1,6 @@
 import { retireDraftFields, wasPaymentSubmitted } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
+import isEqual from 'lodash/isEqual'
 import { useStorage } from "@vueuse/core"
 import { computed, onScopeDispose, toValue, watch } from 'vue'
 
@@ -98,6 +99,10 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       if (!ownsDraft(key, storage.value, expected)) return
       if (wasPaymentSubmitted(config.value?.form_pending_submission_key, value?.stripe_payment_intent_id)) return
       const serialized = value === null ? null : JSON.stringify(value)
+      // Reordering receipt and hash keys during restoration is not an edit.
+      // Keep the original bytes so a sibling can still clear this draft.
+      if (value?._stripeReceipt && storage.value && serialized !== storage.value &&
+        isEqual(JSON.parse(storage.value), JSON.parse(serialized))) return { key, value: storage.value }
       storage.value = serialized
       // VueUse updates the ref even if the browser rejects a quota-limited write.
       if (window.localStorage.getItem(key) !== serialized) return
@@ -228,12 +233,20 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     const formKey = config.value?.form_pending_submission_key
     if (!wasPaymentSubmitted(formKey, intent)) return retired
 
+    const block = config.value?.properties?.find(field => field.type === 'payment')
     // A sibling can consume the whole draft before we make our first edit.
     // Release only its exact hash. A different draft still needs a server check.
     if (sessionDraft?.value && sessionDraft.key === formPendingSubmissionKey.value) {
       try {
-        const draftHash = JSON.parse(sessionDraft.value)?.submission_hash
+        const stored = JSON.parse(sessionDraft.value)
+        const draftHash = stored?.submission_hash
         if (draftHash && wasPaymentSubmitted(formKey, intent, draftHash) && window.localStorage.getItem(sessionDraft.key) === null) {
+          // A blur may be the first event after the other tab's success.
+          // Clearing the payment alone must not count as a new answer.
+          if (block && stored[block.id] === intent && stored.stripe_payment_intent_id === intent) {
+            retireDraftFields(stored, block.id, intent, draftHash)
+            sessionDraft.completedAnswers = { ...stored, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
+          }
           sessionDraft.retiredHash = draftHash
           sessionDraft.value = null
         }
@@ -241,14 +254,16 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
         // Keep ownership unchanged if the local draft cannot be checked.
       }
     }
-    const block = config.value?.properties?.find(field => field.type === 'payment')
     return (block && payment?.retireIntent(block.id, intent)) || retired
   }
+  const hasCompletedAnswers = () => !!sessionDraft?.completedAnswers && isEqual(formDataRef.value, sessionDraft.completedAnswers)
   const saveDraft = () => {
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
     reconcileRetiredDraft()
+    if (hasCompletedAnswers()) return
+    if (sessionDraft) delete sessionDraft.completedAnswers
     const answers = formDataRef.value
     const saved = saveData(snapshotDraft(mergeStoredMetadata(answers)))
     if (!payment?.receipt || !sessionDraft) return
@@ -398,6 +413,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   return {
     get currentDraft() { return sessionDraft },
     reconcileRetiredDraft,
+    hasCompletedAnswers,
     snapshotDraft,
     saveDetachedDraft,
     clearForSubmit,
