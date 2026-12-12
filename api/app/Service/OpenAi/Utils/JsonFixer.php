@@ -57,7 +57,7 @@ class JsonFixer
      * @param  bool  $silent
      * @return $this
      */
-    public function silent($silent = true)
+    public function silent($silent = true): static
     {
         $this->silent = (bool) $silent;
 
@@ -70,7 +70,7 @@ class JsonFixer
      * @param  mixed  $value
      * @return $this
      */
-    public function missingValue($value)
+    public function missingValue($value): static
     {
         if ($value === null) {
             $value = 'null';

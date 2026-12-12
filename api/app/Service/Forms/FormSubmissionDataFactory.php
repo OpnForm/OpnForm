@@ -25,7 +25,7 @@ class FormSubmissionDataFactory
         return (new self($form))->createSubmissionData($data);
     }
 
-    public function asFormSubmissionData()
+    public function asFormSubmissionData(): static
     {
         $this->answerFormat = false;
         return $this;

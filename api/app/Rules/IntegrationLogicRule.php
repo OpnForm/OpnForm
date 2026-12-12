@@ -192,7 +192,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      * @param  array  $data
      * @return $this
      */
-    public function setData($data)
+    public function setData($data): static
     {
         $this->data = $data;
         $this->isConditionCorrect = true;

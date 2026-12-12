@@ -47,7 +47,7 @@ class FormSubmissionResource extends JsonResource
         ], ($this->publiclyAccessed) ? [] : $privateData);
     }
 
-    public function publiclyAccessed($publiclyAccessed = true)
+    public function publiclyAccessed($publiclyAccessed = true): static
     {
         $this->publiclyAccessed = $publiclyAccessed;
         return $this;

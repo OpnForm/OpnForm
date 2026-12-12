@@ -48,42 +48,42 @@ class FormSubmissionFormatter
         $this->initIdFormData();
     }
 
-    public function createLinks()
+    public function createLinks(): static
     {
         $this->createLinks = true;
 
         return $this;
     }
 
-    public function showHiddenFields()
+    public function showHiddenFields(): static
     {
         $this->showHiddenFields = true;
 
         return $this;
     }
 
-    public function outputStringsOnly()
+    public function outputStringsOnly(): static
     {
         $this->outputStringsOnly = true;
 
         return $this;
     }
 
-    public function setEmptyForNoValue()
+    public function setEmptyForNoValue(): static
     {
         $this->setEmptyForNoValue = true;
 
         return $this;
     }
 
-    public function showRemovedFields()
+    public function showRemovedFields(): static
     {
         $this->showRemovedFields = true;
 
         return $this;
     }
 
-    public function useSignedUrlForFiles(?Carbon $expiresAt = null)
+    public function useSignedUrlForFiles(?Carbon $expiresAt = null): static
     {
         $this->useSignedUrlForFiles = true;
         $this->signedFileUrlExpiration = $expiresAt ?? app(ExternalSubmissionFileLinkPolicy::class)

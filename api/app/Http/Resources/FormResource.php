@@ -81,7 +81,7 @@ class FormResource extends JsonResource
         return $data;
     }
 
-    public function setCleanings(array $cleanings)
+    public function setCleanings(array $cleanings): static
     {
         $this->cleanings = $cleanings;
 
