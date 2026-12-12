@@ -1,6 +1,7 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useFocusedStructure } from '~/lib/forms/composables/useFocusedStructure'
 import { useWorkingFormStore } from '~/stores/working_form'
 
 mockNuxtImport('useFeatureFlag', () => () => false)
@@ -33,6 +34,18 @@ describe('where the editor adds a block and what it selects after a move', () =>
     store.closeEditFieldSidebar()
     store.openAddFieldSidebar(null)
     expect(store.selectedFieldIndex).toBeNull()
+  })
+
+  it('adds after the visible focused field even when hidden fields precede it', () => {
+    const store = useWorkingFormStore()
+    store.set({ properties: [{ ...properties[0], hidden: true }, properties[1], properties[2]] })
+    store.structureService = useFocusedStructure(store.content, { currentPage: 0 }, {}, {
+      getState: (field: { hidden?: boolean }) => field,
+    })
+    store.openAddFieldSidebar(null)
+    store.addBlock('email')
+    expect(store.content.properties.map(p => p.name)).toEqual(['A', 'B', 'Email', 'C'])
+    expect(store.selectedFieldIndex).toBe(2)
   })
 
   it('adds a block right after the selected one', () => {
