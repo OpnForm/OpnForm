@@ -17,7 +17,7 @@ export function hasChunkReload (error) {
 
 export function createChunkErrorRecovery ({ reload, isReloadBlocked, reportBlockedCss }) {
   let deduplicateUntil = 0
-  let blockedCssReported = false
+  const reportedCssErrors = new WeakSet()
 
   return ({ error }) => {
     const now = Date.now()
@@ -30,8 +30,9 @@ export function createChunkErrorRecovery ({ reload, isReloadBlocked, reportBlock
 
     if (isReloadBlocked()) {
       // Nuxt prevents Vite from throwing these CSS errors, even when reload is blocked.
-      if (!blockedCssReported && error?.message?.startsWith('Unable to preload CSS for ')) {
-        blockedCssReported = true
+      // Only suppress the same object here. beforeSend handles separate captures and retries.
+      if (error?.message?.startsWith('Unable to preload CSS for ') && !reportedCssErrors.has(error)) {
+        reportedCssErrors.add(error)
         reportBlockedCss(error)
       }
       return false
@@ -43,7 +44,6 @@ export function createChunkErrorRecovery ({ reload, isReloadBlocked, reportBlock
     })
     // A beforeunload prompt can cancel the reload and leave this document active.
     deduplicateUntil = now + RELOAD_DEDUPLICATION_MS
-    blockedCssReported = false
     if (error instanceof Error) {
       chunkErrorsWithReload.add(error)
     }

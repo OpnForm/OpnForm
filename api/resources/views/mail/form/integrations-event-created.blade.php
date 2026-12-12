@@ -8,6 +8,10 @@ We tried to trigger a **{{$integration_name}}** for your form "{{$form->title}}"
 {{$error}}
 @endcomponent
 
+@component('mail::button', ['url' => $events_url])
+View past events
+@endcomponent
+
 Contact us via the website live chat if you need any help.
 
 @endcomponent

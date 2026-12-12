@@ -74,10 +74,6 @@ class FormSubmissionController extends Controller
     {
         $this->authorize('view', $form);
 
-        if ($token = Auth::user()->currentAccessToken()) {
-            abort_unless($token->can('forms-read'), 403);
-        }
-
         $submission = $form->submissions()->where('id', $submission_id)->firstOrFail();
         $this->authorize('view', $submission);
         return new FormSubmissionResource($submission);
@@ -108,8 +104,6 @@ class FormSubmissionController extends Controller
 
     public function export(FormSubmissionExportRequest $request, Form $form, FormExportService $exportService)
     {
-        $this->authorize('view', $form);
-
         $displayColumns = collect($request->columns)->filter(fn ($value, $key) => $value === true)->toArray();
         $submissionIds = $request->input('submissionIds') ?? [];
         $format = $request->validated('format', 'csv');
@@ -127,10 +121,6 @@ class FormSubmissionController extends Controller
     public function exportStatus(Form $form, string $jobId, FormExportService $exportService)
     {
         $this->authorize('view', $form);
-
-        if ($token = Auth::user()->currentAccessToken()) {
-            abort_unless($token->can('forms-read'), 403);
-        }
 
         $cacheKey = $exportService->getCacheKey($jobId);
         $jobData = Cache::get($cacheKey);

@@ -19,8 +19,6 @@ class FormCleaner
 {
     /**
      * All the performed cleanings
-     *
-     * @var array
      */
     private array $cleanings = [];
 
