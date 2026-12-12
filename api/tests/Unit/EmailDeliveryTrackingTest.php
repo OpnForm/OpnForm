@@ -223,7 +223,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
     $notification = new class () extends \Illuminate\Notifications\Notification {
         public array $emailTracking;
         public string $emailTransport = 'ses';
-        public function via($notifiable)
+        public function via($notifiable): array
         {
             return ['mail'];
         }

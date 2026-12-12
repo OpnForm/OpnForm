@@ -22,7 +22,7 @@ class FormSubmissionExportRequest extends FormRequest
         return $this->user()->can('view', $this->form);
     }
 
-    public function rules()
+    public function rules(): array
     {
         $validColumns = collect(array_merge(
             $this->form->properties,

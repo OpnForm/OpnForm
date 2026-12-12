@@ -223,7 +223,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         // Note: Property-specific messages are now handled by FormPropertiesRule
         // for better performance (single-pass validation)

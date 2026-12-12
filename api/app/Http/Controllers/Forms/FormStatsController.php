@@ -37,7 +37,7 @@ class FormStatsController extends Controller
         return $periodStats;
     }
 
-    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form)
+    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);
