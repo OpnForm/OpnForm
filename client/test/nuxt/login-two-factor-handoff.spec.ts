@@ -229,6 +229,17 @@ describe('two-factor modal on the sign-in page', () => {
       expect(router.push).toHaveBeenCalledWith({ name: 'home' })
     })
 
+    it('dismisses the One Tap challenge when a concurrent password login succeeds', async () => {
+      const wrapper = await signInWithOneTap('signin')
+      expect(wrapper.emitted('twoFactorRequired')).toHaveLength(1)
+      expect(authFlow.showTwoFactorModal.value).toBe(true)
+
+      await authFlow.handleAuthSuccess({ token: 'password-session' }, 'credentials')
+      expect(authFlow.showTwoFactorModal.value).toBe(false)
+      expect(authFlow.pendingAuthToken.value).toBeNull()
+      expect(setToken).toHaveBeenCalledExactlyOnceWith('password-session', undefined)
+    })
+
     it.each([200, 422])('ignores a late One Tap %i after password login while the profile loads', async (status) => {
       const widget = Promise.withResolvers()
       widgetCallbackSpy.mockReturnValueOnce(widget.promise)
