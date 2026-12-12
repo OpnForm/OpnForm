@@ -27,6 +27,18 @@ final class SubmissionUploadFields
         return false;
     }
 
+    public function storedName(Form $form, string $name): string
+    {
+        $decoded = rawurldecode($name);
+        // A percent escape may be literal in an older storage key.
+        if ($decoded !== $name && FileUploadPathService::isValidFileName($name)
+            && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name))) {
+            return $name;
+        }
+
+        return $decoded;
+    }
+
     public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
     {
         $items = is_array($value) ? $value : [$value];
@@ -37,7 +49,7 @@ final class SubmissionUploadFields
             if (!is_string($item)) {
                 return false;
             }
-            $item = FilenameUrlEncoder::decodeIfEncoded(rawurldecode($item));
+            $item = FilenameUrlEncoder::decodeIfEncoded($this->storedName($form, $item));
             if (!FileUploadPathService::isValidFileName($item)) {
                 return false;
             }
@@ -61,7 +73,7 @@ final class SubmissionUploadFields
     }
 
     /** Resolve the type once for both presentation and ownership tracking. */
-    public function resolve(Form $form, array $data): array
+    public function resolve(Form $form, array $data, bool $partial = false): array
     {
         $types = [];
         // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
@@ -93,7 +105,7 @@ final class SubmissionUploadFields
             // Partial submissions can store a single file as a scalar, just like a signature.
             $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
             $historicalUpload = is_array($value)
-                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value)
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value, $data, $partial)
                 : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($form, $field, $value);
             if ($isUrlUpload || $historicalUpload) {
                 $type = 'files';
@@ -123,7 +135,7 @@ final class SubmissionUploadFields
             && (bool) array_diff($values, array_column($options, 'name'));
     }
 
-    private function canBeUploadList(Form $form, array $field, array $value): bool
+    private function canBeUploadList(Form $form, array $field, array $value, array $data, bool $partial): bool
     {
         if (!array_is_list($value) || !$value || !collect($value)->every(fn ($item) => is_string($item))) {
             return false;
@@ -141,7 +153,10 @@ final class SubmissionUploadFields
                 'range.0' => 'before_or_equal:range.1',
             ])->fails(),
             'matrix' => (bool) array_diff(array_keys($value), $field['rows'] ?? [])
-                || (bool) array_diff($value, $field['columns'] ?? []),
+                || (bool) array_diff($value, $field['columns'] ?? [])
+                || (!$partial && array_diff($field['rows'] ?? [], array_keys($value))
+                    && FormLogicPropertyResolver::isRequired($field, $data, $form)
+                    && !FormLogicPropertyResolver::isHidden($field, $data, $form)),
             // Both file inputs and URL inputs in upload mode store file names.
             default => true,
         };

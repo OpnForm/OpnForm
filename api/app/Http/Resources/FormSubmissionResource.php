@@ -75,14 +75,16 @@ class FormSubmissionResource extends JsonResource
     private function transformDataByFieldTypes(): void
     {
         $data = $this->data;
-        foreach (app(SubmissionUploadFields::class)->resolve($this->form, $data) as $fieldId => $type) {
+        $uploads = app(SubmissionUploadFields::class);
+        $partial = $this->status === \App\Models\Forms\FormSubmission::STATUS_PARTIAL;
+        foreach ($uploads->resolve($this->form, $data, $partial) as $fieldId => $type) {
             $value = $data[$fieldId];
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
                 $fileItems = is_array($value) ? $value : [$value];
                 $mapped = collect($fileItems)
                     ->filter(fn ($file) => !is_null($file) && $file !== '')
-                    ->map(function ($file) {
-                        $file = FilenameUrlEncoder::decodeIfEncoded((string) $file);
+                    ->map(function ($file) use ($uploads) {
+                        $file = FilenameUrlEncoder::decodeIfEncoded($uploads->storedName($this->form, (string) $file));
 
                         // Use base64url encoding to avoid URL encoding issues with special characters
                         // See: https://github.com/OpnForm/OpnForm/issues/1024

@@ -47,10 +47,11 @@ class StageFormSubmissionFileDeletions
     {
         return collect($submission->storedFiles()->pluck('path'))
             ->concat(
-                $this->dataSnapshots($submission)
-                    ->flatMap(fn (array $data) => $this->filePathService->fromData(
+                $this->snapshots($submission)
+                    ->flatMap(fn (FormSubmission $snapshot) => $this->filePathService->fromData(
                         $submission->form,
-                        $data
+                        $snapshot->data,
+                        $snapshot->status === FormSubmission::STATUS_PARTIAL
                     ))
             )
             ->unique()
@@ -58,15 +59,15 @@ class StageFormSubmissionFileDeletions
             ->all();
     }
 
-    private function dataSnapshots(FormSubmission $submission): Collection
+    private function snapshots(FormSubmission $submission): Collection
     {
-        return collect([$submission->data])
+        return collect([$submission])
             ->concat(
                 $submission->versions()
                     ->get()
-                    ->map(fn (Version $version) => $version->getModel()->data)
+                    ->map(fn (Version $version) => $version->getModel())
             )
-            ->filter(fn ($data) => is_array($data))
+            ->filter(fn ($snapshot) => $snapshot instanceof FormSubmission && is_array($snapshot->data))
             ->values();
     }
 }

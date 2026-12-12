@@ -300,7 +300,7 @@ it('signs historical uploads when a numeric field replaces them', function (stri
     expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with(['files', 'signature'])->with(['Needle.png', 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'])->with([true, false]);
 
-it('downloads and removes historical signatures with a colon only when the exact file exists', function (string $file) {
+it('downloads and removes historical signatures with unusual names only when the exact file exists', function (string $file) {
     \Illuminate\Support\Facades\Storage::fake('local');
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
@@ -316,13 +316,17 @@ it('downloads and removes historical signatures with a colon only when the exact
     \Illuminate\Support\Facades\Storage::put($path, 'legacy');
     $url = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
         ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file)->json('data.0.data.previous.0.file_url');
-    $this->get($url)->assertOk()->assertDownload($file);
+    $download = $this->get($url)->assertOk()->assertDownload();
+    expect($download->getFile()->getFilename())->toBe($file);
+    if (str_contains($file, '%')) {
+        expect($download->headers->get('Content-Disposition'))->toContain('filename*=utf-8' . "''" . rawurlencode($file));
+    }
     expect($paths->fromData($form, $answer))->toBe([$path]);
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
     $deletion = \App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->sole();
     (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
     \Illuminate\Support\Facades\Storage::assertMissing($path);
-})->with(['scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
+})->with(['scan%23final.png', 'scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
 
 it('respects the current field constraints when recovering older uploads', function (array $field, mixed $old, mixed $current) {
     \Illuminate\Support\Facades\Storage::fake('local');
@@ -367,6 +371,35 @@ it('respects the current field constraints when recovering older uploads', funct
     'numeric filename' => [['type' => 'email'], '001.001', 'name@example.com'],
     'valid numeric answer' => [['type' => 'number'], 'one.pdf', '001.001'],
 ]);
+
+it('distinguishes an old upload from an incomplete matrix using submission status', function (bool $required, bool $partial, bool $hidden) {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Queue::fake();
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [[
+            'id' => 'reused', 'type' => 'matrix', 'name' => 'New', 'required' => $required, 'hidden' => $hidden,
+            'rows' => ['0', '1'], 'columns' => ['notice.pdf'],
+        ]],
+        'removed_properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Old']],
+    ]);
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, 'notice.pdf');
+    \Illuminate\Support\Facades\Storage::put($path, 'legacy');
+    $submission = $form->submissions()->create([
+        'status' => $partial ? 'partial' : 'completed',
+        'data' => ['reused' => ['notice.pdf']],
+    ]);
+    $response = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'status' => 'all']))->assertOk();
+    $historical = $required && !$partial && !$hidden;
+    if ($historical) {
+        $url = $response->assertJsonPath('data.0.data.reused.0.file_name', 'notice.pdf')->json('data.0.data.reused.0.file_url');
+        $this->get($url)->assertOk()->assertDownload('notice.pdf');
+    } else {
+        $response->assertJsonPath('data.0.data.reused', ['notice.pdf']);
+    }
+    app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
+    expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBe($historical);
+})->with([[true, false, false], [true, true, false], [false, false, false], [true, false, true]]);
 
 it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation) {
     $user = $this->actingAsUser();
