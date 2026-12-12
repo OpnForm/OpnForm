@@ -38,19 +38,6 @@
       v-if="sliderTemplates && sliderTemplates.length"
       class="mt-12 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <!-- <ul
-        ref="templates-slider"
-        class="flex justify-center md:justify-start animate-infinite-scroll"
-      >
-        <li
-          v-for="template in sliderTemplates"
-          :key="template.name"
-          class="mx-4 w-72 h-auto"
-        >
-          <single-template :template="template" />
-        </li>
-      </ul> -->
-
       <single-template
         lang="en"
         v-for="template in sliderTemplates"
@@ -61,47 +48,11 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import SingleTemplate from "../templates/SingleTemplate.vue"
 
-export default {
-  components: { SingleTemplate },
-  setup() {
-    const { list } = useTemplates()
-    const { publicCopy } = usePublicSite()
-    const { data: templates } = list({ limit: 10 })
-
-    return {
-      publicCopy,
-      sliderTemplates: computed(() => templates.value ?? []),
-    }
-  },
-
-  // watch: {
-  //   sliderTemplates: {
-  //     deep: true,
-  //     handler() {
-  //       this.$nextTick(() => {
-  //         this.setInfinite();
-  //       });
-  //     },
-  //   },
-  // },
-
-  mounted() {
-    this.$nextTick(() => {
-      this.setInfinite()
-    })
-  },
-
-  // methods: {
-  //   setInfinite() {
-  //     const ul = this.$refs["templates-slider"];
-  //     if (!ul || ul.nextSibling) return;
-
-  //     ul.insertAdjacentHTML("afterend", ul.outerHTML);
-  //     ul.nextSibling.setAttribute("aria-hidden", "true");
-  //   },
-  // },
-}
+const { list } = useTemplates()
+const { publicCopy } = usePublicSite()
+const { data: templates } = list({ params: { limit: 10 } })
+const sliderTemplates = computed(() => templates.value ?? [])
 </script>
