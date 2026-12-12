@@ -128,8 +128,21 @@ it('formats redirect data correctly for pro users', function () {
 
     expect($redirectData)->toBe([
         'redirect' => true,
-        'redirect_url' => 'https://example.com/test-value'
+        'redirect_url' => 'https://example.com/test-value',
+        'redirect_url_is_static' => false,
     ]);
+});
+
+it('keeps a redirect with a mention private even when the answer matches its fallback', function () {
+    $user = $this->actingAsProUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'redirect_url' => 'https://example.com/<span mention mention-field-id="field_1" mention-fallback="Yes"></span>',
+    ]);
+
+    $data = (new FormSubmissionProcessor())->getRedirectData($form, ['field_1' => 'Yes']);
+
+    expect($data['redirect_url'])->toBe('https://example.com/Yes')
+        ->and($data['redirect_url_is_static'])->toBeFalse();
 });
 
 it('returns the exact HTTPS destination after saving a public Pro submission', function (string $storedUrl, string $destination) {
@@ -145,7 +158,7 @@ it('returns the exact HTTPS destination after saving a public Pro submission', f
     $response = $this->postJson(route('forms.answer', $form), $payload)->assertOk();
 
     expect($form->submissions()->count())->toBe(1);
-    $response->assertJson(['redirect' => true, 'redirect_url' => $destination]);
+    $response->assertJson(['redirect' => true, 'redirect_url' => $destination, 'redirect_url_is_static' => true]);
 })->with([
     'plain HTTPS URL' => ['https://destination.test/thanks', 'https://destination.test/thanks'],
     'literal entity-like query parameter from the API' => [

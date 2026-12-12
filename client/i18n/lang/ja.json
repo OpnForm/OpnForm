@@ -87,6 +87,9 @@
             "clickToOpenCamera": "クリックしてカメラを開く"
         },
         "payment": {
+            "interrupted": "お支払いは処理されましたが、回答の保存を確認できませんでした。重複を避けるため、再送信する前に保存状況をご確認ください。",
+            "resume": "再度支払わずに続ける",
+            "start_new": "新たに支払って別の回答を開始",
             "amount_to_pay": "支払額",
             "success": "支払い成功",
             "name_on_card": "カード名義",

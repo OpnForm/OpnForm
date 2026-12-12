@@ -60,6 +60,7 @@ export function useFormSubmission(formConfig, form, attribution = null) {
     const url = `/forms/${formSlug}/answer`
     // Prepare metadata only (form data will be auto-merged by Form.js)
     const metadata = _prepareMetadata(options)
+    const { isActive = () => true } = options
 
     // Check if we should actually perform the submission based on mode strategy
     const formModeStrategy = options.formModeStrategy
@@ -70,7 +71,8 @@ export function useFormSubmission(formConfig, form, attribution = null) {
     if (shouldSubmit) {
       // Only perform the actual API call if the strategy allows it
       response = await toValue(form).post(url, { 
-        data: metadata
+        data: metadata,
+        isActive
       })
     } else {
       // Return a mock successful response when in preview/test mode
@@ -84,7 +86,7 @@ export function useFormSubmission(formConfig, form, attribution = null) {
     }
     
     // Optionally reset form after successful submission based on strategy
-    if (formModeStrategy?.submission?.resetAfterSubmit) {
+    if (isActive() && formModeStrategy?.submission?.resetAfterSubmit) {
       toValue(form).reset()
     }
     

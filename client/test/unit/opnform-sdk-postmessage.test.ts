@@ -46,7 +46,7 @@ function simulateHandshakeAck(window: Window, iframe: HTMLIFrameElement, formSlu
   }))
 }
 
-function createSdkWindow() {
+function createSdkWindow(source = sdkSource) {
   const dom = new JSDOM(
     '<!doctype html><html><body><iframe id="demo" src="https://forms.example.test/forms/demo"></iframe></body></html>',
     {
@@ -55,7 +55,7 @@ function createSdkWindow() {
     },
   )
 
-  dom.window.eval(sdkSource)
+  dom.window.eval(source)
   const iframe = dom.window.document.getElementById('demo') as HTMLIFrameElement
 
   mockIframePostMessage(dom.window, iframe)
@@ -124,6 +124,48 @@ describe('OpnForm public SDK postMessage security', () => {
       }),
       'https://forms.example.test',
     )
+  })
+
+  it.each([
+    ['source', sdkSource],
+    ['minified', sdkMinSource],
+  ])('waits for a slow draft save and final response only for submit (%s)', async (_variant, source) => {
+    vi.useFakeTimers()
+    const { window, iframe } = createSdkWindow(source)
+    try {
+      const form = window.opnform.get('demo')
+      const finalPost = vi.fn()
+      vi.mocked(iframe.contentWindow!.postMessage).mockImplementation((message) => {
+        if (message.command !== 'submit') return
+        setTimeout(() => {
+          finalPost()
+          setTimeout(() => window.dispatchEvent(new window.MessageEvent('message', {
+            data: {
+              type: 'opnform:response', formSlug: 'demo', requestId: message.requestId,
+              success: true, data: { success: true },
+            },
+            origin: getIframeOrigin(window, iframe),
+            source: iframe.contentWindow,
+          })), 500)
+        }, 6000)
+      })
+      const result = form.submit().catch((error: Error) => error)
+      const other = expect(form.setField('name', 'Demo')).rejects.toThrow('Command timeout')
+      await vi.advanceTimersByTimeAsync(5000)
+      await other
+      expect(finalPost).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1500)
+      expect(finalPost).toHaveBeenCalledOnce()
+      await expect(result).resolves.toEqual({ success: true })
+
+      vi.mocked(iframe.contentWindow!.postMessage).mockImplementation(() => {})
+      const timeout = expect(form.submit()).rejects.toThrow('Command timeout')
+      await vi.advanceTimersByTimeAsync(30000)
+      await timeout
+    } finally {
+      window.close()
+      vi.useRealTimers()
+    }
   })
 
   it('sends a handshake when discovering an existing iframe', () => {

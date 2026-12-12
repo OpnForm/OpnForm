@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Kliknite da otvorite kameru"
         },
         "payment": {
+            "interrupted": "Uplata je obrađena, ali nismo mogli da potvrdimo da je odgovor sačuvan. Proveri pre ponovnog slanja da ne bi došlo do dupliranja.",
+            "resume": "Nastavi bez ponovnog plaćanja",
+            "start_new": "Započni novi odgovor uz novu uplatu",
             "amount_to_pay": "Iznos za plaćanje",
             "success": "Plaćanje uspešno",
             "name_on_card": "Ime na kartici",

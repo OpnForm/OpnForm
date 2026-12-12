@@ -59,7 +59,7 @@ describe('partial submissions during draft hydration', () => {
 
     expect(formsApi.submissions.answer).toHaveBeenCalledExactlyOnceWith('feedback', {
       choice: true, feedback: 'Saved answer', submission_hash: 'saved-hash', is_partial: true,
-    })
+    }, expect.objectContaining({ timeout: expect.any(Number) }))
   })
 
   it('still sends a final update when an active partial submission is stopped', async () => {
@@ -72,7 +72,7 @@ describe('partial submissions during draft hydration', () => {
 
     expect(formsApi.submissions.answer).toHaveBeenCalledExactlyOnceWith('feedback', {
       choice: true, feedback: 'Saved answer', submission_hash: 'saved-hash', is_partial: true,
-    })
+    }, expect.objectContaining({ timeout: expect.any(Number) }))
   })
 
   it('does not send a trailing partial update when stopping for a final submission', async () => {

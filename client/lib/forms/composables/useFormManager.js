@@ -1,5 +1,6 @@
-import { parentSubmissionPayload } from '../embedSubmissionEvent'
-import { reactive, computed, ref, toValue, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { parentSubmissionPayload, postSubmissionMessage } from '../embedSubmissionEvent'
+import { reactive, computed, ref, toValue, getCurrentScope, onScopeDispose, shallowRef, watch } from 'vue'
+import cloneDeep from 'clone-deep'
 import { useForm } from '~/composables/useForm.js' // Assuming useForm handles vForm setup
 import { FormMode, createFormModeStrategy } from '../FormModeStrategy'
 import { useFormStructure } from './useFormStructure'
@@ -8,6 +9,7 @@ import { useFormInitialization } from './useFormInitialization'
 import { useFormValidation } from './useFormValidation'
 import { useFormSubmission } from './useFormSubmission'
 import { useFormPayment } from './useFormPayment'
+import { usePaymentRecovery } from './usePaymentRecovery'
 import { useFormTimer } from './useFormTimer'
 import { usePendingSubmission } from '~/lib/forms/composables/usePendingSubmission.js'
 import { usePartialSubmission } from '~/composables/forms/usePartialSubmission.js'
@@ -25,6 +27,8 @@ import { useSubmissionAttribution } from './useSubmissionAttribution'
  */
 export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, options = {}) {
   // --- Reactive State ---
+  const scope = getCurrentScope()
+  const { onRestart, onRecoveredSubmission } = options
   const config = ref(initialFormConfig) // Use ref for potentially replaceable config
   const form = useForm() // Core vForm instance
   
@@ -40,11 +44,32 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     ? options.darkMode 
     : ref(options.darkMode || false)
 
+  const payment = useFormPayment(config, form)
+  const processing = ref(false)
   const state = reactive({
+    sessionId: 0,
+    editLoadFailed: false,
+    paymentRecovery: null,
     currentPage: 0,
     isSubmitted: false,
-    isProcessing: false, // Unified flag for async ops
+    isProcessing: computed({
+      get: () => processing.value || payment.isConfirming,
+      set: value => { processing.value = value },
+    }),
   })
+  // The SDK can restart without changing the form config or the vForm instance.
+  function invalidateSession() {
+    state.sessionId++
+    form.busy = false
+  }
+  if (scope) onScopeDispose(invalidateSession)
+
+  function currentSession() {
+    const sessionId = state.sessionId
+    const formConfig = config.value
+    return () => state.sessionId === sessionId && config.value === formConfig && scope?.active !== false
+  }
+
   const pendingFileUploads = ref(0)
   const hasPendingFileUploads = computed(() => pendingFileUploads.value > 0)
   const beginFileUpload = () => {
@@ -66,8 +91,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => computedVariables.values.value)
   )
 
-  // Instantiate pending submission service (handles localStorage saving)
-  const pendingSubmissionService = usePendingSubmission(config, formDataRef)
+  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment)
   
   // Instantiate partial submission service (handles server auto-sync)
   const partialSubmissionService = usePartialSubmission(
@@ -78,8 +102,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   )
 
   // --- Instantiate Other Composables (Services) ---
+  const recovery = usePaymentRecovery(config, pendingSubmissionService.formPendingSubmissionKey)
+  // The recovery prompt closes on resume, but the original POST is still unresolved.
+  let paidSubmissionUnresolved = false
   const timer = useFormTimer(pendingSubmissionService)
-  const initialization = useFormInitialization(config, form, pendingSubmissionService)
+  const initialization = useFormInitialization(config, form, pendingSubmissionService, payment)
   // Structure adapter (hot-swappable)
   const structure = shallowRef(null)
 
@@ -107,20 +134,45 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function restorePendingSubmission() {
-    if (!initialization.restorePendingSubmission()) return false
+    if (state.isSubmitted || paidSubmissionUnresolved || !initialization.restorePendingSubmission()) return false
     replaceStructure()
     return true
   }
 
+  function releaseRecovery() {
+    recovery.beginSession(false)
+    paidSubmissionUnresolved = false
+    state.paymentRecovery = null
+    startBackgroundSync()
+  }
+
+  function resumePayment() {
+    if (state.paymentRecovery !== 'available') return
+    const record = recovery.read({ allowSnapshot: true })
+    if (!record) return releaseRecovery()
+    if (record.pending) return
+    // Keep an uncertain submission out of autosave and partial sync. Only a
+    // deliberate retry may send it, and never with the retired draft hash.
+    // A receipt alone must not replace initialized defaults such as a hidden total.
+    initialization.resetAndFill(record.receiptOnly ? { ...form.data(), ...record.data } : record.data)
+    payment.setReceipt(record.data.stripe_payment_intent_id, record.receipt)
+    replaceStructure()
+    state.paymentRecovery = null
+  }
+
+  function partialSyncEnabled() {
+    return import.meta.client && config.value?.enable_partial_submissions && strategy.value.submission.enablePartialSubmissions
+  }
+
   function startBackgroundSync() {
+    if (!config.value || state.editLoadFailed || paidSubmissionUnresolved || state.isSubmitted || scope?.active === false) return
     pendingSubmissionService.resumeAutosave()
-    if (import.meta.client && config.value.enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-      partialSubmissionService.startSync()
+    if (partialSyncEnabled()) {
+      partialSubmissionService.startSync({ newSession: true })
     }
   }
 
   const validation = useFormValidation(config, form, state)
-  const payment = useFormPayment(config, form)
   const submission = useFormSubmission(config, form, submissionAttribution.attribution)
 
   /**
@@ -132,12 +184,19 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const updateConfig = async (newConfig, options = {}) => {
     if (!newConfig) return
 
+    const changedForm = config.value?.id !== newConfig.id || config.value?.slug !== newConfig.slug
+    if (changedForm || !newConfig.enable_partial_submissions || options.deferBackgroundSync) {
+      // Flush against the old slug and draft key before replacing either.
+      partialSubmissionService.stopSync({ skipFinalSync: !changedForm })
+    }
+    if (changedForm) {
+      pendingSubmissionService.flushAutosave()
+      payment.resetPayment({ detach: true })
+      form.resetAndFill({})
+    }
+
     // Update the config reference
     config.value = newConfig
-    
-    // Reset form state
-    state.isSubmitted = false
-    state.currentPage = 0
     
     // Reinitialize with new config
     return initialize(options)
@@ -148,13 +207,66 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @param {Object} options - Initialization options (passed to useFormInitialization).
    */
   const initialize = async (options = {}) => {
+    const formConfig = config.value
+    if (!formConfig || scope?.active === false) return
+    // A resumed intent also lives in the form's reset data. Only a current
+    // recovery record can restore it after another frame may have submitted.
+    if ((state.isSubmitted || paidSubmissionUnresolved) && form.stripe_payment_intent_id) {
+      payment.resetPayment()
+      form.resetAndFill({})
+    }
+    invalidateSession()
+    const isActive = currentSession()
     state.isProcessing = true
     state.isSubmitted = false
-    state.currentPage = 0
 
     try {
+      if (toValue(options.submissionId)) {
+        partialSubmissionService.stopSync({ skipFinalSync: true })
+        pendingSubmissionService.pauseAutosave()
+      }
+      const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
+      const record = recovery.beginSession(mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh)
+      paidSubmissionUnresolved = !!record
+      // A page payment can still be waiting for the trailing autosave.
+      if (payment.receipt && !record && !options.skipPendingSubmission) pendingSubmissionService.flushAutosave()
+      const previousDraft = pendingSubmissionService.currentDraft
+      // A paid retry must not adopt a newer draft or hash written by another tab.
+      pendingSubmissionService.beginSession(!!record || fresh)
+      // With both storage features off, the live form is the only draft.
+      const sameDraft = previousDraft === pendingSubmissionService.currentDraft &&
+        !record && !options.skipPendingSubmission && !toValue(options.submissionId)
+      payment.retainConfirmation(sameDraft ? isActive : null)
+      // Moving away would unmount the card while Stripe is confirming it.
+      if (!payment.isConfirming) state.currentPage = 0
+      let paidDraft
+      if (previousDraft && previousDraft !== pendingSubmissionService.currentDraft) {
+        // Invalidate the old request before initialization can yield to its response.
+        partialSubmissionService.stopSync({ skipFinalSync: true })
+      } else if (sameDraft && (payment.isConfirming || (payment.receipt && payment.receipt.id === form.stripe_payment_intent_id))) {
+        // Preserve the answers used to charge the card, including edits that
+        // have not reached storage or only exist in memory.
+        paidDraft = pendingSubmissionService.snapshotDraft(form.data())
+      }
+      state.paymentRecovery = null
+      if (record) {
+        partialSubmissionService.stopSync({ skipFinalSync: true })
+        pendingSubmissionService.pauseAutosave()
+        form.resetAndFill({})
+        state.paymentRecovery = record.pending ? 'waiting' : 'available'
+        record.pending?.then(({ saved, submissionId, pdfDownloadUrl, unavailable }) => {
+          if (!isActive()) return
+          if (unavailable || (!saved && !recovery.read({ allowSnapshot: true }))) return releaseRecovery()
+          paidSubmissionUnresolved = !saved
+          state.paymentRecovery = saved ? null : 'available'
+          state.isSubmitted = saved
+          // Only restore the confirmation UI. The original submit owns notifications.
+          if (saved) onRecoveredSubmission?.(submissionId, pdfDownloadUrl)
+        })
+        options = { ...options, skipPendingSubmission: true }
+      }
       submissionAttribution.captureIframeAttribution(options.urlParams)
-      const initializationPromise = initialization.initialize({ ...options })
+      const initializationPromise = initialization.initialize({ ...options }, isActive, paidDraft)
 
       if (options.eagerStructure) {
         replaceStructure()
@@ -162,7 +274,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         timer.start()
       }
 
-      await initializationPromise
+      const initialized = await initializationPromise
+      if (!isActive()) return
+      state.editLoadFailed = initialized === false
+      if (state.editLoadFailed) return
       if (!options.eagerStructure) {
         timer.reset()
         timer.start()
@@ -171,8 +286,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       // Resume draft saving and partial sync only once the answers are ready.
       if (!options.deferBackgroundSync) startBackgroundSync()
+    } catch (error) {
+      if (isActive() && toValue(options.submissionId)) state.editLoadFailed = true
+      throw error
     } finally {
-      state.isProcessing = false
+      if (isActive()) state.isProcessing = false
     }
   }
 
@@ -185,7 +303,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * Navigates to the next page, handling validation and payment intent creation.
    */
   const nextPage = async () => {
-    if (state.isProcessing || hasPendingFileUploads.value) {
+    if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
       return false
     }
 
@@ -211,12 +329,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       return true
     }
 
+    const isActive = currentSession()
     state.isProcessing = true
 
     try {
       // 1. Validate current page if needed
       if (needsValidation) {
-        await validation.validateCurrentPage(currentPageFields, strategy.value)
+        await validation.validateCurrentPage(currentPageFields, strategy.value, isActive)
+        if (!isActive()) return false
       }
 
       // 2. Process payment (Create Payment Intent if applicable)
@@ -224,8 +344,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
         
-        // Pass required refs if Stripe needs them now (unlikely for just intent creation)
-        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired)
+        // A confirmed amount may depend on an answer the respondent can only fix later.
+        const isLaterField = id => structure.value.fieldGroups.value
+          .some((group, index) => index > state.currentPage && group.some(field => field.id === id))
+        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive, isLaterField)
+        if (!isActive()) return false
         if (!paymentResult.success) {
           throw paymentResult.error || new Error('Payment intent creation failed')
         }
@@ -239,6 +362,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       return true
 
     } catch (error) {
+      if (!isActive()) return false
       console.error('[useFormManager] nextPage: Error occurred', error)
       // Use validation composable's failure handler
       validation.onValidationFailure({
@@ -265,32 +389,57 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @returns {Promise<Object>} Result from submission composable.
    */
   const submit = async (submitOptions = {}) => {
-    if (state.isProcessing || hasPendingFileUploads.value) {
-        return Promise.reject('Processing')
+    if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
+      return Promise.reject('Processing')
     }
+    if (state.isSubmitted && form.stripe_payment_intent_id) throw new Error('Payment already submitted')
+    const formConfig = config.value
+    if (!formConfig) throw new Error('Form is unavailable')
+    const isActive = currentSession()
+    if (!isActive()) throw new Error('Form is no longer active')
     state.isProcessing = true
+    let submissionHash = null
+    let submissionResult
+    let eventSubmissionData
+    let paymentAttempt
+    let saved = false
+    let alreadyCompleted = false
+    let finishDraft
+    let rejectedAnswers
+    let completionTime
 
     try {
-      // Capture submission hash BEFORE stopSync: stopSync clears the in-memory hash map.
-      // When auto_save is off, the hash is only in memory (not localStorage), so reading
-      // after stopSync would lose it and the server would create a new completed row
-      // instead of upgrading the partial submission.
-      let submissionHash = null
-      if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
+      // Capture the memory-only hash before stopping. A first partial save may
+      // still be creating the record we need to complete.
+      let pendingSave
+      if (partialSyncEnabled()) {
         submissionHash = partialSubmissionService.getSubmissionHash()
+        pendingSave = partialSubmissionService.stopSync({ forSubmit: true })
       }
 
-      // Stop partial submission sync during submission if enabled
-      // Use skipFinalSync: true to prevent a race condition where the partial submission
-      // (with is_partial: true) arrives at the server after the final submission,
-      // overwriting the 'completed' status back to 'partial'
-      if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-        partialSubmissionService.stopSync({ skipFinalSync: true })
-      }
-      
       // 1. Stop Timer & Get Time
       timer.stop()
-      const completionTime = timer.getCompletionTime()
+      completionTime = timer.getCompletionTime()
+
+      const canRecover = mode.value === FormMode.LIVE && !submitOptions.submissionId
+      // A previous page may already have charged the card. Even an autosaved
+      // draft is tied to a widget token that can rotate during this wait.
+      if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
+        paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved)
+        if (paymentAttempt) {
+          paidSubmissionUnresolved = true
+          // A paid attempt now belongs to this tab. Retire only our own local
+          // copy before a remount can adopt the same payment as a new draft.
+          pendingSubmissionService.pauseAutosave()
+          pendingSubmissionService.clear()
+        }
+      }
+
+      if (pendingSave) {
+        const response = await pendingSave
+        submissionHash = response?.already_completed ? null : response?.submission_hash || submissionHash
+        if (!isActive()) throw new Error('Form is no longer active')
+      }
 
       // 2. Process payment if applicable
       const paymentBlock = structure.value.currentPagePaymentBlock.value
@@ -299,8 +448,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
         
-        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired)
+        const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive)
         
+        if (!isActive()) throw new Error('Form is no longer active')
         if (!paymentResult.success) {
           // If payment was skipped because it's not required, we continue
           if (!paymentResult.skipped) {
@@ -309,102 +459,139 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
             throw new Error(paymentResult.error || 'Payment failed')
           }
         }
+      } else if (payment.receipt) {
+        // A later answer can change an earlier page's total. Only verify it here.
+        const earlierBlock = formConfig.properties?.find(field => field?.type === 'payment')
+        const error = earlierBlock && payment.paymentAmountError(earlierBlock)
+        if (error) throw new Error(error)
       }
 
-      const { default: cloneDeep } = await import('clone-deep')
-      const eventSubmissionData = cloneDeep(form.data())
+      // Retire both answers and hash before dispatch. A remount can happen
+      // before the server replies, even when partial submissions are disabled.
+      pendingSubmissionService.pauseAutosave()
+      alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
+      let answers = form.data()
+      if (canRecover && !alreadyCompleted) {
+        paymentAttempt ??= recovery.remember(answers, payment.receipt, paidSubmissionUnresolved)
+        if (answers.stripe_payment_intent_id) paidSubmissionUnresolved = true
+        if (paymentAttempt?.ready) {
+          // A remount while queuing for a lock will adopt the receipt alone.
+          // Retire this session's paid draft before it loses ownership.
+          pendingSubmissionService.clear()
+          await paymentAttempt.ready
+          if (!isActive()) throw new Error('Form is no longer active')
+          // The SDK may have edited the answers while another document held the lock.
+          const block = formConfig.properties.find(field => field?.type === 'payment')
+          const error = block && payment.paymentAmountError(block)
+          if (error) throw new Error(error)
+          answers = form.data()
+        }
+      }
+      eventSubmissionData = cloneDeep(answers)
+      // Recheck ownership under the lock before updating the snapshot or posting.
+      if (!alreadyCompleted) paymentAttempt?.refresh(answers)
+      finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
-      const submissionResult = await submission.submit({
+      submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
-        completionTime: completionTime,
-        submissionHash: submissionHash,
-        ...submitOptions
+        completionTime,
+        submissionHash,
+        ...submitOptions,
+        isActive
       })
-
-      // 5. Update State on Success
-      state.isSubmitted = true
-      state.isProcessing = false
-      
-      // 6. Play confetti if enabled in config
-      if (import.meta.client && toValue(config).confetti_on_submission) {
-        useConfetti().play()
-      }
-      
-      // 7. Clear pending submission data on successful submit
-      pendingSubmissionService?.pauseAutosave()
-      pendingSubmissionService?.clear()
-      
-      // 8. Clear partial submission hash to prevent stale data
-      partialSubmissionService?.clearSubmissionHash()
-      
-      // 9. Handle amplitude logging for real submissions only
-      if (import.meta.client && strategy.value?.validation?.performActualSubmission !== false) {
-        const amplitude = useAmplitude()
-        amplitude.logEvent('form_submission', {
-          workspace_id: toValue(config).workspace_id,
-          form_id: toValue(config).id
-        })
-      }
-      
-      const redirectUrl = submissionResult?.redirect
-        && typeof submissionResult.redirect_url === 'string'
-        && /^https?:\/\//i.test(submissionResult.redirect_url)
-        ? submissionResult.redirect_url
-        : null
-
-      // 10. Handle postMessage communication for iframe integration
-      if (import.meta.client) {
-        const isIframe = useIsIframe()
-        const formConfig = toValue(config)
-        const payload = cloneDeep({
-          type: 'form-submitted',
-          form: {
-            slug: formConfig.slug,
-            id: formConfig.id,
-            redirect_target_url: redirectUrl
-          },
-          submission_data: eventSubmissionData,
-          completion_time: completionTime,
-          ...(Object.keys(submissionAttribution.attribution.value).length > 0
-            ? { meta: { attribution: submissionAttribution.attribution.value } }
-            : {}),
-        })
-        
-        // Send message to parent if in iframe
-        if (isIframe) {
-          window.parent.postMessage(parentSubmissionPayload(payload, formConfig.share_submission_data_with_parent), '*')
-        }
-        // Also send to current window for potential internal listeners
-        window.postMessage(payload, window.location.origin)
-      }
-      
-      // 11. Handle redirect if server response includes redirect info
-      if (import.meta.client && redirectUrl) {
-        window.location.href = redirectUrl
-      }
-      
-      return submissionResult // Return result from submission composable
-
+      saved = true
     } catch (error) {
-      // Restart partial submission sync if there was an error and it's enabled
-      if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-        partialSubmissionService.startSync()
+      // A validation rejection is definitive. A network failure could still
+      // have reached the server, so don't resurrect a detached or paid draft.
+      const status = error?.response?.status ?? error?.statusCode ?? error?.status
+      // An iframe can be replaced during the request. Keep the receipt
+      // scoped to this tab instead of restoring it under the old token.
+      if (status === 422 && !paymentAttempt?.embedded) rejectedAnswers = eventSubmissionData
+      if (!isActive()) throw error
+
+      if (rejectedAnswers || !paidSubmissionUnresolved) {
+        paidSubmissionUnresolved = false
+        pendingSubmissionService.resumeAutosave()
+        if (!partialSubmissionService.hasCompletedAnswers()) pendingSubmissionService.saveDraft()
+        if (partialSyncEnabled()) {
+          if (submissionHash) partialSubmissionService.setSubmissionHash(submissionHash)
+          partialSubmissionService.startSync()
+        }
+      } else if (submissionHash && (!eventSubmissionData || (paymentAttempt?.embedded && status === 422))) {
+        // Local validation and a definitive rejection in an iframe leave this partial open.
+        // Keep its hash only for a correction in the same active session.
+        partialSubmissionService.setSubmissionHash(submissionHash, { persist: false })
       }
-      
+
       // Handle validation or submission errors using validation composable's handler
       validation.onValidationFailure({
         fieldGroups: structure.value.fieldGroups.value,
         setPageIndexCallback: (index) => { state.currentPage = index },
         timerService: timer
       })
-      state.isProcessing = false 
+      state.isProcessing = false
       throw error
+    } finally {
+      finishDraft?.(rejectedAnswers)
+      paymentAttempt?.finish(saved || alreadyCompleted, !!rejectedAnswers, submissionResult)
     }
+
+    // Once the request succeeds, notification errors must never resume partial saves.
+    if (!isActive()) return submissionResult
+    paidSubmissionUnresolved = false
+    state.isSubmitted = true
+    state.isProcessing = false
+    if (!import.meta.client) return submissionResult
+
+    if (formConfig.confetti_on_submission) useConfetti().play()
+
+    if (strategy.value?.validation?.performActualSubmission !== false) {
+      useAmplitude().logEvent('form_submission', {
+        workspace_id: formConfig.workspace_id,
+        form_id: formConfig.id
+      })
+    }
+
+    const redirectUrl = submissionResult?.redirect
+      && typeof submissionResult.redirect_url === 'string'
+      && /^https?:\/\//i.test(submissionResult.redirect_url)
+      ? submissionResult.redirect_url
+      : null
+
+    const payload = cloneDeep({
+      type: 'form-submitted',
+      form: {
+        slug: formConfig.slug,
+        id: formConfig.id,
+        redirect_target_url: redirectUrl
+      },
+      submission_data: eventSubmissionData,
+      completion_time: completionTime,
+      ...(Object.keys(submissionAttribution.attribution.value).length > 0
+        ? { meta: { attribution: submissionAttribution.attribution.value } }
+        : {}),
+    })
+
+    if (useIsIframe()) {
+      postSubmissionMessage(window.parent, parentSubmissionPayload(
+        payload, formConfig.share_submission_data_with_parent, submissionResult?.redirect_url_is_static
+      ), '*')
+    }
+    // srcdoc and opaque WebView documents can expose "null", which is not a valid target origin.
+    postSubmissionMessage(window, payload, window.location.origin === 'null' ? '/' : window.location.origin)
+
+    if (redirectUrl) window.location.href = redirectUrl
+    return submissionResult
   }
-  
+
   /** Resets the form to its initial state for refilling with optional URL parameters. */
   const restart = async (options = {}) => {
+    if (scope?.active === false) return
+    onRestart?.(options.submissionId)
+    if (mode.value === FormMode.LIVE) recovery.discard(recovery.read())
+    payment.resetPayment()
+    partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
     state.currentPage = 0
     state.isProcessing = false
@@ -424,15 +611,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     })
   }
   
-  // Clean up when component using the manager is unmounted
-  if (import.meta.client) {
-    onBeforeUnmount(() => {
-      if (toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-        partialSubmissionService.stopSync()
-      }
-    })
-  }
-
   // --- Exposed API --- 
   return {
     // Reactive State & Config
@@ -462,6 +640,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     // Core Methods
     initialize,
     restorePendingSubmission,
+    resumePayment,
     startBackgroundSync,
     updateConfig,   // New method to update form config
     nextPage,

@@ -7,7 +7,7 @@ import { createError } from '#app'
  * @fileoverview Composable for initializing form data, with complete handling of 
  * form state persistence, URL parameters, and default values.
  */
-export function useFormInitialization(formConfig, form, pendingSubmission) {
+export function useFormInitialization(formConfig, form, pendingSubmission, payment) {
 
   /**
      * Main method to initialize the form data.
@@ -22,8 +22,10 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
      * @param {URLSearchParams} [options.urlParams] - URL parameters
      * @param {Object} [options.defaultData] - Default data to apply
      * @param {Array} [options.fields] - Form fields for special handling
+     * @param {Function} isActive - Whether this initialization is still current
+     * @param {Object} [paidDraft] - Confirmed answers and receipt from the same live draft
      */
-  const initialize = async (options = {}) => {
+  const initialize = async (options = {}, isActive = () => true, paidDraft) => {
     const config = toValue(formConfig)
     
 
@@ -32,21 +34,15 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     form.errors.clear()
     
     // 2. Try loading from submission ID
-    if (options.submissionId) {
-      try {
-        const loaded = await tryLoadFromSubmissionId(options.submissionId)
-        if (loaded) return // Exit if loaded successfully
-      } catch (error) {
-        // If 404 error, re-throw to show 404 page
-        if (error?.statusCode === 404) {
-          throw error
-        }
-        // For other errors, continue with form initialization
-      }
+    if (toValue(options.submissionId)) {
+      const loaded = await tryLoadFromSubmissionId(options.submissionId, isActive)
+      if (loaded || !isActive() || config !== toValue(formConfig)) return
+      // Never substitute a local draft or blank answers for an editable response.
+      if (config?.editable_submissions) return false
     }
-    
+
     // 3. Try loading from pendingSubmission
-    if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission()) {
+    if (!(options.skipPendingSubmission ?? false) && restorePendingSubmission(paidDraft)) {
       return // Exit if loaded successfully
     }
     
@@ -242,7 +238,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
    * @param {String} submissionId - UUID of the submission to load
    * @returns {Promise<Boolean>} - Whether loading was successful
    */
-  const tryLoadFromSubmissionId = async (submissionId) => {
+  const tryLoadFromSubmissionId = async (submissionId, isActive) => {
     const submissionIdValue = toValue(submissionId)
     if (!submissionIdValue) return false
     const config = toValue(formConfig) // Get the form config value
@@ -257,6 +253,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // Use the correct route format: /forms/{slug}/submissions/{submission_id}
     return formsApi.submissions.get(slug, submissionIdValue)
       .then(submissionData => {
+        if (!isActive() || config !== toValue(formConfig)) return false
         if (submissionData.data) {
           resetAndFill({
             ...submissionData.data, 
@@ -272,6 +269,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
         }
       })
       .catch(error => {
+        if (!isActive() || config !== toValue(formConfig)) return false
         // Handle 404 errors - throw to show 404 page instead of rendering form
         if (error?.response?.status === 404 || error?.statusCode === 404) {
           throw createError({
@@ -290,31 +288,42 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
    * Attempts to load form data from pendingSubmission in localStorage.
    * @returns {Boolean} - Whether loading was successful
    */
-  const tryLoadFromPendingSubmission = () => {
+  const tryLoadFromPendingSubmission = (paidDraft) => {
     // Skip on server or if pendingSubmission is not available
     if (import.meta.server || !pendingSubmission) {
       return false
     }
     
-    // Check if auto-save is enabled for this form
-    if (!pendingSubmission.enabled?.value) {
+    // A live payment snapshot stays in memory even when autosave is off.
+    if (!paidDraft && !pendingSubmission.enabled?.value) {
       return false
     }
     
     // Get the saved data
-    const pendingData = pendingSubmission.get()
+    // Neither the draft hash nor the receipt is a serializable answer.
+    const { _stripeReceipt: receipt, ...pendingData } = paidDraft ?? pendingSubmission.get() ?? {}
+    delete pendingData.submission_hash
     
-    if (!pendingData || Object.keys(pendingData).length === 0) {
+    if (Object.keys(pendingData).length === 0) {
       return false
     }
     
+    const intent = pendingData.stripe_payment_intent_id
+    if (typeof intent === 'string' && intent.startsWith('pi_')) {
+      // Missing or unrelated receipts cannot verify a dynamic payment.
+      payment?.setReceipt(intent, receipt?.id === intent ? receipt : null)
+    } else if (payment?.receipt) {
+      // An unpaid replacement cannot inherit the previous draft’s receipt.
+      payment.resetPayment()
+    }
+
     // Apply configured prefill to omitted draft fields before initializing checkbox defaults.
     form.resetAndFill(pendingData)
     return true
   }
 
-  const restorePendingSubmission = () => {
-    if (!tryLoadFromPendingSubmission()) return false
+  const restorePendingSubmission = (paidDraft) => {
+    if (!tryLoadFromPendingSubmission(paidDraft)) return false
     updateSpecialFields()
     resetAndFill(form.data())
     return true

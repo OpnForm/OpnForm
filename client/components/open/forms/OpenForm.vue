@@ -225,7 +225,9 @@ const handlePreviousClick = () => {
 
 const handleNextClick = () => {
   if (hasPendingFileUploads.value) return
+  const sessionId = props.formManager.state.sessionId
   props.formManager.nextPage().then((moved) => {
+    if (props.formManager.state.sessionId !== sessionId) return
     if (moved) scrollToPageTop()
     else emit('invalid')
   })

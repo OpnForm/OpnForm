@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Fai clic para abrir a cámara"
         },
         "payment": {
+            "interrupted": "Procesouse o pagamento, pero non puidemos confirmar que se gardase a resposta. Compróbao antes de enviala de novo para evitar duplicados.",
+            "resume": "Continuar sen volver pagar",
+            "start_new": "Iniciar unha nova resposta cun novo pagamento",
             "amount_to_pay": "Cantidade a pagar",
             "success": "Pago realizado con éxito",
             "name_on_card": "Nome na tarxeta",

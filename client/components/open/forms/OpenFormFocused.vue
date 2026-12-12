@@ -181,7 +181,9 @@ const autoNextFieldTypes = new Set(['checkbox', 'date', 'multi_select', 'rating'
 
 const handleNextClick = () => {
   if (hasPendingFileUploads.value) return
+  const sessionId = props.formManager.state.sessionId
   props.formManager.nextPage().then((moved) => {
+    if (props.formManager.state.sessionId !== sessionId) return
     if (moved && import.meta.client && !isTemplateMode.value && !isDemoMode.value) window.scrollTo({ top: 0, behavior: 'smooth' })
     if (!moved) emit('invalid')
   })

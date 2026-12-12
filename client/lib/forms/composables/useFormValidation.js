@@ -18,9 +18,10 @@ export function useFormValidation(formConfig, form, managerState) {
    * Validates specific fields using the vForm instance's validate method.
    * @param {Array<String>} fieldIds - Array of field IDs to validate.
    * @param {String} [httpMethod='POST'] - HTTP method for the validation request.
+   * @param {Function} [isActive] - Whether the requesting session is still current.
    * @returns {Promise<boolean>} Resolves true if validation passes, rejects with errors if fails.
    */
-  const validateFields = async (fieldIds, httpMethod = 'POST') => {
+  const validateFields = async (fieldIds, httpMethod = 'POST', isActive = () => true) => {
     if (!fieldIds || fieldIds.length === 0) {
       return true // Nothing to validate
     }
@@ -30,8 +31,9 @@ export function useFormValidation(formConfig, form, managerState) {
 
     // Use the reactive formRef
     try {
-      await formRef.value.validate(httpMethod, validationUrl, {}, fieldIds)
+      await formRef.value.validate(httpMethod, validationUrl, { isActive }, fieldIds)
     } catch (error) {
+      if (!isActive()) throw error
       console.error('[useFormValidation] validateFields: Validation error (precognition)', error)
       useAlert().formValidationError(error.data)
       throw error
@@ -51,7 +53,7 @@ export function useFormValidation(formConfig, form, managerState) {
     return (fields || []).filter(field => field && field.id && field.type !== 'payment' && !isLayoutBlock(field))
   }
 
-  const validateCurrentPage = async (currentPageFields, formModeStrategy) => {
+  const validateCurrentPage = async (currentPageFields, formModeStrategy, isActive) => {
     if (!formModeStrategy?.validation?.validateOnNextPage) {
       return true
     }
@@ -62,7 +64,7 @@ export function useFormValidation(formConfig, form, managerState) {
       return true
     }
 
-    await validateFields(fieldIdsToValidate)
+    await validateFields(fieldIdsToValidate, 'POST', isActive)
     return true
   }
 

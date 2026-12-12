@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Kliknite pre otvorenie kamery"
         },
         "payment": {
+            "interrupted": "Platba bola spracovaná, ale uloženie odpovede sa nepodarilo potvrdiť. Pred opätovným odoslaním overte, či sa odpoveď už neuložila.",
+            "resume": "Pokračovať bez ďalšej platby",
+            "start_new": "Začať novú odpoveď s novou platbou",
             "amount_to_pay": "Suma na zaplatenie",
             "success": "Platba úspešná",
             "name_on_card": "Meno na karte",

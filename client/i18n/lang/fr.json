@@ -87,6 +87,9 @@
             "defaultColor": "Couleur par défaut"
         },
         "payment": {
+            "interrupted": "Votre paiement a été traité, mais nous ne pouvons pas confirmer que votre réponse a été enregistrée. Vérifiez avant de la renvoyer pour éviter un doublon.",
+            "resume": "Continuer sans payer à nouveau",
+            "start_new": "Commencer une nouvelle réponse avec un nouveau paiement",
             "amount_to_pay": "Montant à payer",
             "success": "Paiement réussi",
             "name_on_card": "Nom sur la carte",

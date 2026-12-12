@@ -67,9 +67,8 @@ class FormSubmissionProcessor
             return ['id' => $key, 'value' => $value];
         })->values()->all();
 
-        $redirectUrl = ($form->redirect_url)
-            ? (new MentionParser($form->redirect_url, $formattedData))->urlFriendlyOutput()->parseAsText()
-            : null;
+        $parser = new MentionParser($form->redirect_url, $formattedData);
+        $redirectUrl = $form->redirect_url ? $parser->urlFriendlyOutput()->parseAsText() : null;
 
         if ($redirectUrl && (
             !filter_var($redirectUrl, FILTER_VALIDATE_URL)
@@ -85,6 +84,8 @@ class FormSubmissionProcessor
         return $hasRedirectAccess && $redirectUrl ? [
             'redirect' => true,
             'redirect_url' => $redirectUrl,
+            // Only destinations independent of answers may be forwarded to an embedding page by default.
+            'redirect_url_is_static' => !$parser->hasParsedMentions(),
         ] : [
             'redirect' => false,
         ];

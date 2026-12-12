@@ -138,7 +138,8 @@ class Form {
     return this.submit("delete", url, config)
   }
 
-  submit(method, url, config = {}) {
+  // A reused form can already belong to a new session when this request settles.
+  submit(method, url, { isActive = () => true, ...config } = {}) {
     this.startProcessing()
 
     config = {
@@ -161,17 +162,17 @@ class Form {
     return new Promise((resolve, reject) => {
       apiService.mutate(config.url, config)
         .then((data) => {
-          this.finishProcessing()
+          if (isActive()) this.finishProcessing()
           resolve(data)
         })
         .catch((error) => {
-          this.handleErrors(error)
+          if (isActive()) this.handleErrors(error)
           reject(error)
         })
     })
   }
 
-  validate(method, url, config = {}, fieldsToValidate = {}) {
+  validate(method, url, { isActive = () => true, ...config } = {}, fieldsToValidate = {}) {
     this.startProcessing()
     const headers = {
       'Precognition': true,
@@ -198,11 +199,11 @@ class Form {
     return new Promise((resolve, reject) => {
       apiService.mutate(config.url, config)
         .then((data) => {
-          this.finishProcessing()
+          if (isActive()) this.finishProcessing()
           resolve(data)
         })
         .catch((error) => {
-          this.handleErrors(error)
+          if (isActive()) this.handleErrors(error)
           reject(error)
         })
     })

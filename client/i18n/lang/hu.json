@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Kattints a kamera megnyitásához"
         },
         "payment": {
+            "interrupted": "A fizetés feldolgozása megtörtént, de nem tudtuk megerősíteni a válasz mentését. Újraküldés előtt ellenőrizd, hogy elkerüld a dupla beküldést.",
+            "resume": "Folytatás újabb fizetés nélkül",
+            "start_new": "Új válasz indítása új fizetéssel",
             "amount_to_pay": "Fizetendő összeg",
             "success": "Sikeres fizetés",
             "name_on_card": "Kártyán szereplő név",

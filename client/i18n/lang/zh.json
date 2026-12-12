@@ -87,6 +87,9 @@
             "clickToOpenCamera": "点击打开相机"
         },
         "payment": {
+            "interrupted": "付款已处理，但无法确认您的回答是否已保存。请在重新提交前检查，以免重复提交。",
+            "resume": "继续，无需再次付款",
+            "start_new": "开始新的回答并重新付款",
             "amount_to_pay": "支付金额",
             "success": "支付成功",
             "name_on_card": "卡上姓名",

@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Kamera açmak için tıklayın"
         },
         "payment": {
+            "interrupted": "Ödemeniz işlendi ancak yanıtınızın kaydedildiğini doğrulayamadık. Yinelenen yanıtları önlemek için tekrar göndermeden önce kontrol edin.",
+            "resume": "Tekrar ödeme yapmadan devam et",
+            "start_new": "Yeni bir ödemeyle yeni bir yanıt başlat",
             "amount_to_pay": "Ödenecek tutar",
             "success": "Ödeme başarılı",
             "name_on_card": "Kart üzerindeki isim",

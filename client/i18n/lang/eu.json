@@ -87,6 +87,9 @@
             "clickToOpenCamera": "Egin klik kamera irekitzeko"
         },
         "payment": {
+            "interrupted": "Ordainketa prozesatu da, baina ezin izan dugu baieztatu erantzuna gorde denik. Egiaztatu berriro bidali aurretik, bikoizketak saihesteko.",
+            "resume": "Jarraitu berriro ordaindu gabe",
+            "start_new": "Hasi beste erantzun bat ordainketa berri batekin",
             "amount_to_pay": "Ordaindu beharreko zenbatekoa",
             "success": "Ordainketa arrakastatsua",
             "name_on_card": "Txartelaren izena",

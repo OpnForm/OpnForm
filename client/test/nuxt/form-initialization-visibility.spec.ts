@@ -310,7 +310,12 @@ describe('form visibility before inputs mount', () => {
           ? { defaultData: data }
           : source === 'submission' ? { submissionId: 'stored-id' } : {})
 
-        expect(fixture.form.data()).toMatchObject({ ...data, select: 'First', multi: ['First'] })
+        const expected = { ...data, select: 'First', multi: ['First'] }
+        if (source === 'draft') {
+          delete expected.submission_hash
+          expect(fixture.form.data()).not.toHaveProperty('submission_hash')
+        }
+        expect(fixture.form.data()).toMatchObject(expected)
         expect(data).toEqual(original)
       })
     }

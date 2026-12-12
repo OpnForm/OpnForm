@@ -18,7 +18,33 @@
       />
     </ClientOnly>
     <v-transition name="fade" mode="out-in">
-      <div v-if="isAutoSubmit" key="auto-submit" class="text-center p-6">
+      <div v-if="formManager.state.editLoadFailed" key="retry-edit" class="text-center p-6">
+        <UButton
+          data-test="retry-edit"
+          icon="i-heroicons-arrow-path"
+          :loading="formManager.state.isProcessing"
+          @click="formManager.initialize({ submissionId, urlParams: getUrlParams() })"
+        >
+          {{ t('publicSite.publicUnexpectedError', 'Something went wrong. Please try again.') }}
+        </UButton>
+      </div>
+      <div v-else-if="formRoot && formManager.state.paymentRecovery" key="payment-recovery" class="space-y-4 p-6 text-center">
+        <Loader v-if="formManager.state.paymentRecovery === 'waiting'" class="mx-auto size-6" />
+        <template v-else>
+          <p role="status">
+            {{ t('forms.payment.interrupted', 'Your payment was processed, but we could not confirm that your response was saved. Check before resubmitting to avoid a duplicate.') }}
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <UButton data-test="resume-payment" @click="formManager.resumePayment()">
+              {{ t('forms.payment.resume', 'Continue without paying again') }}
+            </UButton>
+            <UButton variant="outline" data-test="new-response" @click="restart">
+              {{ t('forms.payment.start_new', 'Start a new response with a new payment') }}
+            </UButton>
+          </div>
+        </template>
+      </div>
+      <div v-else-if="isAutoSubmit" key="auto-submit" class="text-center p-6">
         <Loader class="h-6 w-6 text-blue-500 mx-auto" />
       </div>
 
@@ -233,6 +259,7 @@ provide('formSize', computed(() => props.form.size || 'md'))
 provide('formBorderRadius', computed(() => props.form.border_radius || 'small'))
 provide('formPresentationStyle', computed(() => props.form.presentation_style || 'classic'))
 
+let activeForm = true
 let formManager = null
 let initialization
 let restoreDraftAfterHydration = false
@@ -255,7 +282,9 @@ defineExpose({
 if (props.form) {
   formManager = useFormManager(props.form, props.mode, {
     darkMode: darkModeRef,
-    mode: modeRef
+    mode: modeRef,
+    onRestart: setSubmissionMetadata,
+    onRecoveredSubmission: setSubmissionMetadata,
   })
 
   // Hydrate the server's answers first. Browser-only drafts must update mounted
@@ -290,9 +319,12 @@ if (props.form) {
 }
 
 // Watch for changes to the form prop and update formManager
-watch(() => props.form, (newForm) => {
+watch(() => props.form, (newForm, previousForm) => {
   // Only update if the form has changed and formManager is initialized
   if (formManager && newForm) {
+    if (newForm.id !== previousForm?.id || newForm.slug !== previousForm?.slug) {
+      setSubmissionMetadata(route.query.submission_id || null)
+    }
     // Update form manager with the new config
     formManager.updateConfig(newForm, {
       submissionId: submissionId.value,
@@ -321,15 +353,27 @@ watch(darkModeRef, (newDarkMode) => {
   }
 })
 
+function currentSession() {
+  const submittedForm = props.form
+  const sessionId = formManager.state.sessionId
+  return () => activeForm && props.form === submittedForm && formManager.state.sessionId === sessionId
+}
+
+watch(() => formManager?.state.sessionId, () => {
+  isAutoSubmit.value = false
+})
+
 // If auto_submit is true, trigger submit after component is mounted
 onMounted(() => {
-  if (isAutoSubmit.value && formManager) {
+  if (formManager?.state.paymentRecovery || formManager?.state.isSubmitted) isAutoSubmit.value = false
+  if (isAutoSubmit.value && formManager && !formManager.state.editLoadFailed) {
+    const isActive = currentSession()
     // Using nextTick to ensure form is fully rendered and initialized
     nextTick(async () => {
       await draftRestoration
       const bridge = shouldLoadSdkBridge.value ? await sdkBridgeReady : null
       await bridge?.waitForHandshake?.()
-      triggerSubmit()
+      if (isActive()) triggerSubmit()
     })
   }
 })
@@ -355,7 +399,10 @@ const callSdkBridge = (method, ...args) => {
     sdkBridge.value[method]?.(...args)
     return Promise.resolve()
   }
-  return sdkBridgeReady.then((bridge) => bridge?.[method]?.(...args))
+  const isActive = currentSession()
+  return sdkBridgeReady.then((bridge) => {
+    if (isActive()) bridge?.[method]?.(...args)
+  })
 }
 
 const getFontUrl = computed(() => {
@@ -419,7 +466,6 @@ useHead({
 })
 
 const formLocale = computed(() => localeCodes.value.includes(props.form?.language) ? props.form.language : defaultPublicLocale)
-let activeForm = true
 
 async function applyFormLocale(language) {
   // Preview and respondent locales come from the form. Nuxt's setLocale
@@ -439,10 +485,11 @@ onBeforeUnmount(() => {
   clearLoadedMentionCache()
 })
 
-const focusValidationError = () => {
+const focusValidationError = (isActive = currentSession()) => {
   if (import.meta.server || props.mode !== FormMode.LIVE) return
 
   nextTick(() => {
+    if (!isActive()) return
     const pageIndex = formManager?.state.currentPage
     const currentStep = formRoot.value?.querySelector(`[data-open-form-step="${pageIndex}"]`)
     const firstError = currentStep?.querySelector('.has-error')
@@ -462,8 +509,14 @@ const focusValidationError = () => {
 }
 
 const triggerSubmit = () => {
-  if (restoreDraftAfterHydration) return draftRestoration.then(triggerSubmit)
-  if (!formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
+  if (!activeForm || !formManager || formManager.state.paymentRecovery || isProcessing.value || formManager.hasPendingFileUploads?.value) return
+
+  const isActive = currentSession()
+  if (restoreDraftAfterHydration) {
+    return draftRestoration.then(() => {
+      if (isActive()) triggerSubmit()
+    })
+  }
 
   // Emit SDK submitStart event
   callSdkBridge('onSubmitStart')
@@ -471,6 +524,7 @@ const triggerSubmit = () => {
   formManager.submit({
     submissionId: submissionId.value
   }).then(result => {
+      if (!isActive()) return
       if (result) {
         submittedData.value = formManager.form.data()
         pdfDownloadUrl.value = result.pdf_download_url || null
@@ -502,8 +556,9 @@ const triggerSubmit = () => {
       }
     })
     .catch(error => {
+      if (!isActive()) return
       console.error(error)
-      
+
       // Emit SDK submit error event
       const errors = error.data?.errors || error.data || { general: error.message }
       callSdkBridge('onSubmitError', errors)
@@ -513,18 +568,22 @@ const triggerSubmit = () => {
       } else if (error.message) {
         alert.error(error.message)
       }
-      focusValidationError()
+      focusValidationError(isActive)
     }).finally(() => {
-      isAutoSubmit.value = false
+      if (isActive()) isAutoSubmit.value = false
     })
+}
+
+function setSubmissionMetadata(id = null, pdfUrl = null) {
+  submittedData.value = null
+  submissionId.value = id
+  pdfDownloadUrl.value = pdfUrl
+  showFirstSubmissionModal.value = false
 }
 
 async function restart() {
   if (!formManager) return
   await initialization
-  submittedData.value = null
-  submissionId.value = null
-  pdfDownloadUrl.value = null
   const urlParams = getUrlParams()
   
   // Determine if we should clear the form completely for a fresh start

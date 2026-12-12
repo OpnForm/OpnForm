@@ -138,6 +138,7 @@ import TextBlock from '~/components/forms/core/TextBlock.vue'
 import { shuffleArray } from '~/lib/utils.js'
 import { getFieldOptions } from '~/lib/forms/field-options.js'
 import { loadMentionParser } from '~/lib/forms/mention-parser-loader.js'
+import { parsePaymentAmount } from '~/lib/forms/paymentAmount.js'
 
 const props = defineProps({
   block: { type: Object, required: false, default: null },
@@ -394,17 +395,12 @@ const boundProps = computed(() => {
     inputProperties.mask = field.input_mask
     inputProperties.slotChar = field.slot_char
   } else if (field.type === 'payment') {
+    // A different form may reuse the field ID and provider. Mount its own card and billing inputs.
+    inputProperties.key = JSON.stringify([form.value.id, form.value.slug, field.id])
     inputProperties.direction = form.value.layout_rtl ? 'rtl' : 'ltr'
     inputProperties.currency = field.currency
     // Parse amount with mentions - field.amount may contain mention HTML
-    const parsedAmount = processMention(field.amount, { asText: true })
-    const sanitizedAmount = String(parsedAmount ?? '')
-      .replace(/<[^>]*>/g, '')
-      .replace(/,/g, '')
-      .trim()
-    const amountMatch = sanitizedAmount.match(/-?\d+(\.\d+)?/)
-    const numericAmount = amountMatch ? parseFloat(amountMatch[0]) : NaN
-    inputProperties.amount = (!isNaN(numericAmount) && numericAmount > 0) ? numericAmount : 0
+    inputProperties.amount = parsePaymentAmount(processMention(field.amount))
     inputProperties.oauthProviderId = field.stripe_account_id
 
     // Parse prefill fields with mentions

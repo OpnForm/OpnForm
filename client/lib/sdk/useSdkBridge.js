@@ -32,6 +32,34 @@ const EVENTS = {
   RESIZE: 'resize'
 }
 
+// Only forward notification metadata by default. Errors may quote answers,
+// and a submission ID can grant access to an editable submission.
+function notificationPayload(event, payload) {
+  switch (event) {
+    case EVENTS.READY:
+      return {
+        slug: payload.slug,
+        id: payload.id,
+        currentPage: { index: payload.currentPage?.index, total: payload.currentPage?.total },
+        darkMode: payload.darkMode,
+      }
+    case EVENTS.PAGE_CHANGE:
+      return {
+        fromPage: payload.fromPage,
+        toPage: payload.toPage,
+        currentPage: payload.currentPage,
+        totalPages: payload.totalPages,
+      }
+    case EVENTS.NEXT_PAGE:
+    case EVENTS.PREVIOUS_PAGE:
+      return { currentPage: payload.currentPage, totalPages: payload.totalPages }
+    case EVENTS.SUBMIT:
+      return { completionTime: payload.completionTime }
+    default:
+      return {}
+  }
+}
+
 // ============================================================================
 // Local SDK Classes (for custom code support without iframe)
 // ============================================================================
@@ -715,12 +743,19 @@ export function useSdkBridge(options) {
     }
   }
 
+  function sharesAnswers() {
+    return toValue(formConfig)?.share_submission_data_with_parent === true
+  }
+
   function emitMessage(message) {
     const cloneableMessage = makeCloneableMessage(message)
     if (!cloneableMessage) return
 
     if (isIframe) {
-      postMessageSafe(window.parent, cloneableMessage, bridgeMessaging.getPostTargetOrigin())
+      const parentMessage = sharesAnswers()
+        ? cloneableMessage
+        : { ...cloneableMessage, payload: notificationPayload(cloneableMessage.event, cloneableMessage.payload) }
+      postMessageSafe(window.parent, parentMessage, bridgeMessaging.getPostTargetOrigin())
     }
     postMessageSafe(window, cloneableMessage, window.location.origin)
   }
@@ -758,28 +793,28 @@ export function useSdkBridge(options) {
   }
 
   /**
-   * Send response to parent window
-   */
-  function sendResponse(requestId, success, data = null, error = null) {
-    if (!import.meta.client) return
-
-    bridgeMessaging.sendResponse(
-      requestId,
-      success,
-      toPlainObject(data),
-      toPlainObject(error),
-    )
-  }
-
-  /**
    * Handle incoming command from parent
    */
-  function handleCommand(message, respond = sendResponse) {
+  function handleCommand(message) {
     const { command, payload, requestId } = message
     const config = toValue(formConfig)
     
     // Verify this command is for our form
     if (message.formSlug !== config?.slug) return
+
+    // Sharing must be enabled both when a command starts and when it settles.
+    const sharedAtRequest = sharesAnswers()
+    function respond(success, data = null, error = null) {
+      if (sharedAtRequest && sharesAnswers() && config === toValue(formConfig)) {
+        bridgeMessaging.sendResponse(requestId, success, toPlainObject(data), toPlainObject(error))
+        return
+      }
+      if (success) {
+        bridgeMessaging.sendResponse(requestId, true, { success: true })
+      } else {
+        bridgeMessaging.sendResponse(requestId, false, null, 'Command failed')
+      }
+    }
 
     try {
       let result = null
@@ -816,6 +851,8 @@ export function useSdkBridge(options) {
           break
 
         case 'isFieldVisible':
+          // Conditional visibility can reveal an answer.
+          if (!sharedAtRequest) return respond(false)
           // Check field visibility from form manager's field state
           if (formManager?.fieldState) {
             const visible = formManager.fieldState.isFieldVisible(payload.fieldId)
@@ -869,8 +906,8 @@ export function useSdkBridge(options) {
         case 'submit':
           if (formManager?.submit) {
             formManager.submit()
-              .then(() => respond(requestId, true, { success: true }))
-              .catch((err) => respond(requestId, false, null, err?.message || 'Submit failed'))
+              .then(() => respond(true, { success: true }))
+              .catch((err) => respond(false, null, err?.message || 'Submit failed'))
             return
           }
           break
@@ -906,11 +943,11 @@ export function useSdkBridge(options) {
       }
 
       if (result !== null) {
-        respond(requestId, result.success !== false, result)
+        respond(result.success !== false, result)
       }
     } catch (e) {
       console.error('[OpnForm SDK Bridge] Command error:', e)
-      respond(requestId, false, null, e.message)
+      respond(false, null, e.message)
     }
   }
 

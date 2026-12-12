@@ -2,31 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ref, computed, nextTick, effectScope } from 'vue'
 import { usePendingSubmission } from '../../lib/forms/composables/usePendingSubmission.js'
 
-const { storageRefs } = vi.hoisted(() => ({
-  storageRefs: new Map()
-}))
-
-vi.mock('@vueuse/core', async (importOriginal) => {
-  const { ref } = await import('vue')
-  const { watchThrottled } = await importOriginal<typeof import('@vueuse/core')>()
-
-  return {
-    useStorage: (key, defaultValue = null) => {
-      if (!storageRefs.has(key)) {
-        storageRefs.set(key, ref(defaultValue))
-      }
-
-      return storageRefs.get(key)
-    },
-    watchThrottled
-  }
-})
-
 describe('usePendingSubmission', () => {
   const scopes = []
   beforeEach(() => {
     vi.useFakeTimers()
-    storageRefs.clear()
+    localStorage.clear()
     window.history.replaceState({}, '', '/forms/test')
   })
 
@@ -34,7 +14,7 @@ describe('usePendingSubmission', () => {
     scopes.splice(0).forEach(scope => scope.stop())
     vi.clearAllTimers()
     vi.useRealTimers()
-    storageRefs.clear()
+    localStorage.clear()
   })
 
   function createPendingSubmission(configOverrides = {}, initialFormData = {}) {

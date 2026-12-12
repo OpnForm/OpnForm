@@ -294,14 +294,11 @@ onBeforeUnmount(() => {
   stripeElements.value?.resetStripeState()
 })
 
-// Watch for provider ID changes
-watch(() => props.oauthProviderId, async (newVal, oldVal) => {
-  if (newVal && newVal !== oldVal && prepareStripeState.value) {
-    const slug = formSlug.value
-    if (slug) {
-      await prepareStripeState.value(slug, newVal, props.isAdminPreview)
-    }
-  }
+// A same-page SDK reset clears the resolved account without changing the provider.
+watch([() => props.oauthProviderId, () => stripeState.value.stripeAccountId], ([provider, account], [oldProvider, oldAccount]) => {
+  const reset = oldAccount && !account && !stripeState.value.isLoadingAccount
+  if (!provider || !formSlug.value || (provider === oldProvider && !reset)) return
+  prepareStripeState.value?.(formSlug.value, provider, props.isAdminPreview)
 })
 
 // Update onStripeReady to use the computed methods

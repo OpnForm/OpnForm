@@ -27,6 +27,13 @@ describe('PSEC functional regressions', () => {
     expect(conditionsMet(rule, { field: { a: 'yes', b: 'yes' } })).toBe(true)
     expect(conditionsMet(rule, { field: { a: 'yes', b: 'no' } })).toBe(true)
   })
+  it('shares only static destinations with the parent unless answer sharing was enabled', () => {
+    const payload = { form: { redirect_target_url: 'https://example.test/answer' } }
+    expect(parentSubmissionPayload(payload, false).form.redirect_target_url).toBeNull()
+    expect(parentSubmissionPayload(payload, false, false).form.redirect_target_url).toBeNull()
+    expect(parentSubmissionPayload(payload, false, true).form.redirect_target_url).toBe('https://example.test/answer')
+    expect(parentSubmissionPayload(payload, true, false).form.redirect_target_url).toBe('https://example.test/answer')
+  })
   it('shares answers only with explicit creator permission', () => {
     const payload = { type: 'form-submitted', form: { id: 1 }, submission_data: { secret: 'answer' }, meta: { attribution: {} }, completion_time: 3 }
     for (const flag of [undefined, false, 'true']) {
