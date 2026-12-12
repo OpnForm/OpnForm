@@ -36,7 +36,9 @@
             "label": "Trình chỉnh sửa văn bản có định dạng",
             "textColor": "Màu chữ",
             "colorValue": "Màu {color}",
-            "defaultColor": "Màu mặc định"
+            "defaultColor": "Màu mặc định",
+            "highlightColor": "Màu tô sáng",
+            "noHighlight": "Không tô sáng"
         },
         "password_protected": "Biểu mẫu này được bảo vệ bằng mật khẩu.",
         "invalid_password": "Mật khẩu không hợp lệ.",

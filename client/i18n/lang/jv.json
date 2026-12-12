@@ -36,7 +36,9 @@
             "label": "Panyunting teks mawa format",
             "textColor": "Werna teks",
             "colorValue": "Werna {color}",
-            "defaultColor": "Werna baku"
+            "defaultColor": "Werna baku",
+            "highlightColor": "Werna sorotan",
+            "noHighlight": "Tanpa sorotan"
         },
         "password_protected": "Formulir iki dilindhungi tembung sandi.",
         "invalid_password": "Tembung sandi ora bener.",
