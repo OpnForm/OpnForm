@@ -7,6 +7,8 @@ use App\Integrations\Google\Google;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Service\Forms\FormSubmissionFormatter;
+use Closure;
+use Google\Exception as GoogleClientException;
 use Google\Service\Exception as GoogleServiceException;
 use Google\Service\Sheets;
 use Google\Service\Sheets\BatchUpdateSpreadsheetRequest;
@@ -16,13 +18,13 @@ use Google\Service\Sheets\Sheet;
 use Google\Service\Sheets\Spreadsheet;
 use Google\Service\Sheets\ValueRange;
 use GuzzleHttp\Client as HttpClient;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 class SpreadsheetManager
@@ -153,7 +155,7 @@ class SpreadsheetManager
             $layout = $this->data->columns[$index];
             [$title, $confirmed] = $this->verifyTimestampColumn($id, $layout['sheet_id'], $index);
             if (!$confirmed && $layout['kind'] === self::SUBMITTED_AT) {
-                throw new RuntimeException('The Google Sheets submission date column could not be found.');
+                throw new SpreadsheetSyncException('spreadsheets.getByDataFilter', 'The Google Sheets submission date column could not be found.');
             }
             $this->sheetTitle = $title;
         }
@@ -176,9 +178,7 @@ class SpreadsheetManager
             'data' => [$valueRange]
         ]);
 
-        $this->driver
-            ->spreadsheets_values
-            ->batchUpdate($id, $body);
+        $this->sheetsRequest('spreadsheets.values.batchUpdate', fn () => $this->driver->spreadsheets_values->batchUpdate($id, $body));
 
         return $this;
     }
@@ -215,7 +215,7 @@ class SpreadsheetManager
     {
         $this->sheetTitle = null;
         if ($submittedAt !== null && $columnCheckDeadline !== null && !in_array(self::SUBMITTED_AT, array_column($this->data->columns, 'kind'), true)) {
-            $this->tryAddTimestampColumn($columnCheckDeadline);
+            $this->tryAddTimestampColumn($columnCheckDeadline, $submissionData['submission_id'] ?? null);
         }
 
         $this->updateHeaders($this->data->spreadsheet_id);
@@ -224,7 +224,7 @@ class SpreadsheetManager
         return $this;
     }
 
-    private function tryAddTimestampColumn(float $deadline): void
+    private function tryAddTimestampColumn(float $deadline, int|string|null $submissionId): void
     {
         $remaining = $deadline - hrtime(true) / 1e9;
         if ($remaining <= 0 || $this->data->columns === []) {
@@ -254,9 +254,9 @@ class SpreadsheetManager
             }
 
             $id = $this->data->spreadsheet_id;
-            $spreadsheet = $this->boundedDriver($deadline)->spreadsheets->get($id, [
+            $spreadsheet = $this->sheetsRequest('spreadsheets.get', fn () => $this->boundedDriver($deadline)->spreadsheets->get($id, [
                 'fields' => 'sheets(properties(sheetId,title,index,hidden,gridProperties(columnCount)),merges,protectedRanges(range,namedRangeId))',
-            ]);
+            ]));
             $sheet = $pending === null
                 ? collect($spreadsheet->getSheets())
                     ->reject(fn ($candidate) => $candidate->getProperties()?->getHidden())
@@ -293,10 +293,10 @@ class SpreadsheetManager
             if ($index < $width) {
                 $firstColumn = $this->getColumnLetter($index + 1);
                 $lastColumn = $pending === null ? $this->getColumnLetter($width) : $firstColumn;
-                $grid = $this->boundedDriver($deadline)->spreadsheets->get($id, [
+                $grid = $this->sheetsRequest('spreadsheets.get', fn () => $this->boundedDriver($deadline)->spreadsheets->get($id, [
                     'ranges' => [$this->sheetRange("$firstColumn:$lastColumn", $title)],
                     'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,effectiveValue,dataValidation))))',
-                ]);
+                ]));
                 $checkedSheet = $grid->getSheets()[0] ?? null;
                 $data = $checkedSheet?->getData()[0] ?? null;
                 if ($checkedSheet?->getProperties()?->getSheetId() !== $sheetId || $data?->getStartColumn() !== $index) {
@@ -343,22 +343,25 @@ class SpreadsheetManager
                 }
 
                 $this->initializeTimestampColumn($this->boundedDriver($deadline), $id, $sheetId, $index, extendGrid: $width === $index);
-            } catch (GoogleServiceException $exception) {
+            } catch (GoogleClientException | GuzzleException $exception) {
                 // On an explicit rejection the range was left untouched. Ambiguous failures
                 // keep the reservation so later form fields cannot claim an in-flight slot.
-                if ($pending === null && in_array($exception->getCode(), [400, 401, 403, 404, 429], true)) {
+                if ($pending === null && $exception instanceof GoogleServiceException
+                    && in_array($exception->getCode(), [400, 401, 403, 404, 429], true)) {
                     if ($this->saveTimestampColumn($index, $sheetId, null)) {
                         $this->sheetTitle = null;
                     }
                 }
-                throw $exception;
+                throw SpreadsheetSyncException::forRequest('spreadsheets.batchUpdate', $exception);
             }
 
             $this->saveTimestampColumn($index, $sheetId, $this->timestampColumn($sheetId));
         } catch (Throwable $exception) {
             Log::warning('Could not safely add a Sheets submission timestamp column', [
                 'integration_id' => $this->integration->id,
+                'submission_id' => $submissionId,
                 'exception_type' => $exception::class,
+                ...($exception instanceof SpreadsheetSyncException ? $exception->eventData() : []),
             ]);
         }
     }
@@ -403,17 +406,24 @@ class SpreadsheetManager
     /** @return array{string, bool} */
     private function verifyTimestampColumn(string $id, int $sheetId, int $index, ?float $deadline = null): array
     {
-        $spreadsheet = $this->boundedDriver($deadline ?? hrtime(true) / 1e9 + 5)->spreadsheets->getByDataFilter(
+        $fields = implode(',', [
+            'sheets.properties.sheetId',
+            'sheets.properties.title',
+            'sheets.data.columnMetadata.developerMetadata.metadataKey',
+            'sheets.data.columnMetadata.developerMetadata.metadataValue',
+            'sheets.data.columnMetadata.developerMetadata.location.dimensionRange',
+        ]);
+        $spreadsheet = $this->sheetsRequest('spreadsheets.getByDataFilter', fn () => $this->boundedDriver($deadline ?? hrtime(true) / 1e9 + 5)->spreadsheets->getByDataFilter(
             $id,
             new GetSpreadsheetByDataFilterRequest(['dataFilters' => [['gridRange' => [
                 'sheetId' => $sheetId, 'startRowIndex' => 0, 'endRowIndex' => 1,
             ]]]]),
-            ['fields' => 'sheets(properties(sheetId,title),data(columnMetadata(developerMetadata(metadataKey,metadataValue,location(dimensionRange))))'],
-        );
+            ['fields' => $fields],
+        ));
         $sheet = $this->findSheet($spreadsheet, $sheetId);
         $title = $sheet?->getProperties()?->getTitle();
         if ($title === null) {
-            throw new RuntimeException('The Google Sheets response tab is no longer available.');
+            throw new SpreadsheetSyncException('spreadsheets.getByDataFilter', 'The Google Sheets response tab is no longer available.');
         }
 
         $confirmed = false;
@@ -426,7 +436,7 @@ class SpreadsheetManager
                     }
                     $range = $metadata->getLocation()?->getDimensionRange();
                     if ($range?->getSheetId() !== $sheetId || $range->getStartIndex() !== $index) {
-                        throw new RuntimeException('The Google Sheets submission date column has been moved.');
+                        throw new SpreadsheetSyncException('spreadsheets.getByDataFilter', 'The Google Sheets submission date column has been moved.');
                     }
                     $confirmed = true;
                 }
@@ -528,16 +538,23 @@ class SpreadsheetManager
             'valueInputOption' => 'RAW',
         ];
 
-        $this->driver
-            ->spreadsheets_values
-            ->append(
-                $id,
-                $this->buildRange($values),
-                $valueRange,
-                $params
-            );
+        $this->sheetsRequest('spreadsheets.values.append', fn () => $this->driver->spreadsheets_values->append(
+            $id,
+            $this->buildRange($values),
+            $valueRange,
+            $params
+        ));
 
         return $this;
+    }
+
+    private function sheetsRequest(string $operation, Closure $request): mixed
+    {
+        try {
+            return $request();
+        } catch (GoogleClientException | GuzzleException $exception) {
+            throw SpreadsheetSyncException::forRequest($operation, $exception);
+        }
     }
 
     protected function buildRange(array $values): string

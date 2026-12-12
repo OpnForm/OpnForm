@@ -4,6 +4,7 @@ use App\Integrations\Data\SpreadsheetData;
 use App\Integrations\Google\Google;
 use App\Integrations\Google\Sheets\SpreadsheetManager;
 use App\Jobs\Form\StoreFormSubmissionJob;
+use App\Models\Forms\FormSubmission;
 use App\Models\Integration\FormIntegration;
 use App\Models\OAuthProvider;
 use Google\Client as GoogleClient;
@@ -12,6 +13,8 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 use function PHPUnit\Framework\assertCount;
 use function PHPUnit\Framework\assertEquals;
@@ -306,6 +309,162 @@ function submittedSheetFixture($test, $user): array
 
     return [$form, $integration];
 }
+
+function bindSubmissionSheetsClient(FormIntegration $integration, array $responses, array &$requests): void
+{
+    $google = mockSheetsClient($responses, $requests);
+    $google->shouldReceive('sheets')->andReturnUsing(fn () => new SpreadsheetManager($google, $integration->fresh()));
+    app()->bind(Google::class, fn () => $google);
+}
+
+test('sends one row per stored submission and updates a renamed header', function () {
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $integration->updateQuietly(['data' => new SpreadsheetData('', 'sp_test', [
+        ['id' => null, 'kind' => 'submission_id', 'name' => 'Submission ID'],
+        ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => 5],
+        ['id' => 'name', 'name' => 'Name'],
+    ])]);
+    $choice = [
+        'id' => 'choice',
+        'name' => 'Choice',
+        'type' => 'select',
+        'select' => ['options' => [['id' => 'Green', 'name' => 'Green']]],
+    ];
+    $requests = [];
+    bindSubmissionSheetsClient($integration, [
+        timestampWorksheet($integration), sheetResponse(), sheetResponse(['updates' => ['updatedRows' => 1]]),
+        timestampWorksheet($integration), sheetResponse(), sheetResponse(['updates' => ['updatedRows' => 1]]),
+    ], $requests);
+    $this->freezeTime();
+
+    foreach (['Name', 'Name (renamed)'] as $index => $label) {
+        $form->update(['properties' => [['id' => 'name', 'name' => $label, 'type' => 'text'], $choice]]);
+        $answers = ['name' => 'Example ' . $index, 'choice' => 'Green'];
+        $this->postJson(route('forms.answer', $form->slug), $answers)->assertSuccessful();
+
+        $submission = $form->submissions()->latest('id')->firstOrFail();
+        expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED)
+            ->and($submission->data)->toMatchArray($answers);
+
+        $offset = $index * 3;
+        $paths = array_map(fn ($entry) => urldecode($entry['request']->getUri()->getPath()), array_slice($requests, $offset, 3));
+        expect($paths)->toBe([
+            '/v4/spreadsheets/sp_test:getByDataFilter',
+            '/v4/spreadsheets/sp_test/values:batchUpdate',
+            "/v4/spreadsheets/sp_test/values/'Today''s responses'!A1:D1:append",
+        ]);
+        foreach (array_slice($requests, $offset, 3) as $entry) {
+            expect($entry['request']->getMethod())->toBe('POST');
+        }
+        parse_str($requests[$offset]['request']->getUri()->getQuery(), $layoutQuery);
+        expect(explode(',', $layoutQuery['fields']))->toEqualCanonicalizing([
+            'sheets.properties.sheetId',
+            'sheets.properties.title',
+            'sheets.data.columnMetadata.developerMetadata.metadataKey',
+            'sheets.data.columnMetadata.developerMetadata.metadataValue',
+            'sheets.data.columnMetadata.developerMetadata.location.dimensionRange',
+        ]);
+        foreach ([$offset + 1, $offset + 2] as $requestIndex) {
+            parse_str($requests[$requestIndex]['request']->getUri()->getQuery(), $writeQuery);
+            expect($writeQuery)->not->toHaveKey('fields');
+        }
+        expect($writeQuery['valueInputOption'])->toBe('RAW');
+        expect(sheetPayload($requests, $offset + 1))->toBe([
+            'valueInputOption' => 'RAW',
+            'data' => [[
+                'range' => "'Today''s responses'!A1:D1",
+                'values' => [['Submission ID', 'Submitted at (UTC)', $label, 'Choice']],
+            ]],
+        ]);
+        expect(sheetPayload($requests, $offset + 2)['values'])->toBe([[
+            (string) $submission->id, 25569 + $submission->submitted_at->getTimestamp() / 86400, $answers['name'], 'Green',
+        ]]);
+    }
+
+    expect($form->submissions()->count())->toBe(2)
+        ->and($integration->events()->where('status', 'success')->count())->toBe(2)
+        ->and($requests)->toHaveCount(6);
+});
+
+test('correlates a Sheets rejection with the failed request and stored submission without copying the response', function (
+    string $operation,
+    int $successfulRequests
+) {
+    Mail::fake();
+    Log::spy();
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $integration->updateQuietly(['data' => new SpreadsheetData('', 'sp_test', [
+        ['id' => 'name', 'name' => 'Name'],
+        ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => 5],
+    ])]);
+    $requests = [];
+    $responses = array_slice([timestampWorksheet($integration), sheetResponse()], 0, $successfulRequests);
+    $responses[] = sheetResponse(['error' => [
+        'status' => 'INVALID_ARGUMENT',
+        'message' => 'FieldMask error with synthetic-credential and example-answer',
+    ]], 400);
+    bindSubmissionSheetsClient($integration, $responses, $requests);
+
+    $this->postJson(route('forms.answer', $form->slug), ['name' => 'example-answer'])->assertSuccessful();
+
+    $submission = $form->submissions()->sole();
+    $event = $integration->events()->sole();
+    expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and($event->status)->toBe('error')
+        ->and($event->getSubmissionId())->toBe($submission->id)
+        ->and($requests)->toHaveCount($successfulRequests + 1)
+        ->and($event->data)->toHaveProperties([
+            'operation' => $operation,
+            'status' => 400,
+            'google_status' => 'INVALID_ARGUMENT',
+            'field_mask_mentioned' => true,
+        ])
+        ->and($event->getRawOriginal('data'))->not->toContain('synthetic-credential', 'example-answer');
+
+    Log::shouldHaveReceived('error')->once()->withArgs(
+        fn (string $message, array $context) =>
+        $message === 'Integration failed'
+        && ($context['operation'] ?? null) === $operation
+        && ($context['submission_id'] ?? null) === $submission->id
+        && ($context['integration_id'] ?? null) === $integration->id
+        && !str_contains(json_encode($context), 'synthetic-credential')
+        && !str_contains(json_encode($context), 'example-answer')
+    );
+})->with([
+    'timestamp metadata' => ['spreadsheets.getByDataFilter', 0],
+    'headers' => ['spreadsheets.values.batchUpdate', 1],
+    'append' => ['spreadsheets.values.append', 2],
+]);
+
+test('records a rejected optional Sheets metadata read without interrupting delivery to a legacy sheet', function () {
+    Mail::fake();
+    Log::spy();
+    [$form, $integration] = submittedSheetFixture($this, $this->createUser());
+    $requests = [];
+    bindSubmissionSheetsClient($integration, [
+        sheetResponse(['error' => [
+            'status' => 'INVALID_ARGUMENT',
+            'message' => 'Field mask rejected with synthetic-credential',
+        ]], 400),
+        sheetResponse(),
+        sheetResponse(),
+    ], $requests);
+
+    $this->postJson(route('forms.answer', $form->slug), ['name' => 'example-answer'])->assertSuccessful();
+
+    $submissionId = $form->submissions()->sole()->id;
+    expect($integration->events()->sole()->status)->toBe('success')
+        ->and($requests)->toHaveCount(3)
+        ->and(sheetPayload($requests, 2)['values'])->toBe([['example-answer']]);
+    Log::shouldHaveReceived('warning')->once()->withArgs(
+        fn (string $message, array $context) =>
+        $message === 'Could not safely add a Sheets submission timestamp column'
+        && ($context['operation'] ?? null) === 'spreadsheets.get'
+        && ($context['submission_id'] ?? null) === $submissionId
+        && ($context['field_mask_mentioned'] ?? null) === true
+        && !str_contains(json_encode($context), 'synthetic-credential')
+    );
+});
 
 test('creates a date column immediately after the submission ID for a new sheet', function () {
     [$form, $integration] = submittedSheetFixture($this, $this->createUser());
