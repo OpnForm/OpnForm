@@ -25,11 +25,11 @@ class SubmissionFilePathService
         return collect($data)
             ->filter(fn ($value, $key) => $value && in_array((string) $key, $fileFieldIds, true))
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
-            ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
-            ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath(
-                $form->id,
-                urldecode($fileName)
-            ))
+            // A reused field ID may contain an earlier URL, not a local file.
+            ->filter(fn ($fileName) => is_string($fileName))
+            ->map(fn (string $fileName) => urldecode($fileName))
+            ->filter(fn (string $fileName) => FileUploadPathService::isValidFileName($fileName))
+            ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath($form->id, $fileName))
             ->unique()
             ->values()
             ->all();
