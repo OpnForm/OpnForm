@@ -174,3 +174,21 @@ it('keeps an existing URL when enabling file upload on the same field', function
         ->assertOk()->assertJsonPath('data.data.doc', $link);
     expect($submission->fresh()->data)->toMatchArray(['doc' => $link, 'note' => 'Updated']);
 });
+
+it('does not restore historical answers on a public field match', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'editable_submissions' => true,
+        'database_fields_update' => ['reference'],
+        'clear_empty_fields_on_update' => true,
+        'properties' => [
+            ['id' => 'reference', 'type' => 'text', 'name' => 'Reference'],
+            ['id' => 'old', 'type' => 'files', 'name' => 'Attachment'],
+        ],
+        'removed_properties' => [['id' => 'old', 'type' => 'text', 'name' => 'Previous']],
+    ]);
+    $form->submissions()->create(['status' => 'completed', 'data' => ['reference' => 'A', 'old' => 'Private note']]);
+    $this->actingAsGuest();
+    $this->postJson(route('forms.answer', $form->slug), ['reference' => 'A'])->assertSuccessful();
+    expect($form->submissions()->sole()->data)->not->toHaveKey('old');
+});

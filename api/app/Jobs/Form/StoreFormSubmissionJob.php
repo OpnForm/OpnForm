@@ -210,7 +210,6 @@ class StoreFormSubmissionJob implements ShouldQueue
         DB::transaction(function () use (&$formData) {
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
-                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {
