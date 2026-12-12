@@ -180,7 +180,7 @@ class GenerateTaxExport extends Command
         return Command::SUCCESS;
     }
 
-    private function aggregateReport($invoices): array
+    private function aggregateReport(array $invoices): array
     {
         // Sum invoices per country
         $aggregatedReport = [];
