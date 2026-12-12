@@ -78,7 +78,7 @@ class FormSubmissionResource extends JsonResource
         $data = $this->data;
         $uploads = app(SubmissionUploadFields::class);
         $partial = $this->status === \App\Models\Forms\FormSubmission::STATUS_PARTIAL;
-        [$types, $references] = $uploads->resolveWithUploads($this->form, $data, $partial);
+        [$types, $references] = $uploads->resolveWithUploads($this->form, $data, $partial, $this->resource);
         foreach ($types as $fieldId => $type) {
             $value = $data[$fieldId];
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {

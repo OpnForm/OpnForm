@@ -294,7 +294,8 @@ class StoreFormSubmissionJob implements ShouldQueue
                     $resolved ??= app(SubmissionUploadFields::class)->resolveWithUploads(
                         $this->form,
                         $previous,
-                        $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL
+                        $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL,
+                        $submission
                     );
                     [$previousTypes, $references] = $resolved;
                     if ($provided) {
@@ -321,11 +322,14 @@ class StoreFormSubmissionJob implements ShouldQueue
                 // respondent can only echo a signature they actually supplied.
                 $eventAnswers = $this->allowCompletedUpdate ? $storedAnswers : $echoedSignatures;
                 if ($eventAnswers) {
-                    $types = app(SubmissionUploadFields::class)->resolve($this->form, $eventAnswers);
-                    foreach ($types as $id => $type) {
-                        if (in_array($type, ['files', 'signature'], true)) {
-                            $formData[$id] = $eventAnswers[$id];
-                        }
+                    [, $eventFiles] = app(SubmissionUploadFields::class)->resolveWithUploads(
+                        $this->form,
+                        $eventAnswers,
+                        $this->isPartial,
+                        $submission
+                    );
+                    foreach ($eventFiles as $id => $items) {
+                        $formData[$id] = is_array($eventAnswers[$id]) ? $items : $eventAnswers[$id];
                     }
                 }
             }

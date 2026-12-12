@@ -3,6 +3,7 @@
 namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\StorageFileNameParser;
@@ -83,7 +84,7 @@ final class SubmissionUploadFields
     }
 
     /** Return the field types and the original references eligible for signing and tracking. */
-    public function resolveWithUploads(Form $form, array $data, bool $partial = false): array
+    public function resolveWithUploads(Form $form, array $data, bool $partial = false, ?FormSubmission $submission = null): array
     {
         $types = [];
         $uploads = [];
@@ -130,10 +131,22 @@ final class SubmissionUploadFields
                 if (is_array($value) && array_is_list($items) && $type === 'files'
                     && !array_filter($items, fn ($item) => !is_string($item))) {
                     $items = array_values(array_filter($items, fn ($item) => $this->looksLikeStoredUpload($form, $item)));
-                    if (!$items) {
+                } elseif (!$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
+                    // After a direct change to signature there may be no old
+                    // field definition. Only recover mixed lists from this row's registry.
+                    if (!$submission || $type !== 'signature' || !is_array($value) || !array_is_list($items)) {
                         continue;
                     }
-                } elseif (!$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
+                    $owned ??= $submission->storedFiles()->pluck('path')->flip();
+                    $items = array_values(array_filter($items, function ($item) use ($form, $owned) {
+                        if (!is_string($item) || !$this->looksLikeStoredUpload($form, $item)) {
+                            return false;
+                        }
+                        $name = SubmissionFilePathService::storedName($form, $item);
+                        return $owned->has(FileUploadPathService::getFileUploadPath($form->id, $name));
+                    }));
+                }
+                if (!$items) {
                     continue;
                 }
                 $uploads[$fieldId] = $items;

@@ -543,3 +543,39 @@ it('checks historical names a bounded number of times per file during editing', 
     expect($submission->fresh()->data['doc'])->toBe($names)
         ->and($calls)->toBeLessThanOrEqual(10 * count($names));
 });
+
+it('recovers registered attachments after a direct change to signature without claiming other answers', function (bool $encoded) {
+    Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'doc', 'type' => 'files', 'name' => 'Upload', 'multiple' => true],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+        ],
+        'removed_properties' => [],
+    ]);
+    $file = 'legacy.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $file);
+    Storage::put($path, 'original');
+    $stored = ['README', $encoded ? FilenameUrlEncoder::encode($file) : $file];
+    $row = $form->submissions()->create(['data' => ['doc' => $stored, 'note' => 'Uploaded']]);
+    expect($row->storedFiles()->where('path', $path)->exists())->toBeTrue();
+    $form->update(['properties' => [
+        ['id' => 'doc', 'type' => 'signature', 'name' => 'Signature'],
+        ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+    ]]);
+    $other = $form->submissions()->create(['data' => ['doc' => $stored, 'note' => 'Choices']]);
+    $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
+    $answers = collect($rows)->pluck('data.doc', 'data.note');
+    expect(array_column($answers['Uploaded'], 'file_name'))->toBe([$file])
+        ->and($answers['Choices'])->toBe($stored)
+        ->and($other->storedFiles()->count())->toBe(0);
+    $this->get($answers['Uploaded'][0]['file_url'])->assertOk();
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
+    $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $row->id]), [
+        'doc' => $file, 'note' => 'Edited',
+    ])->assertOk();
+    expect($row->fresh()->data)->toMatchArray(['doc' => $stored, 'note' => 'Edited']);
+    $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
+    expect($event->data['doc'])->toBe([$stored[1]]);
+})->with([false, true]);
