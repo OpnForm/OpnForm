@@ -26,7 +26,8 @@ export const useAuthFlow = (publicCopy) => {
       return
     }
 
-    // No 2FA required, proceed with normal flow
+    // A successful sign-in supersedes any challenge from a concurrent login.
+    if (tokenData.token && pendingAuthToken.value) handleTwoFactorCancel()
     await proceedWithAuthSuccess(tokenData, source, isNewUser)
   }
 
