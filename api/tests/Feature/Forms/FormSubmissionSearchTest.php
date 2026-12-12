@@ -100,6 +100,24 @@ it('preserves the original field ID when searching a sparse numeric answer', fun
         ->assertJsonPath('data.0.data.1', 25);
 });
 
+it('formats files and rich text from field zero in HTTP search results', function (string $type) {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
+        ['id' => '0', 'name' => 'Details', 'type' => $type],
+    ]]);
+    $value = $type === 'rich_text' ? '<p>Needle</p><script>bad()</script>' : ['Needle.png'];
+    $form->submissions()->create(['data' => [$value]]);
+
+    $response = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Needle']))
+        ->assertOk()->assertJsonPath('meta.total', 1);
+    if ($type === 'rich_text') {
+        expect($response->json('data.0.data.0'))->toContain('Needle')->not->toContain('<script>');
+    } else {
+        $response->assertJsonPath('data.0.data.0.0.file_name', 'Needle.png');
+        expect($response->json('data.0.data.0.0.file_url'))->toContain('signature=');
+    }
+})->with(['files', 'signature', 'rich_text']);
+
 it('only accepts list indexes covered by current or removed answer fields', function () {
     $user = $this->actingAsUser();
     $form = createForm($user, createUserWorkspace($user), [

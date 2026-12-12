@@ -79,7 +79,7 @@ class FormSubmissionResource extends JsonResource
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;
             $type = $field['type'] ?? null;
-            if (!$fieldId || !array_key_exists($fieldId, $data)) {
+            if ($fieldId === null || $fieldId === '' || !array_key_exists($fieldId, $data)) {
                 continue;
             }
 
