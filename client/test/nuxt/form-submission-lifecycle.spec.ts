@@ -124,6 +124,19 @@ describe('form submission lifecycle', () => {
     expect(partial).not.toHaveBeenCalled()
   })
 
+  it.each(['resolve', 'reject'])('ignores a late editable submission after a same-form restart (%s)', async (result) => {
+    const load = Promise.withResolvers()
+    vi.mocked(formsApi.submissions.get).mockReturnValueOnce(load.promise)
+    createManager()
+    const first = manager.initialize({ submissionId: 'old-submission' })
+    await manager.restart()
+    manager.form.text = 'new'
+    if (result === 'resolve') load.resolve({ data: { text: 'old' } })
+    else load.reject(new Error('old load failed'))
+    await first
+    expect(manager.form.data()).toEqual({ text: 'new' })
+  })
+
   it('coalesces edits during a slow save and reuses the returned hash', async () => {
     const request = Promise.withResolvers()
     partial.mockReturnValueOnce(request.promise)
@@ -137,6 +150,133 @@ describe('form submission lifecycle', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(partial).toHaveBeenCalledTimes(2)
     expect(partial.mock.calls[1][1]).toMatchObject({ text: 'updated', submission_hash: 'first-save' })
+  })
+
+  it.each(['unmount', 'switch'])('flushes the last nested edit to the original draft after a slow first save on %s', async (action) => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { rows: [['A']] }, urlParams: new URLSearchParams('utm_source=first') })
+    await vi.advanceTimersByTimeAsync(2000)
+    const rows = manager.form.rows
+    rows[0][0] = 'B'
+    if (action === 'unmount') wrapper.unmount()
+    else await manager.updateConfig(config('second'), { deferBackgroundSync: true })
+    rows[0][0] = 'C'
+    request.resolve({ submission_hash: 'original' })
+    await vi.advanceTimersByTimeAsync(5000)
+
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[0][1].rows).toEqual([['A']])
+    expect(partial).toHaveBeenLastCalledWith('first', {
+      rows: [['B']], submission_hash: 'original', is_partial: true, tracking_parameters: { utm_source: 'first' },
+    }, expect.any(Object))
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+  })
+
+  it.each([null, 'existing'])('flushes changed answers after a rejected save using the available hash %s', async (hash) => {
+    const request = Promise.withResolvers()
+    const failure = new Error('partial failed')
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    partial.mockReturnValueOnce(request.promise).mockRejectedValueOnce(failure)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'A' } })
+    if (hash) manager.partialSubmission.setSubmissionHash(hash)
+    await vi.advanceTimersByTimeAsync(2000)
+    manager.form.text = 'B'
+    const stopped = manager.partialSubmission.stopSync()
+    request.reject(failure)
+    await stopped
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'B', submission_hash: hash })
+    expect(report).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not duplicate an unchanged in-flight save on stop', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'A' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    const stopped = manager.partialSubmission.stopSync()
+    request.resolve({ submission_hash: 'existing' })
+    await stopped
+    expect(partial).toHaveBeenCalledOnce()
+  })
+
+  it.each(['restart', 'switch back', 'unmount'])('cancels submit waiting on the first hash after %s', async (action) => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    const first = config()
+    createManager(first)
+    await manager.initialize({ defaultData: { text: 'A' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    const finished = manager.submit()
+    if (action === 'restart') await manager.restart()
+    if (action === 'switch back') {
+      await manager.updateConfig(config('second'))
+      await manager.updateConfig(first)
+    }
+    if (action === 'unmount') wrapper.unmount()
+    manager.form.text = 'B'
+    request.resolve({ submission_hash: 'obsolete' })
+    await expect(finished).rejects.toThrow('Form is no longer active')
+    expect(submit).not.toHaveBeenCalled()
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+    expect(window.postMessage).not.toHaveBeenCalled()
+  })
+
+  it('detaches an active partial save on restart and starts a fresh draft', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'A' } })
+    manager.partialSubmission.setSubmissionHash('old')
+    await vi.advanceTimersByTimeAsync(2000)
+    await manager.restart()
+    manager.form.text = 'B'
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'B', submission_hash: null })
+    request.resolve({ submission_hash: 'old' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(manager.partialSubmission.getSubmissionHash()).toBe('draft')
+    expect(partial).toHaveBeenCalledTimes(2)
+  })
+
+  it.each(['restart', 'switch'])('isolates both late 422 and success from the new request after %s', async (action) => {
+    const first = Promise.withResolvers()
+    const second = Promise.withResolvers()
+    const third = Promise.withResolvers()
+    submit.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise).mockReturnValueOnce(third.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'A' } })
+    const replace = slug => action === 'restart' ? manager.restart() : manager.updateConfig(config(slug))
+    const failed = manager.submit()
+    await replace('second')
+    expect(manager.form.busy).toBe(false)
+    const succeeded = manager.submit()
+    await replace('third')
+    manager.form.text = 'B'
+    const current = manager.submit()
+    manager.form.errors.set('text', 'current error')
+    const error = { response: { status: 422 }, data: { errors: { text: ['obsolete'] } } }
+    first.reject(error)
+    await expect(failed).rejects.toBe(error)
+    expect(manager.form.errors.get('text')).toBe('current error')
+    expect(manager.form.busy).toBe(true)
+    second.resolve(success)
+    await expect(succeeded).resolves.toEqual(success)
+    expect(manager.form.busy).toBe(true)
+    expect(manager.form.successful).toBe(false)
+    expect(manager.form.recentlySuccessful).toBe(false)
+    expect(manager.state.isProcessing).toBe(true)
+    expect(manager.state.isSubmitted).toBe(false)
+    expect(window.postMessage).not.toHaveBeenCalled()
+    third.reject(error)
+    await expect(current).rejects.toBe(error)
+    expect(manager.form.errors.get('text')).toBe('obsolete')
+    expect(manager.form.busy).toBe(false)
+    expect(manager.state.isProcessing).toBe(false)
   })
 
   it('finishes the first partial request before completing the same record', async () => {
@@ -156,6 +296,32 @@ describe('form submission lifecycle', () => {
     await vi.advanceTimersByTimeAsync(5000)
     expect(partial).toHaveBeenCalledOnce()
     expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+    await manager.restart()
+    manager.form.text = 'next answer'
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'next answer', submission_hash: null })
+  })
+
+  it('never restores a completed hash from a detached partial response or sends it with the next answer', async () => {
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    createManager({ ...config(), auto_save: true })
+    await manager.initialize({ defaultData: { text: 'A' } })
+    manager.partialSubmission.setSubmissionHash('completed')
+    await vi.advanceTimersByTimeAsync(2000)
+    manager.form.text = 'final'
+    const detached = manager.partialSubmission.stopSync({ skipFinalSync: true })
+    await manager.submit()
+    expect(submit.mock.calls[0][1].body.submission_hash).toBe('completed')
+    await manager.restart()
+    manager.form.text = 'next answer'
+    request.resolve({ submission_hash: 'completed' })
+    await detached
+    expect(manager.partialSubmission.getSubmissionHash()).toBeFalsy()
+    expect(manager.pendingSubmission.get()).not.toHaveProperty('submission_hash')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(partial.mock.calls[1][1]).toMatchObject({ text: 'next answer', submission_hash: null })
   })
 
   it('retries a rejected submission with the in-memory hash even without storage', async () => {
@@ -206,6 +372,25 @@ describe('form submission lifecycle', () => {
     await expect(finished).resolves.toEqual(success)
     expect(manager.state.isSubmitted).toBe(false)
     expect(manager.partialSubmission.getSubmissionHash()).toBe('second-draft')
+    expect(window.postMessage).not.toHaveBeenCalled()
+  })
+
+  it('does not clear a remounted draft when a previous submit succeeds after unmount', async () => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    createManager()
+    await manager.initialize({ defaultData: { text: 'first' } })
+    const finished = manager.submit()
+    const previous = manager
+    wrapper.unmount()
+    createManager()
+    await manager.initialize({ defaultData: { text: 'second' } })
+    manager.partialSubmission.setSubmissionHash('new-draft')
+    request.resolve(success)
+    await expect(finished).resolves.toEqual(success)
+    expect(manager.pendingSubmission.getSubmissionHash()).toBe('new-draft')
+    expect(previous.form.successful).toBe(false)
+    expect(previous.state.isSubmitted).toBe(false)
     expect(window.postMessage).not.toHaveBeenCalled()
   })
 

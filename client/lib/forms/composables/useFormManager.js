@@ -1,5 +1,5 @@
 import { parentSubmissionPayload, postSubmissionMessage } from '../embedSubmissionEvent'
-import { reactive, computed, ref, toValue, getCurrentScope, shallowRef, watch } from 'vue'
+import { reactive, computed, ref, toValue, getCurrentScope, onScopeDispose, shallowRef, watch } from 'vue'
 import cloneDeep from 'clone-deep'
 import { useForm } from '~/composables/useForm.js' // Assuming useForm handles vForm setup
 import { FormMode, createFormModeStrategy } from '../FormModeStrategy'
@@ -43,10 +43,24 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     : ref(options.darkMode || false)
 
   const state = reactive({
+    sessionId: 0,
     currentPage: 0,
     isSubmitted: false,
     isProcessing: false, // Unified flag for async ops
   })
+  // The SDK can restart without changing the form config or the vForm instance.
+  function invalidateSession() {
+    state.sessionId++
+    form.busy = false
+  }
+  if (scope) onScopeDispose(invalidateSession)
+
+  function currentSession() {
+    const sessionId = state.sessionId
+    const formConfig = config.value
+    return () => state.sessionId === sessionId && config.value === formConfig && scope?.active !== false
+  }
+
   const pendingFileUploads = ref(0)
   const hasPendingFileUploads = computed(() => pendingFileUploads.value > 0)
   const beginFileUpload = () => {
@@ -166,14 +180,16 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    */
   const initialize = async (options = {}) => {
     const formConfig = config.value
-    if (!formConfig) return
+    if (!formConfig || scope?.active === false) return
+    invalidateSession()
+    const isActive = currentSession()
     state.isProcessing = true
     state.isSubmitted = false
     state.currentPage = 0
 
     try {
       submissionAttribution.captureIframeAttribution(options.urlParams)
-      const initializationPromise = initialization.initialize({ ...options })
+      const initializationPromise = initialization.initialize({ ...options }, isActive)
 
       if (options.eagerStructure) {
         replaceStructure()
@@ -182,7 +198,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       }
 
       await initializationPromise
-      if (scope?.active === false || config.value !== formConfig) return
+      if (!isActive()) return
       if (!options.eagerStructure) {
         timer.reset()
         timer.start()
@@ -192,7 +208,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // Resume draft saving and partial sync only once the answers are ready.
       if (!options.deferBackgroundSync) startBackgroundSync()
     } finally {
-      if (config.value === formConfig) state.isProcessing = false
+      if (isActive()) state.isProcessing = false
     }
   }
 
@@ -290,7 +306,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     }
     const formConfig = config.value
     if (!formConfig) throw new Error('Form is unavailable')
-    const isActive = () => config.value === formConfig && scope?.active !== false
+    const isActive = currentSession()
+    if (!isActive()) throw new Error('Form is no longer active')
     state.isProcessing = true
     let submissionHash = null
     let submissionResult
@@ -342,7 +359,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         formModeStrategy: strategy.value,
         completionTime,
         submissionHash,
-        ...submitOptions
+        ...submitOptions,
+        isActive
       })
     } catch (error) {
       if (!isActive()) throw error
@@ -362,12 +380,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.
-    if (config.value !== formConfig) return submissionResult
+    if (!isActive()) return submissionResult
     state.isSubmitted = true
     state.isProcessing = false
     pendingSubmissionService.pauseAutosave()
     pendingSubmissionService.clear()
-    if (!import.meta.client || scope?.active === false) return submissionResult
+    if (!import.meta.client) return submissionResult
 
     if (formConfig.confetti_on_submission) useConfetti().play()
 
@@ -410,6 +428,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   /** Resets the form to its initial state for refilling with optional URL parameters. */
   const restart = async (options = {}) => {
+    if (scope?.active === false) return
+    partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
     state.currentPage = 0
     state.isProcessing = false

@@ -1,3 +1,5 @@
+import cloneDeep from 'clone-deep'
+import isEqual from 'lodash/isEqual'
 import { formsApi } from "~/api"
 import { watch, onBeforeUnmount, toValue } from 'vue'
 
@@ -36,7 +38,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       // If the previous save is slow, send the latest edits once it settles.
       if (inFlight) {
         const watcher = dataWatcher
-        inFlight.then(() => {
+        inFlight.promise.then(() => {
           if (dataWatcher === watcher && !syncTimeout) syncToServer()
         })
       } else {
@@ -55,43 +57,48 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     return syncToServer()
   }
 
+  // The form, nested answers and attribution may all change before a save settles.
+  const snapshot = () => {
+    const config = toValue(formConfig)
+    const data = formDataRef.value
+    if (!config?.enable_partial_submissions || !data || !Object.keys(data).length) return null
+
+    const tracking = toValue(attribution)
+    return {
+      slug: config.slug,
+      body: cloneDeep({
+        ...data,
+        is_partial: true,
+        ...(Object.keys(tracking || {}).length ? { tracking_parameters: tracking } : {}),
+      }),
+    }
+  }
+
+  // Detached final saves must never write to the current session's storage.
+  const save = ({ slug, body }, hash) => {
+    return formsApi.submissions.answer(slug, {
+      ...body,
+      submission_hash: hash,
+    }, { timeout: 10000 }).then(response => response.submission_hash).catch(error => {
+      console.error(error)
+    })
+  }
+
   const syncToServer = () => {
-    if (!dataWatcher || inFlight) return inFlight
+    if (!dataWatcher || inFlight) return inFlight?.promise
 
-    const config = toValue(formConfig) // Ensure we have the latest config value
-    // Check if partial submissions are enabled and if we have data
-    if (!config?.enable_partial_submissions) {
-      return
-    }
-    
-    // Get current form data from the reactive ref
-    const currentData = formDataRef.value // Directly use .value from computed ref
-      
-    // Skip if no data or empty data
-    if (!currentData || Object.keys(currentData).length === 0) {
-      return
-    }
+    const current = snapshot()
+    if (!current) return
 
-    // Bound the wait for a draft hash during final submission.
-    // A stopped session may finish after another form has already started syncing.
-    const request = formsApi.submissions.answer(config.slug, {
-      ...currentData,
-      is_partial: true,
-      submission_hash: getSubmissionHash(),
-      ...(Object.keys(toValue(attribution) || {}).length > 0
-        ? { tracking_parameters: toValue(attribution) }
-        : {}),
-    }, { timeout: 10000 }).then(response => {
-      const hash = response.submission_hash
+    const request = { snapshot: current, hash: getSubmissionHash() }
+    request.promise = save(current, request.hash).then(hash => {
       if (hash && inFlight === request) setSubmissionHash(hash)
       return hash
-    }).catch(error => {
-      console.error(error)
     }).finally(() => {
       if (inFlight === request) inFlight = null
     })
     inFlight = request
-    return request
+    return request.promise
   }
 
   // Add these handlers as named functions so we can remove them later
@@ -140,18 +147,18 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
    * @param {boolean} options.skipFinalSync - If true, skip the final sync (use when about to do a complete submission)
    */
   const stopSync = (options = {}) => {
-    if (import.meta.server || !dataWatcher) return
-    
-    const { skipFinalSync = false } = options
-    
-    // Only sync before stopping if we have a hash AND we're not skipping
-    // Skip when doing a final submission to avoid race conditions where
-    // the partial submission (is_partial: true) arrives after the final submission
-    if (!skipFinalSync && getSubmissionHash()) {
-      syncImmediately()
+    if (import.meta.server) return
+    if (!dataWatcher) {
+      memoryHash = null
+      return
     }
-    
+
     const pending = inFlight
+    const hash = options.skipFinalSync ? null : getSubmissionHash()
+    const latest = !options.skipFinalSync && (pending || hash) ? snapshot() : null
+
+    // Invalidate before any continuation runs, even if a new watcher starts
+    // immediately. The submitter can still await the hash without persisting it.
     inFlight = null
     memoryHash = null
     dataWatcher()
@@ -166,7 +173,13 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     window.removeEventListener('blur', handleBlur)
     window.removeEventListener('beforeunload', handleBeforeUnload)
-    return pending
+    if (!latest) return pending?.promise
+    if (!pending) return save(latest, hash)
+    if (isEqual(latest, pending.snapshot)) return pending.promise
+
+    // Flush only the edits made during the request, using the old slug and
+    // the newly issued hash (or the original hash if that request failed).
+    return pending.promise.then(savedHash => save(latest, savedHash || pending.hash))
   }
 
   // Ensure cleanup when component is unmounted

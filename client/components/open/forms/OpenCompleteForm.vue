@@ -233,6 +233,7 @@ provide('formSize', computed(() => props.form.size || 'md'))
 provide('formBorderRadius', computed(() => props.form.border_radius || 'small'))
 provide('formPresentationStyle', computed(() => props.form.presentation_style || 'classic'))
 
+let activeForm = true
 let formManager = null
 let initialization
 let restoreDraftAfterHydration = false
@@ -326,15 +327,26 @@ watch(darkModeRef, (newDarkMode) => {
   }
 })
 
+function currentSession() {
+  const submittedForm = props.form
+  const sessionId = formManager.state.sessionId
+  return () => activeForm && props.form === submittedForm && formManager.state.sessionId === sessionId
+}
+
+watch(() => formManager?.state.sessionId, () => {
+  isAutoSubmit.value = false
+})
+
 // If auto_submit is true, trigger submit after component is mounted
 onMounted(() => {
   if (isAutoSubmit.value && formManager) {
+    const isActive = currentSession()
     // Using nextTick to ensure form is fully rendered and initialized
     nextTick(async () => {
       await draftRestoration
       const bridge = shouldLoadSdkBridge.value ? await sdkBridgeReady : null
       await bridge?.waitForHandshake?.()
-      triggerSubmit()
+      if (isActive()) triggerSubmit()
     })
   }
 })
@@ -360,7 +372,10 @@ const callSdkBridge = (method, ...args) => {
     sdkBridge.value[method]?.(...args)
     return Promise.resolve()
   }
-  return sdkBridgeReady.then((bridge) => bridge?.[method]?.(...args))
+  const isActive = currentSession()
+  return sdkBridgeReady.then((bridge) => {
+    if (isActive()) bridge?.[method]?.(...args)
+  })
 }
 
 const getFontUrl = computed(() => {
@@ -424,7 +439,6 @@ useHead({
 })
 
 const formLocale = computed(() => localeCodes.value.includes(props.form?.language) ? props.form.language : defaultPublicLocale)
-let activeForm = true
 
 async function applyFormLocale(language) {
   // Preview and respondent locales come from the form. Nuxt's setLocale
@@ -444,10 +458,11 @@ onBeforeUnmount(() => {
   clearLoadedMentionCache()
 })
 
-const focusValidationError = () => {
+const focusValidationError = (isActive) => {
   if (import.meta.server || props.mode !== FormMode.LIVE) return
 
   nextTick(() => {
+    if (!isActive()) return
     const pageIndex = formManager?.state.currentPage
     const currentStep = formRoot.value?.querySelector(`[data-open-form-step="${pageIndex}"]`)
     const firstError = currentStep?.querySelector('.has-error')
@@ -467,17 +482,22 @@ const focusValidationError = () => {
 }
 
 const triggerSubmit = () => {
-  if (restoreDraftAfterHydration) return draftRestoration.then(triggerSubmit)
-  if (!formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
+  if (!activeForm || !formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
 
-  const submittedForm = props.form
+  const isActive = currentSession()
+  if (restoreDraftAfterHydration) {
+    return draftRestoration.then(() => {
+      if (isActive()) triggerSubmit()
+    })
+  }
+
   // Emit SDK submitStart event
   callSdkBridge('onSubmitStart')
 
   formManager.submit({
     submissionId: submissionId.value
   }).then(result => {
-      if (props.form !== submittedForm) return
+      if (!isActive()) return
       if (result) {
         submittedData.value = formManager.form.data()
         pdfDownloadUrl.value = result.pdf_download_url || null
@@ -509,8 +529,8 @@ const triggerSubmit = () => {
       }
     })
     .catch(error => {
+      if (!isActive()) return
       console.error(error)
-      if (props.form !== submittedForm) return
 
       // Emit SDK submit error event
       const errors = error.data?.errors || error.data || { general: error.message }
@@ -521,9 +541,9 @@ const triggerSubmit = () => {
       } else if (error.message) {
         alert.error(error.message)
       }
-      focusValidationError()
+      focusValidationError(isActive)
     }).finally(() => {
-      isAutoSubmit.value = false
+      if (isActive()) isAutoSubmit.value = false
     })
 }
 

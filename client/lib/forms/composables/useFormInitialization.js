@@ -23,7 +23,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
      * @param {Object} [options.defaultData] - Default data to apply
      * @param {Array} [options.fields] - Form fields for special handling
      */
-  const initialize = async (options = {}) => {
+  const initialize = async (options = {}, isActive = () => true) => {
     const config = toValue(formConfig)
     
 
@@ -34,8 +34,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // 2. Try loading from submission ID
     if (options.submissionId) {
       try {
-        const loaded = await tryLoadFromSubmissionId(options.submissionId)
-        if (loaded || config !== toValue(formConfig)) return
+        const loaded = await tryLoadFromSubmissionId(options.submissionId, isActive)
+        if (loaded || !isActive() || config !== toValue(formConfig)) return
       } catch (error) {
         // If 404 error, re-throw to show 404 page
         if (error?.statusCode === 404) {
@@ -242,7 +242,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
    * @param {String} submissionId - UUID of the submission to load
    * @returns {Promise<Boolean>} - Whether loading was successful
    */
-  const tryLoadFromSubmissionId = async (submissionId) => {
+  const tryLoadFromSubmissionId = async (submissionId, isActive) => {
     const submissionIdValue = toValue(submissionId)
     if (!submissionIdValue) return false
     const config = toValue(formConfig) // Get the form config value
@@ -257,7 +257,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     // Use the correct route format: /forms/{slug}/submissions/{submission_id}
     return formsApi.submissions.get(slug, submissionIdValue)
       .then(submissionData => {
-        if (config !== toValue(formConfig)) return false
+        if (!isActive() || config !== toValue(formConfig)) return false
         if (submissionData.data) {
           resetAndFill({
             ...submissionData.data, 
@@ -273,6 +273,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
         }
       })
       .catch(error => {
+        if (!isActive() || config !== toValue(formConfig)) return false
         // Handle 404 errors - throw to show 404 page instead of rendering form
         if (error?.response?.status === 404 || error?.statusCode === 404) {
           throw createError({
@@ -281,7 +282,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
           })
         } else {
           console.error(`Error loading submission ${submissionIdValue} for form ${slug}:`, error)
-          if (config === toValue(formConfig)) form.reset()
+          form.reset()
           return false
         }
       })

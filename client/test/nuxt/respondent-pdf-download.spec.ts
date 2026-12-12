@@ -3,7 +3,9 @@ import { flushPromises } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import OpenCompleteForm from '~/components/open/forms/OpenCompleteForm.vue'
 
-const { submit, restart, ownerSignedUrl } = vi.hoisted(() => ({
+const { submit, restart, ownerSignedUrl, alertError, state } = vi.hoisted(() => ({
+  alertError: vi.fn(),
+  state: { isProcessing: false, sessionId: 0 },
   submit: vi.fn(),
   restart: vi.fn().mockResolvedValue(undefined),
   ownerSignedUrl: vi.fn(),
@@ -21,7 +23,7 @@ vi.mock('vue-i18n', async () => {
   }
 })
 vi.mock('~/composables/useForm', () => ({ useForm: () => ({ password: null }) }))
-vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: vi.fn() }) }))
+vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: alertError }) }))
 vi.mock('~/pages/index.vue', () => ({ default: { template: '<div />' } }))
 
 vi.mock('~/api', () => ({
@@ -33,7 +35,7 @@ vi.mock('~/lib/forms/composables/useFormManager', async () => {
     useFormManager: () => ({
       initialize: vi.fn().mockResolvedValue(undefined),
       form: { data: () => ({ name: 'TEST' }) },
-      state: { isProcessing: false },
+      state,
       strategy: ref({ display: { showFormCleanings: false, showFontLink: false }, admin: {} }),
       structure: ref(null),
       pendingSubmission: { enabled: ref(false) },
@@ -109,6 +111,34 @@ describe('respondent PDF download', () => {
     expect(wrapper.emitted('submitted')).toBeUndefined()
     expect(wrapper.findAll('button').some(button => button.text() === 'Download PDF')).toBe(false)
     wrapper.unmount()
+  })
+
+  it.each(['unmount', 'restart'])('ignores a late success after %s', async (action) => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const wrapper = await mountForm()
+    await wrapper.get('[data-test="submit"]').trigger('click')
+    if (action === 'unmount') wrapper.unmount()
+    else state.sessionId++
+    request.resolve({ submission_id: 'previous', pdf_download_url: 'https://example.test/previous' })
+    await flushPromises()
+    // Nuxt's router also scrolls on mount, independently of form submission.
+    expect(window.scrollTo).not.toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(wrapper.emitted('submitted')).toBeUndefined()
+    if (action !== 'unmount') wrapper.unmount()
+  })
+
+  it.each(['unmount', 'restart'])('ignores a late error after %s', async (action) => {
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const wrapper = await mountForm()
+    await wrapper.get('[data-test="submit"]').trigger('click')
+    if (action === 'unmount') wrapper.unmount()
+    else state.sessionId++
+    request.reject(new Error('previous submission'))
+    await flushPromises()
+    expect(alertError).not.toHaveBeenCalled()
+    if (action !== 'unmount') wrapper.unmount()
   })
 
   it('drops the previous download and submission ID on a form switch', async () => {
