@@ -272,6 +272,9 @@ class StoreFormSubmissionJob implements ShouldQueue
                 foreach ($this->form->properties as $field) {
                     $id = $field['id'] ?? null;
                     $type = $field['type'] ?? null;
+                    if ($type === 'url' && !empty($field['file_upload'])) {
+                        $type = 'files';
+                    }
                     if ($id === null || !isset($previous[$id]) || !in_array($type, ['files', 'signature'], true)) {
                         continue;
                     }

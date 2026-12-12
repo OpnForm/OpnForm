@@ -337,3 +337,30 @@ it('does not present earlier choices as signature files', function (string $key,
         ->and($values['signed'][0]['file_name'])->toBe($file)
         ->and($values['signed'][0]['file_url'])->toContain('signature=');
 })->with(['0', 'previous'])->with([false, true]);
+
+it('round trips a scalar upload from a URL field through public editing', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = $this->actingAsBusinessUser();
+    $id = '550e8400-e29b-41d4-a716-446655440002';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [
+            ['id' => $id, 'name' => 'Upload', 'type' => 'url', 'file_upload' => true],
+            ['id' => 'note', 'name' => 'Note', 'type' => 'text'],
+        ],
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $this->actingAsGuest();
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    $file = 'document_' . $uuid . '.pdf';
+    \Illuminate\Support\Facades\Storage::put(\App\Service\Storage\FileUploadPathService::getTmpFileUploadPath($uuid), 'test');
+    $url = route('forms.answer', $form->slug);
+    $hash = $this->postJson($url, [$id => $file, 'is_partial' => true])->assertSuccessful()->json('submission_hash');
+    expect($form->submissions()->sole()->data[$id])->toBe($file);
+    $response = $this->getJson(route('forms.fetchSubmission', ['form' => $form->slug, 'submission_id' => $hash]))
+        ->assertOk()->assertJsonPath("data.$id.0.file_name", $file);
+    $this->postJson($url, [
+        'submission_id' => $hash, 'note' => 'Updated', $id => [$response->json("data.$id.0.file_url")],
+    ])->assertSuccessful();
+    expect($form->submissions()->sole()->data)->toMatchArray([$id => [$file], 'note' => 'Updated']);
+});

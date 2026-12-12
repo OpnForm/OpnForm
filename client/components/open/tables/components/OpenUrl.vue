@@ -1,6 +1,11 @@
 <template>
+  <OpenFile
+    v-if="Array.isArray(value)"
+    :value="value"
+    :property="property"
+  />
   <a
-    v-if="value"
+    v-else-if="value"
     class="text-sm text-neutral-900 underline decoration-neutral-300"
     :href="value"
     target="_blank"
@@ -9,9 +14,12 @@
 </template>
 
 <script setup>
+import OpenFile from './OpenFile.vue'
+
 defineProps({
+  property: { type: Object, default: null },
   value: {
-    type: String,
+    type: [String, Array],
     required: false,
     default: null,
   },

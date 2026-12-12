@@ -138,10 +138,11 @@ class FormSubmissionResource extends JsonResource
             }
 
             // Partial submissions can store a single file as a scalar, just like a signature.
-            $acceptsFileList = $type === 'files' || ($type === 'url' && !empty($field['file_upload']));
-            if (is_array($value)
-                ? ($acceptsFileList || $removedFileLists->has($fieldId)) && $this->canBeUploadList($field, $value)
-                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($field, $value)) {
+            $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
+            $historicalUpload = is_array($value)
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($field, $value)
+                : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($field, $value);
+            if ($isUrlUpload || $historicalUpload) {
                 $type = 'files';
             }
 
