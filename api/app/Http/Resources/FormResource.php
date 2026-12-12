@@ -165,7 +165,7 @@ class FormResource extends JsonResource
             ->exists();
     }
 
-    private function getCleanigns()
+    private function getCleanigns(): array
     {
         return $this->cleanings;
     }
