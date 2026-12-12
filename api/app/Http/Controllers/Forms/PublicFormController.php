@@ -165,8 +165,8 @@ class PublicFormController extends Controller
             : $request->validated();
 
         // Process submission hash and ID
-        $completingDraft = false;
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $completingDraft);
+        $draftId = null;
+        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $draftId);
         if ($submissionData instanceof JsonResponse) {
             return $submissionData;
         }
@@ -184,8 +184,8 @@ class PublicFormController extends Controller
 
         // Create the job with all data (including metadata)
         $job = new StoreFormSubmissionJob($form, $submissionData);
-        if ($completingDraft) {
-            $job->markDraftCompletion();
+        if ($draftId) {
+            $job->markDraftCompletion($draftId);
         }
 
         // Process the submission
@@ -229,7 +229,7 @@ class PublicFormController extends Controller
         array $submissionData,
         Form $form,
         bool $isPartialSubmission,
-        bool &$completingDraft
+        ?int &$draftId
     ): array|JsonResponse {
         // Explicit edits take precedence over a background draft on final submit.
         $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
@@ -276,9 +276,9 @@ class PublicFormController extends Controller
         if (!$canPartialSubmit && !$explicitEdit) {
             return $submissionData;
         }
-        $completingDraft = !$isPartialSubmission && !$explicitEdit;
+        $draftId = !$isPartialSubmission && !$explicitEdit ? $submission->id : null;
         // An already completed draft must not be a dependency of a queued answer.
-        if (!$completingDraft || $submission->status !== FormSubmission::STATUS_COMPLETED) {
+        if (!$draftId || $submission->status !== FormSubmission::STATUS_COMPLETED) {
             $submissionData['submission_id'] = $submission->id;
         }
 

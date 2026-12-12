@@ -59,6 +59,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
     private ?string $draftCompletionId = null;
+    private ?int $originalDraftId = null;
 
     private ?float $submittedAt = null;
     private ?array $formData = null;
@@ -84,17 +85,25 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->submittedAt = (float) now()->format('U.u');
     }
 
-    public function markDraftCompletion(): void
+    public function markDraftCompletion(?int $draftId = null): void
     {
         // Created once before dispatch so queue retries carry the same identifier.
         $this->draftCompletionId = (string) Str::uuid();
+        $this->originalDraftId = $draftId ?? $this->submissionData['submission_id'] ?? null;
     }
 
     private function prepareAndStore(): void
     {
-        $this->formData = $this->getFormData();
-        $this->addHiddenPrefills($this->formData);
+        // Partial saves must check the locked row before moving or copying files.
+        $this->formData = $this->isPartial ? [] : $this->prepareData();
         $this->storeSubmission($this->formData);
+    }
+
+    private function prepareData(): array
+    {
+        $data = $this->getFormData();
+        $this->addHiddenPrefills($data);
+        return $data;
     }
 
     private function completeDraft(): void
@@ -196,7 +205,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function resolveRecordToUpdate(array $submissionData)
     {
-        if ($this->draftCompletionId !== null || !$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
+        if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
             return null;
         }
 
@@ -212,6 +221,11 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $query = $this->form->submissions();
+        if ($this->originalDraftId !== null) {
+            // Keep field matching available for other records, never for the
+            // completed draft that another tab just retired.
+            $query->whereKeyNot($this->originalDraftId);
+        }
         foreach ($properties as $property) {
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
@@ -270,6 +284,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
+                $formData = $this->prepareData();
                 foreach ($formData as $fieldId => $value) {
                     if ($value === self::AUTO_INCREMENT_ID_PLACEHOLDER) {
                         unset($formData[$fieldId]);
@@ -312,7 +327,7 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
-            if ($this->draftCompletionId !== null && !$isNewSubmission) {
+            if ($this->draftCompletionId !== null && $this->originalDraftId === $submission->id) {
                 $existingMeta['draft_completion_id'] = $this->draftCompletionId;
                 $metaChanged = true;
             }

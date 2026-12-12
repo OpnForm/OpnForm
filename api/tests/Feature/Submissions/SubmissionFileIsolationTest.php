@@ -295,3 +295,24 @@ it('separates the edited answer from the background draft file', function () {
     );
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $edited->data[$id][0])))->toBe('upload');
 });
+
+it('does not copy files before declining an autosave matched to a completed submission', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'database_fields_update' => ['email'],
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => 'email', 'name' => 'Email', 'type' => 'email'],
+            ['id' => 'attachment', 'name' => 'Attachment', 'type' => 'files'],
+        ],
+    ]);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'upload');
+    $file = ['attachment' => ['receipt_' . $uuid . '.pdf']];
+    (new StoreFormSubmissionJob($form, $file + ['email' => 'first@example.test']))->handle();
+    $target = ['email' => 'second@example.test'];
+    (new StoreFormSubmissionJob($form, $target))->handle();
+    (new StoreFormSubmissionJob($form, $target + $file + ['is_partial' => true]))->handle();
+    expect(Storage::allFiles(FileUploadPathService::getFileUploadPath($form->id)))->toHaveCount(1);
+    expect($form->submissions()->count())->toBe(2);
+});

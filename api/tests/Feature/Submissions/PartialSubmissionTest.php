@@ -620,3 +620,28 @@ it('can store a queued answer after the already completed draft is deleted', fun
     unserialize($job)->handle();
     expect($form->submissions()->sole()->public_id)->not->toBe($first->public_id);
 });
+
+it('matches a different configured record without overwriting the completed draft', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => false,
+    ]);
+    $fields = collect($form->properties);
+    $name = $fields->firstWhere('name', 'Name')['id'];
+    $email = $fields->firstWhere('type', 'email')['id'];
+    $form->update(['database_fields_update' => [$email]]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form, [$name => 'First', $email => 'first@example.com']);
+    $this->postJson($url, $payload)->assertSuccessful();
+    $first = $form->submissions()->sole();
+    $payload[$email] = 'second@example.com';
+    $this->postJson($url, $payload)->assertSuccessful();
+    $second = $form->submissions()->whereKeyNot($first->id)->sole();
+    $payload[$name] = 'Changed';
+    $this->postJson($url, $payload + ['submission_hash' => $first->public_id])->assertSuccessful();
+    expect($form->submissions()->count())->toBe(2)
+        ->and($first->refresh()->data[$name])->toBe('First')
+        ->and($second->refresh()->data[$name])->toBe('Changed');
+});
