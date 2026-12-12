@@ -217,7 +217,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   // A detached request may settle after the manager switched to another URL.
-  const retireCompletedDraft = (draft, hash) => {
+  const retireCompletedDraft = (draft, hash, { keepAnswers = false } = {}) => {
     if (!draft || !hash || import.meta.server) return
     const { key } = draft
     const storage = storageSnapshot(key)
@@ -225,9 +225,16 @@ export function usePendingSubmission(formConfig, formDataRef) {
       // A sibling tab may already have removed the same hash. In that case
       // the empty slot is available for this tab's next edit.
       if (storage.value !== null) {
-        if (JSON.parse(storage.value)?.submission_hash !== hash) return
+        const answers = JSON.parse(storage.value)
+        if (answers?.submission_hash !== hash) return
         // Another tab may have edited the same restored draft in the meantime.
         if (!ownsDraft(key, storage.value, draft)) return
+        if (keepAnswers) {
+          delete answers.submission_hash
+          storage.value = Object.keys(answers).length ? JSON.stringify(answers) : null
+          draft.value = storage.value
+          return
+        }
       }
       if (JSON.parse(draft.value)?.submission_hash === hash) {
         if (sessionDraft === draft) cancelSave()

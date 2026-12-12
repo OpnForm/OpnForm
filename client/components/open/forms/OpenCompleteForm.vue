@@ -28,6 +28,22 @@
           {{ t('publicSite.publicUnexpectedError', 'Something went wrong. Please try again.') }}
         </UButton>
       </div>
+      <div v-else-if="formRoot && formManager.state.paymentRecovery" key="payment-recovery" class="space-y-4 p-6 text-center">
+        <Loader v-if="formManager.state.paymentRecovery === 'waiting'" class="mx-auto size-6" />
+        <template v-else>
+          <p role="status">
+            {{ t('forms.payment.interrupted', 'Your payment was processed, but we could not confirm that your response was saved. Check before resubmitting to avoid a duplicate.') }}
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <UButton data-test="resume-payment" @click="formManager.resumePayment()">
+              {{ t('forms.payment.resume', 'Continue without paying again') }}
+            </UButton>
+            <UButton variant="outline" data-test="new-response" @click="restart">
+              {{ t('forms.payment.start_new', 'Start a new response with a new payment') }}
+            </UButton>
+          </div>
+        </template>
+      </div>
       <div v-else-if="isAutoSubmit" key="auto-submit" class="text-center p-6">
         <Loader class="h-6 w-6 text-blue-500 mx-auto" />
       </div>
@@ -348,6 +364,7 @@ watch(() => formManager?.state.sessionId, () => {
 
 // If auto_submit is true, trigger submit after component is mounted
 onMounted(() => {
+  if (formManager?.state.paymentRecovery) isAutoSubmit.value = false
   if (isAutoSubmit.value && formManager && !formManager.state.editLoadFailed) {
     const isActive = currentSession()
     // Using nextTick to ensure form is fully rendered and initialized
@@ -491,7 +508,7 @@ const focusValidationError = (isActive = currentSession()) => {
 }
 
 const triggerSubmit = () => {
-  if (!activeForm || !formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
+  if (!activeForm || !formManager || formManager.state.paymentRecovery || isProcessing.value || formManager.hasPendingFileUploads?.value) return
 
   const isActive = currentSession()
   if (restoreDraftAfterHydration) {

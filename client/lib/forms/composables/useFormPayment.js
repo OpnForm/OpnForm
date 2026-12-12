@@ -376,6 +376,9 @@ export function useFormPayment(formConfig, form) {
   // Expose the main payment processing function
   return {
     processPayment,
+    resetPayment: () => {
+      if (stripeElements.value?.state.intentId) stripeElements.value.resetStripeState()
+    },
     getPaymentData,
     createPaymentIntent: _createPaymentIntent,
     confirmStripePayment

@@ -15,10 +15,13 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   let syncTimeout = null
   let dataWatcher = null
   let inFlight = null
-  let session = { hash: null, syncedAnswers: null, completedAnswers: null }
+  let session = { hash: null, syncedAnswers: null, completedAnswers: null, matchedAnswers: null }
   let disposed = false
 
   const hasCompletedAnswers = () => !!session.completedAnswers && isEqual(formDataRef.value, session.completedAnswers)
+  // A match on a single value can prevent a partial write without saving the other fields.
+  const skipPartialSave = () => hasCompletedAnswers() ||
+    (!!session.matchedAnswers && isEqual(formDataRef.value, session.matchedAnswers))
   const getSubmissionHash = () => session.hash || pendingSubmissionService.getSubmissionHash({ ownedOnly: true })
 
   const setSubmissionHash = (hash) => {
@@ -63,7 +66,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     if (!config?.enable_partial_submissions || !data || !Object.keys(data).length) return null
 
     // Blur, unload and queued saves must not recreate a completed answer.
-    if (hasCompletedAnswers()) return null
+    if (skipPartialSave()) return null
 
     const tracking = toValue(attribution)
     return {
@@ -82,7 +85,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       submission_hash: hash,
     }, { timeout: 10000 }).then(response => {
       if (response.already_completed && hash) {
-        pendingSubmissionService.retireCompletedDraft(draft, hash)
+        pendingSubmissionService.retireCompletedDraft(draft, hash, { keepAnswers: response.submission_hash !== hash })
       }
       return response
     }).catch(error => {
@@ -104,13 +107,16 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const request = { snapshot: current, hash, session }
     request.promise = promise.then(response => {
       if (response?.already_completed) {
-        // The rejected save may already include edits made in this tab.
-        // Only the last synced or restored values are known to belong to the completed draft.
-        // A hashless match, however, must not trigger another identical save.
-        request.session.completedAnswers = request.hash ? request.session.syncedAnswers : current.answers
+        // Only an echoed hash identifies a completed draft. Even then, edits
+        // made since the last sync may not have been saved.
+        if (request.hash && response.submission_hash === request.hash) {
+          request.session.completedAnswers = request.session.syncedAnswers
+        } else {
+          request.session.matchedAnswers = current.answers
+        }
         if (inFlight === request && (!session.hash || session.hash === request.hash)) {
           session.hash = null
-          if (!hasCompletedAnswers()) {
+          if (!skipPartialSave()) {
             pendingSubmissionService.saveDraft()
             debouncedSync()
           }
@@ -118,6 +124,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       } else if (inFlight === request && response?.submission_hash) {
         session.syncedAnswers = current.answers
         session.completedAnswers = null
+        session.matchedAnswers = null
         setSubmissionHash(response.submission_hash)
       }
       return response
@@ -152,7 +159,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     }
 
     if (newSession || !session.syncedAnswers) {
-      session = { hash: null, syncedAnswers: cloneDeep(formDataRef.value), completedAnswers: null }
+      session = { hash: null, syncedAnswers: cloneDeep(formDataRef.value), completedAnswers: null, matchedAnswers: null }
     }
     // Without restored answers a stored hash is only a hint. Recheck it on
     // use until this tab has synced, since another tab may finish first.
@@ -199,7 +206,8 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
     const pending = inFlight
     const hash = options.skipFinalSync ? null : getSubmissionHash()
     const stoppedSession = session
-    const latest = !options.skipFinalSync && (pending || hash || session.completedAnswers) ? snapshot() : null
+    const previousMatch = session.completedAnswers || session.matchedAnswers
+    const latest = !options.skipFinalSync && (pending || hash || previousMatch) ? snapshot() : null
 
     // Invalidate before any continuation runs, even if a new watcher starts
     // immediately. The submitter can still await the hash without persisting it.
@@ -240,7 +248,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
       if (session !== stoppedSession && latest.draft?.key === pendingSubmissionService.formPendingSubmissionKey.value) return
       return pendingSubmissionService.saveDetachedDraft(latest, answers, send)
     }
-    if (!hash && (stoppedSession.completedAnswers || (pending && answers))) return saveFreshDraft(flush)
+    if (!hash && (previousMatch || (pending && answers))) return saveFreshDraft(flush)
     if (!hash || isEqual(latest.answers, stoppedSession.syncedAnswers)) return flush()
     return flush().then(response => {
       if (response?.already_completed) return saveFreshDraft(() => save(latest, null))

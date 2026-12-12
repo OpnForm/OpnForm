@@ -280,12 +280,13 @@
 
         return new Promise((resolve, reject) => {
           this._pendingRequests[requestId] = { resolve, reject }
+          // Submit may first wait up to 10 seconds for an in-flight partial save.
           setTimeout(() => {
             if (this._pendingRequests[requestId]) {
               delete this._pendingRequests[requestId]
               reject(new Error('Command timeout'))
             }
-          }, 5000)
+          }, command === 'submit' ? 30000 : 5000)
           this.iframe.contentWindow.postMessage(message, this._targetOrigin)
         })
       })

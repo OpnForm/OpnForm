@@ -87,6 +87,9 @@
             "defaultColor": "Default color"
         },
         "payment": {
+            "interrupted": "Your payment was processed, but we could not confirm that your response was saved. Check before resubmitting to avoid a duplicate.",
+            "resume": "Continue without paying again",
+            "start_new": "Start a new response with a new payment",
             "amount_to_pay": "Amount to pay",
             "success": "Payment successful",
             "name_on_card": "Name on card",

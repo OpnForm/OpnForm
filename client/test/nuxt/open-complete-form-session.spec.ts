@@ -34,11 +34,12 @@ const renderer = {
     <slot name="after-submit" />
   </div>`,
 }
-const mountForm = (style = 'classic', route = '/__form_session') => mountSuspended(OpenCompleteForm, {
+const mountForm = (style = 'classic', route = '/__form_session', options = {}) => mountSuspended(OpenCompleteForm, {
   route,
   props: { form: {
     id: 8, slug: 'session', properties: [], language: 'en', form_pending_submission_key: 'session',
     presentation_style: style, editable_submissions: true, editable_submissions_button_text: 'Edit', pdf_download_enabled: true,
+    ...options,
   } },
   global: { stubs: {
     OpenForm: renderer, OpenFormFocused: renderer, UAlert: true,
@@ -50,6 +51,8 @@ const mountForm = (style = 'classic', route = '/__form_session') => mountSuspend
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
+  vi.clearAllMocks()
 })
 
 describe('respondent form sessions', () => {
@@ -74,6 +77,31 @@ describe('respondent form sessions', () => {
     await flushPromises()
     expect(get).toHaveBeenLastCalledWith('session', 'previous')
     expect(wrapper.getComponent(renderer).props('formManager').form.text).toBe('original')
+  })
+
+  it.each(['resume-payment', 'new-response'])('requires a choice after a paid POST is interrupted (%s)', async action => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const options = { auto_save: true, properties: [{ type: 'payment', id: 'charge', required: true }] }
+    const original = await mountForm('classic', '/__form_session', options)
+    const manager = original.getComponent(renderer).props('formManager')
+    manager.form.update({ charge: 'pi_test', stripe_payment_intent_id: 'pi_test', payment_status: 'processing' })
+    vi.mocked(apiService.mutate).mockRejectedValueOnce(new Error('interrupted'))
+    await expect(manager.submit()).rejects.toThrow('interrupted')
+    original.unmount()
+
+    const reloaded = await mountForm('classic', '/__form_session', options)
+    await flushPromises()
+    expect(reloaded.find('[data-test="submit"]').exists()).toBe(false)
+    await reloaded.get(`[data-test="${action}"]`).trigger('click')
+    await flushPromises()
+    const current = reloaded.getComponent(renderer).props('formManager')
+    if (action === 'resume-payment') {
+      expect(current.form.charge).toBe('pi_test')
+    } else {
+      expect(current.form.charge).toBeFalsy()
+      expect(sessionStorage.length).toBe(0)
+    }
+    expect(apiService.mutate).toHaveBeenCalledOnce()
   })
 
   it('discards the previous editable ID and download on direct SDK reset', async () => {

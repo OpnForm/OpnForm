@@ -48,6 +48,7 @@ describe('form submission lifecycle', () => {
     vi.resetAllMocks()
     vi.useRealTimers()
     localStorage.clear()
+    sessionStorage.clear()
   })
 
   it('can cancel the editor before the formula preview has a form', () => {
@@ -304,6 +305,8 @@ describe('form submission lifecycle', () => {
     manager.form.text = 'done'
     window.dispatchEvent(new Event('beforeunload'))
     const finished = manager.submit()
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(submit).not.toHaveBeenCalled()
     request.resolve({ submission_hash: 'in-flight' })
     await expect(finished).resolves.toEqual(success)
     expect(submit).toHaveBeenCalledExactlyOnceWith('/forms/first/answer', expect.objectContaining({
@@ -503,9 +506,9 @@ describe('form submission lifecycle', () => {
     await nextTick()
   }
 
-  async function preparePayment() {
+  async function preparePayment(options = {}) {
     const block = { id: 'payment', type: 'payment', provider: 'stripe', required: true }
-    createManager({ ...config(), properties: [
+    createManager({ ...config(), ...options, properties: [
       block, { id: 'break', type: 'nf-page-break' }, { id: 'email', type: 'email' },
     ] })
     await manager.initialize()
@@ -518,6 +521,119 @@ describe('form submission lifecycle', () => {
     createIntent.mockResolvedValue({ type: 'success', intent: { secret: 'fake_secret' } })
     return { elements, createIntent, confirmCardPayment }
   }
+
+  it.each([
+    { auto_save: true, enable_partial_submissions: true },
+    { auto_save: true, enable_partial_submissions: false },
+    { auto_save: false, enable_partial_submissions: true },
+  ])('recovers a confirmed Stripe payment after losing the final response ($auto_save, $enable_partial_submissions)', async options => {
+    const { createIntent, confirmCardPayment } = await preparePayment(options)
+    const form = manager.config.value
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    manager.form.email = 'respondent@example.test'
+    if (options.enable_partial_submissions) manager.partialSubmission.setSubmissionHash('retired')
+    const finished = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(submit.mock.calls[0][1].body.payment).toBe('pi_current')
+    expect(manager.pendingSubmission.get()).toEqual({})
+    const record = sessionStorage.getItem(sessionStorage.key(0)!)
+    expect(record).toContain('pi_current')
+    expect(record).not.toContain('fake_secret')
+    expect(record).not.toContain('retired')
+    if (!options.auto_save) expect(record).not.toContain('respondent@example.test')
+    wrapper.unmount()
+    request.reject(new Error('interrupted'))
+    await expect(finished).rejects.toThrow('interrupted')
+
+    createManager(form)
+    await manager.initialize({ skipPendingSubmission: true, deferBackgroundSync: true })
+    manager.restorePendingSubmission()
+    manager.startBackgroundSync()
+    expect(manager.state.paymentRecovery).toBe('available')
+    expect(manager.form.payment).toBeFalsy()
+    await expect(manager.submit()).rejects.toBe('Processing')
+    manager.resumePayment()
+    expect(manager.form.payment).toBe('pi_current')
+    if (options.auto_save) expect(manager.form.email).toBe('respondent@example.test')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+    expect(manager.pendingSubmission.get()).toEqual({})
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body).toMatchObject({ payment: 'pi_current', stripe_payment_intent_id: 'pi_current' })
+    expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    expect(sessionStorage.length).toBe(0)
+    await manager.restart()
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.state.paymentRecovery).toBeNull()
+  })
+
+  it('preserves a newer shared draft while retrying a payment confirmed on an earlier page', async () => {
+    const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'paid@example.test'
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    wrapper.unmount()
+    const other = { email: 'other@example.test', submission_hash: 'other' }
+    localStorage.setItem(key, JSON.stringify(other))
+    createManager(form)
+    await manager.initialize()
+    manager.resumePayment()
+    expect(manager.form.email).toBe('paid@example.test')
+    await manager.submit()
+    expect(submit.mock.calls.at(-1)[1].body).not.toHaveProperty('submission_hash')
+    expect(manager.pendingSubmission.get()).toEqual(other)
+    await expect(manager.submit()).rejects.toThrow('Payment already submitted')
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it('keeps corrections to a paid draft after a definitive 422 and clears the intent on SDK reset', async () => {
+    const { elements } = await preparePayment({ auto_save: true })
+    const error = { response: { status: 422 } }
+    submit.mockRejectedValueOnce(error)
+    await expect(manager.submit()).rejects.toBe(error)
+    manager.form.email = 'fixed@example.test'
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(sessionStorage.length).toBe(0)
+    expect(manager.pendingSubmission.get()).toMatchObject({ payment: 'pi_current', email: 'fixed@example.test' })
+    await resetFromSdk()
+    expect(manager.form.payment).toBeFalsy()
+    expect(elements.state.intentId).toBeNull()
+  })
+
+  it.each(['remount', 'reinitialize'])('does not offer an in-flight payment again when the original POST succeeds after %s', async action => {
+    await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const finished = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    if (action === 'remount') {
+      wrapper.unmount()
+      createManager(form)
+    }
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBe('waiting')
+    manager.resumePayment()
+    expect(manager.form.payment).toBeFalsy()
+    request.resolve(success)
+    await finished
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(manager.state.paymentRecovery).toBeNull()
+    expect(manager.state.isSubmitted).toBe(true)
+    expect(sessionStorage.length).toBe(0)
+    expect(manager.form.payment).toBeFalsy()
+    expect(partial).not.toHaveBeenCalled()
+    expect(submit).toHaveBeenCalledOnce()
+  })
 
   it.each(['nextPage', 'submit'])('stops before confirming Stripe if reset during intent creation on %s', async action => {
     const { createIntent, confirmCardPayment } = await preparePayment()
@@ -956,6 +1072,53 @@ describe('form submission lifecycle', () => {
     window.dispatchEvent(new Event('beforeunload'))
     await vi.advanceTimersByTimeAsync(5000)
     expect(partial.mock.calls.map(([, body]) => body.submission_hash)).toEqual(['closed', null])
+  })
+
+  it('only retires the hash when a value match does not identify the submitted draft', async () => {
+    partial.mockResolvedValueOnce({ already_completed: true, submission_hash: null })
+    createManager({ ...config(), auto_save: true })
+    const answers = { email: 'match@example.test', notes: 'unsaved changes' }
+    await manager.initialize({ defaultData: answers })
+    manager.partialSubmission.setSubmissionHash('original')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(manager.pendingSubmission.get()).toEqual(answers)
+    expect(partial).toHaveBeenCalledOnce()
+    manager.form.notes = 'last edit'
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(partial.mock.calls[1][1]).toMatchObject({ notes: 'last edit', submission_hash: null })
+  })
+
+  it.each(['active', 'detached'])('preserves unsaved fields on a 422 after a hashless value match (%s)', async action => {
+    const saving = Promise.withResolvers()
+    const posting = Promise.withResolvers()
+    partial.mockReturnValueOnce(saving.promise)
+    submit.mockReturnValueOnce(posting.promise)
+    const form = { ...config(), auto_save: true }
+    const answers = { email: 'match@example.test', notes: 'unsaved changes' }
+    createManager(form)
+    await manager.initialize({ defaultData: answers })
+    await vi.advanceTimersByTimeAsync(2000)
+    const finished = manager.submit()
+    saving.resolve({ already_completed: true, submission_hash: null })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(submit.mock.calls[0][1].body).not.toHaveProperty('submission_hash')
+    if (action === 'detached') wrapper.unmount()
+    const error = { response: { status: 422 } }
+    posting.reject(error)
+    await expect(finished).rejects.toBe(error)
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(manager.pendingSubmission.get()).toEqual(answers)
+    if (action === 'detached') {
+      createManager(form)
+      await manager.initialize()
+      expect(manager.form.data()).toEqual(answers)
+    }
+    manager.form.notes = 'corrected'
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(partial.mock.calls[1][1]).toMatchObject({ notes: 'corrected', submission_hash: null })
   })
 
   it('retires a completed restored draft, waits for an edit and never recycles its hash', async () => {
