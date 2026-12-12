@@ -175,7 +175,7 @@ it('keeps an existing URL when enabling file upload on the same field', function
     $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), ['note' => 'Updated'])
         ->assertOk()->assertJsonPath('data.data.doc', $link);
     expect($submission->fresh()->data)->toMatchArray(['doc' => $link, 'note' => 'Updated']);
-})->with(['https://example.com/doc.pdf', 'example.com', 'www.example.org']);
+})->with(['https://example.com/doc.pdf', 'example.com', 'www.example.org', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
 
 it('does not restore historical answers on a public field match', function () {
     $user = $this->actingAsBusinessUser();

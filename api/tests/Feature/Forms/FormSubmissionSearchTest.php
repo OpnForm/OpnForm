@@ -631,3 +631,27 @@ it('keeps an incomplete selection in a draft when a multi-select replaces a URL 
         ->assertOk()->assertJsonPath('data.0.data.reused', ['Version 1.0']);
     expect($draft->storedFiles()->count())->toBe(0);
 });
+
+it('protects another registered owner when deleting an ambiguous encoded answer', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Queue::fake();
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'doc', 'type' => 'text', 'name' => 'Old field']],
+    ]);
+    $old = $form->submissions()->create(['data' => ['doc' => 'c2Nhbi5wZGY']]);
+    $form->update([
+        'removed_properties' => $form->properties,
+        'properties' => [['id' => 'doc', 'type' => 'files', 'name' => 'Document']],
+    ]);
+    $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, 'scan.pdf');
+    \Illuminate\Support\Facades\Storage::put($path, 'original');
+    $owner = $form->submissions()->create(['data' => ['doc' => ['scan.pdf']]]);
+    expect($owner->storedFiles()->sole()->path)->toBe($path);
+    foreach ([$old, $owner] as $answer) {
+        app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $answer->id);
+        $deletion = \App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->sole();
+        (new \App\Jobs\Form\DeletePendingSubmissionFile($deletion->id))->handle();
+        expect(\Illuminate\Support\Facades\Storage::exists($path))->toBe($answer === $old);
+    }
+});

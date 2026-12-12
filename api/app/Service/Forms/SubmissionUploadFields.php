@@ -41,6 +41,10 @@ final class SubmissionUploadFields
             if (!SubmissionFilePathService::validKey($item)) {
                 return false;
             }
+            // A scalar can be a URL from before upload mode, even with a UUID.
+            if ($urlUpload && is_string($value)) {
+                return Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item));
+            }
             $uuid = StorageFileNameParser::parse($item)->uuid;
             // Legacy names can predate both the UUID suffix and the filename
             // sanitizer. Check unusual names against this form's storage.
@@ -48,9 +52,7 @@ final class SubmissionUploadFields
             if ($uuid && $standardName) {
                 continue;
             }
-            // Enabling upload mode keeps old URL answers, including bare domains.
-            // Only a stored file can disambiguate a scalar name without a UUID.
-            $verify = is_numeric($item) || ($urlUpload && is_string($value))
+            $verify = is_numeric($item)
                 || pathinfo($item, PATHINFO_EXTENSION) === ''
                 || !$standardName;
             if ($verify && !Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $item))) {
