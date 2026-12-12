@@ -1043,6 +1043,39 @@ describe('form submission lifecycle', () => {
     expect(sessionStorage.length).toBe(0)
   })
 
+  it('keeps the paid receipt across SDK token rotation while awaiting the first partial hash', async () => {
+    const original = location.href
+    const widget = token => `/forms/first?_sdkParentOrigin=https%3A%2F%2Fshop.example.test&_sdkToken=${token}`
+    try {
+      history.replaceState(history.state, '', widget('first'))
+      const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
+      const form = manager.config.value
+      const request = Promise.withResolvers()
+      partial.mockReturnValueOnce(request.promise)
+      expect(await manager.nextPage()).toBe(true)
+      manager.form.email = 'paid@example.test'
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(partial).toHaveBeenCalledOnce()
+      const finished = manager.submit()
+      wrapper.unmount()
+      history.replaceState(history.state, '', widget('second'))
+      createManager(form)
+      await manager.initialize()
+      request.resolve({ submission_hash: 'detached' })
+      await expect(finished).rejects.toThrow('no longer active')
+      expect(submit).not.toHaveBeenCalled()
+      expect(manager.state.paymentRecovery).toBe('available')
+      manager.resumePayment()
+      expect(manager.form.email).toBe('paid@example.test')
+      await manager.submit()
+      expect(submit.mock.calls[0][1].body.payment).toBe('pi_current')
+      expect(createIntent).toHaveBeenCalledOnce()
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+    } finally {
+      history.replaceState(history.state, '', original)
+    }
+  })
+
   it('does not restore the old payment after an SDK reset during the partial save', async () => {
     const { confirmCardPayment } = await preparePayment()
     const request = Promise.withResolvers()
@@ -1426,6 +1459,26 @@ describe('form submission lifecycle', () => {
   })
 
   const completed = { already_completed: true, submission_hash: 'closed' }
+
+  it.each([false, true])('saves new local edits after another tab completed the draft unless replaced (%s)', async replaced => {
+    const form = { ...config(), auto_save: true, enable_partial_submissions: false }
+    createManager(form)
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    localStorage.setItem(key, JSON.stringify({ text: 'first' }))
+    await manager.initialize()
+    const first = manager
+    const firstWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    await first.submit()
+    firstWrapper.unmount()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(manager.pendingSubmission.get()).toEqual({})
+    if (replaced) localStorage.setItem(key, JSON.stringify({ text: 'newer' }))
+    manager.form.text = 'second'
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(manager.pendingSubmission.get()).toEqual({ text: replaced ? 'newer' : 'second' })
+  })
 
   async function restoreInTwoTabs() {
     const form = { ...config(), auto_save: true }

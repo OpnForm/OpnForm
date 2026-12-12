@@ -393,9 +393,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       completionTime = timer.getCompletionTime()
 
       const canRecover = mode.value === FormMode.LIVE && !submitOptions.submissionId
-      // A previous page may already have charged the card. Without autosave
-      // this is the only copy if the form disappears while the partial save runs.
-      if (canRecover && !formConfig.auto_save && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
+      // A previous page may already have charged the card. Even an autosaved
+      // draft is tied to a widget token that can rotate during this wait.
+      if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id && !partialSubmissionService.hasCompletedAnswers()) {
         finishPayment = recovery.remember(form.data(), payment.receipt)
       }
 

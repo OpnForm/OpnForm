@@ -182,6 +182,12 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
   const autosave = watch(formDataRef, () => {
     cancelSave()
     if (paused || !import.meta.client || !enabled.value) return
+    // Only a new edit can reclaim a local-only draft cleared by another
+    // tab. A delayed flush must still compare against its original snapshot.
+    if (!config.value?.enable_partial_submissions && sessionDraft?.value != null &&
+      sessionDraft.key === formPendingSubmissionKey.value && storageSnapshot(sessionDraft.key).value === null) {
+      sessionDraft.value = null
+    }
     const delay = 1000 - (Date.now() - lastSavedAt)
     if (delay <= 0) {
       saveDraft()
