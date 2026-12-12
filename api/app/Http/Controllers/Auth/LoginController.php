@@ -120,13 +120,13 @@ class LoginController extends Controller
     {
         $this->clearLoginAttempts($request);
 
-        $user = $this->guard()->user();
+        /** @var \Tymon\JWTAuth\JWTGuard $guard */
+        $guard = $this->guard();
 
-        // traitSendLoginResponse() automatically handles 2FA check and blocked user check
-        return $this->traitSendLoginResponse($user, [
+        return $this->traitSendLoginResponse($guard->user(), [
             'method' => 'password',
             'remember' => $request->remember ?? false,
-        ]);
+        ], attemptGuard: $guard);
     }
 
     /**
