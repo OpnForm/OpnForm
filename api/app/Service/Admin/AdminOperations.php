@@ -385,7 +385,7 @@ class AdminOperations
         ]);
     }
 
-    public static function log($message, $data = [])
+    public static function log($message, $data = []): void
     {
         $moderator = request()->user();
 

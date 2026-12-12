@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 class CreateWebhookCallsTable extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::create('webhook_calls', function (Blueprint $table) {
             $table->id();

@@ -604,19 +604,19 @@ describe('PdfContentRenderer scalar values', function () {
             private array $currentColor = [0, 0, 0];
             private string $currentStyle = '';
 
-            public function SetTextColor($r, $g = null, $b = null)
+            public function SetTextColor($r, $g = null, $b = null): void
             {
                 $this->currentColor = [(int) $r, (int) $g, (int) $b];
                 parent::SetTextColor($r, $g, $b);
             }
 
-            public function SetFont($family, $style = '', $size = 0)
+            public function SetFont($family, $style = '', $size = 0): void
             {
                 $this->currentStyle = $style;
                 parent::SetFont($family, $style, $size);
             }
 
-            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = '')
+            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = ''): void
             {
                 $this->cells[] = [
                     'text' => $txt,
@@ -664,7 +664,7 @@ describe('PdfContentRenderer scalar values', function () {
                 return parent::GetStringWidth($s);
             }
 
-            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = '')
+            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = ''): void
             {
                 $this->cells[] = $txt;
 

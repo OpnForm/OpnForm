@@ -51,7 +51,7 @@ class Handler extends ExceptionHandler
         return response()->json(['message' => $exception->getMessage()], 401);
     }
 
-    public function report(Throwable $exception)
+    public function report(Throwable $exception): void
     {
         if ($this->shouldReport($exception)) {
             if (app()->bound('sentry') && $this->sentryShouldReport($exception)) {
