@@ -124,7 +124,7 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
         // Only an echoed hash identifies a completed draft. Even then, edits
         // made since the last sync may not have been saved.
         if (request.hash && response.submission_hash === request.hash) {
-          const preserve = active && hasSyncedPayment() && preparePaymentRecovery?.(formDataRef.value)
+          const preserve = active && hasSyncedPayment() && preparePaymentRecovery?.(formDataRef.value, false, session.syncedAnswers)
           if (preserve) {
             stopSync({ skipFinalSync: true })
             preserve()

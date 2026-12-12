@@ -9,7 +9,7 @@ import { useFormInitialization } from './useFormInitialization'
 import { useFormValidation } from './useFormValidation'
 import { useFormSubmission } from './useFormSubmission'
 import { useFormPayment } from './useFormPayment'
-import { usePaymentRecovery } from './usePaymentRecovery'
+import { usePaymentRecovery, wasPaymentSubmitted } from './usePaymentRecovery'
 import { useFormTimer } from './useFormTimer'
 import { usePendingSubmission } from '~/lib/forms/composables/usePendingSubmission.js'
 import { usePartialSubmission } from '~/composables/forms/usePartialSubmission.js'
@@ -59,6 +59,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   })
   // The SDK can restart without changing the form config or the vForm instance.
   function invalidateSession() {
+    stopWaitingForPayment()
     state.sessionId++
     form.busy = false
   }
@@ -136,11 +137,40 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     } catch { /* no-op */ }
   }
 
-  function preparePaymentRecovery(answers, detached = false) {
+  // A sibling's final POST may resolve after our partial response. Wait
+  // for evidence that it used this payment before releasing the recovery.
+  let closedPayment
+  function stopWaitingForPayment() {
+    if (!closedPayment) return
+    closedPayment.stop()
+    window.removeEventListener('storage', reconcileClosedPayment)
+    closedPayment = null
+  }
+
+  function reconcileClosedPayment() {
+    if (!closedPayment || !paidSubmissionUnresolved || state.isProcessing || state.isSubmitted) return false
+    const { intent, syncedAnswers } = closedPayment
+    if (form.stripe_payment_intent_id !== intent || !wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
+    const block = config.value.properties.find(field => field.type === 'payment')
+    if (!block || !payment.retireIntent(block.id, intent)) return false
+    stopWaitingForPayment()
+    recovery.read() // Drop this tab's consumed receipt.
+    const draft = pendingSubmissionService.currentDraft
+    if (draft) draft.completedAnswers = { ...syncedAnswers, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
+    releaseRecovery()
+    pendingSubmissionService.saveDraft()
+    return true
+  }
+
+  function preparePaymentRecovery(answers, detached = false, syncedAnswers) {
     if (mode.value !== FormMode.LIVE) return
     const preserve = recovery.prepareClosedDraft(answers, payment.receipt, detached)
     if (preserve && !detached) {
       paidSubmissionUnresolved = true
+      stopWaitingForPayment()
+      const stop = watch(formDataRef, reconcileClosedPayment, { deep: true })
+      closedPayment = { intent: payment.receipt.id, syncedAnswers, stop }
+      window.addEventListener('storage', reconcileClosedPayment)
       pendingSubmissionService.pauseAutosave()
     }
     return preserve
@@ -405,7 +435,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
       return Promise.reject('Processing')
     }
-    if ((state.isSubmitted && form.stripe_payment_intent_id) || pendingSubmissionService.reconcileRetiredDraft()) {
+    if ((state.isSubmitted && form.stripe_payment_intent_id) || reconcileClosedPayment() || pendingSubmissionService.reconcileRetiredDraft()) {
       throw new Error('Payment already submitted')
     }
     const formConfig = config.value
@@ -562,6 +592,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
     // Once the request succeeds, notification errors must never resume partial saves.
     if (!isActive()) return submissionResult
+    stopWaitingForPayment()
     paidSubmissionUnresolved = false
     state.isSubmitted = true
     state.isProcessing = false

@@ -1668,7 +1668,7 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
-  it.each(['before', 'after', 'after resave', 'during edit'])('does not recreate an unchanged paid draft on blur (partial resolves %s)', async timing => {
+  it.each(['before', 'after', 'after resave', 'during edit', 'before success', 'storage before success', 'edit before success'])('does not recreate an unchanged paid draft on blur (partial resolves %s)', async timing => {
     await preparePayment({ auto_save: true, enable_partial_submissions: true, editable_submissions: true })
     const form = manager.config.value
     expect(await manager.nextPage()).toBe(true)
@@ -1687,16 +1687,29 @@ describe('form submission lifecycle', () => {
       request.resolve({ submission_hash: 'closed' })
       await pending
     }
-    await payer.submit()
+    const lateSuccess = timing.endsWith('before success')
+    const response = Promise.withResolvers()
+    if (lateSuccess) submit.mockReturnValueOnce(response.promise)
+    const posting = payer.submit()
+    if (lateSuccess) await vi.advanceTimersByTimeAsync(0)
+    else await posting
     if (timing === 'during edit') manager.form.email = 'new@example.test'
     if (timing !== 'before') {
       request.resolve({ already_completed: true, submission_hash: 'closed' })
       await pending
     }
+    if (lateSuccess) {
+      expect(submit).toHaveBeenCalledOnce()
+      if (timing === 'edit before success') manager.form.email = 'new@example.test'
+      await vi.advanceTimersByTimeAsync(3000)
+      response.resolve(success)
+      await posting
+      if (timing !== 'before success') window.dispatchEvent(new Event('storage'))
+    }
     payerWrapper.unmount()
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
     partial.mockClear()
-    if (timing !== 'during edit') {
+    if (!['during edit', 'edit before success'].includes(timing)) {
       expect(localStorage.getItem(key)).toBeNull()
       window.dispatchEvent(new Event('blur'))
       await vi.advanceTimersByTimeAsync(5000)
