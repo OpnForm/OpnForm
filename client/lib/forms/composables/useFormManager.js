@@ -455,6 +455,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         paymentAttempt ??= recovery.remember(answers, payment.receipt, paidSubmissionUnresolved)
         if (answers.stripe_payment_intent_id) paidSubmissionUnresolved = true
         if (paymentAttempt?.ready) {
+          // A remount while queuing for a lock will adopt the receipt alone.
+          // Retire this session's paid draft before it loses ownership.
+          pendingSubmissionService.clear()
           await paymentAttempt.ready
           if (!isActive()) throw new Error('Form is no longer active')
           // The SDK may have edited the answers while another document held the lock.

@@ -572,3 +572,32 @@ test('an embedded correction can outgrow the shared receipt without forking it',
   await first.waitForFunction(() => window.request || !window.manager.state.isProcessing)
   expect(await first.evaluate(() => !!window.request)).toBe(false)
 })
+
+test('SDK reinitialization during lock acquisition retires the original paid draft', async ({ page }) => {
+  const frame = await widget(page, 'first')
+  await frame.evaluate(() => {
+    const { manager } = window
+    const lock = navigator.locks.request.bind(navigator.locks)
+    const gate = Promise.withResolvers<void>()
+    window.release = gate.resolve
+    navigator.locks.request = (...args) => gate.promise.then(() => lock(...args))
+    manager.form.update({ payment: 'pi_gate', stripe_payment_intent_id: 'pi_gate', payment_status: 'succeeded' })
+    manager.payment.setReceipt('pi_gate', { amount: 1000, currency: 'usd' })
+    manager.pendingSubmission.saveDraft()
+  })
+  expect(await frame.evaluate(() => JSON.stringify(localStorage))).toContain('pi_gate')
+  await submit(frame, 'first@example.test')
+  await frame.evaluate(() => window.manager.initialize())
+  expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
+  await frame.evaluate(() => window.release())
+  await frame.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+  expect(await frame.evaluate(() => !!window.request)).toBe(false)
+  await frame.evaluate(() => window.manager.resumePayment())
+  await submit(frame, 'updated@example.test')
+  await expectPost(frame, 'pi_gate', 'updated@example.test')
+  await finish(frame, 'success')
+  await reloadWidget(page, frame)
+  expect(await frame.evaluate(() => window.manager.form.payment)).toBeFalsy()
+  expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+  expect(await frame.evaluate(() => JSON.stringify(localStorage))).not.toContain('pi_gate')
+})
