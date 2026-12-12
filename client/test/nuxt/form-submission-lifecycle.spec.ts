@@ -609,20 +609,116 @@ describe('form submission lifecycle', () => {
     return { ...stripe, form: manager.config.value }
   }
 
-  function refuseDraftWrites(key) {
+  function refuseDraftWrites(key, sessionFull = false) {
     const setItem = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
-      if (this === localStorage && k === key) throw new DOMException('Full', 'QuotaExceededError')
+    return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, value) {
+      if ((this === localStorage && k === key) || (sessionFull && this === sessionStorage)) {
+        throw new DOMException('Full', 'QuotaExceededError')
+      }
       setItem.call(this, k, value)
     })
   }
 
+  it.each(['sibling', 'quota', 'both stores full'])('recovers a failed paid autosave before final submit (%s)', async failure => {
+    const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true }, { amount: 10, currency: 'USD' })
+    const form = manager.config.value
+    const key = manager.pendingSubmission.formPendingSubmissionKey.value
+    manager.form.email = 'payer@example.test'
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('shared')
+    if (failure === 'sibling') {
+      localStorage.setItem(key, JSON.stringify({ email: 'sibling@example.test', submission_hash: 'shared' }))
+    } else {
+      refuseDraftWrites(key, failure === 'both stores full')
+    }
+    const other = localStorage.getItem(key)
+    const intent = 'pi_autosave_' + failure.replaceAll(' ', '_')
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded', amount: 1000, currency: 'usd' } })
+    expect(await manager.nextPage()).toBe(true)
+    expect(JSON.stringify([sessionStorage, history.state])).toContain(intent)
+    await vi.advanceTimersByTimeAsync(1050)
+    manager.form.email = 'corrected@example.test'
+    await vi.advanceTimersByTimeAsync(1050)
+    expect(localStorage.getItem(key)).toBe(other)
+    const backup = JSON.stringify([sessionStorage, history.state])
+    expect(backup).toContain(intent)
+    expect(backup).not.toMatch(/shared|fake_secret/)
+    await reloadPaidForm(form)
+    expect(manager.form.email).toBe('corrected@example.test')
+    expect(manager.payment.receipt).toEqual({ id: intent, amount: 1000, currency: 'usd' })
+    partial.mockClear()
+    window.dispatchEvent(new Event('beforeunload'))
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+    expect(manager.partialSubmission.getSubmissionHash()).toBeNull()
+    await manager.submit()
+    expect(submit.mock.calls.at(-1)[1].body).not.toHaveProperty('submission_hash')
+    expect(localStorage.getItem(key)).toBe(other)
+    expect(JSON.stringify([sessionStorage, history.state])).not.toContain(intent)
+    expect(createIntent).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['submit', 'autosave', 'autosave after 422'])('retires the failed autosave backup on a successful %s', async action => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true })
+    const receipts = () => Object.keys(sessionStorage).filter(key => key.endsWith(':pi_current'))
+    const writes = refuseDraftWrites(manager.pendingSubmission.formPendingSubmissionKey.value)
+    expect(await manager.nextPage()).toBe(true)
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(receipts()).toHaveLength(1)
+    if (action === 'autosave after 422') {
+      submit.mockRejectedValueOnce({ status: 422 })
+      await expect(manager.submit()).rejects.toMatchObject({ status: 422 })
+      expect(receipts()).toHaveLength(1)
+    }
+    writes.mockRestore()
+    manager.form.email = 'latest@example.test'
+    if (action === 'submit') {
+      await manager.submit()
+      expect(submit.mock.calls.at(-1)[1].body).toMatchObject({ email: 'latest@example.test', payment: 'pi_current' })
+    } else {
+      await vi.advanceTimersByTimeAsync(1100)
+      expect(manager.pendingSubmission.get()).toMatchObject({ email: 'latest@example.test', payment: 'pi_current' })
+    }
+    expect(receipts()).toHaveLength(0)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it('keeps an embedded draft private and reuses it across an interrupted submit', async () => {
+    const url = location.href
+    const state = history.state
+    try {
+      history.replaceState(state, '', '/forms/first?_sdkToken=x&_sdkParentOrigin=https%3A%2F%2Fshop.example.test')
+      const { confirmCardPayment } = await preparePayment({ auto_save: true })
+      const form = manager.config.value
+      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: 'pi_embedded_backup', status: 'processing' } })
+      refuseDraftWrites(manager.pendingSubmission.formPendingSubmissionKey.value)
+      expect(await manager.nextPage()).toBe(true)
+      expect(JSON.stringify(sessionStorage)).not.toContain('pi_embedded_backup')
+      expect(JSON.stringify(history.state)).toContain('pi_embedded_backup')
+      manager.form.email = 'posted@example.test'
+      submit.mockRejectedValueOnce(new Error('offline'))
+      await expect(manager.submit()).rejects.toThrow('offline')
+      await reloadPaidForm(form)
+      expect(manager.form.email).toBe('posted@example.test')
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(partial).not.toHaveBeenCalled()
+      await manager.submit()
+      expect(JSON.stringify([sessionStorage, history.state])).not.toContain('pi_embedded_backup')
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+    } finally {
+      history.replaceState(state, '', url)
+    }
+  })
+
   it('keeps the paid answers in memory when the trailing autosave exceeds local storage quota', async () => {
     const { createIntent, confirmCardPayment } = await payPrefilledTotal()
+    const saved = manager.pendingSubmission.get()
+    expect(saved).toMatchObject({ total: 10, payment: 'pi_current' })
     refuseDraftWrites(manager.pendingSubmission.formPendingSubmissionKey.value)
     manager.form.email = 'paid@example.test'
     await manager.initialize()
-    expect(manager.pendingSubmission.get()).toEqual({ total: 10 })
+    expect(manager.pendingSubmission.get()).toEqual(saved)
     expect(manager.form.data()).toMatchObject({ email: 'paid@example.test', payment: 'pi_current', total: 10 })
     expect(await manager.nextPage()).toBe(true)
     await manager.submit()
@@ -680,11 +776,16 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
-  it.each(['initialize', 'updateConfig'])('keeps a confirmed payment before the trailing autosave on %s', async action => {
+  it.each(['initialize', 'updateConfig'])('saves confirmation immediately and keeps trailing edits on %s', async action => {
     const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
-    expect(manager.pendingSubmission.get()).toEqual({ total: 10 })
+    manager.form.email = 'later@example.test'
+    await nextTick()
+    const draft = manager.pendingSubmission.get()
+    expect(draft).toMatchObject({ total: 10, payment: 'pi_current' })
+    expect(draft).not.toHaveProperty('email')
     if (action === 'initialize') await manager.initialize()
     else await manager.updateConfig({ ...form })
+    expect(manager.form.email).toBe('later@example.test')
     expect(manager.form.data()).toMatchObject({ payment: 'pi_current', stripe_payment_intent_id: 'pi_current', total: 10 })
     expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
     expect(await manager.nextPage()).toBe(true)
@@ -1489,6 +1590,38 @@ describe('form submission lifecycle', () => {
       expect(manager.payment.receipt).toBeNull()
     }
     expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each(['shared', 'distinct'])('keeps sibling edits on remount after a paid submit with a %s hash', async scenario => {
+    await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    manager.pendingSubmission.saveDraft()
+    manager.partialSubmission.setSubmissionHash('closed')
+    const payer = manager
+    const payerWrapper = wrapper
+    createManager(form)
+    await manager.initialize()
+    manager.form.email = 'sibling@example.test'
+    manager.pendingSubmission.saveDraft()
+    if (scenario === 'distinct') manager.partialSubmission.setSubmissionHash('other')
+    manager.partialSubmission.stopSync({ skipFinalSync: true })
+    wrapper.unmount()
+    await payer.submit()
+    expect(submit.mock.calls.at(-1)[1].body.submission_hash).toBe('closed')
+    payerWrapper.unmount()
+    partial.mockImplementation((_slug, body) => Promise.resolve(body.submission_hash === 'closed'
+      ? { already_completed: true, submission_hash: 'closed' }
+      : { submission_hash: body.submission_hash || 'fresh' }))
+    createManager(form)
+    await manager.initialize()
+    expect(manager.form.email).toBe('sibling@example.test')
+    expect(manager.form.payment).toBeFalsy()
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(manager.pendingSubmission.get()).toMatchObject({
+      email: 'sibling@example.test', submission_hash: scenario === 'shared' ? 'fresh' : 'other',
+    })
+    expect(partial.mock.calls.at(-1)[1].submission_hash).toBe(scenario === 'shared' ? null : 'other')
   })
 
   it('preserves a newer shared draft while retrying a payment confirmed on an earlier page', async () => {

@@ -34,8 +34,9 @@ function pickPendingSubmissionMetadata(value) {
  * @param {import('vue').Ref<Object>} formConfig - Reactive reference to the form configuration object.
  * @param {import('vue').ComputedRef<Object>} formDataRef - Computed reference to the reactive form data object.
  * @param {Object} [payment] - Holds the confirmed receipt outside the submitted answers.
+ * @param {Function} [backupPayment] - Keep a tab-local fallback when a paid autosave fails.
  */
-export function usePendingSubmission(formConfig, formDataRef, payment) {
+export function usePendingSubmission(formConfig, formDataRef, payment, backupPayment) {
   const config = computed(() => toValue(formConfig)) // Ensure reactivity to config changes
 
   const formPendingSubmissionKey = computed(() => {
@@ -112,6 +113,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     if (!saved) return
     if (sessionDraft) sessionDraft.value = saved.value
     else sessionDraft = saved
+    return true
   }
 
   function withReceipt(answers, receipt) {
@@ -133,6 +135,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     if (metadataOnly && (draft.value !== null || storageSnapshot(key).value !== null)) return
     const saved = metadataOnly ? { key, value: null } : writeDraft(key, answers, draft)
     if (!saved) return
+    if (!metadataOnly) draft.discardBackup?.(answers)
     // A submit awaiting its first hash still needs to clear this exact snapshot
     // before dispatch, including any edits autosaved while it was waiting.
     if (!metadataOnly && sessionDraft === draft) sessionDraft = saved
@@ -194,14 +197,22 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
     cancelSave()
     if (paused || !enabled.value) return
     lastSavedAt = Date.now()
-    saveData(snapshotDraft(mergeStoredMetadata(formDataRef.value)))
+    const answers = formDataRef.value
+    const saved = saveData(snapshotDraft(mergeStoredMetadata(answers)))
+    if (!payment?.receipt || !sessionDraft) return
+    if (saved) {
+      sessionDraft.discardBackup?.(answers)
+      delete sessionDraft.discardBackup
+    } else {
+      sessionDraft.discardBackup = backupPayment?.(answers, payment.receipt)
+    }
   }
   const flushAutosave = () => {
     if (saveTimeout) saveDraft()
   }
   onScopeDispose(flushAutosave)
 
-  const autosave = watch(formDataRef, () => {
+  const autosave = watch(formDataRef, (answers, previous) => {
     cancelSave()
     if (paused || !import.meta.client || !enabled.value) return
     // Only a new edit can reclaim an empty slot. Drafts that have already
@@ -215,7 +226,10 @@ export function usePendingSubmission(formConfig, formDataRef, payment) {
       }
     }
     const delay = 1000 - (Date.now() - lastSavedAt)
-    if (delay <= 0) {
+    // A reload can follow confirmation before the trailing timer fires.
+    const confirmed = payment?.receipt && payment.receipt.id === answers.stripe_payment_intent_id &&
+      payment.receipt.id !== previous?.stripe_payment_intent_id
+    if (delay <= 0 || confirmed) {
       saveDraft()
     } else {
       saveTimeout = setTimeout(saveDraft, delay)

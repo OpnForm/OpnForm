@@ -91,7 +91,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     computed(() => computedVariables.values.value)
   )
 
-  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment)
+  const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment, (answers, receipt) => {
+    if (mode.value === FormMode.LIVE) return recovery.backupDraft(answers, receipt)
+  })
   
   // Instantiate partial submission service (handles server auto-sync)
   const partialSubmissionService = usePartialSubmission(
@@ -526,6 +528,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // An iframe can be replaced during the request. Keep the receipt
       // scoped to this tab instead of restoring it under the old token.
       if (status === 422 && !paymentAttempt?.embedded && !paymentAttempt?.closedDraft) rejectedAnswers = eventSubmissionData
+      if (paymentAttempt && rejectedAnswers) paymentAttempt.rejected = true
       if (!isActive()) throw error
 
       if (rejectedAnswers || !paidSubmissionUnresolved) {
@@ -552,7 +555,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      paymentAttempt?.finish(saved, !!rejectedAnswers, submissionResult)
+      paymentAttempt?.finish(saved, submissionResult, submissionHash)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.
