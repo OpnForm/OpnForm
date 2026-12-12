@@ -193,10 +193,6 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     // Update the config reference
     config.value = newConfig
     
-    // Reset form state
-    state.isSubmitted = false
-    state.currentPage = 0
-    
     // Reinitialize with new config
     return initialize(options)
   }
@@ -208,7 +204,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const initialize = async (options = {}) => {
     const formConfig = config.value
     if (!formConfig || scope?.active === false) return
-    if (state.isSubmitted && form.stripe_payment_intent_id) {
+    // A resumed intent also lives in the form's reset data. Only a current
+    // recovery record can restore it after another frame may have submitted.
+    if ((state.isSubmitted || paidSubmissionUnresolved) && form.stripe_payment_intent_id) {
       payment.resetPayment()
       form.resetAndFill({})
     }

@@ -601,3 +601,29 @@ test('SDK reinitialization during lock acquisition retires the original paid dra
   expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
   expect(await frame.evaluate(() => JSON.stringify(localStorage))).not.toContain('pi_gate')
 })
+
+for (const reset of ['initialize', 'updateConfig']) {
+  test(`SDK ${reset} drops a resumed payment consumed by a sibling`, async ({ page }) => {
+    const { first, second } = await startPayment(page)
+    await finish(first, '422')
+    await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await first.evaluate(() => window.manager.initialize())
+    for (const frame of [first, second]) {
+      await frame.evaluate(() => window.manager.resumePayment())
+      expect(await frame.evaluate(() => window.manager.form.payment)).toBe('pi_test')
+    }
+    await submit(second, 'corrected@example.test')
+    await expectPost(second, 'pi_test', 'corrected@example.test')
+    await finish(second, 'success')
+    for (const frame of [first, second]) {
+      await frame.evaluate(reset => {
+        const { manager } = window
+        return reset === 'initialize' ? manager.initialize() : manager.updateConfig({ ...manager.config.value })
+      }, reset)
+      expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+      expect(await frame.evaluate(() => window.manager.form.stripe_payment_intent_id)).toBeFalsy()
+      expect(await frame.evaluate(() => window.manager.form.payment)).toBeFalsy()
+      expect(await frame.evaluate(() => window.manager.payment.receipt)).toBeFalsy()
+    }
+  })
+}
