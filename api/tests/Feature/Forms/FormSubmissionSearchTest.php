@@ -689,18 +689,36 @@ it('preserves nullable matrix rows after an upload field is replaced', function 
     expect($submission->storedFiles()->count())->toBe(0);
 })->with(['Year', '1'])->with([true, false]);
 
-it('reads and removes historical uploads even when a replacement matrix lacks an axis', function (array $axes) {
+it('reads and removes historical uploads independently of live matrix rules', function (array $matrix) {
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
-        'properties' => [['id' => 'reused', 'type' => 'matrix', 'name' => 'New'] + $axes],
+        'properties' => [
+            ['id' => 'reused', 'type' => 'matrix', 'name' => 'New'] + $matrix,
+            ['id' => 'date', 'type' => 'date', 'name' => 'Date'],
+        ],
         'removed_properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Old']],
     ]);
-    $submission = $form->submissions()->create(['data' => ['reused' => ['document.pdf']]]);
+    $submission = $form->submissions()->create(['data' => [
+        'reused' => ['document.pdf'], 'date' => ['2025-01-01', '2025-01-03'],
+    ]]);
     $this->getJson(route('open.forms.submissions.index', ['form' => $form]))
         ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', 'document.pdf');
     $submission->storedFiles()->delete();
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $submission->id);
     $path = \App\Service\Storage\FileUploadPathService::getFileUploadPath($form->id, 'document.pdf');
     expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBeTrue();
-})->with([[['rows' => ['0']]], [['columns' => ['Yes']]], [['rows' => ['0'], 'columns' => null]]]);
+})->with([
+    [['rows' => ['0']]],
+    [['columns' => ['Yes']]],
+    [['rows' => ['0'], 'columns' => null]],
+    [[
+        'rows' => ['0'], 'columns' => ['Yes', 'No'],
+        'logic' => [
+            'actions' => ['require-answer'],
+            'conditions' => ['value' => [
+                'property_meta' => ['id' => 'date', 'type' => 'date'], 'operator' => 'past_week', 'value' => '{}',
+            ]],
+        ],
+    ]],
+]);

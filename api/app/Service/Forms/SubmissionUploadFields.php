@@ -105,7 +105,7 @@ final class SubmissionUploadFields
             // Partial submissions can store a single file as a scalar, just like a signature.
             $isUrlUpload = $type === 'url' && !empty($field['file_upload']);
             $historicalUpload = is_array($value)
-                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value, $data, $partial)
+                ? $removedFileLists->has($fieldId) && $this->canBeUploadList($form, $field, $value, $partial)
                 : ($removedSignatures->has($fieldId) || $removedFileLists->has($fieldId)) && $this->canBeHistoricalUpload($form, $field, $value);
             if ($isUrlUpload || $historicalUpload) {
                 $type = 'files';
@@ -135,7 +135,7 @@ final class SubmissionUploadFields
             && (bool) array_diff($values, array_column($options, 'name'));
     }
 
-    private function canBeUploadList(Form $form, array $field, array $value, array $data, bool $partial): bool
+    private function canBeUploadList(Form $form, array $field, array $value, bool $partial): bool
     {
         // A named matrix row identifies a structured answer even when its cell is null.
         if (array_filter(array_keys($value), 'is_string')) {
@@ -162,8 +162,10 @@ final class SubmissionUploadFields
                 || (bool) array_diff(array_keys($value), $field['rows'])
                 || validator(['answer' => $value], ['answer' => [new \App\Rules\MatrixValidationRule(
                     $field,
-                    !$partial && FormLogicPropertyResolver::isRequired($field, $data, $form)
-                        && !FormLogicPropertyResolver::isHidden($field, $data, $form)
+                    // A historical answer cannot be classified using today's
+                    // date or current form logic. Only unconditional rows are mandatory.
+                    !$partial && !empty($field['required']) && empty($field['hidden'])
+                        && !array_intersect(['make-it-optional', 'hide-block'], (array) ($field['logic']['actions'] ?? []))
                 )]])->fails(),
             // Both file inputs and URL inputs in upload mode store file names.
             default => true,
