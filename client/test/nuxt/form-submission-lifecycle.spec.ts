@@ -1668,31 +1668,42 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
-  it.each([true, false])('does not recreate an unchanged paid draft on blur (resaved %s)', async resaved => {
+  it.each(['before', 'after', 'after resave', 'during edit'])('does not recreate an unchanged paid draft on blur (partial resolves %s)', async timing => {
     await preparePayment({ auto_save: true, enable_partial_submissions: true, editable_submissions: true })
     const form = manager.config.value
     expect(await manager.nextPage()).toBe(true)
     manager.form.email = 'original@example.test'
     manager.pendingSubmission.saveDraft()
     manager.partialSubmission.setSubmissionHash('closed')
-    if (resaved) manager.pendingSubmission.saveDraft()
+    if (timing === 'after resave') manager.pendingSubmission.saveDraft()
     const payer = manager
     const payerWrapper = wrapper
     createManager(form)
     await manager.initialize()
-    partial.mockResolvedValueOnce({ submission_hash: 'closed' })
-    await manager.partialSubmission.syncImmediately()
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    const pending = manager.partialSubmission.syncImmediately()
+    if (timing === 'before') {
+      request.resolve({ submission_hash: 'closed' })
+      await pending
+    }
     await payer.submit()
+    if (timing === 'during edit') manager.form.email = 'new@example.test'
+    if (timing !== 'before') {
+      request.resolve({ already_completed: true, submission_hash: 'closed' })
+      await pending
+    }
     payerWrapper.unmount()
     const key = manager.pendingSubmission.formPendingSubmissionKey.value
-    expect(localStorage.getItem(key)).toBeNull()
-
     partial.mockClear()
-    window.dispatchEvent(new Event('blur'))
-    await vi.advanceTimersByTimeAsync(5000)
-    expect(partial).not.toHaveBeenCalled()
-    expect(localStorage.getItem(key)).toBeNull()
-    manager.form.email = 'new@example.test'
+    if (timing !== 'during edit') {
+      expect(localStorage.getItem(key)).toBeNull()
+      window.dispatchEvent(new Event('blur'))
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(partial).not.toHaveBeenCalled()
+      expect(localStorage.getItem(key)).toBeNull()
+      manager.form.email = 'new@example.test'
+    }
     await vi.advanceTimersByTimeAsync(3000)
     expect(partial).toHaveBeenCalledOnce()
     expect(partial.mock.calls[0][1]).toMatchObject({ email: 'new@example.test', submission_hash: null })

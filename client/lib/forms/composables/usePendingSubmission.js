@@ -341,6 +341,9 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
   // A detached request may settle after the manager switched to another URL.
   const retireCompletedDraft = (draft, hash, { keepAnswers = false } = {}) => {
     if (!draft || !hash || import.meta.server) return
+    // A sibling can finish while this save is in flight. Reconcile before
+    // discarding the snapshot that identifies its payment and answers.
+    if (draft === sessionDraft) reconcileRetiredDraft()
     const { key } = draft
     const storage = storageSnapshot(key)
     try {
