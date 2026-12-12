@@ -256,6 +256,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
       .then(submissionData => {
         if (!isActive() || config !== toValue(formConfig)) return false
         if (submissionData.data) {
+          if (config.editable_submissions) pendingSubmission?.bindEditedPayment?.(submissionIdValue, submissionData.data)
           resetAndFill({
             ...submissionData.data, 
             submission_id: submissionIdValue

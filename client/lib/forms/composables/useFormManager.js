@@ -448,6 +448,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (state.editLoadFailed || state.paymentRecovery || state.isProcessing || hasPendingFileUploads.value) {
       return Promise.reject('Processing')
     }
+    const paidEditId = pendingSubmissionService.paidEditId
+    if (paidEditId) {
+      // The SDK may submit without passing the edit link again.
+      if (submitOptions.submissionId && submitOptions.submissionId !== paidEditId) throw new Error('Payment already submitted')
+      submitOptions = { ...submitOptions, submissionId: paidEditId }
+    }
     const initialIntent = paymentIntent(config.value, form)
     if ((state.isSubmitted && initialIntent) || reconcileClosedPayment()) {
       throw new Error('Payment already submitted')

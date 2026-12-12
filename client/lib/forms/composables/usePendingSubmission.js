@@ -64,10 +64,22 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     return enabled.value || (config.value?.enable_partial_submissions ?? false)
   })
 
+  // The API can return an already paid response for editing. A draft or
+  // a prefilled submission_id alone must never exempt a payment from retirement.
+  let editedPayment
+  const bindEditedPayment = (submissionId, answers) => {
+    const intent = paymentIntent(config.value, answers)
+    if (intent) editedPayment = { submissionId, intent }
+  }
+  const editingPayment = () => editedPayment &&
+    formDataRef.value.submission_id === editedPayment.submissionId &&
+    paymentIntent(config.value, formDataRef.value) === editedPayment.intent
+
   // Another tab can replace this URL's draft while this session is saving.
   // Only modify the snapshot we loaded or last wrote, including after removal.
   let sessionDraft
   const beginSession = (fresh = false, recovery) => {
+    editedPayment = null
     const key = formPendingSubmissionKey.value
     if (import.meta.server || !canUsePendingStorage.value || !key) {
       sessionDraft = null
@@ -235,6 +247,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     }
   }
   const reconcileRetiredDraft = () => {
+    if (editingPayment()) return false
     const retired = reconcileSnapshot()
     const intent = paymentIntent(config.value, formDataRef.value)
     const formKey = config.value?.form_pending_submission_key
@@ -447,6 +460,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
 
   return {
     get currentDraft() { return sessionDraft },
+    bindEditedPayment,
+    get paidEditId() { return editingPayment() ? editedPayment.submissionId : null },
     reconcileRetiredDraft,
     hasCompletedAnswers,
     snapshotDraft,

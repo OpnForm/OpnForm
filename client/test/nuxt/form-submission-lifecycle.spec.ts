@@ -877,6 +877,38 @@ describe('form submission lifecycle', () => {
     }
   })
 
+  it.each(['text', 'payment'])('keeps the submitted payment on an authorized edit with stripe_payment_intent_id as %s', async type => {
+    const paymentId = type === 'payment' ? 'stripe_payment_intent_id' : 'charge'
+    const fields = type === 'text' ? [{ id: 'stripe_payment_intent_id', type }] : []
+    const { confirmCardPayment } = await preparePayment({ auto_save: true, editable_submissions: true, enable_partial_submissions: false },
+      { id: paymentId, amount: 10, currency: 'USD' }, fields)
+    const form = manager.config.value
+    expect(await manager.nextPage()).toBe(true)
+    if (type === 'text') manager.form.stripe_payment_intent_id = 'not a payment'
+    await manager.submit()
+    const original = submit.mock.calls[0][1].body
+    expect(original[paymentId]).toBe('pi_current')
+    wrapper.unmount()
+
+    const data = { [paymentId]: original[paymentId], stripe_payment_intent_id: original.stripe_payment_intent_id }
+    vi.mocked(formsApi.submissions.get).mockResolvedValueOnce({ data })
+    createManager(form)
+    await manager.initialize({ submissionId: 'complete' })
+    manager.form.email = 'edited@example.test'
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(manager.form[paymentId]).toBe('pi_current')
+    expect(await manager.nextPage()).toBe(true)
+    await expect(manager.submit({ submissionId: 'different' })).rejects.toThrow('Payment already submitted')
+    await manager.submit(type === 'text' ? { submissionId: 'complete' } : {})
+    expect(submit.mock.calls[1][1].body).toMatchObject({ ...data, email: 'edited@example.test', submission_id: 'complete' })
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+
+    await manager.restart()
+    manager.form.update({ ...data, submission_id: 'complete' })
+    await expect(manager.submit()).rejects.toThrow('Payment already submitted')
+    expect(submit).toHaveBeenCalledTimes(2)
+  })
+
   it.each(['stripe_payment_intent_id', 'payment_status'])('keeps the answer to %s separate from a different payment block', async field => {
     const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: false },
       { id: 'payment', amount: 10, currency: 'USD' }, [{ id: field, type: 'text' }])
