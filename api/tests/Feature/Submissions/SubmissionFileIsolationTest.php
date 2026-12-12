@@ -558,7 +558,7 @@ it('preserves the extension of a signed legacy file when isolating a new answer'
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $copy)))->toBe('original');
 });
 
-it('matches a draft after a previous URL field becomes an upload', function () {
+it('matches a draft after a previous URL field becomes an upload', function (string $old) {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -573,7 +573,7 @@ it('matches a draft after a previous URL field becomes an upload', function () {
     ]);
     $matched = $form->submissions()->create(['data' => [$email => 'match@example.com'], 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
     $draft = $form->submissions()->create([
-        'data' => [$email => 'temporary@example.com', $file => 'https://example.test/old.pdf'],
+        'data' => [$email => 'temporary@example.com', $file => $old],
         'status' => 'partial', 'public_id' => (string) Str::uuid(),
     ]);
     $draft->update(['data' => [$email => 'temporary@example.com']]);
@@ -584,4 +584,4 @@ it('matches a draft after a previous URL field becomes an upload', function () {
     $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
     expect($form->submissions()->sole()->id)->toBe($matched->id)
         ->and($matched->storedFiles()->count())->toBe(0);
-});
+})->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE']);
