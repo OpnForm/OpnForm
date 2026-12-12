@@ -33,14 +33,7 @@ class FormPolicy
      */
     public function view(User $user, Form $form)
     {
-        // Check if authenticated via Sanctum token
-        if ($token = $user->currentAccessToken()) {
-            $canAccess = $token->can('forms-read') || $token->can('manage-integrations');
-            return $canAccess && $user->ownsForm($form);
-        }
-
-        // Fallback to JWT / session logic
-        return $user->ownsForm($form);
+        return $this->viewAny($user) && $user->ownsForm($form);
     }
 
     /**

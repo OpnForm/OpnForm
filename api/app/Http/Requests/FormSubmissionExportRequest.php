@@ -17,6 +17,11 @@ class FormSubmissionExportRequest extends FormRequest
         $this->form = $request->route('form');
     }
 
+    public function authorize(): bool
+    {
+        return $this->user()->can('view', $this->form);
+    }
+
     public function rules()
     {
         $validColumns = collect(array_merge(
