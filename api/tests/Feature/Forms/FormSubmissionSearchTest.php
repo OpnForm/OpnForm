@@ -296,3 +296,20 @@ it('signs historical uploads when a numeric field replaces them', function (stri
         ->assertOk()->assertJsonPath('data.0.data.previous.0.file_name', $file);
     expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with(['files', 'signature'])->with(['Needle.png', 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'])->with([true, false]);
+
+it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation) {
+    $user = $this->actingAsUser();
+    $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
+    $form = $this->createForm($user, createUserWorkspace($user), [
+        'properties' => [['id' => 'previous', 'name' => 'Current', 'type' => 'multi_select', 'allow_creation' => $allowCreation]],
+        'removed_properties' => [['id' => 'previous', 'name' => 'Previous', 'type' => 'signature']],
+    ]);
+    $form->submissions()->create(['data' => ['previous' => $file]]);
+    $form->submissions()->create(['data' => ['previous' => ['Choice.pdf']]]);
+    $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
+    $values = collect($rows)->pluck('data.previous');
+    expect($values)->toContain(['Choice.pdf']);
+    $signature = $values->first(fn ($value) => isset($value[0]['file_url']));
+    expect($signature[0]['file_name'] ?? null)->toBe($file);
+    expect($signature[0]['file_url'])->toContain('signature=');
+})->with([false, true]);

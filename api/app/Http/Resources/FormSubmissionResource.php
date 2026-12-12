@@ -96,11 +96,10 @@ class FormSubmissionResource extends JsonResource
         // Older files may not have a UUID suffix. A plain name is sufficient
         // when the active field cannot accept it (unlike a bare domain).
         return match ($field['type'] ?? null) {
-            'number', 'rating', 'scale', 'slider', 'checkbox', 'email', 'matrix', 'payment' => true,
+            'number', 'rating', 'scale', 'slider', 'checkbox', 'email', 'matrix', 'multi_select', 'payment' => true,
             'date' => !empty($field['date_range']) || strtotime($value) === false,
             'url' => !empty($field['file_upload']) || !(new \App\Rules\ValidUrl())->passes('url', $value)
                 || StorageFileNameParser::parse(FilenameUrlEncoder::decodeIfEncoded($value))->uuid !== null,
-            'multi_select' => empty($field['allow_creation']),
             'phone_number' => empty($field['use_simple_text_input']) && !(new \App\Rules\ValidPhoneInputRule())->passes('phone_number', $value),
             default => false,
         };
