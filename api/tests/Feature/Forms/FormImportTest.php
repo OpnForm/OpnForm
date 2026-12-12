@@ -246,7 +246,7 @@ describe('TypeformImporter', function (): void {
 
     it('keeps long Typeform dropdowns as a real dropdown (not a flat list)', function (): void {
         $choices = array_map(
-            fn ($i): array => ['label' => "Option {$i}"],
+            fn (int $i): array => ['label' => "Option {$i}"],
             range(1, 16)
         );
 
@@ -592,7 +592,7 @@ describe('FilloutImporter', function (): void {
 
     it('keeps long Fillout dropdowns as a real dropdown', function (): void {
         $options = array_map(
-            fn ($i): array => ['label' => "Country {$i}"],
+            fn (int $i): array => ['label' => "Country {$i}"],
             range(1, 16)
         );
         $pageProps = [
@@ -872,7 +872,7 @@ describe('GoogleFormsImporter', function (): void {
                     'choiceQuestion' => [
                         'type' => 'DROP_DOWN',
                         'options' => array_map(
-                            fn ($i): array => ['value' => "Country {$i}"],
+                            fn (int $i): array => ['value' => "Country {$i}"],
                             range(1, 16)
                         ),
                     ],
