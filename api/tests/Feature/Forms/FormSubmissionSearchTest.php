@@ -410,12 +410,12 @@ it('never registers choices as historical signatures when deleting a response', 
     \Illuminate\Support\Facades\Storage::assertExists($path);
 });
 
-it('recognizes nonstandard historical names only when stored on the same form', function (string $file) {
+it('recognizes nonstandard historical names only when stored on the same form', function (string $file, string $type) {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [[
-            'id' => 'reused', 'type' => 'multi_select', 'name' => 'New', 'allow_creation' => false,
+            'id' => 'reused', 'type' => $type, 'file_upload' => $type === 'url', 'name' => 'New', 'allow_creation' => false,
             'multi_select' => ['options' => [['name' => 'Yes'], ['name' => 'No']]],
         ]],
         'removed_properties' => [['id' => 'reused', 'type' => 'files', 'name' => 'Old']],
@@ -432,4 +432,4 @@ it('recognizes nonstandard historical names only when stored on the same form', 
         ->assertOk()->assertJsonPath('data.0.data.reused.0.file_name', $file)
         ->assertJsonPath('data.0.data.reused.1.file_name', 'document.pdf')->json('data.0.data.reused.0.file_url');
     $this->get($url)->assertOk()->assertDownload($file);
-})->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png']);
+})->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png'])->with(['multi_select', 'url']);

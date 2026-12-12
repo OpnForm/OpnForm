@@ -170,7 +170,7 @@ class FormSubmissionFormatter
                     $formId = $this->form->id;
                     $returnArray[$field['name']] = implode(
                         ', ',
-                        collect($data[$field['id']])->filter(function ($file) {
+                        $this->attachmentNames($data[$field['id']])->filter(function ($file) {
                             return !is_null($file) && !empty($file);
                         })->map(function ($file) use ($formId) {
                             return $this->getFileUrl($formId, $file);
@@ -178,7 +178,7 @@ class FormSubmissionFormatter
                     );
                 } else {
                     $formId = $this->form->id;
-                    $returnArray[$field['name']] = collect($data[$field['id']])->map(function ($file) use ($formId) {
+                    $returnArray[$field['name']] = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -256,7 +256,7 @@ class FormSubmissionFormatter
             } elseif (in_array($field['type'], ['files', 'signature'])) {
                 if ($this->outputStringsOnly) {
                     $formId = $this->form->id;
-                    $emailData = collect($data[$field['id']])->map(function ($file) use ($formId) {
+                    $emailData = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
                         $displayName = $this->getFileDisplayName($file);
 
                         return [
@@ -287,7 +287,7 @@ class FormSubmissionFormatter
                     $field['email_data'] = $emailData;
                 } else {
                     $formId = $this->form->id;
-                    $field['value'] = collect($data[$field['id']])->map(function ($file) use ($formId) {
+                    $field['value'] = $this->attachmentNames($data[$field['id']])->map(function ($file) use ($formId) {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -356,6 +356,12 @@ class FormSubmissionFormatter
     private function buildSafeHtmlLink(string $href, string $label): string
     {
         return '<a href="' . e($href) . '">' . e($label) . '</a>';
+    }
+
+    private function attachmentNames(mixed $value): \Illuminate\Support\Collection
+    {
+        // Historical responses may already contain URL-encoded storage names.
+        return collect($value)->map(fn ($file) => is_string($file) ? FilenameUrlEncoder::decodeIfEncoded($file) : $file);
     }
 
     private function getFileDisplayName(string $fileName): string

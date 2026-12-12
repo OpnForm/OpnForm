@@ -299,4 +299,12 @@ it('includes the legacy signature returned by a public editor without exposing o
     expect($submission->fresh()->data)->toMatchArray(['signed' => $stored, 'omitted' => ['a.pdf', 'b.pdf'], 'note' => 'Updated']);
     $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
     expect($event->data)->toMatchArray(['signed' => $stored, 'note' => 'Updated'])->not->toHaveKey('omitted');
+
+    $webhook = \App\Integrations\Handlers\AbstractIntegrationHandler::formatWebhookData($form, $event->data);
+    $attachment = $webhook['data']['signed']['value']->sole();
+    $this->get($attachment['file_url'])->assertOk()->assertDownload('document.pdf');
+    expect($attachment['file_name'])->toBe('document.pdf');
+    $email = (new \App\Service\Forms\FormSubmissionFormatter($form, $event->data))
+        ->outputStringsOnly()->useSignedUrlForFiles()->getFieldsWithValue();
+    $this->get($email[0]['value'])->assertOk()->assertDownload('document.pdf');
 })->with([false, true]);
