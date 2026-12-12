@@ -14,6 +14,7 @@ use App\Service\Forms\DeleteFormSubmission;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
+use App\Service\Forms\SubmissionUrlService;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -133,7 +134,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 return true;
             }
 
-            if (!$draft && $this->submissionId) {
+            if (!$draft && $this->submissionId && !SubmissionUrlService::consumedDraft($this->form, $this->submissionId)) {
                 // A successfully matched draft is consumed in the same transaction.
                 // Without a retry marker a missing draft must not be recreated.
                 throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
@@ -302,7 +303,13 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             if ($this->submissionId) {
-                $submission = $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId);
+                $submission = $this->form->submissions()->lockForUpdate()->find($this->submissionId);
+                if (!$submission && $this->isPartial && SubmissionUrlService::consumedDraft($this->form, $this->submissionId)) {
+                    return;
+                }
+                if (!$submission) {
+                    throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
+                }
 
                 // Completed submissions are terminal for public/partial saves (prevents race overwrites)
                 if (
@@ -364,6 +371,14 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
+            if ($consumedDraftId) {
+                $hash = $this->form->submissions()->whereKey($consumedDraftId)->value('public_id');
+                $existingMeta['consumed_drafts'][] = hash('sha256', (string) $consumedDraftId);
+                if ($hash) {
+                    $existingMeta['consumed_drafts'][] = hash('sha256', $hash);
+                }
+                $metaChanged = true;
+            }
             // A field match on the same row must preserve the first job's retry marker.
             if ($this->draftCompletionId !== null && !$this->isResubmission && $this->originalDraftId === $submission->id) {
                 $existingMeta['draft_completion_id'] = $this->draftCompletionId;
@@ -592,6 +607,14 @@ class StoreFormSubmissionJob implements ShouldQueue
             $target = $this->form->submissions()->findOrFail($targetId);
             if ($existing = $target->meta['prefilled_files'][$copyKey] ?? null) {
                 return $existing;
+            }
+            // The matched record takes ownership of files from a consumed
+            // draft, so a second tab can still submit the original name.
+            if ($this->originalDraftId && $this->originalDraftId !== $targetId
+                && $this->form->submissions()->whereKey($this->originalDraftId)
+                    ->where('status', FormSubmission::STATUS_PARTIAL)
+                    ->whereHas('storedFiles', fn ($query) => $query->where('path_hash', $pathHash))->exists()) {
+                return $file;
             }
             if ($target->storedFiles()->where('path_hash', $pathHash)->exists()
                 || in_array($path, app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($this->form, $target->data ?? []), true)) {

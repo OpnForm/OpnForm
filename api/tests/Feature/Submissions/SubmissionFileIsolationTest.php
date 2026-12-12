@@ -460,3 +460,50 @@ it('matches the final email after an intermediate draft unless editing explicitl
     );
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $target->data[$file][0])))->toBe('uploaded PDF');
 })->with([false, true]);
+
+it('accepts a second tab after matching a draft with an already shared upload', function (bool $queued) {
+    $user = $this->actingAsBusinessUser();
+    $file = '550e8400-e29b-41d4-a716-446655440002';
+    $email = '550e8400-e29b-41d4-a716-446655440003';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+        'database_fields_update' => [$email],
+        'properties' => [
+            ['id' => $email, 'name' => 'Email', 'type' => 'email'],
+            ['id' => $file, 'name' => 'Attachment', 'type' => 'files'],
+        ],
+    ]);
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $name = 'report_550e8400-e29b-41d4-a716-446655440001.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $name);
+    Storage::put($path, 'shared PDF');
+    $data = [$file => [$name], $email => 'match@example.com'];
+    $matched = $form->submissions()->create(['data' => $data, 'status' => 'completed', 'public_id' => (string) Str::uuid()]);
+    $draft = $form->submissions()->create([
+        'data' => [$email => 'temporary@example.com'] + $data, 'status' => 'partial', 'public_id' => (string) Str::uuid(),
+    ]);
+    $second = [$email => 'second@example.com'] + $data;
+    $job = new StoreFormSubmissionJob($form, ['submission_id' => $draft->id] + $second);
+    $job->markDraftCompletion();
+    $this->postJson($url, ['submission_hash' => $draft->public_id] + $data)->assertSuccessful();
+    \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
+        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+    );
+    expect(Storage::get($path))->toBe('shared PDF');
+    $second['submission_hash'] = $draft->public_id;
+    $this->postJson($url, ['is_partial' => true] + $second)->assertSuccessful()
+        ->assertJsonPath('already_completed', true)->assertJsonPath('submission_hash', $draft->public_id);
+    $this->postJson($url, ['submission_id' => $draft->public_id] + $data)->assertNotFound();
+    if ($queued) {
+        $job->handle();
+    } else {
+        $this->postJson($url, $second)->assertSuccessful();
+    }
+    expect($form->submissions()->count())->toBe(2)
+        ->and($matched->refresh()->data[$email])->toBe('match@example.com');
+    $other = $form->submissions()->whereKeyNot($matched->id)->sole();
+    expect($other->data[$email])->toBe('second@example.com')
+        ->and($other->data[$file][0])->not->toBe($name);
+})->with([false, true]);

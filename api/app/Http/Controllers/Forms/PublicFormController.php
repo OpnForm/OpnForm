@@ -123,7 +123,11 @@ class PublicFormController extends Controller
         $job = new StoreFormSubmissionJob($form, $submissionData);
         $job->handle();
 
-        $submission = $form->submissions()->findOrFail($job->getSubmissionId());
+        $submission = $form->submissions()->find($job->getSubmissionId());
+        if (!$submission && SubmissionUrlService::consumedDraft($form, $job->getSubmissionId())) {
+            return $this->completedDraftResponse(request()->get('submission_hash'));
+        }
+        abort_unless($submission, 404, 'Submission not found');
         if ($submission->status === FormSubmission::STATUS_COMPLETED) {
             // Completion can win the row lock. Only echo a hash the client already supplied.
             return $this->completedDraftResponse(
@@ -272,6 +276,16 @@ class PublicFormController extends Controller
             ->where('public_id', $submissionIdentifier)
             ->first();
         if (!$submission) {
+            // A consumed draft is terminal for autosaves. Its old UUID cannot
+            // authorize editing, or reveal the matching record's UUID.
+            if ($submissionIdentifier === $draftHash && $editId === null
+                && ($matched = SubmissionUrlService::consumedDraft($form, $draftHash))) {
+                if ($isPartialSubmission) {
+                    return $this->completedDraftResponse($draftHash);
+                }
+                $draftId = $matched;
+                return $submissionData;
+            }
             abort(404, 'Submission not found');
         }
         // A late autosave must not fall through to creating a new draft.
