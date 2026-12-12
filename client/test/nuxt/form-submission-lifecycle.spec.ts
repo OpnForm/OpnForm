@@ -1731,6 +1731,46 @@ describe('form submission lifecycle', () => {
     expect(manager.pendingSubmission.get().email).toBe('new@example.test')
   })
 
+  it.each(['first save', 'edit during first save', 'closed draft'])('resumes the timer and only syncs new edits after a refused sibling submit (%s)', async kind => {
+    await preparePayment({ auto_save: true, enable_partial_submissions: true }, { required: false })
+    expect(await manager.nextPage()).toBe(true)
+    manager.form.email = 'original@example.test'
+    manager.pendingSubmission.saveDraft()
+    const firstSave = kind !== 'closed draft'
+    if (!firstSave) manager.partialSubmission.setSubmissionHash('closed')
+    const payer = manager
+    const payerWrapper = wrapper
+    createManager(payer.config.value)
+    await manager.initialize()
+    expect(await manager.nextPage()).toBe(true)
+    const request = Promise.withResolvers()
+    partial.mockReturnValueOnce(request.promise)
+    const pending = manager.partialSubmission.syncImmediately()
+    const rejected = expect(manager.submit()).rejects.toThrow('Payment already submitted')
+    await payer.submit()
+    payerWrapper.unmount()
+    if (kind === 'edit during first save') manager.form.email = 'new@example.test'
+    request.resolve(firstSave ? { submission_hash: 'fresh' } : { already_completed: true, submission_hash: 'closed' })
+    await pending
+    await rejected
+    expect(submit).toHaveBeenCalledOnce()
+    partial.mockClear()
+    partial.mockResolvedValue({ submission_hash: 'fresh' })
+    if (kind !== 'edit during first save') {
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(partial).not.toHaveBeenCalled()
+      manager.form.email = 'new@example.test'
+    }
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).toHaveBeenCalledOnce()
+    expect(partial.mock.calls[0][1]).toMatchObject({
+      email: 'new@example.test', submission_hash: firstSave ? 'fresh' : null,
+    })
+    expect(manager.pendingSubmission.get().email).toBe('new@example.test')
+    await manager.submit()
+    expect(submit.mock.calls[1][1].body.completion_time).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(['unpaid', 'different payment'])('drops the submitted hash from a sibling edit made before payment (%s)', async kind => {
     await preparePayment({ auto_save: true })
     const form = manager.config.value

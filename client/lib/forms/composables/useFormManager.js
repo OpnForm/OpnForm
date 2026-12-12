@@ -478,8 +478,10 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // draft is tied to a widget token that can rotate during this wait.
       // The form can disappear before this partial save tells us if another
       // tab completed the paid draft. Keep retries private during that wait.
-      const checkingPaidDraft = pendingSave && submissionHash && partialSubmissionService.hasSyncedPayment()
-      if (checkingPaidDraft) pendingPaymentAnswers = partialSubmissionService.syncedAnswers
+      if (pendingSave && partialSubmissionService.hasSyncedPayment()) {
+        pendingPaymentAnswers = partialSubmissionService.syncedAnswers
+      }
+      const checkingPaidDraft = submissionHash && pendingPaymentAnswers
       if (canRecover && (pendingSave || !formConfig.auto_save) && form.stripe_payment_intent_id) {
         paymentAttempt = recovery.remember(form.data(), payment.receipt, paidSubmissionUnresolved, {
           closedDraft: !!checkingPaidDraft,
@@ -580,6 +582,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // The paying tab can finish while this one waits for a partial save
       // or a lock. Its receipt is resolved even if our own POST never ran.
       if (!posted && paymentAttempt && releaseConsumedPayment(initialIntent, pendingPaymentAnswers)) {
+        // A first save can return a new draft independent of the sibling's
+        // completed one. Keep it for edits without resending unchanged data.
+        if (submissionHash && !wasPaymentSubmitted(formConfig.form_pending_submission_key, initialIntent, submissionHash)) {
+          partialSubmissionService.setSubmissionHash(submissionHash)
+        }
+        timer.start()
         state.isProcessing = false
         throw error
       }
