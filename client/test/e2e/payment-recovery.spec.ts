@@ -56,6 +56,17 @@ async function widget(page: Page, token: string, partials = false, classic = fal
   return frame
 }
 
+async function denySessionReads(frame: Frame) {
+  await frame.evaluate(() => {
+    const read = Storage.prototype.getItem
+    Storage.prototype.getItem = function (key) {
+      if (this === sessionStorage) throw new DOMException('Denied', 'SecurityError')
+      return read.call(this, key)
+    }
+    window.restoreStorage = () => { Storage.prototype.getItem = read }
+  })
+}
+
 async function submit(frame: Frame, email: string) {
   await frame.evaluate(email => {
     window.manager.state.currentPage = 1
@@ -157,6 +168,7 @@ for (const fallback of ['history', 'memory']) {
     const frame = await widget(page, 'first')
     await pay(frame, 'pi_denied', 'initial@example.test')
     await finish(frame, '422')
+    expect(await frame.evaluate(() => JSON.stringify(history.state).includes('pi_denied'))).toBe(fallback === 'history')
     await frame.evaluate(() => window.manager.initialize())
     expect(await frame.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
     await frame.evaluate(() => window.manager.resumePayment())
@@ -210,14 +222,7 @@ for (const outcome of ['422', 'success', 'removed', 'storage denied']) {
     })).toBe('Processing')
 
     if (outcome === 'storage denied') {
-      await second.evaluate(() => {
-        const read = Storage.prototype.getItem
-        Storage.prototype.getItem = function (key) {
-          if (this === sessionStorage) throw new DOMException('Denied', 'SecurityError')
-          return read.call(this, key)
-        }
-        window.restoreStorage = () => { Storage.prototype.getItem = read }
-      })
+      await denySessionReads(second)
     }
     if (outcome === 'removed') {
       await page.locator('iframe[name=first]').evaluate(element => element.remove())
@@ -340,3 +345,102 @@ test('classic embeds wait for an in-flight payment without SDK URL parameters or
   expect(await second.evaluate(() => window.posted)).toBeUndefined()
   await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
 })
+
+async function expectNoReplay(frame: Frame) {
+  await frame.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+  await frame.evaluate(() => window.manager.resumePayment())
+  if (await frame.evaluate(() => !!window.manager.form.payment)) {
+    await submit(frame, 'duplicate@example.test')
+    await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+  }
+  await expectNoPost(frame)
+}
+
+async function expectNoPost(frame: Frame) {
+  expect(await frame.evaluate(() => ({
+    posted: !!window.posted,
+    submitted: window.manager.state.isSubmitted,
+    confirmed: !!window.confirmation,
+  }))).toEqual({ posted: false, submitted: false, confirmed: false })
+}
+
+for (const denial of ['missing', 'writer', 'reader', 'rejected reader', 'timeout']) {
+  test(`classic embeds cannot replay a pending payment without Web Locks (${denial})`, async ({ page }) => {
+    await page.addInitScript(denial => {
+      if (denial === 'missing') Object.defineProperty(navigator, 'locks', { value: undefined })
+      else if (denial === 'timeout' && window.name === 'second') {
+        const controller = new AbortController()
+        AbortSignal.timeout = () => controller.signal
+        window.expireWait = () => controller.abort()
+      } else if (window.name === (denial === 'writer' ? 'first' : 'second')) {
+        navigator.locks.request = () => {
+          const error = new DOMException('Denied', 'SecurityError')
+          if (denial === 'reader') throw error
+          return Promise.reject(error)
+        }
+      }
+    }, denial)
+    const first = await widget(page, 'first', false, true)
+    await pay(first, 'pi_classic', 'first@example.test')
+    const second = await widget(page, 'second', false, true)
+    if (denial === 'timeout') {
+      expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
+      await second.evaluate(() => window.expireWait())
+    }
+    await expectNoReplay(second)
+    expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBeNull()
+    expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
+    // A denied observer cannot discard the owner's receipt on reset.
+    expect(await second.evaluate(() => window.sdkForm.reset())).toBe(true)
+
+    await finish(first, '422')
+    await first.evaluate(() => window.manager.initialize())
+    await first.waitForFunction(() => window.manager.state.paymentRecovery !== 'waiting')
+    expect(await first.evaluate(() => window.manager.state.paymentRecovery)).toBe('available')
+    await first.evaluate(() => window.manager.resumePayment())
+    await submit(first, 'corrected@example.test')
+    await expectPost(first, 'pi_classic', 'corrected@example.test')
+    await finish(first, 'success')
+    await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+  })
+}
+
+test('classic embeds cannot replay a success when session reads fail during the wait', async ({ page }) => {
+  const first = await widget(page, 'first', false, true)
+  await pay(first, 'pi_classic', 'first@example.test')
+  const second = await widget(page, 'second', false, true)
+  expect(await second.evaluate(() => window.manager.state.paymentRecovery)).toBe('waiting')
+  await denySessionReads(second)
+  await finish(first, 'success')
+  await expectNoReplay(second)
+  await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+})
+
+for (const lost of ['lock', 'session reads']) {
+  test(`classic embeds recheck access after resume when losing ${lost}`, async ({ page }) => {
+    const first = await widget(page, 'first', false, true)
+    await pay(first, 'pi_classic', 'first@example.test')
+    const second = await widget(page, 'second', false, true)
+    await finish(first, '422')
+    await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    await second.evaluate(() => window.manager.resumePayment())
+    expect(await second.evaluate(() => window.manager.form.payment)).toBe('pi_classic')
+    await submit(first, 'corrected@example.test')
+    await expectPost(first, 'pi_classic', 'corrected@example.test')
+    if (lost === 'lock') {
+      await second.evaluate(() => {
+        navigator.locks.request = () => Promise.reject(new DOMException('Denied', 'SecurityError'))
+      })
+    }
+    await submit(second, 'duplicate@example.test')
+    if (lost === 'session reads') {
+      await first.waitForFunction(async () => (await navigator.locks.query()).pending.length === 1)
+      await denySessionReads(second)
+      await finish(first, 'success')
+    }
+    await second.waitForFunction(() => window.request || !window.manager.state.isProcessing)
+    await expectNoPost(second)
+    if (lost === 'lock') await finish(first, 'success')
+    await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+  })
+}

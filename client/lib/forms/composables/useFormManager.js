@@ -136,6 +136,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   function releaseRecovery() {
+    recovery.beginSession(false)
     paidSubmissionUnresolved = false
     state.paymentRecovery = null
     startBackgroundSync()
@@ -143,7 +144,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   function resumePayment() {
     if (state.paymentRecovery !== 'available') return
-    const record = recovery.read()
+    const record = recovery.read({ allowSnapshot: true })
     if (!record) return releaseRecovery()
     if (record.pending) return
     // Keep an uncertain submission out of autosave and partial sync. Only a
@@ -233,9 +234,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingSubmissionService.pauseAutosave()
         form.resetAndFill({})
         state.paymentRecovery = record.pending ? 'waiting' : 'available'
-        record.pending?.then(({ saved, submissionId, pdfDownloadUrl }) => {
+        record.pending?.then(({ saved, submissionId, pdfDownloadUrl, unavailable }) => {
           if (!isActive()) return
-          if (!saved && !recovery.read()) return releaseRecovery()
+          if (unavailable || (!saved && !recovery.read({ allowSnapshot: true }))) return releaseRecovery()
           paidSubmissionUnresolved = !saved
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
