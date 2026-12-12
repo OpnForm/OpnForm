@@ -153,8 +153,9 @@ const isAdminPreview = computed(() => strategy.value?.admin?.showAdminControls |
 const allowCustomCodeExecution = inject('allowCustomCodeExecution', false)
 const disableCustomCodeExecution = inject('disableCustomCodeExecution', false)
 
-// Debounce form data changes to avoid excessive re-renders when user types
-const formDataForMentions = computed(() => dataForm.value?.data?.() || {})
+// Debounce form data changes to avoid excessive re-renders when user types. Mentions show only the
+// answers that count: a field logic hides has no answer.
+const formDataForMentions = computed(() => props.formManager?.countedAnswers?.value ?? dataForm.value?.data?.() ?? {})
 const debouncedFormData = refDebounced(formDataForMentions, 300)
 const computedValues = computed(() => props.formManager?.computedValues?.value || {})
 const mentionParser = shallowRef(null)

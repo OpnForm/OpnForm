@@ -8,7 +8,7 @@ const MAX_CACHE_SIZE = 100
 /**
  * Evaluate computed variables for a form
  */
-function evaluateComputedVariables(form, formData) {
+export function evaluateComputedVariables(form, formData) {
   const computedVariables = form?.computed_variables || []
   if (!computedVariables.length) return {}
 
