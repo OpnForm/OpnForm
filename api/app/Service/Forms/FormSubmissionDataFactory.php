@@ -31,7 +31,7 @@ class FormSubmissionDataFactory
         return $this;
     }
 
-    public function createSubmissionData($mergeData = [])
+    public function createSubmissionData($mergeData = []): array
     {
         $data = [];
 

@@ -40,7 +40,7 @@ class MentionParser
         return $this->render();
     }
 
-    private function render(?callable $replaceMention = null, bool $decodeEntities = true)
+    private function render(?callable $replaceMention = null, bool $decodeEntities = true): string
     {
         $doc = new DOMDocument();
         // Disable libxml errors and use internal errors
@@ -88,7 +88,7 @@ class MentionParser
             : $result);
     }
 
-    public function parseAsText()
+    public function parseAsText(): string
     {
         if ($this->urlFriendly) {
             $content = trim($this->content);
