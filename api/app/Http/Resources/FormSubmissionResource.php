@@ -74,7 +74,8 @@ class FormSubmissionResource extends JsonResource
     private function transformDataByFieldTypes(): void
     {
         $data = $this->data;
-        $formFields = collect($this->form->properties)->concat(collect($this->form->removed_properties));
+        // A field may be re-added with a new type. Transform each ID once, preferring its active definition.
+        $formFields = collect($this->form->removed_properties)->concat($this->form->properties ?? [])->keyBy('id');
 
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;

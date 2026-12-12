@@ -105,7 +105,11 @@ it('formats files and rich text from field zero in HTTP search results', functio
     $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
         ['id' => '0', 'name' => 'Details', 'type' => $type],
     ]]);
-    $value = $type === 'rich_text' ? '<p>Needle</p><script>bad()</script>' : ['Needle.png'];
+    $value = match ($type) {
+        'rich_text' => '<p>Needle</p><script>bad()</script>',
+        'signature' => 'Needle.png',
+        default => ['Needle.png'],
+    };
     $form->submissions()->create(['data' => [$value]]);
 
     $response = $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Needle']))
@@ -134,4 +138,22 @@ it('only accepts list indexes covered by current or removed answer fields', func
 
     expect($form->submissions()->searchValues($form, 'Needle')->orderBy('id')->pluck('id')->all())
         ->toBe([$first->id, $previous->id]);
+});
+
+it('uses the active type when a deleted file field ID is reused', function () {
+    $user = $this->actingAsUser();
+    $kept = ['id' => '1', 'name' => 'Count', 'type' => 'number'];
+    $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
+        ['id' => '0', 'name' => 'Upload', 'type' => 'files'], $kept,
+    ]]);
+    $updates = app(\App\Service\Forms\FormUpdateService::class);
+    $updates->update($form, ['properties' => [$kept]]);
+    $updates->update($form, ['properties' => [
+        ['id' => '0', 'name' => 'Comment', 'type' => 'text'], $kept,
+    ]]);
+    expect($form->removed_properties[0]['type'])->toBe('files');
+    $form->submissions()->create(['data' => ['Needle']]);
+
+    $this->getJson(route('open.forms.submissions.index', ['form' => $form, 'search' => 'Needle']))
+        ->assertOk()->assertJsonPath('data.0.data.0', 'Needle');
 });
