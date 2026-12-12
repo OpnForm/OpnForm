@@ -48,13 +48,14 @@ afterEach(() => {
 })
 
 it('reports a denial once and returns to the opener without sending a code or provider text', async () => {
-  vi.stubGlobal('opener', { closed: false })
+  vi.stubGlobal('opener', { closed: false, postMessage: vi.fn() })
   const close = vi.spyOn(window, 'close').mockImplementation(() => {})
   callback.mockRejectedValueOnce({ response: { status: 400, _data: { error: 'oauth_access_denied' } } })
   const page = await renderCallback({ error: 'access_denied', code: 'ignored', error_description: 'untrusted' })
 
   expect(callback).toHaveBeenCalledWith('google', { state: 'attempt', error: 'access_denied' }, expect.anything())
   expect(page.get('[role="alert"]').text()).toContain('declined')
+  expect(window.opener.postMessage).toHaveBeenCalledExactlyOnceWith('oauth-provider-cancelled', window.location.origin)
   await page.get('button').trigger('click')
   expect(close).toHaveBeenCalledOnce()
   expect(router.replace).not.toHaveBeenCalled()

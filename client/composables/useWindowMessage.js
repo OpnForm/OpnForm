@@ -10,6 +10,7 @@ import { ref, onUnmounted } from 'vue'
 export const WindowMessageTypes = {
   LOGIN_COMPLETE: 'login-complete',
   AFTER_LOGIN: 'after-login',
+  OAUTH_PROVIDER_CANCELLED: 'oauth-provider-cancelled',
   OAUTH_PROVIDER_CONNECTED: 'oauth-provider-connected'
 }
 

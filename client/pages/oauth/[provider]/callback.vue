@@ -63,6 +63,14 @@ const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwo
 const loginMessage = useWindowMessage(WindowMessageTypes.LOGIN_COMPLETE)
 const providerMessage = useWindowMessage(WindowMessageTypes.OAUTH_PROVIDER_CONNECTED)
 
+// Release the opener as soon as the refusal is known, including when the
+// user dismisses the tab instead of clicking the return button.
+watch(failureKey, (failure) => {
+  if (failure && window.opener && !window.opener.closed) {
+    window.opener.postMessage(WindowMessageTypes.OAUTH_PROVIDER_CANCELLED, window.location.origin)
+  }
+})
+
 function returnToRetry() {
   // Return to the original invitation or integration without replaying the callback.
   if (!returnPath.value && window.opener && !window.opener.closed) {

@@ -1,3 +1,4 @@
+import { useEventListener } from '@vueuse/core'
 import { useQueryClient, useQuery, useMutation } from '@tanstack/vue-query'
 import { oauthApi } from '~/api/oauth'
 import { getOAuthInviteErrorMessage } from '~/lib/oauth-invite-error'
@@ -5,7 +6,7 @@ import { rememberOAuthState } from '~/lib/oauthState'
 import { defaultPublicLocale, getPublicLocalePrefix } from '~/lib/public-site-routes'
 import { WindowMessageTypes, useWindowMessage } from '~/composables/useWindowMessage'
 
-export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
+export function useOAuth({ publicCopy, publicRequestOptions, onPopupCancel } = {}) {
   const queryClient = useQueryClient()
   const alert = useAlert()
 
@@ -52,6 +53,18 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
     alert.error(message ?? "An error occurred while connecting an account")
   }
 
+  // Cancellation is specific to the popup opened by this instance. Never
+  // broadcast it as a successful connection to other tabs or integrations.
+  let activePopup = null
+  if (onPopupCancel) {
+    useEventListener('message', (event) => {
+      if (!activePopup || event.source !== activePopup || event.origin !== window.location.origin) return
+      if (event.data !== WindowMessageTypes.OAUTH_PROVIDER_CANCELLED) return
+      activePopup = null
+      onPopupCancel()
+    })
+  }
+
   // Popup utilities
   const popupFeatures = 'width=600,height=700,left=100,top=100,resizable=yes,scrollbars=yes'
 
@@ -69,14 +82,14 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
   const navigatePopupOrFallback = (popupWindow, targetUrl, service, copy) => {
     if (popupWindow && !popupWindow.closed) {
       try { popupWindow.location.replace(targetUrl) } catch { popupWindow.location.href = targetUrl }
-      return true
+      return popupWindow
     }
     const fallbackPopup = window.open(targetUrl, 'oauth_popup_' + service, popupFeatures)
     if (!fallbackPopup) {
       alert.error(copy?.('oauthPopupBlocked') ?? 'Popup was blocked. Please allow popups and try again.')
-      return false
+      return null
     }
-    return true
+    return fallbackPopup
   }
 
   const safelyClosePopup = (popupWindow) => {
@@ -134,7 +147,8 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
       .then((data) => {
         rememberOAuthState(service, data.state, { returnPath: service === 'google' ? intention : undefined })
         if (newtab) {
-          navigatePopupOrFallback(popupWindow, data.url, service)
+          activePopup = navigatePopupOrFallback(popupWindow, data.url, service)
+          if (!activePopup) onPopupCancel?.()
         } else {
           window.location.href = data.url
         }
@@ -142,6 +156,7 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
       .catch((error) => {
         // If we opened a window but failed to get URL, close the placeholder to avoid dangling blank window
         safelyClosePopup(popupWindow)
+        if (newtab) onPopupCancel?.()
         handleOAuthError(error)
       })
   }
@@ -282,6 +297,7 @@ export function useOAuth({ publicCopy, publicRequestOptions } = {}) {
     const windowMessage = useWindowMessage(WindowMessageTypes.OAUTH_PROVIDER_CONNECTED)
     
     windowMessage.listen((_event) => {
+      activePopup = null
       // Invalidate providers cache when OAuth connection completes
       invalidateProviders()
     }, {

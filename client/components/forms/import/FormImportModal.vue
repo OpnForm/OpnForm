@@ -269,7 +269,7 @@ const connecting = ref(false)
 const selectedProviderId = ref(null)
 
 const appStore = useAppStore()
-const oAuth = useOAuth()
+const oAuth = useOAuth({ onPopupCancel: () => { connecting.value = false } })
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 const isGoogleImportConfigured = computed(() => {
   return !!useFeatureFlag('services.google.auth', false) && !useFeatureFlag('self_hosted', false)
