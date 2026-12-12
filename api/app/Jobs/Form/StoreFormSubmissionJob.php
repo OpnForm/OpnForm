@@ -19,6 +19,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 
@@ -66,6 +67,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     private ?string $submitterIp = null;
     private array $attribution = [];
     private array $storedMeta = [];
+    private ?string $completedAt = null;
+    private bool $isResubmission = false;
     private array $prefilledFileCopies = [];
 
     /**
@@ -95,6 +98,8 @@ class StoreFormSubmissionJob implements ShouldQueue
         if (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
+            $event->completedAt = $this->completedAt;
+            $event->isResubmission = $this->isResubmission;
             event($event);
         }
     }
@@ -149,7 +154,6 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Resolve the record to update
      *
-     * @param array $submissionData
      * @return int|null
      */
     private function resolveRecordToUpdate(array $submissionData)
@@ -199,8 +203,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Store the submission in the database
-     *
-     * @param array $formData
      */
     private function storeSubmission(array &$formData)
     {
@@ -227,6 +229,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $isNewSubmission = !$submission->exists;
+            $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
@@ -272,6 +275,10 @@ class StoreFormSubmissionJob implements ShouldQueue
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
 
+            if (!$this->isPartial && !$this->isResubmission && $this->submittedAt !== null) {
+                $submission->submitted_at = Carbon::createFromTimestampUTC($this->submittedAt);
+            }
+
             if ($this->prefilledFileCopies !== []) {
                 $existingMeta['prefilled_files'] = array_replace($existingMeta['prefilled_files'] ?? [], $this->prefilledFileCopies);
                 $metaChanged = true;
@@ -294,6 +301,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             $submission->save();
             $this->submissionId = $submission->id;
             $this->storedMeta = $submission->meta ?? [];
+            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
         });
     }
 
@@ -533,8 +541,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Get the processed form data including the submission ID
-     *
-     * @return array
      */
     public function getProcessedData(): array
     {
