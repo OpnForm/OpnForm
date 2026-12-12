@@ -347,3 +347,32 @@ it('finishes the second draft using its own copy after the original upload was d
     expect($draft->fresh()->data[$id])->toBe([$copy]);
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $copy)))->toBe('uploaded PDF');
 });
+
+it('retains the prefilled copy when the next save also imports another upload', function (bool $uploadFirst) {
+    $user = $this->actingAsBusinessUser();
+    $url = route('forms.assets.show', $this->fileName);
+    $cover = '550e8400-e29b-41d4-a716-446655440002';
+    $file = '550e8400-e29b-41d4-a716-446655440003';
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'properties' => [
+            ['id' => $cover, 'name' => 'Cover', 'type' => 'files', 'prefill' => [$url]],
+            ['id' => $file, 'name' => 'Document', 'type' => 'files'],
+        ],
+    ]);
+    $this->actingAsGuest();
+    $endpoint = route('forms.answer', $form->slug);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
+    $document = [$file => ['receipt_' . $uuid . '.pdf']];
+    $this->postJson($endpoint, $document)->assertSuccessful();
+    $prefill = [$cover => [$url]];
+    $hash = $this->postJson($endpoint, $prefill + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $draft = $form->submissions()->where('public_id', $hash)->sole();
+    $both = $uploadFirst ? $document + $prefill : $prefill + $document;
+    foreach ([true, false] as $partial) {
+        $this->postJson($endpoint, $both + ['submission_hash' => $hash, 'is_partial' => $partial])->assertSuccessful();
+        expect($draft->fresh()->data[$cover])->toBe($draft->data[$cover]);
+        expect(Storage::allFiles(FileUploadPathService::getFileUploadPath($form->id)))->toHaveCount(3);
+    }
+})->with([true, false]);

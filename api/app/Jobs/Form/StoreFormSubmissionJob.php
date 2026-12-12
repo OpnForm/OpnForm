@@ -73,6 +73,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     private ?string $completedAt = null;
     private bool $isResubmission = false;
     private array $prefilledFileCopies = [];
+    private ?array $existingFileCopies = null;
     /** @var array<string, string|null> New destination => original temporary path, or null for a copy or signature. */
     private array $createdFiles = [];
 
@@ -504,15 +505,13 @@ class StoreFormSubmissionJob implements ShouldQueue
         // Submission processing must never move shared form assets.
         if (filter_var($value, FILTER_VALIDATE_URL) !== false) {
             if ($assetName = FileUploadPathService::resolvePrefilledAssetUrl($value, $field)) {
-                if ($this->prefilledFileCopies === []) {
+                if ($this->existingFileCopies === null) {
                     $existingSubmissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
-                    if ($existingSubmissionId) {
-                        $existingSubmission = $this->form->submissions()->findOrFail($existingSubmissionId);
-                        $this->prefilledFileCopies = $existingSubmission->meta['prefilled_files'] ?? [];
-                    }
+                    $existingSubmission = $existingSubmissionId ? $this->form->submissions()->findOrFail($existingSubmissionId) : null;
+                    $this->existingFileCopies = $existingSubmission?->meta['prefilled_files'] ?? [];
                 }
                 $copyKey = hash('sha256', json_encode([$field['id'], $assetName]));
-                $existingCopy = $this->prefilledFileCopies[$copyKey] ?? null;
+                $existingCopy = $this->prefilledFileCopies[$copyKey] ?? $this->existingFileCopies[$copyKey] ?? null;
                 if ($existingCopy && Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $existingCopy))) {
                     return $existingCopy;
                 }
