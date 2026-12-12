@@ -233,7 +233,7 @@ class OAuthFlowOrchestrator
         $user = $this->oauthUserService->findOrCreateUser($userData, $providerService, $inviteToken);
 
         // Create/update OAuth provider record
-        $this->oauthProviderService->createOrUpdateProvider($user, $providerService, $userData);
+        $this->oauthProviderService->createOrUpdateProvider($user, $providerService, $userData, isLogin: true);
 
         // sendLoginResponse() automatically handles 2FA check and blocked user check
         return $this->sendLoginResponse($user, [
