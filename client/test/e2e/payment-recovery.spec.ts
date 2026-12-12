@@ -724,3 +724,46 @@ for (const reset of ['initialize', 'updateConfig']) {
     }
   })
 }
+
+// Real tabs share localStorage, but each retains its own session on reload.
+for (const outcome of ['success', '422']) {
+  test(`two tabs only recover a private payment backup after a rejected sibling POST (${outcome})`, async ({ page, context }) => {
+    const start = async (tab: Page) => {
+      await tab.evaluate(() => { window.autosave = true })
+      await tab.addScriptTag({ content: script })
+      await tab.evaluate(() => window.ready)
+    }
+    await start(page)
+    await page.evaluate(() => {
+      const { manager } = window
+      manager.form.update({ payment: 'pi_shared', stripe_payment_intent_id: 'pi_shared', payment_status: 'succeeded' })
+      manager.payment.setReceipt('pi_shared', { amount: 1000, currency: 'usd' })
+      manager.pendingSubmission.saveDraft()
+    })
+    const sibling = await context.newPage()
+    await sibling.route('**/*', route => route.fulfill({ contentType: 'text/html', body: '<div id="app"></div>' }))
+    await sibling.goto(page.url())
+    await start(sibling)
+    for (const tab of [sibling, page]) {
+      await tab.evaluate(email => {
+        window.manager.form.email = email
+        window.manager.pendingSubmission.saveDraft()
+      }, tab === page ? 'private@example.test' : 'shared@example.test')
+    }
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).toContain('draftOnly')
+    await submit(sibling.mainFrame(), 'shared@example.test')
+    await expectPost(sibling.mainFrame(), 'pi_shared', 'shared@example.test')
+    await finish(sibling.mainFrame(), outcome)
+    await page.reload()
+    await start(page)
+    expect(await page.evaluate(() => window.manager.state.paymentRecovery)).toBe(outcome === 'success' ? null : 'available')
+    await page.evaluate(() => window.manager.resumePayment())
+    if (outcome === 'success') {
+      expect(await page.evaluate(() => window.manager.form.payment)).toBeFalsy()
+      expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain('pi_shared')
+    } else {
+      expect(await page.evaluate(() => window.manager.form.email)).toBe('private@example.test')
+      expect(await page.evaluate(() => window.manager.form.payment)).toBe('pi_shared')
+    }
+  })
+}

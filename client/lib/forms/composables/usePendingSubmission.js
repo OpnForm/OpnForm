@@ -1,4 +1,4 @@
-import { retireDraftFields } from './usePaymentRecovery'
+import { retireDraftFields, wasPaymentSubmitted } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
 import { useStorage } from "@vueuse/core"
 import { computed, onScopeDispose, toValue, watch } from 'vue'
@@ -96,6 +96,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     try {
       const storage = storageSnapshot(key)
       if (!ownsDraft(key, storage.value, expected)) return
+      if (wasPaymentSubmitted(config.value?.form_pending_submission_key, value?.stripe_payment_intent_id)) return
       const serialized = value === null ? null : JSON.stringify(value)
       storage.value = serialized
       // VueUse updates the ref even if the browser rejects a quota-limited write.
@@ -169,7 +170,14 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
         sessionDraft.value = null
       }
       if (ownedOnly && !ownsDraft(key, storageValue)) return defaultValue
-      return storageValue ? JSON.parse(storageValue) : defaultValue
+      if (!storageValue) return defaultValue
+      const answers = JSON.parse(storageValue)
+      const intent = answers?.stripe_payment_intent_id
+      if (wasPaymentSubmitted(config.value?.form_pending_submission_key, intent)) {
+        const block = config.value?.properties?.find(field => field.type === 'payment')
+        if (block) retireDraftFields(answers, block.id, intent)
+      }
+      return answers
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
       // Attempt to clear corrupted data

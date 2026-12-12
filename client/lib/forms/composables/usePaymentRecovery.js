@@ -15,6 +15,22 @@ export function retireDraftFields(draft, id, intent, submittedHash) {
   return sameHash || samePayment
 }
 
+// A private backup in another tab cannot be removed through sessionStorage.
+// Keep a bounded list of fingerprints only, with no answers or payment IDs.
+export function wasPaymentSubmitted(formKey, intent, { record = false } = {}) {
+  if (!formKey || !intent) return false
+  try {
+    const key = 'opnform-submitted:' + hash(formKey)
+    const fingerprint = hash(intent)
+    const previous = JSON.parse(window.localStorage.getItem(key) || '[]')
+    if (previous.includes(fingerprint)) return true
+    if (record) window.localStorage.setItem(key, JSON.stringify([...previous.slice(-63), fingerprint]))
+  } catch {
+    // Cross-tab cleanup is best effort when local storage is unavailable.
+  }
+  return false
+}
+
 // A full reload loses the original POST's outcome. Keep its payment separate
 // from shared drafts so neither another tab nor a fresh answer inherits it.
 const posting = new Map()
@@ -140,7 +156,7 @@ export function usePaymentRecovery(config, draftKey) {
     // Classic embeds receive their SDK token by message, outside the URL.
     return {
       key, id: block.id, embedded: window.self !== window.top || Array.isArray(scope),
-      autoSave: config.value.auto_save, localKey: draftKey.value,
+      autoSave: config.value.auto_save, localKey: draftKey.value, formKey: config.value.form_pending_submission_key,
     }
   }
 
@@ -210,6 +226,10 @@ export function usePaymentRecovery(config, draftKey) {
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
       if (key !== receiptKey(current, intent)) return
+      if (wasPaymentSubmitted(current.formKey, intent)) {
+        discard({ key, value })
+        return
+      }
       const request = posting.get(key)
       let pending = request?.value === value ? request.pending : null
       // A replacement SDK instance may wait for the outcome, but private links
@@ -369,7 +389,7 @@ export function usePaymentRecovery(config, draftKey) {
   function backupDraft(answers, receipt) {
     const current = context()
     const snapshot = paymentSnapshot(current, answers, receipt)
-    if (!snapshot?.payment._stripeReceipt) return
+    if (!snapshot?.payment._stripeReceipt || wasPaymentSubmitted(current.formKey, snapshot.intent)) return
     const { key, previous, payment, intent } = snapshot
     // A definitive 422 reopens the editable draft before finish() runs.
     const request = posting.get(key)
@@ -391,6 +411,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!current || !receipt || answers[current.id] !== receipt.id || receipt.id !== answers.stripe_payment_intent_id) return
     const key = receiptKey(current, receipt.id)
     return () => {
+      if (wasPaymentSubmitted(current.formKey, receipt.id)) return
       // Do not replace an existing recovery or interfere with a real POST.
       const previous = readRecord(current, key)
       if (posting.has(key) || (previous && !isDraftBackup(current, previous))) return
@@ -405,6 +426,7 @@ export function usePaymentRecovery(config, draftKey) {
     if (!snapshot) return
     const { id, localKey } = current
     const { key, previous, payment, intent } = snapshot
+    if (wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
     const invalidRetry = retry && (sessionKey !== key || !previous)
     if (current.embedded && (posting.has(key) || invalidRetry || (!retry && previous && !isDraftBackup(current, previous)))) {
       throw new Error('This payment is no longer available for retry.')
@@ -467,6 +489,7 @@ export function usePaymentRecovery(config, draftKey) {
     return request
 
     function refresh(submitted) {
+      if (wasPaymentSubmitted(current.formKey, intent)) throw new Error('Payment already submitted')
       const reopened = !request.closedDraft && payment._stripeReceipt?.closedDraft
       if (reopened) delete payment._stripeReceipt.closedDraft
       const update = reopened || (config.value.auto_save && (submitted !== answers || retry))
@@ -484,7 +507,10 @@ export function usePaymentRecovery(config, draftKey) {
     }
 
     function finish(saved, result, submittedHash) {
-      if (saved) retirePaidSubmission(localKey, id, intent, submittedHash)
+      if (saved) {
+        retirePaidSubmission(localKey, id, intent, submittedHash)
+        if (current.autoSave) wasPaymentSubmitted(current.formKey, intent, { record: true })
+      }
       if (saved && inHistory) completedHistoryIntents.add(intent)
       if (posting.get(key) === request) {
         posting.delete(key)
