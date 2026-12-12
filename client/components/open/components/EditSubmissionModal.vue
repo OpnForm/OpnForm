@@ -87,6 +87,7 @@ watch(() => props.show, (newShow) => {
       formManager.initialize({
         skipPendingSubmission: true,
         skipUrlParams: true,
+        storedSubmission: true,
         defaultData: props.submission
       })
     })

@@ -228,6 +228,7 @@ const formManagerInit = () => {
   formManager.initialize({
     skipPendingSubmission: true,
     skipUrlParams: true,
+    storedSubmission: true,
     defaultData: submission.value
   })
   updateUrlWithSubmission(submission.value.id)
@@ -279,6 +280,7 @@ const onSubmissionRestored = (restoredData) => {
   formManager.initialize({
     skipPendingSubmission: true,
     skipUrlParams: true,
+    storedSubmission: true,
     defaultData: restoredData
   })
   // Emit to parent so it can update its data array

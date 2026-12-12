@@ -64,14 +64,14 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     updateSpecialFields()
     
     // 7. Normalize field values before resolving visibility or rendering inputs.
-    resetAndFill(form.data())
+    resetAndFill(form.data(), options.storedSubmission)
   }
   
   /**
    * Normalize input values before rendering and convert select option IDs to names.
    * @param {Object} formData - Form data to clean and fill
    */
-  const resetAndFill = (formData) => {
+  const resetAndFill = (formData, storedSubmission = false) => {
     if (!formData) {
       form.reset()
       return
@@ -116,6 +116,15 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
       // Skip only when value is truly undefined or null
       if (cleanData[field.id] === undefined || cleanData[field.id] === null) return
       
+      // Only API attachment objects are previewable on saved submissions.
+      // An earlier answer sharing this ID may be plain text or an external URL.
+      if ((storedSubmission || cleanData.submission_id) && field.type === 'files') {
+        const files = Array.isArray(value) ? value.filter(file => typeof file?.file_url === 'string') : []
+        if (files.length) cleanData[field.id] = files
+        else delete cleanData[field.id]
+        return
+      }
+
       // Preserve fractional scale values; parseInt on mount used to truncate them.
       if (['rating', 'slider', 'scale'].includes(field.type) &&
           typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
