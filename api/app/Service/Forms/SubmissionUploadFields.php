@@ -27,7 +27,7 @@ final class SubmissionUploadFields
         return false;
     }
 
-    public function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
+    private function looksLikeStoredUpload(Form $form, mixed $value, bool $urlUpload = false): bool
     {
         $items = is_array($value) ? $value : [$value];
         if (!array_is_list($items)) {
