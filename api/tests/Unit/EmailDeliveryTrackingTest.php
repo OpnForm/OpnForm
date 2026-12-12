@@ -265,7 +265,7 @@ it('keeps confirmed acceptance when a later synchronous listener throws', functi
 it('does not let an unavailable alert queue interrupt other recipients', function (): void {
     Event::getFacadeRoot()->except([\App\Events\Models\FormIntegrationsEventCreated::class]);
     Event::forget(\App\Events\Models\FormIntegrationsEventCreated::class);
-    Event::listen(\App\Events\Models\FormIntegrationsEventCreated::class, function () {
+    Event::listen(\App\Events\Models\FormIntegrationsEventCreated::class, function (): never {
         throw new RuntimeException('Queue unavailable');
     });
     // Pending recipients must still be returned for dispatch despite the invalid-address alert.

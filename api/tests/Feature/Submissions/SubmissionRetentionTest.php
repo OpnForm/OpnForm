@@ -423,7 +423,7 @@ it('keeps the submission and file when the surrounding database transaction roll
         $fileFieldId => [$fileName],
     ]);
 
-    expect(fn () => DB::transaction(function () use ($form, $submission) {
+    expect(fn () => DB::transaction(function () use ($form, $submission): never {
         app(DeleteFormSubmission::class)->execute($form, $submission->id);
 
         throw new RuntimeException('Abort surrounding operation');

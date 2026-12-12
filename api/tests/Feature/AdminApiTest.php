@@ -199,7 +199,7 @@ it('restores Stripe settings even on errors and preserves injected clients', fun
     \Stripe\Stripe::setMaxNetworkRetries(2);
     try {
         try {
-            \App\Service\Admin\AdminStripe::withTimeout(function () use ($client) {
+            \App\Service\Admin\AdminStripe::withTimeout(function () use ($client): never {
                 expect($client->getTimeout())->toBe(4);
                 expect(\Stripe\Stripe::getMaxNetworkRetries())->toBe(0);
                 throw new RuntimeException('test');
@@ -281,7 +281,7 @@ it('does not downgrade a completed template when dispatch acknowledgement fails'
     [, $token] = adminApiCredentials(['admin:templates:create']);
     $id = (string) Str::uuid();
     $service = Mockery::mock(\App\Service\Admin\AdminOperations::class);
-    $service->shouldReceive('createTemplate')->once()->andReturnUsing(function () use ($id) {
+    $service->shouldReceive('createTemplate')->once()->andReturnUsing(function () use ($id): never {
         AdminApiAction::whereKey($id)->update(['status' => 'completed', 'result' => ['template_slug' => 'generated-template']]);
         throw new RuntimeException('Queue acknowledgement failed after processing');
     });

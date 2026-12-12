@@ -208,7 +208,7 @@ it('limits retry requests without sending extra requests to the destination', fu
 it('keeps a committed attempt when execution is interrupted and blocks a second send', function (): void {
     Http::swap(new \Illuminate\Http\Client\Factory());
     $sendAttempts = 0;
-    Http::fake(function () use (&$sendAttempts) {
+    Http::fake(function () use (&$sendAttempts): never {
         $sendAttempts++;
         throw new Error('Simulated interruption after a possible send');
     });

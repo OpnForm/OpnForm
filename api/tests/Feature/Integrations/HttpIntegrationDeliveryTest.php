@@ -349,7 +349,7 @@ it('keeps one Telegram outcome when the notification queue fails', function ($re
         'status' => FormSubmission::STATUS_COMPLETED, 'data' => ['name' => 'Alice'],
     ]);
     Http::fake(['https://api.telegram.org/*' => Http::response(['ok' => false], 400)]);
-    Event::listen(FormIntegrationsEventCreated::class, function () {
+    Event::listen(FormIntegrationsEventCreated::class, function (): never {
         throw new RuntimeException('Notification queue unavailable');
     });
 

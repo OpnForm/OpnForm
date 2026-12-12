@@ -138,7 +138,7 @@ describe('SendTelemetryJob', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
 
-        Http::fake(function () {
+        Http::fake(function (): never {
             throw new \Exception('Network error');
         });
 

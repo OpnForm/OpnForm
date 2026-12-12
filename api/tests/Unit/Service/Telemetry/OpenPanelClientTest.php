@@ -114,7 +114,7 @@ describe('OpenPanelClient', function (): void {
 
         Log::spy();
 
-        Http::fake(function () {
+        Http::fake(function (): never {
             throw new \Exception('Network error');
         });
 
