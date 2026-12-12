@@ -517,3 +517,47 @@ it('stores completed submission when is_partial is string false on partial-enabl
     $submission = FormSubmission::first();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
+
+it('keeps a second tab finalization separate from explicit edits', function (bool $editable) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => $editable,
+    ]);
+    $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
+    $this->actingAsGuest();
+    $url = route('forms.answer', $form->slug);
+    $payload = $this->generateFormSubmissionData($form, [$field => 'First']);
+    $hash = $this->postJson($url, $payload + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $payload + ['submission_hash' => $hash])->assertSuccessful();
+    $payload[$field] = 'Second';
+    $this->postJson($url, $payload + ['submission_hash' => $hash])->assertSuccessful();
+
+    $first = $form->submissions()->where('public_id', $hash)->sole();
+    expect($first->data[$field])->toBe('First');
+    $second = $form->submissions()->where('public_id', '!=', $hash)->sole();
+    expect($second->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and($second->data[$field])->toBe('Second');
+
+    if ($editable) {
+        $payload[$field] = 'Edited';
+        $this->postJson($url, $payload + ['submission_id' => $hash, 'submission_hash' => $second->public_id])
+            ->assertSuccessful()->assertJsonPath('submission_id', $hash);
+        expect($first->refresh()->data[$field])->toBe('Edited')
+            ->and($second->refresh()->data[$field])->toBe('Second');
+    }
+})->with([false, true]);
+
+it('rechecks draft status after another job finishes before the row lock', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
+    $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
+    $draft = $form->submissions()->create(['status' => FormSubmission::STATUS_PARTIAL, 'data' => [$field => 'Draft']]);
+    $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, ['submission_id' => $draft->id, $field => 'Second']);
+    $job->completingDraft = true;
+    $draft->update(['status' => FormSubmission::STATUS_COMPLETED, 'data' => [$field => 'First']]);
+    $job->handle();
+    expect($draft->refresh()->data[$field])->toBe('First')
+        ->and($job->getSubmissionId())->not->toBe($draft->id)
+        ->and($form->submissions()->findOrFail($job->getSubmissionId())->data[$field])->toBe('Second');
+});

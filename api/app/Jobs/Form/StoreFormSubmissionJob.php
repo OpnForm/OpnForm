@@ -58,6 +58,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * When true, allows updating a completed submission (admin edit path only).
      */
     public bool $allowCompletedUpdate = false;
+    public bool $completingDraft = false;
 
     private ?float $submittedAt = null;
     private ?array $formData = null;
@@ -223,7 +224,15 @@ class StoreFormSubmissionJob implements ShouldQueue
                 ) {
                     return;
                 }
-            } else {
+
+                // Two tabs may finalize the same draft. Only an explicit edit
+                // can replace a completed answer, even if it won this lock first.
+                if ($this->completingDraft && $submission->status === FormSubmission::STATUS_COMPLETED) {
+                    $this->submissionId = null;
+                }
+            }
+
+            if (!$this->submissionId) {
                 $submission = new FormSubmission();
                 $submission->form_id = $this->form->id;
             }

@@ -165,7 +165,8 @@ class PublicFormController extends Controller
             : $request->validated();
 
         // Process submission hash and ID
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission);
+        $completingDraft = false;
+        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $completingDraft);
         if ($submissionData instanceof JsonResponse) {
             return $submissionData;
         }
@@ -183,6 +184,7 @@ class PublicFormController extends Controller
 
         // Create the job with all data (including metadata)
         $job = new StoreFormSubmissionJob($form, $submissionData);
+        $job->completingDraft = $completingDraft;
 
         // Process the submission
         if ($formSubmissionProcessor->shouldProcessSynchronously($form)) {
@@ -224,11 +226,13 @@ class PublicFormController extends Controller
         Request $request,
         array $submissionData,
         Form $form,
-        bool $isPartialSubmission
+        bool $isPartialSubmission,
+        bool &$completingDraft
     ): array|JsonResponse {
-        $submissionIdentifier = $request->get('submission_hash')
-            ?? $request->get('submission_id')
-            ?? ($submissionData['submission_id'] ?? null);
+        // Explicit edits take precedence over a background draft on final submit.
+        $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
+        $draftHash = $request->get('submission_hash');
+        $submissionIdentifier = $isPartialSubmission ? ($draftHash ?? $editId) : ($editId ?? $draftHash);
 
         unset($submissionData['submission_id'], $submissionData['submission_hash']);
 
@@ -248,14 +252,6 @@ class PublicFormController extends Controller
             return $submissionData;
         }
 
-        $canUseResolvedSubmission = function (?FormSubmission $submission) use ($canEditSubmissions, $canPartialSubmit): bool {
-            if ($canEditSubmissions) {
-                return true;
-            }
-
-            return $canPartialSubmit && $submission?->status === FormSubmission::STATUS_PARTIAL;
-        };
-
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
         }
@@ -271,9 +267,11 @@ class PublicFormController extends Controller
         if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
             return $this->completedDraftResponse($submission->public_id);
         }
-        if (!$canUseResolvedSubmission($submission)) {
+        $explicitEdit = $canEditSubmissions && $editId !== null && $submission->status === FormSubmission::STATUS_COMPLETED;
+        if (!$canPartialSubmit && !$explicitEdit) {
             return $submissionData;
         }
+        $completingDraft = !$isPartialSubmission && !$explicitEdit;
         $submissionData['submission_id'] = $submission->id;
 
         return $submissionData;
