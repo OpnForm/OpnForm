@@ -20,7 +20,6 @@ class OpenPanelClient
      * @param string $profileId The instance ID to use as profile ID
      * @param string|null $version The OpnForm version
      * @param array $properties Additional properties to identify
-     * @return bool
      */
     public function identifyInstance(
         string $profileId,
@@ -72,10 +71,7 @@ class OpenPanelClient
     /**
      * Send an event to OpenPanel.
      *
-     * @param string $eventName
-     * @param array $properties
      * @param string $profileId The instance ID to use as profileId to link event to identified user
-     * @return bool
      */
     public function sendEvent(
         string $eventName,
@@ -128,7 +124,6 @@ class OpenPanelClient
     /**
      * Send a request to the OpenPanel API.
      *
-     * @param array $payload
      * @return \Illuminate\Http\Client\Response
      */
     private function sendRequest(array $payload)

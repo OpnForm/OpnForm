@@ -11,6 +11,7 @@ use App\Notifications\VerifyEmail;
 use App\Service\Billing\BillingStateResolver;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
@@ -286,7 +287,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      *  Relationship
      * =================================
      */
-    public function workspaces()
+    public function workspaces(): BelongsToMany
     {
         return $this->belongsToMany(Workspace::class);
     }

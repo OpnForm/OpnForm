@@ -72,8 +72,6 @@ class SendTelemetryPing extends Command
 
     /**
      * Collect telemetry metrics.
-     *
-     * @return array
      */
     protected function collectMetrics(): array
     {

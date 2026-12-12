@@ -66,3 +66,31 @@ describe('createChunkErrorRecovery', () => {
     }
   })
 })
+
+vi.mock('@sentry/nuxt', () => ({ captureException: vi.fn() }))
+
+it.each(['input', 'change'])('protects unsaved data after %s while reporting blocked CSS and retries', async (name) => {
+  const reload = vi.fn()
+  const hook = vi.fn()
+  const browser = new EventTarget()
+  vi.stubGlobal('window', browser)
+  vi.stubGlobal('defineNuxtPlugin', plugin => plugin)
+  vi.stubGlobal('reloadNuxtApp', reload)
+  try {
+    const { default: plugin } = await import('../../plugins/0.error-handler.client.js')
+    const { captureException } = await import('@sentry/nuxt')
+    vi.mocked(captureException).mockClear()
+    plugin({ hook })
+    const recover = hook.mock.calls[0][1]
+    browser.dispatchEvent(new Event(name))
+    const errors = ['first', 'second', 'first'].map(asset => new Error(`Unable to preload CSS for /_nuxt/${asset}.css`))
+    for (const error of errors) {
+      expect(recover({ error })).toBe(false)
+      expect(hasChunkReload(error)).toBe(false)
+    }
+    expect(reload).not.toHaveBeenCalled()
+    expect(vi.mocked(captureException).mock.calls.map(([error]) => error)).toEqual(errors)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

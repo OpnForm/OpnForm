@@ -20,6 +20,9 @@ class FormSubmitted
     public array $meta;
 
     public ?float $submittedAt = null;
+    public ?string $completedAt = null;
+    public bool $isResubmission = false;
+    public ?float $sheetsColumnCheckDeadline = null;
 
     /**
      * Create a new event instance.

@@ -16,8 +16,6 @@ class GetStripeAccountRequest extends FormRequest
      *
      * Public forms can access this (without oauth_provider_id).
      * Authenticated users can access with oauth_provider_id.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -55,8 +53,6 @@ class GetStripeAccountRequest extends FormRequest
 
     /**
      * Check if the request is for an editor preview.
-     *
-     * @return bool
      */
     public function isPreview(): bool
     {
@@ -67,8 +63,6 @@ class GetStripeAccountRequest extends FormRequest
 
     /**
      * Get the validated OAuthProvider for the preview.
-     *
-     * @return OAuthProvider|null
      */
     public function getPreviewProvider(): ?OAuthProvider
     {
