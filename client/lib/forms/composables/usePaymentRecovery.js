@@ -296,6 +296,7 @@ export function usePaymentRecovery(config, draftKey) {
     let settle
     const pending = new Promise(resolve => { settle = resolve })
     const request = { value, pending, localKey, embedded: current.embedded, refresh, finish }
+    posting.set(key, request)
     let locked = false
     if (current.embedded && !previous?.local) {
       let grant
@@ -313,9 +314,21 @@ export function usePaymentRecovery(config, draftKey) {
       })
       // A refused request also settles ready. Only a private receipt can
       // proceed without a grant.
-      if (lock) request.ready = Promise.race([ready, lock])
+      const keepPrivate = () => {
+        if (locked || retry || posting.get(key) !== request || memoryOnly.get(key) !== value) return
+        // Without a lock, persist only in this frame's history. A sibling
+        // must never see a shared receipt for an uncoordinated POST.
+        try {
+          writeHistoryRecord(key, value)
+          inHistory = true
+          memoryOnly.delete(key)
+        } catch {
+          // Keep the private in-memory receipt for same-document retries.
+        }
+      }
+      if (lock) request.ready = Promise.race([ready, lock]).then(keepPrivate)
+      else keepPrivate()
     }
-    posting.set(key, request)
     return request
 
     function refresh(submitted) {

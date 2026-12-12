@@ -544,12 +544,12 @@ describe('form submission lifecycle', () => {
     return { elements, createIntent, confirmCardPayment }
   }
 
-  async function payPrefilledTotal(auto_save = true) {
+  async function payPrefilledTotal(auto_save = true, intent = 'pi_current') {
     const stripe = await preparePayment({ auto_save }, {
       amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD',
     }, [{ type: 'number', id: 'total', prefill: 10 }])
     stripe.confirmCardPayment.mockResolvedValueOnce({
-      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'usd' },
+      paymentIntent: { id: intent, status: 'succeeded', amount: 1000, currency: 'usd' },
     })
     expect(manager.form.total).toBe(10)
     expect(await manager.nextPage()).toBe(true)
@@ -845,7 +845,7 @@ describe('form submission lifecycle', () => {
       const form = manager.config.value
       const draftKey = manager.pendingSubmission.formPendingSubmissionKey.value
       manager.form.email = 'private@example.test'
-      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: 'pi_current', status: 'processing' } })
+      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: 'pi_rotation_' + outcome, status: 'processing' } })
       const request = Promise.withResolvers()
       submit.mockReturnValueOnce(request.promise)
       const finished = manager.submit()
@@ -887,7 +887,7 @@ describe('form submission lifecycle', () => {
         manager.resumePayment()
         expect(manager.form.email).toBe('private@example.test')
         await manager.submit()
-        expect(submit.mock.calls[1][1].body).toMatchObject({ payment: 'pi_current', payment_status: 'processing' })
+        expect(submit.mock.calls[1][1].body).toMatchObject({ payment: 'pi_rotation_' + outcome, payment_status: 'processing' })
       }
       expect(createIntent).toHaveBeenCalledOnce()
       expect(confirmCardPayment).toHaveBeenCalledOnce()
@@ -1156,7 +1156,7 @@ describe('form submission lifecycle', () => {
     const widget = token => `/forms/first?_sdkParentOrigin=https%3A%2F%2Fshop.example.test&_sdkToken=${token}`
     try {
       history.replaceState(history.state, '', widget('first'))
-      const { form, createIntent, confirmCardPayment } = await payPrefilledTotal()
+      const { form, createIntent, confirmCardPayment } = await payPrefilledTotal(true, 'pi_sdk_rejected')
       const firstKey = manager.pendingSubmission.formPendingSubmissionKey.value
       manager.form.email = 'paid@example.test'
       manager.partialSubmission.setSubmissionHash('retired')
@@ -1177,12 +1177,12 @@ describe('form submission lifecycle', () => {
       expect(manager.state.paymentRecovery).toBe('available')
       manager.resumePayment()
       expect(manager.form.email).toBe('paid@example.test')
-      expect(manager.payment.receipt).toEqual({ id: 'pi_current', amount: 1000, currency: 'usd' })
+      expect(manager.payment.receipt).toEqual({ id: 'pi_sdk_rejected', amount: 1000, currency: 'usd' })
       expect(localStorage.getItem(firstKey)).toBeNull()
       expect(await manager.nextPage()).toBe(true)
       manager.form.email = 'fixed@example.test'
       await manager.submit()
-      expect(submit.mock.calls[1][1].body).toMatchObject({ email: 'fixed@example.test', payment: 'pi_current' })
+      expect(submit.mock.calls[1][1].body).toMatchObject({ email: 'fixed@example.test', payment: 'pi_sdk_rejected' })
       expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
       expect(manager.pendingSubmission.get()).toEqual(sibling)
       expect(createIntent).toHaveBeenCalledOnce()
@@ -1205,6 +1205,8 @@ describe('form submission lifecycle', () => {
     try {
       history.replaceState(history.state, '', widget('first'))
       const { createIntent, confirmCardPayment } = await preparePayment({ auto_save: true })
+      const intent = 'pi_remount_' + token
+      confirmCardPayment.mockResolvedValueOnce({ paymentIntent: { id: intent, status: 'succeeded' } })
       const form = manager.config.value
       const request = Promise.withResolvers()
       partial.mockReturnValueOnce(request.promise)
@@ -1224,7 +1226,7 @@ describe('form submission lifecycle', () => {
       manager.resumePayment()
       expect(manager.form.email).toBe('paid@example.test')
       await manager.submit()
-      expect(submit.mock.calls[0][1].body.payment).toBe('pi_current')
+      expect(submit.mock.calls[0][1].body.payment).toBe(intent)
       expect(createIntent).toHaveBeenCalledOnce()
       expect(confirmCardPayment).toHaveBeenCalledOnce()
       wrapper.unmount()
