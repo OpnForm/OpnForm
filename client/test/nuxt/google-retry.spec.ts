@@ -1,4 +1,4 @@
-import FormImportOAuth from '~/components/forms/import/FormImportOAuth.vue'
+import FormImportModal from '~/components/forms/import/FormImportModal.vue'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
@@ -7,10 +7,13 @@ import ConnectionModal from '~/components/users/settings/ConnectionModal.vue'
 
 const { connect, success } = vi.hoisted(() => ({ connect: vi.fn(), success: vi.fn() }))
 vi.mock('~/api/oauth', () => ({ oauthApi: { connect, list: async () => [] } }))
-mockNuxtImport('useFeatureFlag', () => () => true)
+mockNuxtImport('useFeatureFlag', () => (key: string) => key !== 'self_hosted')
+mockNuxtImport('useIsAuthenticated', () => () => ({ isAuthenticated: ref(true) }))
+mockNuxtImport('usePublicSite', () => () => ({ publicCopy: (key: string) => key, publicFormatLocale: ref('en-US') }))
 mockNuxtImport('useAlert', () => () => ({ success, error: vi.fn() }))
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.clearAllMocks()
   localStorage.clear()
   vi.restoreAllMocks()
@@ -53,22 +56,29 @@ it('allows retrying a cancelled Google connection from the same modal without re
 })
 
 it('unlocks the Google import button on cancellation without refreshing providers', async () => {
+  vi.stubGlobal('useAppStore', () => ({}))
   const popup = { document: {}, location: { replace: vi.fn() }, closed: false } as unknown as Window
   vi.spyOn(window, 'open').mockReturnValue(popup)
   connect.mockResolvedValue({ state: 'import', url: 'https://example.test/authorize' })
   const client = new QueryClient()
   client.setQueryData(['oauth', 'providers'], [])
   const invalidate = vi.spyOn(client, 'invalidateQueries')
-  const wrapper = mount(FormImportOAuth, {
-    props: { form: {}, provider: 'google', providerLabel: 'Google', sourceLabel: 'Google Forms' },
+  const wrapper = mount(FormImportModal, {
+    props: { show: true },
     global: {
       plugins: [[VueQueryPlugin, { queryClient: client }]],
-      stubs: { Icon: true, UButton: { props: ['loading'], template: '<button :disabled="loading" />' } },
+      stubs: {
+        UModal: { template: '<div><slot name="body" /></div>' },
+        Icon: true,
+        UButton: { props: ['loading', 'label'], template: '<button type="button" :data-label="label" :disabled="loading" />' },
+      },
     },
   })
   try {
     await flushPromises()
-    const button = wrapper.get('button')
+    await wrapper.get('input').setValue('https://docs.google.com/forms/d/fixture/edit')
+    await flushPromises()
+    const button = wrapper.get('[data-label="connectGoogle"]')
     await button.trigger('click')
     await flushPromises()
     expect(button.element.disabled).toBe(true)
