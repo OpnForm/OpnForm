@@ -25,10 +25,10 @@ describe('form submission lifecycle', () => {
   let wrapper
   let manager
 
-  function createManager(form = config(), mode = FormMode.LIVE) {
+  function createManager(form = config(), mode = FormMode.LIVE, options = {}) {
     wrapper = mount(defineComponent({
       setup() {
-        manager = useFormManager(form, mode)
+        manager = useFormManager(form, mode, options)
         return () => h('div')
       },
     }))
@@ -581,11 +581,17 @@ describe('form submission lifecycle', () => {
     expect(confirmCardPayment).toHaveBeenCalledOnce()
   })
 
-  it.each(['<br>', '<p></p>', '<div> </div>'])('checks the first amount in a multiline payment (%s)', async separator => {
+  it.each([
+    { separator: '<br>', total: 10, other: 20 },
+    { separator: '<p></p>', total: 10, other: 20 },
+    { separator: '<div> </div>', total: 10, other: 20 },
+    { separator: '<br>', total: 0, other: 10 },
+    { separator: '<br>', total: '<p>10</p><p>20</p>', other: 30 },
+  ])('submits the first payable line for $total $separator $other', async ({ separator, total, other }) => {
     const { createIntent, confirmCardPayment } = await preparePayment({}, {
       amount: '<span mention="true" mention-field-id="total">Total</span>' + separator
         + '<span mention="true" mention-field-id="other">Other</span>', currency: 'EUR',
-    }, [{ type: 'number', id: 'total', prefill: 10 }, { type: 'number', id: 'other', prefill: 20 }])
+    }, [{ type: 'text', id: 'total', prefill: total }, { type: 'number', id: 'other', prefill: other }])
     confirmCardPayment.mockResolvedValueOnce({
       paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'eur' },
     })
@@ -756,6 +762,74 @@ describe('form submission lifecycle', () => {
     await manager.restart()
     expect(manager.form.payment).toBeFalsy()
     expect(manager.state.paymentRecovery).toBeNull()
+  })
+
+  function fillSessionStorage() {
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (this === sessionStorage) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, key, value)
+    })
+  }
+
+  it('keeps the receipt in memory for remounts if both browser stores refuse writes', async () => {
+    const { form, confirmCardPayment } = await payPrefilledTotal()
+    fillSessionStorage()
+    vi.spyOn(history, 'replaceState').mockImplementation(() => { throw new DOMException('Denied') })
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    await reloadPaidForm(form)
+    expect(manager.payment.receipt).toMatchObject({ amount: 1000, currency: 'usd' })
+    manager.form.total = 10
+    await manager.submit()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).toBeNull()
+  })
+
+  it.each([true, false])('isolates an interrupted payment when session storage is full (autosave %s)', async auto_save => {
+    const { createIntent, confirmCardPayment } = await preparePayment({ auto_save })
+    const form = manager.config.value
+    const previousState = history.state
+    history.replaceState({ ...previousState, router: 'keep' }, '')
+    fillSessionStorage()
+    try {
+      manager.form.email = 'private@example.test'
+      manager.partialSubmission.setSubmissionHash('retired')
+      submit.mockRejectedValueOnce(new Error('interrupted'))
+      await expect(manager.submit()).rejects.toThrow('interrupted')
+      expect(manager.pendingSubmission.get()).toEqual({})
+      expect(JSON.stringify(localStorage)).not.toContain('pi_current')
+      expect(JSON.stringify(history.state)).not.toMatch(/retired|fake_secret/)
+      if (!auto_save) expect(JSON.stringify(history.state)).not.toContain('private@example.test')
+      wrapper.unmount()
+
+      const sameEntry = history.state
+      history.replaceState(previousState, '')
+      createManager(form)
+      await manager.initialize()
+      expect(manager.state.paymentRecovery).toBeNull()
+      wrapper.unmount()
+      history.replaceState(sameEntry, '')
+      createManager(form)
+      await manager.initialize()
+      expect(manager.state.paymentRecovery).toBe('available')
+      manager.resumePayment()
+      expect(manager.form.payment).toBe('pi_current')
+      if (auto_save) expect(manager.form.email).toBe('private@example.test')
+      else expect(manager.form.email).toBeFalsy()
+      manager.form.email = 'retry@example.test'
+      manager.startBackgroundSync()
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(partial).not.toHaveBeenCalled()
+      await manager.submit()
+      expect(submit.mock.calls[1][1].body).not.toHaveProperty('submission_hash')
+      expect(createIntent).toHaveBeenCalledOnce()
+      expect(confirmCardPayment).toHaveBeenCalledOnce()
+      expect(history.state).toEqual({ ...previousState, router: 'keep' })
+    } finally {
+      history.replaceState(previousState, '')
+    }
   })
 
   it('recovers an earlier payment without autosave when unmounted while waiting for a partial save', async () => {
@@ -939,6 +1013,36 @@ describe('form submission lifecycle', () => {
     expect(manager.form.payment).toBeFalsy()
     expect(partial).not.toHaveBeenCalled()
     expect(submit).toHaveBeenCalledOnce()
+  })
+
+  it.each(['restart', 'different payment'])('isolates a late paid response after %s', async action => {
+    await preparePayment({ auto_save: true })
+    const form = manager.config.value
+    const request = Promise.withResolvers()
+    submit.mockReturnValueOnce(request.promise)
+    const finished = manager.submit()
+    await vi.advanceTimersByTimeAsync(0)
+    wrapper.unmount()
+    if (action === 'different payment') {
+      const key = sessionStorage.key(0)!
+      sessionStorage.setItem(key, sessionStorage.getItem(key)!.replaceAll('pi_current', 'pi_other'))
+    }
+    const onRecoveredSubmission = vi.fn()
+    createManager(form, FormMode.LIVE, { onRecoveredSubmission })
+    await manager.initialize()
+    if (action === 'restart') {
+      expect(manager.state.paymentRecovery).toBe('waiting')
+      await resetFromSdk()
+    } else {
+      expect(manager.state.paymentRecovery).toBe('available')
+      manager.resumePayment()
+    }
+    request.resolve({ submission_id: 'private-id', pdf_download_url: '/signed' })
+    await finished
+    await nextTick()
+    expect(manager.state.isSubmitted).toBe(false)
+    expect(onRecoveredSubmission).not.toHaveBeenCalled()
+    if (action === 'different payment') expect(manager.form.payment).toBe('pi_other')
   })
 
   it.each(['nextPage', 'submit'])('stops before confirming Stripe if reset during intent creation on %s', async action => {

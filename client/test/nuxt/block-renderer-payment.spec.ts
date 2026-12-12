@@ -53,6 +53,12 @@ describe('BlockRenderer payment amounts', () => {
     wrapper.unmount()
   })
 
+  it.each(['0<br>10', '<p>10</p><p>20</p>', '&lt;p&gt;10&lt;/p&gt;&lt;p&gt;20&lt;/p&gt;'])('keeps payment lines distinct for %s', amount => {
+    const wrapper = renderPayment(amount)
+    expect(wrapper.get('[data-testid="payment-amount"]').text()).toBe('10')
+    wrapper.unmount()
+  })
+
   it('renders a numeric amount while the parser loads for a different field property', async () => {
     let resolveParser
     mocks.loadMentionParser.mockImplementation(() => new Promise(resolve => { resolveParser = resolve }))

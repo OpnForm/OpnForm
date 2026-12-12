@@ -283,7 +283,8 @@ if (props.form) {
   formManager = useFormManager(props.form, props.mode, {
     darkMode: darkModeRef,
     mode: modeRef,
-    onRestart: resetSubmissionMetadata,
+    onRestart: setSubmissionMetadata,
+    onRecoveredSubmission: setSubmissionMetadata,
   })
 
   // Hydrate the server's answers first. Browser-only drafts must update mounted
@@ -322,7 +323,7 @@ watch(() => props.form, (newForm, previousForm) => {
   // Only update if the form has changed and formManager is initialized
   if (formManager && newForm) {
     if (newForm.id !== previousForm?.id || newForm.slug !== previousForm?.slug) {
-      resetSubmissionMetadata(route.query.submission_id || null)
+      setSubmissionMetadata(route.query.submission_id || null)
     }
     // Update form manager with the new config
     formManager.updateConfig(newForm, {
@@ -364,7 +365,7 @@ watch(() => formManager?.state.sessionId, () => {
 
 // If auto_submit is true, trigger submit after component is mounted
 onMounted(() => {
-  if (formManager?.state.paymentRecovery) isAutoSubmit.value = false
+  if (formManager?.state.paymentRecovery || formManager?.state.isSubmitted) isAutoSubmit.value = false
   if (isAutoSubmit.value && formManager && !formManager.state.editLoadFailed) {
     const isActive = currentSession()
     // Using nextTick to ensure form is fully rendered and initialized
@@ -573,10 +574,10 @@ const triggerSubmit = () => {
     })
 }
 
-function resetSubmissionMetadata(id = null) {
+function setSubmissionMetadata(id = null, pdfUrl = null) {
   submittedData.value = null
   submissionId.value = id
-  pdfDownloadUrl.value = null
+  pdfDownloadUrl.value = pdfUrl
   showFirstSubmissionModal.value = false
 }
 

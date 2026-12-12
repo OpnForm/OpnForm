@@ -1,6 +1,29 @@
 // A full reload loses the original POST's outcome. Keep its payment separate
 // from shared drafts so neither another tab nor a fresh answer inherits it.
 const posting = new Map()
+const memoryOnly = new Map()
+
+// A full sessionStorage must not turn a charged response back into a shared,
+// editable draft. The current history entry survives reload in this tab only.
+function writeHistoryRecord(key, value) {
+  const state = { ...window.history.state }
+  if (value == null) delete state[key]
+  else state[key] = value
+  window.history.replaceState(state, '')
+}
+
+function store(key, value) {
+  try {
+    window.sessionStorage.setItem(key, value)
+  } catch {
+    try {
+      writeHistoryRecord(key, value)
+    } catch {
+      return false
+    }
+  }
+  return true
+}
 
 export function usePaymentRecovery(config, draftKey) {
   function context() {
@@ -17,12 +40,15 @@ export function usePaymentRecovery(config, draftKey) {
     if (!current) return
     try {
       const { key, id } = current
-      const value = window.sessionStorage.getItem(key)
+      const value = memoryOnly.get(key) ?? window.history.state?.[key] ?? window.sessionStorage.getItem(key)
       if (!value) return
       const { _stripeReceipt: receipt, ...data } = JSON.parse(value)
       const intent = data.stripe_payment_intent_id
       if (typeof intent !== 'string' || !intent.startsWith('pi_') || data[id] !== intent) return
-      return { key, value, data, receipt, pending: posting.get(key) }
+      const request = posting.get(key)
+      // Autosave may have been turned off since the interrupted submission.
+      const answers = config.value.auto_save ? data : paymentFields(id, intent, data.payment_status)
+      return { key, value, data: answers, receipt, pending: request?.value === value ? request.pending : null }
     } catch {
       // Storage may be disabled in an embedded form.
     }
@@ -31,6 +57,12 @@ export function usePaymentRecovery(config, draftKey) {
   function discard(record) {
     if (!record) return
     const { key, value } = record
+    if (memoryOnly.get(key) === value) memoryOnly.delete(key)
+    try {
+      if (window.history.state?.[key] === value) writeHistoryRecord(key, null)
+    } catch {
+      // The history entry may no longer be active.
+    }
     try {
       if (window.sessionStorage.getItem(key) === value) window.sessionStorage.removeItem(key)
     } catch {
@@ -46,6 +78,10 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
+  function paymentFields(id, intent, status) {
+    return { [id]: intent, stripe_payment_intent_id: intent, payment_status: status }
+  }
+
   function remember(answers, receipt) {
     const current = context()
     if (!current) return
@@ -55,31 +91,37 @@ export function usePaymentRecovery(config, draftKey) {
       !['processing', 'succeeded'].includes(answers.payment_status)) return
 
     const localKey = draftKey.value
-    const data = config.value.auto_save ? { ...answers } : {
-      [id]: intent, stripe_payment_intent_id: intent, payment_status: answers.payment_status,
-    }
-    delete data.submission_hash
-    try {
-      // Only Stripe's minor-unit amount and currency belong here, never the
-      // client secret or the answers used to calculate a dynamic amount.
-      if (receipt?.id === intent) data._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
-      const value = JSON.stringify(data)
-      window.sessionStorage.setItem(key, value)
-      // A same-document remount can still observe the original request.
-      let settle
-      const pending = new Promise(resolve => { settle = resolve })
-      posting.set(key, pending)
-      return (saved, rejected) => {
-        if (posting.get(key) === pending) {
-          posting.delete(key)
-          // A definitive 422 may have restored the regular, editable draft.
-          // Keep the fallback if autosave was disabled or the slot was taken.
-          if (saved || (rejected && hasSavedPayment(localKey, intent))) discard({ key, value })
-        }
-        settle(saved)
+    const payment = paymentFields(id, intent, answers.payment_status)
+    // Never persist the client secret, retired hash or submission response.
+    if (receipt?.id === intent) payment._stripeReceipt = { amount: receipt.amount, currency: receipt.currency }
+    const previous = read()
+    let value
+    if (config.value.auto_save) {
+      try {
+        value = JSON.stringify({ ...answers, submission_hash: undefined, ...payment })
+      } catch {
+        // A non-serializable answer can still fall back to the receipt alone.
       }
-    } catch {
-      // A storage failure must not block submission after a charge.
+    }
+    if (!value || !store(key, value)) {
+      value = JSON.stringify(payment)
+      // If the browser blocks both stores, still cover same-document remounts.
+      if (!store(key, value)) memoryOnly.set(key, value)
+    }
+    if (previous && previous.value !== value) discard(previous)
+
+    // Only a remount awaiting this exact request can receive its private links.
+    let settle
+    const pending = new Promise(resolve => { settle = resolve })
+    const request = { value, pending }
+    posting.set(key, request)
+    return (saved, rejected, result) => {
+      if (posting.get(key) === request) {
+        posting.delete(key)
+        // A definitive 422 may have restored the regular, editable draft.
+        if (saved || (rejected && hasSavedPayment(localKey, intent))) discard({ key, value })
+      }
+      settle({ saved, submissionId: result?.submission_id, pdfDownloadUrl: result?.pdf_download_url })
     }
   }
 

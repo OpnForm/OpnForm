@@ -28,7 +28,7 @@ import { useSubmissionAttribution } from './useSubmissionAttribution'
 export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, options = {}) {
   // --- Reactive State ---
   const scope = getCurrentScope()
-  const { onRestart } = options
+  const { onRestart, onRecoveredSubmission } = options
   const config = ref(initialFormConfig) // Use ref for potentially replaceable config
   const form = useForm() // Core vForm instance
   
@@ -226,11 +226,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         pendingSubmissionService.pauseAutosave()
         form.resetAndFill({})
         state.paymentRecovery = record.pending ? 'waiting' : 'available'
-        record.pending?.then(saved => {
+        record.pending?.then(({ saved, submissionId, pdfDownloadUrl }) => {
           if (!isActive()) return
           paidSubmissionUnresolved = !saved
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
+          // Only restore the confirmation UI. The original submit owns notifications.
+          if (saved) onRecoveredSubmission?.(submissionId, pdfDownloadUrl)
         })
         options = { ...options, skipPendingSubmission: true }
       }
@@ -476,7 +478,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       throw error
     } finally {
       finishDraft?.(rejectedAnswers)
-      finishPayment?.(saved || alreadyCompleted, !!rejectedAnswers)
+      finishPayment?.(saved || alreadyCompleted, !!rejectedAnswers, submissionResult)
     }
 
     // Once the request succeeds, notification errors must never resume partial saves.

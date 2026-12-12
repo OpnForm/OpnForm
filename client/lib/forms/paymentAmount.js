@@ -1,5 +1,25 @@
+function paymentText(html) {
+  // MentionParser decodes the serialized HTML, then parses it a second time.
+  // Keep rich answers in an inert template, including any resources or scripts.
+  const entities = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&nbsp;': '\u00a0' }
+  const template = document.createElement('template')
+  template.innerHTML = html.replace(/&(?:lt|gt|amp|quot|nbsp);/g, entity => entities[entity])
+  // libxml treats script and style contents as CDATA, which domToText skips.
+  for (const element of template.content.querySelectorAll('script, style')) element.remove()
+  for (const element of template.content.querySelectorAll('div, p, br, h1, h2, h3, h4, h5, h6, ul, ol, li')) {
+    element.before('\n')
+    element.after('\n')
+  }
+  return template.content.textContent
+}
+
 export function parsePaymentAmount(value) {
-  const text = String(value ?? '').replace(/<[^>]*>/g, '').replace(/,/g, '')
+  const html = String(value ?? '')
+  const raw = import.meta.client && /[<&]/.test(html) ? paymentText(html) : html.replace(/<[^>]*>/g, '')
+  // PHP trim and array_filter drop an exact "0" line, but keep "0.00" and NBSP.
+  const text = raw.split(/\\n|\n/)
+    .filter(line => !/^[ \t\r\v]*0[ \t\r\v]*$/.test(line))
+    .join('\n').replace(/,/g, '')
   const amount = Number(text.match(/-?\d+(?:\.\d+)?/)?.[0])
   return amount > 0 ? amount : 0
 }
@@ -22,14 +42,10 @@ export function matchesPaymentAmount(block, answers, receipt, isLaterField) {
     // The intent endpoint trims strings and converts empty strings to null.
     const answer = typeof answers[id] === 'string' ? answers[id].trim() : answers[id]
     const value = answer == null || answer === '' ? mention.getAttribute('mention-fallback') : answer
-    mention.replaceWith(Array.isArray(value) ? value.join(', ') : String(value ?? ''))
+    const replacement = typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value
+    mention.replaceWith(Array.isArray(replacement) ? replacement.join(', ') : String(replacement ?? ''))
   }
-  // Match MentionParser::domToText so separate lines cannot become one number.
-  for (const element of template.content.querySelectorAll('div, p, br, h1, h2, h3, h4, h5, h6, ul, ol, li')) {
-    element.before('\n')
-    element.after('\n')
-  }
-  const amount = parsePaymentAmount(template.content.textContent)
+  const amount = parsePaymentAmount(template.innerHTML)
   // Keep the zero-decimal list in sync with FormPaymentController::toMinorUnits.
   const zeroDecimal = ['JPY', 'KRW', 'VND'].includes(currency)
   // Shift the decimal point before rounding (10.075 * 100 is 1007.4999999999999).

@@ -398,7 +398,7 @@ const boundProps = computed(() => {
     inputProperties.direction = form.value.layout_rtl ? 'rtl' : 'ltr'
     inputProperties.currency = field.currency
     // Parse amount with mentions - field.amount may contain mention HTML
-    inputProperties.amount = parsePaymentAmount(processMention(field.amount, { asText: true }))
+    inputProperties.amount = parsePaymentAmount(processMention(field.amount))
     inputProperties.oauthProviderId = field.stripe_account_id
 
     // Parse prefill fields with mentions

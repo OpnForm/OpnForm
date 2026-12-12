@@ -104,6 +104,35 @@ describe('respondent form sessions', () => {
     expect(apiService.mutate).toHaveBeenCalledOnce()
   })
 
+  it('restores the signed PDF and edit action only for the remount awaiting the paid request', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {})
+    const options = { properties: [{ type: 'payment', id: 'charge', required: true }] }
+    const original = await mountForm('classic', '/__form_session', options)
+    const manager = original.getComponent(renderer).props('formManager')
+    manager.form.update({ charge: 'pi_test', stripe_payment_intent_id: 'pi_test', payment_status: 'processing' })
+    const request = Promise.withResolvers()
+    vi.mocked(apiService.mutate).mockReturnValueOnce(request.promise)
+    await original.get('[data-test="submit"]').trigger('click')
+    await flushPromises()
+    expect(apiService.mutate).toHaveBeenCalledOnce()
+    original.unmount()
+
+    const waiting = await mountForm('classic', '/__form_session', options)
+    expect(waiting.find('[data-test="submit"]').exists()).toBe(false)
+    request.resolve({ submission_id: 'paid-id', pdf_download_url: '/signed-pdf' })
+    await flushPromises()
+    expect(waiting.text()).toContain('Edit')
+    await waiting.findAll('button').find(button => button.text() === 'Download PDF')!.trigger('click')
+    expect(open).toHaveBeenCalledExactlyOnceWith('/signed-pdf', '_blank', 'noopener,noreferrer')
+    expect(waiting.emitted('submitted')).toBeUndefined()
+    expect(post.mock.calls.filter(([event]) => event?.type === 'form-submitted')).toHaveLength(0)
+    expect(JSON.stringify([localStorage, sessionStorage, history.state])).not.toMatch(/signed-pdf|paid-id/)
+    waiting.unmount()
+    const fresh = await mountForm('classic', '/__form_session', options)
+    expect(fresh.text()).not.toMatch(/Download PDF|Edit/)
+  })
+
   it('discards the previous editable ID and download on direct SDK reset', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     vi.spyOn(window, 'postMessage').mockImplementation(() => {})
