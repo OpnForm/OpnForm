@@ -60,7 +60,7 @@ test('SSR configuration uses the real Nitro cache across requests', { timeout: 6
     server = createServer(listener)
     const origin = await listen(server)
     const read = (name, options = {}) => ofetch(`/api/${name}`, { baseURL: origin, retry: 0, ...options })
-    globalThis.defineNuxtPlugin = (plugin) => plugin
+    globalThis.defineNuxtPlugin = (plugin) => plugin.setup ?? plugin
     globalThis.useState = (key, init) => {
       if (!states.has(key)) states.set(key, { value: init() })
       return states.get(key)

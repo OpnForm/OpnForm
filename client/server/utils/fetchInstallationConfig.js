@@ -18,6 +18,6 @@ export function fetchInstallationConfig(path) {
     }
 
     return new Promise(resolve => setTimeout(resolve, 3000))
-      .then(() => $fetch(path, { ...options, signal: AbortSignal.timeout(2000) }))
+      .then(() => $fetch(path, { ...options, signal: AbortSignal.timeout(1250) }))
   })
 }
