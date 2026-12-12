@@ -55,7 +55,8 @@
       "searchOrTypeToCreateNew": "Пошук або введіть, щоб створити нове",
       "typeSomethingToAddAnOption": "Введіть щось, щоб додати варіант",
       "noOptionAvailable": "Немає доступних варіантів",
-      "create": "Створити"
+      "create": "Створити",
+      "other": "Інше"
     },
     "fileInput": {
       "cancelUpload": "Скасувати завантаження",

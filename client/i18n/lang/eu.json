@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Bilatu edo idatzi berria sortzeko",
             "typeSomethingToAddAnOption": "Idatzi zerbait aukera bat gehitzeko",
             "noOptionAvailable": "Ez dago aukerarik eskuragarri",
-            "create": "Sortu"
+            "create": "Sortu",
+            "other": "Beste bat"
         },
         "fileInput": {
             "cancelUpload": "Utzi igoera bertan behera",

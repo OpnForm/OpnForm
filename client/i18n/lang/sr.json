@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Pretraži ili ukucaj da kreiraš novo",
             "typeSomethingToAddAnOption": "Ukucaj nešto da dodaš opciju",
             "noOptionAvailable": "Nema dostupnih opcija",
-            "create": "Kreiraj"
+            "create": "Kreiraj",
+            "other": "Ostalo"
         },
         "fileInput": {
             "cancelUpload": "Otkaži otpremanje",
