@@ -645,3 +645,28 @@ it('matches a different configured record without overwriting the completed draf
         ->and($first->refresh()->data[$name])->toBe('First')
         ->and($second->refresh()->data[$name])->toBe('Changed');
 });
+
+it('resumes a queued draft completion after a field-matched answer changed', function (bool $changeMatch) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
+    $fields = collect($form->properties);
+    $name = $fields->firstWhere('name', 'Name')['id'];
+    $email = $fields->firstWhere('type', 'email')['id'];
+    $form->update(['database_fields_update' => [$email]]);
+    $draft = $form->submissions()->create(['status' => FormSubmission::STATUS_PARTIAL, 'data' => [$email => 'first@example.test']]);
+    $matched = $form->submissions()->create(['status' => FormSubmission::STATUS_COMPLETED, 'data' => [$email => 'match@example.test']]);
+    $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, [
+        'submission_id' => $draft->id, $name => 'Second', $email => 'match@example.test',
+    ]);
+    $job->markDraftCompletion();
+    $payload = serialize($job);
+    $draft->update(['status' => FormSubmission::STATUS_COMPLETED]);
+    $job->handle();
+    expect($matched->refresh()->data[$name])->toBe('Second');
+    $matched->update(['data' => [$name => 'Later', $email => $changeMatch ? 'later@example.test' : 'match@example.test']]);
+    $retry = unserialize($payload);
+    $retry->handle();
+    expect($retry->getSubmissionId())->toBe($matched->id)
+        ->and($matched->refresh()->data[$name])->toBe('Later')
+        ->and($form->submissions()->count())->toBe(2);
+})->with([false, true]);

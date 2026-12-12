@@ -116,6 +116,14 @@ class StoreFormSubmissionJob implements ShouldQueue
             $previous = ($draft->meta['draft_completion_id'] ?? null) === $this->draftCompletionId
                 ? $draft
                 : $this->form->submissions()->where('public_id', $this->draftCompletionId)->first();
+            if (!$previous) {
+                // A field match keeps its own public ID, and the values used to
+                // find it may have changed since the first delivery.
+                $previous = $this->form->submissions()
+                    ->whereJsonContains('meta->matched_draft_completions', $this->draftCompletionId)
+                    ->first();
+                $this->isResubmission = $previous !== null;
+            }
             if ($previous) {
                 // Storage committed before a later step failed. Resume notification
                 // without rewriting a respondent's subsequent edits or moving files.
@@ -329,6 +337,9 @@ class StoreFormSubmissionJob implements ShouldQueue
             $metaChanged = false;
             if ($this->draftCompletionId !== null && $this->originalDraftId === $submission->id) {
                 $existingMeta['draft_completion_id'] = $this->draftCompletionId;
+                $metaChanged = true;
+            } elseif ($this->draftCompletionId !== null && !$isNewSubmission) {
+                $existingMeta['matched_draft_completions'][] = $this->draftCompletionId;
                 $metaChanged = true;
             }
 
