@@ -55,7 +55,8 @@ class StoreFormSubmissionJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private const AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
+    // An internal marker must never compare equal to a submitted answer.
+    private ?\stdClass $autoIncrementMarker = null;
 
     public ?int $submissionId = null;
 
@@ -360,25 +361,31 @@ class StoreFormSubmissionJob implements ShouldQueue
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
+            $retainedIds = [];
             if ($this->isPartial) {
                 $formData = $this->prepareData();
                 foreach ($formData as $fieldId => $value) {
-                    if ($value === self::AUTO_INCREMENT_ID_PLACEHOLDER) {
+                    if ($this->autoIncrementMarker !== null && $value === $this->autoIncrementMarker) {
                         unset($formData[$fieldId]);
                     }
                 }
-            } elseif (in_array(self::AUTO_INCREMENT_ID_PLACEHOLDER, $formData, true)) {
+            } elseif ($this->autoIncrementMarker !== null) {
                 $existingData = $submission->exists ? ($submission->data ?? []) : [];
                 $isCompletedEdit = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
                 $generatedAutoIncrementId = null;
 
                 foreach ($formData as $fieldId => $value) {
-                    if ($value !== self::AUTO_INCREMENT_ID_PLACEHOLDER) {
+                    if ($value !== $this->autoIncrementMarker) {
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData)) {
-                        $formData[$fieldId] = $existingData[$fieldId];
+                    if (array_key_exists($fieldId, $existingData) && ($this->isClientProvidedSubmissionId || $isCompletedEdit)) {
+                        if ($this->isClientProvidedSubmissionId) {
+                            $formData[$fieldId] = $existingData[$fieldId];
+                        } else {
+                            $retainedIds[$fieldId] = $existingData[$fieldId];
+                            unset($formData[$fieldId]);
+                        }
                         continue;
                     }
 
@@ -396,7 +403,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             // become part of this respondent's redirect or submission payload.
             $this->matchedByValue = $submission->exists && !$this->isClientProvidedSubmissionId;
             $preserveEmpty = $this->matchedByValue && $this->isResubmission && !$this->form->clear_empty_fields_on_update;
-            $submission->data = $preserveEmpty ? array_replace($submission->data ?? [], $formData) : $formData;
+            $submission->data = array_replace($preserveEmpty ? ($submission->data ?? []) : [], $formData, $retainedIds);
             $submission->completion_time = $this->completionTime;
             $submission->status = $this->isPartial
                 ? FormSubmission::STATUS_PARTIAL
@@ -817,12 +824,12 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $workspace->hasFeature(Feature::ID_GENERATION);
     }
 
-    private function autoIncrementIdPlaceholder(): string
+    private function autoIncrementIdPlaceholder(): string|\stdClass
     {
         if (!$this->workspaceHasIdGenerationAccess()) {
             return 'Please upgrade your OpenForm subscription to use our ID generation features';
         }
 
-        return self::AUTO_INCREMENT_ID_PLACEHOLDER;
+        return $this->autoIncrementMarker ??= new \stdClass();
     }
 }

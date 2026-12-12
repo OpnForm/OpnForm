@@ -857,3 +857,32 @@ it('retries a failed completion event with only the originally submitted values'
         ->and($events[1])->toBe($events[0]);
     expect($target->refresh()->meta)->not->toHaveKey('pending_completion_events');
 });
+
+it('keeps existing generated IDs private on a draft match and treats ordinary text literally', function (bool $clear) {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true, 'database_fields_update' => ['email'],
+        'clear_empty_fields_on_update' => $clear,
+        'properties' => [
+            ['id' => 'email', 'type' => 'email', 'name' => 'Email'],
+            ['id' => 'note', 'type' => 'text', 'name' => 'Note'],
+            ['id' => 'ticket', 'type' => 'text', 'name' => 'Ticket', 'hidden' => true, 'generates_auto_increment_id' => true],
+        ],
+    ]);
+    $draft = $form->submissions()->create(['status' => 'partial', 'data' => ['email' => 'draft@example.com']]);
+    $target = $form->submissions()->create(['status' => 'completed', 'data' => [
+        'email' => 'match@example.com', 'note' => 'Private', 'ticket' => '42',
+    ]]);
+    \Illuminate\Support\Facades\Event::fake([\App\Events\Forms\FormSubmitted::class]);
+    $literal = '__opnform_auto_increment_id__';
+    $job = new \App\Jobs\Form\StoreFormSubmissionJob($form, [
+        'submission_id' => $draft->id, 'email' => 'match@example.com', 'note' => $literal,
+    ]);
+    $job->markDraftCompletion();
+    $job->handle();
+    $event = \Illuminate\Support\Facades\Event::dispatched(\App\Events\Forms\FormSubmitted::class)->sole()[0];
+    expect($target->refresh()->data)->toMatchArray(['ticket' => '42', 'note' => $literal])
+        ->and($job->getProcessedData())->not->toHaveKey('ticket')
+        ->and($event->data)->toBe($job->getProcessedData())
+        ->and($event->meta['matched_submission_fields'])->not->toContain('ticket');
+})->with([true, false]);
