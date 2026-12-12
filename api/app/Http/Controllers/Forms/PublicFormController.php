@@ -123,9 +123,26 @@ class PublicFormController extends Controller
         $job = new StoreFormSubmissionJob($form, $submissionData);
         $job->handle();
 
+        $submission = $form->submissions()->findOrFail($job->getSubmissionId());
+        if ($submission->status === FormSubmission::STATUS_COMPLETED) {
+            // Completion can win the row lock. Only echo a hash the client already supplied.
+            return $this->completedDraftResponse(
+                ($submissionData['submission_id'] ?? null) === $submission->id ? $submission->public_id : null
+            );
+        }
+
         return $this->success([
             'message' => 'Partial submission saved',
-            'submission_hash' => SubmissionUrlService::getSubmissionIdentifierById($form, $job->getSubmissionId())
+            'submission_hash' => SubmissionUrlService::getSubmissionIdentifier($submission),
+        ]);
+    }
+
+    private function completedDraftResponse(?string $hash): JsonResponse
+    {
+        return $this->success([
+            'message' => 'Submission already completed.',
+            'already_completed' => true,
+            'submission_hash' => $hash,
         ]);
     }
 
@@ -252,10 +269,7 @@ class PublicFormController extends Controller
         // A late autosave must not fall through to creating a new draft.
         // The job also checks under a row lock if completion races this lookup.
         if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
-            return $this->success([
-                'message' => 'Submission already completed.',
-                'submission_hash' => $submission->public_id,
-            ]);
+            return $this->completedDraftResponse($submission->public_id);
         }
         if (!$canUseResolvedSubmission($submission)) {
             return $submissionData;

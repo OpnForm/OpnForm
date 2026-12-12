@@ -416,6 +416,7 @@ it('cannot revert a completed submission back to partial', function (bool $edita
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
         ->assertSuccessful()
+        ->assertJsonPath('already_completed', true)
         ->assertJsonPath('submission_hash', $submissionHash);
 
     expect($form->submissions()->count())->toBe(1);
@@ -429,6 +430,24 @@ it('cannot revert a completed submission back to partial', function (bool $edita
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
 })->with([false, true]);
+
+it('does not disclose the hash of a completed record matched by an autosave', function () {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
+    $form->update(['database_fields_update' => [$field]]);
+    $this->actingAsGuest();
+    $payload = $this->generateFormSubmissionData($form, [$field => 'Match']);
+    $this->postJson(route('forms.answer', $form->slug), $payload)->assertSuccessful();
+
+    $this->postJson(route('forms.answer', $form->slug), ['is_partial' => true, $field => 'Match'])
+        ->assertSuccessful()->assertJsonPath('already_completed', true)
+        ->assertJsonPath('submission_hash', null);
+    expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
+});
 
 it('validates required fields when is_partial sent to form without partial submissions', function () {
     $user = $this->actingAsBusinessUser();
