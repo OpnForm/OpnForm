@@ -44,6 +44,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
             'completion_time' => 'integer',
             'meta' => 'array',
             'public_id' => 'string',
+            'completed_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }

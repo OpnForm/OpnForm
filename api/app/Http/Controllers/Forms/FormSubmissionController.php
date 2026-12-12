@@ -61,8 +61,13 @@ class FormSubmissionController extends Controller
             }
         }
 
-        // Default ordering by created_at desc
-        $query->orderByDesc('created_at');
+        if (request()->get('sort') === 'completed_at') {
+            // Latest completed first; submissions from before completed_at was recorded use created_at
+            $query->orderByRaw('COALESCE(completed_at, created_at) DESC')->orderByDesc('id');
+        } else {
+            // Default ordering by created_at desc
+            $query->orderByDesc('created_at');
+        }
 
         // Use configurable per_page, default to 50 for better performance
         $perPage = min((int) request()->get('per_page', 100), 100);
