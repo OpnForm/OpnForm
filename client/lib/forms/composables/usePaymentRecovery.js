@@ -56,10 +56,10 @@ const completedHistoryKeys = new Set()
 // Separate embedded documents share sessionStorage but not the posting Map. Queue
 // behind the original POST without passing its result between documents.
 // The browser releases the lock even if the posting iframe is removed.
-function withPaymentLock(key, intent, callback) {
+function withPaymentLock(key, intent, callback, { ifAvailable = false } = {}) {
   try {
     // Bound the queue wait only. A granted lock must cover the entire POST.
-    const options = { signal: AbortSignal.timeout(30000) }
+    const options = ifAvailable ? { ifAvailable: true } : { signal: AbortSignal.timeout(30000) }
     return window.navigator.locks?.request('opnform-payment-' + hash(key + intent), options, callback)
       .catch(() => ({ saved: false, unavailable: true }))
   } catch {
@@ -187,6 +187,7 @@ export function usePaymentRecovery(config, draftKey) {
   }
 
   // A reset or resume must never discover a payment made after initialization.
+  const owner = Symbol('payment owner')
   let sessionKey
   // A sibling publishes a completion marker under the lock, then removes
   // it. Remember only the observed outcome of our own receipt in this frame.
@@ -281,6 +282,20 @@ export function usePaymentRecovery(config, draftKey) {
     } catch {
       // Storage may be disabled in an embedded form.
     }
+  }
+
+  function discardSession() {
+    const record = read()
+    if (!record) return
+    const { key, intent } = record
+    if (record.local || !context()?.embedded || posting.get(key)?.lockOwner === owner) {
+      return discard(record)
+    }
+    // A sibling may have started retrying since we offered this receipt.
+    // Never queue a reset behind its POST: a rejection still needs the receipt.
+    return withPaymentLock(key, intent, lock => {
+      if (lock) discard(record)
+    }, { ifAvailable: true })
   }
 
   function discard(record, completedIntent, locked = false) {
@@ -485,6 +500,7 @@ export function usePaymentRecovery(config, draftKey) {
       const ready = new Promise(resolve => { grant = resolve })
       const lock = withPaymentLock(key, intent, () => {
         locked = true
+        request.lockOwner = owner
         // Reset or an early validation failure may have retired this attempt.
         if (!retry && posting.get(key) === request && memoryOnly.get(key) === value) {
           const stored = storeWithFallback(key, value, payment, { publish: true })
@@ -557,5 +573,5 @@ export function usePaymentRecovery(config, draftKey) {
     }
   }
 
-  return { beginSession, read, remember, prepareClosedDraft, backupDraft, discard, completedInSibling }
+  return { beginSession, read, remember, prepareClosedDraft, backupDraft, discardSession, completedInSibling }
 }

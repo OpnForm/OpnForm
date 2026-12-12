@@ -124,6 +124,25 @@ test('resetting a waiting iframe preserves the payer’s retry after a rejection
   expect(await second.evaluate(() => window.confirmation)).toBeUndefined()
 })
 
+for (const resumed of [false, true]) {
+  test(`reset during a sibling retry preserves the receipt (resumed=${resumed})`, async ({ page }) => {
+    const { first, second } = await startPayment(page)
+    await finish(first, '422')
+    await second.waitForFunction(() => window.manager.state.paymentRecovery === 'available')
+    if (resumed) await second.evaluate(() => window.manager.resumePayment())
+    await submit(first, 'retry@example.test')
+    await expectPost(first, 'pi_test', 'retry@example.test')
+    await second.evaluate(() => window.manager.restart())
+    await finish(first, '422')
+    await submit(first, 'corrected@example.test')
+    await expectPost(first, 'pi_test', 'corrected@example.test')
+    await finish(first, 'success')
+    await expect.poll(() => first.evaluate(() => sessionStorage.length)).toBe(0)
+    expect(await second.evaluate(() => window.manager.form.payment)).toBeFalsy()
+    expect(await second.evaluate(() => window.confirmation)).toBeUndefined()
+  })
+}
+
 async function openBeforePayment(page: Page) {
   const first = await widget(page, 'first')
   const second = await widget(page, 'second')

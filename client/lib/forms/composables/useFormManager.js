@@ -690,7 +690,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     onRestart?.(options.submissionId)
     // A waiting frame only observes another session's POST. Reset detaches
     // this observer, leaving the payer's receipt available if the POST fails.
-    if (mode.value === FormMode.LIVE && state.paymentRecovery !== 'waiting') recovery.discard(recovery.read())
+    const discard = mode.value === FormMode.LIVE && state.paymentRecovery !== 'waiting' && recovery.discardSession()
     payment.resetPayment({ detach: true })
     partialSubmissionService.stopSync({ skipFinalSync: true })
     state.isSubmitted = false
@@ -710,6 +710,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       skipPendingSubmission: true, // Don't reload from localStorage on restart
       skipUrlParams: options.skipUrlParams // Pass through the skipUrlParams option
     })
+    if (discard) await discard
   }
   
   // --- Exposed API --- 
