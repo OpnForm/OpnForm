@@ -3,6 +3,7 @@
 use App\Integrations\Data\SpreadsheetData;
 use App\Integrations\Google\Google;
 use App\Integrations\Google\Sheets\SpreadsheetManager;
+use App\Integrations\Google\Sheets\SpreadsheetSyncException;
 use App\Jobs\Form\StoreFormSubmissionJob;
 use App\Models\Forms\FormSubmission;
 use App\Models\Integration\FormIntegration;
@@ -588,7 +589,7 @@ test('does not re-create a workbook if the first date format attempt fails', fun
         timestampWorksheet($integration, sheetId: 0, title: 'Sheet1', markerColumn: null), sheetResponse(), sheetResponse(),
     ], $requests);
 
-    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
+    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(SpreadsheetSyncException::class);
     assertSame('new_sheet', $integration->fresh()->data->spreadsheet_id);
     (new SpreadsheetManager($google, $integration->fresh()))->create($form);
 
@@ -706,7 +707,7 @@ test('recovers new worksheet setup on submission when the original Google respon
         sheetResponse(), sheetResponse(),
     ], $requests);
 
-    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(\Google\Service\Exception::class);
+    expect(fn () => (new SpreadsheetManager($google, $integration))->create($form))->toThrow(SpreadsheetSyncException::class);
     (new SpreadsheetManager($google, $integration->fresh()))->submit(
         ['submission_id' => 12, 'name' => 'New'],
         '2026-12-09T08:30:00Z',

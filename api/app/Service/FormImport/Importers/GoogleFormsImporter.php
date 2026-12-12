@@ -2,6 +2,7 @@
 
 namespace App\Service\FormImport\Importers;
 
+use App\Integrations\Google\GoogleAuthenticationException;
 use App\Integrations\Google\GoogleOAuthClient;
 use App\Models\OAuthProvider;
 use App\Service\FormImport\FormImportException;
@@ -37,25 +38,11 @@ class GoogleFormsImporter extends AbstractImporter
             ->where('user_id', Auth::id())
             ->first();
 
-        if (! $provider || ! $provider->access_token) {
+        if (! $provider) {
             throw new FormImportException('Google account not found or token expired. Please reconnect your Google account.');
         }
 
         return $provider;
-    }
-
-    /**
-     * Uses the same Google OAuth refresh path as Sheets integrations so stale access tokens are renewed.
-     *
-     * @throws FormImportException
-     */
-    private function googleAccessToken(OAuthProvider $provider): string
-    {
-        try {
-            return (new GoogleOAuthClient($provider))->getAccessTokenString();
-        } catch (\RuntimeException) {
-            throw new FormImportException('Google account not found or token expired. Please reconnect your Google account.');
-        }
     }
 
     public function allowedDomains(): array
@@ -87,20 +74,16 @@ class GoogleFormsImporter extends AbstractImporter
 
     private function fetchForm(string $formId, OAuthProvider $provider): array
     {
-        $accessToken = $this->googleAccessToken($provider);
-        $response = $this->requestGoogleForm($formId, $accessToken);
+        $oauth = new GoogleOAuthClient($provider);
+        try {
+            $response = $this->requestGoogleForm($formId, $oauth->getAccessTokenString());
 
-        if ($response->status() === 401 && $provider->refresh_token) {
-            $oauth = new GoogleOAuthClient($provider->fresh());
-            $oauth->refreshToken();
-            try {
-                $accessToken = $oauth->getAccessTokenString();
-            } catch (\RuntimeException) {
-                throw new FormImportException(
-                    'Google authentication expired or insufficient permissions. Please reconnect your Google account.'
-                );
+            // Only replay this read if we haven't already renewed the token.
+            if ($response->status() === 401 && !$oauth->wasRefreshed()) {
+                $response = $this->requestGoogleForm($formId, $oauth->refreshToken()->getAccessTokenString());
             }
-            $response = $this->requestGoogleForm($formId, $accessToken);
+        } catch (GoogleAuthenticationException $e) {
+            throw new FormImportException($e->getMessage());
         }
 
         if ($response->status() === 401 || $response->status() === 403) {

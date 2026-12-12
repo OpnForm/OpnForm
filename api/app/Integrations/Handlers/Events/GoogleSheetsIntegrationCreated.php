@@ -3,23 +3,30 @@
 namespace App\Integrations\Handlers\Events;
 
 use App\Integrations\Google\Google;
-use App\Models\Integration\FormIntegration;
+use App\Integrations\Google\Sheets\SpreadsheetSyncException;
+use App\Models\Integration\FormIntegrationsEvent;
 
 class GoogleSheetsIntegrationCreated extends AbstractIntegrationCreated
 {
-    protected Google $client;
-
-    public function __construct(
-        protected FormIntegration $formIntegration
-    ) {
-        parent::__construct($formIntegration);
-
-        $this->client = new Google($formIntegration);
-    }
-
     public function handle(): void
     {
-        $this->client->sheets()
-            ->create($this->formIntegration->form);
+        try {
+            $google = app(Google::class, ['formIntegration' => $this->formIntegration]);
+            $google->sheets()->create($this->formIntegration->form);
+        } catch (SpreadsheetSyncException $e) {
+            if (!$e->requiresReconnect()) {
+                throw $e;
+            }
+
+            // Report the failure to the owner without re-queueing a workbook creation.
+            $data = $e->eventData();
+            if (empty($this->formIntegration->data->spreadsheet_id)) {
+                $data['message'] .= ' Then recreate the Google Sheets integration.';
+            }
+            $this->formIntegration->events()->create([
+                'status' => FormIntegrationsEvent::STATUS_ERROR,
+                'data' => $data,
+            ]);
+        }
     }
 }

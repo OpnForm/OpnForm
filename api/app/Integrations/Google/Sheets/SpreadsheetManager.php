@@ -4,6 +4,7 @@ namespace App\Integrations\Google\Sheets;
 
 use App\Integrations\Data\SpreadsheetData;
 use App\Integrations\Google\Google;
+use App\Integrations\Google\GoogleAuthenticationException;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Service\Forms\FormSubmissionFormatter;
@@ -45,7 +46,11 @@ class SpreadsheetManager
         protected Google $google,
         protected FormIntegration $integration
     ) {
-        $this->driver = new Sheets($google->getClient());
+        try {
+            $this->driver = new Sheets($google->getClient());
+        } catch (GoogleAuthenticationException $e) {
+            throw new SpreadsheetSyncException('oauth', $e->getMessage(), $e->requiresReconnect ? 401 : null);
+        }
 
         $this->data = empty($this->integration->data)
             ? new SpreadsheetData()
@@ -61,21 +66,18 @@ class SpreadsheetManager
 
     public function get(string $id): Spreadsheet
     {
-        $spreadsheet = $this->driver
-            ->spreadsheets
-            ->get($id);
-
-        return $spreadsheet;
+        return $this->sheetsRequest('spreadsheets.get', fn () => $this->driver->spreadsheets->get($id));
     }
 
     public function create(Form $form): Spreadsheet
     {
         $newWorkbook = $this->data->spreadsheet_id === '';
         if ($newWorkbook) {
-            $spreadsheet = $this->driver->spreadsheets->create(new Spreadsheet([
+            $workbook = new Spreadsheet([
                 'properties' => ['title' => $form->title],
                 'sheets' => [['properties' => ['sheetId' => 0, 'title' => self::NEW_SHEET_TITLE]]],
-            ]));
+            ]);
+            $spreadsheet = $this->sheetsRequest('spreadsheets.create', fn () => $this->driver->spreadsheets->create($workbook));
 
             $this->data->url = $spreadsheet->spreadsheetUrl;
             $this->data->spreadsheet_id = $spreadsheet->spreadsheetId;
@@ -97,7 +99,12 @@ class SpreadsheetManager
                 [$this->sheetTitle, $confirmed] = $this->verifyTimestampColumn($spreadsheet->spreadsheetId, $column['sheet_id'], $pending);
             }
             if (!$confirmed) {
-                $this->initializeTimestampColumn($this->driver, $spreadsheet->spreadsheetId, $column['sheet_id'], $pending);
+                $this->sheetsRequest('spreadsheets.batchUpdate', fn () => $this->initializeTimestampColumn(
+                    $this->driver,
+                    $spreadsheet->spreadsheetId,
+                    $column['sheet_id'],
+                    $pending
+                ));
             }
             $this->saveTimestampColumn($pending, $column['sheet_id'], $this->timestampColumn($column['sheet_id']));
         }
@@ -357,6 +364,9 @@ class SpreadsheetManager
 
             $this->saveTimestampColumn($index, $sheetId, $this->timestampColumn($sheetId));
         } catch (Throwable $exception) {
+            if ($exception instanceof SpreadsheetSyncException && $exception->requiresReconnect()) {
+                throw $exception;
+            }
             Log::warning('Could not safely add a Sheets submission timestamp column', [
                 'integration_id' => $this->integration->id,
                 'submission_id' => $submissionId,
