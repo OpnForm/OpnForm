@@ -52,6 +52,18 @@ describe('initialization source priority with real form state', () => {
     expect(form.consent).toBe(false)
   })
 
+  it('shows the new default data when initialized again, not the answers of the previous initialization', async () => {
+    const { form, initialization } = fixture()
+    const options = { skipPendingSubmission: true, skipUrlParams: true }
+    await initialization.initialize({ ...options, defaultData: { title: 'First', choices: ['Alpha'], amount: 3 } })
+    form.title = 'Typed but not saved'
+
+    await initialization.initialize({ ...options, defaultData: { title: 'Second', choices: null } })
+    expect(form.title).toBe('Second')
+    expect(form.choices).toBeNull()
+    expect(form.amount).toBe(9)
+  })
+
   it('applies numeric zero and false field prefills in a focused form before controls mount', async () => {
     const { form, initialization } = fixture({ presentation_style: 'focused', properties: [
       { id: 'amount', type: 'number', prefill: 0 },
