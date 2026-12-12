@@ -75,9 +75,20 @@ it('edits a note without sending historical text or attachment objects as signat
     } },
   })
   await flushPromises()
+  await wrapper.setProps({ show: false })
+  await wrapper.setProps({ show: true })
+  await flushPromises()
   await wrapper.get('button').trigger('click')
   const payload = mutateAsync.mock.calls.at(-1)[0].data
   expect(payload).toMatchObject({ 0: name, note: 'Updated' })
   expect(payload).not.toHaveProperty('old')
+
+  await wrapper.setProps({ submission: { id: 2, note: 'Second' } })
+  await flushPromises()
+  await wrapper.get('button').trigger('click')
+  const second = mutateAsync.mock.calls.at(-1)[0]
+  expect(second.submissionId).toBe(2)
+  expect(second.data).toMatchObject({ id: 2, note: 'Updated' })
+  expect(second.data).not.toHaveProperty('0')
   wrapper.unmount()
 })

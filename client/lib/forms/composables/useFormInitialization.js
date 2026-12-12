@@ -27,6 +27,13 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     const config = toValue(formConfig)
     
 
+    // A stored response is a complete snapshot, independent of the previous
+    // modal session, URL parameters and defaults for new submissions.
+    if (options.storedSubmission) {
+      resetAndFill(options.defaultData ?? {}, true)
+      return
+    }
+
     // 1. Reset form state
     form.reset()
     form.errors.clear()
@@ -64,7 +71,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission) {
     updateSpecialFields()
     
     // 7. Normalize field values before resolving visibility or rendering inputs.
-    resetAndFill(form.data(), options.storedSubmission)
+    resetAndFill(form.data())
   }
   
   /**
