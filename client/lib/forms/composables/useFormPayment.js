@@ -1,3 +1,4 @@
+import { paymentFields, paymentIntent } from '../paymentDraft'
 import { toValue, ref, shallowRef } from 'vue'
 import { createStripeElements } from '~/composables/components/stripe/useStripeElements'
 import { formsApi } from '~/api'
@@ -20,7 +21,7 @@ export function useFormPayment(formConfig, form) {
   function paymentAmountError(block, isLaterField) {
     const receipt = savedReceipt.value
     if (!receipt) return
-    if (receipt.id === form.stripe_payment_intent_id && form[block.id] === receipt.id &&
+    if (receipt.id === paymentIntent(toValue(formConfig), form, block.id) &&
       matchesPaymentAmount(block, form.data(), receipt, isLaterField)) return
     const error = missingPaymentAmount(block, receipt)
       ? 'We could not verify the payment amount. Do not pay again. Contact the form owner.'
@@ -52,7 +53,7 @@ export function useFormPayment(formConfig, form) {
           const changed = stripeElements.value.setAccountId(accountId)
           if (changed && paymentBlock.id && isPaymentIntentId(form[paymentBlock.id])) {
             savedReceipt.value = null
-            form.update({ [paymentBlock.id]: null, stripe_payment_intent_id: null, payment_status: null })
+            form.update(paymentFields(toValue(formConfig), paymentBlock.id, null, null))
           }
         }
       }
@@ -227,19 +228,8 @@ export function useFormPayment(formConfig, form) {
         // Store successful payment intent ID
         if (confirmed) {
           setReceipt(intentId, result.paymentIntent)
-          // Update form data with payment information
-          const updateData = {}
-          updateData['stripe_payment_intent_id'] = intentId
-          updateData['payment_status'] = status
-          
-          // Update payment block field with intent ID
-          if (paymentBlockId) {
-            updateData[paymentBlockId] = intentId
-          }
-          
-          // Update form data
-          form.update(updateData)
-          
+          form.update(paymentFields(toValue(formConfig), paymentBlockId, intentId, status))
+
           // Also update the Stripe state
           if (state.intentId !== intentId && stripeElements.value.setIntentId) {
             stripeElements.value.setIntentId(intentId)
@@ -435,10 +425,10 @@ export function useFormPayment(formConfig, form) {
     processPayment,
     retainConfirmation,
     retireIntent(id, intent) {
-      if (form.stripe_payment_intent_id !== intent || form[id] !== intent) return false
+      if (paymentIntent(toValue(formConfig), form, id) !== intent) return false
       if (savedReceipt.value?.id === intent) savedReceipt.value = null
       if (stripeElements.value?.state.intentId === intent) stripeElements.value.resetStripeState()
-      form.update({ [id]: null, stripe_payment_intent_id: null, payment_status: null })
+      form.update(paymentFields(toValue(formConfig), id, null, null))
       return true
     },
     get isConfirming() { return !!confirmation.value },

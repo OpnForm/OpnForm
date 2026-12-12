@@ -833,28 +833,32 @@ for (const embedded of [false, true]) {
   })
 }
 
-for (const paymentId of ['_stripeReceipt', 'payment_status', 'stripe_payment_intent_id']) {
+for (const paymentId of ['_stripeReceipt', 'payment_status', 'stripe_payment_intent_id', 'payment']) {
   test(`an iframe can submit and recover a payment field named ${paymentId}`, async ({ page }) => {
     const frame = await widget(page, 'named')
+    const answers = paymentId === 'payment'
+      ? { stripe_payment_intent_id: 'text answer', payment_status: 'pending review' }
+      : { stripe_payment_intent_id: 'pi_named', payment_status: 'succeeded' }
     const configure = () => frame.evaluate(async id => {
       const { manager } = window
       const config = manager.config.value
-      await manager.updateConfig({
-        ...config, properties: config.properties.map(field => field.type === 'payment' ? { ...field, id } : field),
-      })
+      const properties = config.properties.map(field => field.type === 'payment' ? { ...field, id } : field)
+      if (id === 'payment') {
+        properties.push({ type: 'text', id: 'stripe_payment_intent_id' }, { type: 'text', id: 'payment_status' })
+      }
+      await manager.updateConfig({ ...config, properties })
     }, paymentId)
     await configure()
-    await frame.evaluate(id => {
-      window.manager.form.update({
-        stripe_payment_intent_id: 'pi_named', payment_status: 'succeeded', [id]: 'pi_named',
-      })
+    const paid = { ...answers, [paymentId]: 'pi_named' }
+    await frame.evaluate(data => {
+      window.manager.form.update(data)
       window.manager.payment.setReceipt('pi_named', { amount: 1000, currency: 'usd', status: 'succeeded' })
-    }, paymentId)
+    }, paid)
     for (const outcome of ['422', 'success']) {
       await submit(frame, 'named@example.test')
       await frame.waitForFunction(() => window.request || !window.manager.state.isProcessing)
       expect(await frame.evaluate(() => window.request ? window.posted : window.finished))
-        .toMatchObject({ [paymentId]: 'pi_named', stripe_payment_intent_id: 'pi_named', email: 'named@example.test' })
+        .toMatchObject({ ...paid, email: 'named@example.test' })
       await finish(frame, outcome)
       await reloadWidget(page, frame)
       await configure()

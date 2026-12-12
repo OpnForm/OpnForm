@@ -1,4 +1,4 @@
-import { draftReceipt, parseDraft, paymentIntent, serializeDraft } from '../paymentDraft'
+import { draftReceipt, parseDraft, paymentFields, paymentIntent, serializeDraft } from '../paymentDraft'
 import { retireDraftFields, wasPaymentSubmitted } from './usePaymentRecovery'
 import { hash } from "~/lib/utils.js"
 import isEqual from 'lodash/isEqual'
@@ -89,7 +89,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       if (pending) delete pending.pendingSave
       sessionDraft = { key, value }
       if (recovery?.receipt?.localDraft != null) {
-        sessionDraft.backup = { fingerprint: recovery.receipt.localDraft, intent: recovery.data.stripe_payment_intent_id }
+        sessionDraft.backup = { fingerprint: recovery.receipt.localDraft, intent: recovery.intent }
       }
     }
   }
@@ -127,8 +127,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     return true
   }
 
-  function withReceipt(answers, receipt) {
-    if (!receipt || answers?.stripe_payment_intent_id !== receipt.id) return answers
+  function withReceipt(answers, receipt, form = config.value) {
+    if (!receipt || paymentIntent(form, answers) !== receipt.id) return answers
     return { ...answers, [draftReceipt]: receipt }
   }
 
@@ -187,7 +187,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       const intent = paymentIntent(config.value, answers)
       if (wasPaymentSubmitted(config.value?.form_pending_submission_key, intent)) {
         const block = config.value?.properties?.find(field => field.type === 'payment')
-        if (block) retireDraftFields(answers, block.id, intent)
+        if (block) retireDraftFields(answers, config.value, block.id, intent)
       }
       return answers
     } catch (e) {
@@ -224,9 +224,9 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
       const previous = parseDraft(sessionDraft.value)
       const remaining = parseDraft(current)
       const hash = !remaining?.submission_hash && previous?.submission_hash
-      const intent = !remaining?.stripe_payment_intent_id && previous?.stripe_payment_intent_id
+      const intent = !paymentIntent(config.value, remaining) && paymentIntent(config.value, previous)
       const block = intent && config.value?.properties?.find(field => field.type === 'payment' && previous[field.id] === intent)
-      if (!retireDraftFields(previous, block?.id, block && intent, hash) || serializeDraft(previous) !== current) return
+      if (!retireDraftFields(previous, config.value, block?.id, block && intent, hash) || serializeDraft(previous) !== current) return
       sessionDraft.value = current
       if (hash) sessionDraft.retiredHash = hash
       if (block) return payment?.retireIntent(block.id, intent)
@@ -250,9 +250,9 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
         if (draftHash && wasPaymentSubmitted(formKey, intent, draftHash) && window.localStorage.getItem(sessionDraft.key) === null) {
           // A blur may be the first event after the other tab's success.
           // Clearing the payment alone must not count as a new answer.
-          if (block && stored[block.id] === intent && stored.stripe_payment_intent_id === intent) {
-            retireDraftFields(stored, block.id, intent, draftHash)
-            sessionDraft.completedAnswers = { ...stored, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
+          if (block && paymentIntent(config.value, stored) === intent) {
+            retireDraftFields(stored, config.value, block.id, intent, draftHash)
+            sessionDraft.completedAnswers = { ...stored, ...paymentFields(config.value, block.id, null, null) }
           }
           sessionDraft.retiredHash = draftHash
           sessionDraft.value = null
@@ -270,8 +270,7 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     if (!value || !intent) return
     try {
       const draft = parseDraft(value)
-      const block = config.value.properties.find(field => field.type === 'payment')
-      if (block && draft[block.id] === intent && draft.stripe_payment_intent_id === intent) return hash(key + '\n' + value)
+      if (paymentIntent(config.value, draft) === intent) return hash(key + '\n' + value)
     } catch {
       // Unrecognized local data must not be claimed by the recovery.
     }
@@ -319,8 +318,8 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     }
     const delay = 1000 - (Date.now() - lastSavedAt)
     // A reload can follow confirmation before the trailing timer fires.
-    const confirmed = payment?.receipt && payment.receipt.id === answers.stripe_payment_intent_id &&
-      payment.receipt.id !== previous?.stripe_payment_intent_id
+    const confirmed = payment?.receipt && payment.receipt.id === paymentIntent(config.value, answers) &&
+      payment.receipt.id !== paymentIntent(config.value, previous)
     if (delay <= 0 || confirmed) {
       saveDraft()
     } else {
@@ -433,13 +432,14 @@ export function usePendingSubmission(formConfig, formDataRef, payment, backupPay
     // original empty slot if no newer session has claimed it since dispatch.
     const cleared = sessionDraft
     const receipt = payment?.receipt
+    const originalForm = config.value
     const { key } = cleared
     pendingDrafts.set(key, cleared)
     return (answers) => {
       if (pendingDrafts.get(key) !== cleared) return
       pendingDrafts.delete(key)
       if (answers && cleared.value === null) {
-        const draft = withReceipt(answers, receipt)
+        const draft = withReceipt(answers, receipt, originalForm)
         writeDraft(key, hash ? { ...draft, submission_hash: hash } : draft, cleared)
       }
     }

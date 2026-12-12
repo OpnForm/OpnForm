@@ -877,6 +877,30 @@ describe('form submission lifecycle', () => {
     }
   })
 
+  it.each(['stripe_payment_intent_id', 'payment_status'])('keeps the answer to %s separate from a different payment block', async field => {
+    const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: false },
+      { id: 'payment', amount: 10, currency: 'USD' }, [{ id: field, type: 'text' }])
+    const form = manager.config.value
+    const receipt = { id: 'pi_distinct', status: 'succeeded', amount: 1000, currency: 'usd' }
+    manager.form[field] = 'Prefilled'
+    confirmCardPayment.mockResolvedValueOnce({ paymentIntent: receipt })
+    expect(await manager.nextPage()).toBe(true)
+    expect(manager.form[field]).toBe('Prefilled')
+    manager.form[field] = 'En attente'
+    manager.pendingSubmission.saveDraft()
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    await reloadPaidForm(form)
+    expect(manager.form[field]).toBe('En attente')
+    expect(manager.payment.receipt).toEqual(receipt)
+    await manager.submit()
+    expect(submit).toHaveBeenCalledTimes(2)
+    for (const [, request] of submit.mock.calls) {
+      expect(request.body).toMatchObject({ payment: receipt.id, [field]: 'En attente' })
+    }
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
   it.each(['succeeded', 'processing'])('recovers a %s payment with a block named payment_status after a network failure', async status => {
     const { confirmCardPayment } = await preparePayment({ auto_save: true, enable_partial_submissions: false }, { id: 'payment_status', amount: 10, currency: 'USD' })
     const form = manager.config.value

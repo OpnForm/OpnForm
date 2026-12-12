@@ -14,11 +14,20 @@ export function parseDraft(value) {
   return { ...answers, [draftReceipt]: receipt }
 }
 
-// A text field can legitimately use the name of a Stripe transport field.
-// Only a matching payment block identifies a payment in the answers.
-export function paymentIntent(config, answers) {
-  const intent = answers?.stripe_payment_intent_id
+// Send the legacy Stripe fields only when they don't belong to the form.
+// The payment block itself always carries the intent, even for a reserved name.
+export function paymentFields(config, id, intent, status) {
+  const fields = { stripe_payment_intent_id: intent, payment_status: status }
+  for (const field of config?.properties ?? []) {
+    if (field) delete fields[field.id]
+  }
+  if (id) fields[id] = intent
+  return fields
+}
+
+export function paymentIntent(config, answers, id = config?.properties?.find(field => field?.type === 'payment')?.id) {
+  const intent = id && answers?.[id]
   if (typeof intent !== 'string' || !intent.startsWith('pi_')) return
-  const block = config?.properties?.find(field => field?.type === 'payment')
-  if (block && answers[block.id] === intent) return intent
+  if (answers.stripe_payment_intent_id === intent ||
+    config?.properties?.some(field => field?.id === 'stripe_payment_intent_id')) return intent
 }

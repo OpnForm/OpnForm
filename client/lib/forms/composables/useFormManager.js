@@ -8,7 +8,7 @@ import { useFocusedStructure } from './useFocusedStructure'
 import { useFormInitialization } from './useFormInitialization'
 import { useFormValidation } from './useFormValidation'
 import { useFormSubmission } from './useFormSubmission'
-import { paymentIntent } from '../paymentDraft'
+import { paymentFields, paymentIntent } from '../paymentDraft'
 import { useFormPayment } from './useFormPayment'
 import { usePaymentRecovery, wasPaymentSubmitted } from './usePaymentRecovery'
 import { useFormTimer } from './useFormTimer'
@@ -158,11 +158,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     if (!recovery.completedInSibling(intent) && !wasPaymentSubmitted(config.value.form_pending_submission_key, intent)) return false
     const block = config.value.properties.find(field => field.type === 'payment')
     // A detached partial may already have cleared this exact intent.
-    if (!block || ((form.stripe_payment_intent_id || form[block.id]) && !payment.retireIntent(block.id, intent))) return false
+    if (!block || (form[block.id] && !payment.retireIntent(block.id, intent))) return false
     stopWaitingForPayment()
     recovery.read() // Drop this tab's consumed receipt.
     const draft = pendingSubmissionService.currentDraft
-    if (draft && syncedAnswers) draft.completedAnswers = { ...syncedAnswers, [block.id]: null, stripe_payment_intent_id: null, payment_status: null }
+    if (draft && syncedAnswers) draft.completedAnswers = { ...syncedAnswers, ...paymentFields(config.value, block.id, null, null) }
     releaseRecovery()
     // A first save can return a draft independent of the sibling's completed
     // one. Keep it for edits without resending unchanged data.
@@ -210,7 +210,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     // deliberate retry may send it, and never with the retired draft hash.
     // A receipt alone must not replace initialized defaults such as a hidden total.
     initialization.resetAndFill(record.receiptOnly ? { ...form.data(), ...record.data } : record.data)
-    payment.setReceipt(record.data.stripe_payment_intent_id, record.receipt)
+    payment.setReceipt(record.intent, record.receipt)
     replaceStructure()
     state.paymentRecovery = null
   }
@@ -282,7 +282,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       }
       const fresh = options.skipPendingSubmission && !options.deferBackgroundSync
       const record = recovery.beginSession(mode.value === FormMode.LIVE && !toValue(options.submissionId) && !fresh)
-      unresolvedIntent = record?.data.stripe_payment_intent_id ?? null
+      unresolvedIntent = record?.intent ?? null
       // A page payment can still be waiting for the trailing autosave.
       if (payment.receipt && !record && !options.skipPendingSubmission) pendingSubmissionService.flushAutosave()
       const previousDraft = pendingSubmissionService.currentDraft
@@ -298,7 +298,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       if (previousDraft && previousDraft !== pendingSubmissionService.currentDraft) {
         // Invalidate the old request before initialization can yield to its response.
         partialSubmissionService.stopSync({ skipFinalSync: true })
-      } else if (sameDraft && (payment.isConfirming || (payment.receipt && payment.receipt.id === form.stripe_payment_intent_id))) {
+      } else if (sameDraft && (payment.isConfirming || (payment.receipt && payment.receipt.id === paymentIntent(formConfig, form)))) {
         // Preserve the answers used to charge the card, including edits that
         // have not reached storage or only exist in memory.
         paidDraft = pendingSubmissionService.snapshotDraft(form.data())
@@ -312,7 +312,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         record.pending?.then(({ saved, submissionId, pdfDownloadUrl, unavailable }) => {
           if (!isActive()) return
           if (unavailable || (!saved && !recovery.read({ allowSnapshot: true }))) return releaseRecovery()
-          unresolvedIntent = saved ? null : record.data.stripe_payment_intent_id
+          unresolvedIntent = saved ? null : record.intent
           state.paymentRecovery = saved ? null : 'available'
           state.isSubmitted = saved
           // Only restore the confirmation UI. The original submit owns notifications.
@@ -554,8 +554,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       const alreadyCompleted = partialSyncEnabled() && partialSubmissionService.hasCompletedAnswers()
       let answers = form.data()
       if (canRecover) {
-        paymentAttempt ??= recovery.remember(answers, payment.receipt, unresolvedIntent === answers.stripe_payment_intent_id)
-        if (paymentAttempt) unresolvedIntent = answers.stripe_payment_intent_id
+        const intent = paymentIntent(formConfig, answers)
+        paymentAttempt ??= recovery.remember(answers, payment.receipt, unresolvedIntent === intent)
+        if (paymentAttempt) unresolvedIntent = intent
         if (paymentAttempt?.ready) {
           // A remount while queuing for a lock will adopt the receipt alone.
           // Retire this session's paid draft before it loses ownership.
