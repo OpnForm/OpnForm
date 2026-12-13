@@ -61,6 +61,16 @@ class FormEmailNotification extends Notification
         return $notification;
     }
 
+    public function dropPreviewsAfterLocalLimit(): bool
+    {
+        if (!$this->size->exceededLimit || !$this->size->hasPdfsAndPreviews) {
+            return false;
+        }
+
+        $this->size = new EmailMessageSize($this->size->fallbackDetails());
+        return true;
+    }
+
     /**
      * Get computed variable values for this submission
      */
@@ -144,6 +154,7 @@ class FormEmailNotification extends Notification
         return $mail
             ->withSymfonyMessage(function (Email $message) {
                 $this->addCustomHeaders($message);
+                $this->size->hasPdfsAndPreviews = $this->inlineImages && $message->getAttachments();
                 $this->addInlineImages($message);
                 $this->size->check($message, $this->emailTransport);
             })
@@ -370,7 +381,7 @@ class FormEmailNotification extends Notification
                 if (empty($file['is_image'])) {
                     continue;
                 }
-                $inlineImage = $this->linksOnly ? null : $this->prepareInlineImage($file);
+                $inlineImage = $this->linksOnly || $this->size->previewFallback ? null : $this->prepareInlineImage($file);
                 if ($inlineImage) {
                     $file['inline_cid'] = $inlineImage['cid'];
                 } else {

@@ -20,9 +20,14 @@ final class EmailMessageSize
     public ?int $bytes = null;
     public ?string $exceededLimit = null;
     public bool $hasAttachments = false;
+    public bool $hasPdfsAndPreviews = false;
     public int $linkedImages = 0;
     public int $linkedPdfs = 0;
     public int $unavailablePdfs = 0;
+
+    public function __construct(public readonly ?array $previewFallback = null)
+    {
+    }
 
     public function fits(int $bytes): bool
     {
@@ -79,9 +84,19 @@ final class EmailMessageSize
         }
     }
 
+    public function fallbackDetails(): array
+    {
+        return [
+            'cause' => $this->exceededLimit ?? 'provider',
+            'original_bytes' => $this->bytes,
+            'at' => now()->toIso8601String(),
+        ];
+    }
+
     public function details(): array
     {
         return array_filter([
+            'size_fallback' => $this->previewFallback,
             'mime_bytes' => $this->bytes,
             'linked_images' => $this->linkedImages,
             'linked_pdfs' => $this->linkedPdfs,

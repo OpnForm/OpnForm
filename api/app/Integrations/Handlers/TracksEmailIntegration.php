@@ -4,6 +4,7 @@ namespace App\Integrations\Handlers;
 
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Models\Integration\FormIntegrationsEvent;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use App\Notifications\Forms\FormEmailNotification;
@@ -91,13 +92,13 @@ trait TracksEmailIntegration
             try {
                 $this->emailSendAttempted = true;
                 try {
-                    $notifiable->notify($notification);
+                    $this->notifyWithPdfPriority($notifiable, $notification);
                 } catch (\Throwable $e) {
                     if (!$tracker->startSizeFallback($this->emailTrackingId, $recipientId, $notification->size, $e)) {
                         throw $e;
                     }
 
-                    // Rebuild once, for this recipient only. Keep the same SES correlation headers.
+                    // Allow one links-only attempt for this recipient, keeping the SES correlation headers.
                     $notification = $template->forRecipient($this->emailTrackingId, $recipientId, linksOnly: true);
                     $notifiable->notify($notification);
                 }
@@ -109,6 +110,20 @@ trait TracksEmailIntegration
             } catch (\Throwable $e) {
                 $tracker->failure($this->emailTrackingId, $recipientId, $e, $notification->size);
             }
+        }
+    }
+
+    private function notifyWithPdfPriority(AnonymousNotifiable $notifiable, FormEmailNotification $notification): void
+    {
+        try {
+            $notifiable->notify($notification);
+        } catch (\LengthException $e) {
+            // Only a failed local MIME check can take this path. No message
+            // has reached the provider yet, so first try keeping the PDFs.
+            if (!$notification->dropPreviewsAfterLocalLimit()) {
+                throw $e;
+            }
+            $notifiable->notify($notification);
         }
     }
 }

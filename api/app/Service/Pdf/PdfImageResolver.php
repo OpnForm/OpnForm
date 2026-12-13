@@ -142,8 +142,6 @@ class PdfImageResolver
             if (!Storage::exists($path)) {
                 return null;
             }
-
-            $content = BoundedFileReader::read($path, Storage::size($path));
         } catch (UnableToCheckFileExistence $e) {
             Log::debug('PDF image storage lookup skipped', [
                 'form_id' => $this->form?->id,
@@ -152,14 +150,20 @@ class PdfImageResolver
             ]);
 
             return null;
+        }
+
+        // After a positive lookup, a read failure must not turn an image into
+        // a filename or an empty zone in a cached PDF.
+        try {
+            $content = BoundedFileReader::read($path, Storage::size($path));
         } catch (\Throwable $e) {
-            Log::debug('PDF image storage lookup failed', [
+            Log::debug('PDF image storage read failed', [
                 'form_id' => $this->form?->id,
                 'path' => $path,
                 'error' => $e->getMessage(),
             ]);
 
-            return null;
+            throw new PdfNotSupportedException('An image required for this PDF could not be read.');
         }
 
         return $content ?? throw new PdfNotSupportedException('An image could not be read within the PDF memory limit.');

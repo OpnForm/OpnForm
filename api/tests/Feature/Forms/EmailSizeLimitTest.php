@@ -30,6 +30,8 @@ use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToDeleteFile;
+use League\Flysystem\UnableToReadFile;
+use League\Flysystem\UnableToRetrieveMetadata;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\PdfParser;
 use setasign\Fpdi\PdfParser\StreamReader;
@@ -372,6 +374,43 @@ it('leaves a large photo on storage if there is too little memory to read it', f
         ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg', 'signature=');
 });
 
+it('drops previews before a PDF that fits the final message on its own', function (bool $rejected) {
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $template = emailPdfTemplate($this->form, 'photos');
+    Storage::put('tmp/large.pdf', str_repeat('p', 5_400_000));
+    Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $this->photo), str_pad($this->jpeg, 300_000, "\0"));
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/large.pdf');
+    if ($rejected) {
+        $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
+    }
+
+    $event = withEmailMemoryHeadroom(128, fn () => ($this->deliver)([
+        'pdf_template_ids' => [$template->id],
+        'email_content' => str_repeat('body ', 36_000),
+    ], ['submission_id' => $submission->id]));
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($recipient->status)->toBe('accepted')
+        ->and($this->requests)->toHaveCount($rejected ? 2 : 1)
+        ->and(strlen($this->requests[0]))->toBeLessThanOrEqual(8_000_000)
+        ->and(substr_count($this->requests[0], 'Content-Type: application/pdf'))->toBe(1)
+        ->and(substr_count($this->requests[0], 'Content-Type: image/jpeg'))->toBe(0)
+        ->and(quoted_printable_decode(strstr($this->requests[0], 'Content-Type: application/pdf', true)))
+        ->toContain('photo.jpg')->not->toContain('cid:', '/pdf-templates/')
+        ->and($recipient->linked_images)->toBe(1)
+        ->and($recipient->linked_pdfs ?? 0)->toBe((int) $rejected)
+        ->and($recipient->mime_bytes)->toBe(strlen($this->requests[(int) $rejected]))
+        ->and($recipient->size_fallback->cause)->toBe($rejected ? 'provider' : 'budget');
+    if ($rejected) {
+        expect($recipient->size_fallback->original_bytes)->toBe(strlen($this->requests[0]))
+            ->and(quoted_printable_decode($this->requests[1]))->toContain('/pdf-templates/', 'photo.jpg')
+            ->not->toContain('Content-Type: application/pdf');
+    } else {
+        expect($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000)
+            ->and(Storage::files('email-pdfs'))->toBeEmpty();
+    }
+})->with(['accepted PDF' => [false], 'provider requires links' => [true]]);
+
 it('replaces the PDF and previews before contacting SES', function (int $headroom, string $cause) {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = PdfTemplate::create([
@@ -463,6 +502,35 @@ it('declines PDF generation before opening an image too large for the worker', f
     $resolve = fn () => (new PdfImageResolver($this->form))->resolveContent($this->photo);
     expect(fn () => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
 });
+
+it('never caches a partial PDF when a known image cannot be read', function (string $failure) {
+    Exceptions::fake();
+    $template = emailPdfTemplate($this->form, 'photos');
+    $submission = $this->form->submissions()->create(['data' => ['photos' => [$this->photo]]]);
+    $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
+    $disk = Storage::disk();
+    Storage::shouldReceive('readStream')->with($template->file_path)->once()->andReturn($disk->readStream($template->file_path));
+    Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+    if ($failure === 'size') {
+        Storage::shouldReceive('size')->with($path)->once()->andThrow(UnableToRetrieveMetadata::fileSize($path));
+    } else {
+        Storage::shouldReceive('size')->with($path)->once()->andReturn(strlen($this->jpeg));
+        Storage::shouldReceive('readStream')->with($path)->once()->andThrow(UnableToReadFile::fromLocation($path));
+    }
+    Storage::shouldReceive('put')->never();
+
+    $event = ($this->deliver)(['pdf_template_ids' => [$template->id], 'embed_uploaded_images' => false], [
+        'submission_id' => $submission->id,
+    ]);
+
+    Exceptions::assertReported(PdfNotSupportedException::class);
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($recipient->status)->toBe('accepted')
+        ->and($recipient->unavailable_pdfs)->toBe(1)
+        ->and($this->requests)->toHaveCount(1)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg')
+        ->not->toContain('Content-Type: application/pdf', '/pdf-templates/');
+})->with(['size', 'stream']);
 
 it('sends the notification even when an image is too large to generate its PDF', function (bool $fits) {
     $photo = 'photo_'.Str::uuid().'.png';

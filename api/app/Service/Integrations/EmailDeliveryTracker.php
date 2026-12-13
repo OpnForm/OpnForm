@@ -53,11 +53,7 @@ class EmailDeliveryTracker
             }
 
             // Keep the event in progress until the lighter message has a terminal outcome.
-            $data['email']['recipients'][$recipient]['size_fallback'] = [
-                'cause' => $size->exceededLimit ?? 'provider',
-                'original_bytes' => $size->bytes,
-                'at' => now()->toIso8601String(),
-            ];
+            $data['email']['recipients'][$recipient]['size_fallback'] = $size->fallbackDetails();
             $reserved = true;
         });
 
