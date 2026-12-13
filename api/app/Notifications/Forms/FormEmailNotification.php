@@ -13,6 +13,7 @@ use App\Service\Formulas\ComputedVariableEvaluator;
 use App\Service\Integrations\EmailImagePreview;
 use App\Service\Integrations\EmailMessageSize;
 use App\Service\Pdf\EmailPdf;
+use App\Service\Storage\BoundedFileReader;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -206,7 +207,7 @@ class FormEmailNotification extends Notification
             return null;
         }
 
-        $content = $this->readAttachment($path, $size);
+        $content = BoundedFileReader::read($path, $size);
         return is_string($content) && $this->size->reserve(strlen($content)) ? $content : null;
     }
 
@@ -435,26 +436,8 @@ class FormEmailNotification extends Notification
             return null;
         }
 
-        $contents = $this->readAttachment($path, $size);
+        $contents = BoundedFileReader::read($path, $size);
         return is_string($contents) ? EmailImagePreview::make($contents) : null;
-    }
-
-    private function readAttachment(string $path, int $size): ?string
-    {
-        // Leave room for the storage adapter's buffers and for rendering the mail.
-        if ($size <= 0 || !EmailMessageSize::hasMemory($size * 2 + 8 * 1024 * 1024)) {
-            return null;
-        }
-        $stream = Storage::readStream($path);
-        if (!is_resource($stream)) {
-            return null;
-        }
-        try {
-            $contents = stream_get_contents($stream, $size + 1);
-            return is_string($contents) && strlen($contents) === $size ? $contents : null;
-        } finally {
-            fclose($stream);
-        }
     }
 
     private function addInlineImages(Email $message): void

@@ -2,6 +2,7 @@
 
 namespace App\Service\Integrations;
 
+use App\Support\MemoryLimit;
 use GdImage;
 
 final class EmailImagePreview
@@ -40,7 +41,7 @@ final class EmailImagePreview
         }
 
         // Bound decoding before allocating the full bitmap, including room for the preview and encoder.
-        if (!EmailMessageSize::hasMemory($pixels * 5 + 24 * 1024 * 1024)) {
+        if (!MemoryLimit::allows($pixels * 5 + 24 * 1024 * 1024)) {
             return null;
         }
 

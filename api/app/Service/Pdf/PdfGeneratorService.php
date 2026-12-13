@@ -9,6 +9,7 @@ use App\Models\PdfTemplate;
 use App\Service\Branding\BrandingPolicy;
 use App\Service\Forms\FormSubmissionFormatter;
 use App\Service\Formulas\ComputedVariableEvaluator;
+use App\Support\MemoryLimit;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
@@ -63,27 +64,28 @@ class PdfGeneratorService
         array $submissionData,
         bool $addBranding = false
     ): string {
-        // Get template file content
-        $templatePath = $template->file_path;
-        $tempFile = tempnam(sys_get_temp_dir(), 'pdf_template_');
-
-        // Copy template to temp file
-        file_put_contents($tempFile, Storage::get($templatePath));
-
         try {
+            // FPDI needs a seekable source. A temporary stream is also released
+            // when generation stops early, for example on an oversized image.
+            $tempFile = tmpfile();
+            $source = Storage::readStream($template->file_path);
+            if (!$tempFile || !$source || stream_copy_to_stream($source, $tempFile) === false) {
+                throw new PdfNotSupportedException();
+            }
+            fclose($source);
+            rewind($tempFile);
+
             // Create FPDI instance
             $pdf = new Fpdi();
             // The manifest and fixed-position zones define pagination, including near the page edge.
             $pdf->SetAutoPageBreak(false);
             $sourcePageCount = $pdf->setSourceFile($tempFile);
         } catch (Throwable $e) {
-            @unlink($tempFile);
             throw new PdfNotSupportedException();
         }
 
         $pageManifest = $template->page_manifest;
         if (!is_array($pageManifest) || empty($pageManifest)) {
-            @unlink($tempFile);
             throw new PdfNotSupportedException('Template page manifest is missing or invalid.');
         }
 
@@ -100,6 +102,7 @@ class PdfGeneratorService
             $zonesByPage[$pageId][] = $zone;
         }
 
+        $beforePages = memory_get_usage();
         // Process each logical page from manifest order
         foreach ($pageManifest as $entry) {
             $type = $entry['type'] ?? 'source';
@@ -119,7 +122,6 @@ class PdfGeneratorService
                     $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 }
             } catch (Throwable $e) {
-                @unlink($tempFile);
                 throw new PdfNotSupportedException();
             }
 
@@ -135,8 +137,12 @@ class PdfGeneratorService
             }
         }
 
-        // Clean up temp file
-        @unlink($tempFile);
+        // FPDF assembles a single output buffer alongside the retained images.
+        // Account for several individually small images and buffer reallocation.
+        $retainedBytes = max(0, memory_get_usage() - $beforePages);
+        if (!MemoryLimit::allows(2 * ($retainedBytes + $template->file_size) + 4 * 1024 * 1024)) {
+            throw new PdfNotSupportedException('The PDF is too large to generate in memory.');
+        }
 
         // Return PDF content
         return $pdf->Output('S');

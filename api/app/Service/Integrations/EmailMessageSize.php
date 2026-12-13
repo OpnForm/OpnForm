@@ -2,6 +2,7 @@
 
 namespace App\Service\Integrations;
 
+use App\Support\MemoryLimit;
 use Aws\Exception\AwsException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Email;
@@ -22,13 +23,6 @@ final class EmailMessageSize
     public int $linkedImages = 0;
     public int $linkedPdfs = 0;
     public int $unavailablePdfs = 0;
-
-    public static function hasMemory(int $bytes): bool
-    {
-        $limit = ini_parse_quantity(ini_get('memory_limit'));
-
-        return $limit <= 0 || memory_get_usage(true) + $bytes <= $limit;
-    }
 
     public function fits(int $bytes): bool
     {
@@ -65,7 +59,7 @@ final class EmailMessageSize
         foreach ($attachments as $part) {
             $encodingMemory = max($encodingMemory, strlen($part->getBody()) * 5);
         }
-        if (!self::hasMemory($encodingMemory + 2 * 1024 * 1024)) {
+        if (!MemoryLimit::allows($encodingMemory + 2 * 1024 * 1024)) {
             $this->exceededLimit = 'memory';
             throw new \LengthException('Insufficient memory to encode this message.');
         }
@@ -79,7 +73,7 @@ final class EmailMessageSize
             throw new \LengthException('The encoded notification exceeds 8 MB.');
         }
 
-        if ($transport === 'ses' && !self::hasMemory($this->bytes * self::SES_MEMORY_FACTOR)) {
+        if ($transport === 'ses' && !MemoryLimit::allows($this->bytes * self::SES_MEMORY_FACTOR)) {
             $this->exceededLimit = 'memory';
             throw new \LengthException('Insufficient memory to serialize this message for SES.');
         }

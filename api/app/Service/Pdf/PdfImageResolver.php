@@ -2,8 +2,10 @@
 
 namespace App\Service\Pdf;
 
+use App\Exceptions\PdfNotSupportedException;
 use App\Http\Controllers\Forms\FormController;
 use App\Models\Forms\Form;
+use App\Service\Storage\BoundedFileReader;
 use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Support\Facades\Log;
@@ -58,6 +60,8 @@ class PdfImageResolver
 
                 return $this->remoteFetcher()->fetch($normalized);
             }
+        } catch (PdfNotSupportedException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::debug('PDF image resolve failed', [
                 'form_id' => $this->form?->id,
@@ -139,7 +143,7 @@ class PdfImageResolver
                 return null;
             }
 
-            return Storage::get($path);
+            $content = BoundedFileReader::read($path, Storage::size($path));
         } catch (UnableToCheckFileExistence $e) {
             Log::debug('PDF image storage lookup skipped', [
                 'form_id' => $this->form?->id,
@@ -157,6 +161,8 @@ class PdfImageResolver
 
             return null;
         }
+
+        return $content ?? throw new PdfNotSupportedException('An image could not be read within the PDF memory limit.');
     }
 
     private function remoteFetcher(): PdfSafeImageFetcher

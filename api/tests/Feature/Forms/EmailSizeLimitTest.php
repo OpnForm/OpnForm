@@ -2,6 +2,7 @@
 
 use App\Events\Forms\FormSubmitted;
 use App\Events\Models\FormIntegrationsEventCreated;
+use App\Exceptions\PdfNotSupportedException;
 use App\Integrations\Handlers\EmailIntegration;
 use App\Models\Integration\FormIntegration;
 use App\Models\PdfTemplate;
@@ -9,6 +10,7 @@ use App\Notifications\Forms\FormEmailNotification;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Service\Pdf\EmailPdf;
 use App\Service\Pdf\PdfCacheService;
+use App\Service\Pdf\PdfImageResolver;
 use App\Service\Storage\FileUploadPathService;
 use Aws\Exception\AwsException;
 use Aws\Result;
@@ -27,6 +29,7 @@ use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToDeleteFile;
+use setasign\Fpdi\Fpdi;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
 
@@ -342,6 +345,70 @@ it('records a missing PDF while delivering the rest of the notification', functi
         ->and($this->requests)->toHaveCount(1)
         ->and($this->requests[0])->not->toContain('/pdf-templates/');
 })->with(['file', 'template', 'submission']);
+
+it('skips a queued notification for a submission that was deleted before delivery', function () {
+    $submission = $this->form->submissions()->create(['data' => ['photos' => [$this->photo]]]);
+    $submission->deleteQuietly();
+    $this->mock(PdfCacheService::class)->shouldNotReceive('getOrGenerateFromTemplate');
+    Storage::shouldReceive('readStream')->never();
+
+    $event = ($this->deliver)(['pdf_template_ids' => [1]], ['submission_id' => $submission->id]);
+
+    expect($event->status)->toBe('skipped')
+        ->and($event->data->email->reason)->toContain('submission no longer exists')
+        ->and((array) $event->data->email->recipients)->toBeEmpty()
+        ->and($this->requests)->toBeEmpty();
+});
+
+it('declines PDF generation before opening an image too large for the worker', function () {
+    $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
+    Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+    Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
+    Storage::shouldNotReceive('readStream', 'get');
+
+    $resolve = fn () => (new PdfImageResolver($this->form))->resolveContent($this->photo);
+    expect(fn () => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
+});
+
+it('sends the notification even when an image is too large to generate its PDF', function (bool $fits) {
+    $photo = 'photo_'.Str::uuid().'.png';
+    withEmailMemoryHeadroom(64, function () use ($fits, $photo) {
+        $image = imagecreatetruecolor($fits ? 200 : 2400, $fits ? 150 : 1800);
+        imagesavealpha($image, true);
+        ob_start();
+        imagepng($image);
+        Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $photo), ob_get_clean());
+    });
+
+    $source = new Fpdi();
+    $source->AddPage();
+    $content = $source->Output('S');
+    Storage::put('pdf-templates/photo.pdf', $content);
+    $template = PdfTemplate::create([
+        'form_id' => $this->form->id, 'name' => 'Photo', 'filename' => 'photo.pdf', 'original_filename' => 'photo.pdf',
+        'file_path' => 'pdf-templates/photo.pdf', 'file_size' => strlen($content), 'page_count' => 1,
+        'page_manifest' => [['id' => 'first', 'type' => 'source', 'source_page' => 1]],
+        'zone_mappings' => [[
+            'page_id' => 'first', 'field_id' => 'photos', 'x' => 10, 'y' => 10, 'width' => 50, 'height' => 50,
+        ]],
+    ]);
+    $submission = $this->form->submissions()->create(['data' => ['photos' => [$photo]]]);
+    $event = withEmailMemoryHeadroom(24, fn () => ($this->deliver)([
+        'pdf_template_ids' => [$template->id],
+    ], ['submission_id' => $submission->id, 'photos' => [$photo]]));
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    $generated = Storage::files('tmp/pdf-output');
+    expect($recipient->status)->toBe('accepted')
+        ->and($recipient->unavailable_pdfs ?? 0)->toBe($fits ? 0 : 1)
+        ->and($this->requests)->toHaveCount(1)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.png', 'signature=')
+        ->and(substr_count($this->requests[0], 'Content-Type: application/pdf'))->toBe((int) $fits)
+        ->and($generated)->toHaveCount((int) $fits);
+    if ($fits) {
+        expect(Storage::get($generated[0]))->toContain('/Width 200', '/Height 150', '/SMask');
+    }
+})->with(['small transparent PNG' => [true], 'large transparent PNG' => [false]]);
 
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function () {
     $this->form->update(['editable_submissions' => true]);

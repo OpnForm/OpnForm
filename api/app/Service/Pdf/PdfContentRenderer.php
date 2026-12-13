@@ -2,6 +2,7 @@
 
 namespace App\Service\Pdf;
 
+use App\Exceptions\PdfNotSupportedException;
 use App\Models\Forms\Form;
 use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Log;
@@ -65,6 +66,9 @@ class PdfContentRenderer
                 try {
                     $this->imageRenderer->render($pdf, $imageContent, $x, $y, $width, $height);
                     return;
+                } catch (PdfNotSupportedException $e) {
+                    // Never cache or email a partially rendered document after a memory refusal.
+                    throw $e;
                 } catch (\Throwable $e) {
                     Log::debug('PDF image rendering failed', [
                         'form_id' => $this->form?->id,

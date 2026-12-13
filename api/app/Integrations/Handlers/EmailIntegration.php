@@ -145,6 +145,13 @@ class EmailIntegration extends AbstractIntegrationHandler
             return;
         }
 
+        // A queued event can outlive its submission. Do not resolve recipients or files from stale data.
+        $submissionId = $this->submissionData['submission_id'] ?? null;
+        if ($submissionId !== null && !$this->form->submissions()->whereKey($submissionId)->exists()) {
+            $this->emailSkipped('No email sent because the submission no longer exists.');
+            return;
+        }
+
         if ($this->riskLimitReached()) {
             app(\App\Service\Integrations\EmailDeliveryTracker::class)->outcome(
                 $this->emailTrackingId,

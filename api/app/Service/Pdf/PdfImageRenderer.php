@@ -2,6 +2,8 @@
 
 namespace App\Service\Pdf;
 
+use App\Exceptions\PdfNotSupportedException;
+use App\Support\MemoryLimit;
 use setasign\Fpdi\Fpdi;
 
 class PdfImageRenderer
@@ -37,6 +39,14 @@ class PdfImageRenderer
             $ext = $mimeToExt[$imageInfo['mime'] ?? ''] ?? null;
             if (!$ext) {
                 return;
+            }
+
+            // FPDF embeds JPEGs and opaque PNGs compressed. It converts GIFs and
+            // expands PNG color types 4 and 6 into separate color and alpha buffers.
+            $hasAlpha = $ext === 'png' && in_array(ord($imageContent[25] ?? "\0"), [4, 6], true);
+            $decoded = $hasAlpha || $ext === 'gif' ? $imageInfo[0] * $imageInfo[1] * 12 : 0;
+            if (!MemoryLimit::allows($decoded + 3 * strlen($imageContent) + 4 * 1024 * 1024)) {
+                throw new PdfNotSupportedException('An image is too large to render in this PDF.');
             }
 
             $typedTemp = $tempImage . '.' . $ext;
