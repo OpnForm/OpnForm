@@ -4,6 +4,7 @@ use App\Events\Forms\FormSubmitted;
 use App\Events\Models\FormIntegrationsEventCreated;
 use App\Exceptions\PdfNotSupportedException;
 use App\Integrations\Handlers\EmailIntegration;
+use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use App\Models\PdfTemplate;
 use App\Notifications\Forms\FormEmailNotification;
@@ -30,6 +31,9 @@ use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToDeleteFile;
 use setasign\Fpdi\Fpdi;
+use setasign\Fpdi\PdfParser\PdfParser;
+use setasign\Fpdi\PdfParser\StreamReader;
+use setasign\Fpdi\PdfReader\PdfReader;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
 
@@ -42,6 +46,23 @@ function withEmailMemoryHeadroom(int $mebibytes, Closure $deliver): mixed
     } finally {
         ini_set('memory_limit', $previous);
     }
+}
+
+function emailPdfTemplate(Form $form, string $field): PdfTemplate
+{
+    $source = new Fpdi();
+    $source->AddPage();
+    $content = $source->Output('S');
+    Storage::put('pdf-templates/report.pdf', $content);
+
+    return PdfTemplate::create([
+        'form_id' => $form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
+        'file_path' => 'pdf-templates/report.pdf', 'file_size' => strlen($content), 'page_count' => 1,
+        'page_manifest' => [['id' => 'first', 'type' => 'source', 'source_page' => 1]],
+        'zone_mappings' => [[
+            'page_id' => 'first', 'field_id' => $field, 'x' => 10, 'y' => 10, 'width' => 50, 'height' => 50,
+        ]],
+    ]);
 }
 
 beforeEach(function () {
@@ -266,6 +287,27 @@ it('does not re-read unusable or over-budget photos for each recipient', functio
     }
 });
 
+it('skips even the file lookup when no more base64 lines fit for this recipient', function () {
+    $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => [$this->photo]]), (object) [
+        'include_submission_data' => true, 'embed_uploaded_images' => true,
+    ]);
+    $full = $notification->forRecipient('event', 'first');
+    expect($full->size->reserve(5_799_351))->toBeTrue()
+        ->and($full->size->fits(1))->toBeFalse();
+
+    $storage = Storage::getFacadeRoot();
+    Storage::spy();
+    $full->toMail(new AnonymousNotifiable());
+    Storage::shouldNotHaveReceived('exists');
+    Storage::shouldNotHaveReceived('readStream');
+    expect($full->size->linkedImages)->toBe(1);
+
+    Storage::swap($storage);
+    $other = $notification->forRecipient('event', 'second');
+    $other->toMail(new AnonymousNotifiable());
+    expect($other->size->linkedImages)->toBe(0);
+});
+
 it('leaves a large photo on storage if there is too little memory to read it', function () {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
     Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
@@ -380,18 +422,7 @@ it('sends the notification even when an image is too large to generate its PDF',
         Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $photo), ob_get_clean());
     });
 
-    $source = new Fpdi();
-    $source->AddPage();
-    $content = $source->Output('S');
-    Storage::put('pdf-templates/photo.pdf', $content);
-    $template = PdfTemplate::create([
-        'form_id' => $this->form->id, 'name' => 'Photo', 'filename' => 'photo.pdf', 'original_filename' => 'photo.pdf',
-        'file_path' => 'pdf-templates/photo.pdf', 'file_size' => strlen($content), 'page_count' => 1,
-        'page_manifest' => [['id' => 'first', 'type' => 'source', 'source_page' => 1]],
-        'zone_mappings' => [[
-            'page_id' => 'first', 'field_id' => 'photos', 'x' => 10, 'y' => 10, 'width' => 50, 'height' => 50,
-        ]],
-    ]);
+    $template = emailPdfTemplate($this->form, 'photos');
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$photo]]]);
     $event = withEmailMemoryHeadroom(24, fn () => ($this->deliver)([
         'pdf_template_ids' => [$template->id],
@@ -409,6 +440,42 @@ it('sends the notification even when an image is too large to generate its PDF',
         expect(Storage::get($generated[0]))->toContain('/Width 200', '/Height 150', '/SMask');
     }
 })->with(['small transparent PNG' => [true], 'large transparent PNG' => [false]]);
+
+it('uses the queued answers for both the attached and linked PDF after a submission edit', function () {
+    $this->form->update(['properties' => [
+        ['id' => 'contact', 'name' => 'Contact', 'type' => 'email'],
+        ['id' => 'answer', 'name' => 'Answer', 'type' => 'text'],
+    ]]);
+    $template = emailPdfTemplate($this->form, 'answer');
+    $submission = $this->form->submissions()->create(['data' => ['contact' => 'first@example.com', 'answer' => 'OriginalAnswer']]);
+    $queued = $submission->data + ['submission_id' => $submission->id];
+    $submission->updateQuietly(['data' => ['contact' => 'later@example.com', 'answer' => 'RevisedAnswer']]);
+
+    $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
+    $event = ($this->deliver)([
+        'send_to' => '<span mention="true" mention-field-id="contact">Contact</span>',
+        'pdf_template_ids' => [$template->id],
+    ], $queued);
+
+    expect($event->status)->toBe('accepted')->and($this->requests)->toHaveCount(2);
+    $decoded = html_entity_decode(quoted_printable_decode($this->requests[1]));
+    expect($decoded)->toContain('To: first@example.com', 'OriginalAnswer')
+        ->not->toContain('later@example.com', 'RevisedAnswer');
+    preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
+
+    $generated = Storage::files('tmp/pdf-output');
+    expect($generated)->toHaveCount(1);
+    $this->travel(2)->hours();
+    $this->artisan('schedule:test', ['--name' => 'prune-pdf-cache'])->assertSuccessful();
+    Storage::assertMissing($generated[0]);
+
+    $this->actingAsGuest();
+    $pdf = $this->get($matches[1])->assertOk()->streamedContent();
+    expect(str_replace("\r\n", '', $this->requests[0]))->toContain(base64_encode($pdf));
+    $reader = new PdfReader(new PdfParser(StreamReader::createByString($pdf)));
+    expect($reader->getPage(1)->getContentStream())->toContain('OriginalAnswer')->not->toContain('RevisedAnswer');
+    expect($submission->fresh()->data['answer'])->toBe('RevisedAnswer');
+});
 
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function () {
     $this->form->update(['editable_submissions' => true]);

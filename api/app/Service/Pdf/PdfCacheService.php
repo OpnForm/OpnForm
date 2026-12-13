@@ -7,6 +7,8 @@ use App\Models\Forms\FormSubmission;
 use App\Models\PdfTemplate;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use League\Flysystem\UnableToDeleteFile;
 
 class PdfCacheService
 {
@@ -91,14 +93,19 @@ class PdfCacheService
      */
     public function cleanup(): void
     {
-        // This would be run via a scheduled command
-        // Delete files older than cache TTL from the consistent temp folder
-        $files = Storage::files(self::TEMP_FOLDER);
+        // Leave time for a download or copy started just before cache expiry.
+        $cutoff = now()->timestamp - self::CACHE_TTL - self::LOCK_TTL;
+        $disk = Storage::disk()->getDriver();
+        foreach ($disk->listContents(self::TEMP_FOLDER) as $entry) {
+            if (!$entry->isFile() || ($entry->lastModified() ?? PHP_INT_MAX) >= $cutoff
+                || !str_ends_with($entry->path(), '.pdf') || !Str::isUuid(basename($entry->path(), '.pdf'))) {
+                continue;
+            }
 
-        foreach ($files as $file) {
-            $lastModified = Storage::lastModified($file);
-            if (time() - $lastModified > self::CACHE_TTL) {
-                Storage::delete($file);
+            try {
+                $disk->delete($entry->path());
+            } catch (UnableToDeleteFile $e) {
+                report($e);
             }
         }
     }

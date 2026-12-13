@@ -17,6 +17,7 @@ use App\Service\Storage\BoundedFileReader;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -170,6 +171,10 @@ class FormEmailNotification extends Notification
             $this->size->unavailablePdfs = count($templateIds);
             return [];
         }
+
+        // An edit may have changed both answers and recipient while this event
+        // was queued. Render the same answers as the email without saving them.
+        $submission->data = Arr::except($this->event->data, ['submission_id']);
 
         $links = [];
 
@@ -390,6 +395,10 @@ class FormEmailNotification extends Notification
         $cid = hash('sha256', $this->event->form->id . '|' . $file['file_name']) . '@opnform';
         if (isset($this->inlineImages[$cid])) {
             return $this->inlineImages[$cid];
+        }
+        // Even a one-byte preview would require another base64 line.
+        if (!$this->size->fits(1)) {
+            return null;
         }
 
         try {

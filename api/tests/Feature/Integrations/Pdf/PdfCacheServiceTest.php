@@ -7,6 +7,7 @@ use App\Models\Workspace;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -132,19 +133,21 @@ describe('PdfCacheService', function () {
         expect($path1)->not->toBe($path2);
     });
 
-    it('can cleanup old cached pdfs', function () {
-        // Create some old cached files
-        Storage::put('pdf-generated/old-file.pdf', 'old content');
+    it('only prunes generated PDFs past the cache lifetime and in-flight grace period', function () {
+        $old = 'tmp/pdf-output/'.Str::uuid().'.pdf';
+        $recent = 'tmp/pdf-output/'.Str::uuid().'.pdf';
+        $unrelated = 'tmp/pdf-output/keep.txt';
+        Storage::put($old, 'expired');
+        Storage::put($recent, 'active');
+        Storage::put($unrelated, 'unrelated');
+        touch(Storage::path($old), now()->subHours(2)->timestamp);
+        touch(Storage::path($unrelated), now()->subHours(2)->timestamp);
+        touch(Storage::path($recent), now()->subMinutes(61)->timestamp);
 
-        // Simulate the file being old by checking cleanup logic
-        $cacheService = new PdfCacheService();
+        (new PdfCacheService())->cleanup();
 
-        // The cleanup method checks file modification time
-        // In tests, we just verify the method runs without error
-        $cacheService->cleanup();
-
-        // Files within TTL should still exist (our fake file was just created)
-        expect(Storage::exists('pdf-generated/old-file.pdf'))->toBeTrue();
+        Storage::assertMissing($old);
+        Storage::assertExists([$recent, $unrelated]);
     });
 
     it('invalidates cache when template is updated', function () {
