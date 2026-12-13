@@ -41,7 +41,10 @@ the message:
 
 This setting is off by default. OpnForm displays JPEG and PNG previews up to
 1,200 pixels on the longest side and 300 KB each. GIFs that fit both limits
-keep their animation. Larger GIFs and images that OpnForm cannot preview
+keep their animation. To limit processing time, OpnForm attempts up to 32
+previews per notification and reads up to 64 MiB of originals for previews,
+with a limit of 16 MiB per file. These limits apply across all recipients.
+Larger GIFs, files beyond those limits and images that OpnForm cannot preview
 appear as download links. Click a preview or filename to download the original
 upload while its workspace link remains valid.
 

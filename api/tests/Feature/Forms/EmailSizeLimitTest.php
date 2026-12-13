@@ -308,6 +308,58 @@ it('skips even the file lookup when no more base64 lines fit for this recipient'
     expect($other->size->linkedImages)->toBe(0);
 });
 
+it('bounds preview work across recipients when only one base64 line fits', function (int $bytes, int $reads) {
+    $photos = array_map(fn ($n) => 'photo-'.$n.'_'.Str::uuid().'.jpg', range(1, 100));
+    $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => $photos]), (object) [
+        'include_submission_data' => true, 'embed_uploaded_images' => true,
+    ]);
+
+    Storage::shouldReceive('exists')->times($reads)->andReturnTrue();
+    Storage::shouldReceive('size')->times($reads)->andReturn($bytes);
+    Storage::shouldReceive('readStream')->times($reads)->andReturnUsing(function () use ($bytes) {
+        $stream = fopen('php://temp', 'w+b');
+        fwrite($stream, $this->jpeg);
+        ftruncate($stream, $bytes);
+        rewind($stream);
+        return $stream;
+    });
+
+    withEmailMemoryHeadroom(128, function () use ($notification) {
+        foreach (['first', 'second'] as $id) {
+            $attempt = $notification->forRecipient('event', $id);
+            expect($attempt->size->reserve(5_799_351 - 57))->toBeTrue()
+                ->and($attempt->size->fits(1))->toBeTrue()
+                ->and($attempt->size->fits(58))->toBeFalse();
+            $mail = $attempt->toMail(new AnonymousNotifiable());
+            expect($attempt->size->linkedImages)->toBe(100)
+                ->and((string) $mail->render())->toContain('photo-1.jpg', 'photo-100.jpg')->not->toContain('src="cid:');
+        }
+    });
+})->with([
+    'file count' => [10_000, 32],
+    'total source bytes' => [16 * 1024 * 1024, 4],
+]);
+
+it('reuses previews for every recipient after reaching the source limit', function () {
+    $photos = [];
+    foreach (range(1, 100) as $index) {
+        $name = 'photo-'.$index.'_'.Str::uuid().'.jpg';
+        Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $name), $this->jpeg);
+        $photos[] = $name;
+    }
+
+    $event = withEmailMemoryHeadroom(64, fn () => ($this->deliver)([
+        'send_to' => "first@example.com\nsecond@example.com",
+    ], ['photos' => $photos]));
+
+    expect($event->status)->toBe('accepted')->and($this->requests)->toHaveCount(2);
+    foreach (array_values((array) $event->data->email->recipients) as $index => $recipient) {
+        expect($recipient->linked_images)->toBe(68)
+            ->and(substr_count($this->requests[$index], 'Content-Type: image/jpeg'))->toBe(32)
+            ->and(quoted_printable_decode($this->requests[$index]))->toContain('photo-100.jpg');
+    }
+});
+
 it('leaves a large photo on storage if there is too little memory to read it', function () {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
     Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();

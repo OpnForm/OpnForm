@@ -2,15 +2,76 @@
 
 namespace App\Service\Integrations;
 
+use App\Service\Storage\BoundedFileReader;
+use App\Service\Storage\FileUploadPathService;
 use App\Support\MemoryLimit;
 use GdImage;
+use Illuminate\Support\Facades\Storage;
 
 final class EmailImagePreview
 {
-    public const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+    private const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
     private const MAX_PIXELS = 25_000_000;
     private const MAX_EDGE = 1200;
     private const MAX_BYTES = 300_000;
+
+    // Bound storage and resizing work even when none of the previews will fit.
+    // All recipients of one notification share the limits and prepared previews.
+    private int $remainingAttempts = 32;
+    private int $remainingSourceBytes = 64 * 1024 * 1024;
+    /** @var array<string, array{contents:string, mime_type:string}|int> */
+    private array $cache = [];
+
+    public function __construct(private readonly ?int $formId)
+    {
+    }
+
+    /** @return array{contents: string, mime_type: string}|null */
+    public function forMessage(string $name, EmailMessageSize $size): ?array
+    {
+        $cached = $this->cache[$name] ?? null;
+        if (is_array($cached)) {
+            return $size->reserve(strlen($cached['contents'])) ? $cached : null;
+        }
+
+        // Zero marks an unusable image. For previews that did not fit, keep
+        // just the byte count so a recipient with more room can still try.
+        if ($this->formId === null || !$size->fits($cached ?? 1) || !$this->remainingAttempts || !$this->remainingSourceBytes) {
+            return null;
+        }
+
+        $this->remainingAttempts--;
+        $preview = $this->load($name);
+        if (!$preview) {
+            $this->cache[$name] = 0;
+            return null;
+        }
+
+        $bytes = strlen($preview['contents']);
+        if (!$size->reserve($bytes)) {
+            $this->cache[$name] = $bytes;
+            return null;
+        }
+
+        return $this->cache[$name] = $preview;
+    }
+
+    private function load(string $name): ?array
+    {
+        $path = FileUploadPathService::getFileUploadPath($this->formId, $name);
+        if (!Storage::exists($path)) {
+            return null;
+        }
+
+        $bytes = Storage::size($path);
+        if ($bytes <= 0 || $bytes > min(self::MAX_SOURCE_BYTES, $this->remainingSourceBytes)) {
+            return null;
+        }
+
+        $this->remainingSourceBytes -= $bytes;
+        $contents = BoundedFileReader::read($path, $bytes);
+        return is_string($contents) ? self::make($contents) : null;
+    }
 
     /** @return array{contents: string, mime_type: string}|null */
     public static function make(string $contents): ?array

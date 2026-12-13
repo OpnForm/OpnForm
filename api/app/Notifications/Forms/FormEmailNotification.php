@@ -14,7 +14,6 @@ use App\Service\Integrations\EmailImagePreview;
 use App\Service\Integrations\EmailMessageSize;
 use App\Service\Pdf\EmailPdf;
 use App\Service\Storage\BoundedFileReader;
-use App\Service\Storage\FileUploadPathService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Arr;
@@ -35,8 +34,7 @@ class FormEmailNotification extends Notification
     private bool $linksOnly = false;
     private ?array $computedValues = null;
     private array $inlineImages = [];
-    /** @var \ArrayObject<string, array{contents:string, mime_type:string}|int> */
-    private readonly \ArrayObject $previewCache;
+    private readonly EmailImagePreview $previews;
     /** @var \ArrayObject<int, EmailPdf> */
     private readonly \ArrayObject $pdfCache;
 
@@ -49,7 +47,7 @@ class FormEmailNotification extends Notification
     {
         $this->event = $event;
         $this->size = new EmailMessageSize();
-        $this->previewCache = new \ArrayObject();
+        $this->previews = new EmailImagePreview($event->form->id);
         $this->pdfCache = new \ArrayObject();
     }
 
@@ -396,30 +394,13 @@ class FormEmailNotification extends Notification
         if (isset($this->inlineImages[$cid])) {
             return $this->inlineImages[$cid];
         }
-        // Even a one-byte preview would require another base64 line.
-        if (!$this->size->fits(1)) {
-            return null;
-        }
 
         try {
-            $cached = $this->previewCache[$cid] ?? null;
-            // Zero marks an unusable image. For previews that did not fit, keep
-            // only the byte count so another recipient with more room can try.
-            if (is_int($cached) && !$this->size->fits($cached)) {
-                return null;
-            }
-            $preview = is_array($cached) ? $cached : $this->loadPreview($file['file_name']);
+            $preview = $this->previews->forMessage($file['file_name'], $this->size);
             if (!$preview) {
-                $this->previewCache[$cid] = 0;
-                return null;
-            }
-            $bytes = strlen($preview['contents']);
-            if (!$this->size->reserve($bytes)) {
-                $this->previewCache[$cid] ??= $bytes;
                 return null;
             }
 
-            $this->previewCache[$cid] = $preview;
             $this->inlineImages[$cid] = $preview + [
                 'cid' => $cid,
                 'file_name' => $file['label'] ?? $file['file_name'],
@@ -431,22 +412,6 @@ class FormEmailNotification extends Notification
 
             return null;
         }
-    }
-
-    private function loadPreview(string $name): ?array
-    {
-        $path = FileUploadPathService::getFileUploadPath($this->event->form->id, $name);
-        if (!Storage::exists($path)) {
-            return null;
-        }
-
-        $size = Storage::size($path);
-        if ($size > EmailImagePreview::MAX_SOURCE_BYTES) {
-            return null;
-        }
-
-        $contents = BoundedFileReader::read($path, $size);
-        return is_string($contents) ? EmailImagePreview::make($contents) : null;
     }
 
     private function addInlineImages(Email $message): void
