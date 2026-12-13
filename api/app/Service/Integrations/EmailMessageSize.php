@@ -21,6 +21,14 @@ final class EmailMessageSize
     public bool $hasAttachments = false;
     public int $linkedImages = 0;
     public int $linkedPdfs = 0;
+    public int $unavailablePdfs = 0;
+
+    public static function hasMemory(int $bytes): bool
+    {
+        $limit = ini_parse_quantity(ini_get('memory_limit'));
+
+        return $limit <= 0 || memory_get_usage(true) + $bytes <= $limit;
+    }
 
     public function fits(int $bytes): bool
     {
@@ -40,19 +48,30 @@ final class EmailMessageSize
 
     public function check(Email $message, ?string $transport = null): void
     {
-        $this->hasAttachments = count($message->getAttachments()) > 0;
+        $attachments = $message->getAttachments();
+        $this->hasAttachments = count($attachments) > 0;
+        $this->bytes = null;
+        $this->exceededLimit = null;
+
+        // These are in-memory data parts. Symfony builds the base64, line-wrapped and
+        // trimmed strings together even when iterating over the complete message.
+        foreach ($attachments as $part) {
+            if (!self::hasMemory(strlen($part->getBody()) * 5 + 2 * 1024 * 1024)) {
+                $this->exceededLimit = 'memory';
+                throw new \LengthException('Insufficient memory to encode the attachment.');
+            }
+        }
+
         $this->bytes = 0;
         foreach ($message->toIterable() as $chunk) {
             $this->bytes += strlen($chunk);
         }
-        $this->exceededLimit = null;
         if ($this->bytes > self::MAX_BYTES) {
             $this->exceededLimit = 'budget';
             throw new \LengthException('The encoded notification exceeds 8 MB.');
         }
 
-        $limit = ini_parse_quantity(ini_get('memory_limit'));
-        if ($transport === 'ses' && $limit > 0 && memory_get_usage(true) + $this->bytes * self::SES_MEMORY_FACTOR > $limit) {
+        if ($transport === 'ses' && !self::hasMemory($this->bytes * self::SES_MEMORY_FACTOR)) {
             $this->exceededLimit = 'memory';
             throw new \LengthException('Insufficient memory to serialize this message for SES.');
         }
@@ -64,6 +83,7 @@ final class EmailMessageSize
             'mime_bytes' => $this->bytes,
             'linked_images' => $this->linkedImages,
             'linked_pdfs' => $this->linkedPdfs,
+            'unavailable_pdfs' => $this->unavailablePdfs,
         ]);
     }
 
@@ -81,9 +101,15 @@ final class EmailMessageSize
             }
 
             if ($cause instanceof TransportExceptionInterface && in_array($cause->getCode(), [550, 552, 554], true)) {
-                // 552 can also mean that the mailbox is full.
-                return preg_match('/\b5\.(?:2\.3|3\.4)\b/', $cause->getMessage()) === 1
-                    || self::mentionsSizeLimit($cause->getMessage());
+                // Symfony wraps the raw reply. Only the leading enhanced code is
+                // authoritative, never digits in a host, address or diagnostic.
+                $reply = $cause->getMessage();
+                if (preg_match('/(?:^|, with message ")(?:550|552|554)[ -]+([245]\.\d{1,3}\.\d{1,3})(?=\s|"|$)/', $reply, $matches)
+                    && $matches[1] !== '5.0.0') {
+                    return in_array($matches[1], ['5.2.3', '5.3.4'], true);
+                }
+
+                return self::mentionsSizeLimit($reply);
             }
         }
 

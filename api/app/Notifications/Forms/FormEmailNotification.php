@@ -13,8 +13,7 @@ use App\Service\Forms\SubmissionUrlService;
 use App\Service\Formulas\ComputedVariableEvaluator;
 use App\Service\Integrations\EmailImagePreview;
 use App\Service\Integrations\EmailMessageSize;
-use App\Service\Pdf\PdfCacheService;
-use App\Service\Pdf\PdfGeneratorService;
+use App\Service\Pdf\EmailPdf;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -35,7 +34,10 @@ class FormEmailNotification extends Notification
     private bool $linksOnly = false;
     private ?array $computedValues = null;
     private array $inlineImages = [];
+    /** @var \ArrayObject<string, array{contents:string, mime_type:string}|int> */
     private readonly \ArrayObject $previewCache;
+    /** @var \ArrayObject<int, EmailPdf> */
+    private readonly \ArrayObject $pdfCache;
 
     /**
      * Create a new notification instance.
@@ -47,11 +49,12 @@ class FormEmailNotification extends Notification
         $this->event = $event;
         $this->size = new EmailMessageSize();
         $this->previewCache = new \ArrayObject();
+        $this->pdfCache = new \ArrayObject();
     }
 
     public function forRecipient(string $eventId, string $recipientId, bool $linksOnly = false): self
     {
-        // Share only the prepared previews across recipients of this submission.
+        // Share the prepared files, but keep the size and outcome specific to this attempt.
         $notification = clone $this;
         $notification->size = new EmailMessageSize();
         $notification->emailTracking = ['event' => $eventId, 'recipient' => $recipientId];
@@ -179,17 +182,18 @@ class FormEmailNotification extends Notification
                 continue;
             }
             try {
-                $filename = $template->resolveFilename($form, $submission);
-                $content = $this->linksOnly ? null : $this->pdfAttachment($submission, $template);
+                $pdf = $this->pdfCache[$template->id] ??= new EmailPdf($form, $submission, $template);
+                $content = $this->linksOnly ? null : $this->pdfAttachment($pdf->path);
                 if ($content !== null) {
-                    $mail->attachData($content, $filename, ['mime' => 'application/pdf']);
+                    $mail->attachData($content, $pdf->name, ['mime' => 'application/pdf']);
                     continue;
                 }
                 $links[] = [
-                    'name' => $filename,
-                    'url' => SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission),
+                    'name' => $pdf->name,
+                    'url' => $pdf->downloadUrl(),
                 ];
             } catch (\Throwable $e) {
+                $this->size->unavailablePdfs++;
                 report($e);
             }
         }
@@ -198,19 +202,14 @@ class FormEmailNotification extends Notification
         return $links;
     }
 
-    private function pdfAttachment(FormSubmission $submission, PdfTemplate $template): ?string
+    private function pdfAttachment(string $path): ?string
     {
-        $path = app(PdfCacheService::class)->getOrGenerateFromTemplate(
-            $this->event->form,
-            $submission,
-            $template,
-            app(PdfGeneratorService::class)
-        );
-        if (!$this->size->fits(Storage::size($path))) {
+        $size = Storage::size($path);
+        if (!$this->size->fits($size)) {
             return null;
         }
 
-        $content = Storage::get($path);
+        $content = $this->readAttachment($path, $size);
         return is_string($content) && $this->size->reserve(strlen($content)) ? $content : null;
     }
 
@@ -396,8 +395,20 @@ class FormEmailNotification extends Notification
         }
 
         try {
-            $preview = $this->previewCache[$cid] ?? $this->loadPreview($file['file_name']);
-            if (!$preview || !$this->size->reserve(strlen($preview['contents']))) {
+            $cached = $this->previewCache[$cid] ?? null;
+            // Zero marks an unusable image. For previews that did not fit, keep
+            // only the byte count so another recipient with more room can try.
+            if (is_int($cached) && !$this->size->fits($cached)) {
+                return null;
+            }
+            $preview = is_array($cached) ? $cached : $this->loadPreview($file['file_name']);
+            if (!$preview) {
+                $this->previewCache[$cid] = 0;
+                return null;
+            }
+            $bytes = strlen($preview['contents']);
+            if (!$this->size->reserve($bytes)) {
+                $this->previewCache[$cid] ??= $bytes;
                 return null;
             }
 
@@ -418,12 +429,35 @@ class FormEmailNotification extends Notification
     private function loadPreview(string $name): ?array
     {
         $path = FileUploadPathService::getFileUploadPath($this->event->form->id, $name);
-        if (!Storage::exists($path) || Storage::size($path) > EmailImagePreview::MAX_SOURCE_BYTES) {
+        if (!Storage::exists($path)) {
             return null;
         }
 
-        $contents = Storage::get($path);
+        $size = Storage::size($path);
+        if ($size > EmailImagePreview::MAX_SOURCE_BYTES) {
+            return null;
+        }
+
+        $contents = $this->readAttachment($path, $size);
         return is_string($contents) ? EmailImagePreview::make($contents) : null;
+    }
+
+    private function readAttachment(string $path, int $size): ?string
+    {
+        // Leave room for the storage adapter's buffers and for rendering the mail.
+        if ($size <= 0 || !EmailMessageSize::hasMemory($size * 2 + 8 * 1024 * 1024)) {
+            return null;
+        }
+        $stream = Storage::readStream($path);
+        if (!is_resource($stream)) {
+            return null;
+        }
+        try {
+            $contents = stream_get_contents($stream, $size + 1);
+            return is_string($contents) && strlen($contents) === $size ? $contents : null;
+        } finally {
+            fclose($stream);
+        }
     }
 
     private function addInlineImages(Email $message): void

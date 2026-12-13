@@ -310,7 +310,8 @@ it('prioritizes selected PDFs and links files outside the encoded email budget',
             ->and($symfonyMessage->getAttachments())->toHaveCount(0);
     } else {
         expect($mailMessage->rawAttachments)->toBeEmpty()
-            ->and($html)->toContain('src="cid:', '/pdf-templates/'.$template->id.'/submissions/'.$submission->refresh()->public_id.'/download?', 'signature=', '24 hours')
+            ->and($html)->toContain('src="cid:', '/pdf-templates/'.$template->id.'/email/', 'signature=', '24 hours')
+            ->and($html)->not->toContain($submission->refresh()->public_id)
             ->and($symfonyMessage->getAttachments())->toHaveCount(1);
     }
 })->with([

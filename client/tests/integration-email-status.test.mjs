@@ -51,10 +51,10 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
           address: 'three@example.com', status: 'accepted', linked_pdfs: 1,
           size_fallback: { cause: 'budget', original_bytes: 8_100_000, at: '2026-12-10T12:00:00Z' },
         },
-        fourth: { address: 'four@example.com', status: 'accepted', linked_images: 3 },
+        fourth: { address: 'four@example.com', status: 'accepted', linked_images: 3, unavailable_pdfs: 1 },
         fifth: {
           address: 'five@example.com', status: 'accepted', linked_images: 21,
-          size_fallback: { cause: 'memory', original_bytes: 7_599_085, at: '2026-12-10T12:00:00Z' },
+          size_fallback: { cause: 'memory', original_bytes: null, at: '2026-12-10T12:00:00Z' },
         },
       } } },
     } }))
@@ -68,11 +68,12 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
     assert.match(summary, /switched to download links before sending/)
     assert.match(summary, /Some files are available by download link only/)
     assert.match(summary, /server had too little memory/)
+    assert.match(summary, /could not include one or more requested PDFs/)
     assert.match(details, /Images shared by link only: 2/)
     assert.match(details, /PDFs shared by link only: 1/)
     assert.match(details, /Original email: 3\.12 MB/)
     assert.match(details, /Email size: 19 KB/)
-    assert.doesNotMatch(details, /NaN|undefined/)
+    assert.doesNotMatch(details, /NaN|undefined|Original email: 0 KB/)
     assert.doesNotMatch(summary, /Message ID:|Event ID:/)
     assert.doesNotMatch(details.split('>')[0], /\bopen\b/)
     assert.match(details, /Delivery details/)

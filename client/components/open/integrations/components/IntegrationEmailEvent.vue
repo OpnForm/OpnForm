@@ -19,6 +19,9 @@
       <p v-else-if="recipient.linked_pdfs || recipient.linked_images" class="text-neutral-500">
         Some files are available by download link only.
       </p>
+      <p v-if="recipient.unavailable_pdfs" class="text-amber-600">
+        OpnForm could not include one or more requested PDFs.
+      </p>
       <p v-if="recipient.reason && !['accepted', 'delivered'].includes(recipient.status)" class="text-neutral-500">{{ recipient.reason }}</p>
     </div>
     <details class="text-sm">
@@ -31,7 +34,8 @@
           <p v-if="recipient.reason" class="text-neutral-500">{{ recipient.reason }}</p>
           <p v-if="recipient.reason_code" class="text-xs text-neutral-500">{{ recipient.reason_code }}</p>
           <p v-if="recipient.size_fallback" class="text-xs text-neutral-500">
-            Original email: {{ formatSize(recipient.size_fallback.original_bytes) }} · Switched to links: {{ recipient.size_fallback.at }}
+            <template v-if="recipient.size_fallback.original_bytes">Original email: {{ formatSize(recipient.size_fallback.original_bytes) }} · </template>
+            Switched to links: {{ recipient.size_fallback.at }}
           </p>
           <p v-if="recipient.mime_bytes" class="text-xs text-neutral-500">Email size: {{ formatSize(recipient.mime_bytes) }}</p>
           <p v-if="recipient.linked_images" class="text-xs text-neutral-500">Images shared by link only: {{ recipient.linked_images }}</p>

@@ -7,10 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\PdfTemplate;
+use App\Service\Pdf\EmailPdf;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Forms\SubmissionUrlService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
@@ -98,6 +100,22 @@ class PdfGenerateController extends Controller
         }
 
         return $this->servePdfFromTemplate($form, $submission, $pdfTemplate, true);
+    }
+
+    public function downloadEmail(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file)
+    {
+        abort_unless($pdfTemplate->form_id === $form->id, 404);
+        $id = Crypt::decryptString($request->query('record'));
+        abort_unless($form->submissions()->whereKey($id)->exists(), 404);
+
+        $path = EmailPdf::snapshotPath($file, (int) $request->query('expires'));
+        abort_unless(Storage::exists($path), 404);
+
+        return Storage::download($path, $request->query('name'), [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**

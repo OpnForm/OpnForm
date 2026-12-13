@@ -5,7 +5,9 @@ use App\Events\Models\FormIntegrationsEventCreated;
 use App\Integrations\Handlers\EmailIntegration;
 use App\Models\Integration\FormIntegration;
 use App\Models\PdfTemplate;
+use App\Notifications\Forms\FormEmailNotification;
 use App\Service\Integrations\EmailDeliveryTracker;
+use App\Service\Pdf\EmailPdf;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Storage\FileUploadPathService;
 use Aws\Exception\AwsException;
@@ -15,6 +17,7 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Transport\SesTransport;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -206,6 +209,9 @@ it('retries only explicit SMTP size rejections', function (string $reply, bool $
     'recipient size limit' => ['550 5.2.3 Recipient message length limit exceeded', true],
     'full mailbox' => ['552 5.2.2 Mailbox full', false],
     'unknown recipient' => ['550 5.1.1 Mailbox not found', false],
+    'host contains size code' => ['550 5.7.1 Client host [192.5.3.4] blocked', false],
+    'recipient contains size code' => ['550 5.1.1 user-5.2.3@example.test unknown', false],
+    'contradictory status' => ['552 5.2.2 Mailbox full. Message too large for remaining quota', false],
 ]);
 
 it('never replays ambiguous failures or a message already using only links', function (array $error, bool $embed, string $status) {
@@ -221,7 +227,49 @@ it('never replays ambiguous failures or a message already using only links', fun
     'links only' => [['code' => 'MessageRejected', 'message' => 'Message too large'], false, 'rejected'],
 ]);
 
-it('checks the complete encoded message and replaces the PDF and previews before contacting SES', function () {
+it('does not re-read unusable or over-budget photos for each recipient', function () {
+    $invalid = 'invalid_'.Str::uuid().'.jpg';
+    $photos = [$this->photo, $invalid];
+    $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => $photos]), (object) [
+        'include_submission_data' => true, 'embed_uploaded_images' => true,
+    ]);
+
+    foreach ([$this->photo => str_pad($this->jpeg, 200_000, "\0"), $invalid => 'invalid JPEG'] as $name => $contents) {
+        $path = FileUploadPathService::getFileUploadPath($this->form->id, $name);
+        Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+        Storage::shouldReceive('size')->with($path)->once()->andReturn(strlen($contents));
+        $stream = fopen('php://temp', 'w+b');
+        fwrite($stream, $contents);
+        rewind($stream);
+        Storage::shouldReceive('readStream')->with($path)->once()->andReturn($stream);
+    }
+
+    foreach (range(1, 3) as $recipient) {
+        $attempt = $notification->forRecipient('event', (string) $recipient);
+        expect($attempt->size->reserve(5_790_000))->toBeTrue();
+        $attempt->toMail(new AnonymousNotifiable());
+        expect($attempt->size->linkedImages)->toBe(2);
+    }
+});
+
+it('leaves a large photo on storage if there is too little memory to read it', function () {
+    $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
+    Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+    Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
+    Storage::shouldNotReceive('readStream', 'get');
+
+    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + 20 * 1024 * 1024));
+    try {
+        $event = ($this->deliver)();
+    } finally {
+        ini_set('memory_limit', $previous);
+    }
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($recipient->status)->toBe('accepted')->and($recipient->linked_images)->toBe(1)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg', 'signature=');
+});
+
+it('replaces the PDF and previews before contacting SES', function (int $headroom, string $cause) {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = PdfTemplate::create([
         'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
@@ -229,30 +277,98 @@ it('checks the complete encoded message and replaces the PDF and previews before
     ]);
     Storage::put('tmp/report.pdf', str_repeat('p', 5_700_000));
     $cache = $this->mock(PdfCacheService::class);
-    $cache->shouldReceive('getOrGenerateFromTemplate')->twice()->andReturn('tmp/report.pdf');
-    $event = ($this->deliver)([
-        'pdf_template_ids' => [$template->id],
-        'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
-    ], ['submission_id' => $submission->id]);
+    $cache->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/report.pdf');
+    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
+    try {
+        $event = ($this->deliver)([
+            'pdf_template_ids' => [$template->id],
+            'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
+        ], ['submission_id' => $submission->id]);
+    } finally {
+        ini_set('memory_limit', $previous);
+    }
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($this->requests)->toHaveCount(1)
-        ->and($recipient->size_fallback->cause)->toBe('budget')
-        ->and($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000)
+        ->and($recipient->size_fallback->cause)->toBe($cause)
         ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))->toBeLessThanOrEqual(8_000_000)
         ->and($recipient->linked_pdfs)->toBe(1)
         ->and($recipient->linked_images)->toBe(1);
+    if ($cause === 'memory') {
+        expect($recipient->size_fallback->original_bytes)->toBeNull();
+    } else {
+        expect($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000);
+    }
     $decoded = html_entity_decode(quoted_printable_decode($this->requests[0]));
     expect($decoded)->toContain('Start of message', 'end of message', 'photo.jpg', '/pdf-templates/')
         ->not->toContain('Content-Type: application/pdf', 'Content-Type: image/jpeg', 'cid:');
     $plain = strstr(quoted_printable_decode($this->requests[0]), 'Content-Type: text/html', true);
     expect($plain)->toContain('photo.jpg', '/submissions/file', '/pdf-templates/', '&signature=');
     preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
-    $cache->shouldHaveReceived('getOrGenerateFromTemplate')->once();
+    $this->actingAsGuest();
     $pdf = $this->get($matches[1])->assertOk()->assertHeader('content-type', 'application/pdf');
     expect(strlen($pdf->streamedContent()))->toBe(5_700_000);
     $this->travel(25)->hours();
     $this->get($matches[1])->assertForbidden();
+    EmailPdf::pruneExpired();
+    expect(Storage::files('email-pdfs'))->toBeEmpty();
+    Storage::assertExists('tmp/report.pdf');
+})->with([
+    'exact MIME measurement exceeds the budget' => [128, 'budget'],
+    'insufficient memory for MIME encoding' => [32, 'memory'],
+]);
+
+it('records a missing PDF while delivering the rest of the notification', function () {
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $template = PdfTemplate::create([
+        'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
+        'file_path' => 'pdf-templates/report.pdf', 'file_size' => 100, 'page_count' => 1,
+    ]);
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/missing.pdf');
+    $event = ($this->deliver)(['pdf_template_ids' => [$template->id]], ['submission_id' => $submission->id]);
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($recipient->status)->toBe('accepted')
+        ->and($recipient->unavailable_pdfs)->toBe(1)
+        ->and($this->requests)->toHaveCount(1)
+        ->and($this->requests[0])->not->toContain('/pdf-templates/');
+});
+
+it('limits the fallback link to the original PDF without sharing edit access or later revisions', function () {
+    $this->form->update(['editable_submissions' => true]);
+    $submission = $this->form->submissions()->create(['data' => [], 'public_id' => (string) Str::uuid()]);
+    $template = PdfTemplate::create([
+        'form_id' => $this->form->id, 'name' => 'Original', 'filename' => 'original.pdf', 'original_filename' => 'original.pdf',
+        'filename_pattern' => 'original', 'file_path' => 'pdf-templates/original.pdf', 'file_size' => 100, 'page_count' => 1,
+    ]);
+    Storage::put('tmp/original.pdf', '%PDF-1.4 original');
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/original.pdf');
+    $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
+    $event = ($this->deliver)([
+        'pdf_template_ids' => [$template->id], 'link_edit_submission' => false, 'include_submission_data' => false,
+    ], ['submission_id' => $submission->id]);
+
+    expect($event->status)->toBe('accepted')->and($this->requests)->toHaveCount(2)
+        ->and($this->requests[0])->toContain('Content-Type: application/pdf');
+    $decoded = html_entity_decode(quoted_printable_decode($this->requests[1]));
+    expect($decoded)->not->toContain($submission->public_id, 'Content-Type: application/pdf', 'photo.jpg');
+    preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
+    $url = $matches[1];
+    expect($url)->toContain('/email/', 'signature=');
+    $snapshot = Storage::files('email-pdfs')[0];
+    expect(Storage::getVisibility($snapshot))->toBe('private');
+
+    $submission->updateQuietly(['data' => ['new' => 'A later revision']]);
+    $template->update(['filename_pattern' => 'revised', 'zone_mappings' => [['field_id' => 'new']]]);
+    Storage::delete('tmp/original.pdf');
+    $this->actingAsGuest();
+    $this->travel(2)->hours();
+    EmailPdf::pruneExpired();
+    $this->get($url.'&extra=value')->assertForbidden();
+    $download = $this->get($url)->assertOk()->assertDownload('original.pdf');
+    expect($download->streamedContent())->toBe('%PDF-1.4 original');
+    $submission->deleteQuietly();
+    $this->get($url)->assertNotFound();
 });
 
 it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function () {

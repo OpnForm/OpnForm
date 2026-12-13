@@ -363,6 +363,15 @@ Route::group(['middleware' => 'auth.multi'], function () {
                 ->withoutMiddleware(['auth.multi'])
                 ->name('pdf-templates.download-submission');
 
+            Route::get(
+                '/{form}/pdf-templates/{pdfTemplate}/email/{file}/download',
+                [PdfGenerateController::class, 'downloadEmail']
+            )
+                ->whereUuid('file')
+                ->middleware(['signed:relative', 'throttle:submission-files'])
+                ->withoutMiddleware(['auth.multi', 'throttle:internal-api'])
+                ->name('pdf-templates.download-email');
+
             // Template-based PDF preview (signed, no auth required)
             Route::get(
                 '/{form}/pdf-templates/{pdfTemplate}/preview',

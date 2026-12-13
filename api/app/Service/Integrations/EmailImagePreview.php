@@ -40,8 +40,7 @@ final class EmailImagePreview
         }
 
         // Bound decoding before allocating the full bitmap, including room for the preview and encoder.
-        $limit = ini_parse_quantity(ini_get('memory_limit'));
-        if ($limit > 0 && memory_get_usage(true) + $pixels * 5 + 24 * 1024 * 1024 > $limit) {
+        if (!EmailMessageSize::hasMemory($pixels * 5 + 24 * 1024 * 1024)) {
             return null;
         }
 

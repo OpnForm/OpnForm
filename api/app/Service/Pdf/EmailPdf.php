@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Service\Pdf;
+
+use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
+use App\Models\PdfTemplate;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
+
+/** Reuse the same generated document across recipients and any links-only retry. */
+final class EmailPdf
+{
+    private const DIRECTORY = 'email-pdfs';
+
+    public readonly string $name;
+    public readonly string $path;
+    private ?string $url = null;
+
+    public function __construct(
+        private readonly Form $form,
+        private readonly FormSubmission $submission,
+        private readonly PdfTemplate $template,
+    ) {
+        abort_unless($template->form_id === $form->id && $submission->form_id === $form->id, 404);
+        $this->name = $template->resolveFilename($form, $submission);
+        $this->path = app(PdfCacheService::class)->getOrGenerateFromTemplate(
+            $form,
+            $submission,
+            $template,
+            app(PdfGeneratorService::class),
+        );
+    }
+
+    public function downloadUrl(): string
+    {
+        if ($this->url !== null) {
+            return $this->url;
+        }
+
+        // The generation cache lasts only an hour. Retain the exact bytes that
+        // would have been attached, never a later revision of this submission.
+        $expires = now()->addHours(24);
+        $file = (string) Str::uuid();
+        Storage::disk()->getDriver()->copy($this->path, self::snapshotPath($file, $expires->timestamp), [
+            'visibility' => 'private',
+        ]);
+
+        return $this->url = URL::temporaryPublicSignedRoute('open.forms.pdf-templates.download-email', $expires, [
+            'form' => $this->form->id,
+            'pdfTemplate' => $this->template->id,
+            'file' => $file,
+            'name' => $this->name,
+            // The public submission ID can also grant edit access. Never put it in a PDF link.
+            'record' => Crypt::encryptString((string) $this->submission->id),
+        ]);
+    }
+
+    public static function snapshotPath(string $file, int $expires): string
+    {
+        return self::DIRECTORY."/$expires-$file.pdf";
+    }
+
+    public static function pruneExpired(): void
+    {
+        $disk = Storage::disk()->getDriver();
+        $now = now()->timestamp;
+        foreach ($disk->listContents(self::DIRECTORY) as $entry) {
+            if ($entry->isFile() && preg_match('/^(\d+)-[a-f0-9-]+\.pdf$/', basename($entry->path()), $matches)
+                && (int) $matches[1] < $now) {
+                $disk->delete($entry->path());
+            }
+        }
+    }
+}
