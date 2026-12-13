@@ -9,11 +9,11 @@
           View Submission
         </h2>
 
-        <div class="flex flex-wrap items-center gap-2 justify-between sm:justify-end min-w-0">
+        <div v-if="submission" class="flex flex-wrap items-center gap-2 justify-between sm:justify-end min-w-0">
           <div class="flex items-center gap-1 relative z-20 shrink-0">
             <TrackClick
               name="edit_record_click"
-              :properties="{ form_id: form.id, submission_id: submissionId }"
+              :properties="{ form_id: form.id, submission_id: submission.id }"
             >
               <UButton
                 color="neutral"
@@ -55,7 +55,7 @@
           <UPagination
             v-model:page="currentPage"
             :items-per-page="1"
-            :total="totalSubmissions"
+            :total="data.length"
             size="sm"
             :sibling-count="0"
             class="shrink-0"
@@ -77,7 +77,8 @@
 
     <template #body>
       <OpenForm
-        v-if="form"
+        v-if="form && submission"
+        :key="formRevision"
         :form-manager="formManager"
         @submit="isModalOpen = false"
       >
@@ -95,12 +96,15 @@
   </UModal>
   
   <DownloadPdf
+    v-if="submission"
     ref="downloadPdfRef"
     :form="form"
     :submission-id="submission.submission_id"
   />
 
-  <SubmissionHistory 
+  <SubmissionHistory
+    v-if="submission"
+    :key="submission.id"
     :show="showSubmissionHistoryModal"
     :form="form" 
     :submission-id="submission.id"
@@ -109,6 +113,7 @@
   />
 
   <EditSubmissionModal
+    v-if="submission"
     :show="showEditSubmissionModal"
     :form="form"
     :submission="submission"
@@ -199,15 +204,17 @@ const isModalOpen = computed({
 
 const showEditSubmissionModal = ref(false)
 const showSubmissionHistoryModal = ref(false)
-const currentPage = ref(1)
-const totalSubmissions = ref(props.data.length)
-const submission = computed(() => props.data[currentPage.value - 1])
-
-const syncCurrentPage = () => {
-  const index = props.data.findIndex(s => Number(s.id) === Number(props.submissionId))
-  currentPage.value = index >= 0 ? index + 1 : 1
-  totalSubmissions.value = props.data.length
-}
+// The results can be reordered or refreshed while the modal stays open.
+const selectedId = ref(props.submissionId)
+const selectedIndex = computed(() => props.data.findIndex(row => Number(row.id) === Number(selectedId.value)))
+const submission = computed(() => props.data[selectedIndex.value])
+const currentPage = computed({
+  get: () => selectedIndex.value + 1,
+  set(page) {
+    const row = props.data[page - 1]
+    if (row) selectedId.value = row.id
+  }
+})
 
 // Set up form manager with proper mode
 let formManager = null
@@ -222,48 +229,18 @@ const setupFormManager = () => {
 // Initialize form manager
 formManager = setupFormManager()
 
-const formManagerInit = () => {
-  if (!submission.value) return
-
+const formRevision = ref(0)
+const loadSubmission = (data) => {
+  if (!data) return
   formManager.initialize({
     skipPendingSubmission: true,
     skipUrlParams: true,
     storedSubmission: true,
-    defaultData: submission.value
+    defaultData: data
   })
-  updateUrlWithSubmission(submission.value.id)
+  // Reset the inputs' local previews on navigation and history restoration.
+  formRevision.value++
 }
-
-watch(() => props.show, (newShow) => {
-  if (newShow) {
-    syncCurrentPage()
-    nextTick(() => {
-      formManagerInit()
-    })
-  }
-}, { immediate: true })
-
-watch(() => props.submissionId, () => {
-  if (props.show) {
-    syncCurrentPage()
-    nextTick(() => {
-      formManagerInit()
-    })
-  }
-})
-
-watch(() => props.data, () => {
-  if (props.show) {
-    syncCurrentPage()
-    nextTick(() => {
-      formManagerInit()
-    })
-  }
-})
-
-watch(currentPage, () => {
-  formManagerInit()
-})
 
 const updateUrlWithSubmission = (submissionId) => {
   const query = { ...route.query }
@@ -275,14 +252,23 @@ const updateUrlWithSubmission = (submissionId) => {
   router.replace({ query })
 }
 
+watch([() => props.show, () => props.submissionId], ([show, id]) => {
+  if (show) selectedId.value = id
+})
+
+watch([() => props.show, submission], ([show, current], [, previous]) => {
+  if (!show) return
+  if (!current) {
+    // Never switch an open editor to a different response after a deletion.
+    if (previous) isModalOpen.value = false
+    return
+  }
+  loadSubmission(current)
+  updateUrlWithSubmission(current.id)
+}, { immediate: true })
+
 const onSubmissionRestored = (restoredData) => {
-  // Re-initialize form manager with restored data
-  formManager.initialize({
-    skipPendingSubmission: true,
-    skipUrlParams: true,
-    storedSubmission: true,
-    defaultData: restoredData
-  })
+  loadSubmission(restoredData)
   // Emit to parent so it can update its data array
   emit('restored', restoredData)
 }
@@ -328,6 +314,6 @@ const deleteRecord = () => {
 
 const onEditSubmissionModalClose = () => {
   showEditSubmissionModal.value = false
-  formManagerInit()
+  loadSubmission(submission.value)
 }
 </script>

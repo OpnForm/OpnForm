@@ -208,6 +208,7 @@ export default {
 
   beforeUnmount() {
     this.unmounting = true
+    this.files.forEach(file => { if (file.src) URL.revokeObjectURL(file.src) })
     this.cancelUpload()
     this.releaseFileUpload?.()
     this.releaseFileUpload = null

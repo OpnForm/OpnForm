@@ -10,7 +10,7 @@
         </h2>
         <div class="flex items-center gap-2">
           <UButton
-            v-if="props.form?.editable_submissions ?? false"
+            v-if="submission && form.editable_submissions"
             variant="outline"
             size="sm"
             :color="copySuccess ? 'success' : 'primary'"
@@ -24,7 +24,8 @@
     </template>
     <template #body>
       <OpenForm
-        v-if="form"
+        v-if="form && submission"
+        :key="formRevision"
         :form-manager="formManager"
         @submit="updateForm"
       >
@@ -55,6 +56,7 @@ const props = defineProps({
   form: { type: Object, required: true },
   submission: { type: Object },
 })
+const emit = defineEmits(["close"])
 
 // Modal state
 const isModalOpen = computed({
@@ -80,25 +82,28 @@ const setupFormManager = () => {
 
 // Initialize form manager
 formManager = setupFormManager()
+const formRevision = ref(0)
 
-watch([() => props.show, () => props.submission?.id], ([newShow]) => {
-  if (newShow) {
-    nextTick(() => {
-      formManager.initialize({
-        skipPendingSubmission: true,
-        skipUrlParams: true,
-        storedSubmission: true,
-        defaultData: props.submission
-      })
-    })
+watch([() => props.show, () => props.submission?.id], ([show], [, previousId]) => {
+  if (!show) return
+  if (!props.submission) {
+    if (previousId != null) isModalOpen.value = false
+    return
   }
+  formManager.initialize({
+    skipPendingSubmission: true,
+    skipUrlParams: true,
+    storedSubmission: true,
+    defaultData: props.submission
+  })
+  // Inputs hold local previews and uploads that belong only to this snapshot.
+  formRevision.value++
 }, { immediate: true })
 
 // Use form submissions composable for update
 const { updateSubmission } = useFormSubmissions()
 const updateSubmissionMutation = updateSubmission()
 
-const emit = defineEmits(["close"])
 const alert = useAlert()
 
 const updateForm = () => {
