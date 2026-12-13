@@ -10,7 +10,6 @@ use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use League\Flysystem\UnableToCheckFileExistence;
 
 class PdfImageResolver
 {
@@ -46,11 +45,27 @@ class PdfImageResolver
     private function resolveUncachedContent(string $normalized): ?string
     {
         try {
+            $lookupFailed = false;
             foreach ($this->candidatePaths($normalized) as $path) {
-                $content = $this->readFromStorage($path);
-                if ($content !== null) {
-                    return $content;
+                try {
+                    if (!Storage::exists($path)) {
+                        continue;
+                    }
+                } catch (\Throwable $e) {
+                    // A legacy filename can still resolve at another path.
+                    $lookupFailed = true;
+                    Log::debug('PDF image storage lookup failed', [
+                        'form_id' => $this->form?->id,
+                        'path' => $path,
+                        'error' => $e->getMessage(),
+                    ]);
+                    continue;
                 }
+
+                return $this->readFromStorage($path);
+            }
+            if ($lookupFailed) {
+                throw new PdfNotSupportedException('An image required for this PDF could not be located.');
             }
 
             if ($this->isUrl($normalized)) {
@@ -136,22 +151,8 @@ class PdfImageResolver
         return array_values(array_unique($resolved));
     }
 
-    private function readFromStorage(string $path): ?string
+    private function readFromStorage(string $path): string
     {
-        try {
-            if (!Storage::exists($path)) {
-                return null;
-            }
-        } catch (UnableToCheckFileExistence $e) {
-            Log::debug('PDF image storage lookup skipped', [
-                'form_id' => $this->form?->id,
-                'path' => $path,
-                'error' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-
         // After a positive lookup, a read failure must not turn an image into
         // a filename or an empty zone in a cached PDF.
         try {

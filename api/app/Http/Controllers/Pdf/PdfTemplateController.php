@@ -149,7 +149,8 @@ class PdfTemplateController extends Controller
                     $pdfTemplate->file_path,
                     $pageManifest
                 );
-                Storage::put($pdfTemplate->file_path, $newContent);
+                abort_unless(Storage::put($pdfTemplate->file_path, $newContent), 500, 'Failed to store the rebuilt PDF template.');
+                $validated['file_size'] = strlen($newContent);
             } catch (PdfNotSupportedException $e) {
                 return response()->json([
                     'message' => $e->getMessage(),

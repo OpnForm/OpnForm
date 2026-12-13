@@ -798,6 +798,7 @@ describe('PDF Template Update - source_page renormalization', function () {
         $template->refresh();
 
         expect($template->page_count)->toBe(2);
+        expect($template->file_size)->toBe(Storage::size($filePath));
         expect($template->page_manifest)->toHaveCount(2);
         expect($template->page_manifest[0]['source_page'])->toBe(1);
         expect($template->page_manifest[1]['source_page'])->toBe(2);

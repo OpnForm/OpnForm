@@ -11,6 +11,7 @@ use App\Notifications\Forms\FormEmailNotification;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Service\Pdf\EmailPdf;
 use App\Service\Pdf\PdfCacheService;
+use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Pdf\PdfImageResolver;
 use App\Service\Storage\FileUploadPathService;
 use Aws\Exception\AwsException;
@@ -29,6 +30,7 @@ use Illuminate\Support\Str;
 use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
+use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToDeleteFile;
 use League\Flysystem\UnableToReadFile;
 use League\Flysystem\UnableToRetrieveMetadata;
@@ -503,6 +505,15 @@ it('declines PDF generation before opening an image too large for the worker', f
     expect(fn () => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
 });
 
+it('budgets a rebuilt PDF template by the actual bytes even with stale size metadata', function () {
+    $template = emailPdfTemplate($this->form, 'photos');
+    $template->updateQuietly(['file_size' => 5 * 1024 * 1024]);
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $path = withEmailMemoryHeadroom(12, fn () => app(PdfGeneratorService::class)
+        ->generateFromTemplate($this->form, $submission, $template));
+    expect(Storage::get($path))->toStartWith('%PDF');
+});
+
 it('never caches a partial PDF when a known image cannot be read', function (string $failure) {
     Exceptions::fake();
     $template = emailPdfTemplate($this->form, 'photos');
@@ -510,12 +521,17 @@ it('never caches a partial PDF when a known image cannot be read', function (str
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
     $disk = Storage::disk();
     Storage::shouldReceive('readStream')->with($template->file_path)->once()->andReturn($disk->readStream($template->file_path));
-    Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
-    if ($failure === 'size') {
-        Storage::shouldReceive('size')->with($path)->once()->andThrow(UnableToRetrieveMetadata::fileSize($path));
+    if ($failure === 'exists') {
+        Storage::shouldReceive('exists')->with($path)->once()->andThrow(UnableToCheckFileExistence::forLocation($path));
+        Storage::shouldReceive('exists')->with('assets/forms/'.$this->photo)->once()->andReturnFalse();
     } else {
-        Storage::shouldReceive('size')->with($path)->once()->andReturn(strlen($this->jpeg));
-        Storage::shouldReceive('readStream')->with($path)->once()->andThrow(UnableToReadFile::fromLocation($path));
+        Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+        if ($failure === 'size') {
+            Storage::shouldReceive('size')->with($path)->once()->andThrow(UnableToRetrieveMetadata::fileSize($path));
+        } else {
+            Storage::shouldReceive('size')->with($path)->once()->andReturn(strlen($this->jpeg));
+            Storage::shouldReceive('readStream')->with($path)->once()->andThrow(UnableToReadFile::fromLocation($path));
+        }
     }
     Storage::shouldReceive('put')->never();
 
@@ -530,7 +546,7 @@ it('never caches a partial PDF when a known image cannot be read', function (str
         ->and($this->requests)->toHaveCount(1)
         ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg')
         ->not->toContain('Content-Type: application/pdf', '/pdf-templates/');
-})->with(['size', 'stream']);
+})->with(['exists', 'size', 'stream']);
 
 it('sends the notification even when an image is too large to generate its PDF', function (bool $fits) {
     $photo = 'photo_'.Str::uuid().'.png';

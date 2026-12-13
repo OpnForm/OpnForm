@@ -11,6 +11,7 @@ use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\UnableToCheckFileExistence;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -230,6 +231,22 @@ describe('PdfImageResolver', function () {
         $content = $resolver->resolveContent(FilenameUrlEncoder::encode($fileName));
 
         expect($content)->toBe('encoded-upload-bytes');
+    });
+
+    it('can still resolve the decoded image when the first lookup fails', function () {
+        $name = 'legacy.png';
+        $encoded = FilenameUrlEncoder::encode($name);
+        $alias = FormController::ASSETS_UPLOAD_PATH.'/'.$encoded;
+        $path = FormController::ASSETS_UPLOAD_PATH.'/'.$name;
+        $bytes = pdfResolverTinyPngBytes();
+        Storage::put($path, $bytes);
+        $stream = Storage::readStream($path);
+        Storage::shouldReceive('exists')->with($alias)->once()->andThrow(UnableToCheckFileExistence::forLocation($alias));
+        Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+        Storage::shouldReceive('size')->with($path)->once()->andReturn(strlen($bytes));
+        Storage::shouldReceive('readStream')->with($path)->once()->andReturn($stream);
+
+        expect((new PdfImageResolver())->resolveContent($encoded))->toBe($bytes);
     });
 
     it('resolves encoded submission filenames containing exclamation marks', function () {

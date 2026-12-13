@@ -69,10 +69,14 @@ class PdfGeneratorService
             // when generation stops early, for example on an oversized image.
             $tempFile = tmpfile();
             $source = Storage::readStream($template->file_path);
-            if (!$tempFile || !$source || stream_copy_to_stream($source, $tempFile) === false) {
+            if (!$tempFile || !$source) {
                 throw new PdfNotSupportedException();
             }
+            $templateBytes = stream_copy_to_stream($source, $tempFile);
             fclose($source);
+            if (!$templateBytes) {
+                throw new PdfNotSupportedException();
+            }
             rewind($tempFile);
 
             // Create FPDI instance
@@ -140,7 +144,7 @@ class PdfGeneratorService
         // FPDF assembles a single output buffer alongside the retained images.
         // Account for several individually small images and buffer reallocation.
         $retainedBytes = max(0, memory_get_usage() - $beforePages);
-        if (!MemoryLimit::allows(2 * ($retainedBytes + $template->file_size) + 4 * 1024 * 1024)) {
+        if (!MemoryLimit::allows(2 * ($retainedBytes + $templateBytes) + 4 * 1024 * 1024)) {
             throw new PdfNotSupportedException('The PDF is too large to generate in memory.');
         }
 
