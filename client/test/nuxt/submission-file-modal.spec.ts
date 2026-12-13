@@ -74,10 +74,26 @@ it.each([ViewSubmissionModal, EditSubmissionModal])('previews only stored attach
   expect(nextInput.vm.compVal).toEqual([nextFile.file_name])
   expect(fetchPreview.mock.calls.map(([url]) => url)).toEqual([file.file_url, second.file_url, nextFile.file_url])
   if (modal === ViewSubmissionModal) {
-    wrapper.getComponent(SubmissionHistory).vm.$emit('restored', { ...nextSubmission, keep: [second] })
+    const restored = { ...nextSubmission, keep: [second] }
+    wrapper.getComponent(SubmissionHistory).vm.$emit('restored', restored)
     await flushPromises()
     expect(currentInput().vm.files.map(item => item.file.name)).toEqual([second.file_name])
     expect(currentInput().vm.compVal).toEqual([second.file_name])
+    // The results may still be refreshing, or the link may point outside this page.
+    const editor = wrapper.getComponent(EditSubmissionModal)
+    expect(editor.props('submission')).toEqual(restored)
+    expect(wrapper.emitted('updated')).toEqual([[restored]])
+    editor.vm.$emit('close')
+    await flushPromises()
+    expect(currentInput().vm.compVal).toEqual([second.file_name])
+    editor.vm.$emit('updated', nextSubmission)
+    await flushPromises()
+    expect(currentInput().vm.compVal).toEqual([nextFile.file_name])
+    expect(editor.props('submission')).toEqual(nextSubmission)
+    editor.vm.$emit('updated', submission)
+    await flushPromises()
+    expect(editor.props('submission')).toEqual(nextSubmission)
+    expect(wrapper.emitted('updated')).toEqual([[restored], [nextSubmission]])
   }
   const emptyInput = await select({ id: 3, submission_id: 'empty' })
   expect(emptyInput.vm.files).toHaveLength(0)
@@ -122,7 +138,11 @@ it('edits a note without sending historical text or attachment objects as signat
 
   await wrapper.setProps({ submission: { id: 2, note: 'Second' } })
   await flushPromises()
+  const saved = { id: 2, note: 'Updated' }
+  mutateAsync.mockResolvedValueOnce({ message: 'Saved', data: { data: saved } })
   await wrapper.get('button').trigger('click')
+  await flushPromises()
+  expect(wrapper.emitted('updated')).toEqual([[saved]])
   const second = mutateAsync.mock.calls.at(-1)[0]
   expect(second.submissionId).toBe(2)
   expect(second.data).toMatchObject({ id: 2, note: 'Updated' })

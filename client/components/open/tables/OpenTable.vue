@@ -184,6 +184,7 @@
       :submission-id="viewSubmissionId"
       :has-pdf-templates="hasPdfTemplates"
       @close="onViewSubmissionModalClose"
+      @updated="updateExtraSubmission"
       @restored="emit('refresh')"
     />
 
@@ -388,6 +389,11 @@ const onViewSubmissionModalClose = () => {
   showViewSubmissionModal.value = false
   viewSubmissionId.value = null
   viewModalExtraSubmission.value = null
+}
+
+// A response opened through a direct link may not be in the paginated cache.
+const updateExtraSubmission = (row) => {
+  if (viewModalExtraSubmission.value?.id === row.id) viewModalExtraSubmission.value = row
 }
 
 const openViewFromUrl = () => {

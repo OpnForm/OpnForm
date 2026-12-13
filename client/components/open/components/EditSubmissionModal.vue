@@ -56,7 +56,7 @@ const props = defineProps({
   form: { type: Object, required: true },
   submission: { type: Object },
 })
-const emit = defineEmits(["close"])
+const emit = defineEmits(["close", "updated"])
 
 // Modal state
 const isModalOpen = computed({
@@ -113,6 +113,7 @@ const updateForm = () => {
     data: formManager.form.data()
   }).then((res) => {
     alert.success(res.message)
+    if (res.data?.data) emit("updated", res.data.data)
     emit("close")
   }).catch((error) => {
     console.error(error)

@@ -117,7 +117,8 @@
     :show="showEditSubmissionModal"
     :form="form"
     :submission="submission"
-    @close="onEditSubmissionModalClose"
+    @updated="onSubmissionUpdated"
+    @close="showEditSubmissionModal = false"
   />
 </template>
 
@@ -149,7 +150,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(["close", "restored"])
+const emit = defineEmits(["close", "restored", "updated"])
 const route = useRoute()
 const router = useRouter()
 const alert = useAlert()
@@ -207,7 +208,9 @@ const showSubmissionHistoryModal = ref(false)
 // The results can be reordered or refreshed while the modal stays open.
 const selectedId = ref(props.submissionId)
 const selectedIndex = computed(() => props.data.findIndex(row => Number(row.id) === Number(selectedId.value)))
-const submission = computed(() => props.data[selectedIndex.value])
+const selectedRow = computed(() => props.data[selectedIndex.value])
+// View and edit must use the same snapshot, even before a list refetch completes.
+const submission = shallowRef(null)
 const currentPage = computed({
   get: () => selectedIndex.value + 1,
   set(page) {
@@ -231,6 +234,7 @@ formManager = setupFormManager()
 
 const formRevision = ref(0)
 const loadSubmission = (data) => {
+  submission.value = data
   if (!data) return
   formManager.initialize({
     skipPendingSubmission: true,
@@ -256,20 +260,25 @@ watch([() => props.show, () => props.submissionId], ([show, id]) => {
   if (show) selectedId.value = id
 })
 
-watch([() => props.show, submission], ([show, current], [, previous]) => {
+watch([() => props.show, selectedRow], ([show, current], [, previous]) => {
   if (!show) return
+  loadSubmission(current)
   if (!current) {
     // Never switch an open editor to a different response after a deletion.
     if (previous) isModalOpen.value = false
     return
   }
-  loadSubmission(current)
   updateUrlWithSubmission(current.id)
 }, { immediate: true })
 
+const onSubmissionUpdated = (data) => {
+  if (!data || data.id !== submission.value?.id) return
+  loadSubmission(data)
+  emit('updated', data)
+}
+
 const onSubmissionRestored = (restoredData) => {
-  loadSubmission(restoredData)
-  // Emit to parent so it can update its data array
+  onSubmissionUpdated(restoredData)
   emit('restored', restoredData)
 }
 
@@ -312,8 +321,4 @@ const deleteRecord = () => {
   })
 }
 
-const onEditSubmissionModalClose = () => {
-  showEditSubmissionModal.value = false
-  loadSubmission(submission.value)
-}
 </script>
