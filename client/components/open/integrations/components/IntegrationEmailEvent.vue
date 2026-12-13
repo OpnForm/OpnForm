@@ -7,6 +7,18 @@
     <div v-for="(recipient, id) in event.data?.email?.recipients" :key="id" class="text-sm">
       <p class="font-medium break-all">{{ recipient.address }}</p>
       <p>{{ recipientLabel(recipient.status) }}</p>
+      <p v-if="recipient.size_fallback?.cause === 'provider'" class="text-neutral-500">
+        The provider rejected the original email as too large. OpnForm retried with download links.
+      </p>
+      <p v-else-if="recipient.size_fallback?.cause === 'budget'" class="text-neutral-500">
+        OpnForm switched to download links before sending because the email exceeded 8 MB.
+      </p>
+      <p v-else-if="recipient.size_fallback?.cause === 'memory'" class="text-neutral-500">
+        OpnForm switched to download links because the server had too little memory to send the attachments.
+      </p>
+      <p v-else-if="recipient.linked_pdfs || recipient.linked_images" class="text-neutral-500">
+        Some files are available by download link only.
+      </p>
       <p v-if="recipient.reason && !['accepted', 'delivered'].includes(recipient.status)" class="text-neutral-500">{{ recipient.reason }}</p>
     </div>
     <details class="text-sm">
@@ -18,6 +30,12 @@
           <p class="font-medium break-all">{{ recipient.address }}</p>
           <p v-if="recipient.reason" class="text-neutral-500">{{ recipient.reason }}</p>
           <p v-if="recipient.reason_code" class="text-xs text-neutral-500">{{ recipient.reason_code }}</p>
+          <p v-if="recipient.size_fallback" class="text-xs text-neutral-500">
+            Original email: {{ formatSize(recipient.size_fallback.original_bytes) }} · Switched to links: {{ recipient.size_fallback.at }}
+          </p>
+          <p v-if="recipient.mime_bytes" class="text-xs text-neutral-500">Email size: {{ formatSize(recipient.mime_bytes) }}</p>
+          <p v-if="recipient.linked_images" class="text-xs text-neutral-500">Images shared by link only: {{ recipient.linked_images }}</p>
+          <p v-if="recipient.linked_pdfs" class="text-xs text-neutral-500">PDFs shared by link only: {{ recipient.linked_pdfs }}</p>
           <p v-if="recipient.feedback?.bounce" class="text-neutral-500">
             Bounce: {{ recipient.feedback.bounce.type }} / {{ recipient.feedback.bounce.subtype }}
           </p>
@@ -37,4 +55,8 @@
 import { isStale, recipientLabel } from "~/lib/integration-email-status"
 
 defineProps({ event: { type: Object, required: true } })
+
+function formatSize(bytes) {
+  return bytes >= 1_000_000 ? (bytes / 1_000_000).toFixed(2) + " MB" : Math.ceil(bytes / 1000) + " KB"
+}
 </script>

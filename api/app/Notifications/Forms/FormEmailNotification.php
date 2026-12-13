@@ -11,6 +11,8 @@ use App\Service\Billing\Feature;
 use App\Service\Forms\FormSubmissionFormatter;
 use App\Service\Forms\SubmissionUrlService;
 use App\Service\Formulas\ComputedVariableEvaluator;
+use App\Service\Integrations\EmailImagePreview;
+use App\Service\Integrations\EmailMessageSize;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Storage\FileUploadPathService;
@@ -25,21 +27,15 @@ use Symfony\Component\Mime\Part\DataPart;
 class FormEmailNotification extends Notification
 {
     private const MAX_PDF_ATTACHMENTS = 3;
-    private const MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
-    private const MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
-    private const INLINE_IMAGE_MIME_TYPES = [
-        'image/gif',
-        'image/jpeg',
-        'image/png',
-    ];
 
     public FormSubmitted $event;
     public ?string $emailTransport = null;
     public ?array $emailTracking = null;
+    public EmailMessageSize $size;
+    private bool $linksOnly = false;
     private ?array $computedValues = null;
     private array $inlineImages = [];
-    private int $inlineImageBytes = 0;
-    private int $pdfAttachmentBytes = 0;
+    private readonly \ArrayObject $previewCache;
 
     /**
      * Create a new notification instance.
@@ -49,6 +45,18 @@ class FormEmailNotification extends Notification
     public function __construct(FormSubmitted $event, private $integrationData)
     {
         $this->event = $event;
+        $this->size = new EmailMessageSize();
+        $this->previewCache = new \ArrayObject();
+    }
+
+    public function forRecipient(string $eventId, string $recipientId, bool $linksOnly = false): self
+    {
+        // Share only the prepared previews across recipients of this submission.
+        $notification = clone $this;
+        $notification->size = new EmailMessageSize();
+        $notification->emailTracking = ['event' => $eventId, 'recipient' => $recipientId];
+        $notification->linksOnly = $linksOnly;
+        return $notification;
     }
 
     /**
@@ -129,43 +137,41 @@ class FormEmailNotification extends Notification
             ->subject($this->getSubject());
 
         // Explicitly selected PDF attachments take priority over optional inline images.
-        $this->attachPdfTemplatesIfRequested($mail);
+        $pdfLinks = $this->attachPdfTemplatesIfRequested($mail);
 
         return $mail
             ->withSymfonyMessage(function (Email $message) {
                 $this->addCustomHeaders($message);
                 $this->addInlineImages($message);
+                $this->size->check($message, $this->emailTransport);
             })
-            ->markdown('mail.form.email-notification', $this->getMailData());
+            ->markdown('mail.form.email-notification', $this->getMailData() + ['pdfLinks' => $pdfLinks]);
     }
 
     /**
      * Attach PDFs for selected templates when integration has pdf_template_ids.
      */
-    private function attachPdfTemplatesIfRequested(MailMessage $mail): void
+    private function attachPdfTemplatesIfRequested(MailMessage $mail): array
     {
-        $this->pdfAttachmentBytes = 0;
         $form = $this->event->form;
 
         $templateIds = $this->integrationData->pdf_template_ids ?? [];
         if (! is_array($templateIds) || count($templateIds) === 0) {
-            return;
+            return [];
         }
         $templateIds = array_values(array_unique(array_slice($templateIds, 0, self::MAX_PDF_ATTACHMENTS)));
 
         $submissionId = $this->event->data['submission_id'] ?? null;
         if (! $submissionId) {
-            return;
+            return [];
         }
 
         $submission = FormSubmission::where('form_id', $form->id)->where('id', $submissionId)->first();
         if (! $submission) {
-            return;
+            return [];
         }
 
-        $cacheService = app(PdfCacheService::class);
-        $generator = app(PdfGeneratorService::class);
-        $totalBytes = 0;
+        $links = [];
 
         foreach ($templateIds as $templateId) {
             $template = PdfTemplate::where('form_id', $form->id)->find($templateId);
@@ -173,29 +179,39 @@ class FormEmailNotification extends Notification
                 continue;
             }
             try {
-                $pdfPath = $cacheService->getOrGenerateFromTemplate($form, $submission, $template, $generator);
-                $content = Storage::get($pdfPath);
-                if ($content !== false) {
-                    $nextSize = strlen($content);
-                    if (($totalBytes + $nextSize) > self::MAX_TOTAL_ATTACHMENT_BYTES) {
-                        logger()->warning('Skipping PDF email attachment: total size limit exceeded', [
-                            'form_id' => $form->id,
-                            'submission_id' => $submission->id,
-                            'template_id' => $template->id,
-                            'limit_bytes' => self::MAX_TOTAL_ATTACHMENT_BYTES,
-                        ]);
-                        continue;
-                    }
-
-                    $filename = $template->resolveFilename($form, $submission);
+                $filename = $template->resolveFilename($form, $submission);
+                $content = $this->linksOnly ? null : $this->pdfAttachment($submission, $template);
+                if ($content !== null) {
                     $mail->attachData($content, $filename, ['mime' => 'application/pdf']);
-                    $totalBytes += $nextSize;
-                    $this->pdfAttachmentBytes += $nextSize;
+                    continue;
                 }
+                $links[] = [
+                    'name' => $filename,
+                    'url' => SubmissionUrlService::buildPdfDownloadUrl($form, $template, $submission),
+                ];
             } catch (\Throwable $e) {
                 report($e);
             }
         }
+
+        $this->size->linkedPdfs = count($links);
+        return $links;
+    }
+
+    private function pdfAttachment(FormSubmission $submission, PdfTemplate $template): ?string
+    {
+        $path = app(PdfCacheService::class)->getOrGenerateFromTemplate(
+            $this->event->form,
+            $submission,
+            $template,
+            app(PdfGeneratorService::class)
+        );
+        if (!$this->size->fits(Storage::size($path))) {
+            return null;
+        }
+
+        $content = Storage::get($path);
+        return is_string($content) && $this->size->reserve(strlen($content)) ? $content : null;
     }
 
     private function formatSubmissionData(bool $createLinks = true, bool $forMentionParsing = false): array
@@ -337,7 +353,6 @@ class FormEmailNotification extends Notification
     private function prepareInlineImages(array $fields): array
     {
         $this->inlineImages = [];
-        $this->inlineImageBytes = 0;
 
         if (
             !($this->integrationData->include_submission_data ?? false)
@@ -352,9 +367,14 @@ class FormEmailNotification extends Notification
             }
 
             foreach ($field['email_data'] as &$file) {
-                $inlineImage = $this->prepareInlineImage($file);
+                if (empty($file['is_image'])) {
+                    continue;
+                }
+                $inlineImage = $this->linksOnly ? null : $this->prepareInlineImage($file);
                 if ($inlineImage) {
                     $file['inline_cid'] = $inlineImage['cid'];
+                } else {
+                    $this->size->linkedImages++;
                 }
             }
             unset($file);
@@ -366,56 +386,26 @@ class FormEmailNotification extends Notification
 
     private function prepareInlineImage(array $file): ?array
     {
-        if (!($file['is_image'] ?? false) || empty($file['file_name'])) {
+        if (empty($file['file_name'])) {
             return null;
         }
 
+        $cid = hash('sha256', $this->event->form->id . '|' . $file['file_name']) . '@opnform';
+        if (isset($this->inlineImages[$cid])) {
+            return $this->inlineImages[$cid];
+        }
+
         try {
-            $path = FileUploadPathService::getFileUploadPath(
-                $this->event->form->id,
-                $file['file_name']
-            );
-
-            if (!Storage::exists($path)) {
+            $preview = $this->previewCache[$cid] ?? $this->loadPreview($file['file_name']);
+            if (!$preview || !$this->size->reserve(strlen($preview['contents']))) {
                 return null;
             }
 
-            $cid = hash('sha256', $this->event->form->id . '|' . $file['file_name']) . '@opnform';
-            if (isset($this->inlineImages[$cid])) {
-                return $this->inlineImages[$cid];
-            }
-
-            $size = Storage::size($path);
-            if (
-                $size <= 0
-                || $size > self::MAX_INLINE_IMAGE_BYTES
-                || ($this->pdfAttachmentBytes + $this->inlineImageBytes + $size) > self::MAX_TOTAL_ATTACHMENT_BYTES
-            ) {
-                return null;
-            }
-
-            $contents = Storage::get($path);
-            $actualSize = strlen($contents);
-            if (
-                $actualSize <= 0
-                || $actualSize > self::MAX_INLINE_IMAGE_BYTES
-                || ($this->pdfAttachmentBytes + $this->inlineImageBytes + $actualSize) > self::MAX_TOTAL_ATTACHMENT_BYTES
-            ) {
-                return null;
-            }
-
-            $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
-            if (!is_string($mimeType) || !in_array(strtolower($mimeType), self::INLINE_IMAGE_MIME_TYPES, true)) {
-                return null;
-            }
-
-            $this->inlineImages[$cid] = [
+            $this->previewCache[$cid] = $preview;
+            $this->inlineImages[$cid] = $preview + [
                 'cid' => $cid,
-                'contents' => $contents,
                 'file_name' => $file['label'] ?? $file['file_name'],
-                'mime_type' => strtolower($mimeType),
             ];
-            $this->inlineImageBytes += $actualSize;
 
             return $this->inlineImages[$cid];
         } catch (\Throwable $exception) {
@@ -423,6 +413,17 @@ class FormEmailNotification extends Notification
 
             return null;
         }
+    }
+
+    private function loadPreview(string $name): ?array
+    {
+        $path = FileUploadPathService::getFileUploadPath($this->event->form->id, $name);
+        if (!Storage::exists($path) || Storage::size($path) > EmailImagePreview::MAX_SOURCE_BYTES) {
+            return null;
+        }
+
+        $contents = Storage::get($path);
+        return is_string($contents) ? EmailImagePreview::make($contents) : null;
     }
 
     private function addInlineImages(Email $message): void

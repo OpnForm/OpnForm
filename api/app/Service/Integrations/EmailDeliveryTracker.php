@@ -7,7 +7,7 @@ use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Updates the existing integration event; never sends or retries email. */
+/** Updates the existing integration event; sending stays in the integration handler. */
 class EmailDeliveryTracker
 {
     public function handle(NotificationSent $event): void
@@ -19,6 +19,7 @@ class EmailDeliveryTracker
         $message = $event->response?->getSymfonySentMessage()->getOriginalMessage();
         $sesId = $message?->getHeaders()->get('X-SES-Message-ID')?->getBodyAsString();
         $transport = $event->notification->emailTransport ?? 'unknown';
+        $size = $event->notification->size ?? null;
         $status = match (true) {
             $event->response === null => 'blocked',
             in_array($transport, ['log', 'array']) => 'not_sent',
@@ -35,11 +36,55 @@ class EmailDeliveryTracker
                 'unknown' => 'The transport completed, but its delivery capability could not be confirmed.',
                 default => 'Accepted by the mail transport; delivery is not yet confirmed.',
             },
-        ]);
+        ] + ($size?->details() ?? []));
     }
 
-    public function failure(string $id, string $recipient, \Throwable $exception): void
+    public function startSizeFallback(string $id, string $recipient, EmailMessageSize $size, \Throwable $error): bool
     {
+        if (!$size->hasAttachments || (!$size->exceededLimit && !EmailMessageSize::isProviderRejection($error))) {
+            return false;
+        }
+
+        $reserved = false;
+        $this->update($id, function (&$data) use ($recipient, $size, &$reserved) {
+            $current = $data['email']['recipients'][$recipient] ?? [];
+            if (($current['status'] ?? null) !== 'sending' || isset($current['size_fallback']) || isset($current['feedback'])) {
+                return;
+            }
+
+            // Keep the event in progress until the lighter message has a terminal outcome.
+            $data['email']['recipients'][$recipient]['size_fallback'] = [
+                'cause' => $size->exceededLimit ?? 'provider',
+                'original_bytes' => $size->bytes,
+                'at' => now()->toIso8601String(),
+            ];
+            $reserved = true;
+        });
+
+        return $reserved;
+    }
+
+    public function failure(string $id, string $recipient, \Throwable $exception, ?EmailMessageSize $size = null): void
+    {
+        $details = $size?->details() ?? [];
+        if ($size?->exceededLimit) {
+            $this->recipient($id, $recipient, [
+                'status' => 'blocked',
+                'reason_code' => 'EmailSizeLimitExceeded',
+                'reason' => $size->exceededLimit === 'memory'
+                    ? 'The server had too little memory to send the email even without attachments.'
+                    : 'The email exceeds 8 MB even without attachments. Reduce the email content or submitted data.',
+            ] + $details);
+            return;
+        }
+        if (EmailMessageSize::isProviderRejection($exception)) {
+            $this->recipient($id, $recipient, [
+                'status' => 'rejected',
+                'reason_code' => 'MessageTooLarge',
+                'reason' => 'The email provider rejected the message because it exceeded its size limit.',
+            ] + $details);
+            return;
+        }
         $code = null;
         for ($cause = $exception; $cause; $cause = $cause->getPrevious()) {
             if ($cause instanceof \Aws\Exception\AwsException) {
@@ -64,7 +109,7 @@ class EmailDeliveryTracker
             'reason' => $rejected ? $reasons[$code] : 'The send did not complete normally. Delivery is uncertain; do not retry blindly.',
             'reason_code' => $rejected ? $code : null,
             'exception_type' => class_basename($exception),
-        ]);
+        ] + $details);
     }
 
     public function prepare(string $id, array $addresses): array

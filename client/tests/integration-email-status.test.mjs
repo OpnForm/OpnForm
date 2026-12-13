@@ -41,8 +41,21 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
     const { default: component } = await import(pathToFileURL(generatedPath).href)
     const html = await renderToString(createSSRApp(component, { event: {
       email_tracking: true, status: 'Error', data: { email: { recipients: {
-        first: { address: 'one@example.com', status: 'delivered', provider_message_id: 'ses-123' },
+        first: {
+          address: 'one@example.com', status: 'delivered', provider_message_id: 'ses-123',
+          size_fallback: { cause: 'provider', original_bytes: 3_120_000, at: '2026-12-10T12:00:00Z' },
+          mime_bytes: 18_500, linked_images: 2,
+        },
         second: { address: 'two@example.com', status: 'bounced', reason: 'Receiving server rejected the email.' },
+        third: {
+          address: 'three@example.com', status: 'accepted', linked_pdfs: 1,
+          size_fallback: { cause: 'budget', original_bytes: 8_100_000, at: '2026-12-10T12:00:00Z' },
+        },
+        fourth: { address: 'four@example.com', status: 'accepted', linked_images: 3 },
+        fifth: {
+          address: 'five@example.com', status: 'accepted', linked_images: 21,
+          size_fallback: { cause: 'memory', original_bytes: 7_599_085, at: '2026-12-10T12:00:00Z' },
+        },
       } } },
     } }))
     assert.match(html, /Delivered to mail server/)
@@ -51,6 +64,15 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
     assert.match(summary, /one@example.com/)
     assert.match(summary, /Delivered to mail server/)
     assert.match(summary, /Receiving server rejected the email/)
+    assert.match(summary, /provider rejected the original email as too large.*retried with download links/)
+    assert.match(summary, /switched to download links before sending/)
+    assert.match(summary, /Some files are available by download link only/)
+    assert.match(summary, /server had too little memory/)
+    assert.match(details, /Images shared by link only: 2/)
+    assert.match(details, /PDFs shared by link only: 1/)
+    assert.match(details, /Original email: 3\.12 MB/)
+    assert.match(details, /Email size: 19 KB/)
+    assert.doesNotMatch(details, /NaN|undefined/)
     assert.doesNotMatch(summary, /Message ID:|Event ID:/)
     assert.doesNotMatch(details.split('>')[0], /\bopen\b/)
     assert.match(details, /Delivery details/)

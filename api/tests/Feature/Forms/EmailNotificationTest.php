@@ -152,8 +152,7 @@ it('embeds multiple uploaded images and signatures vertically', function () {
     $imageFileName = 'company-logo_' . Str::uuid() . '.png';
     $signatureFileName = 'sign_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $imageFileName), emailTinyPngBytes());
-    $sixMegabyteImage = emailTinyPngBytes();
-    $sixMegabyteImage .= str_repeat("\0", (6 * 1024 * 1024) - strlen($sixMegabyteImage));
+    $sixMegabyteImage = str_pad(emailTinyPngBytes(), 6 * 1024 * 1024, "\0");
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $signatureFileName), $sixMegabyteImage);
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
@@ -188,6 +187,7 @@ it('embeds multiple uploaded images and signatures vertically', function () {
     foreach ($symfonyMessage->getAttachments() as $attachment) {
         expect($attachment->getDisposition())->toBe('inline')
             ->and($attachment->getContentType())->toBe('image/png')
+            ->and(strlen($attachment->getBody()))->toBeLessThanOrEqual(300_000)
             ->and($attachment->getContentId())->toEndWith('@opnform')
             ->and($html)->toContain('cid:' . $attachment->getContentId());
     }
@@ -211,12 +211,11 @@ it('falls back to a readable link for each image that is too large', function ()
     $inlineFileName = 'small-image_' . Str::uuid() . '.png';
     $largeFileName = 'large-image_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $inlineFileName), emailTinyPngBytes());
-    $largeImageContents = emailTinyPngBytes();
-    $largeImageContents .= str_repeat("\0", ((6 * 1024 * 1024) + 1) - strlen($largeImageContents));
-    Storage::put(
-        FileUploadPathService::getFileUploadPath($form->id, $largeFileName),
-        $largeImageContents
-    );
+    $largePath = FileUploadPathService::getFileUploadPath($form->id, $largeFileName);
+    Storage::put($largePath, emailTinyPngBytes());
+    $file = fopen(Storage::path($largePath), 'r+');
+    ftruncate($file, 16 * 1024 * 1024 + 1);
+    fclose($file);
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
         'send_to' => $user->email,
@@ -244,7 +243,7 @@ it('falls back to a readable link for each image that is too large', function ()
         ->and($symfonyMessage->getAttachments())->toHaveCount(1);
 });
 
-it('keeps selected pdf attachments ahead of optional inline images in the email size budget', function () {
+it('prioritizes selected PDFs and links files outside the encoded email budget', function (int $pdfSize, bool $attachPdf) {
     Storage::fake('local');
 
     $user = $this->actingAsUser();
@@ -266,18 +265,17 @@ it('keeps selected pdf attachments ahead of optional inline images in the email 
         'filename' => 'selected.pdf',
         'original_filename' => 'Selected.pdf',
         'file_path' => "pdf-templates/{$form->id}/selected.pdf",
-        'file_size' => 11 * 1024 * 1024,
+        'file_size' => $pdfSize,
         'page_count' => 1,
     ]);
     $pdfPath = 'tmp/pdf-output/selected.pdf';
-    Storage::put($pdfPath, str_repeat('p', 11 * 1024 * 1024));
+    Storage::put($pdfPath, str_repeat('p', $pdfSize));
     $cacheService = Mockery::mock(PdfCacheService::class);
     $cacheService->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn($pdfPath);
     app()->instance(PdfCacheService::class, $cacheService);
 
     $imageFileName = 'budget-image_' . Str::uuid() . '.png';
-    $imageContents = emailTinyPngBytes();
-    $imageContents .= str_repeat("\0", (5 * 1024 * 1024) - strlen($imageContents));
+    $imageContents = str_pad(emailTinyPngBytes(), 200_000, "\0");
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $imageFileName), $imageContents);
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
@@ -304,12 +302,21 @@ it('keeps selected pdf attachments ahead of optional inline images in the email 
         $callback($symfonyMessage);
     }
 
-    expect($mailMessage->rawAttachments)->toHaveCount(1)
-        ->and($mailMessage->rawAttachments[0]['name'])->toEndWith('.pdf')
-        ->and($html)->not->toContain('src="cid:')
-        ->and($html)->toContain('🖼️ budget-image.png')
-        ->and($symfonyMessage->getAttachments())->toHaveCount(0);
-});
+    expect($html)->toContain('🖼️ budget-image.png');
+    if ($attachPdf) {
+        expect($mailMessage->rawAttachments)->toHaveCount(1)
+            ->and($mailMessage->rawAttachments[0]['name'])->toEndWith('.pdf')
+            ->and($html)->not->toContain('src="cid:', '/pdf-templates/')
+            ->and($symfonyMessage->getAttachments())->toHaveCount(0);
+    } else {
+        expect($mailMessage->rawAttachments)->toBeEmpty()
+            ->and($html)->toContain('src="cid:', '/pdf-templates/'.$template->id.'/submissions/'.$submission->refresh()->public_id.'/download?', 'signature=', '24 hours')
+            ->and($symfonyMessage->getAttachments())->toHaveCount(1);
+    }
+})->with([
+    'PDF fits, preview does not' => [5_700_000, true],
+    'oversized PDF becomes a signed link' => [11 * 1024 * 1024, false],
+]);
 
 it('sends a email if needed', function () {
     $user = $this->actingAsProUser();
@@ -784,7 +791,7 @@ it('renders rich text field values as html in submission data', function () {
 function emailTinyPngBytes(): string
 {
     return base64_decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/w8AAgMBAQEAAP8AAAAASUVORK5CYII=',
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC',
         true
     ) ?: '';
 }

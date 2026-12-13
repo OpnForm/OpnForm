@@ -3,6 +3,7 @@
 use App\Models\Integration\FormIntegration;
 use App\Models\Integration\FormIntegrationsEvent;
 use App\Service\Integrations\EmailDeliveryTracker;
+use App\Service\Integrations\EmailMessageSize;
 use Tests\TrackedEmailHarness;
 use Aws\Sns\MessageValidator;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
+use Symfony\Component\Mime\Email;
 
 uses(TestCase::class);
 
@@ -98,6 +101,26 @@ it('does not treat a cancelled mail send as success', function () {
     $this->tracker->handle(new NotificationSent(new stdClass(), $notification, 'mail', null));
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('blocked');
 });
+
+it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state) {
+    $size = new EmailMessageSize();
+    $size->check((new Email())->from('sender@example.com')->to('person@example.com')->text('test')->attach('file', 'file.pdf'));
+    $error = new UnexpectedResponseException('552 Message is too long.', 552);
+    $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'sending']);
+    if ($state === 'accepted') {
+        $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted']);
+    } elseif ($state === 'delivered') {
+        $this->tracker->feedback(emailFeedback($this));
+    }
+
+    $reserve = fn () => $this->tracker->startSizeFallback($this->id, $this->recipientId, $size, $error);
+    expect($reserve())->toBe($state === 'sending')
+        ->and($reserve())->toBeFalse();
+    $recipient = data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId);
+    expect($recipient->status)->toBe($state)
+        ->and(isset($recipient->size_fallback))->toBe($state === 'sending');
+    Event::assertNotDispatched(\App\Events\Models\FormIntegrationsEventCreated::class);
+})->with(['sending', 'accepted', 'delivered']);
 
 it('preserves early feedback and prevents duplicate or late delivery from erasing a bounce or complaint', function () {
     expect($this->tracker->feedback(emailFeedback($this, 'Bounce')))->toBeTrue();

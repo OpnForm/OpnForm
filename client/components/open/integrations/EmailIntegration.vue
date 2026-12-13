@@ -209,7 +209,7 @@
       name="data.embed_uploaded_images"
       class="mt-4"
       label="Display uploaded images inline"
-      help="Show GIF, JPEG, and PNG uploads up to 6 MB directly in the email. Other images remain secure links. Embedded images remain available in the recipient's email."
+      help="Show previews of JPEG, PNG, and small GIF uploads. Each original has a secure link. Previews stay in the email after links expire and may be skipped to keep the email under 8 MB."
     />
     <toggle-switch-input
       v-if="form.editable_submissions"
@@ -227,7 +227,7 @@
       clearable
       class="mt-4"
       label="Attach PDF templates"
-      help="Generate PDFs from selected templates and attach them to the email. Leave empty to not attach any PDF."
+      help="Attach PDFs from selected templates. If the email is too large, recipients get secure PDF links valid for 24 hours."
     />
 
     <MentionInput

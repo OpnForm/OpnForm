@@ -1,0 +1,271 @@
+<?php
+
+use App\Events\Forms\FormSubmitted;
+use App\Events\Models\FormIntegrationsEventCreated;
+use App\Integrations\Handlers\EmailIntegration;
+use App\Models\Integration\FormIntegration;
+use App\Models\PdfTemplate;
+use App\Service\Integrations\EmailDeliveryTracker;
+use App\Service\Pdf\PdfCacheService;
+use App\Service\Storage\FileUploadPathService;
+use Aws\Exception\AwsException;
+use Aws\Result;
+use Aws\Ses\SesClient;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\Transport\SesTransport;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
+
+beforeEach(function () {
+    Storage::fake('local');
+    $user = $this->actingAsProUser();
+    $this->form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'photos', 'name' => 'Photos', 'type' => 'files', 'required' => false],
+        ],
+    ]);
+    $this->photo = 'photo_'.Str::uuid().'.jpg';
+    ob_start();
+    imagejpeg(imagecreatetruecolor(400, 300));
+    $this->jpeg = ob_get_clean();
+    Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $this->photo), $this->jpeg);
+
+    Event::forget(MessageSending::class);
+    Event::fake([FormIntegrationsEventCreated::class]);
+    $this->requests = [];
+    $this->responses = [];
+    $ses = new SesClient([
+        'version' => 'latest', 'region' => 'eu-west-2', 'credentials' => ['key' => 'local', 'secret' => 'local'],
+        'retries' => 0, // Count application attempts independently of the AWS SDK's connection retries.
+        'handler' => function ($command) {
+            $this->requests[] = (string) $command['RawMessage']['Data'];
+            $error = array_shift($this->responses);
+            if ($error) {
+                return Create::rejectionFor(new AwsException('private diagnostic', $command, $error));
+            }
+            return Create::promiseFor(new Result(['MessageId' => 'accepted-'.count($this->requests)]));
+        },
+    ]);
+    config(['mail.default' => 'ses']);
+    Mail::extend('ses', fn () => new SesTransport($ses));
+    Mail::purge('ses');
+
+    $this->deliver = function (array $settings = [], array $data = []) {
+        $integration = FormIntegration::createQuietly([
+            'form_id' => $this->form->id, 'integration_id' => 'email', 'status' => 'active',
+            'data' => $settings + [
+                'send_to' => 'first@example.com', 'sender_name' => 'Test', 'subject' => 'New submission',
+                'email_content' => 'Photos attached below', 'include_submission_data' => true, 'embed_uploaded_images' => true,
+            ],
+        ]);
+        $event = new FormSubmitted($this->form, $data + ['photos' => [$this->photo]]);
+        return (new EmailIntegration($event, $integration, []))->run();
+    };
+});
+
+it('sends two 6 MiB photos as previews with signed originals in a single small MIME message', function () {
+    $photos = [$this->photo, 'another_'.Str::uuid().'.jpg'];
+    foreach ($photos as $photo) {
+        Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $photo), str_pad($this->jpeg, 6 * 1024 * 1024, "\0"));
+    }
+
+    $event = ($this->deliver)([], ['photos' => $photos]);
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($event->status)->toBe('accepted')
+        ->and($this->requests)->toHaveCount(1)
+        ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))->toBeLessThan(900_000)
+        ->and(substr_count($this->requests[0], 'Content-Type: image/jpeg'))->toBe(2)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('cid:', 'photo.jpg', 'another.jpg', 'signature=');
+    foreach ($photos as $photo) {
+        expect(Storage::size(FileUploadPathService::getFileUploadPath($this->form->id, $photo)))->toBe(6 * 1024 * 1024);
+    }
+
+    $html = html_entity_decode(quoted_printable_decode($this->requests[0]));
+    preg_match_all('/href="([^"]+\/submissions\/file\/[^"]+)"/', $html, $matches);
+    $links = array_unique($matches[1]);
+    expect($links)->toHaveCount(2);
+    foreach ($links as $url) {
+        $response = $this->get($url)->assertOk();
+        expect(strlen($response->streamedContent()))->toBe(6 * 1024 * 1024);
+    }
+});
+
+it('budgets many small images together and links the excess without sending twice', function (int $headroom, int $previews) {
+    $bytes = str_pad($this->jpeg, 290_000, "\0");
+    $photos = [];
+    foreach (range(1, 21) as $index) {
+        $name = 'photo-'.$index.'_'.Str::uuid().'.jpg';
+        Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $name), $bytes);
+        $photos[] = $name;
+    }
+
+    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
+    try {
+        $event = ($this->deliver)([], ['photos' => $photos]);
+    } finally {
+        ini_set('memory_limit', $previous);
+    }
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($this->requests)->toHaveCount(1)
+        ->and($recipient->status)->toBe('accepted')
+        ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))->toBeLessThanOrEqual(8_000_000)
+        ->and($recipient->linked_images)->toBe(21 - $previews)
+        ->and(substr_count($this->requests[0], 'Content-Type: image/jpeg'))->toBe($previews)
+        ->and($recipient->size_fallback->cause ?? null)->toBe($previews === 0 ? 'memory' : null)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo-20.jpg', 'photo-21.jpg');
+})->with([
+    'enough memory for the SES request' => [128, 19],
+    'insufficient memory for the SES request' => [48, 0],
+]);
+
+it('retries only the recipient explicitly rejected for size and correlates later SES delivery', function (array $refusal) {
+    $this->responses = [null, $refusal];
+    $event = ($this->deliver)(['send_to' => "first@example.com\nsecond@example.com"]);
+    $recipients = (array) $event->data->email->recipients;
+    $secondId = array_key_last($recipients);
+    $second = $recipients[$secondId];
+    expect($this->requests)->toHaveCount(3)
+        ->and($event->status)->toBe('accepted')
+        ->and($recipients[array_key_first($recipients)]->provider_message_id)->toBe('accepted-1')
+        ->and($second->size_fallback->cause)->toBe('provider')
+        ->and($second->size_fallback->original_bytes)->toBe(strlen($this->requests[1]))
+        ->and($second->mime_bytes)->toBe(strlen($this->requests[2]))
+        ->and($second->linked_images)->toBe(1)
+        ->and($second->provider_message_id)->toBe('accepted-3')
+        ->and(json_encode($event->data))->not->toContain('private diagnostic', 'signature=');
+    expect($this->requests[1])->toContain('To: second@example.com', 'Content-Type: image/jpeg', 'X-Form-Email-Recipient-ID: '.$secondId);
+    expect(quoted_printable_decode($this->requests[2]))
+        ->toContain('To: second@example.com', 'X-Form-Email-Recipient-ID: '.$secondId, 'photo.jpg', 'signature=')
+        ->not->toContain('Content-Type: image/jpeg', 'cid:');
+    Event::assertNotDispatched(FormIntegrationsEventCreated::class);
+
+    app(EmailDeliveryTracker::class)->feedback([
+        'notificationType' => 'Delivery',
+        'mail' => ['messageId' => 'accepted-3', 'headers' => [
+            ['name' => 'X-Form-Email-Event-ID', 'value' => $event->tracking_id],
+            ['name' => 'X-Form-Email-Recipient-ID', 'value' => $secondId],
+        ]],
+        'delivery' => ['recipients' => ['second@example.com']],
+    ]);
+    $updated = data_get($event->fresh()->data, 'email.recipients.'.$secondId);
+    expect($updated->status)->toBe('delivered')->and($updated->size_fallback->cause)->toBe('provider');
+})->with([
+    'SES error' => [['code' => 'InvalidParameterValue', 'message' => 'Message length is more than 10485760 bytes long: 12345678']],
+    'HTTP payload too large' => [['response' => new Response(413)]],
+]);
+
+it('ends a repeated size rejection after two sends and reports one failure', function () {
+    $this->responses = array_fill(0, 2, ['code' => 'MessageRejected', 'message' => 'Message too large']);
+    $event = ($this->deliver)();
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($this->requests)->toHaveCount(2)
+        ->and($event->status)->toBe('error')
+        ->and($recipient->reason_code)->toBe('MessageTooLarge')
+        ->and($recipient->status)->toBe('rejected')
+        ->and($recipient->size_fallback->cause)->toBe('provider')
+        ->and($event->data->email->failure_notification_attempted)->toBeTrue();
+});
+
+it('retries only explicit SMTP size rejections', function (string $reply, bool $retry) {
+    $stream = Mockery::mock(AbstractStream::class);
+    $stream->shouldReceive('initialize', 'terminate', 'flush')->andReturnNull();
+    $stream->shouldReceive('getDebug')->andReturn('');
+    $stream->shouldReceive('hasPendingData')->andReturnFalse();
+    $wire = '';
+    $stream->shouldReceive('write')->andReturnUsing(function ($bytes) use (&$wire) {
+        $wire .= $bytes;
+    });
+    $replies = ['220 ready', '250 hello', '250 sender', '250 recipient', '354 data', $reply, '250 reset'];
+    if ($retry) {
+        array_push($replies, '250 pong', '250 sender', '250 recipient', '354 data', '250 accepted');
+    }
+    $replies[] = '221 goodbye';
+    $stream->shouldReceive('readLine')->andReturn(...$replies);
+    $smtp = new SmtpTransport($stream);
+    config(['mail.default' => 'smtp']);
+    Mail::extend('smtp', fn () => $smtp);
+    Mail::purge('smtp');
+    $event = ($this->deliver)();
+    $smtp->stop();
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect(substr_count($wire, "DATA\r\n"))->toBe($retry ? 2 : 1)
+        ->and(substr_count($wire, 'Content-Type: image/jpeg'))->toBe(1)
+        ->and(isset($recipient->size_fallback))->toBe($retry)
+        ->and($recipient->status)->toBe($retry ? 'accepted' : 'unknown');
+})->with([
+    'SES SMTP' => ['552 Message is too long.', true],
+    'enhanced size response' => ['552 5.3.4 Exceeded storage allocation', true],
+    'recipient size limit' => ['550 5.2.3 Recipient message length limit exceeded', true],
+    'full mailbox' => ['552 5.2.2 Mailbox full', false],
+    'unknown recipient' => ['550 5.1.1 Mailbox not found', false],
+]);
+
+it('never replays ambiguous failures or a message already using only links', function (array $error, bool $embed, string $status) {
+    $this->responses = [$error];
+    $event = ($this->deliver)(['embed_uploaded_images' => $embed]);
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($this->requests)->toHaveCount(1)
+        ->and($recipient->status)->toBe($status)
+        ->and(isset($recipient->size_fallback))->toBeFalse();
+})->with([
+    'timeout' => [['connection_error' => true, 'message' => 'Connection timed out'], true, 'unknown'],
+    'sender identity' => [['code' => 'MessageRejected', 'message' => 'Email address is not verified.'], true, 'rejected'],
+    'links only' => [['code' => 'MessageRejected', 'message' => 'Message too large'], false, 'rejected'],
+]);
+
+it('checks the complete encoded message and replaces the PDF and previews before contacting SES', function () {
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $template = PdfTemplate::create([
+        'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
+        'file_path' => 'pdf-templates/report.pdf', 'file_size' => 5_700_000, 'page_count' => 1,
+    ]);
+    Storage::put('tmp/report.pdf', str_repeat('p', 5_700_000));
+    $cache = $this->mock(PdfCacheService::class);
+    $cache->shouldReceive('getOrGenerateFromTemplate')->twice()->andReturn('tmp/report.pdf');
+    $event = ($this->deliver)([
+        'pdf_template_ids' => [$template->id],
+        'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
+    ], ['submission_id' => $submission->id]);
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($this->requests)->toHaveCount(1)
+        ->and($recipient->size_fallback->cause)->toBe('budget')
+        ->and($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000)
+        ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))->toBeLessThanOrEqual(8_000_000)
+        ->and($recipient->linked_pdfs)->toBe(1)
+        ->and($recipient->linked_images)->toBe(1);
+    $decoded = html_entity_decode(quoted_printable_decode($this->requests[0]));
+    expect($decoded)->toContain('Start of message', 'end of message', 'photo.jpg', '/pdf-templates/')
+        ->not->toContain('Content-Type: application/pdf', 'Content-Type: image/jpeg', 'cid:');
+    $plain = strstr(quoted_printable_decode($this->requests[0]), 'Content-Type: text/html', true);
+    expect($plain)->toContain('photo.jpg', '/submissions/file', '/pdf-templates/', '&signature=');
+    preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
+    $cache->shouldHaveReceived('getOrGenerateFromTemplate')->once();
+    $pdf = $this->get($matches[1])->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect(strlen($pdf->streamedContent()))->toBe(5_700_000);
+    $this->travel(25)->hours();
+    $this->get($matches[1])->assertForbidden();
+});
+
+it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function () {
+    $event = ($this->deliver)([
+        // Both text and HTML escape "=" as "=3D" under quoted-printable encoding.
+        'email_content' => str_repeat('== ', 600_000),
+        'embed_uploaded_images' => false,
+    ]);
+
+    $recipient = array_values((array) $event->data->email->recipients)[0];
+    expect($this->requests)->toBeEmpty()
+        ->and($event->status)->toBe('error')
+        ->and($recipient->status)->toBe('blocked')
+        ->and($recipient->reason_code)->toBe('EmailSizeLimitExceeded')
+        ->and($recipient->mime_bytes)->toBeGreaterThan(8_000_000);
+});

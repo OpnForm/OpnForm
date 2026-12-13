@@ -80,23 +80,34 @@ trait TracksEmailIntegration
     private function sendTrackedEmails(array $addresses): void
     {
         $tracker = app(EmailDeliveryTracker::class);
+        $template = new FormEmailNotification($this->event, $this->integrationData);
         foreach ($tracker->prepare($this->emailTrackingId, $addresses) as $recipientId => $recipient) {
             if ($recipient['status'] === 'invalid') {
                 continue;
             }
             $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'sending']);
+            $notification = $template->forRecipient($this->emailTrackingId, $recipientId);
+            $notifiable = Notification::route('mail', $recipient['address']);
             try {
-                $notification = new FormEmailNotification($this->event, $this->integrationData);
-                $notification->emailTracking = ['event' => $this->emailTrackingId, 'recipient' => $recipientId];
                 $this->emailSendAttempted = true;
-                Notification::route('mail', $recipient['address'])->notify($notification);
+                try {
+                    $notifiable->notify($notification);
+                } catch (\Throwable $e) {
+                    if (!$tracker->startSizeFallback($this->emailTrackingId, $recipientId, $notification->size, $e)) {
+                        throw $e;
+                    }
+
+                    // Rebuild once, for this recipient only. Keep the same SES correlation headers.
+                    $notification = $template->forRecipient($this->emailTrackingId, $recipientId, linksOnly: true);
+                    $notifiable->notify($notification);
+                }
                 // If NotificationSending vetoed the send there is no NotificationSent event.
                 $record = \App\Models\Integration\FormIntegrationsEvent::where('tracking_id', $this->emailTrackingId)->first();
                 if (data_get($record?->data, "email.recipients.$recipientId.status") === 'sending') {
                     $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'blocked', 'reason' => 'The application cancelled the notification.']);
                 }
             } catch (\Throwable $e) {
-                $tracker->failure($this->emailTrackingId, $recipientId, $e);
+                $tracker->failure($this->emailTrackingId, $recipientId, $e, $notification->size);
             }
         }
     }

@@ -5,6 +5,10 @@
 
 {!! $emailContent !!}
 
+@foreach($pdfLinks as $pdf)
+<p>@include('mail::file-link', ['url' => $pdf['url'], 'label' => 'Download '.$pdf['name']]) (link valid for 24 hours)</p>
+@endforeach
+
 @if(($integrationData->link_edit_submission ?? false) && $form->editable_submissions)
 @component('mail::button', ['url' => $form->share_url.'?submission_id='.$submission_id])
 {{($form->editable_submissions_button_text ?? 'Edit submission')}}
@@ -28,9 +32,7 @@
                 >
             </a>
             @endif
-            <a href="{{$file['signed_url']}}" style="display: inline-block; margin-top: 6px; text-decoration: none;">
-                {{$file['is_image'] ? '🖼️' : '📎'}} {{$file['label']}}
-            </a>
+            @include('mail::file-link', ['url' => $file['signed_url'], 'label' => ($file['is_image'] ? '🖼️ ' : '📎 ').$file['label']])
         </div>
         @endforeach
     @elseif(!empty($field['value_is_html']))

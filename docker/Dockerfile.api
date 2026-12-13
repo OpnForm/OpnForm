@@ -34,6 +34,7 @@ FROM php:8.3.37-fpm-alpine
 RUN apk add --no-cache \
     libzip \
     libpng \
+    libjpeg-turbo \
     postgresql-client \
     libpq \
     procps \
@@ -47,15 +48,17 @@ RUN apk add --no-cache --virtual .build-deps \
     $PHPIZE_DEPS \
     libzip-dev \
     libpng-dev \
+    libjpeg-turbo-dev \
     postgresql-dev \
     oniguruma-dev \
     icu-dev \
     && docker-php-ext-configure pgsql \
-    && docker-php-ext-configure gd \
+    && docker-php-ext-configure gd --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
     pdo \
     zip \
     gd \
+    exif \
     pgsql \
     pdo_pgsql \
     bcmath \
