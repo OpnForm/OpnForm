@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use League\Flysystem\UnableToDeleteFile;
 
 /** Reuse the same generated document across recipients and any links-only retry. */
 final class EmailPdf
@@ -70,7 +71,12 @@ final class EmailPdf
         foreach ($disk->listContents(self::DIRECTORY) as $entry) {
             if ($entry->isFile() && preg_match('/^(\d+)-[a-f0-9-]+\.pdf$/', basename($entry->path()), $matches)
                 && (int) $matches[1] < $now) {
-                $disk->delete($entry->path());
+                try {
+                    $disk->delete($entry->path());
+                } catch (UnableToDeleteFile $e) {
+                    // Leave this file for the next run and continue pruning the others.
+                    report($e);
+                }
             }
         }
     }

@@ -19,11 +19,27 @@ use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Transport\SesTransport;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Flysystem\DirectoryListing;
+use League\Flysystem\FileAttributes;
+use League\Flysystem\FilesystemOperator;
+use League\Flysystem\UnableToDeleteFile;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
+
+// Make the tested limit independent of memory retained by other tests in this worker.
+function withEmailMemoryHeadroom(int $mebibytes, Closure $deliver): mixed
+{
+    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $mebibytes * 1024 * 1024));
+    try {
+        return $deliver();
+    } finally {
+        ini_set('memory_limit', $previous);
+    }
+}
 
 beforeEach(function () {
     Storage::fake('local');
@@ -108,12 +124,7 @@ it('budgets many small images together and links the excess without sending twic
         $photos[] = $name;
     }
 
-    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
-    try {
-        $event = ($this->deliver)([], ['photos' => $photos]);
-    } finally {
-        ini_set('memory_limit', $previous);
-    }
+    $event = withEmailMemoryHeadroom($headroom, fn () => ($this->deliver)([], ['photos' => $photos]));
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($this->requests)->toHaveCount(1)
@@ -258,12 +269,7 @@ it('leaves a large photo on storage if there is too little memory to read it', f
     Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
     Storage::shouldNotReceive('readStream', 'get');
 
-    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + 20 * 1024 * 1024));
-    try {
-        $event = ($this->deliver)();
-    } finally {
-        ini_set('memory_limit', $previous);
-    }
+    $event = withEmailMemoryHeadroom(20, $this->deliver);
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($recipient->status)->toBe('accepted')->and($recipient->linked_images)->toBe(1)
         ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg', 'signature=');
@@ -278,15 +284,10 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     Storage::put('tmp/report.pdf', str_repeat('p', 5_700_000));
     $cache = $this->mock(PdfCacheService::class);
     $cache->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/report.pdf');
-    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
-    try {
-        $event = ($this->deliver)([
-            'pdf_template_ids' => [$template->id],
-            'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
-        ], ['submission_id' => $submission->id]);
-    } finally {
-        ini_set('memory_limit', $previous);
-    }
+    $event = withEmailMemoryHeadroom($headroom, fn () => ($this->deliver)([
+        'pdf_template_ids' => [$template->id],
+        'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
+    ], ['submission_id' => $submission->id]));
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($this->requests)->toHaveCount(1)
@@ -318,21 +319,29 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     'insufficient memory for MIME encoding' => [32, 'memory'],
 ]);
 
-it('records a missing PDF while delivering the rest of the notification', function () {
+it('records a missing PDF while delivering the rest of the notification', function (string $missing) {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = PdfTemplate::create([
         'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
         'file_path' => 'pdf-templates/report.pdf', 'file_size' => 100, 'page_count' => 1,
     ]);
-    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/missing.pdf');
-    $event = ($this->deliver)(['pdf_template_ids' => [$template->id]], ['submission_id' => $submission->id]);
+    $cache = $this->mock(PdfCacheService::class);
+    if ($missing === 'template') {
+        $template->delete();
+    }
+    if ($missing === 'file') {
+        $cache->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/missing.pdf');
+    } else {
+        $cache->shouldNotReceive('getOrGenerateFromTemplate');
+    }
+    $event = ($this->deliver)(['pdf_template_ids' => [$template->id]], $missing === 'submission' ? [] : ['submission_id' => $submission->id]);
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($recipient->status)->toBe('accepted')
         ->and($recipient->unavailable_pdfs)->toBe(1)
         ->and($this->requests)->toHaveCount(1)
         ->and($this->requests[0])->not->toContain('/pdf-templates/');
-});
+})->with(['file', 'template', 'submission']);
 
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function () {
     $this->form->update(['editable_submissions' => true]);
@@ -371,12 +380,32 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     $this->get($url)->assertNotFound();
 });
 
+it('prunes other expired PDFs if one deletion fails and retries the remaining file on the next run', function () {
+    Exceptions::fake();
+    $first = EmailPdf::snapshotPath(Str::uuid(), now()->subHours(2)->timestamp);
+    $second = EmailPdf::snapshotPath(Str::uuid(), now()->subHour()->timestamp);
+    $live = EmailPdf::snapshotPath(Str::uuid(), now()->addHour()->timestamp);
+    $driver = Mockery::mock(FilesystemOperator::class);
+    Storage::shouldReceive('disk->getDriver')->twice()->andReturn($driver);
+    $driver->shouldReceive('listContents')->with('email-pdfs')->twice()->andReturn(
+        new DirectoryListing([new FileAttributes($first), new FileAttributes($second), new FileAttributes($live)]),
+        new DirectoryListing([new FileAttributes($first), new FileAttributes($live)]),
+    );
+    $driver->shouldReceive('delete')->with($first)->once()->ordered()->andThrow(UnableToDeleteFile::atLocation($first));
+    $driver->shouldReceive('delete')->with($second)->once()->ordered();
+    $driver->shouldReceive('delete')->with($first)->once()->ordered();
+
+    EmailPdf::pruneExpired();
+    Exceptions::assertReported(UnableToDeleteFile::class);
+    EmailPdf::pruneExpired();
+});
+
 it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function () {
-    $event = ($this->deliver)([
+    $event = withEmailMemoryHeadroom(64, fn () => ($this->deliver)([
         // Both text and HTML escape "=" as "=3D" under quoted-printable encoding.
         'email_content' => str_repeat('== ', 600_000),
         'embed_uploaded_images' => false,
-    ]);
+    ]));
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($this->requests)->toBeEmpty()

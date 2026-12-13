@@ -3,7 +3,6 @@
 namespace App\Notifications\Forms;
 
 use App\Events\Forms\FormSubmitted;
-use App\Models\Forms\FormSubmission;
 use App\Models\PdfTemplate;
 use App\Open\MentionParser;
 use App\Service\Branding\BrandingPolicy;
@@ -165,12 +164,9 @@ class FormEmailNotification extends Notification
         $templateIds = array_values(array_unique(array_slice($templateIds, 0, self::MAX_PDF_ATTACHMENTS)));
 
         $submissionId = $this->event->data['submission_id'] ?? null;
-        if (! $submissionId) {
-            return [];
-        }
-
-        $submission = FormSubmission::where('form_id', $form->id)->where('id', $submissionId)->first();
+        $submission = $submissionId ? $form->submissions()->find($submissionId) : null;
         if (! $submission) {
+            $this->size->unavailablePdfs = count($templateIds);
             return [];
         }
 
@@ -179,6 +175,7 @@ class FormEmailNotification extends Notification
         foreach ($templateIds as $templateId) {
             $template = PdfTemplate::where('form_id', $form->id)->find($templateId);
             if (! $template) {
+                $this->size->unavailablePdfs++;
                 continue;
             }
             try {

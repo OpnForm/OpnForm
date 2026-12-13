@@ -193,6 +193,25 @@ test('pro user cannot attach more than allowed pdf templates', function () {
     $response->assertStatus(422)->assertJsonValidationErrors(['data.pdf_template_ids']);
 });
 
+test('email configuration rejects deleted PDF templates', function () {
+    $user = $this->actingAsProUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $template = PdfTemplate::create([
+        'form_id' => $form->id, 'name' => 'Removed', 'filename' => 'removed.pdf', 'original_filename' => 'removed.pdf',
+        'file_path' => 'pdf-templates/removed.pdf', 'file_size' => 100, 'page_count' => 1,
+    ]);
+    $template->delete();
+
+    $this->postJson(route('open.forms.integrations.create', $form), [
+        'integration_id' => 'email',
+        'status' => 'active',
+        'data' => [
+            'send_to' => 'test@example.com', 'sender_name' => 'Test Sender', 'subject' => 'Test Subject',
+            'email_content' => 'Test Content', 'pdf_template_ids' => [$template->id],
+        ],
+    ])->assertUnprocessable()->assertJsonValidationErrors(['data.pdf_template_ids.0']);
+});
+
 test('free user can update their single email integration to their own email', function () {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

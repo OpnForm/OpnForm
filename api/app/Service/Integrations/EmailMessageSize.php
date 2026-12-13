@@ -53,13 +53,21 @@ final class EmailMessageSize
         $this->bytes = null;
         $this->exceededLimit = null;
 
-        // These are in-memory data parts. Symfony builds the base64, line-wrapped and
-        // trimmed strings together even when iterating over the complete message.
-        foreach ($attachments as $part) {
-            if (!self::hasMemory(strlen($part->getBody()) * 5 + 2 * 1024 * 1024)) {
-                $this->exceededLimit = 'memory';
-                throw new \LengthException('Insufficient memory to encode the attachment.');
+        // Symfony encodes one complete part at a time even with toIterable().
+        // Quoted-printable text can triple in size before line-ending normalization
+        // and temporary copies. Base64 keeps the encoded, wrapped and trimmed copies.
+        $encodingMemory = 0;
+        foreach ([$message->getTextBody(), $message->getHtmlBody()] as $body) {
+            if (is_string($body)) {
+                $encodingMemory = max($encodingMemory, strlen($body) * 12);
             }
+        }
+        foreach ($attachments as $part) {
+            $encodingMemory = max($encodingMemory, strlen($part->getBody()) * 5);
+        }
+        if (!self::hasMemory($encodingMemory + 2 * 1024 * 1024)) {
+            $this->exceededLimit = 'memory';
+            throw new \LengthException('Insufficient memory to encode this message.');
         }
 
         $this->bytes = 0;

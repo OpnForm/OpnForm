@@ -103,24 +103,29 @@ it('does not treat a cancelled mail send as success', function () {
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('blocked');
 });
 
-it('can fall back before a large PDF exhausts the worker during MIME encoding', function () {
+it('guards memory before encoding each part of the email', function (string $part) {
     // Run in a child so a regression in the allocation guard cannot kill the suite.
     $script = <<<'PHP'
         require 'vendor/autoload.php';
-        $email = (new Symfony\Component\Mime\Email())->from('sender@example.com')->to('person@example.com')
-            ->text('test')->attach(str_repeat('p', 5_700_000), 'file.pdf', 'application/pdf');
+        $email = (new Symfony\Component\Mime\Email())->from('sender@example.com')->to('person@example.com');
+        match ($argv[1]) {
+            'pdf' => $email->text('test')->attach(str_repeat('p', 5_700_000), 'file.pdf', 'application/pdf'),
+            'text' => $email->text(str_repeat('=', 3_000_000)),
+            'html' => $email->html(str_repeat('=', 3_000_000)),
+        };
         $size = new App\Service\Integrations\EmailMessageSize();
-        ini_set('memory_limit', (string) (memory_get_usage(true) + 20 * 1024 * 1024));
+        $headroom = $argv[1] === 'pdf' ? 20 : 6;
+        ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
         try {
             $size->check($email, 'ses');
         } catch (LengthException) {
             echo json_encode([$size->hasAttachments, $size->exceededLimit, $size->bytes]);
         }
         PHP;
-    $process = new Process([PHP_BINARY, '-r', $script], base_path());
+    $process = new Process([PHP_BINARY, '-r', $script, '--', $part], base_path());
     $process->mustRun();
-    expect(json_decode($process->getOutput(), true))->toBe([true, 'memory', null]);
-});
+    expect(json_decode($process->getOutput(), true))->toBe([$part === 'pdf', 'memory', null]);
+})->with(['pdf', 'text', 'html']);
 
 it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state) {
     $size = new EmailMessageSize();
