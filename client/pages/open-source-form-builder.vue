@@ -375,7 +375,6 @@ import {
   openSourceCompetitorSources,
   openSourceDetailedComparisons,
 } from "~/data/marketing/open-source-competitors.js"
-import { useIsAuthenticated } from "~/composables/useAuthFlow"
 import opnformConfig from "~/opnform.config.js"
 
 definePageMeta({
