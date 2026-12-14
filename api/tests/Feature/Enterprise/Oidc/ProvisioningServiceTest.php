@@ -174,10 +174,15 @@ describe('ProvisioningService - Existing User Login', function () {
         $connection = IdentityConnection::factory()->create();
         $identity = UserIdentity::factory()->create([
             'connection_id' => $connection->id,
-            'user_id' => 99999,
             'subject' => 'orphan',
             'email' => 'old@example.com',
         ]);
+        // Simulate a missing relation without breaking the foreign key.
+        UserIdentity::retrieved(function (UserIdentity $retrieved) use ($identity) {
+            if ($retrieved->is($identity)) {
+                $retrieved->setRelation('user', null);
+            }
+        });
 
         expect(fn () => app(ProvisioningService::class)->provisionUser(
             $connection,
@@ -185,7 +190,7 @@ describe('ProvisioningService - Existing User Login', function () {
             createValidIdTokenClaims($connection, 'orphan'),
         ))->toThrow(RuntimeException::class, 'OIDC identity has no associated user.');
 
-        expect($identity->refresh()->email)->toBe('old@example.com');
+        expect($identity->fresh()->only(['email', 'claims']))->toBe($identity->only(['email', 'claims']));
     });
 
     it('returns existing user when UserIdentity exists', function () {

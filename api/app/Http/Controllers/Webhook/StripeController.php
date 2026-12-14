@@ -112,8 +112,8 @@ class StripeController extends WebhookController
             // Type - previously (Name)
             $subscription->type = $this->getSubscriptionName($mainItem['price']['product'] ?? null)
                 ?? $subscription->type
-                ?? $data['metadata']['name']
                 ?? $data['metadata']['type']
+                ?? $data['metadata']['name']
                 ?? $this->newSubscriptionType($payload);
 
             // Quantity...

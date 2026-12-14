@@ -131,6 +131,7 @@ describe('cloud Stripe subscription webhook', function () {
     })->with([
         'Cashier default' => [[], 'default'],
         'Cashier type' => [['type' => 'extra_user'], 'extra_user'],
+        'Cashier type takes precedence over legacy name' => [['type' => 'extra_user', 'name' => 'default'], 'extra_user'],
         'legacy name' => [['name' => 'business'], 'business'],
     ]);
 
