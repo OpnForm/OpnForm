@@ -13,10 +13,6 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
 
     private $conditionErrors = [];
 
-    private $field = [];
-
-    private $data = [];
-
     private function checkBaseCondition(array $condition): void
     {
 
@@ -194,7 +190,6 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      */
     public function setData($data): static
     {
-        $this->data = $data;
         $this->isConditionCorrect = true;
         $this->conditionErrors = [];
 

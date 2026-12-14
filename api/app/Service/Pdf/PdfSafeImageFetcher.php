@@ -93,11 +93,11 @@ class PdfSafeImageFetcher
     private function responseHeadersAreSafe(\Illuminate\Http\Client\Response $response): bool
     {
         $contentLength = $response->header('Content-Length');
-        if ($contentLength !== null && $contentLength !== '' && (int) $contentLength > self::MAX_BYTES) {
+        if ($contentLength !== '' && (int) $contentLength > self::MAX_BYTES) {
             return false;
         }
 
-        $contentType = strtolower((string) $response->header('Content-Type', ''));
+        $contentType = strtolower((string) $response->header('Content-Type'));
         if ($contentType !== '' && !str_starts_with($contentType, 'image/')) {
             return false;
         }

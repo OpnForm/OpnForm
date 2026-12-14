@@ -139,7 +139,7 @@ class CheckSpamEmailIntegrationPrompt extends Prompt
 
         // Check if title is the default contact form title and description is empty/default
         $isDefaultTitle = $form->title === 'Contact Form' || $form->title === 'Untitled Form';
-        $hasNoDescription = empty($form->description) || $form->description === '';
+        $hasNoDescription = empty($form->description);
 
         // Check if form has very few fields (just the default ones)
         $defaultFieldCount = (new FormSpamContentAnalyzer())->activeInputFieldCount($form) <= 4;

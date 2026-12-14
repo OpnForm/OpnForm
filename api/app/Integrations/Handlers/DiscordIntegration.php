@@ -37,7 +37,7 @@ class DiscordIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookData(): array
     {
-        $settings = (array) $this->integrationData ?? [];
+        $settings = (array) $this->integrationData;
 
         $externalLinks = [];
         if (Arr::get($settings, 'link_open_form', true)) {

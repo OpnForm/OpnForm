@@ -47,7 +47,7 @@ class FocusedFormOptimizer
      */
     private static function optimizeField(?array $field): ?array
     {
-        if ($field === null || !is_array($field)) {
+        if ($field === null) {
             return $field;
         }
 

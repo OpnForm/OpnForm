@@ -20,7 +20,11 @@ use Illuminate\Support\Facades\Hash;
 use Laragear\TwoFactor\Contracts\TwoFactorAuthenticatable as TwoFactorAuthenticatableContract;
 use Laragear\TwoFactor\TwoFactorAuthentication;
 use Laravel\Cashier\Billable;
+use Laravel\Passport\Token as PassportToken;
+use Laravel\Passport\TransientToken as PassportTransientToken;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\TransientToken as SanctumTransientToken;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -51,7 +55,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -70,7 +74,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -83,7 +87,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * The attributes that should be cast to native types.
      *
-     * @var array
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -98,7 +102,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = [
         'photo_url',
@@ -291,12 +295,15 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     }
 
     /**
-     * =================================
-     *  Relationship
-     * =================================
-     *
-     * @return BelongsToMany<Workspace, $this>
+     * Sanctum and Passport both attach tokens through withAccessToken().
+     * JWT authentication leaves the access token unset.
      */
+    public function currentAccessToken(): PersonalAccessToken|SanctumTransientToken|PassportToken|PassportTransientToken|null
+    {
+        return $this->accessToken;
+    }
+
+    /** @return BelongsToMany<Workspace, $this> */
     public function workspaces(): BelongsToMany
     {
         return $this->belongsToMany(Workspace::class);

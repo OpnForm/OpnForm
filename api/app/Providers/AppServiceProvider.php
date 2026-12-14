@@ -121,8 +121,14 @@ class AppServiceProvider extends ServiceProvider
             fn ($url) => \Illuminate\Support\Facades\Cache::remember(
                 'sns-signing-cert:'.hash('sha256', $url),
                 3600,
-                fn () => \Illuminate\Support\Facades\Http::timeout(5)->withOptions(['allow_redirects' => false])
-                    ->get($url)->throw()->body()
+                function () use ($url): string {
+                    try {
+                        return \Illuminate\Support\Facades\Http::timeout(5)->withOptions(['allow_redirects' => false])
+                            ->get($url)->throw()->body();
+                    } catch (\Illuminate\Http\Client\ConnectionException|\Illuminate\Http\Client\RequestException $e) {
+                        abort(503, 'SNS certificate temporarily unavailable.');
+                    }
+                }
             )
         ));
 

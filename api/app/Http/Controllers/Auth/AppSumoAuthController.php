@@ -96,8 +96,6 @@ class AppSumoAuthController extends Controller
     }
 
     /**
-     * @return string|null
-     *
      * Returns null if no license found
      * Returns true if license was found and attached
      * Returns false if there was an error (license not found or already attached)

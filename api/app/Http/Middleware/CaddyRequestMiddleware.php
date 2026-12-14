@@ -20,7 +20,7 @@ class CaddyRequestMiddleware
             ], 401);
         }
 
-        if (config('custom-domains.enabled') && ! in_array($request->ip(), config('custom-domains.authorized_ips'))) {
+        if (! in_array($request->ip(), config('custom-domains.authorized_ips'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized IP',

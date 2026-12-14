@@ -96,7 +96,7 @@ class FormSubmissionFormatter
     {
         $parts = [];
         foreach ($val as $key => $value) {
-            if ($key !== null && $value !== null) {
+            if ($value !== null) {
                 $parts[] = "$key: $value";
             }
         }
@@ -412,20 +412,15 @@ class FormSubmissionFormatter
 
     private function getFileUrl(int|string|null $formId, string $file): ?string
     {
-        try {
-            // Use base64url encoding to avoid URL encoding issues with special characters
-            // See: https://github.com/OpnForm/OpnForm/issues/1024
-            $encodedFilename = FilenameUrlEncoder::encode($file);
+        // Use base64url encoding to avoid URL encoding issues with special characters
+        // See: https://github.com/OpnForm/OpnForm/issues/1024
+        $encodedFilename = FilenameUrlEncoder::encode($file);
 
-            return $this->useSignedUrlForFiles ? URL::temporaryPublicSignedRoute(
-                'open.forms.submissions.file',
-                $this->signedFileUrlExpiration ?? now()->addMinutes(self::SIGNED_FILE_URL_EXPIRATION_MINUTES),
-                [$formId, $encodedFilename]
-            ) : route('open.forms.submissions.file', [$formId, $encodedFilename]);
-        } catch (\Exception $e) {
-            throw $e;
-            return null;
-        }
+        return $this->useSignedUrlForFiles ? URL::temporaryPublicSignedRoute(
+            'open.forms.submissions.file',
+            $this->signedFileUrlExpiration ?? now()->addMinutes(self::SIGNED_FILE_URL_EXPIRATION_MINUTES),
+            [$formId, $encodedFilename]
+        ) : route('open.forms.submissions.file', [$formId, $encodedFilename]);
     }
 
     /**

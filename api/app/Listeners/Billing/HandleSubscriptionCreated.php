@@ -10,7 +10,6 @@ class HandleSubscriptionCreated
     /**
      * Handle the event.
      *
-     * @param  object  $event
      * @return void
      */
 

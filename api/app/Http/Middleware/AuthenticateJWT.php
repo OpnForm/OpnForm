@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Tymon\JWTAuth\Exceptions\JWTException;
-use Tymon\JWTAuth\Facades\JWTAuth;
+use Tymon\JWTAuth\JWTAuth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateJWT
@@ -26,7 +26,7 @@ class AuthenticateJWT
 
         // Parse JWT Payload
         try {
-            $payload = JWTAuth::parseToken()->getPayload();
+            $payload = app(JWTAuth::class)->parseToken()->getPayload();
         } catch (JWTException $e) {
             return $next($request);
         }
@@ -43,31 +43,29 @@ class AuthenticateJWT
         }
 
         // Validate User Agent
-        if ($payload) {
-            if ($frontApiSecret = $request->header(self::API_SERVER_SECRET_HEADER_NAME)) {
-                // If it's a trusted SSR request, skip the rest
-                if ($frontApiSecret === config('app.front_api_secret')) {
-                    return $next($request);
-                }
-            }
-
-            // If it's impersonating, skip the rest
-            if ($payload->get('impersonating')) {
+        if ($frontApiSecret = $request->header(self::API_SERVER_SECRET_HEADER_NAME)) {
+            // If it's a trusted SSR request, skip the rest
+            if ($frontApiSecret === config('app.front_api_secret')) {
                 return $next($request);
             }
+        }
 
-            $error = null;
-            if (! Hash::check($request->userAgent(), $payload->get('ua'))) {
-                $error = 'Origin User Agent is invalid';
-            }
+        // If it's impersonating, skip the rest
+        if ($payload->get('impersonating')) {
+            return $next($request);
+        }
 
-            if ($error) {
-                jwt_guard()->invalidate();
+        $error = null;
+        if (! Hash::check($request->userAgent(), $payload->get('ua'))) {
+            $error = 'Origin User Agent is invalid';
+        }
 
-                return response()->json([
-                    'message' => $error,
-                ], 401);
-            }
+        if ($error) {
+            jwt_guard()->invalidate();
+
+            return response()->json([
+                'message' => $error,
+            ], 401);
         }
 
         return $next($request);

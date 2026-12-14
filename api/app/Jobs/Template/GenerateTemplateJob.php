@@ -145,8 +145,8 @@ class GenerateTemplateJob implements ShouldQueue
         $templateScore = [];
         Template::chunk(100, function ($otherTemplates) use ($industries, $types, &$templateScore) {
             foreach ($otherTemplates as $otherTemplate) {
-                $industryOverlap = count(array_intersect($industries ?? [], $otherTemplate->industry ?? []));
-                $typeOverlap = count(array_intersect($types ?? [], $otherTemplate->types ?? []));
+                $industryOverlap = count(array_intersect($industries, $otherTemplate->industry ?? []));
+                $typeOverlap = count(array_intersect($types, $otherTemplate->types ?? []));
                 $score = $industryOverlap + $typeOverlap;
                 if ($score > 1) {
                     $templateScore[$otherTemplate->slug] = $score;

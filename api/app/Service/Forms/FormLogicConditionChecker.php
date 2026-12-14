@@ -20,7 +20,9 @@ class FormLogicConditionChecker
 
     public static function conditionsMet(?array $conditions, array $formData): bool
     {
-        return (new self($conditions, $formData))->conditionsAreMet($conditions, $formData);
+        $checker = new self($conditions, $formData);
+
+        return $checker->conditionsAreMet($checker->conditions);
     }
 
     /**
@@ -29,11 +31,11 @@ class FormLogicConditionChecker
     public static function conditionsMetWithForm(?array $conditions, array $formData, ?Form $form): bool
     {
         // Submission input must never override a declared computed variable.
-        foreach ($form?->computed_variables ?? [] as $variable) {
+        foreach ($form->computed_variables ?? [] as $variable) {
             unset($formData[$variable['id']]);
         }
         $checker = new self($conditions, $formData);
-        foreach ($form?->properties ?? [] as $property) {
+        foreach ($form->properties ?? [] as $property) {
             if (($property['type'] ?? null) === 'date') {
                 $checker->dateFields[$property['id']] = $property;
             }
@@ -44,7 +46,7 @@ class FormLogicConditionChecker
             $checker->computedValues = ComputedVariableEvaluator::evaluateForSubmission($form, $formData);
         }
 
-        return $checker->conditionsAreMet($conditions, $formData);
+        return $checker->conditionsAreMet($checker->conditions);
     }
 
     /**
@@ -84,7 +86,7 @@ class FormLogicConditionChecker
         }
 
         preg_match_all('/mention-field-id="([^"]+)"/', $value, $matches);
-        $mentionCount = count($matches[1] ?? []);
+        $mentionCount = count($matches[1]);
 
         if ($mentionCount === 1) {
             $withoutSpan = preg_replace('/<span[^>]*mention[^>]*>.*?<\/span>/s', '', $value);
@@ -115,7 +117,7 @@ class FormLogicConditionChecker
         return $parser->parseAsText();
     }
 
-    private function conditionsAreMet(?array $conditions, array $formData): bool
+    private function conditionsAreMet(?array $conditions): bool
     {
         if (!$conditions) {
             return false;
@@ -142,7 +144,7 @@ class FormLogicConditionChecker
         if ($conditions['operatorIdentifier'] === 'and') {
             $isvalid = true;
             foreach ($conditions['children'] as $childrenCondition) {
-                if (!$this->conditionsAreMet($childrenCondition, $formData)) {
+                if (!$this->conditionsAreMet($childrenCondition)) {
                     $isvalid = false;
                     break;
                 }
@@ -152,7 +154,7 @@ class FormLogicConditionChecker
         } elseif ($conditions['operatorIdentifier'] === 'or') {
             $isvalid = false;
             foreach ($conditions['children'] as $childrenCondition) {
-                if ($this->conditionsAreMet($childrenCondition, $formData)) {
+                if ($this->conditionsAreMet($childrenCondition)) {
                     $isvalid = true;
                     break;
                 }
@@ -583,7 +585,7 @@ class FormLogicConditionChecker
 
     private function checkLength(array $condition, string|int|float|bool|array|Stringable|null $fieldValue, string $operator = '==='): bool
     {
-        if (!$fieldValue || !is_string($fieldValue) || strlen($fieldValue) === 0) {
+        if (!$fieldValue || !is_string($fieldValue)) {
             return false;
         }
         if (!isset($condition['value']) || !is_numeric($condition['value'])) {
@@ -778,7 +780,7 @@ class FormLogicConditionChecker
     private function checkboxConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         // Treat null or missing values as false
-        if ($value === null || !isset($value)) {
+        if ($value === null) {
             $value = false;
         }
 

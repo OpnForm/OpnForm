@@ -101,7 +101,7 @@ class TypePropertyValidator implements PropertyValidatorInterface
         $allRules = array_merge($typeRules, self::COMMON_INPUT_RULES);
 
         foreach ($allRules as $field => $config) {
-            if (!isset($property[$field]) || $property[$field] === null) {
+            if (!isset($property[$field])) {
                 continue; // Field not present or null, skip validation
             }
 

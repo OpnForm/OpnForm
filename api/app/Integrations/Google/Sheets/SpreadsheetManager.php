@@ -400,7 +400,16 @@ class SpreadsheetManager
 
     private function findSheet(Spreadsheet $spreadsheet, int $sheetId): ?Sheet
     {
-        return Arr::first($spreadsheet->getSheets() ?? [], fn ($sheet) => $sheet->getProperties()?->getSheetId() === $sheetId);
+        // The Google client leaves omitted fields null, including repeated fields.
+        return Arr::first(
+            (array) $spreadsheet->getSheets(),
+            fn (Sheet $sheet) => $this->matchesSheetId($sheet->getProperties(), $sheetId)
+        );
+    }
+
+    private function matchesSheetId(?Sheets\SheetProperties $properties, int $sheetId): bool
+    {
+        return $properties?->getSheetId() === $sheetId;
     }
 
     /** @return array{string, bool} */
@@ -427,15 +436,14 @@ class SpreadsheetManager
         }
 
         $confirmed = false;
-        foreach ($sheet->getData() ?? [] as $data) {
-            foreach ($data->getColumnMetadata() ?? [] as $column) {
-                foreach ($column->getDeveloperMetadata() ?? [] as $metadata) {
+        foreach ((array) $sheet->getData() as $data) {
+            foreach ((array) $data->getColumnMetadata() as $column) {
+                foreach ((array) $column->getDeveloperMetadata() as $metadata) {
                     if ($metadata->getMetadataKey() !== self::COLUMN_METADATA
                         || $metadata->getMetadataValue() !== $this->timestampMetadataValue($index)) {
                         continue;
                     }
-                    $range = $metadata->getLocation()?->getDimensionRange();
-                    if ($range?->getSheetId() !== $sheetId || $range->getStartIndex() !== $index) {
+                    if (!$this->matchesColumn($metadata->getLocation(), $sheetId, $index)) {
                         throw new SpreadsheetSyncException('spreadsheets.getByDataFilter', 'The Google Sheets submission date column has been moved.');
                     }
                     $confirmed = true;
@@ -444,6 +452,14 @@ class SpreadsheetManager
         }
 
         return [$title, $confirmed];
+    }
+
+    // Google omits location or dimensionRange for metadata that isn't tied to a column.
+    private function matchesColumn(?Sheets\DeveloperMetadataLocation $location, int $sheetId, int $index): bool
+    {
+        $range = $location?->getDimensionRange();
+
+        return $range?->getSheetId() === $sheetId && $range->getStartIndex() === $index;
     }
 
     private function timestampLayoutIndex(array $columns): ?int

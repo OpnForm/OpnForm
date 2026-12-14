@@ -64,7 +64,7 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookData(): array
     {
-        $settings = (array) $this->integrationData ?? [];
+        $settings = (array) $this->integrationData;
         $messageParts = [];
 
         $formatter = (new FormSubmissionFormatter($this->form, $this->submissionData))

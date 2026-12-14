@@ -271,7 +271,7 @@ class FormCleaner
             if (isset($data['custom_code'])) {
                 $data['custom_code'] = $storedForm?->custom_code;
             }
-            $storedCodeBlocks = collect($storedForm?->properties ?? [])
+            $storedCodeBlocks = collect($storedForm->properties ?? [])
                 ->where('type', 'nf-code')
                 ->keyBy('id')
                 ->all();

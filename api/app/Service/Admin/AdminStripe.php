@@ -58,12 +58,13 @@ class AdminStripe
     {
         $invoices = $user->invoices(false, ['expand' => ['data.payments']]);
         $charges = Cashier::stripe()->charges->all(['customer' => $user->stripe_id, 'limit' => 100]);
-        return $invoices->map(function ($cashierInvoice) use ($charges) {
+        return $invoices->map(function ($cashierInvoice) use ($charges): array {
             $invoice = $cashierInvoice->asStripeInvoice();
-            $payments = $invoice->payments->data ?? [];
-            $hasMore = $invoice->payments->has_more ?? true;
+            $payments = $invoice->payments;
+            $paymentData = $payments->data ?? [];
+            $hasMore = $payments->has_more ?? true;
             $matched = [];
-            foreach ($payments as $payment) {
+            foreach ($paymentData as $payment) {
                 $source = $payment->payment;
                 foreach ($charges->data as $charge) {
                     if (($source->type === 'charge' && isset($source->charge) && $source->charge === $charge->id)
@@ -72,15 +73,14 @@ class AdminStripe
                     }
                 }
             }
-            $refunded = count($matched) > 0 && !$hasMore
-                && count($matched) === count($payments)
-                && collect($matched)->every(fn ($charge) => $charge->refunded);
-            $single = count($matched) === 1 && count($payments) === 1 && !$hasMore && $matched[0]->amount === $invoice->amount_paid;
+            $known = !$hasMore && count($matched) === count($paymentData);
+            $refunded = $known && $matched !== [] && collect($matched)->every(fn ($charge) => $charge->refunded);
+            $single = $known && count($matched) === 1 && $matched[0]->amount === $invoice->amount_paid;
             return ['currency' => $invoice->currency, 'refundable_amount' => $single ? max(0, $matched[0]->amount - $matched[0]->amount_refunded) : null, 'id' => $invoice->id, 'amount_paid' => $invoice->amount_paid,
                 'name' => ucfirst($invoice->account_name ?? ''),
                 'creation_date' => \Carbon\Carbon::parse($invoice->created)->format('Y-m-d H:i:s'),
                 'status' => $refunded ? 'refunded' : $invoice->status,
-                'refund_status_known' => !$hasMore && count($matched) === count($payments)];
+                'refund_status_known' => $known];
         })->all();
     }
 }

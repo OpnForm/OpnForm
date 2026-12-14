@@ -12,7 +12,7 @@ class SafeFileResponseService
     {
         $stream = Storage::readStream($path);
 
-        abort_if($stream === false, 404, 'File not found.');
+        abort_unless(is_resource($stream), 404, 'File not found.');
 
         $mimeType = Storage::mimeType($path) ?: 'application/octet-stream';
         $headers = [

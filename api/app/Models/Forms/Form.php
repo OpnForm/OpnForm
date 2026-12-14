@@ -238,7 +238,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     /**
      * The event map for the model.
      *
-     * @var array
+     * @var array<string, class-string>
      */
     protected $dispatchesEvents = [
         'created' => FormCreated::class,
@@ -368,7 +368,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     public function getFormPendingSubmissionKeyAttribute(): ?string
     {
         if ($this->updated_at?->timestamp) {
-            return 'openform-' . $this->id . '-pending-submission-' . substr($this->updated_at?->timestamp, -6);
+            return 'openform-' . $this->id . '-pending-submission-' . substr($this->updated_at->timestamp, -6);
         }
 
         return null;
@@ -410,11 +410,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         );
     }
 
-    /**
-     * Relationships
-     *
-     * @return BelongsTo<Workspace, $this>
-     */
+    /** @return BelongsTo<Workspace, $this> */
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);

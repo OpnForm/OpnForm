@@ -88,7 +88,7 @@ class FileUploadPathService
         if (!is_array($parts) || !is_array($origin)
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])
             || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-            || strtolower($parts['scheme'] ?? '') !== strtolower($origin['scheme'] ?? '')
+            || strtolower($parts['scheme']) !== strtolower($origin['scheme'] ?? '')
             || strtolower($parts['host'] ?? '') !== strtolower($origin['host'] ?? '')
             || ($parts['port'] ?? null) !== ($origin['port'] ?? null)) {
             return false;

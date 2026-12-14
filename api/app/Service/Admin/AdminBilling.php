@@ -65,7 +65,7 @@ class AdminBilling
                 "message" => "Stripe user not created",
             ]);
         }
-        $subscriptions = $user->subscriptions()->latest()->take(100)->get()->map(function ($subscription) use ($user) {
+        $subscriptions = $user->subscriptions()->latest()->take(100)->get()->map(function ($subscription) use ($user): array {
             return  [
                 "id" => $subscription->id,
                 "stripe_id" => $subscription->stripe_id,

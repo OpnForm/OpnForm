@@ -319,7 +319,7 @@ class TallyImporter extends AbstractImporter
     }
 
     // Container field mappers
-    private function mapSelectType(array $block, array $optionIndex): ?array
+    private function mapSelectType(array $block, array $optionIndex): array
     {
         $type = $block['type'];
         $options = $this->optionBlocksForParent($block, $optionIndex);
@@ -341,7 +341,7 @@ class TallyImporter extends AbstractImporter
         return $property;
     }
 
-    private function mapRanking(array $block, array $optionIndex): ?array
+    private function mapRanking(array $block, array $optionIndex): array
     {
         $labels = $this->extractOptionLabels($this->optionBlocksForParent($block, $optionIndex));
         $joined = implode(', ', array_filter($labels));
@@ -354,7 +354,7 @@ class TallyImporter extends AbstractImporter
         return $property;
     }
 
-    private function mapMatrix(array $block, array $optionIndex): ?array
+    private function mapMatrix(array $block, array $optionIndex): array
     {
         $rows = [];
         $columns = [];

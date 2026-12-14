@@ -238,7 +238,7 @@ class McpFormManagementService
         $workspaces = $user->workspaces()->withPivot('role')->limit(2)->get();
 
         if ($workspaces->count() === 1) {
-            return $workspaces->first();
+            return $workspaces->sole();
         }
 
         throw ValidationException::withMessages([

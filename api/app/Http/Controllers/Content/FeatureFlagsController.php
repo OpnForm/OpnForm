@@ -116,6 +116,6 @@ class FeatureFlagsController extends Controller
         // Extract the bot ID (everything before the colon)
         $parts = explode(':', $botToken);
 
-        return $parts[0] ?? false;
+        return $parts[0];
     }
 }

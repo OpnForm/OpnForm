@@ -64,7 +64,7 @@ class IntegrationController
             return [ZapierIntegration::formatWebhookData(
                 $form,
                 $submissionData ?? $lastSubmission->data,
-                $lastSubmission?->meta ?? []
+                $lastSubmission->meta ?? []
             )];
         });
     }

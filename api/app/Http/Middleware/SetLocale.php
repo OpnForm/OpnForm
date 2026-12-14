@@ -38,10 +38,6 @@ class SetLocale
         }
 
         $locale = substr($locale, 0, 2);
-        if (array_key_exists($locale, $locales)) {
-            return $locale;
-        }
-
-        return null;
+        return array_key_exists($locale, $locales) ? $locale : null;
     }
 }

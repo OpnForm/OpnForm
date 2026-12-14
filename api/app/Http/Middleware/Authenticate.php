@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
-use Illuminate\Http\RedirectResponse;
 
 class Authenticate extends Middleware
 {
@@ -11,14 +10,10 @@ class Authenticate extends Middleware
      * Get the path the user should be redirected to when they are not authenticated.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return RedirectResponse|null
+     * @return string|null
      */
-    protected function redirectTo($request): ?RedirectResponse
+    protected function redirectTo($request): ?string
     {
-        if (! $request->expectsJson()) {
-            return redirect(front_url('login'));
-        }
-
-        return null;
+        return $request->expectsJson() ? null : front_url('login');
     }
 }

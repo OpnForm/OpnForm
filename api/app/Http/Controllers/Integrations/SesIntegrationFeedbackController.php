@@ -27,12 +27,10 @@ class SesIntegrationFeedbackController extends Controller
         }
         try {
             $validator->validate(new Message($body));
-        } catch (\Illuminate\Http\Client\ConnectionException|\Illuminate\Http\Client\RequestException $e) {
-            abort(503, 'SNS certificate temporarily unavailable.');
         } catch (\Aws\Sns\Exception\InvalidSnsMessageException|\InvalidArgumentException $e) {
             abort(403, 'Invalid SNS signature.');
         }
-        if (($body['Type'] ?? '') === 'SubscriptionConfirmation') {
+        if ($body['Type'] === 'SubscriptionConfirmation') {
             // Construct the AWS endpoint ourselves; never follow a supplied SubscribeURL.
             preg_match('/^arn:aws:sns:([a-z0-9-]+):[0-9]{12}:[A-Za-z0-9_-]+$/', $body['TopicArn'], $matches);
             abort_unless(isset($matches[1]) && is_string($body['Token'] ?? null), 422);
@@ -43,12 +41,11 @@ class SesIntegrationFeedbackController extends Controller
                 ])->throw();
             return response()->json(['ok' => true]);
         }
-        abort_unless(($body['Type'] ?? '') === 'Notification', 422);
-        abort_unless(is_string($body['Message'] ?? null), 422);
+        abort_unless($body['Type'] === 'Notification', 422);
         $payload = json_decode($body['Message'], true);
         abort_unless(is_array($payload), 422);
         if (!$tracker->feedback($payload)) {
-            Log::info('SES feedback did not match a retained integration email', ['sns_message_id' => $body['MessageId'] ?? null]);
+            Log::info('SES feedback did not match a retained integration email', ['sns_message_id' => $body['MessageId']]);
         }
         return response()->json(['ok' => true]);
     }

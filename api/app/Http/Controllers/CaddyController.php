@@ -42,7 +42,7 @@ class CaddyController extends Controller
 
         Log::info('Caddy request failed', [
             'domain' => $domain,
-            'workspace' => $workspace?->id,
+            'workspace' => null,
         ]);
 
         return $this->error([

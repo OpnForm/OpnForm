@@ -55,7 +55,7 @@ trait ManagesJWT
         }
 
         // No 2FA required, issue token normally
-        $guard = auth('api');
+        $guard = jwt_guard();
         $token = $guard->login($user);
 
         return response()->json(array_merge([

@@ -22,8 +22,7 @@ trait CachesAttributes
 
     public static function bootCachesAttributes(): void
     {
-        static::deleting(function (Model $model): void {
-            /** @var Model|CachableAttributes $model */
+        static::deleting(function (self $model): void {
             $model->flush();
         });
     }
@@ -84,7 +83,7 @@ trait CachesAttributes
             $this->getTable(),
             $this->getKey(),
             $attribute,
-            $this->updated_at?->timestamp ?? '0',
+            $this->updated_at->timestamp ?? '0',
         ]);
     }
 

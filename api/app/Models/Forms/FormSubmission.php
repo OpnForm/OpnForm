@@ -53,7 +53,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
     /**
      * The event map for the model.
      *
-     * @var array
+     * @var array<string, class-string>
      */
     protected $dispatchesEvents = [
         'deleting' => FormSubmissionDeleting::class,
@@ -61,11 +61,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
         'updating' => FormSubmissionUpdating::class,
     ];
 
-    /**
-     * RelationShips
-     *
-     * @return BelongsTo<Form, $this>
-     */
+    /** @return BelongsTo<Form, $this> */
     public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);

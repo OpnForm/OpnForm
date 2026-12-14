@@ -30,7 +30,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     public function __construct(Request $request)
     {
         // Get form from route model binding instead of middleware
-        $this->form = $request?->route('form') ?? null;
+        $this->form = $request->route('form');
     }
 
     protected function prepareForValidation(): void

@@ -238,7 +238,7 @@ class FormController extends Controller
         if (Str::isUuid($formCopy->slug)) {
             $formCopy->slug = Str::uuid();
         } else { // it will generate a new slug
-            $formCopy->slug = null;
+            unset($formCopy->slug);
             $formCopy->save();
         }
         $formCopy->title = 'Copy of ' . $formCopy->title;

@@ -93,7 +93,7 @@ class AgentFormQualityAnalyzer
                 );
             }
 
-            if (($property['type'] ?? null) === 'text'
+            if ($property['type'] === 'text'
                 && ! ($property['multi_lines'] ?? false)
                 && $this->looksLikeLongAnswer($normalizedLabel)) {
                 $warnings[] = $this->warning(

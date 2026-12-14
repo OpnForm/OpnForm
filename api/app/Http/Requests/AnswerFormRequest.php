@@ -295,7 +295,7 @@ class AnswerFormRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         // Set locale based on form language
-        if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {
+        if ($this->form->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
 

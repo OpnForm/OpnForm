@@ -149,17 +149,11 @@ class SsoController extends Controller
                 )), true) ?? [];
             }
 
-            // Also get claims from socialite user's raw data if available
-            // The ID token claims should already be in the user object from OidcProvider
-            if (is_object($socialiteUser)) {
-                // Try to get raw data if method exists (Socialite User objects have getRaw())
-                if (method_exists($socialiteUser, 'getRaw')) {
-                    /** @var \Laravel\Socialite\Two\User $socialiteUser */
-                    $raw = $socialiteUser->getRaw();
-                    if ($raw && is_array($raw)) {
-                        // Merge raw data into ID token claims (raw takes precedence for missing fields)
-                        $idTokenClaims = array_merge($idTokenClaims, $raw);
-                    }
+            // Socialite providers can also supply claims in their raw response.
+            if (method_exists($socialiteUser, 'getRaw')) {
+                $raw = $socialiteUser->getRaw();
+                if (is_array($raw) && $raw !== []) {
+                    $idTokenClaims = array_merge($idTokenClaims, $raw);
                 }
             }
 

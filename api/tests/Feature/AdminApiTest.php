@@ -305,3 +305,37 @@ it('rejects query parameters that can shadow the approved JSON target', function
     expect($approved->fresh()->is_blocked)->toBeFalse()->and($other->fresh()->is_blocked)->toBeFalse();
     expect(AdminApiAction::count())->toBe(0);
 });
+
+it('matches only explicit invoice payment identifiers to customer charges', function (array $source, bool $known) {
+    $target = User::factory()->create(['stripe_id' => 'cus_test']);
+    $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
+    $fake->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($source) {
+        $item = match (parse_url($url, PHP_URL_PATH)) {
+            '/v1/invoices' => [
+                'object' => 'invoice', 'id' => 'in_test', 'status' => 'paid', 'customer' => 'cus_test',
+                'amount_paid' => 500, 'created' => 1700000000, 'currency' => 'usd',
+                'payments' => ['object' => 'list', 'has_more' => false, 'data' => [[
+                    'object' => 'invoice_payment', 'id' => 'inpay_test', 'payment' => $source,
+                ]]],
+            ],
+            '/v1/charges' => [
+                'object' => 'charge', 'id' => 'ch_test', 'payment_intent' => null,
+                'refunded' => false, 'amount' => 500, 'amount_refunded' => 100,
+            ],
+        };
+
+        return [json_encode(['object' => 'list', 'has_more' => false, 'data' => [$item]]), 200, []];
+    });
+    $previous = \Stripe\ApiRequestor::httpClient();
+    \Stripe\ApiRequestor::setHttpClient($fake);
+    try {
+        $rows = app(\App\Service\Admin\AdminStripe::class)->paymentRows($target);
+        expect($rows[0]['refund_status_known'])->toBe($known)
+            ->and($rows[0]['refundable_amount'])->toBe($known ? 400 : null);
+    } finally {
+        \Stripe\ApiRequestor::setHttpClient($previous);
+    }
+})->with([
+    'charge id' => [['type' => 'charge', 'charge' => 'ch_test'], true],
+    'missing payment intent' => [['type' => 'payment_intent', 'payment_intent' => null], false],
+]);

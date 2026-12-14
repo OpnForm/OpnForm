@@ -327,7 +327,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             // For editable submissions, always include empty values to clear fields
             // For field-matching updates, respect the form's clear_empty_fields_on_update setting
             $shouldSkipEmpty = !$this->isClientProvidedSubmissionId && !($this->form->clear_empty_fields_on_update ?? false);
-            if ($shouldSkipEmpty && (empty($answerValue) || is_null($answerValue)) && $answerValue !== 0 && $answerValue !== '0' && $answerValue !== false) {
+            if ($shouldSkipEmpty && empty($answerValue) && $answerValue !== 0 && $answerValue !== '0' && $answerValue !== false) {
                 continue;
             }
 
@@ -459,7 +459,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         // Process as a new file upload (or one whose temp version needs to be moved)
         $fileNameParser = StorageFileNameParser::parse($value); // $value is the temp file reference (e.g., originalname_uuid.ext or uuid)
 
-        if (!$fileNameParser || !$fileNameParser->uuid) {
+        if (!$fileNameParser->uuid) {
             return null; // Cannot derive UUID from the reference
         }
         $fileNameInTmp = FileUploadPathService::getTmpFileUploadPath($fileNameParser->uuid);
@@ -497,8 +497,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Adds prefill from hidden fields
-     *
-     * @param  AnswerFormRequest  $request
      */
     private function addHiddenPrefills(array &$formData): void
     {
@@ -524,7 +522,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             // From here, it's prefill logic.
-            if (!isset($property['prefill']) || is_null($property['prefill'])) {
+            if (!isset($property['prefill'])) {
                 return;
             }
             if (in_array($property['type'], ['files']) || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {

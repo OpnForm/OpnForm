@@ -225,14 +225,6 @@ class PublicFormController extends Controller
             return $submissionData;
         }
 
-        $canUseResolvedSubmission = function (?FormSubmission $submission) use ($canEditSubmissions, $canPartialSubmit): bool {
-            if ($canEditSubmissions) {
-                return true;
-            }
-
-            return $canPartialSubmit && $submission?->status === FormSubmission::STATUS_PARTIAL;
-        };
-
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
         }
@@ -243,7 +235,7 @@ class PublicFormController extends Controller
         if (!$submission) {
             abort(404, 'Submission not found');
         }
-        if (!$canUseResolvedSubmission($submission)) {
+        if (!$canEditSubmissions && $submission->status !== FormSubmission::STATUS_PARTIAL) {
             return $submissionData;
         }
         $submissionData['submission_id'] = $submission->id;

@@ -46,7 +46,6 @@ class RegisterController extends Controller
     /**
      * The user has been registered.
      *
-     * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
     protected function registered(Request $request, User $user): JsonResponse

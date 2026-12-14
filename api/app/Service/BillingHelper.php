@@ -51,7 +51,7 @@ class BillingHelper
             }
         }
 
-        return array_values(array_unique(array_filter($priceIds)));
+        return array_values(array_unique($priceIds));
     }
 
     public static function getTierForSubscription(BillingSubscription $subscription): ?string

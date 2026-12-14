@@ -175,7 +175,7 @@ class FormEmailNotification extends Notification
             try {
                 $pdfPath = $cacheService->getOrGenerateFromTemplate($form, $submission, $template, $generator);
                 $content = Storage::get($pdfPath);
-                if ($content !== false) {
+                if (is_string($content)) {
                     $nextSize = strlen($content);
                     if (($totalBytes + $nextSize) > self::MAX_TOTAL_ATTACHMENT_BYTES) {
                         logger()->warning('Skipping PDF email attachment: total size limit exceeded', [

@@ -314,7 +314,7 @@ class FormSummaryService
     private function accumulatePayment(array &$acc, mixed $value): void
     {
         if (is_array($value) && isset($value['amount'])) {
-            $acc['total_amount'] += (float) ($value['amount'] ?? 0);
+            $acc['total_amount'] += (float) $value['amount'];
         } elseif (is_numeric($value)) {
             $acc['total_amount'] += (float) $value;
         }
@@ -727,7 +727,7 @@ class FormSummaryService
             $dateFrom ?? 'all',
             $dateTo ?? 'all',
             $status,
-            $form->updated_at?->timestamp ?? 0 // Invalidate when form is updated
+            $form->updated_at->timestamp ?? 0 // Invalidate when form is updated
         );
     }
 }

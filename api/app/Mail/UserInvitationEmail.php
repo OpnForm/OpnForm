@@ -13,13 +13,6 @@ class UserInvitationEmail extends Mailable implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-
-    /**
-     * Create a new message instance.
-     *
-     * @param string $workspaceName
-     * @return void
-     */
     public function __construct(public UserInvite $invite)
     {
     }

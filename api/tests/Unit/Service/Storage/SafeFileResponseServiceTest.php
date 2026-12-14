@@ -27,3 +27,10 @@ it('serves audio assets inline', function () {
 
     fclose($stream);
 });
+
+it('returns a 404 before streaming a missing file', function () {
+    Storage::fake('local');
+
+    expect(fn () => app(SafeFileResponseService::class)->serve('missing.pdf'))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class, 'File not found.');
+});

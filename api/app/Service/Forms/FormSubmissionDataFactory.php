@@ -7,7 +7,7 @@ use Faker;
 
 class FormSubmissionDataFactory
 {
-    private ?Faker\Generator $faker;
+    private Faker\Generator $faker;
 
     /**
      * If true, then format expected by answer endpoint

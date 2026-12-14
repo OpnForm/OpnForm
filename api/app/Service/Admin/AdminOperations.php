@@ -35,7 +35,7 @@ class AdminOperations
         $job->handle();
 
         return $this->success([
-            'template_slug' => $job->generatedTemplate?->slug ?? null
+            'template_slug' => $job->generatedTemplate->slug ?? null
         ]);
     }
 
@@ -218,7 +218,7 @@ class AdminOperations
             ], 404);
         }
 
-        if ($subscription && !in_array($subscription->stripe_status, ['active', 'trialing'])) {
+        if (!in_array($subscription->stripe_status, ['active', 'trialing'])) {
             return $this->error([
                 "message" => "The subscription is not active or trialing."
             ]);
