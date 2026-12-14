@@ -32,7 +32,7 @@ class FocusedFormOptimizer
         }
 
         $formData['properties'] = array_map(
-            fn ($field) => self::optimizeField($field),
+            fn ($field): ?array => self::optimizeField($field),
             $formData['properties']
         );
 

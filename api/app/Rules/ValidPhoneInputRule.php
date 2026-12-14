@@ -9,7 +9,7 @@ class ValidPhoneInputRule implements ValidationRule
 {
     public \libphonenumber\ValidationResult|int|null $reason = 0;
 
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         if (! is_string($value) || ! $value) {
             return false;

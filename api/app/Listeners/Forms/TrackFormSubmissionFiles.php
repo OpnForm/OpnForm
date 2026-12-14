@@ -6,7 +6,7 @@ use App\Events\Models\FormSubmissionSaved;
 use App\Models\Forms\FormSubmission;
 use App\Service\Forms\SubmissionFileRegistryService;
 
-class TrackFormSubmissionFiles
+readonly class TrackFormSubmissionFiles
 {
     public function __construct(private SubmissionFileRegistryService $fileRegistry)
     {

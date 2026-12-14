@@ -13,7 +13,7 @@ class AddHearAboutUsToUsersTable extends Migration
      */
     public function up()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('hear_about_us')->nullable();
         });
     }
@@ -25,7 +25,7 @@ class AddHearAboutUsToUsersTable extends Migration
      */
     public function down()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('hear_about_us');
         });
     }

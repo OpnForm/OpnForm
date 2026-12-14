@@ -19,7 +19,7 @@ class FormStatsController extends Controller
         $this->middleware('auth');
     }
 
-    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form)
+    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);
@@ -37,7 +37,7 @@ class FormStatsController extends Controller
         return $periodStats;
     }
 
-    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form)
+    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);
@@ -45,7 +45,7 @@ class FormStatsController extends Controller
         $totalViews = $form->views_count;
         $totalSubmissions = $form->submissions_count;
 
-        $averageDuration = Cache::remember('form_stats_average_duration_' . $form->id, 1800, function () use ($form) {
+        $averageDuration = Cache::remember('form_stats_average_duration_' . $form->id, 1800, function () use ($form): ?float {
             $submissionsWithDuration = $form->submissions()->whereNotNull('completion_time')->count() ?? 0;
             $totalDuration = $form->submissions()->whereNotNull('completion_time')->sum('completion_time') ?? 0;
             return $submissionsWithDuration > 0 ? round($totalDuration / $submissionsWithDuration) : null;

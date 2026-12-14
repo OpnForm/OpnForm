@@ -46,47 +46,47 @@ class FormSubmissionFormatter
 
     private ?array $uploadReferences = null;
 
-    public function __construct(private Form $form, private array $formData, private ?FormSubmission $submission = null)
+    public function __construct(private readonly Form $form, private readonly array $formData, private readonly ?FormSubmission $submission = null)
     {
         $this->initIdFormData();
     }
 
-    public function createLinks()
+    public function createLinks(): static
     {
         $this->createLinks = true;
 
         return $this;
     }
 
-    public function showHiddenFields()
+    public function showHiddenFields(): static
     {
         $this->showHiddenFields = true;
 
         return $this;
     }
 
-    public function outputStringsOnly()
+    public function outputStringsOnly(): static
     {
         $this->outputStringsOnly = true;
 
         return $this;
     }
 
-    public function setEmptyForNoValue()
+    public function setEmptyForNoValue(): static
     {
         $this->setEmptyForNoValue = true;
 
         return $this;
     }
 
-    public function showRemovedFields()
+    public function showRemovedFields(): static
     {
         $this->showRemovedFields = true;
 
         return $this;
     }
 
-    public function useSignedUrlForFiles(?Carbon $expiresAt = null)
+    public function useSignedUrlForFiles(?Carbon $expiresAt = null): static
     {
         $this->useSignedUrlForFiles = true;
         $this->signedFileUrlExpiration = $expiresAt ?? app(ExternalSubmissionFileLinkPolicy::class)
@@ -111,12 +111,12 @@ class FormSubmissionFormatter
      * - If createLink enabled, returns html link for emails and links
      * Used for CSV exports
      */
-    public function getCleanKeyValue()
+    public function getCleanKeyValue(): array
     {
         $data = $this->formData;
 
         $fields = collect($this->form->properties);
-        $removeFields = collect($this->form->removed_properties)->map(function ($field) {
+        $removeFields = collect($this->form->removed_properties)->map(function ($field): array {
             return [
                 ...$field,
                 'removed' => true,
@@ -125,7 +125,7 @@ class FormSubmissionFormatter
         if ($this->showRemovedFields) {
             $fields = $fields->merge($removeFields);
         }
-        $fields = $fields->filter(function ($field) {
+        $fields = $fields->filter(function ($field): bool {
             return !Str::of($field['type'])->startsWith('nf-');
         })->values();
 
@@ -173,7 +173,7 @@ class FormSubmissionFormatter
                     $formId = $this->form->id;
                     $returnArray[$field['name']] = implode(
                         ', ',
-                        $names->filter(function ($file) {
+                        $names->filter(function ($file): bool {
                             return !is_null($file) && !empty($file);
                         })->map(function ($file) use ($formId) {
                             return $this->getFileUrl($formId, $file);
@@ -181,7 +181,7 @@ class FormSubmissionFormatter
                     );
                 } else {
                     $formId = $this->form->id;
-                    $returnArray[$field['name']] = $names->map(function ($file) use ($formId) {
+                    $returnArray[$field['name']] = $names->map(function ($file) use ($formId): array {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -203,7 +203,7 @@ class FormSubmissionFormatter
      * Return a list of fields, with a filled value attribute.
      * Used for humans.
      */
-    public function getFieldsWithValue()
+    public function getFieldsWithValue(): array
     {
         $data = $this->formData;
         $fields = $this->form->properties;
@@ -259,7 +259,7 @@ class FormSubmissionFormatter
             } elseif (in_array($field['type'], ['files', 'signature']) && ($names = $this->attachmentNames($field['id']))->isNotEmpty()) {
                 if ($this->outputStringsOnly) {
                     $formId = $this->form->id;
-                    $emailData = $names->map(function ($file) use ($formId) {
+                    $emailData = $names->map(function ($file) use ($formId): array {
                         $displayName = $this->getFileDisplayName($file);
 
                         return [
@@ -275,7 +275,7 @@ class FormSubmissionFormatter
                     })->toArray();
 
                     if ($this->createLinks) {
-                        $field['value'] = implode('<br>', collect($emailData)->map(function ($file) {
+                        $field['value'] = implode('<br>', collect($emailData)->map(function ($file): string {
                             $icon = $file['is_image'] ? '🖼️' : '📎';
 
                             return $this->buildSafeHtmlLink(
@@ -290,7 +290,7 @@ class FormSubmissionFormatter
                     $field['email_data'] = $emailData;
                 } else {
                     $formId = $this->form->id;
-                    $field['value'] = $names->map(function ($file) use ($formId) {
+                    $field['value'] = $names->map(function ($file) use ($formId): array {
                         return [
                             'file_url' => $this->getFileUrl($formId, $file),
                             'file_name' => $file,
@@ -416,11 +416,11 @@ class FormSubmissionFormatter
         return e((string) $value);
     }
 
-    private function initIdFormData()
+    private function initIdFormData(): void
     {
         $formProperties = collect($this->form->properties);
         foreach ($this->formData as $key => $value) {
-            $property = $formProperties->first(function ($item) use ($key) {
+            $property = $formProperties->first(function ($item) use ($key): bool {
                 return $item['id'] == $key;
             });
             if ($property) {

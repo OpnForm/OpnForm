@@ -15,7 +15,7 @@ class LifetimeLicenseWorkspaceEntitlements
 
     public const MARKER_KEY = 'legacy_pro_grandfathering';
 
-    private const LEGACY_PRO_FEATURES = [
+    private const array LEGACY_PRO_FEATURES = [
         'branding.advanced',
         'multi_user.roles',
         'partial_submissions',
@@ -62,8 +62,8 @@ class LifetimeLicenseWorkspaceEntitlements
         $extraProEmails = $this->extraProEmails();
 
         $admin = $workspace->owners()
-            ->where(function (Builder $query) use ($extraProEmails) {
-                $query->whereHas('licenses', function (Builder $licenseQuery) {
+            ->where(function (Builder $query) use ($extraProEmails): void {
+                $query->whereHas('licenses', function (Builder $licenseQuery): void {
                     $licenseQuery
                         ->where('license_provider', 'appsumo')
                         ->where('status', License::STATUS_ACTIVE);
@@ -92,7 +92,7 @@ class LifetimeLicenseWorkspaceEntitlements
     public function extraProEmails(): array
     {
         return array_values(array_unique(array_filter(array_map(
-            fn (mixed $email) => is_string($email) ? strtolower(trim($email)) : '',
+            fn (mixed $email): string => is_string($email) ? strtolower(trim($email)) : '',
             (array) config('opnform.extra_pro_users_emails', []),
         ))));
     }

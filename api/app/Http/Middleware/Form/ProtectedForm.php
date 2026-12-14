@@ -35,7 +35,7 @@ class ProtectedForm
         return $next($request);
     }
 
-    public static function isProtected(Request $request, Form $form)
+    public static function isProtected(Request $request, Form $form): bool
     {
         if (! $form->has_password) {
             return false;
@@ -44,7 +44,7 @@ class ProtectedForm
         return ! self::hasCorrectPassword($request, $form);
     }
 
-    public static function hasCorrectPassword(Request $request, Form $form)
+    public static function hasCorrectPassword(Request $request, Form $form): bool
     {
         return $request->headers->has(self::PASSWORD_HEADER_NAME) && $request->headers->get(self::PASSWORD_HEADER_NAME) == hash('sha256', $form->password);
     }

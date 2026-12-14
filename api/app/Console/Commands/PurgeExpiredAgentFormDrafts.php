@@ -18,7 +18,7 @@ class PurgeExpiredAgentFormDrafts extends Command
         AgentFormDraft::query()
             ->where('expires_at', '<=', now())
             ->select('id')
-            ->chunkById(500, function ($drafts) use (&$deleted) {
+            ->chunkById(500, function ($drafts) use (&$deleted): void {
                 $ids = $drafts->pluck('id');
                 $deleted += AgentFormDraft::query()->whereKey($ids)->delete();
             });

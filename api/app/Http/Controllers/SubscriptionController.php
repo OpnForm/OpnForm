@@ -101,7 +101,7 @@ class SubscriptionController extends Controller
         }
     }
 
-    public function getUsersCount()
+    public function getUsersCount(): array
     {
         $this->middleware('auth');
         return [

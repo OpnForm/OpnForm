@@ -8,7 +8,7 @@ use App\Service\Forms\AgentFormDefinition;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Support\Facades\RateLimiter;
 
-it('exposes the OpnForm MCP endpoint and initializes the protocol', function () {
+it('exposes the OpnForm MCP endpoint and initializes the protocol', function (): void {
     $response = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -42,7 +42,7 @@ it('exposes the OpnForm MCP endpoint and initializes the protocol', function () 
         });
 });
 
-it('advertises explicit safety annotations for every MCP tool', function () {
+it('advertises explicit safety annotations for every MCP tool', function (): void {
     $response = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -124,7 +124,7 @@ it('advertises explicit safety annotations for every MCP tool', function () {
     expect($actual)->toBe($expected);
 });
 
-it('publishes an output schema for every MCP tool', function () {
+it('publishes an output schema for every MCP tool', function (): void {
     $response = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -143,7 +143,7 @@ it('publishes an output schema for every MCP tool', function () {
     }
 });
 
-it('mirrors every tool auth policy in metadata for ChatGPT compatibility', function () {
+it('mirrors every tool auth policy in metadata for ChatGPT compatibility', function (): void {
     $response = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -159,7 +159,7 @@ it('mirrors every tool auth policy in metadata for ChatGPT compatibility', funct
     }
 });
 
-it('registers a permissive dedicated rate limiter for MCP traffic', function () {
+it('registers a permissive dedicated rate limiter for MCP traffic', function (): void {
     $limits = RateLimiter::limiter('mcp')(request());
 
     expect($limits)->toHaveCount(2)
@@ -167,7 +167,7 @@ it('registers a permissive dedicated rate limiter for MCP traffic', function () 
         ->and($limits[1]->maxAttempts)->toBe(3000);
 });
 
-it('publishes the versioned form definition schema', function () {
+it('publishes the versioned form definition schema', function (): void {
     OpnFormServer::resource(FormDefinitionSchemaResource::class)
         ->assertOk()
         ->assertSee('agent-form-definition/v1.json')
@@ -181,7 +181,7 @@ it('publishes the versioned form definition schema', function () {
         ->assertSee('never Markdown');
 });
 
-it('keeps every normalized top-level key represented in the published schema', function () {
+it('keeps every normalized top-level key represented in the published schema', function (): void {
     $definition = app(AgentFormDefinition::class);
     $normalized = $definition->normalizeAndValidate([
         'title' => 'Schema coverage',
@@ -193,7 +193,7 @@ it('keeps every normalized top-level key represented in the published schema', f
     expect(array_diff(array_keys($normalized), array_keys($definition->jsonSchema()['properties'])))->toBe([]);
 });
 
-it('publishes the canonical form field catalog', function () {
+it('publishes the canonical form field catalog', function (): void {
     OpnFormServer::resource(FormFieldCatalogResource::class)
         ->assertOk()
         ->assertSee('input_types')
@@ -212,7 +212,7 @@ it('publishes the canonical form field catalog', function () {
         ->assertSee('save');
 });
 
-it('returns authoring quality warnings with their persistence severity', function () {
+it('returns authoring quality warnings with their persistence severity', function (): void {
     OpnFormServer::tool(ValidateFormDefinitionTool::class, [
         'definition' => [
             'title' => 'Contact form',
@@ -231,7 +231,7 @@ it('returns authoring quality warnings with their persistence severity', functio
             ->has('definition')
             ->has(
                 'quality_warnings',
-                fn (AssertableJson $warnings) => $warnings
+                fn (AssertableJson $warnings): AssertableJson => $warnings
                 ->each(
                     fn (AssertableJson $warning) => $warning
                     ->hasAll(['code', 'message', 'path', 'blocking'])
@@ -240,7 +240,7 @@ it('returns authoring quality warnings with their persistence severity', functio
         );
 });
 
-it('requires public durable HTTPS URLs for agent-provided media', function () {
+it('requires public durable HTTPS URLs for agent-provided media', function (): void {
     $definition = app(AgentFormDefinition::class);
 
     expect(fn () => $definition->normalizeAndValidate([
@@ -264,7 +264,7 @@ it('requires public durable HTTPS URLs for agent-provided media', function () {
         ->and($validated['logo_picture'])->toBe('https://cdn.example.com/logo.png');
 });
 
-it('documents block media in the published form definition schema', function () {
+it('documents block media in the published form definition schema', function (): void {
     $schema = app(AgentFormDefinition::class)->jsonSchema();
 
     expect($schema['$defs']['block']['properties']['image']['$ref'])
@@ -275,7 +275,7 @@ it('documents block media in the published form definition schema', function () 
         ->toContain('right-split', 'background');
 });
 
-it('documents computed variables and recursive display logic in the published resources', function () {
+it('documents computed variables and recursive display logic in the published resources', function (): void {
     $schema = app(AgentFormDefinition::class)->jsonSchema();
     $catalog = \App\Service\Forms\AgentFormFieldCatalog::reference();
 
@@ -301,7 +301,7 @@ it('documents computed variables and recursive display logic in the published re
         ->toBe(['id' => 'cv_priority_score', 'type' => 'computed']);
 });
 
-it('applies the public media URL policy to block images', function () {
+it('applies the public media URL policy to block images', function (): void {
     $definition = app(AgentFormDefinition::class);
 
     expect(fn () => $definition->normalizeAndValidate([
@@ -330,7 +330,7 @@ it('applies the public media URL policy to block images', function () {
 
     expect($validated['properties'][0]['image']['url'])->toBe('https://cdn.example.com/image.png');
 });
-it('normalizes and validates a form definition without persistence', function () {
+it('normalizes and validates a form definition without persistence', function (): void {
     OpnFormServer::tool(ValidateFormDefinitionTool::class, [
         'definition' => [
             'title' => '  Customer intake  ',
@@ -353,7 +353,7 @@ it('normalizes and validates a form definition without persistence', function ()
             ],
         ],
     ])->assertOk()
-        ->assertStructuredContent(function (AssertableJson $json) {
+        ->assertStructuredContent(function (AssertableJson $json): void {
             $json->where('valid', true)
                 ->where('schema_version', 1)
                 ->where('definition.title', 'Customer intake')
@@ -370,7 +370,7 @@ it('normalizes and validates a form definition without persistence', function ()
     $this->assertDatabaseCount('forms', 0);
 });
 
-it('rejects unknown field types and top-level keys', function () {
+it('rejects unknown field types and top-level keys', function (): void {
     OpnFormServer::tool(ValidateFormDefinitionTool::class, [
         'definition' => [
             'title' => 'Invalid form',
@@ -382,7 +382,7 @@ it('rejects unknown field types and top-level keys', function () {
     ])->assertHasErrors();
 });
 
-it('applies the same custom CSS and settings validation as the form API', function () {
+it('applies the same custom CSS and settings validation as the form API', function (): void {
     $definition = [
         'title' => 'Unsafe customization',
         'properties' => [
@@ -410,7 +410,7 @@ it('applies the same custom CSS and settings validation as the form API', functi
     ])->assertOk();
 });
 
-it('rejects unsupported schema versions', function () {
+it('rejects unsupported schema versions', function (): void {
     OpnFormServer::tool(ValidateFormDefinitionTool::class, [
         'definition' => [
             'schema_version' => 99,

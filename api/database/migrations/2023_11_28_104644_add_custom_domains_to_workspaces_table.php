@@ -14,7 +14,7 @@ return new class () extends Migration {
     public function up()
     {
         $driver = DB::getDriverName();
-        Schema::table('workspaces', function (Blueprint $table) use ($driver) {
+        Schema::table('workspaces', function (Blueprint $table) use ($driver): void {
             if ($driver === 'mysql') {
                 $table->json('custom_domains')->default(new Expression('(JSON_OBJECT())'))->nullable(true);
             } else {
@@ -30,7 +30,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table->dropColumn('custom_domains');
         });
     }

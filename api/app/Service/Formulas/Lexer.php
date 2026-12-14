@@ -4,7 +4,7 @@ namespace App\Service\Formulas;
 
 class Lexer
 {
-    private string $input;
+    private readonly string $input;
     private int $position = 0;
     private array $tokens = [];
 

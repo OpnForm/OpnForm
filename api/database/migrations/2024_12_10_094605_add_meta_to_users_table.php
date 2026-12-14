@@ -14,7 +14,7 @@ return new class () extends Migration {
     {
         $driver = DB::getDriverName();
 
-        Schema::table('users', function (Blueprint $table) use ($driver) {
+        Schema::table('users', function (Blueprint $table) use ($driver): void {
             if ($driver === 'mysql') {
                 $table->json('meta')->default(new Expression('(JSON_OBJECT())'));
             } else {
@@ -28,7 +28,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('meta');
         });
     }

@@ -14,7 +14,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $driver = DB::getDriverName();
             if ($driver === 'mysql') {
                 $table->text('max_submissions_reached_text')->nullable()->default(new Expression("('This form has now reached the maximum number of allowed submissions and is now closed.')"))->change();
@@ -31,7 +31,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->string('max_submissions_reached_text')->nullable()->default('This form has now reached the maximum number of allowed submissions and is now closed.')->change();
         });
     }

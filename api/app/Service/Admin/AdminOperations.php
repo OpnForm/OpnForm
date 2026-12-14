@@ -69,7 +69,7 @@ class AdminOperations
         $workspaces = $user->workspaces()
             ->withCount('forms')
             ->get()
-            ->map(function ($workspace) {
+            ->map(function ($workspace): array {
                 $plan = $workspace->is_trialing ? 'trialing' : $workspace->plan_tier;
                 return [
                     'id' => $workspace->id,
@@ -129,7 +129,7 @@ class AdminOperations
         ]);
         $user = User::findOrFail($request->get("user_id"));
 
-        $activeSubscriptions = $user->subscriptions()->where(function ($q) {
+        $activeSubscriptions = $user->subscriptions()->where(function ($q): void {
             $q->where('stripe_status', 'trialing')
                 ->orWhere('stripe_status', 'active');
         })->get();
@@ -153,7 +153,7 @@ class AdminOperations
             'expand' => ['discounts'],
         ]);
         if ($request->attributes->has('admin_api_action_id')) {
-            abort_unless(collect($updated->discounts)->contains(fn ($discount) => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
+            abort_unless(collect($updated->discounts)->contains(fn ($discount): bool => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
         }
 
         self::log('Applying NGO/Student discount to sub', [
@@ -385,7 +385,7 @@ class AdminOperations
         ]);
     }
 
-    public static function log($message, $data = [])
+    public static function log($message, $data = []): void
     {
         $moderator = request()->user();
 

@@ -19,7 +19,7 @@ class FontsController extends Controller
             $url = "https://www.googleapis.com/webfonts/v1/webfonts?sort=popularity&key=" . config('services.google.fonts_api_key');
             $response = Http::get($url);
             if ($response->successful()) {
-                $fonts = collect($response->json()['items'])->filter(function ($font) {
+                $fonts = collect($response->json()['items'])->filter(function ($font): bool {
                     return !in_array($font['category'], ['monospace']);
                 })->map(function ($font) {
                     return $font['family'];

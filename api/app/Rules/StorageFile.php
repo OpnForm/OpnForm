@@ -22,7 +22,7 @@ class StorageFile implements ValidationRule
         private ?Closure $editedAnswers = null,
     ) {
         $this->fileTypes = array_values(array_filter(array_map(
-            fn ($type) => strtolower(ltrim(trim($type), '.')),
+            fn ($type): string => strtolower(ltrim(trim($type), '.')),
             $fileTypes
         )));
     }
@@ -79,7 +79,7 @@ class StorageFile implements ValidationRule
 
         if (count($this->fileTypes) > 0) {
             $this->error = 'Incorrect file type. Allowed only: ' . implode(',', $this->fileTypes);
-            return collect($this->fileTypes)->map(function ($type) {
+            return collect($this->fileTypes)->map(function ($type): string {
                 return strtolower($type);
             })->contains(strtolower($fileNameParser->extension));
         }

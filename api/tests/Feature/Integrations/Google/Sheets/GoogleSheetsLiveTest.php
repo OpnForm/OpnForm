@@ -6,7 +6,7 @@ use App\Models\OAuthProvider;
 use Google\Service\Sheets;
 use Illuminate\Support\Facades\Mail;
 
-test('reads back one row per new submission from a disposable Google spreadsheet', function () {
+test('reads back one row per new submission from a disposable Google spreadsheet', function (): void {
     Mail::fake();
     $user = $this->createUser();
     $properties = [
@@ -24,7 +24,7 @@ test('reads back one row per new submission from a disposable Google spreadsheet
         'integration_id' => 'google_sheets',
         'data' => [],
     ]);
-    app()->bind(Google::class, function ($app, array $parameters) {
+    app()->bind(Google::class, function ($app, array $parameters): Google {
         $integration = $parameters['formIntegration'];
         $integration->provider->access_token = trim(file_get_contents(getenv('OPNFORM_SHEETS_TEST_TOKEN_FILE')));
         $integration->provider->refresh_token = '';
@@ -53,7 +53,7 @@ test('reads back one row per new submission from a disposable Google spreadsheet
             foreach ($rows as $row) {
                 expect($row[1])->not->toBeEmpty();
             }
-            expect(array_map(fn ($row) => [$row[0], $row[2], $row[3]], $rows))->toBe($expectedRows);
+            expect(array_map(fn ($row): array => [$row[0], $row[2], $row[3]], $rows))->toBe($expectedRows);
         }
     } finally {
         if ($id = $integration->fresh()->data->spreadsheet_id ?? null) {
@@ -63,4 +63,4 @@ test('reads back one row per new submission from a disposable Google spreadsheet
             expect($response->getStatusCode())->toBeBetween(200, 299, 'Could not move the test spreadsheet to the trash.');
         }
     }
-})->skip(fn () => !getenv('OPNFORM_SHEETS_TEST_TOKEN_FILE'), 'Requires a test account access token with the drive.file scope.');
+})->skip(fn (): bool => !getenv('OPNFORM_SHEETS_TEST_TOKEN_FILE'), 'Requires a test account access token with the drive.file scope.');

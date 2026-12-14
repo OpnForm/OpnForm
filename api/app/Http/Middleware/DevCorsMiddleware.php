@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class DevCorsMiddleware
 {
-    private const DEFAULT_ALLOWED_HEADERS = [
+    private const array DEFAULT_ALLOWED_HEADERS = [
         'DNT',
         'User-Agent',
         'X-Requested-With',

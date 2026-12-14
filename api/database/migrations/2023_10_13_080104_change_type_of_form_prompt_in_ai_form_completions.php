@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->text('form_prompt')->change();
         });
     }
@@ -24,7 +24,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->string('form_prompt')->change();
         });
     }

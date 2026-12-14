@@ -4,13 +4,13 @@ namespace App\Service\Billing;
 
 final class PlanTier
 {
-    public const FREE = 'free';
-    public const PRO = 'pro';
-    public const BUSINESS = 'business';
-    public const ENTERPRISE = 'enterprise';
-    public const SELF_HOSTED = 'self_hosted';
+    public const string FREE = 'free';
+    public const string PRO = 'pro';
+    public const string BUSINESS = 'business';
+    public const string ENTERPRISE = 'enterprise';
+    public const string SELF_HOSTED = 'self_hosted';
 
-    public const ORDER = [
+    public const array ORDER = [
         self::FREE => 0,
         self::PRO => 1,
         self::BUSINESS => 2,

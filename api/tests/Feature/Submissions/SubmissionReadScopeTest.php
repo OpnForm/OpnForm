@@ -2,7 +2,7 @@
 
 use App\Service\Forms\FormExportService;
 
-it('requires forms-read for form and submission data', function (string $operation, array $abilities, int $status) {
+it('requires forms-read for form and submission data', function (string $operation, array $abilities, int $status): void {
     $user = $this->createUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
     $this->withToken($user->createToken('Read scope test', $abilities)->plainTextToken);
@@ -23,7 +23,7 @@ it('requires forms-read for form and submission data', function (string $operati
     'combined' => [['manage-integrations', 'forms-read'], 200],
 ]);
 
-it('checks read access before validating or scheduling exports', function (array $columns) {
+it('checks read access before validating or scheduling exports', function (array $columns): void {
     $this->mock(FormExportService::class)->shouldNotReceive('shouldExportAsync');
     $user = $this->createUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
@@ -35,7 +35,7 @@ it('checks read access before validating or scheduling exports', function (array
     'valid request' => [['created_at' => true]],
 ]);
 
-it('allows integration-only tokens to list integrations', function () {
+it('allows integration-only tokens to list integrations', function (): void {
     $user = $this->createUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
 
