@@ -53,7 +53,7 @@ class AdminStripe
     {
         $invoices = $user->invoices(false, ['expand' => ['data.payments']]);
         $charges = Cashier::stripe()->charges->all(['customer' => $user->stripe_id, 'limit' => 100]);
-        return $invoices->map(function ($invoice) use ($charges) {
+        return $invoices->map(function ($invoice) use ($charges): array {
             $payments = $invoice->payments;
             $matched = [];
             foreach ($payments?->data ?? [] as $payment) {

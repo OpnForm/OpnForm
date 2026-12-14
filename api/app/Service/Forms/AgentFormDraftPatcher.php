@@ -6,7 +6,7 @@ use Illuminate\Validation\ValidationException;
 
 class AgentFormDraftPatcher
 {
-    private const OPERATIONS = [
+    private const array OPERATIONS = [
         'set_form_values',
         'add_block',
         'update_block',

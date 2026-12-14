@@ -7,7 +7,7 @@ use App\Models\Forms\FormSubmission;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
-class SubmissionRetentionService
+readonly class SubmissionRetentionService
 {
     public function __construct(private DeleteFormSubmission $deleteSubmission)
     {

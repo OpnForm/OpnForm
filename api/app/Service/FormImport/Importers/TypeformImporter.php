@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class TypeformImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'short_text' => 'text',
         'long_text' => 'text',
         'email' => 'email',
@@ -30,15 +30,15 @@ class TypeformImporter extends AbstractImporter
         'statement' => 'nf-text',
     ];
 
-    private const COMPOSITE_TYPES = ['contact_info', 'address', 'group', 'inline_group'];
+    private const array COMPOSITE_TYPES = ['contact_info', 'address', 'group', 'inline_group'];
 
     /**
      * Typeform appends a generic "Thanks for completing this typeform…"
      * screen to every form. We don't want that in imported submitted_text.
      */
-    private const DEFAULT_THANKYOU_REFS = ['default_tys'];
+    private const array DEFAULT_THANKYOU_REFS = ['default_tys'];
 
-    private const DEFAULT_THANKYOU_IDS = ['DefaultTyScreen'];
+    private const array DEFAULT_THANKYOU_IDS = ['DefaultTyScreen'];
 
     public function import(array $importData): array
     {
@@ -64,7 +64,7 @@ class TypeformImporter extends AbstractImporter
             'settings' => [
                 'navigation_arrows' => true,
             ],
-        ], fn ($v) => $v !== null && $v !== '' && $v !== []);
+        ], fn ($v): bool => $v !== null && $v !== '' && $v !== []);
     }
 
     public function allowedDomains(): array
@@ -387,7 +387,7 @@ class TypeformImporter extends AbstractImporter
         $choices = $field['properties']['choices'] ?? [];
 
         return array_map(
-            fn ($choice) => $this->sanitizeText($choice['label'] ?? ''),
+            fn ($choice): string => $this->sanitizeText($choice['label'] ?? ''),
             $choices
         );
     }
@@ -396,7 +396,7 @@ class TypeformImporter extends AbstractImporter
     {
         if (!empty($choices)) {
             $property[$property['type']]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $choices
             );
         }

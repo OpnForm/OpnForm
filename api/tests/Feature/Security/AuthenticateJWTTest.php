@@ -29,17 +29,17 @@ function mockJwtPayloadWithUserAgent(string $userAgent): Payload
     return $payload;
 }
 
-it('defaults jwt user agent validation to enabled', function () {
+it('defaults jwt user agent validation to enabled', function (): void {
     expect(config('app.jwt_skip_ip_ua_validation'))->toBeFalse();
 });
 
-it('keeps jwt validation enabled in the docker production env template', function () {
+it('keeps jwt validation enabled in the docker production env template', function (): void {
     $envDocker = file_get_contents(base_path('.env.docker'));
 
     expect($envDocker)->toContain('JWT_SKIP_IP_UA_VALIDATION=false');
 });
 
-it('skips fingerprint validation after checking credential revocation when configured', function () {
+it('skips fingerprint validation after checking credential revocation when configured', function (): void {
     config([
         'app.jwt_skip_ip_ua_validation' => true,
         'app.front_api_secret' => 'front-secret',
@@ -56,7 +56,7 @@ it('skips fingerprint validation after checking credential revocation when confi
         ->and($response->getContent())->toBe('ok');
 });
 
-it('rejects jwt requests when user agent does not match token claim', function () {
+it('rejects jwt requests when user agent does not match token claim', function (): void {
     config([
         'app.jwt_skip_ip_ua_validation' => false,
         'app.front_api_secret' => 'front-secret',

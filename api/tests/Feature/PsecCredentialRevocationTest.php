@@ -5,7 +5,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
-it('revokes old JWTs and personal tokens on password rotation even when fingerprint checks are disabled', function () {
+it('revokes old JWTs and personal tokens on password rotation even when fingerprint checks are disabled', function (): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = User::factory()->create();
     $personal = $user->createToken('existing')->plainTextToken;

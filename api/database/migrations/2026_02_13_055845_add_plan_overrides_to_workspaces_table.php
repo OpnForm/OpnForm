@@ -16,7 +16,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table->json('plan_overrides')->nullable()->after('settings');
         });
     }
@@ -26,7 +26,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table->dropColumn('plan_overrides');
         });
     }

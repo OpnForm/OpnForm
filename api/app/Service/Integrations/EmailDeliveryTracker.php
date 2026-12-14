@@ -70,7 +70,7 @@ class EmailDeliveryTracker
     public function prepare(string $id, array $addresses): array
     {
         $recipients = [];
-        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address) => $address !== '')) as $address) {
+        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address): bool => $address !== '')) as $address) {
             $valid = (bool) filter_var($address, FILTER_VALIDATE_EMAIL);
             $recipients[(string) Str::uuid()] = [
                 'address' => $address,
@@ -79,7 +79,7 @@ class EmailDeliveryTracker
                 'updated_at' => now()->toIso8601String(),
             ];
         }
-        $this->update($id, function (&$data) use ($recipients) {
+        $this->update($id, function (&$data) use ($recipients): void {
             $data['email']['recipients'] = $recipients;
             if (!$recipients) {
                 $data['email']['reason'] = 'No recipient address was resolved. No email was sent.';
@@ -91,7 +91,7 @@ class EmailDeliveryTracker
 
     public function recipient(string $id, string $recipient, array $changes): void
     {
-        $this->update($id, function (&$data) use ($recipient, $changes) {
+        $this->update($id, function (&$data) use ($recipient, $changes): void {
             if (!isset($data['email']['recipients'][$recipient])) {
                 return;
             }
@@ -116,7 +116,7 @@ class EmailDeliveryTracker
 
     public function outcome(string $id, string $status, string $reason, array $metadata = []): void
     {
-        $this->update($id, function (&$data) use ($status, $reason, $metadata) {
+        $this->update($id, function (&$data) use ($status, $reason, $metadata): void {
             $data = array_merge($data, $metadata);
             $data['email']['outcome'] = $status;
             $data['email']['reason'] = $reason;
@@ -171,7 +171,7 @@ class EmailDeliveryTracker
             default => [],
         };
         $matched = false;
-        $this->update($id, function (&$data) use ($recipientId, $type, $section, $addresses, $payload, &$matched) {
+        $this->update($id, function (&$data) use ($recipientId, $type, $section, $addresses, $payload, &$matched): void {
             if (!isset($data['email']['recipients'][$recipientId])) {
                 return;
             }
@@ -209,7 +209,7 @@ class EmailDeliveryTracker
 
     private function update(string $id, callable $change): void
     {
-        DB::transaction(function () use ($id, $change) {
+        DB::transaction(function () use ($id, $change): void {
             $event = FormIntegrationsEvent::where('tracking_id', $id)->lockForUpdate()->first();
             if (!$event) {
                 return; // The integration or its retained history may have been deleted.
@@ -240,7 +240,7 @@ class EmailDeliveryTracker
             }
             $event->update(['data' => $data, 'status' => $status]);
             if ($notifyFailure) {
-                DB::afterCommit(function () use ($event) {
+                DB::afterCommit(function () use ($event): void {
                     try {
                         \App\Events\Models\FormIntegrationsEventCreated::dispatch($event);
                     } catch (\Throwable $exception) {

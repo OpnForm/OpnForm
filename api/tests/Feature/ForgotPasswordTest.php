@@ -7,11 +7,11 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->withMiddleware(ThrottleRequests::class);
 });
 
-it('returns the same response whether or not the email exists', function () {
+it('returns the same response whether or not the email exists', function (): void {
     Bus::fake();
 
     User::factory()->create([
@@ -36,7 +36,7 @@ it('returns the same response whether or not the email exists', function () {
     Bus::assertDispatchedAfterResponseTimes(SendPasswordResetLink::class, 2);
 });
 
-it('normalizes the email before dispatching the reset job', function () {
+it('normalizes the email before dispatching the reset job', function (): void {
     Bus::fake();
 
     $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.11'])
@@ -47,11 +47,11 @@ it('normalizes the email before dispatching the reset job', function () {
 
     Bus::assertDispatchedAfterResponse(
         SendPasswordResetLink::class,
-        fn (SendPasswordResetLink $job) => $job->email === 'registered@example.com'
+        fn (SendPasswordResetLink $job): bool => $job->email === 'registered@example.com'
     );
 });
 
-it('rejects a structured email value without dispatching a reset job', function () {
+it('rejects a structured email value without dispatching a reset job', function (): void {
     Bus::fake();
 
     $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.12'])
@@ -64,7 +64,7 @@ it('rejects a structured email value without dispatching a reset job', function 
     Bus::assertNotDispatched(SendPasswordResetLink::class);
 });
 
-it('dispatches immediately to an asynchronous queue connection', function () {
+it('dispatches immediately to an asynchronous queue connection', function (): void {
     Bus::fake();
     config(['queue.default' => 'redis']);
 
@@ -78,7 +78,7 @@ it('dispatches immediately to an asynchronous queue connection', function () {
     Bus::assertNotDispatchedAfterResponse(SendPasswordResetLink::class);
 });
 
-it('sends a reset notification only when the normalized email exists', function () {
+it('sends a reset notification only when the normalized email exists', function (): void {
     Notification::fake();
 
     $user = User::factory()->create([
@@ -92,7 +92,7 @@ it('sends a reset notification only when the normalized email exists', function 
     Notification::assertCount(1);
 });
 
-it('carries the public language through the queue and renders the localized reset link', function () {
+it('carries the public language through the queue and renders the localized reset link', function (): void {
     Bus::fake();
     Notification::fake();
 
@@ -103,12 +103,12 @@ it('carries the public language through the queue and renders the localized rese
         ->postJson('/password/email', ['email' => $user->email])
         ->assertOk();
 
-    Bus::assertDispatchedAfterResponse(SendPasswordResetLink::class, fn ($job) => $job->locale === 'pt-BR');
+    Bus::assertDispatchedAfterResponse(SendPasswordResetLink::class, fn ($job): bool => $job->locale === 'pt-BR');
 
     app()->setLocale('en');
     (new SendPasswordResetLink($user->email, 'pt-BR'))->handle();
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user): bool {
         $message = $notification->toMail($user);
         $previousLocale = app()->getLocale();
         app()->setLocale($notification->locale);
@@ -131,7 +131,7 @@ it('carries the public language through the queue and renders the localized rese
     expect(app()->getLocale())->toBe('en');
 });
 
-it('limits password reset requests per ip address', function () {
+it('limits password reset requests per ip address', function (): void {
     Bus::fake();
 
     foreach (range(1, 5) as $attempt) {
@@ -149,7 +149,7 @@ it('limits password reset requests per ip address', function () {
         ->assertTooManyRequests();
 });
 
-it('limits password reset requests per email across ip addresses', function () {
+it('limits password reset requests per email across ip addresses', function (): void {
     Bus::fake();
 
     foreach (range(1, 5) as $attempt) {

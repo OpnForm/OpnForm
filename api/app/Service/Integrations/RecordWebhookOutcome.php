@@ -8,11 +8,11 @@ use App\Models\Integration\FormIntegrationsEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class RecordWebhookOutcome
+readonly class RecordWebhookOutcome
 {
-    private const FAILURE_LIMIT = 3;
-    private const WINDOW_SECONDS = 900;
-    private const CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
+    private const int FAILURE_LIMIT = 3;
+    private const int WINDOW_SECONDS = 900;
+    private const array CONFIGURATION_ERRORS = [401, 403, 404, 405, 410];
 
     public function __construct(private RedisWebhookFailureStreak $redisFailureStreak)
     {
@@ -26,12 +26,13 @@ class RecordWebhookOutcome
         $code = $attributes['data']['status'] ?? null;
         $code = $attributes['status'] === FormIntegrationsEvent::STATUS_ERROR
             && in_array($code, self::CONFIGURATION_ERRORS, true) ? $code : null;
-        $reachedLimit = $attributes['status'] === 'skipped' ? false : $this->redisFailureStreak->reachedLimit(
+        $trackFailures = $snapshot->pausesOnRepeatedFailures() && $attributes['status'] !== 'skipped';
+        $reachedLimit = $trackFailures ? $this->redisFailureStreak->reachedLimit(
             $snapshot,
             $code,
             self::WINDOW_SECONDS,
             self::FAILURE_LIMIT,
-        );
+        ) : false;
 
         $event = DB::transaction(function () use ($snapshot, $attributes, $attempt, $code, $reachedLimit) {
             if ($reachedLimit !== false) {
@@ -60,7 +61,7 @@ class RecordWebhookOutcome
         });
 
         if (!$attempt || $event->status === FormIntegrationsEvent::STATUS_ERROR) {
-            DB::afterCommit(function () use ($event) {
+            DB::afterCommit(function () use ($event): void {
                 try {
                     FormIntegrationsEventCreated::dispatch($event);
                 } catch (\Throwable $exception) {
@@ -89,7 +90,7 @@ class RecordWebhookOutcome
 
         $now = now()->getTimestamp();
         $failures = $code === ($streak['code'] ?? null)
-            ? array_values(array_filter($streak['failures'], fn (int $time) => $time >= $now - self::WINDOW_SECONDS))
+            ? array_values(array_filter($streak['failures'], fn (int $time): bool => $time >= $now - self::WINDOW_SECONDS))
             : [];
         $failures[] = $now;
 

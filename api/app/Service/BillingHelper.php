@@ -99,7 +99,7 @@ class BillingHelper
         return null;
     }
 
-    public static function getLineItemInterval(SubscriptionItem $item)
+    public static function getLineItemInterval(SubscriptionItem $item): string
     {
         return $item->price->recurring->interval === 'year' ? 'yearly' : 'monthly';
     }

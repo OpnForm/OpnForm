@@ -3,7 +3,7 @@
 use App\Models\Forms\Form;
 use App\Models\Version;
 
-it('can list form versions', function () {
+it('can list form versions', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -20,7 +20,7 @@ it('can list form versions', function () {
     expect($data)->toBeArray();
 });
 
-it('can list submission versions', function () {
+it('can list submission versions', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -43,7 +43,7 @@ it('can list submission versions', function () {
     expect($data)->toBeArray();
 });
 
-it('cannot list versions for unauthorized form', function () {
+it('cannot list versions for unauthorized form', function (): void {
     $user = $this->actingAsUser();
     $otherUser = $this->createUser();
     $workspace = $this->createUserWorkspace($otherUser);
@@ -53,7 +53,7 @@ it('cannot list versions for unauthorized form', function () {
         ->assertStatus(403);
 });
 
-it('returns error for invalid model type', function () {
+it('returns error for invalid model type', function (): void {
     $user = $this->actingAsUser();
 
     // Invalid model type returns 400 (abort_unless check)
@@ -61,7 +61,7 @@ it('returns error for invalid model type', function () {
         ->assertStatus(400);
 });
 
-it('cannot restore version as free user - requires business', function () {
+it('cannot restore version as free user - requires business', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['title' => 'Original Title']);
@@ -76,7 +76,7 @@ it('cannot restore version as free user - requires business', function () {
         ->assertJson(['required_tier' => 'business']);
 });
 
-it('cannot restore version as pro user - requires business', function () {
+it('cannot restore version as pro user - requires business', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['title' => 'Original Title']);
@@ -91,7 +91,7 @@ it('cannot restore version as pro user - requires business', function () {
         ->assertJson(['required_tier' => 'business']);
 });
 
-it('cannot restore version for unauthorized form', function () {
+it('cannot restore version for unauthorized form', function (): void {
     $user = $this->actingAsBusinessUser();
     $this->createUserWorkspace($user);
 
@@ -111,21 +111,21 @@ it('cannot restore version for unauthorized form', function () {
         ->assertJson(['required_tier' => 'business']);
 });
 
-it('cannot restore non-existent version', function () {
+it('cannot restore non-existent version', function (): void {
     $user = $this->actingAsBusinessUser();
 
     $this->postJson(route('versions.restore', ['versionId' => 99999]))
         ->assertStatus(404);
 });
 
-it('returns 404 for non-existent form versions', function () {
+it('returns 404 for non-existent form versions', function (): void {
     $user = $this->actingAsUser();
 
     $this->getJson(route('versions.index', ['model_type' => 'form', 'id' => 99999]))
         ->assertStatus(404);
 });
 
-it('version resource includes user data when available', function () {
+it('version resource includes user data when available', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -145,7 +145,7 @@ it('version resource includes user data when available', function () {
     }
 });
 
-it('limits versions returned to prevent performance issues', function () {
+it('limits versions returned to prevent performance issues', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

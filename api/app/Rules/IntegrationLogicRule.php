@@ -17,7 +17,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
 
     private $data = [];
 
-    private function checkBaseCondition($condition)
+    private function checkBaseCondition($condition): void
     {
 
         if (!isset($condition['value'])) {
@@ -87,7 +87,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
         }
     }
 
-    private function valueHasCorrectType($type, $value)
+    private function valueHasCorrectType($type, $value): bool
     {
         if (is_string($value) && str_contains($value, 'mention-field-id')) {
             return true;
@@ -105,7 +105,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
         return true;
     }
 
-    private function checkConditions($conditions)
+    private function checkConditions($conditions): void
     {
         if (!is_array($conditions) || $conditions === []) {
             $this->isConditionCorrect = false;
@@ -192,7 +192,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      * @param  array  $data
      * @return $this
      */
-    public function setData($data)
+    public function setData($data): static
     {
         $this->data = $data;
         $this->isConditionCorrect = true;

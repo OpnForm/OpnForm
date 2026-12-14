@@ -8,8 +8,8 @@ use Tests\TestHelpers;
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
 
-describe('DomainJoiner', function () {
-    it('extracts domain from email', function () {
+describe('DomainJoiner', function (): void {
+    it('extracts domain from email', function (): void {
         $joiner = new DomainJoiner();
 
         // Use reflection to access protected method
@@ -22,7 +22,7 @@ describe('DomainJoiner', function () {
         expect($method->invoke($joiner, 'USER@EXAMPLE.COM'))->toBe('example.com'); // Lowercase
     });
 
-    it('returns null for invalid email', function () {
+    it('returns null for invalid email', function (): void {
         $joiner = new DomainJoiner();
 
         $reflection = new ReflectionClass(DomainJoiner::class);
@@ -38,7 +38,7 @@ describe('DomainJoiner', function () {
         // This is acceptable behavior - invalid emails should be validated elsewhere
     });
 
-    it('finds workspace by domain from settings', function () {
+    it('finds workspace by domain from settings', function (): void {
         $workspace = Workspace::factory()->create([
             'settings' => [
                 'oidc' => [
@@ -54,7 +54,7 @@ describe('DomainJoiner', function () {
         expect($found->id)->toBe($workspace->id);
     });
 
-    it('returns null when no workspace matches domain', function () {
+    it('returns null when no workspace matches domain', function (): void {
         Workspace::factory()->create([
             'settings' => [
                 'oidc' => [
@@ -69,7 +69,7 @@ describe('DomainJoiner', function () {
         expect($found)->toBeNull();
     });
 
-    it('ensures workspace membership for new user', function () {
+    it('ensures workspace membership for new user', function (): void {
         $user = $this->createUser();
         $workspace = Workspace::factory()->create();
 
@@ -83,7 +83,7 @@ describe('DomainJoiner', function () {
         expect($workspaceRelation->pivot->role)->toBe('admin');
     });
 
-    it('updates role for existing workspace member', function () {
+    it('updates role for existing workspace member', function (): void {
         $user = $this->createUser();
         $workspace = Workspace::factory()->create();
 
@@ -100,7 +100,7 @@ describe('DomainJoiner', function () {
         expect($workspaceRelation->pivot->role)->toBe('admin');
     });
 
-    it('does not duplicate membership when already exists', function () {
+    it('does not duplicate membership when already exists', function (): void {
         $user = $this->createUser();
         $workspace = Workspace::factory()->create();
 

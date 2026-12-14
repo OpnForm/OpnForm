@@ -5,7 +5,7 @@ namespace App\Service\Forms;
 use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFile;
 
-class SubmissionFileRegistryService
+readonly class SubmissionFileRegistryService
 {
     public function __construct(private SubmissionFilePathService $filePathService)
     {
@@ -15,7 +15,7 @@ class SubmissionFileRegistryService
     {
         $now = now();
         $rows = collect($this->filePathService->fromData($submission->form, $data))
-            ->map(fn (string $path) => [
+            ->map(fn (string $path): array => [
                 'form_submission_id' => $submission->id,
                 'path' => $path,
                 'path_hash' => hash('sha256', $path),

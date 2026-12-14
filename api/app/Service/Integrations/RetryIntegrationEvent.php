@@ -15,7 +15,7 @@ class RetryIntegrationEvent
     public function handle(FormIntegration $integration, int $eventId): FormIntegrationsEvent
     {
         // Reserve a durable attempt under a short lock, before any external send.
-        [$handler, $attempt] = DB::transaction(function () use ($integration, $eventId) {
+        [$handler, $attempt] = DB::transaction(function () use ($integration, $eventId): array {
             $integration = FormIntegration::whereKey($integration->id)->lockForUpdate()->firstOrFail();
             $event = $integration->events()->findOrFail($eventId);
             $event->setRelation('integration', $integration);

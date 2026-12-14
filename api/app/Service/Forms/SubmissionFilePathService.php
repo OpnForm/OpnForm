@@ -13,26 +13,26 @@ class SubmissionFilePathService
     {
         $fileFieldIds = collect($form->properties)
             ->concat(collect($form->removed_properties))
-            ->filter(function ($property) {
+            ->filter(function ($property): bool {
                 $type = $property['type'] ?? null;
 
                 return in_array($type, ['files', 'signature'], true)
                     || ($type === 'url' && ($property['file_upload'] ?? false));
             })
             ->pluck('id')
-            ->filter(fn ($id) => $id !== null && $id !== '')
-            ->map(fn ($id) => (string) $id)
+            ->filter(fn ($id): bool => $id !== null && $id !== '')
+            ->map(fn ($id): string => (string) $id)
             ->all();
 
         return collect($data)
-            ->filter(fn ($value, $key) => $value && in_array((string) $key, $fileFieldIds, true))
-            ->filter(function ($value, $key) use ($form) {
+            ->filter(fn ($value, $key): bool => $value && in_array((string) $key, $fileFieldIds, true))
+            ->filter(function ($value, $key) use ($form): bool {
                 // A scalar from before upload mode may be a bare domain.
                 if (!is_string($value)) {
                     return true;
                 }
                 $urlUpload = collect($form->properties)->concat($form->removed_properties ?? [])
-                    ->contains(fn ($field) => (string) ($field['id'] ?? '') === (string) $key
+                    ->contains(fn ($field): bool => (string) ($field['id'] ?? '') === (string) $key
                         && ($field['type'] ?? null) === 'url' && !empty($field['file_upload']));
                 if (!$urlUpload) {
                     return true;
@@ -42,10 +42,10 @@ class SubmissionFilePathService
                 return self::validKey($name) && Storage::exists(FileUploadPathService::getFileUploadPath($form->id, $name));
             })
             ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
-            ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
-            ->map(fn (string $fileName) => self::storedName($form, $fileName))
-            ->filter(fn (string $fileName) => self::validKey($fileName))
-            ->map(fn (string $fileName) => FileUploadPathService::getFileUploadPath($form->id, $fileName))
+            ->filter(fn ($fileName): bool => is_string($fileName) && $fileName !== '')
+            ->map(fn (string $fileName): string => self::storedName($form, $fileName))
+            ->filter(fn (string $fileName): bool => self::validKey($fileName))
+            ->map(fn (string $fileName): string => FileUploadPathService::getFileUploadPath($form->id, $fileName))
             ->unique()
             ->values()
             ->all();
