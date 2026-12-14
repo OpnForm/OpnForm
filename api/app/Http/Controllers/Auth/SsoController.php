@@ -25,10 +25,10 @@ class SsoController extends Controller
     private const STATE_VERIFIER_HEADER = 'X-OIDC-State-Verifier';
 
     public function __construct(
-        private ConnectionManager $connectionManager,
-        private ProvisioningService $provisioningService,
-        private IdTokenVerifier $idTokenVerifier,
-        private OidcLinkService $oidcLinkService
+        private readonly ConnectionManager $connectionManager,
+        private readonly ProvisioningService $provisioningService,
+        private readonly IdTokenVerifier $idTokenVerifier,
+        private readonly OidcLinkService $oidcLinkService
     ) {
     }
 

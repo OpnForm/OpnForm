@@ -5,7 +5,7 @@ namespace App\Service\Telemetry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class OpenPanelClient
+readonly class OpenPanelClient
 {
     public function __construct(
         private string $endpoint,

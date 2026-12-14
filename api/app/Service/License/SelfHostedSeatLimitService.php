@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 class SelfHostedSeatLimitService
 {
-    private const FREE_SEAT_LIMIT = 2;
+    private const int FREE_SEAT_LIMIT = 2;
 
     public function canCreateUser(string $email): bool
     {

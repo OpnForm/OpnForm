@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
-class AgentFormDraftService
+readonly class AgentFormDraftService
 {
     public const EXPIRY_DAYS = 7;
 
     public function __construct(
-        private readonly AgentFormDefinition $formDefinition,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly AgentFormDraftPatcher $patcher,
-        private readonly FormCreationService $formCreation,
+        private AgentFormDefinition $formDefinition,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private AgentFormDraftPatcher $patcher,
+        private FormCreationService $formCreation,
     ) {
     }
 

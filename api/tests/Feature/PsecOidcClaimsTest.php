@@ -11,7 +11,7 @@ beforeEach(function () {
     $details = openssl_pkey_get_details($key);
     $jwks = ['keys' => [['kid' => 'test', 'kty' => 'RSA', 'alg' => 'RS256', 'n' => JWT::urlsafeB64Encode($details['rsa']['n']), 'e' => JWT::urlsafeB64Encode($details['rsa']['e'])]]];
     $this->verifier = new class ($jwks) extends IdTokenVerifier {
-        public function __construct(private array $keys)
+        public function __construct(private readonly array $keys)
         {
         }
         protected function getJwks(IdentityConnection $connection): array

@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class FormSpamContentAnalyzer
 {
-    private const FIELD_TEXT_KEYS = [
+    private const array FIELD_TEXT_KEYS = [
         'name',
         'type',
         'placeholder',

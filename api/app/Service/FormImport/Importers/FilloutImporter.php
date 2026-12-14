@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class FilloutImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'ShortAnswer' => 'text',
         'LongAnswer' => 'text',
         'EmailInput' => 'email',
@@ -32,7 +32,7 @@ class FilloutImporter extends AbstractImporter
         'PageBreak' => 'nf-page-break',
     ];
 
-    private const SKIP_TYPES = ['Button', 'ThankYou', 'thank_you'];
+    private const array SKIP_TYPES = ['Button', 'ThankYou', 'thank_you'];
 
     public function import(array $importData): array
     {

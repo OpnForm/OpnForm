@@ -11,7 +11,7 @@ use Stevebauman\Purify\Facades\Purify;
 
 class FormDataNormalizer
 {
-    private const PROPERTY_BOOLEAN_FIELDS = [
+    private const array PROPERTY_BOOLEAN_FIELDS = [
         'hidden',
         'required',
         'disabled',

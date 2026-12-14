@@ -19,9 +19,9 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
 {
     public const MAX_VARIABLE_COUNT = 500;
 
-    private const MAX_CHAIN_DEPTH = 20;
+    private const int MAX_CHAIN_DEPTH = 20;
 
-    private const VALID_RESULT_TYPES = ['number', 'text', 'auto'];
+    private const array VALID_RESULT_TYPES = ['number', 'text', 'auto'];
 
     private ?Validator $validator = null;
 

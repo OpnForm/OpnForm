@@ -29,13 +29,13 @@ use Throwable;
 
 class SpreadsheetManager
 {
-    private const SUBMISSION_ID = 'submission_id';
-    private const SUBMITTED_AT = 'submitted_at';
-    private const TIMESTAMP_PENDING = 'timestamp_pending';
-    private const NEW_SHEET_TITLE = 'Sheet1';
-    private const TIMESTAMP_HEADER = 'Submitted at (UTC)';
-    private const COLUMN_METADATA = 'opnform_submission_timestamp';
-    private const UNIX_EPOCH_AS_SHEETS_DATE = 25569;
+    private const string SUBMISSION_ID = 'submission_id';
+    private const string SUBMITTED_AT = 'submitted_at';
+    private const string TIMESTAMP_PENDING = 'timestamp_pending';
+    private const string NEW_SHEET_TITLE = 'Sheet1';
+    private const string TIMESTAMP_HEADER = 'Submitted at (UTC)';
+    private const string COLUMN_METADATA = 'opnform_submission_timestamp';
+    private const int UNIX_EPOCH_AS_SHEETS_DATE = 25569;
 
     protected Sheets $driver;
     protected SpreadsheetData $data;

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class CleanDatabase extends Command
 {
-    private const VIEW_BATCH_SIZE = 1000;
+    private const int VIEW_BATCH_SIZE = 1000;
 
     /**
      * The name and signature of the console command.

@@ -15,7 +15,7 @@ class TwoFactorVerificationController extends Controller
     use ManagesJWT;
 
     public function __construct(
-        private TwoFactorAuthService $twoFactorService
+        private readonly TwoFactorAuthService $twoFactorService
     ) {
         $this->middleware('throttle:30,1')->only('verify');
     }

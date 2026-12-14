@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class DuplicatePdfTemplate
 {
-    private const SPECIAL_FIELDS = ['submission_id', 'submission_date', 'form_name'];
+    private const array SPECIAL_FIELDS = ['submission_id', 'submission_date', 'form_name'];
 
     public function duplicate(PdfTemplate $source, Form $target, array $data): PdfTemplate
     {

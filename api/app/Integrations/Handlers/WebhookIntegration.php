@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 class WebhookIntegration extends AbstractIntegrationHandler
 {
     // Headers that should not be customizable for security reasons
-    private const BLOCKED_HEADERS = [
+    private const array BLOCKED_HEADERS = [
         'Authorization',
         'X-Webhook-Signature',
         'Content-Type',

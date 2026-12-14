@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-class StageFormSubmissionFileDeletions
+readonly class StageFormSubmissionFileDeletions
 {
     public function __construct(private SubmissionFilePathService $filePathService)
     {

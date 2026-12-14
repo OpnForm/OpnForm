@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 
 class GoogleFormsImporter extends AbstractImporter
 {
-    private const GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
+    private const string GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
 
     public function import(array $importData): array
     {

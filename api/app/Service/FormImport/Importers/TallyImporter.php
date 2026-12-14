@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class TallyImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'INPUT_TEXT' => 'text',
         'TEXTAREA' => 'text',
         'INPUT_NUMBER' => 'number',
@@ -21,7 +21,7 @@ class TallyImporter extends AbstractImporter
         'SIGNATURE' => 'signature',
     ];
 
-    private const CONTAINER_TYPES = [
+    private const array CONTAINER_TYPES = [
         'MULTIPLE_CHOICE',
         'DROPDOWN',
         'CHECKBOXES',
@@ -30,7 +30,7 @@ class TallyImporter extends AbstractImporter
         'MATRIX',
     ];
 
-    private const TEXT_TYPES = [
+    private const array TEXT_TYPES = [
         'TEXT',
         'TITLE',
         'LABEL',
@@ -39,7 +39,7 @@ class TallyImporter extends AbstractImporter
         'HEADING_3',
     ];
 
-    private const CHILD_OPTION_TYPES = [
+    private const array CHILD_OPTION_TYPES = [
         'MULTIPLE_CHOICE_OPTION',
         'DROPDOWN_OPTION',
         'CHECKBOX',
@@ -49,7 +49,7 @@ class TallyImporter extends AbstractImporter
         'MATRIX_COLUMN',
     ];
 
-    private const SKIP_TYPES = [
+    private const array SKIP_TYPES = [
         'FORM_TITLE',
         'QUESTION',
         'IMAGE',

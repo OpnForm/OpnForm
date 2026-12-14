@@ -4,7 +4,7 @@ namespace App\Support;
 
 final class PublicSiteLocale
 {
-    private const PREFIXES = ['en' => '', 'fr' => 'fr', 'es' => 'es', 'de' => 'de', 'pt-BR' => 'pt', 'it' => 'it', 'nl' => 'nl'];
+    private const array PREFIXES = ['en' => '', 'fr' => 'fr', 'es' => 'es', 'de' => 'de', 'pt-BR' => 'pt', 'it' => 'it', 'nl' => 'nl'];
 
     public static function language(string $language): string
     {

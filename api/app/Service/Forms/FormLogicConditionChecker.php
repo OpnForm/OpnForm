@@ -13,7 +13,7 @@ class FormLogicConditionChecker
 
     private array $dateFields = [];
 
-    public function __construct(private ?array $conditions, private ?array $formData)
+    public function __construct(private readonly ?array $conditions, private readonly ?array $formData)
     {
     }
 

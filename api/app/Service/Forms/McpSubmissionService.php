@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class McpSubmissionService
+readonly class McpSubmissionService
 {
     public function __construct(
-        private readonly McpFormManagementService $forms,
-        private readonly FormSummaryService $summaries,
-        private readonly FormExportService $exports,
-        private readonly McpSubmissionExportRateLimiter $exportRateLimiter,
-        private readonly FormSummaryRateLimiter $summaryRateLimiter,
-        private readonly PlanAccessService $planAccess,
+        private McpFormManagementService $forms,
+        private FormSummaryService $summaries,
+        private FormExportService $exports,
+        private McpSubmissionExportRateLimiter $exportRateLimiter,
+        private FormSummaryRateLimiter $summaryRateLimiter,
+        private PlanAccessService $planAccess,
     ) {
     }
 

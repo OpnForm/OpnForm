@@ -43,7 +43,7 @@ class FormSubmissionFormatter
      */
     private $idFormData = null;
 
-    public function __construct(private Form $form, private array $formData)
+    public function __construct(private readonly Form $form, private readonly array $formData)
     {
         $this->initIdFormData();
     }
