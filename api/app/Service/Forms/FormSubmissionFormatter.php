@@ -410,7 +410,7 @@ class FormSubmissionFormatter
         }
     }
 
-    private function getFileUrl(int|string|null $formId, string $file): ?string
+    private function getFileUrl(int|string|null $formId, string $file): string
     {
         // Use base64url encoding to avoid URL encoding issues with special characters
         // See: https://github.com/OpnForm/OpnForm/issues/1024
