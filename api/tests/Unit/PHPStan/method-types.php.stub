@@ -9,11 +9,11 @@ class Example
     /** @return array */
     public function toArray($request)
     {
-        return [$this->format($request)];
+        return [$this->format(null, $request)];
     }
 
     /** @param string $value */
-    private function format($value, ?string $prefix = null): string
+    private function format(?string $prefix, $value): string
     {
         return $prefix . $value;
     }

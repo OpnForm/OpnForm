@@ -10,13 +10,16 @@ it('checks native method signatures and return contracts with the project PHPSta
 
     $process->run();
     $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+    $messages = $report['files'][$fixture]['messages'];
 
     expect($process->getExitCode())->toBe(1)
         ->and($report['errors'])->toBeEmpty()
-        ->and(array_column($report['files'][$fixture]['messages'], 'identifier'))->toEqualCanonicalizing([
+        ->and(array_column($messages, 'identifier'))->toEqualCanonicalizing([
             'opnform.returnType',
             'opnform.privateParameterType',
             'return.phpDocType',
             'staticMethod.void',
-        ]);
+        ])
+        ->and(array_column($messages, 'message', 'identifier')['opnform.privateParameterType'])
+        ->toContain('$value', 'Example::format()');
 });
