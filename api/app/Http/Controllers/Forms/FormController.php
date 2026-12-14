@@ -90,8 +90,6 @@ class FormController extends Controller
             $version = Version::where('versionable_id', $form->id)
                 ->where('versionable_type', Form::class)
                 ->findOrFail(request()->get('version_id'));
-            // Version::getModel() instantiates the versionable_type constrained above.
-            /** @var Form $versionedForm */
             $versionedForm = $version->getModel();
             abort_unless($versionedForm instanceof Form, 404);
 

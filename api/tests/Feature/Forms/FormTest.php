@@ -23,6 +23,20 @@ it('can create a contact form', function () {
     ]);
 });
 
+it('can create a form before the database default for auto save has been loaded', function () {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->makeForm($user, $workspace);
+    $payload = (new \App\Http\Resources\FormResource($form))->toArray(request());
+    unset($payload['auto_save']);
+
+    $response = $this->postJson(route('open.forms.store'), $payload)
+        ->assertSuccessful()
+        ->assertJsonPath('form.auto_save', null);
+
+    expect($workspace->forms()->findOrFail($response->json('form.id'))->auto_save)->toBeTrue();
+});
+
 it('does not treat a subsequent form as the users first form', function (bool $deletePreviousForm) {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

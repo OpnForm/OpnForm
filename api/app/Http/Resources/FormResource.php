@@ -182,6 +182,7 @@ class FormResource extends JsonResource
 
     private function getAutoSave(): ?bool
     {
-        return $this->hasPaymentBlock() ? true : $this->auto_save;
+        // A newly created form may not have loaded the database default yet.
+        return $this->hasPaymentBlock() ? true : $this->resource->getAttribute('auto_save');
     }
 }
