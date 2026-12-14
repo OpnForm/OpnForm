@@ -29,6 +29,9 @@ use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @property array|null $removed_properties
+ */
 class Form extends Model implements CachableAttributes, VersionableNestedDiff
 {
     use CachesAttributes;

@@ -270,7 +270,7 @@ class StripeExportDatasetService
         }
 
         foreach (($invoice->total_taxes ?? []) as $taxAmount) {
-            $taxRateCountry = $taxAmount->tax_rate_details->country ?? null;
+            $taxRateCountry = data_get($taxAmount, 'tax_rate_details.country');
             if (!empty($taxRateCountry)) {
                 return [$taxRateCountry, false];
             }
@@ -283,7 +283,7 @@ class StripeExportDatasetService
             }
         }
 
-        $autoTaxCountry = $invoice->automatic_tax->tax_location->country ?? null;
+        $autoTaxCountry = data_get($invoice, 'automatic_tax.tax_location.country');
         if (!empty($autoTaxCountry)) {
             return [$autoTaxCountry, false];
         }

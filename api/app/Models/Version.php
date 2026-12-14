@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use Mpociot\Versionable\Version as BaseVersion;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Contracts\VersionableNestedDiff;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Version extends BaseVersion
 {

@@ -7,10 +7,10 @@ use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Version;
 use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormSubmission extends Model implements VersionableNestedDiff

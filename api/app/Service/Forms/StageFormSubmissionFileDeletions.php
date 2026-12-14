@@ -64,7 +64,7 @@ class StageFormSubmissionFileDeletions
             ->concat(
                 $submission->versions()
                     ->get()
-                    ->map(fn (Version $version) => $version->getModel()->data)
+                    ->map(fn (Version $version) => $version->getModel()->getAttribute('data'))
             )
             ->filter(fn ($data) => is_array($data))
             ->values();

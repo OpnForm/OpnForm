@@ -257,6 +257,7 @@ class GenerateTaxExport extends Command
         $country = null;
         $taxLocationFound = false;
         $defaultedToFrance = false;
+        $automaticTaxCountry = data_get($invoice, 'automatic_tax.tax_location.country');
 
         // Try to get country from customer's billing address
         if (isset($invoice->customer->address) && !empty($invoice->customer->address->country)) {
@@ -273,11 +274,8 @@ class GenerateTaxExport extends Command
             $taxLocationFound = true;
         }
         // Try to get country from automatic tax calculation
-        elseif (
-            isset($invoice->automatic_tax) && isset($invoice->automatic_tax->tax_location) &&
-            !empty($invoice->automatic_tax->tax_location->country)
-        ) {
-            $country = $invoice->automatic_tax->tax_location->country;
+        elseif (!empty($automaticTaxCountry)) {
+            $country = $automaticTaxCountry;
             $taxLocationFound = true;
         }
         // Try to get country from tax breakdown

@@ -95,7 +95,7 @@ class SubscriptionController extends Controller
                 ]);
 
             return $this->success([
-                'checkout_url' => $checkout->url,
+                'checkout_url' => $checkout->asStripeCheckoutSession()->url,
             ]);
         } finally {
             $checkoutLock->release();

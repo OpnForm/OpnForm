@@ -8,6 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * @mixin \App\Models\Integration\FormIntegrationsEvent
+ */
 class FormIntegrationsEventResource extends JsonResource
 {
     private bool $retryEligibilityResolved = false;

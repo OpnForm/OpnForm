@@ -6,6 +6,9 @@ use App\Service\Billing\BillingStateResolver;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\Workspace
+ */
 class WorkspaceResource extends JsonResource
 {
     public static $wrap = null;

@@ -3,6 +3,7 @@
 namespace App\Jobs\Template;
 
 use App\Models\Template;
+use App\Models\User;
 use App\Service\AI\Prompts\Form\GenerateFormPrompt;
 use App\Service\AI\Prompts\Template\GenerateTemplateMetadataPrompt;
 use Illuminate\Bus\Queueable;
@@ -46,7 +47,8 @@ class GenerateTemplateJob implements ShouldQueue
             }
             $token = \Laravel\Sanctum\PersonalAccessToken::find($receipt->token_id);
             $actor = $token?->tokenable;
-            if (config('app.self_hosted') || !$actor?->moderator || $actor->is_blocked || !$token->expires_at?->isFuture()
+            if (config('app.self_hosted') || !($actor instanceof User)
+                || !$actor->moderator || $actor->is_blocked || !$token->expires_at?->isFuture()
                 || !in_array('admin:templates:create', $token->abilities, true)
                 || (config('sanctum.expiration') && $token->created_at->addMinutes(config('sanctum.expiration'))->isPast())) {
                 $receipt->update(['status' => 'uncertain']);

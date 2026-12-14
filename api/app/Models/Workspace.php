@@ -13,10 +13,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Collection;
 
-/** @property-read int|null $forms_count */
+/**
+ * @property-read int|null $forms_count
+ * @property-read Pivot|null $pivot
+ */
 class Workspace extends Model implements CachableAttributes
 {
     use CachesAttributes;
@@ -228,6 +232,8 @@ class Workspace extends Model implements CachableAttributes
 
     /**
      * Relationships
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -240,6 +246,7 @@ class Workspace extends Model implements CachableAttributes
         return $this->hasMany(UserInvite::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function owners(): BelongsToMany
     {
         return $this->users()->wherePivot('role', 'admin');

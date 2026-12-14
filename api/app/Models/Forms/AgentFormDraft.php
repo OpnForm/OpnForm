@@ -62,6 +62,7 @@ class AgentFormDraft extends Model
         return $this->hasMany(AgentFormDraftHandoff::class);
     }
 
+    /** @return HasMany<AgentFormDraftVersion, $this> */
     public function versions(): HasMany
     {
         return $this->hasMany(AgentFormDraftVersion::class);

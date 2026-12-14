@@ -8,6 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User as UserModel;
 
+/**
+ * @mixin \App\Models\Forms\Form
+ */
 class FormResource extends JsonResource
 {
     private array $cleanings = [];

@@ -94,8 +94,9 @@ class CreateUsersWorkspacesTable extends Migration
                         if ($workspace->users()->count() == 0) {
                             $workspace->delete();
                         } else {
-                            $workspace->user_id = $workspace->users->first()->id;
-                            $workspace->access_token = $workspace->users()->withPivot('access_token')->first()->pivot->access_token;
+                            $workspace->setAttribute('user_id', $workspace->users->first()->id);
+                            $pivot = $workspace->users()->withPivot('access_token')->first()->pivot;
+                            $workspace->setAttribute('access_token', $pivot->getAttribute('access_token'));
                             $workspace->save();
                         }
                     }

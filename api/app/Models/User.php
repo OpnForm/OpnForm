@@ -12,6 +12,8 @@ use App\Service\Billing\BillingStateResolver;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
@@ -21,9 +23,12 @@ use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** @property bool $two_factor_enabled */
+/**
+ * @property bool $two_factor_enabled
+ * @property-read Pivot|null $pivot
+ * @method HasMany<Subscription, $this> subscriptions()
+ */
 class User extends Authenticatable implements JWTSubject, CachableAttributes, TwoFactorAuthenticatableContract
 {
     use Billable;

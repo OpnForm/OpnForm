@@ -51,7 +51,7 @@ class McpFormManagementService
     /** @return array<string, mixed> */
     public function serializeWorkspace(Workspace $workspace): array
     {
-        $role = $workspace->pivot?->role;
+        $role = $workspace->pivot?->getAttribute('role');
 
         return [
             'id' => $workspace->id,

@@ -90,6 +90,8 @@ class FormController extends Controller
             $version = Version::where('versionable_id', $form->id)
                 ->where('versionable_type', Form::class)
                 ->findOrFail(request()->get('version_id'));
+            // Version::getModel() instantiates the versionable_type constrained above.
+            /** @var Form $versionedForm */
             $versionedForm = $version->getModel();
 
             // Fill any attributes missing from the version snapshot with values from the live form
@@ -125,11 +127,11 @@ class FormController extends Controller
 
             $workspaceHasBrandingRemoval = $workspace->hasFeature(Feature::BRANDING_REMOVAL);
             $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval) {
-                $form->extra = (object) [
+                $form->setAttribute('extra', (object) [
                     'loadedWorkspace' => $workspace,
                     'workspaceHasBrandingRemoval' => $workspaceHasBrandingRemoval,
                     'userIsOwner' => true,
-                ];
+                ]);
 
                 return $form;
             });

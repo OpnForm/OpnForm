@@ -65,7 +65,7 @@ class AdminOperations
         }
 
         // Get two-factor authentication status
-        $user->two_factor_enabled = $user->hasTwoFactorEnabled();
+        $user->setAttribute('two_factor_enabled', $user->hasTwoFactorEnabled());
 
         $workspaces = $user->workspaces()
             ->withCount('forms')
@@ -273,7 +273,7 @@ class AdminOperations
         ]);
 
         $user = User::findOrFail($request->get('user_id'));
-        $latestInvoice = $user->invoices()->first();
+        $latestInvoice = $user->invoices()->first()?->asStripeInvoice();
 
         if (!$latestInvoice) {
             return $this->error(['message' => 'No invoices found for this user.'], 404);
@@ -284,7 +284,7 @@ class AdminOperations
         }
 
         // Get the Stripe invoice to find the payment
-        $payment = app(AdminStripe::class)->refundablePayment($user, $latestInvoice->asStripeInvoice());
+        $payment = app(AdminStripe::class)->refundablePayment($user, $latestInvoice);
 
         abort_unless($payment['amount_paid'] > $payment['amount_refunded'], 422, 'The charge has already been refunded.');
         if ($request->attributes->has('admin_api_action_id')) {
@@ -360,7 +360,7 @@ class AdminOperations
             'reason' => $request->get('reason')
         ]);
 
-        $user->two_factor_enabled = false;
+        $user->setAttribute('two_factor_enabled', false);
 
         return $this->success([
             'message' => "Two-factor authentication has been disabled successfully.",
