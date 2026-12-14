@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 
 class TemplateController extends Controller
 {
-    private function getProdTemplates($slug = false)
+    private function getProdTemplates(string|false $slug = false)
     {
         if (!config('app.self_hosted') || !config('opnform.show_official_templates')) {
             return [];

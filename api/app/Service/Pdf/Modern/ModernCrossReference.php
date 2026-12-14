@@ -227,7 +227,7 @@ class ModernCrossReference extends CrossReference
         return $object;
     }
 
-    private function numericValue($value): int
+    private function numericValue(PdfType $value): int
     {
         $resolved = PdfType::resolve($value, $this->parser);
 

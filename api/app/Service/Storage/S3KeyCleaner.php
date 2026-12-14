@@ -25,13 +25,13 @@ class S3KeyCleaner
         return $result;
     }
 
-    private function removeIllegalCharacters($value)
+    private function removeIllegalCharacters(string $value)
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return preg_replace($SAFE_CHARACTERS, '', $value);
     }
 
-    private function isValidSeparator($separator): bool
+    private function isValidSeparator(?string $separator): bool
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return $separator && !preg_match($SAFE_CHARACTERS, $separator);

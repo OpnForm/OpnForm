@@ -372,7 +372,7 @@ class GenerateTaxExport extends Command
         ];
     }
 
-    private function computeTaxRate($countryCode, $vatId)
+    private function computeTaxRate(?string $countryCode, ?string $vatId)
     {
         // Since we're a French company, for France, always apply 20% VAT
         if (
@@ -545,12 +545,12 @@ class GenerateTaxExport extends Command
         return $aggregatedReport;
     }
 
-    private function isEuropeanCountry($countryCode): bool
+    private function isEuropeanCountry(?string $countryCode): bool
     {
         return isset(self::EU_TAX_RATES[$countryCode]);
     }
 
-    private function exportAsXlsx($data, string $filename): void
+    private function exportAsXlsx(array $data, string $filename): void
     {
         if (count($data) == 0) {
             $this->info('Empty data. No file generated.');

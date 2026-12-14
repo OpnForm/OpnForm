@@ -53,7 +53,10 @@ class FormSubmissionExport
         return array_map(fn ($name) => preg_replace('/\s\(.*\)/', '', $name), $columnNames);
     }
 
-    private function writeRow($stream, array $values): void
+    /**
+     * @param  resource  $stream
+     */
+    private function writeRow(mixed $stream, array $values): void
     {
         $safeValues = array_map(function ($value) {
             if (is_string($value) && !is_numeric($value) && preg_match('/^[\s\x00-\x1f]*[=+\-@]/u', $value)) {

@@ -87,12 +87,12 @@ class FormSubmissionDataFactory
         return array_merge($data, $mergeData);
     }
 
-    private function formatAsSubmissionData($data)
+    private function formatAsSubmissionData(array $data)
     {
         return $data;
     }
 
-    private function generateSelectValue($property)
+    private function generateSelectValue(array $property)
     {
         if (empty($property['options'])) {
             return null;
@@ -107,7 +107,7 @@ class FormSubmissionDataFactory
         return $option;
     }
 
-    private function generateMultiSelectValues($property)
+    private function generateMultiSelectValues(array $property)
     {
         if (empty($property['options'])) {
             return [];

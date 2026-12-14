@@ -123,7 +123,7 @@ class PdfSafeImageFetcher
     /**
      * @param  resource  $bodyStream
      */
-    private function responseBody(\Illuminate\Http\Client\Response $response, $bodyStream): string
+    private function responseBody(\Illuminate\Http\Client\Response $response, mixed $bodyStream): string
     {
         rewind($bodyStream);
         $body = stream_get_contents($bodyStream);

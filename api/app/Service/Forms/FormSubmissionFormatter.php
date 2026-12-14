@@ -410,7 +410,7 @@ class FormSubmissionFormatter
         }
     }
 
-    private function getFileUrl($formId, $file)
+    private function getFileUrl(int|string|null $formId, string $file)
     {
         try {
             // Use base64url encoding to avoid URL encoding issues with special characters
@@ -433,7 +433,7 @@ class FormSubmissionFormatter
      * Wraps fields containing commas or quotes in double quotes
      * Escapes internal quotes by doubling them
      */
-    private function escapeCsvField($field)
+    private function escapeCsvField(string|int|float|bool|\Stringable|null $field)
     {
         // Convert to string if not already
         $field = (string) $field;

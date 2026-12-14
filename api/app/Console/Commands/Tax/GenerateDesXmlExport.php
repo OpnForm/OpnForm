@@ -134,7 +134,7 @@ class GenerateDesXmlExport extends Command
         return Command::SUCCESS;
     }
 
-    private function getInvoices($startDate, $endDate): array
+    private function getInvoices(?string $startDate, ?string $endDate): array
     {
         $processedInvoices = [];
 

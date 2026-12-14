@@ -103,7 +103,7 @@ class BrowserDetection
      * @return boolean Returns true if $data found in $useragent property, false otherwise.
      */
 
-    private function match_ua($data, bool $case_s = false)
+    private function match_ua(string $data, bool $case_s = false)
     {
         if (empty($data)) {
             return false;
@@ -242,11 +242,11 @@ class BrowserDetection
     /**
      * Convert MacOS numeric version to MacOS codename
      *
-     * @param int $version The given MacOS version
+     * @param int|string $version The given MacOS version
      * @return string Returns MacOS codename string
      */
 
-    private function macos_codename($version): string
+    private function macos_codename(int|string $version): string
     {
         switch ($version) {
             case 0:

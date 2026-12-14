@@ -5,6 +5,7 @@ namespace App\Open;
 use DOMDocument;
 use DOMXPath;
 use DOMElement;
+use DOMNode;
 
 class MentionParser
 {
@@ -168,7 +169,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text): void
+    private function domToText(DOMNode $node, string &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
@@ -195,7 +196,7 @@ class MentionParser
         }
     }
 
-    private function getData($fieldId)
+    private function getData(string $fieldId)
     {
         // First check regular field data
         $value = collect($this->data)->firstWhere('id', $fieldId)['value'] ?? null;

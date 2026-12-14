@@ -104,7 +104,7 @@ class GenerateTemplateJob implements ShouldQueue
     /**
      * Get an image cover URL for the template using unsplash API
      */
-    private function getImageCoverUrl($searchQuery): ?string
+    private function getImageCoverUrl(?string $searchQuery): ?string
     {
         $searchQuery = trim((string) $searchQuery);
         if ($searchQuery === '') {

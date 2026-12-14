@@ -393,7 +393,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     // This is use when updating a record, and file uploads aren't changed.
-    private function isSkipForUpload($value)
+    private function isSkipForUpload(string $value)
     {
         $parser = StorageFileNameParser::parse($value);
         $canonicalStoredName = $parser->getMovedFileName();
@@ -414,7 +414,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - file_name-{uuid}.{ext}
      * - {uuid}
      */
-    private function storeFile($value, ?array $field = null)
+    private function storeFile(?string $value, ?array $field = null)
     {
         if (is_null($value) || empty($value)) {
             return null;

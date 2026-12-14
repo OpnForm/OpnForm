@@ -12,6 +12,7 @@ use Sabberworm\CSS\CSSList\Document;
 use Sabberworm\CSS\RuleSet\AtRuleSet;
 use Sabberworm\CSS\RuleSet\DeclarationBlock;
 use Sabberworm\CSS\Value\URL;
+use Sabberworm\CSS\Value\Value;
 use Sabberworm\CSS\Value\CSSFunction;
 use Throwable;
 
@@ -137,7 +138,7 @@ class CssOnlyRule implements ValidationRule
         return true;
     }
 
-    private function flattenValues($value): array
+    private function flattenValues(Value|string|null $value): array
     {
         $values = [];
         // Always include the node itself first so we don't lose function wrappers like expression()

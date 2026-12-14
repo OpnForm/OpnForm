@@ -255,7 +255,7 @@ class FormEmailNotification extends Notification
         return $parser->parseAsText();
     }
 
-    private function getReplyToEmail($default): string
+    private function getReplyToEmail(string $default): string
     {
         $replyTo = $this->integrationData->reply_to ?? null;
         if ($replyTo) {

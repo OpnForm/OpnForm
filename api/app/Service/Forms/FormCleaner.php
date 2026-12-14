@@ -300,7 +300,7 @@ class FormCleaner
     }
 
     // Remove keys those have empty value
-    private function cleanCustomKeys(string $key, $formVal)
+    private function cleanCustomKeys(string $key, string|int|float|bool|array|\stdClass|null $formVal)
     {
         if (in_array($key, $this->customKeys) && $formVal !== null) {
             $newVal = [];
