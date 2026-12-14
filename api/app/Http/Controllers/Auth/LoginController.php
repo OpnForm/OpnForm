@@ -50,7 +50,7 @@ class LoginController extends Controller
         }
 
         // Only set custom TTL if remember me is checked
-        $guard = $this->guard();
+        $guard = jwt_guard();
 
         if ($request->remember) {
             // Use the extended TTL from config for "Remember me"
@@ -63,7 +63,7 @@ class LoginController extends Controller
             return false;
         }
 
-        $user = $this->guard()->user();
+        $user = $guard->user();
         if ($user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
             return false;
         }

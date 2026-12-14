@@ -63,7 +63,9 @@ it('rejects jwt requests when user agent does not match token claim', function (
     ]);
 
     mockJwtPayloadWithUserAgent('Mozilla/5.0 (Valid Browser)');
-    Auth::shouldReceive('invalidate')->once();
+    $guard = Mockery::mock(\Tymon\JWTAuth\JWTGuard::class);
+    $guard->shouldReceive('invalidate')->once();
+    Auth::shouldReceive('guard')->with('api')->andReturn($guard);
 
     $middleware = new AuthenticateJWT();
     $request = createJwtMiddlewareRequest('Different Browser');

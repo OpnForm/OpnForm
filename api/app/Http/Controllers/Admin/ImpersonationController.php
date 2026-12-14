@@ -35,12 +35,13 @@ class ImpersonationController extends Controller
             'impersonator_id' => auth()->id(),
         ];
 
-        $token = auth()->claims($claims)->login($user);
+        $guard = jwt_guard();
+        $token = $guard->claims($claims)->login($user);
 
         return $this->success([
             'token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth()->getPayload()->get('exp') - time(),
+            'expires_in' => $guard->getPayload()->get('exp') - time(),
         ]);
     }
 }

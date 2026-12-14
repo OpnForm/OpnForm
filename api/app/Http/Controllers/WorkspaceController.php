@@ -13,6 +13,7 @@ use App\Models\Workspace;
 use App\Service\Billing\Feature;
 use App\Service\CustomDomainOwnershipService;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
@@ -34,9 +35,9 @@ class WorkspaceController extends Controller
         $user = Auth::user();
         if ($user instanceof \App\Models\User) {
             $user->load([
-                'workspaces' => function ($query) {
+                'workspaces' => function (BelongsToMany $query) {
                     $query->withPivot('role')->with([
-                        'users' => function ($subQuery) {
+                        'users' => function (BelongsToMany $subQuery) {
                             $subQuery->withPivot('role');
                         }
                     ]);

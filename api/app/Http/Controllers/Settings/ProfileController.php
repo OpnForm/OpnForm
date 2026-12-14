@@ -79,10 +79,12 @@ class ProfileController extends Controller
                 Password::broker()->deleteToken($user);
             }
 
-            return tap($user)->update([
+            $user->update([
                 'name' => $request->name,
                 'email' => strtolower($request->email),
             ]);
+
+            return $user;
         });
     }
 }

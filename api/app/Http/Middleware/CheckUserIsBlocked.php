@@ -47,8 +47,9 @@ class CheckUserIsBlocked
             }
 
             // Check if user is authenticated via JWT and has impersonation claims
-            if (auth()->guard('api')->check()) {
-                $payload = auth()->guard('api')->getPayload();
+            $guard = jwt_guard();
+            if ($guard->check()) {
+                $payload = $guard->getPayload();
 
                 $isImpersonating = $payload->get('impersonating') || $payload->get('admin_impersonating');
                 if (!$isImpersonating) {

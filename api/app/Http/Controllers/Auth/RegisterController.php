@@ -13,12 +13,12 @@ use App\Service\WorkspaceInviteService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Rules\ValidReCaptcha;
 use Illuminate\Http\JsonResponse;
+use Tymon\JWTAuth\JWT;
 
 class RegisterController extends Controller
 {
@@ -55,15 +55,14 @@ class RegisterController extends Controller
             return response()->json(['status' => trans('verification.sent')]);
         }
 
-        /** @var \Tymon\JWTAuth\JWTGuard $guard */
-        $guard = Auth::guard('api');
-        $token = $guard->fromUser($user);
+        $jwt = app(JWT::class);
+        $token = $jwt->fromUser($user);
 
         // The 'new_user' field is used by the front-end to ensure that we can track this event as a registration.
         return response()->json([
             'token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => $guard->factory()->getTTL() * 60,
+            'expires_in' => $jwt->factory()->getTTL() * 60,
             'appsumo_license' => $this->appsumoLicense,
             'new_user' => true,
             'user' => new UserResource($user),

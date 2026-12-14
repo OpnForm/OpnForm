@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Mpociot\Versionable\Version as BaseVersion;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Contracts\VersionableNestedDiff;
@@ -9,6 +12,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Version extends BaseVersion
 {
+    /** @return MorphTo<Form|FormSubmission, $this> */
+    public function versionable(): MorphTo
+    {
+        return parent::versionable();
+    }
+
     public function getModel(): Model
     {
         $model = parent::getModel();

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Content;
 
 use Aws\Middleware;
 use Aws\S3\S3Client;
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -52,7 +53,10 @@ class SignedStorageUrlController extends Controller
     {
         // Keep signed uploads on the same endpoint/credentials as Flysystem.
         // AWS credentials may remain dedicated to SES and DynamoDB.
-        return Storage::disk('s3')->getClient();
+        $disk = Storage::disk('s3');
+        abort_unless($disk instanceof AwsS3V3Adapter, 503, 'Upload storage is not configured.');
+
+        return $disk->getClient();
     }
 
     protected function createCommand(Request $request, S3Client $client, $bucket, $key): CommandInterface

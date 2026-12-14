@@ -62,7 +62,7 @@ class AuthenticateJWT
             }
 
             if ($error) {
-                auth()->invalidate();
+                jwt_guard()->invalidate();
 
                 return response()->json([
                     'message' => $error,

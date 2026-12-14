@@ -85,7 +85,9 @@ class ImpersonationMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            if (!Auth::guard('api')->check() || !Auth::guard('api')->payload()->get('impersonating')) {
+            $guard = jwt_guard();
+            $payload = $guard->check() ? $guard->payload() : null;
+            if (! $payload?->get('impersonating')) {
                 return $next($request);
             }
         } catch (JWTException $e) {
@@ -98,7 +100,7 @@ class ImpersonationMiddleware
             return response([
                 'message' => 'Unauthorized when impersonating',
                 'route' => $routeName,
-                'impersonator' => Auth::guard('api')->payload()->get('impersonator_id'),
+                'impersonator' => $payload->get('impersonator_id'),
                 'impersonated_account' => Auth::id(),
                 'url' => $request->url(),
             ], 403);
@@ -107,7 +109,7 @@ class ImpersonationMiddleware
                 'route' => $routeName,
                 'url' => $request->url(),
                 'impersonated_account' => Auth::id(),
-                'impersonator' => Auth::guard('api')->payload()->get('impersonator_id'),
+                'impersonator' => $payload->get('impersonator_id'),
             ]);
         }
 

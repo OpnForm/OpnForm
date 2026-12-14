@@ -70,7 +70,7 @@ class TwoFactorVerificationController extends Controller
                 }
 
                 // Issue JWT token
-                $guard = auth('api');
+                $guard = jwt_guard();
                 $token = $guard->login($user);
 
                 // Set remember TTL if needed

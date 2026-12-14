@@ -8,6 +8,7 @@ use App\Service\Forms\Analytics\IpLocation\IpLocationHttpClient;
 use App\Service\Forms\Analytics\IpLocation\IpinfoProvider;
 use App\Service\Forms\Analytics\IpLocation\IpLocationProvider;
 use App\Service\Forms\Analytics\IpLocationService;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -75,7 +76,7 @@ class AppServiceProvider extends ServiceProvider
         // Route model bindings for performance optimization
         Route::bind('workspace', function ($value) {
             return \App\Models\Workspace::with([
-                'users' => fn ($q) => $q->withPivot('role')
+                'users' => fn (BelongsToMany $q) => $q->withPivot('role')
             ])->findOrFail((int) $value);
         });
 
@@ -85,7 +86,7 @@ class AppServiceProvider extends ServiceProvider
             // Signed file downloads only need the form id for storage path — skip eager loads.
             $route = request()->route();
             if (! $route?->named('open.forms.submissions.file')) {
-                $query->with(['workspace.users' => fn ($q) => $q->withPivot('role')]);
+                $query->with(['workspace.users' => fn (BelongsToMany $q) => $q->withPivot('role')]);
             }
             return is_numeric($value)
                 ? $query->findOrFail((int) $value)

@@ -4,6 +4,7 @@ namespace App\Service\Forms\Analytics;
 
 use App\Models\Forms\Form;
 use Carbon\Carbon;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -39,7 +40,8 @@ class FormViewStatistics
 
     public function groupedViews(Builder $query): Builder
     {
-        $pattern = $query->getConnection()->getDriverName() === 'mysql'
+        $connection = $query->getConnection();
+        $pattern = $connection instanceof Connection && $connection->getDriverName() === 'mysql'
             ? "COALESCE(NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(meta, '$.%s')), ''), 'null'), 'Unknown')"
             : "COALESCE(NULLIF(NULLIF(meta->>'%s', ''), 'null'), 'Unknown')";
 
