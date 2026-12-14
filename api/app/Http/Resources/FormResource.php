@@ -81,14 +81,14 @@ class FormResource extends JsonResource
         return $data;
     }
 
-    public function setCleanings(array $cleanings)
+    public function setCleanings(array $cleanings): static
     {
         $this->cleanings = $cleanings;
 
         return $this;
     }
 
-    private function getProtectedForm()
+    private function getProtectedForm(): array
     {
         return [
             'id' => $this->id,
@@ -165,14 +165,14 @@ class FormResource extends JsonResource
             ->exists();
     }
 
-    private function getCleanigns()
+    private function getCleanigns(): array
     {
         return $this->cleanings;
     }
 
-    private function hasPaymentBlock()
+    private function hasPaymentBlock(): array
     {
-        return array_filter($this->properties, function ($property) {
+        return array_filter($this->properties, function ($property): bool {
             return is_array($property) && ($property['type'] ?? null) === 'payment';
         });
     }

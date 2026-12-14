@@ -1,6 +1,6 @@
 <?php
 
-it('hides password for readonly members but shows for admins and users', function () {
+it('hides password for readonly members but shows for admins and users', function (): void {
     // Owner (admin)
     $owner = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($owner);

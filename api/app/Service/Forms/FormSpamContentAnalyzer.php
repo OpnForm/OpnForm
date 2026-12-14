@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class FormSpamContentAnalyzer
 {
-    private const FIELD_TEXT_KEYS = [
+    private const array FIELD_TEXT_KEYS = [
         'name',
         'type',
         'placeholder',
@@ -77,14 +77,14 @@ class FormSpamContentAnalyzer
     public function activeInputFieldCount(Form $form): int
     {
         return collect($form->properties ?? [])
-            ->filter(fn ($field) => is_array($field) && $this->isActiveInputField($field))
+            ->filter(fn ($field): bool => is_array($field) && $this->isActiveInputField($field))
             ->count();
     }
 
     private function visibleProperties(Form $form): array
     {
         return collect($form->properties ?? [])
-            ->filter(fn ($field) => is_array($field) && !$this->isHidden($field))
+            ->filter(fn ($field): bool => is_array($field) && !$this->isHidden($field))
             ->values()
             ->all();
     }
@@ -127,7 +127,7 @@ class FormSpamContentAnalyzer
             return '';
         }
 
-        return implode(' ', array_map(fn ($item) => $this->collectText($item), $value));
+        return implode(' ', array_map(fn ($item): string => $this->collectText($item), $value));
     }
 
     private function normalizeText(string $value): string
@@ -158,7 +158,7 @@ class FormSpamContentAnalyzer
         }
 
         return collect($urls)
-            ->map(fn ($url) => rtrim($url, '.,);'))
+            ->map(fn ($url): string => rtrim($url, '.,);'))
             ->filter()
             ->unique()
             ->values()

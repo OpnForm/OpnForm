@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('form_views', function (Blueprint $table) {
+        Schema::table('form_views', function (Blueprint $table): void {
             $table->json('meta')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('form_views', function (Blueprint $table) {
+        Schema::table('form_views', function (Blueprint $table): void {
             $table->dropColumn('meta');
         });
     }

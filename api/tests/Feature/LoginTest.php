@@ -4,7 +4,7 @@ use App\Models\User;
 use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\OidcLinkService;
 
-it('can login to Forms', function () {
+it('can login to Forms', function (): void {
     $user = User::factory()->create();
 
     $this->postJson('/login', [
@@ -16,7 +16,7 @@ it('can login to Forms', function () {
         ->assertJson(['token_type' => 'bearer']);
 });
 
-it('returns the login validation message in the requested language', function () {
+it('returns the login validation message in the requested language', function (): void {
     $credentials = [
         'email' => User::factory()->create()->email,
         'password' => 'WrongPassword1234',
@@ -31,14 +31,14 @@ it('returns the login validation message in the requested language', function ()
         ->assertJsonValidationErrors(['email' => 'These credentials do not match our records.']);
 });
 
-it('can fetch current user', function () {
+it('can fetch current user', function (): void {
     $this->actingAs(User::factory()->create())
         ->getJson('/user')
         ->assertSuccessful()
         ->assertJsonStructure(['id', 'name', 'email']);
 });
 
-it('can log out', function () {
+it('can log out', function (): void {
     $this->postJson('/login', [
         'email' => User::factory()->create()->email,
         'password' => 'Abcd@1234',
@@ -53,7 +53,7 @@ it('can log out', function () {
         ->assertStatus(401);
 });
 
-it('cannot login if user is blocked', function () {
+it('cannot login if user is blocked', function (): void {
     $user = User::factory()->create([
         'blocked_at' => now(),
     ]);
@@ -68,7 +68,7 @@ it('cannot login if user is blocked', function () {
     $this->assertGuest();
 });
 
-it('blocks password login when OIDC force_login is enabled', function () {
+it('blocks password login when OIDC force_login is enabled', function (): void {
     // Create an OIDC connection
     IdentityConnection::factory()->create([
         'enabled' => true,
@@ -93,7 +93,7 @@ it('blocks password login when OIDC force_login is enabled', function () {
     config(['oidc.force_login' => false]);
 });
 
-it('allows an existing account to sign in with a valid OIDC link token when force login is enabled', function () {
+it('allows an existing account to sign in with a valid OIDC link token when force login is enabled', function (): void {
     $connection = IdentityConnection::factory()->create([
         'enabled' => true,
         'type' => IdentityConnection::TYPE_OIDC,
@@ -117,7 +117,7 @@ it('allows an existing account to sign in with a valid OIDC link token when forc
     config(['oidc.force_login' => false]);
 });
 
-it('does not allow a link token for a different account to bypass forced OIDC login', function () {
+it('does not allow a link token for a different account to bypass forced OIDC login', function (): void {
     $connection = IdentityConnection::factory()->create([
         'enabled' => true,
         'type' => IdentityConnection::TYPE_OIDC,
@@ -143,7 +143,7 @@ it('does not allow a link token for a different account to bypass forced OIDC lo
     config(['oidc.force_login' => false]);
 });
 
-it('allows password login when OIDC force_login is enabled but no connections exist', function () {
+it('allows password login when OIDC force_login is enabled but no connections exist', function (): void {
     // Enable force_login but no OIDC connections
     config(['oidc.force_login' => true]);
 

@@ -5,7 +5,7 @@ use App\Service\Forms\FormCleaner;
 
 uses(Tests\TestCase::class);
 
-it('sanitizes raw MCP form data with the same common cleaner', function () {
+it('sanitizes raw MCP form data with the same common cleaner', function (): void {
     $cleaned = app(FormCleaner::class)->processData([
         'title' => 'MCP draft',
         'properties' => [
@@ -29,7 +29,7 @@ it('sanitizes raw MCP form data with the same common cleaner', function () {
         ->and($cleaned['properties'][0]['content'])->toContain('Safe introduction');
 });
 
-it('uses the verified domain of an eligible target form only when the update omits the domain', function (bool $clearDomain) {
+it('uses the verified domain of an eligible target form only when the update omits the domain', function (bool $clearDomain): void {
     config(['app.self_hosted' => false, 'custom-domains.enabled' => true]);
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);

@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 class CreateJobBatchesTable extends Migration
 {
-    public function up()
+    public function up(): void
     {
-        Schema::create('job_batches', function (Blueprint $table) {
+        Schema::create('job_batches', function (Blueprint $table): void {
             $table->string('id')->primary();
             $table->string('name');
             $table->integer('total_jobs');

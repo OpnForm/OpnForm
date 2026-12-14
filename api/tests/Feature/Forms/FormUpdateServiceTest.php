@@ -3,7 +3,7 @@
 use App\Http\Resources\FormResource;
 use App\Service\Forms\FormUpdateService;
 
-it('centralizes persistence and tracks only removed input properties', function () {
+it('centralizes persistence and tracks only removed input properties', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $previouslyRemoved = ['id' => 'old-email', 'name' => 'Old email', 'type' => 'email'];

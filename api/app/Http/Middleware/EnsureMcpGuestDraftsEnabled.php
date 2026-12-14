@@ -7,9 +7,9 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class EnsureMcpGuestDraftsEnabled
+final readonly class EnsureMcpGuestDraftsEnabled
 {
-    public function __construct(private readonly McpAvailability $availability)
+    public function __construct(private McpAvailability $availability)
     {
     }
 

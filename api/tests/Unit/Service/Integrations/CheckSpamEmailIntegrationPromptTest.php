@@ -6,7 +6,7 @@ use App\Service\AI\Prompts\Integration\CheckSpamEmailIntegrationPrompt;
 
 uses(\Tests\TestCase::class);
 
-it('treats default forms with only hidden, disabled, or display blocks as dummy forms', function () {
+it('treats default forms with only hidden, disabled, or display blocks as dummy forms', function (): void {
     $form = (new Form())->forceFill([
         'title' => 'Contact Form',
         'description' => null,

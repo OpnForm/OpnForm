@@ -18,12 +18,12 @@ class FileUploadPathService
     /**
      * Base path for form submission file uploads
      */
-    private const FILE_UPLOAD_PATH = 'forms/?/submissions';
+    private const string FILE_UPLOAD_PATH = 'forms/?/submissions';
 
     /**
      * Base path for temporary file uploads
      */
-    private const TMP_FILE_UPLOAD_PATH = 'tmp/';
+    private const string TMP_FILE_UPLOAD_PATH = 'tmp/';
 
     /** Resolve only signed download URLs for an existing upload in this form. */
     public static function resolveSubmissionFileUrl(string $value, int|string $formId): ?string

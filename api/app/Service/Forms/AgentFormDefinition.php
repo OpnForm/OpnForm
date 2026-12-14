@@ -17,13 +17,13 @@ use Illuminate\Validation\ValidationException;
 use JsonException;
 use Stevebauman\Purify\Facades\Purify;
 
-class AgentFormDefinition
+readonly class AgentFormDefinition
 {
     public const SCHEMA_VERSION = 1;
 
     public const MAX_DEFINITION_BYTES = 1_000_000;
 
-    private const ALLOWED_TOP_LEVEL_KEYS = [
+    private const array ALLOWED_TOP_LEVEL_KEYS = [
         'schema_version',
         'title',
         'visibility',
@@ -72,8 +72,8 @@ class AgentFormDefinition
     ];
 
     public function __construct(
-        private readonly FormDataNormalizer $normalizer,
-        private readonly FormValidationIssueMapper $issueMapper,
+        private FormDataNormalizer $normalizer,
+        private FormValidationIssueMapper $issueMapper,
     ) {
     }
 

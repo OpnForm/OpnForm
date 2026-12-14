@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use setasign\FpdiPdfParser\PdfParser\PdfParser;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
-describe('Modern PDF parser compatibility', function () {
-    it('uses the FPDI parser shim globally', function () {
+describe('Modern PDF parser compatibility', function (): void {
+    it('uses the FPDI parser shim globally', function (): void {
         $path = tempnam(sys_get_temp_dir(), 'modern_pdf_');
         file_put_contents($path, createModernPdfWithXrefStreamAndObjectStream());
 
@@ -36,7 +36,7 @@ describe('Modern PDF parser compatibility', function () {
         expect($parser)->toBeInstanceOf(ModernPdfParser::class);
     });
 
-    it('loads a PDF with xref streams and compressed object streams through plain FPDI', function () {
+    it('loads a PDF with xref streams and compressed object streams through plain FPDI', function (): void {
         $path = tempnam(sys_get_temp_dir(), 'modern_pdf_');
         file_put_contents($path, createModernPdfWithXrefStreamAndObjectStream());
 
@@ -54,7 +54,7 @@ describe('Modern PDF parser compatibility', function () {
         }
     });
 
-    it('accepts modern PDFs during template upload page counting', function () {
+    it('accepts modern PDFs during template upload page counting', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -72,7 +72,7 @@ describe('Modern PDF parser compatibility', function () {
             ->assertJsonPath('data.page_count', 1);
     });
 
-    it('generates submission PDFs from modern PDF templates', function () {
+    it('generates submission PDFs from modern PDF templates', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [

@@ -21,7 +21,7 @@ class LicenseKey extends Model
         'expires_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'features' => 'array',

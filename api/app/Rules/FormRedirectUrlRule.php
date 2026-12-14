@@ -7,9 +7,9 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
 
-class FormRedirectUrlRule implements ValidationRule
+readonly class FormRedirectUrlRule implements ValidationRule
 {
-    public function __construct(private readonly ?string $existingUrl = null)
+    public function __construct(private ?string $existingUrl = null)
     {
     }
 

@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('form_integrations', function (Blueprint $table) {
+        Schema::table('form_integrations', function (Blueprint $table): void {
             $table->softDeletes();
         });
     }
@@ -20,7 +20,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('form_integrations', function (Blueprint $table) {
+        Schema::table('form_integrations', function (Blueprint $table): void {
             $table->dropSoftDeletes();
         });
     }

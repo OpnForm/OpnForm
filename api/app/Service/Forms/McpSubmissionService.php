@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class McpSubmissionService
+readonly class McpSubmissionService
 {
     public function __construct(
-        private readonly McpFormManagementService $forms,
-        private readonly FormSummaryService $summaries,
-        private readonly FormExportService $exports,
-        private readonly McpSubmissionExportRateLimiter $exportRateLimiter,
-        private readonly FormSummaryRateLimiter $summaryRateLimiter,
-        private readonly PlanAccessService $planAccess,
+        private McpFormManagementService $forms,
+        private FormSummaryService $summaries,
+        private FormExportService $exports,
+        private McpSubmissionExportRateLimiter $exportRateLimiter,
+        private FormSummaryRateLimiter $summaryRateLimiter,
+        private PlanAccessService $planAccess,
     ) {
     }
 
@@ -61,7 +61,7 @@ class McpSubmissionService
 
         return [
             'submissions' => collect($submissions->items())
-                ->map(fn (FormSubmission $submission) => $this->serialize($form, $submission))
+                ->map(fn (FormSubmission $submission): array => $this->serialize($form, $submission))
                 ->all(),
             'pagination' => [
                 'page' => $submissions->currentPage(),
@@ -151,8 +151,8 @@ class McpSubmissionService
         $this->exportRateLimiter->hit($user->id, $form->id);
 
         $columns = collect($form->properties)
-            ->filter(fn (array $property) => isset($property['id']) && ! str_starts_with((string) ($property['type'] ?? ''), 'nf-'))
-            ->mapWithKeys(fn (array $property) => [$property['id'] => true])
+            ->filter(fn (array $property): bool => isset($property['id']) && ! str_starts_with((string) ($property['type'] ?? ''), 'nf-'))
+            ->mapWithKeys(fn (array $property): array => [$property['id'] => true])
             ->put('created_at', true)
             ->all();
         $jobId = $this->exports->initializeAsyncExport($form, $user->id);

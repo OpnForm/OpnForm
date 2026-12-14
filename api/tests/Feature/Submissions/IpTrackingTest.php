@@ -2,7 +2,7 @@
 
 use App\Models\Forms\FormSubmission;
 
-it('tracks IP address when ip tracking is enabled on business form', function () {
+it('tracks IP address when ip tracking is enabled on business form', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -25,7 +25,7 @@ it('tracks IP address when ip tracking is enabled on business form', function ()
     expect($submission->meta['ip_address'])->toContain('127.0.0.1');
 });
 
-it('tracks IP address when ip tracking is enabled on enterprise form', function () {
+it('tracks IP address when ip tracking is enabled on enterprise form', function (): void {
     $user = $this->actingAsEnterpriseUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -47,7 +47,7 @@ it('tracks IP address when ip tracking is enabled on enterprise form', function 
     expect($submission->meta['ip_address'])->toContain('127.0.0.1');
 });
 
-it('does not track IP when ip tracking is disabled', function () {
+it('does not track IP when ip tracking is disabled', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -64,7 +64,7 @@ it('does not track IP when ip tracking is disabled', function () {
     expect($submission->meta)->toBeNull();
 });
 
-it('does not track IP on free tier forms even when enabled', function () {
+it('does not track IP on free tier forms even when enabled', function (): void {
     $user = $this->actingAsUser(); // Free user
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -81,7 +81,7 @@ it('does not track IP on free tier forms even when enabled', function () {
     expect($submission->meta)->toBeNull();
 });
 
-it('does not track IP on pro tier forms - requires business', function () {
+it('does not track IP on pro tier forms - requires business', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -98,7 +98,7 @@ it('does not track IP on pro tier forms - requires business', function () {
     expect($submission->meta)->toBeNull();
 });
 
-it('tracks IP in partial submissions when enabled on business form', function () {
+it('tracks IP in partial submissions when enabled on business form', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -135,7 +135,7 @@ it('tracks IP in partial submissions when enabled on business form', function ()
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
 
-it('preserves existing meta data when adding IP tracking', function () {
+it('preserves existing meta data when adding IP tracking', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -172,7 +172,7 @@ it('preserves existing meta data when adding IP tracking', function () {
     expect($submission->meta['ip_address'])->toContain('127.0.0.1');
 });
 
-it('does not modify existing meta when IP tracking conditions are not met', function () {
+it('does not modify existing meta when IP tracking conditions are not met', function (): void {
     $user = $this->actingAsUser(); // Free user
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

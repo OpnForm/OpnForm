@@ -12,7 +12,7 @@ class OAuthOidcDriver implements OAuthDriver
     private ?string $redirectUrl = null;
     private ?array $scopes = [];
     private ?string $state = null;
-    private IdentityConnection $connection;
+    private readonly IdentityConnection $connection;
     private ?string $idToken = null;
 
     protected OidcProvider $provider;

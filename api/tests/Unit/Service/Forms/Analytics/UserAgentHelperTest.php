@@ -3,11 +3,11 @@
 use App\Service\Forms\Analytics\UserAgentHelper;
 use Illuminate\Http\Request;
 
-afterEach(function () {
+afterEach(function (): void {
     \Mockery::close();
 });
 
-it('constructs from a request', function () {
+it('constructs from a request', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
 
@@ -16,7 +16,7 @@ it('constructs from a request', function () {
     expect($helper)->toBeInstanceOf(UserAgentHelper::class);
 });
 
-it('handles null user agent gracefully', function () {
+it('handles null user agent gracefully', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn(null);
@@ -26,7 +26,7 @@ it('handles null user agent gracefully', function () {
     expect($helper)->toBeInstanceOf(UserAgentHelper::class);
 });
 
-it('returns Direct when no referer header', function () {
+it('returns Direct when no referer header', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -39,7 +39,7 @@ it('returns Direct when no referer header', function () {
     expect($source)->toBe('Direct');
 });
 
-it('returns Direct when referer matches origin', function () {
+it('returns Direct when referer matches origin', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -52,7 +52,7 @@ it('returns Direct when referer matches origin', function () {
     expect($source)->toBe('Direct');
 });
 
-it('detects Google as traffic source', function () {
+it('detects Google as traffic source', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -65,7 +65,7 @@ it('detects Google as traffic source', function () {
     expect($source)->toBe('Google');
 });
 
-it('detects Facebook as traffic source', function () {
+it('detects Facebook as traffic source', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -78,7 +78,7 @@ it('detects Facebook as traffic source', function () {
     expect($source)->toBe('Facebook');
 });
 
-it('detects Twitter as traffic source', function () {
+it('detects Twitter as traffic source', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -91,7 +91,7 @@ it('detects Twitter as traffic source', function () {
     expect($source)->toBe('Twitter');
 });
 
-it('detects LinkedIn as traffic source', function () {
+it('detects LinkedIn as traffic source', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -104,7 +104,7 @@ it('detects LinkedIn as traffic source', function () {
     expect($source)->toBe('Linkedin');
 });
 
-it('returns domain name for unknown traffic sources', function () {
+it('returns domain name for unknown traffic sources', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -117,7 +117,7 @@ it('returns domain name for unknown traffic sources', function () {
     expect($source)->toBe('some-unknown-site.com');
 });
 
-it('removes www prefix from domain names', function () {
+it('removes www prefix from domain names', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -130,7 +130,7 @@ it('removes www prefix from domain names', function () {
     expect($source)->toBe('unknown-site.com');
 });
 
-it('returns Unknown for invalid referer URLs', function () {
+it('returns Unknown for invalid referer URLs', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');
@@ -143,7 +143,7 @@ it('returns Unknown for invalid referer URLs', function () {
     expect($source)->toBe('Unknown');
 });
 
-it('returns hashed IP in metadata for privacy', function () {
+it('returns hashed IP in metadata for privacy', function (): void {
     $mockRequest = \Mockery::mock(Request::class);
 
     $mockRequest->shouldReceive('userAgent')->andReturn('Mozilla/5.0');

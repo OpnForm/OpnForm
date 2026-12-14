@@ -18,10 +18,10 @@ class Subscription extends CashierSubscription
 
     public static function booted(): void
     {
-        static::saved(function (Subscription $sub) {
+        static::saved(function (Subscription $sub): void {
             $sub->user->flushCache();
         });
-        static::deleted(function (Subscription $sub) {
+        static::deleted(function (Subscription $sub): void {
             $sub->user->flushCache();
         });
     }
