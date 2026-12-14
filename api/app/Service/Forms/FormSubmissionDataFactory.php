@@ -36,7 +36,7 @@ class FormSubmissionDataFactory
         $data = [];
 
         // for all non-hidden fields in form, create some fake data
-        collect($this->form->properties)->each(function ($property) use (&$data) {
+        collect($this->form->properties)->each(function ($property) use (&$data): void {
             $value = null;
             switch ($property['type']) {
                 case 'text':
@@ -119,7 +119,7 @@ class FormSubmissionDataFactory
                 return $option['id'];
             }
             return is_scalar($option) ? $option : null;
-        }, $property['options']), function ($value) {
+        }, $property['options']), function ($value): bool {
             return $value !== null && $value !== '';
         }));
 

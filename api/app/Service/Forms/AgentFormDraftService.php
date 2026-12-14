@@ -144,7 +144,7 @@ readonly class AgentFormDraftService
      */
     public function issueEditorHandoff(string $draftToken, ?int $expectedVersion = null): array
     {
-        return DB::transaction(function () use ($draftToken, $expectedVersion) {
+        return DB::transaction(function () use ($draftToken, $expectedVersion): array {
             $draft = $this->resolveActive($draftToken, lock: true);
             if ($expectedVersion !== null) {
                 $this->assertActiveVersion($draft, $expectedVersion);
@@ -171,7 +171,7 @@ readonly class AgentFormDraftService
      */
     public function consumeEditorHandoff(string $handoffToken): array
     {
-        return DB::transaction(function () use ($handoffToken) {
+        return DB::transaction(function () use ($handoffToken): array {
             $this->assertTokenShape($handoffToken, 'handoff_token');
 
             $handoff = AgentFormDraftHandoff::query()
@@ -244,7 +244,7 @@ readonly class AgentFormDraftService
      */
     public function claim(string $editorSession, int $expectedVersion, Workspace $workspace, User $user): array
     {
-        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user) {
+        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user): array {
             $draft = $this->resolveEditorSession($editorSession, lock: true, activeOnly: false);
 
             if ($draft->status === AgentFormDraft::STATUS_CLAIMED && $draft->claimed_form_id) {

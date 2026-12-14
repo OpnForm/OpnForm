@@ -61,7 +61,7 @@ readonly class RecordWebhookOutcome
         });
 
         if (!$attempt || $event->status === FormIntegrationsEvent::STATUS_ERROR) {
-            DB::afterCommit(function () use ($event) {
+            DB::afterCommit(function () use ($event): void {
                 try {
                     FormIntegrationsEventCreated::dispatch($event);
                 } catch (\Throwable $exception) {
@@ -90,7 +90,7 @@ readonly class RecordWebhookOutcome
 
         $now = now()->getTimestamp();
         $failures = $code === ($streak['code'] ?? null)
-            ? array_values(array_filter($streak['failures'], fn (int $time) => $time >= $now - self::WINDOW_SECONDS))
+            ? array_values(array_filter($streak['failures'], fn (int $time): bool => $time >= $now - self::WINDOW_SECONDS))
             : [];
         $failures[] = $now;
 

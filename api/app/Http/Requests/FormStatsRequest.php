@@ -22,7 +22,7 @@ class FormStatsRequest extends FormRequest
 
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             if (Carbon::parse($this->date_from)->diffInMonths(Carbon::parse($this->date_to)) > 3) {
                 $validator->errors()->add('date_range', 'Date range exceeds 3 months. Please select a shorter period.');
             }

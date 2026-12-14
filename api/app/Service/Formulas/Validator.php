@@ -210,9 +210,9 @@ readonly class Validator
     public static function extractFieldReferences(string $formula): array
     {
         try {
-            return array_values(array_map(fn (Token $token) => trim($token->value), array_filter(
+            return array_values(array_map(fn (Token $token): string => trim($token->value), array_filter(
                 (new Lexer($formula))->tokenize(),
-                fn (Token $token) => $token->type === Token::FIELD_REF
+                fn (Token $token): bool => $token->type === Token::FIELD_REF
             )));
         } catch (FormulaException $exception) {
             return [];

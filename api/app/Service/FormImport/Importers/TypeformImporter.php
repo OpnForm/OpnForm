@@ -64,7 +64,7 @@ class TypeformImporter extends AbstractImporter
             'settings' => [
                 'navigation_arrows' => true,
             ],
-        ], fn ($v) => $v !== null && $v !== '' && $v !== []);
+        ], fn ($v): bool => $v !== null && $v !== '' && $v !== []);
     }
 
     public function allowedDomains(): array
@@ -387,7 +387,7 @@ class TypeformImporter extends AbstractImporter
         $choices = $field['properties']['choices'] ?? [];
 
         return array_map(
-            fn ($choice) => $this->sanitizeText($choice['label'] ?? ''),
+            fn ($choice): string => $this->sanitizeText($choice['label'] ?? ''),
             $choices
         );
     }
@@ -396,7 +396,7 @@ class TypeformImporter extends AbstractImporter
     {
         if (!empty($choices)) {
             $property[$property['type']]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $choices
             );
         }

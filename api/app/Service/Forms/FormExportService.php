@@ -134,7 +134,7 @@ class FormExportService
                     // A form field can also use this ID; preserve its answer below.
                 }
 
-                $key = collect($formattedData)->keys()->first(fn ($key) => str_ends_with($key, ' ('.$column.')'));
+                $key = collect($formattedData)->keys()->first(fn ($key): bool => str_ends_with($key, ' ('.$column.')'));
                 if ($key) {
                     $value = $formattedData[$key];
                     $filteredData[$key] = isset($numericColumns[$column]) && is_numeric($value)

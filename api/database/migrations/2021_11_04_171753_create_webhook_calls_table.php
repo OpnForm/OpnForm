@@ -8,7 +8,7 @@ class CreateWebhookCallsTable extends Migration
 {
     public function up(): void
     {
-        Schema::create('webhook_calls', function (Blueprint $table) {
+        Schema::create('webhook_calls', function (Blueprint $table): void {
             $table->id();
             $table->string('external_id')->nullable()->index();
 

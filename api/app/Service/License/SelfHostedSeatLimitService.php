@@ -123,7 +123,7 @@ class SelfHostedSeatLimitService
     {
         return User::query()
             ->pluck('email')
-            ->map(fn (string $email) => $this->normalizeEmail($email))
+            ->map(fn (string $email): string => $this->normalizeEmail($email))
             ->unique()
             ->values();
     }
@@ -135,7 +135,7 @@ class SelfHostedSeatLimitService
             ->notExpired()
             ->when($excludeInvite, fn ($query) => $query->where('id', '!=', $excludeInvite->id))
             ->pluck('email')
-            ->map(fn (string $email) => $this->normalizeEmail($email))
+            ->map(fn (string $email): string => $this->normalizeEmail($email))
             ->values();
     }
 

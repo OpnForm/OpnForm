@@ -16,10 +16,10 @@ class UserController extends Controller
     {
         // Eager load active licenses and workspaces to prevent N+1 queries in UserResource
         $user = $request->user()->load([
-            'licenses' => function ($query) {
+            'licenses' => function ($query): void {
                 $query->active();
             },
-            'workspaces' => function ($query) {
+            'workspaces' => function ($query): void {
                 $query->withPivot('role');
             }
         ]);

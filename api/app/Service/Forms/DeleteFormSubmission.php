@@ -22,7 +22,7 @@ readonly class DeleteFormSubmission
         ?CarbonInterface $updatedBefore = null,
         bool $invalidateCaches = true
     ): bool {
-        $deleted = DB::transaction(function () use ($form, $submissionId, $updatedBefore) {
+        $deleted = DB::transaction(function () use ($form, $submissionId, $updatedBefore): bool {
             $query = $form->submissions()->whereKey($submissionId);
 
             if ($updatedBefore) {

@@ -104,7 +104,7 @@ class FormSubmissionController extends Controller
 
     public function export(FormSubmissionExportRequest $request, Form $form, FormExportService $exportService)
     {
-        $displayColumns = collect($request->columns)->filter(fn ($value, $key) => $value === true)->toArray();
+        $displayColumns = collect($request->columns)->filter(fn ($value, $key): bool => $value === true)->toArray();
         $submissionIds = $request->input('submissionIds') ?? [];
         $format = $request->validated('format', 'csv');
         $submissionCount = !empty($submissionIds) ? count($submissionIds) : null;

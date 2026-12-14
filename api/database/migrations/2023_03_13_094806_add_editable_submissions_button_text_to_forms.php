@@ -13,7 +13,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->text('editable_submissions_button_text')->default(new Expression("('Edit submission')"));
         });
     }
@@ -25,7 +25,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropColumn('editable_submissions_button_text');
         });
     }

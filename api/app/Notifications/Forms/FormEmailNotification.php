@@ -117,7 +117,7 @@ class FormEmailNotification extends Notification
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
-            ->withSymfonyMessage(function ($message) use ($mailer) {
+            ->withSymfonyMessage(function ($message) use ($mailer): void {
                 $this->emailTransport = config("mail.mailers.$mailer.transport", $mailer);
                 if ($this->emailTracking) {
                     $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $this->emailTracking['event']);
@@ -132,7 +132,7 @@ class FormEmailNotification extends Notification
         $this->attachPdfTemplatesIfRequested($mail);
 
         return $mail
-            ->withSymfonyMessage(function (Email $message) {
+            ->withSymfonyMessage(function (Email $message): void {
                 $this->addCustomHeaders($message);
                 $this->addInlineImages($message);
             })
@@ -464,7 +464,7 @@ class FormEmailNotification extends Notification
         // Match tags once, consuming large quoted attributes without backtracking.
         return preg_replace_callback(
             '/<([a-z]+)\b((?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+)>/i',
-            function ($match) use ($alignments) {
+            function ($match) use ($alignments): string {
                 $attributes = $match[2];
                 preg_match_all(
                     '/\s+([a-z_:][a-z0-9_.:-]*)\s*=\s*(?:"([^"]*+)"|\'([^\']*+)\'|([^\s>]+))/i',
@@ -508,7 +508,7 @@ class FormEmailNotification extends Notification
                     $replacements[] = [...$styleAttribute, 'value' => ''];
                 }
 
-                usort($replacements, fn ($left, $right) => $right['offset'] <=> $left['offset']);
+                usort($replacements, fn ($left, $right): int => $right['offset'] <=> $left['offset']);
                 foreach ($replacements as $replacement) {
                     $attributes = substr_replace($attributes, $replacement['value'], $replacement['offset'], $replacement['length']);
                 }

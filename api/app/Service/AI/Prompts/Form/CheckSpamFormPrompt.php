@@ -182,7 +182,7 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         }
 
         $totalBlocks = count($history);
-        $manualUnblocks = collect($history)->filter(fn ($block) => !is_null($block['unblocked_by']))->count();
+        $manualUnblocks = collect($history)->filter(fn ($block): bool => !is_null($block['unblocked_by']))->count();
 
         $summary = [];
         $summary[] = "📊 BLOCKING SUMMARY:";

@@ -41,6 +41,6 @@ readonly class ThrottleFormSummary
             'X-RateLimit-Limit' => $this->rateLimiter->limit(),
             'X-RateLimit-Remaining' => $this->rateLimiter->remaining($userId),
             'Retry-After' => $retryAfter,
-        ], fn (?int $value) => $value !== null);
+        ], fn (?int $value): bool => $value !== null);
     }
 }

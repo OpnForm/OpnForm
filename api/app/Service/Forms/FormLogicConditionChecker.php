@@ -105,7 +105,7 @@ class FormLogicConditionChecker
         }
 
         $data = collect($this->formData)
-            ->map(fn ($val, $id) => ['id' => $id, 'value' => $val])
+            ->map(fn ($val, $id): array => ['id' => $id, 'value' => $val])
             ->values()
             ->toArray();
 

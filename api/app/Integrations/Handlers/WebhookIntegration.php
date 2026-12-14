@@ -35,7 +35,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
             'webhook_headers' => [
                 'nullable',
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (!is_array($value)) {
                         return;
                     }

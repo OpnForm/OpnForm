@@ -9,7 +9,7 @@ dataset('PSEC scalar and matrix parity', function () {
     }
 });
 
-it('agrees with the browser on scalar and matrix conditions', function (array $case) {
+it('agrees with the browser on scalar and matrix conditions', function (array $case): void {
     $condition = isset($case['group']) ? ['operatorIdentifier' => $case['group'], 'children' => $case['children']] : ['value' => [
         'property_meta' => ['id' => 'field', 'nf_id' => 'field', 'type' => $case['type']],
         'operator' => $case['operator'],

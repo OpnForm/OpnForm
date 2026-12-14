@@ -30,8 +30,8 @@ function activateSsoLicense(): void
     ), 86400);
 }
 
-describe('OidcConnectionController - List Connections', function () {
-    it('lists workspace-scoped connections for workspace admin', function () {
+describe('OidcConnectionController - List Connections', function (): void {
+    it('lists workspace-scoped connections for workspace admin', function (): void {
         $user = $this->actingAsUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'admin']);
@@ -47,7 +47,7 @@ describe('OidcConnectionController - List Connections', function () {
         expect($response->json('0.id'))->toBe($connection->id);
     });
 
-    it('prevents workspace member from listing connections', function () {
+    it('prevents workspace member from listing connections', function (): void {
         $user = $this->actingAsUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'member']);
@@ -62,7 +62,7 @@ describe('OidcConnectionController - List Connections', function () {
         $response->assertForbidden();
     });
 
-    it('includes workspace-scoped and global connections for workspace', function () {
+    it('includes workspace-scoped and global connections for workspace', function (): void {
         $user = $this->actingAsUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'admin']);
@@ -90,14 +90,14 @@ describe('OidcConnectionController - List Connections', function () {
     });
 });
 
-describe('OidcConnectionController - Create Connection', function () {
-    beforeEach(function () {
+describe('OidcConnectionController - Create Connection', function (): void {
+    beforeEach(function (): void {
         config(['app.self_hosted' => true]);
         config(['cashier.key' => null]);
         activateSsoLicense();
     });
 
-    it('creates workspace-scoped connection as enterprise user', function () {
+    it('creates workspace-scoped connection as enterprise user', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -135,7 +135,7 @@ describe('OidcConnectionController - Create Connection', function () {
         expect($response->json('client_secret'))->toBeNull(); // Should not expose secret
     });
 
-    it('creates workspace-scoped connection on self-hosted without license', function () {
+    it('creates workspace-scoped connection on self-hosted without license', function (): void {
         Setting::forget(SettingsKey::SELF_HOSTED_LICENSE);
         Cache::forget('self_hosted_license_check');
 
@@ -161,7 +161,7 @@ describe('OidcConnectionController - Create Connection', function () {
         expect($response->json('name'))->toBe('Company SSO');
     });
 
-    it('validates required fields', function () {
+    it('validates required fields', function (): void {
         $user = $this->actingAsEnterpriseUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'admin']);
@@ -172,7 +172,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertJsonValidationErrors(['name', 'slug', 'domain', 'issuer', 'client_id', 'client_secret']);
     });
 
-    it('validates unique slug', function () {
+    it('validates unique slug', function (): void {
         $user = $this->actingAsEnterpriseUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'admin']);
@@ -194,7 +194,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertJsonValidationErrors(['slug']);
     });
 
-    it('validates unique domain per workspace', function () {
+    it('validates unique domain per workspace', function (): void {
         $user = $this->actingAsEnterpriseUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'admin']);
@@ -219,7 +219,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertJsonValidationErrors(['domain']);
     });
 
-    it('enforces single connection per workspace', function () {
+    it('enforces single connection per workspace', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -250,7 +250,7 @@ describe('OidcConnectionController - Create Connection', function () {
         expect($response->json('message'))->toContain('already has an OIDC connection');
     });
 
-    it('validates domain matches user email domain', function () {
+    it('validates domain matches user email domain', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -273,7 +273,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertStatus(201);
     });
 
-    it('rejects domain that does not match user email domain', function () {
+    it('rejects domain that does not match user email domain', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -298,7 +298,7 @@ describe('OidcConnectionController - Create Connection', function () {
         expect($response->json('errors.domain.0'))->toContain('must match your email domain');
     });
 
-    it('rejects blocked email providers', function () {
+    it('rejects blocked email providers', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -323,7 +323,7 @@ describe('OidcConnectionController - Create Connection', function () {
         expect($response->json('errors.domain.0'))->toContain('Common email providers');
     });
 
-    it('allows root domain match when user has subdomain email', function () {
+    it('allows root domain match when user has subdomain email', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@mail.company.com';
         $user->save();
@@ -346,7 +346,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertStatus(201);
     });
 
-    it('allows subdomain match when user has root domain email', function () {
+    it('allows subdomain match when user has root domain email', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -369,7 +369,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertStatus(201);
     });
 
-    it('validates domain on update', function () {
+    it('validates domain on update', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -392,7 +392,7 @@ describe('OidcConnectionController - Create Connection', function () {
         $response->assertJsonValidationErrors(['domain']);
     });
 
-    it('allows updating to matching domain', function () {
+    it('allows updating to matching domain', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -416,8 +416,8 @@ describe('OidcConnectionController - Create Connection', function () {
     });
 });
 
-describe('OidcConnectionController - Update Connection', function () {
-    it('updates workspace-scoped connection as enterprise user', function () {
+describe('OidcConnectionController - Update Connection', function (): void {
+    it('updates workspace-scoped connection as enterprise user', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -442,7 +442,7 @@ describe('OidcConnectionController - Update Connection', function () {
         expect($connection->fresh()->name)->toBe('New Name');
     });
 
-    it('updates workspace-scoped connection in self-hosted mode', function () {
+    it('updates workspace-scoped connection in self-hosted mode', function (): void {
         config(['app.self_hosted' => true]);
         config(['cashier.key' => null]);
         activateSsoLicense();
@@ -468,7 +468,7 @@ describe('OidcConnectionController - Update Connection', function () {
         expect($connection->fresh()->name)->toBe('New Name');
     });
 
-    it('denies update for pro user - requires enterprise', function () {
+    it('denies update for pro user - requires enterprise', function (): void {
         $user = $this->createProUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -491,7 +491,7 @@ describe('OidcConnectionController - Update Connection', function () {
         $response->assertForbidden();
     });
 
-    it('does not update client_secret if not provided', function () {
+    it('does not update client_secret if not provided', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -519,7 +519,7 @@ describe('OidcConnectionController - Update Connection', function () {
         expect($connection->fresh()->redirect_path)->toBe('https://forms.example.com/auth/company-sso/callback');
     });
 
-    it('merges options instead of replacing', function () {
+    it('merges options instead of replacing', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -553,8 +553,8 @@ describe('OidcConnectionController - Update Connection', function () {
     });
 });
 
-describe('OidcConnectionController - Delete Connection', function () {
-    it('deletes workspace-scoped connection as enterprise user', function () {
+describe('OidcConnectionController - Delete Connection', function (): void {
+    it('deletes workspace-scoped connection as enterprise user', function (): void {
         $user = $this->createEnterpriseUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -574,7 +574,7 @@ describe('OidcConnectionController - Delete Connection', function () {
         expect(IdentityConnection::find($connection->id))->toBeNull();
     });
 
-    it('deletes workspace-scoped connection in self-hosted mode', function () {
+    it('deletes workspace-scoped connection in self-hosted mode', function (): void {
         config(['app.self_hosted' => true]);
         config(['cashier.key' => null]);
         activateSsoLicense();
@@ -596,7 +596,7 @@ describe('OidcConnectionController - Delete Connection', function () {
         expect(IdentityConnection::find($connection->id))->toBeNull();
     });
 
-    it('denies deletion for pro user - requires enterprise', function () {
+    it('denies deletion for pro user - requires enterprise', function (): void {
         $user = $this->createProUser();
         $user->email = 'user@company.com';
         $user->save();
@@ -615,7 +615,7 @@ describe('OidcConnectionController - Delete Connection', function () {
         expect(IdentityConnection::find($connection->id))->not->toBeNull();
     });
 
-    it('prevents deletion by non-admin', function () {
+    it('prevents deletion by non-admin', function (): void {
         $user = $this->actingAsEnterpriseUser();
         $workspace = Workspace::factory()->create();
         $user->workspaces()->attach($workspace->id, ['role' => 'member']);
@@ -631,8 +631,8 @@ describe('OidcConnectionController - Delete Connection', function () {
     });
 });
 
-describe('Global OIDC connection isolation through workspace routes', function () {
-    it('refuses workspace administrators updating or deleting a global connection', function () {
+describe('Global OIDC connection isolation through workspace routes', function (): void {
+    it('refuses workspace administrators updating or deleting a global connection', function (): void {
         config(['app.self_hosted' => true, 'cashier.key' => null, 'opnform.admin_emails' => []]);
         $user = $this->actingAsUser();
         $workspace = Workspace::factory()->create();

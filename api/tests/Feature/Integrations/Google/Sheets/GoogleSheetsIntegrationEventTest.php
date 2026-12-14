@@ -15,7 +15,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 
-it('preserves the original Sheets submission time when a failed delivery is retried', function () {
+it('preserves the original Sheets submission time when a failed delivery is retried', function (): void {
     Mail::fake();
     $user = $this->createUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
@@ -43,7 +43,7 @@ it('preserves the original Sheets submission time when a failed delivery is retr
         ->and($retry->data->submitted_at)->toBe($timestamp);
 });
 
-it('still syncs an older Sheets event if its optional timestamp lookup fails', function () {
+it('still syncs an older Sheets event if its optional timestamp lookup fails', function (): void {
     $user = $this->createUser();
     $storedForm = $this->createForm($user, $this->createUserWorkspace($user));
     $provider = OAuthProvider::factory()->for($user)->create();
@@ -72,7 +72,7 @@ it('still syncs an older Sheets event if its optional timestamp lookup fails', f
         ->and($delivery->data->submitted_at)->toBeNull();
 });
 
-it('preserves the current Sheets destination and column reservation when saving stale settings', function () {
+it('preserves the current Sheets destination and column reservation when saving stale settings', function (): void {
     $user = $this->actingAsProUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
     $provider = OAuthProvider::factory()->for($user)->create();
@@ -100,7 +100,7 @@ it('preserves the current Sheets destination and column reservation when saving 
     expect(json_decode($integration->fresh()->getRawOriginal('data'), true))->toBe($layout);
 });
 
-it('lets only the Google Sheets setup assign the spreadsheet destination on creation', function () {
+it('lets only the Google Sheets setup assign the spreadsheet destination on creation', function (): void {
     Event::fake([FormIntegrationCreated::class]);
     $user = $this->actingAsProUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
