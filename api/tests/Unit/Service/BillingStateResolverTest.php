@@ -6,11 +6,11 @@ use Illuminate\Support\Str;
 
 uses(\Tests\TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->resolver = app(BillingStateResolver::class);
 });
 
-it('resolves business subscriptions as paid and business tier', function () {
+it('resolves business subscriptions as paid and business tier', function (): void {
     $user = $this->createBusinessUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -20,7 +20,7 @@ it('resolves business subscriptions as paid and business tier', function () {
     expect($state->tier)->toBe(PlanTier::BUSINESS);
 });
 
-it('resolves workspace tier overrides without a billing owner subscription', function () {
+it('resolves workspace tier overrides without a billing owner subscription', function (): void {
     $user = $this->createUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([
@@ -35,7 +35,7 @@ it('resolves workspace tier overrides without a billing owner subscription', fun
     expect($state->isPaid)->toBeTrue();
 });
 
-it('marks configured grandfathered prices on resolved subscriptions', function () {
+it('marks configured grandfathered prices on resolved subscriptions', function (): void {
     $user = $this->createUser();
     $grandfatheredPrice = (string) Str::uuid();
     config(['billing_state.grandfathered_prices' => [$grandfatheredPrice]]);
@@ -54,7 +54,7 @@ it('marks configured grandfathered prices on resolved subscriptions', function (
     expect($state->tier)->toBe(PlanTier::PRO);
 });
 
-it('resolves active appsumo licenses as paid pro access', function () {
+it('resolves active appsumo licenses as paid pro access', function (): void {
     $user = $this->createAppSumoLicensedUser(2);
     $workspace = $this->createUserWorkspace($user);
 
@@ -65,7 +65,7 @@ it('resolves active appsumo licenses as paid pro access', function () {
     expect($state->tier)->toBe(PlanTier::PRO);
 });
 
-it('resolves extra pro users as paid pro access without a subscription row', function () {
+it('resolves extra pro users as paid pro access without a subscription row', function (): void {
     $user = $this->createUser(['email' => 'extra-pro@example.com']);
     config(['opnform.extra_pro_users_emails' => [$user->email]]);
 

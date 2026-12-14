@@ -62,7 +62,7 @@ class AiFormCompletion extends Model
     protected static function booted()
     {
         // Dispatch completion job on creation
-        static::created(function (self $completion) {
+        static::created(function (self $completion): void {
             if ($completion->type === self::TYPE_FORM) {
                 GenerateAIForm::dispatch($completion);
             } elseif ($completion->type === self::TYPE_FIELDS) {

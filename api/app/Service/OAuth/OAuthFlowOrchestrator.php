@@ -37,11 +37,11 @@ class OAuthFlowOrchestrator
     public const INTENTS = [self::INTENT_AUTH, self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT];
 
     public function __construct(
-        private OAuthContextService $contextService,
-        private OAuthInviteService $inviteService,
-        private OAuthUserDataService $userDataService,
-        private OAuthUserService $oauthUserService,
-        private OAuthProviderServiceClass $oauthProviderService
+        private readonly OAuthContextService $contextService,
+        private readonly OAuthInviteService $inviteService,
+        private readonly OAuthUserDataService $userDataService,
+        private readonly OAuthUserService $oauthUserService,
+        private readonly OAuthProviderServiceClass $oauthProviderService
     ) {
     }
 

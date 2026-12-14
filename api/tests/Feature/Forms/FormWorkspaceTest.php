@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('allows a writable member to move a form between workspaces', function () {
+it('allows a writable member to move a form between workspaces', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);
     $destination = $this->createUserWorkspace($owner);
@@ -23,7 +23,7 @@ it('allows a writable member to move a form between workspaces', function () {
         ->and($movedForm->creator_id)->toBe($member->id);
 });
 
-it('rejects moving a form into a readonly workspace', function () {
+it('rejects moving a form into a readonly workspace', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);
     $destination = $this->createUserWorkspace($owner);
@@ -43,7 +43,7 @@ it('rejects moving a form into a readonly workspace', function () {
         ->and($unchangedForm->creator_id)->toBe($owner->id);
 });
 
-it('rejects moving a form from a readonly workspace', function () {
+it('rejects moving a form from a readonly workspace', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);
     $destination = $this->createUserWorkspace($owner);
@@ -61,7 +61,7 @@ it('rejects moving a form from a readonly workspace', function () {
     expect($form->fresh()->workspace_id)->toBe($source->id);
 });
 
-it('rejects moving a form without access to its source workspace', function () {
+it('rejects moving a form without access to its source workspace', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);
     $form = $this->createForm($owner, $source);
@@ -78,7 +78,7 @@ it('rejects moving a form without access to its source workspace', function () {
 });
 
 
-it('rejects moving a form into a workspace without membership', function () {
+it('rejects moving a form into a workspace without membership', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);
     $form = $this->createForm($owner, $source);

@@ -39,7 +39,7 @@ class VersionController extends Controller
             ->latest('created_at')
             ->take(50)
             ->get()
-            ->filter(function ($version) {
+            ->filter(function ($version): bool {
                 $diff = $version->diff();
                 return !empty($diff) && count($diff) > 0;
             })

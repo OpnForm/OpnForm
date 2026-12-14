@@ -13,7 +13,7 @@ class CreateFormZapierWebhooksTable extends Migration
      */
     public function up()
     {
-        Schema::create('form_zapier_webhooks', function (Blueprint $table) {
+        Schema::create('form_zapier_webhooks', function (Blueprint $table): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Forms\Form::class, 'form_id');
             $table->string('hook_url');

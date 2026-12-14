@@ -7,7 +7,7 @@ use App\Rules\ValidReCaptcha;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Http;
 
-it('can register', function (string $source) {
+it('can register', function (string $source): void {
 
     Http::fake([
         ValidReCaptcha::RECAPTCHA_VERIFY_URL => Http::response(['success' => true])
@@ -42,7 +42,7 @@ it('can register', function (string $source) {
     expect($user->meta['registration_ip'])->toBe(request()->ip());
 })->with(['google', 'ai_assistant']);
 
-it('cannot register with existing email', function () {
+it('cannot register with existing email', function (): void {
     User::factory()->create(['email' => 'test@test.app']);
 
     $this->postJson('/register', [
@@ -56,7 +56,7 @@ it('cannot register with existing email', function () {
         ->assertJsonValidationErrors(['email']);
 });
 
-it('rolls back registration when the AppSumo license token is invalid', function () {
+it('rolls back registration when the AppSumo license token is invalid', function (): void {
     $workspaceCount = Workspace::count();
 
     $this->withoutExceptionHandling();
@@ -75,7 +75,7 @@ it('rolls back registration when the AppSumo license token is invalid', function
         ->and(Workspace::count())->toBe($workspaceCount);
 });
 
-it('blocks registering a third user on a free self-hosted instance', function () {
+it('blocks registering a third user on a free self-hosted instance', function (): void {
     config(['app.self_hosted' => true]);
     config(['cashier.key' => null]);
 
@@ -98,7 +98,7 @@ it('blocks registering a third user on a free self-hosted instance', function ()
     expect(User::where('email', 'third@example.com')->exists())->toBeFalse();
 });
 
-it('cannot register with disposable email', function () {
+it('cannot register with disposable email', function (): void {
     Http::fake([
         ValidReCaptcha::RECAPTCHA_VERIFY_URL => Http::response(['success' => true])
     ]);
@@ -132,7 +132,7 @@ it('cannot register with disposable email', function () {
         ]);
 });
 
-it('requires hcaptcha token in production', function () {
+it('requires hcaptcha token in production', function (): void {
     config(['services.re_captcha.secret_key' => 'test-key']);
 
     Http::fake([
@@ -151,7 +151,7 @@ it('requires hcaptcha token in production', function () {
         ->assertJsonValidationErrors(['g-recaptcha-response']);
 });
 
-it('localizes registration validation for account names, password length and terms', function () {
+it('localizes registration validation for account names, password length and terms', function (): void {
     $longPassword = str_repeat('a', 73);
 
     $this->withHeader('Accept-Language', 'fr')
@@ -169,7 +169,7 @@ it('localizes registration validation for account names, password length and ter
         ->assertJsonPath('errors.agree_terms.0', 'Veuillez accepter les conditions générales d’utilisation.');
 });
 
-it('localizes invalid and expired workspace invitations separately', function (bool $expired, string $message) {
+it('localizes invalid and expired workspace invitations separately', function (bool $expired, string $message): void {
     $email = 'localized-invite@example.com';
     $token = 'test-workspace-invitation';
 

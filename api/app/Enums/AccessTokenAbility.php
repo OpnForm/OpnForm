@@ -37,7 +37,7 @@ enum AccessTokenAbility: string
     {
         return Arr::where(
             $abilities,
-            fn (string $ability) => in_array($ability, static::values())
+            fn (string $ability): bool => in_array($ability, static::values())
         );
     }
 }

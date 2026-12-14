@@ -38,7 +38,7 @@ class UserWorkspace extends Model
     {
         parent::boot();
 
-        static::deleted(function (UserWorkspace $userWorkspace) {
+        static::deleted(function (UserWorkspace $userWorkspace): void {
             $userWorkspace->ensureUserHasWorkspace($userWorkspace->user);
         });
     }

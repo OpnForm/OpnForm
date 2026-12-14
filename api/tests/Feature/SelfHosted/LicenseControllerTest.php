@@ -4,15 +4,15 @@ use App\Enums\SettingsKey;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.self_hosted' => true]);
     config(['services.license.endpoint' => 'https://api.opnform.com']);
     $this->user = $this->actingAsUser();
     $this->workspace = $this->createUserWorkspace($this->user);
 });
 
-describe('POST /settings/license/activate', function () {
-    it('activates a valid license key', function () {
+describe('POST /settings/license/activate', function (): void {
+    it('activates a valid license key', function (): void {
         Http::fake([
             'api.opnform.com/licenses/validate' => Http::response([
                 'valid' => true,
@@ -39,7 +39,7 @@ describe('POST /settings/license/activate', function () {
         expect(Setting::get(SettingsKey::SELF_HOSTED_LICENSE))->not->toBeNull();
     });
 
-    it('rejects an invalid license key with 422', function () {
+    it('rejects an invalid license key with 422', function (): void {
         Http::fake([
             'api.opnform.com/licenses/validate' => Http::response([
                 'valid' => false,
@@ -59,7 +59,7 @@ describe('POST /settings/license/activate', function () {
             ]);
     });
 
-    it('explains when a license key is already activated on another instance', function () {
+    it('explains when a license key is already activated on another instance', function (): void {
         Http::fake([
             'api.opnform.com/licenses/validate' => Http::response([
                 'valid' => false,
@@ -79,14 +79,14 @@ describe('POST /settings/license/activate', function () {
             ]);
     });
 
-    it('validates license_key is required', function () {
+    it('validates license_key is required', function (): void {
         $response = $this->postJson('/settings/license/activate', []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['license_key']);
     });
 
-    it('validates license_key minimum length', function () {
+    it('validates license_key minimum length', function (): void {
         $response = $this->postJson('/settings/license/activate', [
             'license_key' => 'short',
         ]);
@@ -95,7 +95,7 @@ describe('POST /settings/license/activate', function () {
             ->assertJsonValidationErrors(['license_key']);
     });
 
-    it('requires authentication', function () {
+    it('requires authentication', function (): void {
         $this->actingAsGuest();
 
         $response = $this->postJson('/settings/license/activate', [
@@ -105,7 +105,7 @@ describe('POST /settings/license/activate', function () {
         $response->assertStatus(401);
     });
 
-    it('requires a workspace admin', function () {
+    it('requires a workspace admin', function (): void {
         $member = $this->createUser();
         $this->workspace->users()->attach($member, ['role' => 'user']);
         $this->actingAs($member, 'api');
@@ -117,7 +117,7 @@ describe('POST /settings/license/activate', function () {
         $response->assertStatus(403);
     });
 
-    it('requires a workspace admin for every license management endpoint', function (string $method, string $uri, array $payload = []) {
+    it('requires a workspace admin for every license management endpoint', function (string $method, string $uri, array $payload = []): void {
         $member = $this->createUser();
         $this->workspace->users()->attach($member, ['role' => 'user']);
         $this->actingAs($member, 'api');
@@ -134,7 +134,7 @@ describe('POST /settings/license/activate', function () {
         'portal' => ['POST', '/settings/license/portal'],
     ]);
 
-    it('hides self-hosted license settings endpoints from cloud instances', function (string $method, string $uri, array $payload = []) {
+    it('hides self-hosted license settings endpoints from cloud instances', function (string $method, string $uri, array $payload = []): void {
         config(['app.self_hosted' => false]);
 
         $response = $this->json($method, $uri, $payload);
@@ -152,7 +152,7 @@ describe('POST /settings/license/activate', function () {
         'portal' => ['POST', '/settings/license/portal'],
     ]);
 
-    it('opens a cloud billing portal using the installed key', function () {
+    it('opens a cloud billing portal using the installed key', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_portalkey1234567890',
         ]);
@@ -171,13 +171,13 @@ describe('POST /settings/license/activate', function () {
             ]);
 
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             str_contains($request->url(), '/licenses/portal')
             && $request['licenseKey'] === 'lic_portalkey1234567890'
         );
     });
 
-    it('deactivates the local license', function () {
+    it('deactivates the local license', function (): void {
         $this->storeSelfHostedLicense();
 
         $response = $this->postJson('/settings/license/deactivate');

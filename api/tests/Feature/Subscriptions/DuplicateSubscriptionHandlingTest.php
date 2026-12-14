@@ -18,7 +18,7 @@ function createDefaultSubscriptionForTest($user, string $status)
     ]);
 }
 
-it('keeps user subscribed when newest subscription is canceled but an older one is active', function () {
+it('keeps user subscribed when newest subscription is canceled but an older one is active', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'active');
     createDefaultSubscriptionForTest($user, 'canceled');
@@ -29,7 +29,7 @@ it('keeps user subscribed when newest subscription is canceled but an older one 
     expect($user->is_subscribed)->toBeTrue();
 });
 
-it('selects newest active trialing subscription while ignoring canceled rows', function () {
+it('selects newest active trialing subscription while ignoring canceled rows', function (): void {
     $user = $this->createUser();
 
     $olderActive = createDefaultSubscriptionForTest($user, 'active');
@@ -43,7 +43,7 @@ it('selects newest active trialing subscription while ignoring canceled rows', f
     expect($selected->id)->not->toBe($olderActive->id);
 });
 
-it('treats trialing subscriptions as active for entitlement checks', function () {
+it('treats trialing subscriptions as active for entitlement checks', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'trialing');
 
@@ -53,7 +53,7 @@ it('treats trialing subscriptions as active for entitlement checks', function ()
     expect($user->is_subscribed)->toBeTrue();
 });
 
-it('does not treat canceled or past due subscriptions as active', function () {
+it('does not treat canceled or past due subscriptions as active', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'canceled');
     createDefaultSubscriptionForTest($user, 'past_due');
@@ -64,7 +64,7 @@ it('does not treat canceled or past due subscriptions as active', function () {
     expect($user->activePaidSubscription())->toBeNull();
 });
 
-it('ignores non-plan active subscriptions for paid entitlement checks', function () {
+it('ignores non-plan active subscriptions for paid entitlement checks', function (): void {
     $user = $this->createUser();
     $user->subscriptions()->create([
         'type' => 'extra_user',
@@ -80,7 +80,7 @@ it('ignores non-plan active subscriptions for paid entitlement checks', function
     expect($user->activePaidSubscription())->toBeNull();
 });
 
-it('allows subscribed middleware access when at least one active subscription exists', function () {
+it('allows subscribed middleware access when at least one active subscription exists', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'active');
     createDefaultSubscriptionForTest($user, 'canceled');
@@ -96,7 +96,7 @@ it('allows subscribed middleware access when at least one active subscription ex
     expect($response->getData(true)['ok'])->toBeTrue();
 });
 
-it('blocks not subscribed middleware when at least one active subscription exists', function () {
+it('blocks not subscribed middleware when at least one active subscription exists', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'active');
     createDefaultSubscriptionForTest($user, 'canceled');
@@ -111,7 +111,7 @@ it('blocks not subscribed middleware when at least one active subscription exist
     expect($response->status())->toBe(401);
 });
 
-it('treats business subscriptions as active for middleware and checkout blocking', function () {
+it('treats business subscriptions as active for middleware and checkout blocking', function (): void {
     $user = $this->createUser();
     $user->subscriptions()->create([
         'type' => 'business',
@@ -131,7 +131,7 @@ it('treats business subscriptions as active for middleware and checkout blocking
     expect($response->status())->toBe(401);
 });
 
-it('blocks checkout when a user already has an active subscription', function () {
+it('blocks checkout when a user already has an active subscription', function (): void {
     $user = $this->createUser();
     createDefaultSubscriptionForTest($user, 'active');
     $this->actingAsUser($user);
@@ -147,7 +147,7 @@ it('blocks checkout when a user already has an active subscription', function ()
     ]);
 });
 
-it('blocks checkout while another checkout creation is already in progress', function () {
+it('blocks checkout while another checkout creation is already in progress', function (): void {
     $user = $this->createUser();
     $this->actingAsUser($user);
 

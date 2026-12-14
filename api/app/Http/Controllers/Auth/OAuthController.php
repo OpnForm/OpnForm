@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class OAuthController extends Controller
 {
     public function __construct(
-        private OAuthFlowOrchestrator $flowOrchestrator
+        private readonly OAuthFlowOrchestrator $flowOrchestrator
     ) {
     }
 

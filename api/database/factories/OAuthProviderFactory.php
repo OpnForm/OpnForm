@@ -9,7 +9,7 @@ class OAuthProviderFactory extends Factory
 {
     protected $model = OAuthProvider::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'provider' => 'google',

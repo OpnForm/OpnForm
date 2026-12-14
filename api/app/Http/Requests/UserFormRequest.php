@@ -33,7 +33,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
         $this->form = $request?->route('form') ?? null;
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         $this->merge(app(FormDataNormalizer::class)->normalize($this->all()));
     }
@@ -223,7 +223,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         // Note: Property-specific messages are now handled by FormPropertiesRule
         // for better performance (single-pass validation)

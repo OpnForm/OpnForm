@@ -3,9 +3,9 @@
 use App\Service\Formulas\DependencyResolver;
 use App\Service\Formulas\FormulaException;
 
-describe('Dependency Resolver', function () {
-    describe('addVariable', function () {
-        it('adds variables to the graph', function () {
+describe('Dependency Resolver', function (): void {
+    describe('addVariable', function (): void {
+        it('adds variables to the graph', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_1', 'name' => 'Var 1', 'formula' => '{field1} + 1']);
 
@@ -13,7 +13,7 @@ describe('Dependency Resolver', function () {
             expect($order)->toContain('cv_1');
         });
 
-        it('extracts dependencies from formula', function () {
+        it('extracts dependencies from formula', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_1', 'name' => 'Var 1', 'formula' => '{field1} + {field2}']);
 
@@ -23,8 +23,8 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('removeVariable', function () {
-        it('removes variables from the graph', function () {
+    describe('removeVariable', function (): void {
+        it('removes variables from the graph', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_1', 'name' => 'Var 1', 'formula' => '1']);
             $resolver->addVariable(['id' => 'cv_2', 'name' => 'Var 2', 'formula' => '2']);
@@ -37,8 +37,8 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('cycle detection', function () {
-        it('detects direct cycles', function () {
+    describe('cycle detection', function (): void {
+        it('detects direct cycles', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{cv_b}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{cv_a}']);
@@ -47,7 +47,7 @@ describe('Dependency Resolver', function () {
             expect(count($cycles))->toBeGreaterThan(0);
         });
 
-        it('detects indirect cycles', function () {
+        it('detects indirect cycles', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{cv_b}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{cv_c}']);
@@ -57,7 +57,7 @@ describe('Dependency Resolver', function () {
             expect(count($cycles))->toBeGreaterThan(0);
         });
 
-        it('returns empty array when no cycles', function () {
+        it('returns empty array when no cycles', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{field1}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{cv_a} + {field2}']);
@@ -67,8 +67,8 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('evaluation order', function () {
-        it('returns topologically sorted order', function () {
+    describe('evaluation order', function (): void {
+        it('returns topologically sorted order', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_total', 'name' => 'Total', 'formula' => '{cv_subtotal} + {cv_tax}']);
             $resolver->addVariable(['id' => 'cv_subtotal', 'name' => 'Subtotal', 'formula' => '{price} * {qty}']);
@@ -86,7 +86,7 @@ describe('Dependency Resolver', function () {
             expect($taxIdx)->toBeLessThan($totalIdx);
         });
 
-        it('throws error when there are cycles', function () {
+        it('throws error when there are cycles', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{cv_b}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{cv_a}']);
@@ -95,8 +95,8 @@ describe('Dependency Resolver', function () {
         })->throws(FormulaException::class);
     });
 
-    describe('getDependents', function () {
-        it('returns variables that depend on a field', function () {
+    describe('getDependents', function (): void {
+        it('returns variables that depend on a field', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{field1}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{field1} + {field2}']);
@@ -110,8 +110,8 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('wouldCreateCycle', function () {
-        it('returns true if adding variable would create cycle', function () {
+    describe('wouldCreateCycle', function (): void {
+        it('returns true if adding variable would create cycle', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{cv_b}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{field1}']);
@@ -125,7 +125,7 @@ describe('Dependency Resolver', function () {
             expect($wouldCycle)->toBe(true);
         });
 
-        it('returns false if change is safe', function () {
+        it('returns false if change is safe', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{field1}']);
 
@@ -139,8 +139,8 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('fromVariables', function () {
-        it('creates resolver from array of variables', function () {
+    describe('fromVariables', function (): void {
+        it('creates resolver from array of variables', function (): void {
             $variables = [
                 ['id' => 'cv_1', 'name' => 'Var 1', 'formula' => '{field1}'],
                 ['id' => 'cv_2', 'name' => 'Var 2', 'formula' => '{cv_1} + {field2}']
@@ -154,20 +154,20 @@ describe('Dependency Resolver', function () {
         });
     });
 
-    describe('getMaxChainDepth', function () {
-        it('returns 0 for empty graph', function () {
+    describe('getMaxChainDepth', function (): void {
+        it('returns 0 for empty graph', function (): void {
             $resolver = new DependencyResolver();
             expect($resolver->getMaxChainDepth())->toBe(0);
         });
 
-        it('returns 1 for single variable without computed dependencies', function () {
+        it('returns 1 for single variable without computed dependencies', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{field1}']);
 
             expect($resolver->getMaxChainDepth())->toBe(1);
         });
 
-        it('returns correct depth for chain of dependencies', function () {
+        it('returns correct depth for chain of dependencies', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{field1}']);
             $resolver->addVariable(['id' => 'cv_b', 'name' => 'B', 'formula' => '{cv_a}']);
@@ -178,7 +178,7 @@ describe('Dependency Resolver', function () {
             expect($resolver->getMaxChainDepth())->toBe(4);
         });
 
-        it('returns max depth when there are multiple chains', function () {
+        it('returns max depth when there are multiple chains', function (): void {
             $resolver = new DependencyResolver();
             // Short chain
             $resolver->addVariable(['id' => 'cv_short', 'name' => 'Short', 'formula' => '{field1}']);

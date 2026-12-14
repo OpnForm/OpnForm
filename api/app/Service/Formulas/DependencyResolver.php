@@ -39,7 +39,7 @@ class DependencyResolver
             if (isset($this->dependents[$depId])) {
                 $this->dependents[$depId] = array_filter(
                     $this->dependents[$depId],
-                    fn ($id) => $id !== $variableId
+                    fn ($id): bool => $id !== $variableId
                 );
             }
         }
@@ -55,7 +55,7 @@ class DependencyResolver
         $recursionStack = [];
         $path = [];
 
-        $dfs = function ($nodeId) use (&$dfs, &$cycles, &$visited, &$recursionStack, &$path) {
+        $dfs = function ($nodeId) use (&$dfs, &$cycles, &$visited, &$recursionStack, &$path): bool {
             if (isset($recursionStack[$nodeId])) {
                 // Found a cycle
                 $cycleStart = array_search($nodeId, $path);
@@ -109,7 +109,7 @@ class DependencyResolver
         $visited = [];
         $temp = [];
 
-        $visit = function ($nodeId) use (&$visit, &$sorted, &$visited, &$temp) {
+        $visit = function ($nodeId) use (&$visit, &$sorted, &$visited, &$temp): void {
             if (isset($visited[$nodeId])) {
                 return;
             }

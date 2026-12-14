@@ -56,6 +56,6 @@ class SpreadsheetSyncException extends RuntimeException
             'status' => $this->httpStatus,
             'google_status' => $this->googleStatus,
             'field_mask_mentioned' => $this->fieldMaskMentioned,
-        ], fn ($value) => $value !== null);
+        ], fn ($value): bool => $value !== null);
     }
 }

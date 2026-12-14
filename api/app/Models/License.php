@@ -71,12 +71,12 @@ class License extends Model
 
     public static function booted(): void
     {
-        static::saved(function (License $license) {
+        static::saved(function (License $license): void {
             if ($license->user) {
                 $license->user->flushCache();
             }
         });
-        static::deleted(function (License $license) {
+        static::deleted(function (License $license): void {
             if ($license->user) {
                 $license->user->flushCache();
             }

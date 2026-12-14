@@ -5,7 +5,7 @@ use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use Illuminate\Support\Facades\Storage;
 
-it('invalidates generated PDFs when answer data changes within the same second', function () {
+it('invalidates generated PDFs when answer data changes within the same second', function (): void {
     Storage::fake('local');
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);

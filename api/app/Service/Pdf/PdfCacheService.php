@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Storage;
 
 class PdfCacheService
 {
-    private const CACHE_TTL = 3600; // 1 hour
+    private const int CACHE_TTL = 3600; // 1 hour
 
-    private const PAGINATION_VERSION = 'fixed-pages-v1';
+    private const string PAGINATION_VERSION = 'fixed-pages-v1';
 
-    private const LOCK_TTL = 120; // seconds; must exceed slow PDF generation with remote images
+    private const int LOCK_TTL = 120; // seconds; must exceed slow PDF generation with remote images
 
     // Use same temp folder as generator for lifecycle cleanup
-    private const TEMP_FOLDER = 'tmp/pdf-output';
+    private const string TEMP_FOLDER = 'tmp/pdf-output';
 
     /**
      * Get cached PDF path or generate a new one using a template.

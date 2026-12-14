@@ -18,24 +18,24 @@ $testVariables = [
     ['id' => 'uuid-subtotal', 'name' => 'Subtotal'],
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('services.openai.api_key', 'test-fake-key');
 });
 
-describe('AI Formula Generation', function () use ($testFields, $testVariables) {
+describe('AI Formula Generation', function () use ($testFields, $testVariables): void {
 
-    describe('API endpoint POST /forms/ai/generate-formula', function () {
-        beforeEach(function () {
+    describe('API endpoint POST /forms/ai/generate-formula', function (): void {
+        beforeEach(function (): void {
             Queue::fake();
         });
 
-        it('requires authentication', function () {
+        it('requires authentication', function (): void {
             $this->postJson(route('forms.ai.generate-formula'), [
                 'formula_prompt' => 'Multiply price by quantity',
             ])->assertUnauthorized();
         });
 
-        it('creates an ai_form_completion with formula type', function () {
+        it('creates an ai_form_completion with formula type', function (): void {
             $user = $this->actingAsUser();
 
             $response = $this->postJson(route('forms.ai.generate-formula'), [
@@ -61,7 +61,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             ]);
         });
 
-        it('validates formula_prompt is required', function () {
+        it('validates formula_prompt is required', function (): void {
             $this->actingAsUser();
 
             $response = $this->postJson(route('forms.ai.generate-formula'), [
@@ -72,7 +72,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertJsonValidationErrors(['formula_prompt']);
         });
 
-        it('validates formula_prompt max length', function () {
+        it('validates formula_prompt max length', function (): void {
             $this->actingAsUser();
 
             $response = $this->postJson(route('forms.ai.generate-formula'), [
@@ -84,7 +84,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertJsonValidationErrors(['formula_prompt']);
         });
 
-        it('stores context with field and variable data', function () {
+        it('stores context with field and variable data', function (): void {
             $this->actingAsUser();
 
             $context = [
@@ -109,7 +109,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($completion->type)->toBe('formula');
         });
 
-        it('stores the existing formula context when updating a formula', function () {
+        it('stores the existing formula context when updating a formula', function (): void {
             $this->actingAsUser();
 
             $context = [
@@ -130,7 +130,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($completion->context)->toBe($context);
         });
 
-        it('accepts request without context', function () {
+        it('accepts request without context', function (): void {
             $this->actingAsUser();
 
             $response = $this->postJson(route('forms.ai.generate-formula'), [
@@ -140,7 +140,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             $response->assertSuccessful();
         });
 
-        it('throttles formula generation to ten requests per minute', function () {
+        it('throttles formula generation to ten requests per minute', function (): void {
             $this->withMiddleware(ThrottleRequests::class);
             $this->actingAsUser();
             Cache::flush();
@@ -156,7 +156,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             ])->assertStatus(429);
         });
 
-        it('uses the dedicated formula generation rate limiter', function () {
+        it('uses the dedicated formula generation rate limiter', function (): void {
             $route = app('router')->getRoutes()->getByName('forms.ai.generate-formula');
 
             expect($route->middleware())
@@ -164,8 +164,8 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
         });
     });
 
-    describe('Job dispatch', function () {
-        it('dispatches GenerateAiFormula when formula completion is created', function () {
+    describe('Job dispatch', function (): void {
+        it('dispatches GenerateAiFormula when formula completion is created', function (): void {
             Queue::fake();
 
             AiFormCompletion::create([
@@ -178,7 +178,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             Queue::assertPushed(GenerateAiFormula::class);
         });
 
-        it('does not dispatch GenerateAiFormula for form type', function () {
+        it('does not dispatch GenerateAiFormula for form type', function (): void {
             Queue::fake();
 
             AiFormCompletion::create([
@@ -190,7 +190,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             Queue::assertNotPushed(GenerateAiFormula::class);
         });
 
-        it('does not dispatch GenerateAiFormula for fields type', function () {
+        it('does not dispatch GenerateAiFormula for fields type', function (): void {
             Queue::fake();
 
             AiFormCompletion::create([
@@ -203,8 +203,8 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
         });
     });
 
-    describe('GenerateFormulaPrompt - mention conversion', function () use ($testFields, $testVariables) {
-        it('converts field name mentions to IDs', function () use ($testFields, $testVariables) {
+    describe('GenerateFormulaPrompt - mention conversion', function () use ($testFields, $testVariables): void {
+        it('converts field name mentions to IDs', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -214,7 +214,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toBe('{uuid-price} * {uuid-quantity}');
         });
 
-        it('converts case-insensitively', function () use ($testFields, $testVariables) {
+        it('converts case-insensitively', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -224,7 +224,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toBe('{uuid-price} * {uuid-quantity}');
         });
 
-        it('converts variable mentions to IDs', function () use ($testFields, $testVariables) {
+        it('converts variable mentions to IDs', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -234,7 +234,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toBe('{uuid-subtotal} * 1.1');
         });
 
-        it('leaves unknown mentions unchanged', function () use ($testFields, $testVariables) {
+        it('leaves unknown mentions unchanged', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -244,7 +244,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toBe('{Unknown} + {uuid-price}');
         });
 
-        it('handles formula with no mentions', function () use ($testFields, $testVariables) {
+        it('handles formula with no mentions', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -254,7 +254,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toBe('1 + 2 * 3');
         });
 
-        it('handles field names with spaces', function () use ($testFields, $testVariables) {
+        it('handles field names with spaces', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
@@ -265,8 +265,8 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
         });
     });
 
-    describe('GenerateFormulaPrompt - prompt formatting', function () use ($testFields, $testVariables) {
-        it('formats fields as mentions with types', function () use ($testFields, $testVariables) {
+    describe('GenerateFormulaPrompt - prompt formatting', function () use ($testFields, $testVariables): void {
+        it('formats fields as mentions with types', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFields');
@@ -279,7 +279,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toContain('Use these exact mentions');
         });
 
-        it('formats computed variables as mentions', function () use ($testFields, $testVariables) {
+        it('formats computed variables as mentions', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatComputedVariables');
@@ -290,7 +290,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result)->toContain('Use these exact mentions');
         });
 
-        it('returns fallback text for empty fields', function () use ($testVariables) {
+        it('returns fallback text for empty fields', function () use ($testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', [], $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFields');
@@ -299,7 +299,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($method->invoke($prompt))->toBe('No form fields available');
         });
 
-        it('returns fallback text for empty variables', function () use ($testFields) {
+        it('returns fallback text for empty variables', function () use ($testFields): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, []);
 
             $method = new ReflectionMethod($prompt, 'formatComputedVariables');
@@ -308,7 +308,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($method->invoke($prompt))->toBe('No other computed variables available');
         });
 
-        it('includes the current formula when updating a computed variable', function () use ($testFields, $testVariables) {
+        it('includes the current formula when updating a computed variable', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt(
                 'Apply a discount',
                 $testFields,
@@ -325,7 +325,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->toContain('{Price} * {Quantity}');
         });
 
-        it('lists available functions', function () use ($testFields, $testVariables) {
+        it('lists available functions', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFunctions');
@@ -338,8 +338,8 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
         });
     });
 
-    describe('GenerateFormulaPrompt - execute with mocked AI', function () use ($testFields, $testVariables) {
-        it('returns valid formula converted to field IDs', function () use ($testFields, $testVariables) {
+    describe('GenerateFormulaPrompt - execute with mocked AI', function () use ($testFields, $testVariables): void {
+        it('returns valid formula converted to field IDs', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('multiply price by quantity', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -356,7 +356,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('{uuid-price} * {uuid-quantity}');
         });
 
-        it('returns an AI-generated variable name when the variable is unnamed', function () use ($testFields, $testVariables) {
+        it('returns an AI-generated variable name when the variable is unnamed', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('multiply price by quantity', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -378,7 +378,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ]);
         });
 
-        it('does not return a generated variable name when the variable is already named', function () use ($testFields, $testVariables) {
+        it('does not return a generated variable name when the variable is already named', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('multiply price by quantity', $testFields, $testVariables, null, 'Order Total');
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -396,7 +396,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['variable_name'])->toBeNull();
         });
 
-        it('retries on syntax error then returns valid formula', function () use ($testFields, $testVariables) {
+        it('retries on syntax error then returns valid formula', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('discount formula', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -415,7 +415,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('IF({uuid-price} > 100, {uuid-price} * 0.9, {uuid-price})');
         });
 
-        it('retries on unknown field reference then returns valid formula', function () use ($testFields, $testVariables) {
+        it('retries on unknown field reference then returns valid formula', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -434,7 +434,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('{uuid-price} + 1');
         });
 
-        it('retries on an invalid function argument count then returns a valid formula', function () use ($testFields, $testVariables) {
+        it('retries on an invalid function argument count then returns a valid formula', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -453,7 +453,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('MOD({uuid-price}, 2)');
         });
 
-        it('throws RuntimeException after max retries with invalid formulas', function () use ($testFields, $testVariables) {
+        it('throws RuntimeException after max retries with invalid formulas', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -465,11 +465,11 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
 
             $prompt->setGptCompleter($mockCompleter);
 
-            expect(fn () => $prompt->execute())
+            expect(fn (): array => $prompt->execute())
                 ->toThrow(\RuntimeException::class, 'Failed to generate a valid formula after 3 attempts');
         });
 
-        it('strips markdown code fences from AI response', function () use ($testFields, $testVariables) {
+        it('strips markdown code fences from AI response', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -486,7 +486,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('{uuid-price} * {uuid-quantity}');
         });
 
-        it('throws on empty formula after all retries', function () use ($testFields, $testVariables) {
+        it('throws on empty formula after all retries', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -498,11 +498,11 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
 
             $prompt->setGptCompleter($mockCompleter);
 
-            expect(fn () => $prompt->execute())
+            expect(fn (): array => $prompt->execute())
                 ->toThrow(\RuntimeException::class, 'AI returned an empty formula');
         });
 
-        it('accepts formulas using only available computed variables', function () use ($testFields, $testVariables) {
+        it('accepts formulas using only available computed variables', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('add tax', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -519,7 +519,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
             expect($result['formula'])->toBe('{uuid-subtotal} * 1.1');
         });
 
-        it('handles complex nested formulas correctly', function () use ($testFields, $testVariables) {
+        it('handles complex nested formulas correctly', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('complex calc', $testFields, $testVariables);
 
             $mockCompleter = Mockery::mock(GptCompleter::class);
@@ -537,12 +537,12 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
         });
     });
 
-    describe('Polling GET /forms/ai/formula/{completion}', function () {
-        beforeEach(function () {
+    describe('Polling GET /forms/ai/formula/{completion}', function (): void {
+        beforeEach(function (): void {
             Queue::fake();
         });
 
-        it('requires authentication', function () {
+        it('requires authentication', function (): void {
             $owner = $this->createUser();
             $completion = AiFormCompletion::create([
                 'type' => AiFormCompletion::TYPE_FORMULA,
@@ -555,7 +555,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertUnauthorized();
         });
 
-        it('returns completed formula result', function () {
+        it('returns completed formula result', function (): void {
             $user = $this->actingAsUser();
 
             $completion = AiFormCompletion::create([
@@ -577,7 +577,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertJsonPath('ai_form_completion.result', json_encode(['formula' => '{f1} + 1']));
         });
 
-        it('returns processing status while in progress', function () {
+        it('returns processing status while in progress', function (): void {
             $user = $this->actingAsUser();
 
             $completion = AiFormCompletion::create([
@@ -595,7 +595,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertJsonPath('ai_form_completion.status', 'processing');
         });
 
-        it('returns failed status with error', function () {
+        it('returns failed status with error', function (): void {
             $user = $this->actingAsUser();
 
             $completion = AiFormCompletion::create([
@@ -616,7 +616,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertJsonPath('ai_form_completion.status', 'failed');
         });
 
-        it('rejects a different user on the same IP', function () {
+        it('rejects a different user on the same IP', function (): void {
             $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10']);
             $owner = $this->createUser();
             $otherUser = $this->createUser();
@@ -638,7 +638,7 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables) 
                 ->assertNotFound();
         });
 
-        it('does not expose formula results through legacy public polling', function () {
+        it('does not expose formula results through legacy public polling', function (): void {
             $owner = $this->createUser();
             $completion = AiFormCompletion::create([
                 'type' => AiFormCompletion::TYPE_FORMULA,

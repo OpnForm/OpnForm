@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class McpFormManagementService
+readonly class McpFormManagementService
 {
     public function __construct(
-        private readonly AgentFormDefinition $definitions,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly FormCreationService $formCreation,
-        private readonly FormUpdateService $formUpdate,
+        private AgentFormDefinition $definitions,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private FormCreationService $formCreation,
+        private FormUpdateService $formUpdate,
     ) {
     }
 
@@ -44,7 +44,7 @@ class McpFormManagementService
             ->withPivot('role')
             ->orderBy('workspaces.name')
             ->get()
-            ->map(fn (Workspace $workspace) => $this->serializeWorkspace($workspace))
+            ->map(fn (Workspace $workspace): array => $this->serializeWorkspace($workspace))
             ->all();
     }
 
@@ -92,7 +92,7 @@ class McpFormManagementService
         $forms = $query->paginate($perPage, ['*'], 'page', $page);
 
         return [
-            'forms' => collect($forms->items())->map(fn (Form $form) => $this->serializeFormSummary($form))->all(),
+            'forms' => collect($forms->items())->map(fn (Form $form): array => $this->serializeFormSummary($form))->all(),
             'pagination' => [
                 'page' => $forms->currentPage(),
                 'per_page' => $forms->perPage(),
@@ -140,7 +140,7 @@ class McpFormManagementService
     /** @return array<string, mixed> */
     public function update(User $user, int $formId, string $expectedRevision, array $definition): array
     {
-        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);
@@ -167,7 +167,7 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);
@@ -189,7 +189,7 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
             $this->assertWritable($form->workspace, $user);
             $this->assertFresh($form, $expectedRevision);

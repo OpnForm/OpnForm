@@ -8,8 +8,8 @@ use Tests\TestCase;
 uses(TestCase::class);
 uses()->group('oidc', 'unit');
 
-describe('ValidOidcDomain Rule', function () {
-    it('passes when domain matches user email domain', function () {
+describe('ValidOidcDomain Rule', function (): void {
+    it('passes when domain matches user email domain', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 
@@ -21,7 +21,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('fails when domain does not match user email domain', function () {
+    it('fails when domain does not match user email domain', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 
@@ -34,7 +34,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->errors()->first('domain'))->toContain('must match your email domain');
     });
 
-    it('fails when domain is a blocked provider', function () {
+    it('fails when domain is a blocked provider', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 
@@ -47,7 +47,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->errors()->first('domain'))->toContain('Common email providers');
     });
 
-    it('fails when user is not authenticated', function () {
+    it('fails when user is not authenticated', function (): void {
         // Don't authenticate any user
         $validator = Validator::make(
             ['domain' => 'company.com'],
@@ -57,7 +57,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->passes())->toBeFalse();
     });
 
-    it('allows root domain match when user has subdomain email', function () {
+    it('allows root domain match when user has subdomain email', function (): void {
         $user = User::factory()->create(['email' => 'user@mail.company.com']);
         $this->actingAs($user);
 
@@ -69,7 +69,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('allows subdomain match when user has root domain email', function () {
+    it('allows subdomain match when user has root domain email', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 
@@ -81,7 +81,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('includes user domain in error message when available', function () {
+    it('includes user domain in error message when available', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 
@@ -95,7 +95,7 @@ describe('ValidOidcDomain Rule', function () {
         expect($errorMessage)->toContain('company.com');
     });
 
-    it('rejects invalid domain format', function () {
+    it('rejects invalid domain format', function (): void {
         $user = User::factory()->create(['email' => 'user@company.com']);
         $this->actingAs($user);
 

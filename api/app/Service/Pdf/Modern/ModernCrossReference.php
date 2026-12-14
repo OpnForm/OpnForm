@@ -17,7 +17,7 @@ use setasign\Fpdi\PdfParser\Type\PdfTypeException;
 
 class ModernCrossReference extends CrossReference
 {
-    private ObjectStreamResolver $objectStreamResolver;
+    private readonly ObjectStreamResolver $objectStreamResolver;
 
     private ?PdfDictionary $primaryTrailer = null;
 

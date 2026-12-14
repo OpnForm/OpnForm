@@ -50,10 +50,10 @@ class CustomDomainRestriction
         $workspacesIds = $workspaces->pluck('id')->toArray();
         new Form(); // Boot built-in scopes before taking the snapshot.
         $originalScopes = Workspace::getAllGlobalScopes();
-        Workspace::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds) {
+        Workspace::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds): void {
             $builder->whereIn('id', $workspacesIds);
         });
-        Form::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds) {
+        Form::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds): void {
             $builder->whereIn('workspace_id', $workspacesIds);
         });
 

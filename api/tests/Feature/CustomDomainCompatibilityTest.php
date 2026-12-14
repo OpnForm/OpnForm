@@ -3,7 +3,7 @@
 use App\Models\User;
 use App\Service\CustomDomainOwnershipService;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->owner = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->owner);
     $this->workspace->forceFill(['plan_overrides' => ['limits' => ['custom_domain_count' => 2]]])->save();
@@ -11,7 +11,7 @@ beforeEach(function () {
     app()->instance(CustomDomainOwnershipService::class, $this->ownership);
 });
 
-it('retains and removes a previously saved maximum-length domain without requiring a new TXT record', function () {
+it('retains and removes a previously saved maximum-length domain without requiring a new TXT record', function (): void {
     $domain = implode('.', [str_repeat('a', 63), str_repeat('b', 63), str_repeat('c', 63), str_repeat('d', 57), 'com']);
     expect(strlen($domain))->toBe(253)->toBeGreaterThan(CustomDomainOwnershipService::MAX_DOMAIN_LENGTH);
     $this->workspace->forceFill(['custom_domains' => [$domain]])->save();
@@ -23,7 +23,7 @@ it('retains and removes a previously saved maximum-length domain without requiri
     expect($this->workspace->fresh()->custom_domains)->toBe([]);
 });
 
-it('adds a verified domain while keeping an existing domain and normalizing duplicate input', function () {
+it('adds a verified domain while keeping an existing domain and normalizing duplicate input', function (): void {
     $this->workspace->forceFill(['custom_domains' => ['existing.example.com']])->save();
     $record = $this->ownership->challenge($this->workspace->id, 'new.example.com');
     $this->ownership->shouldReceive('txtRecords')->once()->with($record['host'])
@@ -36,7 +36,7 @@ it('adds a verified domain while keeping an existing domain and normalizing dupl
     expect($this->workspace->fresh()->custom_domains)->toBe(['existing.example.com', 'new.example.com']);
 });
 
-it('does not remove an existing domain when a replacement fails ownership verification', function () {
+it('does not remove an existing domain when a replacement fails ownership verification', function (): void {
     $this->workspace->forceFill(['custom_domains' => ['existing.example.com']])->save();
     $this->ownership->shouldReceive('txtRecords')->once()->andReturn([]);
 
@@ -47,7 +47,7 @@ it('does not remove an existing domain when a replacement fails ownership verifi
     expect($this->workspace->fresh()->custom_domains)->toBe(['existing.example.com']);
 });
 
-it('allows clearing domains through a blank input row without a DNS lookup', function ($blank) {
+it('allows clearing domains through a blank input row without a DNS lookup', function ($blank): void {
     $this->workspace->forceFill(['custom_domains' => ['existing.example.com']])->save();
     $this->ownership->shouldNotReceive('txtRecords');
 
@@ -58,7 +58,7 @@ it('allows clearing domains through a blank input row without a DNS lookup', fun
     expect($this->workspace->fresh()->custom_domains)->toBe([]);
 })->with(['empty string' => [''], 'converted empty string' => [null]]);
 
-it('checks the domain count before DNS and preserves existing configuration on failure', function () {
+it('checks the domain count before DNS and preserves existing configuration on failure', function (): void {
     $this->workspace->forceFill(['custom_domains' => ['existing.example.com']])->save();
     $this->ownership->shouldNotReceive('txtRecords');
 
@@ -69,7 +69,7 @@ it('checks the domain count before DNS and preserves existing configuration on f
     expect($this->workspace->fresh()->custom_domains)->toBe(['existing.example.com']);
 });
 
-it('keeps DNS changes restricted to admins when a viewer is a workspace member', function () {
+it('keeps DNS changes restricted to admins when a viewer is a workspace member', function (): void {
     $viewer = User::factory()->create();
     $viewer->workspaces()->attach($this->workspace->id, ['role' => User::ROLE_USER]);
     $this->actingAs($viewer, 'api');
@@ -79,7 +79,7 @@ it('keeps DNS changes restricted to admins when a viewer is a workspace member',
     $this->putJson(route('open.workspaces.save-custom-domains', $this->workspace), ['custom_domains' => []])->assertForbidden();
 });
 
-it('permits a challenge at the TXT hostname length boundary but refuses a new longer domain before DNS', function () {
+it('permits a challenge at the TXT hostname length boundary but refuses a new longer domain before DNS', function (): void {
     $boundary = implode('.', [str_repeat('a', 63), str_repeat('b', 63), str_repeat('c', 63), str_repeat('d', 35), 'com']);
     expect(strlen($boundary))->toBe(CustomDomainOwnershipService::MAX_DOMAIN_LENGTH);
     $this->ownership->shouldNotReceive('txtRecords');

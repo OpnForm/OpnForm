@@ -11,7 +11,7 @@ return new class () extends Migration {
     public function up(): void
     {
         if (!Schema::hasColumn('form_submissions', 'meta')) {
-            Schema::table('form_submissions', function (Blueprint $table) {
+            Schema::table('form_submissions', function (Blueprint $table): void {
                 $table->json('meta')->nullable();
             });
         }
@@ -23,7 +23,7 @@ return new class () extends Migration {
     public function down(): void
     {
         if (Schema::hasColumn('form_submissions', 'meta')) {
-            Schema::table('form_submissions', function (Blueprint $table) {
+            Schema::table('form_submissions', function (Blueprint $table): void {
                 $table->dropColumn('meta');
             });
         }

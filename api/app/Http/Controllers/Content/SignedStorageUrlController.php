@@ -68,7 +68,7 @@ class SignedStorageUrlController extends Controller
         // canonical request. Sort this command only, before it is presigned.
         $command->getHandlerList()->appendBuild(Middleware::mapRequest(function (RequestInterface $signedRequest) {
             $headers = $signedRequest->getHeaders();
-            uksort($headers, fn ($left, $right) => strcasecmp($left, $right));
+            uksort($headers, fn ($left, $right): int => strcasecmp($left, $right));
 
             foreach (array_keys($headers) as $name) {
                 $signedRequest = $signedRequest->withoutHeader($name);

@@ -3,11 +3,11 @@
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
-it('enforces the default local temporary upload limit at the byte boundary', function (int $bytes, int $status) {
+it('enforces the default local temporary upload limit at the byte boundary', function (int $bytes, int $status): void {
     $file = UploadedFile::fake()->createWithContent('attachment.txt', 'safe content');
     $file->sizeToReport = $bytes;
 
@@ -25,7 +25,7 @@ it('enforces the default local temporary upload limit at the byte boundary', fun
     'one byte over 50 MB rejected' => [50_000_001, 422],
 ]);
 
-it('supports a configured temporary upload limit', function (int $limit, int $bytes, int $status) {
+it('supports a configured temporary upload limit', function (int $limit, int $bytes, int $status): void {
     config(['opnform.public_uploads.max_file_size' => $limit]);
     $file = UploadedFile::fake()->createWithContent('attachment.txt', 'safe content');
     $file->sizeToReport = $bytes;
@@ -44,7 +44,7 @@ it('supports a configured temporary upload limit', function (int $limit, int $by
     'one byte over lower configured limit rejected' => [1024, 1025, 422],
 ]);
 
-it('keeps workspace and field limits when submitting a local attachment larger than 5 MB', function (int $fieldLimit, bool $selfHosted, int $status) {
+it('keeps workspace and field limits when submitting a local attachment larger than 5 MB', function (int $fieldLimit, bool $selfHosted, int $status): void {
     config([
         'app.self_hosted' => $selfHosted,
         'cashier.key' => 'test-key',
@@ -84,7 +84,7 @@ it('keeps workspace and field limits when submitting a local attachment larger t
     '5 MB workspace rejects 6 MB despite a 50 MB field' => [50, false, 422],
 ]);
 
-it('still rejects form assets larger than 5 MB after temporary upload', function () {
+it('still rejects form assets larger than 5 MB after temporary upload', function (): void {
     $upload = $this->post('/upload-file', [
         'file' => UploadedFile::fake()->createWithContent('asset.txt', str_repeat('a', 6_000_000)),
     ])->assertCreated();
