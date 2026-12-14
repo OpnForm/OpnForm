@@ -388,9 +388,9 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         $this->flush();
 
         // Clear related workspace caches
-        $this->workspaces()->with('forms')->get()->each(function (Workspace $workspace) {
+        $this->workspaces()->with('forms')->get()->each(function (Workspace $workspace): void {
             $workspace->flush();
-            $workspace->forms->each(function (Form $form) {
+            $workspace->forms->each(function (Form $form): void {
                 $form->flush();
             });
         });
@@ -399,12 +399,12 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     public static function boot()
     {
         parent::boot();
-        static::updating(function (User $user) {
+        static::updating(function (User $user): void {
             if ($user->isDirty('password')) {
                 $user->auth_version = \Illuminate\Support\Str::random(64);
             }
         });
-        static::updated(function (User $user) {
+        static::updated(function (User $user): void {
             if (!$user->wasChanged('password')) {
                 return;
             }
@@ -415,7 +415,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
             \Illuminate\Support\Facades\DB::table('oauth_access_tokens')->where('user_id', $user->id)->update(['revoked' => true]);
             \Illuminate\Support\Facades\DB::table('oauth_auth_codes')->where('user_id', $user->id)->update(['revoked' => true]);
         });
-        static::deleting(function (User $user) {
+        static::deleting(function (User $user): void {
             // Delete all OAuth providers for this user
             $user->oauthProviders()->delete();
 
@@ -432,8 +432,8 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     public function scopeWithActiveSubscription($query)
     {
-        return $query->whereHas('subscriptions', function ($query) {
-            $query->where(function ($q) {
+        return $query->whereHas('subscriptions', function ($query): void {
+            $query->where(function ($q): void {
                 $q->where('stripe_status', 'trialing')
                     ->orWhere('stripe_status', 'active');
             });

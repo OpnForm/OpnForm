@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class FormViewStatistics
 {
-    private const FIELDS = ['source', 'device', 'country', 'browser', 'os'];
+    private const array FIELDS = ['source', 'device', 'country', 'browser', 'os'];
 
     public function emptyMetadata(): array
     {

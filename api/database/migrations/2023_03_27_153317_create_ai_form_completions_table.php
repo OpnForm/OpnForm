@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::create('ai_form_completions', function (Blueprint $table) {
+        Schema::create('ai_form_completions', function (Blueprint $table): void {
             $table->id();
             $table->string('form_prompt');
             $table->string('status');

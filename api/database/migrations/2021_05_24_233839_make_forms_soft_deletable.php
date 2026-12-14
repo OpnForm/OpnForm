@@ -13,7 +13,7 @@ class MakeFormsSoftDeletable extends Migration
      */
     public function up()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->softDeletes();
         });
     }
@@ -25,7 +25,7 @@ class MakeFormsSoftDeletable extends Migration
      */
     public function down()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropSoftDeletes();
         });
     }

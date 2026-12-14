@@ -35,27 +35,27 @@ dataset('non-public webhook destinations', [
     'IPv6 private' => ['fd00::1'],
 ]);
 
-it('rejects special-use destinations for webhook validation and delivery', function (string $ip) {
+it('rejects special-use destinations for webhook validation and delivery', function (string $ip): void {
     config(['opnform.webhooks.allow_private_urls' => false]);
     $url = 'https://' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip) . '/webhook';
 
     expect(PublicWebhookUrl::validate($url))
         ->toBe('The webhook URL must resolve only to public IP addresses.');
-    expect(fn () => PublicWebhookUrl::requestOptions($url))
+    expect(fn (): array => PublicWebhookUrl::requestOptions($url))
         ->toThrow(\InvalidArgumentException::class);
 })->with('non-public webhook destinations');
 
-it('rejects special-use destinations in public-only paths even with private webhooks enabled', function (string $ip) {
+it('rejects special-use destinations in public-only paths even with private webhooks enabled', function (string $ip): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
     $url = 'https://' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip) . '/resource';
 
     expect(fn () => PublicWebhookUrl::assertPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
-    expect(fn () => PublicWebhookUrl::requestOptionsPublicOnly($url))
+    expect(fn (): array => PublicWebhookUrl::requestOptionsPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
 })->with('non-public webhook destinations');
 
-it('accepts public addresses outside the blocked ranges and pins them', function (string $ip) {
+it('accepts public addresses outside the blocked ranges and pins them', function (string $ip): void {
     config(['opnform.webhooks.allow_private_urls' => false]);
     $host = str_contains($ip, ':') ? '[' . $ip . ']' : $ip;
     $url = 'https://' . $host . '/webhook';
@@ -71,7 +71,7 @@ it('accepts public addresses outside the blocked ranges and pins them', function
     '93.184.216.34', '2606:4700:4700::1111', '2001:1::1', '2003::1',
 ]);
 
-it('pins the validated destination ip for webhook requests', function () {
+it('pins the validated destination ip for webhook requests', function (): void {
     config(['opnform.webhooks.allow_private_urls' => false]);
 
     $options = PublicWebhookUrl::requestOptions('https://93.184.216.34/webhook');
@@ -80,7 +80,7 @@ it('pins the validated destination ip for webhook requests', function () {
         ->and($options['curl'][CURLOPT_RESOLVE])->toBe(['93.184.216.34:443:93.184.216.34']);
 });
 
-it('does not pin destinations when private webhook urls are explicitly allowed', function (string $url) {
+it('does not pin destinations when private webhook urls are explicitly allowed', function (string $url): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
 
     $options = PublicWebhookUrl::requestOptions($url);
@@ -88,23 +88,23 @@ it('does not pin destinations when private webhook urls are explicitly allowed',
     expect($options)->toBe(['allow_redirects' => false]);
 })->with(['https://127.0.0.1/webhook', 'https://100.100.100.200/webhook', 'https://[64:ff9b::a9fe:a9fe]/webhook']);
 
-it('rejects link local metadata addresses', function () {
+it('rejects link local metadata addresses', function (): void {
     config(['opnform.webhooks.allow_private_urls' => false]);
 
     expect(PublicWebhookUrl::validate('https://169.254.169.254/latest/meta-data/'))
         ->toBe('The webhook URL must resolve only to public IP addresses.');
 });
 
-it('still rejects private urls when public-only validation is requested', function () {
+it('still rejects private urls when public-only validation is requested', function (): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
 
     expect(fn () => PublicWebhookUrl::assertPublicOnly('https://127.0.0.1/webhook'))
         ->toThrow(\InvalidArgumentException::class, 'The webhook URL must resolve only to public IP addresses.');
 });
 
-it('does not allow private webhook destinations through public-only request options', function () {
+it('does not allow private webhook destinations through public-only request options', function (): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
 
-    expect(fn () => PublicWebhookUrl::requestOptionsPublicOnly('https://127.0.0.1/webhook'))
+    expect(fn (): array => PublicWebhookUrl::requestOptionsPublicOnly('https://127.0.0.1/webhook'))
         ->toThrow(\InvalidArgumentException::class);
 });

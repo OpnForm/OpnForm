@@ -34,7 +34,7 @@ class GptCompleter
         $this->openAi = \OpenAI::client($apiKey ?? config('services.openai.api_key'));
     }
 
-    public function setAiModel(string $model)
+    public function setAiModel(string $model): static
     {
         $this->model = $model;
 

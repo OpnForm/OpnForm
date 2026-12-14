@@ -19,9 +19,9 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
 {
     public const MAX_VARIABLE_COUNT = 500;
 
-    private const MAX_CHAIN_DEPTH = 20;
+    private const int MAX_CHAIN_DEPTH = 20;
 
-    private const VALID_RESULT_TYPES = ['number', 'text', 'auto'];
+    private const array VALID_RESULT_TYPES = ['number', 'text', 'auto'];
 
     private ?Validator $validator = null;
 
@@ -213,10 +213,10 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
     ): array {
         // Build available variables (excluding current one to prevent self-reference)
         $availableVariables = collect($allVariables)
-            ->filter(fn ($v) => is_array($v)
+            ->filter(fn ($v): bool => is_array($v)
                 && is_string($v['id'] ?? null)
                 && $v['id'] !== $currentVariableId)
-            ->map(fn ($v) => ['id' => $v['id'], 'name' => $v['name'] ?? ''])
+            ->map(fn ($v): array => ['id' => $v['id'], 'name' => $v['name'] ?? ''])
             ->values()
             ->all();
 
@@ -241,10 +241,10 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
     private function buildAvailableFields(array $properties): array
     {
         return collect($properties)
-            ->filter(fn ($p) => is_array($p)
+            ->filter(fn ($p): bool => is_array($p)
                 && is_string($p['id'] ?? null)
                 && is_string($p['type'] ?? null))
-            ->map(fn ($p) => [
+            ->map(fn ($p): array => [
                 'id' => $p['id'],
                 'name' => $p['name'] ?? '',
                 'type' => $p['type'],
@@ -260,7 +260,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
     {
         $errors = [];
         $validVariables = collect($variables)
-            ->filter(fn ($variable) => is_array($variable)
+            ->filter(fn ($variable): bool => is_array($variable)
                 && is_string($variable['id'] ?? null)
                 && is_string($variable['formula'] ?? null))
             ->values()
@@ -273,7 +273,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         $resolver = DependencyResolver::fromVariables($validVariables);
         $cycles = $resolver->detectCycles();
         $variablesById = collect($variables)
-            ->filter(fn ($variable) => is_array($variable) && is_string($variable['id'] ?? null))
+            ->filter(fn ($variable): bool => is_array($variable) && is_string($variable['id'] ?? null))
             ->keyBy('id');
 
         foreach ($cycles as $cycle) {
@@ -286,7 +286,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
 
             foreach ($cycleIds as $cycleId) {
                 $variableIndex = collect($variables)->search(
-                    fn ($variable) => is_array($variable) && ($variable['id'] ?? null) === $cycleId,
+                    fn ($variable): bool => is_array($variable) && ($variable['id'] ?? null) === $cycleId,
                 );
                 if ($variableIndex !== false) {
                     $errors["computed_variables.{$variableIndex}.formula"][] = $message;
@@ -303,7 +303,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
     private function chainDepthErrors(array $variables): array
     {
         $variablesById = collect($variables)
-            ->filter(fn ($variable) => is_array($variable)
+            ->filter(fn ($variable): bool => is_array($variable)
                 && is_string($variable['id'] ?? null)
                 && is_string($variable['formula'] ?? null))
             ->keyBy('id');

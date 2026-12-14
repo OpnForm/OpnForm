@@ -63,7 +63,7 @@ class FormSubmissionProcessor
      */
     public function getRedirectData(Form $form, array $submissionData): array
     {
-        $formattedData = collect($submissionData)->map(function ($value, $key) {
+        $formattedData = collect($submissionData)->map(function ($value, $key): array {
             return ['id' => $key, 'value' => $value];
         })->values()->all();
 

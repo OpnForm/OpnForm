@@ -68,7 +68,7 @@ class Template extends Model
             return;
         }
 
-        $sanitizedQuestions = array_map(function ($item) {
+        $sanitizedQuestions = array_map(function ($item): array {
             $question = is_array($item) ? $item : [];
 
             $questionText = '';
@@ -108,14 +108,14 @@ class Template extends Model
 
     public function getTypes(): Collection
     {
-        return self::getAllTypes()->filter(function ($type) {
+        return self::getAllTypes()->filter(function ($type): bool {
             return in_array($type['slug'], $this->types);
         });
     }
 
     public function getIndustries(): Collection
     {
-        return self::getAllIndustries()->filter(function ($type) {
+        return self::getAllIndustries()->filter(function ($type): bool {
             return in_array($type['slug'], $this->industries);
         });
     }

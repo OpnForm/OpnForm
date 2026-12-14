@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::create('subscription_items', function (Blueprint $table) {
+        Schema::create('subscription_items', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('subscription_id');
             $table->string('stripe_id')->unique();

@@ -11,7 +11,7 @@ class S3KeyCleaner
         return (new self())->sanitizeS3Key($objectKey, $separator);
     }
 
-    public function replaceLatinCharacters($value)
+    public function replaceLatinCharacters($value): string
     {
         // Load the latin map
         $latinMap = json_decode(File::get(resource_path('data/latin-map.json')), true);
@@ -31,7 +31,7 @@ class S3KeyCleaner
         return preg_replace($SAFE_CHARACTERS, '', $value);
     }
 
-    private function isValidSeparator($separator)
+    private function isValidSeparator($separator): bool
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return $separator && !preg_match($SAFE_CHARACTERS, $separator);

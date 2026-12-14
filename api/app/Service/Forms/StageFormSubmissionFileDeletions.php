@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-class StageFormSubmissionFileDeletions
+readonly class StageFormSubmissionFileDeletions
 {
     public function __construct(private SubmissionFilePathService $filePathService)
     {
@@ -24,7 +24,7 @@ class StageFormSubmissionFileDeletions
                 'next_attempt_at' => now(),
             ]);
 
-            DB::afterCommit(function () use ($deletion) {
+            DB::afterCommit(function () use ($deletion): void {
                 try {
                     $deletion->forceFill([
                         'next_attempt_at' => now()->addMinutes(15),
@@ -48,7 +48,7 @@ class StageFormSubmissionFileDeletions
         return collect($submission->storedFiles()->pluck('path'))
             ->concat(
                 $this->dataSnapshots($submission)
-                    ->flatMap(fn (array $data) => $this->filePathService->fromData(
+                    ->flatMap(fn (array $data): array => $this->filePathService->fromData(
                         $submission->form,
                         $data
                     ))
@@ -66,7 +66,7 @@ class StageFormSubmissionFileDeletions
                     ->get()
                     ->map(fn (Version $version) => $version->getModel()->data)
             )
-            ->filter(fn ($data) => is_array($data))
+            ->filter(fn ($data): bool => is_array($data))
             ->values();
     }
 }

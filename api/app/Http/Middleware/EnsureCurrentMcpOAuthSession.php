@@ -7,9 +7,9 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureCurrentMcpOAuthSession
+readonly class EnsureCurrentMcpOAuthSession
 {
-    public function __construct(private readonly McpOAuthSessionService $sessions)
+    public function __construct(private McpOAuthSessionService $sessions)
     {
     }
 

@@ -6,7 +6,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use Monolog\Logger;
 
-it('posts structured log messages with the Slack bot token', function () {
+it('posts structured log messages with the Slack bot token', function (): void {
     $mock = new MockHandler([new Response(200, [], '{"ok":true}')]);
     $handler = new SlackLogHandler('test-token', 'logs', client: new Client(['handler' => $mock]));
     $logger = new Logger('slack', [$handler]);
@@ -23,7 +23,7 @@ it('posts structured log messages with the Slack bot token', function () {
         ->and($body['blocks'][1]['elements'][0]['url'])->toBe('https://example.test');
 });
 
-it('keeps Slack failures out of application logs and redacts sensitive details', function () {
+it('keeps Slack failures out of application logs and redacts sensitive details', function (): void {
     $mock = new MockHandler([
         new Response(200, [], '{"ok":false,"error":"secret text"}'),
         new RuntimeException('test-token: secret text'),

@@ -1,6 +1,6 @@
 <?php
 
-it('does not expose a public form users endpoint', function (bool $selfHosted) {
+it('does not expose a public form users endpoint', function (bool $selfHosted): void {
     config(['app.self_hosted' => $selfHosted]);
 
     $user = $this->createUser();

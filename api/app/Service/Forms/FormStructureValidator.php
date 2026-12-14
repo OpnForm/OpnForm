@@ -9,11 +9,11 @@ use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
-final class FormStructureValidator
+final readonly class FormStructureValidator
 {
-    public const MAX_PROPERTY_COUNT = 500;
+    public const int MAX_PROPERTY_COUNT = 500;
 
-    public function __construct(private readonly FormValidationIssueMapper $issueMapper)
+    public function __construct(private FormValidationIssueMapper $issueMapper)
     {
     }
 

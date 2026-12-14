@@ -29,13 +29,13 @@ use Throwable;
 
 class SpreadsheetManager
 {
-    private const SUBMISSION_ID = 'submission_id';
-    private const SUBMITTED_AT = 'submitted_at';
-    private const TIMESTAMP_PENDING = 'timestamp_pending';
-    private const NEW_SHEET_TITLE = 'Sheet1';
-    private const TIMESTAMP_HEADER = 'Submitted at (UTC)';
-    private const COLUMN_METADATA = 'opnform_submission_timestamp';
-    private const UNIX_EPOCH_AS_SHEETS_DATE = 25569;
+    private const string SUBMISSION_ID = 'submission_id';
+    private const string SUBMITTED_AT = 'submitted_at';
+    private const string TIMESTAMP_PENDING = 'timestamp_pending';
+    private const string NEW_SHEET_TITLE = 'Sheet1';
+    private const string TIMESTAMP_HEADER = 'Submitted at (UTC)';
+    private const string COLUMN_METADATA = 'opnform_submission_timestamp';
+    private const int UNIX_EPOCH_AS_SHEETS_DATE = 25569;
 
     protected Sheets $driver;
     protected SpreadsheetData $data;
@@ -53,7 +53,7 @@ class SpreadsheetManager
                 url: $this->integration->data->url ?? '',
                 spreadsheet_id: $this->integration->data->spreadsheet_id ?? '',
                 columns: array_map(
-                    fn ($column) => (array)$column,
+                    fn ($column): array => (array)$column,
                     $this->integration->data->columns ?? []
                 )
             );
@@ -108,11 +108,11 @@ class SpreadsheetManager
 
     public function buildColumns(): array
     {
-        return DB::transaction(function () {
+        return DB::transaction(function (): ?array {
             $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
             // A concurrent submission may have already reserved the timestamp column.
             if (($stored->data->spreadsheet_id ?? null) === $this->data->spreadsheet_id) {
-                $this->data->columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+                $this->data->columns = array_map(fn ($column): array => (array) $column, $stored->data->columns ?? []);
             }
 
             foreach ($this->integration->form->properties as $property) {
@@ -122,7 +122,7 @@ class SpreadsheetManager
 
                 $key = Arr::first(
                     array_keys($this->data->columns),
-                    fn (int $key) => ($this->data->columns[$key]['id'] ?? null) === $property['id']
+                    fn (int $key): bool => ($this->data->columns[$key]['id'] ?? null) === $property['id']
                 );
 
                 $column = Arr::only($property, ['id', 'name']);
@@ -204,7 +204,7 @@ class SpreadsheetManager
                         : self::UNIX_EPOCH_AS_SHEETS_DATE + Carbon::parse($submittedAt)->getTimestamp() / 86400;
                 }
 
-                $field = Arr::first($fields, fn ($field) => $field['id'] === $column['id']);
+                $field = Arr::first($fields, fn ($field): bool => $field['id'] === $column['id']);
 
                 return $field ? $field['value'] : '';
             })
@@ -242,7 +242,7 @@ class SpreadsheetManager
                 || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {
                 return;
             }
-            $this->data->columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+            $this->data->columns = array_map(fn ($column): array => (array) $column, $stored->data->columns ?? []);
             if (in_array(self::SUBMITTED_AT, array_column($this->data->columns, 'kind'), true)) {
                 return;
             }
@@ -368,14 +368,14 @@ class SpreadsheetManager
 
     private function saveTimestampColumn(int $index, int $sheetId, ?array $replacement): bool
     {
-        return DB::transaction(function () use ($index, $sheetId, $replacement) {
+        return DB::transaction(function () use ($index, $sheetId, $replacement): bool {
             $stored = FormIntegration::whereKey($this->integration->id)->lockForUpdate()->firstOrFail();
             if (($stored->data->spreadsheet_id ?? null) !== $this->data->spreadsheet_id
                 || (string) $stored->oauth_id !== (string) $this->integration->oauth_id) {
                 return false;
             }
 
-            $columns = array_map(fn ($column) => (array) $column, $stored->data->columns ?? []);
+            $columns = array_map(fn ($column): array => (array) $column, $stored->data->columns ?? []);
             $pending = $this->pendingTimestampIndex($columns);
             if (in_array(self::SUBMITTED_AT, array_column($columns, 'kind'), true)
                 || ($pending === null ? count($columns) !== $index : $pending !== $index || $columns[$pending]['sheet_id'] !== $sheetId)) {
@@ -400,7 +400,7 @@ class SpreadsheetManager
 
     private function findSheet(Spreadsheet $spreadsheet, int $sheetId): ?Sheet
     {
-        return Arr::first($spreadsheet->getSheets() ?? [], fn ($sheet) => $sheet->getProperties()?->getSheetId() === $sheetId);
+        return Arr::first($spreadsheet->getSheets() ?? [], fn ($sheet): bool => $sheet->getProperties()?->getSheetId() === $sheetId);
     }
 
     /** @return array{string, bool} */
@@ -448,12 +448,12 @@ class SpreadsheetManager
 
     private function timestampLayoutIndex(array $columns): ?int
     {
-        return Arr::first(array_keys($columns), fn ($index) => in_array($columns[$index]['kind'] ?? null, [self::SUBMITTED_AT, self::TIMESTAMP_PENDING], true));
+        return Arr::first(array_keys($columns), fn ($index): bool => in_array($columns[$index]['kind'] ?? null, [self::SUBMITTED_AT, self::TIMESTAMP_PENDING], true));
     }
 
     private function pendingTimestampIndex(array $columns): ?int
     {
-        return Arr::first(array_keys($columns), fn ($index) => ($columns[$index]['kind'] ?? null) === self::TIMESTAMP_PENDING);
+        return Arr::first(array_keys($columns), fn ($index): bool => ($columns[$index]['kind'] ?? null) === self::TIMESTAMP_PENDING);
     }
 
     private function writableColumns(): array

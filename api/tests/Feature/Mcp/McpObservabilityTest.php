@@ -5,7 +5,7 @@ use App\Service\Telemetry\TelemetryEvent;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
-it('records metadata-only MCP usage without request arguments', function () {
+it('records metadata-only MCP usage without request arguments', function (): void {
     Queue::fake();
     Log::spy();
 
@@ -42,7 +42,7 @@ it('records metadata-only MCP usage without request arguments', function () {
     });
 });
 
-it('does not fail MCP requests when observability dispatch fails', function () {
+it('does not fail MCP requests when observability dispatch fails', function (): void {
     Log::shouldReceive('info')->once()->andThrow(new RuntimeException('logger unavailable'));
 
     $this->postJson('/mcp', [
@@ -59,7 +59,7 @@ it('does not fail MCP requests when observability dispatch fails', function () {
     ])->assertOk()->assertJsonPath('result.serverInfo.name', 'OpnForm');
 });
 
-it('can disable MCP observability entirely', function () {
+it('can disable MCP observability entirely', function (): void {
     config()->set('opnform.mcp.observability_enabled', false);
     Queue::fake();
     Log::spy();

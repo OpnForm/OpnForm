@@ -56,8 +56,8 @@ class GenerateDesXmlExport extends Command
      */
     protected $description = 'Generate DES XML file for French customs';
 
-    private const DECLARATION_TYPE = 'DES';
-    private const FLUX_TYPE = 'INTRODUCTION';
+    private const string DECLARATION_TYPE = 'DES';
+    private const string FLUX_TYPE = 'INTRODUCTION';
 
     public function handle(StripeExportDatasetService $collector, StripeExportDatasetStore $store)
     {
@@ -108,7 +108,7 @@ class GenerateDesXmlExport extends Command
             $rows = $collector->collect($startDate, $endDate)['rows'];
         }
 
-        $invoices = array_values(array_filter(array_map(function (array $row) {
+        $invoices = array_values(array_filter(array_map(function (array $row): ?array {
             if (!($row['des_eligible'] ?? false)) {
                 return null;
             }
@@ -134,7 +134,7 @@ class GenerateDesXmlExport extends Command
         return Command::SUCCESS;
     }
 
-    private function getInvoices($startDate, $endDate)
+    private function getInvoices($startDate, $endDate): array
     {
         $processedInvoices = [];
 

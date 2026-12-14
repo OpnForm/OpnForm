@@ -2,9 +2,9 @@
 
 use App\Service\Forms\FormLogicConditionChecker;
 
-describe('FormLogicConditionChecker', function () {
-    describe('checkbox conditions', function () {
-        it('handles is_checked operator correctly', function () {
+describe('FormLogicConditionChecker', function (): void {
+    describe('checkbox conditions', function (): void {
+        it('handles is_checked operator correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -23,7 +23,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles is_not_checked operator correctly', function () {
+        it('handles is_not_checked operator correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -42,7 +42,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles legacy equals operator correctly', function () {
+        it('handles legacy equals operator correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -61,7 +61,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles legacy does_not_equal operator correctly', function () {
+        it('handles legacy does_not_equal operator correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -80,7 +80,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles null values correctly', function () {
+        it('handles null values correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -100,7 +100,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles missing values correctly', function () {
+        it('handles missing values correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -121,8 +121,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('number conditions', function () {
-        it('handles comparison operators correctly', function () {
+    describe('number conditions', function (): void {
+        it('handles comparison operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -150,7 +150,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles zero values correctly', function () {
+        it('handles zero values correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -188,7 +188,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles negative numbers correctly', function () {
+        it('handles negative numbers correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -226,7 +226,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles empty checks correctly', function () {
+        it('handles empty checks correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -249,8 +249,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('text conditions', function () {
-        it('handles string comparison operators correctly', function () {
+    describe('text conditions', function (): void {
+        it('handles string comparison operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -287,7 +287,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles content length operators correctly', function () {
+        it('handles content length operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -311,7 +311,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles regex operators correctly', function () {
+        it('handles regex operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -339,8 +339,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('date conditions', function () {
-        it('handles date comparison operators correctly', function () {
+    describe('date conditions', function (): void {
+        it('handles date comparison operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -364,7 +364,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles relative date operators correctly', function () {
+        it('handles relative date operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -388,8 +388,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('multi_select conditions', function () {
-        it('handles contains operators correctly', function () {
+    describe('multi_select conditions', function (): void {
+        it('handles contains operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -414,8 +414,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('matrix conditions', function () {
-        it('handles matrix comparison operators correctly', function () {
+    describe('matrix conditions', function (): void {
+        it('handles matrix comparison operators correctly', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -437,7 +437,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles missing rows in field value for equals operator', function () {
+        it('handles missing rows in field value for equals operator', function (): void {
             // Reproduces issue #1026: when a matrix condition checks for a specific row
             // but the user submission doesn't have that row yet, it should return false
             // instead of throwing "Undefined array key" error
@@ -465,7 +465,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles missing rows in field value for does_not_equal operator', function () {
+        it('handles missing rows in field value for does_not_equal operator', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -486,7 +486,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('handles missing rows in field value for contains operator', function () {
+        it('handles missing rows in field value for contains operator', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -512,13 +512,13 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('mention value resolution', function () {
+    describe('mention value resolution', function (): void {
         function mentionHtml(string $fieldId, string $fieldName, string $fallback = ''): string
         {
             return '<span mention mention-field-id="' . $fieldId . '" mention-field-name="' . $fieldName . '" mention-fallback="' . $fallback . '">@' . $fieldName . '</span>';
         }
 
-        it('resolves single bare mention to raw scalar value for text equals', function () {
+        it('resolves single bare mention to raw scalar value for text equals', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -537,7 +537,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('resolves single bare mention to raw numeric value for number comparison', function () {
+        it('resolves single bare mention to raw numeric value for number comparison', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -556,7 +556,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('keeps numeric mention strings valid for number comparisons', function () {
+        it('keeps numeric mention strings valid for number comparisons', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -572,7 +572,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('rejects non-numeric mention values for number comparisons', function () {
+        it('rejects non-numeric mention values for number comparisons', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -588,7 +588,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('resolves single bare mention with fallback when field is missing', function () {
+        it('resolves single bare mention with fallback when field is missing', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -604,7 +604,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('preserves zero fallback for numeric mention condition values', function () {
+        it('preserves zero fallback for numeric mention condition values', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -620,7 +620,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('resolves single bare mention to null when field missing and no fallback', function () {
+        it('resolves single bare mention to null when field missing and no fallback', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -636,7 +636,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('resolves mixed content with text and mention to plain string', function () {
+        it('resolves mixed content with text and mention to plain string', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -655,7 +655,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('resolves multiple mentions to combined plain string', function () {
+        it('resolves multiple mentions to combined plain string', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -675,7 +675,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('does not crash text contains when mention resolves to array', function () {
+        it('does not crash text contains when mention resolves to array', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -691,7 +691,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('does not crash starts_with when mention resolves to array', function () {
+        it('does not crash starts_with when mention resolves to array', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -707,7 +707,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('does not crash ends_with when mention resolves to array', function () {
+        it('does not crash ends_with when mention resolves to array', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -723,7 +723,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('does not crash matches_regex when mention resolves to array', function () {
+        it('does not crash matches_regex when mention resolves to array', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -739,7 +739,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('does not crash does_not_match_regex when mention resolves to array', function () {
+        it('does not crash does_not_match_regex when mention resolves to array', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -755,7 +755,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeTrue();
         });
 
-        it('does not crash when mention resolves to associative array (matrix)', function () {
+        it('does not crash when mention resolves to associative array (matrix)', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -771,7 +771,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles mention in number equals with matching numeric values', function () {
+        it('handles mention in number equals with matching numeric values', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -790,7 +790,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('passes through non-mention values unchanged', function () {
+        it('passes through non-mention values unchanged', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -807,13 +807,13 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('computed variable mention resolution', function () {
+    describe('computed variable mention resolution', function (): void {
         function cvMentionHtml(string $cvId, string $cvName, string $fallback = ''): string
         {
             return '<span mention mention-field-id="' . $cvId . '" mention-field-name="' . $cvName . '" mention-fallback="' . $fallback . '">@' . $cvName . '</span>';
         }
 
-        it('resolves mention referencing computed variable via conditionsMetWithForm', function () {
+        it('resolves mention referencing computed variable via conditionsMetWithForm', function (): void {
             $form = new \App\Models\Forms\Form();
             $form->computed_variables = [
                 [
@@ -842,7 +842,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $formData, $form))->toBeFalse();
         });
 
-        it('falls back when computed variable not resolved via conditionsMet', function () {
+        it('falls back when computed variable not resolved via conditionsMet', function (): void {
             $condition = [
                 'value' => [
                     'property_meta' => [
@@ -859,8 +859,8 @@ describe('FormLogicConditionChecker', function () {
         });
     });
 
-    describe('group conditions', function () {
-        it('handles nested AND/OR conditions correctly', function () {
+    describe('group conditions', function (): void {
+        it('handles nested AND/OR conditions correctly', function (): void {
             $condition = [
                 'operatorIdentifier' => 'and',
                 'children' => [
@@ -935,7 +935,7 @@ describe('FormLogicConditionChecker', function () {
             expect(FormLogicConditionChecker::conditionsMet($condition, $formData))->toBeFalse();
         });
 
-        it('handles invalid conditions gracefully', function () {
+        it('handles invalid conditions gracefully', function (): void {
             // Test with null conditions
             expect(FormLogicConditionChecker::conditionsMet(null, []))->toBeFalse();
 
@@ -947,10 +947,10 @@ describe('FormLogicConditionChecker', function () {
                 'operatorIdentifier' => 'invalid',
                 'children' => []
             ];
-            expect(fn () => FormLogicConditionChecker::conditionsMet($condition, []))->toThrow(\Exception::class);
+            expect(fn (): bool => FormLogicConditionChecker::conditionsMet($condition, []))->toThrow(\Exception::class);
         });
 
-        it('preserves computed variable support inside nested groups', function () {
+        it('preserves computed variable support inside nested groups', function (): void {
             $form = new \App\Models\Forms\Form();
             $form->computed_variables = [
                 [

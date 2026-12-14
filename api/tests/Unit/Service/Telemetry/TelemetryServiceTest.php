@@ -9,91 +9,91 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-describe('TelemetryService', function () {
-    beforeEach(function () {
+describe('TelemetryService', function (): void {
+    beforeEach(function (): void {
         Cache::flush();
         Config::set('app.front_url', null);
         Config::set('app.url', 'http://localhost');
         $this->service = new TelemetryService();
     });
 
-    it('can be instantiated', function () {
+    it('can be instantiated', function (): void {
         expect($this->service)->toBeInstanceOf(TelemetryService::class);
     });
 
-    it('returns false when telemetry config is disabled', function () {
+    it('returns false when telemetry config is disabled', function (): void {
         Config::set('telemetry.enabled', false);
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
 
-    it('returns false when not in production and not self-hosted', function () {
+    it('returns false when not in production and not self-hosted', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', false);
-        app()->detectEnvironment(fn () => 'local');
+        app()->detectEnvironment(fn (): string => 'local');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
 
-    it('returns false when only in production environment (needs self-hosted too)', function () {
+    it('returns false when only in production environment (needs self-hosted too)', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', false);
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
 
-    it('returns false when only self-hosted mode is enabled (needs production too)', function () {
+    it('returns false when only self-hosted mode is enabled (needs production too)', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
-        app()->detectEnvironment(fn () => 'local');
+        app()->detectEnvironment(fn (): string => 'local');
 
         expect($this->service->shouldSendTelemetry())->toBeFalse();
     });
 
-    it('returns true when both production and self-hosted', function () {
+    it('returns true when both production and self-hosted', function (): void {
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         expect($this->service->shouldSendTelemetry())->toBeTrue();
     });
 
-    it('returns instance id when set', function () {
+    it('returns instance id when set', function (): void {
         $instanceId = 'test-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
 
         expect($this->service->getInstanceId())->toBe($instanceId);
     });
 
-    it('returns null when instance id is not set', function () {
+    it('returns null when instance id is not set', function (): void {
         Setting::where('key', SettingsKey::INSTANCE_ID->value)->delete();
 
         expect($this->service->getInstanceId())->toBeNull();
     });
 
-    it('returns configured endpoint', function () {
+    it('returns configured endpoint', function (): void {
         $endpoint = 'https://test-endpoint.com/track';
         Config::set('telemetry.endpoint', $endpoint);
 
         expect($this->service->getEndpoint())->toBe($endpoint);
     });
 
-    it('returns configured client id', function () {
+    it('returns configured client id', function (): void {
         $clientId = 'test-client-id';
         Config::set('telemetry.client_id', $clientId);
 
         expect($this->service->getClientId())->toBe($clientId);
     });
 
-    it('returns configured client secret', function () {
+    it('returns configured client secret', function (): void {
         $clientSecret = 'test-client-secret';
         Config::set('telemetry.client_secret', $clientSecret);
 
         expect($this->service->getClientSecret())->toBe($clientSecret);
     });
 
-    it('adds a false paid license flag to instance properties without a license', function () {
+    it('adds a false paid license flag to instance properties without a license', function (): void {
         Config::set('app.self_hosted', true);
 
         expect($this->service->getInstanceProperties())->toBe([
@@ -102,7 +102,7 @@ describe('TelemetryService', function () {
         ]);
     });
 
-    it('adds a true paid license flag to instance properties with an active self-hosted license', function () {
+    it('adds a true paid license flag to instance properties with an active self-hosted license', function (): void {
         Config::set('app.self_hosted', true);
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_telemetrypaid12345',
@@ -117,7 +117,7 @@ describe('TelemetryService', function () {
         ]);
     });
 
-    it('does not allow callers to override the paid license flag', function () {
+    it('does not allow callers to override the paid license flag', function (): void {
         Config::set('app.self_hosted', true);
 
         expect($this->service->getInstanceProperties(['has_paid_license' => true]))->toBe([
@@ -126,7 +126,7 @@ describe('TelemetryService', function () {
         ]);
     });
 
-    it('includes only the configured hostname in instance properties', function ($frontUrl, $appUrl, $expected) {
+    it('includes only the configured hostname in instance properties', function ($frontUrl, $appUrl, $expected): void {
         Config::set('app.self_hosted', false);
         Config::set('app.front_url', $frontUrl);
         Config::set('app.url', $appUrl);

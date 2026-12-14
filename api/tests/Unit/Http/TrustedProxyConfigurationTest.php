@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 require_once __DIR__.'/../../TestHelpers/TrustedProxyTestHelpers.php';
 
-it('recognizes forwarded HTTPS according to the proxy configuration', function ($setting, bool $selfHosted, string $remoteAddress, ?string $protocol, bool $secure, bool $forwardedMetadata) {
+it('recognizes forwarded HTTPS according to the proxy configuration', function ($setting, bool $selfHosted, string $remoteAddress, ?string $protocol, bool $secure, bool $forwardedMetadata): void {
     $originalContainer = Container::getInstance();
     $originalProxies = Request::getTrustedProxies();
     $originalHeaders = Request::getTrustedHeaderSet();
@@ -30,7 +30,7 @@ it('recognizes forwarded HTTPS according to the proxy configuration', function (
         }
 
         $request = Request::create('http://forms.example.test:8080/auth/company/redirect', 'POST', [], [], [], $server);
-        (new TrustProxies())->handle($request, fn () => null);
+        (new TrustProxies())->handle($request, fn (): null => null);
 
         expect($request->secure())->toBe($secure)
             ->and($request->ip())->toBe($forwardedMetadata ? '203.0.113.99' : $remoteAddress)

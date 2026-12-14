@@ -14,7 +14,7 @@ use setasign\Fpdi\PdfParser\Type\PdfTypeException;
 
 class XrefStreamReader implements ReaderInterface
 {
-    private PdfDictionary $trailer;
+    private readonly PdfDictionary $trailer;
 
     /**
      * @var array<int, int>
