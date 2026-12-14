@@ -269,7 +269,7 @@ class AdminOperations
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
             'invoice_id' => 'required',
-            'refund_reason' => 'required'
+            'refund_reason' => 'required|string'
         ]);
 
         $user = User::findOrFail($request->get('user_id'));
@@ -298,8 +298,8 @@ class AdminOperations
                 'reason' => 'requested_by_customer',
                 'metadata' => [
                     'refund_reason' => $request->get('refund_reason'),
-                    'moderator_id' => request()->user()->id,
-                    'user_id' => $user->id
+                    'moderator_id' => (string) request()->user()->id,
+                    'user_id' => (string) $user->id
                 ]
             ], $request->attributes->get('admin_api_action_id')
                 ? ['idempotency_key' => 'admin-api:'.$request->attributes->get('admin_api_action_id')]

@@ -48,7 +48,7 @@ class FormStatsController extends Controller
         $averageDuration = Cache::remember('form_stats_average_duration_' . $form->id, 1800, function () use ($form) {
             $submissionsWithDuration = $form->submissions()->whereNotNull('completion_time')->count() ?? 0;
             $totalDuration = $form->submissions()->whereNotNull('completion_time')->sum('completion_time') ?? 0;
-            return $submissionsWithDuration > 0 ? round($totalDuration / $submissionsWithDuration) : null;
+            return $submissionsWithDuration > 0 ? (int) round($totalDuration / $submissionsWithDuration) : null;
         });
 
         $metaStats = Cache::remember('form_stats_metadata_v2_' . $form->id, 300, function () use ($form) {

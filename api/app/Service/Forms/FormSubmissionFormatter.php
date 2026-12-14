@@ -87,7 +87,7 @@ class FormSubmissionFormatter
     {
         $this->useSignedUrlForFiles = true;
         $this->signedFileUrlExpiration = $expiresAt ?? app(ExternalSubmissionFileLinkPolicy::class)
-            ->expiresAt($this->form->workspace);
+            ->expiresAt($this->form->requireWorkspace());
 
         return $this;
     }

@@ -142,7 +142,7 @@ class McpFormManagementService
     {
         return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition) {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
 
             $definition = $this->definitions->normalizeAndValidate($definition, $form->workspace, $form->redirect_url);
@@ -169,7 +169,7 @@ class McpFormManagementService
 
         return DB::transaction(function () use ($user, $formId, $expectedRevision) {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $form->update(['visibility' => 'public']);
 
@@ -191,7 +191,7 @@ class McpFormManagementService
 
         return DB::transaction(function () use ($user, $formId, $expectedRevision) {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $summary = $this->serializeFormSummary($form);
             $form->delete();

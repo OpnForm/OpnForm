@@ -31,6 +31,7 @@ class AdminStripe
         }
     }
 
+    /** @return array{charge_id: string, amount_paid: int, amount_refunded: int, currency: string} */
     public function refundablePayment(User $user, Invoice $invoice): array
     {
         abort_unless($invoice->customer === $user->stripe_id, 403);

@@ -93,6 +93,7 @@ class FormController extends Controller
             // Version::getModel() instantiates the versionable_type constrained above.
             /** @var Form $versionedForm */
             $versionedForm = $version->getModel();
+            abort_unless($versionedForm instanceof Form, 404);
 
             // Fill any attributes missing from the version snapshot with values from the live form
             $missingAttributes = array_diff_key($form->getAttributes(), $versionedForm->getAttributes());
@@ -109,7 +110,7 @@ class FormController extends Controller
         }
 
         return (new FormResource($form))->setCleanings(
-            $this->formCleaner->processForm(request(), $form)->simulateCleaning($form->workspace)->getPerformedCleanings()
+            $this->formCleaner->processForm(request(), $form)->simulateCleaning($form->requireWorkspace())->getPerformedCleanings()
         );
     }
 

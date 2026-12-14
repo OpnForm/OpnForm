@@ -29,7 +29,7 @@ class FormExportService
 
     public function fileLinkExpiresAt(Form $form): Carbon
     {
-        return $this->externalFileLinkPolicy->expiresAt($form->workspace);
+        return $this->externalFileLinkPolicy->expiresAt($form->requireWorkspace());
     }
 
     /**

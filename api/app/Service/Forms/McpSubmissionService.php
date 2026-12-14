@@ -212,6 +212,7 @@ class McpSubmissionService
         ];
     }
 
+    /** @return Builder<FormSubmission> */
     private function submissionQuery(
         Form $form,
         string $status,

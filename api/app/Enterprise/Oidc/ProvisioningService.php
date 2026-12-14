@@ -51,13 +51,13 @@ class ProvisioningService
                 ->first();
 
             if ($userIdentity) {
+                $user = $userIdentity->user ?? throw new \RuntimeException('OIDC identity has no associated user.');
+
                 // Update claims and email if changed
                 $userIdentity->update([
                     'email' => $email,
                     'claims' => $idTokenClaims,
                 ]);
-
-                $user = $userIdentity->user;
 
                 Log::info('OIDC user authenticated', [
                     'connection_id' => $connection->id,

@@ -15,6 +15,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 
+it('reports a disconnected Google account before creating a client', function () {
+    $integration = (new FormIntegration())->setRelation('provider', null);
+
+    expect(fn () => new Google($integration))
+        ->toThrow(RuntimeException::class, 'Google account is no longer connected.');
+});
+
 it('preserves the original Sheets submission time when a failed delivery is retried', function () {
     Mail::fake();
     $user = $this->createUser();

@@ -132,6 +132,9 @@ it('refunds through the shared service with a provider key and verifies the remo
         expect($refundRequests)->toHaveCount(1);
         expect(implode(' ', $refundRequests[0]['headers']))->toContain('admin-api:'.$body['action_id']);
         expect($refundRequests[0]['params']['charge'])->toBe('ch_test');
+        $metadata = $refundRequests[0]['params']['metadata'];
+        expect($metadata['moderator_id'])->toBe((string) $actor->id)
+            ->and($metadata['user_id'])->toBe((string) $target->id);
         $invoiceReadsForbidden = true;
         $this->getJson('/external/admin/v1/actions/refund-payment/'.$body['action_id'].'?'.http_build_query(\Illuminate\Support\Arr::except($body, 'action_id')))
             ->assertOk()->assertJsonPath('status', $refundStatus === 'succeeded' ? 'completed' : 'uncertain')->assertJsonPath('result.refund_id', 're_test');

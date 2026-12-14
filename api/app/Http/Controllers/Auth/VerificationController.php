@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Auth\Events\Verified;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +25,6 @@ class VerificationController extends Controller
     /**
      * Mark the user's email address as verified.
      *
-     * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
     public function verify(Request $request, User $user): JsonResponse
@@ -42,9 +41,10 @@ class VerificationController extends Controller
             ], 400);
         }
 
-        $user->markEmailAsVerified();
-
-        event(new Verified($user));
+        // The signed link identifies the user even when there is no active session.
+        EmailVerificationRequest::createFrom($request)
+            ->setUserResolver(fn () => $user)
+            ->fulfill();
 
         return response()->json([
             'status' => trans('verification.verified'),

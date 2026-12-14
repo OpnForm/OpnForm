@@ -99,11 +99,11 @@ describe('payment amount in the smallest currency unit', function () {
         $this->form->update(['properties' => $properties]);
 
         config(['cashier.secret' => 'sk_test_123']);
-        $sentAmount = null;
+        $sentParams = null;
         $http = Mockery::mock(ClientInterface::class);
         $http->shouldReceive('request')->once()
-            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentAmount) {
-                $sentAmount = $params['amount'];
+            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentParams) {
+                $sentParams = $params;
 
                 return ['{"id": "pi_123", "object": "payment_intent", "client_secret": "secret"}', 200, []];
             });
@@ -112,7 +112,9 @@ describe('payment amount in the smallest currency unit', function () {
         $this->postJson(route('forms.stripe-connect.create-intent', $this->form->slug))
             ->assertSuccessful()
             ->assertJsonPath('intent.id', 'pi_123');
-        expect($sentAmount)->toBe($expected);
+        expect($sentParams['amount'])->toBe($expected)
+            ->and($sentParams['metadata']['form_id'])->toBe((string) $this->form->id)
+            ->and($sentParams['metadata']['workspace_id'])->toBe((string) $this->form->workspace_id);
     })->with([
         'cents' => [19.99, 'USD', 1999],
         'cents of a small amount' => [8.2, 'EUR', 820],

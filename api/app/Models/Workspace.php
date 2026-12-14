@@ -306,7 +306,7 @@ class Workspace extends Model implements CachableAttributes
 
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('users')) {
-            $pivot = $this->users->where('id', $user->id)->first()?->pivot;
+            $pivot = $this->users->firstWhere('id', $user->id)?->getRelationValue('pivot');
             if ($pivot && isset($pivot->role)) {
                 return $pivot->role === User::ROLE_ADMIN;
             }
@@ -326,7 +326,7 @@ class Workspace extends Model implements CachableAttributes
 
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('users')) {
-            $pivot = $this->users->where('id', $user->id)->first()?->pivot;
+            $pivot = $this->users->firstWhere('id', $user->id)?->getRelationValue('pivot');
             if ($pivot && isset($pivot->role)) {
                 return $pivot->role === User::ROLE_READONLY;
             }

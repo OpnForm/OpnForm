@@ -170,6 +170,24 @@ describe('ProvisioningService - Self-hosted seat limits', function () {
 });
 
 describe('ProvisioningService - Existing User Login', function () {
+    it('rejects an orphaned identity without overwriting its claims', function () {
+        $connection = IdentityConnection::factory()->create();
+        $identity = UserIdentity::factory()->create([
+            'connection_id' => $connection->id,
+            'user_id' => 99999,
+            'subject' => 'orphan',
+            'email' => 'old@example.com',
+        ]);
+
+        expect(fn () => app(ProvisioningService::class)->provisionUser(
+            $connection,
+            createMockSocialiteUser(email: 'new@example.com'),
+            createValidIdTokenClaims($connection, 'orphan'),
+        ))->toThrow(RuntimeException::class, 'OIDC identity has no associated user.');
+
+        expect($identity->refresh()->email)->toBe('old@example.com');
+    });
+
     it('returns existing user when UserIdentity exists', function () {
         $connection = IdentityConnection::factory()->create();
         $existingUser = $this->createUser(['email' => 'existing@example.com']);

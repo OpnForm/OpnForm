@@ -14,6 +14,7 @@ use Database\Factories\FormFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -417,6 +418,11 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
+    }
+
+    public function requireWorkspace(): Workspace
+    {
+        return $this->workspace ?? throw (new ModelNotFoundException())->setModel(Workspace::class, [$this->workspace_id]);
     }
 
     /** @return BelongsTo<User, $this> */

@@ -454,8 +454,8 @@ class GenerateDesXmlExport extends Command
             $lineNumber = 1;
             foreach ($groupedInvoices as $line) {
                 $item = $declaration->addChild('ligne_des');
-                $item->addChild('numlin_des', str_pad($lineNumber++, 6, '0', STR_PAD_LEFT)); // 6 digits as per example
-                $item->addChild('valeur', round($line['amount_eur'])); // Round to nearest euro as per DES requirements
+                $item->addChild('numlin_des', sprintf('%06d', $lineNumber++)); // 6 digits as per example
+                $item->addChild('valeur', (string) round($line['amount_eur'])); // Round to nearest euro as per DES requirements
                 $item->addChild('partner_des', $line['vat_number']); // Use full VAT number from Stripe
             }
         }

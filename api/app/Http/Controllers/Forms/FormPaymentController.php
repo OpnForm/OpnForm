@@ -148,8 +148,8 @@ class FormPaymentController extends Controller
                 'currency' => strtolower($paymentBlock['currency']),
                 'payment_method_types' => ['card'],
                 'metadata' => [
-                    'form_id' => $form->id,
-                    'workspace_id' => $form->workspace_id,
+                    'form_id' => (string) $form->id,
+                    'workspace_id' => (string) $form->workspace_id,
                     'form_name' => $form->title,
                 ],
             ], [
