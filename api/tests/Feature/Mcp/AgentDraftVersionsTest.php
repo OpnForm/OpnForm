@@ -10,7 +10,7 @@ use App\Service\Forms\McpFormManagementService;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\URL;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('app.self_hosted', false);
     config()->set('app.front_url', 'https://opnform.test');
 });
@@ -30,7 +30,7 @@ function versionedPreviewSource($draft): string
     return $query['source'];
 }
 
-it('keeps signed previews pinned after patches and restoration', function () {
+it('keeps signed previews pinned after patches and restoration', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $v1 = $created['draft']->definition;
@@ -52,7 +52,7 @@ it('keeps signed previews pinned after patches and restoration', function () {
     expect($service->get($created['token'], 2)->definition)->toBe($v2);
 });
 
-it('preserves revisions written through the editor too', function () {
+it('preserves revisions written through the editor too', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $source = versionedPreviewSource($created['draft']);
@@ -65,7 +65,7 @@ it('preserves revisions written through the editor too', function () {
     expect($service->get($created['token'])->version)->toBe(2);
 });
 
-it('rejects stale restoration without changing either revision', function () {
+it('rejects stale restoration without changing either revision', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Newer work']]]);
@@ -75,7 +75,7 @@ it('rejects stale restoration without changing either revision', function () {
     $this->assertDatabaseCount('agent_form_draft_versions', 1);
 });
 
-it('never substitutes latest for a missing revision or another drafts revision', function () {
+it('never substitutes latest for a missing revision or another drafts revision', function (): void {
     $service = app(AgentFormDraftService::class);
     $first = versionedDraft();
     $service->patch($first['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Other draft v2']]]);
@@ -87,7 +87,7 @@ it('never substitutes latest for a missing revision or another drafts revision',
     expect($service->get($second['token'])->version)->toBe(1);
 });
 
-it('signs the version and keeps expiry enforcement', function () {
+it('signs the version and keeps expiry enforcement', function (): void {
     $created = versionedDraft();
     $source = versionedPreviewSource($created['draft']);
     expect($source)->toContain('version=1');
@@ -97,7 +97,7 @@ it('signs the version and keeps expiry enforcement', function () {
     expect(fn () => app(AgentFormDraftService::class)->get($created['token'], 1))->toThrow(ValidationException::class);
 });
 
-it('keeps signed snapshots readable after saving without exposing later account edits', function () {
+it('keeps signed snapshots readable after saving without exposing later account edits', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $firstUrl = versionedPreviewSource($created['draft']);
@@ -119,7 +119,7 @@ it('keeps signed snapshots readable after saving without exposing later account 
     $this->getJson($firstUrl)->assertForbidden();
 });
 
-it('keeps the guest draft independent when ChatGPT saves a copy in an account', function () {
+it('keeps the guest draft independent when ChatGPT saves a copy in an account', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $source = versionedPreviewSource($created['draft']);
@@ -140,7 +140,7 @@ it('keeps the guest draft independent when ChatGPT saves a copy in an account', 
     $this->getJson($source)->assertOk()->assertJsonPath('draft.version', 1)->assertJsonPath('draft.definition.title', 'Contact v1');
 });
 
-it('does not open a newer draft from a historical preview', function () {
+it('does not open a newer draft from a historical preview', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Newer work']]]);
@@ -150,7 +150,7 @@ it('does not open a newer draft from a historical preview', function () {
     expect($service->issueEditorHandoff($created['token'], 2)['editor_url'])->toContain('/agent-drafts/edit');
 });
 
-it('checks a pinned editor link again when it is consumed', function () {
+it('checks a pinned editor link again when it is consumed', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $link = $service->issueEditorHandoff($created['token'], 1);
@@ -161,7 +161,7 @@ it('checks a pinned editor link again when it is consumed', function () {
     expect($service->get($created['token'])->definition['title'])->toBe('Newer work');
 });
 
-it('allows a pinned editor link to be reused while its version is still current', function () {
+it('allows a pinned editor link to be reused while its version is still current', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $link = $service->issueEditorHandoff($created['token'], 1);
@@ -172,7 +172,7 @@ it('allows a pinned editor link to be reused while its version is still current'
         ->and($second['draft']->version)->toBe(1);
 });
 
-it('exposes historical reads previews and restoration to MCP without mutating old versions', function () {
+it('exposes historical reads previews and restoration to MCP without mutating old versions', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Contact v2']]]);
@@ -187,7 +187,7 @@ it('exposes historical reads previews and restoration to MCP without mutating ol
         ->and($service->get($created['token'], 2)->definition['title'])->toBe('Contact v2');
 });
 
-it('starts history from the existing version without inventing lost history', function () {
+it('starts history from the existing version without inventing lost history', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     // Simulate a pre-migration draft whose first four definitions were overwritten.
@@ -199,7 +199,7 @@ it('starts history from the existing version without inventing lost history', fu
     expect($service->restore($created['token'], 6, 5)->version)->toBe(7);
 });
 
-it('does not save a revision for a rejected modification', function () {
+it('does not save a revision for a rejected modification', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
     expect(fn () => $service->patch($created['token'], 1, [

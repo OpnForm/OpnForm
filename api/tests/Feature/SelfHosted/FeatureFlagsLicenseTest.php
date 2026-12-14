@@ -3,8 +3,8 @@
 use App\Service\License\LicenseCheckResult;
 use Illuminate\Support\Facades\Cache;
 
-describe('feature flags include license data for self-hosted', function () {
-    it('includes license status when self-hosted with active license', function () {
+describe('feature flags include license data for self-hosted', function (): void {
+    it('includes license status when self-hosted with active license', function (): void {
         config(['app.self_hosted' => true]);
         config(['cashier.key' => null]);
 
@@ -35,7 +35,7 @@ describe('feature flags include license data for self-hosted', function () {
         expect($response->json('license.features.sso'))->toBeTrue();
     });
 
-    it('includes license with invalid status when no license exists', function () {
+    it('includes license with invalid status when no license exists', function (): void {
         config(['app.self_hosted' => true]);
         config(['cashier.key' => null]);
         Cache::forget('feature_flags');
@@ -51,7 +51,7 @@ describe('feature flags include license data for self-hosted', function () {
         expect($response->json('license.status'))->toBe('invalid');
     });
 
-    it('does not include license data for cloud instance', function () {
+    it('does not include license data for cloud instance', function (): void {
         config(['app.self_hosted' => false]);
         config(['cashier.key' => 'stripe_key']);
         config(['cashier.secret' => 'stripe_secret']);

@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::table('oauth_providers', function (Blueprint $table) {
+        Schema::table('oauth_providers', function (Blueprint $table): void {
             $table->text('access_token')->change();
             $table->text('refresh_token')->change();
         });
@@ -25,7 +25,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('oauth_providers', function (Blueprint $table) {
+        Schema::table('oauth_providers', function (Blueprint $table): void {
             $table->string('access_token')->change();
             $table->string('refresh_token')->change();
         });

@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up()
     {
-        Schema::create('licenses', function (Blueprint $table) {
+        Schema::create('licenses', function (Blueprint $table): void {
             $table->id();
             $table->string('license_key');
             $table->unsignedBigInteger('user_id')->nullable();

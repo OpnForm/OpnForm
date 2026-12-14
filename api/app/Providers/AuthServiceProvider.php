@@ -48,7 +48,7 @@ class AuthServiceProvider extends ServiceProvider
             return optional($user)->admin;
         });
 
-        Gate::define('manage-instance-settings', function ($user = null) {
+        Gate::define('manage-instance-settings', function ($user = null): bool {
             return config('app.self_hosted')
                 && $user?->workspaces()->wherePivot('role', \App\Models\User::ROLE_ADMIN)->exists();
         });

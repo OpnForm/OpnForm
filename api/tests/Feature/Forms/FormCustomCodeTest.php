@@ -2,7 +2,7 @@
 
 use App\Http\Resources\FormResource;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config([
         'app.self_hosted' => false,
         'app.front_url' => 'https://app.example.test',
@@ -25,7 +25,7 @@ it('applies the same custom code policy on create and update', function (
     bool $allowed,
     bool $selfHosted = false,
     bool $optIn = false
-) {
+): void {
     config(['app.self_hosted' => $selfHosted, 'opnform.custom_code.enable_self_hosted' => $optIn]);
     $user = $this->{$account}();
     $workspace = $this->createUserWorkspace($user);
@@ -68,7 +68,7 @@ it('filters custom code from already stored public forms without changing storag
     bool $optIn,
     bool $allowed,
     bool $domainsEnabled = true
-) {
+): void {
     config([
         'app.self_hosted' => $selfHosted,
         'opnform.custom_code.enable_self_hosted' => $optIn,
@@ -103,7 +103,7 @@ it('filters custom code from already stored public forms without changing storag
     'self-hosted opt-in enabled' => ['actingAsUser', [], '', null, true, true, true],
 ]);
 
-it('preserves stored code when updating a form whose code access has been revoked', function () {
+it('preserves stored code when updating a form whose code access has been revoked', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
@@ -134,7 +134,7 @@ it('preserves stored code when updating a form whose code access has been revoke
         ->and(array_column($form->properties, 'id'))->toBe(['name']);
 });
 
-it('applies current code eligibility to a duplicate without changing the original', function (bool $allowed) {
+it('applies current code eligibility to a duplicate without changing the original', function (bool $allowed): void {
     $user = $allowed ? $this->actingAsProUser() : $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
@@ -151,7 +151,7 @@ it('applies current code eligibility to a duplicate without changing the origina
         ->and(array_column($form->properties, 'type'))->toBe(['text', 'nf-code']);
 })->with([false, true]);
 
-it('preserves explicit workspace custom code grants for form code', function () {
+it('preserves explicit workspace custom code grants for form code', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
@@ -168,7 +168,7 @@ it('preserves explicit workspace custom code grants for form code', function () 
         ->assertJsonPath('properties.1.content', $this->code['properties'][1]['content']);
 });
 
-it('withholds hosted custom code until a public form is unlocked on its assigned domain', function () {
+it('withholds hosted custom code until a public form is unlocked on its assigned domain', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $domain = 'forms.example.test';
@@ -198,7 +198,7 @@ it('withholds hosted custom code until a public form is unlocked on its assigned
 it('serves stored Pro form code on its assigned domain before and after publication', function (
     ?array $features,
     ?string $subscriptionType = 'default'
-) {
+): void {
     $user = $subscriptionType === null ? $this->createAppSumoLicensedUser(tier: 3) : $this->createProUser();
     $this->actingAsUser($user);
     $subscription = $user->subscriptions()->first();

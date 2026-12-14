@@ -4,7 +4,7 @@ uses(\Tests\TestCase::class);
 
 use Illuminate\Support\Str;
 
-it('can parse filenames', function () {
+it('can parse filenames', function (): void {
     $fileName = 'Notion_app_logo_85e16d7b-58ed-43bc-8dce-7d3ff7d69f41.png';
     $parsedFilename = \App\Service\Storage\StorageFileNameParser::parse($fileName);
     expect($parsedFilename->fileName)->toBe('Notion_app_logo');
@@ -27,7 +27,7 @@ it('can parse filenames', function () {
     expect($parsedFilename->getMovedFileName())->toBeNull();
 });
 
-it('can clean non-utf characters', function () {
+it('can clean non-utf characters', function (): void {
     $fileName = 'Образец_для_заполнения_85e16d7b-58ed-43bc-8dce-7d3ff7d69f41.png';
     $parsedFilename = \App\Service\Storage\StorageFileNameParser::parse($fileName);
     expect($parsedFilename->fileName)->toBe('Образец_для_заполнения');

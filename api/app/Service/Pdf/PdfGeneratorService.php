@@ -18,7 +18,7 @@ use Throwable;
 class PdfGeneratorService
 {
     // Use a consistent temp folder for lifecycle management
-    private const TEMP_FOLDER = 'tmp/pdf-output';
+    private const string TEMP_FOLDER = 'tmp/pdf-output';
 
     private ?Form $form = null;
 
@@ -301,7 +301,7 @@ class PdfGeneratorService
         }
 
         if (is_array($value)) {
-            return implode(', ', array_map(function ($item) {
+            return implode(', ', array_map(function ($item): string {
                 if (is_bool($item)) {
                     return $item ? 'Yes' : 'No';
                 }

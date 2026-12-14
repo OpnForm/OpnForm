@@ -46,7 +46,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         // Free plan users can only send to a single email address (avoid spam)
-        $rules['send_to'][] = function ($attribute, $value, $fail) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
             $value = self::normalizeLiteralRecipient($value);
             if (count(explode("\n", trim($value))) > 1 || count(explode(',', $value)) > 1) {
                 $fail('You can only send to a single email address on the free plan. Please upgrade to the Pro plan to create a new integration.');
@@ -54,7 +54,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         };
 
         // Free plan users can only send to their own email address
-        $rules['send_to'][] = function ($attribute, $value, $fail) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
             $currentUser = Auth::user();
             $userEmail = $currentUser->email;
             $sendToEmail = trim(self::normalizeLiteralRecipient($value));

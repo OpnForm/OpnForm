@@ -29,7 +29,7 @@ class TemplateController extends Controller
             }
         });
         if ($slug) {
-            return collect($prodTemplates)->filter(function ($item) use ($slug) {
+            return collect($prodTemplates)->filter(function ($item) use ($slug): bool {
                 return $item['slug'] === $slug;
             })->toArray();
         }
@@ -47,7 +47,7 @@ class TemplateController extends Controller
             if ($onlyMy) {
                 $query->where('creator_id', Auth::id());
             } else {
-                $query->where(function ($q) {
+                $query->where(function ($q): void {
                     $q->where('publicly_listed', true)
                         ->orWhere('creator_id', Auth::id());
                 });

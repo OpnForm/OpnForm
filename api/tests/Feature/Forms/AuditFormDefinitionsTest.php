@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-it('audits form definitions without modifying them', function () {
+it('audits form definitions without modifying them', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $validForm = $this->createForm($user, $workspace);

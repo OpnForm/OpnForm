@@ -51,7 +51,7 @@ class Handler extends ExceptionHandler
         return response()->json(['message' => $exception->getMessage()], 401);
     }
 
-    public function report(Throwable $exception)
+    public function report(Throwable $exception): void
     {
         if ($this->shouldReport($exception)) {
             if (app()->bound('sentry') && $this->sentryShouldReport($exception)) {
@@ -119,7 +119,7 @@ class Handler extends ExceptionHandler
         return parent::render($request, $e);
     }
 
-    private function sentryShouldReport(Throwable $e)
+    private function sentryShouldReport(Throwable $e): bool
     {
         foreach ($this->sentryDontReport as $exceptionType) {
             if ($e instanceof $exceptionType) {

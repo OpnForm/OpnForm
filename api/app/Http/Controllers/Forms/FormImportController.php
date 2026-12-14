@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 class FormImportController extends Controller
 {
     public function __construct(
-        private FormImportService $importService,
+        private readonly FormImportService $importService,
     ) {
     }
 

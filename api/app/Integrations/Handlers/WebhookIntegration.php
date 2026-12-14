@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 class WebhookIntegration extends AbstractIntegrationHandler
 {
     // Headers that should not be customizable for security reasons
-    private const BLOCKED_HEADERS = [
+    private const array BLOCKED_HEADERS = [
         'Authorization',
         'X-Webhook-Signature',
         'Content-Type',
@@ -35,7 +35,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
             'webhook_headers' => [
                 'nullable',
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (!is_array($value)) {
                         return;
                     }

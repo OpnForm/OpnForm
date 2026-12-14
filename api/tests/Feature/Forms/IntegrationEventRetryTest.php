@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Http::fake(fn () => Http::response(['ok' => true], $this->webhookStatus ?? 200));
     Mail::fake();
     $this->user = $this->actingAsProUser();
@@ -32,14 +32,14 @@ beforeEach(function () {
     $this->eventsUrl = route('open.forms.integrations.events', [$this->form, $this->integration->id]);
 });
 
-it('rejects inactive integrations and reports why in the history', function () {
+it('rejects inactive integrations and reports why in the history', function (): void {
     $this->integration->update(['status' => 'inactive']);
     $this->getJson($this->eventsUrl)->assertJsonFragment(['id' => $this->failedEvent->id, 'can_retry' => false]);
     $this->postJson($this->retryUrl)->assertUnprocessable();
     Http::assertNothingSent();
 });
 
-it('rejects unavailable or incomplete submissions in both the API and the history', function ($state) {
+it('rejects unavailable or incomplete submissions in both the API and the history', function ($state): void {
     if ($state === 'deleted') {
         $this->submission->delete();
     } else {
@@ -50,7 +50,7 @@ it('rejects unavailable or incomplete submissions in both the API and the histor
     Http::assertNothingSent();
 })->with(['deleted', 'partial']);
 
-it('only offers the latest failed attempt for the same submission', function () {
+it('only offers the latest failed attempt for the same submission', function (): void {
     $latest = $this->integration->events()->create(['status' => 'error', 'data' => ['submission_id' => $this->submission->id]]);
     $this->getJson($this->eventsUrl)
         ->assertJsonFragment(['id' => $this->failedEvent->id, 'can_retry' => false])
@@ -59,15 +59,15 @@ it('only offers the latest failed attempt for the same submission', function () 
     Http::assertNothingSent();
 });
 
-it('returns the actual retry result when another submission creates a newer event', function () {
-    \App\Models\Integration\FormIntegrationsEvent::updated(function ($event) {
+it('returns the actual retry result when another submission creates a newer event', function (): void {
+    \App\Models\Integration\FormIntegrationsEvent::updated(function ($event): void {
         if ($event->status === 'success') {
             $this->integration->events()->createQuietly([
                 'status' => 'error', 'data' => ['submission_id' => $this->submission->id + 1000],
             ]);
         }
     });
-    Event::listen(FormIntegrationsEventCreated::class, function ($event) {
+    Event::listen(FormIntegrationsEventCreated::class, function ($event): void {
         if ($event->formIntegrationsEvent->status === 'success') {
             $this->integration->events()->createQuietly([
                 'status' => 'error', 'data' => ['submission_id' => $this->submission->id + 1000],
@@ -79,14 +79,14 @@ it('returns the actual retry result when another submission creates a newer even
     Http::assertSentCount(1);
 });
 
-it('preserves attribution metadata and uses the current stored answers', function () {
+it('preserves attribution metadata and uses the current stored answers', function (): void {
     $this->postJson($this->retryUrl)->assertSuccessful();
-    Http::assertSent(fn ($request) => $request['submission_id'] === $this->submission->id
+    Http::assertSent(fn ($request): bool => $request['submission_id'] === $this->submission->id
         && $request['data']['name']['value'] === 'Latest answer'
         && $request['meta']['attribution']['utm_source'] === 'newsletter');
 });
 
-it('reports skipped conditions without claiming a successful send', function () {
+it('reports skipped conditions without claiming a successful send', function (): void {
     $this->integration->update(['logic' => ['value' => [
         'property_meta' => ['id' => 'name', 'type' => 'text'], 'operator' => 'equals', 'value' => 'Different answer',
     ]]]);
@@ -94,7 +94,7 @@ it('reports skipped conditions without claiming a successful send', function () 
     Http::assertNothingSent();
 });
 
-it('blocks email retries when any recipient may already have received the message', function ($recipientStatus) {
+it('blocks email retries when any recipient may already have received the message', function ($recipientStatus): void {
     $this->integration->update(['integration_id' => 'email']);
     $this->failedEvent->update([
         'tracking_id' => (string) \Illuminate\Support\Str::uuid(),
@@ -108,7 +108,7 @@ it('blocks email retries when any recipient may already have received the messag
     Mail::assertNothingSent();
 })->with(['accepted', 'delivered', 'unknown', 'sending', 'pending', 'bounced', 'complained']);
 
-it('does not share retry eligibility between resource collections', function () {
+it('does not share retry eligibility between resource collections', function (): void {
     $otherIntegration = FormIntegration::create([
         'form_id' => $this->form->id, 'status' => 'active', 'integration_id' => 'webhook',
         'data' => ['webhook_url' => 'https://example.com/other'],
@@ -118,7 +118,7 @@ it('does not share retry eligibility between resource collections', function () 
     expect(FormIntegrationsEventResource::make($this->failedEvent)->resolve()['can_retry'])->toBeTrue();
 });
 
-it('scopes the event and submission to the requested integration and form', function () {
+it('scopes the event and submission to the requested integration and form', function (): void {
     $otherIntegration = FormIntegration::create([
         'form_id' => $this->form->id, 'status' => 'active', 'integration_id' => 'webhook',
         'data' => ['webhook_url' => 'https://example.com/other'],
@@ -132,7 +132,7 @@ it('scopes the event and submission to the requested integration and form', func
     Http::assertNothingSent();
 });
 
-it('requires integration management permission for personal access tokens', function ($abilities, $allowed) {
+it('requires integration management permission for personal access tokens', function ($abilities, $allowed): void {
     $this->actingAsGuest();
     $token = $this->user->createToken('integration-retry-test', $abilities)->plainTextToken;
     Auth::forgetGuards();
@@ -146,7 +146,7 @@ it('requires integration management permission for personal access tokens', func
     'integration token' => [['manage-integrations'], true],
 ]);
 
-it('records another failure and refuses replaying the original attempt', function () {
+it('records another failure and refuses replaying the original attempt', function (): void {
     $this->webhookStatus = 503;
     $result = $this->postJson($this->retryUrl)->assertSuccessful()
         ->assertJsonPath('type', 'error')->assertJsonPath('event.status', 'Error');
@@ -158,14 +158,14 @@ it('records another failure and refuses replaying the original attempt', functio
     Http::assertSentCount(1);
 });
 
-it('rejects legacy email events whose recipient outcomes are unavailable', function () {
+it('rejects legacy email events whose recipient outcomes are unavailable', function (): void {
     $this->integration->update(['integration_id' => 'email']);
     $this->postJson($this->retryUrl)->assertUnprocessable();
     $this->getJson($this->eventsUrl)->assertJsonFragment(['id' => $this->failedEvent->id, 'can_retry' => false]);
     Mail::assertNothingSent();
 });
 
-it('returns the new tracked email event for a safe retry without claiming delivery', function () {
+it('returns the new tracked email event for a safe retry without claiming delivery', function (): void {
     \Illuminate\Support\Facades\Notification::fake();
     $this->integration->update(['integration_id' => 'email', 'data' => [
         'send_to' => 'recipient@example.com', 'subject' => 'Submission', 'sender_name' => 'OpnForm',
@@ -185,7 +185,7 @@ it('returns the new tracked email event for a safe retry without claiming delive
     \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\Forms\FormEmailNotification::class);
 });
 
-it('denies read-only workspace members and users outside the workspace', function ($role) {
+it('denies read-only workspace members and users outside the workspace', function ($role): void {
     $otherUser = $this->createProUser();
     if ($role === 'readonly') {
         $this->workspace->users()->attach($otherUser, ['role' => 'readonly']);
@@ -195,7 +195,7 @@ it('denies read-only workspace members and users outside the workspace', functio
     Http::assertNothingSent();
 })->with(['readonly', 'outsider']);
 
-it('limits retry requests without sending extra requests to the destination', function () {
+it('limits retry requests without sending extra requests to the destination', function (): void {
     $this->withMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
     $this->integration->update(['status' => 'inactive']);
     for ($attempt = 0; $attempt < 10; $attempt++) {
@@ -205,10 +205,10 @@ it('limits retry requests without sending extra requests to the destination', fu
     Http::assertNothingSent();
 });
 
-it('keeps a committed attempt when execution is interrupted and blocks a second send', function () {
+it('keeps a committed attempt when execution is interrupted and blocks a second send', function (): void {
     Http::swap(new \Illuminate\Http\Client\Factory());
     $sendAttempts = 0;
-    Http::fake(function () use (&$sendAttempts) {
+    Http::fake(function () use (&$sendAttempts): never {
         $sendAttempts++;
         throw new Error('Simulated interruption after a possible send');
     });
@@ -222,13 +222,13 @@ it('keeps a committed attempt when execution is interrupted and blocks a second 
     expect($sendAttempts)->toBe(1);
 });
 
-it('rejects malformed retry route identifiers', function ($eventId) {
+it('rejects malformed retry route identifiers', function ($eventId): void {
     $this->postJson(route('open.forms.integrations.events.retry', [$this->form, $this->integration->id, $eventId]))->assertNotFound();
     Http::assertNothingSent();
 })->with(['invalid', '0', '-1', '9223372036854775808', str_repeat('9', 40)]);
 
-it('keeps the reserved attempt when saving a successful send fails', function () {
-    \App\Models\Integration\FormIntegrationsEvent::updating(function ($event) {
+it('keeps the reserved attempt when saving a successful send fails', function (): void {
+    \App\Models\Integration\FormIntegrationsEvent::updating(function ($event): void {
         if ($event->status === 'success') {
             throw new RuntimeException('Simulated persistence failure after sending');
         }
@@ -242,7 +242,7 @@ it('keeps the reserved attempt when saving a successful send fails', function ()
     Http::assertSentCount(1);
 });
 
-it('blocks tracked email failures without structured recipient outcomes', function () {
+it('blocks tracked email failures without structured recipient outcomes', function (): void {
     $this->integration->update(['integration_id' => 'email']);
     $this->failedEvent->update([
         'tracking_id' => (string) \Illuminate\Support\Str::uuid(),
@@ -252,9 +252,9 @@ it('blocks tracked email failures without structured recipient outcomes', functi
     Mail::assertNothingSent();
 });
 
-it('continues other integrations without making a sent event retryable when its success cannot be recorded', function () {
+it('continues other integrations without making a sent event retryable when its success cannot be recorded', function (): void {
     $firstIntegrationId = $this->integration->id;
-    \App\Models\Integration\FormIntegrationsEvent::creating(function ($event) use ($firstIntegrationId) {
+    \App\Models\Integration\FormIntegrationsEvent::creating(function ($event) use ($firstIntegrationId): void {
         if ($event->integration_id === $firstIntegrationId && $event->status === 'success') {
             throw new RuntimeException('Simulated persistence failure after sending');
         }
@@ -270,7 +270,7 @@ it('continues other integrations without making a sent event retryable when its 
     ));
 
     Http::assertSentCount(2);
-    Http::assertSent(fn ($request) => $request->url() === 'https://example.com/other');
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://example.com/other');
     $uncertain = $this->integration->events()->latest('id')->first();
     expect($uncertain->status)->toBe('unknown');
     expect($uncertain->canRetry())->toBeFalse();

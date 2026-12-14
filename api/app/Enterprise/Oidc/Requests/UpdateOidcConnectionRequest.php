@@ -40,7 +40,7 @@ class UpdateOidcConnectionRequest extends FormRequest
                 Rule::unique('identity_connections', 'domain')->ignore($connectionId)->where(function ($query) use ($workspaceId) {
                     // Domain must be unique per workspace (or globally if workspace_id is null)
                     if ($workspaceId) {
-                        return $query->where(function ($q) use ($workspaceId) {
+                        return $query->where(function ($q) use ($workspaceId): void {
                             $q->where('workspace_id', $workspaceId)
                                 ->orWhereNull('workspace_id');
                         });

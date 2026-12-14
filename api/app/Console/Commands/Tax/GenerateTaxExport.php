@@ -111,7 +111,7 @@ class GenerateTaxExport extends Command
             $stats = $payload['stats'];
         }
 
-        $processedInvoices = array_map(fn (array $row) => $collector->toTaxExportRow($row), $datasetRows);
+        $processedInvoices = array_map(fn (array $row): array => $collector->toTaxExportRow($row), $datasetRows);
 
         $aggregatedReport = $this->aggregateReport($processedInvoices);
         $balanceSummary = $this->resolveBalanceSummary(
@@ -180,7 +180,7 @@ class GenerateTaxExport extends Command
         return Command::SUCCESS;
     }
 
-    private function aggregateReport($invoices): array
+    private function aggregateReport(array $invoices): array
     {
         // Sum invoices per country
         $aggregatedReport = [];
@@ -545,12 +545,12 @@ class GenerateTaxExport extends Command
         return $aggregatedReport;
     }
 
-    private function isEuropeanCountry($countryCode)
+    private function isEuropeanCountry($countryCode): bool
     {
         return isset(self::EU_TAX_RATES[$countryCode]);
     }
 
-    private function exportAsXlsx($data, $filename)
+    private function exportAsXlsx($data, string $filename): void
     {
         if (count($data) == 0) {
             $this->info('Empty data. No file generated.');

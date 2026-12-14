@@ -14,7 +14,7 @@ class FormFactory extends Factory
 
     public function forWorkspace(Workspace $workspace)
     {
-        return $this->state(function (array $attributes) use ($workspace) {
+        return $this->state(function (array $attributes) use ($workspace): array {
             return [
                 'workspace_id' => $workspace->id,
             ];
@@ -23,7 +23,7 @@ class FormFactory extends Factory
 
     public function withProperties(array $properties)
     {
-        return $this->state(function (array $attributes) use ($properties) {
+        return $this->state(function (array $attributes) use ($properties): array {
             return [
                 'properties' => $properties,
             ];
@@ -32,7 +32,7 @@ class FormFactory extends Factory
 
     public function createdBy(User $user)
     {
-        return $this->state(function (array $attributes) use ($user) {
+        return $this->state(function (array $attributes) use ($user): array {
             return [
                 'creator_id' => $user->id,
             ];
@@ -44,7 +44,7 @@ class FormFactory extends Factory
      *
      * @return array
      */
-    public function definition()
+    public function definition(): array
     {
         return [
             'title' => $this->faker->text(30),
@@ -85,7 +85,7 @@ class FormFactory extends Factory
      */
     public static function formatProperties($properties): array
     {
-        return collect($properties)->map(function ($property) {
+        return collect($properties)->map(function ($property): array {
             return array_merge($property, [
                 'id' => Str::uuid(),
                 'placeholder' => $property['name'],

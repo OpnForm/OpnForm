@@ -47,7 +47,7 @@ class FormIntegration extends Model
 
     protected static function booted(): void
     {
-        static::updating(function (self $integration) {
+        static::updating(function (self $integration): void {
             if ($integration->isDirty(['status', 'integration_id', 'data', 'logic'])
                 && ($integration->pausesOnRepeatedFailures() || $integration->failure_streak !== null)) {
                 $streak = $integration->getOriginal('failure_streak') ?? [];

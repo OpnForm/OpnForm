@@ -19,9 +19,8 @@ class FormSubmissionResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         // Single-pass transform: files/signatures → signed URLs, rich_text → purified HTML
         $this->transformDataByFieldTypes();
@@ -47,13 +46,13 @@ class FormSubmissionResource extends JsonResource
         ], ($this->publiclyAccessed) ? [] : $privateData);
     }
 
-    public function publiclyAccessed($publiclyAccessed = true)
+    public function publiclyAccessed($publiclyAccessed = true): static
     {
         $this->publiclyAccessed = $publiclyAccessed;
         return $this;
     }
 
-    private function addExtraData()
+    private function addExtraData(): void
     {
         $extraData = [
             'status' => $this->status,
@@ -89,8 +88,8 @@ class FormSubmissionResource extends JsonResource
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
                 $fileItems = is_array($value) ? $value : [$value];
                 $mapped = collect($fileItems)
-                    ->filter(fn ($file) => !is_null($file) && $file !== '')
-                    ->map(function ($file) {
+                    ->filter(fn ($file): bool => !is_null($file) && $file !== '')
+                    ->map(function ($file): array {
                         $file = (string) $file;
                         if (FilenameUrlEncoder::isEncoded($file)) {
                             $file = FilenameUrlEncoder::decode($file);

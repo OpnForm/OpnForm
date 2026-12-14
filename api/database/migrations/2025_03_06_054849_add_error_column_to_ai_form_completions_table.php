@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->text('error')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->dropColumn('error');
         });
     }

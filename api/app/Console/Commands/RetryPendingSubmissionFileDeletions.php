@@ -38,7 +38,7 @@ class RetryPendingSubmissionFileDeletions extends Command
         });
 
         $deletionIds
-            ->each(function (int $deletionId) use (&$failed) {
+            ->each(function (int $deletionId) use (&$failed): void {
                 try {
                     DeletePendingSubmissionFile::dispatch($deletionId);
                 } catch (Throwable $exception) {

@@ -26,7 +26,7 @@ class TrustProxies extends Middleware
         Request::HEADER_X_FORWARDED_PROTO |
         Request::HEADER_X_FORWARDED_AWS_ELB;
 
-    protected function setTrustedProxyIpAddresses(Request $request)
+    protected function setTrustedProxyIpAddresses(Request $request): void
     {
         if (config('app.self_hosted') && ($this->proxies() ?: config('trustedproxy.proxies')) === null) {
             // Preserve self-hosted HTTPS detection without trusting client IP or host headers.
