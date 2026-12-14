@@ -57,7 +57,7 @@ class JsonFixer
      * @param  bool  $silent
      * @return $this
      */
-    public function silent($silent = true)
+    public function silent($silent = true): static
     {
         $this->silent = (bool) $silent;
 
@@ -70,7 +70,7 @@ class JsonFixer
      * @param  mixed  $value
      * @return $this
      */
-    public function missingValue($value)
+    public function missingValue($value): static
     {
         if ($value === null) {
             $value = 'null';
@@ -121,7 +121,7 @@ class JsonFixer
         return $match;
     }
 
-    protected function isValid($json)
+    protected function isValid($json): bool
     {
         \json_decode($json, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -141,7 +141,7 @@ class JsonFixer
         return $this->padString($json);
     }
 
-    protected function reset()
+    protected function reset(): void
     {
         $this->stack = [];
         $this->inStr = false;
@@ -183,7 +183,7 @@ class JsonFixer
         return $this->fixOrFail($json);
     }
 
-    protected function stack($prev, $char, $index, $next)
+    protected function stack($prev, $char, $index, $next): void
     {
         if ($this->maybeStr($prev, $char, $index)) {
             return;
@@ -236,7 +236,7 @@ class JsonFixer
         return $this->inStr;
     }
 
-    protected function updatePos($char, $index)
+    protected function updatePos($char, $index): void
     {
         if ($char === '{') {
             $this->objectPos = $index;

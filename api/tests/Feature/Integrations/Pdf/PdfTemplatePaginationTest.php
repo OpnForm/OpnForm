@@ -13,7 +13,7 @@ use setasign\Fpdi\PdfParser\PdfParser;
 use setasign\Fpdi\PdfParser\StreamReader;
 use setasign\Fpdi\PdfReader\PdfReader;
 
-it('keeps bottom zones and subsequent upper zones on their logical template pages', function (bool $multiplePages) {
+it('keeps bottom zones and subsequent upper zones on their logical template pages', function (bool $multiplePages): void {
     Storage::fake('local');
     $source = new Fpdi();
     $source->AddPage('P', 'A4');
@@ -84,7 +84,7 @@ it('keeps bottom zones and subsequent upper zones on their logical template page
 })->with(['single page' => [false], 'source, blank and landscape pages' => [true]]);
 
 
-it('bypasses previously cached PDFs after the pagination change and reuses the corrected PDF', function () {
+it('bypasses previously cached PDFs after the pagination change and reuses the corrected PDF', function (): void {
     Storage::fake('local');
     $form = new Form(['computed_variables' => []]);
     $form->id = 11;

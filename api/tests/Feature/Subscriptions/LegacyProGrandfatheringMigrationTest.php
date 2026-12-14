@@ -11,7 +11,7 @@ function legacyProGrandfatheringMigration()
     return include database_path('migrations/2026_02_14_000000_grandfather_legacy_pro_workspaces.php');
 }
 
-it('grandfathers active legacy default subscriptions with moved pro features linked to the subscription', function () {
+it('grandfathers active legacy default subscriptions with moved pro features linked to the subscription', function (): void {
     $user = $this->createProUser();
     $subscription = $user->subscriptions()->first();
     $workspace = $this->createUserWorkspace($user);
@@ -32,7 +32,7 @@ it('grandfathers active legacy default subscriptions with moved pro features lin
     expect($service->hasFormFeature($workspace, 'enable_ip_tracking'))->toBeTrue();
 });
 
-it('drops grandfathered features when the linked legacy subscription stops being active', function () {
+it('drops grandfathered features when the linked legacy subscription stops being active', function (): void {
     $user = $this->createProUser();
     $subscription = $user->subscriptions()->first();
     $workspace = $this->createUserWorkspace($user);
@@ -50,7 +50,7 @@ it('drops grandfathered features when the linked legacy subscription stops being
     expect(app(PlanAccessService::class)->hasFeature($workspace->fresh(), Feature::BRANDING_ADVANCED))->toBeFalse();
 });
 
-it('does not grandfather new named pro subscriptions', function () {
+it('does not grandfather new named pro subscriptions', function (): void {
     $user = $this->createUser();
     $user->subscriptions()->create([
         'type' => 'pro',
@@ -73,7 +73,7 @@ it('does not grandfather new named pro subscriptions', function () {
     expect($service->hasFormFeature($workspace, 'custom_css'))->toBeFalse();
 });
 
-it('grandfathers trialing legacy default subscriptions', function () {
+it('grandfathers trialing legacy default subscriptions', function (): void {
     $user = $this->createUser();
     $subscription = $user->subscriptions()->create([
         'type' => 'default',
@@ -94,7 +94,7 @@ it('grandfathers trialing legacy default subscriptions', function () {
     expect($service->hasFeature($workspace, Feature::BRANDING_ADVANCED))->toBeTrue();
 });
 
-it('does not grandfather ended legacy default subscriptions', function () {
+it('does not grandfather ended legacy default subscriptions', function (): void {
     $user = $this->createUser();
     $user->subscriptions()->create([
         'type' => 'default',
@@ -112,7 +112,7 @@ it('does not grandfather ended legacy default subscriptions', function () {
     expect($workspace->fresh()->plan_overrides_subscription_id)->toBeNull();
 });
 
-it('grandfathers extra pro users as permanent plan overrides', function () {
+it('grandfathers extra pro users as permanent plan overrides', function (): void {
     $user = $this->createUser(['email' => 'extra-pro@example.com']);
     config(['opnform.extra_pro_users_emails' => [$user->email]]);
     $workspace = $this->createUserWorkspace($user);
@@ -128,7 +128,7 @@ it('grandfathers extra pro users as permanent plan overrides', function () {
     expect($service->hasFormFeature($workspace, 'custom_css'))->toBeTrue();
 });
 
-it('keeps moved pro form features available after legacy grandfathering', function () {
+it('keeps moved pro form features available after legacy grandfathering', function (): void {
     $user = $this->createProUser();
     $this->actingAsUser($user);
     $workspace = $this->createUserWorkspace($user);
@@ -158,7 +158,7 @@ it('keeps moved pro form features available after legacy grandfathering', functi
     expect($cleaner->hasCleaned())->toBeFalse();
 });
 
-it('grandfathers active lifetime licenses as permanent plan overrides', function () {
+it('grandfathers active lifetime licenses as permanent plan overrides', function (): void {
     $user = $this->createAppSumoLicensedUser(2);
     $workspace = $this->createUserWorkspace($user);
 
@@ -173,7 +173,7 @@ it('grandfathers active lifetime licenses as permanent plan overrides', function
     expect($service->hasFormFeature($workspace, 'custom_css'))->toBeTrue();
 });
 
-it('preserves existing permanent overrides when subscription-scoped grandfathering expires', function () {
+it('preserves existing permanent overrides when subscription-scoped grandfathering expires', function (): void {
     $user = $this->createProUser();
     $subscription = $user->subscriptions()->first();
     $workspace = $this->createUserWorkspace($user);
@@ -206,7 +206,7 @@ it('preserves existing permanent overrides when subscription-scoped grandfatheri
     expect($service->getLimits($workspace)['custom_domain_count'])->toBe(25);
 });
 
-it('rolls back only features added by the grandfathering migration and clears the linked subscription', function () {
+it('rolls back only features added by the grandfathering migration and clears the linked subscription', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([

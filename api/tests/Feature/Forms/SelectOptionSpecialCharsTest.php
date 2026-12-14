@@ -1,14 +1,14 @@
 <?php
 
 
-describe('select options with special characters', function () {
-    beforeEach(function () {
+describe('select options with special characters', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace);
     });
 
-    it('can submit select option containing a tab character', function () {
+    it('can submit select option containing a tab character', function (): void {
         $selectField = [
             'id' => 'select_tab',
             'name' => 'Choose an Option',
@@ -40,7 +40,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_tab'])->toBe("Architect\t— Архитектор");
     });
 
-    it('can submit select option containing a backslash', function () {
+    it('can submit select option containing a backslash', function (): void {
         $selectField = [
             'id' => 'select_backslash',
             'name' => 'Choose an Option',
@@ -72,7 +72,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_backslash'])->toBe('C:\\Users\\test');
     });
 
-    it('can submit select option containing newline characters', function () {
+    it('can submit select option containing newline characters', function (): void {
         $selectField = [
             'id' => 'select_newline',
             'name' => 'Choose an Option',
@@ -104,7 +104,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_newline'])->toBe("Line1\nLine2");
     });
 
-    it('can submit select option containing unicode and em dash', function () {
+    it('can submit select option containing unicode and em dash', function (): void {
         $selectField = [
             'id' => 'select_unicode',
             'name' => 'Choose an Option',
@@ -136,7 +136,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_unicode'])->toBe('Archaeologist — Археолог');
     });
 
-    it('can submit select option containing commas', function () {
+    it('can submit select option containing commas', function (): void {
         $selectField = [
             'id' => 'select_comma',
             'name' => 'Choose an Option',
@@ -168,7 +168,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_comma'])->toBe('Smith, John');
     });
 
-    it('can submit select option containing double quotes', function () {
+    it('can submit select option containing double quotes', function (): void {
         $selectField = [
             'id' => 'select_quotes',
             'name' => 'Choose an Option',
@@ -200,7 +200,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_quotes'])->toBe('The "Best" Option');
     });
 
-    it('can submit multi_select options containing special characters', function () {
+    it('can submit multi_select options containing special characters', function (): void {
         $multiSelectField = [
             'id' => 'multi_special',
             'name' => 'Choose Options',
@@ -234,7 +234,7 @@ describe('select options with special characters', function () {
         expect($submission->data['multi_special'])->toBe(["Tab\there", 'Back\\slash', 'Comma, inside']);
     });
 
-    it('can submit select option containing mixed tab and unicode characters', function () {
+    it('can submit select option containing mixed tab and unicode characters', function (): void {
         $selectField = [
             'id' => 'select_mixed',
             'name' => 'Choose an Option',
@@ -266,7 +266,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_mixed'])->toBe("Special\tOption — Опция");
     });
 
-    it('rejects invalid select option even with special characters in valid options', function () {
+    it('rejects invalid select option even with special characters in valid options', function (): void {
         $selectField = [
             'id' => 'select_invalid',
             'name' => 'Choose an Option',
@@ -291,7 +291,7 @@ describe('select options with special characters', function () {
             ->assertStatus(422);
     });
 
-    it('can submit select option containing carriage return', function () {
+    it('can submit select option containing carriage return', function (): void {
         $selectField = [
             'id' => 'select_cr',
             'name' => 'Choose an Option',
@@ -323,7 +323,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_cr'])->toBe("Option\r\nwith CRLF");
     });
 
-    it('stores original value without escape sequences in submission data', function () {
+    it('stores original value without escape sequences in submission data', function (): void {
         $optionWithTab = "Architect\t— Архитектор";
         $optionWithBackslash = 'Path\\to\\file';
 
@@ -357,7 +357,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_stored'])->toContain("\t");
     });
 
-    it('can submit select option with a trailing backslash', function () {
+    it('can submit select option with a trailing backslash', function (): void {
         $selectField = [
             'id' => 'select_trailing_bs',
             'name' => 'Choose an Option',
@@ -389,7 +389,7 @@ describe('select options with special characters', function () {
         expect($submission->data['select_trailing_bs'])->toBe('Ends\\');
     });
 
-    it('can submit multi_select option with trailing backslashes', function () {
+    it('can submit multi_select option with trailing backslashes', function (): void {
         $multiSelectField = [
             'id' => 'multi_trailing_bs',
             'name' => 'Choose Options',

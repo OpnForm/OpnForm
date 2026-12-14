@@ -33,9 +33,9 @@ return new class () extends Migration {
 
         DB::table('workspaces')
             ->select(['id', 'plan_overrides', 'plan_overrides_subscription_id'])
-            ->where(function ($query) use ($extraProEmails) {
+            ->where(function ($query) use ($extraProEmails): void {
                 $query
-                    ->whereExists(function ($exists) {
+                    ->whereExists(function ($exists): void {
                         $exists
                             ->selectRaw('1')
                             ->from('user_workspace')
@@ -45,7 +45,7 @@ return new class () extends Migration {
                             ->where('subscriptions.type', 'default')
                             ->whereIn('subscriptions.stripe_status', self::ACTIVE_STATUSES);
                     })
-                    ->orWhereExists(function ($exists) {
+                    ->orWhereExists(function ($exists): void {
                         $exists
                             ->selectRaw('1')
                             ->from('user_workspace')
@@ -56,7 +56,7 @@ return new class () extends Migration {
                     });
 
                 if ($extraProEmails !== []) {
-                    $query->orWhereExists(function ($exists) use ($extraProEmails) {
+                    $query->orWhereExists(function ($exists) use ($extraProEmails): void {
                         $exists
                             ->selectRaw('1')
                             ->from('user_workspace')
@@ -68,7 +68,7 @@ return new class () extends Migration {
                 }
             })
             ->orderBy('id')
-            ->chunkById(100, function ($workspaces) {
+            ->chunkById(100, function ($workspaces): void {
                 foreach ($workspaces as $workspace) {
                     $this->grandfatherWorkspace($workspace);
                 }
@@ -84,7 +84,7 @@ return new class () extends Migration {
             ->select(['id', 'plan_overrides', 'plan_overrides_subscription_id'])
             ->whereNotNull('plan_overrides')
             ->orderBy('id')
-            ->chunkById(100, function ($workspaces) {
+            ->chunkById(100, function ($workspaces): void {
                 foreach ($workspaces as $workspace) {
                     $this->removeGrandfatheredFeatures($workspace);
                 }
@@ -320,7 +320,7 @@ return new class () extends Migration {
 
         return array_values(array_filter(
             $emails,
-            fn ($email) => is_string($email) && $email !== '',
+            fn ($email): bool => is_string($email) && $email !== '',
         ));
     }
 

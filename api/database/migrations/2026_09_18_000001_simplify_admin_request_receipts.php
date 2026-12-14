@@ -13,7 +13,7 @@ return new class () extends Migration {
     public function down(): void
     {
         Schema::table('admin_api_actions', fn (Blueprint $table) => $table->text('payload')->nullable());
-        Schema::create('admin_api_action_locks', function (Blueprint $table) {
+        Schema::create('admin_api_action_locks', function (Blueprint $table): void {
             $table->string('target', 255)->primary();
             $table->uuid('action_id')->unique();
         });

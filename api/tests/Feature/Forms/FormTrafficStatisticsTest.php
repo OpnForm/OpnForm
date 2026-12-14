@@ -4,7 +4,7 @@ use App\Models\Forms\FormStatistic;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->travelTo(now()->startOfDay()->addHours(12));
     $user = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($user);
@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->statsUrl = route('open.workspaces.form.stats-details', [$this->workspace, $this->form]);
 });
 
-it('preserves traffic breakdown across repeated daily cleanups and combines recent views', function () {
+it('preserves traffic breakdown across repeated daily cleanups and combines recent views', function (): void {
     $meta = ['source' => 'Google', 'device' => 'Desktop', 'country' => 'FR', 'browser' => 'Firefox', 'os' => 'Linux'];
     foreach ([now()->subDay(), now()->subDay(), now()->subMinutes(6)] as $date) {
         $view = $this->form->views()->create(['meta' => $meta]);
@@ -46,7 +46,7 @@ it('preserves traffic breakdown across repeated daily cleanups and combines rece
     expect(array_keys($response->json('meta_stats.source')))->toBe(['Google', 'Direct']);
 });
 
-it('normalizes missing metadata and leaves legacy statistics and other forms isolated', function () {
+it('normalizes missing metadata and leaves legacy statistics and other forms isolated', function (): void {
     $this->form->statistics()->create([
         'date' => now()->subDay()->toDateString(),
         'data' => ['views' => 50, 'submissions' => 7, 'custom' => 'preserved'],
@@ -70,7 +70,7 @@ it('normalizes missing metadata and leaves legacy statistics and other forms iso
     }
 });
 
-it('keeps views at the cutoff and rolls back aggregation if storing statistics fails', function () {
+it('keeps views at the cutoff and rolls back aggregation if storing statistics fails', function (): void {
     $oldView = $this->form->views()->create(['meta' => ['source' => 'Google']]);
     $oldView->forceFill(['created_at' => now()->subDay()])->save();
     $olderView = $this->form->views()->create(['meta' => ['source' => 'Google']]);
@@ -78,7 +78,7 @@ it('keeps views at the cutoff and rolls back aggregation if storing statistics f
     $recentView = $this->form->views()->create(['meta' => ['source' => 'Direct']]);
 
     $writes = 0;
-    FormStatistic::creating(function () use (&$writes) {
+    FormStatistic::creating(function () use (&$writes): void {
         if (++$writes === 2) {
             throw new RuntimeException('Storage failed');
         }
@@ -98,10 +98,10 @@ it('keeps views at the cutoff and rolls back aggregation if storing statistics f
         ->assertJsonPath('meta_stats.source.Direct', 1);
 });
 
-it('does not delete a backdated view inserted during aggregation', function () {
+it('does not delete a backdated view inserted during aggregation', function (): void {
     $view = $this->form->views()->create(['meta' => ['source' => 'Google']]);
     $view->forceFill(['created_at' => now()->subDay()])->save();
-    FormStatistic::created(function () {
+    FormStatistic::created(function (): void {
         $view = $this->form->views()->create(['meta' => ['source' => 'Direct']]);
         $view->forceFill(['created_at' => now()->subDay()])->save();
     });
@@ -117,7 +117,7 @@ it('does not delete a backdated view inserted during aggregation', function () {
         ->assertJsonPath('meta_stats.source.Direct', 1);
 });
 
-it('returns empty breakdowns for forms without metadata history or views', function () {
+it('returns empty breakdowns for forms without metadata history or views', function (): void {
     $this->form->statistics()->create(['date' => now()->toDateString(), 'data' => ['views' => 50]]);
     $response = $this->getJson($this->statsUrl)->assertSuccessful();
     foreach (['source', 'device', 'country', 'browser', 'os'] as $field) {
@@ -125,14 +125,14 @@ it('returns empty breakdowns for forms without metadata history or views', funct
     }
 });
 
-it('preserves an earlier view that becomes visible after aggregation', function () {
+it('preserves an earlier view that becomes visible after aggregation', function (): void {
     $pendingView = $this->form->views()->create(['meta' => ['source' => 'Direct']]);
     $this->form->views()->whereKey($pendingView->id)->delete();
     $view = $this->form->views()->create(['meta' => ['source' => 'Google']]);
     $view->forceFill(['created_at' => now()->subDay()])->save();
 
     // Simulate a previously allocated ID committing after the aggregate read.
-    FormStatistic::created(function () use ($pendingView) {
+    FormStatistic::created(function () use ($pendingView): void {
         $this->form->views()->insert([
             'id' => $pendingView->id,
             'form_id' => $this->form->id,
@@ -154,7 +154,7 @@ it('preserves an earlier view that becomes visible after aggregation', function 
         ->assertJsonPath('meta_stats.source.Direct', 1);
 });
 
-it('processes multiple bounded batches without losing or duplicating counts', function () {
+it('processes multiple bounded batches without losing or duplicating counts', function (): void {
     $rows = array_fill(0, 1005, [
         'form_id' => $this->form->id,
         'meta' => json_encode(['source' => 'Google']),

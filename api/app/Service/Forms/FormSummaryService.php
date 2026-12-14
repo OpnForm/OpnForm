@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\URL;
 
 class FormSummaryService
 {
-    private const TEXT_LIST_LIMIT = 10;
-    private const CACHE_TTL_MINUTES = 15;
-    private const MAX_SUBMISSIONS_FOR_SUMMARY = 10000;
+    private const int TEXT_LIST_LIMIT = 10;
+    private const int CACHE_TTL_MINUTES = 15;
+    private const int MAX_SUBMISSIONS_FOR_SUMMARY = 10000;
 
-    private array $blockTypes;
+    private readonly array $blockTypes;
 
     public function __construct()
     {
@@ -53,7 +53,7 @@ class FormSummaryService
     ): array {
         $cacheKey = $this->getCacheKey($form, $dateFrom, $dateTo, $status);
 
-        return Cache::remember($cacheKey, self::CACHE_TTL_MINUTES * 60, function () use ($form, $dateFrom, $dateTo, $status) {
+        return Cache::remember($cacheKey, self::CACHE_TTL_MINUTES * 60, function () use ($form, $dateFrom, $dateTo, $status): array {
             return $this->computeSummary($form, $dateFrom, $dateTo, $status);
         });
     }
@@ -108,7 +108,7 @@ class FormSummaryService
             ->select(['id', 'data', 'created_at'])
             ->orderByDesc('created_at')
             ->limit(self::MAX_SUBMISSIONS_FOR_SUMMARY)
-            ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators) {
+            ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators): void {
                 foreach ($submissions as $submission) {
                     $data = $submission->data ?? [];
 
@@ -558,7 +558,7 @@ class FormSummaryService
             $rowTotal = array_sum($columns);
 
             $rowsData[$row] = [
-                'distribution' => collect($columns)->map(function ($count, $column) use ($rowTotal) {
+                'distribution' => collect($columns)->map(function ($count, $column) use ($rowTotal): array {
                     return [
                         'value' => $column,
                         'count' => $count,
@@ -681,7 +681,7 @@ class FormSummaryService
 
     private function getInputProperties(Form $form): Collection
     {
-        return collect($form->properties ?? [])->filter(function ($prop) {
+        return collect($form->properties ?? [])->filter(function ($prop): bool {
             $type = $prop['type'] ?? null;
 
             if (!$type || !isset($this->blockTypes[$type])) {

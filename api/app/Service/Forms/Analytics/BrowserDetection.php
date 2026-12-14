@@ -103,7 +103,7 @@ class BrowserDetection
      * @return boolean Returns true if $data found in $useragent property, false otherwise.
      */
 
-    private function match_ua($data, $case_s = false)
+    private function match_ua($data, bool $case_s = false)
     {
         if (empty($data)) {
             return false;
@@ -152,7 +152,7 @@ class BrowserDetection
      * @return boolean Returns true if case insensitive $data found in $useragent property, false otherwise.
      */
 
-    private function matchi_ua($data)
+    private function matchi_ua(string $data)
     {
         return $this->match_ua($data, true);
     }
@@ -164,7 +164,7 @@ class BrowserDetection
      * @return bool
      */
 
-    private function match_ios()
+    private function match_ios(): bool
     {
         if ($this->match_ua('iPhone|iphone|iPad;|iPod') && !$this->match_ua('x86_64|i386')) {
             $this->result_ios = true;
@@ -246,7 +246,7 @@ class BrowserDetection
      * @return string Returns MacOS codename string
      */
 
-    private function macos_codename($version)
+    private function macos_codename($version): string
     {
         switch ($version) {
             case 0:

@@ -101,7 +101,7 @@ class WorkspaceUserController extends Controller
             'role' => 'required|in:' . implode(',', User::ROLES),
         ]);
 
-        $this->mutateMembership($workspace, $user, $request->role, function () use ($workspace, $user, $request) {
+        $this->mutateMembership($workspace, $user, $request->role, function () use ($workspace, $user, $request): void {
             $workspace->users()->sync([
                 $user->id => [
                     'role' => $request->role,
@@ -150,7 +150,7 @@ class WorkspaceUserController extends Controller
     }
     private function mutateMembership(Workspace $workspace, User $user, ?string $role, callable $mutation): void
     {
-        DB::transaction(function () use ($workspace, $user, $role, $mutation) {
+        DB::transaction(function () use ($workspace, $user, $role, $mutation): void {
             Workspace::whereKey($workspace->id)->lockForUpdate()->firstOrFail();
             $isAdmin = $workspace->users()->whereKey($user->id)->wherePivot('role', User::ROLE_ADMIN)->exists();
             if ($isAdmin && $role !== User::ROLE_ADMIN) {

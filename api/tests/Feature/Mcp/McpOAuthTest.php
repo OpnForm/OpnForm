@@ -9,7 +9,7 @@ use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('app.front_url', 'https://opnform.test');
 
     $key = openssl_pkey_new([
@@ -24,7 +24,7 @@ beforeEach(function () {
     config()->set('passport.public_key', $publicKey);
 });
 
-it('configures delegated OAuth through its dedicated provider', function () {
+it('configures delegated OAuth through its dedicated provider', function (): void {
     $jwtTtl = config('jwt.ttl');
 
     expect(app(ClientRepository::class))->toBeInstanceOf(McpPassportClientRepository::class)
@@ -63,7 +63,7 @@ function mcpHeaders(array $extra = []): array
     ], $extra);
 }
 
-it('publishes OAuth 2.1 discovery metadata for the unified MCP endpoint', function () {
+it('publishes OAuth 2.1 discovery metadata for the unified MCP endpoint', function (): void {
     $this->getJson('/.well-known/oauth-protected-resource/mcp')
         ->assertOk()
         ->assertJsonPath('resource', url('/mcp'))
@@ -80,7 +80,7 @@ it('publishes OAuth 2.1 discovery metadata for the unified MCP endpoint', functi
         ->assertJsonPath('scopes_supported.0', 'mcp:use');
 });
 
-it('requires S256 PKCE for every delegated authorization request', function (array $query) {
+it('requires S256 PKCE for every delegated authorization request', function (array $query): void {
     $this->getJson('/oauth/authorize?'.http_build_query($query))
         ->assertBadRequest()
         ->assertJsonPath('error', 'invalid_request')
@@ -108,7 +108,7 @@ function mcpExpectedBearerChallenge(): string
     return 'Bearer realm="mcp", resource_metadata="'.url('/.well-known/oauth-protected-resource/mcp').'", scope="mcp:use"';
 }
 
-it('keeps discovery public and returns one HTTP challenge for anonymous account calls', function (array $meta) {
+it('keeps discovery public and returns one HTTP challenge for anonymous account calls', function (array $meta): void {
     $this->postJson('/mcp', mcpInitializePayload(), mcpHeaders())->assertOk()
         ->assertHeaderMissing('WWW-Authenticate');
 
@@ -133,7 +133,7 @@ it('keeps discovery public and returns one HTTP challenge for anonymous account 
     'empty or malformed linking metadata' => [['openai/session' => ' ', 'openai/subject' => ['invalid']]],
 ]);
 
-it('preserves ChatGPT account linking for an anonymous tool call', function (array $meta) {
+it('preserves ChatGPT account linking for an anonymous tool call', function (array $meta): void {
     $this->postJson('/mcp', mcpAccountToolPayload($meta), mcpHeaders())->assertOk()
         ->assertHeaderMissing('WWW-Authenticate')
         ->assertJsonPath('result.isError', true)
@@ -148,7 +148,7 @@ it('preserves ChatGPT account linking for an anonymous tool call', function (arr
     'legacy locale' => [['webplus/i18n' => 'en-US']],
 ]);
 
-it('creates and previews a guest form over HTTP without an OAuth challenge', function () {
+it('creates and previews a guest form over HTTP without an OAuth challenge', function (): void {
     $createResponse = $this->postJson('/mcp', [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -195,7 +195,7 @@ it('creates and previews a guest form over HTTP without an OAuth challenge', fun
         ->assertJsonMissingPath('result._meta.mcp/www_authenticate');
 });
 
-it('does not treat a normal OpnForm web session as MCP authentication', function () {
+it('does not treat a normal OpnForm web session as MCP authentication', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->postJson('/mcp', mcpAccountToolPayload(), mcpHeaders())
@@ -205,7 +205,7 @@ it('does not treat a normal OpnForm web session as MCP authentication', function
         ->assertJsonMissingPath('result.structuredContent');
 });
 
-it('uses a scoped MCP bearer token for account tool calls', function () {
+it('uses a scoped MCP bearer token for account tool calls', function (): void {
     $user = User::factory()->create();
     Passport::actingAs($user, ['mcp:use'], 'oauth');
 
@@ -226,7 +226,7 @@ it('uses a scoped MCP bearer token for account tool calls', function () {
         ->assertJsonMissingPath('result._meta.mcp/www_authenticate');
 });
 
-it('dynamically registers public PKCE clients only for allowed redirects', function () {
+it('dynamically registers public PKCE clients only for allowed redirects', function (): void {
     $this->postJson('/oauth/register', [
         'client_name' => 'ChatGPT',
         'redirect_uris' => ['https://chatgpt.com/connector/oauth/local-test'],
@@ -262,7 +262,7 @@ it('dynamically registers public PKCE clients only for allowed redirects', funct
     $this->assertDatabaseCount('oauth_clients', 1);
 });
 
-it('rejects PKCE methods other than S256', function () {
+it('rejects PKCE methods other than S256', function (): void {
     $registration = $this->postJson('/oauth/register', [
         'client_name' => 'Plain PKCE client',
         'redirect_uris' => ['http://localhost/callback'],
@@ -283,7 +283,7 @@ it('rejects PKCE methods other than S256', function () {
         ->assertJsonPath('error_description', 'The code_challenge_method must be S256.');
 });
 
-it('keeps guest MCP available while accepting properly scoped Passport users', function () {
+it('keeps guest MCP available while accepting properly scoped Passport users', function (): void {
     $this->postJson('/mcp', mcpInitializePayload(), mcpHeaders())
         ->assertOk();
 
@@ -295,7 +295,7 @@ it('keeps guest MCP available while accepting properly scoped Passport users', f
     ]))->assertOk();
 });
 
-it('follows discovery through consent and uses the issued bearer token', function (string $redirectUri, array $meta, bool $approve) {
+it('follows discovery through consent and uses the issued bearer token', function (string $redirectUri, array $meta, bool $approve): void {
     $this->postJson('/mcp', mcpInitializePayload(), mcpHeaders())->assertOk();
     $challengeResponse = $this->postJson('/mcp', mcpAccountToolPayload($meta), mcpHeaders())
         ->assertStatus($meta === [] ? 401 : 200);
@@ -394,7 +394,7 @@ it('follows discovery through consent and uses the issued bearer token', functio
     'consent denial' => ['http://localhost/callback', [], false],
 ]);
 
-it('challenges malformed MCP bearer tokens without reporting a server error', function () {
+it('challenges malformed MCP bearer tokens without reporting a server error', function (): void {
     $sentry = Mockery::spy(app('sentry'));
     $this->app->instance('sentry', $sentry);
 
@@ -407,7 +407,7 @@ it('challenges malformed MCP bearer tokens without reporting a server error', fu
     $sentry->shouldNotHaveReceived('captureException');
 });
 
-it('challenges an outdated OpnForm JWT as an invalid MCP bearer token', function () {
+it('challenges an outdated OpnForm JWT as an invalid MCP bearer token', function (): void {
     $user = User::factory()->create();
     $jwt = auth('api')->login($user);
     $user->forceFill(['auth_version' => 'rotated'])->save();
@@ -420,7 +420,7 @@ it('challenges an outdated OpnForm JWT as an invalid MCP bearer token', function
     expect($response->headers->all('WWW-Authenticate'))->toBe([mcpExpectedBearerChallenge().', error="invalid_token"']);
 });
 
-it('rejects an OAuth token without the MCP scope and advertises discovery', function () {
+it('rejects an OAuth token without the MCP scope and advertises discovery', function (): void {
     $user = User::factory()->create();
     Passport::actingAs($user, [], 'oauth');
 
@@ -431,7 +431,7 @@ it('rejects an OAuth token without the MCP scope and advertises discovery', func
     expect($response->headers->all('WWW-Authenticate'))->toBe([mcpExpectedBearerChallenge().', error="insufficient_scope"']);
 });
 
-it('rejects MCP access for blocked authenticated accounts', function () {
+it('rejects MCP access for blocked authenticated accounts', function (): void {
     $user = User::factory()->create(['blocked_at' => now()]);
     Passport::actingAs($user, ['mcp:use'], 'oauth');
 
@@ -441,7 +441,7 @@ it('rejects MCP access for blocked authenticated accounts', function () {
         ->assertJsonPath('message', 'Your account has been blocked. Please contact support.');
 });
 
-it('bridges normal frontend authentication into a one-time Passport web session', function () {
+it('bridges normal frontend authentication into a one-time Passport web session', function (): void {
     config()->set('app.front_url', 'https://opnform.test');
     $sessions = app(McpOAuthSessionService::class);
     $oauthRequest = Request::create(
@@ -461,7 +461,7 @@ it('bridges normal frontend authentication into a one-time Passport web session'
         ->postJson('/mcp-oauth/session', [
             'authorization_request_token' => $frontendQuery['request'],
         ])->assertOk()
-        ->assertJsonPath('authorization_url', fn (string $url) => str_contains($url, 'mcp_login_ticket='));
+        ->assertJsonPath('authorization_url', fn (string $url): bool => str_contains($url, 'mcp_login_ticket='));
 
     $authorizationUrl = $this->actingAs($user, 'api')
         ->postJson('/mcp-oauth/session', [
@@ -471,7 +471,7 @@ it('bridges normal frontend authentication into a one-time Passport web session'
     $authorizationUrl->assertBadRequest();
 });
 
-it('consumes login tickets once and removes them from the authorization URL', function () {
+it('consumes login tickets once and removes them from the authorization URL', function (): void {
     $sessions = app(McpOAuthSessionService::class);
     $user = User::factory()->create();
     $oauthRequest = Request::create('/oauth/authorize?client_id=7&state=state-1', 'GET');
@@ -493,7 +493,7 @@ it('consumes login tickets once and removes them from the authorization URL', fu
         ->toThrow(AccessDeniedHttpException::class);
 });
 
-it('does not consume an authorization request while its atomic lock is held', function () {
+it('does not consume an authorization request while its atomic lock is held', function (): void {
     config()->set('app.front_url', 'https://opnform.test');
     $sessions = app(McpOAuthSessionService::class);
     $oauthRequest = Request::create(
@@ -518,7 +518,7 @@ it('does not consume an authorization request while its atomic lock is held', fu
         ->toContain('mcp_login_ticket=');
 });
 
-it('binds each login ticket to the exact OAuth authorization request', function () {
+it('binds each login ticket to the exact OAuth authorization request', function (): void {
     $sessions = app(McpOAuthSessionService::class);
     $user = User::factory()->create();
     $oauthRequest = Request::create('/oauth/authorize?client_id=7&state=expected', 'GET');

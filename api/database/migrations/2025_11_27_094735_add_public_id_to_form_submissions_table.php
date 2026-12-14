@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->uuid('public_id')->nullable()->unique()->after('id');
             $table->index('public_id');
         });
@@ -21,7 +21,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->dropIndex(['public_id']);
             $table->dropColumn('public_id');
         });

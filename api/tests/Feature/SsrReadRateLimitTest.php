@@ -4,23 +4,23 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\RateLimiter;
 
-it('isolates authenticated renderer reads in a bounded bucket', function (string $name) {
+it('isolates authenticated renderer reads in a bounded bucket', function (string $name): void {
     config(['app.front_api_secret' => 'local-ssr-secret', 'app.ssr_reads_per_minute' => 120]);
     $request = Request::create('/fixture', 'GET', server: ['REMOTE_ADDR' => '172.18.0.4']);
     $request->headers->set('x-api-secret', 'local-ssr-secret');
-    $route = (new Route('GET', '/fixture', fn () => null))->name($name);
+    $route = (new Route('GET', '/fixture', fn (): null => null))->name($name);
     $request->setRouteResolver(fn () => $route);
     $limit = RateLimiter::limiter('internal-api')($request);
     expect($limit->maxAttempts)->toBe(120)->and($limit->key)->toBe('ssr-read:172.18.0.4');
 })->with(['forms.show', 'content.feature-flags', 'content.plans']);
 
-it('keeps ordinary limits for missing credentials, forged credentials, writes and private routes', function ($secret, $header, $method, $name) {
+it('keeps ordinary limits for missing credentials, forged credentials, writes and private routes', function ($secret, $header, $method, $name): void {
     config(['app.front_api_secret' => $secret]);
     $request = Request::create('/fixture', $method, server: ['REMOTE_ADDR' => '172.18.0.4']);
     if ($header !== null) {
         $request->headers->set('x-api-secret', $header);
     }
-    $route = (new Route($method, '/fixture', fn () => null))->name($name);
+    $route = (new Route($method, '/fixture', fn (): null => null))->name($name);
     $request->setRouteResolver(fn () => $route);
     $limit = RateLimiter::limiter('internal-api')($request);
     expect($limit->maxAttempts)->toBe(100)->and($limit->key)->toBe('|172.18.0.4');
@@ -53,7 +53,7 @@ function enableProductionSsrApiThrottle($test): void
     $test->withMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
 }
 
-it('enforces the SSR quota on real public routes with the production kernel', function (string $name) {
+it('enforces the SSR quota on real public routes with the production kernel', function (string $name): void {
     enableProductionSsrApiThrottle($this);
     config(['app.front_api_secret' => 'local-ssr-secret', 'app.ssr_reads_per_minute' => 2]);
     $parameters = [];
@@ -71,7 +71,7 @@ it('enforces the SSR quota on real public routes with the production kernel', fu
         ->assertOk()->assertHeader('X-RateLimit-Limit', '100');
 })->with(['forms.show', 'content.feature-flags', 'content.plans']);
 
-it('shares the ordinary internal quota across routes without consuming the renderer bucket', function () {
+it('shares the ordinary internal quota across routes without consuming the renderer bucket', function (): void {
     enableProductionSsrApiThrottle($this);
     config(['app.front_api_secret' => 'local-ssr-secret', 'app.ssr_reads_per_minute' => 2]);
     for ($i = 0; $i < 100; $i++) {
@@ -83,7 +83,7 @@ it('shares the ordinary internal quota across routes without consuming the rende
         ->getJson(route('content.feature-flags'))->assertOk()->assertHeader('X-RateLimit-Limit', '2');
 });
 
-it('preserves the external API quota', function () {
+it('preserves the external API quota', function (): void {
     $request = Request::create('/fixture', 'GET', server: ['REMOTE_ADDR' => '172.18.0.4']);
     $limit = RateLimiter::limiter('api')($request);
     expect($limit->maxAttempts)->toBe(60);

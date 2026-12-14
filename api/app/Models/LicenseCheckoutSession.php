@@ -20,7 +20,7 @@ class LicenseCheckoutSession extends Model
         'license_email_sent_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'expires_at' => 'datetime',

@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use App\Service\Billing\Feature;
-use App\Service\Forms\McpSubmissionService;
+use App\Service\Forms\FormSummaryRateLimiter;
 use App\Service\Telemetry\SendTelemetryJob;
 use App\Service\Telemetry\TelemetryEvent;
 use Illuminate\Support\Facades\Exceptions;
@@ -96,8 +96,11 @@ it('checks form access before disclosing plan requirements', function () {
 });
 
 it('still reports unexpected statistics failures without exposing their details', function () {
+    $this->workspace->update([
+        'plan_overrides' => ['features' => [Feature::FORM_ANALYTICS, Feature::FORM_SUMMARY]],
+    ]);
     $failure = new RuntimeException('Unexpected statistics failure');
-    $this->mock(McpSubmissionService::class)->shouldReceive('stats')->once()->andThrow($failure);
+    $this->mock(FormSummaryRateLimiter::class)->shouldReceive('attempt')->once()->andThrow($failure);
 
     callSubmissionStats($this->form->id)
         ->assertOk()

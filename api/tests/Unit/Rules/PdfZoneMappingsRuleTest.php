@@ -40,8 +40,8 @@ function validPdfZone(array $overrides = []): array
     ], $overrides);
 }
 
-describe('PdfZoneMappingsRule', function () {
-    it('accepts form field ids', function () {
+describe('PdfZoneMappingsRule', function (): void {
+    it('accepts form field ids', function (): void {
         $form = createPdfZoneForm();
 
         $validator = Validator::make(
@@ -52,7 +52,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('accepts special field ids', function () {
+    it('accepts special field ids', function (): void {
         $form = createPdfZoneForm();
 
         $validator = Validator::make(
@@ -63,7 +63,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('accepts computed variable ids', function () {
+    it('accepts computed variable ids', function (): void {
         $form = createPdfZoneForm([
             'computed_variables' => [
                 [
@@ -82,7 +82,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->passes())->toBeTrue();
     });
 
-    it('rejects unknown field ids', function () {
+    it('rejects unknown field ids', function (): void {
         $form = createPdfZoneForm([
             'computed_variables' => [
                 [
@@ -102,7 +102,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->errors()->first('zone_mappings'))->toContain("field_id 'missing_field' does not exist in form");
     });
 
-    it('rejects unknown field ids when the form has no standard fields', function () {
+    it('rejects unknown field ids when the form has no standard fields', function (): void {
         $form = createPdfZoneForm(['properties' => []]);
 
         $validator = Validator::make(
@@ -114,7 +114,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->errors()->first('zone_mappings'))->toContain("field_id 'missing_field' does not exist in form");
     });
 
-    it('rejects non-string field ids', function () {
+    it('rejects non-string field ids', function (): void {
         $form = createPdfZoneForm();
 
         $validator = Validator::make(
@@ -126,7 +126,7 @@ describe('PdfZoneMappingsRule', function () {
         expect($validator->errors()->first('zone_mappings'))->toContain('field_id must be a non-empty string');
     });
 
-    it('still accepts static text and image zones', function () {
+    it('still accepts static text and image zones', function (): void {
         $form = createPdfZoneForm();
 
         $zones = [

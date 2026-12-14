@@ -16,7 +16,7 @@ return new class () extends Migration {
     {
         $driver = DB::getDriverName();
 
-        Schema::table('forms', function (Blueprint $table) use ($driver) {
+        Schema::table('forms', function (Blueprint $table) use ($driver): void {
             if ($driver === 'mysql') {
                 $table->jsonb('removed_properties')->default(new Expression('(JSON_ARRAY())'));
             } else {
@@ -32,7 +32,7 @@ return new class () extends Migration {
      */
     public function down()
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropColumn('removed_properties');
         });
     }

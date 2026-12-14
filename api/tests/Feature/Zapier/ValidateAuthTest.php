@@ -5,7 +5,7 @@ use Laravel\Sanctum\Sanctum;
 
 use function Pest\Laravel\get;
 
-test('validate auth', function () {
+test('validate auth', function (): void {
     $user = User::factory()->create();
 
     Sanctum::actingAs($user);
@@ -18,7 +18,7 @@ test('validate auth', function () {
         ]);
 });
 
-test('cannot validate auth with incorrect credentials', function () {
+test('cannot validate auth with incorrect credentials', function (): void {
     get(route('zapier.validate'))
         ->assertUnauthorized();
 });

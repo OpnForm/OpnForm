@@ -2,14 +2,14 @@
 
 use App\Models\Forms\FormSubmission;
 
-describe('Form Summary', function () {
-    beforeEach(function () {
+describe('Form Summary', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsProUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace);
     });
 
-    it('returns empty summary when no submissions exist', function () {
+    it('returns empty summary when no submissions exist', function (): void {
         $this->getJson(route('open.workspaces.form.summary', [$this->workspace, $this->form]))
             ->assertSuccessful()
             ->assertJson([
@@ -20,7 +20,7 @@ describe('Form Summary', function () {
             ]);
     });
 
-    it('returns summary with correct total submissions count', function () {
+    it('returns summary with correct total submissions count', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
         // Create 5 completed submissions
@@ -39,7 +39,7 @@ describe('Form Summary', function () {
             ->assertJsonPath('is_limited', false);
     });
 
-    it('filters by status correctly', function () {
+    it('filters by status correctly', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
         // Create mixed submissions
@@ -65,7 +65,7 @@ describe('Form Summary', function () {
             ->assertJsonPath('total_submissions', 3);
     });
 
-    it('filters by date range correctly', function () {
+    it('filters by date range correctly', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
         // Create submissions on different dates
@@ -97,7 +97,7 @@ describe('Form Summary', function () {
             ->assertJsonPath('total_submissions', 2);
     });
 
-    it('returns correct summary types for different field types', function () {
+    it('returns correct summary types for different field types', function (): void {
         config()->set('app.url', 'https://forms.example.test');
 
         $submissionData = $this->generateFormSubmissionData($this->form, [], true);
@@ -144,7 +144,7 @@ describe('Form Summary', function () {
             ->toContain('signature=');
     });
 
-    it('calculates numeric stats correctly', function () {
+    it('calculates numeric stats correctly', function (): void {
         $numberProperty = collect($this->form->properties)->firstWhere('name', 'Number');
 
         // Create submissions with number values
@@ -168,7 +168,7 @@ describe('Form Summary', function () {
             ->and($numberField['data']['count'])->toBe(5);
     });
 
-    it('calculates distribution correctly for select fields', function () {
+    it('calculates distribution correctly for select fields', function (): void {
         $selectProperty = collect($this->form->properties)->firstWhere('name', 'Select');
 
         // Create submissions with select values
@@ -196,7 +196,7 @@ describe('Form Summary', function () {
             ->and($secondOption['percentage'])->toBe(40);
     });
 
-    it('calculates boolean summary correctly', function () {
+    it('calculates boolean summary correctly', function (): void {
         $checkboxProperty = collect($this->form->properties)->firstWhere('name', 'Checkbox');
 
         // Create submissions with checkbox values
@@ -223,7 +223,7 @@ describe('Form Summary', function () {
             ->and($noOption['percentage'])->toBe(25);
     });
 
-    it('calculates rating summary with distribution', function () {
+    it('calculates rating summary with distribution', function (): void {
         $ratingProperty = collect($this->form->properties)->firstWhere('name', 'Rating');
 
         // Create submissions with rating values
@@ -250,7 +250,7 @@ describe('Form Summary', function () {
             ->and($ratingField['data']['distribution'][1])->toBe(1);
     });
 
-    it('excludes skipped rating values from averages and answered count', function () {
+    it('excludes skipped rating values from averages and answered count', function (): void {
         $ratingProperty = collect($this->form->properties)->firstWhere('name', 'Rating');
 
         $this->form->submissions()->createMany([
@@ -277,7 +277,7 @@ describe('Form Summary', function () {
             ->and($ratingField['data']['distribution'][1])->toBe(1);
     });
 
-    it('tracks answered count per field', function () {
+    it('tracks answered count per field', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
         $numberProperty = collect($this->form->properties)->firstWhere('name', 'Number');
 
@@ -302,14 +302,14 @@ describe('Form Summary', function () {
             ->and($numberField['total_submissions'])->toBe(3);
     });
 
-    it('requires authentication', function () {
+    it('requires authentication', function (): void {
         $this->actingAsGuest();
 
         $this->getJson(route('open.workspaces.form.summary', [$this->workspace, $this->form]))
             ->assertStatus(401);
     });
 
-    it('requires authorization to view form', function () {
+    it('requires authorization to view form', function (): void {
         $otherUser = $this->createUser();
         $otherWorkspace = $this->createUserWorkspace($otherUser);
         $otherForm = $this->createForm($otherUser, $otherWorkspace);
@@ -319,7 +319,7 @@ describe('Form Summary', function () {
             ->assertStatus(402);
     });
 
-    it('returns 404 when workspace and form do not match on summary endpoints', function () {
+    it('returns 404 when workspace and form do not match on summary endpoints', function (): void {
         $workspaceA = $this->createUserWorkspace($this->user);
         $workspaceB = $this->createUserWorkspace($this->user);
         $formInWorkspaceA = $this->createForm($this->user, $workspaceA);
@@ -336,14 +336,14 @@ describe('Form Summary', function () {
     });
 });
 
-describe('Form Summary Field Values (Load More)', function () {
-    beforeEach(function () {
+describe('Form Summary Field Values (Load More)', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsProUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace);
     });
 
-    it('returns paginated text values', function () {
+    it('returns paginated text values', function (): void {
         // Get the field ID for Name
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
@@ -381,7 +381,7 @@ describe('Form Summary Field Values (Load More)', function () {
             ->and($response->json('has_more'))->toBeFalse();
     });
 
-    it('returns 404 for non-existent field', function () {
+    it('returns 404 for non-existent field', function (): void {
         $this->getJson(route('open.workspaces.form.summary.field-values', [
             $this->workspace,
             $this->form,
@@ -391,7 +391,7 @@ describe('Form Summary Field Values (Load More)', function () {
             ->assertJson(['error' => 'Field not found']);
     });
 
-    it('respects date and status filters', function () {
+    it('respects date and status filters', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
         // Create submissions
@@ -422,26 +422,26 @@ describe('Form Summary Field Values (Load More)', function () {
     });
 });
 
-describe('Form Summary Request Validation', function () {
-    beforeEach(function () {
+describe('Form Summary Request Validation', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsProUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace);
     });
 
-    it('validates date_from must be before date_to', function () {
+    it('validates date_from must be before date_to', function (): void {
         $this->getJson(route('open.workspaces.form.summary', [$this->workspace, $this->form]) . '?date_from=2024-01-10&date_to=2024-01-05')
             ->assertStatus(422)
             ->assertJsonValidationErrors(['date_from']);
     });
 
-    it('validates status must be valid option', function () {
+    it('validates status must be valid option', function (): void {
         $this->getJson(route('open.workspaces.form.summary', [$this->workspace, $this->form]) . '?status=invalid')
             ->assertStatus(422)
             ->assertJsonValidationErrors(['status']);
     });
 
-    it('validates offset must be non-negative integer', function () {
+    it('validates offset must be non-negative integer', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 
         $this->getJson(route('open.workspaces.form.summary.field-values', [
@@ -454,8 +454,8 @@ describe('Form Summary Request Validation', function () {
     });
 });
 
-describe('Form Summary Plan Gating', function () {
-    it('denies free user access to form summary', function () {
+describe('Form Summary Plan Gating', function (): void {
+    it('denies free user access to form summary', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -465,7 +465,7 @@ describe('Form Summary Plan Gating', function () {
             ->assertJson(['required_tier' => 'pro']);
     });
 
-    it('allows pro user access to form summary', function () {
+    it('allows pro user access to form summary', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -474,7 +474,7 @@ describe('Form Summary Plan Gating', function () {
             ->assertSuccessful();
     });
 
-    it('allows business user access to form summary', function () {
+    it('allows business user access to form summary', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);

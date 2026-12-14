@@ -4,7 +4,7 @@ namespace App\Service\Forms;
 
 class AgentFormAuthoringGuide
 {
-    private const RULES = [
+    private const array RULES = [
         'context' => [
             'Infer the form purpose, audience, language, and tone from the request. Make conservative assumptions and produce a useful first draft instead of blocking on non-essential questions.',
             'Keep short forms short. Ask only for information that serves the stated purpose and do not duplicate questions.',

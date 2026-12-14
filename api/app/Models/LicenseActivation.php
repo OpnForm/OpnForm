@@ -18,7 +18,7 @@ class LicenseActivation extends Model
         'last_seen_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'usage' => 'array',
