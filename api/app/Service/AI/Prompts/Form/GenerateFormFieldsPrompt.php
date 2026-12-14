@@ -174,7 +174,7 @@ class GenerateFormFieldsPrompt extends Prompt
             'nf-code' => 'nf-code: Code block',
         ];
 
-        $lines = array_map(function ($t) use ($map) {
+        $lines = array_map(function ($t) use ($map): string {
             return '- ' . ($map[$t] ?? $t);
         }, $types);
 

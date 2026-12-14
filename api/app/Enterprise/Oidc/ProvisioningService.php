@@ -15,9 +15,9 @@ use Laravel\Socialite\Contracts\User as SocialiteUser;
 class ProvisioningService
 {
     public function __construct(
-        private RoleMapper $roleMapper,
-        private DomainJoiner $domainJoiner,
-        private ExternalUserFactory $userFactory,
+        private readonly RoleMapper $roleMapper,
+        private readonly DomainJoiner $domainJoiner,
+        private readonly ExternalUserFactory $userFactory,
     ) {
     }
 

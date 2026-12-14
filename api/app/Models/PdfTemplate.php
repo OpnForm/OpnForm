@@ -106,11 +106,11 @@ class PdfTemplate extends Model
             ->where('form_id', $formId)
             ->where('name', 'like', $pattern . '%')
             ->pluck('name')
-            ->map(function (string $name) use ($pattern) {
+            ->map(function (string $name) use ($pattern): ?int {
                 $suffix = trim(substr($name, strlen($pattern)));
                 return ctype_digit($suffix) ? (int) $suffix : null;
             })
-            ->filter(fn ($value) => $value !== null)
+            ->filter(fn ($value): bool => $value !== null)
             ->values();
 
         $next = ($numbers->max() ?? 0) + 1;
@@ -122,7 +122,7 @@ class PdfTemplate extends Model
     {
         $count = max(1, $pageCount);
 
-        return collect(range(1, $count))->map(fn ($sourcePage) => [
+        return collect(range(1, $count))->map(fn ($sourcePage): array => [
             'id' => (string) Str::uuid(),
             'type' => 'source',
             'source_page' => $sourcePage,
@@ -131,7 +131,7 @@ class PdfTemplate extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (self $template) {
+        static::creating(function (self $template): void {
             if (!is_array($template->page_manifest) || empty($template->page_manifest)) {
                 $template->page_manifest = self::buildDefaultPageManifest((int) ($template->page_count ?: 1));
             }

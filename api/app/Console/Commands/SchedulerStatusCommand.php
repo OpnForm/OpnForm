@@ -9,9 +9,9 @@ use Illuminate\Support\Carbon;
 
 class SchedulerStatusCommand extends Command
 {
-    private const MODE_CHECK = 'check';
-    private const MODE_RECORD = 'record';
-    private const CACHE_KEY_LAST_RUN = 'scheduler_last_run_timestamp';
+    private const string MODE_CHECK = 'check';
+    private const string MODE_RECORD = 'record';
+    private const string CACHE_KEY_LAST_RUN = 'scheduler_last_run_timestamp';
 
     /**
      * The name and signature of the console command.

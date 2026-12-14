@@ -14,7 +14,7 @@ class FormLogicConditionChecker
 
     private array $dateFields = [];
 
-    public function __construct(private ?array $conditions, private ?array $formData)
+    public function __construct(private readonly ?array $conditions, private readonly ?array $formData)
     {
     }
 
@@ -108,7 +108,7 @@ class FormLogicConditionChecker
         }
 
         $data = collect($this->formData)
-            ->map(fn ($val, $id) => ['id' => $id, 'value' => $val])
+            ->map(fn ($val, $id): array => ['id' => $id, 'value' => $val])
             ->values()
             ->toArray();
 

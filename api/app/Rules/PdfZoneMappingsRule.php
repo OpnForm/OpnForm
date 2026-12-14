@@ -14,7 +14,7 @@ class PdfZoneMappingsRule implements ValidationRule
 {
     private array $errors = [];
 
-    public function __construct(private ?Form $form = null)
+    public function __construct(private readonly ?Form $form = null)
     {
     }
 

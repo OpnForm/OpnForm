@@ -122,7 +122,7 @@ class SlackIntegration extends AbstractIntegrationHandler
 
     private function escapeFormattedDataForSlack(array $fields): array
     {
-        return array_map(function (array $field) {
+        return array_map(function (array $field): array {
             $field['value'] = is_array($field['value'] ?? null)
                 ? array_map([$this, 'escapeSlackMrkdwnText'], $field['value'])
                 : $this->escapeSlackMrkdwnText((string) ($field['value'] ?? ''));

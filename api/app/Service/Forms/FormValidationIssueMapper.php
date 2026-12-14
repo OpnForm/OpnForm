@@ -4,9 +4,9 @@ namespace App\Service\Forms;
 
 final class FormValidationIssueMapper
 {
-    public const MAX_ISSUES = 100;
+    public const int MAX_ISSUES = 100;
 
-    private const AGGREGATE_MESSAGES = [
+    private const array AGGREGATE_MESSAGES = [
         'One or more properties have validation errors.',
         'One or more computed variables have validation errors.',
     ];

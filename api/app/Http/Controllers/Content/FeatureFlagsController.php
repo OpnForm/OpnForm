@@ -11,7 +11,7 @@ class FeatureFlagsController extends Controller
 {
     public function index(): JsonResponse
     {
-        $featureFlags = Cache::remember('feature_flags', 3600, function () {
+        $featureFlags = Cache::remember('feature_flags', 3600, function (): array {
             return [
                 'self_hosted' => config('app.self_hosted', true),
                 'setup_required' => config('app.self_hosted', true) && !\App\Models\User::max('id'),

@@ -6,7 +6,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-it('keeps existing v3 encrypted TOTP and recovery records usable without re-enrollment', function () {
+it('keeps existing v3 encrypted TOTP and recovery records usable without re-enrollment', function (): void {
     $fixture = require base_path('tests/fixtures/two-factor-v3.php');
     $user = User::factory()->create();
     $originalEncrypter = app('encrypter');

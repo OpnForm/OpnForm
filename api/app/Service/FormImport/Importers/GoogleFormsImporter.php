@@ -11,7 +11,7 @@ use Illuminate\Http\Client\Response;
 
 class GoogleFormsImporter extends AbstractImporter
 {
-    private const GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
+    private const string GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
 
     public function import(array $importData): array
     {
@@ -243,7 +243,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         if ($labels !== []) {
             $property[$opnType]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $labels
             );
         }
@@ -310,10 +310,10 @@ class GoogleFormsImporter extends AbstractImporter
 
         $columns = $grid['columns']['options'] ?? [];
         $columnLabels = array_map(
-            fn ($col) => $this->sanitizeText($col['value'] ?? '', 255),
+            fn ($col): string => $this->sanitizeText($col['value'] ?? '', 255),
             $columns
         );
-        $columnLabels = array_filter($columnLabels, fn ($s) => $s !== '');
+        $columnLabels = array_filter($columnLabels, fn ($s): bool => $s !== '');
 
         $rowLabels = [];
         foreach ($questions as $q) {

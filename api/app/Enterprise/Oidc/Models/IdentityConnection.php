@@ -86,7 +86,7 @@ class IdentityConnection extends Model
 
     public function scopeForWorkspace($query, ?int $workspaceId): Builder
     {
-        return $query->where(function ($q) use ($workspaceId) {
+        return $query->where(function ($q) use ($workspaceId): void {
             $q->whereNull('workspace_id')
                 ->orWhere('workspace_id', $workspaceId);
         });

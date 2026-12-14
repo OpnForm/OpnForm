@@ -12,10 +12,10 @@ class CorePropertyValidator implements PropertyValidatorInterface
     /**
      * Valid values for enumerated fields
      */
-    private const VALID_HELP_POSITIONS = ['below_input', 'above_input'];
-    private const VALID_WIDTHS = ['full', '1/2', '1/3', '2/3', '3/4', '1/4'];
-    private const VALID_ALIGNS = ['left', 'center', 'right', 'justify'];
-    private const VALID_IMAGE_LAYOUTS = ['between', 'left-small', 'right-small', 'left-split', 'right-split', 'background'];
+    private const array VALID_HELP_POSITIONS = ['below_input', 'above_input'];
+    private const array VALID_WIDTHS = ['full', '1/2', '1/3', '2/3', '3/4', '1/4'];
+    private const array VALID_ALIGNS = ['left', 'center', 'right', 'justify'];
+    private const array VALID_IMAGE_LAYOUTS = ['between', 'left-small', 'right-small', 'left-split', 'right-split', 'background'];
 
     public function validate(array $property, int $index, array $context): array
     {

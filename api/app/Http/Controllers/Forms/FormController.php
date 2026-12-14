@@ -36,7 +36,7 @@ class FormController extends Controller
 {
     public const ASSETS_UPLOAD_PATH = 'assets/forms';
 
-    private FormCleaner $formCleaner;
+    private readonly FormCleaner $formCleaner;
 
     public function __construct(
         private readonly FormCreationService $formCreation,
@@ -125,7 +125,7 @@ class FormController extends Controller
             $this->authorize('viewAny', Form::class);
 
             $workspaceHasBrandingRemoval = $workspace->hasFeature(Feature::BRANDING_REMOVAL);
-            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval) {
+            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval): Form {
                 $form->setAttribute('extra', (object) [
                     'loadedWorkspace' => $workspace,
                     'workspaceHasBrandingRemoval' => $workspaceHasBrandingRemoval,

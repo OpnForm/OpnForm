@@ -11,7 +11,7 @@ class AdminForms
     use AdminResponses;
     public function getDeletedForms(User $user): JsonResponse
     {
-        $deletedForms = $user->forms()->with('creator')->onlyTrashed()->get()->map(function ($form) {
+        $deletedForms = $user->forms()->with('creator')->onlyTrashed()->get()->map(function ($form): array {
             return  [
                 "id" => $form->id,
                 "slug" => $form->slug,

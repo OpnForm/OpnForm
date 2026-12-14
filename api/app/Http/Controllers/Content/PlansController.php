@@ -10,7 +10,7 @@ class PlansController extends Controller
 {
     public function index(): JsonResponse
     {
-        $plans = Cache::remember('plans_catalog', 3600, function () {
+        $plans = Cache::remember('plans_catalog', 3600, function (): array {
             return [
                 'tiers' => config('plans.tiers', []),
             ];

@@ -26,7 +26,7 @@ class SafeFileResponseService
             $headers['Content-Disposition'] = 'attachment; filename="' . ($downloadName ?? basename($path)) . '"';
         }
 
-        return response()->stream(function () use ($stream) {
+        return response()->stream(function () use ($stream): void {
             try {
                 fpassthru($stream);
             } finally {

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Client\Response;
 
-class OpenPanelClient
+readonly class OpenPanelClient
 {
     public function __construct(
         private string $endpoint,

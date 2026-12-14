@@ -5,7 +5,7 @@ use App\Notifications\Forms\FormEmailNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use App\Models\PdfTemplate;
 
-test('free user can create one email integration to their own email', function () {
+test('free user can create one email integration to their own email', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -43,7 +43,7 @@ test('free user can create one email integration to their own email', function (
         ->assertJsonValidationErrors(['data.send_to']);
 });
 
-test('free user cannot send to other email addresses', function () {
+test('free user cannot send to other email addresses', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -71,7 +71,7 @@ test('free user cannot send to other email addresses', function () {
     expect($errorMessage)->toContain('Please upgrade to the Pro plan to send to other email addresses.');
 });
 
-test('pro user can create multiple email integrations', function () {
+test('pro user can create multiple email integrations', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -108,7 +108,7 @@ test('pro user can create multiple email integrations', function () {
     expect(FormIntegration::where('form_id', $form->id)->count())->toBe(2);
 });
 
-test('free user cannot add multiple emails', function () {
+test('free user cannot add multiple emails', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -134,7 +134,7 @@ test('free user cannot add multiple emails', function () {
         ]);
 });
 
-test('pro user can add multiple emails', function () {
+test('pro user can add multiple emails', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -160,7 +160,7 @@ test('pro user can add multiple emails', function () {
     expect($integration->data->send_to)->toContain('third@example.com');
 });
 
-test('pro user cannot attach more than allowed pdf templates', function () {
+test('pro user cannot attach more than allowed pdf templates', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -193,7 +193,7 @@ test('pro user cannot attach more than allowed pdf templates', function () {
     $response->assertStatus(422)->assertJsonValidationErrors(['data.pdf_template_ids']);
 });
 
-test('free user can update their single email integration to their own email', function () {
+test('free user can update their single email integration to their own email', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -234,7 +234,7 @@ test('free user can update their single email integration to their own email', f
     expect($integration->data->sender_name)->toBe('Updated Sender');
 });
 
-test('free user cannot update integration to other email addresses', function () {
+test('free user cannot update integration to other email addresses', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -280,7 +280,7 @@ test('free user cannot update integration to other email addresses', function ()
 });
 
 
-test('free user can create with email appearance settings but email notification does not use them', function () {
+test('free user can create with email appearance settings but email notification does not use them', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -317,7 +317,7 @@ test('free user can create with email appearance settings but email notification
     expect($mailData['emailAppearance'])->toBe([]);
 });
 
-test('pro user can create email integration with email appearance settings', function () {
+test('pro user can create email integration with email appearance settings', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -350,7 +350,7 @@ test('pro user can create email integration with email appearance settings', fun
     expect($integration->data->inner_background_color)->toBe('#ffffff');
 });
 
-test('pro user email integration validates appearance settings format', function () {
+test('pro user email integration validates appearance settings format', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -374,7 +374,7 @@ test('pro user email integration validates appearance settings format', function
         ->assertJsonValidationErrors(['data.font_color']);
 });
 
-test('pro user can update email integration with email appearance settings', function () {
+test('pro user can update email integration with email appearance settings', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -421,7 +421,7 @@ test('pro user can update email integration with email appearance settings', fun
     expect($integration->data->inner_background_color)->toBe('#fafafa');
 });
 
-test('email notification escapes submission html while keeping generated links clickable', function () {
+test('email notification escapes submission html while keeping generated links clickable', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -456,7 +456,7 @@ test('email notification escapes submission html while keeping generated links c
     expect($html)->toContain('>https://example.com/path<');
 });
 
-test('email notification renders plain submission values once in the submission data block', function () {
+test('email notification renders plain submission values once in the submission data block', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -488,7 +488,7 @@ test('email notification renders plain submission values once in the submission 
     expect($html)->not->toContain("Café d'Art & <b>test</b>");
 });
 
-test('email notification preserves content around a large base64 image', function (string $alignment) {
+test('email notification preserves content around a large base64 image', function (string $alignment): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -515,7 +515,7 @@ test('email notification preserves content around a large base64 image', functio
     }
 })->with(['unaligned' => '', 'left', 'right', 'center', 'full']);
 
-test('email image alignment preserves quoted attribute values and existing styles', function (bool $styleFirst) {
+test('email image alignment preserves quoted attribute values and existing styles', function (bool $styleFirst): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -546,7 +546,7 @@ test('email image alignment preserves quoted attribute values and existing style
     expect($image->getAttribute('style'))->not->toContain('color: red');
 })->with([false, true]);
 
-test('email integration stores the inline uploaded images preference', function () {
+test('email integration stores the inline uploaded images preference', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

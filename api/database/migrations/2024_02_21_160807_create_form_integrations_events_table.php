@@ -16,7 +16,7 @@ return new class () extends Migration {
     {
         $driver = DB::getDriverName();
 
-        Schema::create('form_integrations_events', function (Blueprint $table) use ($driver) {
+        Schema::create('form_integrations_events', function (Blueprint $table) use ($driver): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Integration\FormIntegration::class, 'integration_id');
             $table->string('status');

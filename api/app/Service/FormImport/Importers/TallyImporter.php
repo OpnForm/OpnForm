@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class TallyImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'INPUT_TEXT' => 'text',
         'TEXTAREA' => 'text',
         'INPUT_NUMBER' => 'number',
@@ -21,7 +21,7 @@ class TallyImporter extends AbstractImporter
         'SIGNATURE' => 'signature',
     ];
 
-    private const CONTAINER_TYPES = [
+    private const array CONTAINER_TYPES = [
         'MULTIPLE_CHOICE',
         'DROPDOWN',
         'CHECKBOXES',
@@ -30,7 +30,7 @@ class TallyImporter extends AbstractImporter
         'MATRIX',
     ];
 
-    private const TEXT_TYPES = [
+    private const array TEXT_TYPES = [
         'TEXT',
         'TITLE',
         'LABEL',
@@ -39,7 +39,7 @@ class TallyImporter extends AbstractImporter
         'HEADING_3',
     ];
 
-    private const CHILD_OPTION_TYPES = [
+    private const array CHILD_OPTION_TYPES = [
         'MULTIPLE_CHOICE_OPTION',
         'DROPDOWN_OPTION',
         'CHECKBOX',
@@ -49,7 +49,7 @@ class TallyImporter extends AbstractImporter
         'MATRIX_COLUMN',
     ];
 
-    private const SKIP_TYPES = [
+    private const array SKIP_TYPES = [
         'FORM_TITLE',
         'QUESTION',
         'IMAGE',
@@ -107,7 +107,7 @@ class TallyImporter extends AbstractImporter
     {
         return array_filter(
             $settings,
-            fn ($value) => ! ($value === null || $value === '' || $value === [])
+            fn ($value): bool => ! ($value === null || $value === '' || $value === [])
         );
     }
 
@@ -472,7 +472,7 @@ class TallyImporter extends AbstractImporter
         }
 
         foreach ($index as &$opts) {
-            usort($opts, fn ($a, $b) => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
+            usort($opts, fn ($a, $b): int => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
         }
 
         return $index;
@@ -544,8 +544,8 @@ class TallyImporter extends AbstractImporter
     private function extractOptionLabels(array $optionBlocks): array
     {
         return array_values(array_filter(
-            array_map(fn ($opt) => $this->extractOptionText($opt), $optionBlocks),
-            fn ($s) => $s !== ''
+            array_map(fn ($opt): string => $this->extractOptionText($opt), $optionBlocks),
+            fn ($s): bool => $s !== ''
         ));
     }
 
@@ -677,7 +677,7 @@ class TallyImporter extends AbstractImporter
     {
         if ($options !== []) {
             $property[$property['type']]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 array_values($options)
             );
         }

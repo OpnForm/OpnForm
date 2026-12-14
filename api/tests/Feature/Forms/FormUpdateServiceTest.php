@@ -3,7 +3,7 @@
 use App\Http\Resources\FormResource;
 use App\Service\Forms\FormUpdateService;
 
-it('rejects updates when the workspace has been deleted', function () {
+it('rejects updates when the workspace has been deleted', function (): void {
     $user = $this->createUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
     $data = (new FormResource($form))->toArray(request());
@@ -13,7 +13,7 @@ it('rejects updates when the workspace has been deleted', function () {
         ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
 });
 
-it('centralizes persistence and tracks only removed input properties', function () {
+it('centralizes persistence and tracks only removed input properties', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $previouslyRemoved = ['id' => 'old-email', 'name' => 'Old email', 'type' => 'email'];

@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('templates', function (Blueprint $table) {
+        Schema::table('templates', function (Blueprint $table): void {
             $table->foreignIdFor(\App\Models\User::class, 'creator_id')->nullable();
         });
     }
@@ -24,7 +24,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('templates', function (Blueprint $table) {
+        Schema::table('templates', function (Blueprint $table): void {
             $table->dropColumn('creator_id');
         });
     }

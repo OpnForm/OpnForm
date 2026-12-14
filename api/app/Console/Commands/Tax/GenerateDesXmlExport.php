@@ -103,7 +103,7 @@ class GenerateDesXmlExport extends Command
             $rows = $collector->collect($startDate, $endDate)['rows'];
         }
 
-        $invoices = array_values(array_filter(array_map(function (array $row) {
+        $invoices = array_values(array_filter(array_map(function (array $row): ?array {
             if (!($row['des_eligible'] ?? false)) {
                 return null;
             }

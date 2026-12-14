@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('oauth_providers', function (Blueprint $table) {
+        Schema::table('oauth_providers', function (Blueprint $table): void {
             $table->timestamp('token_expires_at')->nullable()->after('refresh_token');
         });
     }
@@ -24,7 +24,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('oauth_providers', function (Blueprint $table) {
+        Schema::table('oauth_providers', function (Blueprint $table): void {
             $table->dropColumn('token_expires_at');
         });
     }

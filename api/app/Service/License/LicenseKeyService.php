@@ -18,7 +18,7 @@ use Stripe\Stripe;
 
 class LicenseKeyService
 {
-    private const ACTIVATION_LIMIT = 1;
+    private const int ACTIVATION_LIMIT = 1;
 
     /**
      * Create a Stripe checkout session for a self-hosted license purchase.

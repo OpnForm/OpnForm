@@ -184,7 +184,7 @@ class StripeController extends WebhookController
 
     private function getMainSubscriptionLineItem(array $items): array
     {
-        return collect($items)->first(function ($item) {
+        return collect($items)->first(function ($item): bool {
             return $this->getSubscriptionName($item['price']['product'] ?? null) !== null;
         }) ?? ($items[0] ?? []);
     }

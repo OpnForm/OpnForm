@@ -8,7 +8,7 @@ use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
 
-afterEach(function () {
+afterEach(function (): void {
     ApiRequestor::setHttpClient(CurlClient::instance());
 });
 
@@ -27,8 +27,8 @@ function stripeWebhookControllerForTests(): StripeController
     };
 }
 
-describe('self-hosted Stripe checkout webhook', function () {
-    it('returns a retryable failure and leaves the email unsent when license email delivery fails', function () {
+describe('self-hosted Stripe checkout webhook', function (): void {
+    it('returns a retryable failure and leaves the email unsent when license email delivery fails', function (): void {
         config(['app.self_hosted' => false]);
 
         LicenseCheckoutSession::create([
@@ -81,7 +81,7 @@ describe('self-hosted Stripe checkout webhook', function () {
         expect(LicenseKey::where('stripe_subscription_id', 'sub_email_failure')->exists())->toBeTrue();
     });
 
-    it('returns a retryable failure when the self-hosted checkout payload cannot be processed', function () {
+    it('returns a retryable failure when the self-hosted checkout payload cannot be processed', function (): void {
         config(['app.self_hosted' => false]);
 
         LicenseCheckoutSession::create([
@@ -107,8 +107,8 @@ describe('self-hosted Stripe checkout webhook', function () {
     });
 });
 
-describe('cloud Stripe subscription webhook', function () {
-    it('resolves new subscriptions without a known product', function (array $metadata, string $expected) {
+describe('cloud Stripe subscription webhook', function (): void {
+    it('resolves new subscriptions without a known product', function (array $metadata, string $expected): void {
         $user = User::factory()->create(['stripe_id' => 'cus_no_name']);
 
         stripeWebhookControllerForTests()->subscriptionUpdated([
@@ -135,7 +135,7 @@ describe('cloud Stripe subscription webhook', function () {
         'legacy name' => [['name' => 'business'], 'business'],
     ]);
 
-    it('keeps current product-split billing logic when selecting the main subscription item', function () {
+    it('keeps current product-split billing logic when selecting the main subscription item', function (): void {
         config([
             'app.self_hosted' => false,
             'pricing.test.pro.product_id' => 'prod_pro',

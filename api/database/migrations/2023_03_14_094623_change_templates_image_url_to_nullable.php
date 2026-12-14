@@ -12,7 +12,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('templates', function (Blueprint $table) {
+        Schema::table('templates', function (Blueprint $table): void {
             // Make image_url nullable
             $table->string('image_url')->nullable()->change();
         });
@@ -25,7 +25,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('templates', function (Blueprint $table) {
+        Schema::table('templates', function (Blueprint $table): void {
             $table->string('image_url')->nullable(false)->change();
         });
     }

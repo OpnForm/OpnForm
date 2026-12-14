@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('can not create more than 1 workspace for free user', function () {
+it('can not create more than 1 workspace for free user', function (): void {
     $user = $this->actingAsUser();
 
     $this->postJson(route('open.workspaces.create'), [
@@ -28,7 +28,7 @@ it('can not create more than 1 workspace for free user', function () {
         ]);
 });
 
-it('can create and delete Workspace', function () {
+it('can create and delete Workspace', function (): void {
     $user = $this->actingAsProUser();
 
     for ($i = 1; $i <= 3; $i++) {
@@ -63,7 +63,7 @@ it('can create and delete Workspace', function () {
     }
 });
 
-it('can update workspace', function () {
+it('can update workspace', function (): void {
     $user = $this->actingAsUser();
 
     $this->postJson(route('open.workspaces.create'), [
@@ -90,8 +90,8 @@ it('can update workspace', function () {
         ]);
 });
 
-it('can save custom domain for workspace', function () {
-    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock) {
+it('can save custom domain for workspace', function (): void {
+    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock): void {
         $mock->shouldReceive('verify')->andReturnTrue();
     });
     $user = $this->actingAsProUser();
@@ -106,7 +106,7 @@ it('can save custom domain for workspace', function () {
     expect($workspace->custom_domains)->toBe(['example.com']);
 });
 
-it('can set custom domain to null', function () {
+it('can set custom domain to null', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->forceFill(['custom_domains' => ['example.com']])->save();
@@ -120,7 +120,7 @@ it('can set custom domain to null', function () {
     expect($workspace->custom_domains)->toBe([]);
 });
 
-it('validates custom domain format', function () {
+it('validates custom domain format', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -141,8 +141,8 @@ it('validates custom domain format', function () {
         ]);
 });
 
-it('prevents duplicate custom domains across workspaces', function () {
-    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock) {
+it('prevents duplicate custom domains across workspaces', function (): void {
+    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock): void {
         $mock->shouldReceive('verify')->andReturnTrue();
     });
     $user = $this->actingAsProUser();
@@ -165,7 +165,7 @@ it('prevents duplicate custom domains across workspaces', function () {
         ]);
 });
 
-it('allows same workspace to update its own custom domain', function () {
+it('allows same workspace to update its own custom domain', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->forceFill(['custom_domains' => ['example.com']])->save();
@@ -180,8 +180,8 @@ it('allows same workspace to update its own custom domain', function () {
     expect($workspace->custom_domains)->toBe(['example.com']);
 });
 
-it('accepts multi-part TLD domains like .co.uk', function () {
-    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock) {
+it('accepts multi-part TLD domains like .co.uk', function (): void {
+    $this->mock(\App\Service\CustomDomainOwnershipService::class, function ($mock): void {
         $mock->shouldReceive('verify')->andReturnTrue();
     });
     $user = $this->actingAsProUser();
@@ -224,7 +224,7 @@ it('accepts multi-part TLD domains like .co.uk', function () {
     expect($workspace->custom_domains)->toBe(['subdomain.example.co.uk']);
 });
 
-it('includes users_count attribute', function () {
+it('includes users_count attribute', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -240,7 +240,7 @@ it('includes users_count attribute', function () {
     expect($workspace->fresh()->users_count)->toBe(2);
 });
 
-it('uses appsumo license limits for workspace file size and custom domains', function () {
+it('uses appsumo license limits for workspace file size and custom domains', function (): void {
     $user = $this->createAppSumoLicensedUser(3);
     $workspace = $this->createUserWorkspace($user);
     $workspace->load('users');
@@ -251,8 +251,8 @@ it('uses appsumo license limits for workspace file size and custom domains', fun
     expect($workspace->fresh()->custom_domain_count_limit)->toBeNull();
 });
 
-describe('Custom Code Settings', function () {
-    it('can save custom code settings for workspace', function () {
+describe('Custom Code Settings', function (): void {
+    it('can save custom code settings for workspace', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -266,7 +266,7 @@ describe('Custom Code Settings', function () {
         expect($workspace->settings['custom_css'])->toBe('body { color: red; }');
     });
 
-    it('prevents free users from saving custom code settings', function () {
+    it('prevents free users from saving custom code settings', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -275,7 +275,7 @@ describe('Custom Code Settings', function () {
         ])->assertStatus(402);
     });
 
-    it('prevents pro users from saving custom code settings', function () {
+    it('prevents pro users from saving custom code settings', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -289,7 +289,7 @@ describe('Custom Code Settings', function () {
         ])->assertStatus(402);
     });
 
-    it('validates custom CSS with CssOnlyRule', function () {
+    it('validates custom CSS with CssOnlyRule', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -298,7 +298,7 @@ describe('Custom Code Settings', function () {
         ])->assertStatus(422);
     });
 
-    it('allows nullable custom code and css', function () {
+    it('allows nullable custom code and css', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $workspace->update(['settings' => ['custom_code' => 'old', 'custom_css' => 'old']]);
@@ -313,7 +313,7 @@ describe('Custom Code Settings', function () {
         expect($workspace->settings['custom_css'])->toBeNull();
     });
 
-    it('preserves other settings when saving custom code', function () {
+    it('preserves other settings when saving custom code', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $workspace->update(['settings' => ['email_settings' => ['host' => 'smtp.test.com']]]);
@@ -327,7 +327,7 @@ describe('Custom Code Settings', function () {
         expect($workspace->settings['email_settings']['host'])->toBe('smtp.test.com');
     });
 
-    it('prevents non-admin users from saving custom code settings', function () {
+    it('prevents non-admin users from saving custom code settings', function (): void {
         $admin = $this->createBusinessUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -341,8 +341,8 @@ describe('Custom Code Settings', function () {
     });
 });
 
-describe('External File Link Settings', function () {
-    it('defaults external file links to 24 hours', function () {
+describe('External File Link Settings', function (): void {
+    it('defaults external file links to 24 hours', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -350,7 +350,7 @@ describe('External File Link Settings', function () {
             ->toBe(24);
     });
 
-    it('can save external file link settings for a workspace', function () {
+    it('can save external file link settings for a workspace', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $workspace->update(['settings' => ['custom_code' => '<script>test</script>']]);
@@ -365,7 +365,7 @@ describe('External File Link Settings', function () {
         expect($workspace->settings['custom_code'])->toBe('<script>test</script>');
     });
 
-    it('validates external file link settings', function () {
+    it('validates external file link settings', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -374,7 +374,7 @@ describe('External File Link Settings', function () {
         ])->assertUnprocessable()->assertJsonValidationErrors('expires_in_hours');
     });
 
-    it('prevents non-admin users from saving external file link settings', function () {
+    it('prevents non-admin users from saving external file link settings', function (): void {
         $admin = $this->createUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -388,8 +388,8 @@ describe('External File Link Settings', function () {
     });
 });
 
-describe('SMTP settings redaction', function () {
-    it('exposes email_settings to admin users', function () {
+describe('SMTP settings redaction', function (): void {
+    it('exposes email_settings to admin users', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
         $workspace->update(['settings' => [
@@ -409,7 +409,7 @@ describe('SMTP settings redaction', function () {
         expect($ws['settings']['email_settings']['host'])->toBe('smtp.test.com');
     });
 
-    it('hides email_settings from non-admin user role', function () {
+    it('hides email_settings from non-admin user role', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         $workspace->update(['settings' => [
@@ -432,7 +432,7 @@ describe('SMTP settings redaction', function () {
         expect($ws['settings']['email_settings'] ?? null)->toBeNull();
     });
 
-    it('hides email_settings from readonly role', function () {
+    it('hides email_settings from readonly role', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         $workspace->update(['settings' => [
@@ -455,7 +455,7 @@ describe('SMTP settings redaction', function () {
         expect($ws['settings']['email_settings'] ?? null)->toBeNull();
     });
 
-    it('preserves non-sensitive settings for non-admin users', function () {
+    it('preserves non-sensitive settings for non-admin users', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         $workspace->update(['settings' => [
@@ -480,8 +480,8 @@ describe('SMTP settings redaction', function () {
 });
 
 
-describe('Workspace member authorization', function () {
-    it('prevents a readonly member from deleting a workspace they were invited to', function () {
+describe('Workspace member authorization', function (): void {
+    it('prevents a readonly member from deleting a workspace they were invited to', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         $form = $this->createForm($admin, $workspace);
@@ -505,7 +505,7 @@ describe('Workspace member authorization', function () {
         expect($form->fresh()->workspace_id)->toBe($workspace->id);
     });
 
-    it('prevents a regular member from deleting a workspace they were invited to', function () {
+    it('prevents a regular member from deleting a workspace they were invited to', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -526,7 +526,7 @@ describe('Workspace member authorization', function () {
         expect($workspace->fresh())->not->toBeNull();
     });
 
-    it('prevents a non-member from deleting a workspace', function () {
+    it('prevents a non-member from deleting a workspace', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -540,7 +540,7 @@ describe('Workspace member authorization', function () {
         expect($workspace->fresh())->not->toBeNull();
     });
 
-    it('allows an admin to delete a workspace they own when they have another workspace', function () {
+    it('allows an admin to delete a workspace they own when they have another workspace', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
         $this->createUserWorkspace($admin);
@@ -555,7 +555,7 @@ describe('Workspace member authorization', function () {
         expect($workspace->fresh())->toBeNull();
     });
 
-    it('still prevents an admin from deleting their last workspace', function () {
+    it('still prevents an admin from deleting their last workspace', function (): void {
         $admin = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -570,7 +570,7 @@ describe('Workspace member authorization', function () {
         expect($workspace->fresh())->not->toBeNull();
     });
 
-    it('prevents a readonly member from renaming a workspace', function () {
+    it('prevents a readonly member from renaming a workspace', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         $originalName = $workspace->name;
@@ -591,7 +591,7 @@ describe('Workspace member authorization', function () {
         expect($workspace->fresh()->name)->toBe($originalName);
     });
 
-    it('allows a regular member to update workspace information', function () {
+    it('allows a regular member to update workspace information', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
 

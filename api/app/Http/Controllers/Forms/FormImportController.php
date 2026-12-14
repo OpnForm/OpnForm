@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 class FormImportController extends Controller
 {
     public function __construct(
-        private FormImportService $importService,
+        private readonly FormImportService $importService,
     ) {
     }
 

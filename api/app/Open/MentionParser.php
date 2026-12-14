@@ -122,7 +122,7 @@ class MentionParser
     {
         $prefix = bin2hex(random_bytes(16));
         $replacements = [];
-        $html = $this->render(function ($value) use ($prefix, &$replacements) {
+        $html = $this->render(function ($value) use ($prefix, &$replacements): string {
             $placeholder = $prefix . '_' . count($replacements) . '_';
             $replacements[$placeholder] = $value;
 

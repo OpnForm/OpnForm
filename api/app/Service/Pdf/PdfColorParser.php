@@ -4,7 +4,7 @@ namespace App\Service\Pdf;
 
 class PdfColorParser
 {
-    private const DEFAULT_FONT_COLOR = [0, 0, 0];
+    private const array DEFAULT_FONT_COLOR = [0, 0, 0];
 
     public function parseColor(?string $color): array
     {

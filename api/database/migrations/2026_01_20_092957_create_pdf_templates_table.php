@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::create('pdf_templates', function (Blueprint $table) {
+        Schema::create('pdf_templates', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('form_id')->constrained('forms')->onDelete('cascade');
             $table->string('name')->nullable();

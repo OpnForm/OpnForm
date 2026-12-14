@@ -20,6 +20,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use RuntimeException;
 use Stripe\StripeClient;
+use Aws\Sns\MessageValidator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -69,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
 
         Validator::includeUnvalidatedArrayKeys();
 
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
+        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event): void {
             $event->extendSocialite('stripe', \SocialiteProviders\Stripe\Provider::class);
         });
 
@@ -117,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
                 ->give(fn ($app) => $app['cache']->store($app['config']->get('jwt.blacklist_store')));
         }
 
-        $this->app->bind(\Aws\Sns\MessageValidator::class, fn () => new \Aws\Sns\MessageValidator(
+        $this->app->bind(\Aws\Sns\MessageValidator::class, fn (): MessageValidator => new \Aws\Sns\MessageValidator(
             fn ($url) => \Illuminate\Support\Facades\Cache::remember(
                 'sns-signing-cert:'.hash('sha256', $url),
                 3600,
@@ -132,7 +133,7 @@ class AppServiceProvider extends ServiceProvider
             )
         ));
 
-        $this->app->singleton(StripeClient::class, function () {
+        $this->app->singleton(StripeClient::class, function (): StripeClient {
             return new StripeClient(config('cashier.secret'));
         });
 
@@ -146,8 +147,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(\App\Service\Plan\PlanService::class);
 
         // Form analytics IP location, with the provider picked from config
-        $this->app->singleton(IpLocationHttpClient::class, fn () => new IpLocationHttpClient());
-        $this->app->bind(IpLocationService::class, fn () => new IpLocationService($this->ipLocationProvider()));
+        $this->app->singleton(IpLocationHttpClient::class, fn (): IpLocationHttpClient => new IpLocationHttpClient());
+        $this->app->bind(IpLocationService::class, fn (): IpLocationService => new IpLocationService($this->ipLocationProvider()));
     }
 
     /**
