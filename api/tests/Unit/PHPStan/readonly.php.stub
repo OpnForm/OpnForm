@@ -38,3 +38,34 @@ class ExampleService
             $this->bound, $this->items, $this->optional ?? '', $this->edited, $previous];
     }
 }
+
+trait ResetsCache
+{
+    public function resetCache(): void
+    {
+        unset($this->cache);
+    }
+}
+
+class MutableByReference
+{
+    use ResetsCache;
+
+    public function __construct(private int $id, private array $items, private string $cache, private int $stable)
+    {
+    }
+
+    public function &getId(): int
+    {
+        return $this->id;
+    }
+
+    public function update(): array
+    {
+        foreach ($this->items as &$item) {
+            $item++;
+        }
+
+        return [$this->cache, $this->items, $this->stable];
+    }
+}

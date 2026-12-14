@@ -8,9 +8,11 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Unset_;
 use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
@@ -47,36 +49,50 @@ final class ReadonlyPropertyRule implements Rule
         }
 
         $writes = [];
+        $mutable = [];
         foreach ($node->getPropertyUsages() as $usage) {
-            if (!$usage instanceof PropertyWrite || !($fetch = $usage->getFetch()) instanceof PropertyFetch) {
+            $fetch = $usage->getFetch();
+            if (!$fetch instanceof PropertyFetch) {
                 continue;
             }
-            if (!$fetch->name instanceof Identifier) {
-                return [];
-            }
-            $writes[$fetch->name->toString()][] = $usage;
-        }
-
-        // PHPStan treats unset() as a read. PHP forbids it after initialization.
-        $unset = [];
-        $finder = new NodeFinder();
-        foreach ($finder->findInstanceOf($class->stmts, Unset_::class) as $statement) {
-            foreach ($finder->findInstanceOf($statement->vars, PropertyFetch::class) as $fetch) {
+            // Trait bodies are absent from this class AST. A read in a trait
+            // may also be an unset or a reference to the underlying property.
+            if ($usage->getScope()->isInTrait()) {
                 if (!$fetch->name instanceof Identifier) {
                     return [];
                 }
-                $unset[$fetch->name->toString()] = true;
+                $mutable[$fetch->name->toString()] = true;
+            } elseif ($usage instanceof PropertyWrite) {
+                if (!$fetch->name instanceof Identifier) {
+                    return [];
+                }
+                $writes[$fetch->name->toString()][] = $usage;
+            }
+        }
+
+        // These operations can mutate properties even when PHPStan records
+        // only a read. Treat all referenced properties conservatively.
+        $finder = new NodeFinder();
+        $operations = $finder->find($class->stmts, static fn (Node $item): bool => $item instanceof Unset_
+            || ($item instanceof Foreach_ && $item->byRef)
+            || ($item instanceof FunctionLike && $item->returnsByRef()));
+        foreach ($operations as $operation) {
+            foreach ($finder->findInstanceOf($operation, PropertyFetch::class) as $fetch) {
+                if (!$fetch->name instanceof Identifier) {
+                    return [];
+                }
+                $mutable[$fetch->name->toString()] = true;
             }
         }
 
         $errors = [];
         foreach ($node->getProperties() as $property) {
-            if (!$property->isPrivate() || $property->isReadOnly() || $property->isStatic()
+            if (!$property->isPrivate() || $property->isReadOnly() || $property->isStatic() || $property->hasHooks()
                 || $property->isDeclaredInTrait() || !$property->getNativeType() || $property->getDefault() !== null) {
                 continue;
             }
             $name = $property->getName();
-            if (isset($unset[$name]) || count($writes[$name] ?? []) !== 1) {
+            if (isset($mutable[$name]) || count($writes[$name] ?? []) !== 1) {
                 continue;
             }
             $write = $writes[$name][0];

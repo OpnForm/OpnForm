@@ -15,6 +15,7 @@ it('checks native method signatures and return contracts with the project PHPSta
 
     expect(array_column($report['files'][$readonly]['messages'], 'message'))->toEqualCanonicalizing([
         'Declare private property $once readonly.',
+        'Declare private property $stable readonly.',
         'Declare private property $label readonly.',
         'Declare private property $id readonly.',
     ]);

@@ -6,7 +6,9 @@ namespace Tests\Lint;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
@@ -60,19 +62,42 @@ final class NativeDeclarations extends NodeVisitorAbstract
                 $this->candidates[$node->namespacedName->toLowerString()] = "$location Declare class $node->name readonly.";
             }
         }
-        if ($node instanceof CallLike && isset($node->name) && ($node->name instanceof Identifier || $node->name instanceof Name)
-            && in_array(strtolower($node->name instanceof Name ? $node->name->getLast() : $node->name->toString()), ['mock', 'spy', 'partialmock', 'createmock', 'getmockbuilder', 'createstub', 'namedmock'], true)) {
+        if ($node instanceof CallLike && $this->isMockFactory($node)) {
             foreach ($node->getRawArgs() as $arg) {
-                if (!$arg instanceof Arg) {
-                    continue;
-                }
-                $value = $arg->value;
-                if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
-                    $this->extended[$value->class->toLowerString()] = true;
-                } elseif ($value instanceof String_) {
-                    $this->extended[strtolower(ltrim(preg_replace('/^(alias|overload):/', '', $value->value), '\\'))] = true;
+                if ($arg instanceof Arg && ($target = $this->mockTarget($arg->value)) !== null) {
+                    // Mockery accepts partial mocks such as Service::class . '[run]'.
+                    $class = preg_replace('/^(alias|overload):/', '', explode('[', $target, 2)[0]);
+                    $this->extended[strtolower(ltrim($class, '\\'))] = true;
                 }
             }
+        }
+
+        return null;
+    }
+
+    private function isMockFactory(CallLike $call): bool
+    {
+        $name = $call->name ?? null;
+        if ($name instanceof Name) {
+            $name = new Identifier($name->getLast());
+        }
+
+        return $name instanceof Identifier && in_array($name->toLowerString(), [
+            'mock', 'spy', 'partialmock', 'createmock', 'getmockbuilder', 'createstub', 'namedmock',
+        ], true);
+    }
+
+    private function mockTarget(Expr $value): ?string
+    {
+        if ($value instanceof ClassConstFetch && $value->class instanceof Name
+            && $value->name instanceof Identifier && $value->name->toLowerString() === 'class') {
+            return $value->class->toString();
+        }
+        if ($value instanceof String_) {
+            return $value->value;
+        }
+        if ($value instanceof Concat) {
+            return $this->mockTarget($value->left) . $this->mockTarget($value->right);
         }
 
         return null;

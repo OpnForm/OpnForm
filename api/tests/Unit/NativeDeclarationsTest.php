@@ -33,6 +33,8 @@ it('only suggests readonly for stateful classes compatible with inheritance and 
         class Base { public readonly int $id; }
         class Mocked { public readonly int $id; }
         class Partial { public readonly int $id; }
+        class PartialString { public readonly int $id; }
+        class PartialClass { public readonly int $id; }
         class Fake { public readonly int $id; }
         class WithStatic { public static int $count; public readonly int $id; }
         class WithTrait { use ExampleTrait; public readonly int $id; }
@@ -47,6 +49,8 @@ it('only suggests readonly for stateful classes compatible with inheritance and 
         \Mockery::mock(Service::class);
         $this->partialMock(\App\Partial::class);
         \Mockery::spy('App\Fake');
+        \Mockery::mock('App\PartialString[run]');
+        \Mockery::mock(\App\PartialClass::class . '[run]');
         CODE);
 
     expect($lint->errors())->toBe([
