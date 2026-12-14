@@ -159,7 +159,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function attributes()
+    public function attributes(): array
     {
         $fields = [];
         foreach ($this->form->properties as $property) {
@@ -174,7 +174,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         $messages = [];
         foreach ($this->form->properties as $property) {
@@ -273,7 +273,7 @@ class AnswerFormRequest extends FormRequest
         }
     }
 
-    private function getRulesForDate($property)
+    private function getRulesForDate($property): array
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
@@ -292,7 +292,7 @@ class AnswerFormRequest extends FormRequest
         return array_column($options, 'name');
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         // Set locale based on form language
         if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {

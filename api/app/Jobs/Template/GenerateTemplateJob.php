@@ -181,9 +181,9 @@ class GenerateTemplateJob implements ShouldQueue
         ]);
     }
 
-    private function setReverseRelatedTemplates(Template $newTemplate)
+    private function setReverseRelatedTemplates(Template $newTemplate): void
     {
-        if (!$newTemplate || count($newTemplate->related_templates) === 0) {
+        if (count($newTemplate->related_templates) === 0) {
             return;
         }
 

@@ -48,42 +48,42 @@ class FormSubmissionFormatter
         $this->initIdFormData();
     }
 
-    public function createLinks()
+    public function createLinks(): static
     {
         $this->createLinks = true;
 
         return $this;
     }
 
-    public function showHiddenFields()
+    public function showHiddenFields(): static
     {
         $this->showHiddenFields = true;
 
         return $this;
     }
 
-    public function outputStringsOnly()
+    public function outputStringsOnly(): static
     {
         $this->outputStringsOnly = true;
 
         return $this;
     }
 
-    public function setEmptyForNoValue()
+    public function setEmptyForNoValue(): static
     {
         $this->setEmptyForNoValue = true;
 
         return $this;
     }
 
-    public function showRemovedFields()
+    public function showRemovedFields(): static
     {
         $this->showRemovedFields = true;
 
         return $this;
     }
 
-    public function useSignedUrlForFiles(?Carbon $expiresAt = null)
+    public function useSignedUrlForFiles(?Carbon $expiresAt = null): static
     {
         $this->useSignedUrlForFiles = true;
         $this->signedFileUrlExpiration = $expiresAt ?? app(ExternalSubmissionFileLinkPolicy::class)
@@ -108,7 +108,7 @@ class FormSubmissionFormatter
      * - If createLink enabled, returns html link for emails and links
      * Used for CSV exports
      */
-    public function getCleanKeyValue()
+    public function getCleanKeyValue(): array
     {
         $data = $this->formData;
 
@@ -200,7 +200,7 @@ class FormSubmissionFormatter
      * Return a list of fields, with a filled value attribute.
      * Used for humans.
      */
-    public function getFieldsWithValue()
+    public function getFieldsWithValue(): array
     {
         $data = $this->formData;
         $fields = $this->form->properties;
@@ -397,7 +397,7 @@ class FormSubmissionFormatter
         return e((string) $value);
     }
 
-    private function initIdFormData()
+    private function initIdFormData(): void
     {
         $formProperties = collect($this->form->properties);
         foreach ($this->formData as $key => $value) {

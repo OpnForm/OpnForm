@@ -185,7 +185,7 @@ test('ensures user with no workspaces gets a default one', function () {
     $controller = new class () {
         use \App\Traits\EnsureUserHasWorkspace;
 
-        public function ensureWorkspace(User $user)
+        public function ensureWorkspace(User $user): void
         {
             $this->ensureUserHasWorkspace($user);
         }

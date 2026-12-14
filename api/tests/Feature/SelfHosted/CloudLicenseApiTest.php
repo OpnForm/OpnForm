@@ -212,7 +212,7 @@ describe('POST /licenses/create', function () {
         $stripeClient = new class () implements ClientInterface {
             public array $requests = [];
 
-            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
                 $this->requests[] = compact('method', 'absUrl', 'headers', 'params', 'hasFile', 'apiMode');
 
@@ -259,7 +259,7 @@ describe('POST /licenses/portal', function () {
         ]);
 
         ApiRequestor::setHttpClient(new class () implements ClientInterface {
-            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
                 return [
                     json_encode([

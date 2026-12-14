@@ -25,13 +25,13 @@ class FormSubmissionDataFactory
         return (new self($form))->createSubmissionData($data);
     }
 
-    public function asFormSubmissionData()
+    public function asFormSubmissionData(): static
     {
         $this->answerFormat = false;
         return $this;
     }
 
-    public function createSubmissionData($mergeData = [])
+    public function createSubmissionData($mergeData = []): array
     {
         $data = [];
 

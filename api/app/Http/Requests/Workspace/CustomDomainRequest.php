@@ -25,7 +25,7 @@ class CustomDomainRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'custom_domains' => [
@@ -66,7 +66,7 @@ class CustomDomainRequest extends FormRequest
         ];
     }
 
-    protected function passedValidation()
+    protected function passedValidation(): void
     {
         $this->replace(['custom_domains' => $this->customDomains]);
     }

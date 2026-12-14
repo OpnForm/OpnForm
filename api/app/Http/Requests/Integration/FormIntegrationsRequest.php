@@ -73,7 +73,7 @@ class FormIntegrationsRequest extends FormRequest
      *
      * @return array
      */
-    public function attributes()
+    public function attributes(): array
     {
         $attributes = $this->integrationClassName ? $this->integrationClassName::getValidationAttributes() : [];
 
@@ -93,7 +93,7 @@ class FormIntegrationsRequest extends FormRequest
         return $this->integrationClassName ? $this->integrationClassName::isOAuthRequired() : false;
     }
 
-    private function loadIntegrationRules()
+    private function loadIntegrationRules(): void
     {
         foreach ($this->integrationClassName::getValidationRules($this->form) as $key => $value) {
             $this->integrationRules['data.' . $key] = $value;

@@ -102,7 +102,7 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -267,7 +267,7 @@ class FormEmailNotification extends Notification
         return $default;
     }
 
-    private function parseReplyTo(string $replyTo): ?string
+    private function parseReplyTo(string $replyTo): string
     {
         $parser = new MentionParser($replyTo, $this->formatSubmissionData(false, true), $this->getComputedValues());
         return $parser->parseAsText();

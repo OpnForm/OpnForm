@@ -42,7 +42,7 @@ class FormIntegrationsEventResource extends JsonResource
         )));
     }
 
-    public function toArray($request)
+    public function toArray($request): array
     {
         $reason = $this->retryEligibilityResolved ? $this->retryUnavailableReason : $this->resource->retryUnavailableReason();
 

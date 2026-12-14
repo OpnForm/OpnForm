@@ -69,7 +69,7 @@ class GenerateAiFormFields implements ShouldQueue
         $this->onError($exception);
     }
 
-    private function onError(\Throwable $e)
+    private function onError(\Throwable $e): void
     {
         $this->completion->update([
             'status' => AIFormCompletion::STATUS_FAILED,

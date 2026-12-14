@@ -35,12 +35,12 @@ class MentionParser
         return $this;
     }
 
-    public function parse()
+    public function parse(): string
     {
         return $this->render();
     }
 
-    private function render(?callable $replaceMention = null, bool $decodeEntities = true)
+    private function render(?callable $replaceMention = null, bool $decodeEntities = true): string
     {
         $doc = new DOMDocument();
         // Disable libxml errors and use internal errors
@@ -88,7 +88,7 @@ class MentionParser
             : $result);
     }
 
-    public function parseAsText()
+    public function parseAsText(): string
     {
         if ($this->urlFriendly) {
             $content = trim($this->content);
@@ -168,7 +168,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text)
+    private function domToText($node, &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
