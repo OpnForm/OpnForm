@@ -43,7 +43,7 @@ class TwoFactorVerificationController extends Controller
         RateLimiter::hit($key, 60); // 5 attempts per minute
 
         return Cache::lock('2fa_verify_lock:' . hash('sha256', $request->pending_auth_token), 15)
-            ->block(5, function () use ($request) {
+            ->block(5, function () use ($request): JsonResponse {
                 // Get pending auth data
                 $pendingAuth = $this->twoFactorService->getPendingAuth($request->pending_auth_token);
 

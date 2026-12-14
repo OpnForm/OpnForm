@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateJWT
 {
-    public const API_SERVER_SECRET_HEADER_NAME = 'x-api-secret';
+    public const string API_SERVER_SECRET_HEADER_NAME = 'x-api-secret';
 
     /**
      * Verifies the JWT token and validates the User Agent.

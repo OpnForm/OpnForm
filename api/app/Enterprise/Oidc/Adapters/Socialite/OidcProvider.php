@@ -13,7 +13,7 @@ use Laravel\Socialite\Two\User;
 
 class OidcProvider extends AbstractProvider
 {
-    public const IDENTIFIER = 'OIDC';
+    public const string IDENTIFIER = 'OIDC';
 
     protected $scopes = ['openid', 'profile', 'email'];
 
@@ -70,7 +70,7 @@ class OidcProvider extends AbstractProvider
 
         $cacheKey = "oidc_config_{$this->issuer}";
 
-        return Cache::remember($cacheKey, 3600, function () {
+        return Cache::remember($cacheKey, 3600, function (): array {
             $wellKnownUrl = rtrim($this->issuer, '/') . '/.well-known/openid-configuration';
 
             $response = $this->getHttpClient()->get($wellKnownUrl, [

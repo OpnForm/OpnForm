@@ -53,7 +53,7 @@ describe('FormCleaner custom code policy', function (): void {
         expect($data['custom_css'])->toBe('body{color:red}');
 
         // nf-code removed entirely, nf-text sanitized, email remains
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
+        $types = array_map(fn ($p): string => $p['type'], $data['properties']);
         expect($types)->not->toContain('nf-code');
 
         $textBlock = collect($data['properties'])->firstWhere('id', 't1');
@@ -85,7 +85,7 @@ describe('FormCleaner custom code policy', function (): void {
         $data = $cleaner->getData();
 
         expect($data['custom_code'])->not->toBeNull();
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
+        $types = array_map(fn ($p): string => $p['type'], $data['properties']);
         expect($types)->toContain('nf-code');
     });
 });

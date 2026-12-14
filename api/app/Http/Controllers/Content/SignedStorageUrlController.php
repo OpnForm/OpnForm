@@ -72,7 +72,7 @@ class SignedStorageUrlController extends Controller
 
         // The locked SDK builds SignedHeaders in request order but sorts the
         // canonical request. Sort this command only, before it is presigned.
-        $command->getHandlerList()->appendBuild(Middleware::mapRequest(function (RequestInterface $signedRequest) {
+        $command->getHandlerList()->appendBuild(Middleware::mapRequest(function (RequestInterface $signedRequest): RequestInterface {
             $headers = $signedRequest->getHeaders();
             uksort($headers, fn ($left, $right): int => strcasecmp($left, $right));
 

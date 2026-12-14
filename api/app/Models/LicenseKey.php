@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LicenseKey extends Model
 {
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_EXPIRED = 'expired';
-    public const STATUS_CANCELLED = 'cancelled';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_EXPIRED = 'expired';
+    public const string STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'license_key',

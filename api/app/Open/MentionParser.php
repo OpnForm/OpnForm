@@ -131,7 +131,7 @@ class MentionParser
 
         // Only the saved template can create entries. Resolved mentions remain literal text.
         return array_map(
-            fn ($entry) => strtr($entry, $replacements),
+            fn ($entry): string => strtr($entry, $replacements),
             $this->textLines($html, "/\r\n|\n|\r/")
         );
     }

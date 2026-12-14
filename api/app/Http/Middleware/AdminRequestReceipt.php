@@ -34,7 +34,7 @@ class AdminRequestReceipt
                 'status' => 'running',
             ]);
         } catch (QueryException $e) {
-            $receipt = AdminApiAction::where('id', $input['action_id'])->orWhere(fn ($q) => $q->where('token_id', $tokenId)->where('idempotency_hash', $keyHash))->first();
+            $receipt = AdminApiAction::where('id', $input['action_id'])->orWhere(fn ($q): \Illuminate\Database\Eloquent\Builder => $q->where('token_id', $tokenId)->where('idempotency_hash', $keyHash))->first();
             if (!$receipt) {
                 throw $e;
             }

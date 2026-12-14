@@ -34,7 +34,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormController extends Controller
 {
-    public const ASSETS_UPLOAD_PATH = 'assets/forms';
+    public const string ASSETS_UPLOAD_PATH = 'assets/forms';
 
     private readonly FormCleaner $formCleaner;
 
@@ -174,9 +174,9 @@ class FormController extends Controller
         if ($updated['has_cleaned']) {
             $requiredUpgrade = collect($updated['cleaning_keys'])
                 ->flatten()
-                ->map(fn (string $feature) => app(\App\Service\Billing\PlanAccessService::class)->getFormFeatureRequiredTier($feature))
+                ->map(fn (string $feature): ?string => app(\App\Service\Billing\PlanAccessService::class)->getFormFeatureRequiredTier($feature))
                 ->filter()
-                ->sortBy(fn (string $tier) => \App\Service\Billing\PlanTier::ORDER[$tier] ?? 0)
+                ->sortBy(fn (string $tier): int => \App\Service\Billing\PlanTier::ORDER[$tier] ?? 0)
                 ->last();
 
             $requiredUpgrade ??= \App\Service\Billing\PlanTier::PRO;

@@ -49,7 +49,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private const AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
+    private const string AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
 
     public ?int $submissionId = null;
 

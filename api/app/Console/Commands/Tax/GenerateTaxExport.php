@@ -29,7 +29,7 @@ class GenerateTaxExport extends Command
      */
     protected $description = 'Compute Stripe VAT per country';
 
-    public const EU_TAX_RATES = [
+    public const array EU_TAX_RATES = [
         'AT' => 20,
         'BE' => 21,
         'BG' => 20,

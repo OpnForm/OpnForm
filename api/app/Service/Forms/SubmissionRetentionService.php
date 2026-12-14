@@ -57,7 +57,7 @@ readonly class SubmissionRetentionService
             ->where('updated_at', '<=', $cutoff)
             ->select('id')
             ->lazyById(100)
-            ->map(fn (FormSubmission $submission) => $submission->id);
+            ->map(fn (FormSubmission $submission): int => $submission->id);
 
         return $this->deleteSubmission->executeMany($form, $submissionIds, $cutoff);
     }

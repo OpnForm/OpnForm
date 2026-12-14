@@ -26,13 +26,13 @@ class Workspace extends Model implements CachableAttributes
     use CachesAttributes;
     use HasFactory;
 
-    public const MAX_FILE_SIZE_FREE = 5000000; // 5 MB
+    public const int MAX_FILE_SIZE_FREE = 5000000; // 5 MB
 
-    public const MAX_FILE_SIZE_PRO = 50000000; // 50 MB
+    public const int MAX_FILE_SIZE_PRO = 50000000; // 50 MB
 
-    public const MAX_DOMAIN_PRO = 1;
+    public const int MAX_DOMAIN_PRO = 1;
 
-    private const CACHE_TTL = 15 * 60;
+    private const int CACHE_TTL = 15 * 60;
 
     protected $fillable = [
         'name',
@@ -268,7 +268,7 @@ class Workspace extends Model implements CachableAttributes
             return $this->owners;
         }
 
-        return $this->owners->filter(fn ($owner) => $owner->is_subscribed);
+        return $this->owners->filter(fn ($owner): bool => $owner->is_subscribed);
     }
 
     /** @return HasMany<Form, $this> */

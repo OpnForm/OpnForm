@@ -66,7 +66,7 @@ describe('IdTokenVerifier', function (): void {
 
         // This will fail because we can't actually verify without real keys,
         // but we can test the structure validation
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class);
     });
 
@@ -75,7 +75,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, 'invalid-token'))
+        expect(fn (): null => $verifier->verifySignature($connection, 'invalid-token'))
             ->toThrow(\Exception::class, 'Invalid ID token format');
     });
 
@@ -89,7 +89,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class, 'Missing key ID (kid) in ID token header');
     });
 
@@ -103,7 +103,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class, 'Invalid ID token header');
     });
 
@@ -142,7 +142,7 @@ describe('IdTokenVerifier', function (): void {
         $verifier = new IdTokenVerifier();
 
         // Will fail on signature verification but should use custom URI
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class);
 
         // Verify custom URI was called
@@ -185,7 +185,7 @@ describe('IdTokenVerifier', function (): void {
         $verifier = new IdTokenVerifier();
 
         // Will fail on signature verification but should use fallback
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class);
 
         // Verify fallback URI was called
@@ -217,7 +217,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class, 'Failed to fetch JWKS');
     });
 
@@ -244,7 +244,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class, 'Invalid JWKS format');
     });
 
@@ -279,7 +279,7 @@ describe('IdTokenVerifier', function (): void {
 
         $verifier = new IdTokenVerifier();
 
-        expect(fn () => $verifier->verifySignature($connection, $idToken))
+        expect(fn (): null => $verifier->verifySignature($connection, $idToken))
             ->toThrow(\Exception::class, 'No matching key found in JWKS');
     });
 });

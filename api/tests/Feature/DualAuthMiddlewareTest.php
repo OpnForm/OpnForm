@@ -57,12 +57,12 @@ it('throws AuthenticationException for unauthenticated requests', function (): v
         ->assertUnauthorized();
 });
 
-it('provides a login URL for an unauthenticated browser request', function () {
+it('provides a login URL for an unauthenticated browser request', function (): void {
     $request = \Illuminate\Http\Request::create('/private');
     $middleware = app(\App\Http\Middleware\Authenticate::class);
 
     try {
-        $middleware->handle($request, fn () => $this->fail('Expected an authentication failure.'));
+        $middleware->handle($request, fn (): never => $this->fail('Expected an authentication failure.'));
         $this->fail('Expected an authentication exception.');
     } catch (\Illuminate\Auth\AuthenticationException $exception) {
         expect($exception->redirectTo($request))->toBe(front_url('login'));

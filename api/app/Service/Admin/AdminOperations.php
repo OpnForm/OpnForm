@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 class AdminOperations
 {
     use AdminResponses;
-    public const ADMIN_LOG_PREFIX = '[admin_action] ';
+    public const string ADMIN_LOG_PREFIX = '[admin_action] ';
 
 
     public function createTemplate(Request $request): JsonResponse

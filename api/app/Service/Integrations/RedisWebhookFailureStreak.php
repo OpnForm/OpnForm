@@ -11,7 +11,7 @@ use Throwable;
 
 class RedisWebhookFailureStreak
 {
-    private const UPDATE_STREAK = <<<'LUA'
+    private const string UPDATE_STREAK = <<<'LUA'
         local key = KEYS[1]
         local code = ARGV[1]
         if code == '' then

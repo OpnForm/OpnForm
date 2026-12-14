@@ -27,7 +27,7 @@ class ResetPasswordController extends Controller
 
     protected function resetPassword($user, $password): void
     {
-        $user = DB::transaction(function () use ($user, $password) {
+        $user = DB::transaction(function () use ($user, $password): \App\Models\User {
             $user = $user->newQuery()->lockForUpdate()->findOrFail($user->id);
             $this->setUserPassword($user, $password);
             $user->setRememberToken(Str::random(60));

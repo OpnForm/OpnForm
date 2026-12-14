@@ -14,7 +14,7 @@ class PdfSafeImageFetcher
 
     private const int TIMEOUT_SECONDS = 5;
 
-    private const MAX_BYTES = 5 * 1024 * 1024;
+    private const int MAX_BYTES = 5 * 1024 * 1024;
 
     public function fetch(string $url): ?string
     {

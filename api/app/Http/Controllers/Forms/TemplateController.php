@@ -20,10 +20,10 @@ class TemplateController extends Controller
             return [];
         }
 
-        $prodTemplates = Cache::remember('prod_templates', 3600, function () {
+        $prodTemplates = Cache::remember('prod_templates', 3600, function (): ?array {
             $response = Http::get('https://api.opnform.com/templates');
             if ($response->successful()) {
-                return collect($response->json())->map(function ($item) {
+                return collect($response->json())->map(function ($item): array {
                     $item['from_prod'] = true;
                     return $item;
                 })->toArray();

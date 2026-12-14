@@ -9,7 +9,7 @@ use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Facades\Cache;
 
-it('sends one Redis key and the failure arguments in driver order', function (string $driver) {
+it('sends one Redis key and the failure arguments in driver order', function (string $driver): void {
     $this->freezeTime();
     config(['cache.default' => 'redis']);
     $connection = Mockery::mock($driver)->makePartial();
@@ -21,7 +21,7 @@ it('sends one Redis key and the failure arguments in driver order', function (st
     $integration = new FormIntegration();
     $integration->id = 42;
     $args = ['test:integration-failure-streak:42:initial', '405', (string) now()->timestamp, '900', '3'];
-    $connection->shouldReceive('command')->once()->withArgs(function ($command, $params) use ($driver, $args) {
+    $connection->shouldReceive('command')->once()->withArgs(function ($command, $params) use ($driver, $args): bool {
         return $command === 'eval' && str_contains($params[0], 'KEYS[1]')
             && array_slice($params, 1) === ($driver === PhpRedisConnection::class ? [$args, 1] : [1, ...$args]);
     })->andReturn(3);

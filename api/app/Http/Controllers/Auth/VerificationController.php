@@ -43,7 +43,7 @@ class VerificationController extends Controller
 
         // The signed link identifies the user even when there is no active session.
         EmailVerificationRequest::createFrom($request)
-            ->setUserResolver(fn () => $user)
+            ->setUserResolver(fn (): User => $user)
             ->fulfill();
 
         return response()->json([

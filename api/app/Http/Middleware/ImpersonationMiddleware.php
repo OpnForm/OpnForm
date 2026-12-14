@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ImpersonationMiddleware
 {
-    public const ADMIN_LOG_PREFIX = '[admin_action] ';
+    public const string ADMIN_LOG_PREFIX = '[admin_action] ';
 
-    public const LOG_ROUTES = [
+    public const array LOG_ROUTES = [
         'open.forms.integrations.events.retry',
         'open.forms.store',
         'open.forms.update',
@@ -21,7 +21,7 @@ class ImpersonationMiddleware
         'open.forms.regenerate-link',
     ];
 
-    public const ALLOWED_ROUTES = [
+    public const array ALLOWED_ROUTES = [
         'logout',
 
         // Forms

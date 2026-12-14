@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ProtectedForm
 {
-    public const PASSWORD_HEADER_NAME = 'form-password';
+    public const string PASSWORD_HEADER_NAME = 'form-password';
 
     /**
      * Handle an incoming request.

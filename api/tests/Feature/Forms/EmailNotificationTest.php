@@ -708,7 +708,7 @@ it('resolves mentions for hidden fields in email content when hidden submission 
     $form = $this->createForm($user, $workspace);
 
     $hiddenField = [];
-    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField): array {
         if ($property['type'] == 'email') {
             $property['hidden'] = true;
             $property['required'] = false;
@@ -882,7 +882,7 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     'non-breaking space around the break' => "\u{00A0}<br>\u{00A0}",
 ]);
 
-it('skips a generated PDF that disappeared before it could be attached', function () {
+it('skips a generated PDF that disappeared before it could be attached', function (): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));

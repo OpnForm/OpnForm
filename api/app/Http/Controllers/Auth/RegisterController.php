@@ -119,7 +119,7 @@ class RegisterController extends Controller
             app(SelfHostedSeatLimitService::class)->assertCanCreateUser($data['email']);
         }
 
-        $user = DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data): User {
             [$workspace, $role] = app(WorkspaceInviteService::class)->getWorkspaceAndRole($data);
 
             $user = User::create([

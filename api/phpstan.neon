@@ -4,6 +4,7 @@ includes:
 
 rules:
     - Tests\PHPStan\NativeMethodTypesRule
+    - Tests\PHPStan\ReadonlyPropertyRule
 
 parameters:
     paths:

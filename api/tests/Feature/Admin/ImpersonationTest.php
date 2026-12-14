@@ -3,7 +3,7 @@
 use App\Models\User;
 use Tymon\JWTAuth\JWT;
 
-it('issues a JWT with the correct impersonation claims', function (string $role, string $claim) {
+it('issues a JWT with the correct impersonation claims', function (string $role, string $claim): void {
     $actor = User::factory()->create();
     $target = User::factory()->create();
     config(["opnform.{$role}_emails" => [$actor->email]]);

@@ -114,7 +114,7 @@ class FormSubmissionDataFactory
         }
 
         // Normalize options to a flat list of IDs/values
-        $normalizedValues = array_values(array_filter(array_map(function ($option) {
+        $normalizedValues = array_values(array_filter(array_map(function ($option): mixed {
             if (is_array($option) && array_key_exists('id', $option)) {
                 return $option['id'];
             }

@@ -51,7 +51,7 @@ class FormStatsController extends Controller
             return $submissionsWithDuration > 0 ? round($totalDuration / $submissionsWithDuration) : null;
         });
 
-        $metaStats = Cache::remember('form_stats_metadata_v2_' . $form->id, 300, function () use ($form) {
+        $metaStats = Cache::remember('form_stats_metadata_v2_' . $form->id, 300, function () use ($form): array {
             return app(FormViewStatistics::class)->metadata($form);
         });
 

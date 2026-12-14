@@ -5,7 +5,7 @@ use App\Service\Admin\AdminStripe;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 
-it('matches only identified payments on fully expanded Stripe invoices', function (array $payment, bool $hasMore, ?int $refundable) {
+it('matches only identified payments on fully expanded Stripe invoices', function (array $payment, bool $hasMore, ?int $refundable): void {
     $user = User::factory()->create(['stripe_id' => 'cus_test']);
     $invoice = [
         'object' => 'invoice', 'id' => 'in_test', 'customer' => 'cus_test', 'status' => 'paid',
@@ -19,7 +19,7 @@ it('matches only identified payments on fully expanded Stripe invoices', functio
         'amount' => 500, 'amount_refunded' => 100, 'refunded' => false,
     ];
     $client = Mockery::mock(ClientInterface::class);
-    $client->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($invoice, $charge) {
+    $client->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($invoice, $charge): array {
         $row = match (parse_url($url, PHP_URL_PATH)) {
             '/v1/invoices' => $invoice,
             '/v1/charges' => $charge,

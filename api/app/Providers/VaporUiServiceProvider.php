@@ -26,7 +26,7 @@ class VaporUiServiceProvider extends ServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewVaporUI', function ($user) {
+        Gate::define('viewVaporUI', function ($user): bool {
             return $user->admin;
         });
     }

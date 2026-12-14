@@ -125,7 +125,7 @@ class WorkspaceUserController extends Controller
             abort(404);
         }
 
-        $this->mutateMembership($workspace, $user, null, fn () => $workspace->users()->detach($user->id));
+        $this->mutateMembership($workspace, $user, null, fn (): int => $workspace->users()->detach($user->id));
         $workspace->flushWithOwners();
         $user->flush();
         $this->ensureUserHasWorkspace($user);
@@ -141,7 +141,7 @@ class WorkspaceUserController extends Controller
         $this->authorize('view', $workspace);
 
         $user = $request->user();
-        $this->mutateMembership($workspace, $user, null, fn () => $workspace->users()->detach($user->id));
+        $this->mutateMembership($workspace, $user, null, fn (): int => $workspace->users()->detach($user->id));
         $workspace->flushWithOwners();
         $user->flush();
         $this->ensureUserHasWorkspace($user);

@@ -4,13 +4,13 @@ use App\Services\Tax\StripeExportDatasetService;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 
-it('preserves the country and distinguishes the French fallback in Stripe exports', function (array $fields, string $country, bool $defaulted) {
+it('preserves the country and distinguishes the French fallback in Stripe exports', function (array $fields, string $country, bool $defaulted): void {
     $invoice = $fields + [
         'object' => 'invoice', 'id' => 'in_test', 'status' => 'paid',
         'created' => 1700000000, 'currency' => 'eur', 'total' => 1000,
     ];
     $client = Mockery::mock(ClientInterface::class);
-    $client->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($invoice) {
+    $client->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($invoice): array {
         $data = match (parse_url($url, PHP_URL_PATH)) {
             '/v1/charges' => [],
             '/v1/invoices' => [$invoice],

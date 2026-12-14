@@ -14,7 +14,7 @@ class FormTemplateRequest extends FormRequest
         'questions',
     ];
 
-    public const IGNORED_KEYS = [
+    public const array IGNORED_KEYS = [
         'id',
         'creator',
         'cleanings',

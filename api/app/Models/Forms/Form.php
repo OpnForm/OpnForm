@@ -56,25 +56,25 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     ];
 
 
-    public const DARK_MODE_VALUES = ['auto', 'light', 'dark'];
+    public const array DARK_MODE_VALUES = ['auto', 'light', 'dark'];
 
-    public const DEFAULT_COLOR = '#2563EB';
+    public const string DEFAULT_COLOR = '#2563EB';
 
-    public const SIZES = ['sm', 'md', 'lg'];
+    public const array SIZES = ['sm', 'md', 'lg'];
 
-    public const BORDER_RADIUS = ['none', 'small', 'full'];
+    public const array BORDER_RADIUS = ['none', 'small', 'full'];
 
-    public const THEMES = ['default', 'simple', 'notion', 'minimal', 'transparent'];
+    public const array THEMES = ['default', 'simple', 'notion', 'minimal', 'transparent'];
 
-    public const PRESENTATION_STYLES = ['classic', 'focused'];
+    public const array PRESENTATION_STYLES = ['classic', 'focused'];
 
-    public const WIDTHS = ['centered', 'full'];
+    public const array WIDTHS = ['centered', 'full'];
 
-    public const VISIBILITY = ['public', 'draft', 'closed'];
+    public const array VISIBILITY = ['public', 'draft', 'closed'];
 
-    public const SUBMISSION_RETENTION_UNITS = ['day', 'week', 'month', 'year'];
+    public const array SUBMISSION_RETENTION_UNITS = ['day', 'week', 'month', 'year'];
 
-    public const LANGUAGES = [
+    public const array LANGUAGES = [
         'ar',
         'bn',
         'ca',
@@ -404,7 +404,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     protected function removedProperties(): Attribute
     {
         return Attribute::make(
-            get: function ($value) {
+            get: function ($value): mixed {
                 return $value ? json_decode($value, true) : [];
             }
         );

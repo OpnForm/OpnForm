@@ -22,10 +22,10 @@ class IdentityConnection extends Model
         return IdentityConnectionFactory::new();
     }
 
-    public const TYPE_OIDC = 'oidc';
-    public const TYPE_SAML = 'saml';
+    public const string TYPE_OIDC = 'oidc';
+    public const string TYPE_SAML = 'saml';
 
-    public const TYPES = [
+    public const array TYPES = [
         self::TYPE_OIDC,
         self::TYPE_SAML,
     ];

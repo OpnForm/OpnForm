@@ -54,7 +54,7 @@ class FormIntegrationsController extends Controller
     {
         $this->authorize('manageIntegrations', $form);
 
-        $formIntegration = DB::transaction(function () use ($request, $form, $integrationid) {
+        $formIntegration = DB::transaction(function () use ($request, $form, $integrationid): FormIntegration {
             $integration = $form->integrations()->lockForUpdate()->findOrFail((int) $integrationid);
             $integration->updateSettings($request->toIntegrationData(), $request->boolean('reactivate'));
 

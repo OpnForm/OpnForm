@@ -82,11 +82,11 @@ readonly class McpFormManagementService
         $query = Form::query()
             ->whereIn('workspace_id', $workspaceIds)
             ->with('workspace')
-            ->withCount(['submissions as submissions_count' => fn (Builder $query) => $query->where('status', FormSubmission::STATUS_COMPLETED)])
+            ->withCount(['submissions as submissions_count' => fn (Builder $query): Builder => $query->where('status', FormSubmission::STATUS_COMPLETED)])
             ->withTotalViews()
-            ->when($workspaceId !== null, fn (Builder $query) => $query->where('workspace_id', $workspaceId))
-            ->when($search, fn (Builder $query) => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
-            ->when($visibility, fn (Builder $query) => $query->where('visibility', $visibility))
+            ->when($workspaceId !== null, fn (Builder $query): Builder => $query->where('workspace_id', $workspaceId))
+            ->when($search, fn (Builder $query): Builder => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
+            ->when($visibility, fn (Builder $query): Builder => $query->where('visibility', $visibility))
             ->orderByDesc('updated_at');
 
         $forms = $query->paginate($perPage, ['*'], 'page', $page);
@@ -106,7 +106,7 @@ readonly class McpFormManagementService
     {
         $form = Form::query()
             ->with('workspace')
-            ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate())
+            ->when($lockForUpdate, fn (Builder $query): Builder => $query->lockForUpdate())
             ->find($formId);
 
         if (! $form || ! $user->ownsForm($form)) {

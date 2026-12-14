@@ -28,8 +28,8 @@ class FormSubmission extends Model implements VersionableNestedDiff
     ];
     protected $hidden = ['submitted_at'];
 
-    public const STATUS_PARTIAL = 'partial';
-    public const STATUS_COMPLETED = 'completed';
+    public const string STATUS_PARTIAL = 'partial';
+    public const string STATUS_COMPLETED = 'completed';
 
     protected $fillable = [
         'data',

@@ -21,9 +21,9 @@ class SsoController extends Controller
 {
     use ManagesJWT;
 
-    private const STATE_CACHE_PREFIX = 'oidc_login_state:';
-    private const STATE_TTL_SECONDS = 600;
-    private const STATE_VERIFIER_HEADER = 'X-OIDC-State-Verifier';
+    private const string STATE_CACHE_PREFIX = 'oidc_login_state:';
+    private const int STATE_TTL_SECONDS = 600;
+    private const string STATE_VERIFIER_HEADER = 'X-OIDC-State-Verifier';
 
     public function __construct(
         private readonly ConnectionManager $connectionManager,

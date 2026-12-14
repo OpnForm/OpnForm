@@ -212,7 +212,7 @@ it('restores Stripe settings even on errors and preserves injected clients', fun
         expect($client->getTimeout())->toBe(45)->and($client->getConnectTimeout())->toBe(10)->and(\Stripe\Stripe::getMaxNetworkRetries())->toBe(2);
         $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
         \Stripe\ApiRequestor::setHttpClient($fake);
-        \App\Service\Admin\AdminStripe::withTimeout(fn () => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
+        \App\Service\Admin\AdminStripe::withTimeout(fn (): \Pest\Expectation => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
     } finally {
         \Stripe\ApiRequestor::setHttpClient($original);
         \Stripe\Stripe::setMaxNetworkRetries(0);
@@ -306,10 +306,10 @@ it('rejects query parameters that can shadow the approved JSON target', function
     expect(AdminApiAction::count())->toBe(0);
 });
 
-it('matches only explicit invoice payment identifiers to customer charges', function (array $source, bool $known) {
+it('matches only explicit invoice payment identifiers to customer charges', function (array $source, bool $known): void {
     $target = User::factory()->create(['stripe_id' => 'cus_test']);
     $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
-    $fake->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($source) {
+    $fake->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($source): array {
         $item = match (parse_url($url, PHP_URL_PATH)) {
             '/v1/invoices' => [
                 'object' => 'invoice', 'id' => 'in_test', 'status' => 'paid', 'customer' => 'cus_test',

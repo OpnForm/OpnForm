@@ -16,8 +16,8 @@ class EmailIntegration extends AbstractIntegrationHandler
 {
     use TracksEmailIntegration;
 
-    public const RISKY_USERS_LIMIT = 120;
-    public const MAX_PDF_ATTACHMENTS = 3;
+    public const int RISKY_USERS_LIMIT = 120;
+    public const int MAX_PDF_ATTACHMENTS = 3;
 
     public static function getValidationRules(?Form $form): array
     {

@@ -42,11 +42,11 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     use CachesAttributes;
     use TwoFactorAuthentication;
 
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_USER = 'user';
-    public const ROLE_READONLY = 'readonly';
+    public const string ROLE_ADMIN = 'admin';
+    public const string ROLE_USER = 'user';
+    public const string ROLE_READONLY = 'readonly';
 
-    public const ROLES = [
+    public const array ROLES = [
         self::ROLE_ADMIN,
         self::ROLE_USER,
         self::ROLE_READONLY,
@@ -154,7 +154,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->remember('has_forms', 10 * 60, function (): bool {
             // Use loaded relationship if available to avoid queries
             if ($this->relationLoaded('workspaces')) {
-                return $this->workspaces->some(function ($workspace) {
+                return $this->workspaces->some(function ($workspace): bool {
                     // If workspace has forms relationship loaded, use it
                     if ($workspace->relationLoaded('forms')) {
                         return $workspace->forms->isNotEmpty();

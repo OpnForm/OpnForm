@@ -31,7 +31,7 @@ class ProvisioningService
         SocialiteUser $socialiteUser,
         array $idTokenClaims
     ): User {
-        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims) {
+        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims): User {
             // Validate ID token claims
             $this->validateIdToken($connection, $idTokenClaims);
 

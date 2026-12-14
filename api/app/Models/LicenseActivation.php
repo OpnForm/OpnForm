@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LicenseActivation extends Model
 {
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_REVOKED = 'revoked';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_REVOKED = 'revoked';
 
     protected $fillable = [
         'license_key_id',

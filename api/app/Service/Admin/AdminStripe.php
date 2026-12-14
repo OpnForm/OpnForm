@@ -74,7 +74,7 @@ class AdminStripe
                 }
             }
             $known = !$hasMore && count($matched) === count($paymentData);
-            $refunded = $known && $matched !== [] && collect($matched)->every(fn ($charge) => $charge->refunded);
+            $refunded = $known && $matched !== [] && collect($matched)->every(fn ($charge): bool => $charge->refunded);
             $single = $known && count($matched) === 1 && $matched[0]->amount === $invoice->amount_paid;
             return ['currency' => $invoice->currency, 'refundable_amount' => $single ? max(0, $matched[0]->amount - $matched[0]->amount_refunded) : null, 'id' => $invoice->id, 'amount_paid' => $invoice->amount_paid,
                 'name' => ucfirst($invoice->account_name ?? ''),

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class ValidReCaptcha implements ImplicitRule
 {
-    public const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
+    public const string RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 
     private $error = 'validation.invalid_captcha';
 

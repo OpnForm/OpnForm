@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Mail;
 it('reports a disconnected Google account before creating a client', function (): void {
     $integration = (new FormIntegration())->setRelation('provider', null);
 
-    expect(fn () => new Google($integration))
+    expect(fn (): Google => new Google($integration))
         ->toThrow(RuntimeException::class, 'Google account is no longer connected.');
 });
 
@@ -71,7 +71,7 @@ it('still syncs an older Sheets event if its optional timestamp lookup fails', f
     $sheets = Mockery::mock(SpreadsheetManager::class);
     $google->shouldReceive('sheets')->once()->andReturn($sheets);
     $sheets->shouldReceive('submit')->once()->with(['submission_id' => 42], null, null)->andReturnSelf();
-    app()->bind(Google::class, fn () => $google);
+    app()->bind(Google::class, fn (): Google => $google);
 
     $event = new FormSubmitted($form, ['submission_id' => 42]);
     $delivery = NotifyFormSubmission::getIntegrationHandler($event, $integration)->run();

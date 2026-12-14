@@ -17,8 +17,8 @@ class PdfTemplate extends Model
     use HasFactory;
     use SoftDeletes;
 
-    public const DEFAULT_FILENAME_PATTERN = '<span mention="true" mention-field-id="form_name" mention-field-name="Form Name" mention-fallback="" contenteditable="false" class="mention-item">Form Name</span>-<span mention="true" mention-field-id="submission_id" mention-field-name="Submission ID" mention-fallback="" contenteditable="false" class="mention-item">Submission ID</span>';
-    public const DEFAULT_TEMPLATE_NAME_PREFIX = 'My PDF Template';
+    public const string DEFAULT_FILENAME_PATTERN = '<span mention="true" mention-field-id="form_name" mention-field-name="Form Name" mention-fallback="" contenteditable="false" class="mention-item">Form Name</span>-<span mention="true" mention-field-id="submission_id" mention-field-name="Submission ID" mention-fallback="" contenteditable="false" class="mention-item">Submission ID</span>';
+    public const string DEFAULT_TEMPLATE_NAME_PREFIX = 'My PDF Template';
 
     protected $fillable = [
         'form_id',

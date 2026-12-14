@@ -11,8 +11,8 @@ class License extends Model
 {
     use HasFactory;
 
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_INACTIVE = 'inactive';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
         'license_key',

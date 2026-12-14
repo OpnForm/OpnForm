@@ -44,7 +44,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('viewMailcoach', function ($user = null) {
+        Gate::define('viewMailcoach', function ($user = null): ?bool {
             return optional($user)->admin;
         });
 

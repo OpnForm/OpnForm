@@ -32,7 +32,7 @@ beforeEach(function (): void {
 it('can get stripe account for form', function (): void {
     $this->getJson(route('forms.stripe-connect.get-account', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->has('stripeAccount')
                 ->where('stripeAccount', fn ($id): bool => str_starts_with($id, 'acct_'))
                 ->etc();
@@ -69,7 +69,7 @@ it('cannot create payment intent for form without payment block', function (): v
 
 it('cannot create payment intent with invalid stripe account', function (): void {
     // Update payment block with non-existent stripe account
-    $properties = collect($this->form->properties)->map(function ($block) {
+    $properties = collect($this->form->properties)->map(function ($block): array {
         if ($block['type'] === 'payment') {
             $block['stripe_account_id'] = 999999;
         }
@@ -91,7 +91,7 @@ describe('payment amount in the smallest currency unit', function (): void {
     });
 
     it('sends the exact amount to Stripe', function ($amount, $currency, $expected): void {
-        $properties = collect($this->form->properties)->map(function ($block) use ($amount, $currency) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($amount, $currency): array {
             return $block['type'] === 'payment'
                 ? array_merge($block, ['amount' => $amount, 'currency' => $currency])
                 : $block;
@@ -130,7 +130,7 @@ describe('payment amount with mentions', function (): void {
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -158,7 +158,7 @@ describe('payment amount with mentions', function (): void {
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $textField['id'] . '">Text</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -185,7 +185,7 @@ describe('payment amount with mentions', function (): void {
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -208,7 +208,7 @@ describe('payment amount with mentions', function (): void {
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -231,7 +231,7 @@ describe('payment amount with mentions', function (): void {
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }

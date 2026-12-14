@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LicenseCheckoutSession extends Model
 {
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_COMPLETED = 'completed';
+    public const string STATUS_PENDING = 'pending';
+    public const string STATUS_COMPLETED = 'completed';
 
     protected $fillable = [
         'stripe_session_id',

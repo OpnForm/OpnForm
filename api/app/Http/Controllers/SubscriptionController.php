@@ -18,9 +18,9 @@ class SubscriptionController extends Controller
     {
     }
 
-    public const SUBSCRIPTION_PLANS = ['monthly', 'yearly'];
+    public const array SUBSCRIPTION_PLANS = ['monthly', 'yearly'];
 
-    public const SUBSCRIPTION_NAMES = [
+    public const array SUBSCRIPTION_NAMES = [
         'default',
         'pro',
         'business',

@@ -107,7 +107,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
         if ($this->form) {
             $pdfTemplateIdRules[] = Rule::exists('pdf_templates', 'id')
-                ->where(fn ($query) => $query->where('form_id', $this->form->id));
+                ->where(fn ($query): \Illuminate\Database\Query\Builder => $query->where('form_id', $this->form->id));
         }
 
         return [

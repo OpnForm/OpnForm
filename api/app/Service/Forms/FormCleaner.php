@@ -75,7 +75,7 @@ class FormCleaner
     {
         $cleaningMsgs = [];
         foreach ($this->cleanings as $key => $val) {
-            $cleaningMsgs[$key] = collect($val)->map(function ($cleaning) {
+            $cleaningMsgs[$key] = collect($val)->map(function ($cleaning): string {
                 return $this->cleaningMessages[$cleaning];
             });
         }

@@ -29,7 +29,7 @@ class UnsplashController extends Controller
                     'query' => $term,
                     'per_page' => 9,
                 ],
-                fn ($json) => $json['results'] ?? []
+                fn ($json): array => $json['results'] ?? []
             );
 
             return response()->json($photos);

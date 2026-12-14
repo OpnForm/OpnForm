@@ -70,7 +70,7 @@ it('rejects stale restoration without changing either revision', function (): vo
     $created = versionedDraft();
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Newer work']]]);
 
-    expect(fn () => $service->restore($created['token'], 1, 1))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->restore($created['token'], 1, 1))->toThrow(ValidationException::class);
     expect($service->get($created['token'])->definition['title'])->toBe('Newer work');
     $this->assertDatabaseCount('agent_form_draft_versions', 1);
 });
@@ -82,8 +82,8 @@ it('never substitutes latest for a missing revision or another drafts revision',
     $service->restore($first['token'], 2, 1);
     $second = versionedDraft();
 
-    expect(fn () => $service->get($second['token'], 2))->toThrow(ValidationException::class);
-    expect(fn () => $service->restore($second['token'], 1, 2))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->get($second['token'], 2))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->restore($second['token'], 1, 2))->toThrow(ValidationException::class);
     expect($service->get($second['token'])->version)->toBe(1);
 });
 
@@ -94,7 +94,7 @@ it('signs the version and keeps expiry enforcement', function (): void {
     $this->getJson(str_replace('version=1', 'version=2', $source))->assertForbidden();
     $this->travel(8)->days();
     $this->getJson($source)->assertForbidden();
-    expect(fn () => app(AgentFormDraftService::class)->get($created['token'], 1))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => app(AgentFormDraftService::class)->get($created['token'], 1))->toThrow(ValidationException::class);
 });
 
 it('keeps signed snapshots readable after saving without exposing later account edits', function (): void {
@@ -113,8 +113,8 @@ it('keeps signed snapshots readable after saving without exposing later account 
     $this->getJson($firstUrl)->assertOk()->assertJsonPath('draft.version', 1)->assertJsonPath('draft.definition.title', 'Contact v1');
     $this->getJson($secondUrl)->assertOk()->assertJsonPath('draft.version', 2)->assertJsonPath('draft.definition.title', 'Contact v2');
     $this->getJson($unversionedUrl)->assertNotFound();
-    expect(fn () => $service->get($created['token']))->toThrow(ValidationException::class);
-    expect(fn () => $service->restore($created['token'], 2, 1))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->get($created['token']))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->restore($created['token'], 2, 1))->toThrow(ValidationException::class);
     $this->travel(8)->days();
     $this->getJson($firstUrl)->assertForbidden();
 });
@@ -145,7 +145,7 @@ it('does not open a newer draft from a historical preview', function (): void {
     $created = versionedDraft();
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Newer work']]]);
 
-    expect(fn () => $service->issueEditorHandoff($created['token'], 1))->toThrow(ValidationException::class);
+    expect(fn (): array => $service->issueEditorHandoff($created['token'], 1))->toThrow(ValidationException::class);
     $this->assertDatabaseCount('agent_form_draft_handoffs', 0);
     expect($service->issueEditorHandoff($created['token'], 2)['editor_url'])->toContain('/agent-drafts/edit');
 });
@@ -156,7 +156,7 @@ it('checks a pinned editor link again when it is consumed', function (): void {
     $link = $service->issueEditorHandoff($created['token'], 1);
     $service->patch($created['token'], 1, [['op' => 'set_form_values', 'values' => ['title' => 'Newer work']]]);
 
-    expect(fn () => $service->consumeEditorHandoff($link['handoff_token']))->toThrow(ValidationException::class);
+    expect(fn (): array => $service->consumeEditorHandoff($link['handoff_token']))->toThrow(ValidationException::class);
     expect($created['draft']->refresh()->editor_session_hash)->toBeNull();
     expect($service->get($created['token'])->definition['title'])->toBe('Newer work');
 });
@@ -195,14 +195,14 @@ it('starts history from the existing version without inventing lost history', fu
     $source = versionedPreviewSource($created['draft']);
     $service->patch($created['token'], 5, [['op' => 'set_form_values', 'values' => ['title' => 'Version 6']]]);
     $this->getJson($source)->assertOk()->assertJsonPath('draft.version', 5)->assertJsonPath('draft.definition.title', 'Contact v1');
-    expect(fn () => $service->get($created['token'], 4))->toThrow(ValidationException::class);
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->get($created['token'], 4))->toThrow(ValidationException::class);
     expect($service->restore($created['token'], 6, 5)->version)->toBe(7);
 });
 
 it('does not save a revision for a rejected modification', function (): void {
     $service = app(AgentFormDraftService::class);
     $created = versionedDraft();
-    expect(fn () => $service->patch($created['token'], 1, [
+    expect(fn (): \App\Models\Forms\AgentFormDraft => $service->patch($created['token'], 1, [
         ['op' => 'set_form_values', 'values' => ['title' => 'Changed']],
         ['op' => 'not_an_operation'],
     ]))->toThrow(ValidationException::class);

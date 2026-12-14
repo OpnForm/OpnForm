@@ -520,7 +520,7 @@ class FormSummaryService
             return $values;
         }
 
-        return array_map(function ($item) use ($formId) {
+        return array_map(function ($item) use ($formId): array {
             if (empty($item['value'])) {
                 return $item;
             }

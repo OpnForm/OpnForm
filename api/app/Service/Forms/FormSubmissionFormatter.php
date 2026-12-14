@@ -12,7 +12,7 @@ use Stevebauman\Purify\Facades\Purify;
 
 class FormSubmissionFormatter
 {
-    public const SIGNED_FILE_URL_EXPIRATION_MINUTES = 60 * 24;
+    public const int SIGNED_FILE_URL_EXPIRATION_MINUTES = 60 * 24;
 
     /**
      * If true, creates html <a> links for emails and urls
@@ -172,7 +172,7 @@ class FormSubmissionFormatter
                         ', ',
                         collect($data[$field['id']])->filter(function ($file): bool {
                             return !is_null($file) && !empty($file);
-                        })->map(function ($file) use ($formId) {
+                        })->map(function ($file) use ($formId): string {
                             return $this->getFileUrl($formId, $file);
                         })->toArray()
                     );

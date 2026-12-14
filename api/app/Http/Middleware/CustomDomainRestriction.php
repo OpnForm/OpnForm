@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CustomDomainRestriction
 {
-    public const CUSTOM_DOMAIN_HEADER = 'x-custom-domain';
+    public const string CUSTOM_DOMAIN_HEADER = 'x-custom-domain';
 
     /**
      * Handle an incoming request.

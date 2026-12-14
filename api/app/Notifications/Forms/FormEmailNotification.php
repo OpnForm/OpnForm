@@ -25,8 +25,8 @@ use Symfony\Component\Mime\Part\DataPart;
 class FormEmailNotification extends Notification
 {
     private const int MAX_PDF_ATTACHMENTS = 3;
-    private const MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
-    private const MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
+    private const int MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+    private const int MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
     private const array INLINE_IMAGE_MIME_TYPES = [
         'image/gif',
         'image/jpeg',

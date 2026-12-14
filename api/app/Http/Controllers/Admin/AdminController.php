@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 
 class AdminController extends Controller
 {
-    public const ADMIN_LOG_PREFIX = AdminOperations::ADMIN_LOG_PREFIX;
+    public const string ADMIN_LOG_PREFIX = AdminOperations::ADMIN_LOG_PREFIX;
 
     public function __construct()
     {
@@ -55,17 +55,17 @@ class AdminController extends Controller
 
     public function applyDiscount(Request $request): JsonResponse
     {
-        return \App\Service\Admin\AdminStripe::withTimeout(fn () => app(AdminOperations::class)->applyDiscount($request));
+        return \App\Service\Admin\AdminStripe::withTimeout(fn (): JsonResponse => app(AdminOperations::class)->applyDiscount($request));
     }
 
     public function extendTrial(Request $request): JsonResponse
     {
-        return \App\Service\Admin\AdminStripe::withTimeout(fn () => app(AdminOperations::class)->extendTrial($request));
+        return \App\Service\Admin\AdminStripe::withTimeout(fn (): JsonResponse => app(AdminOperations::class)->extendTrial($request));
     }
 
     public function cancelSubscription(Request $request): JsonResponse
     {
-        return \App\Service\Admin\AdminStripe::withTimeout(fn () => app(AdminOperations::class)->cancelSubscription($request));
+        return \App\Service\Admin\AdminStripe::withTimeout(fn (): JsonResponse => app(AdminOperations::class)->cancelSubscription($request));
     }
 
     public function sendPasswordResetEmail(Request $request): JsonResponse
@@ -75,7 +75,7 @@ class AdminController extends Controller
 
     public function refundPayment(Request $request): JsonResponse
     {
-        return \App\Service\Admin\AdminStripe::withTimeout(fn () => app(AdminOperations::class)->refundPayment($request));
+        return \App\Service\Admin\AdminStripe::withTimeout(fn (): JsonResponse => app(AdminOperations::class)->refundPayment($request));
     }
 
     public function disableTwoFactorAuthentication(Request $request): JsonResponse

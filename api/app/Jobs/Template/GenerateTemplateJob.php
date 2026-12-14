@@ -25,7 +25,7 @@ class GenerateTemplateJob implements ShouldQueue
     public int $timeout = 60;
     public bool $failOnTimeout = true;
     public ?Template $generatedTemplate = null;
-    public const MAX_RELATED_TEMPLATES = 8;
+    public const int MAX_RELATED_TEMPLATES = 8;
 
     /**
      * Create a new job instance.

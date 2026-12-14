@@ -7,7 +7,7 @@ use App\Models\Billing\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
 
-it('only queues guest removal for an invalid subscription with an existing user', function () {
+it('only queues guest removal for an invalid subscription with an existing user', function (): void {
     Queue::fake();
     $subscription = new Subscription(['stripe_status' => 'unpaid']);
     $subscription->setRelation('user', null);
@@ -23,5 +23,5 @@ it('only queues guest removal for an invalid subscription with an existing user'
 
     $subscription->stripe_status = 'unpaid';
     $listener->handle(new SubscriptionUpdated($subscription));
-    Queue::assertPushed(RemoveWorkspaceGuests::class, fn ($job) => $job->user === $user);
+    Queue::assertPushed(RemoveWorkspaceGuests::class, fn ($job): bool => $job->user === $user);
 });

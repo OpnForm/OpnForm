@@ -13,7 +13,7 @@ class CheckSpamFormPrompt extends Prompt
     protected ?int $maxTokens = 500;
     protected string $model = 'gpt-5.4-nano';
 
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         {blockingConsiderations}
 
         Analyze this form for spam/phishing. Focus on CONTENT RISK, not user characteristics.

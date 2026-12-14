@@ -9,11 +9,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class LifetimeLicenseWorkspaceEntitlements
 {
-    public const SOURCE_LIFETIME_LICENSE = 'lifetime_license';
+    public const string SOURCE_LIFETIME_LICENSE = 'lifetime_license';
 
-    public const SOURCE_EXTRA_PRO_USER = 'extra_pro_user';
+    public const string SOURCE_EXTRA_PRO_USER = 'extra_pro_user';
 
-    public const MARKER_KEY = 'legacy_pro_grandfathering';
+    public const string MARKER_KEY = 'legacy_pro_grandfathering';
 
     private const array LEGACY_PRO_FEATURES = [
         'branding.advanced',

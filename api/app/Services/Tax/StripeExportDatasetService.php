@@ -10,7 +10,7 @@ class StripeExportDatasetService
 {
     private array $chargesByPaymentIntentId = [];
 
-    public const EU_TAX_RATES = [
+    public const array EU_TAX_RATES = [
         'AT' => 20,
         'BE' => 21,
         'BG' => 20,

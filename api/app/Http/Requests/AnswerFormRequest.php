@@ -68,7 +68,7 @@ class AnswerFormRequest extends FormRequest
             $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
 
             if (isset($data[$field['id']]) && is_array($data[$field['id']])) {
-                $data[$field['id']] = array_map(function ($val) use ($options) {
+                $data[$field['id']] = array_map(function ($val) use ($options): mixed {
                     $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });

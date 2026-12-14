@@ -9,7 +9,7 @@ it('rejects updates when the workspace has been deleted', function (): void {
     $data = (new FormResource($form))->toArray(request());
     $form->setRelation('workspace', null);
 
-    expect(fn () => app(FormUpdateService::class)->update($form, $data))
+    expect(fn (): array => app(FormUpdateService::class)->update($form, $data))
         ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
 });
 

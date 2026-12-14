@@ -68,7 +68,7 @@ class OAuthProviderPolicy
         if ($provider->provider->value === OAuthProviderService::Stripe->value) {
             $formsUsingStripe = $user->forms()
                 ->get()
-                ->filter(function ($form) use ($provider) {
+                ->filter(function ($form) use ($provider): bool {
                     return collect($form->properties)
                         ->some(fn ($prop): bool => ($prop['stripe_account_id'] ?? null) === $provider->id);
                 })

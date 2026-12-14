@@ -16,8 +16,8 @@ class UserInvite extends Model
 {
     use HasFactory;
 
-    public const PENDING_STATUS = 'pending';
-    public const ACCEPTED_STATUS = 'accepted';
+    public const string PENDING_STATUS = 'pending';
+    public const string ACCEPTED_STATUS = 'accepted';
 
     protected $hidden = [
         'token',

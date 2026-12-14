@@ -38,7 +38,7 @@ class FormIntegrationsEventResource extends JsonResource
             ->whereIn('id', array_keys($latestEvents))->where('status', FormSubmission::STATUS_COMPLETED)
             ->pluck('id')->flip();
 
-        return self::collection($events->map(fn ($event) => self::make($event)->withRetryEligibility(
+        return self::collection($events->map(fn ($event): self => self::make($event)->withRetryEligibility(
             $event->retryUnavailableReason(
                 $latestEvents[$event->getSubmissionId()] ?? null,
                 $availableSubmissions->has($event->getSubmissionId())

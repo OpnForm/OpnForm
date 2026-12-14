@@ -74,7 +74,7 @@ class ProfileController extends Controller
             RateLimiter::hit($key, 3600); // 1 hour
         }
 
-        return DB::transaction(function () use ($request, $user, $emailChanged) {
+        return DB::transaction(function () use ($request, $user, $emailChanged): User {
             if ($emailChanged) {
                 Password::broker()->deleteToken($user);
             }

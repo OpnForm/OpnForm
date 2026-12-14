@@ -24,7 +24,7 @@ class LoginController extends Controller
      *
      * @return void
      */
-    public function __construct(private OidcLinkService $oidcLinkService)
+    public function __construct(private readonly OidcLinkService $oidcLinkService)
     {
         $this->middleware('guest')->except('logout');
     }
