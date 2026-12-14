@@ -63,7 +63,7 @@ class FormSubmissionProcessor
      */
     public function getRedirectData(Form $form, array $submissionData): array
     {
-        $formattedData = collect($submissionData)->map(function ($value, $key) {
+        $formattedData = collect($submissionData)->map(function ($value, $key): array {
             return ['id' => $key, 'value' => $value];
         })->values()->all();
 
@@ -71,7 +71,10 @@ class FormSubmissionProcessor
             ? (new MentionParser($form->redirect_url, $formattedData))->urlFriendlyOutput()->parseAsText()
             : null;
 
-        if ($redirectUrl && !filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+        if ($redirectUrl && (
+            !filter_var($redirectUrl, FILTER_VALIDATE_URL)
+            || !in_array(strtolower(parse_url($redirectUrl, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)
+        )) {
             $redirectUrl = null;
         }
 

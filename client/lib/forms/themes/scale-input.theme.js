@@ -7,13 +7,13 @@ export const scaleInputTheme = {
   slots: {
     button: [
       'cursor-pointer inline-block grow text-center border',
-      'text-neutral-700 dark:text-neutral-300',
       'focus-visible:outline-none',
       formControlTransition,
       formControlFocusVisible
     ],
     buttonUnselected: [
-      'bg-white dark:bg-notion-dark-light'
+      'bg-white dark:bg-notion-dark-light',
+      'text-neutral-700 dark:text-neutral-300'
     ],
     buttonHover: ''
   },
@@ -38,12 +38,10 @@ export const scaleInputTheme = {
         buttonHover: 'hover:bg-neutral-50 dark:hover:bg-neutral-900'
       },
       notion: {
-        button: [
-          'border-notion-input-border dark:border-notion-input-borderDark',
-          'text-neutral-900 dark:text-neutral-100'
-        ],
+        button: 'border-notion-input-border dark:border-notion-input-borderDark',
         buttonUnselected: [
-          'bg-notion-input-background dark:bg-notion-dark-light'
+          'bg-notion-input-background dark:bg-notion-dark-light',
+          'text-neutral-900 dark:text-neutral-100'
         ],
         buttonHover: 'hover:brightness-95'
       },

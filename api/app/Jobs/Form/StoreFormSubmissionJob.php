@@ -3,7 +3,6 @@
 namespace App\Jobs\Form;
 
 use App\Events\Forms\FormSubmitted;
-use App\Http\Controllers\Forms\FormController;
 use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
@@ -12,7 +11,6 @@ use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\SubmissionAttribution;
-use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,6 +19,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 
@@ -60,6 +59,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
 
+    private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
     private bool $isPartial = false;
@@ -67,6 +67,9 @@ class StoreFormSubmissionJob implements ShouldQueue
     private ?string $submitterIp = null;
     private array $attribution = [];
     private array $storedMeta = [];
+    private ?string $completedAt = null;
+    private bool $isResubmission = false;
+    private array $prefilledFileCopies = [];
 
     /**
      * Create a new job instance.
@@ -77,6 +80,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public function __construct(public Form $form, public array $submissionData)
     {
+        $this->submittedAt = (float) now()->format('U.u');
     }
 
     /**
@@ -92,7 +96,11 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->storeSubmission($this->formData);
         $this->formData['submission_id'] = $this->submissionId;
         if (!$this->isPartial) {
-            FormSubmitted::dispatch($this->form, $this->formData, $this->storedMeta);
+            $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
+            $event->submittedAt = $this->submittedAt;
+            $event->completedAt = $this->completedAt;
+            $event->isResubmission = $this->isResubmission;
+            event($event);
         }
     }
 
@@ -146,7 +154,6 @@ class StoreFormSubmissionJob implements ShouldQueue
     /**
      * Resolve the record to update
      *
-     * @param array $submissionData
      * @return int|null
      */
     private function resolveRecordToUpdate(array $submissionData)
@@ -156,29 +163,39 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
 
         $propertyIds = $this->form->database_fields_update;
-        $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds) {
+        $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds): bool {
             return in_array($property['id'], $propertyIds);
         });
 
-        // Build query to find record based on database_fields_update fields
+        // Every configured match must have a value before running a lookup.
+        // An empty or partial predicate could overwrite an unrelated submission.
+        if ($properties->isEmpty() || $properties->count() !== count($propertyIds)) {
+            return null;
+        }
+
         $query = $this->form->submissions();
         foreach ($properties as $property) {
             $fieldId = $property['id'];
-            if (isset($submissionData[$fieldId]) && $submissionData[$fieldId]) {
-                $newValue = $submissionData[$fieldId];
-
-                // Remove country code from phone number
-                if ($property['type'] == 'phone_number' && (!$property['use_simple_text_input'] ?? false)) {
-                    $newValue = substr($newValue, 2);
-                }
-
-                $query->where("data->$fieldId", $newValue);
+            if (!array_key_exists($fieldId, $submissionData)
+                || $submissionData[$fieldId] === null
+                || $submissionData[$fieldId] === ''
+                || $submissionData[$fieldId] === []) {
+                return null;
             }
+
+            $newValue = $submissionData[$fieldId];
+            if ($property['type'] === 'phone_number' && !($property['use_simple_text_input'] ?? false)) {
+                $newValue = substr($newValue, 2);
+                if ($newValue === '') {
+                    return null;
+                }
+            }
+
+            $query->where("data->$fieldId", $newValue);
         }
         $record = $query->first();
 
         if ($record) {
-            $this->isClientProvidedSubmissionId = true;
             return $record->id;
         }
         return null;
@@ -186,15 +203,13 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Store the submission in the database
-     *
-     * @param array $formData
      */
-    private function storeSubmission(array &$formData)
+    private function storeSubmission(array &$formData): void
     {
-        DB::transaction(function () use (&$formData) {
-            // Handle record update
+        DB::transaction(function () use (&$formData): void {
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
+                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {
@@ -214,6 +229,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $isNewSubmission = !$submission->exists;
+            $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {
@@ -259,6 +275,15 @@ class StoreFormSubmissionJob implements ShouldQueue
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
 
+            if (!$this->isPartial && !$this->isResubmission && $this->submittedAt !== null) {
+                $submission->submitted_at = Carbon::createFromTimestampUTC($this->submittedAt);
+            }
+
+            if ($this->prefilledFileCopies !== []) {
+                $existingMeta['prefilled_files'] = array_replace($existingMeta['prefilled_files'] ?? [], $this->prefilledFileCopies);
+                $metaChanged = true;
+            }
+
             if ($isNewSubmission && !empty($this->attribution)) {
                 $existingMeta['attribution'] = $this->attribution;
                 $metaChanged = true;
@@ -276,6 +301,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             $submission->save();
             $this->submissionId = $submission->id;
             $this->storedMeta = $submission->meta ?? [];
+            $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
         });
     }
 
@@ -286,7 +312,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - Stores file and replace value with url
      * - Generate auto increment id & unique id features for rich text field
      */
-    private function getFormData()
+    private function getFormData(): array
     {
         $data = $this->submissionData;
         $finalData = [];
@@ -322,7 +348,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                     $processedFiles = [];
                     foreach ($answerValue as $fileItem) {
                         if (is_string($fileItem) && !empty($fileItem)) {
-                            $singleStoredFile = $this->storeFile($fileItem);
+                            $singleStoredFile = $this->storeFile($fileItem, $field);
                             if ($singleStoredFile) {
                                 $processedFiles[] = $singleStoredFile;
                             }
@@ -331,10 +357,10 @@ class StoreFormSubmissionJob implements ShouldQueue
                     $finalData[$field['id']] = $processedFiles;
                 } else {
                     if (is_string($answerValue) && !empty($answerValue)) {
-                        $singleFileResult = $this->storeFile($answerValue);
+                        $singleFileResult = $this->storeFile($answerValue, $field);
                         $finalData[$field['id']] = $singleFileResult;
                     } else {
-                        $finalData[$field['id']] = $this->storeFile($answerValue); // Handles null/empty $answerValue by returning null
+                        $finalData[$field['id']] = $this->storeFile($answerValue, $field); // Handles null/empty $answerValue by returning null
                     }
                 }
             } else {
@@ -388,30 +414,37 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - file_name-{uuid}.{ext}
      * - {uuid}
      */
-    private function storeFile($value, ?bool $isPublic = null)
+    private function storeFile($value, ?array $field = null)
     {
         if (is_null($value) || empty($value)) {
             return null;
         }
-        // Handle pre-existing full URLs (e.g., from prefill)
-        if (filter_var($value, FILTER_VALIDATE_URL) !== false && str_contains($value, parse_url(config('app.url'))['host'])) {
-            $fileName = explode('?', basename($value))[0];
-            if (FilenameUrlEncoder::isEncoded($fileName)) {
-                $fileName = FilenameUrlEncoder::decode($fileName);
+        // Re-check URLs here because partial submissions may skip request validation.
+        // Submission processing must never move shared form assets.
+        if (filter_var($value, FILTER_VALIDATE_URL) !== false) {
+            if ($assetName = FileUploadPathService::resolvePrefilledAssetUrl($value, $field)) {
+                if ($this->prefilledFileCopies === []) {
+                    $existingSubmissionId = $this->submissionId ?? $this->resolveRecordToUpdate($this->submissionData);
+                    if ($existingSubmissionId) {
+                        $existingSubmission = $this->form->submissions()->findOrFail($existingSubmissionId);
+                        $this->prefilledFileCopies = $existingSubmission->meta['prefilled_files'] ?? [];
+                    }
+                }
+                $copyKey = hash('sha256', json_encode([$field['id'], $assetName]));
+                $existingCopy = $this->prefilledFileCopies[$copyKey] ?? null;
+                if ($existingCopy && Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $existingCopy))) {
+                    return $existingCopy;
+                }
+                $parser = StorageFileNameParser::parse($assetName);
+                $parser->uuid = (string) Str::uuid();
+                $newFileName = $parser->getMovedFileName();
+                if (!Storage::copy('assets/forms/' . $assetName, FileUploadPathService::getFileUploadPath($this->form->id, $newFileName))) {
+                    throw new \RuntimeException('File storage failed.');
+                }
+                $this->prefilledFileCopies[$copyKey] = $newFileName;
+                return $newFileName;
             }
-
-            // Existing submission uploads are returned as signed URLs. Keep their
-            // canonical storage name when an edit submits that URL back to us.
-            if ($this->isSkipForUpload($fileName)) {
-                $parser = StorageFileNameParser::parse($fileName);
-
-                return $parser->getMovedFileName() ?? $fileName;
-            }
-
-            $path = FormController::ASSETS_UPLOAD_PATH . '/' . $fileName; // Assuming assets are in a defined path
-            $newPath = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
-            Storage::move($path, $newPath);
-            return $fileName;
+            return FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id);
         }
 
         $shouldSkip = $this->isSkipForUpload($value);
@@ -438,7 +471,9 @@ class StoreFormSubmissionJob implements ShouldQueue
             return null; // Canonical name generation failed
         }
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $movedFileName);
-        Storage::move($fileNameInTmp, $completeNewFilename);
+        if (!Storage::move($fileNameInTmp, $completeNewFilename)) {
+            throw new \RuntimeException('File storage failed.');
+        }
         return $movedFileName;
     }
 
@@ -454,7 +489,9 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
         $fileName = 'sign_' . (string) Str::uuid() . '.png';
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
-        Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]));
+        if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
+            throw new \RuntimeException('File storage failed.');
+        }
         return $fileName;
     }
 
@@ -465,9 +502,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function addHiddenPrefills(array &$formData): void
     {
-        collect($this->form->properties)->filter(function ($property) {
+        collect($this->form->properties)->filter(function ($property): bool {
             return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
-        })->each(function (array $property) use (&$formData) {
+        })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property
             if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {
                 return;
@@ -504,8 +541,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Get the processed form data including the submission ID
-     *
-     * @return array
      */
     public function getProcessedData(): array
     {

@@ -1,3 +1,4 @@
+import { compareDates } from './dateComparison.js'
 import { default as _isEqual } from "lodash/isEqual"
 
 const mentionSpanRegex = /<span\b(?=[^>]*\bmention\b)[^>]*>.*?<\/span>/gis
@@ -52,7 +53,7 @@ function resolveConditionValue(value, formData) {
   return stripHtml(resolvedValue)
 }
 
-export function conditionsMet(conditions, formData) {
+export function conditionsMet(conditions, formData, properties = []) {
   if (conditions === undefined || conditions === null) {
     return false
   }
@@ -62,7 +63,11 @@ export function conditionsMet(conditions, formData) {
     const condition = conditions.value
     if (!condition) return false
 
-    const resolvedCondition = { ...condition }
+    const field = properties.find(property => property.id === condition.property_meta?.id)
+    const resolvedCondition = { ...condition, property_meta: {
+      ...condition.property_meta,
+      ...(field?.type === 'date' ? { with_time: field.with_time === true } : {}),
+    } }
     if (resolvedCondition.value !== undefined && resolvedCondition.value !== null) {
       resolvedCondition.value = resolveConditionValue(resolvedCondition.value, formData)
     }
@@ -75,16 +80,18 @@ export function conditionsMet(conditions, formData) {
 
   if (conditions.operatorIdentifier === "and") {
     let isvalid = true
+    if (!Array.isArray(conditions.children) || conditions.children.length === 0) return false
     conditions.children.forEach((childrenCondition) => {
-      if (!conditionsMet(childrenCondition, formData)) {
+      if (!conditionsMet(childrenCondition, formData, properties)) {
         isvalid = false
       }
     })
     return isvalid
   } else if (conditions.operatorIdentifier === "or") {
     let isvalid = false
+    if (!Array.isArray(conditions.children) || conditions.children.length === 0) return false
     conditions.children.forEach((childrenCondition) => {
-      if (conditionsMet(childrenCondition, formData)) {
+      if (conditionsMet(childrenCondition, formData, properties)) {
         isvalid = true
       }
     })
@@ -175,7 +182,9 @@ function areValidNumbers(condition, fieldValue) {
 function checkEquals(condition, fieldValue) {
   const conditionValue = condition.value
   // For numeric values, convert to numbers before comparison
-  if (areValidNumbers(condition, fieldValue) && typeof conditionValue === 'number' && typeof fieldValue === 'number') {
+  if (areValidNumbers(condition, fieldValue) && (typeof conditionValue === 'number' || typeof fieldValue === 'number')
+      && String(conditionValue).trim() !== '' && String(fieldValue).trim() !== ''
+      && Number.isFinite(Number(conditionValue)) && Number.isFinite(Number(fieldValue))) {
     return parseFloat(conditionValue) === parseFloat(fieldValue)
   }
   return conditionValue === fieldValue
@@ -187,16 +196,11 @@ function checkObjectEquals(condition, fieldValue) {
 
 function checkMatrixContains(condition, fieldValue)
 {
-  if (typeof fieldValue === "undefined" || typeof fieldValue !== "object") {
+  if (!fieldValue || typeof fieldValue !== "object" || !condition.value || typeof condition.value !== "object") {
     return false
   }
-  const conditionValue = condition.value
-  for (const key in conditionValue) {
-    if(conditionValue[key] == fieldValue[key]){
-      return true
-    }
-  }
-  return false
+  const entries = Object.entries(condition.value)
+  return entries.some(([key, value]) => Object.prototype.hasOwnProperty.call(fieldValue, key) && _isEqual(value, fieldValue[key]))
 }
 
 function checkContains(condition, fieldValue) {
@@ -226,7 +230,8 @@ function checkendsWith(condition, fieldValue) {
 }
 
 function checkIsEmpty(condition, fieldValue) {
-  return !fieldValue || fieldValue.length === 0
+  return fieldValue === null || fieldValue === undefined || fieldValue === ''
+    || (Array.isArray(fieldValue) && fieldValue.length === 0)
 }
 
 function checkGreaterThan(condition, fieldValue) {
@@ -247,22 +252,6 @@ function checkLessThan(condition, fieldValue) {
 function checkLessThanEqual(condition, fieldValue) {
   if (!areValidNumbers(condition, fieldValue)) return false
   return parseFloat(fieldValue) <= parseFloat(condition.value)
-}
-
-function checkBefore(condition, fieldValue) {
-  return condition.value && fieldValue && fieldValue < condition.value
-}
-
-function checkAfter(condition, fieldValue) {
-  return condition.value && fieldValue && fieldValue > condition.value
-}
-
-function checkOnOrBefore(condition, fieldValue) {
-  return condition.value && fieldValue && fieldValue <= condition.value
-}
-
-function checkOnOrAfter(condition, fieldValue) {
-  return condition.value && fieldValue && fieldValue >= condition.value
 }
 
 function checkPastWeek(condition, fieldValue) {
@@ -332,7 +321,7 @@ function checkNextYear(condition, fieldValue) {
 }
 
 function checkAtLeastXDaysAgo(condition, fieldValue) {
-  if (!fieldValue || !condition.value) return false
+  if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
   const today = new Date()
@@ -345,7 +334,7 @@ function checkAtLeastXDaysAgo(condition, fieldValue) {
 }
 
 function checkAtLeastXDaysFromNow(condition, fieldValue) {
-  if (!fieldValue || !condition.value) return false
+  if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
   const today = new Date()
@@ -358,7 +347,7 @@ function checkAtLeastXDaysFromNow(condition, fieldValue) {
 }
 
 function checkWithinPastXDays(condition, fieldValue) {
-  if (!fieldValue || !condition.value) return false
+  if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
   const today = new Date()
@@ -372,7 +361,7 @@ function checkWithinPastXDays(condition, fieldValue) {
 }
 
 function checkWithinNextXDays(condition, fieldValue) {
-  if (!fieldValue || !condition.value) return false
+  if (!fieldValue || condition.value === null || condition.value === undefined || condition.value === '') return false
   const fieldDate = new Date(fieldValue)
   if (Number.isNaN(fieldDate.getTime())) return false
   const today = new Date()
@@ -448,7 +437,7 @@ function textConditionMet(propertyCondition, value) {
         const regex2 = new RegExp(propertyCondition.value)
         return !regex2.test(value)
       } catch {
-        return true
+        return false
       }
   }
   return false
@@ -518,17 +507,10 @@ function selectConditionMet(propertyCondition, value) {
 }
 
 function dateConditionMet(propertyCondition, value) {
+  if (['equals', 'before', 'after', 'on_or_before', 'on_or_after'].includes(propertyCondition.operator)) {
+    return compareDates(propertyCondition.operator, value, propertyCondition.value, propertyCondition.property_meta?.with_time ?? true)
+  }
   switch (propertyCondition.operator) {
-    case "equals":
-      return checkEquals(propertyCondition, value)
-    case "before":
-      return checkBefore(propertyCondition, value)
-    case "after":
-      return checkAfter(propertyCondition, value)
-    case "on_or_before":
-      return checkOnOrBefore(propertyCondition, value)
-    case "on_or_after":
-      return checkOnOrAfter(propertyCondition, value)
     case 'at_least_x_days_ago':
       return checkAtLeastXDaysAgo(propertyCondition, value)
     case 'at_least_x_days_from_now':

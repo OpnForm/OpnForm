@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Bali menyang pitakonan sadurunge",
+            "go_forward_one_question": "Menyang pitakonan sabanjure",
             "submit": "Kirim",
             "next": "Sabanjure",
             "previous": "Sadurunge",
@@ -11,6 +13,31 @@
             "download_pdf": "Undhuh PDF"
         },
         "powered_by": "Dipungkasi dening",
+        "submission_confirmation": "Konfirmasi pangiriman",
+        "step_position": "Langkah {current} saka {total}",
+        "password_label": "Tembung sandi",
+        "dateInput": {
+            "select": "Pilih tanggal",
+            "selected": "Tanggal sing dipilih: {date}",
+            "clear": "Busak tanggal"
+        },
+        "audioPlayer": {
+            "play": "Puter",
+            "pause": "Ngaso",
+            "mute": "Pateni swara",
+            "unmute": "Uripake swara",
+            "position": "Posisi puter maneh"
+        },
+        "ratingInput": {
+            "label": "Pambiji",
+            "stars": "Cacahing lintang: {count}"
+        },
+        "richTextInput": {
+            "label": "Panyunting teks mawa format",
+            "textColor": "Werna teks",
+            "colorValue": "Werna {color}",
+            "defaultColor": "Werna baku"
+        },
         "password_protected": "Formulir iki dilindhungi tembung sandi.",
         "invalid_password": "Tembung sandi ora bener.",
         "password_required": "Tembung sandi dibutuhake.",
@@ -21,6 +48,9 @@
         "open_form": "Buka Formulir",
         "restricted_to_workspace": "Dibatesi kanggo anggota Notion Workspace. Login kanggo ngakses konten iki.",
         "select": {
+            "options": "Pilihan",
+            "clearSelection": "Busak pilihan",
+            "clearSearch": "Busak panelusuran",
             "search": "Goleki",
             "searchOrTypeToCreateNew": "Goleki utawa ketik kanggo nggawe anyar",
             "typeSomethingToAddAnOption": "Ketik samubarang kanggo nambah pilihan",
@@ -28,12 +58,19 @@
             "create": "Gawe"
         },
         "fileInput": {
+            "cancelUpload": "Batalake unggahan",
+            "removeFile": "Copot {name}",
+            "fileAdded": "Berkas ditambahake: {name}",
+            "fileRemoved": "Berkas dicopot: {name}",
+            "uploadFailed": "Berkas ora bisa diunggah.",
             "invalidFileType": "Jinis berkas ora bener. Sing diidini mung: {types}",
             "chooseFiles": "Klik kanggo milih berkas utawa seret mrene | Klik kanggo milih berkas utawa seret mrene",
             "sizeLimit": "Watesan ukuran: {count}MB saben berkas",
             "uploadingFile": "Berkas sampeyan lagi diunggah..."
         },
         "cameraUpload": {
+            "takePhoto": "Njupuk foto",
+            "switchCamera": "Ganti kamera",
             "allowCameraPermission": "Ijinke Akses Kamera",
             "allowCameraPermissionDescription": "Sampeyan kudu ngijini akses kamera sadurunge njupuk foto. Bukak setelan browser kanggo ngaktifake ijin kamera ing kaca iki.",
             "gotIt": "Paham!",
@@ -46,6 +83,7 @@
             "clear": "Resiki"
         },
         "barcodeInput": {
+            "clearCode": "Busak kode sing dipindai",
             "clickToOpenCamera": "Klik kanggo nggawe kamera"
         },
         "payment": {

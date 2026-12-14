@@ -16,6 +16,7 @@
           <PlanTag
             v-if="integration?.required_tier && integration.required_tier !== 'free'"
             :required-tier="integration.required_tier"
+            :workspace="form.workspace"
           />
         </h2>
       </div>
@@ -75,6 +76,7 @@
 
 <script setup>
 import { computed, toValue } from "vue"
+import cloneDeep from "clone-deep"
 import { useComponentRegistry } from "~/composables/components/useComponentRegistry"
 import PlanTag from "~/components/app/PlanTag.vue"
 
@@ -146,6 +148,7 @@ const component = computed(() => {
 })
 
 let integrationData = null
+let initialStatus = null
 
 watch(
   () => props.integrationKey,
@@ -155,6 +158,7 @@ watch(
 )
 
 const initIntegrationData = () => {
+  initialStatus = formIntegration.value?.status
   integrationData = useForm({
     integration_id: props.formIntegrationId && formIntegration.value
       ? formIntegration.value.integration_id
@@ -162,13 +166,14 @@ const initIntegrationData = () => {
     status: props.formIntegrationId && formIntegration.value
       ? formIntegration.value.status
       : 'active',
-    data: props.formIntegrationId && formIntegration.value 
-      ? formIntegration.value.data ?? {} 
+    // Query results are readonly; edits must stay local until Save.
+    data: props.formIntegrationId && formIntegration.value
+      ? cloneDeep(toRaw(formIntegration.value.data) ?? {})
       : {},
     logic: props.formIntegrationId && formIntegration.value
       ? !Array.isArray(formIntegration.value.logic) &&
         formIntegration.value.logic
-        ? formIntegration.value.logic
+        ? cloneDeep(toRaw(formIntegration.value.logic))
         : null
       : null,
     oauth_id: formIntegration.value?.oauth_id ?? null,
@@ -183,7 +188,11 @@ const save = () => {
   const mutation = isUpdating ? updateIntegrationMutation : createIntegrationMutation
 
   // Use Form's mutate which handles data extraction and error handling
-  integrationData.mutate(mutation)
+  integrationData.mutate(mutation, {
+    data: isUpdating && initialStatus === 'inactive' && integrationData.status === 'active'
+      ? { reactivate: true }
+      : {},
+  })
     .then((result) => {
       alert.success(result.message)
       emit('close')

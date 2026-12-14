@@ -35,7 +35,7 @@ class UnsplashController extends Controller
         }
 
         // No search term: return cached curated/latest photos
-        $photos = Cache::remember('unsplash_images', 60 * 60, function () use ($accessKey) {
+        $photos = Cache::remember('unsplash_images', 60 * 60, function () use ($accessKey): array {
             return $this->fetchUnsplash(
                 'https://api.unsplash.com/photos',
                 [
@@ -80,10 +80,7 @@ class UnsplashController extends Controller
     /**
      * Perform Unsplash HTTP GET and normalize response.
      *
-     * @param string $url
-     * @param array $params
      * @param callable|null $transform Receives decoded JSON and returns array
-     * @return array
      */
     private function fetchUnsplash(string $url, array $params = [], ?callable $transform = null): array
     {
@@ -100,7 +97,7 @@ class UnsplashController extends Controller
         }
 
         $photos = $transform ? $transform($json) : (is_array($json) ? $json : []);
-        return collect($photos)->map(function ($photo) {
+        return collect($photos)->map(function ($photo): array {
             return [
                 'id' => $photo['id'],
                 'url' => $photo['urls']['regular'] ?? null,
@@ -110,7 +107,7 @@ class UnsplashController extends Controller
                 'photographer_url' => $photo['user']['links']['html'] ?? null,
                 'download_location' => $photo['links']['download_location'] ?? null,
             ];
-        })->filter(function ($photo) {
+        })->filter(function ($photo): bool {
             return $photo['url'] !== null;
         })->take(9)->toArray();
     }

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,6 +52,8 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
 
     public const DARK_MODE_VALUES = ['auto', 'light', 'dark'];
+
+    public const DEFAULT_COLOR = '#2563EB';
 
     public const SIZES = ['sm', 'md', 'lg'];
 
@@ -100,6 +103,8 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'vi',
         'zh',
     ];
+
+    protected $attributes = ['color' => self::DEFAULT_COLOR];
 
     protected $fillable = [
         'workspace_id',
@@ -170,6 +175,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         // Security & Privacy
         'can_be_indexed',
         'password',
+        'share_submission_data_with_parent',
 
         // Custom SEO
         'seo_meta',
@@ -194,6 +200,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
             'enable_ip_tracking' => 'boolean',
             'submission_retention_value' => 'integer',
             'auto_save' => 'boolean',
+            'share_submission_data_with_parent' => 'boolean',
             'pdf_download_enabled' => 'boolean',
             'clear_empty_fields_on_update' => 'boolean',
             'presentation_style' => 'string',
@@ -269,15 +276,15 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         });
     }
 
-    public function getViewsCountAttribute()
+    public function getViewsCountAttribute(): int
     {
         // If preloaded via scope, use the combined count
         if (isset($this->attributes['total_views_count'])) {
             return (int) $this->attributes['total_views_count'];
         }
 
-        // Fallback to cached calculation for individual access
-        return $this->remember('views_count', 15 * 60, fn () => $this->calculateTotalViews());
+        // Redis may return cached numeric values as strings on a cache hit.
+        return (int) $this->remember('views_count', 15 * 60, fn (): int => $this->calculateTotalViews());
     }
 
     /**
@@ -411,7 +418,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-    public function submissions()
+    public function submissions(): HasMany
     {
         return $this->hasMany(FormSubmission::class);
     }
@@ -453,7 +460,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     {
         return SlugOptions::create()
             ->doNotGenerateSlugsOnUpdate()
-            ->generateSlugsFrom(function (Form $form) {
+            ->generateSlugsFrom(function (Form $form): string {
                 return $form->title . ' ' . Str::random(6);
             })
             ->saveSlugsTo('slug');
@@ -466,7 +473,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     public static function booted(): void
     {
-        static::deleting(function (Form $form) {
+        static::deleting(function (Form $form): void {
             $form->integrations()
                 ->lazyById()
                 ->each(function (FormIntegration $integration): void {

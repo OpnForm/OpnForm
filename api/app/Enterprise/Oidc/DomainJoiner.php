@@ -11,8 +11,6 @@ class DomainJoiner
      * Find workspace that should auto-join a user based on email domain.
      *
      * Checks settings.oidc.allowed_domain (dedicated OIDC domain field).
-     *
-     * @return Workspace|null
      */
     public function findWorkspaceForDomain(string $email): ?Workspace
     {

@@ -59,7 +59,7 @@ class IntegrationController
             $submissionData = (new FormSubmissionDataFactory($form))->asFormSubmissionData()->createSubmissionData();
         }
         $cacheKey = "zapier-poll-submissions-{$form->id}";
-        return (array) Cache::remember($cacheKey, 60 * 5, function () use ($form, $submissionData, $lastSubmission) {
+        return (array) Cache::remember($cacheKey, 60 * 5, function () use ($form, $submissionData, $lastSubmission): array {
             return [ZapierIntegration::formatWebhookData(
                 $form,
                 $submissionData ?? $lastSubmission->data,

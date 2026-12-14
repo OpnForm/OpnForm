@@ -11,6 +11,7 @@
       <img
         class="block object-cover object-center w-full"
         :src="file.src"
+        alt=""
         @error="isImageHide = true"
       >
     </div>
@@ -19,6 +20,7 @@
       class="h-20 flex items-center justify-center"
     >
       <svg
+        aria-hidden="true"
         class="w-10 h-10 text-neutral-500"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
@@ -37,15 +39,15 @@
       <p class="flex-grow text-left truncate text-neutral-500 text-xs">
         {{ file.file.name }}
       </p>
-      <a
+      <button
         v-if="showRemove && !disabled"
-        href="javascript:void(0);"
-                  class="flex text-neutral-400 rounded-sm hover:bg-neutral-50 hover:text-red-500 dark:text-neutral-600 p-1"
-        role="button"
-        title="Remove"
+        type="button"
+        class="flex text-neutral-600 rounded-sm hover:bg-neutral-50 hover:text-red-700 p-1"
+        :aria-label="$t('forms.fileInput.removeFile', { name: file.file.name })"
         @click.stop="$emit('remove')"
       >
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           class="h-4 w-4"
           fill="none"
@@ -59,7 +61,7 @@
             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
           />
         </svg>
-      </a>
+      </button>
     </div>
   </div>
 </template>

@@ -15,14 +15,7 @@ class FormSubmissionPolicy
      */
     public function view(User $user, FormSubmission $submission)
     {
-        $form = $submission->form;
-
-        if ($token = $user->currentAccessToken()) {
-            $canAccess = $token->can('forms-read') || $token->can('manage-integrations');
-            return $canAccess && $user->ownsForm($form);
-        }
-
-        return $user->ownsForm($form);
+        return $user->can('view', $submission->form);
     }
 
     /**

@@ -6,7 +6,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-it('rejects html uploads in the temp upload endpoint', function () {
+it('rejects html uploads in the temp upload endpoint', function (): void {
     Storage::fake();
 
     $response = $this->post('/upload-file', [
@@ -17,7 +17,7 @@ it('rejects html uploads in the temp upload endpoint', function () {
         ->assertJsonValidationErrors('file');
 });
 
-it('rejects xml uploads in the temp upload endpoint', function () {
+it('rejects xml uploads in the temp upload endpoint', function (): void {
     Storage::fake();
 
     $response = $this->post('/upload-file', [
@@ -28,7 +28,7 @@ it('rejects xml uploads in the temp upload endpoint', function () {
         ->assertJsonValidationErrors('file');
 });
 
-it('sanitizes svg uploads before storing them in temporary storage', function () {
+it('sanitizes svg uploads before storing them in temporary storage', function (): void {
     Storage::fake();
 
     $response = $this->post('/upload-file', [
@@ -43,7 +43,7 @@ it('sanitizes svg uploads before storing them in temporary storage', function ()
         ->toContain('<svg');
 });
 
-it('rejects blocked active content when moving temp files to public assets', function () {
+it('rejects blocked active content when moving temp files to public assets', function (): void {
     Storage::fake();
 
     $uuid = (string) Str::uuid();
@@ -58,7 +58,24 @@ it('rejects blocked active content when moving temp files to public assets', fun
         ->assertJsonValidationErrors('url');
 });
 
-it('sanitizes svg files when moving them to public assets', function () {
+it('rejects upload names with path separators without moving the temporary file', function (string $separator): void {
+    Storage::fake();
+
+    $uuid = (string) Str::uuid();
+    $temporaryPath = 'tmp/' . $uuid;
+    Storage::put($temporaryPath, 'safe file');
+
+    $this->postJson('/open/forms/assets/upload', [
+        'url' => 'folder' . $separator . 'asset_' . $uuid . '.txt',
+    ])->assertUnprocessable()->assertJsonValidationErrors('url');
+
+    expect(Storage::allFiles())->toBe([$temporaryPath]);
+})->with([
+    'forward slash' => ['/'],
+    'backslash' => ['\\'],
+]);
+
+it('sanitizes svg files when moving them to public assets', function (): void {
     Storage::fake();
 
     $uuid = (string) Str::uuid();
@@ -77,7 +94,53 @@ it('sanitizes svg files when moving them to public assets', function () {
         ->toContain('<svg');
 });
 
-it('throttles the unauthenticated upload endpoints without triple-counting a request', function () {
+it('returns an absolute asset url built from the configured app url', function (): void {
+    Storage::fake();
+    config(['app.url' => 'https://forms.example.test']);
+
+    $uuid = (string) Str::uuid();
+    Storage::put('tmp/' . $uuid, 'safe file');
+
+    $response = $this->postJson('/open/forms/assets/upload', [
+        'url' => 'asset_' . $uuid . '.txt',
+        'type' => 'files',
+    ]);
+
+    $response->assertOk();
+
+    $expectedUrl = 'https://forms.example.test/forms/assets/asset_' . $uuid . '.txt';
+    expect($response->json('url'))
+        ->toBe($expectedUrl)
+        ->toStartWith('https://forms.example.test/')
+        ->not->toContain('http:/forms');
+});
+
+it('returns an app.url based asset url when the request host is unreliable behind a proxy', function (): void {
+    Storage::fake();
+    config(['app.url' => 'https://forms.example.test']);
+
+    $uuid = (string) Str::uuid();
+    Storage::put('tmp/' . $uuid, 'safe file');
+
+    // Reproduce the #1293 scenario: the incoming request reaches the app
+    // through a reverse proxy whose HTTP_HOST is empty or malformed, so
+    // route()-derived hosts are unreliable.
+    $response = $this->withServerVariables(['HTTP_HOST' => 'internal:8080'])->postJson('/open/forms/assets/upload', [
+        'url' => 'asset_' . $uuid . '.txt',
+        'type' => 'files',
+    ]);
+
+    $response->assertOk();
+
+    $expectedUrl = 'https://forms.example.test/forms/assets/asset_' . $uuid . '.txt';
+    expect($response->json('url'))
+        ->toBe($expectedUrl)
+        ->toStartWith('https://forms.example.test/')
+        ->not->toContain('internal:8080')
+        ->not->toContain('http:/forms');
+});
+
+it('throttles the unauthenticated upload endpoints without triple-counting a request', function (): void {
     Storage::fake();
     config([
         'opnform.public_uploads.rate_limit.per_minute' => 10,
@@ -121,7 +184,7 @@ it('throttles the unauthenticated upload endpoints without triple-counting a req
     ])->assertStatus(429);
 });
 
-it('keeps public upload endpoint rate limit buckets separate for the same client', function () {
+it('keeps public upload endpoint rate limit buckets separate for the same client', function (): void {
     Storage::fake();
     config([
         'opnform.public_uploads.rate_limit.per_minute' => 10,

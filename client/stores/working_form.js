@@ -5,11 +5,13 @@ import blocksTypes from "~/data/blocks_types.json"
 import { useAlert } from '~/composables/useAlert'
 import { useIsAuthenticated } from '~/composables/useIsAuthenticated.js'
 
+import { FORM_CUSTOM_CODE_REQUIREMENTS, isFormCustomCodeAllowed } from '~/lib/forms/custom-code-eligibility.js'
 import { useForm } from '~/composables/useForm'
 
 export const useWorkingFormStore = defineStore("working_form", {
   state: () => ({
     content: null,
+    editorWorkspace: null,
     activeTab: 'build',
     
     // Field being edited
@@ -33,10 +35,13 @@ export const useWorkingFormStore = defineStore("working_form", {
     },
     // Whether custom code is allowed for the current form/context
     isCustomCodeAllowed() {
-      const hasCustomDomain = !!this.content?.custom_domain
-      const selfHosted = !!useFeatureFlag('self_hosted')
-      const allowSelfHosted = !!useFeatureFlag('custom_code.enable_self_hosted')
-      return hasCustomDomain || (selfHosted && allowSelfHosted)
+      return isFormCustomCodeAllowed({
+        domain: this.content?.custom_domain,
+        workspace: this.editorWorkspace,
+        selfHosted: useFeatureFlag('self_hosted'),
+        selfHostedOptIn: useFeatureFlag('custom_code.enable_self_hosted'),
+        customDomainsEnabled: useFeatureFlag('custom_domains'),
+      })
     },
 
     // Get page count using structure service
@@ -67,8 +72,8 @@ export const useWorkingFormStore = defineStore("working_form", {
           onclick: () => { if (import.meta.client) window.open('https://docs.opnform.com/deployment/enterprise-features/custom-code', '_blank') }
         })
       } else {
-        // Cloud: require custom domain + Crisp help
-        message = 'Your form needs to be using a custom domain to add a code block.'
+        // Cloud requirements and Crisp help
+        message = FORM_CUSTOM_CODE_REQUIREMENTS
         actions.push({
           label: 'Help',
           icon: 'i-heroicons-question-mark-circle',
@@ -142,11 +147,33 @@ export const useWorkingFormStore = defineStore("working_form", {
     openAddFieldSidebar(field = null) {
       if (field !== null) {
         this.setEditingField(field)
-      } else {
+      } else if (!this.hasSelectedField()) {
+        // Nothing selected: the new block goes at the end of the page shown. A selected block
+        // stays selected, and the new block goes right after it.
         this.selectedFieldIndex = null
       }
       this.showAddFieldSidebar = true
       this.showEditFieldSidebar = false
+    },
+    hasSelectedField() {
+      const index = this.selectedFieldIndex
+      return (this.showEditFieldSidebar || this.showAddFieldSidebar)
+        && Number.isInteger(index) && index >= 0 && index < (this.content?.properties?.length ?? 0)
+    },
+    /**
+     * Keeps the selection on the same block after the blocks are reordered, added to or removed,
+     * so the highlight and the next added block follow it. When the selected block itself is
+     * removed, the selection stays where it was, on the block that took its place.
+     */
+    keepSelectedField(selected) {
+      if (!selected) return
+      const index = this.objectToIndex(selected)
+      if (index !== -1) {
+        this.selectedFieldIndex = index
+      } else if (!this.hasSelectedField()) {
+        this.selectedFieldIndex = null
+        this.closeEditFieldSidebar()
+      }
     },
     closeAddFieldSidebar() {
       this.selectedFieldIndex = null
@@ -230,6 +257,11 @@ export const useWorkingFormStore = defineStore("working_form", {
       return data
     },
 
+    canAddBlock(type) {
+      if (type !== 'nf-code' || this.isCustomCodeAllowed) return true
+      this.showCustomCodeDisabledAlert()
+      return false
+    },
     addBlock(type, index = null, openSettings = true) {
       if (!this.blockForm) {
         this.resetBlockForm()
@@ -240,11 +272,8 @@ export const useWorkingFormStore = defineStore("working_form", {
       const effectiveType = originalBlockDefinition?.actual_input || type
       const effectiveBlockDefinition = blocksTypes[effectiveType]
 
-      // Block adding custom code blocks unless allowed (custom domain or self-hosted with explicit enable)
-      if (effectiveType === 'nf-code' && !this.isCustomCodeAllowed) {
-        this.showCustomCodeDisabledAlert()
-        return
-      }
+      // Apply the same custom code eligibility as the form settings
+      if (!this.canAddBlock(effectiveType)) return
 
       if (originalBlockDefinition?.self_hosted !== undefined && !originalBlockDefinition.self_hosted && useFeatureFlag('self_hosted')) {
         useAlert().error(block?.title + ' is not allowed on self hosted. Please use our hosted version.')
@@ -282,25 +311,33 @@ export const useWorkingFormStore = defineStore("working_form", {
         Object.assign(newBlock, originalBlockDefinition.default_values)
       }
 
-      const insertIndex = this.determineInsertIndex(index)
-      
       const newFields = clonedeep(this.content.properties || [])
+      const insertIndex = Math.max(0, Math.min(this.determineInsertIndex(index, true), newFields.length))
+      const selected = this.selectedFieldIdentity()
       newFields.splice(insertIndex, 0, newBlock)
       // Use setProperties to ensure content update triggers computed service update
       this.setProperties(newFields)
       
       if (openSettings) {
         this.openSettingsForField(insertIndex)
+      } else {
+        this.keepSelectedField(selected)
       }
     },
     addGeneratedFields(fields) {
-      if (!this.content) return
-      
+      if (!this.content) return 0
+
+      const hasCode = fields.some(field => field.type === 'nf-code')
+      const allowedFields = hasCode && !this.canAddBlock('nf-code')
+        ? fields.filter(field => field.type !== 'nf-code')
+        : fields
+      if (!allowedFields.length) return 0
+
       const insertIndex = this.determineInsertIndex(null, true)
-      
       const newFields = clonedeep(this.content.properties || [])
-      newFields.splice(insertIndex, 0, ...fields)
+      newFields.splice(insertIndex, 0, ...allowedFields)
       this.setProperties(newFields)
+      return allowedFields.length
     },
     removeField(field) {
       this.internalRemoveField(field)
@@ -309,8 +346,9 @@ export const useWorkingFormStore = defineStore("working_form", {
       if (!this.content?.properties) return
       const index = this.objectToIndex(fieldOrIndex)
       if (index === -1) return
+      const source = this.content.properties[index]
+      if (!source || !this.canAddBlock(source.type)) return
       const fields = clonedeep(this.content.properties)
-      const source = fields[index]
       const cloned = clonedeep(source)
       cloned.id = generateUUID()
       if (cloned.name) cloned.name = `Copy of ${cloned.name}`
@@ -332,10 +370,28 @@ export const useWorkingFormStore = defineStore("working_form", {
             }
           }]
         })
+        const selected = this.selectedFieldIdentity()
         const newProps = [...this.content.properties]
         newProps.splice(index, 1)
         this.setProperties(newProps)
+        this.keepSelectedField(selected)
       }
+    },
+    /**
+     * Selects a block just moved in the list of blocks and shows its page, rather than whichever
+     * block took its place. Its settings stay on the same tab when they were open.
+     */
+    selectMovedField(field, settingsWereOpen = false) {
+      const index = this.objectToIndex(field)
+      if (index === -1) return
+      const tab = settingsWereOpen ? this.selectedFieldTab : null
+      this.selectedFieldIndex = null
+      this.openSettingsForField(index, false, tab)
+    },
+    selectedFieldIdentity() {
+      if (!this.hasSelectedField()) return null
+      const field = this.content.properties[this.selectedFieldIndex]
+      return field?.id ? { id: field.id } : null
     },
     moveField(oldIndex, newIndex) {
       if (!this.content?.properties || oldIndex === newIndex) return
@@ -347,8 +403,10 @@ export const useWorkingFormStore = defineStore("working_form", {
       
       const validNewIndex = Math.max(0, Math.min(newIndex, newFields.length))
       
+      const selected = this.selectedFieldIdentity()
       newFields.splice(validNewIndex, 0, field)
       this.setProperties(newFields)
+      this.keepSelectedField(selected)
     },
     
     // Trigger sidebar bounce animation

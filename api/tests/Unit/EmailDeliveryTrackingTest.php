@@ -15,11 +15,11 @@ use Illuminate\Support\Str;
 
 uses(TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     // Isolate legacy suppression tables; individual tests install their own mail veto.
     Event::forget(\Illuminate\Mail\Events\MessageSending::class);
     Event::fake([\App\Events\Models\FormIntegrationsEventCreated::class]);
-    Schema::create('form_integrations_events', function (Blueprint $table) {
+    Schema::create('form_integrations_events', function (Blueprint $table): void {
         $table->id();
         $table->unsignedBigInteger('integration_id');
         $table->string('status');
@@ -65,7 +65,7 @@ function snsEmailEnvelope(array $payload): array
     ];
 }
 
-it('retains invalid recipients and never calls an empty list successful', function () {
+it('retains invalid recipients and never calls an empty list successful', function (): void {
     $recipients = $this->tracker->prepare($this->id, ['bad', ' person@example.com ', 'person@example.com']);
     expect($recipients)->toHaveCount(2);
     expect($this->event->fresh()->status)->toBe('error');
@@ -73,7 +73,7 @@ it('retains invalid recipients and never calls an empty list successful', functi
     expect($this->event->fresh()->status)->toBe('error');
 });
 
-it('captures the SES message ID rather than the MIME id and records SMTP acceptance', function ($transport, $sesId, $expectedStatus) {
+it('captures the SES message ID rather than the MIME id and records SMTP acceptance', function ($transport, $sesId, $expectedStatus): void {
     $email = (new \Symfony\Component\Mime\Email())->from('sender@example.com')->to('person@example.com')->text('test');
     if ($sesId) {
         $email->getHeaders()->addTextHeader('X-SES-Message-ID', $sesId);
@@ -90,7 +90,7 @@ it('captures the SES message ID rather than the MIME id and records SMTP accepta
     expect($recipient->status)->toBe($expectedStatus)->and($recipient->provider_message_id)->toBe($sesId);
 })->with([['ses', 'ses-message-id', 'accepted'], ['smtp', null, 'accepted'], ['log', null, 'not_sent'], ['failover', null, 'unknown']]);
 
-it('does not treat a cancelled mail send as success', function () {
+it('does not treat a cancelled mail send as success', function (): void {
     $notification = new class () extends \Illuminate\Notifications\Notification {
         public array $emailTracking;
     };
@@ -99,7 +99,7 @@ it('does not treat a cancelled mail send as success', function () {
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('blocked');
 });
 
-it('preserves early feedback and prevents duplicate or late delivery from erasing a bounce or complaint', function () {
+it('preserves early feedback and prevents duplicate or late delivery from erasing a bounce or complaint', function (): void {
     expect($this->tracker->feedback(emailFeedback($this, 'Bounce')))->toBeTrue();
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted', 'reason' => 'accepted']);
     $this->tracker->feedback(emailFeedback($this));
@@ -111,7 +111,7 @@ it('preserves early feedback and prevents duplicate or late delivery from erasin
     Event::assertDispatchedTimes(\App\Events\Models\FormIntegrationsEventCreated::class, 1);
 });
 
-it('only reports full delivery when all recipients have delivery confirmation', function () {
+it('only reports full delivery when all recipients have delivery confirmation', function (): void {
     $this->tracker->feedback(emailFeedback($this));
     expect($this->event->fresh()->status)->toBe('processing');
     $other = array_key_last($this->recipients);
@@ -124,7 +124,7 @@ it('only reports full delivery when all recipients have delivery confirmation', 
     expect($this->event->fresh()->status)->toBe('delivered');
 });
 
-it('rejects mismatched recipients and message IDs without changing the event', function () {
+it('rejects mismatched recipients and message IDs without changing the event', function (): void {
     $payload = emailFeedback($this);
     $payload['delivery']['recipients'] = ['stranger@example.com'];
     expect($this->tracker->feedback($payload))->toBeFalse();
@@ -133,7 +133,7 @@ it('rejects mismatched recipients and message IDs without changing the event', f
     expect($this->event->fresh()->status)->toBe('processing');
 });
 
-it('rejects unsigned and unauthorized SNS envelopes', function () {
+it('rejects unsigned and unauthorized SNS envelopes', function (): void {
     $payload = snsEmailEnvelope(emailFeedback($this));
     unset($payload['Signature']);
     $this->postJson('/aws/sns/ses/integration-events', $payload)->assertForbidden();
@@ -142,7 +142,7 @@ it('rejects unsigned and unauthorized SNS envelopes', function () {
     Http::assertNothingSent();
 });
 
-it('processes verified SNS envelopes including text plain AWS requests', function () {
+it('processes verified SNS envelopes including text plain AWS requests', function (): void {
     $validator = Mockery::mock(MessageValidator::class);
     $validator->shouldReceive('validate')->once();
     app()->instance(MessageValidator::class, $validator);
@@ -150,7 +150,7 @@ it('processes verified SNS envelopes including text plain AWS requests', functio
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('delivered');
 });
 
-it('confirms only the allowlisted SNS topic without following the supplied URL', function () {
+it('confirms only the allowlisted SNS topic without following the supplied URL', function (): void {
     $validator = Mockery::mock(MessageValidator::class);
     $validator->shouldReceive('validate')->once();
     app()->instance(MessageValidator::class, $validator);
@@ -161,14 +161,14 @@ it('confirms only the allowlisted SNS topic without following the supplied URL',
     $body['SubscribeURL'] = 'http://localhost/internal';
     $this->postJson('/aws/sns/ses/integration-events', $body)->assertOk();
     Http::assertSentCount(1);
-    Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://sns.eu-west-2.amazonaws.com/'));
+    Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://sns.eu-west-2.amazonaws.com/'));
 });
 
-it('keeps a timeout visible and continues other recipients without replaying the accepted one', function () {
+it('keeps a timeout visible and continues other recipients without replaying the accepted one', function (): void {
     $integration = new FormIntegration();
     $integration->id = 7;
     $call = 0;
-    \Illuminate\Support\Facades\Notification::shouldReceive('send')->twice()->andReturnUsing(function ($notifiable, $notification) use (&$call) {
+    \Illuminate\Support\Facades\Notification::shouldReceive('send')->twice()->andReturnUsing(function ($notifiable, $notification) use (&$call): void {
         $call++;
         if ($call === 1) {
             throw new RuntimeException('secret SMTP payload');
@@ -182,7 +182,7 @@ it('keeps a timeout visible and continues other recipients without replaying the
     expect($event->status)->toBe('unknown')->and(json_encode($event->data))->not->toContain('secret SMTP payload');
 });
 
-it('records a notification veto instead of false success', function () {
+it('records a notification veto instead of false success', function (): void {
     $integration = new FormIntegration();
     $integration->id = 7;
     \Illuminate\Support\Facades\Notification::shouldReceive('send')->twice()->andReturnNull();
@@ -190,7 +190,7 @@ it('records a notification veto instead of false success', function () {
     expect(FormIntegrationsEvent::where('integration_id', 7)->sole()->status)->toBe('error');
 });
 
-it('verifies real SNS signatures and rejects tampering without certificate network access', function () {
+it('verifies real SNS signatures and rejects tampering without certificate network access', function (): void {
     $key = openssl_pkey_new(['private_key_bits' => 2048]);
     $csr = openssl_csr_new(['commonName' => 'sns.eu-west-2.amazonaws.com'], $key);
     $cert = openssl_csr_sign($csr, null, $key, 1);
@@ -208,22 +208,22 @@ it('verifies real SNS signatures and rejects tampering without certificate netwo
     $this->postJson('/aws/sns/ses/integration-events', $body)->assertForbidden();
 });
 
-it('records real Laravel SES transport acceptance and a MessageSending veto without sending externally', function () {
+it('records real Laravel SES transport acceptance and a MessageSending veto without sending externally', function (): void {
     $calls = 0;
     $ses = new \Aws\Ses\SesClient([
         'version' => 'latest', 'region' => 'eu-west-2',
         'credentials' => ['key' => 'local-test', 'secret' => 'local-test'],
-        'handler' => function () use (&$calls) {
+        'handler' => function () use (&$calls): \GuzzleHttp\Promise\PromiseInterface {
             $calls++;
             return \GuzzleHttp\Promise\Create::promiseFor(new \Aws\Result(['MessageId' => 'sdk-message-id']));
         },
     ]);
     config(['mail.mailers.tracking_test' => ['transport' => 'tracking_test']]);
-    \Illuminate\Support\Facades\Mail::extend('tracking_test', fn () => new \Illuminate\Mail\Transport\SesTransport($ses));
+    \Illuminate\Support\Facades\Mail::extend('tracking_test', fn (): \Illuminate\Mail\Transport\SesTransport => new \Illuminate\Mail\Transport\SesTransport($ses));
     $notification = new class () extends \Illuminate\Notifications\Notification {
         public array $emailTracking;
         public string $emailTransport = 'ses';
-        public function via($notifiable)
+        public function via($notifiable): array
         {
             return ['mail'];
         }
@@ -237,7 +237,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
     Event::forget(\Illuminate\Mail\Events\MessageSending::class);
     \Illuminate\Support\Facades\Notification::route('mail', 'person@example.com')->notify($notification);
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.provider_message_id'))->toBe('sdk-message-id');
-    Event::listen(\Illuminate\Mail\Events\MessageSending::class, fn () => false);
+    Event::listen(\Illuminate\Mail\Events\MessageSending::class, fn (): bool => false);
     $notification->emailTracking['recipient'] = array_key_last($this->recipients);
     \Illuminate\Support\Facades\Notification::route('mail', 'other@example.com')->notify($notification);
     expect($calls)->toBe(1);
@@ -245,7 +245,7 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
 });
 
 
-it('distinguishes an explicit SES rejection from an uncertain transport failure without leaking raw diagnostics', function () {
+it('distinguishes an explicit SES rejection from an uncertain transport failure without leaking raw diagnostics', function (): void {
     $aws = new \Aws\Exception\AwsException('private provider text', new \Aws\Command('SendRawEmail'), ['code' => 'MessageRejected']);
     $wrapped = new \Symfony\Component\Mailer\Exception\TransportException('private SMTP text', 0, $aws);
     $this->tracker->failure($this->id, $this->recipientId, $wrapped);
@@ -255,17 +255,17 @@ it('distinguishes an explicit SES rejection from an uncertain transport failure 
     expect($this->event->fresh()->status)->toBe('error');
 });
 
-it('keeps confirmed acceptance when a later synchronous listener throws', function () {
+it('keeps confirmed acceptance when a later synchronous listener throws', function (): void {
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted', 'provider_message_id' => 'accepted-id']);
     $this->tracker->failure($this->id, $this->recipientId, new RuntimeException('Later listener failed'));
     $recipient = data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId);
     expect($recipient->status)->toBe('accepted')->and($recipient->provider_message_id)->toBe('accepted-id');
 });
 
-it('does not let an unavailable alert queue interrupt other recipients', function () {
+it('does not let an unavailable alert queue interrupt other recipients', function (): void {
     Event::getFacadeRoot()->except([\App\Events\Models\FormIntegrationsEventCreated::class]);
     Event::forget(\App\Events\Models\FormIntegrationsEventCreated::class);
-    Event::listen(\App\Events\Models\FormIntegrationsEventCreated::class, function () {
+    Event::listen(\App\Events\Models\FormIntegrationsEventCreated::class, function (): never {
         throw new RuntimeException('Queue unavailable');
     });
     // Pending recipients must still be returned for dispatch despite the invalid-address alert.
@@ -273,10 +273,10 @@ it('does not let an unavailable alert queue interrupt other recipients', functio
     expect($recipients)->toHaveCount(2)->and($this->event->fresh()->status)->toBe('error');
 });
 
-it('does not retry the sending job when tracking persistence fails after a possible send', function () {
+it('does not retry the sending job when tracking persistence fails after a possible send', function (): void {
     $integration = new FormIntegration();
     $integration->id = 7;
-    $this->partialMock(EmailDeliveryTracker::class, function ($mock) {
+    $this->partialMock(EmailDeliveryTracker::class, function ($mock): void {
         $mock->shouldReceive('failure')->once()->andThrow(new RuntimeException('Database unavailable'));
         $mock->shouldReceive('outcome')->once()->andThrow(new RuntimeException('Still unavailable'));
     });
@@ -285,7 +285,7 @@ it('does not retry the sending job when tracking persistence fails after a possi
     expect(FormIntegrationsEvent::where('integration_id', 7)->sole()->status)->toBe('processing');
 });
 
-it('does not fail ordinary email delivery when the final outcome read is unavailable', function ($reserved) {
+it('does not fail ordinary email delivery when the final outcome read is unavailable', function ($reserved): void {
     $integration = new FormIntegration();
     $integration->id = 7;
     $attempt = $reserved ? FormIntegrationsEvent::createQuietly([
@@ -293,14 +293,14 @@ it('does not fail ordinary email delivery when the final outcome read is unavail
     ]) : null;
     $failRefresh = true;
     $failedReads = 0;
-    \Illuminate\Support\Facades\DB::connection()->beforeExecuting(function ($query) use (&$failRefresh, &$failedReads) {
+    \Illuminate\Support\Facades\DB::connection()->beforeExecuting(function ($query) use (&$failRefresh, &$failedReads): void {
         if ($failRefresh && str_starts_with($query, 'select')
             && str_contains($query, 'form_integrations_events') && str_contains($query, '"id" =')) {
             $failedReads++;
             throw new RuntimeException('Outcome read unavailable after email acceptance');
         }
     });
-    \Illuminate\Support\Facades\Notification::shouldReceive('send')->twice()->andReturnUsing(function ($notifiable, $notification) {
+    \Illuminate\Support\Facades\Notification::shouldReceive('send')->twice()->andReturnUsing(function ($notifiable, $notification): void {
         $context = $notification->emailTracking;
         $this->tracker->recipient($context['event'], $context['recipient'], ['status' => 'accepted']);
     });
@@ -322,7 +322,7 @@ it('does not fail ordinary email delivery when the final outcome read is unavail
     expect(FormIntegrationsEvent::where('integration_id', 7)->sole()->status)->toBe('accepted');
 })->with(['ordinary delivery' => false, 'reserved retry' => true]);
 
-it('does not refresh event timestamps for unmatched or duplicate feedback', function () {
+it('does not refresh event timestamps for unmatched or duplicate feedback', function (): void {
     $this->tracker->feedback(emailFeedback($this));
     $before = $this->event->fresh()->getAttributes();
     $this->travel(20)->minutes();
@@ -333,7 +333,7 @@ it('does not refresh event timestamps for unmatched or duplicate feedback', func
     expect($this->event->fresh()->getAttributes())->toBe($before);
 });
 
-it('preserves feedback identifiers and records acceptance when feedback wins the race', function () {
+it('preserves feedback identifiers and records acceptance when feedback wins the race', function (): void {
     $this->tracker->feedback(emailFeedback($this));
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted', 'provider_message_id' => null, 'provider' => 'unknown']);
     $recipient = data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId);
@@ -341,7 +341,7 @@ it('preserves feedback identifiers and records acceptance when feedback wins the
         ->and($recipient->timeline->accepted)->not->toBeNull();
 });
 
-it('safely ignores malformed structured feedback', function ($bad) {
+it('safely ignores malformed structured feedback', function ($bad): void {
     $before = $this->event->fresh()->getAttributes();
     expect($this->tracker->feedback(array_replace_recursive(emailFeedback($this), $bad)))->toBeFalse();
     expect($this->event->fresh()->getAttributes())->toBe($before);
@@ -352,13 +352,13 @@ it('safely ignores malformed structured feedback', function ($bad) {
     [['mail' => ['messageId' => ['bad']]]],
 ]);
 
-it('asks SNS to retry a temporary signing certificate download failure', function () {
+it('asks SNS to retry a temporary signing certificate download failure', function (): void {
     Http::fake(['https://sns.eu-west-2.amazonaws.com/*' => Http::response('', 503)]);
     $this->postJson('/aws/sns/ses/integration-events', snsEmailEnvelope(emailFeedback($this)))->assertStatus(503);
 });
 
 
-it('shows a known interruption immediately without erasing completed recipient evidence', function () {
+it('shows a known interruption immediately without erasing completed recipient evidence', function (): void {
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted']);
     $this->tracker->outcome($this->id, 'unknown', 'Processing interrupted.');
     expect($this->event->fresh()->status)->toBe('unknown');
@@ -366,7 +366,7 @@ it('shows a known interruption immediately without erasing completed recipient e
 });
 
 
-it('rejects malformed optional SNS envelope fields before any certificate request', function () {
+it('rejects malformed optional SNS envelope fields before any certificate request', function (): void {
     $payload = snsEmailEnvelope(emailFeedback($this));
     $payload['Subject'] = ['not-a-string'];
     $this->postJson('/aws/sns/ses/integration-events', $payload)->assertForbidden();

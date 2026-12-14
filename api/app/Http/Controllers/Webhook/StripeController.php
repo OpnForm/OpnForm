@@ -52,7 +52,8 @@ class StripeController extends WebhookController
                 expiresAt: $expiresAt,
             );
 
-            $service->sendLicenseKeyEmail($licenseKey, $session['id']);
+            $language = $metadata['locale'] ?? null;
+            $service->sendLicenseKeyEmail($licenseKey, $session['id'], is_string($language) ? $language : 'en');
 
             Log::info('Self-hosted license key generated and emailed', [
                 'session_id' => $session['id'],
@@ -177,7 +178,7 @@ class StripeController extends WebhookController
 
     private function getMainSubscriptionLineItem(array $items)
     {
-        return collect($items)->first(function ($item) {
+        return collect($items)->first(function ($item): bool {
             return $this->getSubscriptionName($item['price']['product'] ?? null) !== null;
         }) ?? ($items[0] ?? []);
     }

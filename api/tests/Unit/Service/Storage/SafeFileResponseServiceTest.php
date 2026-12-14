@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('serves audio assets inline', function () {
+it('serves audio assets inline', function (): void {
     $stream = fopen('php://temp', 'r+');
     fwrite($stream, 'audio content');
     rewind($stream);

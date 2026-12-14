@@ -2,18 +2,18 @@
   <ComparisonPage
     competitor-name="Form.io"
     competitor-icon="opnform:formio"
-    :hero-title="'OpnForm — The Open-Source Form.io Alternative'"
+    :hero-title="publicCopy('opnformTheOpenSourceFormIoAlternative')"
     competitor-plan-label="Self-hosted"
-    :plan-comparison-title="'Hosted vs Self-hosted Setup:\nOpnForm vs Form.io'"
-    plan-comparison-subtitle="Compare OpnForm's hosted free plan with Form.io's developer-oriented self-hosted setup."
+    :plan-comparison-title="publicCopy('compareFormioTitle')"
+    :plan-comparison-subtitle="publicCopy('compareFormioSubtitle')"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
     :feature-comparison="featureComparison"
   >
     <template #hero-subtitle>
-      Create beautiful, logic‑driven forms with <b>unlimited responses, full control, and zero limits</b> — all for free.
-      <br/><br/>
-      While Form.io is a developer‑centric form + API platform requiring backend setup and engineering effort, OpnForm delivers both <b>a user‑friendly form builder and developer workflows</b> out of the box. You get all the power of modern forms without needing custom backend infrastructure.
+      {{ publicCopy('comparisonHeroFreeForms') }}
+      <br /><br />
+      {{ publicCopy('comparisonFormioOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -21,63 +21,65 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs Form.io",
+  title: publicCopy('opnformVsFormIo'),
   description:
-    "A powerful Form.io alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulFormIoAlternativeWithUnlimited'),
 })
 
 const freePlanComparison = [
   {
-    label: "Unlimited submissions",
-    cells: ["Unlimited", "Yes (requires self-host deployment)"],
+    label: publicCopy('unlimitedSubmissions079c80'),
+    cells: [publicCopy('unlimited'), publicCopy('yesRequiresSelfHostDeployment')],
   },
   {
-    label: "Unlimited forms",
-    cells: ["Unlimited", "Yes (self-host)"],
+    label: publicCopy('unlimitedForms'),
+    cells: [publicCopy('unlimited'), publicCopy('yesSelfHost')],
   },
   {
-    label: "Unlimited users / seats",
-    cells: ["Unlimited", "Depends on deployment"],
+    label: publicCopy('unlimitedUsersSeats'),
+    cells: [publicCopy('unlimited'), publicCopy('dependsOnDeployment')],
   },
   {
-    label: "Conditional logic",
-    cells: ["Included", "Included in builder"],
+    label: publicCopy('conditionalLogic'),
+    cells: [publicCopy('included'), publicCopy('includedInBuilder')],
   },
   {
-    label: "Multi-page forms",
-    cells: ["Included", "Included"],
+    label: publicCopy('multiPageForms'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Requires file storage setup"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('requiresFileStorageSetup')],
   },
   {
-    label: "Drag-and-drop builder",
-    cells: ["Included", "Developer-oriented"],
+    label: publicCopy('dragAndDropBuilder'),
+    cells: [publicCopy('included'), publicCopy('developerOriented')],
   },
   {
-    label: "No code required",
-    cells: ["Y", "Low-code / developer-oriented"],
+    label: publicCopy('noCodeRequired'),
+    cells: ["Y", publicCopy('lowCodeDeveloperOriented')],
   },
   {
-    label: "Hosted experience without infra",
+    label: publicCopy('hostedExperienceWithoutInfra'),
     cells: ["Y", "N"],
   },
   {
-    label: "API access",
-    cells: ["Included", "Included"],
+    label: publicCopy('apiAccess'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "Y"],
   },
 ]
@@ -85,68 +87,68 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-heroicons-cloud-arrow-up",
-    title: "Hosted forms with no backend required",
-    description: "Start collecting data instantly.",
+    title: publicCopy('hostedFormsWithNoBackendRequired'),
+    description: publicCopy('startCollectingDataInstantly'),
   },
   {
     icon: "i-ph-infinity-bold",
-    title: "Unlimited responses and forms out of the box",
-    description: "No usage caps on submissions or forms.",
+    title: publicCopy('unlimitedResponsesAndFormsOutOfThe'),
+    description: publicCopy('noUsageCapsOnSubmissionsOrForms'),
   },
   {
     icon: "i-heroicons-computer-desktop",
-    title: "Non-technical UI",
-    description: "Easy for marketers, creators, and teams.",
+    title: publicCopy('nonTechnicalUi'),
+    description: publicCopy('easyForMarketersCreatorsAndTeams'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly when needed",
-    description: "API, webhooks, and automation support.",
+    title: publicCopy('developerFriendlyWhenNeeded'),
+    description: publicCopy('apiWebhooksAndAutomationSupport965054'),
   },
   {
     icon: "i-heroicons-puzzle-piece",
-    title: "Rich integrations without custom code",
-    description: "Zapier, Make, Sheets, Slack, and more.",
+    title: publicCopy('richIntegrationsWithoutCustomCode'),
+    description: publicCopy('zapierMakeSheetsSlackAndMore'),
   },
   {
     icon: "i-heroicons-globe-alt",
-    title: "Custom domains & branding",
-    description: "Manage form identity on paid plans.",
+    title: publicCopy('customDomainsBranding'),
+    description: publicCopy('manageFormIdentityOnPaidPlans'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "True unlimited responses (no ceilings)",
-    cells: ["Y", "Only via custom deployment"],
+    label: publicCopy('trueUnlimitedResponsesNoCeilings'),
+    cells: ["Y", publicCopy('onlyViaCustomDeployment')],
   },
   {
-    label: "Turnkey hosted form builder",
+    label: publicCopy('turnkeyHostedFormBuilder'),
     cells: ["Y", "N"],
   },
   {
-    label: "Easy setup for non-devs",
+    label: publicCopy('easySetupForNonDevs'),
     cells: ["Y", "N"],
   },
   {
-    label: "Developer workflows (API + webhooks)",
-    cells: ["Included API + webhooks", "Y"],
+    label: publicCopy('developerWorkflowsApiWebhooks'),
+    cells: [publicCopy('includedApiWebhooks'), "Y"],
   },
   {
-    label: "Native integrations ecosystem",
-    cells: ["Basic included; advanced paid", "Must build integrations"],
+    label: publicCopy('nativeIntegrationsEcosystem'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('mustBuildIntegrations')],
   },
   {
-    label: "Full control of styling without code",
-    cells: ["Business+", "Code-level control"],
+    label: publicCopy('fullControlOfStylingWithoutCode'),
+    cells: [publicCopy('business'), publicCopy('codeLevelControl')],
   },
   {
-    label: "Custom domains out of the box",
-    cells: ["Pro+", "Custom deployment only"],
+    label: publicCopy('customDomainsOutOfTheBox'),
+    cells: [publicCopy('pro'), publicCopy('customDeploymentOnly')],
   },
   {
-    label: "Intuitive UI for builders",
-    cells: ["Y", "Developer-oriented builder"],
+    label: publicCopy('intuitiveUiForBuilders'),
+    cells: ["Y", publicCopy('developerOrientedBuilder')],
   },
 ]
 

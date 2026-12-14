@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Service\Forms\AgentFormDefinition;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Laravel\Passport\Passport;
 
@@ -77,7 +78,7 @@ function configureManagedSelfHostedMcp(): void
     config()->set('passport.public_key', $details['key']);
 }
 
-it('always advertises account tools as OAuth protected', function () {
+it('always advertises account tools as OAuth protected', function (): void {
     $tool = app(ListFormsTool::class);
 
     expect($tool->eligibleForRegistration())->toBeTrue()
@@ -89,7 +90,7 @@ it('always advertises account tools as OAuth protected', function () {
         ]);
 });
 
-it('advertises guest and account tools with explicit per-tool auth policies', function () {
+it('advertises guest and account tools with explicit per-tool auth policies', function (): void {
     $payload = [
         'jsonrpc' => '2.0',
         'id' => 1,
@@ -134,7 +135,7 @@ it('advertises guest and account tools with explicit per-tool auth policies', fu
         ->assertSee(['create_form_draft', 'list_forms', 'trash_form']);
 });
 
-it('hides guest draft capabilities but keeps validation and OAuth tools on self-hosted instances', function () {
+it('hides guest draft capabilities but keeps validation and OAuth tools on self-hosted instances', function (): void {
     config()->set('app.self_hosted', true);
     configureManagedSelfHostedMcp();
     Setting::set(SettingsKey::MCP_ENABLED, true);
@@ -197,7 +198,7 @@ it('hides guest draft capabilities but keeps validation and OAuth tools on self-
         ->assertJsonPath('error.message', 'Tool [create_form_draft] not found.');
 });
 
-it('lists only the connected account workspaces with form write capability', function () {
+it('lists only the connected account workspaces with form write capability', function (): void {
     $user = User::factory()->create();
     $writable = managedWorkspace($user);
     $readonly = managedWorkspace($user, User::ROLE_READONLY);
@@ -206,16 +207,18 @@ it('lists only the connected account workspaces with form write capability', fun
     OpnFormServer::actingAs($user, 'oauth')
         ->tool(GetAccountContextTool::class)
         ->assertOk()
-        ->assertSee([$user->email, $writable->name, $readonly->name])
+        ->assertSee([$writable->name, $readonly->name])
+        ->assertDontSee([$user->email, 'plan_tier'])
         ->assertDontSee('Other account workspace');
 
     OpnFormServer::actingAs($user, 'oauth')
         ->tool(ListWorkspacesTool::class)
         ->assertOk()
-        ->assertSee(['can_write_forms', User::ROLE_READONLY]);
+        ->assertSee(['can_write_forms', User::ROLE_READONLY])
+        ->assertDontSee('plan_tier');
 });
 
-it('creates an unpublished form automatically when the account has one workspace', function () {
+it('creates an unpublished form automatically when the account has one workspace', function (): void {
     $user = User::factory()->create();
     $workspace = managedWorkspace($user);
 
@@ -231,7 +234,7 @@ it('creates an unpublished form automatically when the account has one workspace
         ->and($form->edit_url)->toBeString()->not->toBeEmpty();
 });
 
-it('rejects machine-like labels before saving an account form', function () {
+it('rejects machine-like labels before saving an account form', function (): void {
     $user = User::factory()->create();
     managedWorkspace($user);
 
@@ -250,7 +253,7 @@ it('rejects machine-like labels before saving an account form', function () {
     $this->assertDatabaseCount('forms', 0);
 });
 
-it('requires workspace selection only when multiple workspaces are available', function () {
+it('requires workspace selection only when multiple workspaces are available', function (): void {
     $user = User::factory()->create();
     $selected = managedWorkspace($user);
     managedWorkspace($user);
@@ -267,7 +270,7 @@ it('requires workspace selection only when multiple workspaces are available', f
     expect(Form::query()->sole()->workspace_id)->toBe($selected->id);
 });
 
-it('allows readonly members to inspect forms but rejects every mutation', function () {
+it('allows readonly members to inspect forms but rejects every mutation', function (): void {
     $owner = User::factory()->create();
     $readonly = User::factory()->create();
     $workspace = managedWorkspace($owner);
@@ -290,7 +293,7 @@ it('allows readonly members to inspect forms but rejects every mutation', functi
     ])->assertHasErrors(['read-only']);
 });
 
-it('lists and searches only accessible non-trashed forms', function () {
+it('lists and searches only accessible non-trashed forms', function (): void {
     $user = User::factory()->create();
     $workspace = managedWorkspace($user);
     managedForm($user, $workspace, ['title' => 'Customer survey']);
@@ -308,14 +311,14 @@ it('lists and searches only accessible non-trashed forms', function () {
         ->assertDontSee(['Customer survey old', 'Customer survey secret']);
 });
 
-it('updates a canonical form without changing publication state and rejects stale writes', function () {
+it('updates a canonical form without changing publication state and rejects stale writes', function (): void {
     $user = User::factory()->create();
     $workspace = managedWorkspace($user);
     $form = managedForm($user, $workspace, ['visibility' => 'public']);
     $management = app(\App\Service\Forms\McpFormManagementService::class);
     $expectedRevision = $management->serializeForm($management->form($user, $form->id))['revision'];
     $queries = [];
-    DB::listen(function (QueryExecuted $query) use (&$queries) {
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 
@@ -331,7 +334,7 @@ it('updates a canonical form without changing publication state and rejects stal
     expect($form->refresh()->visibility)->toBe('public');
 
     if (DB::connection()->getDriverName() !== 'sqlite') {
-        expect(collect($queries)->contains(fn (string $query) => str_contains(strtolower($query), 'for update')))->toBeTrue();
+        expect(collect($queries)->contains(fn (string $query): bool => str_contains(strtolower($query), 'for update')))->toBeTrue();
     }
 
     OpnFormServer::actingAs($user, 'oauth')->tool(UpdateFormTool::class, [
@@ -343,7 +346,7 @@ it('updates a canonical form without changing publication state and rejects stal
     expect($form->refresh()->title)->toBe('Updated by agent');
 });
 
-it('rejects Stripe accounts outside the selected workspace on create and update', function () {
+it('rejects Stripe accounts outside the selected workspace on create and update', function (): void {
     $user = User::factory()->create();
     $workspace = managedWorkspace($user);
     $form = managedForm($user, $workspace);
@@ -377,7 +380,7 @@ it('rejects Stripe accounts outside the selected workspace on create and update'
         ->and($form->refresh()->properties)->toBe(managedFormDefinition()['properties']);
 });
 
-it('publishes only with confirmation and exposes no publication through update_form', function () {
+it('publishes only with confirmation and exposes no publication through update_form', function (): void {
     $user = User::factory()->create();
     $form = managedForm($user, managedWorkspace($user));
     $expectedRevision = managedFormRevision($user, $form);
@@ -406,7 +409,7 @@ it('publishes only with confirmation and exposes no publication through update_f
     expect($form->refresh()->visibility)->toBe('public');
 });
 
-it('moves forms to soft-delete trash only with confirmation', function () {
+it('moves forms to soft-delete trash only with confirmation', function (): void {
     $user = User::factory()->create();
     $form = managedForm($user, managedWorkspace($user));
     $expectedRevision = managedFormRevision($user, $form);
@@ -435,7 +438,7 @@ it('moves forms to soft-delete trash only with confirmation', function () {
     $this->assertSoftDeleted($form);
 });
 
-it('returns canonical definitions for legacy forms without mutating them', function () {
+it('returns canonical definitions for legacy forms without mutating them', function (): void {
     $user = User::factory()->create();
     $form = managedForm($user, managedWorkspace($user));
 
@@ -448,3 +451,31 @@ it('returns canonical definitions for legacy forms without mutating them', funct
         ->not->toHaveKey('creator_id')
         ->not->toHaveKey('workspace_id');
 });
+
+it('returns integer view counts and a usable revision when the cache contains numeric strings', function (string $cachedViews): void {
+    $user = User::factory()->create();
+    $workspace = managedWorkspace($user);
+    $form = managedForm($user, $workspace);
+    // Redis can return cached numeric values as strings on a cache hit.
+    $cacheKey = (new ReflectionMethod($form, 'getCacheKey'))->invoke($form, 'views_count');
+    Cache::put($cacheKey, $cachedViews, 900);
+    Passport::actingAs($user, ['mcp:use'], 'oauth');
+
+    $response = $this->postJson('/mcp', [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'tools/call',
+        'params' => ['name' => 'get_form', 'arguments' => ['form_id' => $form->id]],
+    ], ['Accept' => 'application/json, text/event-stream', 'Authorization' => 'Bearer scoped-account-token'])
+        ->assertOk()
+        ->assertJsonPath('result.structuredContent.form.views_count', (int) $cachedViews);
+
+    $revision = $response->json('result.structuredContent.form.revision');
+    expect($revision)->toBeString()->toHaveLength(64);
+
+    OpnFormServer::actingAs($user, 'oauth')->tool(UpdateFormTool::class, [
+        'form_id' => $form->id,
+        'expected_revision' => $revision,
+        'definition' => managedFormDefinition(['title' => 'Updated after cached form read']),
+    ])->assertOk();
+})->with(['zero views' => '0', 'nonzero views' => '42']);

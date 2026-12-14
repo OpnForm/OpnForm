@@ -39,44 +39,54 @@
       ]"
     >
       <FormProgressbar :form-manager="formManager" />
-      <transition
-        name="fade"
-        mode="out-in"
+      <div v-if="$slots.password" key="password" class="w-full">
+        <slot name="password" />
+      </div>
+
+      <div v-else-if="$slots.alerts" key="alerts" class="w-full">
+        <slot name="alerts" />
+      </div>
+
+      <div v-else-if="isSubmitted" key="submitted" class="px-2 w-full">
+        <slot name="after-submit" :submittedData="submittedData" />
+      </div>
+
+      <div
+        v-else-if="shouldDisplayForm"
+        :key="formPageIndex"
+        ref="currentPageElement"
+        :data-open-form-step="formPageIndex"
+        tabindex="-1"
+        role="group"
+        :aria-label="pageCount > 1 ? $t('forms.step_position', { current: formPageIndex + 1, total: pageCount }) : form.title"
+        class="form-group flex flex-wrap w-full"
       >
-        <div v-if="$slots.password" key="password" class="w-full">
-          <slot name="password" />
-        </div>
-
-        <div v-else-if="$slots.alerts" key="alerts" class="w-full">
-          <slot name="alerts" />
-        </div>
-
-        <div v-else-if="isSubmitted" key="submitted" class="px-2 w-full">
-          <slot name="after-submit" :submittedData="submittedData" />
-        </div>
-
-        <div v-else-if="shouldDisplayForm" :key="formPageIndex" class="form-group flex flex-wrap w-full">
-          <LazyOpenFormsComponentsFormFieldsDraggable
-            v-if="allowDragging"
-            :fields="currentFields"
-            :form-manager="formManager"
-          />
-          <div v-else class="grid grid-cols-12 relative transition-all w-full">
-            <div
-              v-for="element in currentFields"
-              :key="element.id"
-              :class="getFieldWidthClasses(element.width)"
-            >
-              <VTransition name="fadeHeight">
-                <open-form-field
-                  :field="element"
-                  :form-manager="formManager"
-                />
-              </VTransition>
-            </div>
+        <LazyOpenFormsComponentsFormFieldsDraggable
+          v-if="allowDragging"
+          :fields="currentFields"
+          :form-manager="formManager"
+        />
+        <div
+          v-else
+          ref="pageFields"
+          class="grid grid-cols-12 relative w-full"
+          @animationend.self="clearPageFade"
+          @animationcancel.self="clearPageFade"
+        >
+          <div
+            v-for="element in currentFields"
+            :key="element.id"
+            :class="getFieldWidthClasses(element.width)"
+          >
+            <VTransition name="fadeHeight">
+              <open-form-field
+                :field="element"
+                :form-manager="formManager"
+              />
+            </VTransition>
           </div>
         </div>
-      </transition>
+      </div>
 
       <!-- Captcha -->
       <LazyCaptchaWrapper v-if="form.use_captcha && !isSubmitted" :form-manager="formManager" />
@@ -88,6 +98,7 @@
           native-type="button"
           :form="form"
           class="mt-2 px-8 mx-1"
+          :disabled="hasPendingFileUploads"
           @click.stop="handlePreviousClick"
         >
           {{ previousFieldsPageBreak.previous_btn_text || $t('forms.buttons.previous') }}
@@ -119,7 +130,7 @@
           {{ $t('forms.wrong_form_structure') }}
         </div>
         <div v-if="hasPaymentBlock" class="mt-6 flex justify-center w-full">
-          <p class="text-xs text-neutral-400 dark:text-neutral-500 flex text-center max-w-md">
+          <p class="text-xs text-neutral-600 dark:text-neutral-300 flex text-center max-w-md">
             {{ $t('forms.payment.payment_disclaimer') }}
           </p>
         </div>
@@ -157,7 +168,7 @@ const props = defineProps({
   formManager: { type: Object, required: true }
 })
 
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit', 'invalid'])
 
 const isIframe = useIsIframe()
 
@@ -167,6 +178,14 @@ const form = computed(() => props.formManager.config.value)
 const formPageIndex = computed(() => props.formManager.state.currentPage)
 const strategy = computed(() => props.formManager.strategy.value)
 const structure = props.formManager.structure
+const currentPageElement = ref(null)
+const pageCount = computed(() => structure.value?.pageCount?.value ?? 1)
+
+watch([formPageIndex, () => form.value?.is_password_protected], ([page, locked], [previousPage, previouslyLocked]) => {
+  if (props.formManager.mode?.value === FormMode.LIVE && !locked && (page !== previousPage || previouslyLocked)) {
+    currentPageElement.value?.focus({ preventScroll: true })
+  }
+}, { flush: 'post' })
 
 // Slots/utilities
 const slots = useSlots()
@@ -191,27 +210,50 @@ const previousFieldsPageBreak = computed(() => structure.value?.previousPageBrea
 
 const allowDragging = computed(() => strategy.value.admin.allowDragging)
 
+const scrollToPageTop = () => {
+  if (import.meta.client) {
+    // Wait for the page and any validation errors before resetting scroll.
+    nextTick(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  }
+}
+
 const handlePreviousClick = () => {
+  const previousIndex = formPageIndex.value
   props.formManager.previousPage()
-  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (formPageIndex.value !== previousIndex) scrollToPageTop()
 }
 
 const handleNextClick = () => {
-  props.formManager.nextPage().then(() => {
-    if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (hasPendingFileUploads.value) return
+  props.formManager.nextPage().then((moved) => {
+    if (moved) scrollToPageTop()
+    else emit('invalid')
   })
 }
 
-
-const isProcessing = computed(() => props.formManager.state.isProcessing)
+const hasPendingFileUploads = computed(() => props.formManager.hasPendingFileUploads?.value)
+const isProcessing = computed(() => props.formManager.state.isProcessing || hasPendingFileUploads.value)
 
 // Renderer-level gates
 const isSubmitted = computed(() => !!props.formManager?.state.isSubmitted)
 const shouldDisplayForm = computed(() => {
   const showAdminControls = !!props.formManager?.strategy?.value?.admin?.showAdminControls
-  return (!isSubmitted.value && !form.value?.is_closed && !form.value?.max_number_of_submissions_reached && !slots.password) || showAdminControls
+  // Once submitted, the after-submit view replaces the form, also in the editor preview.
+  if (isSubmitted.value) return false
+  return (!form.value?.is_closed && !form.value?.max_number_of_submissions_reached && !slots.password) || showAdminControls
 })
 const submittedData = computed(() => props.formManager?.form?.data?.() ?? null)
+
+const pageFields = useTemplateRef('pageFields')
+watch([pageFields, formPageIndex, form], ([fields, index, config], [previousFields, previousIndex, previousConfig]) => {
+  if (!fields || !previousFields || index === previousIndex || config !== previousConfig) return
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+
+  // Fade the newly rendered fields without delaying the keyed page replacement.
+  fields.classList.add('classic-page-enter')
+}, { flush: 'post' })
+
+const clearPageFade = (event) => event.currentTarget.classList.remove('classic-page-enter')
 
 // Preview mode width override (FormEditorPreview uses PREVIEW mode)
 const isPreviewMode = computed(() => props.formManager?.mode?.value === FormMode.PREVIEW)
@@ -248,3 +290,16 @@ const getFieldWidthClasses = (width) => {
 // Branding display control comes from strategy; default to true
 const showBranding = computed(() => props.formManager?.strategy?.value?.display?.showBranding ?? true)
 </script>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .classic-page-enter {
+    animation: classic-page-enter 170ms ease-out;
+  }
+}
+
+@keyframes classic-page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>

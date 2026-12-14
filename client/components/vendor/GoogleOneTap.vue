@@ -1,7 +1,7 @@
 <template>
   <div>
     <two-factor-verification-modal
-      v-if="pendingAuthToken"
+      v-if="ownsTwoFactorModal && pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
@@ -20,6 +20,8 @@
 </template>
 
 <script setup>
+import { getOAuthInviteErrorMessage } from '~/lib/oauth-invite-error'
+
 const { context = 'signin' } = defineProps({
   context: {
     type: String,
@@ -27,21 +29,32 @@ const { context = 'signin' } = defineProps({
   }
 })
 
+const emit = defineEmits(['twoFactorRequired'])
+
+// On the sign-in page the login form shows the page's one 2FA modal: One Tap hands it the
+// challenge, with the step to take once it is verified. On the sign-up page One Tap shows its own.
+const ownsTwoFactorModal = computed(() => context !== 'signin')
+
 // Use a global state to track script loading status
 const scriptLoaded = useState('google-one-tap-script-loaded', () => false)
 
 const { data: user } = useAuth().user()
+const { isAuthenticated } = useIsAuthenticated()
+const { publicCopy, publicLocale, publicRequestOptions } = usePublicSite()
 const { widgetCallback } = useOAuth()
 const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
+let disposed = false
+let credentialVersion = 0
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
-const authFlow = useAuthFlow()
+const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
 const router = useRouter()
+const consumeIntendedUrl = useIntendedUrl()
 
 // Only show One Tap if Google auth is enabled and user is not authenticated
 const shouldShowOneTap = computed(() => {
-  return !user.value && 
+  return !user.value && !isAuthenticated.value &&
          useFeatureFlag('services.google.auth') && 
          !useFeatureFlag('self_hosted') &&
          googleClientId.value &&
@@ -90,7 +103,7 @@ const loadGoogleScript = () => {
 }
 
 const initializeOneTap = () => {
-  if (!window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
+  if (disposed || !window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
 
   oneTapInitialized.value = true
 
@@ -120,17 +133,19 @@ const handleTwoFactorCancel = () => {
   // No redirect needed as they're still on the same page
 }
 
-const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
+const handleTwoFactorVerifiedAndRedirect = async (tokenData, challengeToken) => {
+  if (challengeToken !== pendingAuthToken.value) return
   await handleTwoFactorVerified(tokenData)
-  
-  // Handle redirect based on user status
-  if (tokenData.new_user) {
-    router.push({ name: "forms-create" })
-    useAlert().success("You're now registered with your Google account! Welcome to OpnForm.")
-    useAlert().success("Time to create your first form!")
+  finishSignIn(tokenData.new_user)
+}
+
+const finishSignIn = (newUser) => {
+  router.push(consumeIntendedUrl() || { name: newUser ? 'forms-create' : 'home' })
+  if (newUser) {
+    useAlert().success(publicCopy('oauthGoogleAccountCreated'))
+    useAlert().success(publicCopy('timeToCreateYourFirstForm'))
   } else {
-    useAlert().success('Successfully signed in with Google!')
-    router.push({ name: "home" })
+    useAlert().success(publicCopy('successfullyLoggedIn'))
   }
 }
 
@@ -142,6 +157,13 @@ const handleAuthenticationResponse = async (response) => {
     
     // If 2FA modal is shown, don't redirect yet (handled in handleTwoFactorVerifiedAndRedirect)
     if (showTwoFactorModal.value) {
+      const challengeToken = response.pending_auth_token
+      if (!ownsTwoFactorModal.value && response.requires_2fa && challengeToken && challengeToken === pendingAuthToken.value) {
+        emit('twoFactorRequired', {
+          challengeToken,
+          onVerified: (tokenData) => finishSignIn(tokenData.new_user),
+        })
+      }
       return
     }
     
@@ -150,30 +172,21 @@ const handleAuthenticationResponse = async (response) => {
       return
     }
     
-    if (!response.new_user) {
-      // Handle existing user login
-      useAlert().success('Successfully signed in with Google!')
-      
-      // Redirect to home if no specific redirect
-      router.push({ name: "home" })
-    } else {
-      // Handle new user registration
-      router.push({ name: "forms-create" })
-      useAlert().success("You're now registered with your Google account! Welcome to OpnForm.")
-      useAlert().success("Time to create your first form!")
-    }
+    finishSignIn(response.new_user)
   } catch (error) {
     console.error('Google One Tap auth flow error:', error)
-    useAlert().error('Authentication failed')
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
   }
 }
 
-
+// A new challenge or session supersedes the widget request, even before the profile loads.
+watch([pendingAuthToken, isAuthenticated], () => { credentialVersion++ }, { flush: 'sync' })
 
 const handleCredentialResponse = (response) => {
+  if (disposed || pendingAuthToken.value || user.value || isAuthenticated.value) return
   if (!response.credential) {
     console.error('Google One Tap: No credential in response')
-    useAlert().error('Google One Tap authentication failed')
+    useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     return
   }
 
@@ -194,27 +207,34 @@ const handleCredentialResponse = (response) => {
     requestData.invite_token = inviteToken
   }
 
+  const version = ++credentialVersion
+  const isCurrent = () => !disposed && !user.value && version === credentialVersion
+
   // Send JWT to backend widget callback
   widgetCallbackMutation.mutateAsync({
     service: 'google_one_tap',
-    data: requestData
+    data: requestData,
+    requestOptions: publicRequestOptions(),
   }).then((response) => {
-    // Handle both authentication and integration responses
+    if (!isCurrent()) return
     if (response.token || (response.requires_2fa && response.pending_auth_token)) {
       // Authentication flow - user was not logged in
       // handleAuthSuccess will check for requires_2fa and show modal if needed
       handleAuthenticationResponse(response)
     } else {
-      useAlert().error('Google One Tap authentication failed')
+      useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     }
   }).catch((error) => {
+    if (!isCurrent()) return
     // Handle 422 responses that indicate 2FA is required (not validation errors)
     const twoFactorResponse = handleTwoFactorError(error)
     if (twoFactorResponse) {
       handleAuthenticationResponse(twoFactorResponse)
     } else {
       console.error('Google One Tap authentication error:', error)
-      useAlert().error(error.response?._data?.message || 'Google One Tap authentication failed')
+      useAlert().error(getOAuthInviteErrorMessage(error)
+        || (publicLocale.value === 'en' && error.response?._data?.message)
+        || publicCopy('signInFailedPleaseTryAgain'))
     }
   })
 }
@@ -244,10 +264,11 @@ watch(user, (newUser) => {
 })
 
 // Cleanup on unmount
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  disposed = true
   if (window.google?.accounts?.id) {
     window.google.accounts.id.cancel()
   }
   oneTapInitialized.value = false
 })
-</script> 
+</script>

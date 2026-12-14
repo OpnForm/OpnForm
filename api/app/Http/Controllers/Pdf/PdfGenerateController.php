@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\URL;
 class PdfGenerateController extends Controller
 {
     public function __construct(
-        private PdfGeneratorService $generator,
-        private PdfCacheService $cache
+        private readonly PdfGeneratorService $generator,
+        private readonly PdfCacheService $cache
     ) {
         $this->middleware('auth')->only(['getTemplateSignedUrl', 'getPreviewSignedUrl']);
     }

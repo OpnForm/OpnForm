@@ -1,4 +1,4 @@
-import { formControlFocusVisibleInset, formControlTransition } from './focus-ring.theme.js'
+import { formControlTransition } from './focus-ring.theme.js'
 
 /**
  * MatrixInput tailwind-variants configuration
@@ -8,7 +8,11 @@ export const matrixInputTheme = {
     container: 'border overflow-x-auto',
     cell: '',
     cellHover: '',
-    option: ['relative cursor-pointer focus-visible:outline-none', formControlTransition],
+    option: [
+      'relative cursor-pointer',
+      formControlTransition,
+      'has-[:focus-visible]:shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--form-focus-color)_44%,transparent)]'
+    ],
     iconWrapper: 'flex items-center justify-center h-full w-full',
     headerCell: 'w-full flex items-center justify-center text-neutral-900 dark:text-neutral-100',
     rowCell: 'w-full text-neutral-900 dark:text-neutral-100'
@@ -23,7 +27,7 @@ export const matrixInputTheme = {
         ],
         cell: 'border-neutral-300 dark:border-neutral-600',
         cellHover: 'hover:bg-neutral-50 dark:hover:bg-neutral-900',
-        option: ['hover:bg-neutral-50 dark:hover:bg-neutral-900', formControlFocusVisibleInset]
+        option: 'hover:bg-neutral-50 dark:hover:bg-neutral-900'
       },
       simple: {
         container: [
@@ -32,7 +36,7 @@ export const matrixInputTheme = {
         ],
         cell: 'border-neutral-300 dark:border-neutral-600',
         cellHover: 'hover:bg-neutral-50 dark:hover:bg-neutral-900',
-        option: ['hover:bg-neutral-50 dark:hover:bg-neutral-900', formControlFocusVisibleInset]
+        option: 'hover:bg-neutral-50 dark:hover:bg-neutral-900'
       },
       notion: {
         container: [
@@ -41,7 +45,7 @@ export const matrixInputTheme = {
         ],
         cell: 'border-notion-input-border dark:border-notion-input-borderDark',
         cellHover: 'hover:backdrop-brightness-95',
-        option: ['hover:backdrop-brightness-95', formControlFocusVisibleInset]
+        option: 'hover:backdrop-brightness-95'
       },
       minimal: {
         container: [
@@ -50,7 +54,7 @@ export const matrixInputTheme = {
         ],
         cell: 'border-transparent',
         cellHover: 'hover:bg-neutral-200/50 dark:hover:bg-neutral-900',
-        option: ['border-0', formControlFocusVisibleInset]
+        option: 'border-0'
       },
       transparent: {
         container: [
@@ -63,7 +67,6 @@ export const matrixInputTheme = {
         ],
         cell: 'border-transparent',
         cellHover: 'hover:backdrop-brightness-[0.97] dark:hover:backdrop-brightness-90',
-        option: formControlFocusVisibleInset,
         rowCell: '!px-0'
       }
     },

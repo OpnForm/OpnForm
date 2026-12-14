@@ -4,9 +4,9 @@ namespace App\Service\Formulas;
 
 use App\Service\Formulas\Functions\FunctionRegistry;
 
-class Validator
+readonly class Validator
 {
-    private const FUNCTION_ARGUMENTS = [
+    private const array FUNCTION_ARGUMENTS = [
         // Math functions
         'SUM' => ['min' => 1],
         'AVERAGE' => ['min' => 1],
@@ -209,14 +209,14 @@ class Validator
 
     public static function extractFieldReferences(string $formula): array
     {
-        $references = [];
-        preg_match_all('/\{([^}]+)\}/', $formula, $matches);
-
-        foreach ($matches[1] as $match) {
-            $references[] = trim($match);
+        try {
+            return array_values(array_map(fn (Token $token): string => trim($token->value), array_filter(
+                (new Lexer($formula))->tokenize(),
+                fn (Token $token): bool => $token->type === Token::FIELD_REF
+            )));
+        } catch (FormulaException $exception) {
+            return [];
         }
-
-        return $references;
     }
 }
 

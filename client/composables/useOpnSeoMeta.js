@@ -1,4 +1,5 @@
 import { useSubdomainRedirect } from '~/composables/useSubdomainRedirect'
+import { unlocalizedPublicPath } from '~/lib/public-site-routes'
 
 const nonIndexablePathPatterns = [
   /^\/admin(?:\/|$)/,
@@ -24,11 +25,8 @@ export const useOpnSeoMeta = (meta, alwaysEnabled = false) => {
     return
   }
 
-  const seoMeta = { ...meta }
-  delete seoMeta.canonical
-
   useHead(() => {
-    const canonicalUrl = resolveCanonicalUrl(meta.canonical, route, canonicalBaseUrl)
+    const canonicalUrl = resolveCanonicalUrl(toValue(meta).canonical, route, canonicalBaseUrl)
 
     return {
       link: canonicalUrl
@@ -43,26 +41,18 @@ export const useOpnSeoMeta = (meta, alwaysEnabled = false) => {
     }
   })
 
+  const get = key => resolveMetaValue(toValue(meta)[key])
+  const metadataKeys = Object.keys(toValue(meta)).filter(key => key !== 'canonical')
+  const metadata = Object.fromEntries(metadataKeys.map(key => [key, () => get(key)]))
+
   return useSeoMeta({
-    ...(seoMeta.title
-      ? {
-          ogTitle: seoMeta.title,
-          twitterTitle: seoMeta.title,
-        }
-      : {}),
-    ...(seoMeta.description
-      ? {
-          ogDescription: seoMeta.description,
-          twitterDescription: seoMeta.description,
-        }
-      : {}),
-    ...(seoMeta.ogImage
-      ? {
-          twitterImage: seoMeta.ogImage,
-        }
-      : {}),
-    ...seoMeta,
-    robots: () => resolveRobots(seoMeta.robots, route),
+    ogTitle: () => get('title'),
+    twitterTitle: () => get('title'),
+    ogDescription: () => get('description'),
+    twitterDescription: () => get('description'),
+    twitterImage: () => get('ogImage'),
+    ...metadata,
+    robots: () => resolveRobots(get('robots'), route),
   })
 }
 
@@ -88,7 +78,7 @@ function resolveCanonicalUrl (canonical, route, canonicalBaseUrl) {
   return joinCanonicalUrl(canonicalBaseUrl, route.path)
 }
 
-function resolveCanonicalBaseUrl () {
+export function resolveCanonicalBaseUrl () {
   const configuredAppUrl = useRuntimeConfig().public.appUrl
   if (configuredAppUrl && configuredAppUrl !== '/') {
     return configuredAppUrl
@@ -126,7 +116,7 @@ function joinCanonicalUrl (baseUrl, path) {
 }
 
 function isNonIndexablePath (path) {
-  return nonIndexablePathPatterns.some((pattern) => pattern.test(path))
+  return nonIndexablePathPatterns.some((pattern) => pattern.test(unlocalizedPublicPath(path)))
 }
 
 function resolveMetaValue (value) {

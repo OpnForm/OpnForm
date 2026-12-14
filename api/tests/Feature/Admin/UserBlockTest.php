@@ -32,7 +32,7 @@ function setupUsers()
     return [$moderator, $user, $workspace];
 }
 
-it('can block a user', function () {
+it('can block a user', function (): void {
     Mail::fake();
     [$moderator, $user, $workspace] = setupUsers();
 
@@ -60,7 +60,7 @@ it('can block a user', function () {
     });
 });
 
-it('can unblock a user', function () {
+it('can unblock a user', function (): void {
     Mail::fake();
     [$moderator, $user, $workspace] = setupUsers();
     $user->blockUser('Initial reason', $moderator->id);
@@ -91,7 +91,7 @@ it('can unblock a user', function () {
     });
 });
 
-it('does not allow a non-moderator to block a user', function () {
+it('does not allow a non-moderator to block a user', function (): void {
     $nonModerator = User::factory()->create();
     $user = User::factory()->create();
 
@@ -103,7 +103,7 @@ it('does not allow a non-moderator to block a user', function () {
         ->assertForbidden();
 });
 
-it('stores previous form visibility status when blocking a user', function () {
+it('stores previous form visibility status when blocking a user', function (): void {
     Mail::fake();
     [$moderator, $user, $workspace] = setupUsers();
 
@@ -152,7 +152,7 @@ it('stores previous form visibility status when blocking a user', function () {
     expect($draftForm->tags)->not->toContain('previous-status-draft');
 });
 
-it('restores previous form visibility status when unblocking a user', function () {
+it('restores previous form visibility status when unblocking a user', function (): void {
     Mail::fake();
     [$moderator, $user, $workspace] = setupUsers();
 
@@ -200,7 +200,7 @@ it('restores previous form visibility status when unblocking a user', function (
     expect($closedForm->tags)->not->toContain('previous-status-closed');
 });
 
-it('handles forms with invalid previous status tags gracefully', function () {
+it('handles forms with invalid previous status tags gracefully', function (): void {
     Mail::fake();
     [$moderator, $user, $workspace] = setupUsers();
 

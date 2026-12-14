@@ -16,7 +16,7 @@ return new class () extends Migration {
     {
         $driver = DB::getDriverName();
 
-        Schema::create('templates', function (Blueprint $table) use ($driver) {
+        Schema::create('templates', function (Blueprint $table) use ($driver): void {
             $table->id();
             $table->timestamps();
             $table->string('name');

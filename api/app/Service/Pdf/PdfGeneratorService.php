@@ -17,7 +17,7 @@ use Throwable;
 class PdfGeneratorService
 {
     // Use a consistent temp folder for lifecycle management
-    private const TEMP_FOLDER = 'tmp/pdf-output';
+    private const string TEMP_FOLDER = 'tmp/pdf-output';
 
     private ?Form $form = null;
 
@@ -45,7 +45,9 @@ class PdfGeneratorService
 
         // Store in consistent temp folder for lifecycle cleanup
         $tempPath = self::TEMP_FOLDER . '/' . Str::uuid() . '.pdf';
-        Storage::put($tempPath, $pdfContent);
+        if (!Storage::put($tempPath, $pdfContent)) {
+            throw new \RuntimeException('File storage failed.');
+        }
 
         return $tempPath;
     }
@@ -289,7 +291,7 @@ class PdfGeneratorService
         }
 
         if (is_array($value)) {
-            return implode(', ', array_map(function ($item) {
+            return implode(', ', array_map(function ($item): string {
                 if (is_bool($item)) {
                     return $item ? 'Yes' : 'No';
                 }

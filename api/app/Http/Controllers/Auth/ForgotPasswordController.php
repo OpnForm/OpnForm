@@ -39,11 +39,12 @@ class ForgotPasswordController extends Controller
         $this->validateEmail($request);
 
         $email = $request->string('email')->toString();
+        $locale = app()->getLocale();
 
         if (config('queue.default') === 'sync') {
-            SendPasswordResetLink::dispatchAfterResponse($email);
+            SendPasswordResetLink::dispatchAfterResponse($email, $locale);
         } else {
-            SendPasswordResetLink::dispatch($email);
+            SendPasswordResetLink::dispatch($email, $locale);
         }
 
         return response()->json([

@@ -2,15 +2,15 @@
   <ComparisonPage
     competitor-name="Youform"
     competitor-icon="opnform:youform"
-    :hero-title="'OpnForm — The Open-Source Youform Alternative'"
+    :hero-title="publicCopy('opnformTheOpenSourceYouformAlternative')"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
     :feature-comparison="featureComparison"
   >
     <template #hero-subtitle>
-      Create powerful, customizable forms with <b>unlimited responses, deep logic, and total control over your data</b> — all without usage caps or platform lock‑in.
-      <br/><br/>
-      Youform is a modern form builder with intuitive design and free forms, but OpnForm is built as a <b>general‑purpose form platform</b> that scales from simple lead capture to complex workflows, apps, and embedded experiences — with <b>more extensibility, self‑hosting, and customization.</b>
+      {{ publicCopy('comparisonHeroFlexibleHosting') }}
+      <br /><br />
+      {{ publicCopy('comparisonYouformOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -18,63 +18,65 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs Youform",
+  title: publicCopy('opnformVsYouform'),
   description:
-    "A powerful Youform alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulYouformAlternativeWithUnlimitedResponses'),
 })
 
 const freePlanComparison = [
   {
-    label: "Monthly submissions",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('monthlySubmissions'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Forms allowed",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('formsAllowed'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Questions per form",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('questionsPerForm'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Conditional logic",
-    cells: ["Included", "Included"],
+    label: publicCopy('conditionalLogic'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Included up to 10MB"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('includedUpTo10mb')],
   },
   {
-    label: "Custom branding",
-    cells: ["Pro+", "Pro"],
+    label: publicCopy('customBranding'),
+    cells: [publicCopy('pro'), "Pro"],
   },
   {
-    label: "Custom CSS / styling",
-    cells: ["Business+", "Paid"],
+    label: publicCopy('customCssStyling'),
+    cells: [publicCopy('business'), publicCopy('paid')],
   },
   {
-    label: "Native integrations",
-    cells: ["Included", "Included"],
+    label: publicCopy('nativeIntegrations'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "API access",
-    cells: ["Included", "Not listed"],
+    label: publicCopy('apiAccess'),
+    cells: [publicCopy('included'), publicCopy('notListed')],
   },
   {
-    label: "Webhooks",
-    cells: ["Included", "Included"],
+    label: publicCopy('webhooks'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
 ]
@@ -82,75 +84,75 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-heroicons-server-stack",
-    title: "Self-hosting option",
-    description: "Full control of your data and deployment.",
+    title: publicCopy('selfHostingOption'),
+    description: publicCopy('fullControlOfYourDataAndDeployment8e4c66'),
   },
   {
     icon: "i-heroicons-circle-stack",
-    title: "Open source codebase",
-    description: "Audit, extend, and adapt the platform.",
+    title: publicCopy('openSourceCodebase'),
+    description: publicCopy('auditExtendAndAdaptThePlatform'),
   },
   {
     icon: "i-heroicons-globe-alt",
-    title: "Custom domains available",
-    description: "Use custom domains on paid plans.",
+    title: publicCopy('customDomainsAvailable'),
+    description: publicCopy('useCustomDomainsOnPaidPlans'),
   },
   {
     icon: "i-heroicons-rectangle-stack",
-    title: "Advanced workflows and logic",
-    description: "Build complex flows easily.",
+    title: publicCopy('advancedWorkflowsAndLogic'),
+    description: publicCopy('buildComplexFlowsEasily'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly automation",
-    description: "API, webhooks, and extensibility.",
+    title: publicCopy('developerFriendlyAutomation'),
+    description: publicCopy('apiWebhooksAndExtensibility'),
   },
   {
     icon: "i-heroicons-puzzle-piece",
-    title: "Rich integrations ecosystem",
-    description: "Connect to tools you already use.",
+    title: publicCopy('richIntegrationsEcosystem'),
+    description: publicCopy('connectToToolsYouAlreadyUse'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "Unlimited usage (forms + responses)",
+    label: publicCopy('unlimitedUsageFormsResponses'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Custom domains for forms",
-    cells: ["Pro+", "Pro"],
+    label: publicCopy('customDomainsForForms'),
+    cells: [publicCopy('pro'), "Pro"],
   },
   {
-    label: "Open source platform",
+    label: publicCopy('openSourcePlatform'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
   {
-    label: "Developer extensibility (API + webhooks)",
-    cells: ["Included API + webhooks", "Webhooks; API not listed"],
+    label: publicCopy('developerExtensibilityApiWebhooks'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('webhooksApiNotListed')],
   },
   {
-    label: "Native integration ecosystem",
-    cells: ["Basic included; advanced paid", "Selected integrations"],
+    label: publicCopy('nativeIntegrationEcosystem'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('selectedIntegrations')],
   },
   {
-    label: "Advanced logic & branching",
-    cells: ["Y", "Moderate"],
+    label: publicCopy('advancedLogicBranching'),
+    cells: ["Y", publicCopy('moderate')],
   },
   {
-    label: "Advanced analytics dashboard",
-    cells: ["Pro+", "Basic"],
+    label: publicCopy('advancedAnalyticsDashboard019cbe'),
+    cells: [publicCopy('pro'), publicCopy('basic')],
   },
   {
-    label: "Reusable form components",
+    label: publicCopy('reusableFormComponents'),
     cells: ["Y", "N"],
   },
   {
-    label: "GDPR / compliance controls",
+    label: publicCopy('gdprComplianceControls'),
     cells: ["Y", "Y"],
   },
 ]

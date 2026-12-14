@@ -1,4 +1,4 @@
-import { formControlFocus, formControlTransition } from './focus-ring.theme.js'
+import { formControlFocus, formControlFocusVisibleWithin, formControlTransition } from './focus-ring.theme.js'
 
 /**
  * FileInput tailwind-variants configuration (also used by Barcode and Camera)
@@ -12,7 +12,8 @@ export const fileInputTheme = {
       'shadow-none',
       'hover:bg-neutral-50 dark:hover:bg-notion-dark-light',
       'focus:outline-hidden',
-      formControlFocus
+      formControlFocus,
+      formControlFocusVisibleWithin
     ]
   },
   variants: {

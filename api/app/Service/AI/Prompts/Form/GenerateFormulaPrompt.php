@@ -194,7 +194,7 @@ class GenerateFormulaPrompt extends Prompt
             return $formula;
         }
 
-        return preg_replace_callback('/\{([^}]+)\}/', function (array $matches) use ($nameToId) {
+        return preg_replace_callback('/\{([^}]+)\}/', function (array $matches) use ($nameToId): string {
             $name = trim($matches[1]);
             $id = $nameToId[strtolower($name)] ?? null;
 
@@ -204,7 +204,7 @@ class GenerateFormulaPrompt extends Prompt
 
     private function buildValidatorFields(): array
     {
-        return array_map(fn ($f) => [
+        return array_map(fn ($f): array => [
             'id' => $f['id'] ?? $f['name'] ?? '',
             'name' => $f['name'] ?? '',
             'type' => $f['type'] ?? 'text',
@@ -213,7 +213,7 @@ class GenerateFormulaPrompt extends Prompt
 
     private function buildValidatorVariables(): array
     {
-        return array_map(fn ($v) => [
+        return array_map(fn ($v): array => [
             'id' => $v['id'] ?? $v['name'] ?? '',
             'name' => $v['name'] ?? '',
         ], $this->computedVariables);

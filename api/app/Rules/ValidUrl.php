@@ -12,14 +12,13 @@ class ValidUrl implements ValidationRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         // Define the regular expression to match the desired URL patterns
         $pattern = '/^(https?:\/\/)?(www\.)?[\w.-]+\.\w+(:\d+)?(\/[^\s]*)?$/';
 
-        return preg_match($pattern, $value);
+        return is_string($value) && preg_match($pattern, $value);
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

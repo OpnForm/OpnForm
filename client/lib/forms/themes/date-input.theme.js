@@ -19,6 +19,7 @@ export const dateInputTheme = {
       default: { 
         input: [
           'border-neutral-300 dark:border-neutral-600',
+          'shadow-xs',
           formControlFocusVisible
         ]
       },
@@ -61,7 +62,7 @@ export const dateInputTheme = {
     // Open state styling used when popover is open (even if trigger is not focused)
     isOpen: {
       true: {
-        input: formControlActive
+        input: [formControlActive, 'dark:border-[var(--form-focus-color)]']
       }
     },
     size: {

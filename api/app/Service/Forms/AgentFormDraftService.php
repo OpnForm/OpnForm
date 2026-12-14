@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
-class AgentFormDraftService
+readonly class AgentFormDraftService
 {
     public const EXPIRY_DAYS = 7;
 
     public function __construct(
-        private readonly AgentFormDefinition $formDefinition,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly AgentFormDraftPatcher $patcher,
-        private readonly FormCreationService $formCreation,
+        private AgentFormDefinition $formDefinition,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private AgentFormDraftPatcher $patcher,
+        private FormCreationService $formCreation,
     ) {
     }
 
@@ -79,7 +79,7 @@ class AgentFormDraftService
             $this->assertActiveVersion($draft, $expectedVersion);
             $definition = $this->atVersion($draft, $version)->definition;
             $definition['visibility'] = 'draft';
-            $definition = $this->formDefinition->normalizeAndValidate($definition);
+            $definition = $this->formDefinition->normalizeAndValidate($definition, existingRedirectUrl: $definition['redirect_url'] ?? null);
             $this->qualityAnalyzer->assertReadyForAgentPersistence($definition);
             $this->preserveVersion($draft);
             $draft->forceFill([
@@ -114,7 +114,7 @@ class AgentFormDraftService
 
             $definition = $this->patcher->apply($draft->definition, $operations);
             $definition['visibility'] = 'draft';
-            $definition = $this->formDefinition->normalizeAndValidate($definition);
+            $definition = $this->formDefinition->normalizeAndValidate($definition, existingRedirectUrl: $draft->definition['redirect_url'] ?? null);
             $this->qualityAnalyzer->assertReadyForAgentPersistence($definition);
 
             $this->preserveVersion($draft);
@@ -144,7 +144,7 @@ class AgentFormDraftService
      */
     public function issueEditorHandoff(string $draftToken, ?int $expectedVersion = null): array
     {
-        return DB::transaction(function () use ($draftToken, $expectedVersion) {
+        return DB::transaction(function () use ($draftToken, $expectedVersion): array {
             $draft = $this->resolveActive($draftToken, lock: true);
             if ($expectedVersion !== null) {
                 $this->assertActiveVersion($draft, $expectedVersion);
@@ -171,7 +171,7 @@ class AgentFormDraftService
      */
     public function consumeEditorHandoff(string $handoffToken): array
     {
-        return DB::transaction(function () use ($handoffToken) {
+        return DB::transaction(function () use ($handoffToken): array {
             $this->assertTokenShape($handoffToken, 'handoff_token');
 
             $handoff = AgentFormDraftHandoff::query()
@@ -227,7 +227,7 @@ class AgentFormDraftService
             $this->assertActiveVersion($draft, $expectedVersion);
 
             $definition['visibility'] = 'draft';
-            $definition = $this->formDefinition->normalizeAndValidate($definition);
+            $definition = $this->formDefinition->normalizeAndValidate($definition, existingRedirectUrl: $draft->definition['redirect_url'] ?? null);
             $this->preserveVersion($draft);
             $draft->forceFill([
                 'definition' => $definition,
@@ -244,7 +244,7 @@ class AgentFormDraftService
      */
     public function claim(string $editorSession, int $expectedVersion, Workspace $workspace, User $user): array
     {
-        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user) {
+        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user): array {
             $draft = $this->resolveEditorSession($editorSession, lock: true, activeOnly: false);
 
             if ($draft->status === AgentFormDraft::STATUS_CLAIMED && $draft->claimed_form_id) {
@@ -260,7 +260,7 @@ class AgentFormDraftService
 
             $definition = $draft->definition;
             $definition['visibility'] = 'draft';
-            $definition = $this->formDefinition->normalizeAndValidate($definition, $workspace);
+            $definition = $this->formDefinition->normalizeAndValidate($definition, $workspace, $draft->definition['redirect_url'] ?? null);
             $created = $this->formCreation->create($definition, $user, $workspace);
 
             $this->preserveVersion($draft);

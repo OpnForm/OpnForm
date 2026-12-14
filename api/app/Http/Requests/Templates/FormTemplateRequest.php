@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class FormTemplateRequest extends FormRequest
 {
-    private const LIST_FIELDS = [
+    private const array LIST_FIELDS = [
         'types',
         'industries',
         'related_templates',
@@ -42,7 +42,7 @@ class FormTemplateRequest extends FormRequest
     /**
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         $slugRule = '';
         $templateId = $this->route('id');

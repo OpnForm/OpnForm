@@ -46,7 +46,14 @@
         </div>
       </template>
       <component v-else :is="currentLayoutComponent" v-bind="currentLayoutProps" :key="currentIndex">
-        <div class="relative">
+        <div
+          ref="currentStepElement"
+          :data-open-form-step="currentIndex"
+          class="relative"
+          tabindex="-1"
+          role="group"
+          :aria-label="$t('forms.step_position', { current: currentIndex + 1, total: pageCount })"
+        >
           <BlockRenderer :block="currentBlock" :form-manager="formManager" @input-filled="onInputFilled" />
         </div>
         <div v-if="!props.formManager?.state.isSubmitted" class="mt-2 flex gap-2" :class="[getFieldAlignClasses(currentBlock), {'flex-col justify-normal! items-center': isLast &&form.use_captcha}]">
@@ -67,7 +74,7 @@
           </open-form-button>
         </div>
         <div v-if="hasPaymentBlock" class="mt-2">
-          <p class="text-xs text-neutral-400 dark:text-neutral-500 max-w-md">
+          <p class="text-xs text-neutral-600 dark:text-neutral-300 max-w-md">
             {{ $t('forms.payment.payment_disclaimer') }}
           </p>
         </div>
@@ -86,8 +93,8 @@
       <!-- Focused nav arrows with fade transition -->
       <Transition name="fade" mode="out-in">
         <div v-if="shouldShowArrows && showArrowsOnCurrentPage" class="flex gap-2">
-          <UButton color="form" square variant="solid" icon="i-heroicons-chevron-up-20-solid" :disabled="!canGoPrev" @click="goPrev" />
-          <UButton color="form" square variant="solid" icon="i-heroicons-chevron-down-20-solid" :disabled="isLast" @click="goNext" />
+          <UButton color="form" square variant="solid" icon="i-heroicons-chevron-up-20-solid" :aria-label="$t('forms.buttons.go_back_one_question')" :disabled="!canGoPrev || hasPendingFileUploads" @click="goPrev" />
+          <UButton color="form" square variant="solid" icon="i-heroicons-chevron-down-20-solid" :aria-label="$t('forms.buttons.go_forward_one_question')" :disabled="isLast || hasPendingFileUploads" @click="goNext" />
         </div>
       </Transition>
       <!-- Branding button -->
@@ -113,7 +120,7 @@ const props = defineProps({
   formManager: { type: Object, required: true }
 })
 
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit', 'invalid'])
 
 const form = computed(() => props.formManager.config.value)
 const structure = props.formManager.structure
@@ -125,6 +132,7 @@ const focusedFormStyle = {
 }
 
 const currentIndex = computed(() => state.value.currentPage)
+const pageCount = computed(() => structure.value?.pageCount?.value ?? 1)
 const currentFields = computed(() => structure?.value?.getPageFields
   ? structure.value.getPageFields(currentIndex.value)
   : [])
@@ -132,7 +140,8 @@ const currentBlock = computed(() => currentFields.value?.[0] || null)
 const currentMedia = computed(() => currentBlock.value?.image || null)
 
 const isLast = computed(() => structure?.value?.isLastPage?.value ?? false)
-const isProcessing = computed(() => props.formManager.state.isProcessing)
+const hasPendingFileUploads = computed(() => props.formManager.hasPendingFileUploads?.value)
+const isProcessing = computed(() => props.formManager.state.isProcessing || hasPendingFileUploads.value)
 const hasPaymentBlock = computed(() => structure.value?.currentPageHasPaymentBlock?.value ?? false)
 
 // Reserved for future gating if focused renderer wants to branch
@@ -171,8 +180,10 @@ const currentLayoutProps = computed(() => layoutConfig[layoutName.value]?.props(
 const autoNextFieldTypes = new Set(['checkbox', 'date', 'multi_select', 'rating', 'scale', 'select'])
 
 const handleNextClick = () => {
+  if (hasPendingFileUploads.value) return
   props.formManager.nextPage().then((moved) => {
     if (moved && import.meta.client && !isTemplateMode.value && !isDemoMode.value) window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (!moved) emit('invalid')
   })
 }
 
@@ -209,14 +220,24 @@ useFormImagePreloader(form, state)
 
 // Auto-focus the input field after page transition
 const formElement = ref(null)
-const focusCurrentInput = () => {
-  if (import.meta.server || isTemplateMode.value || !form.value?.auto_focus) return
+const currentStepElement = ref(null)
+const focusCurrentInput = (enteredStep = false) => {
+  if (import.meta.server || isTemplateMode.value || (!enteredStep && !form.value?.auto_focus)) return
+  const pageIndex = currentIndex.value
+  const previousFocus = document.activeElement
   
   nextTick(() => {
     // Wait for transition to complete (500ms as defined in SlidingTransition)
     setTimeout(() => {
       // Find the first visible focusable input element in the current form
-      if (!formElement.value) return
+      if (!formElement.value || currentIndex.value !== pageIndex) return
+      const activeElement = document.activeElement
+      if (currentStepElement.value?.contains(activeElement) ||
+          (activeElement !== previousFocus && activeElement !== document.body)) return
+      if (enteredStep && !form.value?.auto_focus) {
+        currentStepElement.value?.focus({ preventScroll: true })
+        return
+      }
       
       const focusableSelectors = [
         'input:not([type="hidden"]):not([disabled])',
@@ -229,7 +250,7 @@ const focusCurrentInput = () => {
         '[role="listbox"][tabindex="0"]' // FocusedSelectorInput container
       ]
       
-      const focusableElements = formElement.value.querySelectorAll(focusableSelectors.join(', '))
+      const focusableElements = (currentStepElement.value || formElement.value).querySelectorAll(focusableSelectors.join(', '))
       
       // Find the first truly visible focusable element
       let firstVisible = null
@@ -249,15 +270,16 @@ const focusCurrentInput = () => {
       
       if (firstVisible && typeof firstVisible.focus === 'function') {
         firstVisible.focus({ preventScroll: true })
+      } else if (enteredStep) {
+        currentStepElement.value?.focus({ preventScroll: true })
       }
     }, 550) // Slightly longer than transition speed to ensure it's complete
   })
 }
 
-// Watch for page changes and auto-focus (only if auto_focus is enabled)
-watch(currentIndex, () => {
-  if (form.value?.auto_focus) {
-    focusCurrentInput()
+watch([currentIndex, () => form.value?.is_password_protected], ([page, locked], [previousPage, previouslyLocked]) => {
+  if (!locked && (page !== previousPage || previouslyLocked)) {
+    focusCurrentInput(props.formManager.mode?.value === FormMode.LIVE)
   }
 })
 

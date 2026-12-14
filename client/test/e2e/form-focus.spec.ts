@@ -64,8 +64,11 @@ function controls(scope: Locator, id: string, presentation: string) {
       break
     case 'flat':
     case 'scale':
-    case 'matrix':
       target = scope.locator('[role="radio"]').first()
+      break
+    case 'matrix':
+      target = scope.getByRole('radio', { name: 'Quality Good' })
+      decoration = target.locator('..')
       break
     case 'checkbox':
       target = scope.locator('input[type="checkbox"]')
@@ -82,7 +85,7 @@ function controls(scope: Locator, id: string, presentation: string) {
       target = scope.locator('input').first()
       break
     case 'date':
-      target = scope.getByRole('button', { name: 'Select date', exact: true })
+      target = scope.getByRole('button', { name: 'Focus date — Select date', exact: true })
       break
     case 'rating':
       target = scope.getByRole('button', { name: '1 star', exact: true })
@@ -99,7 +102,8 @@ function controls(scope: Locator, id: string, presentation: string) {
       target = scope.locator('[name="signature"]')
       break
     case 'files':
-      target = scope.getByRole('button', { name: 'Choose a file or drag here', exact: true })
+      target = scope.getByRole('button', { name: 'Click to choose a file or drag here — Focus files', exact: true })
+      decoration = target.locator('..')
       break
     default:
       target = scope.locator('input, textarea').first()

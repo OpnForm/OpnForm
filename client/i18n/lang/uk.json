@@ -4,6 +4,8 @@
   },
   "forms": {
     "buttons": {
+      "go_back_one_question": "До попереднього запитання",
+      "go_forward_one_question": "До наступного запитання",
       "submit": "Надіслати",
       "next": "Далі",
       "previous": "Назад",
@@ -11,6 +13,31 @@
       "download_pdf": "Завантажити PDF"
     },
     "powered_by": "Працює на",
+    "submission_confirmation": "Підтвердження надсилання",
+    "step_position": "Крок {current} з {total}",
+    "password_label": "Пароль",
+    "dateInput": {
+      "select": "Вибрати дату",
+      "selected": "Вибрана дата: {date}",
+      "clear": "Очистити дату"
+    },
+    "audioPlayer": {
+      "play": "Відтворити",
+      "pause": "Призупинити",
+      "mute": "Вимкнути звук",
+      "unmute": "Увімкнути звук",
+      "position": "Позиція відтворення"
+    },
+    "ratingInput": {
+      "label": "Оцінка",
+      "stars": "Кількість зірок: {count}"
+    },
+    "richTextInput": {
+      "label": "Редактор форматованого тексту",
+      "textColor": "Колір тексту",
+      "colorValue": "Колір {color}",
+      "defaultColor": "Типовий колір"
+    },
     "password_protected": "Ця форма захищена паролем.",
     "invalid_password": "Невірний пароль.",
     "password_required": "Пароль обов'язковий.",
@@ -21,6 +48,9 @@
     "open_form": "Відкрити форму",
     "restricted_to_workspace": "Обмежено для учасників робочого простору Notion. Увійдіть, щоб отримати доступ до цього вмісту.",
     "select": {
+      "options": "Варіанти",
+      "clearSelection": "Очистити вибір",
+      "clearSearch": "Очистити пошук",
       "search": "Пошук",
       "searchOrTypeToCreateNew": "Пошук або введіть, щоб створити нове",
       "typeSomethingToAddAnOption": "Введіть щось, щоб додати варіант",
@@ -28,12 +58,19 @@
       "create": "Створити"
     },
     "fileInput": {
+      "cancelUpload": "Скасувати завантаження",
+      "removeFile": "Видалити {name}",
+      "fileAdded": "Файл додано: {name}",
+      "fileRemoved": "Файл видалено: {name}",
+      "uploadFailed": "Не вдалося завантажити файл.",
       "invalidFileType": "Неправильний тип файлу. Дозволено лише: {types}",
       "chooseFiles": "Клацніть, щоб вибрати файл(и), або перетягніть сюди | Клацніть, щоб вибрати файл або перетягніть сюди",
       "sizeLimit": "Обмеження розміру: {count}MB на файл",
       "uploadingFile": "Завантаження вашого файлу..."
     },
     "cameraUpload": {
+      "takePhoto": "Зробити фото",
+      "switchCamera": "Перемкнути камеру",
       "allowCameraPermission": "Дозволити доступ до камери",
       "allowCameraPermissionDescription": "Ви повинні дозволити доступ до камери перед записом. Перейдіть у налаштування браузера, щоб дозволити доступ до камери на цій сторінці.",
       "gotIt": "Зрозуміло!",
@@ -46,6 +83,7 @@
       "clear": "Очистити"
     },
     "barcodeInput": {
+      "clearCode": "Очистити відсканований код",
       "clickToOpenCamera": "Клацніть, щоб відкрити камеру"
     },
     "payment": {

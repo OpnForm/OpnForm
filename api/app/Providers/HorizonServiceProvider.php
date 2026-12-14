@@ -33,10 +33,8 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate()
     {
-        Gate::define('viewHorizon', function ($user) {
-            return in_array($user->email, [
-                'julien@notionforms.io',
-            ]);
+        Gate::define('viewHorizon', function ($user): bool {
+            return (bool) $user->admin;
         });
     }
 }

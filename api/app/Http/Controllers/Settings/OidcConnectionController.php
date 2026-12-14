@@ -21,12 +21,12 @@ class OidcConnectionController extends Controller
         // Show workspace-scoped and global connections
         // Eager load workspace relationship to prevent N+1 queries
         $connections = IdentityConnection::with('workspace')
-            ->where(function ($q) use ($workspace) {
+            ->where(function ($q) use ($workspace): void {
                 $q->where('workspace_id', $workspace->id)
                     ->orWhereNull('workspace_id');
             })
             ->get()
-            ->map(function ($connection) {
+            ->map(function ($connection): array {
                 return $this->formatConnection($connection);
             });
 

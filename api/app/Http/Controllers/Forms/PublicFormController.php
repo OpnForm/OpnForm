@@ -8,11 +8,13 @@ use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Http\Resources\FormResource;
 use App\Http\Resources\FormSubmissionResource;
+use App\Jobs\Form\ResolveFormViewCountry;
 use App\Jobs\Form\StoreFormSubmissionJob;
 use App\Service\Forms\Analytics\UserAgentHelper;
 use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Forms\FormCleaner;
 use App\Service\Forms\SubmissionUrlService;
+use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\SafeFileResponseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -67,9 +69,10 @@ class PublicFormController extends Controller
             ]);
         }
 
-        // Increment view count and store metadata for analytics
+        // Increment view count and store metadata for analytics; the country is filled in from the queue
         $userAgent = new UserAgentHelper($request);
-        $form->views()->create(['meta' => $userAgent->getMetadata()]);
+        $view = $form->views()->create(['meta' => $userAgent->getMetadata()]);
+        ResolveFormViewCountry::dispatchFor($view, $request->ip());
 
         return $this->success([
             'message' => 'Form viewed.',
@@ -78,6 +81,11 @@ class PublicFormController extends Controller
 
     public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService)
     {
+        if (!FileUploadPathService::isValidFileName($assetFileName)
+            || preg_match('/\p{C}/u', $assetFileName) !== 0) {
+            return $this->error(['message' => 'File not found.']);
+        }
+
         $path = FormController::ASSETS_UPLOAD_PATH . '/' . $assetFileName;
         if (!Storage::exists($path)) {
             return $this->error([
@@ -92,7 +100,6 @@ class PublicFormController extends Controller
     /**
      * Handle partial form submissions
      *
-     * @param array $submissionData
      * @return \Illuminate\Http\JsonResponse
      */
     private function handlePartialSubmissions(array $submissionData, Form $form)
@@ -191,11 +198,6 @@ class PublicFormController extends Controller
      * Processes submission identifiers to ensure consistent format
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
-     *
-     * @param Request $request
-     * @param array $submissionData
-     * @param Form $form
-     * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {
@@ -203,7 +205,9 @@ class PublicFormController extends Controller
             ?? $request->get('submission_id')
             ?? ($submissionData['submission_id'] ?? null);
 
-        if (!$submissionIdentifier) {
+        unset($submissionData['submission_id'], $submissionData['submission_hash']);
+
+        if ($submissionIdentifier === null) {
             return $submissionData;
         }
 
@@ -216,8 +220,6 @@ class PublicFormController extends Controller
             && $form->workspace->hasFeature('partial_submissions');
 
         if (!$canEditSubmissions && !$canPartialSubmit) {
-            unset($submissionData['submission_id'], $submissionData['submission_hash']);
-
             return $submissionData;
         }
 
@@ -229,7 +231,7 @@ class PublicFormController extends Controller
             return $canPartialSubmit && $submission?->status === FormSubmission::STATUS_PARTIAL;
         };
 
-        if (!Str::isUuid($submissionIdentifier)) {
+        if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
         }
 
@@ -240,12 +242,9 @@ class PublicFormController extends Controller
             abort(404, 'Submission not found');
         }
         if (!$canUseResolvedSubmission($submission)) {
-            unset($submissionData['submission_id'], $submissionData['submission_hash']);
-
             return $submissionData;
         }
         $submissionData['submission_id'] = $submission->id;
-        unset($submissionData['submission_hash']);
 
         return $submissionData;
     }
@@ -256,7 +255,8 @@ class PublicFormController extends Controller
         if ($form->visibility !== 'public') {
             abort(404);
         }
-        if ($form->workspace == null || !$form->editable_submissions) {
+        if ($form->workspace == null || !$form->editable_submissions
+            || !$form->workspace->hasFeature(\App\Service\Billing\Feature::EDITABLE_SUBMISSIONS)) {
             abort(403);
         }
 

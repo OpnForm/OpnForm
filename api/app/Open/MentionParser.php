@@ -35,7 +35,12 @@ class MentionParser
         return $this;
     }
 
-    public function parse()
+    public function parse(): string
+    {
+        return $this->render();
+    }
+
+    private function render(?callable $replaceMention = null, bool $decodeEntities = true): string
     {
         $doc = new DOMDocument();
         // Disable libxml errors and use internal errors
@@ -60,11 +65,11 @@ class MentionParser
                 $fallback = $element->getAttribute('mention-fallback');
                 $value = $this->getData($fieldId);
 
-                if ($value !== null) {
-                    $textNode = $doc->createTextNode(is_array($value) ? implode($this->urlFriendly ? ',+' : ', ', $value) : $value);
-                    $element->parentNode->replaceChild($textNode, $element);
-                } elseif ($fallback !== '') {
-                    $textNode = $doc->createTextNode($fallback);
+                $replacement = is_array($value) ? implode($this->urlFriendly ? ',+' : ', ', $value) : $value;
+                $replacement ??= $fallback !== '' ? $fallback : null;
+
+                if ($replacement !== null) {
+                    $textNode = $doc->createTextNode($replaceMention ? $replaceMention($replacement) : $replacement);
                     $element->parentNode->replaceChild($textNode, $element);
                 } else {
                     $element->parentNode->removeChild($element);
@@ -78,17 +83,60 @@ class MentionParser
         // Remove the root tags we added
         $result = preg_replace('/<\/?root>/', '', $result);
 
-        // Trim whitespace and convert HTML entities back to UTF-8 characters
-        $result = trim(html_entity_decode($result, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-        return $result;
+        return trim($decodeEntities
+            ? html_entity_decode($result, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            : $result);
     }
 
-    public function parseAsText()
+    public function parseAsText(): string
     {
-        // First use the existing parse method to handle mentions
-        $html = $this->parse();
+        if ($this->urlFriendly) {
+            $content = trim($this->content);
+            if (preg_match('~^https?://[^<>]*$~iD', $content)) {
+                // Plain URLs and editor text share this field. Preserve URL text
+                // while handling editor escapes and legacy encoded whitespace.
+                $decoded = preg_replace_callback(
+                    '~&(?:[a-z][a-z0-9]*;|(?:#[0-9]+|#x[0-9a-f]+);?)~i',
+                    static function (array $entity): string {
+                        $reference = $entity[0];
+                        $doctype = str_starts_with($reference, '&#') ? ENT_XML1 : ENT_HTML5;
+                        $decoded = html_entity_decode(rtrim($reference, ';') . ';', ENT_QUOTES | $doctype, 'UTF-8');
 
+                        return in_array($decoded, ['&', '<', '>', '"', "'", ' ', "\t", "\n", "\r", "\u{00A0}"], true)
+                            ? $decoded
+                            : $reference;
+                    },
+                    $content,
+                );
+
+                return implode("\n", $this->splitTextLines($decoded));
+            }
+        }
+
+        // The text conversion parses HTML and decodes entities itself.
+        return implode("\n", $this->textLines($this->render(decodeEntities: !$this->urlFriendly)));
+    }
+
+    public function parseRecipientEntries(): array
+    {
+        $prefix = bin2hex(random_bytes(16));
+        $replacements = [];
+        $html = $this->render(function ($value) use ($prefix, &$replacements): string {
+            $placeholder = $prefix . '_' . count($replacements) . '_';
+            $replacements[$placeholder] = $value;
+
+            return $placeholder;
+        });
+
+        // Only the saved template can create entries. Resolved mentions remain literal text.
+        return array_map(
+            fn ($entry) => strtr($entry, $replacements),
+            $this->textLines($html, "/\r\n|\n|\r/")
+        );
+    }
+
+    private function textLines(string $html, string $lineSeparator = "/\n/"): array
+    {
         $doc = new DOMDocument();
         $internalErrors = libxml_use_internal_errors(true);
 
@@ -102,6 +150,11 @@ class MentionParser
         $text = '';
         $this->domToText($doc->getElementsByTagName('root')->item(0), $text);
 
+        return $this->splitTextLines($text, $lineSeparator);
+    }
+
+    private function splitTextLines(string $text, string $lineSeparator = "/\n/"): array
+    {
         // Clean up the text:
         // 1. Remove escaped newlines
         // 2. Replace multiple newlines with single newline
@@ -109,15 +162,13 @@ class MentionParser
         $text = str_replace(['\\n', '\n'], "\n", $text);
         $text = preg_replace('/\n+/', "\n", trim($text));
 
-        // Ensure each line has exactly one email
-        $lines = explode("\n", $text);
+        $lines = preg_split($lineSeparator, $text);
         $lines = array_map('trim', $lines);
-        $lines = array_filter($lines); // Remove empty lines
 
-        return implode("\n", $lines);
+        return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text)
+    private function domToText($node, &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;

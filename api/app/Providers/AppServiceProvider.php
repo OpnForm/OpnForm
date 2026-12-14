@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Billing\Subscription;
+use App\Service\Forms\Analytics\IpLocation\InternetDataProvider;
+use App\Service\Forms\Analytics\IpLocation\IpLocationHttpClient;
+use App\Service\Forms\Analytics\IpLocation\IpinfoProvider;
+use App\Service\Forms\Analytics\IpLocation\IpLocationProvider;
+use App\Service\Forms\Analytics\IpLocationService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +19,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use RuntimeException;
 use Stripe\StripeClient;
+use Aws\Sns\MessageValidator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -63,7 +69,7 @@ class AppServiceProvider extends ServiceProvider
 
         Validator::includeUnvalidatedArrayKeys();
 
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
+        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event): void {
             $event->extendSocialite('stripe', \SocialiteProviders\Stripe\Provider::class);
         });
 
@@ -105,7 +111,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->bind(\Aws\Sns\MessageValidator::class, fn () => new \Aws\Sns\MessageValidator(
+        if (config('jwt.blacklist_store') !== null) {
+            $this->app->when(\Tymon\JWTAuth\Providers\Storage\Illuminate::class)
+                ->needs(\Illuminate\Contracts\Cache\Repository::class)
+                ->give(fn ($app) => $app['cache']->store($app['config']->get('jwt.blacklist_store')));
+        }
+
+        $this->app->bind(\Aws\Sns\MessageValidator::class, fn (): MessageValidator => new \Aws\Sns\MessageValidator(
             fn ($url) => \Illuminate\Support\Facades\Cache::remember(
                 'sns-signing-cert:'.hash('sha256', $url),
                 3600,
@@ -114,7 +126,7 @@ class AppServiceProvider extends ServiceProvider
             )
         ));
 
-        $this->app->singleton(StripeClient::class, function () {
+        $this->app->singleton(StripeClient::class, function (): StripeClient {
             return new StripeClient(config('cashier.secret'));
         });
 
@@ -126,6 +138,28 @@ class AppServiceProvider extends ServiceProvider
 
         // Plan Service (singleton for caching efficiency)
         $this->app->singleton(\App\Service\Plan\PlanService::class);
+
+        // Form analytics IP location, with the provider picked from config
+        $this->app->singleton(IpLocationHttpClient::class, fn (): IpLocationHttpClient => new IpLocationHttpClient());
+        $this->app->bind(IpLocationService::class, fn (): IpLocationService => new IpLocationService($this->ipLocationProvider()));
+    }
+
+    /**
+     * IP_LOCATION_PROVIDER picks ipinfo, internetdata or none. Unset, Cloud keeps ipinfo, and a self-hosted
+     * instance uses ipinfo when IPINFO_TOKEN is set and InternetData otherwise. Null turns lookups off.
+     */
+    private function ipLocationProvider(): ?IpLocationProvider
+    {
+        $token = config('services.ipinfo.token');
+        $timeout = (int) config('services.ip_location.request_timeout', 5);
+        $provider = config('services.ip_location.provider')
+            ?: ($token || !config('app.self_hosted') ? 'ipinfo' : 'internetdata');
+
+        return match (strtolower($provider)) {
+            'ipinfo' => $token ? new IpinfoProvider($this->app->make(IpLocationHttpClient::class), $token, $timeout) : null,
+            'internetdata' => new InternetDataProvider($this->app->make(IpLocationHttpClient::class), $timeout),
+            default => null,
+        };
     }
 
     private function ensureSafeTestingDatabase(): void

@@ -792,6 +792,35 @@ paths:
                 "403":
                     description: Forbidden
     "/open/forms/{id}/submissions/{submission_id}":
+        get:
+            tags:
+                - Submissions
+            summary: Get Submission
+            description: "Retrieve one submission. Requires `forms-read` ability."
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: number
+                - name: submission_id
+                  in: path
+                  required: true
+                  schema:
+                      type: number
+            responses:
+                "200":
+                    description: Successful
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Submission"
+                "403":
+                    description: "Forbidden – token lacks forms-read ability"
+                "404":
+                    description: "The form has no submission with this ID"
         put:
             tags:
                 - Submissions
@@ -1438,6 +1467,7 @@ components:
                 seo_meta:
                     type: object
                     nullable: true
+                    description: Custom page title (page_title), description (page_description), link preview image (page_thumbnail), and favicon (page_favicon). Published on cloud Pro and higher plans, on both OpnForm URLs and custom domains.
 
                 # Advanced features
                 custom_code:

@@ -33,7 +33,7 @@ class FormController extends Controller
 {
     public const ASSETS_UPLOAD_PATH = 'assets/forms';
 
-    private FormCleaner $formCleaner;
+    private readonly FormCleaner $formCleaner;
 
     public function __construct(
         private readonly FormCreationService $formCreation,
@@ -121,7 +121,7 @@ class FormController extends Controller
             $this->authorize('viewAny', Form::class);
 
             $workspaceHasBrandingRemoval = $workspace->hasFeature(Feature::BRANDING_REMOVAL);
-            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval) {
+            $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval): Form {
                 $form->extra = (object) [
                     'loadedWorkspace' => $workspace,
                     'workspaceHasBrandingRemoval' => $workspaceHasBrandingRemoval,
@@ -156,7 +156,7 @@ class FormController extends Controller
         return $this->success([
             'message' => $message . ($form->visibility == 'draft' ? ' But other people won\'t be able to see the form since it\'s currently in draft mode' : ''),
             'form' => (new FormResource($form))->setCleanings($created['cleanings']),
-            'users_first_form' => $request->user()->forms()->count() == 1,
+            'users_first_form' => $request->user()->forms()->withTrashed()->count() == 1,
         ]);
     }
 
@@ -219,9 +219,16 @@ class FormController extends Controller
         ]);
         $this->formStructureValidator->validate($normalizedStructure, $form->workspace);
 
+        $copyData = $this->formCleaner->processData([
+            'properties' => $normalizedStructure['properties'],
+            'custom_domain' => $form->custom_domain,
+            'custom_code' => $form->custom_code,
+        ], workspace: $form->workspace)->getData();
+
         // Create copy
         $formCopy = $form->replicate();
-        $formCopy->properties = $normalizedStructure['properties'];
+        $formCopy->properties = $copyData['properties'];
+        $formCopy->custom_code = $copyData['custom_code'];
         $formCopy->computed_variables = $normalizedStructure['computed_variables'];
         // generate new slug before changing title
         if (Str::isUuid($formCopy->slug)) {
@@ -270,7 +277,10 @@ class FormController extends Controller
     public function uploadAsset(UploadAssetRequest $request, UploadSecurityService $uploadSecurityService)
     {
         $fileNameParser = StorageFileNameParser::parse($request->url);
-        if (!$fileNameParser->uuid || !$fileNameParser->getMovedFileName()) {
+        $assetFileName = $fileNameParser->getMovedFileName();
+        if (!$fileNameParser->uuid || !$assetFileName
+            || !FileUploadPathService::isValidFileName($request->url)
+            || !FileUploadPathService::isValidFileName($assetFileName)) {
             throw ValidationException::withMessages([
                 'url' => ['Invalid file.'],
             ]);
@@ -297,17 +307,31 @@ class FormController extends Controller
             ]);
         }
 
-        $newPath = self::ASSETS_UPLOAD_PATH . '/' . $fileNameParser->getMovedFileName();
+        $newPath = self::ASSETS_UPLOAD_PATH . '/' . $assetFileName;
         if ($inspection->isSvg) {
-            Storage::put($newPath, $inspection->sanitizedContents);
+            if (!Storage::put($newPath, $inspection->sanitizedContents)) {
+                throw new \RuntimeException('File storage failed.');
+            }
             Storage::delete($fileName);
         } else {
-            Storage::move($fileName, $newPath);
+            if (!Storage::move($fileName, $newPath)) {
+                throw new \RuntimeException('File storage failed.');
+            }
         }
+
+        // Build the public URL from the configured app URL instead of relying on
+        // route(), which derives the host from the incoming request. Behind
+        // reverse proxies (Docker / nginx) the request host can be empty or
+        // malformed, producing host-less URLs such as "http:/forms/assets/..."
+        // that the browser cannot resolve (see #1293).
+        // Keep the named route so the asset path stays in sync with api.php,
+        // and only pin the scheme/host to the configured APP_URL.
+        $relativeUrl = route('forms.assets.show', [$assetFileName], false);
+        $assetUrl = rtrim((string) config('app.url'), '/') . $relativeUrl;
 
         return $this->success([
             'message' => 'File uploaded.',
-            'url' => route('forms.assets.show', [$fileNameParser->getMovedFileName()]),
+            'url' => $assetUrl,
         ]);
     }
 
@@ -335,6 +359,7 @@ class FormController extends Controller
     {
         $this->authorize('update', $form);
         $this->authorize('ownsWorkspace', $workspace);
+        $this->authorize('create', [Form::class, $workspace]);
 
         $form->workspace_id = $workspace->id;
         $form->creator_id = auth()->user()->id;

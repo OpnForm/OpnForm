@@ -1,42 +1,31 @@
 <template>
-  <div>
+  <div class="wrap-anywhere">
     <section class="bg-white relative">
       <div class="px-8 lg:px-12 py-14 sm:py-28 relative z-2">
         <div class="max-w-266 mx-auto">
           <div class="max-w-3xl mx-auto text-center">
             <div class="flex items-center justify-center gap-4">
-              <div class="flex items-center gap-0.5 text-amber-500">
-                <UIcon name="i-heroicons-star-solid" class="h-4 w-4" />
-                <UIcon name="i-heroicons-star-solid" class="h-4 w-4" />
-                <UIcon name="i-heroicons-star-solid" class="h-4 w-4" />
-                <UIcon name="i-heroicons-star-solid" class="h-4 w-4" />
-                <UIcon name="i-heroicons-star-solid" class="h-4 w-4" />
-              </div>
               <div
                 class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
               >
-                4.9/5 — Trusted by 10,000+ teams in finance, fintech, and
-                consulting
+                {{ publicCopy('495TrustedBy10000') }}
               </div>
             </div>
 
             <h1
               class="mt-8 text-4xl sm:text-[56px] sm:leading-16 tracking-[-1%] font-semibold text-gray-950 lg:px-1"
             >
-              Transform financial
+              {{ publicCopy('transformFinancial') }}
               <!-- <br class="hidden sm:block" /> -->
-              operations with powerful
+              {{ publicCopy('operationsWithPowerful') }}
               <!-- <br class="hidden sm:block" /> -->
-              and secure forms
+              {{ publicCopy('andSecureForms') }}
             </h1>
 
             <p
               class="mt-4 text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
             >
-              Streamline client onboarding, compliance checks, and data
-              collection with OpnForm — the open-source form builder built for
-              financial institutions that need flexibility, security, and
-              control.
+              {{ publicCopy('streamlineClientOnboardingComplianceChecksAndData') }}
             </p>
           </div>
 
@@ -44,7 +33,7 @@
             <h2
               class="text-center text-xl leading-7 tracking-[-0.6%] font-semibold text-gray-950"
             >
-              Key Features for financial institutions
+              {{ publicCopy('keyFeaturesForFinancialInstitutions') }}
             </h2>
             <div
               class="mt-6 flex flex-wrap justify-center flex-col md:flex-row px-1 gap-4"
@@ -52,7 +41,7 @@
               <div
                 v-for="feature in keyFeatures"
                 :key="feature.label"
-                class="flex items-center gap-2.5 mx-auto md:mx-0 w-fit rounded-full bg-white border border-neutral-200/80 py-1.5 pl-1.5 pr-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950 shadow-sm"
+                class="flex items-center gap-2.5 mx-auto md:mx-0 w-fit max-w-full rounded-full bg-white border border-neutral-200/80 py-1.5 pl-1.5 pr-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950 shadow-sm"
               >
                 <div
                   class="h-8 w-8 shrink-0 rounded-full flex items-center justify-center"
@@ -64,7 +53,7 @@
                     :class="feature.iconClass"
                   />
                 </div>
-                <span class="whitespace-nowrap">
+                <span>
                   {{ feature.label }}
                 </span>
               </div>
@@ -83,15 +72,14 @@
           <h2
             class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
           >
-            How financial teams
+            {{ publicCopy('howFinancialTeams') }}
             <br class="hidden sm:block" />
-            use OpnForm
+            {{ publicCopy('useOpnform') }}
           </h2>
           <p
             class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
           >
-            Choose how and where you host your forms – without compromising on
-            enterprise-grade security.
+            {{ publicCopy('chooseHowAndWhereYouHostYour307fb5') }}
           </p>
         </div>
 
@@ -135,18 +123,17 @@
             <div
               class="text-blue-400 text-base tracking-[-1.1%] font-medium leading-7"
             >
-              Integrations
+              {{ publicCopy('integrations') }}
             </div>
             <h3
               class="my-4 text-4xl sm:text-5xl font-semibold text-white tracking-[-1%] leading-14"
             >
-              Connect OpnForm with the tools your team already uses
+              {{ publicCopy('connectOpnformWithTheToolsYourTeam') }}
             </h3>
             <p
               class="text-base tracking-[-1.1%] font-medium leading-7 text-gray-400"
             >
-              OpnForm fits into your workflow — connect to tools your team
-              already uses.
+              {{ publicCopy('opnformFitsIntoYourWorkflowConnectTo') }}
             </p>
           </div>
           <div class="mt-12 sm:mt-16 flex justify-center">
@@ -168,8 +155,8 @@
           </div>
           <div class="mt-12 sm:mt-16 flex justify-center">
             <UButton
-              :to="{ name: 'integrations' }"
-              label="Explore All Integrations"
+              :to="publicPath({ name: 'integrations' })"
+              :label="publicCopy('exploreAllIntegrations')"
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
               class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
             />
@@ -184,17 +171,16 @@
           <h2
             class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
           >
-            How OpnForm improves
+            {{ publicCopy('howOpnformImproves') }}
             <br />
-            financial processes
+            {{ publicCopy('financialProcesses') }}
           </h2>
           <p
             class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
           >
-            Choose how and where you host your forms – without compromising on
-            enterprise-
+            {{ publicCopy('chooseHowAndWhereYouHostYoure5a90b') }}
             <br />
-            grade security.
+            {{ publicCopy('gradeSecurity') }}
           </p>
         </div>
 
@@ -234,131 +220,123 @@
 <script setup>
 import TemplatesSlider from "~/components/pages/welcome/TemplatesSlider.vue"
 
+const { publicCopy, publicPath } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "Industry",
+  title: publicCopy('industry'),
   description:
-    "Transform financial operations with powerful and secure forms built for teams that need flexibility, security, and control.",
+    publicCopy('transformFinancialOperationsWithPowerfulAndSecure'),
 })
 
 const financialUseCases = [
   {
-    title: "Client onboarding",
+    title: publicCopy('clientOnboarding'),
     description:
-      "Create digital intake forms to collect KYC data and supporting documents securely.",
+      publicCopy('createDigitalIntakeFormsToCollectKyc'),
     icon: "i-heroicons-identification",
   },
   {
-    title: "Compliance and audit requests",
+    title: publicCopy('complianceAndAuditRequests'),
     description:
-      "Build internal forms to track approvals, risk assessments, and incident reports.",
+      publicCopy('buildInternalFormsToTrackApprovalsRisk'),
     icon: "i-heroicons-clipboard-document-check",
   },
   {
-    title: "Loan applications",
+    title: publicCopy('loanApplications'),
     description:
-      "Gather borrower information and documentation without manual data entry.",
+      publicCopy('gatherBorrowerInformationAndDocumentationWithoutManual'),
     icon: "i-heroicons-banknotes",
   },
   {
-    title: "Expense and reimbursement submissions",
+    title: publicCopy('expenseAndReimbursementSubmissions'),
     description:
-      "Simplify financial workflows with automated routing and notifications.",
+      publicCopy('simplifyFinancialWorkflowsWithAutomatedRoutingAnd'),
     icon: "i-heroicons-receipt-refund",
   },
   {
-    title: "Customer feedback & surveys",
+    title: publicCopy('customerFeedbackSurveys'),
     description:
-      "Collect NPS, satisfaction, or post-service insights while keeping data private.",
+      publicCopy('collectNpsSatisfactionOrPostServiceInsights'),
     icon: "i-heroicons-chat-bubble-left-right",
-  },
-  {
-    title: "Some title",
-    description: "Some text goes here...",
-    icon: "i-heroicons-circle-stack",
   },
 ]
 
 const financialImprovements = [
   {
-    title: "Reduces operational overhead",
+    title: publicCopy('reducesOperationalOverhead'),
     description:
-      "Replace manual paperwork and email chains with centralized digital workflows.",
+      publicCopy('replaceManualPaperworkAndEmailChainsWith'),
     icon: "i-heroicons-document-duplicate",
   },
   {
-    title: "Ensures compliance",
+    title: publicCopy('ensuresCompliance'),
     description:
-      "Keep sensitive data within your control — self-host or use secure cloud hosting.",
+      publicCopy('keepSensitiveDataWithinYourControlSelf'),
     icon: "i-heroicons-shield-check",
   },
   {
-    title: "Accelerates turnaround times",
+    title: publicCopy('acceleratesTurnaroundTimes'),
     description:
-      "Automate approvals and instantly route form submissions to the right departments.",
+      publicCopy('automateApprovalsAndInstantlyRouteFormSubmissions'),
     icon: "i-heroicons-bolt",
   },
   {
-    title: "Improves data accuracy",
+    title: publicCopy('improvesDataAccuracy'),
     description:
-      "Validate inputs, standardize formats, and integrate directly with your existing systems.",
+      publicCopy('validateInputsStandardizeFormatsAndIntegrateDirectly'),
     icon: "i-heroicons-check-badge",
   },
   {
-    title: "Enhances client experience",
+    title: publicCopy('enhancesClientExperience'),
     description:
-      "Provide a professional, branded experience that builds trust from the first interaction.",
+      publicCopy('provideAProfessionalBrandedExperienceThatBuilds'),
     icon: "i-heroicons-sparkles",
-  },
-  {
-    title: "Some titles goes here...",
-    description: "Some text goes here...",
-    icon: "i-heroicons-users",
   },
 ]
 
 const keyFeatures = [
   {
-    label: "Advanced permissions and access rules",
+    label: publicCopy('advancedPermissionsAndAccessRules'),
     icon: "i-heroicons-check-badge",
     iconWrapClass: "bg-blue-50 ring-1 ring-blue-100",
     iconClass: "text-blue-600",
   },
   {
-    label: "Custom form logic and conditional workflows",
+    label: publicCopy('customFormLogicAndConditionalWorkflows'),
     icon: "i-heroicons-arrows-right-left",
     iconWrapClass: "bg-red-50 ring-1 ring-red-100",
     iconClass: "text-red-600",
   },
   {
-    label: "Encrypted data storage and SSL by default",
+    label: publicCopy('encryptedDataStorageAndSslByDefault'),
     icon: "i-heroicons-lock-closed",
     iconWrapClass: "bg-pink-50 ring-1 ring-pink-100",
     iconClass: "text-pink-600",
   },
   {
-    label: "Audit trails and submission tracking",
+    label: publicCopy('auditTrailsAndSubmissionTracking'),
     icon: "i-heroicons-clipboard-document-check",
     iconWrapClass: "bg-violet-50 ring-1 ring-violet-100",
     iconClass: "text-violet-600",
   },
   {
-    label: "API & webhook integrations for automation",
+    label: publicCopy('apiWebhookIntegrationsForAutomation'),
     icon: "i-heroicons-command-line",
     iconWrapClass: "bg-sky-50 ring-1 ring-sky-100",
     iconClass: "text-sky-600",
   },
   {
-    label: "Custom branding and white-labeling",
+    label: publicCopy('customBrandingAndWhiteLabeling'),
     icon: "i-heroicons-swatch",
     iconWrapClass: "bg-orange-50 ring-1 ring-orange-100",
     iconClass: "text-orange-600",
   },
   {
-    label: "Option to self-host for full data control",
+    label: publicCopy('optionToSelfHostForFullData'),
     icon: "i-heroicons-server-stack",
     iconWrapClass: "bg-fuchsia-50 ring-1 ring-fuchsia-100",
     iconClass: "text-fuchsia-600",

@@ -278,14 +278,11 @@ class Workspace extends Model implements CachableAttributes
 
     /**
      * Check if the given OAuthProvider ID belongs to any user in this workspace.
-     *
-     * @param int $providerId
-     * @return bool
      */
     public function hasProvider(int $providerId): bool
     {
         // Check if there's an intersection between workspace users and the provider owner
-        return $this->users()->whereHas('oauthProviders', function ($query) use ($providerId) {
+        return $this->users()->whereHas('oauthProviders', function ($query) use ($providerId): void {
             $query->where('id', $providerId);
         })->exists();
     }

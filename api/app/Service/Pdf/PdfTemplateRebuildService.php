@@ -15,9 +15,7 @@ class PdfTemplateRebuildService
     /**
      * Rebuild a PDF file from an explicit page manifest.
      *
-     * @param  string  $currentFilePath
      * @param  array<int, array{id:string,type:string,source_page:?int}>  $pageManifest
-     *
      * @throws PdfNotSupportedException
      */
     public function rebuildFromManifest(string $currentFilePath, array $pageManifest): string

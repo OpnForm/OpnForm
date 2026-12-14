@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class McpSubmissionService
+readonly class McpSubmissionService
 {
     public function __construct(
-        private readonly McpFormManagementService $forms,
-        private readonly FormSummaryService $summaries,
-        private readonly FormExportService $exports,
-        private readonly McpSubmissionExportRateLimiter $exportRateLimiter,
-        private readonly FormSummaryRateLimiter $summaryRateLimiter,
-        private readonly PlanAccessService $planAccess,
+        private McpFormManagementService $forms,
+        private FormSummaryService $summaries,
+        private FormExportService $exports,
+        private McpSubmissionExportRateLimiter $exportRateLimiter,
+        private FormSummaryRateLimiter $summaryRateLimiter,
+        private PlanAccessService $planAccess,
     ) {
     }
 
@@ -61,7 +61,7 @@ class McpSubmissionService
 
         return [
             'submissions' => collect($submissions->items())
-                ->map(fn (FormSubmission $submission) => $this->serialize($form, $submission))
+                ->map(fn (FormSubmission $submission): array => $this->serialize($form, $submission))
                 ->all(),
             'pagination' => [
                 'page' => $submissions->currentPage(),
@@ -151,8 +151,8 @@ class McpSubmissionService
         $this->exportRateLimiter->hit($user->id, $form->id);
 
         $columns = collect($form->properties)
-            ->filter(fn (array $property) => isset($property['id']) && ! str_starts_with((string) ($property['type'] ?? ''), 'nf-'))
-            ->mapWithKeys(fn (array $property) => [$property['id'] => true])
+            ->filter(fn (array $property): bool => isset($property['id']) && ! str_starts_with((string) ($property['type'] ?? ''), 'nf-'))
+            ->mapWithKeys(fn (array $property): array => [$property['id'] => true])
             ->put('created_at', true)
             ->all();
         $jobId = $this->exports->initializeAsyncExport($form, $user->id);
@@ -188,7 +188,7 @@ class McpSubmissionService
             'total_submissions' => $job['total_submissions'] ?? null,
             'file_url' => $job['file_url'] ?? null,
             'expires_at' => $job['expires_at'] ?? null,
-            'error_message' => $job['error_message'] ?? null,
+            'error_message' => $job['status'] === 'failed' ? 'The submission export failed.' : null,
         ];
     }
 
@@ -201,7 +201,7 @@ class McpSubmissionService
             ->useSignedUrlForFiles()
             ->getCleanKeyValue();
 
-        $result = [
+        return [
             'id' => $submission->id,
             'form_id' => $form->id,
             'status' => $submission->status,
@@ -210,14 +210,6 @@ class McpSubmissionService
             'completion_time_seconds' => $submission->completion_time,
             'responses' => $responses,
         ];
-
-        if ($form->enable_ip_tracking
-            && $form->workspace->hasFeature('enable_ip_tracking')
-            && ! empty($submission->meta['ip_address'] ?? null)) {
-            $result['ip_address'] = $submission->meta['ip_address'];
-        }
-
-        return $result;
     }
 
     private function submissionQuery(

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { tv } from 'tailwind-variants'
 import { imageInputTheme } from '../../lib/forms/themes/image-input.theme.js'
+import { matrixInputTheme } from '../../lib/forms/themes/matrix-input.theme.js'
+import { fileInputTheme } from '../../lib/forms/themes/file-input.theme.js'
 import { ratingInputTheme } from '../../lib/forms/themes/rating-input.theme.js'
 import { signatureInputTheme } from '../../lib/forms/themes/signature-input.theme.js'
 import { sliderInputTheme } from '../../lib/forms/themes/slider-input.theme.js'
@@ -44,12 +46,20 @@ describe('form focus themes', () => {
     expect(classes).toContain('focus-visible:shadow-')
   })
 
+  it('keeps the high-contrast keyboard outline on the focused selector', () => {
+    const classes = tv(focusedSelectorInputTheme)().container()
+    expect(classes).toContain('focus-visible:outline-2')
+    expect(classes).not.toContain('focus-visible:outline-none')
+  })
+
   it.each(['default', 'simple', 'notion', 'minimal', 'transparent'])('respects reduced motion in the %s theme', theme => {
     expect(tv(textInputTheme)({ theme }).input()).toContain('motion-reduce:transition-none')
   })
 
   it.each([
     ['checkbox', tv(vCheckboxTheme)().control()],
+    ['matrix radio', tv(matrixInputTheme)().option()],
+    ['file chooser', tv(fileInputTheme)().container()],
     ['slider', tv(sliderInputTheme)().control()],
   ])('draws native %s keyboard focus around its wrapper for WebKit', (_name, classes) => {
     expect(classes).toContain('duration-200')

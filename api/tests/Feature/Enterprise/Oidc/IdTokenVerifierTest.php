@@ -9,15 +9,20 @@ use Tests\TestHelpers;
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
 
-afterEach(function () {
+beforeEach(function (): void {
+    // Public IP fixtures avoid real DNS; all HTTP stays intercepted by the fake.
+    Http::preventStrayRequests();
+});
+
+afterEach(function (): void {
     Cache::flush();
     Http::fake();
 });
 
-describe('IdTokenVerifier', function () {
-    it('verifies valid ID token signature', function () {
+describe('IdTokenVerifier', function (): void {
+    it('verifies valid ID token signature', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
         ]);
 
         // Create a valid JWT token with proper structure
@@ -65,7 +70,7 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class);
     });
 
-    it('throws exception for invalid token format', function () {
+    it('throws exception for invalid token format', function (): void {
         $connection = IdentityConnection::factory()->create();
 
         $verifier = new IdTokenVerifier();
@@ -74,7 +79,7 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class, 'Invalid ID token format');
     });
 
-    it('throws exception for missing kid in header', function () {
+    it('throws exception for missing kid in header', function (): void {
         $connection = IdentityConnection::factory()->create();
 
         $header = base64_encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
@@ -88,7 +93,7 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class, 'Missing key ID (kid) in ID token header');
     });
 
-    it('throws exception for missing alg in header', function () {
+    it('throws exception for missing alg in header', function (): void {
         $connection = IdentityConnection::factory()->create();
 
         $header = base64_encode(json_encode(['typ' => 'JWT', 'kid' => 'test-kid']));
@@ -102,11 +107,11 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class, 'Invalid ID token header');
     });
 
-    it('uses custom jwks_uri from connection options', function () {
+    it('uses custom jwks_uri from connection options', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
             'options' => [
-                'jwks_uri' => 'https://custom-jwks.example.com/keys',
+                'jwks_uri' => 'https://8.8.8.8/keys',
             ],
         ]);
 
@@ -121,7 +126,7 @@ describe('IdTokenVerifier', function () {
 
         // Mock custom JWKS endpoint
         Http::fake([
-            'https://custom-jwks.example.com/keys' => Http::response([
+            'https://8.8.8.8/keys' => Http::response([
                 'keys' => [
                     [
                         'kty' => 'RSA',
@@ -142,14 +147,14 @@ describe('IdTokenVerifier', function () {
 
         // Verify custom URI was called
         Http::assertSent(
-            fn ($request) =>
-            $request->url() === 'https://custom-jwks.example.com/keys'
+            fn ($request): bool =>
+            $request->url() === 'https://8.8.8.8/keys'
         );
     });
 
-    it('falls back to standard jwks.json when OpenID config fails', function () {
+    it('falls back to standard jwks.json when OpenID config fails', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
         ]);
 
         $header = base64_encode(json_encode([
@@ -185,14 +190,14 @@ describe('IdTokenVerifier', function () {
 
         // Verify fallback URI was called
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             $request->url() === "{$connection->issuer}/.well-known/jwks.json"
         );
     });
 
-    it('throws exception when JWKS fetch fails', function () {
+    it('throws exception when JWKS fetch fails', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
         ]);
 
         $header = base64_encode(json_encode([
@@ -216,9 +221,9 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class, 'Failed to fetch JWKS');
     });
 
-    it('throws exception when JWKS has no keys', function () {
+    it('throws exception when JWKS has no keys', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
         ]);
 
         $header = base64_encode(json_encode([
@@ -243,9 +248,9 @@ describe('IdTokenVerifier', function () {
             ->toThrow(\Exception::class, 'Invalid JWKS format');
     });
 
-    it('throws exception when kid not found in JWKS', function () {
+    it('throws exception when kid not found in JWKS', function (): void {
         $connection = IdentityConnection::factory()->create([
-            'issuer' => 'https://idp.example.com',
+            'issuer' => 'https://1.1.1.1',
         ]);
 
         $header = base64_encode(json_encode([

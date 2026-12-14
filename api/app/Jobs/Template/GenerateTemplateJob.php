@@ -141,7 +141,7 @@ class GenerateTemplateJob implements ShouldQueue
     private function getRelatedTemplates(array $industries, array $types): array
     {
         $templateScore = [];
-        Template::chunk(100, function ($otherTemplates) use ($industries, $types, &$templateScore) {
+        Template::chunk(100, function ($otherTemplates) use ($industries, $types, &$templateScore): void {
             foreach ($otherTemplates as $otherTemplate) {
                 $industryOverlap = count(array_intersect($industries ?? [], $otherTemplate->industry ?? []));
                 $typeOverlap = count(array_intersect($types ?? [], $otherTemplate->types ?? []));
@@ -181,9 +181,9 @@ class GenerateTemplateJob implements ShouldQueue
         ]);
     }
 
-    private function setReverseRelatedTemplates(Template $newTemplate)
+    private function setReverseRelatedTemplates(Template $newTemplate): void
     {
-        if (!$newTemplate || count($newTemplate->related_templates) === 0) {
+        if (count($newTemplate->related_templates) === 0) {
             return;
         }
 

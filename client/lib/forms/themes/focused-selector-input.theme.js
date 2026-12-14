@@ -1,4 +1,4 @@
-import { formControlFocusVisibleHalo, formControlFocusWithin, formControlTransition } from './focus-ring.theme.js'
+import { formControlFocusVisible, formControlFocusWithin, formControlTransition } from './focus-ring.theme.js'
 
 /**
  * FocusedSelectorInput tailwind-variants configuration
@@ -6,7 +6,11 @@ import { formControlFocusVisibleHalo, formControlFocusWithin, formControlTransit
  */
 export const focusedSelectorInputTheme = {
   slots: {
-    container: ['space-y-2 focus:outline-hidden', formControlTransition, formControlFocusVisibleHalo],
+    container: [
+      formControlTransition,
+      formControlFocusVisible,
+      'space-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-white'
+    ],
     option: [
       'w-full border border-transparent',
       formControlTransition,
@@ -16,7 +20,7 @@ export const focusedSelectorInputTheme = {
     ],
     optionButton: [
       'w-full flex items-center gap-3 transition-all duration-200',
-      'focus:outline-hidden'
+      'rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-white'
     ],
     label: [
       'shrink-0 flex items-center justify-center',
