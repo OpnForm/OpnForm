@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormSummaryService
 {
@@ -110,7 +111,7 @@ class FormSummaryService
             ->limit(self::MAX_SUBMISSIONS_FOR_SUMMARY)
             ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators) {
                 foreach ($submissions as $submission) {
-                    $data = $submission->data ?? [];
+                    $data = $submission->getAttribute('data') ?? [];
 
                     // Ensure data is array (handle potential JSON parsing issues)
                     if (!is_array($data)) {
@@ -611,7 +612,7 @@ class FormSummaryService
         // Extract values for this field
         $allValues = [];
         foreach ($submissions as $submission) {
-            $data = $submission->data ?? [];
+            $data = $submission->getAttribute('data') ?? [];
             if (!is_array($data)) {
                 continue;
             }
@@ -692,7 +693,8 @@ class FormSummaryService
         });
     }
 
-    private function buildBaseQuery(Form $form, ?string $dateFrom, ?string $dateTo, string $status)
+    /** @return HasMany<FormSubmission, Form> */
+    private function buildBaseQuery(Form $form, ?string $dateFrom, ?string $dateTo, string $status): HasMany
     {
         $query = $form->submissions();
 

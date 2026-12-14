@@ -20,7 +20,7 @@ class FormSubmissionDataFactory
         $this->faker = Faker\Factory::create();
     }
 
-    public static function generateSubmissionData(Form $form, array $data = [])
+    public static function generateSubmissionData(Form $form, array $data = []): array
     {
         return (new self($form))->createSubmissionData($data);
     }
@@ -87,12 +87,12 @@ class FormSubmissionDataFactory
         return array_merge($data, $mergeData);
     }
 
-    private function formatAsSubmissionData(array $data)
+    private function formatAsSubmissionData(array $data): array
     {
         return $data;
     }
 
-    private function generateSelectValue(array $property)
+    private function generateSelectValue(array $property): string|int|float|bool|array|null
     {
         if (empty($property['options'])) {
             return null;
@@ -107,7 +107,7 @@ class FormSubmissionDataFactory
         return $option;
     }
 
-    private function generateMultiSelectValues(array $property)
+    private function generateMultiSelectValues(array $property): array
     {
         if (empty($property['options'])) {
             return [];

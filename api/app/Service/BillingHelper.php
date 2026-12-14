@@ -10,14 +10,14 @@ use Stripe\SubscriptionItem;
 
 class BillingHelper
 {
-    public static function getPricing($productName = 'default')
+    public static function getPricing($productName = 'default'): ?array
     {
         return App::environment() == 'production' ?
             config('pricing.production.' . $productName . '.pricing') :
             config('pricing.test.' . $productName . '.pricing');
     }
 
-    public static function getProductId($productName = 'default')
+    public static function getProductId($productName = 'default'): ?string
     {
         return App::environment() == 'production' ?
             config('pricing.production.' . $productName . '.product_id') :
@@ -86,7 +86,7 @@ class BillingHelper
         return null;
     }
 
-    public static function getMainPlanLineItem(iterable $lineItems)
+    public static function getMainPlanLineItem(iterable $lineItems): ?SubscriptionItem
     {
         $productIds = self::getKnownPlanProductIds();
 
@@ -104,7 +104,7 @@ class BillingHelper
         return $item->price->recurring->interval === 'year' ? 'yearly' : 'monthly';
     }
 
-    public static function getSubscriptionInterval(Subscription $subscription)
+    public static function getSubscriptionInterval(Subscription $subscription): ?string
     {
         try {
             $stripeSub = $subscription->asStripeSubscription();

@@ -152,7 +152,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      * @param  mixed  $value
      * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         $this->isConditionCorrect = true;
         $this->conditionErrors = [];
@@ -173,7 +173,7 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
     /**
      * Get the validation error message.
      */
-    public function message()
+    public function message(): ?string
     {
         $message = null;
         if (!$this->isConditionCorrect) {

@@ -59,7 +59,7 @@ class FormLogicConditionChecker
     /**
      * Get value for a field or computed variable
      */
-    private function getValue(string $fieldId)
+    private function getValue(string $fieldId): mixed
     {
         if ($this->computedValues !== null && array_key_exists($fieldId, $this->computedValues)) {
             return $this->computedValues[$fieldId];
@@ -77,7 +77,7 @@ class FormLogicConditionChecker
      * Single mention with no surrounding text returns the raw field value (preserving type).
      * Mixed content or multiple mentions resolves to a plain-text string.
      */
-    private function resolveConditionValue(string|int|float|bool|array|null $value)
+    private function resolveConditionValue(string|int|float|bool|array|null $value): mixed
     {
         if (!is_string($value) || !str_contains($value, 'mention-field-id')) {
             return $value;

@@ -10,7 +10,7 @@ class ChangelogController extends Controller
 {
     public const CANNY_ENDPOINT = 'https://canny.io/api/v1/';
 
-    public function index()
+    public function index(): ?array
     {
         return Cache::remember('changelog_entries', now()->addHour(), function () {
             $response = Http::post(self::CANNY_ENDPOINT.'entries/list', [

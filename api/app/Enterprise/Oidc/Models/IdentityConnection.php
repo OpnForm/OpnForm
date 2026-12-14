@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class IdentityConnection extends Model
 {
@@ -16,7 +17,7 @@ class IdentityConnection extends Model
     /**
      * Create a new factory instance for the model.
      */
-    protected static function newFactory()
+    protected static function newFactory(): IdentityConnectionFactory
     {
         return IdentityConnectionFactory::new();
     }
@@ -77,12 +78,12 @@ class IdentityConnection extends Model
         return front_url("/auth/{$this->slug}/callback");
     }
 
-    public function scopeEnabled($query)
+    public function scopeEnabled($query): Builder
     {
         return $query->where('enabled', true);
     }
 
-    public function scopeForWorkspace($query, ?int $workspaceId)
+    public function scopeForWorkspace($query, ?int $workspaceId): Builder
     {
         return $query->where(function ($q) use ($workspaceId) {
             $q->whereNull('workspace_id')
@@ -90,7 +91,7 @@ class IdentityConnection extends Model
         });
     }
 
-    public function scopeGlobal($query)
+    public function scopeGlobal($query): Builder
     {
         return $query->whereNull('workspace_id');
     }

@@ -162,9 +162,9 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         return Str::of($template)
             ->replace('{blockingConsiderations}', $blockingConsiderations)
             ->replace('{formContent}', $formContent)
-            ->replace('{userRegisteredSince}', $userRegisteredSince)
+            ->replace('{userRegisteredSince}', (string) $userRegisteredSince)
             ->replace('{isSubscribed}', $isSubscribed)
-            ->replace('{totalFormsCreated}', $totalFormsCreated)
+            ->replace('{totalFormsCreated}', (string) $totalFormsCreated)
             ->toString();
     }
 

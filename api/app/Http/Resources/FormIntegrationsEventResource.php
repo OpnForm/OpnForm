@@ -6,6 +6,7 @@ use App\Models\Forms\FormSubmission;
 use App\Models\Integration\FormIntegration;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormIntegrationsEventResource extends JsonResource
 {
@@ -20,7 +21,7 @@ class FormIntegrationsEventResource extends JsonResource
         return $this;
     }
 
-    public static function forIntegration(FormIntegration $integration, Collection $events)
+    public static function forIntegration(FormIntegration $integration, Collection $events): AnonymousResourceCollection
     {
         $latestEvents = [];
         foreach ($events as $event) {

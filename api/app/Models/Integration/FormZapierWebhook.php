@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FormZapierWebhook extends Model
 {
@@ -24,13 +25,15 @@ class FormZapierWebhook extends Model
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Form, $this>
      */
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    public function triggerHook(array $data)
+    public function triggerHook(array $data): void
     {
         Http::throw()->withOptions(PublicWebhookUrl::requestOptions($this->hook_url))->post(
             $this->hook_url,

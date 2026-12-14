@@ -7,6 +7,8 @@ use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\Version;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class VersionController extends Controller
 {
@@ -23,7 +25,7 @@ class VersionController extends Controller
         return $this->modelAliases[$alias];
     }
 
-    public function index(Request $request, string $modelType, int $id)
+    public function index(Request $request, string $modelType, int $id): AnonymousResourceCollection
     {
         $modelClass = $this->getModelClass($modelType);
 
@@ -48,7 +50,7 @@ class VersionController extends Controller
         return VersionResource::collection($versions);
     }
 
-    public function restore(Request $request, int $versionId)
+    public function restore(Request $request, int $versionId): JsonResponse
     {
         $version = Version::findOrFail($versionId);
 

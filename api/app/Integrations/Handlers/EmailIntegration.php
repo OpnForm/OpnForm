@@ -134,15 +134,15 @@ class EmailIntegration extends AbstractIntegrationHandler
         return false;
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->emailTrackingId) {
             $this->run();
-            return;
+            return null;
         }
         if (!$this->shouldRun()) {
             $this->emailSkipped('No email sent: integration conditions were not met or recipients were not configured.');
-            return;
+            return null;
         }
 
         if ($this->riskLimitReached()) {
@@ -151,7 +151,7 @@ class EmailIntegration extends AbstractIntegrationHandler
                 'error',
                 'Email sending is blocked by account restrictions. Contact support to review the account.'
             );
-            return;
+            return null;
         }
 
         if ($this->form->workspace?->hasFeature(Feature::EMAIL_ADVANCED)) {
@@ -167,5 +167,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         $this->sendTrackedEmails($recipients);
+
+        return null;
     }
 }

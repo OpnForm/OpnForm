@@ -12,7 +12,7 @@ class VaporUiServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->gate();
     }
@@ -24,7 +24,7 @@ class VaporUiServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function gate()
+    protected function gate(): void
     {
         Gate::define('viewVaporUI', function ($user) {
             return $user->admin;
@@ -36,7 +36,7 @@ class VaporUiServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }

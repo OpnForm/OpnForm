@@ -20,7 +20,10 @@ use Laragear\TwoFactor\TwoFactorAuthentication;
 use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property bool $two_factor_enabled */
 class User extends Authenticatable implements JWTSubject, CachableAttributes, TwoFactorAuthenticatableContract
 {
     use Billable;
@@ -77,7 +80,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      *
      * @var array
      */
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
@@ -104,7 +107,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         'plan_tier',
     ];
 
-    public function ownsForm(Form $form)
+    public function ownsForm(Form $form): bool
     {
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('workspaces')) {
@@ -114,7 +117,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->workspaces()->where('workspaces.id', $form->workspace_id)->exists();
     }
 
-    public function ownsWorkspace(Workspace $workspace)
+    public function ownsWorkspace(Workspace $workspace): bool
     {
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('workspaces')) {
@@ -129,7 +132,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      *
      * @return string
      */
-    public function getPhotoUrlAttribute()
+    public function getPhotoUrlAttribute(): string
     {
         return vsprintf('https://www.gravatar.com/avatar/%s.jpg?s=200&d=%s', [
             md5(strtolower($this->email)),
@@ -137,7 +140,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         ]);
     }
 
-    public function getHasFormsAttribute()
+    public function getHasFormsAttribute(): bool
     {
         return $this->remember('has_forms', 10 * 60, function (): bool {
             // Use loaded relationship if available to avoid queries
@@ -156,7 +159,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         });
     }
 
-    public function getIsSubscribedAttribute()
+    public function getIsSubscribedAttribute(): bool
     {
         if (!pricing_enabled()) {
             return true;
@@ -169,22 +172,22 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         });
     }
 
-    public function getHasCustomerIdAttribute()
+    public function getHasCustomerIdAttribute(): bool
     {
         return !is_null($this->stripe_id);
     }
 
-    public function getAdminAttribute()
+    public function getAdminAttribute(): bool
     {
         return in_array($this->email, config('opnform.admin_emails'));
     }
 
-    public function getModeratorAttribute()
+    public function getModeratorAttribute(): bool
     {
         return in_array($this->email, config('opnform.moderator_emails')) || $this->admin;
     }
 
-    public function getTemplateEditorAttribute()
+    public function getTemplateEditorAttribute(): bool
     {
         return $this->admin || in_array($this->email, config('opnform.template_editor_emails'));
     }
@@ -200,7 +203,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return app(PlanAccessService::class)->getUserTier($this);
     }
 
-    public function getIsBlockedAttribute()
+    public function getIsBlockedAttribute(): bool
     {
         return !is_null($this->blocked_at);
     }
@@ -267,7 +270,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      * @param  string  $token
      * @return void
      */
-    public function sendPasswordResetNotification($token)
+    public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
     }
@@ -277,7 +280,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      *
      * @return void
      */
-    public function sendEmailVerificationNotification()
+    public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail());
     }
@@ -286,23 +289,28 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      * =================================
      *  Relationship
      * =================================
+     *
+     * @return BelongsToMany<Workspace, $this>
      */
     public function workspaces(): BelongsToMany
     {
         return $this->belongsToMany(Workspace::class);
     }
 
-    public function forms()
+    /** @return HasMany<Form, $this> */
+    public function forms(): HasMany
     {
         return $this->hasMany(Form::class, 'creator_id');
     }
 
-    public function formTemplates()
+    /** @return HasMany<Template, $this> */
+    public function formTemplates(): HasMany
     {
         return $this->hasMany(Template::class, 'creator_id');
     }
 
-    public function licenses()
+    /** @return HasMany<License, $this> */
+    public function licenses(): HasMany
     {
         return $this->hasMany(License::class);
     }
@@ -341,9 +349,9 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * Get the oauth providers.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany<OAuthProvider, $this>
      */
-    public function oauthProviders()
+    public function oauthProviders(): HasMany
     {
         return $this->hasMany(OAuthProvider::class);
     }
@@ -351,17 +359,17 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * Get the OIDC user identities.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany<\App\Enterprise\Oidc\Models\UserIdentity, $this>
      */
-    public function userIdentities()
+    public function userIdentities(): HasMany
     {
         return $this->hasMany(\App\Enterprise\Oidc\Models\UserIdentity::class, 'user_id');
     }
 
     /**
-     * @return int
+     * @return int|null
      */
-    public function getJWTIdentifier()
+    public function getJWTIdentifier(): ?int
     {
         return $this->getKey();
     }
@@ -369,7 +377,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     /**
      * @return array
      */
-    public function getJWTCustomClaims()
+    public function getJWTCustomClaims(): array
     {
         return [
             'ua' => Hash::make(request()->userAgent()),
@@ -377,12 +385,12 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         ];
     }
 
-    public function getIsRiskyAttribute()
+    public function getIsRiskyAttribute(): bool
     {
         return $this->created_at->isAfter(now()->subDays(3));
     }
 
-    public function flushCache()
+    public function flushCache(): void
     {
         // Clear user's own cached attributes
         $this->flush();
@@ -396,7 +404,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         });
     }
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
         static::updating(function (User $user) {
@@ -430,7 +438,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         });
     }
 
-    public function scopeWithActiveSubscription($query)
+    public function scopeWithActiveSubscription($query): Builder
     {
         return $query->whereHas('subscriptions', function ($query) {
             $query->where(function ($q) {

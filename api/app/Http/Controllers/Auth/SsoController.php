@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Illuminate\Http\JsonResponse;
 
 class SsoController extends Controller
 {
@@ -36,7 +37,7 @@ class SsoController extends Controller
      * Get redirect URL for OIDC provider authentication.
      * Returns JSON response so frontend can handle redirect and errors.
      */
-    public function redirect(Request $request, string $slug)
+    public function redirect(Request $request, string $slug): JsonResponse
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
@@ -94,7 +95,7 @@ class SsoController extends Controller
     /**
      * Handle OIDC callback from provider.
      */
-    public function callback(Request $request, string $slug)
+    public function callback(Request $request, string $slug): JsonResponse
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
@@ -256,7 +257,7 @@ class SsoController extends Controller
      * Get OIDC connection options for an email address.
      * Used by login form to determine if OIDC is available and should redirect.
      */
-    public function getOptionsForEmail(Request $request)
+    public function getOptionsForEmail(Request $request): JsonResponse
     {
         $request->validate([
             'email' => ['required', 'email'],

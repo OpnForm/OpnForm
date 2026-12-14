@@ -6,6 +6,7 @@ use App\Events\Models\FormIntegrationsEventCreated;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FormIntegrationsEvent extends Model
 {
@@ -27,7 +28,7 @@ class FormIntegrationsEvent extends Model
         'data'
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'data' => 'object'
@@ -55,7 +56,8 @@ class FormIntegrationsEvent extends Model
         }
     }
 
-    public function integration()
+    /** @return BelongsTo<FormIntegration, $this> */
+    public function integration(): BelongsTo
     {
         return $this->belongsTo(FormIntegration::class, 'integration_id');
     }

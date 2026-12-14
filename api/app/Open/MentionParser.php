@@ -196,7 +196,7 @@ class MentionParser
         }
     }
 
-    private function getData(string $fieldId)
+    private function getData(string $fieldId): array|string|int|float|null
     {
         // First check regular field data
         $value = collect($this->data)->firstWhere('id', $fieldId)['value'] ?? null;

@@ -76,12 +76,12 @@ class ModernCrossReference extends CrossReference
         }
     }
 
-    public function getTrailer()
+    public function getTrailer(): PdfDictionary
     {
         return $this->primaryTrailer ?? parent::getTrailer();
     }
 
-    public function getIndirectObject($objectNumber)
+    public function getIndirectObject($objectNumber): PdfIndirectObject
     {
         $objectNumber = (int) $objectNumber;
         $location = $this->findLocationFor($objectNumber);
@@ -104,7 +104,7 @@ class ModernCrossReference extends CrossReference
         return $this->readIndirectObjectAtOffset($objectNumber, $location['offset']);
     }
 
-    protected function initReaderInstance($initValue)
+    protected function initReaderInstance($initValue): ReaderInterface|bool
     {
         if ($initValue instanceof PdfIndirectObject) {
             try {

@@ -9,10 +9,11 @@ use Aws\Sns\MessageValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 
 class SesIntegrationFeedbackController extends Controller
 {
-    public function __invoke(Request $request, MessageValidator $validator, EmailDeliveryTracker $tracker)
+    public function __invoke(Request $request, MessageValidator $validator, EmailDeliveryTracker $tracker): JsonResponse
     {
         abort_if(strlen($request->getContent()) > 300000, 413);
         $body = json_decode($request->getContent(), true);

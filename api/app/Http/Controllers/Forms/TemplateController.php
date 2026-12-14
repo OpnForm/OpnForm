@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 
 class TemplateController extends Controller
 {
-    private function getProdTemplates(string|false $slug = false)
+    private function getProdTemplates(string|false $slug = false): ?array
     {
         if (!config('app.self_hosted') || !config('opnform.show_official_templates')) {
             return [];
@@ -27,6 +28,8 @@ class TemplateController extends Controller
                     return $item;
                 })->toArray();
             }
+
+            return null;
         });
         if ($slug) {
             return collect($prodTemplates)->filter(function ($item) use ($slug) {
@@ -36,7 +39,7 @@ class TemplateController extends Controller
         return $prodTemplates;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $limit = (int) $request->get('limit', 0);
         $onlyMy = (bool) $request->get('onlymy', false);
@@ -68,7 +71,7 @@ class TemplateController extends Controller
         ));
     }
 
-    public function create(FormTemplateRequest $request)
+    public function create(FormTemplateRequest $request): JsonResponse
     {
         $this->authorize('create', Template::class);
 
@@ -83,7 +86,7 @@ class TemplateController extends Controller
         ]);
     }
 
-    public function update(FormTemplateRequest $request, string $id)
+    public function update(FormTemplateRequest $request, string $id): JsonResponse
     {
         $template = Template::findOrFail($id);
         $this->authorize('update', $template);
@@ -97,7 +100,7 @@ class TemplateController extends Controller
         ]);
     }
 
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
         $template = Template::findOrFail($id);
         $this->authorize('delete', $template);
@@ -109,7 +112,7 @@ class TemplateController extends Controller
         ]);
     }
 
-    public function show(string $slug)
+    public function show(string $slug): FormTemplateResource|array|null
     {
         $template = Template::whereSlug($slug)->first();
         if ($template) {

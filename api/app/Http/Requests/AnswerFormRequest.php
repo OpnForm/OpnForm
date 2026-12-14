@@ -33,7 +33,7 @@ class AnswerFormRequest extends FormRequest
         $this->maxFileSize = $this->form->workspace->max_file_size;
     }
 
-    private function getFieldMaxFileSize(array $fieldProps)
+    private function getFieldMaxFileSize(array $fieldProps): int|float
     {
         return array_key_exists('max_file_size', $fieldProps) ?
             min($fieldProps['max_file_size'] * 1000000, $this->maxFileSize) : $this->maxFileSize;
@@ -45,7 +45,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Only skip validation for legitimate partial submissions (form + plan must allow it)
         if (

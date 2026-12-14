@@ -113,7 +113,7 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())

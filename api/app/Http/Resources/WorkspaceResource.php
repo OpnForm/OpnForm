@@ -31,7 +31,7 @@ class WorkspaceResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         if ($this->restrictForGuest) {
             // Minimal public shape: include settings with custom code for form rendering

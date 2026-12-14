@@ -27,6 +27,7 @@ use App\Events\Forms\FormSaved;
 use App\Models\Version;
 use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Builder;
 
 class Form extends Model implements CachableAttributes, VersionableNestedDiff
 {
@@ -240,7 +241,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'saved' => FormSaved::class,
     ];
 
-    public function getShareUrlAttribute()
+    public function getShareUrlAttribute(): string
     {
         if ($this->custom_domain) {
             return 'https://' . $this->custom_domain . '/forms/' . $this->slug;
@@ -249,7 +250,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return front_url('/forms/' . $this->slug);
     }
 
-    public function getSubmissionsUrlAttribute()
+    public function getSubmissionsUrlAttribute(): string
     {
         if ($this->custom_domain) {
             return 'https://' . $this->custom_domain . '/forms/' . $this->slug . '/show/submissions';
@@ -258,12 +259,12 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return front_url('/forms/' . $this->slug . '/show/submissions');
     }
 
-    public function getEditUrlAttribute()
+    public function getEditUrlAttribute(): string
     {
         return front_url('/forms/' . $this->slug . '/show');
     }
 
-    public function getSubmissionsCountAttribute()
+    public function getSubmissionsCountAttribute(): int
     {
         // If hydrated from withCount, use it directly (no cache needed)
         if (isset($this->attributes['submissions_count'])) {
@@ -312,7 +313,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     /**
      * Scope to efficiently load total views count
      */
-    public function scopeWithTotalViews($query)
+    public function scopeWithTotalViews($query): Builder
     {
         $statisticsExpression = config('database.default') === 'mysql'
             ? 'SUM(CAST(JSON_EXTRACT(data, "$.views") AS SIGNED))'
@@ -326,13 +327,13 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
 
 
-    public function setSubmittedTextAttribute($value)
+    public function setSubmittedTextAttribute($value): void
     {
         // Strip out unwanted html
         $this->attributes['submitted_text'] = Purify::clean($value);
     }
 
-    public function setTagsAttribute($value)
+    public function setTagsAttribute($value): void
     {
         if ($value == '') {
             $value = null;
@@ -340,12 +341,12 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         $this->attributes['tags'] = json_encode($value);
     }
 
-    public function setClosesAtAttribute($value)
+    public function setClosesAtAttribute($value): void
     {
         $this->attributes['closes_at'] = ($value) ? Carbon::parse($value)->setTimezone('UTC') : null;
     }
 
-    public function getClosesAtAttribute($value)
+    public function getClosesAtAttribute($value): ?string
     {
         if (!$value) {
             return $value;
@@ -355,12 +356,12 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return Carbon::parse($value)->setTimezone($timezone)->toIso8601String();
     }
 
-    public function getIsClosedAttribute()
+    public function getIsClosedAttribute(): bool
     {
         return $this->visibility === 'closed' || ($this->closes_at && now()->gt($this->closes_at));
     }
 
-    public function getFormPendingSubmissionKeyAttribute()
+    public function getFormPendingSubmissionKeyAttribute(): ?string
     {
         if ($this->updated_at?->timestamp) {
             return 'openform-' . $this->id . '-pending-submission-' . substr($this->updated_at?->timestamp, -6);
@@ -369,27 +370,27 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return null;
     }
 
-    public function getMaxNumberOfSubmissionsReachedAttribute()
+    public function getMaxNumberOfSubmissionsReachedAttribute(): bool
     {
         return $this->max_submissions_count && $this->max_submissions_count <= $this->submissions_count;
     }
 
-    public function setClosedTextAttribute($value)
+    public function setClosedTextAttribute($value): void
     {
         $this->attributes['closed_text'] = Purify::clean($value);
     }
 
-    public function setMaxSubmissionsReachedTextAttribute($value)
+    public function setMaxSubmissionsReachedTextAttribute($value): void
     {
         $this->attributes['max_submissions_reached_text'] = Purify::clean($value);
     }
 
-    public function getHasPasswordAttribute()
+    public function getHasPasswordAttribute(): bool
     {
         return !empty($this->password);
     }
 
-    public function getMaxFileSizeAttribute()
+    public function getMaxFileSizeAttribute(): int
     {
         return $this->remember('max_file_size', 15 * 60, function (): int {
             return $this->workspace->max_file_size;
@@ -407,48 +408,58 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Workspace, $this>
      */
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
     }
 
-    public function creator()
+    /** @return BelongsTo<User, $this> */
+    public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    /** @return HasMany<FormSubmission, $this> */
     public function submissions(): HasMany
     {
         return $this->hasMany(FormSubmission::class);
     }
 
-    public function views()
+    /** @return HasMany<FormView, $this> */
+    public function views(): HasMany
     {
         return $this->hasMany(FormView::class);
     }
 
-    public function statistics()
+    /** @return HasMany<FormStatistic, $this> */
+    public function statistics(): HasMany
     {
         return $this->hasMany(FormStatistic::class);
     }
 
-    public function zappierHooks()
+    /** @return HasMany<FormZapierWebhook, $this> */
+    public function zappierHooks(): HasMany
     {
         return $this->hasMany(FormZapierWebhook::class);
     }
 
-    public function integrations()
+    /** @return HasMany<FormIntegration, $this> */
+    public function integrations(): HasMany
     {
         return $this->hasMany(FormIntegration::class);
     }
 
-    public function pdfTemplates()
+    /** @return HasMany<PdfTemplate, $this> */
+    public function pdfTemplates(): HasMany
     {
         return $this->hasMany(PdfTemplate::class);
     }
 
-    public function pdfDownloadTemplate()
+    /** @return BelongsTo<PdfTemplate, $this> */
+    public function pdfDownloadTemplate(): BelongsTo
     {
         return $this->belongsTo(PdfTemplate::class, 'pdf_template_id');
     }
@@ -466,7 +477,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
             ->saveSlugsTo('slug');
     }
 
-    public static function newFactory()
+    public static function newFactory(): FormFactory
     {
         return FormFactory::new();
     }

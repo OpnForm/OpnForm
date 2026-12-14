@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LicenseCheckoutSession extends Model
 {
@@ -28,7 +29,8 @@ class LicenseCheckoutSession extends Model
         ];
     }
 
-    public function licenseKey()
+    /** @return BelongsTo<LicenseKey, $this> */
+    public function licenseKey(): BelongsTo
     {
         return $this->belongsTo(LicenseKey::class);
     }

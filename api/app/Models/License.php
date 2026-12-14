@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class License extends Model
 {
@@ -20,24 +22,25 @@ class License extends Model
         'meta',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'meta' => 'array',
         ];
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function isActive()
+    public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
     }
 
-    public function scopeActive($query)
+    public function scopeActive($query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
     }

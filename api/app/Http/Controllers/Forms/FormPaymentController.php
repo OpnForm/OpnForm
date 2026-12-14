@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Stripe\Stripe;
 use Stripe\PaymentIntent;
+use Illuminate\Http\JsonResponse;
 
 class FormPaymentController extends Controller
 {
@@ -29,7 +30,7 @@ class FormPaymentController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getAccount(GetStripeAccountRequest $request, Form $form)
+    public function getAccount(GetStripeAccountRequest $request, Form $form): JsonResponse
     {
         // Disable payment features on self-hosted instances
         if (config('app.self_hosted')) {
@@ -81,7 +82,7 @@ class FormPaymentController extends Controller
         return $this->success(['stripeAccount' => $provider->provider_user_id]);
     }
 
-    public function createIntent(CreatePaymentIntentRequest $request, Form $form)
+    public function createIntent(CreatePaymentIntentRequest $request, Form $form): JsonResponse
     {
         // Disable payment features on self-hosted instances
         if (config('app.self_hosted')) {

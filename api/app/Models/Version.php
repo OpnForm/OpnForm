@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Mpociot\Versionable\Version as BaseVersion;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Version extends BaseVersion
 {
-    public function getModel()
+    public function getModel(): Model
     {
         $model = parent::getModel();
 
@@ -40,7 +42,8 @@ class Version extends BaseVersion
         return $model;
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
@@ -51,7 +54,7 @@ class Version extends BaseVersion
      *
      * @return array
      */
-    public function diff(?BaseVersion $againstVersion = null)
+    public function diff(?BaseVersion $againstVersion = null): array
     {
         // Use the parent's diff for the base behavior (timestamps filtered, attribute-level diffs)
         $diffArray = parent::diff($againstVersion);
@@ -85,7 +88,7 @@ class Version extends BaseVersion
     /**
      * Normalize values for nested diffing (arrays/objects/JSON -> array).
      */
-    protected function normalizeForNestedDiff($value)
+    protected function normalizeForNestedDiff($value): array|string|int|float|bool
     {
         if ($value === null || $value === '') {
             return [];

@@ -6,10 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\JsonResponse;
 
 class FontsController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse|array
     {
         if (!config('services.google.fonts_api_key')) {
             return response()->json([]);

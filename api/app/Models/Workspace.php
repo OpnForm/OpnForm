@@ -14,7 +14,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property-read int|null $forms_count */
 class Workspace extends Model implements CachableAttributes
 {
     use CachesAttributes;
@@ -85,7 +87,7 @@ class Workspace extends Model implements CachableAttributes
         return $result;
     }
 
-    public function getMaxFileSizeAttribute()
+    public function getMaxFileSizeAttribute(): int
     {
         if (!pricing_enabled()) {
             return self::MAX_FILE_SIZE_PRO;
@@ -113,7 +115,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getCustomDomainCountLimitAttribute()
+    public function getCustomDomainCountLimitAttribute(): ?int
     {
         if (!pricing_enabled()) {
             return null;
@@ -152,7 +154,7 @@ class Workspace extends Model implements CachableAttributes
         return app(PlanAccessService::class)->getTier($this);
     }
 
-    public function getIsTrialingAttribute()
+    public function getIsTrialingAttribute(): bool
     {
         if (!pricing_enabled()) {
             return false;    // If no paid plan so FALSE for ALL
@@ -174,7 +176,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getIsRiskyAttribute()
+    public function getIsRiskyAttribute(): bool
     {
         return $this->remember('is_risky', self::CACHE_TTL, function (): bool {
             foreach ($this->owners as $owner) {
@@ -187,7 +189,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getIsYearlyPlanAttribute()
+    public function getIsYearlyPlanAttribute(): bool
     {
         if (!pricing_enabled()) {
             return false;
@@ -196,7 +198,7 @@ class Workspace extends Model implements CachableAttributes
         return $this->remember('is_yearly_plan', self::CACHE_TTL, fn (): bool => app(BillingStateResolver::class)->isYearly($this));
     }
 
-    public function getSubmissionsCountAttribute()
+    public function getSubmissionsCountAttribute(): int
     {
         return $this->remember('submissions_count', self::CACHE_TTL, function (): int {
             $total = 0;
@@ -213,7 +215,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getUsersCountAttribute()
+    public function getUsersCountAttribute(): int
     {
         return $this->remember('users_count', self::CACHE_TTL, function (): int {
             // Use loaded relationship if available to avoid queries
@@ -232,7 +234,8 @@ class Workspace extends Model implements CachableAttributes
         return $this->belongsToMany(User::class);
     }
 
-    public function invites()
+    /** @return HasMany<UserInvite, $this> */
+    public function invites(): HasMany
     {
         return $this->hasMany(UserInvite::class);
     }
@@ -261,7 +264,8 @@ class Workspace extends Model implements CachableAttributes
         return $this->owners->filter(fn ($owner) => $owner->is_subscribed);
     }
 
-    public function forms()
+    /** @return HasMany<Form, $this> */
+    public function forms(): HasMany
     {
         return $this->hasMany(Form::class);
     }
@@ -269,9 +273,9 @@ class Workspace extends Model implements CachableAttributes
     /**
      * Get the OIDC identity connections for this workspace.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany<\App\Enterprise\Oidc\Models\IdentityConnection, $this>
      */
-    public function identityConnections()
+    public function identityConnections(): HasMany
     {
         return $this->hasMany(\App\Enterprise\Oidc\Models\IdentityConnection::class);
     }
@@ -287,7 +291,7 @@ class Workspace extends Model implements CachableAttributes
         })->exists();
     }
 
-    public function isAdminUser(?User $user)
+    public function isAdminUser(?User $user): bool
     {
         if (!$user) {
             return false;
@@ -307,7 +311,7 @@ class Workspace extends Model implements CachableAttributes
             ->exists();
     }
 
-    public function isReadonlyUser(?User $user)
+    public function isReadonlyUser(?User $user): bool
     {
         if (!$user) {
             return false;

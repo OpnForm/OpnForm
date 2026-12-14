@@ -70,7 +70,7 @@ class GenerateTaxExport extends Command
         StripeExportDatasetService $collector,
         StripeExportDatasetStore $store,
         StripeBalanceSummaryService $balanceSummaryService
-    ) {
+    ): int {
         // Start the processing timer
         $startTime = microtime(true);
 
@@ -372,7 +372,7 @@ class GenerateTaxExport extends Command
         ];
     }
 
-    private function computeTaxRate(?string $countryCode, ?string $vatId)
+    private function computeTaxRate(?string $countryCode, ?string $vatId): int|float
     {
         // Since we're a French company, for France, always apply 20% VAT
         if (

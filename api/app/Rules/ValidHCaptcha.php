@@ -17,9 +17,9 @@ class ValidHCaptcha implements ImplicitRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
+     * @return bool|null
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): ?bool
     {
         if (empty($value)) {
             $this->error = 'validation.complete_captcha';
@@ -44,7 +44,7 @@ class ValidHCaptcha implements ImplicitRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return trans($this->error);
     }

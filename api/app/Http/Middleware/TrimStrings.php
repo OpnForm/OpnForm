@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Http\Middleware\TrimStrings as Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class TrimStrings extends Middleware
 {
@@ -25,7 +26,7 @@ class TrimStrings extends Middleware
         '/\/api\/forms\/(.*)\/answer/',
     ];
 
-    public function handle($request, \Closure $next)
+    public function handle($request, \Closure $next): Response
     {
         // Check if URL matches
         foreach ($this->exceptUrls as $urlRegex) {

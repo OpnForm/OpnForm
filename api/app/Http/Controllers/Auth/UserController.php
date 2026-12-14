@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
 
 class UserController extends Controller
 {
     /**
      * Get authenticated user.
      */
-    public function current(Request $request)
+    public function current(Request $request): UserResource
     {
         // Eager load active licenses and workspaces to prevent N+1 queries in UserResource
         $user = $request->user()->load([
@@ -27,7 +28,7 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
-    public function deleteAccount()
+    public function deleteAccount(): JsonResponse
     {
         $this->middleware('auth');
         if (Auth::user()->admin) {

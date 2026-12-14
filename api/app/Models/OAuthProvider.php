@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Integrations\OAuth\OAuthProviderService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OAuthProvider extends Model
 {
@@ -38,7 +39,7 @@ class OAuthProvider extends Model
         'refresh_token',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'provider' => OAuthProviderService::class,
@@ -48,9 +49,9 @@ class OAuthProvider extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo<User, $this>
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

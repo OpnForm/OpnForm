@@ -13,7 +13,7 @@ class TemplatePolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user)
+    public function create(User $user): bool
     {
         return $user !== null;
     }
@@ -26,12 +26,12 @@ class TemplatePolicy
         return $user->admin || $user->template_editor || $template->creator_id === $user->id;
     }
 
-    public function update(User $user, Template $template)
+    public function update(User $user, Template $template): bool
     {
         return $this->canPerformWriteOperation($user, $template);
     }
 
-    public function delete(User $user, Template $template)
+    public function delete(User $user, Template $template): bool
     {
         return $this->canPerformWriteOperation($user, $template);
     }

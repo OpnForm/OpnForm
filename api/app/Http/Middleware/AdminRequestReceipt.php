@@ -8,10 +8,11 @@ use App\Models\User;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class AdminRequestReceipt
 {
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): JsonResponse
     {
         // Request::get() in shared UI services prefers query values over JSON input.
         abort_if($request->query->count() > 0, 422, 'Action parameters must be supplied only in the JSON body.');

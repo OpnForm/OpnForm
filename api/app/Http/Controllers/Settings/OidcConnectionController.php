@@ -8,13 +8,14 @@ use App\Enterprise\Oidc\Requests\UpdateOidcConnectionRequest;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace;
 use App\Service\Telemetry\TelemetryEvent;
+use Illuminate\Http\JsonResponse;
 
 class OidcConnectionController extends Controller
 {
     /**
      * List OIDC connections for a workspace.
      */
-    public function index(Workspace $workspace)
+    public function index(Workspace $workspace): JsonResponse
     {
         $this->authorize('viewAny', [IdentityConnection::class, $workspace]);
 
@@ -36,7 +37,7 @@ class OidcConnectionController extends Controller
     /**
      * Store a new OIDC connection.
      */
-    public function store(StoreOidcConnectionRequest $request, Workspace $workspace)
+    public function store(StoreOidcConnectionRequest $request, Workspace $workspace): JsonResponse
     {
         $this->authorize('create', [IdentityConnection::class, $workspace]);
 
@@ -68,7 +69,7 @@ class OidcConnectionController extends Controller
     /**
      * Show a specific OIDC connection.
      */
-    public function show(Workspace $workspace, IdentityConnection $connection)
+    public function show(Workspace $workspace, IdentityConnection $connection): JsonResponse
     {
         $this->ensureConnectionBelongsToWorkspace($workspace, $connection);
         $this->authorize('view', $connection);
@@ -79,7 +80,7 @@ class OidcConnectionController extends Controller
     /**
      * Update an OIDC connection.
      */
-    public function update(UpdateOidcConnectionRequest $request, Workspace $workspace, IdentityConnection $connection)
+    public function update(UpdateOidcConnectionRequest $request, Workspace $workspace, IdentityConnection $connection): JsonResponse
     {
         $this->ensureConnectionBelongsToWorkspace($workspace, $connection);
         $this->authorize('update', $connection);
@@ -105,7 +106,7 @@ class OidcConnectionController extends Controller
     /**
      * Delete an OIDC connection.
      */
-    public function destroy(Workspace $workspace, IdentityConnection $connection)
+    public function destroy(Workspace $workspace, IdentityConnection $connection): JsonResponse
     {
         $this->ensureConnectionBelongsToWorkspace($workspace, $connection);
         $this->authorize('delete', $connection);

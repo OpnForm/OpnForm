@@ -10,12 +10,14 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 
 class AppSumoAuthController extends Controller
 {
     use AuthenticatesUsers;
 
-    public function handleCallback(Request $request)
+    public function handleCallback(Request $request): JsonResponse|RedirectResponse
     {
         if (! $code = $request->code) {
             return response()->json(['message' => 'Healthy'], 200);
@@ -75,7 +77,7 @@ class AppSumoAuthController extends Controller
         return $license;
     }
 
-    private function attachLicense(License $license)
+    private function attachLicense(License $license): RedirectResponse
     {
         if (! Auth::check()) {
             throw new AuthenticationException('User not authenticated');

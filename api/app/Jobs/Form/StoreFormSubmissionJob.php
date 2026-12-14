@@ -88,7 +88,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $this->extractMetadata();
         $this->formData = $this->getFormData();
@@ -146,7 +146,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    public function getSubmissionId()
+    public function getSubmissionId(): ?int
     {
         return $this->submissionId;
     }
@@ -156,7 +156,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    private function resolveRecordToUpdate(array $submissionData)
+    private function resolveRecordToUpdate(array $submissionData): ?int
     {
         if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
             return null;
@@ -393,7 +393,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     // This is use when updating a record, and file uploads aren't changed.
-    private function isSkipForUpload(string $value)
+    private function isSkipForUpload(string $value): bool
     {
         $parser = StorageFileNameParser::parse($value);
         $canonicalStoredName = $parser->getMovedFileName();
@@ -414,7 +414,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - file_name-{uuid}.{ext}
      * - {uuid}
      */
-    private function storeFile(?string $value, ?array $field = null)
+    private function storeFile(?string $value, ?array $field = null): ?string
     {
         if (is_null($value) || empty($value)) {
             return null;
@@ -477,7 +477,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $movedFileName;
     }
 
-    private function storeSignature(?string $value)
+    private function storeSignature(?string $value): ?string
     {
         // If $value looks like a filename (already processed, e.g. during skip or previous handling)
         if ($value && preg_match('/^[\/\w\-. ]+$/', $value)) {

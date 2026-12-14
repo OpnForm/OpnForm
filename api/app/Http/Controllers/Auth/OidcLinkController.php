@@ -6,10 +6,11 @@ use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Enterprise\Oidc\OidcLinkService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class OidcLinkController extends Controller
 {
-    public function link(Request $request, OidcLinkService $linkService)
+    public function link(Request $request, OidcLinkService $linkService): JsonResponse
     {
         $validated = $request->validate([
             'link_token' => ['required', 'string'],

@@ -7,6 +7,7 @@ use App\Models\OAuthProvider;
 use App\Service\FormImport\FormImportException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Response;
 
 class GoogleFormsImporter extends AbstractImporter
 {
@@ -78,7 +79,7 @@ class GoogleFormsImporter extends AbstractImporter
         return null;
     }
 
-    private function requestGoogleForm(string $formId, string $accessToken)
+    private function requestGoogleForm(string $formId, string $accessToken): Response
     {
         return Http::timeout(15)
             ->withToken($accessToken)

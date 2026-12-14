@@ -145,7 +145,7 @@ class OidcProvider extends AbstractProvider
         return array_merge($fields, $this->parameters);
     }
 
-    protected function getTokenUrl()
+    protected function getTokenUrl(): string
     {
         return $this->getOpenIdConfig()['token_endpoint'];
     }
@@ -155,7 +155,7 @@ class OidcProvider extends AbstractProvider
         return $this->getOpenIdConfig()['userinfo_endpoint'] ?? '';
     }
 
-    protected function getUserByToken($token)
+    protected function getUserByToken($token): ?array
     {
         if (!empty($this->tokenResponse['id_token'])) {
             return $this->decodeIdToken($this->tokenResponse['id_token']);
@@ -181,7 +181,7 @@ class OidcProvider extends AbstractProvider
         throw new Exception('Unable to retrieve user information: no ID token or userinfo endpoint');
     }
 
-    public function getAccessTokenResponse($code)
+    public function getAccessTokenResponse($code): array
     {
         $tokenUrl = $this->getTokenUrl();
         $response = $this->getHttpClient()->post($tokenUrl, [
@@ -256,7 +256,7 @@ class OidcProvider extends AbstractProvider
         ));
     }
 
-    protected function mapUserToObject(array $user)
+    protected function mapUserToObject(array $user): User
     {
         return (new User())->setRaw($user)->map([
             'id' => $user['sub'] ?? $user['id'] ?? null,

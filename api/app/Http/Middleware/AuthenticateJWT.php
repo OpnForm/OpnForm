@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateJWT
 {
@@ -16,7 +17,7 @@ class AuthenticateJWT
      * Verifies the JWT token and validates the User Agent.
      * Invalidates token otherwise.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         // The MCP transport validates bearer tokens with Passport.
         if ($request->isMethod('POST') && $request->is('mcp')) {

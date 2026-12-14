@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class VerificationController extends Controller
 {
@@ -27,7 +28,7 @@ class VerificationController extends Controller
      * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
-    public function verify(Request $request, User $user)
+    public function verify(Request $request, User $user): JsonResponse
     {
         if (! URL::hasValidSignature($request)) {
             return response()->json([
@@ -55,7 +56,7 @@ class VerificationController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function resend(Request $request)
+    public function resend(Request $request): JsonResponse
     {
         $this->validate($request, ['email' => 'required|email']);
 

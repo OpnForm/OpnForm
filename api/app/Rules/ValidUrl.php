@@ -33,7 +33,7 @@ class ValidUrl implements ValidationRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'The :attribute format is invalid.';
     }

@@ -4,6 +4,7 @@ namespace App\Models\Forms;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FormStatistic extends Model
 {
@@ -31,8 +32,10 @@ class FormStatistic extends Model
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Form, $this>
      */
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }

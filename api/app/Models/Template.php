@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Stevebauman\Purify\Facades\Purify;
+use Illuminate\Database\Eloquent\Builder;
 
 class Template extends Model
 {
@@ -28,7 +29,7 @@ class Template extends Model
         'related_templates',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'structure' => 'array',
@@ -50,18 +51,18 @@ class Template extends Model
         'share_url',
     ];
 
-    public function getShareUrlAttribute()
+    public function getShareUrlAttribute(): string
     {
         return front_url('/form-templates/' . $this->slug);
     }
 
-    public function setDescriptionAttribute($value)
+    public function setDescriptionAttribute($value): void
     {
         // Strip out unwanted html
         $this->attributes['description'] = Purify::clean($value);
     }
 
-    public function setQuestionsAttribute($value)
+    public function setQuestionsAttribute($value): void
     {
         if (!is_array($value)) {
             $this->attributes['questions'] = json_encode([]);
@@ -90,7 +91,7 @@ class Template extends Model
         $this->attributes['questions'] = json_encode($sanitizedQuestions);
     }
 
-    public function scopePubliclyListed($query)
+    public function scopePubliclyListed($query): Builder
     {
         return $this->where('publicly_listed', true);
     }

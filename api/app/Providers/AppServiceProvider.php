@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $toPublicUrl = static function (string $relativeUrl): string {
             $appUrl = config('app.url');
@@ -108,7 +108,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
         if (config('jwt.blacklist_store') !== null) {
             $this->app->when(\Tymon\JWTAuth\Providers\Storage\Illuminate::class)

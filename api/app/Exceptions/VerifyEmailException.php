@@ -10,7 +10,7 @@ class VerifyEmailException extends ValidationException
      * @param  \App\User  $user
      * @return static
      */
-    public static function forUser($user)
+    public static function forUser($user): static
     {
         return static::withMessages([
             'email' => [__('You must :linkOpen verify :linkClose your email first.', [

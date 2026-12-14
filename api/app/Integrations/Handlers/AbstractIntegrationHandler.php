@@ -196,10 +196,10 @@ abstract class AbstractIntegrationHandler
     /**
      * Handlers that track the HTTP outcome return the response for classification.
      */
-    public function handle()
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
         $url = $this->getWebhookUrl();
@@ -207,6 +207,8 @@ abstract class AbstractIntegrationHandler
         Http::throw()
             ->withOptions(PublicWebhookUrl::requestOptions($url))
             ->post($url, $this->getWebhookData());
+
+        return null;
     }
 
     protected function sendJsonWebhook(PendingRequest $request): Response

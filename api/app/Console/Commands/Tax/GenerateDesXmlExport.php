@@ -59,7 +59,7 @@ class GenerateDesXmlExport extends Command
     private const DECLARATION_TYPE = 'DES';
     private const FLUX_TYPE = 'INTRODUCTION';
 
-    public function handle(StripeExportDatasetService $collector, StripeExportDatasetStore $store)
+    public function handle(StripeExportDatasetService $collector, StripeExportDatasetStore $store): int
     {
         // Validate required options
         $vatNumber = $this->option('vat');

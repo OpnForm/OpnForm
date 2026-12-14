@@ -166,7 +166,7 @@ class GenerateTemplateJob implements ShouldQueue
         array $industry,
         array $types,
         array $relatedTemplates
-    ) {
+    ): Template {
         return Template::create([
             'name' => $formTitle,
             'description' => $formDescription,

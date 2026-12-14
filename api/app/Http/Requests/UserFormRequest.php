@@ -41,10 +41,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     /**
      * Handle a failed validation attempt.
      *
-     * @return void
+     * @return never
      * @throws \Illuminate\Validation\ValidationException
      */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): never
     {
         // Log validation errors to default log and Slack
         $errors = $validator->errors()->toArray();
@@ -81,7 +81,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Get the workspace from the form being updated or the current user's workspace
         $workspace = null;

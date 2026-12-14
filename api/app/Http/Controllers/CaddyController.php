@@ -6,10 +6,11 @@ use App\Http\Requests\Workspace\CustomDomainRequest;
 use App\Models\Workspace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 
 class CaddyController extends Controller
 {
-    public function ask(Request $request)
+    public function ask(Request $request): JsonResponse
     {
         $request->validate([
             'domain' => 'required|string',

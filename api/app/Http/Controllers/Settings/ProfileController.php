@@ -11,15 +11,16 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
     /**
      * Update the user's profile information.
      *
-     * @return \Illuminate\Http\Response
+     * @return User
      */
-    public function update(Request $request)
+    public function update(Request $request): User
     {
         $user = $request->user();
         if (is_string($request->input('email'))) {

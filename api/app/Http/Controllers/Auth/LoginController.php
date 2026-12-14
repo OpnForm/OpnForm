@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class LoginController extends Controller
 {
@@ -33,7 +34,7 @@ class LoginController extends Controller
      *
      * @return bool
      */
-    protected function attemptLogin(Request $request)
+    protected function attemptLogin(Request $request): bool
     {
         // Block password-based login if OIDC force_login is enabled
         if (config('oidc.force_login', false)) {
@@ -102,7 +103,7 @@ class LoginController extends Controller
      *
      * @return array
      */
-    protected function credentials(Request $request)
+    protected function credentials(Request $request): array
     {
         return [
             $this->username() => strtolower($request->get($this->username())),
@@ -116,7 +117,7 @@ class LoginController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function sendLoginResponse(Request $request)
+    protected function sendLoginResponse(Request $request): JsonResponse
     {
         $this->clearLoginAttempts($request);
 
@@ -132,11 +133,11 @@ class LoginController extends Controller
     /**
      * Get the failed login response instance.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return never
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    protected function sendFailedLoginResponse(Request $request)
+    protected function sendFailedLoginResponse(Request $request): never
     {
         $user = $this->guard()->user();
         if ($user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
@@ -159,7 +160,7 @@ class LoginController extends Controller
     /**
      * Customize throttling to be per-credential (email) instead of IP-based, to avoid X-Forwarded-For spoofing bypasses.
      */
-    protected function throttleKey(Request $request)
+    protected function throttleKey(Request $request): string
     {
         $email = strtolower((string) $request->input($this->username()));
         return 'login:' . sha1($email !== '' ? $email : 'unknown');
@@ -168,9 +169,9 @@ class LoginController extends Controller
     /**
      * Log the user out of the application.
      *
-     * @return \Illuminate\Http\Response
+     * @return JsonResponse
      */
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         $this->guard()->logout();
 

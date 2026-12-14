@@ -45,7 +45,7 @@ class AiFormCompletion extends Model
         'type' => self::TYPE_FORM,
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'result' => 'array',
@@ -59,7 +59,7 @@ class AiFormCompletion extends Model
         return $this->belongsTo(User::class);
     }
 
-    protected static function booted()
+    protected static function booted(): void
     {
         // Dispatch completion job on creation
         static::created(function (self $completion) {

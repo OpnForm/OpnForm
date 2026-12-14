@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Psr\Http\Message\RequestInterface;
+use Aws\CommandInterface;
+use Illuminate\Http\JsonResponse;
 
 class SignedStorageUrlController extends Controller
 {
@@ -18,7 +20,7 @@ class SignedStorageUrlController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $bucket = config('filesystems.disks.s3.bucket');
         abort_unless(is_string($bucket) && $bucket !== '', 503, 'Upload storage is not configured.');
@@ -46,14 +48,14 @@ class SignedStorageUrlController extends Controller
         ], 201);
     }
 
-    protected function storageClient()
+    protected function storageClient(): S3Client
     {
         // Keep signed uploads on the same endpoint/credentials as Flysystem.
         // AWS credentials may remain dedicated to SES and DynamoDB.
         return Storage::disk('s3')->getClient();
     }
 
-    protected function createCommand(Request $request, S3Client $client, $bucket, $key)
+    protected function createCommand(Request $request, S3Client $client, $bucket, $key): CommandInterface
     {
         $command = $client->getCommand('putObject', array_filter([
             'Bucket' => $bucket,
@@ -84,7 +86,7 @@ class SignedStorageUrlController extends Controller
         return $command;
     }
 
-    protected function headers(Request $request, $signedRequest)
+    protected function headers(Request $request, $signedRequest): array
     {
         $headers = array_merge($signedRequest->getHeaders(), [
             'Content-Type' => $request->input('content_type') ?: 'application/octet-stream',

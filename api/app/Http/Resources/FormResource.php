@@ -18,7 +18,7 @@ class FormResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         $userIsFormOwner = $this->userIsFormOwner();
 
@@ -117,12 +117,12 @@ class FormResource extends JsonResource
         ];
     }
 
-    private function workspaceIsTrialing()
+    private function workspaceIsTrialing(): bool
     {
         return $this->workspace->is_trialing;
     }
 
-    private function userIsFormOwner()
+    private function userIsFormOwner(): bool
     {
         if (!Auth::check()) {
             return false;
@@ -177,7 +177,7 @@ class FormResource extends JsonResource
         });
     }
 
-    private function getAutoSave()
+    private function getAutoSave(): ?bool
     {
         return $this->hasPaymentBlock() ? true : $this->auto_save;
     }

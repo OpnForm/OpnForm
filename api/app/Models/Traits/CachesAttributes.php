@@ -28,7 +28,7 @@ trait CachesAttributes
         });
     }
 
-    public function remember(string $attribute, ?int $ttl, Closure $callback)
+    public function remember(string $attribute, ?int $ttl, Closure $callback): mixed
     {
         if ($ttl === 0 || ! $this->exists) {
             if (! isset($this->attributeCache[$attribute])) {
@@ -49,7 +49,7 @@ trait CachesAttributes
         return $this->getCacheRepository()->remember($this->getCacheKey($attribute), $ttl, $callback);
     }
 
-    public function rememberForever(string $attribute, Closure $callback)
+    public function rememberForever(string $attribute, Closure $callback): mixed
     {
         return $this->remember($attribute, null, $callback);
     }

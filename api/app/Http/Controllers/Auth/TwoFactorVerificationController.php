@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class TwoFactorVerificationController extends Controller
 {
@@ -23,7 +24,7 @@ class TwoFactorVerificationController extends Controller
     /**
      * Verify 2FA code during login and complete authentication.
      */
-    public function verify(Request $request)
+    public function verify(Request $request): JsonResponse
     {
         $request->validate([
             'pending_auth_token' => ['required', 'string', 'size:64', 'regex:/^[a-zA-Z0-9]+$/'],

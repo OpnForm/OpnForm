@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Version;
 use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormSubmission extends Model implements VersionableNestedDiff
 {
@@ -61,13 +63,16 @@ class FormSubmission extends Model implements VersionableNestedDiff
 
     /**
      * RelationShips
+     *
+     * @return BelongsTo<Form, $this>
      */
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    public function storedFiles()
+    /** @return HasMany<FormSubmissionFile, $this> */
+    public function storedFiles(): HasMany
     {
         return $this->hasMany(FormSubmissionFile::class);
     }

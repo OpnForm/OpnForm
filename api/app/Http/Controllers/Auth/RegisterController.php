@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Rules\ValidReCaptcha;
+use Illuminate\Http\JsonResponse;
 
 class RegisterController extends Controller
 {
@@ -48,7 +49,7 @@ class RegisterController extends Controller
      * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function registered(Request $request, User $user)
+    protected function registered(Request $request, User $user): JsonResponse
     {
         if ($user instanceof MustVerifyEmail) {
             return response()->json(['status' => trans('verification.sent')]);
@@ -74,7 +75,7 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\Contracts\Validation\Validator
      */
-    protected function validator(array $data)
+    protected function validator(array $data): \Illuminate\Contracts\Validation\Validator
     {
         $rules = [
             'name' => ['bail', 'required', 'string', 'max:255', new SafeAccountName()],
@@ -113,7 +114,7 @@ class RegisterController extends Controller
     /**
      * Create a new user instance after a valid registration.
      */
-    protected function create(array $data)
+    protected function create(array $data): User
     {
         $this->checkRegistrationAllowed($data);
         if (!array_key_exists('invite_token', $data) || empty($data['invite_token'])) {
@@ -152,14 +153,14 @@ class RegisterController extends Controller
         return $user;
     }
 
-    private function checkRegistrationAllowed(array $data)
+    private function checkRegistrationAllowed(array $data): void
     {
         if (config('app.self_hosted') && empty($data['invite_token']) && (app()->environment() !== 'testing')) {
             // Allow registration during setup (when no users exist)
             if (!\App\Models\User::max('id')) {
                 return; // Setup mode - allow registration
             }
-            return response()->json(['message' => 'Registration is not allowed.'], 400)->throwResponse();
+            response()->json(['message' => 'Registration is not allowed.'], 400)->throwResponse();
         }
     }
 }

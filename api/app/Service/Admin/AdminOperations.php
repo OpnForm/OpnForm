@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Laravel\Cashier\Cashier;
+use Illuminate\Http\JsonResponse;
 
 class AdminOperations
 {
@@ -18,7 +19,7 @@ class AdminOperations
     public const ADMIN_LOG_PREFIX = '[admin_action] ';
 
 
-    public function createTemplate(Request $request)
+    public function createTemplate(Request $request): JsonResponse
     {
         $request->validate([
             'template_prompt' => 'required|string|max:4000'
@@ -38,7 +39,7 @@ class AdminOperations
         ]);
     }
 
-    public function fetchUser($identifier)
+    public function fetchUser($identifier): JsonResponse
     {
         $user = null;
         if (is_numeric($identifier)) {
@@ -84,7 +85,7 @@ class AdminOperations
         ]);
     }
 
-    public function blockUser(UserBlockRequest $request, UserActionService $userActionService)
+    public function blockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
         $user = User::findOrFail($request->get('user_id'));
 
@@ -106,7 +107,7 @@ class AdminOperations
         ]);
     }
 
-    public function unblockUser(UserBlockRequest $request, UserActionService $userActionService)
+    public function unblockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
         $user = User::findOrFail($request->get('user_id'));
 
@@ -122,7 +123,7 @@ class AdminOperations
         ]);
     }
 
-    public function applyDiscount(Request $request)
+    public function applyDiscount(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
@@ -168,7 +169,7 @@ class AdminOperations
         ]);
     }
 
-    public function extendTrial(Request $request)
+    public function extendTrial(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -201,7 +202,7 @@ class AdminOperations
         ]);
     }
 
-    public function cancelSubscription(Request $request)
+    public function cancelSubscription(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -242,7 +243,7 @@ class AdminOperations
         ]);
     }
 
-    public function sendPasswordResetEmail(Request $request)
+    public function sendPasswordResetEmail(Request $request): JsonResponse
     {
         $user = User::findOrFail($request->user_id);
 
@@ -263,7 +264,7 @@ class AdminOperations
         ]);
     }
 
-    public function refundPayment(Request $request)
+    public function refundPayment(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -329,7 +330,7 @@ class AdminOperations
         ]);
     }
 
-    public function disableTwoFactorAuthentication(Request $request)
+    public function disableTwoFactorAuthentication(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -367,7 +368,7 @@ class AdminOperations
         ]);
     }
 
-    public function clearUserCache(Request $request)
+    public function clearUserCache(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
