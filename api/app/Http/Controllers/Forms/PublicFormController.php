@@ -132,24 +132,15 @@ class PublicFormController extends Controller
 
     public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor): JsonResponse
     {
-        // Check if user can answer this form
-        $this->authorize('answer', $form);
-
         $isFirstSubmission = ($form->submissions_count === 0);
+        $isPartialSubmission = $request->isPartialSubmission();
+        $submissionData = $request->submissionData();
 
-        // Check for partial submission flag early (before validation)
-        $isPartial = $request->boolean('is_partial');
-        $canPartialSubmit = $form->enable_partial_submissions && $form->workspace->hasFeature('partial_submissions');
-        $isPartialSubmission = $isPartial && $canPartialSubmit;
-
-        // Use raw data for partial submissions (don't validate all required fields)
-        // Use validated data for complete submissions
-        $submissionData = $isPartialSubmission
-            ? $request->all()
-            : $request->validated();
-
-        // Process submission hash and ID
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form);
+        $existingSubmission = $this->resolveSubmission($request, $submissionData, $form);
+        unset($submissionData['submission_id'], $submissionData['submission_hash']);
+        if ($existingSubmission) {
+            $submissionData['submission_id'] = $existingSubmission->id;
+        }
 
         // Add IP address for tracking if enabled
         unset($submissionData['submitter_ip']);
@@ -162,11 +153,12 @@ class PublicFormController extends Controller
             return $this->handlePartialSubmissions($submissionData, $form);
         }
 
-        // Create the job with all data (including metadata)
-        $job = new StoreFormSubmissionJob($form, $submissionData);
+        $payment = $request->verifiedPayment();
+        $job = new StoreFormSubmissionJob($form, $submissionData, $payment);
+        $job->allowCompletedUpdate = $existingSubmission?->status === FormSubmission::STATUS_COMPLETED;
 
-        // Process the submission
-        if ($formSubmissionProcessor->shouldProcessSynchronously($form)) {
+        // Report payment claim conflicts before returning success to the respondent.
+        if ($payment !== null || $formSubmissionProcessor->shouldProcessSynchronously($form)) {
             $job->handle();
 
             $submission = $form->submissions()->findOrFail($job->getSubmissionId());
@@ -196,24 +188,16 @@ class PublicFormController extends Controller
         ], $formSubmissionProcessor->getRedirectData($form, $submissionData)));
     }
 
-    /**
-     * Processes submission identifiers to ensure consistent format
-     *
-     * Handles UUID submission identifiers and converts them to internal numeric IDs.
-     */
-    private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
+    private function resolveSubmission(AnswerFormRequest $request, array $submissionData, Form $form): ?FormSubmission
     {
-        $submissionIdentifier = $request->get('submission_hash')
-            ?? $request->get('submission_id')
-            ?? ($submissionData['submission_id'] ?? null);
-
-        unset($submissionData['submission_id'], $submissionData['submission_hash']);
+        $draftHash = $request->get('submission_hash');
+        $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
+        $submissionIdentifier = $draftHash ?? $editId;
 
         if ($submissionIdentifier === null) {
-            return $submissionData;
+            return null;
         }
 
-        // Only resolve identifiers when the form permits edits or partial draft updates
         $canEditSubmissions = $form->editable_submissions
             && $form->workspace
             && $form->workspace->hasFeature('editable_submissions');
@@ -222,7 +206,7 @@ class PublicFormController extends Controller
             && $form->workspace->hasFeature('partial_submissions');
 
         if (!$canEditSubmissions && !$canPartialSubmit) {
-            return $submissionData;
+            return null;
         }
 
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
@@ -235,12 +219,25 @@ class PublicFormController extends Controller
         if (!$submission) {
             abort(404, 'Submission not found');
         }
-        if (!$canEditSubmissions && $submission->status !== FormSubmission::STATUS_PARTIAL) {
-            return $submissionData;
-        }
-        $submissionData['submission_id'] = $submission->id;
 
-        return $submissionData;
+        if ($submission->status === FormSubmission::STATUS_PARTIAL) {
+            return $submission;
+        }
+
+        if ($canEditSubmissions && $editId === $submission->public_id) {
+            return $submission;
+        }
+
+        if ($draftHash !== null) {
+            // A late autosave still gets its draft hash back. The job skips updates to completed responses.
+            if ($request->isPartialSubmission()) {
+                return $submission;
+            }
+
+            abort(409, 'This response was already received.');
+        }
+
+        return null;
     }
 
     public function fetchSubmission(Request $request, Form $form, string $submission_id): JsonResponse
