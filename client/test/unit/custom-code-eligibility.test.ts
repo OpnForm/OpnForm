@@ -17,7 +17,7 @@ describe('custom code in incoming form definitions', () => {
 
   it('keeps eligible custom code intact', () => {
     expect(filterNewFormCustomCode(form, {
-      workspace: { features: ['custom_code'], custom_domains: [domain] },
+      workspace: { features: ['form_custom_code'], custom_domains: [domain] },
       customDomainsEnabled: true,
     })).toBe(form)
   })

@@ -12,11 +12,11 @@ return new class () extends Migration {
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
         $driver = DB::getDriverName();
 
-        Schema::create('form_integrations', function (Blueprint $table) use ($driver) {
+        Schema::create('form_integrations', function (Blueprint $table) use ($driver): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Forms\Form::class, 'form_id');
             $table->string('status');
@@ -38,7 +38,7 @@ return new class () extends Migration {
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('form_integrations');
     }

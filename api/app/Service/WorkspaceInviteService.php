@@ -39,7 +39,7 @@ class WorkspaceInviteService
         }
 
         // Use transaction for consistency, atomic update handles race conditions
-        return DB::transaction(function () use ($userInvite) {
+        return DB::transaction(function () use ($userInvite): array {
             // Re-check expiration inside transaction (status check handled by atomic update)
             if ($userInvite->hasExpired()) {
                 throw new WorkspaceInviteException(WorkspaceInviteException::EXPIRED);

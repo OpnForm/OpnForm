@@ -81,7 +81,7 @@
     <OidcConnectionModal
       :model-value="showCreateModal"
       :connection="editingConnection"
-            :form="connectionForm"
+      :form="connectionForm"
       :is-busy="connectionForm.busy"
       @update:model-value="showCreateModal = $event"
       @save="saveConnection"
@@ -195,6 +195,7 @@ const connectionForm = useForm(emptyConnectionData())
 
 // Create mutations following useWorkspaces.js pattern
 const createMutation = create()
+const updateMutation = update()
 const deleteMutation = remove()
 
 const openCreateModal = () => {
@@ -203,19 +204,17 @@ const openCreateModal = () => {
   showCreateModal.value = true
 }
 
-const saveConnection = () => {
+const saveConnection = (redirectUri) => {
+  if (connectionForm.busy) return
+
   if (editingConnection.value) {
-    // Update existing connection
-    const updateMutation = update(editingConnection.value.id)
-    const keepExistingSecret = !connectionForm.client_secret?.trim()
-
-    // The API intentionally preserves the existing secret when it is omitted.
-    // Do not send the empty field shown in the edit form as a replacement.
-    if (keepExistingSecret) {
-      delete connectionForm.client_secret
-    }
-
-    connectionForm.mutate(updateMutation)
+    connectionForm.mutate(updateMutation, {
+      data: {
+        workspaceId: workspaceId.value,
+        connectionId: editingConnection.value.id,
+        redirect_path: redirectUri
+      }
+    })
       .then(() => {
         alert.success('OIDC connection updated successfully')
         cancelEdit()
@@ -225,11 +224,6 @@ const saveConnection = () => {
         if (openSsoLicenseModal(error)) return
         if (error.response?.status !== 422) {
           alert.error(error.response?._data?.message ?? 'Failed to update connection')
-        }
-      })
-      .finally(() => {
-        if (keepExistingSecret) {
-          connectionForm.client_secret = ''
         }
       })
   } else {
@@ -266,7 +260,7 @@ const editConnection = (connection) => {
         email: connection.options?.field_mappings?.email ?? '',
         name: connection.options?.field_mappings?.name ?? ''
       },
-      group_role_mappings: connection.options?.group_role_mappings ?? []
+      group_role_mappings: Object.values(connection.options?.group_role_mappings ?? []).map(row => ({ ...row }))
     }
   })
   showCreateModal.value = true

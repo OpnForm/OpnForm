@@ -1,8 +1,10 @@
+export const FORM_CUSTOM_CODE_REQUIREMENTS = 'Form custom code is available on Pro and higher with a registered custom domain assigned to the form.'
+
 export function isFormCustomCodeAllowed({ domain, workspace, selfHosted, selfHostedOptIn, customDomainsEnabled }) {
   if (selfHosted) return !!selfHostedOptIn
 
   return !!(customDomainsEnabled && typeof domain === 'string' && domain
-    && workspace?.features?.includes('custom_code')
+    && workspace?.features?.includes('form_custom_code')
     && workspace?.custom_domains?.includes(domain.toLowerCase()))
 }
 

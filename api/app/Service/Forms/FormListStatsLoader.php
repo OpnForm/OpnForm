@@ -20,7 +20,7 @@ class FormListStatsLoader
         $counts = Form::query()
             ->select('id')
             ->whereKey($forms->modelKeys())
-            ->withCount(['submissions as submissions_count' => fn ($query) => $query->where('status', FormSubmission::STATUS_COMPLETED)])
+            ->withCount(['submissions as submissions_count' => fn ($query): \Illuminate\Database\Eloquent\Builder => $query->where('status', FormSubmission::STATUS_COMPLETED)])
             ->withTotalViews()
             ->get()
             ->keyBy('id');

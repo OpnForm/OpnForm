@@ -4,9 +4,9 @@ namespace App\Service\Forms;
 
 class SubmissionAttribution
 {
-    public const MAX_VALUE_LENGTH = 2048;
+    public const int MAX_VALUE_LENGTH = 2048;
 
-    public const PARAMETERS = [
+    public const array PARAMETERS = [
         'utm_source',
         'utm_medium',
         'utm_campaign',

@@ -67,7 +67,7 @@ class BrowserDetection
      * @return null
      */
 
-    private function resetProperties()
+    private function resetProperties(): null
     {
         $this->real_os_name = '';
         $this->result_ios = false;
@@ -100,10 +100,10 @@ class BrowserDetection
      *
      * @param string $data The string to data search for
      * @param boolean $case_s Determines if we do a case-sensitive search (false) or a case insensitive (true)
-     * @return boolean Returns true if $data found in $useragent property, false otherwise.
+     * @return array|bool Captures for a regular expression match, otherwise a boolean.
      */
 
-    private function match_ua($data, $case_s = false)
+    private function match_ua(string $data, bool $case_s = false): array|bool
     {
         if (empty($data)) {
             return false;
@@ -149,10 +149,10 @@ class BrowserDetection
      * Method to call User-Agent matching method if matching data is case insensitive
      *
      * @param string $data The string to data search for
-     * @return boolean Returns true if case insensitive $data found in $useragent property, false otherwise.
+     * @return array|bool Captures for a regular expression match, otherwise a boolean.
      */
 
-    private function matchi_ua($data)
+    private function matchi_ua(string $data): array|bool
     {
         return $this->match_ua($data, true);
     }
@@ -164,7 +164,7 @@ class BrowserDetection
      * @return bool
      */
 
-    private function match_ios()
+    private function match_ios(): bool
     {
         if ($this->match_ua('iPhone|iphone|iPad;|iPod') && !$this->match_ua('x86_64|i386')) {
             $this->result_ios = true;
@@ -180,7 +180,7 @@ class BrowserDetection
      * @return null
      */
 
-    private function match_mobile()
+    private function match_mobile(): null
     {
         // Match 64 bits Windows Desktop OS
 
@@ -242,11 +242,11 @@ class BrowserDetection
     /**
      * Convert MacOS numeric version to MacOS codename
      *
-     * @param int $version The given MacOS version
+     * @param int|string $version The given MacOS version
      * @return string Returns MacOS codename string
      */
 
-    private function macos_codename($version)
+    private function macos_codename(int|string $version): string
     {
         switch ($version) {
             case 0:
@@ -320,7 +320,7 @@ class BrowserDetection
      * @return null
      */
 
-    private function getResult()
+    private function getResult(): null
     {
         // Detect mobile device
 
@@ -1749,10 +1749,10 @@ class BrowserDetection
      *
      * @param string $ua The User-Agent string
      * @param string $result_format If specified, method returns result as JSON
-     * @return mixed Returns User-Agent parsing result as array or JSON string (optional)
+     * @return array|string|false Returns User-Agent parsing result as array or JSON string (optional)
      */
 
-    public function getAll($ua, $result_format = '')
+    public function getAll($ua, $result_format = ''): array|string|false
     {
         $this->useragent = trim($ua);
         $this->get_mode = 'all';
@@ -1792,10 +1792,10 @@ class BrowserDetection
      *
      * @param string $ua The User-Agent string
      * @param string $result_format If specified, method returns result as JSON
-     * @return mixed Returns User-Agent parsing result as array or JSON string (optional)
+     * @return array|string|false Returns User-Agent parsing result as array or JSON string (optional)
      */
 
-    public function getOS($ua, $result_format = '')
+    public function getOS($ua, $result_format = ''): array|string|false
     {
         $this->useragent = trim($ua);
         $this->get_mode = 'os';
@@ -1822,10 +1822,10 @@ class BrowserDetection
      *
      * @param string $ua The User-Agent string
      * @param string $result_format If specified, method returns result as JSON
-     * @return mixed Returns User-Agent parsing result as array or JSON string (optional)
+     * @return array|string|false Returns User-Agent parsing result as array or JSON string (optional)
      */
 
-    public function getBrowser($ua, $result_format = '')
+    public function getBrowser($ua, $result_format = ''): array|string|false
     {
         $this->useragent = trim($ua);
         $this->get_mode = 'browser';
@@ -1858,10 +1858,10 @@ class BrowserDetection
      *
      * @param string $ua The User-Agent string
      * @param string $result_format If specified, method returns result as JSON
-     * @return mixed Returns User-Agent parsing result as array or JSON string (optional)
+     * @return array|string|false Returns User-Agent parsing result as array or JSON string (optional)
      */
 
-    public function getDevice($ua, $result_format = '')
+    public function getDevice($ua, $result_format = ''): array|string|false
     {
         $this->useragent = trim($ua);
         $this->get_mode = 'device';
@@ -1883,7 +1883,7 @@ class BrowserDetection
      * @return null
      */
 
-    public function setTouchSupport()
+    public function setTouchSupport(): null
     {
         $this->touch_support_mode = true;
         return null;

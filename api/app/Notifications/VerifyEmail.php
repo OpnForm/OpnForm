@@ -14,7 +14,7 @@ class VerifyEmail extends Notification
      * @param  mixed  $notifiable
      * @return string
      */
-    protected function verificationUrl($notifiable)
+    protected function verificationUrl($notifiable): string
     {
         $url = URL::temporarySignedRoute(
             'verification.verify',

@@ -2,23 +2,23 @@
 
 use App\Service\OAuth\OAuthUserDataService;
 
-describe('OAuthUserDataService', function () {
-    beforeEach(function () {
+describe('OAuthUserDataService', function (): void {
+    beforeEach(function (): void {
         $this->userDataService = new OAuthUserDataService();
     });
 
-    it('can be instantiated', function () {
+    it('can be instantiated', function (): void {
         expect($this->userDataService)->toBeInstanceOf(OAuthUserDataService::class);
     });
 
-    it('has required public methods', function () {
+    it('has required public methods', function (): void {
         $reflection = new ReflectionClass(OAuthUserDataService::class);
 
         expect($reflection->hasMethod('extractFromRedirect'))->toBeTrue();
         expect($reflection->hasMethod('extractFromWidget'))->toBeTrue();
     });
 
-    it('validates required user data fields', function () {
+    it('validates required user data fields', function (): void {
         $requiredFields = ['email', 'name', 'provider_user_id'];
 
         foreach ($requiredFields as $field) {
@@ -27,7 +27,7 @@ describe('OAuthUserDataService', function () {
         }
     });
 
-    it('handles user data normalization patterns', function () {
+    it('handles user data normalization patterns', function (): void {
         $mockUserData = [
             'email' => 'JOHN@EXAMPLE.COM', // Should be normalized to lowercase
             'name' => 'John Doe',
@@ -38,7 +38,7 @@ describe('OAuthUserDataService', function () {
         expect(strtolower($mockUserData['email']))->toBe('john@example.com');
     });
 
-    it('validates optional user data fields', function () {
+    it('validates optional user data fields', function (): void {
         $optionalFields = ['avatar', 'scopes', 'access_token', 'refresh_token'];
 
         foreach ($optionalFields as $field) {
@@ -47,7 +47,7 @@ describe('OAuthUserDataService', function () {
         }
     });
 
-    it('handles user data structure correctly', function () {
+    it('handles user data structure correctly', function (): void {
         $expectedStructure = [
             'id' => 'provider123',
             'name' => 'John Doe',
