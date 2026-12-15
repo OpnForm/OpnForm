@@ -1,10 +1,28 @@
 <?php
 
+use App\Mail\Forms\FormIntegrationsEventCreationConfirmationMail;
+use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Models\Integration\FormIntegration;
 use App\Models\Integration\FormIntegrationsEvent;
 use Illuminate\Support\Facades\Http;
 
-it('can fetch form integration events', function () {
+it('links the failure email to the specific integration history on the dashboard', function (): void {
+    config(['app.front_url' => 'https://dashboard.example.test']);
+    $form = new Form(['title' => 'Support form']);
+    $form->slug = 'support-form';
+    $integration = new FormIntegration(['integration_id' => 'webhook']);
+    $integration->id = 42;
+    $integration->setRelation('form', $form);
+    $event = new FormIntegrationsEvent(['status' => 'error', 'data' => ['message' => 'Unavailable']]);
+    $event->setRelation('integration', $integration);
+
+    $mail = new FormIntegrationsEventCreationConfirmationMail($event);
+    $mail->assertSeeInHtml('View past events')
+        ->assertSeeInHtml('https://dashboard.example.test/forms/support-form/show/integrations?integration_events=42');
+});
+
+it('can fetch form integration events', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -36,7 +54,7 @@ it('can fetch form integration events', function () {
         ->assertJsonCount(0);
 });
 
-it('prevents fetching another form integration events via mismatched form and integration ids', function () {
+it('prevents fetching another form integration events via mismatched form and integration ids', function (): void {
     $victim = $this->actingAsProUser();
     $victimWorkspace = $this->createUserWorkspace($victim);
     $victimForm = $this->createForm($victim, $victimWorkspace);
@@ -67,7 +85,7 @@ it('prevents fetching another form integration events via mismatched form and in
         ->assertStatus(404);
 });
 
-it('can retry a failed integration event', function () {
+it('can retry a failed integration event', function (): void {
     Http::fake([
         'https://example.com/*' => Http::sequence()
             ->push(['error' => 'Server error'], 500)
@@ -128,7 +146,7 @@ it('can retry a failed integration event', function () {
         ]);
 });
 
-it('rejects retrying a successful integration event', function () {
+it('rejects retrying a successful integration event', function (): void {
     Http::fake([
         'https://example.com/*' => Http::response(['ok' => true], 200),
     ]);
@@ -172,7 +190,7 @@ it('rejects retrying a successful integration event', function () {
         ]);
 });
 
-it('rejects retrying a failed event without submission data', function () {
+it('rejects retrying a failed event without submission data', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -201,7 +219,7 @@ it('rejects retrying a failed event without submission data', function () {
         ]);
 });
 
-it('includes can_retry in integration event responses', function () {
+it('includes can_retry in integration event responses', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -266,7 +284,7 @@ it('includes can_retry in integration event responses', function () {
         ]);
 });
 
-it('rejects retrying a failed event that was already successfully retried', function () {
+it('rejects retrying a failed event that was already successfully retried', function (): void {
     Http::fake([
         'https://example.com/*' => Http::response(['ok' => true], 200),
     ]);

@@ -4,17 +4,17 @@ namespace App\Service\Formulas;
 
 class Token
 {
-    public const NUMBER = 'NUMBER';
-    public const STRING = 'STRING';
-    public const BOOLEAN = 'BOOLEAN';
-    public const IDENTIFIER = 'IDENTIFIER';
-    public const FIELD_REF = 'FIELD_REF';
-    public const OPERATOR = 'OPERATOR';
-    public const COMPARISON = 'COMPARISON';
-    public const LPAREN = 'LPAREN';
-    public const RPAREN = 'RPAREN';
-    public const COMMA = 'COMMA';
-    public const EOF = 'EOF';
+    public const string NUMBER = 'NUMBER';
+    public const string STRING = 'STRING';
+    public const string BOOLEAN = 'BOOLEAN';
+    public const string IDENTIFIER = 'IDENTIFIER';
+    public const string FIELD_REF = 'FIELD_REF';
+    public const string OPERATOR = 'OPERATOR';
+    public const string COMPARISON = 'COMPARISON';
+    public const string LPAREN = 'LPAREN';
+    public const string RPAREN = 'RPAREN';
+    public const string COMMA = 'COMMA';
+    public const string EOF = 'EOF';
 
     public string $type;
     public mixed $value;

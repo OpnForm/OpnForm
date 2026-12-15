@@ -236,6 +236,7 @@ provide('formBorderRadius', computed(() => props.form.border_radius || 'small'))
 provide('formPresentationStyle', computed(() => props.form.presentation_style || 'classic'))
 
 let formManager = null
+let initialization
 let restoreDraftAfterHydration = false
 let draftRestoration = Promise.resolve()
 const sdkBridge = shallowRef(null)
@@ -243,6 +244,16 @@ let resolveSdkBridgeReady
 const sdkBridgeReady = new Promise((resolve) => {
   resolveSdkBridgeReady = resolve
 })
+
+// Exposed before the first await: a parent's template ref gets this component as soon as its setup
+// starts, so what is exposed after an await never reaches it (the editor preview's Re-start).
+defineExpose({
+  restart,
+  get formManager() {
+    return formManager
+  },
+})
+
 if (props.form) {
   formManager = useFormManager(props.form, props.mode, {
     darkMode: darkModeRef,
@@ -268,12 +279,13 @@ if (props.form) {
   }
 
   // Await initialization so SSR includes form structure and fields
-  await formManager.initialize({
+  initialization = formManager.initialize({
     submissionId: submissionId.value,
     urlParams: getUrlParams(),
     skipPendingSubmission: restoreDraftAfterHydration,
     deferBackgroundSync: restoreDraftAfterHydration,
   })
+  await initialization
 
   if (import.meta.client && !restoreDraftAfterHydration) isRestoringDraft.value = false
 
@@ -510,8 +522,9 @@ const triggerSubmit = () => {
     })
 }
 
-const restart = async () => {
+async function restart() {
   if (!formManager) return
+  await initialization
   submittedData.value = null
   submittedAnswers.value = null
   submissionId.value = null
@@ -581,11 +594,6 @@ const passwordEntered = () => {
     addPasswordError(t('forms.password_required'))
   }
 }
-
-defineExpose({
-  restart,
-  formManager
-})
 
 </script>
 

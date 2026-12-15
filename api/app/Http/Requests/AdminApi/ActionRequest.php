@@ -29,7 +29,7 @@ class ActionRequest extends FormRequest
 
     public function after(): array
     {
-        return [function ($validator) {
+        return [function ($validator): void {
             foreach (array_diff(array_keys($this->all()), array_keys($this->rules())) as $key) {
                 $validator->errors()->add($key, 'Unknown parameter.');
             }

@@ -55,8 +55,8 @@ if (config('app.self_hosted')) {
     Route::get('/healthcheck', [HealthCheckController::class, 'apiCheck']);
 }
 
-Route::middleware('mcp.enabled')->group(function () {
-    Route::prefix('agent-drafts')->name('agent-drafts.')->middleware('mcp.guest-drafts')->group(function () {
+Route::middleware('mcp.enabled')->group(function (): void {
+    Route::prefix('agent-drafts')->name('agent-drafts.')->middleware('mcp.guest-drafts')->group(function (): void {
         Route::get('/preview/{draft}', [AgentFormDraftController::class, 'preview'])
             ->withoutMiddleware('throttle:internal-api')
             ->middleware(['signed', 'throttle:agent-draft-preview'])
@@ -89,20 +89,20 @@ Route::middleware('mcp.enabled')->group(function () {
     }
 });
 
-Route::prefix('open')->name('open.')->group(function () {
-    Route::prefix('forms')->name('forms.')->group(function () {
+Route::prefix('open')->name('open.')->group(function (): void {
+    Route::prefix('forms')->name('forms.')->group(function (): void {
         Route::post('/import', [FormImportController::class, 'import'])
             ->middleware('throttle:10,1')
             ->name('import');
     });
 });
 
-Route::group(['middleware' => 'auth.multi'], function () {
+Route::group(['middleware' => 'auth.multi'], function (): void {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::post('auth/oidc/link', [OidcLinkController::class, 'link'])->name('oidc.link');
 
     // Versions
-    Route::prefix('versions')->name('versions.')->group(function () {
+    Route::prefix('versions')->name('versions.')->group(function (): void {
         Route::get('{model_type}/{id}', [VersionController::class, 'index'])->name('index');
         Route::post('{versionId}/restore', [VersionController::class, 'restore'])->name('restore');
     });
@@ -114,34 +114,34 @@ Route::group(['middleware' => 'auth.multi'], function () {
     Route::get('user', [UserController::class, 'current'])->name('user.current');
     Route::delete('user', [UserController::class, 'deleteAccount']);
 
-    Route::prefix('/settings')->name('settings.')->group(function () {
+    Route::prefix('/settings')->name('settings.')->group(function (): void {
         Route::patch('/profile', [ProfileController::class, 'update']);
         Route::patch('/password', [PasswordController::class, 'update']);
 
-        Route::prefix('/tokens')->name('tokens.')->group(function () {
+        Route::prefix('/tokens')->name('tokens.')->group(function (): void {
             Route::get('/abilities', [\App\Http\Controllers\Settings\TokenController::class, 'abilities'])->name('abilities');
             Route::get('/', [TokenController::class, 'index'])->name('index');
             Route::post('/', [TokenController::class, 'store'])->name('store');
             Route::delete('{token}', [TokenController::class, 'destroy'])->name('destroy');
         });
 
-        Route::prefix('/providers')->name('providers.')->group(function () {
+        Route::prefix('/providers')->name('providers.')->group(function (): void {
             Route::delete('/{provider}', [OAuthProviderController::class, 'destroy'])->name('destroy');
         });
 
-        Route::prefix('/license')->name('license.')->middleware(['self-hosted'])->group(function () {
+        Route::prefix('/license')->name('license.')->middleware(['self-hosted'])->group(function (): void {
             Route::get('/status', [\App\Http\Controllers\Settings\LicenseController::class, 'status'])->name('status');
             Route::post('/activate', [\App\Http\Controllers\Settings\LicenseController::class, 'activate'])->name('activate');
             Route::post('/deactivate', [\App\Http\Controllers\Settings\LicenseController::class, 'deactivate'])->name('deactivate');
             Route::post('/portal', [\App\Http\Controllers\Settings\LicenseController::class, 'portal'])->name('portal');
         });
 
-        Route::prefix('/mcp')->name('mcp.')->group(function () {
+        Route::prefix('/mcp')->name('mcp.')->group(function (): void {
             Route::get('/', [McpSettingsController::class, 'show'])->name('show');
             Route::put('/', [McpSettingsController::class, 'update'])->middleware(['self-hosted'])->name('update');
         });
 
-        Route::prefix('/two-factor')->name('two-factor.')->group(function () {
+        Route::prefix('/two-factor')->name('two-factor.')->group(function (): void {
             Route::post('/enable', [\App\Http\Controllers\Settings\TwoFactorController::class, 'enable'])->name('enable');
             Route::post('/confirm', [\App\Http\Controllers\Settings\TwoFactorController::class, 'confirm'])->name('confirm');
             Route::post('/disable', [\App\Http\Controllers\Settings\TwoFactorController::class, 'disable'])->name('disable');
@@ -150,7 +150,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
         });
     });
 
-    Route::prefix('subscription')->name('subscription.')->group(function () {
+    Route::prefix('subscription')->name('subscription.')->group(function (): void {
         Route::put('/update-customer-details', [SubscriptionController::class, 'updateStripeDetails'])->name('update-stripe-details');
         Route::get('/new/{subscription}/{plan}/checkout/{trial?}', [SubscriptionController::class, 'checkout'])
             ->name('checkout')
@@ -161,17 +161,17 @@ Route::group(['middleware' => 'auth.multi'], function () {
         Route::post('/change-plan', [SubscriptionController::class, 'changePlan'])->name('change-plan');
     });
 
-    Route::prefix('open')->name('open.')->group(function () {
+    Route::prefix('open')->name('open.')->group(function (): void {
         Route::get('/providers', [OAuthProviderController::class, 'index'])->name('providers');
 
         Route::get('/forms', [FormController::class, 'indexAll'])->name('forms.index-all');
         Route::get('/forms/{form}', [FormController::class, 'show'])->name('forms.show');
 
-        Route::prefix('workspaces')->name('workspaces.')->group(function () {
+        Route::prefix('workspaces')->name('workspaces.')->group(function (): void {
             Route::get('/', [WorkspaceController::class, 'index'])->name('index');
             Route::post('/create', [WorkspaceController::class, 'create'])->name('create');
 
-            Route::prefix('/{workspace}')->group(function () {
+            Route::prefix('/{workspace}')->group(function (): void {
                 Route::get(
                     '/users',
                     [WorkspaceUserController::class, 'listUsers']
@@ -225,7 +225,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
                 Route::delete('/', [WorkspaceController::class, 'delete'])->name('delete');
 
                 // OIDC Connections
-                Route::prefix('oidc-connections')->name('oidc-connections.')->group(function () {
+                Route::prefix('oidc-connections')->name('oidc-connections.')->group(function (): void {
                     Route::get('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'index'])->name('index');
                     Route::post('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'store'])->name('store');
                     Route::get('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'show'])->name('show');
@@ -233,20 +233,20 @@ Route::group(['middleware' => 'auth.multi'], function () {
                     Route::delete('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'destroy'])->name('destroy');
                 });
 
-                Route::middleware('feature:form_analytics')->group(function () {
+                Route::middleware('feature:form_analytics')->group(function (): void {
                     Route::get('form-stats/{form}', [FormStatsController::class, 'getFormStats'])->name('form.stats');
                     Route::get('form-stats-details/{form}', [FormStatsController::class, 'getFormStatsDetails'])->name('form.stats-details');
                 });
 
                 // Summary endpoints - Pro plan required, with rate limiting
-                Route::middleware(['feature:form_summary', 'throttle.form-summary'])->group(function () {
+                Route::middleware(['feature:form_summary', 'throttle.form-summary'])->group(function (): void {
                     Route::get('form-summary/{form}', [FormSummaryController::class, 'getSummary'])->name('form.summary');
                     Route::get('form-summary/{form}/field/{fieldId}/values', [FormSummaryController::class, 'getFieldValues'])->name('form.summary.field-values');
                 });
             });
         });
 
-        Route::prefix('forms')->name('forms.')->group(function () {
+        Route::prefix('forms')->name('forms.')->group(function (): void {
             Route::post('/', [FormController::class, 'store'])->name('store');
             Route::post('/{form}/validate-definition', [FormController::class, 'validateDefinition'])->name('validate-definition');
             Route::post('/{form}/workspace/{workspace}', [FormController::class, 'updateWorkspace'])->name('workspace.update');
@@ -254,7 +254,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
             Route::delete('/{form}', [FormController::class, 'destroy'])->name('destroy');
             Route::get('/{form}/mobile-editor-email', [FormController::class, 'mobileEditorEmail'])->name('mobile-editor-email');
 
-            Route::prefix('/{form}/submissions')->name('submissions.')->group(function () {
+            Route::prefix('/{form}/submissions')->name('submissions.')->group(function (): void {
                 Route::get('/', [FormSubmissionController::class, 'submissions'])->name('index');
                 Route::get('/{submission_id}', [FormSubmissionController::class, 'fetch'])->name('fetch');
                 Route::put('/{submission_id}', [FormSubmissionController::class, 'update'])->name('update');
@@ -332,7 +332,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
                 ->middleware('throttle:integration-retries')->name('integrations.events.retry');
 
             // PDF Templates
-            Route::prefix('/{form}/pdf-templates')->name('pdf-templates.')->group(function () {
+            Route::prefix('/{form}/pdf-templates')->name('pdf-templates.')->group(function (): void {
                 Route::get('/', [PdfTemplateController::class, 'index'])->name('index');
                 Route::post('/', [PdfTemplateController::class, 'store'])->name('store');
                 Route::post('/{pdfTemplate}/duplicate', [PdfTemplateController::class, 'duplicate'])->name('duplicate');
@@ -374,7 +374,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
         });
     });
 
-    Route::group(['middleware' => 'moderator', 'prefix' => 'moderator'], function () {
+    Route::group(['middleware' => 'moderator', 'prefix' => 'moderator'], function (): void {
         Route::post(
             'create-template',
             [\App\Http\Controllers\Admin\AdminController::class, 'createTemplate']
@@ -428,21 +428,21 @@ Route::group(['middleware' => 'auth.multi'], function () {
             [\App\Http\Controllers\Admin\AdminController::class, 'clearUserCache']
         );
 
-        Route::group(['prefix'  => 'billing'], function () {
+        Route::group(['prefix'  => 'billing'], function (): void {
             Route::get('{user}/customer', [\App\Http\Controllers\Admin\BillingController::class, 'getCustomer']);
             Route::patch('/customer', [\App\Http\Controllers\Admin\BillingController::class, 'updateCustomer']);
             Route::get('{user}/subscriptions', [\App\Http\Controllers\Admin\BillingController::class, 'getSubscriptions']);
             Route::get('{user}/payments', [\App\Http\Controllers\Admin\BillingController::class, 'getPayments']);
         });
 
-        Route::group(['prefix' => 'forms'], function () {
+        Route::group(['prefix' => 'forms'], function (): void {
             Route::get('{user}/deleted-forms', [\App\Http\Controllers\Admin\FormController::class, 'getDeletedForms']);
             Route::patch('{slug}/restore', [\App\Http\Controllers\Admin\FormController::class, 'restoreDeletedForm']);
         });
     });
 });
 
-Route::group(['middleware' => 'guest:api'], function () {
+Route::group(['middleware' => 'guest:api'], function (): void {
     Route::post('login', [LoginController::class, 'login'])->name('login');
     Route::post('register', [RegisterController::class, 'register']);
 
@@ -460,7 +460,7 @@ Route::group(['middleware' => 'guest:api'], function () {
     Route::post('/auth/two-factor/verify', [\App\Http\Controllers\Auth\TwoFactorVerificationController::class, 'verify'])->name('two-factor.verify');
 });
 
-Route::group(['prefix' => 'appsumo'], function () {
+Route::group(['prefix' => 'appsumo'], function (): void {
     Route::get('oauth/callback', [\App\Http\Controllers\Auth\AppSumoAuthController::class, 'handleCallback'])->name('appsumo.callback');
     Route::post('webhook', [\App\Http\Controllers\Webhook\AppSumoController::class, 'handle'])->name('appsumo.webhook');
 });
@@ -468,7 +468,7 @@ Route::group(['prefix' => 'appsumo'], function () {
 /*
  * OAuth routes (public - authentication handled in controller)
  */
-Route::prefix('oauth')->name('oauth.')->group(function () {
+Route::prefix('oauth')->name('oauth.')->group(function (): void {
     Route::post('/connect/{provider}', [OAuthController::class, 'redirect'])->name('redirect');
     Route::post('/{provider}/callback', [OAuthController::class, 'callback'])->name('callback');
     Route::post('/widget-callback/{provider}', [OAuthController::class, 'handleWidgetCallback'])->name('widget.callback');
@@ -477,7 +477,7 @@ Route::prefix('oauth')->name('oauth.')->group(function () {
 /*
  * OIDC SSO routes (public - authentication handled in controller)
  */
-Route::prefix('auth')->name('sso.')->group(function () {
+Route::prefix('auth')->name('sso.')->group(function (): void {
     // Starting an authorization request allocates server-side state. Keep this
     // separate from the callback so a stale callback cannot lock out a user.
     Route::post('/{slug}/redirect', [\App\Http\Controllers\Auth\SsoController::class, 'redirect'])
@@ -493,8 +493,8 @@ Route::prefix('auth')->name('sso.')->group(function () {
 /*
  * Public Forms related routes
  */
-Route::prefix('forms')->name('forms.')->group(function () {
-    Route::middleware('protected-form')->group(function () {
+Route::prefix('forms')->name('forms.')->group(function (): void {
+    Route::middleware('protected-form')->group(function (): void {
         Route::get('{form}/view', [PublicFormController::class, 'view'])->name('view');
         Route::post('{form}/answer', [PublicFormController::class, 'answer'])->name('answer')->middleware(HandlePrecognitiveRequests::class);
         Route::get('{form}/stripe-connect/get-account', [FormPaymentController::class, 'getAccount'])->name('stripe-connect.get-account')->middleware(HandlePrecognitiveRequests::class);
@@ -523,7 +523,7 @@ Route::prefix('forms')->name('forms.')->group(function () {
 /**
  * Other public routes
  */
-Route::prefix('content')->name('content.')->group(function () {
+Route::prefix('content')->name('content.')->group(function (): void {
     Route::get('/feature-flags', [\App\Http\Controllers\Content\FeatureFlagsController::class, 'index'])->name('feature-flags');
     Route::get('/plans', [\App\Http\Controllers\Content\PlansController::class, 'index'])->name('plans');
     Route::get('changelog/entries', [\App\Http\Controllers\Content\ChangelogController::class, 'index'])->name('changelog.entries');
@@ -535,7 +535,7 @@ Route::get('/sitemap-urls', [\App\Http\Controllers\Content\SitemapController::cl
 Route::get('/fonts', [\App\Http\Controllers\Content\FontsController::class, 'index'])->name('fonts.index');
 
 // Templates
-Route::prefix('templates')->group(function () {
+Route::prefix('templates')->group(function (): void {
     Route::get('/', [TemplateController::class, 'index'])->name('templates.index');
     Route::post('/', [TemplateController::class, 'create'])->name('templates.create');
     Route::get('/{slug}', [TemplateController::class, 'show'])->name('templates.show');
@@ -552,7 +552,7 @@ Route::post(
  * Cloud API: Self-hosted license endpoints
  * Only available on cloud instances (not self-hosted)
  */
-Route::prefix('licenses')->middleware(['cloud', 'throttle:30,1'])->group(function () {
+Route::prefix('licenses')->middleware(['cloud', 'throttle:30,1'])->group(function (): void {
     Route::post('/create', [\App\Http\Controllers\CloudApi\LicenseController::class, 'create'])->name('licenses.create');
     Route::post('/validate', [\App\Http\Controllers\CloudApi\LicenseController::class, 'validateKey'])->name('licenses.validate');
     Route::post('/portal', [\App\Http\Controllers\CloudApi\LicenseController::class, 'portal'])->name('licenses.portal');
@@ -567,7 +567,7 @@ Route::post(
     [\App\Http\Controllers\Content\FileUploadController::class, 'upload']
 )->middleware('throttle:public-uploads')->name('upload-file');
 
-Route::get('local/temp/{path}', function (Request $request, string $path) {
+Route::get('local/temp/{path}', function (Request $request, string $path): \Symfony\Component\HttpFoundation\StreamedResponse {
     if (!$request->hasValidRelativeSignature()) {
         abort(401);
     }

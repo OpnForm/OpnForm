@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Lint;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\NodeVisitorAbstract;
+use PhpParser\Parser;
+use PhpParser\ParserFactory;
+
+// Scan tests and routes as well as application code. Subclasses and test
+// doubles can disqualify a readonly class in a different file.
+final class NativeDeclarations extends NodeVisitorAbstract
+{
+    private readonly Parser $parser;
+    private string $file;
+    private array $errors = [];
+    private array $candidates = [];
+    private array $extended = [];
+
+    public function __construct()
+    {
+        $this->parser = (new ParserFactory())->createForHostVersion();
+    }
+
+    public function inspect(string $file, string $source): void
+    {
+        $this->file = $file;
+        (new NodeTraverser(new NameResolver(), $this))->traverse($this->parser->parse($source));
+    }
+
+    public function leaveNode(Node $node): null
+    {
+        $location = $this->file . ':' . $node->getStartLine();
+        if (($node instanceof Closure || $node instanceof ArrowFunction) && !$node->returnType) {
+            $kind = $node instanceof Closure ? 'closure' : 'arrow function';
+            $this->errors[] = "$location Declare a native return type for this $kind.";
+        }
+        if ($node instanceof ClassConst && !$node->type) {
+            $this->errors[] = "$location Declare a native type for class constant {$node->consts[0]->name}.";
+        }
+        if ($node instanceof Class_) {
+            if ($node->extends) {
+                $this->extended[$node->extends->toLowerString()] = true;
+            }
+            if ($this->canBeReadonly($node)) {
+                $this->candidates[$node->namespacedName->toLowerString()] = "$location Declare class $node->name readonly.";
+            }
+        }
+        if ($node instanceof CallLike && $this->isMockFactory($node)) {
+            foreach ($node->getRawArgs() as $arg) {
+                if ($arg instanceof Arg && ($target = $this->mockTarget($arg->value)) !== null) {
+                    // Mockery accepts partial mocks such as Service::class . '[run]'.
+                    $class = preg_replace('/^(alias|overload):/', '', explode('[', $target, 2)[0]);
+                    $this->extended[strtolower(ltrim($class, '\\'))] = true;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function isMockFactory(CallLike $call): bool
+    {
+        $name = $call->name ?? null;
+        if ($name instanceof Name) {
+            $name = new Identifier($name->getLast());
+        }
+
+        return $name instanceof Identifier && in_array($name->toLowerString(), [
+            'mock', 'spy', 'partialmock', 'createmock', 'getmockbuilder', 'createstub', 'namedmock',
+        ], true);
+    }
+
+    private function mockTarget(Expr $value): ?string
+    {
+        if ($value instanceof ClassConstFetch && $value->class instanceof Name
+            && $value->name instanceof Identifier && $value->name->toLowerString() === 'class') {
+            return $value->class->toString();
+        }
+        if ($value instanceof String_) {
+            return $value->value;
+        }
+        if ($value instanceof Concat) {
+            return $this->mockTarget($value->left) . $this->mockTarget($value->right);
+        }
+
+        return null;
+    }
+
+    private function canBeReadonly(Class_ $class): bool
+    {
+        if (!$class->name || $class->extends || $class->isReadonly() || $class->isAbstract()
+            || $class->getTraitUses() || $class->getMethod('__set')) {
+            return false;
+        }
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->toLowerString() === 'allowdynamicproperties') {
+                    return false;
+                }
+            }
+        }
+
+        $properties = $class->getProperties();
+        foreach ($class->getMethod('__construct')?->params ?? [] as $param) {
+            if ($param->isPromoted()) {
+                $properties[] = $param;
+            }
+        }
+        foreach ($properties as $property) {
+            if (!$property->isReadonly()) {
+                return false;
+            }
+        }
+
+        return $properties !== [];
+    }
+
+    public function errors(): array
+    {
+        return array_merge($this->errors, array_values(array_diff_key($this->candidates, $this->extended)));
+    }
+}

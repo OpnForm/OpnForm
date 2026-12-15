@@ -64,26 +64,23 @@ export function useOidcConnections(workspaceId) {
     })
   }
 
-  const update = (connectionId, options = {}) => {
+  const update = (options = {}) => {
     return useMutation({
-      mutationFn: (data) => {
-        const id = workspaceIdValue.value
-        return id
-          ? oidcApi.update(id, toValue(connectionId), data)
-          : oidcApi.updateGlobal(toValue(connectionId), data)
+      // Keep the target stable across retries and late responses.
+      mutationFn: ({ workspaceId, connectionId, ...data }) => {
+        // An omitted secret keeps the existing value.
+        if (!data.client_secret?.trim()) delete data.client_secret
+        return workspaceId
+          ? oidcApi.update(workspaceId, connectionId, data)
+          : oidcApi.updateGlobal(connectionId, data)
       },
-      onSuccess: (updatedConnection) => {
-        const connId = toValue(connectionId)
-        const queryKey = ['oidc-connections', workspaceIdValue]
-        
-        // Update individual connection cache
-        queryClient.setQueryData(['oidc-connections', workspaceIdValue, connId], updatedConnection)
-        
-        // Optimistically update list cache
+      onSuccess: (updatedConnection, { workspaceId, connectionId }) => {
+        const queryKey = ['oidc-connections', workspaceId]
+        queryClient.setQueryData([...queryKey, connectionId], updatedConnection)
         queryClient.setQueryData(queryKey, (old) => {
           if (!Array.isArray(old)) return old
-          return old.map(conn => 
-            conn.id === connId ? { ...conn, ...updatedConnection } : conn
+          return old.map(conn =>
+            conn.id === connectionId ? { ...conn, ...updatedConnection } : conn
           )
         })
       },

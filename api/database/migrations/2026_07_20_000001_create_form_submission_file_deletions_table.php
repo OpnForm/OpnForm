@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('form_submission_file_deletions', function (Blueprint $table) {
+        Schema::create('form_submission_file_deletions', function (Blueprint $table): void {
             $table->id();
             $table->text('path');
             $table->unsignedInteger('attempts')->default(0);

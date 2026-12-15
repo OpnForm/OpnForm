@@ -5,7 +5,7 @@ namespace App\Listeners\Forms;
 use App\Events\Models\FormSubmissionDeleting;
 use App\Service\Forms\StageFormSubmissionFileDeletions;
 
-class DeleteFormSubmissionFiles
+readonly class DeleteFormSubmissionFiles
 {
     public function __construct(private StageFormSubmissionFileDeletions $stageFileDeletions)
     {
