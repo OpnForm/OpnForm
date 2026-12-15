@@ -202,10 +202,7 @@ class Evaluator
         }
         if (is_string($value)) {
             $lower = strtolower($value);
-            if (in_array($lower, ['false', 'no', '0'], true)) {
-                return false;
-            }
-            return true;
+            return !in_array($lower, ['false', 'no', '0'], true);
         }
         return (bool) $value;
     }

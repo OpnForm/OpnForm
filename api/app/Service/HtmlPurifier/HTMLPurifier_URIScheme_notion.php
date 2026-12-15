@@ -10,9 +10,6 @@ class HTMLPurifier_URIScheme_notion extends \HTMLPurifier_URIScheme
 
     public function doValidate(&$uri, $config, $context): bool
     {
-        if ($uri->host == 'www.notion.so' || $uri->host == 'notion.so') {
-            return true;
-        }
-        return false;
+        return $uri->host == 'www.notion.so' || $uri->host == 'notion.so';
     }
 }

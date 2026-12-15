@@ -200,9 +200,6 @@ class TypePropertyValidator implements PropertyValidatorInterface
         if (is_int($value)) {
             return true;
         }
-        if (is_string($value) && preg_match('/^-?\d+$/', $value)) {
-            return true;
-        }
-        return false;
+        return is_string($value) && preg_match('/^-?\d+$/', $value);
     }
 }
