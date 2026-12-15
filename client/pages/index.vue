@@ -1,5 +1,5 @@
 <template>
-  <SelfHostedWelcome v-if="isSelfHosted" />
+  <LazySelfHostedWelcome v-if="isSelfHosted" />
   <main v-else class="marketing-landing">
     <LanguageSuggestion />
     <section>
