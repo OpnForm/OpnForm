@@ -53,6 +53,19 @@ return [
             'serve' => true,
         ],
 
+        // Keep notification snapshots outside the served local disk. The queue
+        // worker and PHP-FPM can share a group even when they use different UIDs.
+        'local-notifications' => [
+            'driver' => 'local',
+            'root' => storage_path('notifications'),
+            'visibility' => 'private',
+            'permissions' => [
+                'file' => ['private' => 0640],
+                'dir' => ['private' => 0750],
+            ],
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

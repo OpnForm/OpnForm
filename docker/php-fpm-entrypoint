@@ -101,10 +101,15 @@ prep_storage() {
     mkdir -p "$app_storage_path/framework/sessions"
     mkdir -p "$app_storage_path/framework/views"
     mkdir -p "$app_storage_path/logs"
+    mkdir -p "$app_storage_path/notifications/email-pdfs"
 
-    # Set permissions for the entire storage directory
+    # Keep private snapshots out of the recursive permission reset on restart.
     chown -R www-data:www-data "$app_storage_path"
-    chmod -R 775 "$app_storage_path"
+    chmod 775 "$app_storage_path"
+    find "$app_storage_path" -mindepth 1 -maxdepth 1 ! -name notifications -exec chmod -R 775 {} +
+
+    # Inherit the PHP-FPM group for private PDFs created by the queue worker.
+    chmod 2770 "$app_storage_path/notifications" "$app_storage_path/notifications/email-pdfs"
 
     touch /var/log/opnform.log
     chown www-data /var/log/opnform.log

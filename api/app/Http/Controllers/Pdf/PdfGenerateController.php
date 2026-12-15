@@ -113,9 +113,10 @@ class PdfGenerateController extends Controller
         abort_unless($form->submissions()->whereKey($id)->exists(), 404);
 
         $path = EmailPdf::snapshotPath($file, (int) $request->query('expires'));
-        abort_unless(Storage::exists($path), 404);
+        $disk = EmailPdf::snapshotDisk();
+        abort_unless($disk->exists($path), 404);
 
-        return Storage::download($path, $request->query('name'), [
+        return $disk->download($path, $request->query('name'), [
             'Content-Type' => 'application/pdf',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',

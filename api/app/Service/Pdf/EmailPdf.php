@@ -5,6 +5,8 @@ namespace App\Service\Pdf;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\PdfTemplate;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Filesystem\LocalFilesystemAdapter;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -45,9 +47,14 @@ final class EmailPdf
         // would have been attached, never a later revision of this submission.
         $expires = now()->addHours(24);
         $file = (string) Str::uuid();
-        Storage::disk()->getDriver()->copy($this->path, self::snapshotPath($file, $expires->timestamp), [
-            'visibility' => 'private',
-        ]);
+        $path = self::snapshotPath($file, $expires->timestamp);
+        $disk = self::snapshotDisk();
+        if ($disk instanceof LocalFilesystemAdapter) {
+            $disk->putFileAs('', Storage::path($this->path), $path, 'private');
+        } else {
+            // Copy inside object storage without downloading the PDF into the worker.
+            $disk->getDriver()->copy($this->path, $path, ['visibility' => 'private']);
+        }
 
         return $this->url = URL::temporaryPublicSignedRoute('open.forms.pdf-templates.download-email', $expires, [
             'form' => $this->form->id,
@@ -59,6 +66,12 @@ final class EmailPdf
         ]);
     }
 
+    public static function snapshotDisk(): FilesystemAdapter
+    {
+        $disk = Storage::disk();
+        return $disk instanceof LocalFilesystemAdapter ? Storage::disk('local-notifications') : $disk;
+    }
+
     public static function snapshotPath(string $file, int $expires): string
     {
         return self::DIRECTORY."/$expires-$file.pdf";
@@ -66,7 +79,7 @@ final class EmailPdf
 
     public static function pruneExpired(): void
     {
-        $disk = Storage::disk()->getDriver();
+        $disk = self::snapshotDisk()->getDriver();
         $now = now()->timestamp;
         foreach ($disk->listContents(self::DIRECTORY) as $entry) {
             if ($entry->isFile() && preg_match('/^(\d+)-[a-f0-9-]+\.pdf$/', basename($entry->path()), $matches)

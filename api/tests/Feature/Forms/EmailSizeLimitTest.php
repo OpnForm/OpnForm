@@ -19,6 +19,7 @@ use Aws\Result;
 use Aws\Ses\SesClient;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Transport\SesTransport;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -61,6 +62,7 @@ function emailPdfTemplate(Form $form, string $field): PdfTemplate
 
 beforeEach(function (): void {
     Storage::fake('local');
+    Storage::fake('local-notifications', config('filesystems.disks.local-notifications'));
     $user = $this->actingAsProUser();
     $this->form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
@@ -404,7 +406,7 @@ it('drops previews before a PDF that fits the final message on its own', functio
             ->not->toContain('Content-Type: application/pdf');
     } else {
         expect($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000)
-            ->and(Storage::files('email-pdfs'))->toBeEmpty();
+            ->and(EmailPdf::snapshotDisk()->files('email-pdfs'))->toBeEmpty();
     }
 })->with(['accepted PDF' => [false], 'provider requires links' => [true]]);
 
@@ -445,7 +447,7 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     $this->travel(25)->hours();
     $this->get($matches[1])->assertForbidden();
     EmailPdf::pruneExpired();
-    expect(Storage::files('email-pdfs'))->toBeEmpty();
+    expect(EmailPdf::snapshotDisk()->files('email-pdfs'))->toBeEmpty();
     Storage::assertExists('tmp/report.pdf');
 })->with([
     'exact MIME measurement exceeds the budget' => [128, 'budget'],
@@ -608,6 +610,23 @@ it('uses the queued answers for both the attached and linked PDF after a submiss
     expect($submission->fresh()->data['answer'])->toBe('RevisedAnswer');
 });
 
+it('keeps worker PDFs readable by PHP-FPM outside the served local disk', function (): void {
+    Storage::fake('local', ['visibility' => 'public', 'directory_visibility' => 'public', 'serve' => true]);
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $template = emailPdfTemplate($this->form, 'photos');
+    $pdf = new EmailPdf($this->form, $submission, $template);
+    $url = $pdf->downloadUrl();
+
+    $disk = Storage::disk('local-notifications');
+    $snapshot = collect($disk->files('email-pdfs'))->sole();
+    Storage::assertMissing($snapshot);
+    expect($disk->getVisibility($snapshot))->toBe('private')
+        ->and(fileperms($disk->path($snapshot)) & 0777)->toBe(0640)
+        ->and(config('filesystems.disks.local-notifications.serve', false))->toBeFalse();
+    $this->actingAsGuest();
+    expect($this->get($url)->assertOk()->streamedContent())->toBe(Storage::get($pdf->path));
+});
+
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function (): void {
     $this->form->update(['editable_submissions' => true]);
     $submission = $this->form->submissions()->create(['data' => [], 'public_id' => (string) Str::uuid()]);
@@ -629,8 +648,8 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
     $url = $matches[1];
     expect($url)->toContain('/email/', 'signature=');
-    $snapshot = Storage::files('email-pdfs')[0];
-    expect(Storage::getVisibility($snapshot))->toBe('private');
+    $disk = EmailPdf::snapshotDisk();
+    expect($disk->getVisibility(collect($disk->files('email-pdfs'))->sole()))->toBe('private');
 
     $submission->updateQuietly(['data' => ['new' => 'A later revision']]);
     $template->update(['filename_pattern' => 'revised', 'zone_mappings' => [['field_id' => 'new']]]);
@@ -659,7 +678,9 @@ it('prunes other expired PDFs if one deletion fails and retries the remaining fi
     $second = EmailPdf::snapshotPath(Str::uuid(), now()->subHour()->timestamp);
     $live = EmailPdf::snapshotPath(Str::uuid(), now()->addHour()->timestamp);
     $driver = Mockery::mock(FilesystemOperator::class);
-    Storage::shouldReceive('disk->getDriver')->twice()->andReturn($driver);
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    Storage::shouldReceive('disk')->twice()->andReturn($disk);
+    $disk->shouldReceive('getDriver')->twice()->andReturn($driver);
     $driver->shouldReceive('listContents')->with('email-pdfs')->twice()->andReturn(
         new DirectoryListing([new FileAttributes($first), new FileAttributes($second), new FileAttributes($live)]),
         new DirectoryListing([new FileAttributes($first), new FileAttributes($live)]),

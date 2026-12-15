@@ -3,6 +3,7 @@
 /public/storage
 /storage/*.key
 /storage/clockwork
+/storage/notifications
 /vendor
 .env
 .env.production

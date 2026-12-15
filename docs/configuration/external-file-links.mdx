@@ -65,6 +65,11 @@ created for that email. Later edits to the response or template leave the copy
 unchanged. The link still works if you delete the template. Deleting the
 response or form invalidates the link.
 
+If you self-host with local storage, the API, queue workers and scheduler need
+to share `storage/notifications` outside the web root. The standard Docker
+setup prepares this directory automatically. In a custom deployment, give
+these processes a common filesystem group and make new files inherit it.
+
 <Warning>
     An image embedded in an email remains available in the recipient's mailbox.
     The external file link can expire, but the embedded copy cannot be revoked

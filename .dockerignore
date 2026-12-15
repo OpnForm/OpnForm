@@ -12,6 +12,7 @@ api/.vapor/
 api/storage/framework/
 api/storage/logs/
 api/storage/app/
+api/storage/notifications/
 api/storage/*.key
 api/.env
 api/.env.*
