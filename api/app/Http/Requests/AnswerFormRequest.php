@@ -11,10 +11,14 @@ use App\Rules\ValidHCaptcha;
 use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
+use App\Rules\VerifyStripePayment;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\FormPaymentService;
 use App\Service\Forms\SubmissionAttribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 
@@ -25,6 +29,8 @@ class AnswerFormRequest extends FormRequest
     protected array $requestRules = [];
 
     protected int $maxFileSize;
+
+    private ?VerifyStripePayment $paymentRule = null;
 
     public function __construct(Request $request)
     {
@@ -39,6 +45,44 @@ class AnswerFormRequest extends FormRequest
     protected function answersForLogic(): array
     {
         return $this->toArray();
+    }
+
+    public function authorize(): bool
+    {
+        return !$this->routeIs('forms.answer') || Gate::allows('answer', $this->form);
+    }
+
+    public function isPartialSubmission(): bool
+    {
+        return $this->boolean('is_partial')
+            && $this->form->enable_partial_submissions
+            && $this->form->workspace->hasFeature('partial_submissions');
+    }
+
+    public function after(FormPaymentService $payments): array
+    {
+        if (!$this->routeIs('forms.answer') || $this->isPrecognitive() || $this->isPartialSubmission()) {
+            return [];
+        }
+
+        $this->paymentRule = new VerifyStripePayment($this->form, $payments);
+
+        return [$this->paymentRule];
+    }
+
+    public function submissionData(): array
+    {
+        $data = $this->isPartialSubmission() ? $this->all() : $this->validated();
+
+        return Arr::except($data, [VerifyStripePayment::RETRY_TOKEN_FIELD]);
+    }
+
+    /**
+     * @return array{field: string, account: string, intent: string, may_claim: bool}|null
+     */
+    public function verifiedPayment(): ?array
+    {
+        return $this->paymentRule?->verifiedPayment();
     }
 
     private function getFieldMaxFileSize(array $fieldProps): int|float
@@ -56,11 +100,7 @@ class AnswerFormRequest extends FormRequest
     public function rules(): array
     {
         // Only skip validation for legitimate partial submissions (form + plan must allow it)
-        if (
-            $this->boolean('is_partial')
-            && $this->form->enable_partial_submissions
-            && $this->form->workspace->hasFeature('partial_submissions')
-        ) {
+        if ($this->isPartialSubmission()) {
             return [];
         }
 
@@ -137,6 +177,11 @@ class AnswerFormRequest extends FormRequest
                 $rules = array_merge($rules, $this->getPropertyRules($property));
             }
 
+            if ($property['type'] === 'payment' && $this->routeIs('forms.answer')) {
+                $rules[] = 'string';
+                $rules[] = 'regex:/\Api_[A-Za-z0-9]{1,252}\z/';
+                $this->requestRules[VerifyStripePayment::RETRY_TOKEN_FIELD] = 'nullable|string|size:64';
+            }
             $this->requestRules[$propertyId] = $rules;
         }
 
