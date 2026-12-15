@@ -34,6 +34,10 @@ export function useFormSubmission(formConfig, form, attribution = null) {
       metadata.submission_id = options.submissionId
     }
 
+    if (options.paymentRetryToken) {
+      metadata.stripe_payment_retry_token = options.paymentRetryToken
+    }
+
     const trackingParameters = toValue(attribution)
     if (trackingParameters && Object.keys(trackingParameters).length > 0) {
       metadata.tracking_parameters = trackingParameters
