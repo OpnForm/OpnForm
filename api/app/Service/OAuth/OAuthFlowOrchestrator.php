@@ -150,7 +150,7 @@ class OAuthFlowOrchestrator
     {
         try {
             $providerService = OAuthProviderService::from($service);
-        } catch (\ValueError $e) {
+        } catch (\ValueError) {
             return response()->json(['error' => "Invalid OAuth provider: {$service}"], 400);
         }
         $intent = $request->input('intent');

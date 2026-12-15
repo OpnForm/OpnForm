@@ -17,6 +17,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitorAbstract;
@@ -47,6 +48,21 @@ final class NativeDeclarations extends NodeVisitorAbstract
     public function leaveNode(Node $node): null
     {
         $location = $this->file . ':' . $node->getStartLine();
+        if ($node instanceof Node\FunctionLike && str_starts_with($this->file, 'app/')) {
+            $body = $node->getStmts() ?? [];
+            $finder = new NodeFinder();
+            foreach ($finder->findInstanceOf($body, Node\Stmt\Catch_::class) as $catch) {
+                // A closure's catches have already been checked in their own scope.
+                if (!$catch->var || $catch->getAttribute('usageChecked')) {
+                    continue;
+                }
+                $catch->setAttribute('usageChecked', true);
+                if (!VariableUsage::mayUse([$node], $catch->var)) {
+                    $name = $catch->var->name;
+                    $this->errors[] = "{$this->file}:{$catch->getStartLine()} Remove unused catch variable \$$name.";
+                }
+            }
+        }
         if (($node instanceof Closure || $node instanceof ArrowFunction) && !$node->returnType) {
             $kind = $node instanceof Closure ? 'closure' : 'arrow function';
             $this->errors[] = "$location Declare a native return type for this $kind.";

@@ -168,7 +168,7 @@ class Evaluator
             return FunctionRegistry::call($funcName, $args);
         } catch (FormulaException $e) {
             throw $e;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         } finally {
             $this->depth--;
