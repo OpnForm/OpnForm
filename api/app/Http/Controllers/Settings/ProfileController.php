@@ -11,15 +11,16 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
     /**
      * Update the user's profile information.
      *
-     * @return \Illuminate\Http\Response
+     * @return User
      */
-    public function update(Request $request)
+    public function update(Request $request): User
     {
         $user = $request->user();
         if (is_string($request->input('email'))) {
@@ -73,15 +74,17 @@ class ProfileController extends Controller
             RateLimiter::hit($key, 3600); // 1 hour
         }
 
-        return DB::transaction(function () use ($request, $user, $emailChanged) {
+        return DB::transaction(function () use ($request, $user, $emailChanged): User {
             if ($emailChanged) {
-                Password::broker()->deleteToken($user);
+                Password::deleteToken($user);
             }
 
-            return tap($user)->update([
+            $user->update([
                 'name' => $request->name,
                 'email' => strtolower($request->email),
             ]);
+
+            return $user;
         });
     }
 }

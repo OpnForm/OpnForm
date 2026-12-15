@@ -29,7 +29,7 @@ class PdfColorParser
     public function parseInlineColor(string $style): ?array
     {
         if (preg_match('/color:\s*(#[0-9A-Fa-f]{6}|rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)|rgba\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*[\d.]+\s*\))/', $style, $m)) {
-            if (isset($m[1]) && str_starts_with($m[1], '#')) {
+            if (str_starts_with($m[1], '#')) {
                 return $this->parseColor($m[1]);
             }
             if (isset($m[2], $m[3], $m[4])) {

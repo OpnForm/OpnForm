@@ -11,6 +11,8 @@ use App\Models\Workspace;
 use App\Models\User;
 use App\Service\License\SelfHostedSeatLimitService;
 use App\Service\WorkspaceHelper;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 
 class WorkspaceUserController extends Controller
 {
@@ -21,14 +23,14 @@ class WorkspaceUserController extends Controller
         $this->middleware('auth');
     }
 
-    public function listUsers(Request $request, Workspace $workspace)
+    public function listUsers(Request $request, Workspace $workspace): Collection
     {
         $this->authorize('view', $workspace);
 
         return (new WorkspaceHelper($workspace))->getAllUsers();
     }
 
-    public function addUser(Request $request, Workspace $workspace)
+    public function addUser(Request $request, Workspace $workspace): JsonResponse
     {
         $this->authorize('inviteUser', $workspace);
 
@@ -63,7 +65,7 @@ class WorkspaceUserController extends Controller
         ]);
     }
 
-    private function inviteUser(Workspace $workspace, string $email, string $role)
+    private function inviteUser(Workspace $workspace, string $email, string $role): JsonResponse
     {
         $workspace->requireFeature('invite_user');
 
@@ -90,7 +92,7 @@ class WorkspaceUserController extends Controller
         ]);
     }
 
-    public function updateUserRole(Request $request, Workspace $workspace, User $user)
+    public function updateUserRole(Request $request, Workspace $workspace, User $user): JsonResponse
     {
         $this->authorize('adminAction', $workspace);
         if (!$workspace->users()->whereKey($user->id)->exists()) {
@@ -116,14 +118,14 @@ class WorkspaceUserController extends Controller
         ]);
     }
 
-    public function removeUser(Request $request, Workspace $workspace, User $user)
+    public function removeUser(Request $request, Workspace $workspace, User $user): JsonResponse
     {
         $this->authorize('adminAction', $workspace);
         if (!$workspace->users()->whereKey($user->id)->exists()) {
             abort(404);
         }
 
-        $this->mutateMembership($workspace, $user, null, fn () => $workspace->users()->detach($user->id));
+        $this->mutateMembership($workspace, $user, null, fn (): int => $workspace->users()->detach($user->id));
         $workspace->flushWithOwners();
         $user->flush();
         $this->ensureUserHasWorkspace($user);
@@ -134,12 +136,12 @@ class WorkspaceUserController extends Controller
         ]);
     }
 
-    public function leaveWorkspace(Request $request, Workspace $workspace)
+    public function leaveWorkspace(Request $request, Workspace $workspace): JsonResponse
     {
         $this->authorize('view', $workspace);
 
         $user = $request->user();
-        $this->mutateMembership($workspace, $user, null, fn () => $workspace->users()->detach($user->id));
+        $this->mutateMembership($workspace, $user, null, fn (): int => $workspace->users()->detach($user->id));
         $workspace->flushWithOwners();
         $user->flush();
         $this->ensureUserHasWorkspace($user);

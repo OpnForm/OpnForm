@@ -507,10 +507,10 @@ it('rate limits only excessive draft creation bursts', function (): void {
     $limiter->hit('ip:192.0.2.1');
     $limiter->hit('ip:192.0.2.1');
 
-    expect(fn () => $limiter->hit('ip:192.0.2.1'))
+    expect(fn (): null => $limiter->hit('ip:192.0.2.1'))
         ->toThrow(ValidationException::class, 'Too many drafts');
 
-    expect(fn () => $limiter->hit('ip:192.0.2.2'))->not->toThrow(ValidationException::class);
+    expect(fn (): null => $limiter->hit('ip:192.0.2.2'))->not->toThrow(ValidationException::class);
 });
 
 it('purges only expired agent drafts with the scheduled command', function (): void {

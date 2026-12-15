@@ -567,7 +567,7 @@ Route::post(
     [\App\Http\Controllers\Content\FileUploadController::class, 'upload']
 )->middleware('throttle:public-uploads')->name('upload-file');
 
-Route::get('local/temp/{path}', function (Request $request, string $path) {
+Route::get('local/temp/{path}', function (Request $request, string $path): \Symfony\Component\HttpFoundation\StreamedResponse {
     if (!$request->hasValidRelativeSignature()) {
         abort(401);
     }

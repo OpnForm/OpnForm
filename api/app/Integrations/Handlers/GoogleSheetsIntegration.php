@@ -53,10 +53,10 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
         ];
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
         Log::debug('Creating Google Spreadsheet record', [
@@ -70,6 +70,8 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
             ? null
             : ($this->event->sheetsColumnCheckDeadline ??= hrtime(true) / 1e9 + 2);
         $this->client->sheets()->submit($this->submissionData, $timestamp, $deadline);
+
+        return null;
     }
 
     protected function getEventMetadata(): array

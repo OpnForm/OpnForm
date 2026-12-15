@@ -9,15 +9,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class PasswordController extends Controller
 {
     /**
      * Update the user's password.
      *
-     * @return \Illuminate\Http\Response
+     * @return JsonResponse
      */
-    public function update(Request $request)
+    public function update(Request $request): JsonResponse
     {
         $this->validate($request, [
             'current_password' => 'required|string|max:1024',
@@ -44,7 +45,7 @@ class PasswordController extends Controller
         DB::transaction(function () use ($request): void {
             $user = $request->user();
             $user->update(['password' => bcrypt($request->password)]);
-            Password::broker()->deleteToken($user);
+            Password::deleteToken($user);
         });
 
         return response()->json(null, 204);

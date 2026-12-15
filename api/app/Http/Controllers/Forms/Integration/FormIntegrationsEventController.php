@@ -7,6 +7,7 @@ use App\Http\Resources\FormIntegrationsEventResource;
 use App\Models\Forms\Form;
 use App\Service\Integrations\RetryIntegrationEvent;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormIntegrationsEventController extends Controller
 {
@@ -15,7 +16,7 @@ class FormIntegrationsEventController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Form $form, string $integrationid)
+    public function index(Form $form, string $integrationid): AnonymousResourceCollection
     {
         $this->authorize('manageIntegrations', $form);
         $integration = $form->integrations()->findOrFail((int) $integrationid);

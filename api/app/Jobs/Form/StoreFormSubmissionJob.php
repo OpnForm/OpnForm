@@ -3,7 +3,6 @@
 namespace App\Jobs\Form;
 
 use App\Events\Forms\FormSubmitted;
-use App\Http\Requests\AnswerFormRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
@@ -50,7 +49,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private const AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
+    private const string AUTO_INCREMENT_ID_PLACEHOLDER = '__opnform_auto_increment_id__';
 
     public ?int $submissionId = null;
 
@@ -88,7 +87,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $this->extractMetadata();
         $this->formData = $this->getFormData();
@@ -146,7 +145,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    public function getSubmissionId()
+    public function getSubmissionId(): ?int
     {
         return $this->submissionId;
     }
@@ -156,7 +155,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @return int|null
      */
-    private function resolveRecordToUpdate(array $submissionData)
+    private function resolveRecordToUpdate(array $submissionData): ?int
     {
         if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
             return null;
@@ -327,7 +326,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             // For editable submissions, always include empty values to clear fields
             // For field-matching updates, respect the form's clear_empty_fields_on_update setting
             $shouldSkipEmpty = !$this->isClientProvidedSubmissionId && !($this->form->clear_empty_fields_on_update ?? false);
-            if ($shouldSkipEmpty && (empty($answerValue) || is_null($answerValue)) && $answerValue !== 0 && $answerValue !== '0' && $answerValue !== false) {
+            if ($shouldSkipEmpty && empty($answerValue) && $answerValue !== 0 && $answerValue !== '0' && $answerValue !== false) {
                 continue;
             }
 
@@ -393,7 +392,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     // This is use when updating a record, and file uploads aren't changed.
-    private function isSkipForUpload($value)
+    private function isSkipForUpload(string $value): bool
     {
         $parser = StorageFileNameParser::parse($value);
         $canonicalStoredName = $parser->getMovedFileName();
@@ -414,7 +413,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      * - file_name-{uuid}.{ext}
      * - {uuid}
      */
-    private function storeFile($value, ?array $field = null)
+    private function storeFile(?string $value, ?array $field = null): ?string
     {
         if (is_null($value) || empty($value)) {
             return null;
@@ -459,7 +458,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         // Process as a new file upload (or one whose temp version needs to be moved)
         $fileNameParser = StorageFileNameParser::parse($value); // $value is the temp file reference (e.g., originalname_uuid.ext or uuid)
 
-        if (!$fileNameParser || !$fileNameParser->uuid) {
+        if (!$fileNameParser->uuid) {
             return null; // Cannot derive UUID from the reference
         }
         $fileNameInTmp = FileUploadPathService::getTmpFileUploadPath($fileNameParser->uuid);
@@ -477,7 +476,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         return $movedFileName;
     }
 
-    private function storeSignature(?string $value)
+    private function storeSignature(?string $value): ?string
     {
         // If $value looks like a filename (already processed, e.g. during skip or previous handling)
         if ($value && preg_match('/^[\/\w\-. ]+$/', $value)) {
@@ -497,8 +496,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Adds prefill from hidden fields
-     *
-     * @param  AnswerFormRequest  $request
      */
     private function addHiddenPrefills(array &$formData): void
     {
@@ -524,7 +521,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             // From here, it's prefill logic.
-            if (!isset($property['prefill']) || is_null($property['prefill'])) {
+            if (!isset($property['prefill'])) {
                 return;
             }
             if (in_array($property['type'], ['files']) || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {

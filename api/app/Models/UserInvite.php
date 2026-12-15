@@ -7,15 +7,17 @@ use App\Mail\UserInvitationEmail;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserInvite extends Model
 {
     use HasFactory;
 
-    public const PENDING_STATUS = 'pending';
-    public const ACCEPTED_STATUS = 'accepted';
+    public const string PENDING_STATUS = 'pending';
+    public const string ACCEPTED_STATUS = 'accepted';
 
     protected $hidden = [
         'token',
@@ -52,22 +54,23 @@ class UserInvite extends Model
         return $invite;
     }
 
-    public function getLink()
+    public function getLink(): string
     {
         return front_url('/register?email=' . urlencode($this->email) . '&invite_token=' . urlencode($this->token));
     }
 
-    public function hasExpired()
+    public function hasExpired(): bool
     {
         return Carbon::parse($this->valid_until)->isPast();
     }
 
-    public function workspace()
+    /** @return BelongsTo<Workspace, $this> */
+    public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
     }
 
-    public function markAsAccepted()
+    public function markAsAccepted(): static
     {
         // Use conditional atomic update as secondary guard against race conditions
         $updated = $this->where('id', $this->id)
@@ -86,17 +89,17 @@ class UserInvite extends Model
         return $this;
     }
 
-    public function sendEmail()
+    public function sendEmail(): void
     {
         Mail::to($this->email)->send(new UserInvitationEmail($this));
     }
 
-    public function scopeNotExpired($query)
+    public function scopeNotExpired($query): Builder
     {
         return $query->where('valid_until', '>', now());
     }
 
-    public function scopePending($query)
+    public function scopePending($query): Builder
     {
         return $query->where('status', self::PENDING_STATUS);
     }

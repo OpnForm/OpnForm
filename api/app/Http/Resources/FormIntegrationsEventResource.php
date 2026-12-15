@@ -6,7 +6,11 @@ use App\Models\Forms\FormSubmission;
 use App\Models\Integration\FormIntegration;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * @mixin \App\Models\Integration\FormIntegrationsEvent
+ */
 class FormIntegrationsEventResource extends JsonResource
 {
     private bool $retryEligibilityResolved = false;
@@ -20,7 +24,7 @@ class FormIntegrationsEventResource extends JsonResource
         return $this;
     }
 
-    public static function forIntegration(FormIntegration $integration, Collection $events)
+    public static function forIntegration(FormIntegration $integration, Collection $events): AnonymousResourceCollection
     {
         $latestEvents = [];
         foreach ($events as $event) {
@@ -34,7 +38,7 @@ class FormIntegrationsEventResource extends JsonResource
             ->whereIn('id', array_keys($latestEvents))->where('status', FormSubmission::STATUS_COMPLETED)
             ->pluck('id')->flip();
 
-        return self::collection($events->map(fn ($event) => self::make($event)->withRetryEligibility(
+        return self::collection($events->map(fn ($event): self => self::make($event)->withRetryEligibility(
             $event->retryUnavailableReason(
                 $latestEvents[$event->getSubmissionId()] ?? null,
                 $availableSubmissions->has($event->getSubmissionId())

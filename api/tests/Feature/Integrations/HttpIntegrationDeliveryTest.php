@@ -48,7 +48,7 @@ it('records the HTTP outcome without exposing the response body or request URL',
         default => ['ok' => false, 'description' => 'synthetic-response-secret'],
     };
     Http::fake([
-        $url => fn () => $httpStatus === null
+        $url => fn (): \GuzzleHttp\Promise\PromiseInterface => $httpStatus === null
             ? throw new ConnectionException("Could not reach {$url}")
             : Http::response($body, $httpStatus),
     ]);
@@ -81,7 +81,7 @@ it('records the HTTP outcome without exposing the response body or request URL',
                 && !str_contains(json_encode($context), 'synthetic-')
         ))->once();
 
-        Mail::assertQueued(FormIntegrationsEventCreationConfirmationMail::class, function ($mail) use ($message, $event) {
+        Mail::assertQueued(FormIntegrationsEventCreationConfirmationMail::class, function ($mail) use ($message, $event): bool {
             $mail->assertSeeInHtml($message)->assertDontSeeInHtml('synthetic-');
 
             return $mail->formIntegrationsEvent->is($event);

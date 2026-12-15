@@ -47,7 +47,7 @@ class BackfillLifetimeLicenseWorkspaceEntitlements extends Command
         }
 
         if ($userId = $this->option('user-id')) {
-            $query->whereHas('owners', fn (Builder $query) => $query->whereKey($userId));
+            $query->whereHas('owners', fn (Builder $query): Builder => $query->whereKey($userId));
         }
 
         $query->chunkById(100, function ($workspaces) use ($apply, $entitlements, &$updated, &$skipped): void {

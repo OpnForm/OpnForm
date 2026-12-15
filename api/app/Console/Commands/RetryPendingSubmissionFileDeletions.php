@@ -19,7 +19,7 @@ class RetryPendingSubmissionFileDeletions extends Command
         $limit = max(1, min((int) $this->option('limit'), 10000));
         $failed = 0;
 
-        $deletionIds = DB::transaction(function () use ($limit) {
+        $deletionIds = DB::transaction(function () use ($limit): \Illuminate\Support\Collection {
             $ids = FormSubmissionFileDeletion::query()
                 ->where('next_attempt_at', '<=', now())
                 ->oldest('next_attempt_at')

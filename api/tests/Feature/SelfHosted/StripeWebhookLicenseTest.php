@@ -108,6 +108,33 @@ describe('self-hosted Stripe checkout webhook', function (): void {
 });
 
 describe('cloud Stripe subscription webhook', function (): void {
+    it('resolves new subscriptions without a known product', function (array $metadata, string $expected): void {
+        $user = User::factory()->create(['stripe_id' => 'cus_no_name']);
+
+        stripeWebhookControllerForTests()->subscriptionUpdated([
+            'data' => [
+                'object' => [
+                    'id' => 'sub_no_name',
+                    'customer' => $user->stripe_id,
+                    'status' => 'active',
+                    'metadata' => $metadata,
+                    'items' => ['data' => [[
+                        'id' => 'si_unknown',
+                        'quantity' => 1,
+                        'price' => ['id' => 'price_unknown', 'product' => 'prod_unknown'],
+                    ]]],
+                ],
+            ],
+        ]);
+
+        expect($user->subscriptions()->where('stripe_id', 'sub_no_name')->sole()->type)->toBe($expected);
+    })->with([
+        'Cashier default' => [[], 'default'],
+        'Cashier type' => [['type' => 'extra_user'], 'extra_user'],
+        'Cashier type takes precedence over legacy name' => [['type' => 'extra_user', 'name' => 'default'], 'extra_user'],
+        'legacy name' => [['name' => 'business'], 'business'],
+    ]);
+
     it('keeps current product-split billing logic when selecting the main subscription item', function (): void {
         config([
             'app.self_hosted' => false,
