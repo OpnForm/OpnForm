@@ -1322,7 +1322,7 @@ it('validates date logic properly rejects invalid numeric condition values', fun
         ]);
 });
 
-it('decides logic on the current time by the server clock when the form is submitted', function () {
+it('decides logic on the current time by the server clock when the form is submitted', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

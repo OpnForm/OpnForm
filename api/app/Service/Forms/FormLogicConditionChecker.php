@@ -13,7 +13,7 @@ use Stringable;
 class FormLogicConditionChecker
 {
     /** The id and type conditions on the current time refer to, in place of a field */
-    public const CURRENT_DATE_TIME = 'current_date_time';
+    public const string CURRENT_DATE_TIME = 'current_date_time';
 
     private ?array $computedValues = null;
 
