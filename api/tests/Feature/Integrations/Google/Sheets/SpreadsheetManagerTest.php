@@ -315,7 +315,7 @@ function bindSubmissionSheetsClient(FormIntegration $integration, array $respons
 {
     $google = mockSheetsClient($responses, $requests);
     $google->shouldReceive('sheets')->andReturnUsing(fn (): SpreadsheetManager => new SpreadsheetManager($google, $integration->fresh()));
-    app()->bind(Google::class, fn () => $google);
+    app()->bind(Google::class, fn (): Google => $google);
 }
 
 test('sends one row per stored submission and updates a renamed header', function (): void {
@@ -482,7 +482,7 @@ test('creates a date column immediately after the submission ID for a new sheet'
     $manager->submit(['submission_id' => 12, 'name' => '=example'], '2026-12-09T08:30:00Z');
 
     assertSame(0, sheetPayload($requests, 0)['sheets'][0]['properties']['sheetId']);
-    assertSame([null, null, 'name'], array_map(fn ($column) => $column->id, $integration->fresh()->data->columns));
+    assertSame([null, null, 'name'], array_map(fn ($column): ?string => $column->id, $integration->fresh()->data->columns));
     assertSame(1, sheetPayload($requests, 1)['requests'][1]['repeatCell']['range']['startColumnIndex']);
     assertSame('DATE_TIME', sheetPayload($requests, 1)['requests'][1]['repeatCell']['cell']['userEnteredFormat']['numberFormat']['type']);
     assertSame([['Submission ID', 'Submitted at (UTC)', 'Name']], sheetPayload($requests, 2)['data'][0]['values']);
@@ -603,7 +603,7 @@ test('does not configure a timestamp if a field claimed the slot after the remot
     $requests = [];
     $google = mockSheetsClient([
         existingSheetMetadata(),
-        function () use ($form, $integration) {
+        function () use ($form, $integration): Response {
             $form->update(['properties' => [
                 ['id' => 'name', 'name' => 'Name', 'type' => 'text'],
                 ['id' => 'email', 'name' => 'Email', 'type' => 'email'],
@@ -727,7 +727,7 @@ test('uses the original completion time when a partial response is later edited'
     ];
     $google = mockSheetsClient($responses, $requests);
     $google->shouldReceive('sheets')->times($legacy ? 1 : 2)->andReturnUsing(fn (): SpreadsheetManager => new SpreadsheetManager($google, $integration));
-    app()->bind(Google::class, fn () => $google);
+    app()->bind(Google::class, fn (): Google => $google);
 
     $this->travelTo(now()->parse('2026-12-09T08:30:00Z'));
     $partial = new StoreFormSubmissionJob($form, ['is_partial' => true, 'name' => 'Draft']);

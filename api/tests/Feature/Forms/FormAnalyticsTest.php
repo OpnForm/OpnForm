@@ -262,7 +262,7 @@ describe('Form Analytics Validation', function (): void {
 });
 
 describe('Form Analytics Pro Feature Gating', function (): void {
-    it('does not warn free users about unconfigured analytics', function () {
+    it('does not warn free users about unconfigured analytics', function (): void {
         $user = $this->actingAsUser();
         $form = $this->makeForm($user, $this->createUserWorkspace($user), [
             'analytics' => ['provider' => null, 'tracking_id' => null],

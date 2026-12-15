@@ -5,9 +5,9 @@ namespace App\Service\Forms;
 use App\Models\Workspace;
 use App\Rules\ComputedVariablesRule;
 use App\Rules\FormPropertiesRule;
-use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Validator as FormValidator;
 
 final readonly class FormStructureValidator
 {
@@ -17,7 +17,7 @@ final readonly class FormStructureValidator
     {
     }
 
-    public function validator(array $definition, ?Workspace $workspace = null): ValidatorContract
+    public function validator(array $definition, ?Workspace $workspace = null): FormValidator
     {
         return Validator::make($definition, [
             'properties' => ['required', 'array', 'max:'.self::MAX_PROPERTY_COUNT, new FormPropertiesRule($workspace)],

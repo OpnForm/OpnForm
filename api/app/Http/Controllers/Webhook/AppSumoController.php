@@ -7,10 +7,11 @@ use App\Jobs\Billing\RemoveWorkspaceGuests;
 use App\Models\License;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 
 class AppSumoController extends Controller
 {
-    public function handle(Request $request)
+    public function handle(Request $request): JsonResponse
     {
         $this->validateSignature($request);
 

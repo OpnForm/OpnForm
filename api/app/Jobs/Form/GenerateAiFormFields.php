@@ -31,7 +31,7 @@ class GenerateAiFormFields implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $this->completion->update([
             'status' => AIFormCompletion::STATUS_PROCESSING,

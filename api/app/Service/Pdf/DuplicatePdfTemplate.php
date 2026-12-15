@@ -29,7 +29,7 @@ class DuplicatePdfTemplate
                 throw new \RuntimeException('Failed to copy PDF template file.');
             }
 
-            return DB::transaction(function () use ($source, $target, $data, $zones, $filename, $path) {
+            return DB::transaction(function () use ($source, $target, $data, $zones, $filename, $path): PdfTemplate {
                 $copy = $source->replicate();
                 $copy->fill([
                     'form_id' => $target->id,
@@ -55,7 +55,7 @@ class DuplicatePdfTemplate
             ->concat($target->computed_variables ?? [])
             ->keyBy('id');
 
-        return collect($zones)->map(function ($zone) use ($fields, $mappings) {
+        return collect($zones)->map(function ($zone) use ($fields, $mappings): ?array {
             $fieldId = $zone['field_id'] ?? null;
             if (array_key_exists('static_text', $zone) || array_key_exists('static_image', $zone)
                 || !$fieldId || in_array($fieldId, self::SPECIAL_FIELDS, true)) {

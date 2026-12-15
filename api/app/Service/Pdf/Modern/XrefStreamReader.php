@@ -43,12 +43,12 @@ class XrefStreamReader implements ReaderInterface
         $this->read();
     }
 
-    public function getOffsetFor($objectNumber)
+    public function getOffsetFor($objectNumber): int|false
     {
         return $this->offsets[(int) $objectNumber] ?? false;
     }
 
-    public function getTrailer()
+    public function getTrailer(): PdfDictionary
     {
         return $this->trailer;
     }

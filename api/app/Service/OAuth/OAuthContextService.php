@@ -84,7 +84,7 @@ class OAuthContextService
     /** Atomically remove the state before any provider exchange or account mutation. */
     public function consumeContext(string $stateToken): ?array
     {
-        $context = Cache::lock('oauth-consume:' . $stateToken, 10)->get(function () use ($stateToken) {
+        $context = Cache::lock('oauth-consume:' . $stateToken, 10)->get(function () use ($stateToken): ?array {
             $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;
             $context = Cache::get($key);
             Cache::forget($key);

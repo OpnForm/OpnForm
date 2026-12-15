@@ -24,7 +24,7 @@ class AuthServiceProvider extends ServiceProvider
     /**
      * The policy mappings for the application.
      *
-     * @var array
+     * @var array<class-string, class-string>
      */
     protected $policies = [
         Form::class => FormPolicy::class,
@@ -42,9 +42,9 @@ class AuthServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        Gate::define('viewMailcoach', function ($user = null) {
+        Gate::define('viewMailcoach', function ($user = null): ?bool {
             return optional($user)->admin;
         });
 

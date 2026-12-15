@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Exception;
+use Illuminate\Http\Response;
 
 class EmailTakenException extends Exception
 {
@@ -12,7 +13,7 @@ class EmailTakenException extends Exception
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function render($request)
+    public function render($request): Response
     {
         return response()->view('oauth.emailTaken', [], 400);
     }

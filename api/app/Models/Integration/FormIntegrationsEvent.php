@@ -5,20 +5,21 @@ namespace App\Models\Integration;
 use App\Events\Models\FormIntegrationsEventCreated;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 
 class FormIntegrationsEvent extends Model
 {
     use HasFactory;
 
-    public const STATUS_SUCCESS = 'success';
-    public const STATUS_ERROR = 'error';
-    public const TELEGRAM_REJECTED = 'Telegram rejected the message.';
-    public const TELEGRAM_UNCONFIRMED = 'Telegram did not confirm delivery. Check the chat before sending again.';
-    public const HTTP_FAILURE = 'The integration endpoint returned a non-success HTTP status.';
-    public const CONNECTION_FAILURE = 'The integration endpoint could not be reached or timed out.';
-    public const UNCONFIRMED_FAILURE = 'The integration failed before delivery could be confirmed.';
-    public const UNKNOWN_OUTCOME = 'The integration outcome could not be recorded. Check the destination before sending again.';
+    public const string STATUS_SUCCESS = 'success';
+    public const string STATUS_ERROR = 'error';
+    public const string TELEGRAM_REJECTED = 'Telegram rejected the message.';
+    public const string TELEGRAM_UNCONFIRMED = 'Telegram did not confirm delivery. Check the chat before sending again.';
+    public const string HTTP_FAILURE = 'The integration endpoint returned a non-success HTTP status.';
+    public const string CONNECTION_FAILURE = 'The integration endpoint could not be reached or timed out.';
+    public const string UNCONFIRMED_FAILURE = 'The integration failed before delivery could be confirmed.';
+    public const string UNKNOWN_OUTCOME = 'The integration outcome could not be recorded. Check the destination before sending again.';
 
     protected $fillable = [
         'integration_id',
@@ -27,7 +28,7 @@ class FormIntegrationsEvent extends Model
         'data'
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'data' => 'object'
@@ -37,7 +38,7 @@ class FormIntegrationsEvent extends Model
     /**
      * The event map for the model.
      *
-     * @var array
+     * @var array<string, class-string>
      */
     protected $dispatchesEvents = [
         'created' => FormIntegrationsEventCreated::class,
@@ -55,7 +56,8 @@ class FormIntegrationsEvent extends Model
         }
     }
 
-    public function integration()
+    /** @return BelongsTo<FormIntegration, $this> */
+    public function integration(): BelongsTo
     {
         return $this->belongsTo(FormIntegration::class, 'integration_id');
     }

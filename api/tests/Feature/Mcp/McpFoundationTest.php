@@ -225,7 +225,7 @@ it('returns authoring quality warnings with their persistence severity', functio
     ])
         ->assertOk()
         ->assertStructuredContent(
-            fn (AssertableJson $json) => $json
+            fn (AssertableJson $json): AssertableJson => $json
             ->where('valid', true)
             ->where('schema_version', 1)
             ->has('definition')
@@ -233,7 +233,7 @@ it('returns authoring quality warnings with their persistence severity', functio
                 'quality_warnings',
                 fn (AssertableJson $warnings): AssertableJson => $warnings
                 ->each(
-                    fn (AssertableJson $warning) => $warning
+                    fn (AssertableJson $warning): AssertableJson => $warning
                     ->hasAll(['code', 'message', 'path', 'blocking'])
                 )
             )
@@ -243,7 +243,7 @@ it('returns authoring quality warnings with their persistence severity', functio
 it('requires public durable HTTPS URLs for agent-provided media', function (): void {
     $definition = app(AgentFormDefinition::class);
 
-    expect(fn () => $definition->normalizeAndValidate([
+    expect(fn (): array => $definition->normalizeAndValidate([
         'title' => 'Unsafe media',
         'cover_picture' => 'http://127.0.0.1/cover.png',
         'properties' => [
@@ -304,7 +304,7 @@ it('documents computed variables and recursive display logic in the published re
 it('applies the public media URL policy to block images', function (): void {
     $definition = app(AgentFormDefinition::class);
 
-    expect(fn () => $definition->normalizeAndValidate([
+    expect(fn (): array => $definition->normalizeAndValidate([
         'title' => 'Unsafe block image',
         'properties' => [
             [

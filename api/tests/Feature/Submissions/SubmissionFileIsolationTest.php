@@ -114,7 +114,7 @@ it('copies the configured prefilled file for each anonymous submission', functio
         ])->assertSuccessful();
     }
 
-    $names = $this->form->submissions()->get()->map(fn ($submission) => $submission->data['attachment'][0]);
+    $names = $this->form->submissions()->get()->map(fn ($submission): string => $submission->data['attachment'][0]);
     expect($names)->toHaveCount(2);
     expect($names->unique())->toHaveCount(2);
     foreach ($names as $name) {

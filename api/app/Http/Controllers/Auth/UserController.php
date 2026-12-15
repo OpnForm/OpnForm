@@ -4,22 +4,27 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\License;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
 
 class UserController extends Controller
 {
     /**
      * Get authenticated user.
      */
-    public function current(Request $request)
+    public function current(Request $request): UserResource
     {
         // Eager load active licenses and workspaces to prevent N+1 queries in UserResource
         $user = $request->user()->load([
-            'licenses' => function ($query): void {
+            'licenses' => /** @param HasMany<License, User> $query */ function (HasMany $query): void {
                 $query->active();
             },
-            'workspaces' => function ($query): void {
+            'workspaces' => function (BelongsToMany $query): void {
                 $query->withPivot('role');
             }
         ]);
@@ -27,7 +32,7 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
-    public function deleteAccount()
+    public function deleteAccount(): JsonResponse
     {
         $this->middleware('auth');
         if (Auth::user()->admin) {

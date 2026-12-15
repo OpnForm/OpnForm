@@ -13,7 +13,7 @@ use Illuminate\Support\Arr;
 
 class TelegramIntegration extends AbstractIntegrationHandler
 {
-    protected const TELEGRAM_API_BASE = 'https://api.telegram.org/bot';
+    protected const string TELEGRAM_API_BASE = 'https://api.telegram.org/bot';
 
     public static function getValidationRules(?Form $form): array
     {
@@ -64,7 +64,7 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookData(): array
     {
-        $settings = (array) $this->integrationData ?? [];
+        $settings = (array) $this->integrationData;
         $messageParts = [];
 
         $formatter = (new FormSubmissionFormatter($this->form, $this->submissionData))
