@@ -105,9 +105,10 @@ class PdfGenerateController extends Controller
     }
 
     /** Download the PDF as it was generated for the original notification. */
-    public function downloadNotificationPdf(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file): StreamedResponse
+    public function downloadNotificationPdf(Request $request, Form $form, int $pdfTemplate, string $file): StreamedResponse
     {
-        abort_unless($pdfTemplate->form_id === $form->id, 404);
+        // The snapshot outlives its template. The form and submission must still exist.
+        abort_unless($form->pdfTemplates()->withTrashed()->whereKey($pdfTemplate)->exists(), 404);
         $id = Crypt::decryptString($request->query('record'));
         abort_unless($form->submissions()->whereKey($id)->exists(), 404);
 

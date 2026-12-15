@@ -52,26 +52,24 @@ final class EmailMessageSize
         $this->exceededLimit = null;
 
         // Symfony encodes one complete part at a time even with toIterable().
-        // Quoted-printable text can triple in size before line-ending normalization
-        // and temporary copies. Base64 keeps the encoded, wrapped and trimmed copies.
+        // Base64 attachments keep the encoded, wrapped and trimmed copies.
         $encodingMemory = 0;
         foreach ([$message->getTextBody(), $message->getHtmlBody()] as $body) {
             if (is_string($body)) {
-                $encodingMemory = max($encodingMemory, strlen($body) * 12);
+                $encodingMemory = max($encodingMemory, self::quotedPrintableMemory($body));
             }
         }
         foreach ($attachments as $part) {
             $encodingMemory = max($encodingMemory, strlen($part->getBody()) * 5);
         }
-        if (!MemoryLimit::allows($encodingMemory + 2 * 1024 * 1024)) {
-            $this->exceededLimit = 'memory';
-            throw new \LengthException('Insufficient memory to encode this message.');
-        }
+        $this->requireMemory($encodingMemory + 2 * 1024 * 1024);
 
         $this->bytes = 0;
         foreach ($message->toIterable() as $chunk) {
             $this->bytes += strlen($chunk);
         }
+        unset($chunk);
+
         // Once all removable parts are links, the body may still fit the transport.
         if ($this->hasAttachments && $this->bytes > self::ATTACHMENT_BUDGET_BYTES) {
             $this->exceededLimit = 'budget';
@@ -83,10 +81,38 @@ final class EmailMessageSize
             throw new \LengthException('The encoded notification exceeds the SES message size limit.');
         }
 
-        if (in_array($transport, ['ses', 'ses-v2'], true) && !MemoryLimit::allows($this->bytes * self::SES_MEMORY_FACTOR)) {
-            $this->exceededLimit = 'memory';
-            throw new \LengthException('Insufficient memory to serialize this message for SES.');
+        if (in_array($transport, ['ses', 'ses-v2'], true)) {
+            $this->requireMemory($this->bytes * self::SES_MEMORY_FACTOR);
         }
+    }
+
+    private function requireMemory(int $bytes): void
+    {
+        if (MemoryLimit::allows($bytes)) {
+            return;
+        }
+
+        // A previous attempt or recipient can leave large rendered views in cycles.
+        gc_collect_cycles();
+        if (!MemoryLimit::allows($bytes)) {
+            $this->exceededLimit = 'memory';
+            throw new \LengthException('Insufficient memory to send this message.');
+        }
+    }
+
+    private static function quotedPrintableMemory(string $body): int
+    {
+        // Printable ASCII (including base64 editor images) stays intact except for "=".
+        // Count bytes without allocating a second copy of the body.
+        $counts = count_chars($body);
+        $printable = array_sum(array_slice($counts, ord(' '), 95)) - $counts[ord('=')];
+        $lineBreaks = $counts[ord("\r")] + $counts[ord("\n")];
+        $escaped = strlen($body) - $printable - $lineBreaks;
+
+        // Symfony temporarily expands a lone line break to "=0D=0A" and other
+        // escaped bytes to "=XX". Allow for wrapping and temporary buffers.
+        $loneBreaks = $lineBreaks - 2 * substr_count($body, "\r\n");
+        return 4 * (strlen($body) + 2 * $escaped + 5 * $loneBreaks);
     }
 
     public function fallbackDetails(): array

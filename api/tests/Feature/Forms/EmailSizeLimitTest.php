@@ -635,6 +635,14 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     $this->get($url.'&extra=value')->assertForbidden();
     $download = $this->get($url)->assertOk()->assertDownload('original.pdf');
     expect($download->streamedContent())->toBe('%PDF-1.4 original');
+
+    $event->integration->updateQuietly(['data' => ['pdf_template_ids' => []]]);
+    expect($template->isInUse())->toBeFalse();
+    $template->delete();
+    expect($this->get($url)->assertOk()->streamedContent())->toBe('%PDF-1.4 original');
+    $this->form->deleteQuietly();
+    $this->get($url)->assertNotFound();
+    $this->form->restoreQuietly();
     $submission->deleteQuietly();
     $this->get($url)->assertNotFound();
 });
@@ -660,25 +668,28 @@ it('prunes other expired PDFs if one deletion fails and retries the remaining fi
 });
 
 it('delivers an editor image over the attachment budget within the SES limit', function (bool $includeUpload): void {
-    withEmailMemoryHeadroom(256, function () use ($includeUpload): void {
+    withEmailMemoryHeadroom(144, function () use ($includeUpload): void {
         // Rich text editor images live in the HTML, independently of uploaded files.
         $image = base64_encode(str_pad($this->jpeg, 6_161_676, "\0"));
         $event = ($this->deliver)([
+            'send_to' => "first@example.com\nsecond@example.com",
             'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.$image.'"><p>After</p>',
             'include_submission_data' => $includeUpload,
             'embed_uploaded_images' => $includeUpload,
         ]);
 
-        $recipient = array_values((array) $event->data->email->recipients)[0];
         expect($event->status)->toBe('accepted')
-            ->and($this->requests)->toHaveCount(1)
-            ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))
-            ->toBeGreaterThan(8_000_000)->toBeLessThan(10 * 1024 * 1024)
-            ->and($recipient->size_fallback->cause ?? null)->toBe($includeUpload ? 'budget' : null)
-            ->and($recipient->linked_images ?? 0)->toBe((int) $includeUpload);
-        $decoded = quoted_printable_decode($this->requests[0]);
-        expect($decoded)->toContain('Before', 'data:image/jpeg;base64,'.$image, 'After')->not->toContain('cid:');
-        expect(str_contains($decoded, 'photo.jpg'))->toBe($includeUpload);
+            ->and($this->requests)->toHaveCount(2);
+        foreach (array_values((array) $event->data->email->recipients) as $index => $recipient) {
+            expect($recipient->mime_bytes)->toBe(strlen($this->requests[$index]))
+                ->toBeGreaterThan(8_000_000)->toBeLessThan(10 * 1024 * 1024)
+                ->and($recipient->size_fallback->cause ?? null)->toBe($includeUpload ? 'budget' : null)
+                ->and($recipient->linked_images ?? 0)->toBe((int) $includeUpload);
+            $decoded = quoted_printable_decode($this->requests[$index]);
+            expect($decoded)->toContain('To: '.$recipient->address, 'Before', 'data:image/jpeg;base64,'.$image, 'After')
+                ->not->toContain('cid:');
+            expect(str_contains($decoded, 'photo.jpg'))->toBe($includeUpload);
+        }
     });
 })->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
 

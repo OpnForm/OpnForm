@@ -116,6 +116,18 @@ it('applies each SES API quota only to its own transport', function (): void {
     }
 });
 
+it('allows a large base64 editor image when there is room to encode and send it', function (string $transport): void {
+    $html = '<img src="data:image/jpeg;base64,'.str_repeat('QUJD', 2_054_000).'">';
+    $email = (new Email())->from('sender@example.com')->to('person@example.com')->html($html);
+    $size = new EmailMessageSize();
+    withEmailMemoryHeadroom(80, function () use ($size, $email, $transport): void {
+        $size->check($email, $transport);
+    });
+
+    expect($size->exceededLimit)->toBeNull()
+        ->and($size->bytes)->toBeGreaterThan(8_000_000)->toBeLessThan(10 * 1024 * 1024);
+})->with(['smtp', 'ses']);
+
 it('guards memory before encoding each part of the email', function (string $part): void {
     // Run in a child so a regression in the allocation guard cannot kill the suite.
     $script = <<<'PHP'
@@ -125,9 +137,12 @@ it('guards memory before encoding each part of the email', function (string $par
             'pdf' => $email->text('test')->attach(str_repeat('p', 5_700_000), 'file.pdf', 'application/pdf'),
             'text' => $email->text(str_repeat('=', 3_000_000)),
             'html' => $email->html(str_repeat('=', 3_000_000)),
+            'line breaks' => $email->text(str_repeat("\n", 3_000_000)),
         };
         $size = new App\Service\Integrations\EmailMessageSize();
-        $headroom = $argv[1] === 'pdf' ? 20 : 6;
+        $headroom = match ($argv[1]) {
+            'pdf' => 20, 'line breaks' => 40, default => 6,
+        };
         ini_set('memory_limit', (string) (memory_get_usage(true) + $headroom * 1024 * 1024));
         try {
             $size->check($email, 'ses');
@@ -138,7 +153,7 @@ it('guards memory before encoding each part of the email', function (string $par
     $process = new Process([PHP_BINARY, '-r', $script, '--', $part], base_path());
     $process->mustRun();
     expect(json_decode($process->getOutput(), true))->toBe([$part === 'pdf', 'memory', null]);
-})->with(['pdf', 'text', 'html']);
+})->with(['pdf', 'text', 'html', 'line breaks']);
 
 it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state): void {
     $size = new EmailMessageSize();

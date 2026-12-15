@@ -98,7 +98,8 @@ trait TracksEmailIntegration
                         throw $e;
                     }
 
-                    // Allow one links-only attempt for this recipient, keeping the SES correlation headers.
+                    // Release the previous message held in the exception trace before rendering again.
+                    unset($e);
                     $notification = $template->forRecipient($this->emailTrackingId, $recipientId, linksOnly: true);
                     $notifiable->notify($notification);
                 }
@@ -109,6 +110,7 @@ trait TracksEmailIntegration
                 }
             } catch (\Throwable $e) {
                 $tracker->failure($this->emailTrackingId, $recipientId, $e, $notification->size);
+                unset($e);
             }
         }
     }
@@ -123,6 +125,7 @@ trait TracksEmailIntegration
             if (!$notification->dropPreviewsAfterLocalLimit()) {
                 throw $e;
             }
+            unset($e);
             $notifiable->notify($notification);
         }
     }
