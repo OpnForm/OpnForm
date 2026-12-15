@@ -16,7 +16,11 @@ function fixture(overrides = {}, draft = null) {
     { id: 'title', type: 'text', prefill: 'Configured title' },
   ], ...overrides })
   const form = reactive(new Form())
-  const initialization = useFormInitialization(config, form, { enabled: ref(true), get: () => draft })
+  const initialization = useFormInitialization(config, form, {
+    enabled: ref(true),
+    get: () => draft,
+    restorePaymentRetry: vi.fn(),
+  })
   return { config, form, initialization }
 }
 
