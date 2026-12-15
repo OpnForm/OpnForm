@@ -62,18 +62,18 @@
       </VTransition>  
 
       <!-- Remember Me & Forgot Password - only show when password field is visible -->
-      <div v-if="showPasswordField" class="relative flex items-center mt-1.5">
+      <div v-if="showPasswordField" class="relative mt-1.5 flex flex-wrap items-center justify-between gap-x-3">
         <CheckboxInput
-          class="w-full md:w-1/2"
+          class="w-auto!"
           name="remember"
           size="small"
           :label="publicCopy('rememberMe')"
         />
 
-        <div class="w-full md:w-1/2 text-right">
+        <div class="ml-auto text-right">
           <a
             href="#"
-            class="text-xs hover:underline text-neutral-500 sm:text-sm hover:text-neutral-700"
+            class="inline-flex min-h-11 items-center text-sm text-neutral-600 hover:text-neutral-700 hover:underline sm:min-h-0"
             @click.prevent="showForgotModal = true"
           >
             {{ publicCopy('forgotYourPassword') }}
@@ -83,7 +83,7 @@
 
       <!-- Submit Button -->
       <UButton
-        class="mt-2 text-center"
+        class="mt-2 text-center max-sm:min-h-11"
         block
         size="lg"
         :loading="form.busy"
@@ -99,7 +99,7 @@
         color="neutral"
         variant="outline"
         size="lg"
-        class="space-x-4 mt-4 flex items-center"
+        class="space-x-4 mt-4 flex items-center max-sm:min-h-11"
         block
         :disabled="form.busy"
         :loading="false"

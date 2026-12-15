@@ -5,21 +5,29 @@ import { expect, it, vi } from 'vitest'
 import TemplatesSlider from '~/components/pages/welcome/TemplatesSlider.vue'
 
 const templates = ref<{ slug: string }[]>()
-const list = vi.fn(() => ({ data: templates }))
-mockNuxtImport('useTemplates', () => () => ({ list }))
+const loading = ref(true)
+const catalog = vi.fn(() => ({ data: templates, isPending: loading }))
+mockNuxtImport('useTemplates', () => () => ({ catalog }))
 mockNuxtImport('usePublicSite', () => () => ({ publicCopy: (key: string) => key }))
 
-it('renders templates as they load and keeps the catalog link available', async () => {
+it('renders the industry template grid through loading, populated and empty states', async () => {
   const wrapper = mount(TemplatesSlider, {
-    global: { stubs: { SingleTemplate: true, NuxtLink: RouterLinkStub } },
+    global: {
+      stubs: { SingleTemplate: true, TemplateCardSkeleton: true, NuxtLink: RouterLinkStub },
+    },
   })
-  expect(list).toHaveBeenCalledWith({ params: { limit: 10 } })
+  expect(catalog).toHaveBeenCalledWith({ limit: 6 })
   await nextTick()
   expect(wrapper.getComponent(RouterLinkStub).props('to')).toEqual({ name: 'templates' })
+  expect(wrapper.findAll('template-card-skeleton-stub')).toHaveLength(6)
   expect(wrapper.findAll('single-template-stub')).toHaveLength(0)
+
   templates.value = [{ slug: 'feedback' }, { slug: 'contact' }]
+  loading.value = false
   await nextTick()
+  expect(wrapper.findAll('template-card-skeleton-stub')).toHaveLength(0)
   expect(wrapper.findAll('single-template-stub')).toHaveLength(2)
+
   templates.value = []
   await nextTick()
   expect(wrapper.findAll('single-template-stub')).toHaveLength(0)

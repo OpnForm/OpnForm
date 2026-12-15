@@ -1,16 +1,11 @@
 <template>
   <div class="mx-auto max-w-266">
     <div class="max-w-lg mx-auto text-center md:px-1">
-      <!-- <p class="text-lg font-semibold leading-8 tracking-tight text-blue-500">
-        Single or multi-page forms
-      </p> -->
-      <h2
-        class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
-      >
+      <SiteSectionTitle>
         {{ publicCopy('financialServicesTemplates') }}
-      </h2>
+      </SiteSectionTitle>
       <p
-        class="mt-4 text-base font-normal text-gray-600 leading-7 tracking-[-1.1%]"
+        class="mt-4 text-base font-normal text-neutral-600 leading-7"
       >
         {{ publicCopy('adaptTemplatesToYourNeeds') }}
       </p>
@@ -35,24 +30,27 @@
     </div>
 
     <div
-      v-if="sliderTemplates && sliderTemplates.length"
-      class="mt-12 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+      v-if="loading || sliderTemplates?.length"
+      :aria-busy="loading"
+      class="mt-7 grid grid-cols-1 gap-4 max-sm:[&>*:nth-child(n+4)]:hidden sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
     >
-      <single-template
-        lang="en"
-        v-for="template in sliderTemplates"
-        :key="template.slug"
-        :template="template"
-      />
+      <template v-if="loading">
+        <TemplateCardSkeleton v-for="i in limit" :key="i" />
+      </template>
+      <template v-else>
+        <SingleTemplate
+          v-for="template in sliderTemplates"
+          :key="template.slug"
+          lang="en"
+          :template="template"
+        />
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import SingleTemplate from "../templates/SingleTemplate.vue"
-
-const { list } = useTemplates()
 const { publicCopy } = usePublicSite()
-const { data: templates } = list({ params: { limit: 10 } })
-const sliderTemplates = computed(() => templates.value ?? [])
+const limit = 6
+const { data: sliderTemplates, isPending: loading } = useTemplates().catalog({ limit })
 </script>
