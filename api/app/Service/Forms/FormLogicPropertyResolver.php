@@ -70,7 +70,7 @@ class FormLogicPropertyResolver
 
     public function shouldBeHidden(): bool
     {
-        $this->property['hidden'] = $this->property['hidden'] ?? false;
+        $this->property['hidden'] ??= false;
 
         if (! $this->logic) {
             return $this->property['hidden'];
