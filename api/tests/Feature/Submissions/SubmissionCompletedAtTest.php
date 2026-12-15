@@ -3,11 +3,11 @@
 use App\Models\Forms\FormSubmission;
 use Carbon\Carbon;
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-it('records when a submission is completed', function () {
+it('records when a submission is completed', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -24,7 +24,7 @@ it('records when a submission is completed', function () {
         ->assertJsonPath('data.0.data.completed_at', '2026-12-01 08:39:17');
 });
 
-it('records when a partial submission is completed, not when it was started', function () {
+it('records when a partial submission is completed, not when it was started', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -54,7 +54,7 @@ it('records when a partial submission is completed, not when it was started', fu
     expect($submission->completed_at->toDateTimeString())->toBe('2026-12-02 09:30:00');
 });
 
-it('keeps when a submission was completed when it is edited', function () {
+it('keeps when a submission was completed when it is edited', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -85,13 +85,13 @@ it('keeps when a submission was completed when it is edited', function () {
     expect($submission->completed_at->toDateTimeString())->toBe('2026-12-01 08:39:17');
 });
 
-it('lists submissions by when they were completed when asked to', function () {
+it('lists submissions by when they were completed when asked to', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
         'enable_partial_submissions' => true
     ]);
-    $answer = fn (array $data) => $this->postJson(route('forms.answer', $form->slug), $data)->assertSuccessful();
+    $answer = fn (array $data): \Illuminate\Testing\TestResponse => $this->postJson(route('forms.answer', $form->slug), $data)->assertSuccessful();
 
     // Completed before completed_at was recorded
     Carbon::setTestNow('2026-12-01 07:00:00');
@@ -112,9 +112,9 @@ it('lists submissions by when they were completed when asked to', function () {
     $completeData['submission_hash'] = $submissionHash;
     $answer($completeData);
 
-    $createdAtInOrder = fn (string $query) => collect($this->getJson(route('open.forms.submissions.index', $form) . $query)
+    $createdAtInOrder = fn (string $query): array => collect($this->getJson(route('open.forms.submissions.index', $form) . $query)
         ->assertSuccessful()
-        ->json('data'))->map(fn ($submission) => $submission['data']['created_at'])->all();
+        ->json('data'))->map(fn ($submission): string => $submission['data']['created_at'])->all();
 
     expect($createdAtInOrder('?sort=completed_at'))->toBe(['2026-12-01 08:00:00', '2026-12-01 09:00:00', '2026-12-01 07:00:00']);
     expect($createdAtInOrder(''))->toBe(['2026-12-01 09:00:00', '2026-12-01 08:00:00', '2026-12-01 07:00:00']);
