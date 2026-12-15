@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('agent_form_drafts', function (Blueprint $table) {
+        Schema::create('agent_form_drafts', function (Blueprint $table): void {
             $table->id();
             $table->char('token_hash', 64)->unique();
             $table->json('definition');

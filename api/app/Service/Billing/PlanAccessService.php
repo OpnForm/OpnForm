@@ -56,6 +56,10 @@ class PlanAccessService
             return false;
         }
 
+        if ($feature === Feature::FORM_CUSTOM_CODE && $this->hasFeature($workspace, Feature::CUSTOM_CODE)) {
+            return true;
+        }
+
         return $this->hasMappedFeature(
             $workspace,
             $feature,
@@ -128,12 +132,12 @@ class PlanAccessService
     {
         $workspaceFeatures = array_values(array_filter(
             array_keys(config('plans.features', [])),
-            fn (string $feature) => $this->hasFeature($workspace, $feature)
+            fn (string $feature): bool => $this->hasFeature($workspace, $feature)
         ));
 
         $formFeatures = array_values(array_filter(
             array_keys(config('plans.form_features', [])),
-            fn (string $feature) => $this->hasFormFeature($workspace, $feature)
+            fn (string $feature): bool => $this->hasFormFeature($workspace, $feature)
         ));
 
         return array_values(array_unique(array_merge($workspaceFeatures, $formFeatures)));

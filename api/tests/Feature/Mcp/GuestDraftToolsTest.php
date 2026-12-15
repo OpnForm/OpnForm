@@ -22,11 +22,11 @@ function guestDraftDefinition(array $overrides = []): array
     ], $overrides);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('app.self_hosted', false);
 });
 
-it('publishes a neutral draft handle contract and accurate preview annotations', function () {
+it('publishes a neutral draft handle contract and accurate preview annotations', function (): void {
     $create = app(CreateFormDraftTool::class)->toArray();
     $preview = app(PreviewFormDraftTool::class)->toArray();
     $open = app(OpenFormDraftInEditorTool::class)->toArray();
@@ -54,7 +54,7 @@ it('publishes a neutral draft handle contract and accurate preview annotations',
         ->and($open['outputSchema']['properties'])->not->toHaveKey('handoff_token');
 });
 
-it('creates a seven-day server-side guest draft and returns an opaque handle', function () {
+it('creates a seven-day server-side guest draft and returns an opaque handle', function (): void {
     $before = now();
 
     OpnFormServer::tool(CreateFormDraftTool::class, [
@@ -77,7 +77,7 @@ it('creates a seven-day server-side guest draft and returns an opaque handle', f
     $this->assertDatabaseCount('forms', 0);
 });
 
-it('fetches a draft with its opaque handle without exposing stored hashes', function () {
+it('fetches a draft with its opaque handle without exposing stored hashes', function (): void {
     $created = app(AgentFormDraftService::class)->create(guestDraftDefinition());
 
     OpnFormServer::tool(GetFormDraftTool::class, [
@@ -88,7 +88,7 @@ it('fetches a draft with its opaque handle without exposing stored hashes', func
         ->assertDontSee('token_hash');
 });
 
-it('patches form values and blocks with optimistic versioning', function () {
+it('patches form values and blocks with optimistic versioning', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition());
 
@@ -135,7 +135,7 @@ it('patches form values and blocks with optimistic versioning', function () {
         ->and($updated->definition['properties'][2]['id'])->toBeString()->not->toBeEmpty();
 });
 
-it('describes strict style values in the patch schema and field catalog', function () {
+it('describes strict style values in the patch schema and field catalog', function (): void {
     $tool = OpnFormServer::tool(PatchFormDraftTool::class, [
         'draft_handle' => str_repeat('x', 43),
         'expected_version' => 1,
@@ -160,7 +160,7 @@ it('describes strict style values in the patch schema and field catalog', functi
         ->toBe(['none', 'small', 'full']);
 });
 
-it('publishes and applies computed variable and display logic draft patches', function () {
+it('publishes and applies computed variable and display logic draft patches', function (): void {
     $schema = app(PatchFormDraftTool::class)->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory());
     $operationProperties = $schema['operations']->toArray()['items']['properties'];
 
@@ -232,7 +232,7 @@ it('publishes and applies computed variable and display logic draft patches', fu
         ->toBe(15000);
 });
 
-it('returns actionable validation errors for invalid style values', function () {
+it('returns actionable validation errors for invalid style values', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition());
 
@@ -246,7 +246,7 @@ it('returns actionable validation errors for invalid style values', function () 
     ])->assertHasErrors(['border_radius must be one of: none, small, full.']);
 });
 
-it('rejects stale patches without changing the draft', function () {
+it('rejects stale patches without changing the draft', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition());
 
@@ -268,7 +268,7 @@ it('rejects stale patches without changing the draft', function () {
         ->and($created['draft']->version)->toBe(2);
 });
 
-it('rolls back invalid patch operations and preserves the previous version', function () {
+it('rolls back invalid patch operations and preserves the previous version', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition([
         'properties' => [
@@ -289,7 +289,7 @@ it('rolls back invalid patch operations and preserves the previous version', fun
         ->and($created['draft']->definition['properties'])->toHaveCount(1);
 });
 
-it('cleans dependent variables and logic after removing an MCP draft block', function () {
+it('cleans dependent variables and logic after removing an MCP draft block', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition([
         'properties' => [
@@ -333,7 +333,7 @@ it('cleans dependent variables and logic after removing an MCP draft block', fun
         ->and($definition['properties'][0])->not->toHaveKey('logic');
 });
 
-it('rejects malformed, expired, and claimed draft capabilities with one generic error', function () {
+it('rejects malformed, expired, and claimed draft capabilities with one generic error', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(guestDraftDefinition());
 
@@ -355,7 +355,7 @@ it('rejects malformed, expired, and claimed draft capabilities with one generic 
     ])->assertHasErrors(['Draft not found, expired, or already claimed']);
 });
 
-it('rejects duplicate block ids', function () {
+it('rejects duplicate block ids', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'properties' => [
@@ -369,7 +369,7 @@ it('rejects duplicate block ids', function () {
     ]);
 });
 
-it('accepts computed variables as display logic sources', function () {
+it('accepts computed variables as display logic sources', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'properties' => [
@@ -411,7 +411,7 @@ it('accepts computed variables as display logic sources', function () {
         ->and($condition['value']['property_meta'])->toBe(['id' => 'cv_total', 'type' => 'computed']);
 });
 
-it('removes display logic with missing MCP references before persisting', function () {
+it('removes display logic with missing MCP references before persisting', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'properties' => [[
@@ -440,7 +440,7 @@ it('removes display logic with missing MCP references before persisting', functi
     expect(AgentFormDraft::query()->firstOrFail()->definition['properties'][0])->not->toHaveKey('logic');
 });
 
-it('rejects machine-like labels before persisting a guest draft', function () {
+it('rejects machine-like labels before persisting a guest draft', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'properties' => [
@@ -456,7 +456,7 @@ it('rejects machine-like labels before persisting a guest draft', function () {
     $this->assertDatabaseCount('agent_form_drafts', 0);
 });
 
-it('rejects markdown text blocks before persisting a guest draft', function () {
+it('rejects markdown text blocks before persisting a guest draft', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'properties' => [[
@@ -473,7 +473,7 @@ it('rejects markdown text blocks before persisting a guest draft', function () {
     $this->assertDatabaseCount('agent_form_drafts', 0);
 });
 
-it('rejects oversized draft definitions before persistence', function () {
+it('rejects oversized draft definitions before persistence', function (): void {
     OpnFormServer::tool(CreateFormDraftTool::class, [
         'definition' => guestDraftDefinition([
             'custom_code' => str_repeat('x', 1_000_001),
@@ -483,7 +483,7 @@ it('rejects oversized draft definitions before persistence', function () {
     $this->assertDatabaseCount('agent_form_drafts', 0);
 });
 
-it('sanitizes rich text html before an agent draft can be rendered', function () {
+it('sanitizes rich text html before an agent draft can be rendered', function (): void {
     $created = app(AgentFormDraftService::class)->create(guestDraftDefinition([
         'properties' => [[
             'id' => 'rich-text',
@@ -499,7 +499,7 @@ it('sanitizes rich text html before an agent draft can be rendered', function ()
         ->not->toContain('<script');
 });
 
-it('rate limits only excessive draft creation bursts', function () {
+it('rate limits only excessive draft creation bursts', function (): void {
     config()->set('opnform.mcp.rate_limit.draft_creates_per_minute', 2);
     config()->set('opnform.mcp.rate_limit.draft_creates_per_hour', 10);
     $limiter = app(AgentFormDraftRateLimiter::class);
@@ -507,13 +507,13 @@ it('rate limits only excessive draft creation bursts', function () {
     $limiter->hit('ip:192.0.2.1');
     $limiter->hit('ip:192.0.2.1');
 
-    expect(fn () => $limiter->hit('ip:192.0.2.1'))
+    expect(fn (): null => $limiter->hit('ip:192.0.2.1'))
         ->toThrow(ValidationException::class, 'Too many drafts');
 
-    expect(fn () => $limiter->hit('ip:192.0.2.2'))->not->toThrow(ValidationException::class);
+    expect(fn (): null => $limiter->hit('ip:192.0.2.2'))->not->toThrow(ValidationException::class);
 });
 
-it('purges only expired agent drafts with the scheduled command', function () {
+it('purges only expired agent drafts with the scheduled command', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $active = $drafts->create(guestDraftDefinition())['draft'];
     $expired = $drafts->create(guestDraftDefinition())['draft'];

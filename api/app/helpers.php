@@ -31,6 +31,18 @@ if (!function_exists('front_url')) {
     }
 }
 
+if (!function_exists('jwt_guard')) {
+    function jwt_guard(): \Tymon\JWTAuth\JWTGuard
+    {
+        $guard = auth()->guard('api');
+        if (! $guard instanceof \Tymon\JWTAuth\JWTGuard) {
+            throw new \LogicException('The api guard must use the JWT driver.');
+        }
+
+        return $guard;
+    }
+}
+
 if (!function_exists('pricing_enabled')) {
     function pricing_enabled(): bool
     {
@@ -41,10 +53,6 @@ if (!function_exists('pricing_enabled')) {
 if (!function_exists('telemetry')) {
     /**
      * Send a telemetry event asynchronously.
-     *
-     * @param \App\Service\Telemetry\TelemetryEvent $event
-     * @param array $properties
-     * @return void
      */
     function telemetry(\App\Service\Telemetry\TelemetryEvent $event, array $properties = []): void
     {

@@ -30,10 +30,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     public function __construct(Request $request)
     {
         // Get form from route model binding instead of middleware
-        $this->form = $request?->route('form') ?? null;
+        $this->form = $request->route('form');
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         $this->merge(app(FormDataNormalizer::class)->normalize($this->all()));
     }
@@ -41,7 +41,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     public function after(): array
     {
         return [function (Validator $validator) {
-            $storedFields = $this->form?->database_fields_update ?? [];
+            $storedFields = $this->form->database_fields_update ?? [];
             $matchingFields = $this->input('database_fields_update', $storedFields);
             $properties = $this->input('properties');
             if (!is_array($properties) || !is_array($matchingFields) || $matchingFields === []) {
@@ -61,7 +61,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
             $invalidFields = $generatedMatchingFields($properties);
             if ($invalidFields === []
-                || ($matchingFields === $storedFields && $invalidFields === $generatedMatchingFields($this->form?->properties ?? []))) {
+                || ($matchingFields === $storedFields && $invalidFields === $generatedMatchingFields($this->form->properties ?? []))) {
                 return;
             }
 
@@ -72,12 +72,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     /**
      * Handle a failed validation attempt.
      *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
-     * @return void
-     *
+     * @return never
      * @throws \Illuminate\Validation\ValidationException
      */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): never
     {
         // Log validation errors to default log and Slack
         $errors = $validator->errors()->toArray();
@@ -114,7 +112,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Get the workspace from the form being updated or the current user's workspace
         $workspace = null;
@@ -140,7 +138,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
         if ($this->form) {
             $pdfTemplateIdRules[] = Rule::exists('pdf_templates', 'id')
-                ->where(fn ($query) => $query->where('form_id', $this->form->id));
+                ->where(fn ($query): \Illuminate\Database\Query\Builder => $query->where('form_id', $this->form->id));
         }
 
         return [
@@ -256,7 +254,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         // Note: Property-specific messages are now handled by FormPropertiesRule
         // for better performance (single-pass validation)

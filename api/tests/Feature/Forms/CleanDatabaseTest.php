@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-it('check form statistic for views & submissions counts', function () {
+it('check form statistic for views & submissions counts', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, []);

@@ -16,7 +16,7 @@ class GenerateFormFieldsPrompt extends Prompt
     /**
      * The prompt template for generating forms
      */
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         Generate form field(s) based on the description below.
 
         <field_description>
@@ -174,7 +174,7 @@ class GenerateFormFieldsPrompt extends Prompt
             'nf-code' => 'nf-code: Code block',
         ];
 
-        $lines = array_map(function ($t) use ($map) {
+        $lines = array_map(function ($t) use ($map): string {
             return '- ' . ($map[$t] ?? $t);
         }, $types);
 
