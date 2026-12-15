@@ -82,7 +82,7 @@ class FormResource extends JsonResource
         if (!$userIsFormOwner) {
             $data['properties'] = array_values(array_filter(
                 $data['properties'] ?? [],
-                fn ($property) => !(is_array($property) && ($property['internal'] ?? false) === true)
+                fn ($property): bool => !(is_array($property) && ($property['internal'] ?? false) === true)
             ));
         }
 

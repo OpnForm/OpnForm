@@ -163,8 +163,8 @@ class EmailIntegration extends AbstractIntegrationHandler
             );
             $entries = $parser->parseRecipientEntriesWithSource();
             $recipients = array_column($entries, 0);
-            $addresses = fn (bool $fromAnswers) => array_map('trim', array_column(
-                array_filter($entries, fn ($entry) => $entry[1] === $fromAnswers),
+            $addresses = fn (bool $fromAnswers): array => array_map('trim', array_column(
+                array_filter($entries, fn ($entry): bool => $entry[1] === $fromAnswers),
                 0
             ));
             // An address taken from the answers, such as the respondent's, gets no internal answers,

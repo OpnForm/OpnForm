@@ -251,7 +251,7 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     public function internalFieldIds(): array
     {
         return collect($this->properties ?? [])
-            ->filter(fn ($property) => is_array($property) && ($property['internal'] ?? false) === true)
+            ->filter(fn ($property): bool => is_array($property) && ($property['internal'] ?? false) === true)
             ->pluck('id')
             ->all();
     }

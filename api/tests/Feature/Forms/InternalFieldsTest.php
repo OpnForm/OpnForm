@@ -21,7 +21,7 @@ function internalFieldsForm($test, array $data = [])
     ], $data));
 }
 
-it('drops what a respondent sends for an internal field', function () {
+it('drops what a respondent sends for an internal field', function (): void {
     $form = internalFieldsForm($this);
 
     $this->postJson(route('forms.answer', $form->slug), ['name' => 'Jo', 'review' => 'Approved'])
@@ -30,7 +30,7 @@ it('drops what a respondent sends for an internal field', function () {
     expect($form->submissions()->first()->data)->not->toHaveKey('review');
 });
 
-it('gives an internal field its default value on a new submission', function () {
+it('gives an internal field its default value on a new submission', function (): void {
     $form = internalFieldsForm($this, ['properties' => [
         ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'hidden' => false, 'required' => true],
         ['id' => 'review', 'name' => 'Review status', 'type' => 'text', 'hidden' => true, 'internal' => true, 'prefill' => 'Pending'],
@@ -42,7 +42,7 @@ it('gives an internal field its default value on a new submission', function () 
     expect($form->submissions()->first()->data['review'])->toBe('Pending');
 });
 
-it('lets the form owner write an internal field', function () {
+it('lets the form owner write an internal field', function (): void {
     $form = internalFieldsForm($this);
     $this->postJson(route('forms.answer', $form->slug), ['name' => 'Jo'])->assertSuccessful();
     $submission = $form->submissions()->first();
@@ -55,7 +55,7 @@ it('lets the form owner write an internal field', function () {
     expect($submission->fresh()->data['review'])->toBe('Approved');
 });
 
-it('keeps an internal field when the respondent edits their submission', function () {
+it('keeps an internal field when the respondent edits their submission', function (): void {
     $form = internalFieldsForm($this);
     $submissionId = $this->postJson(route('forms.answer', $form->slug), ['name' => 'Jo'])
         ->assertSuccessful()
@@ -72,7 +72,7 @@ it('keeps an internal field when the respondent edits their submission', functio
     expect($submission->fresh()->data)->toMatchArray(['name' => 'Joanna', 'review' => 'Approved']);
 });
 
-it('does not show internal fields or their answers to respondents', function () {
+it('does not show internal fields or their answers to respondents', function (): void {
     $form = internalFieldsForm($this);
     $submissionId = $this->postJson(route('forms.answer', $form->slug), ['name' => 'Jo'])
         ->assertSuccessful()
@@ -106,13 +106,13 @@ function editReviewedSubmission($test, array $formData = [], array $answers = []
     $submission = $form->submissions()->first();
     $submission->update(['data' => array_merge($submission->data, ['review' => 'Approved'])]);
 
-    return [$form, $submission, fn () => $test->postJson(route('forms.answer', $form->slug), array_merge($answers, [
+    return [$form, $submission, fn (): \Illuminate\Testing\TestResponse => $test->postJson(route('forms.answer', $form->slug), array_merge($answers, [
         'submission_id' => $submissionId,
         'name' => 'Joanna',
     ]))->assertSuccessful()];
 }
 
-it('leaves internal answers out of an email sent to an address from the answers', function () {
+it('leaves internal answers out of an email sent to an address from the answers', function (): void {
     [$form, , $edit] = editReviewedSubmission($this);
     $this->createFormIntegration('email', $form->id, [
         'send_to' => '<p>team@example.test</p><p><span mention="true" mention-field-id="email">Email</span></p>',
@@ -126,9 +126,9 @@ it('leaves internal answers out of an email sent to an address from the answers'
 
     $edit();
 
-    $sentData = function (string $address) {
+    $sentData = function (string $address): ?array {
         $data = null;
-        Notification::assertSentTo(new AnonymousNotifiable(), FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($address, &$data) {
+        Notification::assertSentTo(new AnonymousNotifiable(), FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($address, &$data): bool {
             if ($notifiable->routes['mail'] !== $address) {
                 return false;
             }
@@ -143,7 +143,7 @@ it('leaves internal answers out of an email sent to an address from the answers'
         ->and($sentData('team@example.test'))->toHaveKey('review', 'Approved');
 });
 
-it('leaves internal answers out of the redirect URL', function () {
+it('leaves internal answers out of the redirect URL', function (): void {
     [, , $edit] = editReviewedSubmission($this, [
         'redirect_url' => 'https://example.com/done?status=<span mention="true" mention-field-id="review" mention-field-name="Review status" mention-fallback="none">Review status</span>',
     ]);
@@ -151,11 +151,11 @@ it('leaves internal answers out of the redirect URL', function () {
     expect($edit()->json('redirect_url'))->toBe('https://example.com/done?status=none');
 });
 
-it('leaves internal answers out of the PDF the respondent downloads, but not out of the team\'s', function () {
+it('leaves internal answers out of the PDF the respondent downloads, but not out of the team\'s', function (): void {
     Storage::fake('local');
     $generated = [];
-    $this->partialMock(PdfGeneratorService::class, function ($mock) use (&$generated) {
-        $mock->shouldReceive('generateFromTemplate')->andReturnUsing(function ($form, $submission) use (&$generated) {
+    $this->partialMock(PdfGeneratorService::class, function ($mock) use (&$generated): void {
+        $mock->shouldReceive('generateFromTemplate')->andReturnUsing(function ($form, $submission) use (&$generated): string {
             $generated[] = $submission->data;
             $path = 'pdf-temp/' . count($generated) . '.pdf';
             Storage::put($path, '%PDF-');
