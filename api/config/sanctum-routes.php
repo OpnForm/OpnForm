@@ -12,6 +12,7 @@ return [
         // Form Submission CRUD
         'open.forms.submissions.index',
         'open.forms.submissions.update',
+        'open.forms.submissions.fetch',
         'open.forms.submissions.export',
         'open.forms.submissions.export.status',
         'open.forms.submissions.destroy',

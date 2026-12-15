@@ -9,7 +9,7 @@ class OAuthProviderFactory extends Factory
 {
     protected $model = OAuthProvider::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'provider' => 'google',
@@ -17,6 +17,7 @@ class OAuthProviderFactory extends Factory
             'email' => 'user@example.com',
             'name' => 'user',
             'access_token' => 'ac_test',
+            'token_expires_at' => now()->addHour(),
             'refresh_token' => 're_test',
         ];
     }

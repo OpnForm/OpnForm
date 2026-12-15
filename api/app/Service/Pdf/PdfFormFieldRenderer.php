@@ -8,17 +8,17 @@ use setasign\Fpdi\Fpdi;
 
 class PdfFormFieldRenderer
 {
-    private const MARGIN_X = 5;
-    private const MARGIN_TOP = 4;
-    private const MARGIN_BOTTOM = 4;
-    private const FIELD_LABEL_HEIGHT = 2.5;
-    private const FIELD_VALUE_HEIGHT = 3;
-    private const FIELD_GAP = 0.5;
-    private const FIELD_SPACING = 1.5;
-    private const DEFAULT_FONT_SIZE = 12;
-    private const TITLE_ZONE_HEIGHT = 7;
-    private const TITLE_BASE_FONT_SIZE = 12;
-    private const REQUIRED_MARK_HTML = '<strong style="color: #EF4444">*</strong>';
+    private const int MARGIN_X = 5;
+    private const int MARGIN_TOP = 4;
+    private const int MARGIN_BOTTOM = 4;
+    private const float FIELD_LABEL_HEIGHT = 2.5;
+    private const int FIELD_VALUE_HEIGHT = 3;
+    private const float FIELD_GAP = 0.5;
+    private const float FIELD_SPACING = 1.5;
+    private const int DEFAULT_FONT_SIZE = 12;
+    private const int TITLE_ZONE_HEIGHT = 7;
+    private const int TITLE_BASE_FONT_SIZE = 12;
+    private const string REQUIRED_MARK_HTML = '<strong style="color: #EF4444">*</strong>';
 
     private float $cursorY;
     private int $currentPageNum = 0;
@@ -43,7 +43,7 @@ class PdfFormFieldRenderer
         $this->cursorY += 1;
 
         $properties = collect($form->properties ?? [])
-            ->filter(fn ($field) => !str_starts_with($field['type'] ?? '', 'nf-'))
+            ->filter(fn ($field): bool => !str_starts_with($field['type'] ?? '', 'nf-'))
             ->values();
 
         foreach ($properties as $field) {

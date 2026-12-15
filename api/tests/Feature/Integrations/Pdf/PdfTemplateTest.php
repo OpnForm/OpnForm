@@ -4,12 +4,12 @@ use App\Models\PdfTemplate;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
-describe('PDF Template Upload', function () {
-    it('can upload a pdf template', function () {
+describe('PDF Template Upload', function (): void {
+    it('can upload a pdf template', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -45,7 +45,7 @@ describe('PDF Template Upload', function () {
         expect(Storage::exists($template->file_path))->toBeTrue();
     });
 
-    it('rejects non-pdf files', function () {
+    it('rejects non-pdf files', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -61,7 +61,7 @@ describe('PDF Template Upload', function () {
             ->assertJsonValidationErrors(['file']);
     });
 
-    it('rejects files larger than 10MB', function () {
+    it('rejects files larger than 10MB', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -78,7 +78,7 @@ describe('PDF Template Upload', function () {
             ->assertJsonValidationErrors(['file']);
     });
 
-    it('requires authentication to upload', function () {
+    it('requires authentication to upload', function (): void {
         $user = $this->createUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -94,7 +94,7 @@ describe('PDF Template Upload', function () {
         $response->assertStatus(401);
     });
 
-    it('requires authorization to upload to a form', function () {
+    it('requires authorization to upload to a form', function (): void {
         $owner = $this->createUser();
         $workspace = $this->createUserWorkspace($owner);
         $form = $this->createForm($owner, $workspace);
@@ -114,8 +114,8 @@ describe('PDF Template Upload', function () {
     });
 });
 
-describe('PDF Template Create from Scratch', function () {
-    it('can create a template from scratch with form fields rendered', function () {
+describe('PDF Template Create from Scratch', function (): void {
+    it('can create a template from scratch with form fields rendered', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -149,17 +149,17 @@ describe('PDF Template Create from Scratch', function () {
         expect(Storage::exists($template->file_path))->toBeTrue();
 
         $titleZone = collect($template->zone_mappings)
-            ->first(fn ($zone) => isset($zone['static_text']) && str_contains($zone['static_text'], '<h1>'));
+            ->first(fn ($zone): bool => isset($zone['static_text']) && str_contains($zone['static_text'], '<h1>'));
         expect($titleZone)->not->toBeNull();
         expect($titleZone['static_text'])->toBe('<h1>' . e($form->title) . '</h1>');
 
         $requiredLabelZone = collect($template->zone_mappings)
-            ->first(fn ($zone) => ($zone['static_text'] ?? null) === 'Name <strong style="color: #EF4444">*</strong>');
+            ->first(fn ($zone): bool => ($zone['static_text'] ?? null) === 'Name <strong style="color: #EF4444">*</strong>');
         expect($requiredLabelZone)->not->toBeNull();
 
         // Each form input field should have a field_id zone
         $inputFields = collect($form->properties)
-            ->filter(fn ($f) => !str_starts_with($f['type'], 'nf-'))
+            ->filter(fn ($f): bool => !str_starts_with($f['type'], 'nf-'))
             ->pluck('id')
             ->toArray();
         $zoneFieldIds = collect($template->zone_mappings)
@@ -180,7 +180,7 @@ describe('PDF Template Create from Scratch', function () {
         }
     });
 
-    it('uses incremental default name when creating from scratch', function () {
+    it('uses incremental default name when creating from scratch', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -193,7 +193,7 @@ describe('PDF Template Create from Scratch', function () {
         expect($template->name)->toBe('My PDF Template 1');
     });
 
-    it('increments default template name per form', function () {
+    it('increments default template name per form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -205,7 +205,7 @@ describe('PDF Template Create from Scratch', function () {
         expect($names)->toBe(['My PDF Template 1', 'My PDF Template 2']);
     });
 
-    it('requires authentication to create from scratch', function () {
+    it('requires authentication to create from scratch', function (): void {
         $user = $this->createUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -215,7 +215,7 @@ describe('PDF Template Create from Scratch', function () {
         $response->assertStatus(401);
     });
 
-    it('requires authorization to create from scratch', function () {
+    it('requires authorization to create from scratch', function (): void {
         $owner = $this->createUser();
         $workspace = $this->createUserWorkspace($owner);
         $form = $this->createForm($owner, $workspace);
@@ -228,8 +228,8 @@ describe('PDF Template Create from Scratch', function () {
     });
 });
 
-describe('PDF Template List', function () {
-    it('can list pdf templates for a form', function () {
+describe('PDF Template List', function (): void {
+    it('can list pdf templates for a form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -258,7 +258,7 @@ describe('PDF Template List', function () {
             ->assertJsonCount(2, 'data');
     });
 
-    it('only lists templates for the requested form', function () {
+    it('only lists templates for the requested form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form1 = $this->createForm($user, $workspace);
@@ -289,8 +289,8 @@ describe('PDF Template List', function () {
     });
 });
 
-describe('PDF Template Show', function () {
-    it('can get a specific pdf template', function () {
+describe('PDF Template Show', function (): void {
+    it('can get a specific pdf template', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -314,7 +314,7 @@ describe('PDF Template Show', function () {
             ->assertJsonPath('data.page_count', 3);
     });
 
-    it('returns 404 for template belonging to different form', function () {
+    it('returns 404 for template belonging to different form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form1 = $this->createForm($user, $workspace);
@@ -337,8 +337,8 @@ describe('PDF Template Show', function () {
     });
 });
 
-describe('PDF Template Delete', function () {
-    it('can delete a pdf template', function () {
+describe('PDF Template Delete', function (): void {
+    it('can delete a pdf template', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -367,7 +367,7 @@ describe('PDF Template Delete', function () {
         expect(Storage::exists($filePath))->toBeFalse();
     });
 
-    it('cannot delete template belonging to different form', function () {
+    it('cannot delete template belonging to different form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form1 = $this->createForm($user, $workspace);
@@ -391,8 +391,8 @@ describe('PDF Template Delete', function () {
     });
 });
 
-describe('PDF Template Download', function () {
-    it('can download a pdf template', function () {
+describe('PDF Template Download', function (): void {
+    it('can download a pdf template', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -418,7 +418,7 @@ describe('PDF Template Download', function () {
             ->assertHeader('content-type', 'application/pdf');
     });
 
-    it('returns 404 for missing template file', function () {
+    it('returns 404 for missing template file', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -440,7 +440,7 @@ describe('PDF Template Download', function () {
     });
 });
 
-describe('PDF Template Filename Resolution', function () {
+describe('PDF Template Filename Resolution', function (): void {
     function mentionSpan(string $id, string $name): string
     {
         return '<span mention="true" mention-field-id="' . $id . '" mention-field-name="' . $name . '" mention-fallback="" contenteditable="false" class="mention-item">' . $name . '</span>';
@@ -459,7 +459,7 @@ describe('PDF Template Filename Resolution', function () {
         ]);
     }
 
-    it('resolves form_name variable from mention HTML', function () {
+    it('resolves form_name variable from mention HTML', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Contact Form']);
@@ -472,7 +472,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe('contact-form.pdf');
     });
 
-    it('resolves submission_id variable from mention HTML', function () {
+    it('resolves submission_id variable from mention HTML', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -485,7 +485,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe("{$submission->id}.pdf");
     });
 
-    it('resolves date variable from mention HTML', function () {
+    it('resolves date variable from mention HTML', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -498,7 +498,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe(now()->format('Y-m-d') . '.pdf');
     });
 
-    it('resolves multiple variables in a single pattern', function () {
+    it('resolves multiple variables in a single pattern', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Invoice Form']);
@@ -512,7 +512,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe("invoice-form-{$submission->id}.pdf");
     });
 
-    it('appends .pdf extension automatically', function () {
+    it('appends .pdf extension automatically', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'My Form']);
@@ -525,7 +525,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toEndWith('.pdf');
     });
 
-    it('never produces double .pdf extension', function () {
+    it('never produces double .pdf extension', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'My Form']);
@@ -540,7 +540,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->not->toContain('.pdf.pdf');
     });
 
-    it('handles case-insensitive .PDF suffix', function () {
+    it('handles case-insensitive .PDF suffix', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'My Form']);
@@ -554,7 +554,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe('my-form.pdf');
     });
 
-    it('falls back to default pattern when filename_pattern is null', function () {
+    it('falls back to default pattern when filename_pattern is null', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Feedback']);
@@ -567,7 +567,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe("feedback-{$submission->id}.pdf");
     });
 
-    it('falls back to default pattern when filename_pattern is empty string', function () {
+    it('falls back to default pattern when filename_pattern is empty string', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Feedback']);
@@ -580,7 +580,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe("feedback-{$submission->id}.pdf");
     });
 
-    it('uses "preview" when submission has no id', function () {
+    it('uses "preview" when submission has no id', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -596,7 +596,7 @@ describe('PDF Template Filename Resolution', function () {
         expect($filename)->toBe('preview.pdf');
     });
 
-    it('sanitizes special characters in filename', function () {
+    it('sanitizes special characters in filename', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Form With Spaces & Symbols!']);
@@ -611,8 +611,8 @@ describe('PDF Template Filename Resolution', function () {
     });
 });
 
-describe('PDF Email Attachment Filename Consistency', function () {
-    it('produces identical filename from resolveFilename regardless of caller', function () {
+describe('PDF Email Attachment Filename Consistency', function (): void {
+    it('produces identical filename from resolveFilename regardless of caller', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Registration Form']);
@@ -638,7 +638,7 @@ describe('PDF Email Attachment Filename Consistency', function () {
         expect($call1)->toBe('registration-form-' . now()->format('Y-m-d') . '.pdf');
     });
 
-    it('would have failed with old ad-hoc email naming (regression)', function () {
+    it('would have failed with old ad-hoc email naming (regression)', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Invoice Form']);
@@ -672,8 +672,8 @@ describe('PDF Email Attachment Filename Consistency', function () {
     });
 });
 
-describe('PDF From-Scratch Default Filename Pattern', function () {
-    it('sets DEFAULT_FILENAME_PATTERN on from-scratch templates', function () {
+describe('PDF From-Scratch Default Filename Pattern', function (): void {
+    it('sets DEFAULT_FILENAME_PATTERN on from-scratch templates', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, ['title' => 'Test Form']);
@@ -690,7 +690,7 @@ describe('PDF From-Scratch Default Filename Pattern', function () {
         expect($filename)->toBe("test-form-{$submission->id}.pdf");
     });
 
-    it('sets DEFAULT_FILENAME_PATTERN on uploaded templates', function () {
+    it('sets DEFAULT_FILENAME_PATTERN on uploaded templates', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -706,8 +706,8 @@ describe('PDF From-Scratch Default Filename Pattern', function () {
     });
 });
 
-describe('PDF Template Update - source_page renormalization', function () {
-    it('persists and reloads computed variable zone mappings', function () {
+describe('PDF Template Update - source_page renormalization', function (): void {
+    it('persists and reloads computed variable zone mappings', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -761,7 +761,7 @@ describe('PDF Template Update - source_page renormalization', function () {
             ->assertJsonPath('data.zone_mappings.0.field_id', 'cv_total');
     });
 
-    it('renormalizes source_page after removing pages from manifest', function () {
+    it('renormalizes source_page after removing pages from manifest', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -803,7 +803,7 @@ describe('PDF Template Update - source_page renormalization', function () {
         expect($template->page_manifest[1]['source_page'])->toBe(2);
     });
 
-    it('renormalizes source_page with mixed source and blank pages', function () {
+    it('renormalizes source_page with mixed source and blank pages', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -845,7 +845,7 @@ describe('PDF Template Update - source_page renormalization', function () {
         expect($template->page_manifest[2]['source_page'])->toBe(3);
     });
 
-    it('allows a second save after page removal without error', function () {
+    it('allows a second save after page removal without error', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -897,7 +897,7 @@ describe('PDF Template Update - source_page renormalization', function () {
         expect($template->page_manifest[1]['source_page'])->toBe(2);
     });
 
-    it('preserves correct page content after blank with distinct page sizes', function () {
+    it('preserves correct page content after blank with distinct page sizes', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -992,7 +992,7 @@ describe('PDF Template Update - source_page renormalization', function () {
         @unlink($verifyTmp2);
     });
 
-    it('exports correctly after page removal with zones on second page', function () {
+    it('exports correctly after page removal with zones on second page', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [

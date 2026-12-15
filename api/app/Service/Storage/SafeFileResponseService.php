@@ -12,7 +12,7 @@ class SafeFileResponseService
     {
         $stream = Storage::readStream($path);
 
-        abort_if($stream === false, 404, 'File not found.');
+        abort_unless(is_resource($stream), 404, 'File not found.');
 
         $mimeType = Storage::mimeType($path) ?: 'application/octet-stream';
         $headers = [
@@ -26,7 +26,7 @@ class SafeFileResponseService
             $headers['Content-Disposition'] = 'attachment; filename="' . ($downloadName ?? basename($path)) . '"';
         }
 
-        return response()->stream(function () use ($stream) {
+        return response()->stream(function () use ($stream): void {
             try {
                 fpassthru($stream);
             } finally {

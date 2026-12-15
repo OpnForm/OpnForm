@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table
                 ->foreignId('plan_overrides_subscription_id')
                 ->nullable()
@@ -25,7 +25,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table->dropForeign(['plan_overrides_subscription_id']);
             $table->dropColumn('plan_overrides_subscription_id');
         });

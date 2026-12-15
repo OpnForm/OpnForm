@@ -111,7 +111,7 @@ try {
         usleep(100000);
     }
     check($ready, 'Compatibility HTTP server ready');
-    function requestJson(string $method, string $path, array $data, int $status, ?string $token = null): array
+    function requestJson(string $method, string $path, array $data, int $status, ?string $token = null, ?string $expectedChallenge = null): array
     {
         global $httpPort;
         $curl = curl_init('http://127.0.0.1:'.$httpPort.$path);
@@ -119,10 +119,18 @@ try {
         if ($token !== null) {
             $headers[] = 'Authorization: Bearer '.$token;
         }
+        $challenges = [];
         curl_setopt_array($curl, [
             CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
             CURLOPT_POSTFIELDS => json_encode($data, JSON_THROW_ON_ERROR),
+            CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$challenges): int {
+                if (stripos($line, 'WWW-Authenticate:') === 0) {
+                    $challenges[] = trim(substr($line, strlen('WWW-Authenticate:')));
+                }
+
+                return strlen($line);
+            },
         ]);
         $body = curl_exec($curl);
         $actual = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
@@ -135,6 +143,9 @@ try {
             echo json_encode(['message' => $result['message'] ?? null, 'errors' => $result['errors'] ?? null], JSON_THROW_ON_ERROR)."\n";
         }
         check($actual === $status, "HTTP {$method} {$path} returns {$status} (actual {$actual})");
+        if ($expectedChallenge !== null) {
+            check($challenges === [$expectedChallenge], 'MCP response sends exactly one expected Bearer challenge');
+        }
 
         return $result;
     }
@@ -147,9 +158,17 @@ try {
     $tools = requestJson('POST', '/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list', 'params' => []], 200);
     check(in_array('list_forms', array_column($tools['result']['tools'], 'name'), true), 'MCP tool catalog serves account tools');
     $call = ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/call', 'params' => ['name' => 'list_forms', 'arguments' => new stdClass]];
+    $metadataUrl = 'http://127.0.0.1:'.$httpPort.'/.well-known/oauth-protected-resource/mcp';
+    $bearerChallenge = 'Bearer realm="mcp", resource_metadata="'.$metadataUrl.'", scope="mcp:use"';
+    requestJson('POST', '/mcp', $call, 401, expectedChallenge: $bearerChallenge);
+    requestJson('POST', '/mcp', $call, 401, $login['token'], $bearerChallenge.', error="invalid_token"');
+
+    $call['params']['_meta'] = ['openai/locale' => 'en-US'];
     $challenge = requestJson('POST', '/mcp', $call, 200);
-    check(($challenge['result']['isError'] ?? false) === true && str_contains($challenge['result']['_meta']['mcp/www_authenticate'][0] ?? '', 'mcp:use'), 'MCP ToolInvoker preserves OAuth challenge');
-    requestJson('POST', '/mcp', $call, 401, $login['token']);
+    check(($challenge['result']['isError'] ?? false) === true
+        && ($challenge['result']['_meta']['mcp/www_authenticate'] ?? null) === [
+            $bearerChallenge.', error="insufficient_scope", error_description="Connect your OpnForm account to continue"',
+        ], 'ChatGPT tool call preserves its OAuth linking challenge');
 
     requestJson('POST', '/forms/'.$form->slug.'/answer', ['feedback' => 'Database-backed answer'], 200);
     $submission = $form->submissions()->firstOrFail();

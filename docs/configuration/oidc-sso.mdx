@@ -125,11 +125,18 @@ For the standard Docker deployment where OpnForm is available at
     1. In the connection settings, expand **Role Mappings**
     2. Click **Add Mapping**
     3. Enter the exact value from the token's `groups` (or `group`) claim
-    4. Select the corresponding workspace role (owner, admin, editor, or member)
+    4. Select **Admin**, **User** (can edit forms), or **Read Only**
     5. Repeat for each group you want to map
 
     <Info>
-        If a user belongs to multiple groups, the highest privilege role will be assigned. Role priority: owner > admin > editor > member.
+        OpnForm checks the groups at each OIDC sign-in. **Admin** takes priority
+        over **User**, followed by **Read Only**. Without a match, members get
+        **User** access unless they already have **Read Only** access. OpnForm
+        keeps the last workspace administrator in place. Assign another admin
+        before changing the last administrator's role.
+
+        Older mappings named `owner`, `editor`, or `member` count as **User**.
+        Choose **Admin** explicitly for groups that should manage the workspace.
     </Info>
 
     <Warning>
@@ -219,6 +226,9 @@ You can edit an existing OIDC connection without deleting it.
 
 - Leave **Client Secret** empty to retain the current secret. Enter a value only
   when rotating or replacing it.
+- Changing the slug updates the standard callback path. Register the new URI
+  with your provider. If you have a custom redirect URI, keep the original slug
+  or select **Use current app URL** to switch to the standard callback.
 - After changing the public URL of a self-hosted instance, update both the
   backend `APP_URL` and `FRONT_URL`, plus the frontend `NUXT_PUBLIC_APP_URL`
   and `NUXT_PUBLIC_API_BASE`. Recreate the relevant containers so the new

@@ -24,7 +24,7 @@ function enableTwoFactorFor(User $user): void
     $user->confirmTwoFactorAuth($code);
 }
 
-it('can disable 2FA for a user', function () {
+it('can disable 2FA for a user', function (): void {
     [$moderator, $user] = setupUsersFor2FA();
     enableTwoFactorFor($user);
 
@@ -44,7 +44,7 @@ it('can disable 2FA for a user', function () {
     expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
 });
 
-it('does not allow a non-moderator to disable 2FA', function () {
+it('does not allow a non-moderator to disable 2FA', function (): void {
     $nonModerator = User::factory()->create();
     $user = User::factory()->create();
     enableTwoFactorFor($user);
@@ -59,7 +59,7 @@ it('does not allow a non-moderator to disable 2FA', function () {
     expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
 });
 
-it('cannot disable 2FA for an admin user', function () {
+it('cannot disable 2FA for an admin user', function (): void {
     [$moderator, $user] = setupUsersFor2FA();
     // Make user an admin by adding their email to admin_emails config
     Config::set('opnform.admin_emails', [$user->email]);
@@ -78,7 +78,7 @@ it('cannot disable 2FA for an admin user', function () {
     expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
 });
 
-it('returns error when 2FA is not enabled', function () {
+it('returns error when 2FA is not enabled', function (): void {
     [$moderator, $user] = setupUsersFor2FA();
 
     expect($user->hasTwoFactorEnabled())->toBeFalse();
@@ -94,7 +94,7 @@ it('returns error when 2FA is not enabled', function () {
         ]);
 });
 
-it('requires reason to disable 2FA', function () {
+it('requires reason to disable 2FA', function (): void {
     [$moderator, $user] = setupUsersFor2FA();
     enableTwoFactorFor($user);
 
@@ -106,7 +106,7 @@ it('requires reason to disable 2FA', function () {
         ->assertJsonValidationErrors(['reason']);
 });
 
-it('requires user_id to disable 2FA', function () {
+it('requires user_id to disable 2FA', function (): void {
     [$moderator, $user] = setupUsersFor2FA();
 
     $this->actingAs($moderator)
