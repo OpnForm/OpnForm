@@ -199,7 +199,7 @@ const showPricing = computed(() =>
   !isSelfHosted.value && pageName.value !== 'pricing' && !!useFeatureFlag('billing.enabled'),
 )
 const showAiBuilder = computed(() =>
-  !isSelfHosted.value && user.value === null && pageName.value !== 'ai-form-builder' && !!useFeatureFlag('ai_features'),
+  !isSelfHosted.value && !user.value && pageName.value !== 'ai-form-builder' && !!useFeatureFlag('ai_features'),
 )
 const showMobileMenu = computed(() =>
   !user.value && !isSelfHosted.value &&

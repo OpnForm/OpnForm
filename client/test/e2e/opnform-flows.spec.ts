@@ -687,14 +687,25 @@ test("the mobile public menu respects feature flags and keyboard navigation", as
   await waitForHydration(page)
   const nav = page.locator("nav").first()
   const optionalLinks = nav.locator('a[href="/fr/pricing"]:visible, a[href="/fr/ai-form-builder"]:visible')
-  const visiblePaths = () => optionalLinks.evaluateAll(links => links.map(link => link.getAttribute("href")).sort())
-  const desktopLinks = await visiblePaths()
+  // Exercise both configurations without requiring OpenAI or billing credentials in CI.
+  const setFeatures = (enabled: boolean) => page.evaluate((enabled) => {
+    const root = document.querySelector("#__nuxt") as Element & {
+      __vue_app__: { $nuxt: { payload: { state: Record<string, { ai_features: boolean, billing: { enabled: boolean } }> } } }
+    }
+    const flags = root.__vue_app__.$nuxt.payload.state["$sfeatureFlags"]
+    flags.ai_features = enabled
+    flags.billing.enabled = enabled
+  }, enabled)
+  await setFeatures(true)
+  await expect(optionalLinks).toHaveCount(2)
   await page.setViewportSize({ width: 320, height: 844 })
   const menu = nav.getByRole("button", { name: "Menu principal" })
   await menu.focus()
   await page.keyboard.press("Enter")
   await expect(menu).toHaveAttribute("aria-expanded", "true")
-  expect(await visiblePaths()).toEqual(desktopLinks)
+  await expect(optionalLinks).toHaveCount(2)
+  await setFeatures(false)
+  await expect(optionalLinks).toHaveCount(0)
   await page.keyboard.press("Escape")
   await expect(menu).toBeFocused()
   await expect(menu).toHaveAttribute("aria-expanded", "false")
