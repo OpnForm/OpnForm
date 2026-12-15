@@ -20,7 +20,7 @@ function formWithSignature($test)
     ]);
 }
 
-it('accepts a signature drawn on the pad', function () {
+it('accepts a signature drawn on the pad', function (): void {
     Storage::fake();
     $form = formWithSignature($this);
 
@@ -30,7 +30,7 @@ it('accepts a signature drawn on the pad', function () {
     expect($form->submissions()->first()->data['signature'])->toStartWith('sign_');
 });
 
-it('rejects a data URL that is not a PNG image', function (string $value) {
+it('rejects a data URL that is not a PNG image', function (string $value): void {
     Storage::fake();
     $form = formWithSignature($this);
 
@@ -45,7 +45,7 @@ it('rejects a data URL that is not a PNG image', function (string $value) {
     'not base64' => 'data:image/png;base64,***',
 ]);
 
-it('accepts an uploaded signature of the types the input offers', function () {
+it('accepts an uploaded signature of the types the input offers', function (): void {
     Storage::fake();
     $form = formWithSignature($this);
 
@@ -58,7 +58,7 @@ it('accepts an uploaded signature of the types the input offers', function () {
     ])->assertSuccessful();
 });
 
-it('rejects an uploaded signature of another type', function () {
+it('rejects an uploaded signature of another type', function (): void {
     Storage::fake();
     $form = formWithSignature($this);
 
@@ -73,7 +73,7 @@ it('rejects an uploaded signature of another type', function () {
     expect($form->submissions()->count())->toBe(0);
 });
 
-it('rejects a signature file that was never uploaded', function () {
+it('rejects a signature file that was never uploaded', function (): void {
     Storage::fake();
     $form = formWithSignature($this);
 
@@ -82,7 +82,7 @@ it('rejects a signature file that was never uploaded', function () {
     ])->assertStatus(422)->assertJsonValidationErrors(['signature' => 'Invalid file']);
 });
 
-it('keeps an uploaded signature whatever its file name', function (string $name) {
+it('keeps an uploaded signature whatever its file name', function (string $name): void {
     Storage::fake();
     $form = formWithSignature($this);
 

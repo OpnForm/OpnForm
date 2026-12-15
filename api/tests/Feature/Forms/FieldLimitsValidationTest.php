@@ -24,7 +24,7 @@ function answerField($test, $form, $value)
     );
 }
 
-it('enforces max_char_limit on text, email, url and simple phone fields', function (array $field, string $atLimit, string $overLimit) {
+it('enforces max_char_limit on text, email, url and simple phone fields', function (array $field, string $atLimit, string $overLimit): void {
     $form = formWithField($this, $field);
 
     answerField($this, $form, $atLimit)->assertSuccessful();
@@ -40,13 +40,13 @@ it('enforces max_char_limit on text, email, url and simple phone fields', functi
     'simple phone' => [['type' => 'phone_number', 'use_simple_text_input' => true, 'max_char_limit' => 20], str_repeat('1', 20), str_repeat('1', 21)],
 ]);
 
-it('counts multi-byte characters as one', function () {
+it('counts multi-byte characters as one', function (): void {
     $form = formWithField($this, ['type' => 'text', 'max_char_limit' => 3]);
 
     answerField($this, $form, 'éàü')->assertSuccessful();
 });
 
-it('counts the text of a rich text answer, not its HTML', function () {
+it('counts the text of a rich text answer, not its HTML', function (): void {
     $form = formWithField($this, ['type' => 'rich_text', 'max_char_limit' => 5]);
 
     answerField($this, $form, '<p><strong>Hello</strong></p>')->assertSuccessful();
@@ -55,7 +55,7 @@ it('counts the text of a rich text answer, not its HTML', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 5 characters']);
 });
 
-it('counts the characters of a number, not its value', function () {
+it('counts the characters of a number, not its value', function (): void {
     $form = formWithField($this, ['type' => 'number', 'max_char_limit' => 3]);
 
     answerField($this, $form, '999')->assertSuccessful();
@@ -64,7 +64,7 @@ it('counts the characters of a number, not its value', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 3 characters']);
 });
 
-it('only accepts a rating the stars can give', function () {
+it('only accepts a rating the stars can give', function (): void {
     $form = formWithField($this, ['type' => 'rating', 'rating_max_value' => 5]);
 
     answerField($this, $form, 5)->assertSuccessful();
@@ -74,7 +74,7 @@ it('only accepts a rating the stars can give', function () {
     answerField($this, $form, 2.5)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be an integer']);
 });
 
-it('only accepts a scale or slider value the input can give', function (array $field, array $valid, array $outOfRange, array $offStep) {
+it('only accepts a scale or slider value the input can give', function (array $field, array $valid, array $outOfRange, array $offStep): void {
     $form = formWithField($this, $field);
 
     foreach ($valid as $value) {
@@ -92,7 +92,7 @@ it('only accepts a scale or slider value the input can give', function (array $f
     'slider' => [['type' => 'slider', 'slider_min_value' => 0, 'slider_max_value' => 50, 'slider_step_value' => 5], [0, 25, 50], [-5, 55], [7]],
 ]);
 
-it('takes one file when the field does not allow multiple', function () {
+it('takes one file when the field does not allow multiple', function (): void {
     $form = formWithField($this, ['type' => 'files', 'multiple' => false]);
 
     answerField($this, $form, ['a_' . \Illuminate\Support\Str::uuid() . '.pdf', 'b_' . \Illuminate\Support\Str::uuid() . '.pdf'])
@@ -100,7 +100,7 @@ it('takes one file when the field does not allow multiple', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not have more than 1 items']);
 });
 
-it('rejects a phone number of a country the field leaves out', function () {
+it('rejects a phone number of a country the field leaves out', function (): void {
     $form = formWithField($this, ['type' => 'phone_number', 'unavailable_countries' => ['US']]);
 
     answerField($this, $form, 'FR+33749119783')->assertSuccessful();
