@@ -394,7 +394,7 @@ class TypeformImporter extends AbstractImporter
 
     private function addSelectOptions(array $property, array $choices): array
     {
-        if (!empty($choices)) {
+        if ($choices !== []) {
             $property[$property['type']]['options'] = array_map(
                 fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $choices

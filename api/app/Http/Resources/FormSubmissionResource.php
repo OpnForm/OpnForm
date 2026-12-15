@@ -36,7 +36,7 @@ class FormSubmissionResource extends JsonResource
         ];
 
         $attribution = ($this->meta ?? [])['attribution'] ?? null;
-        if (is_array($attribution) && !empty($attribution)) {
+        if (is_array($attribution) && $attribution !== []) {
             $privateData['meta'] = ['attribution' => $attribution];
         }
 

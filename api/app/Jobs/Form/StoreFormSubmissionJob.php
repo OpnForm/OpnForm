@@ -283,7 +283,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
-            if ($isNewSubmission && !empty($this->attribution)) {
+            if ($isNewSubmission && $this->attribution !== []) {
                 $existingMeta['attribution'] = $this->attribution;
                 $metaChanged = true;
             }

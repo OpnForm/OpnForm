@@ -262,14 +262,14 @@ class GenerateTaxExport extends Command
         }
 
         $existing = $metadata['balance_summary'] ?? null;
-        if (is_array($existing) && !empty($existing)) {
+        if (is_array($existing) && $existing !== []) {
             return $balanceSummaryService->aggregate([$existing]);
         }
 
         $chunkSummaries = [];
         foreach (($metadata['chunks'] ?? []) as $chunk) {
             $chunkSummary = $chunk['balance_summary'] ?? null;
-            if (is_array($chunkSummary) && !empty($chunkSummary)) {
+            if (is_array($chunkSummary) && $chunkSummary !== []) {
                 $chunkSummaries[] = $chunkSummary;
             }
         }

@@ -258,7 +258,7 @@ class PdfGeneratorService
             if (in_array($field['type'], ['files', 'signature']) && isset($rawData[$field['id']])) {
                 $files = $rawData[$field['id']];
                 // Get first file if it's an array (for single image in PDF zone)
-                $data[$field['id']] = is_array($files) && !empty($files) ? $files[0] : $files;
+                $data[$field['id']] = is_array($files) && $files !== [] ? $files[0] : $files;
             } else {
                 $data[$field['id']] = $field['value'];
             }

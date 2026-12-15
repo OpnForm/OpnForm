@@ -45,7 +45,7 @@ class BuildStripeExportDataset extends Command
         $pending = $chunks;
         $running = [];
 
-        while (!empty($pending) || !empty($running)) {
+        while (!empty($pending) || $running !== []) {
             while (count($running) < $concurrency && !empty($pending)) {
                 $chunk = array_shift($pending);
                 $process = new Process([

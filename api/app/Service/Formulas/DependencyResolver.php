@@ -99,7 +99,7 @@ class DependencyResolver
     public function getEvaluationOrder(): array
     {
         $cycles = $this->detectCycles();
-        if (!empty($cycles)) {
+        if ($cycles !== []) {
             $cycleStr = implode(' → ', $cycles[0]);
             throw new FormulaException("Circular dependency detected: {$cycleStr}");
         }
