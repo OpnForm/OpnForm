@@ -8,8 +8,6 @@ use App\Services\Tax\StripeExportDatasetService;
 use App\Services\Tax\StripeExportDatasetStore;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Laravel\Cashier\Cashier;
-use Stripe\Invoice;
 
 class GenerateTaxExport extends Command
 {
@@ -31,7 +29,7 @@ class GenerateTaxExport extends Command
      */
     protected $description = 'Compute Stripe VAT per country';
 
-    public const EU_TAX_RATES = [
+    public const array EU_TAX_RATES = [
         'AT' => 20,
         'BE' => 21,
         'BG' => 20,
@@ -70,7 +68,7 @@ class GenerateTaxExport extends Command
         StripeExportDatasetService $collector,
         StripeExportDatasetStore $store,
         StripeBalanceSummaryService $balanceSummaryService
-    ) {
+    ): int {
         // Start the processing timer
         $startTime = microtime(true);
 
@@ -251,197 +249,6 @@ class GenerateTaxExport extends Command
         return $finalReport;
     }
 
-    private function formatInvoice(Invoice $invoice): array
-    {
-        // Enhanced country detection logic with multiple fallbacks
-        $country = null;
-        $taxLocationFound = false;
-        $defaultedToFrance = false;
-
-        // Try to get country from customer's billing address
-        if (isset($invoice->customer->address) && !empty($invoice->customer->address->country)) {
-            $country = $invoice->customer->address->country;
-            $taxLocationFound = true;
-        }
-        // Try to get country from payment method
-        elseif (
-            isset($invoice->payment_intent) && isset($invoice->payment_intent->payment_method) &&
-            isset($invoice->payment_intent->payment_method->card) &&
-            !empty($invoice->payment_intent->payment_method->card->country)
-        ) {
-            $country = $invoice->payment_intent->payment_method->card->country;
-            $taxLocationFound = true;
-        }
-        // Try to get country from automatic tax calculation
-        elseif (
-            isset($invoice->automatic_tax) && isset($invoice->automatic_tax->tax_location) &&
-            !empty($invoice->automatic_tax->tax_location->country)
-        ) {
-            $country = $invoice->automatic_tax->tax_location->country;
-            $taxLocationFound = true;
-        }
-        // Try to get country from tax breakdown
-        elseif (isset($invoice->total_tax_amounts) && !empty($invoice->total_tax_amounts->data)) {
-            foreach ($invoice->total_tax_amounts->data as $taxAmount) {
-                if (isset($taxAmount->tax_rate) && isset($taxAmount->tax_rate->country)) {
-                    $country = $taxAmount->tax_rate->country;
-                    $taxLocationFound = true;
-                    break;
-                }
-            }
-        }
-
-        // Default to France if no country found
-        if (!$taxLocationFound || is_null($country) || empty($country)) {
-            $country = 'FR';
-            $defaultedToFrance = true;
-        }
-
-        $vatId = null;
-        if (isset($invoice->customer->tax_ids) && !empty($invoice->customer->tax_ids->data)) {
-            $vatId = $invoice->customer->tax_ids->data[0]->value ?? null;
-        }
-
-        $taxRate = $this->computeTaxRate($country, $vatId);
-
-        $grossAmountUsd = (int) ($invoice->total ?? 0);
-        $refundAmountUsd = $this->getInvoiceRefundAmount($invoice);
-        $creditNotesAmountUsd = $this->getInvoiceCreditNotesAmount($invoice);
-        $caNetUsd = $this->getNetInvoiceAmount($invoice);
-        $taxAmountCollectedUsd = $taxRate > 0 ? $caNetUsd * $taxRate / ($taxRate + 100) : 0;
-
-        $grossAmountEur = 0;
-        $stripeFeeEur = 0;
-        if (isset($invoice->charge) && isset($invoice->charge->balance_transaction)) {
-            // Fast path: invoice has embedded charge (OpnForm-style accounts)
-            $bt = $invoice->charge->balance_transaction;
-            // balance_transaction->amount is NET (after fees), add fees back to get GROSS
-            $netEur = $bt->amount ?? 0;
-            $feeEur = $bt->fee ?? 0;
-            $grossAmountEur = $netEur + $feeEur; // GROSS = NET + fees
-            $stripeFeeEur = $feeEur;
-        } else {
-            // Fallback: Stripe no longer embeds charge on invoice
-            // Fetch the Charge explicitly by invoice ID, then read its balance_transaction
-            try {
-                $charges = Cashier::stripe()->charges->all([
-                    'invoice' => $invoice->id,
-                    'limit' => 1,
-                    'expand' => ['data.balance_transaction'],
-                ]);
-
-                $charge = $charges->data[0] ?? null;
-
-                if ($charge && isset($charge->balance_transaction)) {
-                    $bt = $charge->balance_transaction;
-                    // balance_transaction->amount is NET (after fees), add fees back to get GROSS
-                    $netEur = $bt->amount ?? 0;
-                    $feeEur = $bt->fee ?? 0;
-                    $grossAmountEur = $netEur + $feeEur; // GROSS = NET + fees
-                    $stripeFeeEur = $feeEur;
-                }
-            } catch (\Exception $e) {
-                // Silently continue if charge retrieval fails - EUR will remain 0
-            }
-        }
-
-        $caNetEur = $this->applyInvoiceAdjustmentsToGrossAmount($invoice, $grossAmountEur);
-        $refundAmountEur = $this->applyPartialInvoiceAdjustmentsToGrossAmount($invoice, $grossAmountEur, $refundAmountUsd);
-        $creditNotesAmountEur = $this->applyPartialInvoiceAdjustmentsToGrossAmount($invoice, $grossAmountEur, $creditNotesAmountUsd);
-        $stripeFeeNetEur = $this->applyPartialInvoiceAdjustmentsToGrossAmount($invoice, $grossAmountEur, $stripeFeeEur);
-
-        // Note: We calculate GROSS EUR (NET + fees) to match Stripe Dashboard
-        // balance_transaction->amount = NET, balance_transaction->fee = Stripe fees
-
-        $taxAmountCollectedEur = $taxRate > 0 ? $caNetEur * $taxRate / ($taxRate + 100) : 0;
-        return [
-            'invoice_id' => $invoice->id,
-            'created_at' => Carbon::createFromTimestamp($invoice->created)->format('Y-m-d H:i:s'),
-            'cust_id' => $invoice->customer->id ?? 'unknown',
-            'cust_vat_id' => $vatId,
-            'cust_country' => $country,
-            'tax_rate' => $taxRate,
-            'total_usd' => $caNetUsd / 100,
-            'tax_total_usd' => $taxAmountCollectedUsd / 100,
-            'total_after_tax_usd' => ($caNetUsd - $taxAmountCollectedUsd) / 100,
-            'total_eur' => $caNetEur / 100,
-            'tax_total_eur' => $taxAmountCollectedEur / 100,
-            'total_after_tax_eur' => ($caNetEur - $taxAmountCollectedEur) / 100,
-            'stripe_fee_eur' => $stripeFeeNetEur / 100,
-            '_defaulted_to_fr' => $defaultedToFrance,
-        ];
-    }
-
-    private function computeTaxRate($countryCode, $vatId)
-    {
-        // Since we're a French company, for France, always apply 20% VAT
-        if (
-            $countryCode == 'FR' ||
-            is_null($countryCode) ||
-            empty($countryCode)
-        ) {
-            return self::EU_TAX_RATES['FR'];
-        }
-
-        if ($taxRate = (self::EU_TAX_RATES[$countryCode] ?? null)) {
-            // If VAT ID is provided, then TAX is 0%
-            if (! $vatId) {
-                return $taxRate;
-            }
-        }
-
-        return 0;
-    }
-
-    private function getInvoiceRefundAmount(Invoice $invoice): int
-    {
-        $invoiceRefundAmount = (int) ($invoice->amount_refunded ?? 0);
-        $chargeRefundAmount = 0;
-
-        if (isset($invoice->charge)) {
-            $chargeRefundAmount = (int) ($invoice->charge->amount_refunded ?? 0);
-
-            if ($chargeRefundAmount === 0 && isset($invoice->charge->refunded) && $invoice->charge->refunded) {
-                $chargeRefundAmount = (int) ($invoice->total ?? 0);
-            }
-        }
-
-        return max($invoiceRefundAmount, $chargeRefundAmount);
-    }
-
-    private function getInvoiceCreditNotesAmount(Invoice $invoice): int
-    {
-        return (int) (($invoice->post_payment_credit_notes_amount ?? 0) + ($invoice->pre_payment_credit_notes_amount ?? 0));
-    }
-
-    private function getNetInvoiceAmount(Invoice $invoice): int
-    {
-        return (int) (($invoice->total ?? 0) - $this->getInvoiceRefundAmount($invoice) - $this->getInvoiceCreditNotesAmount($invoice));
-    }
-
-    private function applyInvoiceAdjustmentsToGrossAmount(Invoice $invoice, int $grossAmount): int
-    {
-        $originalAmount = (int) ($invoice->total ?? 0);
-        $netAmount = $this->getNetInvoiceAmount($invoice);
-
-        if ($originalAmount === 0 || $grossAmount === 0 || $netAmount === $originalAmount) {
-            return $grossAmount;
-        }
-
-        return (int) round($grossAmount * ($netAmount / $originalAmount));
-    }
-
-    private function applyPartialInvoiceAdjustmentsToGrossAmount(Invoice $invoice, int $grossAmount, int $partialAmount): int
-    {
-        $originalAmount = (int) ($invoice->total ?? 0);
-
-        if ($originalAmount === 0 || $grossAmount === 0 || $partialAmount === 0) {
-            return 0;
-        }
-
-        return (int) round($grossAmount * ($partialAmount / $originalAmount));
-    }
-
     private function resolveBalanceSummary(
         string $startDate,
         string $endDate,
@@ -545,12 +352,12 @@ class GenerateTaxExport extends Command
         return $aggregatedReport;
     }
 
-    private function isEuropeanCountry($countryCode): bool
+    private function isEuropeanCountry(?string $countryCode): bool
     {
         return isset(self::EU_TAX_RATES[$countryCode]);
     }
 
-    private function exportAsXlsx($data, string $filename): void
+    private function exportAsXlsx(array $data, string $filename): void
     {
         if (count($data) == 0) {
             $this->info('Empty data. No file generated.');

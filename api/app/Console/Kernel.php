@@ -23,13 +23,13 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
-    protected function schedule(Schedule $schedule)
+    protected function schedule(Schedule $schedule): void
     {
         $schedule->command('forms:database-cleanup')->hourly()->withoutOverlapping();
         $schedule->command('forms:purge-expired-submissions')->hourly()->withoutOverlapping();
         $schedule->command('forms:retry-pending-submission-file-deletions')->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command('forms:integration-events-cleanup')->daily();
-        $schedule->call(fn () => app(PdfCacheService::class)->cleanup())->name('prune-pdf-cache')->hourly()->withoutOverlapping();
+        $schedule->call(fn (): null => app(PdfCacheService::class)->cleanup())->name('prune-pdf-cache')->hourly()->withoutOverlapping();
         $schedule->call([EmailPdf::class, 'pruneExpired'])->name('prune-email-pdfs')->hourly()->withoutOverlapping();
         $schedule->command('agent-drafts:purge-expired')->hourly()->withoutOverlapping();
         if (config('app.self_hosted')) {
@@ -43,7 +43,7 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
-    protected function commands()
+    protected function commands(): void
     {
         $this->load(__DIR__ . '/Commands');
 

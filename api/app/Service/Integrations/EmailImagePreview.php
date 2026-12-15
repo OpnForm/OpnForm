@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Storage;
 
 final class EmailImagePreview
 {
-    private const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
-    private const MAX_PIXELS = 25_000_000;
-    private const MAX_EDGE = 1200;
-    private const MAX_BYTES = 300_000;
+    private const int MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+    private const int MAX_PIXELS = 25_000_000;
+    private const int MAX_EDGE = 1200;
+    private const int MAX_BYTES = 300_000;
 
     // Bound storage and resizing work even when none of the previews will fit.
     // All recipients of one notification share the limits and prepared previews.

@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PdfGenerateController extends Controller
 {
@@ -34,7 +36,7 @@ class PdfGenerateController extends Controller
         Form $form,
         PdfTemplate $pdfTemplate,
         string $submission_id
-    ) {
+    ): JsonResponse {
         $this->authorize('view', $form);
 
         // Validate template belongs to form
@@ -60,7 +62,7 @@ class PdfGenerateController extends Controller
         Request $request,
         Form $form,
         PdfTemplate $pdfTemplate
-    ) {
+    ): JsonResponse {
         $this->authorize('update', $form);
 
         if ($pdfTemplate->form_id !== $form->id) {
@@ -87,7 +89,7 @@ class PdfGenerateController extends Controller
         Form $form,
         PdfTemplate $pdfTemplate,
         string $submission_id
-    ) {
+    ): StreamedResponse {
         // Validate template belongs to form
         if ($pdfTemplate->form_id !== $form->id) {
             abort(404, 'Template not found.');
@@ -102,7 +104,7 @@ class PdfGenerateController extends Controller
         return $this->servePdfFromTemplate($form, $submission, $pdfTemplate, true);
     }
 
-    public function downloadEmail(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file)
+    public function downloadEmail(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file): StreamedResponse
     {
         abort_unless($pdfTemplate->form_id === $form->id, 404);
         $id = Crypt::decryptString($request->query('record'));
@@ -125,7 +127,7 @@ class PdfGenerateController extends Controller
         Request $request,
         Form $form,
         PdfTemplate $pdfTemplate
-    ) {
+    ): StreamedResponse {
         if ($pdfTemplate->form_id !== $form->id) {
             abort(404, 'Template not found.');
         }
@@ -150,7 +152,7 @@ class PdfGenerateController extends Controller
         FormSubmission $submission,
         PdfTemplate $template,
         bool $forceDownload = true
-    ) {
+    ): StreamedResponse {
         // Validate submission belongs to form
         if ($submission->form_id !== $form->id && $submission->id !== 0) {
             abort(404, 'Submission not found.');

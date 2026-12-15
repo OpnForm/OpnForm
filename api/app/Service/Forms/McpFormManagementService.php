@@ -51,7 +51,7 @@ readonly class McpFormManagementService
     /** @return array<string, mixed> */
     public function serializeWorkspace(Workspace $workspace): array
     {
-        $role = $workspace->pivot?->role;
+        $role = $workspace->pivot?->getAttribute('role');
 
         return [
             'id' => $workspace->id,
@@ -82,11 +82,11 @@ readonly class McpFormManagementService
         $query = Form::query()
             ->whereIn('workspace_id', $workspaceIds)
             ->with('workspace')
-            ->withCount(['submissions as submissions_count' => fn (Builder $query) => $query->where('status', FormSubmission::STATUS_COMPLETED)])
+            ->withCount(['submissions as submissions_count' => fn (Builder $query): Builder => $query->where('status', FormSubmission::STATUS_COMPLETED)])
             ->withTotalViews()
-            ->when($workspaceId !== null, fn (Builder $query) => $query->where('workspace_id', $workspaceId))
-            ->when($search, fn (Builder $query) => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
-            ->when($visibility, fn (Builder $query) => $query->where('visibility', $visibility))
+            ->when($workspaceId !== null, fn (Builder $query): Builder => $query->where('workspace_id', $workspaceId))
+            ->when($search, fn (Builder $query): Builder => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
+            ->when($visibility, fn (Builder $query): Builder => $query->where('visibility', $visibility))
             ->orderByDesc('updated_at');
 
         $forms = $query->paginate($perPage, ['*'], 'page', $page);
@@ -106,7 +106,7 @@ readonly class McpFormManagementService
     {
         $form = Form::query()
             ->with('workspace')
-            ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate())
+            ->when($lockForUpdate, fn (Builder $query): Builder => $query->lockForUpdate())
             ->find($formId);
 
         if (! $form || ! $user->ownsForm($form)) {
@@ -142,7 +142,7 @@ readonly class McpFormManagementService
     {
         return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
 
             $definition = $this->definitions->normalizeAndValidate($definition, $form->workspace, $form->redirect_url);
@@ -169,7 +169,7 @@ readonly class McpFormManagementService
 
         return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $form->update(['visibility' => 'public']);
 
@@ -191,7 +191,7 @@ readonly class McpFormManagementService
 
         return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $summary = $this->serializeFormSummary($form);
             $form->delete();
@@ -238,7 +238,7 @@ readonly class McpFormManagementService
         $workspaces = $user->workspaces()->withPivot('role')->limit(2)->get();
 
         if ($workspaces->count() === 1) {
-            return $workspaces->first();
+            return $workspaces->sole();
         }
 
         throw ValidationException::withMessages([

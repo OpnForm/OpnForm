@@ -165,7 +165,7 @@ test('pro user cannot attach more than allowed pdf templates', function (): void
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $templateIds = collect(range(1, 4))->map(function ($i) use ($form) {
+    $templateIds = collect(range(1, 4))->map(function ($i) use ($form): int {
         return PdfTemplate::create([
             'form_id' => $form->id,
             'name' => "T{$i}",
@@ -193,7 +193,7 @@ test('pro user cannot attach more than allowed pdf templates', function (): void
     $response->assertStatus(422)->assertJsonValidationErrors(['data.pdf_template_ids']);
 });
 
-test('email configuration rejects deleted PDF templates', function () {
+test('email configuration rejects deleted PDF templates', function (): void {
     $user = $this->actingAsProUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
     $template = PdfTemplate::create([

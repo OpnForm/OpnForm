@@ -15,7 +15,7 @@ class SitemapController extends Controller
         ];
     }
 
-    private function getTemplatesUrls()
+    private function getTemplatesUrls(): array
     {
         $urls = [];
         Template::where('publicly_listed', true)->chunk(100, function ($templates) use (&$urls): void {

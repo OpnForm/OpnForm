@@ -34,7 +34,7 @@ readonly class RecordWebhookOutcome
             self::FAILURE_LIMIT,
         ) : false;
 
-        $event = DB::transaction(function () use ($snapshot, $attributes, $attempt, $code, $reachedLimit) {
+        $event = DB::transaction(function () use ($snapshot, $attributes, $attempt, $code, $reachedLimit): FormIntegrationsEvent {
             if ($reachedLimit !== false) {
                 $integration = FormIntegration::query()->lockForUpdate()->find($snapshot->id);
                 if ($integration?->status === FormIntegration::STATUS_ACTIVE

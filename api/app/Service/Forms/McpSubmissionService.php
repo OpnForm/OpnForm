@@ -212,6 +212,7 @@ readonly class McpSubmissionService
         ];
     }
 
+    /** @return Builder<FormSubmission> */
     private function submissionQuery(
         Form $form,
         string $status,
@@ -219,9 +220,9 @@ readonly class McpSubmissionService
         ?string $dateTo,
     ): Builder {
         return $form->submissions()->getQuery()
-            ->when($status === 'completed', fn (Builder $query) => $query->where('status', FormSubmission::STATUS_COMPLETED))
-            ->when($status === 'partial', fn (Builder $query) => $query->where('status', FormSubmission::STATUS_PARTIAL))
-            ->when($dateFrom, fn (Builder $query) => $query->whereDate('created_at', '>=', $dateFrom))
-            ->when($dateTo, fn (Builder $query) => $query->whereDate('created_at', '<=', $dateTo));
+            ->when($status === 'completed', fn (Builder $query): Builder => $query->where('status', FormSubmission::STATUS_COMPLETED))
+            ->when($status === 'partial', fn (Builder $query): Builder => $query->where('status', FormSubmission::STATUS_PARTIAL))
+            ->when($dateFrom, fn (Builder $query): Builder => $query->whereDate('created_at', '>=', $dateFrom))
+            ->when($dateTo, fn (Builder $query): Builder => $query->whereDate('created_at', '<=', $dateTo));
     }
 }

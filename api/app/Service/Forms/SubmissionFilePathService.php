@@ -24,7 +24,7 @@ class SubmissionFilePathService
 
         return collect($data)
             ->filter(fn ($value, $key): bool => $value && in_array((string) $key, $fileFieldIds, true))
-            ->flatMap(fn ($value) => is_array($value) ? $value : [$value])
+            ->flatMap(fn ($value): array => is_array($value) ? $value : [$value])
             ->filter(fn ($fileName): bool => is_string($fileName) && $fileName !== '')
             ->map(fn (string $fileName): string => FileUploadPathService::getFileUploadPath(
                 $form->id,

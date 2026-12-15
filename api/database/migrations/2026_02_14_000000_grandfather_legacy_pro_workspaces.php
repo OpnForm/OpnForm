@@ -4,15 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 return new class () extends Migration {
-    private const ACTIVE_STATUSES = ['trialing', 'active'];
+    private const array ACTIVE_STATUSES = ['trialing', 'active'];
 
-    private const MARKER_KEY = 'legacy_pro_grandfathering';
+    private const string MARKER_KEY = 'legacy_pro_grandfathering';
 
     /**
      * Features that were effectively available to legacy Pro workspaces before
      * the multi-tier pricing split, but now require Business or Enterprise.
      */
-    private const LEGACY_PRO_FEATURES = [
+    private const array LEGACY_PRO_FEATURES = [
         'branding.advanced',
         'multi_user.roles',
         'partial_submissions',

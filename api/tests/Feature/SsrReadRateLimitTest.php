@@ -9,7 +9,7 @@ it('isolates authenticated renderer reads in a bounded bucket', function (string
     $request = Request::create('/fixture', 'GET', server: ['REMOTE_ADDR' => '172.18.0.4']);
     $request->headers->set('x-api-secret', 'local-ssr-secret');
     $route = (new Route('GET', '/fixture', fn (): null => null))->name($name);
-    $request->setRouteResolver(fn () => $route);
+    $request->setRouteResolver(fn (): Route => $route);
     $limit = RateLimiter::limiter('internal-api')($request);
     expect($limit->maxAttempts)->toBe(120)->and($limit->key)->toBe('ssr-read:172.18.0.4');
 })->with(['forms.show', 'content.feature-flags', 'content.plans']);
@@ -21,7 +21,7 @@ it('keeps ordinary limits for missing credentials, forged credentials, writes an
         $request->headers->set('x-api-secret', $header);
     }
     $route = (new Route($method, '/fixture', fn (): null => null))->name($name);
-    $request->setRouteResolver(fn () => $route);
+    $request->setRouteResolver(fn (): Route => $route);
     $limit = RateLimiter::limiter('internal-api')($request);
     expect($limit->maxAttempts)->toBe(100)->and($limit->key)->toBe('|172.18.0.4');
 })->with([

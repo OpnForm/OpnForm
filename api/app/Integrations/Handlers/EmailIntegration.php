@@ -16,8 +16,8 @@ class EmailIntegration extends AbstractIntegrationHandler
 {
     use TracksEmailIntegration;
 
-    public const RISKY_USERS_LIMIT = 120;
-    public const MAX_PDF_ATTACHMENTS = 3;
+    public const int RISKY_USERS_LIMIT = 120;
+    public const int MAX_PDF_ATTACHMENTS = 3;
 
     public static function getValidationRules(?Form $form): array
     {
@@ -134,22 +134,22 @@ class EmailIntegration extends AbstractIntegrationHandler
         return false;
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->emailTrackingId) {
             $this->run();
-            return;
+            return null;
         }
         if (!$this->shouldRun()) {
             $this->emailSkipped('No email sent: integration conditions were not met or recipients were not configured.');
-            return;
+            return null;
         }
 
         // A queued event can outlive its submission. Do not resolve recipients or files from stale data.
         $submissionId = $this->submissionData['submission_id'] ?? null;
         if ($submissionId !== null && !$this->form->submissions()->whereKey($submissionId)->exists()) {
             $this->emailSkipped('No email sent because the submission no longer exists.');
-            return;
+            return null;
         }
 
         if ($this->riskLimitReached()) {
@@ -158,7 +158,7 @@ class EmailIntegration extends AbstractIntegrationHandler
                 'error',
                 'Email sending is blocked by account restrictions. Contact support to review the account.'
             );
-            return;
+            return null;
         }
 
         if ($this->form->workspace?->hasFeature(Feature::EMAIL_ADVANCED)) {
@@ -174,5 +174,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         $this->sendTrackedEmails($recipients);
+
+        return null;
     }
 }

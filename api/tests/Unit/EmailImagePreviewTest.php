@@ -2,7 +2,7 @@
 
 use App\Service\Integrations\EmailImagePreview;
 
-it('keeps the aspect ratio and transparency of tall PNG previews', function () {
+it('keeps the aspect ratio and transparency of tall PNG previews', function (): void {
     $image = imagecreatetruecolor(400, 1600);
     imagealphablending($image, false);
     imagesavealpha($image, true);
@@ -18,7 +18,7 @@ it('keeps the aspect ratio and transparency of tall PNG previews', function () {
         ->and(imagecolorsforindex($result, imagecolorat($result, 100, 100))['alpha'])->toBe(80);
 });
 
-it('applies the camera orientation when resizing a JPEG', function () {
+it('applies the camera orientation when resizing a JPEG', function (): void {
     $image = imagecreatetruecolor(1800, 900);
     ob_start();
     imagejpeg($image);
@@ -34,7 +34,7 @@ it('applies the camera orientation when resizing a JPEG', function () {
         ->and(strlen($preview['contents']))->toBeLessThanOrEqual(300_000);
 })->skip(!function_exists('exif_read_data'), 'EXIF is unavailable on this installation.');
 
-it('reduces a detailed PNG below the byte budget even when its dimensions already fit', function () {
+it('reduces a detailed PNG below the byte budget even when its dimensions already fit', function (): void {
     $image = imagecreatetruecolor(700, 500);
     for ($y = 0; $y < 500; $y++) {
         for ($x = 0; $x < 700; $x++) {
@@ -51,7 +51,7 @@ it('reduces a detailed PNG below the byte budget even when its dimensions alread
         ->and(getimagesizefromstring($preview['contents'])[0])->toBeLessThan(700);
 });
 
-it('keeps small GIFs intact and skips large animations, unsupported files and unsafe dimensions', function () {
+it('keeps small GIFs intact and skips large animations, unsupported files and unsafe dimensions', function (): void {
     $gif = base64_decode('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
     expect(EmailImagePreview::make($gif))->toBe(['contents' => $gif, 'mime_type' => 'image/gif'])
         ->and(EmailImagePreview::make(str_pad($gif, 300_001, "\0")))->toBeNull()

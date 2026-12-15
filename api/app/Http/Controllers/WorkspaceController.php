@@ -13,8 +13,11 @@ use App\Models\Workspace;
 use App\Service\Billing\Feature;
 use App\Service\CustomDomainOwnershipService;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class WorkspaceController extends Controller
 {
@@ -23,7 +26,7 @@ class WorkspaceController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Workspace::class);
 
@@ -32,9 +35,9 @@ class WorkspaceController extends Controller
         $user = Auth::user();
         if ($user instanceof \App\Models\User) {
             $user->load([
-                'workspaces' => function ($query): void {
+                'workspaces' => function (BelongsToMany $query): void {
                     $query->withPivot('role')->with([
-                        'users' => function ($subQuery): void {
+                        'users' => function (BelongsToMany $subQuery): void {
                             $subQuery->withPivot('role');
                         }
                     ]);
@@ -47,7 +50,7 @@ class WorkspaceController extends Controller
         return WorkspaceResource::collection($workspaces);
     }
 
-    public function saveCustomDomain(CustomDomainRequest $request, CustomDomainOwnershipService $ownership)
+    public function saveCustomDomain(CustomDomainRequest $request, CustomDomainOwnershipService $ownership): WorkspaceResource
     {
         $this->authorize('adminAction', $request->workspace);
         $request->workspace->requireFeature('custom_domain');
@@ -67,7 +70,7 @@ class WorkspaceController extends Controller
         return new WorkspaceResource($request->workspace);
     }
 
-    public function customDomainVerification(Request $request, Workspace $workspace, CustomDomainOwnershipService $ownership)
+    public function customDomainVerification(Request $request, Workspace $workspace, CustomDomainOwnershipService $ownership): JsonResponse
     {
         $this->authorize('adminAction', $workspace);
         $workspace->requireFeature('custom_domain');
@@ -81,7 +84,7 @@ class WorkspaceController extends Controller
         return response()->json($ownership->challenge($workspace->id, $validated['domain']));
     }
 
-    public function saveEmailSettings(EmailSettingsRequest $request)
+    public function saveEmailSettings(EmailSettingsRequest $request): WorkspaceResource
     {
         $this->authorize('adminAction', $request->workspace);
         $request->workspace->requireFeature('custom_smtp');
@@ -91,7 +94,7 @@ class WorkspaceController extends Controller
         return new WorkspaceResource($request->workspace);
     }
 
-    public function saveCustomCodeSettings(CustomCodeSettingsRequest $request)
+    public function saveCustomCodeSettings(CustomCodeSettingsRequest $request): WorkspaceResource
     {
         $this->authorize('adminAction', $request->workspace);
         $request->workspace->requireFeature(Feature::CUSTOM_CODE);
@@ -107,7 +110,7 @@ class WorkspaceController extends Controller
         return new WorkspaceResource($request->workspace);
     }
 
-    public function saveExternalFileLinkSettings(ExternalFileLinkSettingsRequest $request)
+    public function saveExternalFileLinkSettings(ExternalFileLinkSettingsRequest $request): WorkspaceResource
     {
         $this->authorize('adminAction', $request->workspace);
 
@@ -121,7 +124,7 @@ class WorkspaceController extends Controller
         return new WorkspaceResource($request->workspace);
     }
 
-    public function delete(Workspace $workspace)
+    public function delete(Workspace $workspace): JsonResponse
     {
         $this->authorize('delete', $workspace);
 
@@ -134,7 +137,7 @@ class WorkspaceController extends Controller
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request): JsonResponse
     {
         $this->authorize('create', Workspace::class);
 
@@ -166,7 +169,7 @@ class WorkspaceController extends Controller
         ]);
     }
 
-    public function update(Request $request, Workspace $workspace)
+    public function update(Request $request, Workspace $workspace): JsonResponse
     {
         $this->authorize('update', $workspace);
 

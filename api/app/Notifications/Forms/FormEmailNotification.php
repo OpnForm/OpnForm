@@ -133,7 +133,7 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
@@ -282,7 +282,7 @@ class FormEmailNotification extends Notification
         return $parser->parseAsText();
     }
 
-    private function getReplyToEmail($default): string
+    private function getReplyToEmail(string $default): string
     {
         $replyTo = $this->integrationData->reply_to ?? null;
         if ($replyTo) {

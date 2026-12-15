@@ -233,7 +233,7 @@ describe('PdfImageResolver', function (): void {
         expect($content)->toBe('encoded-upload-bytes');
     });
 
-    it('can still resolve the decoded image when the first lookup fails', function () {
+    it('can still resolve the decoded image when the first lookup fails', function (): void {
         $name = 'legacy.png';
         $encoded = FilenameUrlEncoder::encode($name);
         $alias = FormController::ASSETS_UPLOAD_PATH.'/'.$encoded;

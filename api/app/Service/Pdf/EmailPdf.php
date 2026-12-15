@@ -14,7 +14,7 @@ use League\Flysystem\UnableToDeleteFile;
 /** Reuse the same generated document across recipients and any links-only retry. */
 final class EmailPdf
 {
-    private const DIRECTORY = 'email-pdfs';
+    private const string DIRECTORY = 'email-pdfs';
 
     public readonly string $name;
     public readonly string $path;

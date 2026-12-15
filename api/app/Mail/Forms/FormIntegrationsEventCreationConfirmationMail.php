@@ -33,7 +33,7 @@ class FormIntegrationsEventCreationConfirmationMail extends OpenFormMail impleme
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
         $integration = FormIntegration::getIntegration($this->formIntegration->integration_id);
         return $this

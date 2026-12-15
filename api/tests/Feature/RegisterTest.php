@@ -61,7 +61,7 @@ it('rolls back registration when the AppSumo license token is invalid', function
 
     $this->withoutExceptionHandling();
 
-    expect(fn () => $this->postJson('/register', [
+    expect(fn (): \Illuminate\Testing\TestResponse => $this->postJson('/register', [
         'name' => 'Test User',
         'email' => 'invalid-license@test.app',
         'hear_about_us' => 'google',

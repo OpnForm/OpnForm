@@ -103,7 +103,7 @@ it('does not treat a cancelled mail send as success', function (): void {
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('blocked');
 });
 
-it('guards memory before encoding each part of the email', function (string $part) {
+it('guards memory before encoding each part of the email', function (string $part): void {
     // Run in a child so a regression in the allocation guard cannot kill the suite.
     $script = <<<'PHP'
         require 'vendor/autoload.php';
@@ -127,7 +127,7 @@ it('guards memory before encoding each part of the email', function (string $par
     expect(json_decode($process->getOutput(), true))->toBe([$part === 'pdf', 'memory', null]);
 })->with(['pdf', 'text', 'html']);
 
-it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state) {
+it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state): void {
     $size = new EmailMessageSize();
     $size->check((new Email())->from('sender@example.com')->to('person@example.com')->text('test')->attach('file', 'file.pdf'));
     $error = new UnexpectedResponseException('552 Message is too long.', 552);
@@ -138,7 +138,7 @@ it('reserves the links-only attempt once and only before acceptance or SES feedb
         $this->tracker->feedback(emailFeedback($this));
     }
 
-    $reserve = fn () => $this->tracker->startSizeFallback($this->id, $this->recipientId, $size, $error);
+    $reserve = fn (): bool => $this->tracker->startSizeFallback($this->id, $this->recipientId, $size, $error);
     expect($reserve())->toBe($state === 'sending')
         ->and($reserve())->toBeFalse();
     $recipient = data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId);
@@ -225,7 +225,7 @@ it('keeps a timeout visible and continues other recipients without replaying the
     });
     (new TrackedEmailHarness($integration))->run();
     $event = FormIntegrationsEvent::where('integration_id', 7)->sole();
-    $states = array_map(fn ($recipient) => $recipient->status, (array) $event->data->email->recipients);
+    $states = array_map(fn ($recipient): string => $recipient->status, (array) $event->data->email->recipients);
     expect(array_values($states))->toBe(['unknown', 'accepted']);
     expect($event->status)->toBe('unknown')->and(json_encode($event->data))->not->toContain('secret SMTP payload');
 });
@@ -243,7 +243,7 @@ it('verifies real SNS signatures and rejects tampering without certificate netwo
     $csr = openssl_csr_new(['commonName' => 'sns.eu-west-2.amazonaws.com'], $key);
     $cert = openssl_csr_sign($csr, null, $key, 1);
     openssl_x509_export($cert, $pem);
-    app()->instance(MessageValidator::class, new MessageValidator(fn () => $pem));
+    app()->instance(MessageValidator::class, new MessageValidator(fn (): string => $pem));
     $body = snsEmailEnvelope(emailFeedback($this));
     $canonical = '';
     foreach (['Message', 'MessageId', 'Timestamp', 'TopicArn', 'Type'] as $field) {
@@ -329,7 +329,7 @@ it('does not retry the sending job when tracking persistence fails after a possi
         $mock->shouldReceive('outcome')->once()->andThrow(new RuntimeException('Still unavailable'));
     });
     \Illuminate\Support\Facades\Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('Transport timeout'));
-    expect(fn () => (new TrackedEmailHarness($integration))->run())->not->toThrow(Throwable::class);
+    expect(fn (): FormIntegrationsEvent => (new TrackedEmailHarness($integration))->run())->not->toThrow(Throwable::class);
     expect(FormIntegrationsEvent::where('integration_id', 7)->sole()->status)->toBe('processing');
 });
 
@@ -356,7 +356,7 @@ it('does not fail ordinary email delivery when the final outcome read is unavail
     try {
         $handler = new TrackedEmailHarness($integration);
         if ($reserved) {
-            expect(fn () => $handler->run($attempt))->toThrow(RuntimeException::class);
+            expect(fn (): FormIntegrationsEvent => $handler->run($attempt))->toThrow(RuntimeException::class);
         } else {
             $result = $handler->run();
             expect($result->status)->toBe('processing');

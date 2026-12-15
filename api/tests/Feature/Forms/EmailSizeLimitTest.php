@@ -69,7 +69,7 @@ function emailPdfTemplate(Form $form, string $field): PdfTemplate
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
     $user = $this->actingAsProUser();
     $this->form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -90,7 +90,7 @@ beforeEach(function () {
     $ses = new SesClient([
         'version' => 'latest', 'region' => 'eu-west-2', 'credentials' => ['key' => 'local', 'secret' => 'local'],
         'retries' => 0, // Count application attempts independently of the AWS SDK's connection retries.
-        'handler' => function ($command) {
+        'handler' => function ($command): \GuzzleHttp\Promise\PromiseInterface {
             $this->requests[] = (string) $command['RawMessage']['Data'];
             $error = array_shift($this->responses);
             if ($error) {
@@ -100,10 +100,10 @@ beforeEach(function () {
         },
     ]);
     config(['mail.default' => 'ses']);
-    Mail::extend('ses', fn () => new SesTransport($ses));
+    Mail::extend('ses', fn (): SesTransport => new SesTransport($ses));
     Mail::purge('ses');
 
-    $this->deliver = function (array $settings = [], array $data = []) {
+    $this->deliver = function (array $settings = [], array $data = []): \App\Models\Integration\FormIntegrationsEvent {
         $integration = FormIntegration::createQuietly([
             'form_id' => $this->form->id, 'integration_id' => 'email', 'status' => 'active',
             'data' => $settings + [
@@ -116,7 +116,7 @@ beforeEach(function () {
     };
 });
 
-it('sends two 6 MiB photos as previews with signed originals in a single small MIME message', function () {
+it('sends two 6 MiB photos as previews with signed originals in a single small MIME message', function (): void {
     $photos = [$this->photo, 'another_'.Str::uuid().'.jpg'];
     foreach ($photos as $photo) {
         Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $photo), str_pad($this->jpeg, 6 * 1024 * 1024, "\0"));
@@ -143,7 +143,7 @@ it('sends two 6 MiB photos as previews with signed originals in a single small M
     }
 });
 
-it('budgets many small images together and links the excess without sending twice', function (int $headroom, int $previews) {
+it('budgets many small images together and links the excess without sending twice', function (int $headroom, int $previews): void {
     $bytes = str_pad($this->jpeg, 290_000, "\0");
     $photos = [];
     foreach (range(1, 21) as $index) {
@@ -152,7 +152,7 @@ it('budgets many small images together and links the excess without sending twic
         $photos[] = $name;
     }
 
-    $event = withEmailMemoryHeadroom($headroom, fn () => ($this->deliver)([], ['photos' => $photos]));
+    $event = withEmailMemoryHeadroom($headroom, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([], ['photos' => $photos]));
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
     expect($this->requests)->toHaveCount(1)
@@ -167,7 +167,7 @@ it('budgets many small images together and links the excess without sending twic
     'insufficient memory for the SES request' => [48, 0],
 ]);
 
-it('retries only the recipient explicitly rejected for size and correlates later SES delivery', function (array $refusal) {
+it('retries only the recipient explicitly rejected for size and correlates later SES delivery', function (array $refusal): void {
     $this->responses = [null, $refusal];
     $event = ($this->deliver)(['send_to' => "first@example.com\nsecond@example.com"]);
     $recipients = (array) $event->data->email->recipients;
@@ -203,7 +203,7 @@ it('retries only the recipient explicitly rejected for size and correlates later
     'HTTP payload too large' => [['response' => new Response(413)]],
 ]);
 
-it('ends a repeated size rejection after two sends and reports one failure', function () {
+it('ends a repeated size rejection after two sends and reports one failure', function (): void {
     $this->responses = array_fill(0, 2, ['code' => 'MessageRejected', 'message' => 'Message too large']);
     $event = ($this->deliver)();
     $recipient = array_values((array) $event->data->email->recipients)[0];
@@ -215,13 +215,13 @@ it('ends a repeated size rejection after two sends and reports one failure', fun
         ->and($event->data->email->failure_notification_attempted)->toBeTrue();
 });
 
-it('retries only explicit SMTP size rejections', function (string $reply, bool $retry) {
+it('retries only explicit SMTP size rejections', function (string $reply, bool $retry): void {
     $stream = Mockery::mock(AbstractStream::class);
     $stream->shouldReceive('initialize', 'terminate', 'flush')->andReturnNull();
     $stream->shouldReceive('getDebug')->andReturn('');
     $stream->shouldReceive('hasPendingData')->andReturnFalse();
     $wire = '';
-    $stream->shouldReceive('write')->andReturnUsing(function ($bytes) use (&$wire) {
+    $stream->shouldReceive('write')->andReturnUsing(function ($bytes) use (&$wire): void {
         $wire .= $bytes;
     });
     $replies = ['220 ready', '250 hello', '250 sender', '250 recipient', '354 data', $reply, '250 reset'];
@@ -232,7 +232,7 @@ it('retries only explicit SMTP size rejections', function (string $reply, bool $
     $stream->shouldReceive('readLine')->andReturn(...$replies);
     $smtp = new SmtpTransport($stream);
     config(['mail.default' => 'smtp']);
-    Mail::extend('smtp', fn () => $smtp);
+    Mail::extend('smtp', fn (): SmtpTransport => $smtp);
     Mail::purge('smtp');
     $event = ($this->deliver)();
     $smtp->stop();
@@ -253,7 +253,7 @@ it('retries only explicit SMTP size rejections', function (string $reply, bool $
     'contradictory status' => ['552 5.2.2 Mailbox full. Message too large for remaining quota', false],
 ]);
 
-it('never replays ambiguous failures or a message already using only links', function (array $error, bool $embed, string $status) {
+it('never replays ambiguous failures or a message already using only links', function (array $error, bool $embed, string $status): void {
     $this->responses = [$error];
     $event = ($this->deliver)(['embed_uploaded_images' => $embed]);
     $recipient = array_values((array) $event->data->email->recipients)[0];
@@ -266,7 +266,7 @@ it('never replays ambiguous failures or a message already using only links', fun
     'links only' => [['code' => 'MessageRejected', 'message' => 'Message too large'], false, 'rejected'],
 ]);
 
-it('does not re-read unusable or over-budget photos for each recipient', function () {
+it('does not re-read unusable or over-budget photos for each recipient', function (): void {
     $invalid = 'invalid_'.Str::uuid().'.jpg';
     $photos = [$this->photo, $invalid];
     $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => $photos]), (object) [
@@ -291,7 +291,7 @@ it('does not re-read unusable or over-budget photos for each recipient', functio
     }
 });
 
-it('skips even the file lookup when no more base64 lines fit for this recipient', function () {
+it('skips even the file lookup when no more base64 lines fit for this recipient', function (): void {
     $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => [$this->photo]]), (object) [
         'include_submission_data' => true, 'embed_uploaded_images' => true,
     ]);
@@ -312,15 +312,15 @@ it('skips even the file lookup when no more base64 lines fit for this recipient'
     expect($other->size->linkedImages)->toBe(0);
 });
 
-it('bounds preview work across recipients when only one base64 line fits', function (int $bytes, int $reads) {
-    $photos = array_map(fn ($n) => 'photo-'.$n.'_'.Str::uuid().'.jpg', range(1, 100));
+it('bounds preview work across recipients when only one base64 line fits', function (int $bytes, int $reads): void {
+    $photos = array_map(fn ($n): string => 'photo-'.$n.'_'.Str::uuid().'.jpg', range(1, 100));
     $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => $photos]), (object) [
         'include_submission_data' => true, 'embed_uploaded_images' => true,
     ]);
 
     Storage::shouldReceive('exists')->times($reads)->andReturnTrue();
     Storage::shouldReceive('size')->times($reads)->andReturn($bytes);
-    Storage::shouldReceive('readStream')->times($reads)->andReturnUsing(function () use ($bytes) {
+    Storage::shouldReceive('readStream')->times($reads)->andReturnUsing(function () use ($bytes): mixed {
         $stream = fopen('php://temp', 'w+b');
         fwrite($stream, $this->jpeg);
         ftruncate($stream, $bytes);
@@ -328,7 +328,7 @@ it('bounds preview work across recipients when only one base64 line fits', funct
         return $stream;
     });
 
-    withEmailMemoryHeadroom(128, function () use ($notification) {
+    withEmailMemoryHeadroom(128, function () use ($notification): void {
         foreach (['first', 'second'] as $id) {
             $attempt = $notification->forRecipient('event', $id);
             expect($attempt->size->reserve(5_799_351 - 57))->toBeTrue()
@@ -344,7 +344,7 @@ it('bounds preview work across recipients when only one base64 line fits', funct
     'total source bytes' => [16 * 1024 * 1024, 4],
 ]);
 
-it('reuses previews for every recipient after reaching the source limit', function () {
+it('reuses previews for every recipient after reaching the source limit', function (): void {
     $photos = [];
     foreach (range(1, 100) as $index) {
         $name = 'photo-'.$index.'_'.Str::uuid().'.jpg';
@@ -352,7 +352,7 @@ it('reuses previews for every recipient after reaching the source limit', functi
         $photos[] = $name;
     }
 
-    $event = withEmailMemoryHeadroom(64, fn () => ($this->deliver)([
+    $event = withEmailMemoryHeadroom(64, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         'send_to' => "first@example.com\nsecond@example.com",
     ], ['photos' => $photos]));
 
@@ -364,7 +364,7 @@ it('reuses previews for every recipient after reaching the source limit', functi
     }
 });
 
-it('leaves a large photo on storage if there is too little memory to read it', function () {
+it('leaves a large photo on storage if there is too little memory to read it', function (): void {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
     Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
     Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
@@ -376,7 +376,7 @@ it('leaves a large photo on storage if there is too little memory to read it', f
         ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg', 'signature=');
 });
 
-it('drops previews before a PDF that fits the final message on its own', function (bool $rejected) {
+it('drops previews before a PDF that fits the final message on its own', function (bool $rejected): void {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = emailPdfTemplate($this->form, 'photos');
     Storage::put('tmp/large.pdf', str_repeat('p', 5_400_000));
@@ -386,7 +386,7 @@ it('drops previews before a PDF that fits the final message on its own', functio
         $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
     }
 
-    $event = withEmailMemoryHeadroom(128, fn () => ($this->deliver)([
+    $event = withEmailMemoryHeadroom(128, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         'pdf_template_ids' => [$template->id],
         'email_content' => str_repeat('body ', 36_000),
     ], ['submission_id' => $submission->id]));
@@ -413,7 +413,7 @@ it('drops previews before a PDF that fits the final message on its own', functio
     }
 })->with(['accepted PDF' => [false], 'provider requires links' => [true]]);
 
-it('replaces the PDF and previews before contacting SES', function (int $headroom, string $cause) {
+it('replaces the PDF and previews before contacting SES', function (int $headroom, string $cause): void {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = PdfTemplate::create([
         'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
@@ -422,7 +422,7 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     Storage::put('tmp/report.pdf', str_repeat('p', 5_700_000));
     $cache = $this->mock(PdfCacheService::class);
     $cache->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/report.pdf');
-    $event = withEmailMemoryHeadroom($headroom, fn () => ($this->deliver)([
+    $event = withEmailMemoryHeadroom($headroom, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         'pdf_template_ids' => [$template->id],
         'email_content' => 'Start of message '.str_repeat('body ', 50_000).'end of message',
     ], ['submission_id' => $submission->id]));
@@ -457,7 +457,7 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     'insufficient memory for MIME encoding' => [32, 'memory'],
 ]);
 
-it('records a missing PDF while delivering the rest of the notification', function (string $missing) {
+it('records a missing PDF while delivering the rest of the notification', function (string $missing): void {
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = PdfTemplate::create([
         'form_id' => $this->form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
@@ -481,7 +481,7 @@ it('records a missing PDF while delivering the rest of the notification', functi
         ->and($this->requests[0])->not->toContain('/pdf-templates/');
 })->with(['file', 'template', 'submission']);
 
-it('skips a queued notification for a submission that was deleted before delivery', function () {
+it('skips a queued notification for a submission that was deleted before delivery', function (): void {
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$this->photo]]]);
     $submission->deleteQuietly();
     $this->mock(PdfCacheService::class)->shouldNotReceive('getOrGenerateFromTemplate');
@@ -495,26 +495,26 @@ it('skips a queued notification for a submission that was deleted before deliver
         ->and($this->requests)->toBeEmpty();
 });
 
-it('declines PDF generation before opening an image too large for the worker', function () {
+it('declines PDF generation before opening an image too large for the worker', function (): void {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->photo);
     Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
     Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
     Storage::shouldNotReceive('readStream', 'get');
 
-    $resolve = fn () => (new PdfImageResolver($this->form))->resolveContent($this->photo);
-    expect(fn () => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
+    $resolve = fn (): ?string => (new PdfImageResolver($this->form))->resolveContent($this->photo);
+    expect(fn (): ?string => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
 });
 
-it('budgets a rebuilt PDF template by the actual bytes even with stale size metadata', function () {
+it('budgets a rebuilt PDF template by the actual bytes even with stale size metadata', function (): void {
     $template = emailPdfTemplate($this->form, 'photos');
     $template->updateQuietly(['file_size' => 5 * 1024 * 1024]);
     $submission = $this->form->submissions()->create(['data' => []]);
-    $path = withEmailMemoryHeadroom(12, fn () => app(PdfGeneratorService::class)
+    $path = withEmailMemoryHeadroom(12, fn (): string => app(PdfGeneratorService::class)
         ->generateFromTemplate($this->form, $submission, $template));
     expect(Storage::get($path))->toStartWith('%PDF');
 });
 
-it('never caches a partial PDF when a known image cannot be read', function (string $failure) {
+it('never caches a partial PDF when a known image cannot be read', function (string $failure): void {
     Exceptions::fake();
     $template = emailPdfTemplate($this->form, 'photos');
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$this->photo]]]);
@@ -548,9 +548,9 @@ it('never caches a partial PDF when a known image cannot be read', function (str
         ->not->toContain('Content-Type: application/pdf', '/pdf-templates/');
 })->with(['exists', 'size', 'stream']);
 
-it('sends the notification even when an image is too large to generate its PDF', function (bool $fits) {
+it('sends the notification even when an image is too large to generate its PDF', function (bool $fits): void {
     $photo = 'photo_'.Str::uuid().'.png';
-    withEmailMemoryHeadroom(64, function () use ($fits, $photo) {
+    withEmailMemoryHeadroom(64, function () use ($fits, $photo): void {
         $image = imagecreatetruecolor($fits ? 200 : 2400, $fits ? 150 : 1800);
         imagesavealpha($image, true);
         ob_start();
@@ -560,7 +560,7 @@ it('sends the notification even when an image is too large to generate its PDF',
 
     $template = emailPdfTemplate($this->form, 'photos');
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$photo]]]);
-    $event = withEmailMemoryHeadroom(24, fn () => ($this->deliver)([
+    $event = withEmailMemoryHeadroom(24, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         'pdf_template_ids' => [$template->id],
     ], ['submission_id' => $submission->id, 'photos' => [$photo]]));
 
@@ -577,7 +577,7 @@ it('sends the notification even when an image is too large to generate its PDF',
     }
 })->with(['small transparent PNG' => [true], 'large transparent PNG' => [false]]);
 
-it('uses the queued answers for both the attached and linked PDF after a submission edit', function () {
+it('uses the queued answers for both the attached and linked PDF after a submission edit', function (): void {
     $this->form->update(['properties' => [
         ['id' => 'contact', 'name' => 'Contact', 'type' => 'email'],
         ['id' => 'answer', 'name' => 'Answer', 'type' => 'text'],
@@ -613,7 +613,7 @@ it('uses the queued answers for both the attached and linked PDF after a submiss
     expect($submission->fresh()->data['answer'])->toBe('RevisedAnswer');
 });
 
-it('limits the fallback link to the original PDF without sharing edit access or later revisions', function () {
+it('limits the fallback link to the original PDF without sharing edit access or later revisions', function (): void {
     $this->form->update(['editable_submissions' => true]);
     $submission = $this->form->submissions()->create(['data' => [], 'public_id' => (string) Str::uuid()]);
     $template = PdfTemplate::create([
@@ -650,7 +650,7 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     $this->get($url)->assertNotFound();
 });
 
-it('prunes other expired PDFs if one deletion fails and retries the remaining file on the next run', function () {
+it('prunes other expired PDFs if one deletion fails and retries the remaining file on the next run', function (): void {
     Exceptions::fake();
     $first = EmailPdf::snapshotPath(Str::uuid(), now()->subHours(2)->timestamp);
     $second = EmailPdf::snapshotPath(Str::uuid(), now()->subHour()->timestamp);
@@ -670,8 +670,8 @@ it('prunes other expired PDFs if one deletion fails and retries the remaining fi
     EmailPdf::pruneExpired();
 });
 
-it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function () {
-    $event = withEmailMemoryHeadroom(64, fn () => ($this->deliver)([
+it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function (): void {
+    $event = withEmailMemoryHeadroom(64, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         // Both text and HTML escape "=" as "=3D" under quoted-printable encoding.
         'email_content' => str_repeat('== ', 600_000),
         'embed_uploaded_images' => false,

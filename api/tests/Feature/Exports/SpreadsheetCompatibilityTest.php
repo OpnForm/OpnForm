@@ -59,7 +59,7 @@ it('keeps Excel scratch files private and removes them after writing', function 
     $directory = sys_get_temp_dir().'/submission-export-'.Str::uuid();
     $this->app->instance(TemporaryFileFactory::class, new TemporaryFileFactory($directory));
     $export = new FormSubmissionXlsxExport();
-    $rows = function () use ($directory, $fails) {
+    $rows = function () use ($directory, $fails): \Generator {
         $workbooks = glob($directory.'/*.xlsx');
         $scratch = glob($directory.'/*.xlsx-scratch');
         expect($workbooks)->toHaveCount(1)

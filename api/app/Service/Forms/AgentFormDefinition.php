@@ -19,9 +19,9 @@ use Stevebauman\Purify\Facades\Purify;
 
 readonly class AgentFormDefinition
 {
-    public const SCHEMA_VERSION = 1;
+    public const int SCHEMA_VERSION = 1;
 
-    public const MAX_DEFINITION_BYTES = 1_000_000;
+    public const int MAX_DEFINITION_BYTES = 1_000_000;
 
     private const array ALLOWED_TOP_LEVEL_KEYS = [
         'schema_version',
@@ -82,7 +82,7 @@ readonly class AgentFormDefinition
         $definition = $this->migrate($definition);
         $definition = array_replace($this->defaults(), $definition);
         $definition = $this->normalizer->normalize($definition, backfillPropertyIds: true);
-        $definition['properties'] = collect($definition['properties'])->map(function ($property) {
+        $definition['properties'] = collect($definition['properties'])->map(function ($property): mixed {
             if (! is_array($property)) {
                 return $property;
             }

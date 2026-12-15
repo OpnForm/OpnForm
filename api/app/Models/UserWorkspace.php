@@ -6,6 +6,7 @@ use App\Events\Models\UserWorkspaceCreated;
 use App\Traits\EnsureUserHasWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserWorkspace extends Model
 {
@@ -24,17 +25,19 @@ class UserWorkspace extends Model
         'created' => UserWorkspaceCreated::class,
     ];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function workspace()
+    /** @return BelongsTo<Workspace, $this> */
+    public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
     }
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

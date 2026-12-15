@@ -16,7 +16,7 @@ class GenerateFormPrompt extends Prompt
     /**
      * The prompt template for generating forms
      */
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         Help me build the json structure for the form described below, be as accurate as possible.
 
         <form_description>

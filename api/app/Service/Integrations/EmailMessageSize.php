@@ -10,10 +10,10 @@ use Symfony\Component\Mime\Email;
 /** One recipient and attempt. Laravel shallow-clones notifications before rendering them. */
 final class EmailMessageSize
 {
-    public const MAX_BYTES = 8_000_000;
+    public const int MAX_BYTES = 8_000_000;
     // SES v1 keeps the MIME message, its base64 copy and the URL-encoded POST body in memory.
     // Allow room for those buffers and the SDK's temporary copies during serialization.
-    private const SES_MEMORY_FACTOR = 8;
+    private const int SES_MEMORY_FACTOR = 8;
 
     // Reserve room for the body and headers during selection. The final MIME check is authoritative.
     private int $remaining = self::MAX_BYTES - 64_000;

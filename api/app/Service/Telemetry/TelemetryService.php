@@ -43,7 +43,7 @@ class TelemetryService
      */
     public function getInstanceId(): ?string
     {
-        return Cache::rememberForever('telemetry.instance_id', function () {
+        return Cache::rememberForever('telemetry.instance_id', function (): ?string {
             return Setting::get(SettingsKey::INSTANCE_ID);
         });
     }
