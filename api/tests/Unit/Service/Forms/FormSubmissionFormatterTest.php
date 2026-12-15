@@ -126,7 +126,7 @@ function formatterForDate(array $field, mixed $value, ?string $language = null):
     return (new FormSubmissionFormatter($form, ['date' => $value]))->showHiddenFields();
 }
 
-it('formats a date in the field\'s format, in the form\'s language', function (array $field, mixed $value, ?string $language, string $expected) {
+it('formats a date in the field\'s format, in the form\'s language', function (array $field, mixed $value, ?string $language, string $expected): void {
     expect(formatterForDate($field, $value, $language)->getFieldsWithValue()[0]['value'])->toBe($expected);
 })->with([
     'default' => [[], '2027-03-31', null, '31/03/2027'],
@@ -138,7 +138,7 @@ it('formats a date in the field\'s format, in the form\'s language', function (a
     'a range' => [['date_format' => 'yyyy-MM-dd'], ['2027-03-31', '2027-04-02'], null, '2027-03-31 - 2027-04-02'],
 ]);
 
-it('reads date-fns tokens and quoted words as Carbon\'s isoFormat does', function (string $pattern, string $expected) {
+it('reads date-fns tokens and quoted words as Carbon\'s isoFormat does', function (string $pattern, string $expected): void {
     expect(FormSubmissionFormatter::isoFormatFromDateFns($pattern))->toBe($expected);
 })->with([
     ['dd/MM/yyyy', 'DD/MM/YYYY'],

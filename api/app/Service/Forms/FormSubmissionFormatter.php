@@ -231,7 +231,7 @@ class FormSubmissionFormatter
                 if (isset($field['with_time']) && $field['with_time']) {
                     $dateFormat .= (isset($field['time_format']) && $field['time_format'] == 24) ? ' HH:mm' : ' h:mma';
                 }
-                $formatDate = fn ($value) => (new Carbon($value))->locale($this->form->language ?: 'en')->isoFormat($dateFormat);
+                $formatDate = fn ($value): string => (new Carbon($value))->locale($this->form->language ?: 'en')->isoFormat($dateFormat);
                 if (is_array($data[$field['id']])) {
                     $field['value'] = isset($data[$field['id']][1]) ? $formatDate($data[$field['id']][0])
                         . ' - ' . $formatDate($data[$field['id']][1]) : $formatDate($data[$field['id']][0]);
