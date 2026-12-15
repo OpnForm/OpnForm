@@ -40,7 +40,7 @@ class S3KeyCleaner
     public function sanitizeS3Key($objectKey, $separator = '-'): string
     {
         if (!$this->isValidSeparator($separator)) {
-            throw new \Exception("${separator} is not a valid separator");
+            throw new \Exception("{$separator} is not a valid separator");
         }
 
         if (!$objectKey || (!is_string($objectKey) && !is_numeric($objectKey))) {
