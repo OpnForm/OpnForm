@@ -267,7 +267,9 @@ for (const denial of ['session storage', 'missing lock', 'rejected lock']) {
       const deny = () => { throw new DOMException('Denied', 'SecurityError') }
       if (denial === 'session storage') Object.defineProperty(window, 'sessionStorage', { get: deny })
       if (denial === 'missing lock') Object.defineProperty(navigator, 'locks', { value: undefined })
-      if (denial === 'rejected lock') navigator.locks.request = async () => deny()
+      if (denial === 'rejected lock') {
+        Object.defineProperty(navigator, 'locks', { value: { request: async () => deny() } })
+      }
     }, denial)
     const frame = await widget(page, 'first')
     await pay(frame, 'pi_history', 'first@example.test')
@@ -526,11 +528,13 @@ for (const denial of ['missing', 'writer', 'reader', 'rejected reader', 'timeout
         AbortSignal.timeout = () => controller.signal
         window.expireWait = () => controller.abort()
       } else if (window.name === (denial === 'writer' ? 'first' : 'second')) {
-        navigator.locks.request = () => {
+        // WebKit can recreate the native LockManager wrapper between setup and the POST.
+        const request = () => {
           const error = new DOMException('Denied', 'SecurityError')
           if (denial === 'reader') throw error
           return Promise.reject(error)
         }
+        Object.defineProperty(navigator, 'locks', { value: { request } })
       }
     }, denial)
     const first = await widget(page, 'first', false, true)
@@ -607,7 +611,8 @@ for (const lost of ['lock', 'session reads']) {
     await expectPost(first, 'pi_classic', 'corrected@example.test')
     if (lost === 'lock') {
       await second.evaluate(() => {
-        navigator.locks.request = () => Promise.reject(new DOMException('Denied', 'SecurityError'))
+        const request = () => Promise.reject(new DOMException('Denied', 'SecurityError'))
+        Object.defineProperty(navigator, 'locks', { value: { request } })
       })
     }
     await submit(second, 'duplicate@example.test')
@@ -737,7 +742,8 @@ test('SDK reinitialization during lock acquisition retires the original paid dra
     const lock = navigator.locks.request.bind(navigator.locks)
     const gate = Promise.withResolvers<void>()
     window.release = gate.resolve
-    navigator.locks.request = (...args) => gate.promise.then(() => lock(...args))
+    const request = (...args) => gate.promise.then(() => lock(...args))
+    Object.defineProperty(navigator, 'locks', { value: { request } })
     manager.form.update({ payment: 'pi_gate', stripe_payment_intent_id: 'pi_gate', payment_status: 'succeeded' })
     manager.payment.setReceipt('pi_gate', { amount: 1000, currency: 'usd' })
     manager.pendingSubmission.saveDraft()
