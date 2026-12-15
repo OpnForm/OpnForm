@@ -45,7 +45,7 @@ class PasswordController extends Controller
         DB::transaction(function () use ($request): void {
             $user = $request->user();
             $user->update(['password' => bcrypt($request->password)]);
-            Password::broker()->deleteToken($user);
+            Password::deleteToken($user);
         });
 
         return response()->json(null, 204);

@@ -76,7 +76,7 @@ class ProfileController extends Controller
 
         return DB::transaction(function () use ($request, $user, $emailChanged): User {
             if ($emailChanged) {
-                Password::broker()->deleteToken($user);
+                Password::deleteToken($user);
             }
 
             $user->update([
