@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Http;
 
 class ChangelogController extends Controller
 {
-    public const CANNY_ENDPOINT = 'https://canny.io/api/v1/';
+    public const string CANNY_ENDPOINT = 'https://canny.io/api/v1/';
 
-    public function index()
+    public function index(): ?array
     {
-        return Cache::remember('changelog_entries', now()->addHour(), function () {
+        return Cache::remember('changelog_entries', now()->addHour(), function (): ?array {
             $response = Http::post(self::CANNY_ENDPOINT.'entries/list', [
                 'apiKey' => config('services.canny.api_key'),
                 'limit' => 3,

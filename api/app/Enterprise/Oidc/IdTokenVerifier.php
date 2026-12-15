@@ -110,7 +110,7 @@ class IdTokenVerifier
     {
         $cacheKey = "oidc_jwks_{$connection->issuer}_{$connection->id}";
 
-        return Cache::remember($cacheKey, 3600, function () use ($connection) {
+        return Cache::remember($cacheKey, 3600, function () use ($connection): array {
             // Try multiple methods to find JWKS URI
             $jwksUri = $this->resolveJwksUri($connection);
 
@@ -209,7 +209,7 @@ class IdTokenVerifier
     {
         $cacheKey = "oidc_config_{$connection->issuer}";
 
-        return Cache::remember($cacheKey, 3600, function () use ($connection) {
+        return Cache::remember($cacheKey, 3600, function () use ($connection): array {
             $wellKnownUrl = rtrim($connection->issuer, '/') . '/.well-known/openid-configuration';
 
             $response = Http::timeout(10)->withOptions(PublicWebhookUrl::requestOptionsPublicOnly($wellKnownUrl))->get($wellKnownUrl);

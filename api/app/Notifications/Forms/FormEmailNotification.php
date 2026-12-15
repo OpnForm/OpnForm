@@ -24,10 +24,10 @@ use Symfony\Component\Mime\Part\DataPart;
 
 class FormEmailNotification extends Notification
 {
-    private const MAX_PDF_ATTACHMENTS = 3;
-    private const MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
-    private const MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
-    private const INLINE_IMAGE_MIME_TYPES = [
+    private const int MAX_PDF_ATTACHMENTS = 3;
+    private const int MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+    private const int MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
+    private const array INLINE_IMAGE_MIME_TYPES = [
         'image/gif',
         'image/jpeg',
         'image/png',
@@ -102,7 +102,7 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -113,11 +113,11 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
-            ->withSymfonyMessage(function ($message) use ($mailer) {
+            ->withSymfonyMessage(function ($message) use ($mailer): void {
                 $this->emailTransport = config("mail.mailers.$mailer.transport", $mailer);
                 if ($this->emailTracking) {
                     $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $this->emailTracking['event']);
@@ -132,7 +132,7 @@ class FormEmailNotification extends Notification
         $this->attachPdfTemplatesIfRequested($mail);
 
         return $mail
-            ->withSymfonyMessage(function (Email $message) {
+            ->withSymfonyMessage(function (Email $message): void {
                 $this->addCustomHeaders($message);
                 $this->addInlineImages($message);
             })
@@ -175,7 +175,7 @@ class FormEmailNotification extends Notification
             try {
                 $pdfPath = $cacheService->getOrGenerateFromTemplate($form, $submission, $template, $generator);
                 $content = Storage::get($pdfPath);
-                if ($content !== false) {
+                if (is_string($content)) {
                     $nextSize = strlen($content);
                     if (($totalBytes + $nextSize) > self::MAX_TOTAL_ATTACHMENT_BYTES) {
                         logger()->warning('Skipping PDF email attachment: total size limit exceeded', [
@@ -255,7 +255,7 @@ class FormEmailNotification extends Notification
         return $parser->parseAsText();
     }
 
-    private function getReplyToEmail($default): string
+    private function getReplyToEmail(string $default): string
     {
         $replyTo = $this->integrationData->reply_to ?? null;
         if ($replyTo) {
@@ -267,7 +267,7 @@ class FormEmailNotification extends Notification
         return $default;
     }
 
-    private function parseReplyTo(string $replyTo): ?string
+    private function parseReplyTo(string $replyTo): string
     {
         $parser = new MentionParser($replyTo, $this->formatSubmissionData(false, true), $this->getComputedValues());
         return $parser->parseAsText();
@@ -464,7 +464,7 @@ class FormEmailNotification extends Notification
         // Match tags once, consuming large quoted attributes without backtracking.
         return preg_replace_callback(
             '/<([a-z]+)\b((?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+)>/i',
-            function ($match) use ($alignments) {
+            function ($match) use ($alignments): string {
                 $attributes = $match[2];
                 preg_match_all(
                     '/\s+([a-z_:][a-z0-9_.:-]*)\s*=\s*(?:"([^"]*+)"|\'([^\']*+)\'|([^\s>]+))/i',
@@ -508,7 +508,7 @@ class FormEmailNotification extends Notification
                     $replacements[] = [...$styleAttribute, 'value' => ''];
                 }
 
-                usort($replacements, fn ($left, $right) => $right['offset'] <=> $left['offset']);
+                usort($replacements, fn ($left, $right): int => $right['offset'] <=> $left['offset']);
                 foreach ($replacements as $replacement) {
                     $attributes = substr_replace($attributes, $replacement['value'], $replacement['offset'], $replacement['length']);
                 }

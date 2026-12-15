@@ -7,6 +7,7 @@ use App\Http\Resources\FormIntegrationsEventResource;
 use App\Models\Forms\Form;
 use App\Service\Integrations\RetryIntegrationEvent;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormIntegrationsEventController extends Controller
 {
@@ -15,7 +16,7 @@ class FormIntegrationsEventController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Form $form, string $integrationid)
+    public function index(Form $form, string $integrationid): AnonymousResourceCollection
     {
         $this->authorize('manageIntegrations', $form);
         $integration = $form->integrations()->findOrFail((int) $integrationid);
@@ -38,7 +39,7 @@ class FormIntegrationsEventController extends Controller
             'success' => 'Event retried successfully.',
             'accepted' => 'Retry accepted by the mail transport. Delivery is not yet confirmed.',
             'delivered' => 'Retry delivered to the receiving mail server.',
-            'skipped' => 'No request was sent because the integration conditions were not met.',
+            'skipped' => data_get($result->data, 'message', 'Retry skipped. Review the event for details.'),
             'processing' => 'The retry is still processing. Refresh the history to review its outcome.',
             'unknown' => 'Delivery is uncertain. Review the event before sending again.',
             default => 'Retry failed. Review the latest event for details.',

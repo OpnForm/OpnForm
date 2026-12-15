@@ -7,14 +7,14 @@ use Illuminate\Validation\ValidationException;
 
 class AgentFormQualityAnalyzer
 {
-    private const MAX_WARNINGS = 50;
+    private const int MAX_WARNINGS = 50;
 
-    private const BLOCKING_CODES = [
+    private const array BLOCKING_CODES = [
         'machine_like_label',
         'markdown_text_content',
     ];
 
-    private const RAW_LABELS = [
+    private const array RAW_LABELS = [
         'name',
         'email',
         'phone',
@@ -27,7 +27,7 @@ class AgentFormQualityAnalyzer
         'feedback',
     ];
 
-    private const GENERIC_SUBMIT_LABELS = [
+    private const array GENERIC_SUBMIT_LABELS = [
         '',
         'submit',
         'send',
@@ -93,7 +93,7 @@ class AgentFormQualityAnalyzer
                 );
             }
 
-            if (($property['type'] ?? null) === 'text'
+            if ($property['type'] === 'text'
                 && ! ($property['multi_lines'] ?? false)
                 && $this->looksLikeLongAnswer($normalizedLabel)) {
                 $warnings[] = $this->warning(

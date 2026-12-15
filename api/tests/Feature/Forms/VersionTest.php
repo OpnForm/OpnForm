@@ -4,8 +4,8 @@ use App\Models\Forms\Form;
 use App\Models\User;
 use App\Models\Version;
 
-describe('Form Versions', function () {
-    it('can list form versions', function () {
+describe('Form Versions', function (): void {
+    it('can list form versions', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -19,7 +19,7 @@ describe('Form Versions', function () {
         expect($response->json())->toBeArray();
     });
 
-    it('cannot list form versions for another users form', function () {
+    it('cannot list form versions for another users form', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -33,21 +33,21 @@ describe('Form Versions', function () {
             ->assertStatus(403);
     });
 
-    it('returns 404 for invalid model type', function () {
+    it('returns 404 for invalid model type', function (): void {
         $this->actingAsBusinessUser();
 
         $this->getJson('/versions/invalid/1')
             ->assertStatus(400); // Error response from controller
     });
 
-    it('returns 404 for non-existent form', function () {
+    it('returns 404 for non-existent form', function (): void {
         $this->actingAsBusinessUser();
 
         $this->getJson('/versions/form/999999')
             ->assertStatus(404);
     });
 
-    it('filters out versions with empty diffs', function () {
+    it('filters out versions with empty diffs', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -64,8 +64,8 @@ describe('Form Versions', function () {
     });
 });
 
-describe('Submission Versions', function () {
-    it('can list submission versions', function () {
+describe('Submission Versions', function (): void {
+    it('can list submission versions', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -90,7 +90,7 @@ describe('Submission Versions', function () {
         expect($response->json())->toBeArray();
     });
 
-    it('cannot list submission versions for another users submission', function () {
+    it('cannot list submission versions for another users submission', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -112,8 +112,8 @@ describe('Submission Versions', function () {
     });
 });
 
-describe('Form Version Preview', function () {
-    it('can preview a form version as pro user', function () {
+describe('Form Version Preview', function (): void {
+    it('can preview a form version as pro user', function (): void {
         $this->freezeTime();
 
         $user = $this->actingAsBusinessUser();
@@ -135,8 +135,8 @@ describe('Form Version Preview', function () {
     });
 });
 
-describe('Submission Version Restore', function () {
-    it('can restore a submission version as pro user', function () {
+describe('Submission Version Restore', function (): void {
+    it('can restore a submission version as pro user', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -167,7 +167,7 @@ describe('Submission Version Restore', function () {
             ]);
     });
 
-    it('cannot restore submission version as non-business user', function () {
+    it('cannot restore submission version as non-business user', function (): void {
         $proUser = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($proUser);
         $form = $this->createForm($proUser, $workspace);
@@ -198,7 +198,7 @@ describe('Submission Version Restore', function () {
             ->assertJson(['required_tier' => 'business']);
     });
 
-    it('returns 404 for non-existent version', function () {
+    it('returns 404 for non-existent version', function (): void {
         $this->actingAsBusinessUser();
 
         $this->postJson('/versions/999999/restore')
@@ -206,8 +206,8 @@ describe('Submission Version Restore', function () {
     });
 });
 
-describe('Version Resource', function () {
-    it('includes user information in version response', function () {
+describe('Version Resource', function (): void {
+    it('includes user information in version response', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -228,7 +228,7 @@ describe('Version Resource', function () {
         }
     });
 
-    it('handles null user gracefully', function () {
+    it('handles null user gracefully', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -252,9 +252,9 @@ describe('Version Resource', function () {
     });
 });
 
-describe('Version Model', function () {
-    describe('getModel', function () {
-        it('correctly decodes JSON cast attributes', function () {
+describe('Version Model', function (): void {
+    describe('getModel', function (): void {
+        it('correctly decodes JSON cast attributes', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace);
@@ -271,7 +271,7 @@ describe('Version Model', function () {
             }
         });
 
-        it('handles null values in cast attributes', function () {
+        it('handles null values in cast attributes', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace);
@@ -287,8 +287,8 @@ describe('Version Model', function () {
         });
     });
 
-    describe('user relationship', function () {
-        it('belongs to a user', function () {
+    describe('user relationship', function (): void {
+        it('belongs to a user', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace);
@@ -304,8 +304,8 @@ describe('Version Model', function () {
         });
     });
 
-    describe('diff', function () {
-        it('returns differences between versions', function () {
+    describe('diff', function (): void {
+        it('returns differences between versions', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace);
@@ -320,7 +320,7 @@ describe('Version Model', function () {
             }
         });
 
-        it('excludes timestamps from diff', function () {
+        it('excludes timestamps from diff', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace);
@@ -337,8 +337,8 @@ describe('Version Model', function () {
         });
     });
 
-    describe('nested diff for FormSubmission', function () {
-        it('provides nested diff for data field', function () {
+    describe('nested diff for FormSubmission', function (): void {
+        it('provides nested diff for data field', function (): void {
             $user = $this->actingAsBusinessUser();
             $workspace = $this->createUserWorkspace($user);
             $form = $this->createForm($user, $workspace, ['properties' => [

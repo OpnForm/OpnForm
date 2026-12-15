@@ -10,9 +10,9 @@ use Laravel\Socialite\Contracts\User;
 class OAuthOidcDriver implements OAuthDriver
 {
     private ?string $redirectUrl = null;
-    private ?array $scopes = [];
+    private array $scopes = [];
     private ?string $state = null;
-    private IdentityConnection $connection;
+    private readonly IdentityConnection $connection;
     private ?string $idToken = null;
 
     protected OidcProvider $provider;
@@ -41,10 +41,8 @@ class OAuthOidcDriver implements OAuthDriver
             $parameters['state'] = $this->state;
         }
 
-        $scopes = $this->scopes ?? $this->connection->scopes ?? config('oidc.default_scopes');
-
         return $this->provider
-            ->scopes($scopes)
+            ->scopes($this->scopes)
             ->stateless()
             ->redirectUrl($this->redirectUrl ?? $this->connection->redirect_url)
             ->with($parameters)

@@ -11,7 +11,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->text('submit_button_text')->nullable()->default(null)->change();
             $table->text('re_fill_button_text')->nullable()->default(null)->change();
         });
@@ -22,7 +22,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->text('submit_button_text')->nullable(false)->default(new Expression("('Submit')"))->change();
             $table->text('re_fill_button_text')->nullable(false)->default(new Expression("('Fill Again')"))->change();
         });

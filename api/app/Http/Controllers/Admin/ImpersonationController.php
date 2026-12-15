@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 
 class ImpersonationController extends Controller
 {
@@ -12,7 +13,7 @@ class ImpersonationController extends Controller
         $this->middleware('moderator');
     }
 
-    public function impersonate(User $user)
+    public function impersonate(User $user): JsonResponse
     {
         if ($user->admin) {
             return $this->error([
@@ -34,12 +35,13 @@ class ImpersonationController extends Controller
             'impersonator_id' => auth()->id(),
         ];
 
-        $token = auth()->claims($claims)->login($user);
+        $guard = jwt_guard();
+        $token = $guard->claims($claims)->login($user);
 
         return $this->success([
             'token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth()->getPayload()->get('exp') - time(),
+            'expires_in' => $guard->getPayload()->get('exp') - time(),
         ]);
     }
 }

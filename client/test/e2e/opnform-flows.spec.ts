@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
+import { createHmac } from "node:crypto"
 import { createServer } from "node:http"
 import { waitForAnonymousApiBudget, waitForAuthenticatedApiBudget } from "./api-budget"
 import { hash } from "../../lib/utils.js"
@@ -334,6 +335,36 @@ async function apiLogin(request: APIRequestContext) {
   return data.token as string
 }
 
+function totpCode(base32Secret: string) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+  const bits = base32Secret.replace(/=+$/, "").toUpperCase().split("")
+    .map(char => alphabet.indexOf(char).toString(2).padStart(5, "0")).join("")
+  const key = Buffer.from(bits.match(/.{8}/g)!.map(byte => parseInt(byte, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)))
+  const digest = createHmac("sha1", key).update(counter).digest()
+  const offset = digest[digest.length - 1] & 0x0f
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0")
+}
+
+async function apiEnableTwoFactor(request: APIRequestContext, email: string, password: string) {
+  const headers = { Accept: "application/json" }
+  const login = await request.post(`${API_BASE_URL}/login`, { data: { email, password, remember: false }, headers })
+  expect(login.ok()).toBeTruthy()
+  const auth = { ...headers, Authorization: `Bearer ${(await login.json()).token}` }
+
+  const enable = await request.post(`${API_BASE_URL}/settings/two-factor/enable`, { headers: auth })
+  expect(enable.ok()).toBeTruthy()
+  const { secret } = await enable.json()
+
+  const confirm = await request.post(`${API_BASE_URL}/settings/two-factor/confirm`, {
+    data: { code: totpCode(secret) },
+    headers: auth,
+  })
+  expect(confirm.ok()).toBeTruthy()
+  return (await confirm.json()).recovery_codes as { code: string }[]
+}
+
 async function apiWorkspaceId(request: APIRequestContext, token: string) {
   const response = await request.get(`${API_BASE_URL}/open/workspaces`, {
     headers: {
@@ -523,6 +554,30 @@ test("invalid login stays on the login page", async ({ page }) => {
   await page.getByRole("button", { name: /log in to continue/i }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText(/credentials/i)).toBeVisible()
+})
+
+test("password login with two-factor authentication shows a single verification modal", async ({ page, request }) => {
+  const email = uniqueEmail("two-factor")
+  await registerUi(page, email)
+  const recoveryCodes = await apiEnableTwoFactor(request, email, "Abcd@1234")
+  await page.context().clearCookies()
+  await page.evaluate(() => localStorage.clear())
+
+  await openLogin(page)
+  await page.locator('input[name="email"]').fill(email)
+  await page.locator('input[name="password"]').fill("Abcd@1234")
+  await page.getByRole("button", { name: /log in to continue/i }).click()
+
+  // The login form and the Google One Tap component share the pending 2FA state:
+  // only one of them may answer a password login, or a second modal covers the first.
+  await expect(page.getByRole("heading", { name: "Two-Factor Authentication" })).toBeVisible()
+  const modal = page.getByRole("dialog")
+  await expect(modal).toHaveCount(1)
+
+  await modal.getByRole("button", { name: "Use recovery code instead" }).click()
+  await modal.getByPlaceholder("Enter recovery code").fill(recoveryCodes[0].code)
+  await modal.getByRole("button", { name: "Verify Recovery Code" }).click()
+  await expect(page).toHaveURL(/\/home$/, { timeout: 20_000 })
 })
 
 test("logout clears auth and protected routes redirect to login", async ({ page }) => {
@@ -1142,6 +1197,52 @@ test("public submissions are accepted and visible in the submissions dashboard",
   await expect(page.getByTestId("form-submissions-page")).toBeVisible()
   await expect(page.getByText(visitorName)).toBeVisible()
   await expect(page.getByText(visitorEmail)).toBeVisible()
+})
+
+test("public submission preserves the redirect URL saved by the editor", async ({ page, request }, testInfo) => {
+  const destination = "https://destination.example.test/receipt?source=form&copy;=receipt"
+  const form = await apiCreateForm(request, {
+    title: "Redirect regression fixture",
+    payloadOverrides: { redirect_url: destination.replaceAll("&", "&amp;") },
+  })
+  await page.route(destination, (route) => route.fulfill({
+    contentType: "text/html",
+    body: "<h1>Test receipt</h1>",
+  }))
+  let redirectData: { redirect?: boolean, redirect_url?: string } | undefined
+  await page.route(`**/forms/${form.slug}/answer`, async (route) => {
+    if (route.request().method() !== "POST") {
+      return route.continue()
+    }
+
+    // Capture the real API response before the browser leaves the form.
+    const response = await route.fetch()
+    const { redirect, redirect_url } = await response.json()
+    redirectData = { redirect, redirect_url }
+    await route.fulfill({ response })
+  })
+
+  await openPublicForm(page, form.slug)
+  await fillFieldInput(page, "default_name", "Synthetic visitor")
+  const responsePromise = page.waitForResponse((response) =>
+    response.url().endsWith(`/forms/${form.slug}/answer`) && response.request().method() === "POST",
+  )
+  await page.getByRole("button", { name: "Submit", exact: true }).click()
+  const response = await responsePromise
+
+  const token = await apiLogin(request)
+  await expect.poll(async () => {
+    const submissions = await apiListSubmissions(request, token, form.slug)
+    return submissions.data.map((record: { data: Record<string, unknown> }) => record.data.default_name)
+  }).toEqual(["Synthetic visitor"])
+  await testInfo.attach("submission-and-redirect", {
+    contentType: "application/json",
+    body: JSON.stringify({ status: response.status(), saved: 1, ...redirectData, page: page.url() }, null, 2),
+  })
+  expect(response.status()).toBe(200)
+  expect(redirectData).toEqual({ redirect: true, redirect_url: destination })
+  await expect(page).toHaveURL(destination)
+  await expect(page.getByRole("heading", { name: "Test receipt" })).toBeVisible()
 })
 
 test("public form URL attribution is stored separately from submitted answers", async ({ page, request }) => {
@@ -1834,6 +1935,109 @@ for (const shared of [false, true]) {
     }
   })
 }
+
+test("an integration failure link opens the matching history after sign-in", async ({ page, request }) => {
+  const form = await apiCreateForm(request, { title: uniqueTitle("Integration History Link") })
+  const token = await apiLogin(request)
+  async function createWebhook(name: string) {
+    const response = await request.post(`${API_BASE_URL}/open/forms/${form.id}/integrations`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      data: { status: "active", integration_id: "webhook", data: { webhook_url: `https://example.com/${name}` } },
+    })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).form_integration.id
+  }
+  await createWebhook("other")
+  const integrationId = await createWebhook("target")
+  const historyRequests: string[] = []
+  await page.route(`**/open/forms/${form.id}/integrations/*/events`, route => {
+    historyRequests.push(new URL(route.request().url()).pathname)
+    return route.fulfill({ json: [{ id: 1, date: "2026-12-09 08:30", status: "Error", data: { submission_id: 321 } }] })
+  })
+
+  const integrationsPath = `/forms/${form.slug}/show/integrations`
+  await gotoPageWithRetry(page, `${integrationsPath}?integration_events=${integrationId}`, async () => {
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByTestId("login-page")).toBeVisible()
+  })
+  await page.locator('input[name="email"]').fill(seededUser.email)
+  await page.locator('input[name="password"]').fill(seededUser.password)
+  await page.getByRole("button", { name: /log in to continue/i }).click()
+  await expect(page).toHaveURL(url => url.searchParams.get("integration_events") === String(integrationId), { timeout: 20_000 })
+  const history = page.getByRole("dialog", { name: "Integration events", exact: true })
+  await expect(history.getByText("#321")).toBeVisible()
+  expect(historyRequests).toEqual([`/open/forms/${form.id}/integrations/${integrationId}/events`])
+
+  await history.getByRole("button", { name: "Close", exact: true }).last().click()
+  await expect(history).not.toBeVisible()
+  await expect(page).toHaveURL(url => url.pathname === integrationsPath && !url.search)
+})
+
+test("integration history uses the form workspace even with a different read-only workspace selected", async ({ page, request, baseURL }) => {
+  const readonlyForm = await apiCreateForm(request, { title: uniqueTitle("Read-only form") })
+  const adminToken = await apiLogin(request)
+  const readonlyWorkspace = await apiWorkspaceId(request, adminToken)
+  const email = uniqueEmail("integration-history-owner")
+  const registration = await request.post(`${API_BASE_URL}/register`, {
+    headers: { Accept: "application/json" },
+    data: {
+      name: "Integration History Tester",
+      email,
+      password: seededUser.password,
+      password_confirmation: seededUser.password,
+      hear_about_us: "e2e",
+      agree_terms: true,
+    },
+  })
+  expect(registration.ok()).toBeTruthy()
+  const { token } = await registration.json()
+  const workspaceId = await apiWorkspaceId(request, token)
+  const headers = { Accept: "application/json", Authorization: `Bearer ${token}` }
+  const membership = await request.post(`${API_BASE_URL}/open/workspaces/${readonlyWorkspace}/users/add`, {
+    headers: { Accept: "application/json", Authorization: `Bearer ${adminToken}` },
+    data: { email, role: "readonly" },
+  })
+  expect(membership.ok()).toBeTruthy()
+  const createdForm = await request.post(`${API_BASE_URL}/open/forms`, {
+    headers,
+    data: buildFormPayload(workspaceId, uniqueTitle("Integration History Other Workspace"), "classic"),
+  })
+  expect(createdForm.ok()).toBeTruthy()
+  const { form } = await createdForm.json()
+  const integration = await request.post(`${API_BASE_URL}/open/forms/${form.id}/integrations`, {
+    headers,
+    data: { status: "active", integration_id: "webhook", data: { webhook_url: "https://example.com/other-workspace" } },
+  })
+  expect(integration.ok()).toBeTruthy()
+  const integrationId = (await integration.json()).form_integration.id
+  await page.context().addCookies([
+    { name: "opnform_token", value: token, url: baseURL! },
+    { name: "currentWorkspace", value: String(readonlyWorkspace), url: baseURL! },
+  ])
+  await page.goto(`/forms/${form.slug}/show/submissions`)
+  await expect(page.getByRole("heading", { name: form.title, exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toHaveCount(0)
+
+  await page.goto(`/forms/${form.slug}/show/integrations?integration_events=${integrationId}`)
+  const history = page.getByRole("dialog", { name: "Integration events", exact: true })
+  await expect(history.getByText("No integration events yet.")).toBeVisible()
+  await expect.poll(async () => (await page.context().cookies()).find(cookie => cookie.name === "currentWorkspace")?.value)
+    .toBe(String(workspaceId))
+  await history.getByRole("button", { name: "Close", exact: true }).last().click()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: /Slack Notification/ }).click()
+  const integrationTitle = form.plan_tier === "free" ? "Upgrade to use this integration" : "Slack Notification"
+  await expect(page.getByRole("heading", { name: integrationTitle, exact: true })).toBeVisible()
+
+  await page.context().addCookies([{ name: "currentWorkspace", value: String(workspaceId), url: baseURL! }])
+  await page.goto(`/forms/${readonlyForm.slug}/show/integrations?integration_events=${integrationId}`)
+  await expect(page.getByText("You need permission to manage integrations for this form.")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Edit form", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "PDF Templates", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("dialog", { name: "Integration events", exact: true })).toHaveCount(0)
+})
 
 for (const viewport of [{ name: "desktop", width: 1280 }, { name: "mobile", width: 390 }]) {
   test(`integration retry confirms its submission and refreshes the outcome on ${viewport.name}`, async ({ page, request }) => {
