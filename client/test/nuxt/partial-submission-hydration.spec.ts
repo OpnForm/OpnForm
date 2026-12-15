@@ -35,7 +35,7 @@ describe('partial submissions during draft hydration', () => {
         return () => h('div')
       },
     })))
-    return { data, service, wrapper: wrappers[wrappers.length - 1] }
+    return { data, service, pending, wrapper: wrappers[wrappers.length - 1] }
   }
 
   it('never sends server defaults on unmount if synchronization has not started', async () => {
@@ -84,4 +84,21 @@ describe('partial submissions during draft hydration', () => {
 
     expect(formsApi.submissions.answer).not.toHaveBeenCalled()
   })
+  it('ignores a partial response that arrives after final submission clears the draft', async () => {
+    const { service, pending } = createSync()
+    let complete = (_value: { submission_hash: string }) => {}
+    vi.mocked(formsApi.submissions.answer).mockImplementationOnce(() => new Promise(resolve => {
+      complete = resolve
+    }))
+
+    service.startSync()
+    const inFlight = service.syncImmediately()
+    service.stopSync({ skipFinalSync: true })
+    service.clearSubmissionHash()
+    complete({ submission_hash: 'late-draft' })
+    await inFlight
+
+    expect(pending.setSubmissionHash).toHaveBeenCalledExactlyOnceWith(null)
+  })
+
 })
