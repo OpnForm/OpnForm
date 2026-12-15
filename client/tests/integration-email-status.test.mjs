@@ -1,5 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { parse, compileScript } from '@vue/compiler-sfc'
+import { createSSRApp } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { eventLabel, eventColor, isStale, recipientLabel } from '../lib/integration-email-status.js'
 
 test('acceptance and legacy success do not imply mailbox delivery', () => {
@@ -23,26 +27,25 @@ test('a partial failure does not conceal an abandoned recipient', () => {
   assert.equal(recipientLabel('unknown'), 'Outcome unknown')
 })
 
-async function renderEmailEvent(recipients, status = 'Error') {
-  const { readFile, writeFile, mkdir, rm } = await import('node:fs/promises')
-  const { pathToFileURL } = await import('node:url')
-  const { resolve } = await import('node:path')
-  const { parse, compileScript } = await import('@vue/compiler-sfc')
-  const { createSSRApp } = await import('vue')
-  const { renderToString } = await import('@vue/server-renderer')
+// Compile once in memory. Node needs absolute module URLs for imports from a data URL.
+async function loadEmailEvent() {
   const source = await readFile(new URL('../components/open/integrations/components/IntegrationEmailEvent.vue', import.meta.url), 'utf8')
   const { descriptor } = parse(source)
-  const compiled = compileScript(descriptor, { id: 'email-event-test', inlineTemplate: true })
-  const generatedPath = resolve(`node_modules/.cache/email-event-test-${process.pid}.mjs`)
-  await mkdir(resolve('node_modules/.cache'), { recursive: true })
-  await writeFile(generatedPath, compiled.content.replace('~/lib/integration-email-status', pathToFileURL(resolve('lib/integration-email-status.js')).href))
-  try {
-    const { default: component } = await import(pathToFileURL(generatedPath).href)
-    const event = { email_tracking: true, status, data: { email: { recipients } } }
-    return await renderToString(createSSRApp(component, { event }))
-  } finally {
-    await rm(generatedPath)
-  }
+  const { content } = compileScript(descriptor, {
+    id: 'email-event-test',
+    inlineTemplate: true,
+    templateOptions: { compilerOptions: { runtimeModuleName: import.meta.resolve('vue') } },
+  })
+  const script = content.replace('~/lib/integration-email-status', import.meta.resolve('../lib/integration-email-status.js'))
+  const { default: component } = await import('data:text/javascript,' + encodeURIComponent(script))
+  return component
+}
+
+const EmailEvent = await loadEmailEvent()
+
+function renderEmailEvent(recipients, status = 'Error') {
+  const event = { email_tracking: true, status, data: { email: { recipients } } }
+  return renderToString(createSSRApp(EmailEvent, { event }))
 }
 
 test('renders recipient evidence and the inbox limitation in the actual Vue component', async () => {
@@ -72,15 +75,15 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
   assert.match(summary, /Receiving server rejected the email/)
   assert.match(summary, /provider rejected the original email as too large.*retried without attachments/)
   assert.match(summary, /removed one or more attachments because the email exceeded 8 MB/)
-  assert.equal(summary.match(/OpnForm included some files as download links/g)?.length, 4)
+  assert.equal(summary.match(/The message uses download links for some files/g)?.length, 4)
   const missing = summary.split('six@example.com')[1]
   assert.match(missing, /could not find one or more uploaded images/)
   assert.doesNotMatch(missing, /download links/)
   assert.match(details, /Unavailable images: 2/)
   assert.match(summary, /server had too little memory/)
   assert.match(summary, /could not include one or more requested PDFs/)
-  assert.match(details, /Images shared by link only: 2/)
-  assert.match(details, /PDFs shared by link only: 1/)
+  assert.match(details, /Images listed as links only: 2/)
+  assert.match(details, /PDFs listed as links only: 1/)
   assert.match(details, /Original email: 3\.12 MB/)
   assert.match(details, /Email size: 19 KB/)
   assert.doesNotMatch(details, /NaN|undefined|Original email: 0 KB/)
@@ -101,8 +104,25 @@ test('reports the retry without promising download links when a PDF copy fails',
 
   assert.match(html, /provider rejected the original email as too large/)
   assert.match(html, /could not include one or more requested PDFs/)
+  assert.match(html, /Unavailable PDFs: 1/)
   assert.match(html, /Retry started · 2026-12-10T12:00:00Z/)
-  assert.doesNotMatch(html, /download links|switched to links|shared by link/i)
+  assert.doesNotMatch(html, /download links|switched to links|shared by link|listed as links/i)
+})
+
+test('describes the contents of rejected and cancelled messages without implying a file was shared', async () => {
+  const html = await renderEmailEvent({
+    first: {
+      address: 'one@example.com', status: 'rejected', linked_images: 1,
+      size_fallback: { cause: 'provider', original_bytes: 36_800, at: '2026-12-10T12:00:00Z' },
+    },
+    second: { address: 'two@example.com', status: 'blocked', linked_pdfs: 2 },
+  })
+
+  assert.match(html, /Rejected by email provider/)
+  assert.match(html, /Cancelled by application · not sent/)
+  assert.match(html, /Images listed as links only: 1/)
+  assert.match(html, /PDFs listed as links only: 2/)
+  assert.doesNotMatch(html, /shared by link|links (sent|delivered)/i)
 })
 
 test('confirmed errors stay prominent when another recipient has an uncertain stale result', () => {

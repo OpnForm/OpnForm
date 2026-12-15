@@ -59,6 +59,9 @@ it('ends a repeated size rejection after two sends and reports one failure', fun
         ->and($recipient->reason_code)->toBe('MessageTooLarge')
         ->and($recipient->status)->toBe('rejected')
         ->and($recipient->size_fallback->cause)->toBe('provider')
+        ->and($recipient->linked_images)->toBe(1)
+        ->and($recipient->mime_bytes)->toBe(strlen($this->requests[1]))
+        ->and($recipient->provider_message_id ?? null)->toBeNull()
         ->and($event->data->email->failure_notification_attempted)->toBeTrue();
 });
 
