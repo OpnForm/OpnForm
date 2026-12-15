@@ -78,6 +78,32 @@ it('falls back to a readable link for each image that is too large', function ()
         ->and($message->getAttachments())->toHaveCount(1);
 });
 
+it('shares a MIME part across fields without sharing the first recipient fallback', function (): void {
+    $this->form->update(['properties' => [
+        ['id' => 'photos', 'name' => 'Photos', 'type' => 'files'],
+        ['id' => 'copy', 'name' => 'Copy', 'type' => 'files'],
+    ]]);
+    $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
+    $event = $this->deliver(['send_to' => "first@example.com\nsecond@example.com"], ['copy' => [$this->photo]]);
+
+    $recipients = collect($event->data->email->recipients)->keyBy('address');
+    expect($event->status)->toBe('accepted')
+        ->and($this->requests)->toHaveCount(3)
+        ->and($recipients['first@example.com']->size_fallback->cause)->toBe('provider')
+        ->and($recipients['first@example.com']->linked_images)->toBe(2)
+        ->and($recipients['second@example.com']->size_fallback ?? null)->toBeNull()
+        ->and($recipients['second@example.com']->linked_images ?? 0)->toBe(0)
+        ->and(quoted_printable_decode($this->requests[1]))->toContain('photo.jpg', 'signature=')->not->toContain('cid:');
+
+    foreach ([$this->requests[0], $this->requests[2]] as $message) {
+        preg_match_all('/src="cid:([^"]+)"/', quoted_printable_decode($message), $matches);
+        expect($matches[1])->toHaveCount(2)
+            ->and($matches[1][0])->toBe($matches[1][1])
+            ->and(substr_count($message, 'Content-Type: image/jpeg'))->toBe(1)
+            ->and(preg_replace('/\r\n[ \t]+/', ' ', $message))->toContain('Content-ID: <'.$matches[1][0].'>');
+    }
+});
+
 it('budgets many small images together and links the excess without sending twice', function (int $headroom, int $previews): void {
     $bytes = str_pad($this->jpeg, 290_000, "\0");
     $photos = [];

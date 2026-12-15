@@ -6,6 +6,8 @@ use App\Models\PdfTemplate;
 use App\Service\Pdf\NotificationPdfStore;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Storage\FileUploadPathService;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -239,19 +241,33 @@ it('keeps colliding PDF names distinct on attachments, in both email bodies and 
     $this->form->update(['title' => 'Application']);
     $submission = $this->form->submissions()->create(['data' => []]);
     $ids = [];
-    $cache = $this->mock(PdfCacheService::class);
-    foreach (['Payment', 'Insurance', 'Approval'] as $name) {
+    foreach (['Insurance', 'Approval', 'Payment'] as $name) {
         $template = $this->pdfTemplate('photos');
         $template->update(['name' => $name]);
-        $ids[] = $template->id;
+        $ids[$name] = $template->id;
         Storage::put("tmp/$name.pdf", "%PDF-1.4 $name");
-        $cache->shouldReceive('getOrGenerateFromTemplate')->once()->ordered()->andReturn("tmp/$name.pdf");
     }
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->times(3)
+        ->andReturnUsing(static fn ($form, $submission, PdfTemplate $template): string => "tmp/{$template->name}.pdf");
+    $templateQueries = 0;
+    DB::listen(static function (QueryExecuted $query) use (&$templateQueries): void {
+        if (str_contains($query->sql, 'pdf_templates')) {
+            $templateQueries++;
+        }
+    });
+
+    // The user's order, not the database order, determines the filename suffixes.
     $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
-    $event = $this->deliver(['pdf_template_ids' => $ids, 'include_submission_data' => false], [
-        'submission_id' => $submission->id,
-    ]);
-    expect($event->status)->toBe('accepted')->and($this->requests)->toHaveCount(2);
+    $event = $this->deliver([
+        'pdf_template_ids' => [$ids['Payment'], (string) $ids['Insurance'], $ids['Approval']],
+        'include_submission_data' => false,
+        'send_to' => "first@example.com\nsecond@example.com",
+    ], ['submission_id' => $submission->id]);
+
+    expect($event->status)->toBe('accepted')
+        ->and($this->requests)->toHaveCount(3)
+        ->and($templateQueries)->toBeLessThanOrEqual(3)
+        ->and(substr_count($this->requests[2], 'Content-Type: application/pdf'))->toBe(3);
     $decoded = html_entity_decode(quoted_printable_decode($this->requests[1]));
     expect($decoded)->not->toContain('Payment', 'Insurance', 'Approval');
     preg_match_all('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
@@ -260,6 +276,7 @@ it('keeps colliding PDF names distinct on attachments, in both email bodies and 
         $suffix = $index === 0 ? '' : '-'.($index + 1);
         $filename = "application-{$submission->id}{$suffix}.pdf";
         expect($this->requests[0])->toContain($filename)
+            ->and($this->requests[2])->toContain($filename)
             ->and(substr_count($decoded, "Download $filename"))->toBe(2);
         expect($this->get($matches[1][$index])->assertOk()->assertDownload($filename)->streamedContent())->toBe("%PDF-1.4 $content");
     }

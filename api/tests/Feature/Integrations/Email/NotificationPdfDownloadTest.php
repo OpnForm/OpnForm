@@ -5,6 +5,7 @@ use App\Service\Pdf\NotificationPdfStore;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Filesystem\LocalFilesystemAdapter;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -70,6 +71,27 @@ it('keeps worker PDFs readable by PHP-FPM outside the served local disk', functi
         ->and(config('filesystems.disks.local-notifications.serve', false))->toBeFalse();
     $this->actingAsGuest();
     expect($this->get($url)->assertOk()->streamedContent())->toBe(Storage::get($source));
+});
+
+it('does not send a dead download link when the private copy fails', function (): void {
+    Exceptions::fake();
+    $disk = Mockery::mock(LocalFilesystemAdapter::class);
+    $disk->shouldReceive('putFileAs')->once()->andReturnFalse();
+    Storage::set('local-notifications', $disk);
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $template = $this->pdfTemplate('photos');
+    $this->putSizedFile('tmp/report.pdf', 9_000_000, '%PDF-1.4');
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn('tmp/report.pdf');
+
+    $event = $this->deliver(['pdf_template_ids' => [$template->id]], ['submission_id' => $submission->id]);
+
+    Exceptions::assertReported(RuntimeException::class);
+    $recipient = collect($event->data->email->recipients)->sole();
+    expect($recipient->status)->toBe('accepted')
+        ->and($recipient->unavailable_pdfs)->toBe(1)
+        ->and($recipient->linked_pdfs ?? 0)->toBe(0)
+        ->and($this->requests)->toHaveCount(1)
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.jpg')->not->toContain('/pdf-templates/');
 });
 
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function (): void {

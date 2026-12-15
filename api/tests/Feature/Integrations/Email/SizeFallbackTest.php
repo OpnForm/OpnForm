@@ -4,6 +4,7 @@ use App\Events\Models\FormIntegrationsEventCreated;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Service\Pdf\PdfCacheService;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -111,6 +112,18 @@ it('never replays ambiguous failures or a message already using only links', fun
     'sender identity' => [['code' => 'MessageRejected', 'message' => 'Email address is not verified.'], true, 'rejected'],
     'links only' => [['code' => 'MessageRejected', 'message' => 'Message too large'], false, 'rejected'],
 ]);
+
+it('records a cancelled notification without sending or retrying it', function (): void {
+    Event::listen(NotificationSending::class, static fn (): bool => false);
+
+    $event = $this->deliver();
+
+    $recipient = collect($event->data->email->recipients)->sole();
+    expect($recipient->status)->toBe('blocked')
+        ->and($recipient->reason)->toContain('cancelled')
+        ->and($recipient->size_fallback ?? null)->toBeNull()
+        ->and($this->requests)->toBeEmpty();
+});
 
 it('skips a queued notification for a submission that was deleted before delivery', function (): void {
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$this->photo]]]);
