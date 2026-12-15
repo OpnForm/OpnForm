@@ -123,20 +123,56 @@
       </div>
     </section>
 
-    <MarketingSplitSection
-      :eyebrow="publicCopy('mcpInPlainLanguage')"
-      :title="publicCopy('whatIsAnMcpFormBuilder')"
-    >
-      <p>{{ publicCopy('mcpIsASharedWayForAi') }}</p>
-      <p>{{ publicCopy('youStayInControlReviewTheReal') }}</p>
-    </MarketingSplitSection>
+    <section class="border-y border-neutral-200 bg-[#f7f9fc] py-10 sm:py-20 lg:py-24">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-12">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
+            {{ publicCopy('mcpInPlainLanguage') }}
+          </p>
+          <SiteSectionTitle compact class="mt-4">
+            {{ publicCopy('whatIsAnMcpFormBuilder') }}
+          </SiteSectionTitle>
+        </div>
+        <div class="space-y-5 text-lg leading-8 text-neutral-600">
+          <p>
+            {{ publicCopy('mcpIsASharedWayForAi') }}
+          </p>
+          <p>
+            {{ publicCopy('youStayInControlReviewTheReal') }}
+          </p>
+        </div>
+      </div>
+    </section>
 
-    <MarketingNumberedSteps
-      id="how-it-works"
-      :eyebrow="publicCopy('fromIdeaToLiveForm')"
-      :title="publicCopy('youDescribeItYourAgentBuildsIt')"
-      :steps="steps"
-    />
+    <section id="how-it-works" class="scroll-mt-20 bg-neutral-950 py-10 text-white sm:py-20 lg:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-300">
+            {{ publicCopy('fromIdeaToLiveForm') }}
+          </p>
+          <SiteSectionTitle inverse class="mt-4">
+            {{ publicCopy('youDescribeItYourAgentBuildsIt') }}
+          </SiteSectionTitle>
+        </div>
+
+        <ol class="mt-7 sm:mt-12 grid gap-px overflow-hidden rounded-3xl bg-white/15 lg:grid-cols-3">
+          <li
+            v-for="(step, index) in steps"
+            :key="step.title"
+            class="relative bg-neutral-950 p-5 sm:p-8"
+          >
+            <span class="hidden text-6xl font-semibold tracking-tighter text-white/25 sm:block" aria-hidden="true">
+              0{{ index + 1 }}
+            </span>
+            <div class="flex items-center gap-3 sm:block">
+              <UIcon :name="step.icon" class="size-6 shrink-0 text-blue-300 sm:mt-8 sm:size-7" />
+              <h3 class="text-lg font-semibold !text-white sm:mt-4 sm:text-xl">{{ step.title }}</h3>
+            </div>
+            <p class="mt-3 text-[15px] leading-6 text-neutral-300 sm:text-base sm:leading-7">{{ step.description }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
     <section class="bg-[#f7f9fc] py-10 sm:py-20 lg:py-24">
       <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
@@ -267,8 +303,6 @@
 
 <script setup>
 import FaqSection from "~/components/pages/FaqSection.vue"
-import MarketingSplitSection from "~/components/pages/marketing/MarketingSplitSection.vue"
-import MarketingNumberedSteps from "~/components/pages/marketing/MarketingNumberedSteps.vue"
 import MarketingCtaPanel from "~/components/pages/marketing/MarketingCtaPanel.vue"
 import { chatgptPluginUrl } from '~/lib/chatgpt-plugin'
 

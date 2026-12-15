@@ -779,11 +779,15 @@ test("mobile open-source comparison switches products without moving the first c
 
   const table = page.getByRole("table")
   const selector = table.getByRole("combobox", { name: "Comparer avec" })
+  const licenses = table.getByRole("row").nth(1).getByRole("cell")
+  await expect(licenses.first()).toHaveAccessibleName("OpnForm AGPLv3")
+  await expect(licenses.last()).toHaveAccessibleName("Formbricks AGPLv3")
   await selector.focus()
   await selector.selectOption({ label: "LimeSurvey" })
   await expect(selector).toBeFocused()
   await expect(table.getByRole("columnheader")).toHaveCount(2)
-  await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveText(["AGPLv3", "GPLv2+"])
+  await expect(licenses).toHaveCount(2)
+  await expect(licenses.last()).toHaveAccessibleName("LimeSurvey GPLv2+")
   await table.getByRole("row").last().scrollIntoViewIfNeeded()
   await expect(selector).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
@@ -792,7 +796,24 @@ test("mobile open-source comparison switches products without moving the first c
   await expect(page.locator("#product-showcase article img").first()).toBeVisible()
   await expect(selector).toBeHidden()
   await expect(table.getByRole("columnheader")).toHaveCount(6)
-  await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveCount(5)
+  await expect(licenses).toHaveCount(5)
+  await expect(licenses.nth(3)).toHaveAccessibleName("GPLv2+")
+})
+
+test("signed-in visitors hydrate both public builder pages and get the workspace creation links", async ({ page }) => {
+  await loginUi(page)
+  const hydrationErrors: string[] = []
+  page.on("console", message => {
+    if (/hydration.*mismatch/i.test(message.text())) hydrationErrors.push(message.text())
+  })
+
+  await page.goto("/fr/open-source-form-builder")
+  await waitForHydration(page)
+  await expect(page.locator("main > section a[href='/forms/create']")).toHaveCount(2)
+  await page.goto("/fr/self-hosted-form-builder")
+  await waitForHydration(page)
+  await expect(page.getByRole("button", { name: "Copier", exact: true })).toBeVisible()
+  expect(hydrationErrors).toEqual([])
 })
 
 test("the self-hosting hero copies only the Docker commands and handles a blocked clipboard", async ({ page }) => {
@@ -839,9 +860,9 @@ test("self-hosting compares editions and links to the localized license on mobil
   const selector = table.getByRole("combobox")
   await expect(selector.locator("option:checked")).toHaveText("Enterprise")
   const identity = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "SSO", exact: true }) })
-  await expect(identity.getByRole("cell").last()).toContainText("SAML")
+  await expect(identity.getByRole("cell").last()).toHaveAccessibleName(/Enterprise .*SAML/)
   await selector.selectOption({ label: "Cloud" })
-  await expect(identity.getByRole("cell").last()).toHaveText("Selon l’offre Cloud")
+  await expect(identity.getByRole("cell").last()).toHaveAccessibleName("Cloud Selon l’offre Cloud")
   await expect(page.locator("#editions a[href='/fr/self-hosted-form-builder/license']")).toBeVisible()
   const plan = page.locator("#editions article").first()
   const features = plan.getByRole("button", { name: /fonctionnalités incluses/ })

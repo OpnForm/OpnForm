@@ -60,6 +60,7 @@
               'max-lg:hidden': index > 0 && index !== selection,
             }"
           >
+            <span class="sr-only lg:hidden">{{ columns[index].label }}</span>
             {{ value }}
           </td>
         </tr>
