@@ -156,7 +156,7 @@ class JsonFixer
         }
 
         foreach (['true', 'false', 'null'] as $literal) {
-            if (\strpos($literal, $json) === 0) {
+            if (\str_starts_with($literal, $json)) {
                 return $literal;
             }
         }
