@@ -117,7 +117,7 @@ class MathFunctions
         if ($b === null || $e === null) {
             return null;
         }
-        return pow($b, $e);
+        return $b ** $e;
     }
 
     public static function SQRT(mixed $value): ?float
