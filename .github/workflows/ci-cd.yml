@@ -95,6 +95,10 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"
 
+      - name: Check Rector rules
+        working-directory: ./api
+        run: ./vendor/bin/rector process --dry-run --no-progress-bar
+
   client_checks:
     runs-on: ubuntu-latest
     name: Run client linters, tests, and build

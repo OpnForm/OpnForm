@@ -63,6 +63,7 @@
         "nunomaduro/collision": "*",
         "pestphp/pest": "^3.0",
         "pestphp/pest-plugin-laravel": "^3.0",
+        "rector/rector": "^2.9",
         "spatie/laravel-ignition": "*"
     },
     "config": {
