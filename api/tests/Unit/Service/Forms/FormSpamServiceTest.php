@@ -8,7 +8,7 @@ use App\Service\UserActionService;
 
 uses(\Tests\TestCase::class);
 
-it('checks spam keywords against real form properties instead of the missing fields attribute', function () {
+it('checks spam keywords against real form properties instead of the missing fields attribute', function (): void {
     config()->set('spam.keywords', ['sign in']);
 
     $form = (new Form())->forceFill([
@@ -32,7 +32,7 @@ it('checks spam keywords against real form properties instead of the missing fie
     expect($method->invoke($service, $form))->toBeTrue();
 });
 
-it('skips ai spam checks when the openai key is missing', function () {
+it('skips ai spam checks when the openai key is missing', function (): void {
     config()->set('opnform.admin_emails', []);
     config()->set('opnform.moderator_emails', []);
     config()->set('services.openai.api_key', null);

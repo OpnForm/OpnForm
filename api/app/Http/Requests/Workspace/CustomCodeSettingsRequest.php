@@ -21,7 +21,7 @@ class CustomCodeSettingsRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'custom_code' => ['string', 'nullable'],

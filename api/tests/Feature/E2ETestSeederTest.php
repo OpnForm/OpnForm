@@ -7,7 +7,7 @@ use App\Service\Storage\FileUploadPathService;
 use Database\Seeders\E2ETestSeeder;
 use Illuminate\Support\Facades\Storage;
 
-it('creates the Codex admin with realistic forms and submissions', function () {
+it('creates the Codex admin with realistic forms and submissions', function (): void {
     config(['opnform.admin_emails' => ['e2e@example.test']]);
 
     $this->seed(E2ETestSeeder::class);

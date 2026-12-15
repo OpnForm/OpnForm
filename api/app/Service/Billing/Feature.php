@@ -4,25 +4,25 @@ namespace App\Service\Billing;
 
 final class Feature
 {
-    public const BRANDING_REMOVAL = 'branding.removal';
-    public const WORKSPACES_MULTIPLE = 'workspaces.multiple';
-    public const INVITE_USER = 'invite_user';
-    public const CUSTOM_DOMAIN = 'custom_domain';
-    public const FORM_SUMMARY = 'form_summary';
-    public const FORM_ANALYTICS = 'form_analytics';
-    public const AI_FORM_GENERATION = 'ai.form_generation';
-    public const CUSTOM_SMTP = 'custom_smtp';
-    public const EMAIL_ADVANCED = 'integrations.email.advanced';
-    public const FILE_UPLOAD_ALLOWED_TYPES = 'file_upload.allowed_types';
-    public const EDITABLE_SUBMISSIONS = 'editable_submissions';
-    public const BRANDING_ADVANCED = 'branding.advanced';
-    public const CUSTOM_CODE = 'custom_code';
-    public const FORM_CUSTOM_CODE = 'form_custom_code';
-    public const FORM_VERSIONING = 'form_versioning';
-    public const ENABLE_IP_TRACKING = 'enable_ip_tracking';
-    public const PARTIAL_SUBMISSIONS = 'partial_submissions';
-    public const SSO_OIDC = 'sso.oidc';
-    public const ID_GENERATION = 'id_generation';
+    public const string BRANDING_REMOVAL = 'branding.removal';
+    public const string WORKSPACES_MULTIPLE = 'workspaces.multiple';
+    public const string INVITE_USER = 'invite_user';
+    public const string CUSTOM_DOMAIN = 'custom_domain';
+    public const string FORM_SUMMARY = 'form_summary';
+    public const string FORM_ANALYTICS = 'form_analytics';
+    public const string AI_FORM_GENERATION = 'ai.form_generation';
+    public const string CUSTOM_SMTP = 'custom_smtp';
+    public const string EMAIL_ADVANCED = 'integrations.email.advanced';
+    public const string FILE_UPLOAD_ALLOWED_TYPES = 'file_upload.allowed_types';
+    public const string EDITABLE_SUBMISSIONS = 'editable_submissions';
+    public const string BRANDING_ADVANCED = 'branding.advanced';
+    public const string CUSTOM_CODE = 'custom_code';
+    public const string FORM_CUSTOM_CODE = 'form_custom_code';
+    public const string FORM_VERSIONING = 'form_versioning';
+    public const string ENABLE_IP_TRACKING = 'enable_ip_tracking';
+    public const string PARTIAL_SUBMISSIONS = 'partial_submissions';
+    public const string SSO_OIDC = 'sso.oidc';
+    public const string ID_GENERATION = 'id_generation';
 
     public static function all(): array
     {

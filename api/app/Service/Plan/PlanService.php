@@ -10,16 +10,16 @@ use App\Service\License\LicenseService;
 
 class PlanService
 {
-    public const TIER_FREE = 'free';
-    public const TIER_PRO = 'pro';
-    public const TIER_BUSINESS = 'business';
-    public const TIER_ENTERPRISE = 'enterprise';
-    public const TIER_SELF_HOSTED = 'self_hosted';
+    public const string TIER_FREE = 'free';
+    public const string TIER_PRO = 'pro';
+    public const string TIER_BUSINESS = 'business';
+    public const string TIER_ENTERPRISE = 'enterprise';
+    public const string TIER_SELF_HOSTED = 'self_hosted';
 
     /**
      * Tier order for comparison (higher = more features)
      */
-    public const TIER_ORDER = [
+    public const array TIER_ORDER = [
         self::TIER_FREE => 0,
         self::TIER_PRO => 1,
         self::TIER_BUSINESS => 2,
@@ -30,7 +30,7 @@ class PlanService
     /**
      * Cache TTL in seconds (15 minutes, matching existing workspace caching)
      */
-    private const CACHE_TTL = 15 * 60;
+    private const int CACHE_TTL = 15 * 60;
 
     /**
      * Get the current plan tier for a user (cached via model).

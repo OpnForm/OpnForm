@@ -39,7 +39,7 @@ class StorageFileNameParser
         return $this->uuid;
     }
 
-    private function parseFileName(string $fileName)
+    private function parseFileName(string $fileName): void
     {
         if (Str::isUuid($fileName)) {
             $this->uuid = $fileName;

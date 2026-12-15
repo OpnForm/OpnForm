@@ -21,7 +21,7 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
-    protected function schedule(Schedule $schedule)
+    protected function schedule(Schedule $schedule): void
     {
         $schedule->command('forms:database-cleanup')->hourly()->withoutOverlapping();
         $schedule->command('forms:purge-expired-submissions')->hourly()->withoutOverlapping();
@@ -39,7 +39,7 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
-    protected function commands()
+    protected function commands(): void
     {
         $this->load(__DIR__ . '/Commands');
 
