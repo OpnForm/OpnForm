@@ -78,22 +78,33 @@ describe('Submission UUID Identifiers', function (): void {
             ->assertStatus(404);
     });
 
-    it('allows editing submission using UUID', function (): void {
-        // Create initial submission
+    it('allows editing a completed submission using its explicit UUID', function (bool $withDraftHash): void {
+        $nameField = collect($this->form->properties)->firstWhere('name', 'Name');
         $initialData = $this->generateFormSubmissionData($this->form);
         $response = $this->postJson(route('forms.answer', $this->form), $initialData)
             ->assertSuccessful();
 
         $uuid = $response->json('submission_id');
-
-        // Edit using UUID
-        $editData = $this->generateFormSubmissionData($this->form);
+        $editData = $this->generateFormSubmissionData($this->form, [$nameField['id'] => 'Edited answer']);
         $editData['submission_id'] = $uuid;
+        if ($withDraftHash) {
+            $editData['submission_hash'] = $uuid;
+        }
 
-        $this->postJson(route('forms.answer', $this->form), $editData)
+        $this->postJson(route('forms.answer', $this->form), $editData)->assertSuccessful();
+
+        expect($this->form->submissions()->sole()->data[$nameField['id']])->toBe('Edited answer');
+    })->with(['explicit id only' => false, 'matching draft hash and explicit id' => true]);
+
+    it('does not finalize an already completed draft again using only its hash', function (): void {
+        $initialData = $this->generateFormSubmissionData($this->form);
+        $response = $this->postJson(route('forms.answer', $this->form), $initialData)
             ->assertSuccessful();
 
-        // Verify only one submission exists (was updated, not created new)
+        $this->postJson(route('forms.answer', $this->form), $initialData + [
+            'submission_hash' => $response->json('submission_id'),
+        ])->assertConflict();
+
         expect($this->form->submissions()->count())->toBe(1);
     });
 
