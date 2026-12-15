@@ -16,7 +16,7 @@
     <div class="relative z-2 px-5 py-10 sm:px-8 sm:py-16 lg:px-12">
       <div :class="hasHeroImage ? 'mx-auto max-w-7xl' : 'mx-auto max-w-4xl'">
         <UButton
-          :to="{ name: 'features' }"
+          :to="publicPath({ name: 'features' })"
           variant="ghost"
           color="neutral"
           icon="i-heroicons-arrow-left"
@@ -84,14 +84,14 @@
               :class="hasHeroImage ? '' : 'items-center justify-center'"
             >
               <UButton
-                :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+                :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
                 size="lg"
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
                 label="Create a form"
                 class="w-fit rounded-[12px] py-2.5 pl-4 pr-3.5 text-base font-medium leading-7 tracking-[-1.1%]"
               />
               <UButton
-                :to="{ name: 'pricing' }"
+                :to="publicPath({ name: 'pricing' })"
                 size="lg"
                 variant="outline"
                 color="neutral"
@@ -121,6 +121,8 @@
 
 <script setup>
 import { getFeatureColorClasses } from '~/lib/features.js'
+
+const { publicPath } = usePublicSite()
 
 const props = defineProps({
   feature: {

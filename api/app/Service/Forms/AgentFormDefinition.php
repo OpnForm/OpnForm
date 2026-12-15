@@ -7,6 +7,7 @@ use App\Models\Workspace;
 use App\Rules\ComputedVariablesRule;
 use App\Rules\CssOnlyRule;
 use App\Rules\FormPropertiesRule;
+use App\Rules\FormRedirectUrlRule;
 use App\Rules\PublicMediaUrlRule;
 use App\Service\Forms\AgentFormFieldCatalog as FieldCatalog;
 use Illuminate\Support\Arr;
@@ -16,13 +17,13 @@ use Illuminate\Validation\ValidationException;
 use JsonException;
 use Stevebauman\Purify\Facades\Purify;
 
-class AgentFormDefinition
+readonly class AgentFormDefinition
 {
-    public const SCHEMA_VERSION = 1;
+    public const int SCHEMA_VERSION = 1;
 
-    public const MAX_DEFINITION_BYTES = 1_000_000;
+    public const int MAX_DEFINITION_BYTES = 1_000_000;
 
-    private const ALLOWED_TOP_LEVEL_KEYS = [
+    private const array ALLOWED_TOP_LEVEL_KEYS = [
         'schema_version',
         'title',
         'visibility',
@@ -71,17 +72,17 @@ class AgentFormDefinition
     ];
 
     public function __construct(
-        private readonly FormDataNormalizer $normalizer,
-        private readonly FormValidationIssueMapper $issueMapper,
+        private FormDataNormalizer $normalizer,
+        private FormValidationIssueMapper $issueMapper,
     ) {
     }
 
-    public function normalizeAndValidate(array $definition, ?Workspace $workspace = null): array
+    public function normalizeAndValidate(array $definition, ?Workspace $workspace = null, ?string $existingRedirectUrl = null): array
     {
         $definition = $this->migrate($definition);
         $definition = array_replace($this->defaults(), $definition);
         $definition = $this->normalizer->normalize($definition, backfillPropertyIds: true);
-        $definition['properties'] = collect($definition['properties'])->map(function ($property) {
+        $definition['properties'] = collect($definition['properties'])->map(function ($property): mixed {
             if (! is_array($property)) {
                 return $property;
             }
@@ -101,12 +102,12 @@ class AgentFormDefinition
             return $property;
         })->values()->all();
 
-        $this->validate($definition, $workspace);
+        $this->validate($definition, $workspace, $existingRedirectUrl);
 
         return Arr::only($definition, self::ALLOWED_TOP_LEVEL_KEYS);
     }
 
-    public function validate(array $definition, ?Workspace $workspace = null): void
+    public function validate(array $definition, ?Workspace $workspace = null, ?string $existingRedirectUrl = null): void
     {
         $unknownKeys = array_values(array_diff(array_keys($definition), self::ALLOWED_TOP_LEVEL_KEYS));
 
@@ -165,7 +166,7 @@ class AgentFormDefinition
             're_fillable' => ['required', 'boolean'],
             're_fill_button_text' => ['nullable', 'string', 'max:50'],
             'submitted_text' => ['required', 'string', 'max:10000'],
-            'redirect_url' => ['nullable', 'string'],
+            'redirect_url' => ['bail', 'nullable', 'string', new FormRedirectUrlRule($existingRedirectUrl)],
             'max_submissions_count' => ['nullable', 'integer', 'min:1'],
             'max_submissions_reached_text' => ['nullable', 'string'],
             'editable_submissions' => ['required', 'boolean'],
@@ -228,7 +229,7 @@ class AgentFormDefinition
             'layout_rtl' => false,
             'border_radius' => 'small',
             'dark_mode' => 'auto',
-            'color' => '#3B82F6',
+            'color' => Form::DEFAULT_COLOR,
             'uppercase_labels' => false,
             'no_branding' => false,
             'transparent_background' => false,
@@ -317,7 +318,7 @@ class AgentFormDefinition
                 'layout_rtl' => ['type' => 'boolean', 'default' => false],
                 'border_radius' => ['type' => 'string', 'enum' => Form::BORDER_RADIUS, 'default' => 'small'],
                 'dark_mode' => ['type' => 'string', 'enum' => Form::DARK_MODE_VALUES, 'default' => 'auto'],
-                'color' => ['type' => 'string', 'default' => '#3B82F6'],
+                'color' => ['type' => 'string', 'default' => Form::DEFAULT_COLOR],
                 'uppercase_labels' => ['type' => 'boolean', 'default' => false],
                 'no_branding' => ['type' => 'boolean', 'default' => false],
                 'transparent_background' => ['type' => 'boolean', 'default' => false],

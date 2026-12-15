@@ -91,7 +91,7 @@
               permissions, branding, and oversight your organization requires.
             </p>
             <UButton
-              :to="{ name: 'self-hosted-form-builder-license' }"
+              :to="publicPath({ name: 'self-hosted-form-builder-license' })"
               label="Explore Enterprise"
               trailing-icon="i-heroicons-arrow-right-20-solid"
               class="mt-7 justify-center rounded-xl"
@@ -184,7 +184,7 @@
           </p>
         </div>
         <UButton
-          :to="{ name: 'open-source-form-builder' }"
+          :to="publicPath({ name: 'open-source-form-builder' })"
           color="neutral"
           variant="outline"
           label="Compare open-source builders"
@@ -219,7 +219,7 @@
         class="justify-center rounded-xl bg-white px-5 text-blue-700 hover:bg-blue-50"
       />
       <UButton
-        :to="{ name: 'self-hosted-form-builder-license' }"
+        :to="publicPath({ name: 'self-hosted-form-builder-license' })"
         size="lg"
         color="neutral"
         label="Buy Enterprise license"
@@ -245,6 +245,8 @@ import {
   selfHostedSources,
 } from "~/data/marketing/self-hosted-editions.js"
 import opnformConfig from "~/opnform.config.js"
+
+const { publicPath } = usePublicSite()
 
 definePageMeta({
   layout: "default",
@@ -371,7 +373,7 @@ const selfHostedFeaturePanels = [
     ],
     imageSrc: "/img/pages/welcome/feature-3.png",
     link: {
-      to: { name: "features" },
+      to: publicPath({ name: "features" }),
       label: "Explore all features",
       class: "text-violet-600 hover:text-violet-700 hover:no-underline",
     },
@@ -440,7 +442,7 @@ const editions = computed(() => [
     ],
     cta: {
       label: "Buy Enterprise license",
-      to: { name: "self-hosted-form-builder-license" },
+      to: publicPath({ name: "self-hosted-form-builder-license" }),
       trailingIcon: "i-heroicons-arrow-right-20-solid",
     },
   },

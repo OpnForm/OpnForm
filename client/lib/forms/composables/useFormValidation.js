@@ -107,7 +107,8 @@ export function useFormValidation(formConfig, form, managerState) {
     if (!fieldGroups) return -1 // No groups to check
 
     for (let i = 0; i < fieldGroups.length; i++) {
-      const pageHasError = fieldGroups[i]?.some(field => field && field.id && errors.has(field.id))
+      const pageHasError = fieldGroups[i]?.some(field => field?.id
+        && (errors.has(field.id) || (errors.nestedKeys?.(field.id) ?? []).length > 0))
       if (pageHasError) {
         return i
       }
@@ -146,4 +147,4 @@ export function useFormValidation(formConfig, form, managerState) {
     findFirstPageWithError,
     onValidationFailure,
   }
-} 
+}

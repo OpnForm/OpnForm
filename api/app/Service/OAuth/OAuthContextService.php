@@ -19,9 +19,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class OAuthContextService
 {
-    private const CACHE_TTL_MINUTES = 5;
-    private const REDIRECT_CONTEXT_PREFIX = 'oauth-context:state:';
-    private const WIDGET_CONTEXT_PREFIX = 'oauth-context:widget:';
+    private const int CACHE_TTL_MINUTES = 5;
+    private const string REDIRECT_CONTEXT_PREFIX = 'oauth-context:state:';
+    private const string WIDGET_CONTEXT_PREFIX = 'oauth-context:widget:';
 
     /**
      * Store OAuth context with a unique state token
@@ -73,8 +73,28 @@ class OAuthContextService
             return null;
         }
 
+        $active = request()->attributes->get('consumed_oauth_context');
+        if (($active['state'] ?? null) === $stateToken) {
+            return $active['context'];
+        }
         $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;
         return Cache::get($key);
+    }
+
+    /** Atomically remove the state before any provider exchange or account mutation. */
+    public function consumeContext(string $stateToken): ?array
+    {
+        $context = Cache::lock('oauth-consume:' . $stateToken, 10)->get(function () use ($stateToken): ?array {
+            $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;
+            $context = Cache::get($key);
+            Cache::forget($key);
+            return $context;
+        });
+        if (is_array($context)) {
+            request()->attributes->set('consumed_oauth_context', ['state' => $stateToken, 'context' => $context]);
+            return $context;
+        }
+        return null;
     }
 
     /**
@@ -96,6 +116,7 @@ class OAuthContextService
         if ($stateToken) {
             $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;
             Cache::forget($key);
+            request()->attributes->remove('consumed_oauth_context');
         }
     }
 

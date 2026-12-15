@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Ir á pregunta anterior",
+            "go_forward_one_question": "Ir á seguinte pregunta",
             "submit": "Enviar",
             "next": "Seguinte",
             "previous": "Anterior",
@@ -11,6 +13,31 @@
             "download_pdf": "Descargar PDF"
         },
         "powered_by": "Desenvolvido por",
+        "submission_confirmation": "Confirmación do envío",
+        "step_position": "Paso {current} de {total}",
+        "password_label": "Contrasinal",
+        "dateInput": {
+            "select": "Escoller unha data",
+            "selected": "Data seleccionada: {date}",
+            "clear": "Borrar data"
+        },
+        "audioPlayer": {
+            "play": "Reproducir",
+            "pause": "Pausar",
+            "mute": "Silenciar",
+            "unmute": "Activar o son",
+            "position": "Posición de reprodución"
+        },
+        "ratingInput": {
+            "label": "Valoración",
+            "stars": "Estrelas: {count}"
+        },
+        "richTextInput": {
+            "label": "Editor de texto enriquecido",
+            "textColor": "Cor do texto",
+            "colorValue": "Cor {color}",
+            "defaultColor": "Cor predeterminada"
+        },
         "password_protected": "Este formulario está protexido por contrasinal.",
         "invalid_password": "Contrasinal non válido.",
         "password_required": "Requírese contrasinal.",
@@ -21,6 +48,9 @@
         "open_form": "Abrir formulario",
         "restricted_to_workspace": "Restrinxido aos membros do Espazo de Traballo de Notion. Inicia sesión para acceder a este contido.",
         "select": {
+            "options": "Opcións",
+            "clearSelection": "Borrar a selección",
+            "clearSearch": "Borrar a busca",
             "search": "Buscar",
             "searchOrTypeToCreateNew": "Busca ou escribe para crear novo",
             "typeSomethingToAddAnOption": "Escribe algo para engadir unha opción",
@@ -28,12 +58,19 @@
             "create": "Crear"
         },
         "fileInput": {
+            "cancelUpload": "Cancelar a subida",
+            "removeFile": "Retirar {name}",
+            "fileAdded": "Ficheiro engadido: {name}",
+            "fileRemoved": "Ficheiro retirado: {name}",
+            "uploadFailed": "Non foi posible cargar o ficheiro.",
             "invalidFileType": "Tipo de ficheiro incorrecto. Só se permiten: {types}",
             "chooseFiles": "Fai clic para escoller arquivo(s) ou arrastra aquí | Fai clic para escoller un arquivo ou arrastra aquí",
             "sizeLimit": "Límite de tamaño: {count}MB por arquivo",
             "uploadingFile": "Subindo o teu arquivo..."
         },
         "cameraUpload": {
+            "takePhoto": "Facer unha foto",
+            "switchCamera": "Cambiar de cámara",
             "allowCameraPermission": "Permitir acceso á cámara",
             "allowCameraPermissionDescription": "Necesitas permitir o acceso á cámara antes de poder tomar fotos. Vai á configuración do navegador para activar o permiso da cámara nesta páxina.",
             "gotIt": "Entendido!",
@@ -46,6 +83,7 @@
             "clear": "Limpar"
         },
         "barcodeInput": {
+            "clearCode": "Borrar o código escaneado",
             "clickToOpenCamera": "Fai clic para abrir a cámara"
         },
         "payment": {

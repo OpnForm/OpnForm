@@ -15,9 +15,9 @@ use Laravel\Socialite\Contracts\User as SocialiteUser;
 class ProvisioningService
 {
     public function __construct(
-        private RoleMapper $roleMapper,
-        private DomainJoiner $domainJoiner,
-        private ExternalUserFactory $userFactory,
+        private readonly RoleMapper $roleMapper,
+        private readonly DomainJoiner $domainJoiner,
+        private readonly ExternalUserFactory $userFactory,
     ) {
     }
 
@@ -31,7 +31,7 @@ class ProvisioningService
         SocialiteUser $socialiteUser,
         array $idTokenClaims
     ): User {
-        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims) {
+        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims): User {
             // Validate ID token claims
             $this->validateIdToken($connection, $idTokenClaims);
 
@@ -51,13 +51,13 @@ class ProvisioningService
                 ->first();
 
             if ($userIdentity) {
+                $user = $userIdentity->user ?? throw new \RuntimeException('OIDC identity has no associated user.');
+
                 // Update claims and email if changed
                 $userIdentity->update([
                     'email' => $email,
                     'claims' => $idTokenClaims,
                 ]);
-
-                $user = $userIdentity->user;
 
                 Log::info('OIDC user authenticated', [
                     'connection_id' => $connection->id,
@@ -132,7 +132,7 @@ class ProvisioningService
     protected function validateIdToken(IdentityConnection $connection, array $claims): void
     {
         // Validate issuer
-        if (isset($claims['iss']) && $claims['iss'] !== $connection->issuer) {
+        if (!isset($claims['iss']) || $claims['iss'] !== $connection->issuer) {
             throw new \Exception('Invalid issuer in ID token');
         }
 
@@ -143,12 +143,16 @@ class ProvisioningService
         }
 
         $audArray = is_array($aud) ? $aud : [$aud];
-        if (!in_array($connection->client_id, $audArray)) {
+        if (!in_array($connection->client_id, $audArray, true)) {
             throw new \Exception('Invalid audience in ID token');
         }
 
+        if ((count($audArray) > 1 || isset($claims['azp'])) && ($claims['azp'] ?? null) !== $connection->client_id) {
+            throw new \Exception('Invalid authorized party in ID token');
+        }
+
         // Validate expiration
-        if (isset($claims['exp']) && $claims['exp'] < time()) {
+        if (!isset($claims['exp']) || !is_numeric($claims['exp']) || $claims['exp'] <= time()) {
             throw new \Exception('ID token has expired');
         }
 
@@ -166,10 +170,9 @@ class ProvisioningService
         User $user,
         array $claims
     ): void {
-        // Get role from group mapping or default to member
         $groups = $claims['groups'] ?? $claims['group'] ?? [];
         $groupsArray = is_array($groups) ? $groups : [$groups];
-        $role = $this->roleMapper->mapGroupsToRole($connection, $groupsArray) ?? 'member';
+        $mappedRole = $this->roleMapper->mapGroupsToRole($connection, $groupsArray);
 
         // If connection has a workspace_id, ensure membership
         if ($connection->workspace_id) {
@@ -179,7 +182,7 @@ class ProvisioningService
             }
 
             $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-            $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+            $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
             Log::info('OIDC workspace membership ensured', [
                 'connection_id' => $connection->id,
@@ -202,7 +205,7 @@ class ProvisioningService
         }
 
         $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-        $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+        $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
         Log::info('OIDC workspace membership ensured via domain', [
             'connection_id' => $connection->id,

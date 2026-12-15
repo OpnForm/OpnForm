@@ -5,7 +5,7 @@ namespace App\Listeners\Forms;
 use App\Events\Forms\FormSubmitted;
 use App\Service\Forms\FormSummaryService;
 
-class InvalidateFormSubmissionCache
+readonly class InvalidateFormSubmissionCache
 {
     public function __construct(
         private FormSummaryService $summaryService

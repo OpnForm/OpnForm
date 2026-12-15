@@ -10,22 +10,22 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
-describe('UserCreated event during setup', function () {
-    beforeEach(function () {
+describe('UserCreated event during setup', function (): void {
+    beforeEach(function (): void {
         Queue::fake();
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true);
         Config::set('services.re_captcha.secret_key', 'test-secret');
 
         // Set production environment (telemetry requires both production AND self-hosted)
-        app()->detectEnvironment(fn () => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         Http::fake([
             ValidReCaptcha::RECAPTCHA_VERIFY_URL => Http::response(['success' => true])
         ]);
     });
 
-    it('fires UserCreated event when first user is created during setup', function () {
+    it('fires UserCreated event when first user is created during setup', function (): void {
         // Initialize instance first (simulating setup flow)
         $instanceId = (string) Str::uuid();
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
@@ -53,12 +53,12 @@ describe('UserCreated event during setup', function () {
         // We verify it by checking that the telemetry job was dispatched
 
         // Assert telemetry job was dispatched with USER_CREATED event
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::USER_CREATED->value();
         });
     });
 
-    it('sends telemetry with profileId when instance is initialized', function () {
+    it('sends telemetry with profileId when instance is initialized', function (): void {
         // Initialize instance first
         $instanceId = (string) Str::uuid();
         Setting::set(SettingsKey::INSTANCE_ID, $instanceId);
@@ -77,7 +77,7 @@ describe('UserCreated event during setup', function () {
         Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class);
     });
 
-    it('dispatches telemetry job even when instance is not initialized', function () {
+    it('dispatches telemetry job even when instance is not initialized', function (): void {
         // Don't initialize instance
         expect(Setting::get(SettingsKey::INSTANCE_ID))->toBeNull();
 
@@ -95,7 +95,7 @@ describe('UserCreated event during setup', function () {
 
         // Telemetry job is still dispatched, but will check for instance_id
         // and return early in the job handler if not found
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === TelemetryEvent::USER_CREATED->value();
         });
     });

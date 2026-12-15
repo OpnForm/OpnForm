@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "پچھلے سوال پر جائیں",
+            "go_forward_one_question": "اگلے سوال پر جائیں",
             "submit": "جمع کرائیں",
             "next": "آگے",
             "previous": "پچھلا",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF ڈاؤن لوڈ کریں"
         },
         "powered_by": "پاور بائی",
+        "submission_confirmation": "جمع کرانے کی تصدیق",
+        "step_position": "مرحلہ {current} از {total}",
+        "password_label": "پاس ورڈ",
+        "dateInput": {
+            "select": "تاریخ منتخب کریں",
+            "selected": "منتخب تاریخ: {date}",
+            "clear": "تاریخ صاف کریں"
+        },
+        "audioPlayer": {
+            "play": "چلائیں",
+            "pause": "روکیں",
+            "mute": "آواز بند کریں",
+            "unmute": "آواز بحال کریں",
+            "position": "چلانے کی موجودہ جگہ"
+        },
+        "ratingInput": {
+            "label": "درجہ بندی",
+            "stars": "ستاروں کی تعداد: {count}"
+        },
+        "richTextInput": {
+            "label": "رچ ٹیکسٹ ایڈیٹر",
+            "textColor": "متن کا رنگ",
+            "colorValue": "رنگ {color}",
+            "defaultColor": "طے شدہ رنگ"
+        },
         "password_protected": "یہ فارم پاس ورڈ سے محفوظ ہے۔",
         "invalid_password": "غلط پاس ورڈ۔",
         "password_required": "پاس ورڈ درکار ہے۔",
@@ -21,6 +48,9 @@
         "open_form": "فارم کھولیں",
         "restricted_to_workspace": "Notion ورک سپیس کے ممبران تک محدود۔ اس مواد تک رسائی کے لیے لاگ ان کریں۔",
         "select": {
+            "options": "اختیارات",
+            "clearSelection": "انتخاب صاف کریں",
+            "clearSearch": "تلاش صاف کریں",
             "search": "تلاش کریں",
             "searchOrTypeToCreateNew": "تلاش کریں یا نیا بنانے کے لیے ٹائپ کریں",
             "typeSomethingToAddAnOption": "ایک آپشن شامل کرنے کے لیے کچھ ٹائپ کریں",
@@ -28,12 +58,19 @@
             "create": "بنائیں"
         },
         "fileInput": {
+            "cancelUpload": "اپ لوڈ منسوخ کریں",
+            "removeFile": "{name} ہٹائیں",
+            "fileAdded": "فائل شامل کی گئی: {name}",
+            "fileRemoved": "فائل ہٹا دی گئی: {name}",
+            "uploadFailed": "فائل اپ لوڈ نہیں ہو سکی۔",
             "invalidFileType": "فائل کی قسم غلط ہے۔ صرف ان کی اجازت ہے: {types}",
             "chooseFiles": "فائل(یں) منتخب کرنے کے لیے کلک کریں یا یہاں کھینچیں | فائل منتخب کرنے کے لیے کلک کریں یا یہاں کھینچیں",
             "sizeLimit": "سائز کی حد: فی فائل {count}MB",
             "uploadingFile": "آپ کی فائل اپلوڈ ہو رہی ہے..."
         },
         "cameraUpload": {
+            "takePhoto": "تصویر لیں",
+            "switchCamera": "کیمرہ بدلیں",
             "allowCameraPermission": "کیمرے کی اجازت دیں",
             "allowCameraPermissionDescription": "تصاویر لینے سے پہلے آپ کو کیمرے کی اجازت دینی ہوگی۔ اس صفحے پر کیمرے کی اجازت کو فعال کرنے کے لیے براؤزر کی ترتیبات پر جائیں۔",
             "gotIt": "سمجھ گیا!",
@@ -46,6 +83,7 @@
             "clear": "صاف کریں"
         },
         "barcodeInput": {
+            "clearCode": "اسکین کیا گیا کوڈ صاف کریں",
             "clickToOpenCamera": "کیمرے کھولنے کے لیے کلک کریں"
         },
         "payment": {

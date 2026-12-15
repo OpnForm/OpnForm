@@ -13,10 +13,15 @@ return [
     |
     */
 
-    'password' => 'Las contraseñas deben coincidir y contener al menos 6 caracteres',
-    'reset' => '¡Tu contraseña ha sido restablecida!',
-    'sent' => '¡Te hemos enviado por correo el enlace para restablecer tu contraseña!',
-    'token' => 'El token de recuperación de contraseña es inválido.',
+    'password' => 'Las contraseñas deben coincidir y tener al menos 8 caracteres.',
+    'reset' => 'Tu contraseña se ha restablecido.',
+    'sent' => 'Te enviamos por correo un enlace para restablecer tu contraseña.',
+    'token' => 'El enlace para restablecer la contraseña no es válido.',
     'user' => 'No podemos encontrar ningún usuario con ese correo electrónico.',
 
+    'sent_if_exists' => 'Si existe una cuenta con esa dirección, recibirás un enlace para restablecer la contraseña.',
+    'reset_mail_subject' => 'Restablece tu contraseña de OpnForm',
+    'reset_mail_intro' => 'Hemos recibido una solicitud para restablecer tu contraseña de OpnForm.',
+    'reset_mail_action' => 'Restablecer contraseña',
+    'reset_mail_outro' => 'Si no solicitaste el cambio, puedes ignorar este correo.',
 ];

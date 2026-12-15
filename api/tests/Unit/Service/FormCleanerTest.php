@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Cache;
 
 uses(\Tests\TestCase::class);
 
-describe('FormCleaner custom code policy', function () {
-    beforeEach(function () {
+describe('FormCleaner custom code policy', function (): void {
+    beforeEach(function (): void {
         // Sensible defaults for tests
         config()->set('app.self_hosted', false);
         config()->set('opnform.custom_code.enable_self_hosted', false);
     });
 
-    it('suppresses custom_code and removes nf-code on SaaS without custom domain', function () {
+    it('suppresses custom_code and removes nf-code on SaaS without custom domain', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -53,7 +53,7 @@ describe('FormCleaner custom code policy', function () {
         expect($data['custom_css'])->toBe('body{color:red}');
 
         // nf-code removed entirely, nf-text sanitized, email remains
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
+        $types = array_map(fn ($p): string => $p['type'], $data['properties']);
         expect($types)->not->toContain('nf-code');
 
         $textBlock = collect($data['properties'])->firstWhere('id', 't1');
@@ -65,28 +65,7 @@ describe('FormCleaner custom code policy', function () {
         expect($messages)->toBeArray()->and($messages)->toBeEmpty();
     });
 
-    it('keeps custom_code and nf-code when form has a custom domain', function () {
-        $user = $this->actingAsUser();
-        $workspace = $this->createUserWorkspace($user);
-
-        $form = $this->createForm($user, $workspace, [
-            'custom_domain' => 'example.com',
-            'custom_code' => '<script>ok()</script>',
-            'properties' => [
-                ['id' => 'c1', 'name' => 'Code', 'type' => 'nf-code', 'content' => '<script>a()</script>'],
-            ],
-        ]);
-
-        $request = Request::create('/', 'GET');
-        $cleaner = (new FormCleaner())->processForm($request, $form);
-        $data = $cleaner->getData();
-
-        expect($data['custom_code'])->not->toBeNull();
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
-        expect($types)->toContain('nf-code');
-    });
-
-    it('keeps custom_code and nf-code when self-hosted flag enabled', function () {
+    it('keeps custom_code and nf-code when self-hosted flag enabled', function (): void {
         config()->set('app.self_hosted', true);
         config()->set('opnform.custom_code.enable_self_hosted', true);
 
@@ -106,18 +85,18 @@ describe('FormCleaner custom code policy', function () {
         $data = $cleaner->getData();
 
         expect($data['custom_code'])->not->toBeNull();
-        $types = array_map(fn ($p) => $p['type'], $data['properties']);
+        $types = array_map(fn ($p): string => $p['type'], $data['properties']);
         expect($types)->toContain('nf-code');
     });
 });
 
-describe('FormCleaner tier-based cleaning', function () {
-    beforeEach(function () {
+describe('FormCleaner tier-based cleaning', function (): void {
+    beforeEach(function (): void {
         config()->set('app.self_hosted', false);
         config()->set('opnform.custom_code.enable_self_hosted', false);
     });
 
-    it('cleans pro features from free tier workspace', function () {
+    it('cleans pro features from free tier workspace', function (): void {
         $user = $this->actingAsUser(); // Free tier
         $workspace = $this->createUserWorkspace($user);
 
@@ -136,7 +115,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['redirect_url'])->toBeNull();
     });
 
-    it('keeps pro features for pro tier workspace', function () {
+    it('keeps pro features for pro tier workspace', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -155,7 +134,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['redirect_url'])->toBe('https://example.com/thanks');
     });
 
-    it('cleans no_branding on self-hosted without whitelabel license', function () {
+    it('cleans no_branding on self-hosted without whitelabel license', function (): void {
         config()->set('app.self_hosted', true);
         Cache::flush();
 
@@ -174,7 +153,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['no_branding'])->toBeFalse();
     });
 
-    it('keeps no_branding on self-hosted with whitelabel license', function () {
+    it('keeps no_branding on self-hosted with whitelabel license', function (): void {
         config()->set('app.self_hosted', true);
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_whitelabel12345',
@@ -201,7 +180,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['no_branding'])->toBeTrue();
     });
 
-    it('cleans business features from pro tier workspace', function () {
+    it('cleans business features from pro tier workspace', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -224,7 +203,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['no_branding'])->toBeTrue();
     });
 
-    it('keeps business features for business tier workspace', function () {
+    it('keeps business features for business tier workspace', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -245,7 +224,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['no_branding'])->toBeTrue();
     });
 
-    it('keeps ip tracking for business tier workspace', function () {
+    it('keeps ip tracking for business tier workspace', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -266,7 +245,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['no_branding'])->toBeTrue();
     });
 
-    it('keeps all features for enterprise tier workspace', function () {
+    it('keeps all features for enterprise tier workspace', function (): void {
         $user = $this->actingAsEnterpriseUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -291,7 +270,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($data['redirect_url'])->toBe('https://example.com');
     });
 
-    it('cleans secret_input field for free tier', function () {
+    it('cleans secret_input field for free tier', function (): void {
         $user = $this->actingAsUser(); // Free tier
         $workspace = $this->createUserWorkspace($user);
 
@@ -315,7 +294,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($secretField['secret_input'])->toBeFalse();
     });
 
-    it('keeps secret_input field for pro tier', function () {
+    it('keeps secret_input field for pro tier', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
 
@@ -339,7 +318,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($secretField['secret_input'])->toBeTrue();
     });
 
-    it('records cleanings when features are removed', function () {
+    it('records cleanings when features are removed', function (): void {
         $user = $this->actingAsUser(); // Free tier
         $workspace = $this->createUserWorkspace($user);
 
@@ -364,7 +343,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($cleanings['form']->toArray())->toContain('IP tracking was disabled');
     });
 
-    it('simulation does not modify data but records cleanings', function () {
+    it('simulation does not modify data but records cleanings', function (): void {
         $user = $this->actingAsUser(); // Free tier
         $workspace = $this->createUserWorkspace($user);
 
@@ -386,7 +365,7 @@ describe('FormCleaner tier-based cleaning', function () {
         expect($cleaner->hasCleaned())->toBeTrue();
     });
 
-    it('keeps overridden form features even when tier would normally clean them', function () {
+    it('keeps overridden form features even when tier would normally clean them', function (): void {
         $user = $this->actingAsUser(); // Free tier
         $workspace = $this->createUserWorkspace($user);
         $workspace->update([

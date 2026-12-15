@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-it('check formstat chart data', function () {
+it('check formstat chart data', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, []);
@@ -41,10 +41,10 @@ it('check formstat chart data', function () {
     // Now check chart data
     $this->getJson(route('open.workspaces.form.stats', [$workspace, $form]) . '?date_from=' . now()->subDays(29)->format('Y-m-d') . '&date_to=' . now()->format('Y-m-d'))
         ->assertSuccessful()
-        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) use ($views, $submissions) {
+        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) use ($views, $submissions): \Illuminate\Testing\Fluent\AssertableJson {
             return $json->whereType('views', 'array')
                 ->whereType('submissions', 'array')
-                ->where('views', function ($values) use ($views) {
+                ->where('views', function ($values) use ($views): bool {
                     foreach ($values as $date => $count) {
                         if ((isset($views[$date]) && $views[$date] != $count) || (!isset($views[$date]) && $count != 0)) {
                             return false;
@@ -53,7 +53,7 @@ it('check formstat chart data', function () {
 
                     return true;
                 })
-                ->where('submissions', function ($values) use ($submissions) {
+                ->where('submissions', function ($values) use ($submissions): bool {
                     foreach ($values as $date => $count) {
                         if ((isset($submissions[$date]) && $submissions[$date] != $count) || (!isset($submissions[$date]) && $count != 0)) {
                             return false;
@@ -67,7 +67,30 @@ it('check formstat chart data', function () {
 });
 
 
-it('checks form stats details', function () {
+it('attributes recent views to their creation date across midnight', function (): void {
+    $this->travelTo(now()->startOfDay()->addMinute());
+    $user = $this->actingAsProUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->createForm($user, $workspace, []);
+    $yesterday = now()->subDay();
+    $recent = $form->views()->create();
+    $recent->forceFill(['created_at' => now()->subMinutes(2)])->save();
+    $older = $form->views()->create();
+    $older->forceFill(['created_at' => $yesterday])->save();
+    $form->views()->create();
+    Artisan::call('forms:database-cleanup');
+
+    expect($form->views()->count())->toBe(2);
+    $url = route('open.workspaces.form.stats', [
+        $workspace, $form, 'date_from' => $yesterday->toDateString(), 'date_to' => now()->toDateString(),
+    ]);
+    $this->getJson($url)->assertSuccessful()->assertJsonPath('views', [
+        $yesterday->format('d-m-Y') => 2,
+        now()->format('d-m-Y') => 1,
+    ]);
+});
+
+it('checks form stats details', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, []);
@@ -99,7 +122,7 @@ it('checks form stats details', function () {
 
     $this->getJson(route('open.workspaces.form.stats-details', [$workspace, $form]))
         ->assertSuccessful()
-        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) {
+        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json): \Illuminate\Testing\Fluent\AssertableJson {
             return $json->has('views')
                 ->has('submissions')
                 ->has('completion_rate')
@@ -135,7 +158,7 @@ it('checks form stats details', function () {
         });
 });
 
-it('returns 404 when workspace and form do not match on stats endpoints', function () {
+it('returns 404 when workspace and form do not match on stats endpoints', function (): void {
     $user = $this->actingAsProUser();
     $workspaceA = $this->createUserWorkspace($user);
     $workspaceB = $this->createUserWorkspace($user);

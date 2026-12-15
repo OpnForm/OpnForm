@@ -7,7 +7,9 @@ use App\Models\LicenseCheckoutSession;
 use App\Models\LicenseKey;
 use App\Notifications\Subscription\LicenseKeyNotification;
 use App\Service\BillingHelper;
+use App\Support\PublicSiteLocale;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Stripe\BillingPortal\Session as StripeBillingPortalSession;
@@ -16,7 +18,7 @@ use Stripe\Stripe;
 
 class LicenseKeyService
 {
-    private const ACTIVATION_LIMIT = 1;
+    private const int ACTIVATION_LIMIT = 1;
 
     /**
      * Create a Stripe checkout session for a self-hosted license purchase.
@@ -30,6 +32,7 @@ class LicenseKeyService
             throw new \InvalidArgumentException('Invalid plan or period.');
         }
 
+        $language = PublicSiteLocale::language(app()->getLocale());
         $stripeSession = StripeSession::create([
             'mode' => 'subscription',
             'customer_email' => $billingEmail,
@@ -37,14 +40,15 @@ class LicenseKeyService
                 'price' => $pricing[$period],
                 'quantity' => 1,
             ]],
-            'success_url' => config('services.license.checkout_success_url'),
-            'cancel_url' => config('services.license.checkout_cancel_url'),
+            'success_url' => PublicSiteLocale::licenseReturnUrl(config('services.license.checkout_success_url'), $language),
+            'cancel_url' => PublicSiteLocale::licenseReturnUrl(config('services.license.checkout_cancel_url'), $language),
             'allow_promotion_codes' => true,
             'billing_address_collection' => 'required',
             'metadata' => [
                 'type' => 'self_hosted_license',
                 'plan' => $plan,
                 'period' => $period,
+                'locale' => $language,
             ],
         ]);
 
@@ -73,7 +77,7 @@ class LicenseKeyService
             throw new \InvalidArgumentException('Checkout session is missing customer or subscription.');
         }
 
-        return DB::transaction(function () use ($stripeSessionId, $stripeCustomerId, $stripeSubscriptionId, $expiresAt) {
+        return DB::transaction(function () use ($stripeSessionId, $stripeCustomerId, $stripeSubscriptionId, $expiresAt): LicenseKey {
             $checkoutSession = LicenseCheckoutSession::where('stripe_session_id', $stripeSessionId)
                 ->lockForUpdate()
                 ->first();
@@ -115,7 +119,7 @@ class LicenseKeyService
     /**
      * Send the license key to the customer via email.
      */
-    public function sendLicenseKeyEmail(LicenseKey $licenseKey, ?string $stripeSessionId = null): void
+    public function sendLicenseKeyEmail(LicenseKey $licenseKey, ?string $stripeSessionId = null, string $language = 'en'): void
     {
         $checkoutSession = $stripeSessionId
             ? LicenseCheckoutSession::where('stripe_session_id', $stripeSessionId)->first()
@@ -126,7 +130,7 @@ class LicenseKeyService
         }
 
         Notification::route('mail', $licenseKey->billing_email)
-            ->notify(new LicenseKeyNotification($licenseKey));
+            ->notify(new LicenseKeyNotification($licenseKey, $language));
 
         $checkoutSession?->update([
             'license_email_sent_at' => now(),
@@ -216,15 +220,13 @@ class LicenseKeyService
      */
     public function handleSubscriptionUpdated(string $stripeSubscriptionId, string $status, ?\DateTimeInterface $expiresAt = null): void
     {
-        $licenseKey = LicenseKey::where('stripe_subscription_id', $stripeSubscriptionId)->first();
-        if (!$licenseKey) {
-            return;
-        }
-
-        $licenseKey->update([
-            'status' => $status,
-            'expires_at' => $expiresAt,
-        ]);
+        // A deleted subscription ID is terminal; resubscriptions use a new ID.
+        LicenseKey::where('stripe_subscription_id', $stripeSubscriptionId)
+            ->where('status', '!=', LicenseKey::STATUS_CANCELLED)
+            ->update([
+                'status' => $status,
+                'expires_at' => $expiresAt,
+            ]);
     }
 
     /**
@@ -244,7 +246,7 @@ class LicenseKeyService
 
     private function activateInstance(LicenseKey $licenseKey, string $instanceId, array $usage): ?LicenseActivation
     {
-        return DB::transaction(function () use ($licenseKey, $instanceId, $usage) {
+        return DB::transaction(function () use ($licenseKey, $instanceId, $usage): ?LicenseActivation {
             LicenseKey::whereKey($licenseKey->id)->lockForUpdate()->first();
 
             $activation = LicenseActivation::where('license_key_id', $licenseKey->id)
@@ -302,6 +304,7 @@ class LicenseKeyService
 
     private function verifyStripeSubscription(LicenseKey $licenseKey): bool
     {
+        $verifiedKey = 'license:stripe:verified:' . $licenseKey->id;
         try {
             Stripe::setApiKey(config('cashier.secret'));
             $subscription = \Stripe\Subscription::retrieve($licenseKey->stripe_subscription_id);
@@ -312,9 +315,11 @@ class LicenseKeyService
                     $licenseKey->update(['expires_at' => \Carbon\Carbon::createFromTimestamp($periodEnd)]);
                 }
 
+                Cache::put($verifiedKey, now()->timestamp, now()->addDay());
                 return true;
             }
 
+            Cache::forget($verifiedKey);
             $licenseKey->update(['status' => LicenseKey::STATUS_EXPIRED]);
 
             return false;
@@ -324,7 +329,14 @@ class LicenseKeyService
                 'error' => $e->getMessage(),
             ]);
 
-            return $licenseKey->isActive();
+            if ($e instanceof \Stripe\Exception\InvalidRequestException && $e->getStripeCode() === 'resource_missing') {
+                Cache::forget($verifiedKey);
+                $licenseKey->update(['status' => LicenseKey::STATUS_EXPIRED]);
+                return false;
+            }
+            $lastVerified = Cache::get($verifiedKey);
+            return $licenseKey->isActive() && is_int($lastVerified)
+                && now()->timestamp >= $lastVerified && now()->timestamp - $lastVerified < 86400;
         }
     }
 }

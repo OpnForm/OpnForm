@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "К предыдущему вопросу",
+            "go_forward_one_question": "К следующему вопросу",
             "submit": "Отправить",
             "next": "Следующий",
             "previous": "Предыдущий",
@@ -11,6 +13,31 @@
             "download_pdf": "Скачать PDF"
         },
         "powered_by": "Работает на",
+        "submission_confirmation": "Подтверждение отправки",
+        "step_position": "Шаг {current} из {total}",
+        "password_label": "Пароль",
+        "dateInput": {
+            "select": "Выбрать дату",
+            "selected": "Выбранная дата: {date}",
+            "clear": "Очистить дату"
+        },
+        "audioPlayer": {
+            "play": "Воспроизвести",
+            "pause": "Приостановить",
+            "mute": "Выключить звук",
+            "unmute": "Включить звук",
+            "position": "Позиция воспроизведения"
+        },
+        "ratingInput": {
+            "label": "Оценка",
+            "stars": "Количество звёзд: {count}"
+        },
+        "richTextInput": {
+            "label": "Редактор форматированного текста",
+            "textColor": "Цвет текста",
+            "colorValue": "Цвет {color}",
+            "defaultColor": "Цвет по умолчанию"
+        },
         "password_protected": "Эта форма защищена паролем.",
         "invalid_password": "Неверный пароль.",
         "password_required": "Требуется пароль.",
@@ -21,6 +48,9 @@
         "open_form": "Открыть форму",
         "restricted_to_workspace": "Доступ ограничен для участников рабочего пространства Notion. Войдите, чтобы получить доступ к этому контенту.",
         "select": {
+            "options": "Варианты",
+            "clearSelection": "Сбросить выбор",
+            "clearSearch": "Очистить поиск",
             "search": "Поиск",
             "searchOrTypeToCreateNew": "Поиск или ввод для создания нового",
             "typeSomethingToAddAnOption": "Введите что-нибудь, чтобы добавить вариант",
@@ -28,12 +58,19 @@
             "create": "Создать"
         },
         "fileInput": {
+            "cancelUpload": "Отменить загрузку",
+            "removeFile": "Удалить {name}",
+            "fileAdded": "Файл добавлен: {name}",
+            "fileRemoved": "Файл удалён: {name}",
+            "uploadFailed": "Не удалось загрузить файл.",
             "invalidFileType": "Неверный тип файла. Разрешены только: {types}",
             "chooseFiles": "Нажмите, чтобы выбрать файл(ы) или перетащите сюда | Нажмите, чтобы выбрать файл или перетащите сюда",
             "sizeLimit": "Ограничение размера: {count}МБ на файл",
             "uploadingFile": "Загрузка вашего файла..."
         },
         "cameraUpload": {
+            "takePhoto": "Сделать фото",
+            "switchCamera": "Переключить камеру",
             "allowCameraPermission": "Разрешить доступ к камере",
             "allowCameraPermissionDescription": "Вам нужно разрешить доступ к камере, прежде чем делать фотографии. Перейдите в настройки браузера, чтобы включить разрешение камеры на этой странице.",
             "gotIt": "Понятно!",
@@ -46,6 +83,7 @@
             "clear": "Очистить"
         },
         "barcodeInput": {
+            "clearCode": "Очистить отсканированный код",
             "clickToOpenCamera": "Нажмите, чтобы открыть камеру"
         },
         "payment": {

@@ -3,12 +3,39 @@
     <div class="mt-6 flex flex-col">
       <div class="w-full md:max-w-3xl md:mx-auto px-4 md:pt-16">
         <h1 class="sm:text-5xl">
-          Privacy Policy
+          {{ publicCopy('privacyPolicy') }}
         </h1>
-        <NotionPage
-          :block-map="page.blocks"
-          :loading="loading"
-        />
+        <section class="my-8 space-y-4" aria-labelledby="plugin-privacy">
+          <h2 id="plugin-privacy" class="text-2xl font-semibold">
+            {{ publicCopy('opnformPluginForChatgptAndCodex') }}
+          </h2>
+          <p>
+            {{ publicCopy('whenYouUseTheOpnformPluginOpnform') }}
+          </p>
+          <ul class="list-disc space-y-2 pl-6">
+            <li>
+              {{ publicCopy('draftingAndEditingCanInvolveFormTitles') }}
+            </li>
+            <li>
+              {{ publicCopy('afterYouConnectYourAccountThePlugin') }}
+            </li>
+            <li>
+              {{ publicCopy('readingSubmissionsCanReturnResponseIdentifiersStatus') }}
+            </li>
+          </ul>
+          <p>
+            {{ publicCopy('opnformRecordsOperationalDetailsSuchAsThe') }}
+          </p>
+          <p>
+            {{ publicCopy('guestDraftsExpireAfterSevenDaysAnd') }}
+          </p>
+          <i18n-t keypath="publicSite.mcpPrivacyDisconnect" :locale="publicLocale" scope="global" tag="p">
+            <template #documentation>
+              <a href="https://docs.opnform.com/integrations/mcp" class="underline">{{ publicCopy('opnformMcpDocumentation') }}</a>
+            </template>
+          </i18n-t>
+        </section>
+        <NotionPage :block-map="blocks" :loading="loading" />
       </div>
     </div>
     <open-form-footer />
@@ -16,19 +43,17 @@
 </template>
 
 <script setup>
+
+
+const { publicCopy, publicLocale } = usePublicSite()
+
 definePageMeta({
   middleware: ["self-hosted"]
 })
-useOpnSeoMeta({
-  title: "Privacy Policy",
-})
-defineRouteRules({
-  swr: 3600
-})
+const { blocks, loading } = await usePublicLegalDocument('privacy')
 
-const pageId = '9c97349ceda7455aab9b341d1ff70f79'
-const notionCmsStore = useNotionCmsStore()
-const loading = computed(() => notionCmsStore.loading)
-await notionCmsStore.loadPage(pageId)
-const page = notionCmsStore.getPage(pageId)
+useOpnSeoMeta({
+  title: publicCopy('privacyPolicy'),
+  description: publicCopy('privacyPolicyDescription'),
+})
 </script>

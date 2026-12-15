@@ -32,33 +32,32 @@
                   clip-rule="evenodd"
                 />
               </svg>
-              Introducing OpnForm AI
+              {{ publicCopy('introducingOpnformAi') }}
             </span>
 
             <h2
               class="mt-6 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl"
             >
-              Say goodbye to tedious form building with OpnForm's new
+              {{ publicCopy('sayGoodbyeToTediousFormBuildingWith') }}
               <span
                 class="text-transparent bg-clip-text bg-gradient-to-r lg:block from-blue-600 to-blue-300"
-              >AI-powered feature!</span>
+              >{{ publicCopy('aiPoweredFeature') }}</span>
             </h2>
             <p
               class="mt-4 text-base font-medium leading-7 text-neutral-500 sm:text-lg sm:leading-8"
             >
-              Easily generate a fully working form in seconds with just a simple
-              description.
+              {{ publicCopy('easilyGenerateAFullyWorkingFormIn') }}
             </p>
 
             <div class="flex justify-center lg:justify-start mt-4">
               <TrackClick name="welcome_ai_builder_click">
                 <UButton
                   class="block"
-                  :to="{ name: 'forms-create-guest' }"
+                  :to="publicPath({ name: 'forms-create-guest' })"
                   :trailing="true"
                   color="primary"
                   size="lg"
-                  label="Try our AI form builder"
+                  :label="publicCopy('tryOurAiFormBuilder')"
                 />
               </TrackClick>
             </div>
@@ -80,7 +79,7 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                Create form in minutes
+                {{ publicCopy('createFormInMinutes') }}
               </li>
 
               <li class="flex items-center gap-2">
@@ -97,7 +96,7 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                Customizations
+                {{ publicCopy('customizations') }}
               </li>
 
               <li class="flex items-center gap-2">
@@ -114,7 +113,7 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                No-coding required
+                {{ publicCopy('noCodingRequired') }}
               </li>
             </ul>
           </div>
@@ -125,8 +124,7 @@
             <img
               class="rounded-t-2xl ring-1 ring-blue-100 lg:rounded-tr-none w-full"
               src="/img/pages/ai_form_builder/ai-feature-illustration.svg"
-              alt="App screenshot"
-            >
+              :alt="publicCopy('appScreenshot')" />
           </div>
         </div>
       </div>
@@ -136,4 +134,7 @@
 
 <script setup>
 import TrackClick from '~/components/global/TrackClick.vue'
+
+const { publicCopy, publicPath } = usePublicSite()
+
 </script>

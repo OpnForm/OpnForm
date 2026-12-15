@@ -8,24 +8,26 @@ use App\Http\Resources\TokenResource;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\PersonalAccessToken;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TokenController
 {
     use AuthorizesRequests;
 
-    public function abilities()
+    public function abilities(): JsonResponse
     {
         return response()->json(!config('app.self_hosted') && request()->user()->moderator && !request()->user()->is_blocked ? AccessTokenAbility::adminValues() : []);
     }
 
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         return TokenResource::collection(
             Auth::user()->tokens()->get()
         );
     }
 
-    public function store(CreateTokenRequest $request)
+    public function store(CreateTokenRequest $request): JsonResponse
     {
         $abilities = $request->input('abilities') ?? [];
         $admin = array_intersect($abilities, AccessTokenAbility::adminValues());
@@ -45,7 +47,7 @@ class TokenController
         ]);
     }
 
-    public function destroy(PersonalAccessToken $token)
+    public function destroy(PersonalAccessToken $token): JsonResponse
     {
         $this->authorize('delete', $token);
 

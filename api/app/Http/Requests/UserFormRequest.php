@@ -7,6 +7,7 @@ use App\Models\Forms\Form;
 use App\Rules\CustomSlugRule;
 use App\Rules\ComputedVariablesRule;
 use App\Rules\FormPropertiesRule;
+use App\Rules\FormRedirectUrlRule;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Contracts\Validation\Validator;
@@ -29,10 +30,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     public function __construct(Request $request)
     {
         // Get form from route model binding instead of middleware
-        $this->form = $request?->route('form') ?? null;
+        $this->form = $request->route('form');
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         $this->merge(app(FormDataNormalizer::class)->normalize($this->all()));
     }
@@ -40,12 +41,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     /**
      * Handle a failed validation attempt.
      *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
-     * @return void
-     *
+     * @return never
      * @throws \Illuminate\Validation\ValidationException
      */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): never
     {
         // Log validation errors to default log and Slack
         $errors = $validator->errors()->toArray();
@@ -82,7 +81,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Get the workspace from the form being updated or the current user's workspace
         $workspace = null;
@@ -108,7 +107,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
         if ($this->form) {
             $pdfTemplateIdRules[] = Rule::exists('pdf_templates', 'id')
-                ->where(fn ($query) => $query->where('form_id', $this->form->id));
+                ->where(fn ($query): \Illuminate\Database\Query\Builder => $query->where('form_id', $this->form->id));
         }
 
         return [
@@ -157,7 +156,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
             'pdf_download_button_text' => 'nullable|string|max:50',
             'pdf_template_id' => $pdfTemplateIdRules,
             'submitted_text' => 'string|max:10000',
-            'redirect_url' => 'nullable|string',
+            'redirect_url' => ['bail', 'nullable', 'string', new FormRedirectUrlRule($this->form?->redirect_url)],
             'database_fields_update' => 'nullable|array',
             'max_submissions_count' => 'integer|nullable|min:1',
             'max_submissions_reached_text' => 'string|nullable',
@@ -191,6 +190,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
             // Security & Privacy
             'can_be_indexed' => 'boolean',
+            'share_submission_data_with_parent' => 'sometimes|boolean',
             'password' => 'sometimes|nullable',
             'use_captcha' => 'boolean',
             'captcha_provider' => ['sometimes', Rule::in(['recaptcha', 'hcaptcha'])],
@@ -223,7 +223,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         // Note: Property-specific messages are now handled by FormPropertiesRule
         // for better performance (single-pass validation)

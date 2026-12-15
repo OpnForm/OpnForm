@@ -27,6 +27,7 @@
         ghost-class="bg-blue-100"
         :animation="200"
         @add="handleDragAdd"
+        @start="handleDragStart"
         @update="handleDragUpdate"
       >
         <template #default>
@@ -127,6 +128,7 @@
 </template>
 
 <script>
+import { applyEditorFieldDefaults } from '~/composables/forms/initForm.js'
 import { VueDraggable } from 'vue-draggable-plus'
 import EditableTag from '~/components/app/EditableTag.vue'
 import BlockTypeIcon from './BlockTypeIcon.vue'
@@ -148,7 +150,9 @@ export default {
 
   data () {
     return {
-
+      // The block being dragged, to select it once moved
+      movingField: null,
+      movingFieldWasOpen: false
     }
   },
 
@@ -172,15 +176,7 @@ export default {
       if (!this.form.properties) {
         return
       }
-      this.form.properties = this.form.properties.map((field) => {
-        // Add more field properties
-        field.placeholder = field.placeholder || null
-        field.prefill = field.prefill || null
-        field.help = field.help || null
-        field.help_position = field.help_position || "below_input"
-
-        return field
-      })
+      this.form.properties = applyEditorFieldDefaults(this.form.properties)
     },
     openAddFieldSidebar () {
       this.workingFormStore.openAddFieldSidebar(null)
@@ -206,7 +202,8 @@ export default {
         field.hidden = false
     },
     isBeingEdited (index) {
-      if (!this.workingFormStore?.showEditFieldSidebar) return false
+      // Also while adding a block: the new one goes right after the selected block
+      if (!this.workingFormStore?.showEditFieldSidebar && !this.workingFormStore?.showAddFieldSidebar) return false
       return index === this.workingFormStore.selectedFieldIndex
     },
     getAbsoluteIndex (relativeIndex) {
@@ -219,7 +216,18 @@ export default {
       const payload = evt?.clonedData
       this.workingFormStore.addBlock(payload, targetIndex, false)
     },
+    handleDragStart (evt) {
+      const field = this.form.properties?.[evt.oldIndex]
+      this.movingField = field?.id ? { id: field.id } : null
+      this.movingFieldWasOpen = !!this.workingFormStore?.showEditFieldSidebar && evt.oldIndex === this.workingFormStore.selectedFieldIndex
+    },
     handleDragUpdate (evt) {
+      const moved = this.movingField
+      const wasOpen = this.movingFieldWasOpen
+      this.movingField = null
+      if (moved) {
+        this.$nextTick(() => this.workingFormStore.selectMovedField(moved, wasOpen))
+      }
       if (!this.structure) return
       const oldTargetIndex = this.getAbsoluteIndex(evt.oldIndex)
       const newTargetIndex = this.getAbsoluteIndex(evt.newIndex)

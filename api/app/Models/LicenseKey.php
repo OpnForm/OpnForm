@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LicenseKey extends Model
 {
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_EXPIRED = 'expired';
-    public const STATUS_CANCELLED = 'cancelled';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_EXPIRED = 'expired';
+    public const string STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'license_key',
@@ -21,7 +23,7 @@ class LicenseKey extends Model
         'expires_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'features' => 'array',
@@ -29,12 +31,14 @@ class LicenseKey extends Model
         ];
     }
 
-    public function checkoutSessions()
+    /** @return HasMany<LicenseCheckoutSession, $this> */
+    public function checkoutSessions(): HasMany
     {
         return $this->hasMany(LicenseCheckoutSession::class);
     }
 
-    public function activations()
+    /** @return HasMany<LicenseActivation, $this> */
+    public function activations(): HasMany
     {
         return $this->hasMany(LicenseActivation::class);
     }
@@ -52,7 +56,7 @@ class LicenseKey extends Model
         return true;
     }
 
-    public function scopeActive($query)
+    public function scopeActive($query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
     }

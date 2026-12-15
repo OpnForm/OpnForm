@@ -27,14 +27,14 @@
           </p>
           <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <UButton
-              :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
               size="lg"
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
               label="Start for free"
               class="w-fit rounded-[12px] py-2.5 pl-4 pr-3.5 text-base font-medium leading-7 tracking-[-1.1%]"
             />
             <UButton
-              :to="{ name: 'pricing' }"
+              :to="publicPath({ name: 'pricing' })"
               size="lg"
               variant="outline"
               color="neutral"
@@ -60,7 +60,7 @@
               </h2>
             </div>
             <UButton
-              :to="{ name: 'features' }"
+              :to="publicPath({ name: 'features' })"
               color="neutral"
               variant="outline"
               label="View all features"
@@ -98,7 +98,7 @@
           This feature page may have moved, or the content has not been published yet.
         </p>
         <UButton
-          :to="{ name: 'features' }"
+          :to="publicPath({ name: 'features' })"
           label="Browse all features"
           class="mt-7 rounded-xl"
         />
@@ -111,6 +111,8 @@
 
 <script setup>
 import { filterPublishedFeatures, getRelatedFeatures, normalizeFeature, sortFeatures } from '~/lib/features.js'
+
+const { publicPath } = usePublicSite()
 
 defineRouteRules({
   swr: 3600,

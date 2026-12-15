@@ -34,10 +34,10 @@ class CustomFieldValidationRule implements ValidationRule
      * @param mixed $value
      * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         $logicConditions = $this->validation['error_conditions']['conditions'] ?? null;
-        if (empty($logicConditions) || empty($logicConditions['children'] ?? [])) {
+        if (empty($logicConditions) || (is_array($logicConditions) && array_key_exists('children', $logicConditions) && $logicConditions['children'] === [])) {
             return true;
         }
 
@@ -58,7 +58,7 @@ class CustomFieldValidationRule implements ValidationRule
                 $formDataWithContext,
                 $this->form
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->errorOccurred = true;
             return false;
         }
@@ -76,7 +76,7 @@ class CustomFieldValidationRule implements ValidationRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         if ($this->errorOccurred) {
             return 'An validation logic error occurred';

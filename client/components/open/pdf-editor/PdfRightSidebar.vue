@@ -87,6 +87,7 @@
         <!-- Field/Static Text/Image -->
         <RichTextAreaInput
           v-if="selectedZone.static_text !== undefined"
+          :key="selectedZone.id"
           v-model="selectedZone.static_text"
           name="static_text"
           label="Static Text"

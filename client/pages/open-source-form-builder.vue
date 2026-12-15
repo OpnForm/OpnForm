@@ -35,7 +35,7 @@
 
       <template #actions>
         <UButton
-          :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+          :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
           size="lg"
           label="Create a free form"
           trailing-icon="i-heroicons-arrow-up-right-20-solid"
@@ -75,7 +75,7 @@
       description="OpnForm gives non-technical teams the builder they expect, while developers keep the APIs, source access, and deployment choices they need."
       :features="productFeatures"
       :proofs="productProofs"
-      :cta="{ label: 'Explore every feature', to: { name: 'features' } }"
+      :cta="{ label: 'Explore every feature', to: publicPath({ name: 'features' }) }"
     />
 
     <MarketingSplitSection
@@ -149,7 +149,7 @@
               unlimited submissions, and a credible Cloud-to-self-hosted path.
             </p>
             <UButton
-              :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
               color="neutral"
               label="Create a free form"
               trailing-icon="i-heroicons-arrow-right-20-solid"
@@ -203,14 +203,14 @@
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
             <UButton
-              :to="{ name: 'enterprise' }"
+              :to="publicPath({ name: 'enterprise' })"
               size="lg"
               label="Explore OpnForm Enterprise"
               trailing-icon="i-heroicons-arrow-right-20-solid"
               class="justify-center rounded-xl"
             />
             <UButton
-              :to="{ name: 'self-hosted-form-builder-license' }"
+              :to="publicPath({ name: 'self-hosted-form-builder-license' })"
               size="lg"
               color="neutral"
               variant="ghost"
@@ -256,7 +256,7 @@
             <NuxtLink
               v-for="comparison in openSourceDetailedComparisons"
               :key="comparison.label"
-              :to="comparison.to"
+              :to="publicPath(comparison.to)"
               class="group rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md hover:no-underline"
             >
               <UIcon name="i-heroicons-arrows-right-left-20-solid" class="h-6 w-6 text-blue-600" />
@@ -310,7 +310,7 @@
             <UButton
               v-for="comparison in closedSaasComparisons"
               :key="comparison.label"
-              :to="comparison.to"
+              :to="publicPath(comparison.to)"
               color="neutral"
               variant="outline"
               :label="`${comparison.label} alternative`"
@@ -338,7 +338,7 @@
       description="See how the builder feels before you compare deployment details. Start free on Cloud, then inspect or self-host the source when you need more control."
     >
       <UButton
-        :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+        :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
         size="lg"
         color="neutral"
         label="Create a free form"
@@ -376,6 +376,8 @@ import {
   openSourceDetailedComparisons,
 } from "~/data/marketing/open-source-competitors.js"
 import opnformConfig from "~/opnform.config.js"
+
+const { publicPath } = usePublicSite()
 
 definePageMeta({
   layout: "default",
@@ -549,7 +551,7 @@ const deploymentOptions = [
     description: "Launch without operating application servers, databases, backups, or updates. The free plan keeps submissions unlimited.",
     icon: "i-heroicons-cloud-20-solid",
     iconClass: "bg-blue-100 text-blue-700",
-    cta: { label: "Create a free form", to: { name: "forms-create-guest" } },
+    cta: { label: "Create a free form", to: publicPath({ name: "forms-create-guest" }) },
   },
   {
     eyebrow: "Infrastructure ownership",
@@ -557,7 +559,7 @@ const deploymentOptions = [
     description: "Run the core product in your environment when data location, procurement, or integration requirements justify the operational work.",
     icon: "i-heroicons-server-stack-20-solid",
     iconClass: "bg-emerald-100 text-emerald-700",
-    cta: { label: "Explore self-hosting", to: { name: "self-hosted-form-builder" }, color: "neutral", variant: "outline" },
+    cta: { label: "Explore self-hosting", to: publicPath({ name: "self-hosted-form-builder" }), color: "neutral", variant: "outline" },
   },
 ]
 
