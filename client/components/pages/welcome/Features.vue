@@ -302,7 +302,7 @@
           />
 
           <SiteButton
-            :to="publicPath({ name: 'pricing' })"
+            :to="publicPath({ name: 'features' })"
             :label="publicCopy('seeTheFullFeatureList')"
             variant="outline"
             color="neutral"
@@ -449,7 +449,7 @@ const panels = [
     imageSrc: "/img/pages/welcome/feature-3.webp",
     imageWidth: 968,
     link: {
-      to: publicPath({ name: "pricing" }),
+      to: publicPath({ name: "features" }),
       label: publicCopy('exploreAllFeatures'),
       class: "text-violet-700 hover:text-violet-700 hover:no-underline",
     },

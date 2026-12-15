@@ -61,6 +61,14 @@
             {{ publicCopy('integrations') }}
           </NuxtLink>
           <NuxtLink
+            v-if="!isSelfHosted && pageName !== 'features'"
+            :to="publicPath({ name: 'features' })"
+            :class="navLinkClasses"
+            class="hidden xl:block"
+          >
+            {{ publicCopy('features') }}
+          </NuxtLink>
+          <NuxtLink
             v-if="showAiBuilder"
             :to="publicPath({ name: 'ai-form-builder' })"
             :class="navLinkClasses"
@@ -203,7 +211,7 @@ const showAiBuilder = computed(() =>
 )
 const showMobileMenu = computed(() =>
   !user.value && !isSelfHosted.value &&
-  (getPublicPageLocales(route.path).length > 0 || route.path.startsWith('/templates')),
+  (getPublicPageLocales(route.path).length > 0 || route.path.startsWith('/templates') || route.path.startsWith('/features')),
 )
 
 // Get current form for forms-slug routes

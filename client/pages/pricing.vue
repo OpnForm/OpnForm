@@ -422,6 +422,32 @@ const paidPlanCtaLabel = (plan) => authenticated.value
   ? publicCopy('upgradeChoose', { plan })
   : publicCopy('createAccount')
 
+const pricingSchema = computed(() => buildSchemaGraph([
+  buildOrganizationSchema(),
+  buildWebsiteSchema(),
+  buildSoftwareApplicationSchema({
+    offers: buildOfferCatalogSchema([
+      { name: "Free", price: 0 },
+      { name: "Pro", price: getPlanPrice("pro", false) },
+      { name: "Business", price: getPlanPrice("business", false) },
+      { name: "Enterprise", price: getPlanPrice("enterprise", false) },
+    ]),
+  }),
+  buildWebPageSchema({
+    name: publicCopy('pricing'),
+    description:
+      publicCopy('allOfOurCoreFeaturesAreFree'),
+    path: "/pricing",
+  }),
+  buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: publicCopy('pricing'), path: "/pricing" },
+  ]),
+  buildFaqSchema(faqs),
+]))
+
+useJsonLd("pricing-schema", pricingSchema)
+
 const handlePlanCta = (plan) => {
   if (!authenticated.value) {
     return navigateTo(publicPath({ name: "register" }))

@@ -10,6 +10,10 @@ const translatedCollections = publicSiteLocales
 
 export default defineContentConfig({
   collections: {
+    features: defineCollection({
+      source: 'features/*.md',
+      type: 'page',
+    }),
     integrations: defineCollection({
       source: 'integrations/*.md',
       type: 'page',

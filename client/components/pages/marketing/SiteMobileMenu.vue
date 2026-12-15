@@ -54,6 +54,7 @@ const open = ref(false)
 
 const links = computed(() => [
   { name: 'templates', label: 'templates', icon: 'i-heroicons-squares-2x2' },
+  { name: 'features', label: 'features', icon: 'i-heroicons-rectangle-stack' },
   { name: 'integrations', label: 'integrations', icon: 'i-heroicons-puzzle-piece' },
   ...(props.showAiBuilder ? [{ name: 'ai-form-builder', label: 'aiFormBuilder', icon: 'i-heroicons-sparkles' }] : []),
   { name: 'enterprise', label: 'enterprise', icon: 'i-heroicons-building-office' },

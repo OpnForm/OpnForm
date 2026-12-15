@@ -427,28 +427,18 @@ const enterpriseFaqs = [
   },
 ]
 
-const enterpriseFaqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: enterpriseFaqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
-  })),
-}
-
-useHead({
-  script: [
-    {
-      key: "enterprise-faq-schema",
-      type: "application/ld+json",
-      textContent: JSON.stringify(enterpriseFaqSchema),
-    },
-  ],
-})
+useJsonLd("enterprise-schema", buildSchemaGraph([
+  buildWebPageSchema({
+    name: publicCopy('secureFormBuilderForTeamsAndEnterprises'),
+    description: publicCopy('buildSecureFormsSurveysAndWorkflowsWith'),
+    path: "/enterprise",
+  }),
+  buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Enterprise", path: "/enterprise" },
+  ]),
+  buildFaqSchema(enterpriseFaqs),
+]))
 
 const finalCtaProofs = [publicCopy('ssoSaml'), publicCopy('hostedInFrance'), publicCopy('selfHostingSupport')]
 </script>

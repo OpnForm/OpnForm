@@ -133,7 +133,7 @@ const linkGroups = computed(() => [
     wideOnMobile: true,
     links: [
       { label: publicCopy('pricing'), to: publicPath({ name: "pricing" }) },
-      { label: publicCopy('features'), to: publicPath({ name: "index", hash: "#features" }) },
+      { label: publicCopy('features'), to: publicPath({ name: "features" }) },
       { label: publicCopy('integrations'), to: publicPath({ name: "integrations" }) },
       { label: "ChatGPT", to: publicPath({ name: "form-builder-for-chatgpt" }) },
       { label: publicCopy('enterprise'), to: publicPath({ name: "enterprise" }) },
