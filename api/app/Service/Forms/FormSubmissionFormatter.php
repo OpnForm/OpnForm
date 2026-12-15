@@ -449,6 +449,6 @@ class FormSubmissionFormatter
      */
     private function implodeCsvSafe(array $values): string
     {
-        return implode(',', array_map([$this, 'escapeCsvField'], $values));
+        return implode(',', array_map($this->escapeCsvField(...), $values));
     }
 }

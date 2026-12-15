@@ -114,7 +114,7 @@ class DiscordIntegration extends AbstractIntegrationHandler
     {
         return array_map(function (array $field): array {
             $field['value'] = is_array($field['value'] ?? null)
-                ? array_map([$this, 'escapeDiscordMarkdownText'], $field['value'])
+                ? array_map($this->escapeDiscordMarkdownText(...), $field['value'])
                 : $this->escapeDiscordMarkdownText((string) ($field['value'] ?? ''));
 
             return $field;
