@@ -20,10 +20,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicFormController extends Controller
 {
-    public function show(Request $request, Form $form)
+    public function show(Request $request, Form $form): JsonResponse|FormResource
     {
         // Ensure form is public or closed
         if (!in_array($form->visibility, ['public', 'closed'])) {
@@ -50,7 +52,7 @@ class PublicFormController extends Controller
             ->setCleanings($formCleaner->getPerformedCleanings());
     }
 
-    public function view(Request $request, Form $form)
+    public function view(Request $request, Form $form): JsonResponse
     {
         // Ensure form is public
         if ($form->visibility !== 'public') {
@@ -79,7 +81,7 @@ class PublicFormController extends Controller
         ]);
     }
 
-    public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService)
+    public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService): JsonResponse|StreamedResponse
     {
         if (!FileUploadPathService::isValidFileName($assetFileName)
             || preg_match('/\p{C}/u', $assetFileName) !== 0) {
@@ -100,10 +102,9 @@ class PublicFormController extends Controller
     /**
      * Handle partial form submissions
      *
-     * @param array $submissionData
      * @return \Illuminate\Http\JsonResponse
      */
-    private function handlePartialSubmissions(array $submissionData, Form $form)
+    private function handlePartialSubmissions(array $submissionData, Form $form): JsonResponse
     {
         // Validate that at least one field has a value
         $hasValue = false;
@@ -129,7 +130,7 @@ class PublicFormController extends Controller
         ]);
     }
 
-    public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor)
+    public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor): JsonResponse
     {
         // Check if user can answer this form
         $this->authorize('answer', $form);
@@ -199,11 +200,6 @@ class PublicFormController extends Controller
      * Processes submission identifiers to ensure consistent format
      *
      * Handles UUID submission identifiers and converts them to internal numeric IDs.
-     *
-     * @param Request $request
-     * @param array $submissionData
-     * @param Form $form
-     * @return array
      */
     private function processSubmissionIdentifiers(Request $request, array $submissionData, Form $form): array
     {
@@ -229,14 +225,6 @@ class PublicFormController extends Controller
             return $submissionData;
         }
 
-        $canUseResolvedSubmission = function (?FormSubmission $submission) use ($canEditSubmissions, $canPartialSubmit): bool {
-            if ($canEditSubmissions) {
-                return true;
-            }
-
-            return $canPartialSubmit && $submission?->status === FormSubmission::STATUS_PARTIAL;
-        };
-
         if (!is_string($submissionIdentifier) || !Str::isUuid($submissionIdentifier)) {
             abort(404, 'Submission not found');
         }
@@ -247,7 +235,7 @@ class PublicFormController extends Controller
         if (!$submission) {
             abort(404, 'Submission not found');
         }
-        if (!$canUseResolvedSubmission($submission)) {
+        if (!$canEditSubmissions && $submission->status !== FormSubmission::STATUS_PARTIAL) {
             return $submissionData;
         }
         $submissionData['submission_id'] = $submission->id;
@@ -255,7 +243,7 @@ class PublicFormController extends Controller
         return $submissionData;
     }
 
-    public function fetchSubmission(Request $request, Form $form, string $submission_id)
+    public function fetchSubmission(Request $request, Form $form, string $submission_id): JsonResponse
     {
         // Ensure form is public and allows editable submissions
         if ($form->visibility !== 'public') {

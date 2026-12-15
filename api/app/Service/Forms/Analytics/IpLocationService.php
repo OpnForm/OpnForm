@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\IpUtils;
 
-class IpLocationService
+readonly class IpLocationService
 {
-    private const CACHE_PREFIX = 'ip_location:';
+    private const string CACHE_PREFIX = 'ip_location:';
 
-    private const IPV4_MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
+    private const string IPV4_MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
 
     // Non-global IANA special-purpose ranges still accepted by PHP's global range filter.
-    private const NON_GLOBAL_SUBNETS = [
+    private const array NON_GLOBAL_SUBNETS = [
         '192.88.99.0/24',  // Deprecated 6to4 relay
         '3ffe::/16',       // Retired 6bone space
         '3fff::/20',       // Documentation
@@ -26,7 +26,7 @@ class IpLocationService
     /**
      * @param IpLocationProvider|null $provider null when external lookups are off
      */
-    public function __construct(private readonly ?IpLocationProvider $provider = null)
+    public function __construct(private ?IpLocationProvider $provider = null)
     {
     }
 

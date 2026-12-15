@@ -9,7 +9,7 @@ use Throwable;
 
 class FormSubmissionExport
 {
-    public const CONTENT_TYPE = 'text/csv; charset=UTF-8';
+    public const string CONTENT_TYPE = 'text/csv; charset=UTF-8';
 
     public function write(iterable $rows): LocalTemporaryFile
     {
@@ -34,7 +34,7 @@ class FormSubmissionExport
                         $this->writeRow($stream, self::cleanColumnNames($columns));
                     }
 
-                    $this->writeRow($stream, array_map(fn ($column) => $row[$column] ?? null, $columns));
+                    $this->writeRow($stream, array_map(fn ($column): mixed => $row[$column] ?? null, $columns));
                 }
             } finally {
                 fclose($stream);
@@ -50,12 +50,15 @@ class FormSubmissionExport
 
     public static function cleanColumnNames(array $columnNames): array
     {
-        return array_map(fn ($name) => preg_replace('/\s\(.*\)/', '', $name), $columnNames);
+        return array_map(fn ($name): ?string => preg_replace('/\s\(.*\)/', '', $name), $columnNames);
     }
 
-    private function writeRow($stream, array $values): void
+    /**
+     * @param  resource  $stream
+     */
+    private function writeRow(mixed $stream, array $values): void
     {
-        $safeValues = array_map(function ($value) {
+        $safeValues = array_map(function ($value): mixed {
             if (is_string($value) && !is_numeric($value) && preg_match('/^[\s\x00-\x1f]*[=+\-@]/u', $value)) {
                 return "'" . $value;
             }

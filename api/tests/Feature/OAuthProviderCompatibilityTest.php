@@ -4,7 +4,7 @@ use App\Integrations\OAuth\OAuthProviderService as Provider;
 use App\Models\User;
 use App\Service\OAuth\OAuthProviderService;
 
-it('creates an OAuth link when the provider supplies no refresh token', function (Provider $provider, array $refresh) {
+it('creates an OAuth link when the provider supplies no refresh token', function (Provider $provider, array $refresh): void {
     $user = User::factory()->create();
     $link = app(OAuthProviderService::class)->createOrUpdateProvider($user, $provider, [
         'provider_user_id' => 'new-provider-account',
@@ -23,7 +23,7 @@ it('creates an OAuth link when the provider supplies no refresh token', function
     'empty token' => [Provider::Google, ['refresh_token' => '']],
 ]);
 
-it('keeps the existing refresh token when a later login supplies none', function (array $refresh) {
+it('keeps the existing refresh token when a later login supplies none', function (array $refresh): void {
     $user = User::factory()->create();
     $service = app(OAuthProviderService::class);
     $data = [
@@ -48,7 +48,7 @@ it('keeps the existing refresh token when a later login supplies none', function
     'absent' => [[]],
 ]);
 
-it('replaces the existing refresh token when the provider supplies a new one', function () {
+it('replaces the existing refresh token when the provider supplies a new one', function (): void {
     $user = User::factory()->create();
     $service = app(OAuthProviderService::class);
     $data = [

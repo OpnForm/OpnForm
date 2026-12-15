@@ -16,8 +16,6 @@ class GetStripeAccountRequest extends FormRequest
      *
      * Public forms can access this (without oauth_provider_id).
      * Authenticated users can access with oauth_provider_id.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -43,7 +41,7 @@ class GetStripeAccountRequest extends FormRequest
                 'sometimes',
                 'required',
                 'integer',
-                Rule::exists('oauth_providers', 'id')->where(function ($query) {
+                Rule::exists('oauth_providers', 'id')->where(function ($query): void {
                     // Ensure the provider belongs to the authenticated user if provided
                     if (Auth::check()) {
                         $query->where('user_id', Auth::id());
@@ -55,8 +53,6 @@ class GetStripeAccountRequest extends FormRequest
 
     /**
      * Check if the request is for an editor preview.
-     *
-     * @return bool
      */
     public function isPreview(): bool
     {
@@ -67,8 +63,6 @@ class GetStripeAccountRequest extends FormRequest
 
     /**
      * Get the validated OAuthProvider for the preview.
-     *
-     * @return OAuthProvider|null
      */
     public function getPreviewProvider(): ?OAuthProvider
     {

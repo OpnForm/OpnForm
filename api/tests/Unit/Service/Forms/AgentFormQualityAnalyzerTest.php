@@ -5,7 +5,7 @@ use App\Service\Forms\AgentFormQualityAnalyzer;
 
 uses(Tests\TestCase::class);
 
-it('returns actionable warnings with severity for a minimal machine-like form', function () {
+it('returns actionable warnings with severity for a minimal machine-like form', function (): void {
     $definition = app(AgentFormDefinition::class)->normalizeAndValidate([
         'title' => 'Contact form',
         'properties' => [
@@ -34,7 +34,7 @@ it('returns actionable warnings with severity for a minimal machine-like form', 
         ]);
 });
 
-it('does not warn for a polished contact form', function () {
+it('does not warn for a polished contact form', function (): void {
     $definition = app(AgentFormDefinition::class)->normalizeAndValidate([
         'title' => 'Contact requests',
         'submit_button_text' => 'Send message',
@@ -59,7 +59,7 @@ it('does not warn for a polished contact form', function () {
     expect(app(AgentFormQualityAnalyzer::class)->analyze($definition))->toBe([]);
 });
 
-it('flags markdown in text blocks because OpnForm renders sanitized HTML', function () {
+it('flags markdown in text blocks because OpnForm renders sanitized HTML', function (): void {
     $definition = app(AgentFormDefinition::class)->normalizeAndValidate([
         'title' => 'Contact requests',
         'properties' => [

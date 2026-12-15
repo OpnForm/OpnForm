@@ -21,7 +21,7 @@ class ResetPassword extends Notification
      * @param  mixed  $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $locale = $this->locale;
         $path = PublicSiteLocale::path('/password/reset/'.$this->token, $locale);

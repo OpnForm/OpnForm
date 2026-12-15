@@ -17,7 +17,12 @@ class FormSubmissionExportRequest extends FormRequest
         $this->form = $request->route('form');
     }
 
-    public function rules()
+    public function authorize(): bool
+    {
+        return $this->user()->can('view', $this->form);
+    }
+
+    public function rules(): array
     {
         $validColumns = collect(array_merge(
             $this->form->properties,
@@ -34,7 +39,7 @@ class FormSubmissionExportRequest extends FormRequest
             'columns' => [
                 'required',
                 'array',
-                function ($attribute, $value, $fail) use ($validColumns) {
+                function ($attribute, $value, $fail) use ($validColumns): void {
                     $submittedColumns = array_keys($value);
                     $invalidColumns = array_diff($submittedColumns, $validColumns);
                     if (! empty($invalidColumns)) {

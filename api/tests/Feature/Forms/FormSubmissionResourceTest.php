@@ -3,7 +3,7 @@
 use App\Models\Forms\FormSubmission;
 use Illuminate\Support\Str;
 
-it('sanitizes rich_text and maps files in FormSubmissionResource', function () {
+it('sanitizes rich_text and maps files in FormSubmissionResource', function (): void {
     config()->set('app.url', 'https://forms.example.test');
 
     $user = $this->actingAsUser();
@@ -65,7 +65,7 @@ it('sanitizes rich_text and maps files in FormSubmissionResource', function () {
     expect($data[$textId])->toBe($textPayload);
 });
 
-it('normalizes an encoded legacy file name before exposing its signed URL', function () {
+it('normalizes an encoded legacy file name before exposing its signed URL', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

@@ -31,7 +31,7 @@ class UserUnblockedEmail extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
         return $this->subject('Your account has been unblocked')
             ->markdown('mail.user.unblocked');

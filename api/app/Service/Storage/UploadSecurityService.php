@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Storage;
 
 class UploadSecurityService
 {
-    private const BLOCKED_EXTENSIONS = ['html', 'htm', 'xhtml', 'xml'];
-    private const BLOCKED_MIME_TYPES = ['text/html', 'application/xhtml+xml', 'application/xml', 'text/xml'];
+    private const array BLOCKED_EXTENSIONS = ['html', 'htm', 'xhtml', 'xml'];
+    private const array BLOCKED_MIME_TYPES = ['text/html', 'application/xhtml+xml', 'application/xml', 'text/xml'];
 
     public function inspectUploadedFile(UploadedFile $file): UploadSecurityInspection
     {

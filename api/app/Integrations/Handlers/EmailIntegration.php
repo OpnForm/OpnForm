@@ -16,8 +16,8 @@ class EmailIntegration extends AbstractIntegrationHandler
 {
     use TracksEmailIntegration;
 
-    public const RISKY_USERS_LIMIT = 120;
-    public const MAX_PDF_ATTACHMENTS = 3;
+    public const int RISKY_USERS_LIMIT = 120;
+    public const int MAX_PDF_ATTACHMENTS = 3;
 
     public static function getValidationRules(?Form $form): array
     {
@@ -46,7 +46,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         // Free plan users can only send to a single email address (avoid spam)
-        $rules['send_to'][] = function ($attribute, $value, $fail) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
             $value = self::normalizeLiteralRecipient($value);
             if (count(explode("\n", trim($value))) > 1 || count(explode(',', $value)) > 1) {
                 $fail('You can only send to a single email address on the free plan. Please upgrade to the Pro plan to create a new integration.');
@@ -54,7 +54,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         };
 
         // Free plan users can only send to their own email address
-        $rules['send_to'][] = function ($attribute, $value, $fail) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
             $currentUser = Auth::user();
             $userEmail = $currentUser->email;
             $sendToEmail = trim(self::normalizeLiteralRecipient($value));
@@ -134,15 +134,15 @@ class EmailIntegration extends AbstractIntegrationHandler
         return false;
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->emailTrackingId) {
             $this->run();
-            return;
+            return null;
         }
         if (!$this->shouldRun()) {
             $this->emailSkipped('No email sent: integration conditions were not met or recipients were not configured.');
-            return;
+            return null;
         }
 
         if ($this->riskLimitReached()) {
@@ -151,7 +151,7 @@ class EmailIntegration extends AbstractIntegrationHandler
                 'error',
                 'Email sending is blocked by account restrictions. Contact support to review the account.'
             );
-            return;
+            return null;
         }
 
         if ($this->form->workspace?->hasFeature(Feature::EMAIL_ADVANCED)) {
@@ -167,5 +167,7 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         $this->sendTrackedEmails($recipients);
+
+        return null;
     }
 }

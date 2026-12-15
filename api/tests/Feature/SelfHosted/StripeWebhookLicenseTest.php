@@ -8,7 +8,7 @@ use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
 
-afterEach(function () {
+afterEach(function (): void {
     ApiRequestor::setHttpClient(CurlClient::instance());
 });
 
@@ -27,8 +27,8 @@ function stripeWebhookControllerForTests(): StripeController
     };
 }
 
-describe('self-hosted Stripe checkout webhook', function () {
-    it('returns a retryable failure and leaves the email unsent when license email delivery fails', function () {
+describe('self-hosted Stripe checkout webhook', function (): void {
+    it('returns a retryable failure and leaves the email unsent when license email delivery fails', function (): void {
         config(['app.self_hosted' => false]);
 
         LicenseCheckoutSession::create([
@@ -41,7 +41,7 @@ describe('self-hosted Stripe checkout webhook', function () {
         ]);
 
         ApiRequestor::setHttpClient(new class () implements ClientInterface {
-            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
                 return [
                     json_encode([
@@ -81,7 +81,7 @@ describe('self-hosted Stripe checkout webhook', function () {
         expect(LicenseKey::where('stripe_subscription_id', 'sub_email_failure')->exists())->toBeTrue();
     });
 
-    it('returns a retryable failure when the self-hosted checkout payload cannot be processed', function () {
+    it('returns a retryable failure when the self-hosted checkout payload cannot be processed', function (): void {
         config(['app.self_hosted' => false]);
 
         LicenseCheckoutSession::create([
@@ -107,8 +107,35 @@ describe('self-hosted Stripe checkout webhook', function () {
     });
 });
 
-describe('cloud Stripe subscription webhook', function () {
-    it('keeps current product-split billing logic when selecting the main subscription item', function () {
+describe('cloud Stripe subscription webhook', function (): void {
+    it('resolves new subscriptions without a known product', function (array $metadata, string $expected): void {
+        $user = User::factory()->create(['stripe_id' => 'cus_no_name']);
+
+        stripeWebhookControllerForTests()->subscriptionUpdated([
+            'data' => [
+                'object' => [
+                    'id' => 'sub_no_name',
+                    'customer' => $user->stripe_id,
+                    'status' => 'active',
+                    'metadata' => $metadata,
+                    'items' => ['data' => [[
+                        'id' => 'si_unknown',
+                        'quantity' => 1,
+                        'price' => ['id' => 'price_unknown', 'product' => 'prod_unknown'],
+                    ]]],
+                ],
+            ],
+        ]);
+
+        expect($user->subscriptions()->where('stripe_id', 'sub_no_name')->sole()->type)->toBe($expected);
+    })->with([
+        'Cashier default' => [[], 'default'],
+        'Cashier type' => [['type' => 'extra_user'], 'extra_user'],
+        'Cashier type takes precedence over legacy name' => [['type' => 'extra_user', 'name' => 'default'], 'extra_user'],
+        'legacy name' => [['name' => 'business'], 'business'],
+    ]);
+
+    it('keeps current product-split billing logic when selecting the main subscription item', function (): void {
         config([
             'app.self_hosted' => false,
             'pricing.test.pro.product_id' => 'prod_pro',

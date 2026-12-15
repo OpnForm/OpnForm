@@ -30,6 +30,13 @@ test('clicking a checkbox or switch help text toggles it, and a link in it does 
 
   try {
     await page.goto(`/forms/${form.slug}`)
+    // SSR renders the controls before Vue attaches their click handlers.
+    await page.waitForFunction(() => {
+      const root = document.querySelector('#__nuxt') as Element & {
+        __vue_app__?: { $nuxt?: { isHydrating: boolean } }
+      }
+      return root?.__vue_app__?.$nuxt?.isHydrating === false
+    })
     const box = page.locator('input[type="checkbox"]#box')
     const toggle = page.getByRole('switch')
     await expect(box).not.toBeChecked()

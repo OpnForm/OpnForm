@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 
 class LicenseController extends Controller
 {
-    public function __construct(private LicenseService $licenseService)
+    public function __construct(private readonly LicenseService $licenseService)
     {
     }
 
