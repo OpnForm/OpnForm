@@ -3,6 +3,8 @@
 use App\Rules\PublicMediaUrlRule;
 use Illuminate\Support\Facades\Validator;
 
+uses(\Tests\TestCase::class);
+
 it('accepts durable public HTTPS media URLs', function (): void {
     $validator = Validator::make([
         'media_url' => 'https://cdn.example.com/forms/header.png',
