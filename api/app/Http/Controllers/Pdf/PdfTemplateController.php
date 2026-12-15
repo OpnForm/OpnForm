@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PdfTemplateController extends Controller
 {
@@ -27,7 +29,7 @@ class PdfTemplateController extends Controller
     /**
      * List all PDF templates for a form.
      */
-    public function index(Form $form)
+    public function index(Form $form): JsonResponse
     {
         $this->authorize('view', $form);
 
@@ -39,7 +41,7 @@ class PdfTemplateController extends Controller
     /**
      * Upload a new PDF template.
      */
-    public function store(CreatePdfTemplateRequest $request, Form $form)
+    public function store(CreatePdfTemplateRequest $request, Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -94,7 +96,7 @@ class PdfTemplateController extends Controller
         ], 201);
     }
 
-    public function duplicate(DuplicatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate, DuplicatePdfTemplate $duplicator)
+    public function duplicate(DuplicatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate, DuplicatePdfTemplate $duplicator): JsonResponse
     {
         $this->authorize('update', $form);
         abort_unless($pdfTemplate->form_id === $form->id, 404);
@@ -112,7 +114,7 @@ class PdfTemplateController extends Controller
     /**
      * Get a specific PDF template.
      */
-    public function show(Form $form, PdfTemplate $pdfTemplate)
+    public function show(Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('view', $form);
 
@@ -130,7 +132,7 @@ class PdfTemplateController extends Controller
      * Update a PDF template (zone mappings, name, filename pattern, branding).
      * If page_manifest is sent, the stored PDF file is rebuilt to match the explicit logical page order/content.
      */
-    public function update(UpdatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate)
+    public function update(UpdatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -183,7 +185,7 @@ class PdfTemplateController extends Controller
     /**
      * Delete a PDF template.
      */
-    public function destroy(Form $form, PdfTemplate $pdfTemplate)
+    public function destroy(Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -214,7 +216,7 @@ class PdfTemplateController extends Controller
     /**
      * Download the PDF template file.
      */
-    public function download(Form $form, PdfTemplate $pdfTemplate)
+    public function download(Form $form, PdfTemplate $pdfTemplate): StreamedResponse
     {
         $this->authorize('view', $form);
 

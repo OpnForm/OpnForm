@@ -6,11 +6,11 @@ namespace App\Service\Forms\Analytics\IpLocation;
  * A provider's answer for one IP. The label is the English country name, which is what views have
  * always stored (IPinfo Lite's `country`), so analytics history keeps grouping under the same labels.
  */
-final class IpLocation
+final readonly class IpLocation
 {
     // Keep the IPinfo display names already used in analytics where the shared list differs.
     // https://ipinfo.io/countries
-    private const ANALYTICS_COUNTRY_NAMES = [
+    private const array ANALYTICS_COUNTRY_NAMES = [
         'AX' => 'Aland Islands',
         'BN' => 'Brunei',
         'BO' => 'Bolivia',
@@ -46,8 +46,8 @@ final class IpLocation
     ];
 
     private function __construct(
-        public readonly string $countryCode,
-        public readonly string $country,
+        public string $countryCode,
+        public string $country,
     ) {
     }
 

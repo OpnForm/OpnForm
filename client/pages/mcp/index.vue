@@ -44,11 +44,10 @@
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
             <UButton
-              to="https://docs.opnform.com/integrations/mcp"
-              external
+              to="#connect"
               size="lg"
               :label="publicCopy('connectYourAiAssistant')"
-              trailing-icon="i-heroicons-arrow-up-right-20-solid"
+              trailing-icon="i-heroicons-arrow-down-20-solid"
               class="justify-center rounded-xl px-5"
             />
             <UButton
@@ -219,7 +218,63 @@
       </div>
     </section>
 
-    <section class="border-b border-neutral-200 bg-white py-16 sm:py-20 lg:py-24">
+    <section id="connect" class="scroll-mt-20 bg-white py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <h2 class="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
+          {{ publicCopy('mcpChooseConnection') }}
+        </h2>
+        <div class="mt-8 grid gap-5 lg:grid-cols-2">
+          <article class="flex flex-col items-start rounded-3xl border border-blue-200 bg-linear-to-br from-blue-50 to-white p-6 sm:p-8">
+            <div class="grid size-12 place-items-center rounded-xl bg-white ring-1 ring-blue-100">
+              <img src="/img/pages/chatgpt/openai-blossom.webp" alt="" width="44" height="44">
+            </div>
+            <h3 class="mt-5 text-2xl font-semibold text-neutral-950">ChatGPT</h3>
+            <p class="mt-2 max-w-md leading-7 text-neutral-600">{{ publicCopy('mcpChatgptDirectoryDescription') }}</p>
+            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
+              <UButton
+                :to="chatgptPluginUrl"
+                external
+                size="lg"
+                :label="publicCopy('mcpOpenInChatgpt')"
+                trailing-icon="i-heroicons-arrow-up-right-20-solid"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="rounded-xl"
+              />
+              <UButton
+                to="/form-builder-for-chatgpt"
+                variant="link"
+                :label="publicCopy('chatgptPluginLearnMore')"
+                trailing-icon="i-heroicons-arrow-right-20-solid"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="px-0 text-left"
+              />
+            </div>
+          </article>
+          <article class="flex flex-col items-start rounded-3xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8">
+            <div class="grid size-12 place-items-center rounded-xl bg-white text-neutral-800 ring-1 ring-neutral-200">
+              <UIcon name="i-heroicons-command-line" class="size-6" />
+            </div>
+            <h3 class="mt-5 text-2xl font-semibold text-neutral-950">{{ publicCopy('mcpCustomConnectionTitle') }}</h3>
+            <p class="mt-2 max-w-md leading-7 text-neutral-600">{{ publicCopy('mcpCustomConnectionDescription') }}</p>
+            <div class="mt-auto pt-6">
+              <UButton
+                to="https://docs.opnform.com/integrations/mcp"
+                external
+                size="lg"
+                color="neutral"
+                variant="outline"
+                :label="publicCopy('followTheSetupGuide')"
+                trailing-icon="i-heroicons-arrow-up-right-20-solid"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="rounded-xl bg-white"
+              />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-neutral-200 bg-[#f7f9fc] py-16 sm:py-20 lg:py-24">
       <div class="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-12">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">
@@ -431,12 +486,11 @@
           </p>
           <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <UButton
-              to="https://docs.opnform.com/integrations/mcp"
-              external
+              to="#connect"
               size="lg"
               color="neutral"
-              :label="publicCopy('followTheSetupGuide')"
-              trailing-icon="i-heroicons-arrow-up-right-20-solid"
+              :label="publicCopy('mcpChooseConnection')"
+              trailing-icon="i-heroicons-arrow-up-20-solid"
               :ui="{ label: 'whitespace-normal wrap-anywhere' }"
               class="justify-center rounded-xl bg-white px-5 text-center text-blue-700 hover:bg-blue-50"
             />
@@ -460,6 +514,7 @@
 </template>
 
 <script setup>
+import { chatgptPluginUrl } from '~/lib/chatgpt-plugin'
 
 const { publicCopy, publicPath } = usePublicSite()
 

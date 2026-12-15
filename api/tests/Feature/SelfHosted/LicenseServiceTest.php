@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.self_hosted' => true]);
     config(['services.license.endpoint' => 'https://api.opnform.com']);
     Cache::flush();
 });
 
-describe('checkLicense', function () {
-    it('returns invalid when no license key stored', function () {
+describe('checkLicense', function (): void {
+    it('returns invalid when no license key stored', function (): void {
         $service = app(LicenseService::class);
         $result = $service->checkLicense();
 
@@ -23,7 +23,7 @@ describe('checkLicense', function () {
         expect($result->isActive())->toBeFalse();
     });
 
-    it('returns cached result when available and a key is installed', function () {
+    it('returns cached result when available and a key is installed', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_test123456',
         ]);
@@ -43,7 +43,7 @@ describe('checkLicense', function () {
         expect($result->features)->toBe(['sso' => true]);
     });
 
-    it('validates against API when cache is empty', function () {
+    it('validates against API when cache is empty', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([
                 'valid' => true,
@@ -69,7 +69,7 @@ describe('checkLicense', function () {
         expect($result->activationId)->toBe('20');
 
         Http::assertSent(
-            fn ($request) =>
+            fn ($request): bool =>
             str_contains($request->url(), '/licenses/validate')
             && $request['licenseKey'] === 'lic_testkey12345'
             && is_string($request['instanceId'])
@@ -77,8 +77,8 @@ describe('checkLicense', function () {
     });
 });
 
-describe('storeLicenseKey', function () {
-    it('stores key in settings only when API validates it as active', function () {
+describe('storeLicenseKey', function (): void {
+    it('stores key in settings only when API validates it as active', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([
                 'valid' => true,
@@ -102,7 +102,7 @@ describe('storeLicenseKey', function () {
         expect($stored['activation_id'])->toBe('21');
     });
 
-    it('does not store key when API returns invalid', function () {
+    it('does not store key when API returns invalid', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([
                 'valid' => false,
@@ -119,7 +119,7 @@ describe('storeLicenseKey', function () {
         expect(Setting::where('key', SettingsKey::SELF_HOSTED_LICENSE->value)->exists())->toBeFalse();
     });
 
-    it('does not replace an existing valid key with an invalid candidate', function () {
+    it('does not replace an existing valid key with an invalid candidate', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_existing_valid_key',
             'features' => ['sso' => true],
@@ -140,7 +140,7 @@ describe('storeLicenseKey', function () {
         expect($service->getLicenseKey())->toBe('lic_existing_valid_key');
     });
 
-    it('does not replace an existing valid key when the candidate reached its activation limit', function () {
+    it('does not replace an existing valid key when the candidate reached its activation limit', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_existing_valid_key',
             'features' => ['sso' => true],
@@ -162,7 +162,7 @@ describe('storeLicenseKey', function () {
         expect($service->getLicenseKey())->toBe('lic_existing_valid_key');
     });
 
-    it('replaces an existing key only after the candidate receives a fresh active response', function () {
+    it('replaces an existing key only after the candidate receives a fresh active response', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_existing_valid_key',
             'features' => ['sso' => true],
@@ -193,7 +193,7 @@ describe('storeLicenseKey', function () {
         expect($stored['features'])->toBe(['sso' => true, 'custom_smtp' => true]);
     });
 
-    it('does not accept candidate keys from grace fallback when API is unreachable', function () {
+    it('does not accept candidate keys from grace fallback when API is unreachable', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_existing_valid_key',
             'features' => ['sso' => true],
@@ -212,8 +212,8 @@ describe('storeLicenseKey', function () {
     });
 });
 
-describe('grace period', function () {
-    it('returns grace status when API fails within 24h of last check', function () {
+describe('grace period', function (): void {
+    it('returns grace status when API fails within 24h of last check', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([], 500),
         ]);
@@ -233,7 +233,7 @@ describe('grace period', function () {
         expect($result->features)->toHaveKey('sso');
     });
 
-    it('returns expired when API fails beyond 24h grace period', function () {
+    it('returns expired when API fails beyond 24h grace period', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([], 500),
         ]);
@@ -253,7 +253,7 @@ describe('grace period', function () {
         expect($result->features)->toBeNull();
     });
 
-    it('returns invalid when API fails and no last_checked_at exists', function () {
+    it('returns invalid when API fails and no last_checked_at exists', function (): void {
         Http::fake([
             'https://api.opnform.com/licenses/validate' => Http::response([], 500),
         ]);
@@ -271,8 +271,8 @@ describe('grace period', function () {
     });
 });
 
-describe('hasFeature', function () {
-    it('returns true for licensed feature when license is active', function () {
+describe('hasFeature', function (): void {
+    it('returns true for licensed feature when license is active', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_features12345',
         ]);
@@ -291,15 +291,15 @@ describe('hasFeature', function () {
         expect($service->hasFeature('nonexistent'))->toBeFalse();
     });
 
-    it('returns false when license is not active', function () {
+    it('returns false when license is not active', function (): void {
         $service = app(LicenseService::class);
 
         expect($service->hasFeature('sso'))->toBeFalse();
     });
 });
 
-describe('hasAppFeature', function () {
-    it('maps license features to app features correctly', function () {
+describe('hasAppFeature', function (): void {
+    it('maps license features to app features correctly', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_appfeat12345',
         ]);
@@ -319,14 +319,14 @@ describe('hasAppFeature', function () {
     });
 });
 
-describe('hasPaidLicense', function () {
-    it('returns false when no self-hosted license is installed', function () {
+describe('hasPaidLicense', function (): void {
+    it('returns false when no self-hosted license is installed', function (): void {
         $service = app(LicenseService::class);
 
         expect($service->hasPaidLicense())->toBeFalse();
     });
 
-    it('returns true when the installed self-hosted license is active', function () {
+    it('returns true when the installed self-hosted license is active', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_paidtelemetry12345',
             'status' => 'active',
@@ -339,7 +339,7 @@ describe('hasPaidLicense', function () {
         expect($service->hasPaidLicense())->toBeTrue();
     });
 
-    it('returns false when the installed self-hosted license is not active', function () {
+    it('returns false when the installed self-hosted license is not active', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_invalidtelemetry12345',
             'status' => 'invalid',
@@ -350,7 +350,7 @@ describe('hasPaidLicense', function () {
         expect($service->hasPaidLicense())->toBeFalse();
     });
 
-    it('uses the cached license status when available', function () {
+    it('uses the cached license status when available', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_cachedtelemetry12345',
             'status' => 'active',
