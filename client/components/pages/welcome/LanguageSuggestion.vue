@@ -73,7 +73,7 @@ watchEffect((onCleanup) => {
 
   const timer = setTimeout(() => {
     timedOut.value = true
-  }, 8000)
+  }, 20_000)
   onCleanup(() => clearTimeout(timer))
 })
 </script>
