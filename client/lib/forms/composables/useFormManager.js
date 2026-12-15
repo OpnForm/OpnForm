@@ -439,14 +439,22 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       payment.resetFailedPayment(error?.data?.payment_retry)
 
-      // Restart partial submission sync if there was an error and it's enabled
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-        if (submissionHash && !partialSubmissionService.getSubmissionHash()) {
-          partialSubmissionService.setSubmissionHash(submissionHash)
+        const draftCompleted = error?.status === 409 && error.data?.code === 'draft_completed'
+        const draftHash = submissionHash || form.submission_hash
+        const currentHash = partialSubmissionService.getSubmissionHash()
+        if (draftCompleted && draftHash && !submitOptions.submissionId && !payment.hasCheckout()
+          && (!currentHash || currentHash === draftHash)) {
+          // Wait for an explicit submit. Restarting sync here would create another draft on its own.
+          partialSubmissionService.clearSubmissionHash()
+          if (form.submission_hash) form.update({ submission_hash: null })
+          error.message = 'This draft was already submitted. Your changes are still here. Submit again to send a new response.'
+        } else {
+          if (submissionHash && !currentHash) partialSubmissionService.setSubmissionHash(submissionHash)
+          partialSubmissionService.startSync()
         }
-        partialSubmissionService.startSync()
       }
-      
+
       // Handle validation or submission errors using validation composable's handler
       validation.onValidationFailure({
         fieldGroups: structure.value.fieldGroups.value,
