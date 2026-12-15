@@ -112,4 +112,19 @@ describe('DomainJoiner', function (): void {
         // Should still be only one membership
         expect($user->workspaces()->where('workspaces.id', $workspace->id)->count())->toBe(1);
     });
+
+    it('only demotes an administrator when another administrator remains', function (?string $mapping): void {
+        $workspace = Workspace::factory()->create();
+        $user = $this->createUser();
+        $user->workspaces()->attach($workspace, ['role' => User::ROLE_ADMIN]);
+        $joiner = new DomainJoiner();
+
+        expect($joiner->ensureWorkspaceMembership($user, $workspace, $mapping))->toBe(User::ROLE_ADMIN)
+            ->and($workspace->fresh()->isAdminUser($user))->toBeTrue();
+
+        $this->createUser()->workspaces()->attach($workspace, ['role' => User::ROLE_ADMIN]);
+        $joiner->ensureWorkspaceMembership($user, $workspace, $mapping);
+        expect($user->workspaces()->withPivot('role')->find($workspace->id)->pivot->role)
+            ->toBe($mapping ?? User::ROLE_USER);
+    })->with(['admin group removed' => [null], 'explicit read-only' => [User::ROLE_READONLY]]);
 });
