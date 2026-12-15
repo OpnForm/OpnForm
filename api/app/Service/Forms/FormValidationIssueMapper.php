@@ -4,15 +4,15 @@ namespace App\Service\Forms;
 
 final class FormValidationIssueMapper
 {
-    public const MAX_ISSUES = 100;
+    public const int MAX_ISSUES = 100;
 
-    private const AGGREGATE_MESSAGES = [
+    private const array AGGREGATE_MESSAGES = [
         'One or more properties have validation errors.',
         'One or more computed variables have validation errors.',
     ];
 
     /**
-     * @param  array<string, array<int, string>>  $errors
+     * @param  array<string, string|array<array-key, mixed>>  $errors
      * @return array<int, array{code: string, path: string, message: string, meta: array<string, mixed>}>
      */
     public function fromErrors(array $errors): array
@@ -49,7 +49,7 @@ final class FormValidationIssueMapper
             : "The form contains {$issueCount} issues that must be fixed before saving.";
     }
 
-    /** @param array<string, array<int, string>> $errors */
+    /** @param array<string, string|array<array-key, mixed>> $errors */
     public function count(array $errors): int
     {
         $count = 0;
@@ -69,7 +69,7 @@ final class FormValidationIssueMapper
      * Laravel MCP serializes validation messages without their attribute keys.
      * Prefixing messages here preserves the exact repair target for agents.
      *
-     * @param  array<string, array<int, string>>  $errors
+     * @param  array<string, string|array<array-key, mixed>>  $errors
      * @return array<string, array<int, string>>
      */
     public function pathErrors(array $errors): array

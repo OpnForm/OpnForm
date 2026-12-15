@@ -75,7 +75,7 @@ class FormCleaner
     {
         $cleaningMsgs = [];
         foreach ($this->cleanings as $key => $val) {
-            $cleaningMsgs[$key] = collect($val)->map(function ($cleaning) {
+            $cleaningMsgs[$key] = collect($val)->map(function ($cleaning): string {
                 return $this->cleaningMessages[$cleaning];
             });
         }
@@ -271,7 +271,7 @@ class FormCleaner
             if (isset($data['custom_code'])) {
                 $data['custom_code'] = $storedForm?->custom_code;
             }
-            $storedCodeBlocks = collect($storedForm?->properties ?? [])
+            $storedCodeBlocks = collect($storedForm->properties ?? [])
                 ->where('type', 'nf-code')
                 ->keyBy('id')
                 ->all();
@@ -300,7 +300,7 @@ class FormCleaner
     }
 
     // Remove keys those have empty value
-    private function cleanCustomKeys($key, $formVal)
+    private function cleanCustomKeys(string $key, string|int|float|bool|array|\stdClass|null $formVal): mixed
     {
         if (in_array($key, $this->customKeys) && $formVal !== null) {
             $newVal = [];

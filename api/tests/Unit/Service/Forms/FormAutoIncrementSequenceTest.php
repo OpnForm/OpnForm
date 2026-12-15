@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Event;
 
 uses(\Tests\TestCase::class);
 
-it('allocates monotonically increasing ids atomically per form', function () {
+it('allocates monotonically increasing ids atomically per form', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -19,7 +19,7 @@ it('allocates monotonically increasing ids atomically per form', function () {
     expect($form->fresh()->auto_increment_sequence)->toBe(3);
 });
 
-it('uses independent sequences per form', function () {
+it('uses independent sequences per form', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $formA = $this->createForm($user, $workspace);
@@ -30,7 +30,7 @@ it('uses independent sequences per form', function () {
     expect(FormAutoIncrementSequence::allocateNext($formA->fresh()))->toBe('2');
 });
 
-it('does not dispatch form saved events when allocating an id', function () {
+it('does not dispatch form saved events when allocating an id', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -42,7 +42,7 @@ it('does not dispatch form saved events when allocating an id', function () {
     Event::assertNotDispatched(FormSaved::class);
 });
 
-it('assigns the same generated id to multiple auto-increment fields in one submission', function () {
+it('assigns the same generated id to multiple auto-increment fields in one submission', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $fieldA = 'ticket_a';
@@ -83,7 +83,7 @@ it('assigns the same generated id to multiple auto-increment fields in one submi
     expect($secondSubmission->data[$fieldB])->toBe('2');
 });
 
-it('does not allocate auto-increment ids for partial submissions until completion', function () {
+it('does not allocate auto-increment ids for partial submissions until completion', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $nameField = '384172a5-7815-43f1-b865-bb6300a77c48';
@@ -129,7 +129,7 @@ it('does not allocate auto-increment ids for partial submissions until completio
     expect($form->fresh()->auto_increment_sequence)->toBe(1);
 });
 
-it('preserves existing auto-increment ids when editing completed submissions', function () {
+it('preserves existing auto-increment ids when editing completed submissions', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $nameField = 'dc4b72dc-3812-4ed8-aaba-9ef95b6b6cde';

@@ -4,10 +4,11 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class DevCorsMiddleware
 {
-    private const DEFAULT_ALLOWED_HEADERS = [
+    private const array DEFAULT_ALLOWED_HEADERS = [
         'DNT',
         'User-Agent',
         'X-Requested-With',
@@ -22,7 +23,7 @@ class DevCorsMiddleware
         'Precognition-Validate-Only',
     ];
 
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         // Only apply in development mode
         if (!config('app.dev_cors')) {

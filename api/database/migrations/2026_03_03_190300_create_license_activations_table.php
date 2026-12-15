@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('license_activations', function (Blueprint $table) {
+        Schema::create('license_activations', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('license_key_id')->constrained('license_keys')->cascadeOnDelete();
             $table->string('instance_id')->index();

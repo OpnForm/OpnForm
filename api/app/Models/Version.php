@@ -2,36 +2,45 @@
 
 namespace App\Models;
 
+use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Mpociot\Versionable\Version as BaseVersion;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Model;
 
 class Version extends BaseVersion
 {
-    public function getModel()
+    /** @return MorphTo<Form|FormSubmission, $this> */
+    public function versionable(): MorphTo
+    {
+        return parent::versionable();
+    }
+
+    public function getModel(): Model
     {
         $model = parent::getModel();
 
-        if (is_object($model) && method_exists($model, 'getCasts')) {
-            foreach ($model->getCasts() as $attribute => $cast) {
-                $value = $model->getAttribute($attribute);
+        foreach ($model->getCasts() as $attribute => $cast) {
+            $value = $model->getAttribute($attribute);
 
-                if (in_array($cast, ['array', 'json'], true)) {
-                    if ($value === null || $value === '') {
-                        $model->setAttribute($attribute, []);
-                    } elseif (is_string($value)) {
-                        $decoded = json_decode($value, true);
-                        if (json_last_error() === JSON_ERROR_NONE) {
-                            $model->setAttribute($attribute, $decoded ?? []);
-                        }
+            if (in_array($cast, ['array', 'json'], true)) {
+                if ($value === null || $value === '') {
+                    $model->setAttribute($attribute, []);
+                } elseif (is_string($value)) {
+                    $decoded = json_decode($value, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $model->setAttribute($attribute, $decoded ?? []);
                     }
-                } elseif ($cast === 'object') {
-                    if ($value === null || $value === '') {
-                        $model->setAttribute($attribute, (object) []);
-                    } elseif (is_string($value)) {
-                        $decoded = json_decode($value);
-                        if (json_last_error() === JSON_ERROR_NONE) {
-                            $model->setAttribute($attribute, $decoded ?? (object) []);
-                        }
+                }
+            } elseif ($cast === 'object') {
+                if ($value === null || $value === '') {
+                    $model->setAttribute($attribute, (object) []);
+                } elseif (is_string($value)) {
+                    $decoded = json_decode($value);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $model->setAttribute($attribute, $decoded ?? (object) []);
                     }
                 }
             }
@@ -40,7 +49,8 @@ class Version extends BaseVersion
         return $model;
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
@@ -51,7 +61,7 @@ class Version extends BaseVersion
      *
      * @return array
      */
-    public function diff(?BaseVersion $againstVersion = null)
+    public function diff(?BaseVersion $againstVersion = null): array
     {
         // Use the parent's diff for the base behavior (timestamps filtered, attribute-level diffs)
         $diffArray = parent::diff($againstVersion);
@@ -85,7 +95,7 @@ class Version extends BaseVersion
     /**
      * Normalize values for nested diffing (arrays/objects/JSON -> array).
      */
-    protected function normalizeForNestedDiff($value)
+    protected function normalizeForNestedDiff($value): array|string|int|float|bool
     {
         if ($value === null || $value === '') {
             return [];
