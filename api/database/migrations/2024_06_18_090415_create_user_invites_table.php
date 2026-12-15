@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::create('user_invites', function (Blueprint $table) {
+        Schema::create('user_invites', function (Blueprint $table): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Workspace::class, 'workspace_id');
             $table->string('email');

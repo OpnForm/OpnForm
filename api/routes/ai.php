@@ -8,8 +8,8 @@ use Laravel\Mcp\Facades\Mcp;
 use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
 
 if (config('oauth.enabled', false)) {
-    Route::middleware('mcp.enabled')->group(function () {
-        Route::get('/.well-known/oauth-authorization-server', static fn () => response()->json([
+    Route::middleware('mcp.enabled')->group(function (): void {
+        Route::get('/.well-known/oauth-authorization-server', static fn (): \Illuminate\Http\JsonResponse => response()->json([
             'issuer' => config('mcp.authorization_server') ?? url('/'),
             'authorization_endpoint' => route('passport.authorizations.authorize'),
             'token_endpoint' => route('passport.token'),
@@ -28,7 +28,7 @@ if (config('oauth.enabled', false)) {
     });
 }
 
-Route::middleware('mcp.enabled')->group(function () {
+Route::middleware('mcp.enabled')->group(function (): void {
     Mcp::web('/mcp', OpnFormServer::class)
         ->withoutMiddleware(AddWwwAuthenticateHeader::class)
         ->middleware(['auth.mcp.optional', 'throttle:mcp', 'observe.mcp', ChallengeMcpToolAuthentication::class]);

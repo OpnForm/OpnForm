@@ -1,7 +1,7 @@
 <template>
   <div>
     <two-factor-verification-modal
-      v-if="pendingAuthToken"
+      v-if="ownsTwoFactorModal && pendingAuthToken"
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
@@ -29,14 +29,23 @@ const { context = 'signin' } = defineProps({
   }
 })
 
+const emit = defineEmits(['twoFactorRequired'])
+
+// On the sign-in page the login form shows the page's one 2FA modal: One Tap hands it the
+// challenge, with the step to take once it is verified. On the sign-up page One Tap shows its own.
+const ownsTwoFactorModal = computed(() => context !== 'signin')
+
 // Use a global state to track script loading status
 const scriptLoaded = useState('google-one-tap-script-loaded', () => false)
 
 const { data: user } = useAuth().user()
+const { isAuthenticated } = useIsAuthenticated()
 const { publicCopy, publicLocale, publicRequestOptions } = usePublicSite()
 const { widgetCallback } = useOAuth()
 const widgetCallbackMutation = widgetCallback()
 const oneTapInitialized = ref(false)
+let disposed = false
+let credentialVersion = 0
 const googleClientId = computed(() => useFeatureFlag('services.google.client_id'))
 const authFlow = useAuthFlow(publicCopy)
 const { showTwoFactorModal, pendingAuthToken, handleTwoFactorVerified, handleTwoFactorCancel: handleTwoFactorCancelFromFlow, handleTwoFactorError } = authFlow
@@ -45,7 +54,7 @@ const consumeIntendedUrl = useIntendedUrl()
 
 // Only show One Tap if Google auth is enabled and user is not authenticated
 const shouldShowOneTap = computed(() => {
-  return !user.value && 
+  return !user.value && !isAuthenticated.value &&
          useFeatureFlag('services.google.auth') && 
          !useFeatureFlag('self_hosted') &&
          googleClientId.value &&
@@ -94,7 +103,7 @@ const loadGoogleScript = () => {
 }
 
 const initializeOneTap = () => {
-  if (!window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
+  if (disposed || !window.google?.accounts?.id || !shouldShowOneTap.value || oneTapInitialized.value) return
 
   oneTapInitialized.value = true
 
@@ -124,7 +133,8 @@ const handleTwoFactorCancel = () => {
   // No redirect needed as they're still on the same page
 }
 
-const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
+const handleTwoFactorVerifiedAndRedirect = async (tokenData, challengeToken) => {
+  if (challengeToken !== pendingAuthToken.value) return
   await handleTwoFactorVerified(tokenData)
   finishSignIn(tokenData.new_user)
 }
@@ -147,6 +157,13 @@ const handleAuthenticationResponse = async (response) => {
     
     // If 2FA modal is shown, don't redirect yet (handled in handleTwoFactorVerifiedAndRedirect)
     if (showTwoFactorModal.value) {
+      const challengeToken = response.pending_auth_token
+      if (!ownsTwoFactorModal.value && response.requires_2fa && challengeToken && challengeToken === pendingAuthToken.value) {
+        emit('twoFactorRequired', {
+          challengeToken,
+          onVerified: (tokenData) => finishSignIn(tokenData.new_user),
+        })
+      }
       return
     }
     
@@ -162,9 +179,11 @@ const handleAuthenticationResponse = async (response) => {
   }
 }
 
-
+// A new challenge or session supersedes the widget request, even before the profile loads.
+watch([pendingAuthToken, isAuthenticated], () => { credentialVersion++ }, { flush: 'sync' })
 
 const handleCredentialResponse = (response) => {
+  if (disposed || pendingAuthToken.value || user.value || isAuthenticated.value) return
   if (!response.credential) {
     console.error('Google One Tap: No credential in response')
     useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
@@ -188,13 +207,16 @@ const handleCredentialResponse = (response) => {
     requestData.invite_token = inviteToken
   }
 
+  const version = ++credentialVersion
+  const isCurrent = () => !disposed && !user.value && version === credentialVersion
+
   // Send JWT to backend widget callback
   widgetCallbackMutation.mutateAsync({
     service: 'google_one_tap',
     data: requestData,
     requestOptions: publicRequestOptions(),
   }).then((response) => {
-    // Handle both authentication and integration responses
+    if (!isCurrent()) return
     if (response.token || (response.requires_2fa && response.pending_auth_token)) {
       // Authentication flow - user was not logged in
       // handleAuthSuccess will check for requires_2fa and show modal if needed
@@ -203,6 +225,7 @@ const handleCredentialResponse = (response) => {
       useAlert().error(publicCopy('signInFailedPleaseTryAgain'))
     }
   }).catch((error) => {
+    if (!isCurrent()) return
     // Handle 422 responses that indicate 2FA is required (not validation errors)
     const twoFactorResponse = handleTwoFactorError(error)
     if (twoFactorResponse) {
@@ -241,7 +264,8 @@ watch(user, (newUser) => {
 })
 
 // Cleanup on unmount
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  disposed = true
   if (window.google?.accounts?.id) {
     window.google.accounts.id.cancel()
   }

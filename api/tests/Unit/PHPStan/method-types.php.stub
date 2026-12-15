@@ -1,0 +1,38 @@
+<?php
+
+class Example
+{
+    public function __construct() {}
+
+    public function __destruct() {}
+
+    /** @return array */
+    public function toArray($request)
+    {
+        return [$this->format(null, $request)];
+    }
+
+    /** @param string $value */
+    private function format(?string $prefix, $value): string
+    {
+        return $prefix . $value;
+    }
+
+    protected function configure($options): static
+    {
+        return $this;
+    }
+
+    /** @return array|JsonSerializable */
+    public function export(): array
+    {
+        return [];
+    }
+
+    private static function log(): void {}
+
+    public function forward(): mixed
+    {
+        return self::log();
+    }
+}

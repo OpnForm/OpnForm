@@ -7,7 +7,7 @@ use App\Models\Forms\FormSubmission;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
-class SubmissionRetentionService
+readonly class SubmissionRetentionService
 {
     public function __construct(private DeleteFormSubmission $deleteSubmission)
     {
@@ -18,7 +18,7 @@ class SubmissionRetentionService
         $value = $form->submission_retention_value;
         $unit = $form->submission_retention_unit;
 
-        if (!$value || $value < 1 || !in_array($unit, Form::SUBMISSION_RETENTION_UNITS, true)) {
+        if ($value < 1 || !in_array($unit, Form::SUBMISSION_RETENTION_UNITS, true)) {
             return null;
         }
 
@@ -57,7 +57,7 @@ class SubmissionRetentionService
             ->where('updated_at', '<=', $cutoff)
             ->select('id')
             ->lazyById(100)
-            ->map(fn (FormSubmission $submission) => $submission->id);
+            ->map(fn (FormSubmission $submission): int => $submission->id);
 
         return $this->deleteSubmission->executeMany($form, $submissionIds, $cutoff);
     }

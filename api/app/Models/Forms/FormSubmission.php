@@ -7,9 +7,11 @@ use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Version;
 use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormSubmission extends Model implements VersionableNestedDiff
 {
@@ -26,8 +28,8 @@ class FormSubmission extends Model implements VersionableNestedDiff
     ];
     protected $hidden = ['submitted_at'];
 
-    public const STATUS_PARTIAL = 'partial';
-    public const STATUS_COMPLETED = 'completed';
+    public const string STATUS_PARTIAL = 'partial';
+    public const string STATUS_COMPLETED = 'completed';
 
     protected $fillable = [
         'data',
@@ -51,7 +53,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
     /**
      * The event map for the model.
      *
-     * @var array
+     * @var array<string, class-string>
      */
     protected $dispatchesEvents = [
         'deleting' => FormSubmissionDeleting::class,
@@ -59,15 +61,14 @@ class FormSubmission extends Model implements VersionableNestedDiff
         'updating' => FormSubmissionUpdating::class,
     ];
 
-    /**
-     * RelationShips
-     */
-    public function form()
+    /** @return BelongsTo<Form, $this> */
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    public function storedFiles()
+    /** @return HasMany<FormSubmissionFile, $this> */
+    public function storedFiles(): HasMany
     {
         return $this->hasMany(FormSubmissionFile::class);
     }

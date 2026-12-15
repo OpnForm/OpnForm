@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 class FormSummaryController extends Controller
 {
     public function __construct(
-        private FormSummaryService $summaryService
+        private readonly FormSummaryService $summaryService
     ) {
         $this->middleware('auth');
     }

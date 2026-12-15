@@ -9,12 +9,12 @@ use Tests\TestHelpers;
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
 
-afterEach(function () {
+afterEach(function (): void {
     Cache::flush();
 });
 
-describe('OidcLinkController', function () {
-    it('completes an account link after the one-time password login allowed by forced OIDC', function () {
+describe('OidcLinkController', function (): void {
+    it('completes an account link after the one-time password login allowed by forced OIDC', function (): void {
         $connection = IdentityConnection::factory()->create([
             'enabled' => true,
             'type' => IdentityConnection::TYPE_OIDC,
@@ -51,7 +51,7 @@ describe('OidcLinkController', function () {
         config(['oidc.force_login' => false]);
     });
 
-    it('links an existing account with a valid token', function () {
+    it('links an existing account with a valid token', function (): void {
         $user = $this->actingAsUser();
         $connection = IdentityConnection::factory()->create();
 
@@ -79,7 +79,7 @@ describe('OidcLinkController', function () {
         ]);
     });
 
-    it('rejects expired or unknown tokens', function () {
+    it('rejects expired or unknown tokens', function (): void {
         $this->actingAsUser();
 
         $response = $this->postJson('/auth/oidc/link', [
@@ -92,7 +92,7 @@ describe('OidcLinkController', function () {
         ]);
     });
 
-    it('rejects when the token email does not match the logged in user', function () {
+    it('rejects when the token email does not match the logged in user', function (): void {
         $user = $this->actingAsUser();
         $connection = IdentityConnection::factory()->create();
 
@@ -113,7 +113,7 @@ describe('OidcLinkController', function () {
         ]);
     });
 
-    it('rejects when the subject is already linked to another user', function () {
+    it('rejects when the subject is already linked to another user', function (): void {
         $user = $this->actingAsUser();
         $otherUser = $this->createUser();
         $connection = IdentityConnection::factory()->create();

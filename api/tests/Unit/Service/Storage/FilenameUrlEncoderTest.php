@@ -4,9 +4,9 @@ uses(\Tests\TestCase::class);
 
 use App\Service\Storage\FilenameUrlEncoder;
 
-describe('FilenameUrlEncoder', function () {
-    describe('encode', function () {
-        it('encodes a simple filename', function () {
+describe('FilenameUrlEncoder', function (): void {
+    describe('encode', function (): void {
+        it('encodes a simple filename', function (): void {
             $filename = 'document.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -16,7 +16,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with parentheses', function () {
+        it('encodes filename with parentheses', function (): void {
             $filename = 'image-(1)_abc-def-ghi.jpg';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -24,7 +24,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with apostrophe', function () {
+        it('encodes filename with apostrophe', function (): void {
             $filename = "John's-document_uuid.pdf";
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -32,7 +32,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with multiple special characters', function () {
+        it('encodes filename with multiple special characters', function (): void {
             $filename = "Report-(Q1)---John's-copy_uuid.pdf";
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -40,7 +40,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with exclamation mark', function () {
+        it('encodes filename with exclamation mark', function (): void {
             $filename = 'Important!-document_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -48,7 +48,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with asterisk', function () {
+        it('encodes filename with asterisk', function (): void {
             $filename = 'star*file_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -56,7 +56,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with unicode characters', function () {
+        it('encodes filename with unicode characters', function (): void {
             $filename = 'файл_document_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -64,7 +64,7 @@ describe('FilenameUrlEncoder', function () {
             expect(FilenameUrlEncoder::decode($encoded))->toBe($filename);
         });
 
-        it('encodes filename with spaces', function () {
+        it('encodes filename with spaces', function (): void {
             $filename = 'my file with spaces_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
@@ -73,15 +73,15 @@ describe('FilenameUrlEncoder', function () {
         });
     });
 
-    describe('decode', function () {
-        it('decodes a valid base64url string', function () {
+    describe('decode', function (): void {
+        it('decodes a valid base64url string', function (): void {
             $original = 'image-(1)_abc-def-ghi.jpg';
             $encoded = FilenameUrlEncoder::encode($original);
 
             expect(FilenameUrlEncoder::decode($encoded))->toBe($original);
         });
 
-        it('returns original string if decoding fails', function () {
+        it('returns original string if decoding fails', function (): void {
             // Invalid base64 that would produce invalid UTF-8
             $invalid = 'not-valid-base64!!!';
 
@@ -90,14 +90,14 @@ describe('FilenameUrlEncoder', function () {
             expect($result)->toBe($invalid);
         });
 
-        it('handles empty string', function () {
+        it('handles empty string', function (): void {
             $encoded = FilenameUrlEncoder::encode('');
             expect(FilenameUrlEncoder::decode($encoded))->toBe('');
         });
     });
 
-    describe('roundtrip', function () {
-        it('handles various S3-safe filenames correctly', function () {
+    describe('roundtrip', function (): void {
+        it('handles various S3-safe filenames correctly', function (): void {
             $testCases = [
                 'simple.pdf',
                 'file_uuid.jpg',
@@ -120,30 +120,30 @@ describe('FilenameUrlEncoder', function () {
         });
     });
 
-    describe('isEncoded', function () {
-        it('detects encoded upload filenames', function () {
+    describe('isEncoded', function (): void {
+        it('detects encoded upload filenames', function (): void {
             $filename = 'my (file)_550e8400-e29b-41d4-a716-446655440000.png';
             $encoded = FilenameUrlEncoder::encode($filename);
 
             expect(FilenameUrlEncoder::isEncoded($encoded))->toBeTrue();
         });
 
-        it('does not treat unsplash photo ids as encoded filenames', function () {
+        it('does not treat unsplash photo ids as encoded filenames', function (): void {
             expect(FilenameUrlEncoder::isEncoded('photo-1779638715091-90c701d94efd'))->toBeFalse();
         });
 
-        it('does not treat plain upload filenames as encoded filenames', function () {
+        it('does not treat plain upload filenames as encoded filenames', function (): void {
             expect(FilenameUrlEncoder::isEncoded('avatar-test.png'))->toBeFalse();
         });
 
-        it('detects encoded filenames with exclamation marks', function () {
+        it('detects encoded filenames with exclamation marks', function (): void {
             $filename = 'Important!-document_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 
             expect(FilenameUrlEncoder::isEncoded($encoded))->toBeTrue();
         });
 
-        it('detects encoded filenames with asterisks', function () {
+        it('detects encoded filenames with asterisks', function (): void {
             $filename = 'star*file_uuid.pdf';
             $encoded = FilenameUrlEncoder::encode($filename);
 

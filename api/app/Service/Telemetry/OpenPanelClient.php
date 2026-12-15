@@ -4,8 +4,9 @@ namespace App\Service\Telemetry;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Client\Response;
 
-class OpenPanelClient
+readonly class OpenPanelClient
 {
     public function __construct(
         private string $endpoint,
@@ -126,7 +127,7 @@ class OpenPanelClient
      *
      * @return \Illuminate\Http\Client\Response
      */
-    private function sendRequest(array $payload)
+    private function sendRequest(array $payload): Response
     {
         return Http::timeout(5)
             ->withHeaders([

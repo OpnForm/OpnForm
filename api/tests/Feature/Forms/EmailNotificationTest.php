@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\Email;
 
-it('send email with the submitted data', function () {
+it('send email with the submitted data', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -36,7 +36,7 @@ it('send email with the submitted data', function () {
     expect(trim($renderedMail->render()))->toContain('Test body');
 });
 
-it('uses the workspace policy for file links in email notifications', function () {
+it('uses the workspace policy for file links in email notifications', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([
@@ -88,7 +88,7 @@ it('uses the workspace policy for file links in email notifications', function (
     expect($queryParameters['signature'] ?? null)->not->toBeEmpty();
 });
 
-it('shows readable file labels instead of raw api urls', function () {
+it('shows readable file labels instead of raw api urls', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -128,7 +128,7 @@ it('shows readable file labels instead of raw api urls', function () {
         ->not->toMatch('/>https?:\/\/[^<]*api[^<]*<\/a>/');
 });
 
-it('embeds multiple uploaded images and signatures vertically', function () {
+it('embeds multiple uploaded images and signatures vertically', function (): void {
     Storage::fake('local');
 
     $user = $this->actingAsUser();
@@ -193,7 +193,7 @@ it('embeds multiple uploaded images and signatures vertically', function () {
     }
 });
 
-it('falls back to a readable link for each image that is too large', function () {
+it('falls back to a readable link for each image that is too large', function (): void {
     Storage::fake('local');
 
     $user = $this->actingAsUser();
@@ -244,7 +244,7 @@ it('falls back to a readable link for each image that is too large', function ()
         ->and($symfonyMessage->getAttachments())->toHaveCount(1);
 });
 
-it('keeps selected pdf attachments ahead of optional inline images in the email size budget', function () {
+it('keeps selected pdf attachments ahead of optional inline images in the email size budget', function (): void {
     Storage::fake('local');
 
     $user = $this->actingAsUser();
@@ -311,12 +311,12 @@ it('keeps selected pdf attachments ahead of optional inline images in the email 
         ->and($symfonyMessage->getAttachments())->toHaveCount(0);
 });
 
-it('sends a email if needed', function () {
+it('sends a email if needed', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -346,13 +346,13 @@ it('sends a email if needed', function () {
     Notification::assertSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
 });
 
-it('rejects a malformed recipient mention while notifying the configured fixed address', function () {
+it('rejects a malformed recipient mention while notifying the configured fixed address', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -376,7 +376,7 @@ it('rejects a malformed recipient mention while notifying the configured fixed a
     Notification::assertSentOnDemandTimes(FormEmailNotification::class, 1);
     Notification::assertSentOnDemand(
         FormEmailNotification::class,
-        fn ($notification, $channels, $notifiable) => $notifiable->routes['mail'] === $fixedAddress,
+        fn ($notification, $channels, $notifiable): bool => $notifiable->routes['mail'] === $fixedAddress,
     );
 
     $event = $form->integrations()->sole()->events()->sole();
@@ -385,11 +385,11 @@ it('rejects a malformed recipient mention while notifying the configured fixed a
         ->and($recipients->get($invalidEntry)->status)->toBe('invalid');
 });
 
-it('does not send a email if not needed', function () {
+it('does not send a email if not needed', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
     $formData = [
@@ -408,13 +408,13 @@ it('does not send a email if not needed', function () {
     Notification::assertNotSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
 });
 
-it('uses custom sender email in self-hosted mode', function () {
+it('uses custom sender email in self-hosted mode', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -446,7 +446,7 @@ it('uses custom sender email in self-hosted mode', function () {
     expect(trim($renderedMail->render()))->toContain('Custom content');
 });
 
-it('does not use custom sender email in non-self-hosted mode', function () {
+it('does not use custom sender email in non-self-hosted mode', function (): void {
     config(['app.self_hosted' => false]);
     config(['mail.from.address' => 'default@example.com']);
 
@@ -479,12 +479,12 @@ it('does not use custom sender email in non-self-hosted mode', function () {
     expect(trim($renderedMail->render()))->toContain('Custom content');
 });
 
-it('send email with mention as sender name', function () {
+it('send email with mention as sender name', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -510,12 +510,12 @@ it('send email with mention as sender name', function () {
     expect($renderedMail->from[1])->toBe('reply@example.com');
 });
 
-it('send email with mention as reply to', function () {
+it('send email with mention as reply to', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -541,12 +541,12 @@ it('send email with mention as reply to', function () {
     expect($renderedMail->replyTo[0][0])->toBe('reply@example.com');
 });
 
-it('send email with empty reply to', function () {
+it('send email with empty reply to', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -572,7 +572,7 @@ it('send email with empty reply to', function () {
     expect($renderedMail->replyTo[0][0])->toBe($form->creator->email);
 });
 
-it('uses exact email address without timestamp in self-hosted mode', function () {
+it('uses exact email address without timestamp in self-hosted mode', function (): void {
     config(['app.self_hosted' => true]);
     config(['mail.from.address' => 'default@example.com']);
 
@@ -599,12 +599,12 @@ it('uses exact email address without timestamp in self-hosted mode', function ()
     expect($renderedMail->from[0])->toBe('default@example.com');
 });
 
-it('send email with hidden field as mention to send email', function () {
+it('send email with hidden field as mention to send email', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $emailProperty = collect($form->properties)->first(function ($property) {
+    $emailProperty = collect($form->properties)->first(function ($property): bool {
         return $property['type'] == 'email';
     });
 
@@ -634,13 +634,13 @@ it('send email with hidden field as mention to send email', function () {
     Notification::assertSentTo(
         new AnonymousNotifiable(),
         FormEmailNotification::class,
-        function (FormEmailNotification $notification, $channels, $notifiable) {
+        function (FormEmailNotification $notification, $channels, $notifiable): bool {
             return $notifiable->routes['mail'] === 'test@test.com';
         }
     );
 });
 
-it('send email with the edit submission link', function () {
+it('send email with the edit submission link', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -671,7 +671,7 @@ it('send email with the edit submission link', function () {
     expect(trim($renderedMail->render()))->toContain('Edit submission');
 });
 
-it('send email without the edit submission link', function () {
+it('send email without the edit submission link', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -702,13 +702,13 @@ it('send email without the edit submission link', function () {
     expect(trim($renderedMail->render()))->not->toContain('Edit submission');
 });
 
-it('resolves mentions for hidden fields in email content when hidden submission data is excluded', function () {
+it('resolves mentions for hidden fields in email content when hidden submission data is excluded', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
     $hiddenField = [];
-    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField): array {
         if ($property['type'] == 'email') {
             $property['hidden'] = true;
             $property['required'] = false;
@@ -741,7 +741,7 @@ it('resolves mentions for hidden fields in email content when hidden submission 
     expect(trim($renderedMail->render()))->toContain('hidden-value-xyz');
 });
 
-it('renders rich text field values as html in submission data', function () {
+it('renders rich text field values as html in submission data', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -789,7 +789,7 @@ function emailTinyPngBytes(): string
     ) ?: '';
 }
 
-it('tracks a real email integration from handler through SES response and subsequent delivery', function () {
+it('tracks a real email integration from handler through SES response and subsequent delivery', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -805,13 +805,13 @@ it('tracks a real email integration from handler through SES response and subseq
     $raw = null;
     $ses = new \Aws\Ses\SesClient([
         'version' => 'latest', 'region' => 'eu-west-2', 'credentials' => ['key' => 'local', 'secret' => 'local'],
-        'handler' => function ($command) use (&$raw) {
+        'handler' => function ($command) use (&$raw): \GuzzleHttp\Promise\PromiseInterface {
             $raw = (string) $command['RawMessage']['Data'];
             return \GuzzleHttp\Promise\Create::promiseFor(new \Aws\Result(['MessageId' => 'real-handler-ses-id']));
         },
     ]);
     config(['mail.default' => 'ses']);
-    \Illuminate\Support\Facades\Mail::extend('ses', fn () => new \Illuminate\Mail\Transport\SesTransport($ses));
+    \Illuminate\Support\Facades\Mail::extend('ses', fn (): \Illuminate\Mail\Transport\SesTransport => new \Illuminate\Mail\Transport\SesTransport($ses));
     \Illuminate\Support\Facades\Mail::purge('ses');
     \Illuminate\Support\Facades\Event::forget(\Illuminate\Mail\Events\MessageSending::class);
     (new \App\Integrations\Handlers\EmailIntegration(new \App\Events\Forms\FormSubmitted($form, []), $integration, []))->run();
@@ -835,7 +835,7 @@ it('tracks a real email integration from handler through SES response and subseq
     expect($integration->events()->count())->toBe(1);
 });
 
-it('normalizes a trailing HTML break on save and for a stored free email recipient', function (string $suffix) {
+it('normalizes a trailing HTML break on save and for a stored free email recipient', function (string $suffix): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -867,7 +867,7 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     \Illuminate\Support\Facades\Event::fake([\App\Events\Models\FormIntegrationsEventCreated::class]);
     $handler = new \App\Integrations\Handlers\EmailIntegration(new \App\Events\Forms\FormSubmitted($form, []), $integration->fresh(), []);
     $event = $handler->run();
-    Notification::assertSentOnDemand(FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($user) {
+    Notification::assertSentOnDemand(FormEmailNotification::class, function ($notification, $channels, $notifiable) use ($user): bool {
         return $notifiable->routeNotificationFor('mail') === $user->email;
     });
     $recipient = array_values((array) $event->data->email->recipients)[0];
@@ -881,3 +881,34 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     'HTML space in empty div' => '<div>&nbsp;<br></div>',
     'non-breaking space around the break' => "\u{00A0}<br>\u{00A0}",
 ]);
+
+it('skips a generated PDF that disappeared before it could be attached', function (): void {
+    Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $submission = $form->submissions()->create(['data' => []]);
+    $template = PdfTemplate::create([
+        'form_id' => $form->id,
+        'name' => 'Missing PDF',
+        'filename' => 'missing.pdf',
+        'original_filename' => 'Missing.pdf',
+        'file_path' => "pdf-templates/{$form->id}/missing.pdf",
+        'file_size' => 100,
+        'page_count' => 1,
+    ]);
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')
+        ->once()->andReturn('tmp/pdf-output/missing.pdf');
+    $integration = $this->createFormIntegration('email', $form->id, [
+        'send_to' => $user->email,
+        'sender_name' => 'OpnForm',
+        'subject' => 'New form submission',
+        'email_content' => 'New submission',
+        'pdf_template_ids' => [$template->id],
+    ]);
+    $notification = new FormEmailNotification(
+        new \App\Events\Forms\FormSubmitted($form, ['submission_id' => $submission->id]),
+        $integration
+    );
+
+    expect($notification->toMail(new AnonymousNotifiable())->rawAttachments)->toBeEmpty();
+});
