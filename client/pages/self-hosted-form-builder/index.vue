@@ -1,10 +1,9 @@
 <template>
   <main class="min-w-0 flex-1 bg-white">
     <MarketingHero
-      :title="title"
-      :description="description"
-      image="/img/pages/self-hosted-form-builder/hero-self-hosted-secure-native-v3"
-      :widths="[640, 1024]"
+      :title="publicCopy('pillarSelfHeading')"
+      :accent="publicCopy('pillarSelfAccent')"
+      :description="publicCopy('pillarSelfSummary')"
     >
       <template #eyebrow>
         <NuxtLink
@@ -30,6 +29,9 @@
           trailing-icon="i-heroicons-arrow-down"
         />
       </template>
+      <template #visual>
+        <PillarDockerQuickStart />
+      </template>
     </MarketingHero>
 
     <PillarComparisonTable
@@ -41,13 +43,21 @@
       :sources="getDeploymentDocs(publicCopy)"
     >
       <template #before>
-        <SiteFeatureList :features="includedInAllEditions" class="mb-5 rounded-2xl bg-neutral-50 p-4 sm:mb-8 sm:p-6" />
+        <SiteFeatureList
+          :features="includedInAllEditions"
+          class="mb-5 rounded-2xl bg-blue-50/60 p-4 sm:mb-8 sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0! sm:p-6"
+        />
       </template>
     </PillarComparisonTable>
 
-    <SiteSection id="editions" muted :description="publicCopy('selfHostTheCoreProductForFree')">
+    <SiteSection
+      id="editions"
+      muted
+      compact
+      :description="publicCopy('pillarDeployIntro')"
+    >
       <template #title>{{ publicCopy('selfHostOpnform') }}</template>
-      <SelfHostedPlans />
+      <SelfHostedPlans compact />
     </SiteSection>
 
     <MarketingProductShowcase id="features" />

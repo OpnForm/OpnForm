@@ -1,10 +1,10 @@
 <template>
-  <SiteSection :eyebrow="publicCopy('comparison')" :description="description">
+  <SiteSection compact :description="description">
     <template #title>{{ title }}</template>
     <slot name="before" />
-    <table class="w-full table-fixed border-separate border-spacing-0 text-left text-sm leading-5 text-neutral-700 wrap-anywhere max-lg:block">
+    <table class="w-full table-fixed border-separate border-spacing-0 rounded-2xl border border-neutral-200 text-left text-sm leading-5 text-neutral-700 shadow-xs wrap-anywhere max-lg:block">
       <caption class="sr-only">{{ title }}</caption>
-      <thead class="sticky top-0 z-10 bg-white max-lg:block">
+      <thead class="sticky top-0 z-10 rounded-t-2xl bg-white max-lg:block">
         <tr class="max-lg:grid max-lg:grid-cols-2">
           <th scope="col" class="border-b border-neutral-200 px-3 text-neutral-950 max-lg:hidden">
             {{ publicCopy('features') }}
@@ -16,8 +16,11 @@
             class="flex min-h-16 items-center gap-2 border-b border-neutral-200 px-2 py-2 text-base font-semibold text-neutral-950 lg:table-cell lg:px-3 lg:py-5"
             :class="{
               'max-lg:hidden': index > 1,
-              'lg:rounded-t-xl lg:bg-blue-50': column.highlight,
-              'max-lg:rounded-t-xl max-lg:bg-blue-50': columns[index === 1 ? selection : index].highlight,
+              'max-lg:rounded-tl-2xl max-lg:pl-3': index === 0,
+              'max-lg:rounded-tr-2xl': index === 1,
+              'lg:rounded-tr-2xl': index === columns.length - 1,
+              'lg:bg-blue-50': column.highlight,
+              'max-lg:bg-blue-50': columns[index === 1 ? selection : index].highlight,
             }"
           >
             <span :class="{ 'max-lg:hidden': index > 0 }">{{ column.label }}</span>
@@ -37,14 +40,21 @@
         </tr>
       </thead>
       <tbody class="max-lg:block">
-        <tr v-for="row in rows" :key="row.label" class="max-lg:grid max-lg:grid-cols-2">
-          <th scope="row" class="col-span-2 px-2 pt-4 pb-2 font-semibold text-neutral-950 lg:border-b lg:border-neutral-200 lg:p-3 lg:align-top">
+        <tr
+          v-for="row in rows"
+          :key="row.label"
+          class="max-lg:grid max-lg:grid-cols-2 last:[&>td]:border-b-0 lg:last:[&>th]:border-b-0"
+        >
+          <th
+            scope="row"
+            class="col-span-2 px-3 py-2 font-semibold text-neutral-950 max-lg:bg-neutral-50 max-lg:text-center max-lg:text-[13px] lg:border-b lg:border-neutral-200 lg:p-3 lg:align-top"
+          >
             {{ row.label }}
           </th>
           <td
             v-for="(value, index) in row.values"
             :key="columns[index].label"
-            class="border-b border-neutral-200 px-2 py-3 align-top lg:px-3 lg:py-4"
+            class="border-b border-neutral-200 px-3 py-2.5 align-top lg:py-4"
             :class="{
               'bg-blue-50/60 text-blue-950': columns[index].highlight,
               'max-lg:hidden': index > 0 && index !== selection,

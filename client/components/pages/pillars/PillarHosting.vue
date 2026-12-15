@@ -1,8 +1,8 @@
 <template>
-  <SiteSection id="data-residency" muted>
+  <SiteSection id="data-residency" muted compact>
     <CloudDataResidency
       :title="publicCopy('pillarCloudTitle')"
-      :description="publicCopy('hostedOpnformDataIsStoredInFrance')"
+      :description="publicCopy('pillarCloudDescription')"
     />
     <div class="mt-6 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
       <SiteFeatureCard
@@ -22,6 +22,9 @@
         :to="selfHosted ? '#editions' : publicPath({ name: 'self-hosted-form-builder' })"
       />
     </div>
+    <p class="mt-4 text-sm leading-5 text-pretty text-neutral-600 sm:text-center">
+      {{ publicCopy('pillarIntegrationNote') }}
+    </p>
   </SiteSection>
 </template>
 

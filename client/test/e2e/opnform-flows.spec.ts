@@ -764,7 +764,11 @@ test("mobile open-source comparison switches products without moving the first c
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/fr/open-source-form-builder")
   await waitForHydration(page)
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Créateur de formulaires")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos formulaires en open source.")
+  const hero = page.locator("main > section").first()
+  await expect(hero.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/OpnForm/OpnForm")
+  await expect(page.locator("#product-showcase article img").first()).toBeHidden()
+  await expect(page.locator("main picture img[src$='/paris.svg']")).toHaveCount(1)
   await expect(page.locator("main a[href='/fr/forms/create/guest']").first()).toBeVisible()
   await page.locator("main a[href='#data-residency']").click()
   const hosting = page.locator("#data-residency")
@@ -785,9 +789,43 @@ test("mobile open-source comparison switches products without moving the first c
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 
   await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(page.locator("#product-showcase article img").first()).toBeVisible()
   await expect(selector).toBeHidden()
   await expect(table.getByRole("columnheader")).toHaveCount(6)
   await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveCount(5)
+})
+
+test("the self-hosting hero copies only the Docker commands and handles a blocked clipboard", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/self-hosted-form-builder")
+  await waitForHydration(page)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos formulaires. Vos serveurs.")
+  const hero = page.locator("main > section").first()
+  const commands = [
+    "git clone https://github.com/OpnForm/OpnForm.git",
+    "cd OpnForm",
+    "chmod +x scripts/docker-setup.sh",
+    "./scripts/docker-setup.sh",
+  ]
+  await expect(hero.locator("code")).toHaveText(commands)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => { throw new Error("Permission denied") },
+      },
+    })
+  })
+  const copy = hero.getByRole("button", { name: "Copier" })
+  await copy.click()
+  await expect(hero.getByRole("status")).toContainText("manuellement")
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async value => { document.body.dataset.copied = value }
+  })
+  await copy.click()
+  await expect(page.locator("body")).toHaveAttribute("data-copied", commands.join("\n"))
+  await expect(hero.getByRole("button", { name: "Copié" })).toBeVisible()
+  await expect(hero.getByRole("status")).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test("self-hosting compares editions and links to the localized license on mobile", async ({ page }) => {
@@ -805,10 +843,21 @@ test("self-hosting compares editions and links to the localized license on mobil
   await selector.selectOption({ label: "Cloud" })
   await expect(identity.getByRole("cell").last()).toHaveText("Selon l’offre Cloud")
   await expect(page.locator("#editions a[href='/fr/self-hosted-form-builder/license']")).toBeVisible()
+  const plan = page.locator("#editions article").first()
+  const features = plan.getByRole("button", { name: /fonctionnalités incluses/ })
+  await expect(plan.getByRole("list")).toHaveCount(0)
+  await features.click()
+  await expect(features).toHaveAttribute("aria-expanded", "true")
+  await expect(plan.getByRole("list")).toBeVisible()
+  await features.click()
+  await expect(features).toHaveAttribute("aria-expanded", "false")
   const map = page.locator("#data-residency picture img")
   await map.scrollIntoViewIfNeeded()
   await expect.poll(() => map.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/paris\.svg$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(features).toBeHidden()
+  await expect(plan.getByRole("list")).toBeVisible()
 })
 
 test("signed-in pricing opens the selected plan and billing period", async ({ page }) => {

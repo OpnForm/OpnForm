@@ -1,6 +1,7 @@
 <template>
-  <div class="space-y-4 sm:space-y-6">
+  <div :class="compact ? 'grid gap-4 md:grid-cols-2 md:items-start md:gap-6' : 'space-y-4 sm:space-y-6'">
     <SelfHostedPlanCard
+      :compact="compact"
       icon="i-heroicons-users-20-solid"
       :title="publicCopy('communityEdition')"
       :description="publicCopy('perfectForIndividualsAndTeamsWhoWant')"
@@ -26,12 +27,14 @@
     </SelfHostedPlanCard>
 
     <SelfHostedPlanCard
+      :compact="compact"
       icon="i-heroicons-shield-check-20-solid"
       :title="publicCopy('enterpriseLicense')"
       :description="publicCopy('builtForOrganizationsThatNeedGovernanceCustomization')"
       :price="formatPublicUsd(yearlyPrice)"
       :period="publicCopy('yearPerInstance')"
       :features="enterpriseLicenseFeatures"
+      :class="{ 'border-blue-300! ring-4 ring-blue-100': compact }"
     >
       <SiteButton :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-form-builder-license' })" />
       <p class="mt-3 text-sm leading-5 text-neutral-600">
@@ -53,7 +56,7 @@
 <script setup>
 import opnformConfig from '~/opnform.config.js'
 
-defineProps({ showExplore: Boolean })
+defineProps({ showExplore: Boolean, compact: Boolean })
 
 const { publicCopy, publicPath, formatPublicUsd } = usePublicSite()
 const { yearlyPrice } = useSelfHostedPricing()

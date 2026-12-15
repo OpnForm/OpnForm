@@ -1,26 +1,20 @@
 <template>
   <main class="min-w-0 flex-1 bg-white">
     <MarketingHero
-      :title="title"
-      :description="description"
-      image="/img/pages/open-source-form-builder/hero-open-source-builder-code-github"
-      :widths="[512, 768, 1024]"
+      :title="publicCopy('pillarOpenHeading')"
+      :accent="publicCopy('pillarOpenAccent')"
+      :description="publicCopy('pillarOpenSummary')"
     >
-      <template #eyebrow><PillarGithubBadge /></template>
+      <template #eyebrow>
+        <SiteHostingBadge>{{ publicCopy('pillarEuropeanCloud') }} · {{ publicCopy('enterpriseParisLabel') }}</SiteHostingBadge>
+      </template>
       <template #actions>
-        <SiteButton :to="createFormTarget" :label="publicCopy('createAFreeForm')" trailing-icon="i-heroicons-arrow-right" />
-        <SiteButton
-          color="neutral"
-          variant="outline"
-          :to="opnformConfig.links.github_url"
-          target="_blank"
-          icon="i-heroicons-code-bracket"
-          :label="publicCopy('pillarSource')"
-        />
+        <SiteButton :to="createFormTarget" :label="publicCopy('getStartedForFree')" trailing-icon="i-heroicons-arrow-right" />
+        <PillarGithubBadge />
       </template>
     </MarketingHero>
 
-    <MarketingProductShowcase id="product-showcase" />
+    <MarketingProductShowcase id="product-showcase" with-images />
     <PillarHosting />
 
     <PillarComparisonTable

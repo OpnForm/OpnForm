@@ -24,7 +24,11 @@
         <slot name="actions" />
       </div>
     </div>
-    <div v-if="image" class="relative overflow-hidden rounded-b-2xl px-5 sm:rounded-b-3xl sm:px-0">
+    <div
+      v-if="image"
+      class="relative overflow-hidden rounded-b-2xl px-5 sm:rounded-b-3xl sm:px-0"
+      :class="{ 'max-lg:hidden': desktopImage }"
+    >
       <img
         v-bind="image"
         alt=""
@@ -43,6 +47,7 @@ defineProps({
   description: { type: String, required: true },
   icon: { type: String, default: '' },
   color: { type: String, default: '' },
+  desktopImage: Boolean,
   image: { type: Object, default: null },
   to: { type: String, default: null },
   variant: {
