@@ -416,6 +416,65 @@ describe('OidcConnectionController - Create Connection', function (): void {
     });
 });
 
+describe('OidcConnectionController - Workspace roles', function (): void {
+    beforeEach(function (): void {
+        config(['app.self_hosted' => true, 'cashier.key' => null]);
+        $admin = User::factory()->create(['email' => 'admin@company.com']);
+        $this->actingAs($admin);
+        $this->workspace = Workspace::factory()->create();
+        $admin->workspaces()->attach($this->workspace, ['role' => User::ROLE_ADMIN]);
+        $this->path = "/open/workspaces/{$this->workspace->id}/oidc-connections";
+    });
+
+    it('validates and saves workspace roles on create and update', function (): void {
+        $data = [
+            'name' => 'Company SSO',
+            'slug' => 'company-sso',
+            'domain' => 'company.com',
+            'issuer' => 'https://idp.company.com',
+            'client_id' => 'client-123',
+            'client_secret' => 'test-secret',
+            'options' => ['group_role_mappings' => [['idp_group' => 'staff', 'role' => 'unknown']]],
+        ];
+        $field = 'options.group_role_mappings.0.role';
+        $this->postJson($this->path, $data)->assertUnprocessable()->assertJsonValidationErrors($field);
+
+        $data['options']['group_role_mappings'][0]['role'] = 'readonly';
+        $created = $this->postJson($this->path, $data)->assertCreated()
+            ->assertJsonPath($field, 'readonly')->assertJsonPath('options.require_state', true);
+        $path = $this->path . '/' . $created->json('id');
+        unset($data['client_secret']);
+        $data['options']['group_role_mappings'][0]['role'] = 'unknown';
+        $this->patchJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors($field);
+
+        foreach (['user', 'admin', 'readonly', 'owner', 'member', 'editor'] as $role) {
+            $data['options']['group_role_mappings'][0]['role'] = $role;
+            $expected = in_array($role, User::ROLES, true) ? $role : 'user';
+            $this->patchJson($path, $data)->assertOk()->assertJsonPath($field, $expected)
+                ->assertJsonMissingPath('client_secret');
+            $connection = IdentityConnection::findOrFail($created->json('id'));
+            expect($connection->options['group_role_mappings'][0]['role'])->toBe($expected)
+                ->and($connection->client_secret)->toBe('test-secret');
+        }
+    });
+
+    it('returns editable workspace roles for old mappings without rewriting the row on read', function (): void {
+        $connection = IdentityConnection::factory()->forWorkspace($this->workspace)->withRoleMappings([
+            2 => ['idp_group' => 'staff', 'role' => 'owner'],
+        ])->create(['domain' => 'company.com']);
+
+        $response = $this->getJson($this->path)->assertOk()
+            ->assertJsonPath('0.options.group_role_mappings.0.role', 'user');
+        expect($connection->fresh()->options['group_role_mappings'][2]['role'])->toBe('owner');
+
+        $options = $response->json('0.options');
+        $options['group_role_mappings'] = [3 => ['idp_group' => 'staff', 'role' => 'readonly']];
+        $this->patchJson($this->path . '/' . $connection->id, ['options' => $options])
+            ->assertOk()->assertJsonPath('options.group_role_mappings.0.role', 'readonly');
+        expect($connection->fresh()->options['group_role_mappings'][0]['role'])->toBe('readonly');
+    });
+});
+
 describe('OidcConnectionController - Update Connection', function (): void {
     it('updates workspace-scoped connection as enterprise user', function (): void {
         $user = $this->createEnterpriseUser();

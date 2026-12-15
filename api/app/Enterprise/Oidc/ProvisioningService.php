@@ -170,10 +170,9 @@ class ProvisioningService
         User $user,
         array $claims
     ): void {
-        // Get role from group mapping or default to member
         $groups = $claims['groups'] ?? $claims['group'] ?? [];
         $groupsArray = is_array($groups) ? $groups : [$groups];
-        $role = $this->roleMapper->mapGroupsToRole($connection, $groupsArray) ?? 'member';
+        $mappedRole = $this->roleMapper->mapGroupsToRole($connection, $groupsArray);
 
         // If connection has a workspace_id, ensure membership
         if ($connection->workspace_id) {
@@ -183,7 +182,7 @@ class ProvisioningService
             }
 
             $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-            $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+            $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
             Log::info('OIDC workspace membership ensured', [
                 'connection_id' => $connection->id,
@@ -206,7 +205,7 @@ class ProvisioningService
         }
 
         $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-        $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+        $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
         Log::info('OIDC workspace membership ensured via domain', [
             'connection_id' => $connection->id,
