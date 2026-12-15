@@ -1,163 +1,136 @@
 <template>
-  <div>
-    <section class="bg-white">
-      <div class="relative">
-        <div class="relative z-2 mx-auto max-w-5xl px-8 py-14 text-center sm:py-24 lg:px-12">
-          <UBadge
-            color="primary"
-            variant="subtle"
-            class="mb-5"
-          >
-            {{ publicCopy('selfHostedEnterprise') }}
-          </UBadge>
-          <h1 class="text-4xl font-semibold tracking-[-1%] text-neutral-950 sm:text-[56px] sm:leading-16">
-            {{ publicCopy('buyASelfHostedLicense') }}
+  <main class="bg-white wrap-anywhere">
+    <section class="relative isolate overflow-hidden border-b border-blue-100 bg-linear-to-b from-white to-[#f3f7ff]">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(ellipse_at_75%_65%,#c9ddff,transparent_50%)] lg:block"
+      />
+      <div class="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-8 pb-9 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_27rem] lg:gap-14 lg:px-12 lg:py-20 xl:grid-cols-[1fr_30rem] xl:gap-20">
+        <div class="mx-auto max-w-xl text-center lg:mx-0 lg:text-left">
+          <h1 class="text-balance text-[clamp(2rem,8vw,3rem)] leading-[1.09] font-semibold tracking-[-0.05em] text-neutral-950 lg:text-5xl xl:text-6xl">
+            OpnForm Enterprise
+            <span class="block text-blue-600">{{ publicCopy('licensePlacement') }}</span>
           </h1>
-          <p class="mx-auto mt-4 max-w-2xl text-lg font-normal leading-7 tracking-[-1.5%] text-neutral-600 sm:text-xl sm:leading-8">
+          <p class="mt-4 text-pretty text-base leading-6 text-neutral-600 sm:text-lg sm:leading-8">
             {{ publicCopy('unlockEnterpriseFeaturesForYourSelfHosted') }}
           </p>
-        </div>
-        <div class="pointer-events-none absolute inset-0 h-full w-full bg-linear-to-b from-white from-20% via-blue-50 via-50% to-white to-80%" />
-      </div>
-
-      <div class="px-8 pb-16 lg:px-12">
-        <div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_420px]">
-          <div class="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 class="text-2xl font-semibold tracking-[-1%] text-neutral-950">
-              {{ publicCopy('whatIsIncluded') }}
-            </h2>
-            <p class="mt-3 text-base font-medium leading-7 tracking-[-1.1%] text-neutral-600">
-              {{ publicCopy('selfHostedEnterpriseIsForTeamsThat') }}
-            </p>
-
-            <div class="mt-8 grid gap-4 sm:grid-cols-2">
-              <div
-                v-for="feature in licenseFeatures"
-                :key="feature.title"
-                class="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4"
-              >
-                <Icon
-                  :name="feature.icon"
-                  class="h-5 w-5 text-blue-600"
-                />
-                <h3 class="mt-3 text-base font-semibold text-neutral-950">
-                  {{ feature.title }}
-                </h3>
-                <p class="mt-1 text-sm leading-6 text-neutral-600">
-                  {{ feature.description }}
-                </p>
-              </div>
-            </div>
+          <div class="mt-6 hidden flex-wrap gap-2 sm:flex sm:justify-center lg:justify-start">
+            <SiteFeaturePill v-for="benefit in benefits" :key="benefit.label" v-bind="benefit" />
           </div>
-
-          <div class="rounded-3xl border border-blue-200 bg-white p-6 shadow-[0_18px_50px_rgba(59,130,246,0.12)] sm:p-8">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <h2 class="text-2xl font-semibold tracking-[-1%] text-neutral-950">
-                  {{ publicCopy('enterpriseLicense') }}
-                </h2>
-                <p class="mt-2 text-sm leading-6 text-neutral-600">
-                  {{ publicCopy('oneLicensePerSelfHostedInstance') }}
-                </p>
-              </div>
-              <Icon
-                name="heroicons:shield-check-20-solid"
-                class="h-7 w-7 shrink-0 text-blue-600"
-              />
-            </div>
-
-            <div class="mt-6">
-              <MonthlyYearlySelector
-                v-model="isYearly"
-                :show-savings-badge="false"
-              />
-            </div>
-
-            <div class="mt-8">
-              <p class="flex items-end gap-2">
-                <span class="text-4xl font-semibold tracking-[-1%] text-neutral-950">
-                  {{ formatPublicUsd(monthlyDisplayPrice) }}
-                </span>
-                <span class="pb-1 text-base font-medium leading-7 text-neutral-600">
-                  {{ publicCopy('mo') }}
-                </span>
-              </p>
-              <p class="mt-2 text-sm leading-6 text-neutral-500">
-                {{ billingSummary }}
-              </p>
-            </div>
-
-            <form
-              class="mt-8 space-y-4"
-              @submit.prevent="startCheckout"
-            >
-              <TextInput
-                name="billingEmail"
-                :form="checkoutForm"
-                :label="publicCopy('billingEmail')"
-                native-type="email"
-                autocomplete="email"
-                :placeholder="publicCopy('youCompanyCom')"
-                :required="true"
-              />
-
-              <UAlert
-                v-if="errorMessage"
-                color="error"
-                variant="subtle"
-                icon="i-heroicons-exclamation-triangle"
-                :description="errorMessage"
-              />
-
-              <UButton
-                type="submit"
-                block
-                size="lg"
-                icon="i-heroicons-credit-card"
-                :loading="isLoading"
-                :disabled="!checkoutForm.billingEmail || isLoading"
-                class="h-12 rounded-2xl font-semibold"
-              >
-                {{ publicCopy('continueToStripe') }}
-              </UButton>
-            </form>
-
-            <i18n-t
-              keypath="publicSite.licenseActivationInstructions"
-              :locale="publicLocale"
-              scope="global"
-              tag="p"
-              class="mt-6 rounded-2xl bg-neutral-50 p-4 text-sm leading-6 text-neutral-600"
-            >
-              <template #settings><strong lang="en">Settings</strong></template>
-              <template #license><strong lang="en">License</strong></template>
-            </i18n-t>
-
+          <div class="mt-5 hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:flex lg:justify-start">
             <UButton
+              to="#included"
+              variant="link"
+              class="min-h-11 px-0"
+              trailing-icon="i-heroicons-arrow-down-20-solid"
+              :label="publicCopy('whatIsIncluded')"
+            />
+            <UButton
+              to="#activation"
               variant="link"
               color="neutral"
-              class="mt-4 p-0 font-medium"
-              @click.prevent="contactUs"
-            >
-              {{ publicCopy('needInvoiceOrProcurementHelp') }}
-            </UButton>
+              class="min-h-11 px-0"
+              trailing-icon="i-heroicons-arrow-down-20-solid"
+              :label="publicCopy('licenseActivationHeading')"
+            />
+          </div>
+        </div>
+
+        <div id="license" class="min-w-0 scroll-mt-20">
+          <SelfHostedLicenseCheckout />
+          <div class="mx-auto mt-3 max-w-lg text-center">
+            <UButton
+              color="neutral"
+              variant="link"
+              class="min-h-11 text-sm text-neutral-600"
+              :ui="{ label: 'whitespace-normal text-balance' }"
+              :label="publicCopy('needInvoiceOrProcurementHelp')"
+              @click="openChat"
+            />
           </div>
         </div>
       </div>
     </section>
 
+    <section id="included" class="mx-auto max-w-7xl scroll-mt-12 px-4 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <SiteSectionTitle class="sm:text-center">
+        {{ publicCopy('whatIsIncluded') }}
+      </SiteSectionTitle>
+      <div class="mt-6 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <SiteFeatureCard v-for="feature in licenseFeatures" :key="feature.title" v-bind="feature" />
+      </div>
+    </section>
+
+    <section id="activation" class="scroll-mt-16 bg-[#101b34] text-white">
+      <div class="mx-auto grid max-w-7xl items-start gap-7 px-4 py-10 sm:px-8 sm:py-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-20 lg:px-12 lg:py-20">
+        <div>
+          <SiteSectionTitle inverse>
+            {{ publicCopy('licenseActivationHeading') }}
+          </SiteSectionTitle>
+          <p class="mt-4 max-w-md text-pretty leading-7 text-blue-100">
+            {{ publicCopy('licenseExistingInstance') }}
+          </p>
+        </div>
+        <ol class="space-y-5 sm:space-y-7 lg:col-start-2 lg:row-span-2">
+          <li v-for="(step, index) in activationSteps" :key="step.title" class="relative flex gap-3 sm:gap-5">
+            <span
+              v-if="index < activationSteps.length - 1"
+              class="absolute top-10 -bottom-5 left-5 w-px bg-blue-200/20 sm:-bottom-7"
+              aria-hidden="true"
+            />
+            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-blue-300/30 bg-blue-400/10 font-semibold text-blue-100" aria-hidden="true">
+              {{ index + 1 }}
+            </span>
+            <div class="pt-1.5">
+              <h3 class="text-lg font-semibold !text-white">{{ step.title }}</h3>
+              <p class="mt-1 text-[15px] leading-6 text-blue-100/90 sm:text-base sm:leading-7">{{ step.description }}</p>
+            </div>
+          </li>
+        </ol>
+        <SiteActions class="lg:col-start-1 lg:row-start-2 lg:justify-start">
+          <SiteButton
+            to="#license"
+            inverse
+            :label="publicCopy('buyLicense')"
+            trailing-icon="i-heroicons-arrow-up-20-solid"
+          />
+          <SiteButton
+            to="https://docs.opnform.com/deployment/license-activation"
+            external
+            class="text-blue-100 hover:text-white"
+            variant="link"
+            :label="publicCopy('licenseGuide')"
+            trailing-icon="i-heroicons-arrow-up-right-20-solid"
+          />
+        </SiteActions>
+      </div>
+    </section>
+
+    <section class="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:px-8 sm:py-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-12 lg:py-20">
+      <SiteSectionTitle compact>
+        {{ publicCopy('frequentlyAskedQuestions') }}
+      </SiteSectionTitle>
+      <UAccordion
+        :items="faqs"
+        :ui="{
+          item: 'border-neutral-200',
+          trigger: 'py-4 text-left text-base font-semibold text-neutral-900',
+          label: 'whitespace-normal',
+          body: 'pb-4 text-[15px] leading-7 text-neutral-600',
+        }"
+      />
+    </section>
     <OpenFormFooter :show-cta="false" />
-  </div>
+  </main>
 </template>
 
 <script setup>
-import MonthlyYearlySelector from "~/components/pages/pricing/MonthlyYearlySelector.vue"
-
-const { publicCopy, formatPublicUsd, publicLocale, publicRequestOptions } = usePublicSite()
+const { publicCopy } = usePublicSite()
+const { openChat } = useCrisp()
 
 definePageMeta({
-  layout: "default",
-  middleware: ["self-hosted"],
+  layout: 'default',
+  middleware: ['self-hosted'],
 })
 
 useOpnSeoMeta({
@@ -165,94 +138,54 @@ useOpnSeoMeta({
   description: publicCopy('buyASelfHostedOpnformEnterpriseLicense'),
 })
 
-const alert = useAlert()
-const { tiers } = usePlanCatalog()
-const { getPlanPrice } = useBillingUpsell()
+const benefits = [
+  { icon: 'i-heroicons-users', label: publicCopy('moreThan2Users'), color: 'blue' },
+  { icon: 'i-heroicons-shield-check', label: 'SAML / LDAP', color: 'emerald' },
+  { icon: 'i-heroicons-document-text', label: publicCopy('auditAndGovernance'), color: 'violet' },
+]
 
-const isYearly = ref(true)
-const isLoading = ref(false)
-const errorMessage = ref("")
-const checkoutForm = useForm({
-  billingEmail: "",
-})
+const activationSteps = [
+  { title: publicCopy('licenseReceive'), description: publicCopy('licenseCheckEmail') },
+  { title: publicCopy('licenseOpenSettings'), description: publicCopy('licenseOpenUserSettings') },
+  { title: publicCopy('licenseActivate'), description: publicCopy('licenseActivateKey') },
+]
 
-const yearlyPrice = computed(() => tiers.value.self_hosted?.price_yearly ?? 1999)
-const monthlyPrice = computed(() => tiers.value.self_hosted?.price_monthly ?? 199)
-const monthlyDisplayPrice = computed(() => {
-  const catalogPrice = getPlanPrice("self_hosted", isYearly.value)
-  if (catalogPrice !== null && catalogPrice !== undefined) return catalogPrice
-
-  return isYearly.value ? Math.round(yearlyPrice.value / 12) : monthlyPrice.value
-})
-const billingSummary = computed(() => {
-  if (isYearly.value) {
-    return publicCopy('licenseBilledYearly', { price: formatPublicUsd(yearlyPrice.value) })
-  }
-
-  return publicCopy('licenseBilledMonthly', { price: formatPublicUsd(monthlyPrice.value) })
-})
+const faqs = [
+  { label: publicCopy('licenseCommunityQuestion'), content: publicCopy('licenseCommunityAnswer') },
+  { label: publicCopy('licenseInstanceQuestion'), content: publicCopy('licenseInstanceAnswer') },
+  { label: publicCopy('licenseRequirementsQuestion'), content: publicCopy('licenseRequirementsAnswer') },
+]
 
 const licenseFeatures = [
   {
-    icon: "heroicons:users",
+    icon: 'i-heroicons-users',
     title: publicCopy('moreThan2Users'),
     description: publicCopy('addTheTeamMembersYourSelfHosted'),
   },
   {
-    icon: "heroicons:shield-check",
+    icon: 'i-heroicons-shield-check',
     title: publicCopy('enterpriseSso'),
     description: publicCopy('unlockSamlAndLdapControlsForCentralized'),
   },
   {
-    icon: "heroicons:paint-brush",
+    icon: 'i-heroicons-paint-brush',
     title: publicCopy('brandingControls'),
     description: publicCopy('removeOpnformBrandingAndUseAdvancedWorkspace'),
   },
   {
-    icon: "heroicons:document-text",
+    icon: 'i-heroicons-document-text',
     title: publicCopy('auditAndGovernance'),
     description: publicCopy('useLicensedControlsForComplianceOrientedTeams'),
   },
   {
-    icon: "heroicons:envelope",
+    icon: 'i-heroicons-envelope',
     title: publicCopy('workspaceSmtp'),
     description: publicCopy('configureDedicatedSmtpSettingsForIndividualWorkspaces'),
   },
   {
-    icon: "heroicons:chat-bubble-left-right",
+    icon: 'i-heroicons-chat-bubble-left-right',
     title: publicCopy('prioritySupport'),
     description: publicCopy('getHelpForYourSelfHostedEnterprise'),
   },
 ]
-
-function startCheckout() {
-  if (!checkoutForm.billingEmail || isLoading.value) return
-
-  isLoading.value = true
-  errorMessage.value = ""
-  const cloudApiUrl = useRuntimeConfig().public.licenseApiEndpoint
-
-  $fetch(`${cloudApiUrl}/licenses/create`, {
-    ...publicRequestOptions(),
-    method: "POST",
-    body: {
-      billingEmail: checkoutForm.billingEmail,
-      plan: "self_hosted",
-      period: isYearly.value ? "yearly" : "monthly",
-    },
-  }).then((response) => {
-    window.location.href = response.checkoutUrl
-  }).catch((error) => {
-    const fieldError = error?.data?.errors?.billingEmail?.[0]
-    const apiError = publicLocale.value === 'en' && (error?.data?.error || error?.data?.message)
-    errorMessage.value = fieldError || apiError || publicCopy('licenseCheckoutFailed')
-    alert.error(errorMessage.value)
-  }).finally(() => {
-    isLoading.value = false
-  })
-}
-
-function contactUs() {
-  useCrisp().openAndShowChat()
-}
 </script>

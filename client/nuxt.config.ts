@@ -63,6 +63,12 @@ export default defineNuxtConfig({
                       test: /node_modules\/nuxt\/dist\/app\/(?:composables\/(?:ready|server-prefetch|state|url)|compat\/idle-callback|diagnostics\/state)\.js$/,
                       includeDependenciesRecursively: false,
                   }, {
+                      name: 'vueuse-runtime',
+                      // Core reads shared's isClient at module load. Splitting them across
+                      // the entry and runtime can leave storage and visibility observers disabled.
+                      test: /node_modules\/@vueuse\/(?:core|shared)\/dist\/index\.js$/,
+                      includeDependenciesRecursively: false,
+                  }, {
                       name: 'shared-runtime',
                       // Share Nuxt UI's standalone utilities with the other common libraries.
                       test: /node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|@vueuse\/|@unhead\/|unhead\/|@tanstack\/|reka-ui\/|defu\/|destr\/|ufo\/|ofetch\/|h3\/|unctx\/|hookable\/|klona\/|tailwind-variants\/|tailwind-merge\/|@nuxt\/ui\/dist\/runtime\/utils\/index\.js$)/,
