@@ -76,8 +76,6 @@ class StripeController extends WebhookController
     /**
      * Override to add a sleep, and to detect plan upgrades.
      * Also handles self-hosted license subscription updates.
-     *
-     * @return Response|null
      */
     protected function handleCustomerSubscriptionUpdated(array $payload): ?Response
     {

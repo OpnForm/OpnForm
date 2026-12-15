@@ -125,7 +125,7 @@ class PlanOverrideResolver
             return [];
         }
 
-        return array_values(array_unique(array_filter($value, 'is_string')));
+        return array_values(array_unique(array_filter($value, is_string(...))));
     }
 
     private function getEffectiveOverridesCacheKey(Workspace $workspace): string

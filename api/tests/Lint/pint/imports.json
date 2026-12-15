@@ -1,0 +1,6 @@
+{
+  "preset": "empty",
+  "rules": {
+    "no_unneeded_import_alias": true
+  }
+}

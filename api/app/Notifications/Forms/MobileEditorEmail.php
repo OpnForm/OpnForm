@@ -11,17 +11,15 @@ class MobileEditorEmail extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    protected $slug;
-
     /**
      * Create a new notification instance.
      *
      * @param string $slug
      * @return void
      */
-    public function __construct($slug)
-    {
-        $this->slug = $slug;
+    public function __construct(
+        protected $slug,
+    ) {
     }
 
     /**

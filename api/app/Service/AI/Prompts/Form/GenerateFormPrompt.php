@@ -173,9 +173,8 @@ class GenerateFormPrompt extends Prompt
 
         // Optimize fields for focused mode
         $mode = $this->params['presentation_style'] ?? PresentationRules::MODE_CLASSIC;
-        $formData = FocusedFormOptimizer::optimizeFormProperties($formData, $mode);
 
-        return $formData;
+        return FocusedFormOptimizer::optimizeFormProperties($formData, $mode);
     }
 
     protected function getPromptVariables(): array

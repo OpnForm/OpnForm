@@ -76,13 +76,13 @@ class PdfGeneratorService
             // The manifest and fixed-position zones define pagination, including near the page edge.
             $pdf->SetAutoPageBreak(false);
             $sourcePageCount = $pdf->setSourceFile($tempFile);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             @unlink($tempFile);
             throw new PdfNotSupportedException();
         }
 
         $pageManifest = $template->page_manifest;
-        if (!is_array($pageManifest) || empty($pageManifest)) {
+        if (!is_array($pageManifest) || $pageManifest === []) {
             @unlink($tempFile);
             throw new PdfNotSupportedException('Template page manifest is missing or invalid.');
         }
@@ -94,9 +94,7 @@ class PdfGeneratorService
             if (!is_string($pageId) || $pageId === '') {
                 continue;
             }
-            if (!isset($zonesByPage[$pageId])) {
-                $zonesByPage[$pageId] = [];
-            }
+            $zonesByPage[$pageId] ??= [];
             $zonesByPage[$pageId][] = $zone;
         }
 
@@ -118,7 +116,7 @@ class PdfGeneratorService
                     $size = $pdf->getTemplateSize($templateId);
                     $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 }
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 @unlink($tempFile);
                 throw new PdfNotSupportedException();
             }
@@ -258,7 +256,7 @@ class PdfGeneratorService
             if (in_array($field['type'], ['files', 'signature']) && isset($rawData[$field['id']])) {
                 $files = $rawData[$field['id']];
                 // Get first file if it's an array (for single image in PDF zone)
-                $data[$field['id']] = is_array($files) && !empty($files) ? $files[0] : $files;
+                $data[$field['id']] = is_array($files) && $files !== [] ? $files[0] : $files;
             } else {
                 $data[$field['id']] = $field['value'];
             }

@@ -26,8 +26,6 @@ class AppServiceProvider extends ServiceProvider
 {
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -107,8 +105,6 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Register any application services.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -126,7 +122,7 @@ class AppServiceProvider extends ServiceProvider
                     try {
                         return \Illuminate\Support\Facades\Http::timeout(5)->withOptions(['allow_redirects' => false])
                             ->get($url)->throw()->body();
-                    } catch (\Illuminate\Http\Client\ConnectionException|\Illuminate\Http\Client\RequestException $e) {
+                    } catch (\Illuminate\Http\Client\ConnectionException|\Illuminate\Http\Client\RequestException) {
                         abort(503, 'SNS certificate temporarily unavailable.');
                     }
                 }

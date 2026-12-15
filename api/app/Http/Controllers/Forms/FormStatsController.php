@@ -80,7 +80,7 @@ class FormStatsController extends Controller
             $parts[] = $minutes . 'm';
         }
 
-        if ($remainingSeconds > 0 || empty($parts)) {
+        if ($remainingSeconds > 0 || $parts === []) {
             $parts[] = $remainingSeconds . 's';
         }
 

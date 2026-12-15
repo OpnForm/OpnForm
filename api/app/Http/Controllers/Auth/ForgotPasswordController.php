@@ -14,8 +14,6 @@ class ForgotPasswordController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -24,8 +22,6 @@ class ForgotPasswordController extends Controller
 
     /**
      * Send a reset link without revealing whether the email is registered.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function sendResetLinkEmail(Request $request): JsonResponse
     {

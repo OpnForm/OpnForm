@@ -13,7 +13,6 @@ class CheckUserIsBlocked
      * Handle an incoming request.
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @return \Symfony\Component\HttpFoundation\Response
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -66,7 +65,7 @@ class CheckUserIsBlocked
             }
 
             return false;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Silently fail and don't allow impersonation if there are any errors
             return false;
         }

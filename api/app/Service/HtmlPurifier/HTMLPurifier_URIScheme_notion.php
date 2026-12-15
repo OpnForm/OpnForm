@@ -12,8 +12,7 @@ class HTMLPurifier_URIScheme_notion extends \HTMLPurifier_URIScheme
     {
         if ($uri->host == 'www.notion.so' || $uri->host == 'notion.so') {
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 }

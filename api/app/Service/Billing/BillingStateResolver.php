@@ -3,7 +3,6 @@
 namespace App\Service\Billing;
 
 use App\Models\Billing\Subscription;
-use App\Models\License;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Service\BillingHelper;
@@ -24,7 +23,7 @@ class BillingStateResolver
             return $this->selfHostedState($workspace->id);
         }
 
-        $state = $workspace->remember('billing_state', 15 * 60, function () use ($workspace): BillingState {
+        return $workspace->remember('billing_state', 15 * 60, function () use ($workspace): BillingState {
             $overrides = $this->planOverrideResolver->getEffectiveOverrides($workspace);
             $overrideTier = $overrides['tier'] ?? null;
             if (is_string($overrideTier) && in_array($overrideTier, PlanTier::all(), true)) {
@@ -66,8 +65,6 @@ class BillingStateResolver
                 hasOverrides: false,
             );
         });
-
-        return $state;
     }
 
     public function resolveUser(User $user, ?int $workspaceId = null): BillingState
@@ -84,8 +81,8 @@ class BillingStateResolver
             );
         }
 
-        if ($license = $user->activeLicense()) {
-            return $this->stateFromLicense($license, $workspaceId);
+        if ($user->activeLicense() !== null) {
+            return $this->stateFromLicense($workspaceId);
         }
 
         $subscription = $this->resolveActiveSubscription($user);
@@ -131,7 +128,7 @@ class BillingStateResolver
         return $this->resolveWorkspace($workspace)->interval === 'yearly';
     }
 
-    private function stateFromLicense(License $license, ?int $workspaceId): BillingState
+    private function stateFromLicense(?int $workspaceId): BillingState
     {
         return new BillingState(
             workspaceId: $workspaceId,
