@@ -7,9 +7,9 @@ use RuntimeException;
 class CustomDomainOwnershipService
 {
     // Leave room for the TXT record prefix within the DNS name length limit.
-    public const MAX_DOMAIN_LENGTH = 231;
+    public const int MAX_DOMAIN_LENGTH = 231;
 
-    public const DOMAIN_REGEX = '/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/';
+    public const string DOMAIN_REGEX = '/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/';
 
     public function challenge(int $workspaceId, string $domain): array
     {

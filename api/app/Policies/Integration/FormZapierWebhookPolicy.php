@@ -18,13 +18,13 @@ class FormZapierWebhookPolicy
         $this->formPolicy = new FormPolicy();
     }
 
-    public function store(User $user, FormZapierWebhook $webhook)
+    public function store(User $user, FormZapierWebhook $webhook): bool
     {
-        return ($webhook?->form) ? $this->formPolicy->update($user, $webhook->form) : false; // && $user->is_subscribed;
+        return $webhook->form ? $this->formPolicy->update($user, $webhook->form) : false; // && $user->is_subscribed;
     }
 
-    public function delete(User $user, FormZapierWebhook $webhook)
+    public function delete(User $user, FormZapierWebhook $webhook): bool
     {
-        return ($webhook?->form) ? $this->formPolicy->update($user, $webhook->form) : false; // && $user->is_subscribed;
+        return $webhook->form ? $this->formPolicy->update($user, $webhook->form) : false; // && $user->is_subscribed;
     }
 }

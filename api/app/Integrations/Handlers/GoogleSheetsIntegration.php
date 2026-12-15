@@ -4,6 +4,7 @@ namespace App\Integrations\Handlers;
 
 use App\Events\Forms\FormSubmitted;
 use App\Integrations\Google\Google;
+use App\Integrations\Google\Sheets\SpreadsheetSyncException;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
 use Exception;
@@ -52,10 +53,10 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
         ];
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
         Log::debug('Creating Google Spreadsheet record', [
@@ -69,11 +70,25 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
             ? null
             : ($this->event->sheetsColumnCheckDeadline ??= hrtime(true) / 1e9 + 2);
         $this->client->sheets()->submit($this->submissionData, $timestamp, $deadline);
+
+        return null;
     }
 
     protected function getEventMetadata(): array
     {
         return array_merge(parent::getEventMetadata(), ['submitted_at' => $this->submissionTimestamp()]);
+    }
+
+    public function extractEventDataFromException(Exception $e): array
+    {
+        if ($e instanceof SpreadsheetSyncException) {
+            return $e->eventData();
+        }
+
+        return [
+            'message' => 'Google Sheets synchronization failed.',
+            'exception_type' => $e::class,
+        ];
     }
 
     private function submissionTimestamp(): ?string
@@ -108,7 +123,7 @@ class GoogleSheetsIntegration extends AbstractIntegrationHandler
     protected function getSpreadsheetId(): string
     {
         if (!isset($this->integrationData->spreadsheet_id)) {
-            throw new Exception('The spreadsheed is not instantiated');
+            throw new SpreadsheetSyncException('spreadsheet_setup', 'The Google spreadsheet is not initialized.');
         }
 
         return $this->integrationData->spreadsheet_id;

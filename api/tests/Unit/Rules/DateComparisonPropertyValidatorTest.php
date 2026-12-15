@@ -11,7 +11,7 @@ function dateComparisonProperty($value, string $location): array
         : ['validation' => ['error_conditions' => ['conditions' => $conditions]]];
 }
 
-it('validates date operands in display and validation rules', function ($value, bool $valid, string $location) {
+it('validates date operands in display and validation rules', function ($value, bool $valid, string $location): void {
     $context = ['properties' => [
         ['id' => 'start', 'type' => 'date'], ['id' => 'end', 'type' => 'date'],
         ['id' => 'range', 'type' => 'date', 'date_range' => true], ['id' => 'text', 'type' => 'text'],
@@ -31,7 +31,7 @@ it('validates date operands in display and validation rules', function ($value, 
     ['<span mention-field-id="start">Start</span><span mention-field-id="end">End</span>', false],
 ])->with(['logic', 'validation']);
 
-it('rejects mixed date-only and date-time field references', function () {
+it('rejects mixed date-only and date-time field references', function (): void {
     $context = ['properties' => [['id' => 'start', 'type' => 'date', 'with_time' => true], ['id' => 'end', 'type' => 'date']]];
     $errors = (new DateComparisonPropertyValidator())->validate(dateComparisonProperty('<span mention-field-id="start">Start</span>', 'validation'), 0, $context);
     expect($errors)->not->toBeEmpty();

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class CustomDomainRequest extends FormRequest
 {
-    public const CUSTOM_DOMAINS_REGEX = CustomDomainOwnershipService::DOMAIN_REGEX;
+    public const string CUSTOM_DOMAINS_REGEX = CustomDomainOwnershipService::DOMAIN_REGEX;
 
     public Workspace $workspace;
 
@@ -25,17 +25,17 @@ class CustomDomainRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'custom_domains' => [
                 'bail',
                 'present',
                 'array',
-                function ($attribute, $value, $fail) {
-                    $domains = collect($value)->map(function ($domain) {
+                function ($attribute, $value, $fail): void {
+                    $domains = collect($value)->map(function ($domain): mixed {
                         return is_string($domain) ? strtolower(trim($domain)) : $domain;
-                    })->filter(fn ($domain) => $domain !== '' && $domain !== null)->unique()->values();
+                    })->filter(fn ($domain): bool => $domain !== '' && $domain !== null)->unique()->values();
 
                     foreach ($domains as $domain) {
                         if (! is_string($domain) || strlen($domain) > 253 || ! preg_match(self::CUSTOM_DOMAINS_REGEX, $domain)) {
@@ -66,7 +66,7 @@ class CustomDomainRequest extends FormRequest
         ];
     }
 
-    protected function passedValidation()
+    protected function passedValidation(): void
     {
         $this->replace(['custom_domains' => $this->customDomains]);
     }

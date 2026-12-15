@@ -32,7 +32,7 @@ class FocusedFormOptimizer
         }
 
         $formData['properties'] = array_map(
-            fn ($field) => self::optimizeField($field),
+            fn ($field): ?array => self::optimizeField($field),
             $formData['properties']
         );
 
@@ -47,7 +47,7 @@ class FocusedFormOptimizer
      */
     private static function optimizeField(?array $field): ?array
     {
-        if ($field === null || !is_array($field)) {
+        if ($field === null) {
             return $field;
         }
 
@@ -74,7 +74,6 @@ class FocusedFormOptimizer
      * For fields with >4 options, disable FocusedSelectorInput to use dropdown.
      *
      * @param array $field The field to optimize (modified by reference)
-     * @return void
      */
     private static function optimizeSelectField(array &$field): void
     {
@@ -105,7 +104,6 @@ class FocusedFormOptimizer
      * Ensure any explicit disables are removed.
      *
      * @param array $field The field to optimize (modified by reference)
-     * @return void
      */
     private static function optimizeCheckboxField(array &$field): void
     {

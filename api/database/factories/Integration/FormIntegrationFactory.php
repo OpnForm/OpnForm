@@ -9,7 +9,7 @@ class FormIntegrationFactory extends Factory
 {
     protected $model = FormIntegration::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'integration_id' => 'i_test',

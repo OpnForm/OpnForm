@@ -10,7 +10,7 @@ function userIdentitiesMigration()
     return include database_path('migrations/2025_11_17_105205_create_user_identities_table.php');
 }
 
-it('does not drop existing user identities when migration up runs again', function () {
+it('does not drop existing user identities when migration up runs again', function (): void {
     expect(Schema::hasTable('user_identities'))->toBeTrue();
 
     $connection = IdentityConnection::factory()->create();
@@ -33,7 +33,7 @@ it('does not drop existing user identities when migration up runs again', functi
     ]);
 });
 
-it('creates user identities table when missing', function () {
+it('creates user identities table when missing', function (): void {
     Schema::dropIfExists('user_identities');
 
     userIdentitiesMigration()->up();

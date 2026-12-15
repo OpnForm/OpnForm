@@ -83,6 +83,18 @@ jobs:
         working-directory: ./api
         run: ./vendor/bin/pint --test
 
+      - name: Check PHP declarations across application code, routes and tests
+        working-directory: ./api
+        run: php tests/Lint/check.php
+
+      - name: Check PHP types with Larastan
+        working-directory: ./api
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+
   client_checks:
     runs-on: ubuntu-latest
     name: Run client linters, tests, and build

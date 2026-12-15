@@ -179,7 +179,8 @@ if (import.meta.server && formError.value) {
   console.error(`Error loading form [${slug}]:`, formError.value)
 
   if (responseStatus === 404) {
-    await performRedirect({ skipIfIframe: true })
+    // Temporary: a draft form is published later, and browsers keep a 301 for good
+    await performRedirect({ skipIfIframe: true, redirectCode: 302 })
   }
 
   setResponseStatus(
