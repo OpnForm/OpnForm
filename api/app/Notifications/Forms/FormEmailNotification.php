@@ -43,8 +43,6 @@ class FormEmailNotification extends Notification
 
     /**
      * Create a new notification instance.
-     *
-     * @return void
      */
     public function __construct(FormSubmitted $event, private readonly mixed $integrationData)
     {

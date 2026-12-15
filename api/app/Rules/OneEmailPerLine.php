@@ -9,8 +9,6 @@ class OneEmailPerLine implements ValidationRule
 {
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct()
     {

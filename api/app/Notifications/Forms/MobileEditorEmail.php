@@ -15,7 +15,6 @@ class MobileEditorEmail extends Notification implements ShouldQueue
      * Create a new notification instance.
      *
      * @param string $slug
-     * @return void
      */
     public function __construct(
         protected $slug,

@@ -26,8 +26,6 @@ class FormSubmitted
 
     /**
      * Create a new event instance.
-     *
-     * @return void
      */
     public function __construct(Form $form, array $data, array $meta = [])
     {
