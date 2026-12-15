@@ -274,7 +274,10 @@ const resetPdfPreview = () => {
   isPdfLoading.value = false
   clearPdfCanvasRefs()
 
-  pdfLoadingTask?.destroy()
+  pdfLoadingTask?.destroy().catch(() => {
+    // The preview has closed. A late worker error must not affect a new file.
+    console.warn("Could not release the PDF preview worker")
+  })
   pdfLoadingTask = null
 }
 

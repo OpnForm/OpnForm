@@ -40,7 +40,7 @@ describe('PDF submission preview', () => {
     const render = vi.fn(() => ({ promise: Promise.resolve() }))
     const cleanup = vi.fn()
     const getPage = vi.fn().mockResolvedValue({ getViewport: () => viewport, render, cleanup })
-    const task = { destroy: vi.fn(), promise: Promise.resolve({ numPages: 1, getPage }) }
+    const task = { destroy: vi.fn().mockResolvedValue(undefined), promise: Promise.resolve({ numPages: 1, getPage }) }
     getDocument.mockReturnValueOnce(task)
     const wrapper = mountPreview()
     await wrapper.get('button[aria-label]').trigger('click')
@@ -55,9 +55,10 @@ describe('PDF submission preview', () => {
     expect(task.destroy).toHaveBeenCalledTimes(1)
   })
 
-  it('cancels a pending PDF on unmount and ignores its late response', async () => {
+  it('handles a failed worker shutdown on unmount and ignores a late PDF response', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const pending = Promise.withResolvers()
-    const task = { destroy: vi.fn(), promise: pending.promise }
+    const task = { destroy: vi.fn().mockRejectedValue(new Error('Worker already closed')), promise: pending.promise }
     getDocument.mockReturnValueOnce(task)
     const wrapper = mountPreview()
     await wrapper.get('button[aria-label]').trigger('click')
@@ -67,6 +68,7 @@ describe('PDF submission preview', () => {
     const getPage = vi.fn()
     pending.resolve({ numPages: 1, getPage })
     await flushPromises()
+    expect(warn).toHaveBeenCalledWith('Could not release the PDF preview worker')
     expect(getPage).not.toHaveBeenCalled()
   })
 })
