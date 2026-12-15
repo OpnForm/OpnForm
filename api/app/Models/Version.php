@@ -58,8 +58,6 @@ class Version extends BaseVersion
     /**
      * Diff the attributes of this version model against another version.
      * If no version is provided, it will be diffed against the current version.
-     *
-     * @return array
      */
     public function diff(?BaseVersion $againstVersion = null): array
     {

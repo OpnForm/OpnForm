@@ -146,7 +146,6 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {

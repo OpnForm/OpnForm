@@ -32,7 +32,6 @@ class CustomFieldValidationRule implements ValidationRule
      *
      * @param string $attribute
      * @param mixed $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {
@@ -73,8 +72,6 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {
