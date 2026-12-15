@@ -18,19 +18,19 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const string HOME = '/home';
 
     /**
      * Define your route model bindings, pattern filters, etc.
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->configureRateLimiting();
         $this->registerGlobalRouteParamConstraints();
 
-        $this->routes(function () {
+        $this->routes(function (): void {
             Route::middleware('api')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/api.php'));
@@ -46,13 +46,13 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function configureRateLimiting()
+    protected function configureRateLimiting(): void
     {
-        RateLimiter::for('api', function (Request $request) {
+        RateLimiter::for('api', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('internal-api', function (Request $request) {
+        RateLimiter::for('internal-api', function (Request $request): Limit {
             // Public SSR reads share the renderer's IP. Give authenticated
             // renderers a separate, bounded bucket without trusting client IP headers.
             $secret = (string) config('app.front_api_secret');
@@ -67,11 +67,11 @@ class RouteServiceProvider extends ServiceProvider
                 ?: $request->route()->getDomain().'|'.$request->ip());
         });
 
-        RateLimiter::for('integration-retries', function (Request $request) {
+        RateLimiter::for('integration-retries', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('password-reset', function (Request $request) {
+        RateLimiter::for('password-reset', function (Request $request): array {
             $ip = $request->ip();
             $requestedEmail = $request->input('email');
             $email = is_string($requestedEmail) ? strtolower(trim($requestedEmail)) : 'invalid';
@@ -84,14 +84,14 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('oidc-init', function (Request $request) {
+        RateLimiter::for('oidc-init', function (Request $request): Limit {
             $connection = (string) ($request->route('slug') ?? 'unknown');
             $key = hash('sha256', $request->ip() . '|' . $connection);
             $limit = max(1, (int) config('oidc.rate_limit_per_minute', 30));
 
             return Limit::perMinute($limit)
                 ->by('oidc-init:' . $key)
-                ->response(function (Request $request, array $headers) {
+                ->response(function (Request $request, array $headers): \Illuminate\Http\JsonResponse {
                     $retryAfter = max(1, (int) ($headers['Retry-After'] ?? 60));
 
                     return response()->json([
@@ -104,18 +104,18 @@ class RouteServiceProvider extends ServiceProvider
 
         // Export endpoints use dedicated buckets so long-running CSV exports
         // are not blocked by the general API rate limit.
-        RateLimiter::for('export', function (Request $request) {
+        RateLimiter::for('export', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('export-status', function (Request $request) {
+        RateLimiter::for('export-status', function (Request $request): Limit {
             return Limit::perMinute(180)->by($request->user()?->id ?: $request->ip());
         });
 
         // A submissions page may show hundreds of attachment thumbnails. Keep
         // signed downloads out of the general API bucket, but still bound them
         // per client and form (including unauthenticated image requests).
-        RateLimiter::for('submission-files', function (Request $request) {
+        RateLimiter::for('submission-files', function (Request $request): array {
             $form = $request->route('form');
             $formId = $form instanceof \App\Models\Forms\Form ? $form->getKey() : $form;
             $key = hash('sha256', $request->ip() . '|' . (string) $formId);
@@ -126,7 +126,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('ai-formula-generation', function (Request $request) {
+        RateLimiter::for('ai-formula-generation', function (Request $request): array {
             $identifier = $request->user()
                 ? 'user:' . $request->user()->getAuthIdentifier()
                 : 'ip:' . $request->ip();
@@ -137,7 +137,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('public-uploads', function (Request $request) {
+        RateLimiter::for('public-uploads', function (Request $request): array {
             $identifier = $request->user()
                 ? 'user:' . $request->user()->getAuthIdentifier()
                 : 'ip:' . $request->ip();
@@ -152,7 +152,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('mcp', function (Request $request) {
+        RateLimiter::for('mcp', function (Request $request): array {
             $identifier = $request->user()
                 ? 'user:'.$request->user()->getAuthIdentifier()
                 : 'ip:'.$request->ip();
@@ -165,11 +165,11 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('mcp-oauth-registration', function (Request $request) {
+        RateLimiter::for('mcp-oauth-registration', function (Request $request): Limit {
             return Limit::perHour(20)->by('mcp-oauth-registration:'.$request->ip());
         });
 
-        RateLimiter::for('agent-draft-preview', function (Request $request) {
+        RateLimiter::for('agent-draft-preview', function (Request $request): array {
             $routeDraft = $request->route('draft');
             $draftId = (string) ($routeDraft instanceof AgentFormDraft ? $routeDraft->getKey() : $routeDraft);
             $identifier = ctype_digit($draftId)
@@ -184,7 +184,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('agent-draft-handoff', function (Request $request) {
+        RateLimiter::for('agent-draft-handoff', function (Request $request): array {
             $token = (string) $request->input('handoff_token');
             $identifier = strlen($token) === 43
                 ? 'token:'.hash('sha256', $token)
@@ -198,7 +198,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('agent-draft-editor', function (Request $request) {
+        RateLimiter::for('agent-draft-editor', function (Request $request): array {
             $session = (string) $request->header('x-agent-draft-session');
             $identifier = strlen($session) === 43
                 ? 'session:'.hash('sha256', $session)
@@ -214,7 +214,7 @@ class RouteServiceProvider extends ServiceProvider
         });
     }
 
-    protected function registerGlobalRouteParamConstraints()
+    protected function registerGlobalRouteParamConstraints(): void
     {
         Route::pattern('workspaceId', '[0-9]+');
     }

@@ -17,9 +17,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can view any models.
      *
-     * @return mixed
+     * @return bool
      */
-    public function viewAny(User $user)
+    public function viewAny(User $user): bool
     {
         // Check if authenticated via Sanctum token
         if ($token = $user->currentAccessToken()) {
@@ -32,9 +32,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can view the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function view(User $user, Workspace $workspace)
+    public function view(User $user, Workspace $workspace): bool
     {
         if ($token = $user->currentAccessToken()) {
             $canAccess = $token->can('workspaces-read');
@@ -48,9 +48,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can create models.
      *
-     * @return mixed
+     * @return bool|Response
      */
-    public function create(User $user)
+    public function create(User $user): bool|Response
     {
         $userTier = app(PlanAccessService::class)->getUserTier($user);
         $workspaceLimit = config("plans.limits.workspace_count.{$userTier}");
@@ -73,9 +73,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can update the model.
      *
-     * @return mixed
+     * @return bool|Response
      */
-    public function update(User $user, Workspace $workspace)
+    public function update(User $user, Workspace $workspace): bool|Response
     {
         if (!$user->ownsWorkspace($workspace) || $workspace->isReadonlyUser($user)) {
             return Response::deny('You cannot update this workspace.');
@@ -91,9 +91,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can delete the model.
      *
-     * @return mixed
+     * @return bool|Response
      */
-    public function delete(User $user, Workspace $workspace)
+    public function delete(User $user, Workspace $workspace): bool|Response
     {
         if (!$this->adminAction($user, $workspace)) {
             return Response::deny('You need to be an admin of this workspace to do this.');
@@ -109,9 +109,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user can restore the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function restore(User $user, Workspace $workspace)
+    public function restore(User $user, Workspace $workspace): bool
     {
         return false;
     }
@@ -119,14 +119,14 @@ class WorkspacePolicy
     /**
      * Determine whether the user can permanently delete the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function forceDelete(User $user, Workspace $workspace)
+    public function forceDelete(User $user, Workspace $workspace): bool
     {
         return false;
     }
 
-    public function inviteUser(User $user, Workspace $workspace)
+    public function inviteUser(User $user, Workspace $workspace): bool|Response
     {
         if (!$this->adminAction($user, $workspace)) {
             return Response::deny('You need to be an admin of this workspace to do this.');
@@ -158,9 +158,9 @@ class WorkspacePolicy
     /**
      * Determine whether the user is an admin in the workspace.
      *
-     * @return mixed
+     * @return bool
      */
-    public function adminAction(User $user, Workspace $workspace)
+    public function adminAction(User $user, Workspace $workspace): bool
     {
         // Sanctum token must include write ability
         if ($token = $user->currentAccessToken()) {
@@ -175,7 +175,7 @@ class WorkspacePolicy
         return $userWorkspace && $userWorkspace->role === 'admin';
     }
 
-    public function ownsWorkspace(User $user, Workspace $workspace)
+    public function ownsWorkspace(User $user, Workspace $workspace): bool
     {
         return $user->ownsWorkspace($workspace);
     }

@@ -13,10 +13,10 @@ use Illuminate\Support\Str;
 
 class LicenseService
 {
-    private const CACHE_KEY = 'self_hosted_license_check';
-    private const CACHE_TTL_SECONDS = 24 * 60 * 60;
-    private const GRACE_PERIOD_SECONDS = 24 * 60 * 60;
-    private const API_TIMEOUT_SECONDS = 5;
+    private const string CACHE_KEY = 'self_hosted_license_check';
+    private const int CACHE_TTL_SECONDS = 24 * 60 * 60;
+    private const int GRACE_PERIOD_SECONDS = 24 * 60 * 60;
+    private const int API_TIMEOUT_SECONDS = 5;
 
     /**
      * Check the installed license with caching and outage grace.

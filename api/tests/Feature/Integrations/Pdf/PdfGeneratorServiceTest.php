@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
@@ -38,8 +38,8 @@ function createTestForm(array $attributes = []): Form
         ->create(array_diff_key($attributes, ['properties' => true]));
 }
 
-describe('PdfGeneratorService', function () {
-    it('generates a pdf from template and submission data', function () {
+describe('PdfGeneratorService', function (): void {
+    it('generates a pdf from template and submission data', function (): void {
         // Create valid PDF template
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
@@ -75,7 +75,7 @@ describe('PdfGeneratorService', function () {
         expect($content)->toStartWith('%PDF');
     });
 
-    it('generates pdf with zone mappings', function () {
+    it('generates pdf with zone mappings', function (): void {
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -128,7 +128,7 @@ describe('PdfGeneratorService', function () {
         expect($content)->toStartWith('%PDF');
     });
 
-    it('handles special fields in zone mappings', function () {
+    it('handles special fields in zone mappings', function (): void {
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -192,7 +192,7 @@ describe('PdfGeneratorService', function () {
         expect(Storage::exists($resultPath))->toBeTrue();
     });
 
-    it('resolves computed variables in zone mappings', function () {
+    it('resolves computed variables in zone mappings', function (): void {
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -282,7 +282,7 @@ describe('PdfGeneratorService', function () {
         expect(Storage::get($resultPath))->toStartWith('%PDF');
     });
 
-    it('uses default filename pattern when not specified', function () {
+    it('uses default filename pattern when not specified', function (): void {
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -312,7 +312,7 @@ describe('PdfGeneratorService', function () {
         expect(Storage::exists($resultPath))->toBeTrue();
     });
 
-    it('generates pdf with static image from unsplash-like url', function () {
+    it('generates pdf with static image from unsplash-like url', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 tinyPngBytes(),
@@ -364,7 +364,7 @@ describe('PdfGeneratorService', function () {
         Http::assertSentCount(1);
     });
 
-    it('generates a PDF with both a legacy encoded upload and a signature', function () {
+    it('generates a PDF with both a legacy encoded upload and a signature', function (): void {
         $pdfContent = createTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -413,23 +413,23 @@ describe('PdfGeneratorService', function () {
     });
 });
 
-describe('PdfNotSupportedException', function () {
-    it('has correct default message', function () {
+describe('PdfNotSupportedException', function (): void {
+    it('has correct default message', function (): void {
         $exception = new PdfNotSupportedException();
 
         expect($exception->getMessage())->toContain('PDF');
         expect($exception->getMessage())->toContain('compression');
     });
 
-    it('accepts custom message', function () {
+    it('accepts custom message', function (): void {
         $exception = new PdfNotSupportedException('Custom error message');
 
         expect($exception->getMessage())->toBe('Custom error message');
     });
 });
 
-describe('Image resolving', function () {
-    it('resolves image content from storage for form uploads', function () {
+describe('Image resolving', function (): void {
+    it('resolves image content from storage for form uploads', function (): void {
         $form = createTestForm();
         $fileName = 'avatar-test.png';
         Storage::put("forms/{$form->id}/submissions/{$fileName}", 'img-bytes');
@@ -440,7 +440,7 @@ describe('Image resolving', function () {
         expect($content)->toBe('img-bytes');
     });
 
-    it('does not fetch unsafe remote image urls', function () {
+    it('does not fetch unsafe remote image urls', function (): void {
         Http::fake();
 
         $resolver = new PdfImageResolver();
@@ -451,7 +451,7 @@ describe('Image resolving', function () {
         Http::assertNothingSent();
     });
 
-    it('resolves local asset urls from storage without remote fetch', function () {
+    it('resolves local asset urls from storage without remote fetch', function (): void {
         Http::fake();
         Storage::put('assets/forms/image.png', 'stored-image-bytes');
 
@@ -463,8 +463,8 @@ describe('Image resolving', function () {
     });
 });
 
-describe('PdfContentRenderer scalar values', function () {
-    it('renders numeric values without dropping them', function () {
+describe('PdfContentRenderer scalar values', function (): void {
+    it('renders numeric values without dropping them', function (): void {
         $renderer = PdfContentRenderer::forForm(null);
         $pdf = new Fpdi();
         $pdf->AddPage();
@@ -484,7 +484,7 @@ describe('PdfContentRenderer scalar values', function () {
         expect($content)->toStartWith('%PDF');
     });
 
-    it('does not render unresolved static image values as text', function () {
+    it('does not render unresolved static image values as text', function (): void {
         $imageResolver = new class () extends PdfImageResolver {
             public function resolveContent(string $imageValue): ?string
             {
@@ -532,7 +532,7 @@ describe('PdfContentRenderer scalar values', function () {
         expect($richTextRenderer->rendered)->toBeFalse();
     });
 
-    it('renders encoded upload names as images instead of PDF text', function () {
+    it('renders encoded upload names as images instead of PDF text', function (): void {
         $imageResolver = new class () extends PdfImageResolver {
             public array $resolvedValues = [];
 
@@ -597,26 +597,26 @@ describe('PdfContentRenderer scalar values', function () {
             ->and($richTextRenderer->rendered)->toBeFalse();
     });
 
-    it('renders inline rich text segments without dropping styled required marks', function () {
+    it('renders inline rich text segments without dropping styled required marks', function (): void {
         $renderer = new PdfRichTextRenderer();
         $pdf = new class () extends Fpdi {
             public array $cells = [];
             private array $currentColor = [0, 0, 0];
             private string $currentStyle = '';
 
-            public function SetTextColor($r, $g = null, $b = null)
+            public function SetTextColor($r, $g = null, $b = null): void
             {
                 $this->currentColor = [(int) $r, (int) $g, (int) $b];
                 parent::SetTextColor($r, $g, $b);
             }
 
-            public function SetFont($family, $style = '', $size = 0)
+            public function SetFont($family, $style = '', $size = 0): void
             {
                 $this->currentStyle = $style;
                 parent::SetFont($family, $style, $size);
             }
 
-            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = '')
+            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = ''): void
             {
                 $this->cells[] = [
                     'text' => $txt,
@@ -651,7 +651,7 @@ describe('PdfContentRenderer scalar values', function () {
         expect($starCell['style'])->toContain('B');
     });
 
-    it('encodes rich text cells as Windows-1252 for FPDF core fonts', function () {
+    it('encodes rich text cells as Windows-1252 for FPDF core fonts', function (): void {
         $renderer = new PdfRichTextRenderer();
         $pdf = new class () extends Fpdi {
             public array $cells = [];
@@ -664,7 +664,7 @@ describe('PdfContentRenderer scalar values', function () {
                 return parent::GetStringWidth($s);
             }
 
-            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = '')
+            public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = ''): void
             {
                 $this->cells[] = $txt;
 

@@ -28,7 +28,7 @@ enum AccessTokenAbility: string
     public static function values(): array
     {
         return array_map(
-            fn (AccessTokenAbility $case) => $case->value,
+            fn (AccessTokenAbility $case): string => $case->value,
             static::cases()
         );
     }
@@ -37,7 +37,7 @@ enum AccessTokenAbility: string
     {
         return Arr::where(
             $abilities,
-            fn (string $ability) => in_array($ability, static::values())
+            fn (string $ability): bool => in_array($ability, static::values())
         );
     }
 }

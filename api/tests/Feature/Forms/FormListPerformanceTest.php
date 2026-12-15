@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\DB;
 
-it('loads accurate counters only for the returned page', function () {
+it('loads accurate counters only for the returned page', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
-    $forms = collect(range(1, 3))->map(fn ($i) => $this->createForm($user, $workspace, [
+    $forms = collect(range(1, 3))->map(fn ($i): \App\Models\Forms\Form => $this->createForm($user, $workspace, [
         'updated_at' => now()->subMinutes($i),
         'max_submissions_count' => 2,
     ]));
@@ -40,18 +40,18 @@ it('loads accurate counters only for the returned page', function () {
         ->assertJsonPath('data.0.max_number_of_submissions_reached', true)
         ->assertJsonPath('meta.total', 3);
 
-    $countQueries = $queries->filter(fn ($query) => str_contains($query['query'], 'form_statistics'));
+    $countQueries = $queries->filter(fn ($query): bool => str_contains($query['query'], 'form_statistics'));
     expect($countQueries)->toHaveCount(1);
     $sql = $countQueries->first()['query'];
     expect(strtolower($sql))->not->toContain('offset');
     expect($sql)->toContain('in ('.$target->id.')');
     // The paginated selection itself must not compute aggregate subqueries.
-    $pageQuery = $queries->first(fn ($query) => str_contains(strtolower($query['query']), 'offset'));
+    $pageQuery = $queries->first(fn ($query): bool => str_contains(strtolower($query['query']), 'offset'));
     expect($pageQuery)->not->toBeNull();
     expect($pageQuery['query'])->not->toContain('form_statistics', 'form_submissions', 'form_views');
 });
 
-it('returns zero counters without statistics and skips count queries for empty pages', function () {
+it('returns zero counters without statistics and skips count queries for empty pages', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $this->createForm($user, $workspace);
@@ -67,10 +67,10 @@ it('returns zero counters without statistics and skips count queries for empty p
     $queries = collect(DB::getQueryLog());
     DB::disableQueryLog();
     $response->assertSuccessful()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 1);
-    expect($queries->filter(fn ($query) => str_contains($query['query'], 'form_statistics')))->toHaveCount(0);
+    expect($queries->filter(fn ($query): bool => str_contains($query['query'], 'form_statistics')))->toHaveCount(0);
 });
 
-it('orders forms deterministically when edit timestamps are equal', function () {
+it('orders forms deterministically when edit timestamps are equal', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $timestamp = now()->startOfSecond();
@@ -83,6 +83,6 @@ it('orders forms deterministically when edit timestamps are equal', function () 
     }
 });
 
-it('indexes historical statistics by form', function () {
+it('indexes historical statistics by form', function (): void {
     expect(\Illuminate\Support\Facades\Schema::hasIndex('form_statistics', ['form_id']))->toBeTrue();
 });

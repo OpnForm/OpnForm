@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Cache;
 
 uses(\Tests\TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->service = app(PlanAccessService::class);
 });
 
-it('grants pro features to a pro workspace', function () {
+it('grants pro features to a pro workspace', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -20,7 +20,7 @@ it('grants pro features to a pro workspace', function () {
     expect($this->service->hasFeature($workspace, Feature::FORM_VERSIONING))->toBeFalse();
 });
 
-it('grants overridden features even on a free workspace', function () {
+it('grants overridden features even on a free workspace', function (): void {
     $user = $this->createUser();
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([
@@ -31,7 +31,7 @@ it('grants overridden features even on a free workspace', function () {
     expect($this->service->hasFeature($workspace->fresh(), Feature::FORM_VERSIONING))->toBeTrue();
 });
 
-it('grants editable_submissions as both workspace and form feature for pro users', function () {
+it('grants editable_submissions as both workspace and form feature for pro users', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -39,7 +39,7 @@ it('grants editable_submissions as both workspace and form feature for pro users
     expect($this->service->hasFormFeature($workspace, Feature::EDITABLE_SUBMISSIONS))->toBeTrue();
 });
 
-it('does not leak paid workspace or form features into a free workspace payload', function () {
+it('does not leak paid workspace or form features into a free workspace payload', function (): void {
     $user = $this->createUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -50,7 +50,7 @@ it('does not leak paid workspace or form features into a free workspace payload'
     expect($this->service->hasFormFeature($workspace, 'redirect_url'))->toBeFalse();
 });
 
-it('requires self-hosted whitelabel for branding removal and no_branding', function () {
+it('requires self-hosted whitelabel for branding removal and no_branding', function (): void {
     config()->set('app.self_hosted', true);
     Cache::flush();
 
@@ -61,7 +61,7 @@ it('requires self-hosted whitelabel for branding removal and no_branding', funct
     expect($this->service->hasFormFeature($workspace, 'no_branding'))->toBeFalse();
 });
 
-it('does not grant custom code with self-hosted whitelabel only', function () {
+it('does not grant custom code with self-hosted whitelabel only', function (): void {
     config()->set('app.self_hosted', true);
     $this->storeSelfHostedLicense([
         'license_key' => 'lic_whitelabel12345',
@@ -80,7 +80,7 @@ it('does not grant custom code with self-hosted whitelabel only', function () {
     expect($this->service->hasFeature($workspace, Feature::BRANDING_ADVANCED))->toBeTrue();
 });
 
-it('grants branding removal and no_branding with self-hosted whitelabel', function () {
+it('grants branding removal and no_branding with self-hosted whitelabel', function (): void {
     config()->set('app.self_hosted', true);
     $this->storeSelfHostedLicense([
         'license_key' => 'lic_whitelabel12345',
@@ -99,14 +99,14 @@ it('grants branding removal and no_branding with self-hosted whitelabel', functi
     expect($this->service->hasFormFeature($workspace, 'no_branding'))->toBeTrue();
 });
 
-it('throws a feature exception when access is denied', function () {
+it('throws a feature exception when access is denied', function (): void {
     $user = $this->createUser();
     $workspace = $this->createUserWorkspace($user);
 
     $this->service->requireFeature($workspace, Feature::FORM_VERSIONING);
 })->throws(FeatureAccessDeniedException::class);
 
-it('fails closed for unknown workspace feature keys', function () {
+it('fails closed for unknown workspace feature keys', function (): void {
     $user = $this->createBusinessUser();
     $workspace = $this->createUserWorkspace($user);
 

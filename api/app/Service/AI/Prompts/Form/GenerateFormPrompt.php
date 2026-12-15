@@ -16,7 +16,7 @@ class GenerateFormPrompt extends Prompt
     /**
      * The prompt template for generating forms
      */
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         Help me build the json structure for the form described below, be as accurate as possible.
 
         <form_description>
@@ -225,7 +225,7 @@ class GenerateFormPrompt extends Prompt
             'nf-code' => 'nf-code: Code block',
         ];
 
-        $lines = array_map(function ($t) use ($map) {
+        $lines = array_map(function ($t) use ($map): string {
             return '- ' . ($map[$t] ?? $t);
         }, $types);
 

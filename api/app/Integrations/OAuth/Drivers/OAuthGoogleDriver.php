@@ -14,14 +14,18 @@ class OAuthGoogleDriver implements OAuthDriver, SupportsEmailRestrictionsContrac
     use HasEmailRestrictions;
 
     private ?string $redirectUrl = null;
-    private ?array $scopes = [];
+    private array $scopes = [];
     private ?string $state = null;
 
     protected GoogleProvider $provider;
 
     public function __construct()
     {
-        $this->provider = Socialite::driver('google');
+        $provider = Socialite::driver('google');
+        if (!$provider instanceof GoogleProvider) {
+            throw new \LogicException('Unexpected google Socialite provider.');
+        }
+        $this->provider = $provider;
     }
 
     public function getRedirectUrl(): string
@@ -40,7 +44,7 @@ class OAuthGoogleDriver implements OAuthDriver, SupportsEmailRestrictionsContrac
         $parameters = array_merge($parameters, $this->getEmailRestrictionParameters());
 
         return $this->provider
-            ->scopes($this->scopes ?? [])
+            ->scopes($this->scopes)
             ->stateless()
             ->redirectUrl($this->redirectUrl ?? config('services.google.redirect'))
             ->with($parameters)

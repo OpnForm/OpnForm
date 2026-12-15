@@ -18,7 +18,7 @@ use Stripe\Stripe;
 
 class LicenseKeyService
 {
-    private const ACTIVATION_LIMIT = 1;
+    private const int ACTIVATION_LIMIT = 1;
 
     /**
      * Create a Stripe checkout session for a self-hosted license purchase.
@@ -77,7 +77,7 @@ class LicenseKeyService
             throw new \InvalidArgumentException('Checkout session is missing customer or subscription.');
         }
 
-        return DB::transaction(function () use ($stripeSessionId, $stripeCustomerId, $stripeSubscriptionId, $expiresAt) {
+        return DB::transaction(function () use ($stripeSessionId, $stripeCustomerId, $stripeSubscriptionId, $expiresAt): LicenseKey {
             $checkoutSession = LicenseCheckoutSession::where('stripe_session_id', $stripeSessionId)
                 ->lockForUpdate()
                 ->first();
@@ -246,7 +246,7 @@ class LicenseKeyService
 
     private function activateInstance(LicenseKey $licenseKey, string $instanceId, array $usage): ?LicenseActivation
     {
-        return DB::transaction(function () use ($licenseKey, $instanceId, $usage) {
+        return DB::transaction(function () use ($licenseKey, $instanceId, $usage): ?LicenseActivation {
             LicenseKey::whereKey($licenseKey->id)->lockForUpdate()->first();
 
             $activation = LicenseActivation::where('license_key_id', $licenseKey->id)

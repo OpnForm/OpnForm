@@ -6,6 +6,7 @@ use App\Models\Workspace;
 use App\Service\Plan\PlanService;
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class RequirePlan
 {
@@ -21,7 +22,7 @@ class RequirePlan
      *
      * @param  string  $minimumTier  The minimum tier required (pro, business, enterprise)
      */
-    public function handle(Request $request, Closure $next, string $minimumTier = 'pro')
+    public function handle(Request $request, Closure $next, string $minimumTier = 'pro'): Response
     {
         $user = $request->user();
 
