@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="hasNavbar" class="bg-white dark:bg-notion-dark">
+  <nav v-if="hasNavbar" class="relative bg-white dark:bg-notion-dark">
     <div class="max-w-7xl mx-auto px-3 sm:px-8">
       <div class="flex items-center justify-between h-14">
         <div class="flex min-w-0 items-center gap-2">
@@ -9,7 +9,9 @@
           >
             <img :src="isSelfHosted ? instanceLogoUrl : '/img/logo.svg'" :alt="isSelfHosted ? instanceName : 'OpnForm'" class="w-6 h-6 object-contain" />
             <span
-              class="ml-2 max-w-48 truncate text-md hidden sm:inline text-gray-950 dark:text-white"
+              aria-hidden="true"
+              class="ml-2 max-w-48 truncate text-md text-neutral-950 dark:text-white"
+              :class="showMobileMenu ? 'max-[360px]:hidden' : 'hidden sm:inline'"
               >{{ isSelfHosted ? instanceName : 'OpnForm' }}</span
             >
           </NuxtLink>
@@ -22,7 +24,7 @@
               >
                 <WorkspaceIcon :workspace="workspace" />
                 <p
-                  class="hidden md:block max-w-10 truncate text-sm ml-2 text-gray-800 dark:text-gray-200"
+                  class="hidden md:block max-w-10 truncate text-sm ml-2 text-neutral-800 dark:text-neutral-200"
                 >
                   {{ workspace.name }}
                 </p>
@@ -59,12 +61,7 @@
             {{ publicCopy('integrations') }}
           </NuxtLink>
           <NuxtLink
-            v-if="
-              pageName !== 'ai-form-builder' &&
-              user === null &&
-              !useFeatureFlag('self_hosted') &&
-              useFeatureFlag('ai_features')
-            "
+            v-if="showAiBuilder"
             :to="publicPath({ name: 'ai-form-builder' })"
             :class="navLinkClasses"
             class="hidden lg:inline"
@@ -72,11 +69,7 @@
             {{ publicCopy('aiFormBuilder') }}
           </NuxtLink>
           <NuxtLink
-            v-if="
-              useFeatureFlag('billing.enabled') &&
-              pageName !== 'pricing' &&
-              !isSelfHosted
-            "
+            v-if="showPricing"
             :to="publicPath({ name: 'pricing' })"
             :class="navLinkClasses"
           >
@@ -146,8 +139,9 @@
                 <div v-else class="flex gap-2 sm:gap-4">
                   <UButton
                     v-if="pageName !== 'login'"
+                    :class="{ 'hidden md:inline-flex': showMobileMenu }"
                     :to="publicPath({ name: 'login' })"
-                    class="bg-gray-100! text-gray-950! text-sm leading-5 tracking-[-0.6%] font-medium"
+                    class="bg-neutral-100! text-neutral-950! text-sm leading-5 font-medium"
                     :label="publicCopy('login')"
                   />
 
@@ -159,6 +153,7 @@
                     <UButton
                       :to="publicPath({ name: 'forms-create-guest' })"
                       color="primary"
+                      :class="{ 'max-md:min-h-10 max-md:rounded-xl max-md:text-[13px] max-md:[&_.iconify]:hidden': showMobileMenu }"
                       trailing-icon="i-heroicons-arrow-up-right-20-solid"
                       :label="publicCopy('createAForm')"
                     />
@@ -166,6 +161,7 @@
                 </div>
               </div>
             </div>
+            <SiteMobileMenu v-if="showMobileMenu" :show-pricing="showPricing" :show-ai-builder="showAiBuilder" />
           </div>
         </div>
       </div>
@@ -176,6 +172,7 @@
 <script setup>
 import { computed } from "vue"
 import { useRoute } from "#imports"
+import { getPublicPageLocales } from "~/lib/public-site-routes"
 
 const WorkspaceDropdown = defineAsyncComponent(() => import("../dashboard/WorkspaceDropdown.vue"))
 import WorkspaceIcon from "~/components/workspaces/WorkspaceIcon.vue"
@@ -198,6 +195,16 @@ const { workspaceIsPaid } = useBillingUpsell()
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()
 const pageName = computed(() => getRouteBaseName(route))
+const showPricing = computed(() =>
+  !isSelfHosted.value && pageName.value !== 'pricing' && !!useFeatureFlag('billing.enabled'),
+)
+const showAiBuilder = computed(() =>
+  !isSelfHosted.value && !user.value && pageName.value !== 'ai-form-builder' && !!useFeatureFlag('ai_features'),
+)
+const showMobileMenu = computed(() =>
+  !user.value && !isSelfHosted.value &&
+  (getPublicPageLocales(route.path).length > 0 || route.path.startsWith('/templates')),
+)
 
 // Get current form for forms-slug routes
 const isFormSlugRoute = computed(
@@ -213,7 +220,7 @@ const { data: form } = useForms().detail(formSlug.value, {
 
 // Constants / classes
 const navLinkClasses =
-  "border border-transparent hover:border-gray-200 text-gray-600 hover:text-gray-950 hover:no-underline dark:hover:text-white py-2.5 px-3 hover:bg-gray-50 rounded-md text-sm leading-5 tracking-[-0.6%] font-medium transition-colors w-full md:w-auto text-center md:text-left"
+  "border border-transparent hover:border-neutral-200 text-neutral-600 hover:text-neutral-950 hover:no-underline dark:hover:text-white py-2.5 px-3 hover:bg-neutral-50 rounded-md text-sm leading-5 font-medium transition-colors w-full md:w-auto text-center md:text-left"
 
 const hasNavbar = computed(() => {
   if (isIframe.value) return false

@@ -13,7 +13,7 @@ function readSiteCopy(locale: string) {
 
 describe('public site localization', () => {
   it('registers the public showcase and account routes in all seven languages', () => {
-    const translated = ['/', '/pricing', '/login', '/forms/create/guest', '/enterprise', '/integrations/:slug()', '/opnform-vs-typeform']
+    const translated = ['/', '/pricing', '/login', '/forms/create/guest', '/enterprise', '/integrations/:slug()', '/opnform-vs-typeform', '/form-builder-for-chatgpt']
     const unlocalized = ['/forms/:slug()', '/forms/:slug()/edit', '/templates', '/templates/:slug()', '/home', '/admin']
     const legal = ['/privacy-policy', '/terms-conditions']
     const pages = [...translated, ...unlocalized, ...legal].map(path => ({ path, meta: { i18n: undefined } }))
@@ -77,15 +77,18 @@ describe('public site localization', () => {
     expect(getPublicFallbackRedirect('/fr/pricing')).toBeNull()
   })
 
-  it('redirects the old ChatGPT landing URL and keeps the new slug English-only', () => {
+  it('redirects the old ChatGPT landing URL without losing the language, query or fragment', () => {
     expect(isIndexablePublicSitePath('/chatgpt')).toBe(false)
     expect(hasPublicSiteTranslation('/form-builder-for-chatgpt', 'en')).toBe(true)
-    expect(hasPublicSiteTranslation('/fr/form-builder-for-chatgpt', 'fr')).toBe(false)
     expect(getPublicFallbackRedirect('/chatgpt')).toBe('/form-builder-for-chatgpt')
     expect(getPublicFallbackRedirect('/chatgpt/?ref=footer')).toBe('/form-builder-for-chatgpt?ref=footer')
-    expect(getPublicFallbackRedirect('/fr/chatgpt?ref=launch#form-examples')).toBe('/form-builder-for-chatgpt?ref=launch#form-examples')
-    expect(getPublicFallbackRedirect('/fr/form-builder-for-chatgpt')).toBe('/form-builder-for-chatgpt')
-    expect(getPublicFallbackRedirect('/form-builder-for-chatgpt')).toBeNull()
+    for (const { code } of publicSiteLocales) {
+      const path = localizedPublicPath('/form-builder-for-chatgpt', code)
+      const alias = localizedPublicPath('/chatgpt/', code)
+      expect(hasPublicSiteTranslation(path, code)).toBe(true)
+      expect(getPublicFallbackRedirect(alias + '?ref=launch#form-examples')).toBe(path + '?ref=launch#form-examples')
+      expect(getPublicFallbackRedirect(path)).toBeNull()
+    }
   })
 
   it('uses the same translated choice for demo prefills, conditions and labels', () => {
