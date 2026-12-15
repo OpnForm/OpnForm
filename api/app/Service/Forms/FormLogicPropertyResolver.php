@@ -63,7 +63,7 @@ class FormLogicPropertyResolver
      */
     public static function fieldsHiddenByLogic(array $values, Form $form): array
     {
-        $fields = array_values(array_filter($form->properties ?? [], function ($property) {
+        $fields = array_values(array_filter($form->properties ?? [], function ($property): bool {
             return is_array($property)
                 && isset($property['id'], $property['type'])
                 && !empty($property['logic'])

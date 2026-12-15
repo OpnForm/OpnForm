@@ -601,7 +601,7 @@ it('skips validation for fields hidden by logic conditions', function (): void {
 it('does not keep answers to fields hidden by logic', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
-    $when = fn (string $fieldId, string $operator, string $answer, string $action) => [
+    $when = fn (string $fieldId, string $operator, string $answer, string $action): array => [
         'conditions' => [
             'operatorIdentifier' => 'and',
             'children' => [
@@ -618,8 +618,8 @@ it('does not keep answers to fields hidden by logic', function (): void {
         'actions' => [$action],
     ];
     // Shown in the form, hidden by logic; or hidden in the form, shown by logic.
-    $hiddenUnless = fn (string $fieldId, string $answer) => $when($fieldId, 'does_not_equal', $answer, 'hide-block');
-    $shownIf = fn (string $fieldId, string $answer) => $when($fieldId, 'equals', $answer, 'show-block');
+    $hiddenUnless = fn (string $fieldId, string $answer): array => $when($fieldId, 'does_not_equal', $answer, 'hide-block');
+    $shownIf = fn (string $fieldId, string $answer): array => $when($fieldId, 'equals', $answer, 'show-block');
     $form = $this->createForm($user, $workspace, [
         'properties' => [
             // Before the field its logic depends on: logic may refer to a later field.
@@ -689,7 +689,7 @@ it('does not keep answers to fields hidden by logic', function (): void {
 it('decides fields from the answers that count, as the respondent sees them', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
-    $when = fn (string $fieldId, string $type, string $operator, string $answer, string $action) => [
+    $when = fn (string $fieldId, string $type, string $operator, string $answer, string $action): array => [
         'conditions' => [
             'operatorIdentifier' => 'and',
             'children' => [
@@ -1502,7 +1502,7 @@ it('validates date logic properly rejects invalid numeric condition values', fun
         ]);
 });
 
-it('keeps a stored answer to a field hidden before and after a submission is saved again', function () {
+it('keeps a stored answer to a field hidden before and after a submission is saved again', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['properties' => [
@@ -1529,7 +1529,7 @@ it('keeps a stored answer to a field hidden before and after a submission is sav
         ],
         ['id' => 'notes', 'name' => 'Notes', 'type' => 'text', 'hidden' => false],
     ]]);
-    $save = function (array $stored, array $sent, string $status = FormSubmission::STATUS_COMPLETED) use ($form) {
+    $save = function (array $stored, array $sent, string $status = FormSubmission::STATUS_COMPLETED) use ($form): array {
         $submission = $form->submissions()->create(['data' => $stored, 'status' => $status]);
         $this->putJson(route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]), $sent)
             ->assertSuccessful();
