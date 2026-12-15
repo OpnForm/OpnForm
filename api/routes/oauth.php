@@ -11,7 +11,7 @@ use Laravel\Passport\Http\Controllers\DenyAuthorizationController;
 
 Route::prefix(config('passport.path', 'oauth'))
     ->as('passport.')
-    ->group(function () {
+    ->group(function (): void {
         Route::post('/token', [AccessTokenController::class, 'issueToken'])
             ->middleware('throttle')
             ->name('token');
@@ -20,7 +20,7 @@ Route::prefix(config('passport.path', 'oauth'))
             ->middleware(['web', EnsureCurrentMcpOAuthSession::class, RequireOAuthS256::class, SecureOAuthConsent::class])
             ->name('authorizations.authorize');
 
-        Route::middleware(['web', EnsureCurrentMcpOAuthSession::class, 'auth:web', SecureOAuthConsent::class])->group(function () {
+        Route::middleware(['web', EnsureCurrentMcpOAuthSession::class, 'auth:web', SecureOAuthConsent::class])->group(function (): void {
             Route::post('/authorize', [ApproveAuthorizationController::class, 'approve'])
                 ->name('authorizations.approve');
             Route::delete('/authorize', [DenyAuthorizationController::class, 'deny'])

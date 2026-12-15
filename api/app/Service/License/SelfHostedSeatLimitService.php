@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 class SelfHostedSeatLimitService
 {
-    private const FREE_SEAT_LIMIT = 2;
+    private const int FREE_SEAT_LIMIT = 2;
 
     public function canCreateUser(string $email): bool
     {
@@ -112,7 +112,7 @@ class SelfHostedSeatLimitService
         $activeUserEmails = $this->activeUserEmails();
 
         $pendingInvites = $this->pendingInviteEmails($excludeInvite)
-            ->reject(fn (string $email) => $activeUserEmails->contains($email))
+            ->reject(fn (string $email): bool => $activeUserEmails->contains($email))
             ->unique()
             ->count();
 
@@ -123,7 +123,7 @@ class SelfHostedSeatLimitService
     {
         return User::query()
             ->pluck('email')
-            ->map(fn (string $email) => $this->normalizeEmail($email))
+            ->map(fn (string $email): string => $this->normalizeEmail($email))
             ->unique()
             ->values();
     }
@@ -133,9 +133,9 @@ class SelfHostedSeatLimitService
         return UserInvite::query()
             ->pending()
             ->notExpired()
-            ->when($excludeInvite, fn ($query) => $query->where('id', '!=', $excludeInvite->id))
+            ->when($excludeInvite, fn ($query): \Illuminate\Database\Eloquent\Builder => $query->where('id', '!=', $excludeInvite->id))
             ->pluck('email')
-            ->map(fn (string $email) => $this->normalizeEmail($email))
+            ->map(fn (string $email): string => $this->normalizeEmail($email))
             ->values();
     }
 

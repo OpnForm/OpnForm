@@ -57,7 +57,7 @@ it('waits for the destination workspace before consuming an import with eligible
     expect(wrapper.get('[role="alert"] a[href="/home"]').text()).toBe('Back to workspaces')
     expect(localStorage.getItem('importedFormData')).not.toBeNull()
 
-    mocks.workspace.value = { id: 12, features: ['custom_code'], custom_domains: [domain] }
+    mocks.workspace.value = { id: 12, features: ['form_custom_code'], custom_domains: [domain] }
     await vi.waitFor(() => expect(mocks.store.content?.properties).toEqual([code]))
     expect(mocks.store.content.workspace_id).toBe(12)
     expect(localStorage.getItem('importedFormData')).toBeNull()

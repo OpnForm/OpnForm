@@ -8,6 +8,7 @@ use App\Http\Requests\AiGenerateFormRequest;
 use App\Http\Requests\AiGenerateFormulaRequest;
 use App\Models\Forms\AI\AiFormCompletion;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class AiFormController extends Controller
 {
@@ -16,7 +17,7 @@ class AiFormController extends Controller
         $this->middleware('throttle:4,1')->only(['generateForm', 'generateFields']);
     }
 
-    public function generateForm(AiGenerateFormRequest $request)
+    public function generateForm(AiGenerateFormRequest $request): JsonResponse
     {
         $accessToken = \Illuminate\Support\Str::random(64);
         return $this->success([
@@ -31,7 +32,7 @@ class AiFormController extends Controller
         ]);
     }
 
-    public function show(AiFormCompletion $aiFormCompletion)
+    public function show(AiFormCompletion $aiFormCompletion): JsonResponse
     {
         if ($aiFormCompletion->type === AiFormCompletion::TYPE_FORMULA) {
             abort(404);
@@ -45,7 +46,7 @@ class AiFormController extends Controller
         return $this->showCompletion($aiFormCompletion);
     }
 
-    public function showFormula(Request $request, AiFormCompletion $aiFormCompletion)
+    public function showFormula(Request $request, AiFormCompletion $aiFormCompletion): JsonResponse
     {
         if (
             $aiFormCompletion->type !== AiFormCompletion::TYPE_FORMULA
@@ -58,7 +59,7 @@ class AiFormController extends Controller
         return $this->showCompletion($aiFormCompletion);
     }
 
-    public function generateFields(AiGenerateFieldsRequest $request)
+    public function generateFields(AiGenerateFieldsRequest $request): JsonResponse
     {
         $accessToken = \Illuminate\Support\Str::random(64);
         return $this->success([
@@ -75,7 +76,7 @@ class AiFormController extends Controller
         ]);
     }
 
-    public function generateFormula(AiGenerateFormulaRequest $request)
+    public function generateFormula(AiGenerateFormulaRequest $request): JsonResponse
     {
         return $this->success([
             'message' => 'Generating your formula, please wait...',
@@ -89,7 +90,7 @@ class AiFormController extends Controller
         ]);
     }
 
-    private function showCompletion(AiFormCompletion $aiFormCompletion)
+    private function showCompletion(AiFormCompletion $aiFormCompletion): JsonResponse
     {
         return $this->success([
             'message' => 'Your data is ready! Feel free to customize it to your needs before publishing.',

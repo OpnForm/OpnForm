@@ -2,8 +2,8 @@
 
 use App\Service\Formulas\ComputedVariableEvaluator;
 
-describe('ComputedVariableEvaluator', function () {
-    it('evaluates a single computed variable', function () {
+describe('ComputedVariableEvaluator', function (): void {
+    it('evaluates a single computed variable', function (): void {
         $variables = [
             ['id' => 'cv_double', 'name' => 'Double', 'formula' => '{value} * 2']
         ];
@@ -16,7 +16,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($results['cv_double'])->toBe(20.0);
     });
 
-    it('evaluates computed variables in dependency order', function () {
+    it('evaluates computed variables in dependency order', function (): void {
         $variables = [
             ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{cv_subtotal} + {cv_tax}'],
             ['id' => 'cv_subtotal', 'name' => 'Subtotal', 'formula' => '{price} * {quantity}'],
@@ -32,7 +32,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($results['cv_total'])->toBe(550.0);
     });
 
-    it('evaluates a single variable by ID', function () {
+    it('evaluates a single variable by ID', function (): void {
         $variables = [
             ['id' => 'cv_sum', 'name' => 'Sum', 'formula' => '{a} + {b}']
         ];
@@ -44,7 +44,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($result)->toBe(10.0);
     });
 
-    it('handles string formulas', function () {
+    it('handles string formulas', function (): void {
         $variables = [
             ['id' => 'cv_greeting', 'name' => 'Greeting', 'formula' => 'CONCAT("Hello, ", {name}, "!")']
         ];
@@ -56,7 +56,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($results['cv_greeting'])->toBe('Hello, John!');
     });
 
-    it('handles conditional formulas', function () {
+    it('handles conditional formulas', function (): void {
         $variables = [
             ['id' => 'cv_grade', 'name' => 'Grade', 'formula' => 'IF({score} >= 90, "A", IF({score} >= 80, "B", "C"))']
         ];
@@ -71,7 +71,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($evaluator3->getValue('cv_grade'))->toBe('C');
     });
 
-    it('handles missing field values gracefully', function () {
+    it('handles missing field values gracefully', function (): void {
         $variables = [
             ['id' => 'cv_result', 'name' => 'Result', 'formula' => 'IFBLANK({optional}, "default")']
         ];
@@ -83,7 +83,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($result)->toBe('default');
     });
 
-    it('returns null for invalid variable IDs', function () {
+    it('returns null for invalid variable IDs', function (): void {
         $variables = [
             ['id' => 'cv_test', 'name' => 'Test', 'formula' => '1 + 1']
         ];
@@ -94,14 +94,14 @@ describe('ComputedVariableEvaluator', function () {
         expect($result)->toBe(null);
     });
 
-    it('handles empty variable list', function () {
+    it('handles empty variable list', function (): void {
         $evaluator = new ComputedVariableEvaluator([], ['field' => 'value']);
         $results = $evaluator->evaluateAll();
 
         expect($results)->toBe([]);
     });
 
-    it('handles complex math expressions', function () {
+    it('handles complex math expressions', function (): void {
         $variables = [
             ['id' => 'cv_complex', 'name' => 'Complex', 'formula' => 'ROUND(SQRT(POWER({a}, 2) + POWER({b}, 2)), 2)']
         ];
@@ -113,7 +113,7 @@ describe('ComputedVariableEvaluator', function () {
         expect($result)->toBe(5.0);
     });
 
-    it('evaluates variables with array field values', function () {
+    it('evaluates variables with array field values', function (): void {
         $variables = [
             ['id' => 'cv_sum', 'name' => 'Sum', 'formula' => 'SUM({values})']
         ];

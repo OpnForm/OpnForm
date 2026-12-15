@@ -185,7 +185,7 @@ class OAuthGoogleOneTapDriver implements WidgetOAuthDriver
     private function getGooglePublicKey(string $keyId): string
     {
         // Cache public keys for 1 hour
-        return Cache::remember("google_public_key_{$keyId}", 3600, function () use ($keyId) {
+        return Cache::remember("google_public_key_{$keyId}", 3600, function () use ($keyId): string {
             $response = Http::get('https://www.googleapis.com/oauth2/v3/certs');
 
             if (!$response->successful()) {

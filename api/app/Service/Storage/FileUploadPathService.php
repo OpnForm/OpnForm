@@ -18,12 +18,12 @@ class FileUploadPathService
     /**
      * Base path for form submission file uploads
      */
-    private const FILE_UPLOAD_PATH = 'forms/?/submissions';
+    private const string FILE_UPLOAD_PATH = 'forms/?/submissions';
 
     /**
      * Base path for temporary file uploads
      */
-    private const TMP_FILE_UPLOAD_PATH = 'tmp/';
+    private const string TMP_FILE_UPLOAD_PATH = 'tmp/';
 
     /** Resolve only signed download URLs for an existing upload in this form. */
     public static function resolveSubmissionFileUrl(string $value, int|string $formId): ?string
@@ -40,12 +40,20 @@ class FileUploadPathService
         }
 
         $fileName = FilenameUrlEncoder::isEncoded($segment) ? FilenameUrlEncoder::decode($segment) : $segment;
-        if ($fileName === '' || in_array($fileName, ['.', '..'], true)
-            || str_contains($fileName, '/') || str_contains($fileName, '\\') || str_contains($fileName, "\0")) {
+        if (!self::isValidFileName($fileName)) {
             return null;
         }
 
         return Storage::exists(self::getFileUploadPath($formId, $fileName)) ? $fileName : null;
+    }
+
+    public static function isValidFileName(string $fileName): bool
+    {
+        return $fileName !== ''
+            && !in_array($fileName, ['.', '..'], true)
+            && !str_contains($fileName, '/')
+            && !str_contains($fileName, '\\')
+            && !str_contains($fileName, "\0");
     }
 
     /** Only the persisted prefill for this field can authorize a shared asset copy. */
@@ -80,7 +88,7 @@ class FileUploadPathService
         if (!is_array($parts) || !is_array($origin)
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])
             || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-            || strtolower($parts['scheme'] ?? '') !== strtolower($origin['scheme'] ?? '')
+            || strtolower($parts['scheme']) !== strtolower($origin['scheme'] ?? '')
             || strtolower($parts['host'] ?? '') !== strtolower($origin['host'] ?? '')
             || ($parts['port'] ?? null) !== ($origin['port'] ?? null)) {
             return false;

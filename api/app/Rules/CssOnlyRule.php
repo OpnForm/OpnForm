@@ -12,6 +12,7 @@ use Sabberworm\CSS\CSSList\Document;
 use Sabberworm\CSS\RuleSet\AtRuleSet;
 use Sabberworm\CSS\RuleSet\DeclarationBlock;
 use Sabberworm\CSS\Value\URL;
+use Sabberworm\CSS\Value\Value;
 use Sabberworm\CSS\Value\CSSFunction;
 use Throwable;
 
@@ -101,11 +102,8 @@ class CssOnlyRule implements ValidationRule
             if ($content instanceof DeclarationBlock) {
                 foreach ($content->getRules() as $rule) {
                     $value = $rule->getValue();
-                    if (method_exists($rule, 'getRule')) {
-                        $propName = strtolower((string) $rule->getRule());
-                        if ($propName === 'behavior') {
-                            return false;
-                        }
+                    if (strtolower($rule->getRule()) === 'behavior') {
+                        return false;
                     }
                     foreach ($this->flattenValues($value) as $v) {
                         if ($v instanceof CSSFunction) {
@@ -114,10 +112,7 @@ class CssOnlyRule implements ValidationRule
                             }
                         }
                         if ($v instanceof URL) {
-                            $urlVal = $v->getURL();
-                            $url = is_object($urlVal) && method_exists($urlVal, 'getString')
-                                ? $urlVal->getString()
-                                : (string) $urlVal;
+                            $url = $v->getURL()->getString();
                             if (!$this->isAllowedUrl($url)) {
                                 return false;
                             }
@@ -127,7 +122,7 @@ class CssOnlyRule implements ValidationRule
             }
 
             // Generic recursion for any content that is a CSSList
-            if (is_object($content) && $content instanceof CSSList) {
+            if ($content instanceof CSSList) {
                 if (!$this->validateCssList($content)) {
                     return false;
                 }
@@ -137,7 +132,7 @@ class CssOnlyRule implements ValidationRule
         return true;
     }
 
-    private function flattenValues($value): array
+    private function flattenValues(Value|string|null $value): array
     {
         $values = [];
         // Always include the node itself first so we don't lose function wrappers like expression()
@@ -154,10 +149,10 @@ class CssOnlyRule implements ValidationRule
     {
         // Extract url(...) or quoted URLs in @import parameters
         if (preg_match('/url\s*\(\s*([\"\"]?)(.*?)\1\s*\)/i', $params, $m)) {
-            return $this->isAllowedUrl($m[2] ?? '');
+            return $this->isAllowedUrl($m[2]);
         }
         if (preg_match('/^[\"\"](.*?)[\"\"]/', $params, $m)) {
-            return $this->isAllowedUrl($m[1] ?? '');
+            return $this->isAllowedUrl($m[1]);
         }
         // If no URL found, consider safe
         return true;

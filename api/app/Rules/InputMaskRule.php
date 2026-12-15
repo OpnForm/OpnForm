@@ -5,7 +5,7 @@ namespace App\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class InputMaskRule implements ValidationRule
+readonly class InputMaskRule implements ValidationRule
 {
     private string $mask;
 

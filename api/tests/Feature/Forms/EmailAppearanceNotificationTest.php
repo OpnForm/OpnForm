@@ -3,7 +3,7 @@
 use App\Notifications\Forms\FormEmailNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 
-it('renders a custom logo even when opnform branding is disabled', function () {
+it('renders a custom logo even when opnform branding is disabled', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -43,7 +43,7 @@ it('renders a custom logo even when opnform branding is disabled', function () {
     expect(preg_match('/<body[^>]*background-color:\s*#f5f5f5;/i', $html))->toBe(1);
 });
 
-it('inlines resize styles in generated email content html', function () {
+it('inlines resize styles in generated email content html', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

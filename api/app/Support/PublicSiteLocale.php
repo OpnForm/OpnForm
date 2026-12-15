@@ -4,7 +4,7 @@ namespace App\Support;
 
 final class PublicSiteLocale
 {
-    private const PREFIXES = ['en' => '', 'fr' => 'fr', 'es' => 'es', 'de' => 'de', 'pt-BR' => 'pt', 'it' => 'it', 'nl' => 'nl'];
+    private const array PREFIXES = ['en' => '', 'fr' => 'fr', 'es' => 'es', 'de' => 'de', 'pt-BR' => 'pt', 'it' => 'it', 'nl' => 'nl'];
 
     public static function language(string $language): string
     {
@@ -29,7 +29,7 @@ final class PublicSiteLocale
         // Preserve query strings, fragments and Stripe's raw session placeholder.
         return preg_replace_callback(
             '~^(https?://[^/?#]+)(/self-hosted/checkout/(?:success|canceled)/?)(?=[?#]|$)~i',
-            fn ($match) => $match[1].self::path($match[2], $language),
+            fn ($match): string => $match[1].self::path($match[2], $language),
             $url,
         ) ?? $url;
     }

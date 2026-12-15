@@ -8,7 +8,7 @@ use App\Service\UserActionService;
 
 uses(\Tests\TestCase::class);
 
-it('skips ai email integration spam checks when the openai key is missing', function () {
+it('skips ai email integration spam checks when the openai key is missing', function (): void {
     config()->set('opnform.admin_emails', []);
     config()->set('opnform.moderator_emails', []);
     config()->set('services.openai.api_key', null);

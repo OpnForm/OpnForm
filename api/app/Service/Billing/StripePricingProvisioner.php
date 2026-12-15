@@ -10,9 +10,9 @@ use Stripe\StripeClient;
 
 class StripePricingProvisioner
 {
-    public const MODE_TEST = 'test';
+    public const string MODE_TEST = 'test';
 
-    public const MODE_PRODUCTION = 'production';
+    public const string MODE_PRODUCTION = 'production';
 
     public function __construct(protected StripeClient $stripeClient)
     {

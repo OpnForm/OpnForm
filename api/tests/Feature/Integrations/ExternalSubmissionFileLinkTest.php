@@ -46,7 +46,7 @@ function formWithExternalFileLinkPolicy(object $test, int $expirationHours = 168
     return [$form, ['attachment' => ['weekend-upload.png']]];
 }
 
-test('uses the configured workspace policy for signed submission file links', function () {
+test('uses the configured workspace policy for signed submission file links', function (): void {
     config()->set('app.url', 'https://forms.example.test');
     Storage::fake('local');
 
@@ -81,7 +81,7 @@ test('uses the configured workspace policy for signed submission file links', fu
     }
 });
 
-test('uses the workspace policy in generic webhook and Zapier payloads', function (string $integrationClass) {
+test('uses the workspace policy in generic webhook and Zapier payloads', function (string $integrationClass): void {
     [$form, $submissionData] = formWithExternalFileLinkPolicy($this, 72);
     $now = Carbon::parse('2026-07-17 17:00:00');
     Carbon::setTestNow($now);
@@ -102,7 +102,7 @@ test('uses the workspace policy in generic webhook and Zapier payloads', functio
     'Zapier' => [ZapierIntegration::class],
 ]);
 
-test('signs file links in Slack, Discord and Telegram payloads', function (string $integrationClass, array $settings) {
+test('signs file links in Slack, Discord and Telegram payloads', function (string $integrationClass, array $settings): void {
     [$form, $submissionData] = formWithExternalFileLinkPolicy($this, 72);
     $integration = FormIntegration::factory()->make([
         'form_id' => $form->id,
