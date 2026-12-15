@@ -1,0 +1,12 @@
+{
+  "preset": "empty",
+  "rules": {
+    "no_superfluous_phpdoc_tags": {
+      "allow_mixed": true
+    }
+  },
+  "in": [
+    "app/Http",
+    "app/Providers"
+  ]
+}

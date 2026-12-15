@@ -28,8 +28,6 @@ class RegisterController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -45,8 +43,6 @@ class RegisterController extends Controller
 
     /**
      * The user has been registered.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     protected function registered(Request $request, User $user): JsonResponse
     {
@@ -70,8 +66,6 @@ class RegisterController extends Controller
 
     /**
      * Get a validator for an incoming registration request.
-     *
-     * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data): \Illuminate\Contracts\Validation\Validator
     {
