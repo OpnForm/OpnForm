@@ -168,7 +168,6 @@ class EmailDeliveryTracker
             'delivery' => $section['recipients'] ?? [],
             'bounce' => array_column($section['bouncedRecipients'] ?? [], 'emailAddress'),
             'complaint' => array_column($section['complainedRecipients'] ?? [], 'emailAddress'),
-            default => [],
         };
         $matched = false;
         $this->update($id, function (&$data) use ($recipientId, $type, $section, $addresses, $payload, &$matched): void {

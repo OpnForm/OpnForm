@@ -16,7 +16,7 @@ class GenerateFormFieldsPrompt extends Prompt
     /**
      * The prompt template for generating forms
      */
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         Generate form field(s) based on the description below.
 
         <field_description>

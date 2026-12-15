@@ -13,7 +13,7 @@ class CheckSpamFormPrompt extends Prompt
     protected ?int $maxTokens = 500;
     protected string $model = 'gpt-5.4-nano';
 
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         {blockingConsiderations}
 
         Analyze this form for spam/phishing. Focus on CONTENT RISK, not user characteristics.
@@ -162,9 +162,9 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         return Str::of($template)
             ->replace('{blockingConsiderations}', $blockingConsiderations)
             ->replace('{formContent}', $formContent)
-            ->replace('{userRegisteredSince}', $userRegisteredSince)
+            ->replace('{userRegisteredSince}', (string) $userRegisteredSince)
             ->replace('{isSubscribed}', $isSubscribed)
-            ->replace('{totalFormsCreated}', $totalFormsCreated)
+            ->replace('{totalFormsCreated}', (string) $totalFormsCreated)
             ->toString();
     }
 

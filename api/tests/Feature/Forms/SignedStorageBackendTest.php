@@ -49,6 +49,12 @@ it('fails before signing when no bucket is configured', function (): void {
     $this->postJson('/vapor/signed-storage-url')->assertStatus(503);
 });
 
+it('fails before signing when the configured disk is not an S3 adapter', function (): void {
+    Storage::fake('s3');
+
+    $this->postJson('/vapor/signed-storage-url')->assertStatus(503);
+});
+
 it('rejects a different or malformed bucket before signing an anonymous upload', function ($bucket): void {
     $this->postJson('/vapor/signed-storage-url', ['bucket' => $bucket])
         ->assertUnprocessable()->assertJsonValidationErrors('bucket');

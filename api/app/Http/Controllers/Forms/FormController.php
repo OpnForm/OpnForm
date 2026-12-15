@@ -28,10 +28,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormController extends Controller
 {
-    public const ASSETS_UPLOAD_PATH = 'assets/forms';
+    public const string ASSETS_UPLOAD_PATH = 'assets/forms';
 
     private readonly FormCleaner $formCleaner;
 
@@ -45,7 +48,7 @@ class FormController extends Controller
         $this->formCleaner = new FormCleaner();
     }
 
-    public function index(Request $request, Workspace $workspace, FormListStatsLoader $statsLoader)
+    public function index(Request $request, Workspace $workspace, FormListStatsLoader $statsLoader): AnonymousResourceCollection
     {
         $this->authorize('ownsWorkspace', $workspace);
         $this->authorize('viewAny', Form::class);
@@ -78,7 +81,7 @@ class FormController extends Controller
         return FormListResource::collection($forms);
     }
 
-    public function show(Form $form)
+    public function show(Form $form): FormResource
     {
         $this->authorize('view', $form);
 
@@ -88,6 +91,7 @@ class FormController extends Controller
                 ->where('versionable_type', Form::class)
                 ->findOrFail(request()->get('version_id'));
             $versionedForm = $version->getModel();
+            abort_unless($versionedForm instanceof Form, 404);
 
             // Fill any attributes missing from the version snapshot with values from the live form
             $missingAttributes = array_diff_key($form->getAttributes(), $versionedForm->getAttributes());
@@ -104,7 +108,7 @@ class FormController extends Controller
         }
 
         return (new FormResource($form))->setCleanings(
-            $this->formCleaner->processForm(request(), $form)->simulateCleaning($form->workspace)->getPerformedCleanings()
+            $this->formCleaner->processForm(request(), $form)->simulateCleaning($form->requireWorkspace())->getPerformedCleanings()
         );
     }
 
@@ -113,7 +117,7 @@ class FormController extends Controller
      *
      * @throws \Illuminate\Auth\Access\AuthorizationException
      */
-    public function indexAll()
+    public function indexAll(): AnonymousResourceCollection
     {
         $forms = collect();
         foreach (Auth::user()->workspaces as $workspace) {
@@ -122,11 +126,11 @@ class FormController extends Controller
 
             $workspaceHasBrandingRemoval = $workspace->hasFeature(Feature::BRANDING_REMOVAL);
             $newForms = $workspace->forms()->get()->map(function (Form $form) use ($workspace, $workspaceHasBrandingRemoval): Form {
-                $form->extra = (object) [
+                $form->setAttribute('extra', (object) [
                     'loadedWorkspace' => $workspace,
                     'workspaceHasBrandingRemoval' => $workspaceHasBrandingRemoval,
                     'userIsOwner' => true,
-                ];
+                ]);
 
                 return $form;
             });
@@ -137,7 +141,7 @@ class FormController extends Controller
         return FormResource::collection($forms);
     }
 
-    public function store(StoreFormRequest $request)
+    public function store(StoreFormRequest $request): JsonResponse
     {
         $workspace = Workspace::findOrFail($request->get('workspace_id'));
         $this->authorize('ownsWorkspace', $workspace);
@@ -160,7 +164,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function update(UpdateFormRequest $request, Form $form)
+    public function update(UpdateFormRequest $request, Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -170,9 +174,9 @@ class FormController extends Controller
         if ($updated['has_cleaned']) {
             $requiredUpgrade = collect($updated['cleaning_keys'])
                 ->flatten()
-                ->map(fn (string $feature) => app(\App\Service\Billing\PlanAccessService::class)->getFormFeatureRequiredTier($feature))
+                ->map(fn (string $feature): ?string => app(\App\Service\Billing\PlanAccessService::class)->getFormFeatureRequiredTier($feature))
                 ->filter()
-                ->sortBy(fn (string $tier) => \App\Service\Billing\PlanTier::ORDER[$tier] ?? 0)
+                ->sortBy(fn (string $tier): int => \App\Service\Billing\PlanTier::ORDER[$tier] ?? 0)
                 ->last();
 
             $requiredUpgrade ??= \App\Service\Billing\PlanTier::PRO;
@@ -188,7 +192,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function validateDefinition(UpdateFormRequest $request, Form $form)
+    public function validateDefinition(UpdateFormRequest $request, Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -198,7 +202,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function destroy(Form $form)
+    public function destroy(Form $form): JsonResponse
     {
         $this->authorize('delete', $form);
 
@@ -209,7 +213,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function duplicate(Form $form)
+    public function duplicate(Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -234,7 +238,7 @@ class FormController extends Controller
         if (Str::isUuid($formCopy->slug)) {
             $formCopy->slug = Str::uuid();
         } else { // it will generate a new slug
-            $formCopy->slug = null;
+            unset($formCopy->slug);
             $formCopy->save();
         }
         $formCopy->title = 'Copy of ' . $formCopy->title;
@@ -247,7 +251,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function regenerateLink(Request $request, Form $form, $option)
+    public function regenerateLink(Request $request, Form $form, $option): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -274,7 +278,7 @@ class FormController extends Controller
     /**
      * Upload a form asset
      */
-    public function uploadAsset(UploadAssetRequest $request, UploadSecurityService $uploadSecurityService)
+    public function uploadAsset(UploadAssetRequest $request, UploadSecurityService $uploadSecurityService): JsonResponse
     {
         $fileNameParser = StorageFileNameParser::parse($request->url);
         $assetFileName = $fileNameParser->getMovedFileName();
@@ -338,7 +342,7 @@ class FormController extends Controller
     /**
      * File uploads retrieval
      */
-    public function viewFile(Form $form, $fileName)
+    public function viewFile(Form $form, $fileName): JsonResponse|RedirectResponse
     {
         $this->authorize('view', $form);
 
@@ -355,7 +359,7 @@ class FormController extends Controller
     /**
      * Updates a form's workspace
      */
-    public function updateWorkspace(Form $form, Workspace $workspace)
+    public function updateWorkspace(Form $form, Workspace $workspace): JsonResponse
     {
         $this->authorize('update', $form);
         $this->authorize('ownsWorkspace', $workspace);
@@ -370,7 +374,7 @@ class FormController extends Controller
         ]);
     }
 
-    public function mobileEditorEmail(Form $form)
+    public function mobileEditorEmail(Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 

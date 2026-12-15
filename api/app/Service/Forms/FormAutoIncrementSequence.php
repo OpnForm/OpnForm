@@ -12,7 +12,7 @@ class FormAutoIncrementSequence
      */
     public static function allocateNext(Form $form): string
     {
-        return (string) DB::transaction(function () use ($form) {
+        return (string) DB::transaction(function () use ($form): int {
             $lockedForm = Form::query()
                 ->whereKey($form->id)
                 ->lockForUpdate()

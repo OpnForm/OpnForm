@@ -29,7 +29,7 @@ class OAuthProviderResource extends JsonResource
             'intention' => $intention,
             'user' => $this->whenLoaded(
                 'user',
-                fn () => OAuthProviderUserResource::make($this->resource->user),
+                fn (): OAuthProviderUserResource => OAuthProviderUserResource::make($this->resource->user),
                 null,
             ),
             'scopes' => $this->resource->scopes

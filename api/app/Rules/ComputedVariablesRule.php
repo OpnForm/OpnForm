@@ -17,7 +17,7 @@ use Illuminate\Validation\Validator;
  */
 class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataAwareRule
 {
-    public const MAX_VARIABLE_COUNT = 500;
+    public const int MAX_VARIABLE_COUNT = 500;
 
     private const int MAX_CHAIN_DEPTH = 20;
 
@@ -193,7 +193,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         }
 
         // Validate result_type (optional)
-        if (isset($variable['result_type']) && $variable['result_type'] !== null) {
+        if (isset($variable['result_type'])) {
             if (! in_array($variable['result_type'], self::VALID_RESULT_TYPES, true)) {
                 $errors['result_type'] = 'The result type must be one of: ' . implode(', ', self::VALID_RESULT_TYPES) . '.';
             }
@@ -229,7 +229,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         $result = $validator->validate($formula);
 
         if (! $result->valid) {
-            return array_map(fn ($e) => $e['message'], $result->errors);
+            return array_map(fn ($e): string => $e['message'], $result->errors);
         }
 
         return [];
@@ -279,7 +279,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         foreach ($cycles as $cycle) {
             $cycleIds = array_values(array_unique($cycle));
             $cycleNames = array_map(
-                fn (string $id) => $variablesById->get($id)['name'] ?? $id,
+                fn (string $id): string => $variablesById->get($id)['name'] ?? $id,
                 $cycleIds,
             );
             $message = 'Circular dependency detected: '.implode(' → ', [...$cycleNames, $cycleNames[0]]);

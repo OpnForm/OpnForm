@@ -280,7 +280,7 @@ class FormDataNormalizer
         }
 
         $property[$type]['options'] = collect($property[$type]['options'])
-            ->map(function ($option) {
+            ->map(function ($option): mixed {
                 if (is_array($option) && is_string($option['name'] ?? null)) {
                     $option['name'] = trim($option['name']);
                 }
@@ -443,7 +443,7 @@ class FormDataNormalizer
     private function normalizeComputedVariables(array $variables, array $properties): array
     {
         $variables = collect(array_slice($variables, 0, ComputedVariablesRule::MAX_VARIABLE_COUNT))
-            ->map(function ($variable) {
+            ->map(function ($variable): mixed {
                 if (! is_array($variable)) {
                     return $variable;
                 }

@@ -29,7 +29,7 @@ class DisableTwoFactor extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         $user = User::whereEmail(strtolower($this->argument('user_email')))->first();
         if (!$user) {

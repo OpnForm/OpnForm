@@ -5,6 +5,7 @@ namespace App\Open;
 use DOMDocument;
 use DOMXPath;
 use DOMElement;
+use DOMNode;
 
 class MentionParser
 {
@@ -137,7 +138,7 @@ class MentionParser
 
         // Only the saved template can create entries. Resolved mentions remain literal text.
         return array_map(
-            fn ($entry) => strtr($entry, $replacements),
+            fn ($entry): string => strtr($entry, $replacements),
             $this->textLines($html, "/\r\n|\n|\r/")
         );
     }
@@ -175,7 +176,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text): void
+    private function domToText(DOMNode $node, string &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
@@ -202,7 +203,7 @@ class MentionParser
         }
     }
 
-    private function getData($fieldId)
+    private function getData(string $fieldId): array|string|int|float|null
     {
         // First check regular field data
         $value = collect($this->data)->firstWhere('id', $fieldId)['value'] ?? null;

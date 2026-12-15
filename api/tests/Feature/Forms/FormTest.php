@@ -23,6 +23,20 @@ it('can create a contact form', function (): void {
     ]);
 });
 
+it('can create a form before the database default for auto save has been loaded', function (): void {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->makeForm($user, $workspace);
+    $payload = (new \App\Http\Resources\FormResource($form))->toArray(request());
+    unset($payload['auto_save']);
+
+    $response = $this->postJson(route('open.forms.store'), $payload)
+        ->assertSuccessful()
+        ->assertJsonPath('form.auto_save', null);
+
+    expect($workspace->forms()->findOrFail($response->json('form.id'))->auto_save)->toBeTrue();
+});
+
 it('does not treat a subsequent form as the users first form', function (bool $deletePreviousForm): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -455,7 +469,7 @@ it('can regenerate a form url', function (): void {
 
     $this->putJson(route('open.forms.regenerate-link', [$form->id, 'uuid']))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('type', 'success')
                 ->where('form.slug', function ($value): bool {
                     if (!is_string($value) || (preg_match(
@@ -472,7 +486,7 @@ it('can regenerate a form url', function (): void {
 
     $this->putJson(route('open.forms.regenerate-link', [$form->id, 'slug']))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($newSlug) {
+        ->assertJson(function (AssertableJson $json) use ($newSlug): AssertableJson {
             return $json->where('type', 'success')
                 ->where('form.slug', function ($slug) use ($newSlug): bool {
                     return substr($slug, 0, -6) == substr($newSlug, 0, -6);
@@ -563,7 +577,7 @@ it('can create form with dark mode', function (): void {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
                 ->where('dark_mode', 'dark')
                 ->etc();

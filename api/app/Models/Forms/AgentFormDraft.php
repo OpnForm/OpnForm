@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AgentFormDraft extends Model
 {
-    public const STATUS_ACTIVE = 'active';
+    public const string STATUS_ACTIVE = 'active';
 
-    public const STATUS_CLAIMED = 'claimed';
+    public const string STATUS_CLAIMED = 'claimed';
 
     protected $fillable = [
         'token_hash',
@@ -62,6 +62,7 @@ class AgentFormDraft extends Model
         return $this->hasMany(AgentFormDraftHandoff::class);
     }
 
+    /** @return HasMany<AgentFormDraftVersion, $this> */
     public function versions(): HasMany
     {
         return $this->hasMany(AgentFormDraftVersion::class);

@@ -30,7 +30,7 @@ it('accepts a genuinely signed token for our issuer and client', function (): vo
 
 it('rejects valid signatures with invalid identity claims', function (array $override, array $remove): void {
     $claims = array_diff_key(array_merge($this->claims, $override), array_flip($remove));
-    expect(fn () => $this->verifier->verifySignature($this->connection, JWT::encode($claims, $this->privateKey, 'RS256', 'test')))->toThrow(Exception::class);
+    expect(fn (): null => $this->verifier->verifySignature($this->connection, JWT::encode($claims, $this->privateKey, 'RS256', 'test')))->toThrow(Exception::class);
 })->with([
     [['iss' => 'https://other.test'], []], [['aud' => 'other-client'], []], [[], ['exp']], [[], ['iss']],
     [['aud' => ['our-client', 'other-client']], []], [['azp' => 'other-client'], []],

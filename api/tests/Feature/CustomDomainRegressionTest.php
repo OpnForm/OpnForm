@@ -19,7 +19,7 @@ it('keeps domain reservations global when a request comes from a custom domain',
     $this->ownership->shouldReceive('txtRecords')->andReturn([['txt' => $proof['value']]]);
 
     $scopeWasApplied = false;
-    $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next) use ($otherWorkspace, &$scopeWasApplied) {
+    $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next) use ($otherWorkspace, &$scopeWasApplied): \Symfony\Component\HttpFoundation\Response {
         $scopeWasApplied = ! $otherWorkspace->newQuery()->whereKey($otherWorkspace->id)->exists();
 
         return $next($request);

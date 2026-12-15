@@ -30,7 +30,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     public function __construct(Request $request)
     {
         // Get form from route model binding instead of middleware
-        $this->form = $request?->route('form') ?? null;
+        $this->form = $request->route('form');
     }
 
     protected function prepareForValidation(): void
@@ -41,10 +41,10 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     /**
      * Handle a failed validation attempt.
      *
-     * @return void
+     * @return never
      * @throws \Illuminate\Validation\ValidationException
      */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): never
     {
         // Log validation errors to default log and Slack
         $errors = $validator->errors()->toArray();
@@ -81,7 +81,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Get the workspace from the form being updated or the current user's workspace
         $workspace = null;
@@ -107,7 +107,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
         if ($this->form) {
             $pdfTemplateIdRules[] = Rule::exists('pdf_templates', 'id')
-                ->where(fn ($query) => $query->where('form_id', $this->form->id));
+                ->where(fn ($query): \Illuminate\Database\Query\Builder => $query->where('form_id', $this->form->id));
         }
 
         return [

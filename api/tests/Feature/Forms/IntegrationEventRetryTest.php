@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 
 beforeEach(function (): void {
-    Http::fake(fn () => Http::response(['ok' => true], $this->webhookStatus ?? 200));
+    Http::fake(fn (): \GuzzleHttp\Promise\PromiseInterface => Http::response(['ok' => true], $this->webhookStatus ?? 200));
     Mail::fake();
     $this->user = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->user);
@@ -212,7 +212,7 @@ it('keeps a committed attempt when execution is interrupted and blocks a second 
         $sendAttempts++;
         throw new Error('Simulated interruption after a possible send');
     });
-    expect(fn () => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
+    expect(fn (): \App\Models\Integration\FormIntegrationsEvent => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
         ->toThrow(Error::class);
     $attempt = $this->integration->events()->orderByDesc('id')->first();
     expect($attempt->status)->toBe('processing');
@@ -234,7 +234,7 @@ it('keeps the reserved attempt when saving a successful send fails', function ()
         }
     });
 
-    expect(fn () => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
+    expect(fn (): \App\Models\Integration\FormIntegrationsEvent => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
         ->toThrow(RuntimeException::class);
     $attempt = $this->integration->events()->orderByDesc('id')->first();
     expect($attempt->status)->toBe('processing');

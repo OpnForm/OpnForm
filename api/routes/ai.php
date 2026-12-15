@@ -9,7 +9,7 @@ use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
 
 if (config('oauth.enabled', false)) {
     Route::middleware('mcp.enabled')->group(function (): void {
-        Route::get('/.well-known/oauth-authorization-server', static fn () => response()->json([
+        Route::get('/.well-known/oauth-authorization-server', static fn (): \Illuminate\Http\JsonResponse => response()->json([
             'issuer' => config('mcp.authorization_server') ?? url('/'),
             'authorization_endpoint' => route('passport.authorizations.authorize'),
             'token_endpoint' => route('passport.token'),

@@ -2,7 +2,14 @@ includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
 
+rules:
+    - Tests\PHPStan\NativeMethodTypesRule
+    - Tests\PHPStan\ReadonlyPropertyRule
+
 parameters:
     paths:
         - app
-    level: 0
+        - database/factories
+        - database/migrations
+    level: 5
+    parseModelCastsMethod: true

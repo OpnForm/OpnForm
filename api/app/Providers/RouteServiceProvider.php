@@ -18,14 +18,14 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const string HOME = '/home';
 
     /**
      * Define your route model bindings, pattern filters, etc.
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->configureRateLimiting();
         $this->registerGlobalRouteParamConstraints();
@@ -46,13 +46,13 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function configureRateLimiting()
+    protected function configureRateLimiting(): void
     {
-        RateLimiter::for('api', function (Request $request) {
+        RateLimiter::for('api', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('internal-api', function (Request $request) {
+        RateLimiter::for('internal-api', function (Request $request): Limit {
             // Public SSR reads share the renderer's IP. Give authenticated
             // renderers a separate, bounded bucket without trusting client IP headers.
             $secret = (string) config('app.front_api_secret');
@@ -67,7 +67,7 @@ class RouteServiceProvider extends ServiceProvider
                 ?: $request->route()->getDomain().'|'.$request->ip());
         });
 
-        RateLimiter::for('integration-retries', function (Request $request) {
+        RateLimiter::for('integration-retries', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
 
@@ -84,14 +84,14 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('oidc-init', function (Request $request) {
+        RateLimiter::for('oidc-init', function (Request $request): Limit {
             $connection = (string) ($request->route('slug') ?? 'unknown');
             $key = hash('sha256', $request->ip() . '|' . $connection);
             $limit = max(1, (int) config('oidc.rate_limit_per_minute', 30));
 
             return Limit::perMinute($limit)
                 ->by('oidc-init:' . $key)
-                ->response(function (Request $request, array $headers) {
+                ->response(function (Request $request, array $headers): \Illuminate\Http\JsonResponse {
                     $retryAfter = max(1, (int) ($headers['Retry-After'] ?? 60));
 
                     return response()->json([
@@ -104,11 +104,11 @@ class RouteServiceProvider extends ServiceProvider
 
         // Export endpoints use dedicated buckets so long-running CSV exports
         // are not blocked by the general API rate limit.
-        RateLimiter::for('export', function (Request $request) {
+        RateLimiter::for('export', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('export-status', function (Request $request) {
+        RateLimiter::for('export-status', function (Request $request): Limit {
             return Limit::perMinute(180)->by($request->user()?->id ?: $request->ip());
         });
 
@@ -165,7 +165,7 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
-        RateLimiter::for('mcp-oauth-registration', function (Request $request) {
+        RateLimiter::for('mcp-oauth-registration', function (Request $request): Limit {
             return Limit::perHour(20)->by('mcp-oauth-registration:'.$request->ip());
         });
 

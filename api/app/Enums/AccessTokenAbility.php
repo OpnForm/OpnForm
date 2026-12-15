@@ -28,7 +28,7 @@ enum AccessTokenAbility: string
     public static function values(): array
     {
         return array_map(
-            fn (AccessTokenAbility $case) => $case->value,
+            fn (AccessTokenAbility $case): string => $case->value,
             static::cases()
         );
     }

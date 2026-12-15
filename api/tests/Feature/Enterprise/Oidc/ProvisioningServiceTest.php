@@ -106,7 +106,7 @@ describe('ProvisioningService - Self-hosted seat limits', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(HttpResponseException::class);
 
         expect(User::where('email', 'third@example.com')->exists())->toBeFalse();
@@ -170,6 +170,29 @@ describe('ProvisioningService - Self-hosted seat limits', function (): void {
 });
 
 describe('ProvisioningService - Existing User Login', function (): void {
+    it('rejects an orphaned identity without overwriting its claims', function (): void {
+        $connection = IdentityConnection::factory()->create();
+        $identity = UserIdentity::factory()->create([
+            'connection_id' => $connection->id,
+            'subject' => 'orphan',
+            'email' => 'old@example.com',
+        ]);
+        // Simulate a missing relation without breaking the foreign key.
+        UserIdentity::retrieved(function (UserIdentity $retrieved) use ($identity): void {
+            if ($retrieved->is($identity)) {
+                $retrieved->setRelation('user', null);
+            }
+        });
+
+        expect(fn (): User => app(ProvisioningService::class)->provisionUser(
+            $connection,
+            createMockSocialiteUser(email: 'new@example.com'),
+            createValidIdTokenClaims($connection, 'orphan'),
+        ))->toThrow(RuntimeException::class, 'OIDC identity has no associated user.');
+
+        expect($identity->fresh()->only(['email', 'claims']))->toBe($identity->only(['email', 'claims']));
+    });
+
     it('returns existing user when UserIdentity exists', function (): void {
         $connection = IdentityConnection::factory()->create();
         $existingUser = $this->createUser(['email' => 'existing@example.com']);
@@ -238,7 +261,7 @@ describe('ProvisioningService - Account Linking', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'An account with this email already exists');
     });
 });
@@ -296,7 +319,7 @@ describe('ProvisioningService - Field Mappings', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'Email is required for OIDC authentication');
     });
 });
@@ -411,7 +434,7 @@ describe('ProvisioningService - ID Token Validation', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'Invalid issuer');
     });
 
@@ -425,7 +448,7 @@ describe('ProvisioningService - ID Token Validation', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'Invalid audience');
     });
 
@@ -452,7 +475,7 @@ describe('ProvisioningService - ID Token Validation', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'ID token has expired');
     });
 
@@ -464,7 +487,7 @@ describe('ProvisioningService - ID Token Validation', function (): void {
 
         $service = app(ProvisioningService::class);
 
-        expect(fn () => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
+        expect(fn (): User => $service->provisionUser($connection, $socialiteUser, $idTokenClaims))
             ->toThrow(Exception::class, 'Missing subject');
     });
 });
