@@ -144,7 +144,7 @@ class TextFunctions
         return $pos === false ? null : $pos + 1;
     }
 
-    private const MAX_REPT = 100;
+    private const int MAX_REPT = 100;
 
     public static function REPT(mixed $text, mixed $times): string
     {

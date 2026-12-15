@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class McpFormManagementService
+readonly class McpFormManagementService
 {
     public function __construct(
-        private readonly AgentFormDefinition $definitions,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly FormCreationService $formCreation,
-        private readonly FormUpdateService $formUpdate,
+        private AgentFormDefinition $definitions,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private FormCreationService $formCreation,
+        private FormUpdateService $formUpdate,
     ) {
     }
 
@@ -44,14 +44,14 @@ class McpFormManagementService
             ->withPivot('role')
             ->orderBy('workspaces.name')
             ->get()
-            ->map(fn (Workspace $workspace) => $this->serializeWorkspace($workspace))
+            ->map(fn (Workspace $workspace): array => $this->serializeWorkspace($workspace))
             ->all();
     }
 
     /** @return array<string, mixed> */
     public function serializeWorkspace(Workspace $workspace): array
     {
-        $role = $workspace->pivot?->role;
+        $role = $workspace->pivot?->getAttribute('role');
 
         return [
             'id' => $workspace->id,
@@ -82,17 +82,17 @@ class McpFormManagementService
         $query = Form::query()
             ->whereIn('workspace_id', $workspaceIds)
             ->with('workspace')
-            ->withCount(['submissions as submissions_count' => fn (Builder $query) => $query->where('status', FormSubmission::STATUS_COMPLETED)])
+            ->withCount(['submissions as submissions_count' => fn (Builder $query): Builder => $query->where('status', FormSubmission::STATUS_COMPLETED)])
             ->withTotalViews()
-            ->when($workspaceId !== null, fn (Builder $query) => $query->where('workspace_id', $workspaceId))
-            ->when($search, fn (Builder $query) => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
-            ->when($visibility, fn (Builder $query) => $query->where('visibility', $visibility))
+            ->when($workspaceId !== null, fn (Builder $query): Builder => $query->where('workspace_id', $workspaceId))
+            ->when($search, fn (Builder $query): Builder => $query->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($search).'%']))
+            ->when($visibility, fn (Builder $query): Builder => $query->where('visibility', $visibility))
             ->orderByDesc('updated_at');
 
         $forms = $query->paginate($perPage, ['*'], 'page', $page);
 
         return [
-            'forms' => collect($forms->items())->map(fn (Form $form) => $this->serializeFormSummary($form))->all(),
+            'forms' => collect($forms->items())->map(fn (Form $form): array => $this->serializeFormSummary($form))->all(),
             'pagination' => [
                 'page' => $forms->currentPage(),
                 'per_page' => $forms->perPage(),
@@ -106,7 +106,7 @@ class McpFormManagementService
     {
         $form = Form::query()
             ->with('workspace')
-            ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate())
+            ->when($lockForUpdate, fn (Builder $query): Builder => $query->lockForUpdate())
             ->find($formId);
 
         if (! $form || ! $user->ownsForm($form)) {
@@ -140,9 +140,9 @@ class McpFormManagementService
     /** @return array<string, mixed> */
     public function update(User $user, int $formId, string $expectedRevision, array $definition): array
     {
-        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
 
             $definition = $this->definitions->normalizeAndValidate($definition, $form->workspace, $form->redirect_url);
@@ -167,9 +167,9 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $form->update(['visibility' => 'public']);
 
@@ -189,9 +189,9 @@ class McpFormManagementService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $formId, $expectedRevision) {
+        return DB::transaction(function () use ($user, $formId, $expectedRevision): array {
             $form = $this->form($user, $formId, lockForUpdate: true);
-            $this->assertWritable($form->workspace, $user);
+            $this->assertWritable($form->requireWorkspace(), $user);
             $this->assertFresh($form, $expectedRevision);
             $summary = $this->serializeFormSummary($form);
             $form->delete();
@@ -238,7 +238,7 @@ class McpFormManagementService
         $workspaces = $user->workspaces()->withPivot('role')->limit(2)->get();
 
         if ($workspaces->count() === 1) {
-            return $workspaces->first();
+            return $workspaces->sole();
         }
 
         throw ValidationException::withMessages([

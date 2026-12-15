@@ -24,7 +24,7 @@ function readOpnformSkillBundle(): string
     return file_get_contents($skillRoot.'/SKILL.md')."\n".$references;
 }
 
-it('ships portable manifests that conform to the Agent Plugins 1.0 schemas', function () {
+it('ships portable manifests that conform to the Agent Plugins 1.0 schemas', function (): void {
     $plugin = readOpnformPluginJson('plugin.json');
     $mcp = readOpnformPluginJson('mcp.json');
 
@@ -50,7 +50,7 @@ it('ships portable manifests that conform to the Agent Plugins 1.0 schemas', fun
         ]);
 });
 
-it('ships a valid native OpenAI plugin wrapper for the hosted MCP server', function () {
+it('ships a valid native OpenAI plugin wrapper for the hosted MCP server', function (): void {
     $portable = readOpnformPluginJson('plugin.json');
     $portableMcp = readOpnformPluginJson('mcp.json');
     $native = readOpnformPluginJson('.codex-plugin/plugin.json');
@@ -110,7 +110,7 @@ it('ships a valid native OpenAI plugin wrapper for the hosted MCP server', funct
     }
 });
 
-it('keeps every native manifest path relative to and inside the plugin package', function () {
+it('keeps every native manifest path relative to and inside the plugin package', function (): void {
     $native = readOpnformPluginJson('.codex-plugin/plugin.json');
     $paths = [
         $native['skills'],
@@ -131,7 +131,7 @@ it('keeps every native manifest path relative to and inside the plugin package',
     }
 });
 
-it('ships a discoverable OpnForm skill with the complete safety workflow', function () {
+it('ships a discoverable OpnForm skill with the complete safety workflow', function (): void {
     $skillPath = opnformPluginPath('skills/opnform/SKILL.md');
     $skill = file_get_contents($skillPath);
     $bundle = readOpnformSkillBundle();
@@ -183,7 +183,7 @@ it('ships a discoverable OpnForm skill with the complete safety workflow', funct
         ->and(opnformPluginPath('skills/opnform/references/connection-and-recovery.md'))->toBeFile();
 });
 
-it('declares the hosted OpnForm MCP dependency in native skill metadata', function () {
+it('declares the hosted OpnForm MCP dependency in native skill metadata', function (): void {
     $metadataPath = opnformPluginPath('skills/opnform/agents/openai.yaml');
     $metadata = file_get_contents($metadataPath);
 
@@ -198,7 +198,7 @@ it('declares the hosted OpnForm MCP dependency in native skill metadata', functi
         );
 });
 
-it('contains valid JSON, no local endpoints, and only the registered ChatGPT app ID', function () {
+it('contains valid JSON, no local endpoints, and only the registered ChatGPT app ID', function (): void {
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator(opnformPluginPath(), FilesystemIterator::SKIP_DOTS),
     );
@@ -214,19 +214,19 @@ it('contains valid JSON, no local endpoints, and only the registered ChatGPT app
         }
 
         if ($file->getExtension() === 'json') {
-            expect(fn () => json_decode($contents, true, flags: JSON_THROW_ON_ERROR))->not->toThrow(JsonException::class);
+            expect(fn (): mixed => json_decode($contents, true, flags: JSON_THROW_ON_ERROR))->not->toThrow(JsonException::class);
         }
     }
 });
 
-it('does not expose plugin package files from the monorepo root', function () {
+it('does not expose plugin package files from the monorepo root', function (): void {
     expect(base_path('../plugin.json'))->not->toBeFile()
         ->and(base_path('../mcp.json'))->not->toBeFile()
         ->and(base_path('../skills/opnform'))->not->toBeDirectory()
         ->and(base_path('../.agents/plugins/marketplace.json'))->not->toBeFile();
 });
 
-it('teaches agents how to change presentation and media without repository inspection', function () {
+it('teaches agents how to change presentation and media without repository inspection', function (): void {
     $bundle = readOpnformSkillBundle();
 
     expect($bundle)
@@ -238,7 +238,7 @@ it('teaches agents how to change presentation and media without repository inspe
         ->toContain('Never persist localhost, private addresses, temporary tunnels');
 });
 
-it('teaches agents how to author and patch computed variables and display logic', function () {
+it('teaches agents how to author and patch computed variables and display logic', function (): void {
     $bundle = readOpnformSkillBundle();
 
     expect($bundle)
@@ -250,7 +250,7 @@ it('teaches agents how to author and patch computed variables and display logic'
         ->toContain("clear a block's `logic`");
 });
 
-it('renders a guest preview automatically after creation and every draft change', function () {
+it('renders a guest preview automatically after creation and every draft change', function (): void {
     $skill = file_get_contents(opnformPluginPath('skills/opnform/SKILL.md'));
     $server = file_get_contents(app_path('Mcp/Servers/OpnFormServer.php'));
     $createTool = file_get_contents(app_path('Mcp/Tools/CreateFormDraftTool.php'));
@@ -271,7 +271,7 @@ it('renders a guest preview automatically after creation and every draft change'
         ->toContain('RendersApp(resource: FormDraftPreviewApp::class)');
 });
 
-it('guides the agent from guest preview to account save and explicit publication', function () {
+it('guides the agent from guest preview to account save and explicit publication', function (): void {
     $skill = file_get_contents(opnformPluginPath('skills/opnform/SKILL.md'));
     $server = file_get_contents(app_path('Mcp/Servers/OpnFormServer.php'));
     $createTool = file_get_contents(app_path('Mcp/Tools/CreateFormDraftTool.php'));
@@ -296,7 +296,7 @@ it('guides the agent from guest preview to account save and explicit publication
         ->toContain('Do not request OAuth unless the user chooses save');
 });
 
-it('renders a flattened and hardened form preview frame', function () {
+it('renders a flattened and hardened form preview frame', function (): void {
     $view = file_get_contents(resource_path('views/mcp/form-draft-preview-app.blade.php'));
 
     expect($view)

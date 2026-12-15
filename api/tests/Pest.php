@@ -28,7 +28,7 @@ uses(\Tests\TestCase::class)->in('Feature');
 |
 */
 
-expect()->extend('toBeOne', function () {
+expect()->extend('toBeOne', function (): \Pest\Expectation {
     return $this->toBe(1);
 });
 

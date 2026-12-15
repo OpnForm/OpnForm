@@ -1,6 +1,6 @@
 <?php
 
-it('rejects destroyMulti submission ids that do not belong to the target form', function () {
+it('rejects destroyMulti submission ids that do not belong to the target form', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $formA = $this->createForm($user, $workspace);

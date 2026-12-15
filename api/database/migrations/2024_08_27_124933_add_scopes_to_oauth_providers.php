@@ -14,7 +14,7 @@ return new class () extends Migration {
     {
         $driver = DB::getDriverName();
 
-        Schema::table('oauth_providers', function (Blueprint $table) use ($driver) {
+        Schema::table('oauth_providers', function (Blueprint $table) use ($driver): void {
             if ($driver === 'mysql') {
                 $table->json('scopes')->default(new Expression('(JSON_OBJECT())'));
             } else {
@@ -28,7 +28,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('oauth_providers', function (Blueprint $table) {
+        Schema::table('oauth_providers', function (Blueprint $table): void {
             $table->dropColumn('scopes');
         });
     }

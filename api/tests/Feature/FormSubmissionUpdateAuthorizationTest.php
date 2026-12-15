@@ -3,7 +3,7 @@
 use App\Models\Forms\FormSubmission;
 use Laravel\Sanctum\Sanctum;
 
-it('allows owner to update a submission', function () {
+it('allows owner to update a submission', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -24,7 +24,7 @@ it('allows owner to update a submission', function () {
     ])->assertOk();
 });
 
-it('forbids readonly member from updating a submission', function () {
+it('forbids readonly member from updating a submission', function (): void {
     $owner = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($owner);
     $form = $this->createForm($owner, $workspace);
@@ -49,7 +49,7 @@ it('forbids readonly member from updating a submission', function () {
     ]), [])->assertForbidden();
 });
 
-it('forbids token without forms-write from updating a submission', function () {
+it('forbids token without forms-write from updating a submission', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -70,7 +70,7 @@ it('forbids token without forms-write from updating a submission', function () {
     ]), [])->assertForbidden();
 });
 
-it('allows token with forms-write to update a submission', function () {
+it('allows token with forms-write to update a submission', function (): void {
     $user = $this->createProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -91,7 +91,7 @@ it('allows token with forms-write to update a submission', function () {
     ]), [])->assertOk();
 });
 
-it('404s when trying to update a submission that does not belong to the form', function () {
+it('404s when trying to update a submission that does not belong to the form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $formA = $this->createForm($user, $workspace);

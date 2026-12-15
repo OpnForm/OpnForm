@@ -2,9 +2,9 @@
 
 namespace App\Support\Mcp;
 
-final class McpOAuthReadiness
+final readonly class McpOAuthReadiness
 {
-    public function __construct(private readonly McpOAuthKeyValidator $keys)
+    public function __construct(private McpOAuthKeyValidator $keys)
     {
     }
 
