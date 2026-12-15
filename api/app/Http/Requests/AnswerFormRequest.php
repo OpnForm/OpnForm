@@ -129,12 +129,12 @@ class AnswerFormRequest extends FormRequest
                 $exclusive = $this->getExclusiveOptionNames($property);
                 $answers = is_array($data[$propertyId] ?? null) ? array_values($data[$propertyId]) : [];
                 if (count($answers) === 1 && in_array($answers[0], $exclusive, true)) {
-                    $rules = array_values(array_filter($rules, fn ($rule) => !is_string($rule) || !str_starts_with($rule, 'min:')));
+                    $rules = array_values(array_filter($rules, fn ($rule): bool => !is_string($rule) || !str_starts_with($rule, 'min:')));
                 }
                 // Staff editing a submission are not held to it, so an answer stored before the
                 // option was made exclusive can still be saved
                 if ($exclusive !== [] && !$this->routeIs('open.forms.submissions.update')) {
-                    $rules[] = function ($attribute, $value, $fail) use ($answers, $exclusive) {
+                    $rules[] = function ($attribute, $value, $fail) use ($answers, $exclusive): void {
                         $chosen = array_values(array_intersect($exclusive, $answers));
                         if ($chosen !== [] && count($answers) > 1) {
                             $fail('"' . $chosen[0] . '" cannot be chosen with other answers.');
@@ -310,7 +310,7 @@ class AnswerFormRequest extends FormRequest
         $options = $property['multi_select']['options'] ?? $property['options'] ?? [];
 
         return array_column(
-            array_filter($options, fn ($option) => is_array($option) && ($option['exclusive'] ?? false) === true),
+            array_filter($options, fn ($option): bool => is_array($option) && ($option['exclusive'] ?? false) === true),
             'name',
         );
     }

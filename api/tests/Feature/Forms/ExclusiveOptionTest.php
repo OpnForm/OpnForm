@@ -22,7 +22,7 @@ function formWithExclusiveOption($test, array $field = [])
     return $form;
 }
 
-it('accepts an exclusive option chosen alone', function () {
+it('accepts an exclusive option chosen alone', function (): void {
     $form = formWithExclusiveOption($this);
 
     $this->postJson(route('forms.answer', $form->slug), $this->generateFormSubmissionData($form, [
@@ -30,7 +30,7 @@ it('accepts an exclusive option chosen alone', function () {
     ]))->assertSuccessful();
 });
 
-it('rejects an exclusive option chosen with other answers', function (array $answers) {
+it('rejects an exclusive option chosen with other answers', function (array $answers): void {
     $form = formWithExclusiveOption($this);
 
     $this->postJson(route('forms.answer', $form->slug), $this->generateFormSubmissionData($form, [
@@ -44,7 +44,7 @@ it('rejects an exclusive option chosen with other answers', function (array $ans
     'by its id' => [['nuts', 'none']],
 ]);
 
-it('lets staff save a submission whose stored answer combines an exclusive option with others', function () {
+it('lets staff save a submission whose stored answer combines an exclusive option with others', function (): void {
     $form = formWithExclusiveOption($this);
     $submission = new \App\Models\Forms\FormSubmission([
         'data' => ['allergies' => ['Nuts', 'None of the above']],
@@ -58,7 +58,7 @@ it('lets staff save a submission whose stored answer combines an exclusive optio
     ])->assertOk();
 });
 
-it('takes an exclusive option alone as a whole answer whatever the minimum, but not other answers', function () {
+it('takes an exclusive option alone as a whole answer whatever the minimum, but not other answers', function (): void {
     $form = formWithExclusiveOption($this, ['min_selection' => 2]);
 
     $this->postJson(route('forms.answer', $form->slug), $this->generateFormSubmissionData($form, [
@@ -70,7 +70,7 @@ it('takes an exclusive option alone as a whole answer whatever the minimum, but 
     ]))->assertStatus(422)->assertJsonValidationErrors('allergies');
 });
 
-it('keeps the exclusive setting when the form is saved', function () {
+it('keeps the exclusive setting when the form is saved', function (): void {
     $form = formWithExclusiveOption($this);
     $formData = (new \App\Http\Resources\FormResource($form))->toArray(request());
 
