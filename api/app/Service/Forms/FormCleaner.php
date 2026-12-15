@@ -226,9 +226,7 @@ class FormCleaner
         $formVal = (($formVal === 1 || $formVal === '1') ? true : $formVal);
 
         if (!is_null($formVal) && $formVal !== $defaultValue) {
-            if (!isset($this->cleanings['form'])) {
-                $this->cleanings['form'] = [];
-            }
+            $this->cleanings['form'] ??= [];
             $this->cleanings['form'][] = $feature;
 
             if (!$simulation) {

@@ -87,9 +87,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
 
             foreach ($errors as $field => $messages) {
                 $errorKey = "computed_variables.{$index}.{$field}";
-                if (! isset($allErrors[$errorKey])) {
-                    $allErrors[$errorKey] = [];
-                }
+                $allErrors[$errorKey] ??= [];
                 foreach ((array) $messages as $message) {
                     $allErrors[$errorKey][] = $message;
                 }

@@ -541,9 +541,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public function getProcessedData(): array
     {
-        if ($this->formData === null) {
-            $this->formData = $this->getFormData();
-        }
+        $this->formData ??= $this->getFormData();
         $data = $this->formData;
         $data['submission_id'] = $this->submissionId;
         return $data;

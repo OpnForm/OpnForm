@@ -20,9 +20,7 @@ class DependencyResolver
 
         // Update reverse dependency map
         foreach ($dependencies as $depId) {
-            if (!isset($this->dependents[$depId])) {
-                $this->dependents[$depId] = [];
-            }
+            $this->dependents[$depId] ??= [];
             $this->dependents[$depId][] = $variable['id'];
         }
     }

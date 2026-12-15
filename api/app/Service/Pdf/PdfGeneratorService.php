@@ -94,9 +94,7 @@ class PdfGeneratorService
             if (!is_string($pageId) || $pageId === '') {
                 continue;
             }
-            if (!isset($zonesByPage[$pageId])) {
-                $zonesByPage[$pageId] = [];
-            }
+            $zonesByPage[$pageId] ??= [];
             $zonesByPage[$pageId][] = $zone;
         }
 

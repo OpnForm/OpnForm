@@ -780,9 +780,7 @@ class FormLogicConditionChecker
     private function checkboxConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         // Treat null or missing values as false
-        if ($value === null) {
-            $value = false;
-        }
+        $value ??= false;
 
         switch ($propertyCondition['operator']) {
             case 'is_checked':
