@@ -3,6 +3,16 @@
 use App\Http\Resources\FormResource;
 use App\Service\Forms\FormUpdateService;
 
+it('rejects updates when the workspace has been deleted', function (): void {
+    $user = $this->createUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $data = (new FormResource($form))->toArray(request());
+    $form->setRelation('workspace', null);
+
+    expect(fn (): array => app(FormUpdateService::class)->update($form, $data))
+        ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+});
+
 it('centralizes persistence and tracks only removed input properties', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Service\Forms\FormLogicConditionChecker;
+use Illuminate\Http\UploadedFile;
 
 describe('FormLogicConditionChecker', function (): void {
     describe('checkbox conditions', function (): void {
@@ -250,6 +251,20 @@ describe('FormLogicConditionChecker', function (): void {
     });
 
     describe('text conditions', function (): void {
+        it('does not convert unvalidated answers to strings when checking their length', function (): void {
+            $condition = ['value' => [
+                'property_meta' => ['id' => 'field', 'type' => 'text'],
+                'operator' => 'content_length_greater_than',
+                'value' => 0,
+            ]];
+
+            foreach ([true, 123, 1.25, ['abc'], UploadedFile::fake()->create('file.txt')] as $answer) {
+                expect(FormLogicConditionChecker::conditionsMet($condition, ['field' => $answer]))->toBeFalse();
+            }
+
+            expect(FormLogicConditionChecker::conditionsMet($condition, ['field' => '123']))->toBeTrue();
+        });
+
         it('handles string comparison operators correctly', function (): void {
             $condition = [
                 'value' => [

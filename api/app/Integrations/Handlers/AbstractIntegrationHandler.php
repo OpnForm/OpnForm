@@ -61,11 +61,12 @@ abstract class AbstractIntegrationHandler
 
     protected function logicConditionsMet(): bool
     {
-        if (!$this->formIntegration->logic || empty((array) $this->formIntegration->logic)) {
+        $logic = $this->formIntegration->getAttribute('logic');
+        if (!$logic || empty((array) $logic)) {
             return true;
         }
         return FormLogicConditionChecker::conditionsMetWithForm(
-            json_decode(json_encode($this->formIntegration->logic), true),
+            json_decode(json_encode($logic), true),
             $this->submissionData,
             $this->form
         );
@@ -151,7 +152,7 @@ abstract class AbstractIntegrationHandler
             // A recoverable history write failure must not prevent the other integrations from running.
             return $this->recordEvent([
                 'status' => 'unknown',
-                'data' => array_merge($attributes['data'] ?? [], [
+                'data' => array_merge($attributes['data'], [
                     'message' => FormIntegrationsEvent::UNKNOWN_OUTCOME,
                 ]),
             ]);
@@ -196,10 +197,10 @@ abstract class AbstractIntegrationHandler
     /**
      * Handlers that track the HTTP outcome return the response for classification.
      */
-    public function handle()
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
         $url = $this->getWebhookUrl();
@@ -207,6 +208,8 @@ abstract class AbstractIntegrationHandler
         Http::throw()
             ->withOptions(PublicWebhookUrl::requestOptions($url))
             ->post($url, $this->getWebhookData());
+
+        return null;
     }
 
     protected function sendJsonWebhook(PendingRequest $request): Response

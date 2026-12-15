@@ -35,7 +35,7 @@ class ValidPhoneInputRule implements ValidationRule
         }
     }
 
-    public function message()
+    public function message(): string
     {
         return match ($this->reason) {
             \libphonenumber\ValidationResult::IS_POSSIBLE => 'The :attribute is not valid for an unknown reason.',

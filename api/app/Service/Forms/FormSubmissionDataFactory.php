@@ -7,7 +7,7 @@ use Faker;
 
 class FormSubmissionDataFactory
 {
-    private readonly ?Faker\Generator $faker;
+    private readonly Faker\Generator $faker;
 
     /**
      * If true, then format expected by answer endpoint
@@ -20,7 +20,7 @@ class FormSubmissionDataFactory
         $this->faker = Faker\Factory::create();
     }
 
-    public static function generateSubmissionData(Form $form, array $data = [])
+    public static function generateSubmissionData(Form $form, array $data = []): array
     {
         return (new self($form))->createSubmissionData($data);
     }
@@ -87,12 +87,12 @@ class FormSubmissionDataFactory
         return array_merge($data, $mergeData);
     }
 
-    private function formatAsSubmissionData($data)
+    private function formatAsSubmissionData(array $data): array
     {
         return $data;
     }
 
-    private function generateSelectValue($property)
+    private function generateSelectValue(array $property): string|int|float|bool|array|null
     {
         if (empty($property['options'])) {
             return null;
@@ -107,14 +107,14 @@ class FormSubmissionDataFactory
         return $option;
     }
 
-    private function generateMultiSelectValues($property)
+    private function generateMultiSelectValues(array $property): array
     {
         if (empty($property['options'])) {
             return [];
         }
 
         // Normalize options to a flat list of IDs/values
-        $normalizedValues = array_values(array_filter(array_map(function ($option) {
+        $normalizedValues = array_values(array_filter(array_map(function ($option): mixed {
             if (is_array($option) && array_key_exists('id', $option)) {
                 return $option['id'];
             }

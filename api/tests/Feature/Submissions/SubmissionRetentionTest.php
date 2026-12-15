@@ -322,7 +322,7 @@ it('deletes replaced files after their submission versions have rotated out', fu
     expect($deletions)->toHaveCount(2);
 
     $deletions->each(
-        fn (FormSubmissionFileDeletion $deletion) =>
+        fn (FormSubmissionFileDeletion $deletion): null =>
         (new DeletePendingSubmissionFile($deletion->id))->handle()
     );
 
@@ -346,7 +346,7 @@ it('tracks the original file when a legacy submission is updated for the first t
     Storage::put($oldFilePath, 'legacy contents');
     Storage::put($newFilePath, 'replacement contents');
 
-    $submission = FormSubmission::withoutEvents(fn () => $form->submissions()->create([
+    $submission = FormSubmission::withoutEvents(fn (): FormSubmission => $form->submissions()->create([
         'data' => [$fileFieldId => [$oldFileName]],
         'status' => FormSubmission::STATUS_COMPLETED,
     ]));
@@ -365,7 +365,7 @@ it('tracks the original file when a legacy submission is updated for the first t
         ->whereIn('path', [$oldFilePath, $newFilePath])
         ->get()
         ->each(
-            fn (FormSubmissionFileDeletion $deletion) =>
+            fn (FormSubmissionFileDeletion $deletion): null =>
             (new DeletePendingSubmissionFile($deletion->id))->handle()
         );
 
@@ -399,7 +399,7 @@ it('keeps a retryable outbox entry when an uploaded file cannot be deleted', fun
         ->with($filePath)
         ->andReturnFalse();
 
-    expect(fn () => (new DeletePendingSubmissionFile($deletion->id))->handle())
+    expect(fn (): null => (new DeletePendingSubmissionFile($deletion->id))->handle())
         ->toThrow(\RuntimeException::class, 'Unable to delete submission file');
 
     $this->assertDatabaseMissing('form_submissions', ['id' => $submission->id]);
@@ -423,7 +423,7 @@ it('keeps the submission and file when the surrounding database transaction roll
         $fileFieldId => [$fileName],
     ]);
 
-    expect(fn () => DB::transaction(function () use ($form, $submission): never {
+    expect(fn (): never => DB::transaction(function () use ($form, $submission): never {
         app(DeleteFormSubmission::class)->execute($form, $submission->id);
 
         throw new RuntimeException('Abort surrounding operation');
@@ -495,7 +495,7 @@ it('processes more submissions than one deletion batch', function (): void {
     $summaryService = Mockery::mock(FormSummaryService::class);
     $summaryService->shouldReceive('clearFormSummaryCache')
         ->once()
-        ->with(Mockery::on(fn (Form $cachedForm) => $cachedForm->is($form)));
+        ->with(Mockery::on(fn (Form $cachedForm): bool => $cachedForm->is($form)));
     $retentionService = new SubmissionRetentionService(
         new DeleteFormSubmission($summaryService)
     );

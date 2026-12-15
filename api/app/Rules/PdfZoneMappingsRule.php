@@ -34,8 +34,9 @@ class PdfZoneMappingsRule implements ValidationRule
         $validFieldIds = [];
         $validComputedVariableIds = [];
         if ($this->form) {
-            if (is_array($this->form->properties)) {
-                $validFieldIds = array_column($this->form->properties, 'id');
+            $properties = $this->form->getAttribute('properties');
+            if (is_array($properties)) {
+                $validFieldIds = array_column($properties, 'id');
             }
             if (is_array($this->form->computed_variables)) {
                 $validComputedVariableIds = array_column($this->form->computed_variables, 'id');

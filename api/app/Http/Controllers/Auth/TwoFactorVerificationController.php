@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class TwoFactorVerificationController extends Controller
 {
@@ -23,7 +24,7 @@ class TwoFactorVerificationController extends Controller
     /**
      * Verify 2FA code during login and complete authentication.
      */
-    public function verify(Request $request)
+    public function verify(Request $request): JsonResponse
     {
         $request->validate([
             'pending_auth_token' => ['required', 'string', 'size:64', 'regex:/^[a-zA-Z0-9]+$/'],
@@ -42,7 +43,7 @@ class TwoFactorVerificationController extends Controller
         RateLimiter::hit($key, 60); // 5 attempts per minute
 
         return Cache::lock('2fa_verify_lock:' . hash('sha256', $request->pending_auth_token), 15)
-            ->block(5, function () use ($request) {
+            ->block(5, function () use ($request): JsonResponse {
                 // Get pending auth data
                 $pendingAuth = $this->twoFactorService->getPendingAuth($request->pending_auth_token);
 
@@ -69,7 +70,7 @@ class TwoFactorVerificationController extends Controller
                 }
 
                 // Issue JWT token
-                $guard = auth('api');
+                $guard = jwt_guard();
                 $token = $guard->login($user);
 
                 // Set remember TTL if needed

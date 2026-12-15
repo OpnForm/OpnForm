@@ -31,10 +31,10 @@ class OAuthFlowOrchestrator
 {
     use ManagesJWT;
 
-    public const INTENT_AUTH = 'auth';
-    public const INTENT_INTEGRATION = 'integration';
-    public const INTENT_FORMS_IMPORT = 'forms_import';
-    public const INTENTS = [self::INTENT_AUTH, self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT];
+    public const string INTENT_AUTH = 'auth';
+    public const string INTENT_INTEGRATION = 'integration';
+    public const string INTENT_FORMS_IMPORT = 'forms_import';
+    public const array INTENTS = [self::INTENT_AUTH, self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT];
 
     public function __construct(
         private readonly OAuthContextService $contextService,
@@ -233,7 +233,7 @@ class OAuthFlowOrchestrator
         $user = $this->oauthUserService->findOrCreateUser($userData, $providerService, $inviteToken);
 
         // Create/update OAuth provider record
-        $this->oauthProviderService->createOrUpdateProvider($user, $providerService, $userData);
+        $this->oauthProviderService->createOrUpdateProvider($user, $providerService, $userData, isLogin: true);
 
         // sendLoginResponse() automatically handles 2FA check and blocked user check
         return $this->sendLoginResponse($user, [

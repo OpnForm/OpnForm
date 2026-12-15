@@ -12,7 +12,7 @@ class FormFactory extends Factory
 {
     protected $model = Form::class;
 
-    public function forWorkspace(Workspace $workspace)
+    public function forWorkspace(Workspace $workspace): static
     {
         return $this->state(function (array $attributes) use ($workspace): array {
             return [
@@ -21,7 +21,7 @@ class FormFactory extends Factory
         });
     }
 
-    public function withProperties(array $properties)
+    public function withProperties(array $properties): static
     {
         return $this->state(function (array $attributes) use ($properties): array {
             return [
@@ -30,7 +30,7 @@ class FormFactory extends Factory
         });
     }
 
-    public function createdBy(User $user)
+    public function createdBy(User $user): static
     {
         return $this->state(function (array $attributes) use ($user): array {
             return [

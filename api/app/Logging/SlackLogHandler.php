@@ -93,12 +93,10 @@ class SlackLogHandler extends AbstractProcessingHandler
                 ];
             }
 
-            if (!empty($elements)) {
-                $blocks[] = [
-                    'type' => 'actions',
-                    'elements' => $elements,
-                ];
-            }
+            $blocks[] = [
+                'type' => 'actions',
+                'elements' => $elements,
+            ];
         }
 
         // Add additional context as fields if present
