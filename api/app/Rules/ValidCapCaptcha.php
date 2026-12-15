@@ -21,7 +21,7 @@ class ValidCapCaptcha implements ImplicitRule
      * @param  mixed  $value
      * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         if (empty($value) || !is_string($value)) {
             $this->error = 'validation.complete_captcha';
@@ -49,7 +49,7 @@ class ValidCapCaptcha implements ImplicitRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return trans($this->error);
     }

@@ -21,14 +21,14 @@ function configureOperationalSelfHostedMcp(): void
     config()->set('passport.public_key', $details['key']);
 }
 
-it('enables MCP on cloud instances regardless of the self-hosted opt-in flag', function (bool $configured) {
+it('enables MCP on cloud instances regardless of the self-hosted opt-in flag', function (bool $configured): void {
     config()->set('app.self_hosted', false);
     config()->set('opnform.mcp.enabled', $configured);
 
     expect(app(McpAvailability::class)->enabled())->toBeTrue();
 })->with([false, true]);
 
-it('requires self-hosted instances to opt in to MCP', function (bool $configured, bool $expected) {
+it('requires self-hosted instances to opt in to MCP', function (bool $configured, bool $expected): void {
     config()->set('app.self_hosted', true);
     config()->set('opnform.mcp.enabled', $configured);
     Setting::forget(SettingsKey::MCP_ENABLED);
@@ -39,7 +39,7 @@ it('requires self-hosted instances to opt in to MCP', function (bool $configured
     'enabled' => [true, true],
 ]);
 
-it('uses the stored self-hosted setting before the environment default', function (bool $environment, bool $stored, bool $expected) {
+it('uses the stored self-hosted setting before the environment default', function (bool $environment, bool $stored, bool $expected): void {
     config()->set('app.self_hosted', true);
     config()->set('opnform.mcp.enabled', $environment);
     Setting::set(SettingsKey::MCP_ENABLED, $stored);
@@ -50,7 +50,7 @@ it('uses the stored self-hosted setting before the environment default', functio
     'stored disable overrides enabled environment' => [true, false, false],
 ]);
 
-it('allows guest drafts only on cloud instances', function (bool $selfHosted, bool $mcpEnabled, bool $expected) {
+it('allows guest drafts only on cloud instances', function (bool $selfHosted, bool $mcpEnabled, bool $expected): void {
     config()->set('app.self_hosted', $selfHosted);
     config()->set('opnform.mcp.enabled', $mcpEnabled);
     Setting::forget(SettingsKey::MCP_ENABLED);
@@ -62,7 +62,7 @@ it('allows guest drafts only on cloud instances', function (bool $selfHosted, bo
     'self-hosted enabled' => [true, true, false],
 ]);
 
-it('keeps an enabled self-hosted MCP unavailable until OAuth is ready', function () {
+it('keeps an enabled self-hosted MCP unavailable until OAuth is ready', function (): void {
     config()->set('app.self_hosted', true);
     config()->set('opnform.mcp.enabled', true);
     config()->set('oauth.enabled', false);
@@ -79,7 +79,7 @@ it('keeps an enabled self-hosted MCP unavailable until OAuth is ready', function
     ], ['Accept' => 'application/json, text/event-stream'])->assertNotFound();
 });
 
-it('registers MCP routes even when a self-hosted instance is disabled so runtime settings work with route caching', function () {
+it('registers MCP routes even when a self-hosted instance is disabled so runtime settings work with route caching', function (): void {
     $process = new Process(
         [PHP_BINARY, 'artisan', 'route:list', '--json'],
         base_path(),
@@ -97,7 +97,7 @@ it('registers MCP routes even when a self-hosted instance is disabled so runtime
         ->toContain('oauth/authorize');
 });
 
-it('returns not found from MCP endpoints when a self-hosted admin disables MCP', function (string $method, string $uri) {
+it('returns not found from MCP endpoints when a self-hosted admin disables MCP', function (string $method, string $uri): void {
     config()->set('app.self_hosted', true);
     Setting::set(SettingsKey::MCP_ENABLED, false);
 
@@ -114,7 +114,7 @@ it('returns not found from MCP endpoints when a self-hosted admin disables MCP',
     'OAuth session' => ['POST', '/mcp-oauth/session'],
 ]);
 
-it('returns not found from every guest draft endpoint on an enabled self-hosted instance', function (string $method, string $uri) {
+it('returns not found from every guest draft endpoint on an enabled self-hosted instance', function (string $method, string $uri): void {
     config()->set('app.self_hosted', true);
     configureOperationalSelfHostedMcp();
     Setting::set(SettingsKey::MCP_ENABLED, true);
@@ -128,7 +128,7 @@ it('returns not found from every guest draft endpoint on an enabled self-hosted 
     'guest editor claim' => ['POST', '/agent-drafts/editor/claim'],
 ]);
 
-it('keeps MCP routes registered when delegated OAuth is disabled', function () {
+it('keeps MCP routes registered when delegated OAuth is disabled', function (): void {
     $process = new Process(
         [PHP_BINARY, 'artisan', 'route:list', '--json'],
         base_path(),

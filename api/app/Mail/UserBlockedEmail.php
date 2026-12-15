@@ -31,7 +31,7 @@ class UserBlockedEmail extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
         return $this->subject('Your account has been blocked')
             ->markdown('mail.user.blocked');

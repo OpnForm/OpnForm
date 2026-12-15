@@ -7,7 +7,7 @@ use Faker;
 
 class FormSubmissionDataFactory
 {
-    private ?Faker\Generator $faker;
+    private readonly Faker\Generator $faker;
 
     /**
      * If true, then format expected by answer endpoint
@@ -15,28 +15,28 @@ class FormSubmissionDataFactory
      */
     private bool $answerFormat = true;
 
-    public function __construct(private Form $form)
+    public function __construct(private readonly Form $form)
     {
         $this->faker = Faker\Factory::create();
     }
 
-    public static function generateSubmissionData(Form $form, array $data = [])
+    public static function generateSubmissionData(Form $form, array $data = []): array
     {
         return (new self($form))->createSubmissionData($data);
     }
 
-    public function asFormSubmissionData()
+    public function asFormSubmissionData(): static
     {
         $this->answerFormat = false;
         return $this;
     }
 
-    public function createSubmissionData($mergeData = [])
+    public function createSubmissionData($mergeData = []): array
     {
         $data = [];
 
         // for all non-hidden fields in form, create some fake data
-        collect($this->form->properties)->each(function ($property) use (&$data) {
+        collect($this->form->properties)->each(function ($property) use (&$data): void {
             $value = null;
             switch ($property['type']) {
                 case 'text':
@@ -87,12 +87,12 @@ class FormSubmissionDataFactory
         return array_merge($data, $mergeData);
     }
 
-    private function formatAsSubmissionData($data)
+    private function formatAsSubmissionData(array $data): array
     {
         return $data;
     }
 
-    private function generateSelectValue($property)
+    private function generateSelectValue(array $property): string|int|float|bool|array|null
     {
         if (empty($property['options'])) {
             return null;
@@ -107,19 +107,19 @@ class FormSubmissionDataFactory
         return $option;
     }
 
-    private function generateMultiSelectValues($property)
+    private function generateMultiSelectValues(array $property): array
     {
         if (empty($property['options'])) {
             return [];
         }
 
         // Normalize options to a flat list of IDs/values
-        $normalizedValues = array_values(array_filter(array_map(function ($option) {
+        $normalizedValues = array_values(array_filter(array_map(function ($option): mixed {
             if (is_array($option) && array_key_exists('id', $option)) {
                 return $option['id'];
             }
             return is_scalar($option) ? $option : null;
-        }, $property['options']), function ($value) {
+        }, $property['options']), function ($value): bool {
             return $value !== null && $value !== '';
         }));
 

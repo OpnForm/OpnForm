@@ -4,13 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class License extends Model
 {
     use HasFactory;
 
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_INACTIVE = 'inactive';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
         'license_key',
@@ -20,24 +22,25 @@ class License extends Model
         'meta',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'meta' => 'array',
         ];
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function isActive()
+    public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
     }
 
-    public function scopeActive($query)
+    public function scopeActive($query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
     }
@@ -71,12 +74,12 @@ class License extends Model
 
     public static function booted(): void
     {
-        static::saved(function (License $license) {
+        static::saved(function (License $license): void {
             if ($license->user) {
                 $license->user->flushCache();
             }
         });
-        static::deleted(function (License $license) {
+        static::deleted(function (License $license): void {
             if ($license->user) {
                 $license->user->flushCache();
             }

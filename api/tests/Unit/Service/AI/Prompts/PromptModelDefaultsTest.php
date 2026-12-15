@@ -3,13 +3,13 @@
 use App\Service\AI\Prompts\Prompt;
 use App\Service\OpenAi\GptCompleter;
 
-it('uses the current mini model as the base prompt model', function () {
+it('uses the current mini model as the base prompt model', function (): void {
     $defaults = (new ReflectionClass(Prompt::class))->getDefaultProperties();
 
     expect($defaults['model'])->toBe('gpt-5.4-mini');
 });
 
-it('does not keep legacy OpenAI model ids in active app code', function () {
+it('does not keep legacy OpenAI model ids in active app code', function (): void {
     $apiPath = dirname(__DIR__, 5);
     $roots = [
         $apiPath . '/app',
@@ -45,7 +45,7 @@ it('does not keep legacy OpenAI model ids in active app code', function () {
     expect($offenders)->toBe([]);
 });
 
-it('builds a chat completions payload for the default model with existing parameters', function () {
+it('builds a chat completions payload for the default model with existing parameters', function (): void {
     $completer = new GptCompleter('gpt-5.4-mini', 'test-key');
     $completer
         ->setSystemMessage('Return a compact JSON response.')

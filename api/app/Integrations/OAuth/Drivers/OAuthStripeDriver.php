@@ -12,14 +12,18 @@ use SocialiteProviders\Stripe\Provider as StripeProvider;
 class OAuthStripeDriver implements OAuthDriver
 {
     private ?string $redirectUrl = null;
-    private ?array $scopes = [];
+    private array $scopes = [];
     private ?string $state = null;
 
     protected StripeProvider $provider;
 
     public function __construct()
     {
-        $this->provider = Socialite::driver('stripe');
+        $provider = Socialite::driver('stripe');
+        if (!$provider instanceof StripeProvider) {
+            throw new \LogicException('Unexpected stripe Socialite provider.');
+        }
+        $this->provider = $provider;
     }
 
     public function getRedirectUrl(): string
@@ -42,7 +46,7 @@ class OAuthStripeDriver implements OAuthDriver
         ]);
 
         return $this->provider
-            ->scopes($this->scopes ?? [])
+            ->scopes($this->scopes)
             ->stateless()
             ->redirectUrl($this->redirectUrl ?? config('services.stripe.redirect'))
             ->with($params)

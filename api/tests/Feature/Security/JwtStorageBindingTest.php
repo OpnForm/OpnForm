@@ -5,7 +5,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 use Tymon\JWTAuth\Providers\Storage\Illuminate as JwtStorage;
 
-it('reads existing auth-store revocations with the stock JWT provider without changing the default cache', function () {
+it('reads existing auth-store revocations with the stock JWT provider without changing the default cache', function (): void {
     config([
         'cache.stores.auth' => ['driver' => 'array', 'serialize' => true],
         'jwt.blacklist_store' => 'auth',
@@ -30,7 +30,7 @@ it('reads existing auth-store revocations with the stock JWT provider without ch
         ->and(Cache::tags('tymon.jwt')->get('new-revocation'))->toBeNull();
 });
 
-it('keeps the package default cache when no JWT store is selected', function () {
+it('keeps the package default cache when no JWT store is selected', function (): void {
     config(['jwt.blacklist_store' => null]);
     (new AppServiceProvider(app()))->register();
     app()->forgetInstance('tymon.jwt.provider.storage');

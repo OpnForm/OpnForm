@@ -1,6 +1,6 @@
 <?php
 
-it('create form with hcaptcha and raise validation issue', function () {
+it('create form with hcaptcha and raise validation issue', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -20,7 +20,7 @@ it('create form with hcaptcha and raise validation issue', function () {
         ]);
 });
 
-it('create form with recaptcha and raise validation issue', function () {
+it('create form with recaptcha and raise validation issue', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

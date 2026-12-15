@@ -8,12 +8,12 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-afterEach(function () {
+afterEach(function (): void {
     Storage::clearResolvedInstances();
     \Mockery::close();
 });
 
-it('can validate file types', function () {
+it('can validate file types', function (): void {
     Storage::fake();
 
     $validator = new \App\Rules\StorageFile(1000000, ['jpg', 'JPEG', 'png']);
@@ -24,7 +24,7 @@ it('can validate file types', function () {
         'file_name_' . Str::uuid() . '.png',
         'file_name_' . Str::uuid() . '.JPG',
         'file_name_' . Str::uuid() . '.JPEG'
-    ])->each(function ($file) use ($validator) {
+    ])->each(function ($file) use ($validator): void {
         // Extract UUID from filename
         $parser = StorageFileNameParser::parse($file);
         $uuid = $parser->uuid;
@@ -46,7 +46,7 @@ it('can validate file types', function () {
     $this->assertFalse($validator->passes('file', $invalidFile));
 });
 
-it('can validate file size', function () {
+it('can validate file size', function (): void {
     Storage::fake();
 
     $validator = new \App\Rules\StorageFile(1000000);
@@ -70,7 +70,7 @@ it('can validate file size', function () {
     $this->assertFalse($validator->passes('file', $invalidFile));
 });
 
-it('enforces PDF-only uploads through Laravel validation', function (string $extension, bool $allowed) {
+it('enforces PDF-only uploads through Laravel validation', function (string $extension, bool $allowed): void {
     Storage::fake();
     $uuid = Str::uuid();
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), str_repeat('x', 100));

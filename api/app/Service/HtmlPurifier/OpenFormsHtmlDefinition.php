@@ -8,7 +8,7 @@ use Stevebauman\Purify\Definitions\Html5Definition;
 
 class OpenFormsHtmlDefinition implements Definition
 {
-    public static function apply(HTMLPurifier_HTMLDefinition $definition)
+    public static function apply(HTMLPurifier_HTMLDefinition $definition): void
     {
         Html5Definition::apply($definition);
 
