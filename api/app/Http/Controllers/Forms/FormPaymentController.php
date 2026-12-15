@@ -22,8 +22,6 @@ class FormPaymentController extends Controller
      * Handles two cases:
      * 1. Editor Preview: `oauth_provider_id` is provided in the request by an authenticated user.
      * 2. Public Form/Saved: Loads the ID from the form's saved payment block properties.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getAccount(GetStripeAccountRequest $request, Form $form, FormPaymentService $payments): JsonResponse
     {

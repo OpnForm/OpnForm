@@ -15,8 +15,6 @@ class PasswordController extends Controller
 {
     /**
      * Update the user's password.
-     *
-     * @return JsonResponse
      */
     public function update(Request $request): JsonResponse
     {

@@ -14,7 +14,6 @@ class RedirectIfAuthenticated
      * Handle an incoming request.
      *
      * @param  string|null  ...$guards
-     * @return Response
      */
     public function handle(Request $request, Closure $next, ...$guards): Response
     {

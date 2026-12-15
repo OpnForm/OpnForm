@@ -36,8 +36,6 @@ class FormIntegrationsRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -70,8 +68,6 @@ class FormIntegrationsRequest extends FormRequest
 
     /**
      * Give the validated fields a better "human-readable" name
-     *
-     * @return array
      */
     public function attributes(): array
     {

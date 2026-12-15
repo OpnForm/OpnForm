@@ -86,8 +86,6 @@ class AnswerFormRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the form.
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -201,8 +199,6 @@ class AnswerFormRequest extends FormRequest
 
     /**
      * Renames validated fields (because field names are ids)
-     *
-     * @return array
      */
     public function attributes(): array
     {
@@ -216,8 +212,6 @@ class AnswerFormRequest extends FormRequest
 
     /**
      * Get the validation messages that apply to the request.
-     *
-     * @return array
      */
     public function messages(): array
     {

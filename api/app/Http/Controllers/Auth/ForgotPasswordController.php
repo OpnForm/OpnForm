@@ -24,8 +24,6 @@ class ForgotPasswordController extends Controller
 
     /**
      * Send a reset link without revealing whether the email is registered.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function sendResetLinkEmail(Request $request): JsonResponse
     {
