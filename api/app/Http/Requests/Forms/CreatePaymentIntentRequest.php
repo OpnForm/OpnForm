@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Forms;
 
-use App\Open\MentionParser;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreatePaymentIntentRequest extends FormRequest
@@ -17,36 +16,12 @@ class CreatePaymentIntentRequest extends FormRequest
         return [
             'submission_data' => ['sometimes', 'array'],
             'submission_data.*' => ['nullable'],
+            'checkout_token_supported' => ['sometimes', 'boolean'],
+            'retry' => ['sometimes', 'required', 'array:intent,token,abandon,receipt'],
+            'retry.intent' => ['required_with:retry', 'string', 'regex:/\Api_[A-Za-z0-9]{1,252}\z/'],
+            'retry.token' => ['required_with:retry', 'string', 'size:64'],
+            'retry.abandon' => ['sometimes', 'boolean'],
+            'retry.receipt' => ['sometimes', 'boolean'],
         ];
-    }
-
-    /**
-     * Get formatted submission data for mention parsing.
-     */
-    public function getFormattedSubmissionData(): array
-    {
-        return collect($this->input('submission_data', []))
-            ->map(fn ($value, $key): array => ['id' => $key, 'value' => $value])
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Parse and resolve the payment amount from a raw value (which may contain mentions).
-     */
-    public function resolveAmount(mixed $rawAmount): ?float
-    {
-        $parsedAmount = (new MentionParser($rawAmount, $this->getFormattedSubmissionData()))
-            ->parseAsText();
-
-        $normalized = str_replace(',', '', $parsedAmount);
-        $matches = [];
-        $amount = null;
-
-        if (preg_match('/-?\d+(?:\.\d+)?/', $normalized, $matches)) {
-            $amount = (float) $matches[0];
-        }
-
-        return ($amount > 0) ? $amount : null;
     }
 }
