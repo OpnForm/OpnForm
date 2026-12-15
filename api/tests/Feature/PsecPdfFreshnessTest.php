@@ -5,7 +5,7 @@ use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use Illuminate\Support\Facades\Storage;
 
-it('invalidates generated PDFs when answer data changes within the same second', function () {
+it('invalidates generated PDFs when answer data changes within the same second', function (): void {
     Storage::fake('local');
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
@@ -15,7 +15,7 @@ it('invalidates generated PDFs when answer data changes within the same second',
     $template->id = 1;
     $template->updated_at = now();
     $generator = Mockery::mock(PdfGeneratorService::class);
-    $generator->shouldReceive('generateFromTemplate')->twice()->andReturnUsing(function () use ($submission) {
+    $generator->shouldReceive('generateFromTemplate')->twice()->andReturnUsing(function () use ($submission): string {
         $path = 'tmp/pdf-output/' . $submission->data['field'] . '.pdf';
         Storage::put($path, $submission->data['field']);
         return $path;

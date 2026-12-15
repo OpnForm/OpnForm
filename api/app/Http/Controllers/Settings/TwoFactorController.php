@@ -7,13 +7,14 @@ use App\Service\Telemetry\TelemetryEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class TwoFactorController extends Controller
 {
     /**
      * Enable 2FA and return QR code data.
      */
-    public function enable(Request $request)
+    public function enable(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -37,7 +38,7 @@ class TwoFactorController extends Controller
     /**
      * Confirm 2FA setup with verification code.
      */
-    public function confirm(Request $request)
+    public function confirm(Request $request): JsonResponse
     {
         $request->validate([
             'code' => 'required|string|size:6',
@@ -70,7 +71,7 @@ class TwoFactorController extends Controller
     /**
      * Disable 2FA (requires 2FA code or recovery code verification).
      */
-    public function disable(Request $request)
+    public function disable(Request $request): JsonResponse
     {
         $request->validate([
             'code' => 'required|string|min:6|max:8', // Supports both TOTP (6) and recovery codes (8)
@@ -103,7 +104,7 @@ class TwoFactorController extends Controller
      * Get recovery codes.
      * Requires password verification for security.
      */
-    public function recoveryCodes(Request $request)
+    public function recoveryCodes(Request $request): JsonResponse
     {
         $request->validate([
             'password' => 'required|string',
@@ -132,7 +133,7 @@ class TwoFactorController extends Controller
     /**
      * Regenerate recovery codes (requires 2FA code only - supports OAuth users without passwords).
      */
-    public function regenerateRecoveryCodes(Request $request)
+    public function regenerateRecoveryCodes(Request $request): JsonResponse
     {
         $request->validate([
             'code' => 'required|string|min:6|max:8', // Supports both TOTP (6) and recovery codes (8)

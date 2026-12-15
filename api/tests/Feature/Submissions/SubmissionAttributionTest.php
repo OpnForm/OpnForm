@@ -15,12 +15,12 @@ function attributionSubmissionData($test, $form, array $overrides = []): array
     ]);
 }
 
-it('stores every supported attribution parameter outside submission data', function () {
+it('stores every supported attribution parameter outside submission data', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
     $trackingParameters = collect(SubmissionAttribution::PARAMETERS)
-        ->mapWithKeys(fn (string $parameter) => [$parameter => $parameter . '-value'])
+        ->mapWithKeys(fn (string $parameter): array => [$parameter => $parameter . '-value'])
         ->all();
 
     $payload = attributionSubmissionData($this, $form);
@@ -33,7 +33,7 @@ it('stores every supported attribution parameter outside submission data', funct
         ->and($submission->data)->not->toHaveKey('tracking_parameters');
 });
 
-it('rejects unsupported, non-string, and oversized attribution values', function (array $trackingParameters, string $errorKey) {
+it('rejects unsupported, non-string, and oversized attribution values', function (array $trackingParameters, string $errorKey): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -49,7 +49,7 @@ it('rejects unsupported, non-string, and oversized attribution values', function
     'oversized value' => [['gclid' => str_repeat('x', SubmissionAttribution::MAX_VALUE_LENGTH + 1)], 'tracking_parameters.gclid'],
 ]);
 
-it('does not create attribution metadata for empty values', function () {
+it('does not create attribution metadata for empty values', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -61,7 +61,7 @@ it('does not create attribution metadata for empty values', function () {
     expect($form->submissions()->firstOrFail()->meta)->toBeNull();
 });
 
-it('keeps first-touch attribution across partial completion', function () {
+it('keeps first-touch attribution across partial completion', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['enable_partial_submissions' => true]);
@@ -85,7 +85,7 @@ it('keeps first-touch attribution across partial completion', function () {
         ->and($submission->meta['attribution'])->toBe(['utm_source' => 'first-touch']);
 });
 
-it('does not allow an admin edit to change attribution', function () {
+it('does not allow an admin edit to change attribution', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -102,7 +102,7 @@ it('does not allow an admin edit to change attribution', function () {
     expect($submission->fresh()->meta['attribution'])->toBe(['utm_source' => 'original']);
 });
 
-it('exposes attribution to owners but not publicly', function () {
+it('exposes attribution to owners but not publicly', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -121,7 +121,7 @@ it('exposes attribution to owners but not publicly', function () {
     expect($publicData)->not->toHaveKey('meta');
 });
 
-it('adds attribution to machine integration payloads without changing field data', function () {
+it('adds attribution to machine integration payloads without changing field data', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

@@ -1,0 +1,71 @@
+<?php
+
+class ExampleService
+{
+    private int $once;
+    private int $counter;
+    private string $reassigned;
+    private string $bound;
+    private array $items;
+    private string $optional;
+    private string $cleared;
+
+    public function __construct(private string $label, private int $id = 1, private int $edited = 2)
+    {
+        $this->once = 1;
+        $this->counter = 0;
+        $this->reassigned = 'initial';
+        $this->bound = 'initial';
+        $this->items = [];
+        if ($id > 0) {
+            $this->optional = 'present';
+        }
+        $this->cleared = 'initial';
+    }
+
+    public function mutate(): array
+    {
+        $this->counter++;
+        $this->reassigned = 'new';
+        $this->items[] = 1;
+        $this->edited = 3;
+        $reference = &$this->bound;
+        $reference = 'changed';
+        $previous = $this->cleared;
+        unset($this->cleared);
+
+        return [$this->label, $this->id, $this->once, $this->counter, $this->reassigned,
+            $this->bound, $this->items, $this->optional ?? '', $this->edited, $previous];
+    }
+}
+
+trait ResetsCache
+{
+    public function resetCache(): void
+    {
+        unset($this->cache);
+    }
+}
+
+class MutableByReference
+{
+    use ResetsCache;
+
+    public function __construct(private int $id, private array $items, private string $cache, private int $stable)
+    {
+    }
+
+    public function &getId(): int
+    {
+        return $this->id;
+    }
+
+    public function update(): array
+    {
+        foreach ($this->items as &$item) {
+            $item++;
+        }
+
+        return [$this->cache, $this->items, $this->stable];
+    }
+}

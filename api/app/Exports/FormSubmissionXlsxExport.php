@@ -16,7 +16,7 @@ use Throwable;
 
 class FormSubmissionXlsxExport
 {
-    public const CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    public const string CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
     public function write(iterable $rows): LocalTemporaryFile
     {
@@ -64,7 +64,7 @@ class FormSubmissionXlsxExport
                     $writer->addRow($this->makeRow(FormSubmissionExport::cleanColumnNames($columns)));
                 }
 
-                $values = array_map(fn ($column) => $row[$column] ?? null, $columns);
+                $values = array_map(fn ($column): mixed => $row[$column] ?? null, $columns);
                 $writer->addRow($this->makeRow($values));
             }
         } finally {

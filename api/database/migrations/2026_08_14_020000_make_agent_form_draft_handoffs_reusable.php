@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('agent_form_draft_handoffs', function (Blueprint $table) {
+        Schema::create('agent_form_draft_handoffs', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('agent_form_draft_id')->constrained()->cascadeOnDelete();
             $table->char('token_hash', 64)->unique();
@@ -16,7 +16,7 @@ return new class () extends Migration {
             $table->timestamps();
         });
 
-        Schema::table('agent_form_drafts', function (Blueprint $table) {
+        Schema::table('agent_form_drafts', function (Blueprint $table): void {
             $table->dropUnique(['handoff_token_hash']);
             $table->dropIndex(['handoff_expires_at']);
             $table->dropColumn([
@@ -29,7 +29,7 @@ return new class () extends Migration {
 
     public function down(): void
     {
-        Schema::table('agent_form_drafts', function (Blueprint $table) {
+        Schema::table('agent_form_drafts', function (Blueprint $table): void {
             $table->char('handoff_token_hash', 64)->nullable()->unique();
             $table->timestamp('handoff_expires_at')->nullable()->index();
             $table->timestamp('handoff_consumed_at')->nullable();

@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Str;
 
-it('can hide branding on upgrade', function () {
+it('can hide branding on upgrade', function (): void {
     $user = $this->actingAsUser();
     // Create workspaces and forms
     for ($i = 0; $i < 3; $i++) {
@@ -14,7 +14,7 @@ it('can hide branding on upgrade', function () {
 
     // Forms don't have branding removed when created
     $forms = $user->workspaces()->with('forms')->get()->pluck('forms')->flatten();
-    $forms->each(function ($form) {
+    $forms->each(function ($form): void {
         $this->assertEquals($form->no_branding, false);
     });
 
@@ -29,7 +29,7 @@ it('can hide branding on upgrade', function () {
 
     // Forms have branding removed after subscription
     $forms = $user->workspaces()->with('forms')->get()->pluck('forms')->flatten();
-    $forms->each(function ($form) {
+    $forms->each(function ($form): void {
         $this->assertEquals($form->no_branding, true);
     });
 });

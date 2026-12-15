@@ -220,6 +220,14 @@ const sections = [
         values: [false, true, true, true],
       },
       {
+        label: publicCopy('formCustomCodeOnCustomDomains'),
+        values: [false, true, true, true],
+      },
+      {
+        label: publicCopy('workspaceCustomCodeOnCustomDomains'),
+        values: [false, false, true, true],
+      },
+      {
         label: publicCopy('customSeoLinkPreviewsFavicon'),
         values: [false, true, true, true],
       },

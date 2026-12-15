@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('subscription_items', function (Blueprint $table) {
+        Schema::table('subscription_items', function (Blueprint $table): void {
             $table->string('meter_id')->nullable();
             $table->string('meter_event_name')->nullable();
         });
@@ -21,7 +21,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('subscription_items', function (Blueprint $table) {
+        Schema::table('subscription_items', function (Blueprint $table): void {
             $table->dropColumn(['meter_id', 'meter_event_name']);
         });
     }

@@ -11,7 +11,7 @@ class WorkspaceAlreadyExisting extends Exception
     {
     }
 
-    public function getErrorMessage()
+    public function getErrorMessage(): string
     {
         $owner = $this->workspace->users()->first();
         if (! $owner) {

@@ -112,6 +112,33 @@ describe('TwoFactorVerificationModal', () => {
       expect(authApi.twoFactor.verify).not.toHaveBeenCalled()
     })
 
+    it('ignores a verification response after the challenge is replaced and accepts the current one', async () => {
+      const wrapper = createWrapper()
+      const oldVerification = Promise.withResolvers()
+      const currentVerification = Promise.withResolvers()
+      const currentResponse = { token: 'verified-current-token' }
+      authApi.twoFactor.verify
+        .mockReturnValueOnce(oldVerification.promise)
+        .mockReturnValueOnce(currentVerification.promise)
+
+      const oldAttempt = wrapper.vm.verifyCode('123456')
+      await wrapper.setProps({ pendingAuthToken: 'replacement-token' })
+      const currentAttempt = wrapper.vm.verifyCode('234567')
+      expect(authApi.twoFactor.verify).toHaveBeenLastCalledWith({
+        pending_auth_token: 'replacement-token',
+        code: '234567',
+      }, { headers: { 'Accept-Language': 'en' } })
+
+      oldVerification.resolve({ token: 'verified-old-token' })
+      await oldAttempt
+      expect(wrapper.emitted('verified')).toBeUndefined()
+      expect(wrapper.vm.verifying).toBe(true)
+
+      currentVerification.resolve(currentResponse)
+      await currentAttempt
+      expect(wrapper.emitted('verified')).toEqual([[currentResponse, 'replacement-token']])
+    })
+
     it('should emit verified event on successful verification', async () => {
       const wrapper = createWrapper()
       
@@ -126,7 +153,7 @@ describe('TwoFactorVerificationModal', () => {
       await new Promise(resolve => setTimeout(resolve, 100))
       
       expect(wrapper.emitted('verified')).toBeTruthy()
-      expect(wrapper.emitted('verified')[0]).toEqual([response])
+      expect(wrapper.emitted('verified')[0]).toEqual([response, 'test-token-123'])
     })
   })
 
