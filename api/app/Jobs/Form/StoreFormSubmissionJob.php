@@ -8,6 +8,8 @@ use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFile;
 use App\Models\Forms\FormSubmissionFileDeletion;
+use App\Service\Forms\FormPaymentService;
+use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Billing\Feature;
 use App\Service\Forms\DeleteFormSubmission;
 use App\Service\Forms\FormAutoIncrementSequence;
@@ -25,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Stevebauman\Purify\Facades\Purify;
 
 /**
@@ -60,7 +63,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     public ?int $submissionId = null;
 
     /**
-     * When true, allows updating a completed submission (admin edit path only).
+     * When true, allows a completed submission to be updated via an explicit edit.
      */
     public bool $allowCompletedUpdate = false;
     private ?string $draftCompletionId = null;
@@ -90,8 +93,11 @@ class StoreFormSubmissionJob implements ShouldQueue
      * @param array $submissionData Form data including metadata fields (submission_id, completion_time, etc.)
      * @return void
      */
-    public function __construct(public Form $form, public array $submissionData)
-    {
+    public function __construct(
+        public Form $form,
+        public array $submissionData,
+        private readonly ?array $verifiedPayment = null
+    ) {
         $this->submittedAt = (float) now()->format('U.u');
     }
 
@@ -341,17 +347,47 @@ class StoreFormSubmissionJob implements ShouldQueue
                     throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(FormSubmission::class, [$this->submissionId]);
                 }
 
-                // Completed submissions are terminal for public/partial saves (prevents race overwrites)
-                if (
-                    $this->isPartial
-                    && !$this->allowCompletedUpdate
-                    && $submission->status === FormSubmission::STATUS_COMPLETED
-                ) {
-                    return;
+                if ($submission->status === FormSubmission::STATUS_COMPLETED && !$this->allowCompletedUpdate) {
+                    if ($this->isPartial) {
+                        return;
+                    }
+
+                    // Older jobs with an explicit destination have no draft retry marker.
+                    if ($this->isClientProvidedSubmissionId) {
+                        if (isset($this->verifiedPayment)) {
+                            throw ValidationException::withMessages([
+                                $this->verifiedPayment['field'] => 'This response was already received. Contact the form owner if you need help with your payment.',
+                            ]);
+                        }
+
+                        $this->formData = $submission->data ?? [];
+                        $this->eventDelivered = true;
+                        return;
+                    }
                 }
             } else {
                 $submission = new FormSubmission();
                 $submission->form_id = $this->form->id;
+            }
+
+            if (!$this->submissionId) {
+                $submission->public_id = $this->draftCompletionId ?? Str::uuid()->toString();
+            }
+
+            $receiptKey = null;
+            if (isset($this->verifiedPayment)) {
+                $payments = app(FormPaymentService::class);
+                $submission->public_id ??= Str::uuid()->toString();
+                $claimed = $payments->claim(
+                    $this->form,
+                    $submission,
+                    $this->verifiedPayment,
+                    $this->allowCompletedUpdate && $submission->status === FormSubmission::STATUS_COMPLETED
+                    && $this->isClientProvidedSubmissionId
+                );
+                if ($claimed) {
+                    $receiptKey = $payments->receiptKey($this->verifiedPayment['account'], $this->verifiedPayment['intent']);
+                }
             }
 
             $isNewSubmission = !$submission->exists;
@@ -416,10 +452,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                 ? FormSubmission::STATUS_PARTIAL
                 : FormSubmission::STATUS_COMPLETED;
 
-            if (!$this->submissionId) {
-                $submission->public_id = $this->draftCompletionId ?? Str::uuid()->toString();
-            }
-
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
             // Manual email retries rebuild the event from storage. Preserve the
@@ -467,9 +499,15 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
+            if ($receiptKey !== null) {
+                $existingMeta['payment_receipts'][$receiptKey] = ['completion_time' => $this->completionTime]
+                    + app(FormSubmissionProcessor::class)->getRedirectData($this->form, $formData);
+                $metaChanged = true;
+            }
+
             $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
             $this->storedMeta = $existingMeta;
-            unset($this->storedMeta['pending_completion_events']);
+            unset($this->storedMeta['pending_completion_events'], $this->storedMeta['payment_receipts']);
             if ($this->draftCompletionId) {
                 // Commit the exact processed payload with the retry marker, then
                 // remove it once the event has been dispatched successfully.

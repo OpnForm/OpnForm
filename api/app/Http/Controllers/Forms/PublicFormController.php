@@ -153,32 +153,21 @@ class PublicFormController extends Controller
 
     public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor): JsonResponse
     {
-        // Check if user can answer this form
-        $this->authorize('answer', $form);
-
         $isFirstSubmission = ($form->submissions_count === 0);
-
-        // Check for partial submission flag early (before validation)
-        $isPartial = $request->boolean('is_partial');
-        $canPartialSubmit = $form->enable_partial_submissions && $form->workspace->hasFeature('partial_submissions');
-        $isPartialSubmission = $isPartial && $canPartialSubmit;
+        $isPartialSubmission = $request->isPartialSubmission();
+        $submissionData = $request->submissionData();
 
         // The form client always sends submission_hash on autosave, including
         // null before the first save or after retiring a completed draft.
         // Legacy requests that omit the key retain their full validation flow.
-        if ($isPartial && !$canPartialSubmit && $request->has('submission_hash')) {
+        if ($request->boolean('is_partial') && !$isPartialSubmission && $request->has('submission_hash')) {
             return $this->error(['message' => 'Partial submissions are no longer enabled.'], 422);
         }
 
-        // Use raw data for partial submissions (don't validate all required fields)
-        // Use validated data for complete submissions
-        $submissionData = $isPartialSubmission
-            ? $request->all()
-            : $request->validated();
-
         // Process submission hash and ID
         $draftId = null;
-        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $draftId);
+        $editingCompleted = false;
+        $submissionData = $this->processSubmissionIdentifiers($request, $submissionData, $form, $isPartialSubmission, $draftId, $editingCompleted);
         if ($submissionData instanceof JsonResponse) {
             return $submissionData;
         }
@@ -194,14 +183,15 @@ class PublicFormController extends Controller
             return $this->handlePartialSubmissions($submissionData, $form);
         }
 
-        // Create the job with all data (including metadata)
-        $job = new StoreFormSubmissionJob($form, $submissionData);
+        $payment = $request->verifiedPayment();
+        $job = new StoreFormSubmissionJob($form, $submissionData, $payment);
+        $job->allowCompletedUpdate = $editingCompleted;
         if ($draftId) {
             $job->markDraftCompletion($draftId);
         }
 
         // Process the submission
-        if ($formSubmissionProcessor->shouldProcessSynchronously($form)) {
+        if ($payment !== null || $formSubmissionProcessor->shouldProcessSynchronously($form)) {
             $job->handle();
 
             $submission = $form->submissions()->findOrFail($job->getSubmissionId());
@@ -245,7 +235,8 @@ class PublicFormController extends Controller
         array $submissionData,
         Form $form,
         bool $isPartialSubmission,
-        ?int &$draftId
+        ?int &$draftId,
+        bool &$editingCompleted
     ): array|JsonResponse {
         // Explicit edits take precedence over a background draft on final submit.
         $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
@@ -297,6 +288,11 @@ class PublicFormController extends Controller
         if ($isPartialSubmission && $submission->status === FormSubmission::STATUS_COMPLETED) {
             return $this->completedDraftResponse($submission->public_id);
         }
+        $editingCompleted = $explicitEdit && $submission->status === FormSubmission::STATUS_COMPLETED;
+        if (!$canPartialSubmit && !$explicitEdit && $submission->status === FormSubmission::STATUS_COMPLETED) {
+            abort(409, 'This response was already received.');
+        }
+
         // Editing also permits finishing an existing draft after autosave is
         // disabled. Only an explicit edit can replace an already completed row.
         $draftId = !$isPartialSubmission && !$explicitEdit ? $submission->id : null;

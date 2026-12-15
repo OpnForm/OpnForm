@@ -426,6 +426,7 @@ it('cannot revert a completed submission back to partial', function (bool $edita
     expect($other->submissions()->count())->toBe(0);
 
     // Verify the completed submission was not overwritten
+    expect($form->submissions()->count())->toBe(1);
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
