@@ -132,6 +132,7 @@
       <div class="space-y-3">
         <!-- Use dropdown instead (focused mode only) -->
         <toggle-switch-input
+          :fill-missing="false"
           v-if="isFocused"
           :model-value="field.use_focused_selector === false"
           label="Use dropdown instead"
@@ -141,6 +142,7 @@
 
         <!-- Allow creation (not in focused selector mode, not with images) -->
         <toggle-switch-input
+          :fill-missing="false"
           v-if="!isFocusedSelectorActive && !hasImages"
           :form="field"
           name="allow_creation"
@@ -150,6 +152,7 @@
 
         <!-- Use radio buttons -->
         <toggle-switch-input
+          :fill-missing="false"
           v-if="!isFocusedSelectorActive"
           :form="field"
           name="without_dropdown"
@@ -159,6 +162,7 @@
 
         <!-- Randomize options -->
         <toggle-switch-input
+          :fill-missing="false"
           :form="field"
           name="shuffle_options"
           label="Randomize options order"

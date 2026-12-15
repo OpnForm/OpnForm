@@ -309,6 +309,9 @@ export default {
   watch: {
     logic: {
       handler() {
+        // Opening the tab, or another field, must not add empty logic: the form would show
+        // unsaved changes although nothing was changed
+        if (!_has(this.field, "logic") && !this.logic.conditions && !this.logic.actions?.length) return
         this.field.logic = this.logic
       },
       deep: true,
@@ -325,12 +328,6 @@ export default {
     "field.required": "cleanConditions",
     "field.disabled": "cleanConditions",
     "field.hidden": "cleanConditions",
-  },
-
-  mounted() {
-    if (!_has(this.field, "logic")) {
-      this.field.logic = this.logic
-    }
   },
 
   methods: {
