@@ -35,8 +35,8 @@ class OAuthUserDataService
             'name' => $socialiteUser->getName() ?? $socialiteUser->getNickname(),
             'email' => $socialiteUser->getEmail(),
             'provider_user_id' => $socialiteUser->getId(),
-            'access_token' => $socialiteUser->token,
-            'refresh_token' => $socialiteUser->refreshToken,
+            'access_token' => $socialiteUser->token ?? null,
+            'refresh_token' => $socialiteUser->refreshToken ?? null,
             'avatar' => $socialiteUser->getAvatar(),
             'scopes' => $socialiteUser->approvedScopes ?? [],
         ]);

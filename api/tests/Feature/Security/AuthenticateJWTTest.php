@@ -50,7 +50,7 @@ it('skips fingerprint validation after checking credential revocation when confi
     $middleware = new AuthenticateJWT();
     $request = createJwtMiddlewareRequest('Different Browser');
 
-    $response = $middleware->handle($request, fn () => response('ok'));
+    $response = $middleware->handle($request, fn (): \Illuminate\Http\Response => response('ok'));
 
     expect($response->getStatusCode())->toBe(200)
         ->and($response->getContent())->toBe('ok');
@@ -63,12 +63,14 @@ it('rejects jwt requests when user agent does not match token claim', function (
     ]);
 
     mockJwtPayloadWithUserAgent('Mozilla/5.0 (Valid Browser)');
-    Auth::shouldReceive('invalidate')->once();
+    $guard = Mockery::mock(\Tymon\JWTAuth\JWTGuard::class);
+    $guard->shouldReceive('invalidate')->once();
+    Auth::shouldReceive('guard')->with('api')->andReturn($guard);
 
     $middleware = new AuthenticateJWT();
     $request = createJwtMiddlewareRequest('Different Browser');
 
-    $response = $middleware->handle($request, fn () => response('ok'));
+    $response = $middleware->handle($request, fn (): \Illuminate\Http\Response => response('ok'));
 
     expect($response->getStatusCode())->toBe(401)
         ->and($response->getData(true)['message'])->toBe('Origin User Agent is invalid');

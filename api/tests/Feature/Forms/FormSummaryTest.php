@@ -39,6 +39,23 @@ describe('Form Summary', function (): void {
             ->assertJsonPath('is_limited', false);
     });
 
+    it('skips scalar JSON when summarizing answers and listing field values', function (): void {
+        $fieldId = collect($this->form->properties)->firstWhere('name', 'Name')['id'];
+        $this->form->submissions()->create(['data' => [$fieldId => 'Jane'], 'status' => FormSubmission::STATUS_COMPLETED]);
+        // Simulate a stored scalar without invoking write listeners that require a field map.
+        $this->form->submissions()->createQuietly(['data' => 'not a field map', 'status' => FormSubmission::STATUS_COMPLETED]);
+
+        $summary = $this->getJson(route('open.workspaces.form.summary', [$this->workspace, $this->form]))
+            ->assertSuccessful()
+            ->assertJsonPath('total_submissions', 2);
+
+        expect(collect($summary->json('fields'))->firstWhere('name', 'Name')['answered_count'])->toBe(1);
+
+        $this->getJson(route('open.workspaces.form.summary.field-values', [$this->workspace, $this->form, $fieldId]))
+            ->assertSuccessful()
+            ->assertJsonPath('total_count', 1);
+    });
+
     it('filters by status correctly', function (): void {
         $nameProperty = collect($this->form->properties)->firstWhere('name', 'Name');
 

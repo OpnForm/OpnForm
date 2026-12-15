@@ -16,7 +16,7 @@ it('can allow form owner to access and submit form without password', function (
     // As Form Owner so can access form without password
     $this->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', false)
@@ -37,7 +37,7 @@ it('can not access form without password for guest user', function (): void {
 
     $this->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', true)
@@ -74,7 +74,7 @@ it('can access form with right password for guest user', function (): void {
     $this->withHeaders(['form-password' => hash('sha256', $this->password)])
         ->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', false)

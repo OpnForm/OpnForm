@@ -175,7 +175,7 @@ it('offers CSV for text Excel cannot store and preserves the full CSV value', fu
     Storage::fake();
     $exportService = app(FormExportService::class);
     $jobId = $exportService->initializeAsyncExport($form, $user->id);
-    expect(fn () => ExportFormSubmissionsJob::dispatchSync($form, $columns, [], $jobId, $user->id, 'xlsx'))
+    expect(fn (): mixed => ExportFormSubmissionsJob::dispatchSync($form, $columns, [], $jobId, $user->id, 'xlsx'))
         ->toThrow(ValidationException::class, $message);
     expect(Cache::get($exportService->getCacheKey($jobId)))
         ->status->toBe('failed')
@@ -613,7 +613,7 @@ it('reads export pages in date order while excluding new rows and avoiding gaps 
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
 
-    $createSubmission = function (?string $createdAt) use ($form) {
+    $createSubmission = function (?string $createdAt) use ($form): FormSubmission {
         $submission = $form->submissions()->create(['data' => []]);
         $submission->forceFill(['created_at' => $createdAt])->save();
 

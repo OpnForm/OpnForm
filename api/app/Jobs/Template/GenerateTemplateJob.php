@@ -3,6 +3,7 @@
 namespace App\Jobs\Template;
 
 use App\Models\Template;
+use App\Models\User;
 use App\Service\AI\Prompts\Form\GenerateFormPrompt;
 use App\Service\AI\Prompts\Template\GenerateTemplateMetadataPrompt;
 use Illuminate\Bus\Queueable;
@@ -24,7 +25,7 @@ class GenerateTemplateJob implements ShouldQueue
     public int $timeout = 60;
     public bool $failOnTimeout = true;
     public ?Template $generatedTemplate = null;
-    public const MAX_RELATED_TEMPLATES = 8;
+    public const int MAX_RELATED_TEMPLATES = 8;
 
     /**
      * Create a new job instance.
@@ -46,7 +47,8 @@ class GenerateTemplateJob implements ShouldQueue
             }
             $token = \Laravel\Sanctum\PersonalAccessToken::find($receipt->token_id);
             $actor = $token?->tokenable;
-            if (config('app.self_hosted') || !$actor?->moderator || $actor->is_blocked || !$token->expires_at?->isFuture()
+            if (config('app.self_hosted') || !($actor instanceof User)
+                || !$actor->moderator || $actor->is_blocked || !$token->expires_at?->isFuture()
                 || !in_array('admin:templates:create', $token->abilities, true)
                 || (config('sanctum.expiration') && $token->created_at->addMinutes(config('sanctum.expiration'))->isPast())) {
                 $receipt->update(['status' => 'uncertain']);
@@ -104,7 +106,7 @@ class GenerateTemplateJob implements ShouldQueue
     /**
      * Get an image cover URL for the template using unsplash API
      */
-    private function getImageCoverUrl($searchQuery): ?string
+    private function getImageCoverUrl(?string $searchQuery): ?string
     {
         $searchQuery = trim((string) $searchQuery);
         if ($searchQuery === '') {
@@ -143,8 +145,8 @@ class GenerateTemplateJob implements ShouldQueue
         $templateScore = [];
         Template::chunk(100, function ($otherTemplates) use ($industries, $types, &$templateScore): void {
             foreach ($otherTemplates as $otherTemplate) {
-                $industryOverlap = count(array_intersect($industries ?? [], $otherTemplate->industry ?? []));
-                $typeOverlap = count(array_intersect($types ?? [], $otherTemplate->types ?? []));
+                $industryOverlap = count(array_intersect($industries, $otherTemplate->industry ?? []));
+                $typeOverlap = count(array_intersect($types, $otherTemplate->types ?? []));
                 $score = $industryOverlap + $typeOverlap;
                 if ($score > 1) {
                     $templateScore[$otherTemplate->slug] = $score;
@@ -166,7 +168,7 @@ class GenerateTemplateJob implements ShouldQueue
         array $industry,
         array $types,
         array $relatedTemplates
-    ) {
+    ): Template {
         return Template::create([
             'name' => $formTitle,
             'description' => $formDescription,

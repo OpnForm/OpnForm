@@ -21,10 +21,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicFormController extends Controller
 {
-    public function show(Request $request, Form $form)
+    public function show(Request $request, Form $form): JsonResponse|FormResource
     {
         // Ensure form is public or closed
         if (!in_array($form->visibility, ['public', 'closed'])) {
@@ -51,7 +52,7 @@ class PublicFormController extends Controller
             ->setCleanings($formCleaner->getPerformedCleanings());
     }
 
-    public function view(Request $request, Form $form)
+    public function view(Request $request, Form $form): JsonResponse
     {
         // Ensure form is public
         if ($form->visibility !== 'public') {
@@ -80,7 +81,7 @@ class PublicFormController extends Controller
         ]);
     }
 
-    public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService)
+    public function showAsset(string $assetFileName, SafeFileResponseService $safeFileResponseService): JsonResponse|StreamedResponse
     {
         if (!FileUploadPathService::isValidFileName($assetFileName)
             || preg_match('/\p{C}/u', $assetFileName) !== 0) {
@@ -103,7 +104,7 @@ class PublicFormController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    private function handlePartialSubmissions(array $submissionData, Form $form)
+    private function handlePartialSubmissions(array $submissionData, Form $form): JsonResponse
     {
         // Validate that at least one field has a value
         $hasValue = false;
@@ -127,7 +128,7 @@ class PublicFormController extends Controller
         if (!$submission && SubmissionUrlService::consumedDraft($form, $job->getSubmissionId())) {
             return $this->completedDraftResponse(request()->get('submission_hash'));
         }
-        abort_unless($submission, 404, 'Submission not found');
+        abort_unless($submission !== null, 404, 'Submission not found');
         if ($submission->status === FormSubmission::STATUS_COMPLETED) {
             // Completion can win the row lock. Only echo a hash the client already supplied.
             return $this->completedDraftResponse(
@@ -150,7 +151,7 @@ class PublicFormController extends Controller
         ]);
     }
 
-    public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor)
+    public function answer(AnswerFormRequest $request, Form $form, FormSubmissionProcessor $formSubmissionProcessor): JsonResponse
     {
         // Check if user can answer this form
         $this->authorize('answer', $form);
@@ -307,7 +308,7 @@ class PublicFormController extends Controller
         return $submissionData;
     }
 
-    public function fetchSubmission(Request $request, Form $form, string $submission_id)
+    public function fetchSubmission(Request $request, Form $form, string $submission_id): JsonResponse
     {
         // Ensure form is public and allows editable submissions
         if ($form->visibility !== 'public') {

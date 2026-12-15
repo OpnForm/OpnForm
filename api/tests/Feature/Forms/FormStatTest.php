@@ -41,7 +41,7 @@ it('check formstat chart data', function (): void {
     // Now check chart data
     $this->getJson(route('open.workspaces.form.stats', [$workspace, $form]) . '?date_from=' . now()->subDays(29)->format('Y-m-d') . '&date_to=' . now()->format('Y-m-d'))
         ->assertSuccessful()
-        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) use ($views, $submissions) {
+        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) use ($views, $submissions): \Illuminate\Testing\Fluent\AssertableJson {
             return $json->whereType('views', 'array')
                 ->whereType('submissions', 'array')
                 ->where('views', function ($values) use ($views): bool {
@@ -122,7 +122,7 @@ it('checks form stats details', function (): void {
 
     $this->getJson(route('open.workspaces.form.stats-details', [$workspace, $form]))
         ->assertSuccessful()
-        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json) {
+        ->assertJson(function (\Illuminate\Testing\Fluent\AssertableJson $json): \Illuminate\Testing\Fluent\AssertableJson {
             return $json->has('views')
                 ->has('submissions')
                 ->has('completion_rate')

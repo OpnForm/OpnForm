@@ -431,7 +431,7 @@ it('cannot revert a completed submission back to partial', function (bool $edita
     expect($submission->data[$targetField['id']])->toBe('Complete');
 })->with([false, true]);
 
-it('does not disclose the hash of a completed record matched by an autosave', function () {
+it('does not disclose the hash of a completed record matched by an autosave', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -518,7 +518,7 @@ it('stores completed submission when is_partial is string false on partial-enabl
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
 
-it('keeps a second tab finalization separate from explicit edits', function (bool $editable) {
+it('keeps a second tab finalization separate from explicit edits', function (bool $editable): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -548,7 +548,7 @@ it('keeps a second tab finalization separate from explicit edits', function (boo
     }
 })->with([false, true]);
 
-it('rechecks draft status after another job finishes before the row lock', function () {
+it('rechecks draft status after another job finishes before the row lock', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
     $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
@@ -562,7 +562,7 @@ it('rechecks draft status after another job finishes before the row lock', funct
         ->and($form->submissions()->findOrFail($job->getSubmissionId())->data[$field])->toBe('Second');
 });
 
-it('retries each serialized completion without inserting a second answer or undoing edits', function () {
+it('retries each serialized completion without inserting a second answer or undoing edits', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
     $field = collect($form->properties)->firstWhere('name', 'Name')['id'];
@@ -583,7 +583,7 @@ it('retries each serialized completion without inserting a second answer or undo
     }
 });
 
-it('uses the active draft instead of an obsolete edit link when editing is disabled', function () {
+it('uses the active draft instead of an obsolete edit link when editing is disabled', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -598,7 +598,7 @@ it('uses the active draft instead of an obsolete edit link when editing is disab
     expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
 
-it('can store a queued answer after the already completed draft is deleted', function () {
+it('can store a queued answer after the already completed draft is deleted', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -621,7 +621,7 @@ it('can store a queued answer after the already completed draft is deleted', fun
     expect($form->submissions()->sole()->public_id)->not->toBe($first->public_id);
 });
 
-it('matches a different configured record without overwriting the completed draft', function () {
+it('matches a different configured record without overwriting the completed draft', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -646,7 +646,7 @@ it('matches a different configured record without overwriting the completed draf
         ->and($second->refresh()->data[$name])->toBe('Changed');
 });
 
-it('resumes a queued draft completion after a field-matched answer changed', function (bool $changeMatch, bool $alreadyCompleted) {
+it('resumes a queued draft completion after a field-matched answer changed', function (bool $changeMatch, bool $alreadyCompleted): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
     $fields = collect($form->properties);
@@ -673,7 +673,7 @@ it('resumes a queued draft completion after a field-matched answer changed', fun
         ->and($form->submissions()->count())->toBe($alreadyCompleted ? 2 : 1);
 })->with([false, true])->with([false, true]);
 
-it('skips empty signatures for partial updates matched by value without a client ID', function () {
+it('skips empty signatures for partial updates matched by value without a client ID', function (): void {
     $user = $this->actingAsBusinessUser();
     $field = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -693,7 +693,7 @@ it('skips empty signatures for partial updates matched by value without a client
     expect($form->submissions()->sole()->data)->not->toHaveKey('signed');
 });
 
-it('rejects repeated draft saves after autosave is disabled without completing the response', function () {
+it('rejects repeated draft saves after autosave is disabled without completing the response', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -715,7 +715,7 @@ it('rejects repeated draft saves after autosave is disabled without completing t
     expect($form->submissions()->sole()->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
 
-it('does not finalize an automatic retry with a retired draft hash', function () {
+it('does not finalize an automatic retry with a retired draft hash', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -738,11 +738,11 @@ it('does not finalize an automatic retry with a retired draft hash', function ()
     expect($form->submissions()->sole()->data[$field])->toBe('First');
 
     $this->postJson($url, $payload)->assertSuccessful();
-    expect($form->submissions()->orderBy('id')->get()->map(fn ($row) => $row->data[$field])->all())
+    expect($form->submissions()->orderBy('id')->get()->map(fn ($row): string => $row->data[$field])->all())
         ->toBe(['First', 'Second']);
 });
 
-it('honours the configured field match before and after a tab retires the draft hash', function (bool $autosave) {
+it('honours the configured field match before and after a tab retires the draft hash', function (bool $autosave): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -776,7 +776,7 @@ it('honours the configured field match before and after a tab retires the draft 
         ->and($result->meta['draft_completion_id'])->toBe($firstCompletion);
 })->with([false, true]);
 
-it('respects clearing preferences when a draft matches an existing answer on completion', function (bool $clear) {
+it('respects clearing preferences when a draft matches an existing answer on completion', function (bool $clear): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true,
@@ -802,7 +802,7 @@ it('respects clearing preferences when a draft matches an existing answer on com
         ->and($job->getProcessedData()['note'] ?? null)->toBeNull();
 })->with([false, true]);
 
-it('never gives a value match access to the existing answer or its PDF', function (bool $partial) {
+it('never gives a value match access to the existing answer or its PDF', function (bool $partial): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'editable_submissions' => true,
@@ -824,7 +824,7 @@ it('never gives a value match access to the existing answer or its PDF', functio
     expect($target->refresh()->data['amount'] ?? null)->toBe($partial ? null : 123);
 })->with([false, true]);
 
-it('retries a failed completion event with only the originally submitted values', function () {
+it('retries a failed completion event with only the originally submitted values', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true, 'database_fields_update' => ['email'],
@@ -842,13 +842,13 @@ it('retries a failed completion event with only the originally submitted values'
     $job->markDraftCompletion();
     $queued = serialize($job);
     $events = [];
-    \Illuminate\Support\Facades\Event::listen(\App\Events\Forms\FormSubmitted::class, function ($event) use (&$events) {
+    \Illuminate\Support\Facades\Event::listen(\App\Events\Forms\FormSubmitted::class, function ($event) use (&$events): void {
         $events[] = $event->data;
         if (count($events) === 1) {
             throw new \RuntimeException('post-commit failure');
         }
     });
-    expect(fn () => $job->handle())->toThrow(\RuntimeException::class, 'post-commit failure');
+    expect(fn (): null => $job->handle())->toThrow(\RuntimeException::class, 'post-commit failure');
     expect($target->refresh()->data['note'])->toBe('Private');
     $target->update(['data' => ['email' => 'later@example.com', 'note' => 'Later']]);
     unserialize($queued)->handle();
@@ -858,7 +858,7 @@ it('retries a failed completion event with only the originally submitted values'
     expect($target->refresh()->meta)->not->toHaveKey('pending_completion_events');
 });
 
-it('keeps existing generated IDs private on a draft match and treats ordinary text literally', function (bool $clear) {
+it('keeps existing generated IDs private on a draft match and treats ordinary text literally', function (bool $clear): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'enable_partial_submissions' => true, 'database_fields_update' => ['email'],
@@ -889,7 +889,7 @@ it('keeps existing generated IDs private on a draft match and treats ordinary te
         ->and($event->meta['matched_submission_fields'])->not->toContain('ticket', 'unique');
 })->with([true, false]);
 
-it('accepts a consumed draft alongside an inapplicable edit link but never as an explicit edit', function (bool $editable) {
+it('accepts a consumed draft alongside an inapplicable edit link but never as an explicit edit', function (bool $editable): void {
     $user = $this->actingAsBusinessUser();
     $email = (string) Str::uuid();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [

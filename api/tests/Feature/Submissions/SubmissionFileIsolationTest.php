@@ -114,7 +114,7 @@ it('copies the configured prefilled file for each anonymous submission', functio
         ])->assertSuccessful();
     }
 
-    $names = $this->form->submissions()->get()->map(fn ($submission) => $submission->data['attachment'][0]);
+    $names = $this->form->submissions()->get()->map(fn ($submission): string => $submission->data['attachment'][0]);
     expect($names)->toHaveCount(2);
     expect($names->unique())->toHaveCount(2);
     foreach ($names as $name) {
@@ -208,7 +208,7 @@ it('reuses the prefilled copy when matching an existing submission by field valu
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 });
 
-it('isolates files when two tabs finish the same draft', function (int $deleted) {
+it('isolates files when two tabs finish the same draft', function (int $deleted): void {
     $user = $this->actingAsBusinessUser();
     $url = route('forms.assets.show', $this->fileName);
     $id = '550e8400-e29b-41d4-a716-446655440002';
@@ -224,18 +224,18 @@ it('isolates files when two tabs finish the same draft', function (int $deleted)
     }
     $rows = $form->submissions()->orderBy('id')->get();
     expect($rows)->toHaveCount(2);
-    $paths = $rows->map(fn ($row) => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
+    $paths = $rows->map(fn ($row): string => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
     expect($paths[0])->not->toBe($paths[1]);
 
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $rows[$deleted]->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('shared cover');
 })->with([0, 1]);
 
-it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, string $action, string $prefix) {
+it('isolates an uploaded file when the second tab has retired the shared hash', function (int $deleted, string $action, string $prefix): void {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -263,19 +263,19 @@ it('isolates an uploaded file when the second tab has retired the shared hash', 
     $this->postJson($endpoint, $answers)->assertSuccessful();
     $rows = $form->submissions()->orderBy('id')->get();
     expect($rows)->toHaveCount(2);
-    $paths = $rows->map(fn ($row) => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
+    $paths = $rows->map(fn ($row): string => FileUploadPathService::getFileUploadPath($form->id, $row->data[$id][0]));
     expect($paths[0])->not->toBe($paths[1]);
     expect($paths[1])->toEndWith('.pdf');
 
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $rows[$deleted]->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     Storage::assertMissing($paths[$deleted]);
     expect(Storage::get($paths[1 - $deleted]))->toBe('uploaded PDF');
 })->with([0, 1])->with(['direct', 'saved', 'disabled'])->with(['receipt', '文件']);
 
-it('separates the edited answer from the background draft file', function (bool $autosave) {
+it('separates the edited answer from the background draft file', function (bool $autosave): void {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -297,12 +297,12 @@ it('separates the edited answer from the background draft file', function (bool 
     $edited = $form->submissions()->where('public_id', $edit)->sole();
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $draft->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $edited->data[$id][0])))->toBe('upload');
 })->with([true, false]);
 
-it('does not copy files before declining an autosave matched to a completed submission', function () {
+it('does not copy files before declining an autosave matched to a completed submission', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'database_fields_update' => ['email'],
@@ -323,7 +323,7 @@ it('does not copy files before declining an autosave matched to a completed subm
     expect($form->submissions()->count())->toBe(2);
 });
 
-it('finishes the second draft using its own copy after the original upload was deleted', function (string $type) {
+it('finishes the second draft using its own copy after the original upload was deleted', function (string $type): void {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -345,7 +345,7 @@ it('finishes the second draft using its own copy after the original upload was d
 
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $original->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     Storage::assertMissing(FileUploadPathService::getFileUploadPath($form->id, $name));
     if ($type === 'files') {
@@ -357,7 +357,7 @@ it('finishes the second draft using its own copy after the original upload was d
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $copy)))->toBe('uploaded PDF');
 })->with(['files', 'signature']);
 
-it('retains the prefilled copy when the next save also imports another upload', function (bool $uploadFirst) {
+it('retains the prefilled copy when the next save also imports another upload', function (bool $uploadFirst): void {
     $user = $this->actingAsBusinessUser();
     $url = route('forms.assets.show', $this->fileName);
     $cover = '550e8400-e29b-41d4-a716-446655440002';
@@ -386,7 +386,7 @@ it('retains the prefilled copy when the next save also imports another upload', 
     }
 })->with([true, false]);
 
-it('completes the same editable draft after disabling further autosaves', function (string $identifier) {
+it('completes the same editable draft after disabling further autosaves', function (string $identifier): void {
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -412,7 +412,7 @@ it('completes the same editable draft after disabling further autosaves', functi
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $name)))->toBe('document');
 })->with(['submission_id', 'submission_hash']);
 
-it('isolates an upload whose previous owner has already queued its deletion', function () {
+it('isolates an upload whose previous owner has already queued its deletion', function (): void {
     $file = 'receipt_550e8400-e29b-41d4-a716-446655440001.pdf';
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $file);
     Storage::put($path, 'existing upload');
@@ -426,7 +426,7 @@ it('isolates an upload whose previous owner has already queued its deletion', fu
     expect(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $saved)))->toBe('existing upload');
 });
 
-it('matches the final email after an intermediate draft unless editing explicitly', function (bool $edit) {
+it('matches the final email after an intermediate draft unless editing explicitly', function (bool $edit): void {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -456,12 +456,12 @@ it('matches the final email after an intermediate draft unless editing explicitl
     expect($form->submissions()->count())->toBe($edit ? 2 : 1);
     $target = $form->submissions()->where('public_id', $edit ? $hash : $first)->sole();
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     expect(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $target->data[$file][0])))->toBe('uploaded PDF');
 })->with([false, true]);
 
-it('keeps draft files available to a second tab even if the first drops them', function (bool $queued, bool $shared, bool $keep) {
+it('keeps draft files available to a second tab even if the first drops them', function (bool $queued, bool $shared, bool $keep): void {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -489,7 +489,7 @@ it('keeps draft files available to a second tab even if the first drops them', f
     $job->markDraftCompletion();
     $this->postJson($url, ['submission_hash' => $draft->public_id, $file => $keep ? [$name] : []] + $data)->assertSuccessful();
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     expect(Storage::get($path))->toBe('shared PDF');
     $second['submission_hash'] = $draft->public_id;
@@ -508,7 +508,7 @@ it('keeps draft files available to a second tab even if the first drops them', f
         ->and($other->data[$file][0])->not->toBe($name);
 })->with([false, true])->with([false, true])->with([false, true]);
 
-it('retains a file found only in an earlier version of an unregistered draft for a queued tab', function () {
+it('retains a file found only in an earlier version of an unregistered draft for a queued tab', function (): void {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -536,7 +536,7 @@ it('retains a file found only in an earlier version of an unregistered draft for
     $this->actingAsGuest();
     $this->postJson(route('forms.answer', $form->slug), ['submission_hash' => $draft->public_id, $email => 'match@example.com'])->assertSuccessful();
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     expect(Storage::get($path))->toBe('old PDF');
     $job->handle();
@@ -545,7 +545,7 @@ it('retains a file found only in an earlier version of an unregistered draft for
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $copy)))->toBe('old PDF');
 });
 
-it('preserves the extension of a signed legacy file when isolating a new answer', function () {
+it('preserves the extension of a signed legacy file when isolating a new answer', function (): void {
     $name = 'legacy.pdf';
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $name);
     Storage::put($path, 'original');
@@ -558,7 +558,7 @@ it('preserves the extension of a signed legacy file when isolating a new answer'
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $copy)))->toBe('original');
 });
 
-it('matches a draft after a previous URL field becomes an upload', function (string $old, string $next) {
+it('matches a draft after a previous URL field becomes an upload', function (string $old, string $next): void {
     $user = $this->actingAsBusinessUser();
     $file = '550e8400-e29b-41d4-a716-446655440002';
     $email = '550e8400-e29b-41d4-a716-446655440003';
@@ -593,7 +593,7 @@ it('matches a draft after a previous URL field becomes an upload', function (str
         ->and($matched->storedFiles()->count())->toBe(0);
 })->with(['https://example.test/old.pdf', 'example.test', '50%DE REMISE'])->with(['active', 'removed', 'text', 'number']);
 
-it('retains a single registered upload on field ID zero through repeated saves and finalization', function () {
+it('retains a single registered upload on field ID zero through repeated saves and finalization', function (): void {
     $user = $this->actingAsBusinessUser();
     $text = '550e8400-e29b-41d4-a716-446655440003';
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -620,7 +620,7 @@ it('retains a single registered upload on field ID zero through repeated saves a
         ->and(Storage::allFiles(dirname($path)))->toBe([$path]);
     app(\App\Service\Forms\DeleteFormSubmission::class)->execute($form, $row->id);
     \App\Models\Forms\FormSubmissionFileDeletion::all()->each(
-        fn ($entry) => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
+        fn ($entry): null => (new \App\Jobs\Form\DeletePendingSubmissionFile($entry->id))->handle()
     );
     Storage::assertMissing($path);
 });

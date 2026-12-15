@@ -35,7 +35,7 @@ readonly class SubmissionFileRegistryService
         // including older versions created before registration was introduced.
         $paths = app(StageFormSubmissionFileDeletions::class)->filePaths($draft);
         $now = now();
-        FormSubmissionFile::query()->insertOrIgnore(array_map(fn (string $path) => [
+        FormSubmissionFile::query()->insertOrIgnore(array_map(fn (string $path): array => [
             'form_submission_id' => $submission->id,
             'path' => $path,
             'path_hash' => hash('sha256', $path),

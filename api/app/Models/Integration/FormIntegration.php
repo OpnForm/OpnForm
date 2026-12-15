@@ -11,14 +11,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormIntegration extends Model
 {
     use HasFactory;
     use SoftDeletes;
 
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_INACTIVE = 'inactive';
+    public const string STATUS_ACTIVE = 'active';
+    public const string STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
         'form_id',
@@ -93,28 +94,32 @@ class FormIntegration extends Model
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Form, $this>
      */
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    public function events()
+    /** @return HasMany<FormIntegrationsEvent, $this> */
+    public function events(): HasMany
     {
         return $this->hasMany(FormIntegrationsEvent::class, 'integration_id');
     }
 
+    /** @return BelongsTo<OAuthProvider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(OAuthProvider::class, 'oauth_id');
     }
 
-    public static function getAllIntegrations()
+    public static function getAllIntegrations(): array
     {
         return json_decode(file_get_contents(resource_path('data/forms/integrations.json')), true);
     }
 
-    public static function getIntegration($key)
+    public static function getIntegration($key): ?array
     {
         return self::getAllIntegrations()[$key] ?? null;
     }

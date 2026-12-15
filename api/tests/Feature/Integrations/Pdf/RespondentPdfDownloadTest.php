@@ -105,7 +105,7 @@ it('does not issue a download URL for a partial draft', function (): void {
         ->assertJsonMissingPath('pdf_download_url');
 });
 
-it('does not disclose the matched record through a respondent PDF, email or edit link', function () {
+it('does not disclose the matched record through a respondent PDF, email or edit link', function (): void {
     $form = $this->pdfForm;
     $form->update([
         'editable_submissions' => true,

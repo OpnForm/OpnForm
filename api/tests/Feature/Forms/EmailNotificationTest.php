@@ -708,7 +708,7 @@ it('resolves mentions for hidden fields in email content when hidden submission 
     $form = $this->createForm($user, $workspace);
 
     $hiddenField = [];
-    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$hiddenField): array {
         if ($property['type'] == 'email') {
             $property['hidden'] = true;
             $property['required'] = false;
@@ -881,3 +881,34 @@ it('normalizes a trailing HTML break on save and for a stored free email recipie
     'HTML space in empty div' => '<div>&nbsp;<br></div>',
     'non-breaking space around the break' => "\u{00A0}<br>\u{00A0}",
 ]);
+
+it('skips a generated PDF that disappeared before it could be attached', function (): void {
+    Storage::fake('local');
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user));
+    $submission = $form->submissions()->create(['data' => []]);
+    $template = PdfTemplate::create([
+        'form_id' => $form->id,
+        'name' => 'Missing PDF',
+        'filename' => 'missing.pdf',
+        'original_filename' => 'Missing.pdf',
+        'file_path' => "pdf-templates/{$form->id}/missing.pdf",
+        'file_size' => 100,
+        'page_count' => 1,
+    ]);
+    $this->mock(PdfCacheService::class)->shouldReceive('getOrGenerateFromTemplate')
+        ->once()->andReturn('tmp/pdf-output/missing.pdf');
+    $integration = $this->createFormIntegration('email', $form->id, [
+        'send_to' => $user->email,
+        'sender_name' => 'OpnForm',
+        'subject' => 'New form submission',
+        'email_content' => 'New submission',
+        'pdf_template_ids' => [$template->id],
+    ]);
+    $notification = new FormEmailNotification(
+        new \App\Events\Forms\FormSubmitted($form, ['submission_id' => $submission->id]),
+        $integration
+    );
+
+    expect($notification->toMail(new AnonymousNotifiable())->rawAttachments)->toBeEmpty();
+});

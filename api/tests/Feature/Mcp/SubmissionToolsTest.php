@@ -20,7 +20,7 @@ function submissionFixture(array $completedValues = ['Alice', 'Bob'], ?User $use
     $workspace = createUserWorkspace($user);
     $form = createForm($user, $workspace, ['enable_partial_submissions' => true]);
     $fieldId = $form->properties[0]['id'];
-    $submissions = collect($completedValues)->map(fn (string $value) => $form->submissions()->create([
+    $submissions = collect($completedValues)->map(fn (string $value): FormSubmission => $form->submissions()->create([
         'data' => [$fieldId => $value],
         'status' => FormSubmission::STATUS_COMPLETED,
         'completion_time' => 30,

@@ -47,6 +47,16 @@ describe('Dependency Resolver', function (): void {
             expect(count($cycles))->toBeGreaterThan(0);
         });
 
+        it('excludes a numerically equivalent ancestor from a cycle', function (): void {
+            $resolver = DependencyResolver::fromVariables([
+                ['id' => '01', 'formula' => '{1}'],
+                ['id' => '1', 'formula' => '{other}'],
+                ['id' => 'other', 'formula' => '{1}'],
+            ]);
+
+            expect($resolver->detectCycles())->toBe([['1', 'other', '1']]);
+        });
+
         it('detects indirect cycles', function (): void {
             $resolver = new DependencyResolver();
             $resolver->addVariable(['id' => 'cv_a', 'name' => 'A', 'formula' => '{cv_b}']);

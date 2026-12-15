@@ -12,7 +12,7 @@ class LicenseKeyNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(private LicenseKey $licenseKey, string $language = 'en')
+    public function __construct(private readonly LicenseKey $licenseKey, string $language = 'en')
     {
         $this->locale(PublicSiteLocale::language($language));
     }

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 
 beforeEach(function (): void {
-    Http::fake(fn () => Http::response(['ok' => true], $this->webhookStatus ?? 200));
+    Http::fake(fn (): \GuzzleHttp\Promise\PromiseInterface => Http::response(['ok' => true], $this->webhookStatus ?? 200));
     Mail::fake();
     $this->user = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->user);
@@ -186,7 +186,7 @@ it('retries tracked email with only the fields submitted by the respondent', fun
         ->assertJsonPath('event.email_tracking', true);
     expect($result->json('event.id'))->toBeGreaterThan($this->failedEvent->id);
     expect($result->json('event.tracking_id'))->not->toBe($this->failedEvent->tracking_id);
-    \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\Forms\FormEmailNotification::class, function ($notification) use ($matched) {
+    \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\Forms\FormEmailNotification::class, function ($notification) use ($matched): bool {
         $expected = $matched ? ['name' => 'New name'] : $this->submission->data;
         return $notification->event->data === $expected + ['submission_id' => $this->submission->id];
     });
@@ -219,7 +219,7 @@ it('keeps a committed attempt when execution is interrupted and blocks a second 
         $sendAttempts++;
         throw new Error('Simulated interruption after a possible send');
     });
-    expect(fn () => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
+    expect(fn (): \App\Models\Integration\FormIntegrationsEvent => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
         ->toThrow(Error::class);
     $attempt = $this->integration->events()->orderByDesc('id')->first();
     expect($attempt->status)->toBe('processing');
@@ -241,7 +241,7 @@ it('keeps the reserved attempt when saving a successful send fails', function ()
         }
     });
 
-    expect(fn () => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
+    expect(fn (): \App\Models\Integration\FormIntegrationsEvent => app(\App\Service\Integrations\RetryIntegrationEvent::class)->handle($this->integration, $this->failedEvent->id))
         ->toThrow(RuntimeException::class);
     $attempt = $this->integration->events()->orderByDesc('id')->first();
     expect($attempt->status)->toBe('processing');

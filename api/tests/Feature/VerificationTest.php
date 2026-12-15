@@ -15,7 +15,7 @@ it('can verify email', function (): void {
         ->assertSuccessful()
         ->assertJsonFragment(['status' => 'Your email has been verified!']);
 
-    Event::assertDispatched(Verified::class, function (Verified $e) use ($user) {
+    Event::assertDispatched(Verified::class, function (Verified $e) use ($user): bool {
         return $e->user->is($user);
     });
 });

@@ -17,11 +17,11 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class FormExportService
 {
-    public const SYNC_EXPORT_THRESHOLD = 1000;
+    public const int SYNC_EXPORT_THRESHOLD = 1000;
 
-    public const CACHE_KEY_PREFIX = 'form_export_job';
+    public const string CACHE_KEY_PREFIX = 'form_export_job';
 
-    public const EXPORT_FILE_PATH = 'exports/temp/';
+    public const string EXPORT_FILE_PATH = 'exports/temp/';
 
     public function __construct(private readonly ExternalSubmissionFileLinkPolicy $externalFileLinkPolicy)
     {
@@ -29,7 +29,7 @@ class FormExportService
 
     public function fileLinkExpiresAt(Form $form): Carbon
     {
-        return $this->externalFileLinkPolicy->expiresAt($form->workspace);
+        return $this->externalFileLinkPolicy->expiresAt($form->requireWorkspace());
     }
 
     /**
@@ -71,9 +71,9 @@ class FormExportService
                 if ($createdAt === null) {
                     $page->whereNull('created_at')->where('id', '<', $last->id);
                 } else {
-                    $page->where(fn ($before) => $before
+                    $page->where(fn ($before): Builder => $before
                         ->where('created_at', '<', $createdAt)
-                        ->orWhere(fn ($sameTime) => $sameTime
+                        ->orWhere(fn ($sameTime): Builder => $sameTime
                             ->where('created_at', $createdAt)
                             ->where('id', '<', $last->id))
                         ->orWhereNull('created_at'));
