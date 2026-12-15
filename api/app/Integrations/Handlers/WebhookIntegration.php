@@ -61,7 +61,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
                         }
 
                         // Check for blocked headers (case-insensitive)
-                        if (in_array(strtolower($headerName), array_map('strtolower', self::BLOCKED_HEADERS))) {
+                        if (in_array(strtolower($headerName), array_map(strtolower(...), self::BLOCKED_HEADERS))) {
                             $fail("The '{$headerName}' header cannot be customized for security reasons.");
                             return;
                         }

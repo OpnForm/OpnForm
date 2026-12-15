@@ -273,7 +273,7 @@ class FilloutImporter extends AbstractImporter
     /** @return array<string|int, array> */
     private function asMap(mixed $value): array
     {
-        return is_array($value) ? array_filter($value, 'is_array') : [];
+        return is_array($value) ? array_filter($value, is_array(...)) : [];
     }
 
     /**
