@@ -13,7 +13,7 @@ function fullFormWithStaleCount($test, array $data = []): array
     expect($form->submissions_count)->toBe(0);
 
     // Stored without events, as by requests running at the same time: the cache is not cleared.
-    FormSubmission::withoutEvents(function () use ($form) {
+    FormSubmission::withoutEvents(function () use ($form): void {
         foreach (range(1, 2) as $i) {
             $form->submissions()->create(['data' => [], 'status' => FormSubmission::STATUS_COMPLETED]);
         }
@@ -22,7 +22,7 @@ function fullFormWithStaleCount($test, array $data = []): array
     return [$user, $form];
 }
 
-it('refuses a submission over the limit even when the count checked first is out of date', function () {
+it('refuses a submission over the limit even when the count checked first is out of date', function (): void {
     [, $form] = fullFormWithStaleCount($this);
     expect($form->fresh()->max_number_of_submissions_reached)->toBeFalse();
 
@@ -33,20 +33,20 @@ it('refuses a submission over the limit even when the count checked first is out
     expect($form->submissions()->count())->toBe(2);
 });
 
-it('refuses to complete a partial submission over the limit', function () {
+it('refuses to complete a partial submission over the limit', function (): void {
     [, $form] = fullFormWithStaleCount($this);
-    $partial = FormSubmission::withoutEvents(fn () => $form->submissions()->create(['data' => [], 'status' => FormSubmission::STATUS_PARTIAL]));
+    $partial = FormSubmission::withoutEvents(fn (): \App\Models\Forms\FormSubmission => $form->submissions()->create(['data' => [], 'status' => FormSubmission::STATUS_PARTIAL]));
 
     $job = new StoreFormSubmissionJob($form, ['submission_id' => $partial->id]);
-    expect(fn () => $job->handle())->toThrow(App\Exceptions\MaxSubmissionsReachedException::class);
+    expect(fn (): mixed => $job->handle())->toThrow(App\Exceptions\MaxSubmissionsReachedException::class);
 
     expect($partial->fresh()->status)->toBe(FormSubmission::STATUS_PARTIAL);
 });
 
-it('still saves partial submissions, edits of completed ones and the team\'s edits when the form is full', function () {
+it('still saves partial submissions, edits of completed ones and the team\'s edits when the form is full', function (): void {
     [, $form] = fullFormWithStaleCount($this);
     $completed = $form->submissions()->first();
-    $partial = FormSubmission::withoutEvents(fn () => $form->submissions()->create(['data' => [], 'status' => FormSubmission::STATUS_PARTIAL]));
+    $partial = FormSubmission::withoutEvents(fn (): \App\Models\Forms\FormSubmission => $form->submissions()->create(['data' => [], 'status' => FormSubmission::STATUS_PARTIAL]));
 
     (new StoreFormSubmissionJob($form, ['is_partial' => true, 'submission_id' => $partial->id]))->handle();
     (new StoreFormSubmissionJob($form, ['submission_id' => $completed->id]))->handle();
@@ -58,7 +58,7 @@ it('still saves partial submissions, edits of completed ones and the team\'s edi
         ->and($form->submissions()->where('status', FormSubmission::STATUS_COMPLETED)->count())->toBe(3);
 });
 
-it('stores a form with a limit right away instead of queueing it, so the respondent is told when it is full', function () {
+it('stores a form with a limit right away instead of queueing it, so the respondent is told when it is full', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $processor = app(FormSubmissionProcessor::class);
@@ -67,7 +67,7 @@ it('stores a form with a limit right away instead of queueing it, so the respond
         ->and($processor->shouldProcessSynchronously($this->createForm($user, $workspace)))->toBeFalse();
 });
 
-it('saves a submission already queued over the limit, as its respondent was told it was saved', function () {
+it('saves a submission already queued over the limit, as its respondent was told it was saved', function (): void {
     [, $form] = fullFormWithStaleCount($this);
 
     $job = (new StoreFormSubmissionJob($form, []))->withFakeQueueInteractions();
@@ -76,18 +76,18 @@ it('saves a submission already queued over the limit, as its respondent was told
     expect($form->submissions()->count())->toBe(3);
 });
 
-it('refuses a submission over the limit run while the respondent waits, such as with dispatchSync', function () {
+it('refuses a submission over the limit run while the respondent waits, such as with dispatchSync', function (): void {
     [, $form] = fullFormWithStaleCount($this);
 
-    expect(fn () => StoreFormSubmissionJob::dispatchSync($form, []))->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
+    expect(fn (): mixed => StoreFormSubmissionJob::dispatchSync($form, []))->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
     expect($form->submissions()->count())->toBe(2);
 });
 
-it('counts against the limit as it is when the submission is stored', function () {
+it('counts against the limit as it is when the submission is stored', function (): void {
     [, $form] = fullFormWithStaleCount($this, ['max_submissions_count' => 3]);
     $stale = $form->fresh();
     $form->update(['max_submissions_count' => 2]);
 
-    expect(fn () => (new StoreFormSubmissionJob($stale, []))->handle())->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
+    expect(fn (): mixed => (new StoreFormSubmissionJob($stale, []))->handle())->toThrow(\App\Exceptions\MaxSubmissionsReachedException::class);
     expect($form->submissions()->count())->toBe(2);
 });
