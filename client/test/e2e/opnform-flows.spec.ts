@@ -1073,11 +1073,24 @@ test("the English home suggests a supported browser language and remembers the c
   await page.evaluate(() => sessionStorage.setItem("prefer-german", "1"))
   await page.goto("/")
   await expect(suggestion).toBeVisible()
-  await page.getByRole("button", { name: "Rester en anglais" }).click()
+  const card = suggestion.locator("..")
+  await expect(card).toHaveCSS("position", "fixed")
+  await expect(card).toBeInViewport({ ratio: 1 })
+
+  await page.getByRole("button", { name: "Fermer la suggestion de langue" }).click()
   await expect(suggestion).toHaveCount(0)
+  const until = await page.evaluate(() => Number(localStorage.getItem("opnform:language-suggestion-dismissed-until")))
+  expect(Math.abs(until - Date.now() - 7 * 86400000)).toBeLessThan(5000)
+  expect(await page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("fr")
+
+  await page.clock.install({ time: until - 86400000 })
   await page.reload()
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
-  await expect(suggestion).toHaveCount(0)
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
+  await page.clock.fastForward(1500)
+  await expect(suggestion).not.toBeVisible()
+  await page.clock.fastForward(86400000)
+  await page.reload()
+  await expect(suggestion).toBeVisible()
 })
 
 test("the footer remembers English and explicit public URLs keep their language", async ({ page }) => {
