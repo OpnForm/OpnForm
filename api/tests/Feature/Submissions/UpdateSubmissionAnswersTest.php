@@ -22,7 +22,7 @@ function updateAnswersForm($test, array $extraProperties = [], array $formData =
     return [$form, $submission];
 }
 
-it('changes only the answers sent and keeps the others', function () {
+it('changes only the answers sent and keeps the others', function (): void {
     [$form, $submission] = updateAnswersForm($this);
 
     $this->putJson(route('open.forms.submissions.update', [
@@ -35,7 +35,7 @@ it('changes only the answers sent and keeps the others', function () {
     expect($submission->completion_time)->toBe(42);
 });
 
-it('clears an answer sent empty', function () {
+it('clears an answer sent empty', function (): void {
     [$form, $submission] = updateAnswersForm($this);
 
     $this->putJson(route('open.forms.submissions.update', [
@@ -48,7 +48,7 @@ it('clears an answer sent empty', function () {
     expect($submission->data)->toMatchArray(['name' => 'Jo', 'email' => 'jo@example.com']);
 });
 
-it('still validates the answers sent', function () {
+it('still validates the answers sent', function (): void {
     [$form, $submission] = updateAnswersForm($this);
     $route = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
 
@@ -58,7 +58,7 @@ it('still validates the answers sent', function () {
     expect($submission->fresh()->data)->toMatchArray(['name' => 'Jo', 'email' => 'jo@example.com']);
 });
 
-it('does not validate answers left out', function () {
+it('does not validate answers left out', function (): void {
     // A required field added after the submission was made: the stored answers have none.
     [$form, $submission] = updateAnswersForm($this, [
         ['id' => 'phone', 'name' => 'Phone', 'type' => 'text', 'hidden' => false, 'required' => true],
@@ -72,7 +72,7 @@ it('does not validate answers left out', function () {
     expect($submission->fresh()->data['notes'])->toBe('Second');
 });
 
-it('evaluates conditional logic with the stored answers', function () {
+it('evaluates conditional logic with the stored answers', function (): void {
     [$form, $submission] = updateAnswersForm($this, [[
         'id' => 'reason',
         'name' => 'Reason',
@@ -100,7 +100,7 @@ it('evaluates conditional logic with the stored answers', function () {
     ]), ['reason' => ''])->assertStatus(422)->assertJsonValidationErrors('reason');
 });
 
-it('checks permission before validating', function () {
+it('checks permission before validating', function (): void {
     [$form, $submission] = updateAnswersForm($this);
     $this->actingAs($this->createUser());
 
@@ -110,7 +110,7 @@ it('checks permission before validating', function () {
     ]), ['email' => 'not an email'])->assertForbidden();
 });
 
-it('asks no captcha of the form\'s team when they update a submission', function () {
+it('asks no captcha of the form\'s team when they update a submission', function (): void {
     [$form, $submission] = updateAnswersForm($this);
     $form->update(['use_captcha' => true, 'captcha_provider' => 'hcaptcha']);
     $route = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
@@ -124,7 +124,7 @@ it('asks no captcha of the form\'s team when they update a submission', function
         ->assertJsonValidationErrors('h-captcha-response');
 });
 
-it('checks a draft whole when an update would complete it', function () {
+it('checks a draft whole when an update would complete it', function (): void {
     [$form, $submission] = updateAnswersForm($this);
     $submission->update(['data' => ['name' => 'Jo'], 'status' => FormSubmission::STATUS_PARTIAL]);
     $url = route('open.forms.submissions.update', ['form' => $form, 'submission_id' => $submission->id]);
@@ -139,7 +139,7 @@ it('checks a draft whole when an update would complete it', function () {
         ->and($submission->data)->toMatchArray(['name' => 'Jo', 'email' => 'jo@example.com']);
 });
 
-it('ignores is_partial in an update, which keeps the answers sent', function () {
+it('ignores is_partial in an update, which keeps the answers sent', function (): void {
     [$form, $submission] = updateAnswersForm($this, [], ['enable_partial_submissions' => true], business: true);
     expect($form->workspace->hasFeature('partial_submissions'))->toBeTrue();
 

@@ -13,7 +13,7 @@ use App\Models\Forms\FormSubmission;
 class UpdateFormSubmissionRequest extends AnswerFormRequest
 {
     /** The request's keys that are not answers to the form's fields and are still validated. */
-    private const DETAILS = ['completion_time', 'submission_id', 'tracking_parameters'];
+    private const array DETAILS = ['completion_time', 'submission_id', 'tracking_parameters'];
 
     private ?FormSubmission $submission = null;
 
@@ -59,7 +59,7 @@ class UpdateFormSubmissionRequest extends AnswerFormRequest
         $fieldIds = collect($this->form->properties)->pluck('id')->all();
         $sent = array_keys($this->all());
 
-        return array_filter($rules, function ($key) use ($fieldIds, $sent) {
+        return array_filter($rules, function ($key) use ($fieldIds, $sent): bool {
             $fieldId = explode('.', $key, 2)[0];
             if (!in_array($fieldId, $fieldIds, true)) {
                 // The submission's own details; the captcha's response is left out.
