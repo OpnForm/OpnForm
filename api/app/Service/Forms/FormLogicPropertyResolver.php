@@ -79,10 +79,10 @@ class FormLogicPropertyResolver
         $conditionsMet = $this->evaluateConditions();
         if ($conditionsMet && $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('show-block', $this->logic['actions'])) {
             return false;
-        } elseif ($conditionsMet && ! $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('hide-block', $this->logic['actions'])) {
-            return true;
-        } else {
-            return $this->property['hidden'];
         }
+        if ($conditionsMet && ! $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('hide-block', $this->logic['actions'])) {
+            return true;
+        }
+        return $this->property['hidden'];
     }
 }

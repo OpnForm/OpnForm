@@ -289,7 +289,7 @@ abstract class AbstractIntegrationHandler
         }
 
         $attribution = $submissionMeta['attribution'] ?? null;
-        if (is_array($attribution) && !empty($attribution)) {
+        if (is_array($attribution) && $attribution !== []) {
             $data['meta'] = ['attribution' => $attribution];
         }
 

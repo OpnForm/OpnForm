@@ -36,7 +36,7 @@ class ComputedVariableEvaluator
      */
     public function evaluateAll(): array
     {
-        if (empty($this->computedVariables)) {
+        if ($this->computedVariables === []) {
             return [];
         }
 

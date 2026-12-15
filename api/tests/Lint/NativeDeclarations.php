@@ -91,6 +91,13 @@ final class NativeDeclarations extends NodeVisitorAbstract
             }
         }
 
+        if ($node instanceof Expr && $this->file !== 'app/Service/Forms/Analytics/BrowserDetection.php') {
+            $issue = MembershipChecks::issue($node);
+            if ($issue !== null) {
+                $this->errors[] = "$location $issue";
+            }
+        }
+
         return null;
     }
 

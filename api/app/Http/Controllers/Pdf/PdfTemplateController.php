@@ -144,7 +144,7 @@ class PdfTemplateController extends Controller
         $pageManifest = $validated['page_manifest'] ?? null;
 
         // Rebuild PDF file from explicit page manifest order/content.
-        if (is_array($pageManifest) && !empty($pageManifest)) {
+        if (is_array($pageManifest) && $pageManifest !== []) {
             try {
                 $service = app(PdfTemplateRebuildService::class);
                 $newContent = $service->rebuildFromManifest(

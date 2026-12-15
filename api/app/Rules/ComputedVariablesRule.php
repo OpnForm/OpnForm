@@ -111,7 +111,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         }
 
         // Check for maximum chain depth (only if no cycles)
-        if (empty($circularErrors)) {
+        if ($circularErrors === []) {
             foreach ($this->chainDepthErrors($value) as $errorKey => $messages) {
                 foreach ($messages as $message) {
                     $allErrors[$errorKey][] = $message;
@@ -120,7 +120,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         }
 
         // Add errors to validator's message bag
-        if ($this->validator && ! empty($allErrors)) {
+        if ($this->validator && $allErrors !== []) {
             foreach ($allErrors as $errorKey => $messages) {
                 foreach ($messages as $message) {
                     $this->validator->errors()->add($errorKey, $message);
@@ -185,7 +185,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
                 $availableFields,
                 $allVariables
             );
-            if (! empty($formulaErrors)) {
+            if ($formulaErrors !== []) {
                 $errors['formula'] = $formulaErrors;
             }
         }

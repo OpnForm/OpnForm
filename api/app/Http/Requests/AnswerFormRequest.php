@@ -151,7 +151,7 @@ class AnswerFormRequest extends FormRequest
 
             // Clean id to escape "."
             $propertyId = $property['id'];
-            if (in_array($property['type'], ['multi_select'])) {
+            if ($property['type'] == 'multi_select') {
                 $rules[] = 'array';
 
                 // Add min/max selection constraints for multi_select
@@ -316,7 +316,8 @@ class AnswerFormRequest extends FormRequest
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
-        } elseif (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
+        }
+        if (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
             return ['date', 'before:tomorrow'];
         }
 

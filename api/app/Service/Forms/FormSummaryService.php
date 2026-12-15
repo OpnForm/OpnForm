@@ -334,7 +334,7 @@ class FormSummaryService
             }
         }
 
-        if (is_array($value) && !empty($value)) {
+        if (is_array($value) && $value !== []) {
             // Try first element
             return $this->extractNumericValue(reset($value));
         }
