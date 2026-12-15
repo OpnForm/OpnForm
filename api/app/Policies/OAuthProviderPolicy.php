@@ -7,6 +7,7 @@ use App\Models\Integration\FormIntegration;
 use App\Models\OAuthProvider;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Auth\Access\Response;
 
 class OAuthProviderPolicy
 {
@@ -15,9 +16,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can view any models.
      *
-     * @return mixed
+     * @return bool
      */
-    public function viewAny(User $user)
+    public function viewAny(User $user): bool
     {
         return true;
     }
@@ -25,9 +26,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can view the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function view(User $user, OAuthProvider $provider)
+    public function view(User $user, OAuthProvider $provider): bool
     {
         return $provider->user()->is($user);
     }
@@ -35,9 +36,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can create models.
      *
-     * @return mixed
+     * @return bool
      */
-    public function create(User $user)
+    public function create(User $user): bool
     {
         return true;
     }
@@ -45,9 +46,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can update the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function update(User $user, OAuthProvider $provider)
+    public function update(User $user, OAuthProvider $provider): bool
     {
         return $provider->user()->is($user);
     }
@@ -55,9 +56,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can delete the model.
      *
-     * @return mixed
+     * @return bool|Response
      */
-    public function delete(User $user, OAuthProvider $provider)
+    public function delete(User $user, OAuthProvider $provider): bool|Response
     {
         $integrations = FormIntegration::where('oauth_id', $provider->id)->get();
         if ($integrations->count() > 0) {
@@ -67,9 +68,9 @@ class OAuthProviderPolicy
         if ($provider->provider->value === OAuthProviderService::Stripe->value) {
             $formsUsingStripe = $user->forms()
                 ->get()
-                ->filter(function ($form) use ($provider) {
+                ->filter(function ($form) use ($provider): bool {
                     return collect($form->properties)
-                        ->some(fn ($prop) => ($prop['stripe_account_id'] ?? null) === $provider->id);
+                        ->some(fn ($prop): bool => ($prop['stripe_account_id'] ?? null) === $provider->id);
                 })
                 ->isNotEmpty();
             if ($formsUsingStripe) {
@@ -94,9 +95,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can restore the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function restore(User $user, OAuthProvider $provider)
+    public function restore(User $user, OAuthProvider $provider): bool
     {
         return $provider->user()->is($user);
     }
@@ -104,9 +105,9 @@ class OAuthProviderPolicy
     /**
      * Determine whether the user can permanently delete the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function forceDelete(User $user, OAuthProvider $provider)
+    public function forceDelete(User $user, OAuthProvider $provider): bool
     {
         return $provider->user()->is($user);
     }

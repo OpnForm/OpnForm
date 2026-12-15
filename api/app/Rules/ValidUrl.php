@@ -12,9 +12,8 @@ class ValidUrl implements ValidationRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         // Define the regular expression to match the desired URL patterns
         $pattern = '/^(https?:\/\/)?(www\.)?[\w.-]+\.\w+(:\d+)?(\/[^\s]*)?$/';
@@ -34,7 +33,7 @@ class ValidUrl implements ValidationRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'The :attribute format is invalid.';
     }

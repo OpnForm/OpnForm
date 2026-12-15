@@ -144,9 +144,10 @@ const isFieldHidden = computed(() => (props.field.internal && !showInternal.valu
 // Required/props now handled inside BlockRenderer
 /* noop */
 
+// Also while adding a block: the new one goes right after the selected block
 const beingEdited = computed(() => 
   isAdminPreview.value && 
-  showEditFieldSidebar.value && 
+  (showEditFieldSidebar.value || !!workingFormStore.value?.showAddFieldSidebar) &&
   form.value.properties.findIndex((item) => item.id === props.field.id) === selectedFieldIndex.value
 )
 

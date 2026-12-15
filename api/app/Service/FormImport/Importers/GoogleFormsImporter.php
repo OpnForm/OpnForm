@@ -2,15 +2,17 @@
 
 namespace App\Service\FormImport\Importers;
 
+use App\Integrations\Google\GoogleAuthenticationException;
 use App\Integrations\Google\GoogleOAuthClient;
 use App\Models\OAuthProvider;
 use App\Service\FormImport\FormImportException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Response;
 
 class GoogleFormsImporter extends AbstractImporter
 {
-    private const GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
+    private const string GOOGLE_FORMS_API = 'https://forms.googleapis.com/v1/forms/';
 
     public function import(array $importData): array
     {
@@ -37,25 +39,11 @@ class GoogleFormsImporter extends AbstractImporter
             ->where('user_id', Auth::id())
             ->first();
 
-        if (! $provider || ! $provider->access_token) {
+        if (! $provider) {
             throw new FormImportException('Google account not found or token expired. Please reconnect your Google account.');
         }
 
         return $provider;
-    }
-
-    /**
-     * Uses the same Google OAuth refresh path as Sheets integrations so stale access tokens are renewed.
-     *
-     * @throws FormImportException
-     */
-    private function googleAccessToken(OAuthProvider $provider): string
-    {
-        try {
-            return (new GoogleOAuthClient($provider))->getAccessTokenString();
-        } catch (\RuntimeException) {
-            throw new FormImportException('Google account not found or token expired. Please reconnect your Google account.');
-        }
     }
 
     public function allowedDomains(): array
@@ -78,7 +66,7 @@ class GoogleFormsImporter extends AbstractImporter
         return null;
     }
 
-    private function requestGoogleForm(string $formId, string $accessToken)
+    private function requestGoogleForm(string $formId, string $accessToken): Response
     {
         return Http::timeout(15)
             ->withToken($accessToken)
@@ -87,20 +75,16 @@ class GoogleFormsImporter extends AbstractImporter
 
     private function fetchForm(string $formId, OAuthProvider $provider): array
     {
-        $accessToken = $this->googleAccessToken($provider);
-        $response = $this->requestGoogleForm($formId, $accessToken);
+        $oauth = new GoogleOAuthClient($provider);
+        try {
+            $response = $this->requestGoogleForm($formId, $oauth->getAccessTokenString());
 
-        if ($response->status() === 401 && $provider->refresh_token) {
-            $oauth = new GoogleOAuthClient($provider->fresh());
-            $oauth->refreshToken();
-            try {
-                $accessToken = $oauth->getAccessTokenString();
-            } catch (\RuntimeException) {
-                throw new FormImportException(
-                    'Google authentication expired or insufficient permissions. Please reconnect your Google account.'
-                );
+            // Only replay this read if we haven't already renewed the token.
+            if ($response->status() === 401 && !$oauth->wasRefreshed()) {
+                $response = $this->requestGoogleForm($formId, $oauth->refreshToken()->getAccessTokenString());
             }
-            $response = $this->requestGoogleForm($formId, $accessToken);
+        } catch (GoogleAuthenticationException $e) {
+            throw new FormImportException($e->getMessage());
         }
 
         if ($response->status() === 401 || $response->status() === 403) {
@@ -166,7 +150,7 @@ class GoogleFormsImporter extends AbstractImporter
         return null;
     }
 
-    private function mapQuestionItem(array $item): ?array
+    private function mapQuestionItem(array $item): array
     {
         $question = $item['questionItem']['question'] ?? [];
         $title = $this->sanitizeText($item['title'] ?? 'Untitled', 255);
@@ -242,7 +226,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         if ($labels !== []) {
             $property[$opnType]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $labels
             );
         }
@@ -309,10 +293,10 @@ class GoogleFormsImporter extends AbstractImporter
 
         $columns = $grid['columns']['options'] ?? [];
         $columnLabels = array_map(
-            fn ($col) => $this->sanitizeText($col['value'] ?? '', 255),
+            fn ($col): string => $this->sanitizeText($col['value'] ?? '', 255),
             $columns
         );
-        $columnLabels = array_filter($columnLabels, fn ($s) => $s !== '');
+        $columnLabels = array_filter($columnLabels, fn ($s): bool => $s !== '');
 
         $rowLabels = [];
         foreach ($questions as $q) {
@@ -332,7 +316,7 @@ class GoogleFormsImporter extends AbstractImporter
             'type' => 'matrix',
             'required' => (bool) ($questions[0]['required'] ?? false),
             'hidden' => false,
-            'rows' => array_values($rowLabels),
+            'rows' => $rowLabels,
             'columns' => array_values($columnLabels),
         ];
     }

@@ -6,7 +6,7 @@ use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -29,17 +29,17 @@ beforeEach(function () {
     $this->form->update();
 });
 
-it('can get stripe account for form', function () {
+it('can get stripe account for form', function (): void {
     $this->getJson(route('forms.stripe-connect.get-account', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->has('stripeAccount')
-                ->where('stripeAccount', fn ($id) => str_starts_with($id, 'acct_'))
+                ->where('stripeAccount', fn ($id): bool => str_starts_with($id, 'acct_'))
                 ->etc();
         });
 });
 
-it('cannot create payment intent for non-public form', function () {
+it('cannot create payment intent for non-public form', function (): void {
     // Update form visibility to private
     $this->form->update(['visibility' => 'private']);
 
@@ -50,10 +50,10 @@ it('cannot create payment intent for non-public form', function () {
         ]);
 });
 
-it('cannot create payment intent for form without payment block', function () {
+it('cannot create payment intent for form without payment block', function (): void {
     // Remove payment block entirely
     $properties = collect($this->form->properties)
-        ->reject(fn ($block) => $block['type'] === 'payment')
+        ->reject(fn ($block): bool => $block['type'] === 'payment')
         ->values()
         ->all();
 
@@ -67,9 +67,9 @@ it('cannot create payment intent for form without payment block', function () {
         ]);
 });
 
-it('cannot create payment intent with invalid stripe account', function () {
+it('cannot create payment intent with invalid stripe account', function (): void {
     // Update payment block with non-existent stripe account
-    $properties = collect($this->form->properties)->map(function ($block) {
+    $properties = collect($this->form->properties)->map(function ($block): array {
         if ($block['type'] === 'payment') {
             $block['stripe_account_id'] = 999999;
         }
@@ -85,13 +85,13 @@ it('cannot create payment intent with invalid stripe account', function () {
         ]);
 });
 
-describe('payment amount in the smallest currency unit', function () {
-    afterEach(function () {
+describe('payment amount in the smallest currency unit', function (): void {
+    afterEach(function (): void {
         ApiRequestor::setHttpClient(new CurlClient());
     });
 
-    it('sends the exact amount to Stripe', function ($amount, $currency, $expected) {
-        $properties = collect($this->form->properties)->map(function ($block) use ($amount, $currency) {
+    it('sends the exact amount to Stripe', function ($amount, $currency, $expected): void {
+        $properties = collect($this->form->properties)->map(function ($block) use ($amount, $currency): array {
             return $block['type'] === 'payment'
                 ? array_merge($block, ['amount' => $amount, 'currency' => $currency])
                 : $block;
@@ -99,11 +99,11 @@ describe('payment amount in the smallest currency unit', function () {
         $this->form->update(['properties' => $properties]);
 
         config(['cashier.secret' => 'sk_test_123']);
-        $sentAmount = null;
+        $sentParams = null;
         $http = Mockery::mock(ClientInterface::class);
         $http->shouldReceive('request')->once()
-            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentAmount) {
-                $sentAmount = $params['amount'];
+            ->andReturnUsing(function ($method, $url, $headers, $params) use (&$sentParams): array {
+                $sentParams = $params;
 
                 return ['{"id": "pi_123", "object": "payment_intent", "client_secret": "secret"}', 200, []];
             });
@@ -112,7 +112,9 @@ describe('payment amount in the smallest currency unit', function () {
         $this->postJson(route('forms.stripe-connect.create-intent', $this->form->slug))
             ->assertSuccessful()
             ->assertJsonPath('intent.id', 'pi_123');
-        expect($sentAmount)->toBe($expected);
+        expect($sentParams['amount'])->toBe($expected)
+            ->and($sentParams['metadata']['form_id'])->toBe((string) $this->form->id)
+            ->and($sentParams['metadata']['workspace_id'])->toBe((string) $this->form->workspace_id);
     })->with([
         'cents' => [19.99, 'USD', 1999],
         'cents of a small amount' => [8.2, 'EUR', 820],
@@ -121,14 +123,14 @@ describe('payment amount in the smallest currency unit', function () {
     ]);
 });
 
-describe('payment amount with mentions', function () {
-    it('can parse amount from mention field reference', function () {
+describe('payment amount with mentions', function (): void {
+    it('can parse amount from mention field reference', function (): void {
         // Get the number field ID from form properties
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -150,13 +152,13 @@ describe('payment amount with mentions', function () {
         expect($response->json('message'))->not->toBe('Invalid payment amount. Please ensure the amount field has a valid value.');
     });
 
-    it('returns error when mention resolves to invalid amount', function () {
+    it('returns error when mention resolves to invalid amount', function (): void {
         // Get a text field ID from form properties
         $textField = collect($this->form->properties)->firstWhere('type', 'text');
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $textField['id'] . '">Text</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -177,13 +179,13 @@ describe('payment amount with mentions', function () {
             ]);
     });
 
-    it('returns error when mention field is empty', function () {
+    it('returns error when mention field is empty', function (): void {
         // Get the number field ID from form properties
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         // Update payment block with mention-based amount
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -202,11 +204,11 @@ describe('payment amount with mentions', function () {
             ]);
     });
 
-    it('can parse amount with currency symbols and commas', function () {
+    it('can parse amount with currency symbols and commas', function (): void {
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }
@@ -225,11 +227,11 @@ describe('payment amount with mentions', function () {
         expect($response->json('message'))->not->toBe('Invalid payment amount. Please ensure the amount field has a valid value.');
     });
 
-    it('returns error when mention resolves to negative amount', function () {
+    it('returns error when mention resolves to negative amount', function (): void {
         $numberField = collect($this->form->properties)->firstWhere('type', 'number');
 
         $mentionHtml = '<span mention="true" mention-field-id="' . $numberField['id'] . '">Number</span>';
-        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml) {
+        $properties = collect($this->form->properties)->map(function ($block) use ($mentionHtml): array {
             if ($block['type'] === 'payment') {
                 $block['amount'] = $mentionHtml;
             }

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentPropertyValidator implements PropertyValidatorInterface
 {
-    private ?Workspace $workspace;
+    private readonly ?Workspace $workspace;
 
     /**
      * Cached stripe currency codes (static to persist across requests)

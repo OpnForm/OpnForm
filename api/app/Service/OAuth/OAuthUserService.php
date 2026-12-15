@@ -23,7 +23,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
  * Retrieves UTM data from OAuthContextService for consistent tracking
  * across both redirect-based and widget-based OAuth flows.
  */
-class OAuthUserService
+readonly class OAuthUserService
 {
     public function __construct(
         private OAuthContextService $contextService,
@@ -99,7 +99,7 @@ class OAuthUserService
             'role' => $role,
         ]);
 
-        $user->new_user = true;
+        $user->setAttribute('new_user', true);
 
         return $user;
     }

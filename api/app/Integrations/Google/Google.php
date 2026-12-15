@@ -13,7 +13,8 @@ class Google
     public function __construct(
         protected FormIntegration $formIntegration
     ) {
-        $this->oauth = new GoogleOAuthClient($formIntegration->provider);
+        $provider = $formIntegration->provider ?? throw new \RuntimeException('Google account is no longer connected.');
+        $this->oauth = new GoogleOAuthClient($provider);
     }
 
     public function getClient(): Client

@@ -5,6 +5,7 @@ namespace App\Open;
 use DOMDocument;
 use DOMXPath;
 use DOMElement;
+use DOMNode;
 
 class MentionParser
 {
@@ -35,12 +36,12 @@ class MentionParser
         return $this;
     }
 
-    public function parse()
+    public function parse(): string
     {
         return $this->render();
     }
 
-    private function render(?callable $replaceMention = null)
+    private function render(?callable $replaceMention = null, bool $decodeEntities = true): string
     {
         $doc = new DOMDocument();
         // Disable libxml errors and use internal errors
@@ -83,15 +84,38 @@ class MentionParser
         // Remove the root tags we added
         $result = preg_replace('/<\/?root>/', '', $result);
 
-        // Trim whitespace and convert HTML entities back to UTF-8 characters
-        $result = trim(html_entity_decode($result, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-        return $result;
+        return trim($decodeEntities
+            ? html_entity_decode($result, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            : $result);
     }
 
-    public function parseAsText()
+    public function parseAsText(): string
     {
-        return implode("\n", $this->textLines($this->parse()));
+        if ($this->urlFriendly) {
+            $content = trim($this->content);
+            if (preg_match('~^https?://[^<>]*$~iD', $content)) {
+                // Plain URLs and editor text share this field. Preserve URL text
+                // while handling editor escapes and legacy encoded whitespace.
+                $decoded = preg_replace_callback(
+                    '~&(?:[a-z][a-z0-9]*;|(?:#[0-9]+|#x[0-9a-f]+);?)~i',
+                    static function (array $entity): string {
+                        $reference = $entity[0];
+                        $doctype = str_starts_with($reference, '&#') ? ENT_XML1 : ENT_HTML5;
+                        $decoded = html_entity_decode(rtrim($reference, ';') . ';', ENT_QUOTES | $doctype, 'UTF-8');
+
+                        return in_array($decoded, ['&', '<', '>', '"', "'", ' ', "\t", "\n", "\r", "\u{00A0}"], true)
+                            ? $decoded
+                            : $reference;
+                    },
+                    $content,
+                );
+
+                return implode("\n", $this->splitTextLines($decoded));
+            }
+        }
+
+        // The text conversion parses HTML and decodes entities itself.
+        return implode("\n", $this->textLines($this->render(decodeEntities: !$this->urlFriendly)));
     }
 
     public function parseRecipientEntries(): array
@@ -109,7 +133,7 @@ class MentionParser
     {
         $prefix = bin2hex(random_bytes(16));
         $replacements = [];
-        $html = $this->render(function ($value) use ($prefix, &$replacements) {
+        $html = $this->render(function ($value) use ($prefix, &$replacements): string {
             $placeholder = $prefix . '_' . count($replacements) . '_';
             $replacements[$placeholder] = $value;
 
@@ -118,7 +142,7 @@ class MentionParser
 
         // Only the saved template can create entries. Resolved mentions remain literal text.
         return array_map(
-            fn ($entry) => [strtr($entry, $replacements), str_contains($entry, $prefix)],
+            fn ($entry): array => [strtr($entry, $replacements), str_contains($entry, $prefix)],
             $this->textLines($html, "/\r\n|\n|\r/")
         );
     }
@@ -138,6 +162,11 @@ class MentionParser
         $text = '';
         $this->domToText($doc->getElementsByTagName('root')->item(0), $text);
 
+        return $this->splitTextLines($text, $lineSeparator);
+    }
+
+    private function splitTextLines(string $text, string $lineSeparator = "/\n/"): array
+    {
         // Clean up the text:
         // 1. Remove escaped newlines
         // 2. Replace multiple newlines with single newline
@@ -151,7 +180,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text)
+    private function domToText(DOMNode $node, string &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
@@ -178,7 +207,7 @@ class MentionParser
         }
     }
 
-    private function getData($fieldId)
+    private function getData(string $fieldId): array|string|int|float|null
     {
         // First check regular field data
         $value = collect($this->data)->firstWhere('id', $fieldId)['value'] ?? null;

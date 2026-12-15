@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
@@ -10,9 +11,9 @@ class SetLocale
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return mixed
+     * @return Response
      */
-    public function handle($request, Closure $next)
+    public function handle($request, Closure $next): Response
     {
         if ($locale = $this->parseLocale($request)) {
             app()->setLocale($locale);
@@ -25,7 +26,7 @@ class SetLocale
      * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
-    protected function parseLocale($request)
+    protected function parseLocale($request): ?string
     {
         $locales = config('app.locales');
 
@@ -37,8 +38,6 @@ class SetLocale
         }
 
         $locale = substr($locale, 0, 2);
-        if (array_key_exists($locale, $locales)) {
-            return $locale;
-        }
+        return array_key_exists($locale, $locales) ? $locale : null;
     }
 }

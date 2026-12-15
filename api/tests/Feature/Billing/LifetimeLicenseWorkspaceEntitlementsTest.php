@@ -6,7 +6,7 @@ use App\Service\Billing\LifetimeLicenseWorkspaceEntitlements;
 use App\Service\Billing\PlanAccessService;
 use App\Service\Billing\PlanTier;
 
-it('applies legacy AppSumo entitlements when a licensed user creates a workspace', function () {
+it('applies legacy AppSumo entitlements when a licensed user creates a workspace', function (): void {
     $user = $this->createAppSumoLicensedUser(tier: 3);
     $this->actingAsUser($user);
 
@@ -26,7 +26,7 @@ it('applies legacy AppSumo entitlements when a licensed user creates a workspace
         ->and($response->json('workspace.features'))->toContain(Feature::CUSTOM_CODE, Feature::SSO_OIDC);
 });
 
-it('applies legacy entitlements when an extra pro user creates a workspace', function () {
+it('applies legacy entitlements when an extra pro user creates a workspace', function (): void {
     $user = $this->createUser(['email' => 'development@steamtalmark.nl']);
     config(['opnform.extra_pro_users_emails' => [$user->email]]);
     $this->actingAsUser($user);
@@ -45,7 +45,7 @@ it('applies legacy entitlements when an extra pro user creates a workspace', fun
         ->and($response->json('workspace.features'))->toContain(Feature::CUSTOM_CODE, Feature::SSO_OIDC);
 });
 
-it('does not apply legacy entitlements for regular users creating a workspace', function () {
+it('does not apply legacy entitlements for regular users creating a workspace', function (): void {
     $user = $this->actingAsProUser();
 
     $response = $this->postJson(route('open.workspaces.create'), [
@@ -58,7 +58,7 @@ it('does not apply legacy entitlements for regular users creating a workspace', 
     expect($workspace->plan_overrides)->toBeNull();
 });
 
-it('merges AppSumo legacy entitlements with existing workspace overrides', function () {
+it('merges AppSumo legacy entitlements with existing workspace overrides', function (): void {
     $user = $this->createAppSumoLicensedUser(tier: 3);
     $workspace = $this->createUserWorkspace($user);
     $workspace->update([
@@ -77,7 +77,7 @@ it('merges AppSumo legacy entitlements with existing workspace overrides', funct
         ->and($workspace->plan_overrides['limits']['custom_domain_count'])->toBe(50);
 });
 
-it('backfills missing AppSumo lifetime workspace entitlements only when applied', function () {
+it('backfills missing AppSumo lifetime workspace entitlements only when applied', function (): void {
     $user = $this->createAppSumoLicensedUser(tier: 3);
     $workspace = $this->createUserWorkspace($user);
 
@@ -100,7 +100,7 @@ it('backfills missing AppSumo lifetime workspace entitlements only when applied'
         ->toContain(Feature::CUSTOM_CODE, Feature::SSO_OIDC);
 });
 
-it('backfills missing extra pro user workspace entitlements only when applied', function () {
+it('backfills missing extra pro user workspace entitlements only when applied', function (): void {
     $user = $this->createUser(['email' => 'development@steamtalmark.nl']);
     config(['opnform.extra_pro_users_emails' => [$user->email]]);
     $workspace = $this->createUserWorkspace($user);

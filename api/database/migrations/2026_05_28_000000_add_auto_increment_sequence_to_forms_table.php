@@ -13,14 +13,14 @@ return new class () extends Migration {
     public function up(): void
     {
         if (!Schema::hasColumn('forms', 'auto_increment_sequence')) {
-            Schema::table('forms', function (Blueprint $table) {
+            Schema::table('forms', function (Blueprint $table): void {
                 $table->unsignedBigInteger('auto_increment_sequence')->default(0);
             });
         }
 
         $completedStatus = FormSubmission::STATUS_COMPLETED;
 
-        DB::table('forms')->orderBy('id')->chunkById(100, function ($forms) use ($completedStatus) {
+        DB::table('forms')->orderBy('id')->chunkById(100, function ($forms) use ($completedStatus): void {
             foreach ($forms as $form) {
                 if ((int) $form->auto_increment_sequence !== 0) {
                     continue;
@@ -48,7 +48,7 @@ return new class () extends Migration {
     public function down(): void
     {
         if (Schema::hasColumn('forms', 'auto_increment_sequence')) {
-            Schema::table('forms', function (Blueprint $table) {
+            Schema::table('forms', function (Blueprint $table): void {
                 $table->dropColumn('auto_increment_sequence');
             });
         }
