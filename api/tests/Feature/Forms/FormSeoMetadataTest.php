@@ -3,7 +3,7 @@
 use App\Http\Resources\FormResource;
 use Illuminate\Support\Str;
 
-it('publishes saved SEO metadata according to the workspace plan', function (string $tier, ?string $customDomain, bool $canPublishSeo) {
+it('publishes saved SEO metadata according to the workspace plan', function (string $tier, ?string $customDomain, bool $canPublishSeo): void {
     $user = $this->createUser();
     if ($tier !== 'free') {
         $user->subscriptions()->create([

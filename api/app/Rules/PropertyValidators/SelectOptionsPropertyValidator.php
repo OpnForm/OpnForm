@@ -11,17 +11,17 @@ class SelectOptionsPropertyValidator implements PropertyValidatorInterface
     /**
      * Valid option display modes.
      */
-    private const OPTION_DISPLAY_MODES = ['text_only', 'text_and_image', 'image_only'];
+    private const array OPTION_DISPLAY_MODES = ['text_only', 'text_and_image', 'image_only'];
 
     /**
      * Valid option image sizes.
      */
-    private const OPTION_IMAGE_SIZES = ['sm', 'md', 'lg'];
+    private const array OPTION_IMAGE_SIZES = ['sm', 'md', 'lg'];
 
     /**
      * Display modes that require images.
      */
-    private const IMAGE_REQUIRED_MODES = ['text_and_image', 'image_only'];
+    private const array IMAGE_REQUIRED_MODES = ['text_and_image', 'image_only'];
 
     public function validate(array $property, int $index, array $context): array
     {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Forms\Integration;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Integration\Zapier\StoreFormZapierWebhookRequest;
 use App\Models\Integration\FormZapierWebhook;
+use Illuminate\Http\JsonResponse;
 
 class FormZapierWebhookController extends Controller
 {
@@ -16,7 +17,7 @@ class FormZapierWebhookController extends Controller
         $this->middleware('auth');
     }
 
-    public function store(StoreFormZapierWebhookRequest $request)
+    public function store(StoreFormZapierWebhookRequest $request): JsonResponse
     {
         $hook = $request->instanciateHook();
         $this->authorize('store', $hook);
@@ -29,7 +30,7 @@ class FormZapierWebhookController extends Controller
         ]);
     }
 
-    public function delete($id)
+    public function delete($id): JsonResponse
     {
         $hook = FormZapierWebhook::findOrFail($id);
         $this->authorize('delete', $hook);

@@ -22,8 +22,6 @@ interface WidgetOAuthDriver extends OAuthDriver
 
     /**
      * Check if this driver uses widget-based authentication
-     *
-     * @return bool
      */
     public function isWidgetBased(): bool;
 }

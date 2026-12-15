@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('can validate Update Workspace Select Option Job', function () {
+it('can validate Update Workspace Select Option Job', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -24,7 +24,7 @@ it('can validate Update Workspace Select Option Job', function () {
         ]);
 });
 
-it('can validate scope with active subscription', function () {
+it('can validate scope with active subscription', function (): void {
     $this->createProUser();
     $this->createUser();
     $this->createProUser();

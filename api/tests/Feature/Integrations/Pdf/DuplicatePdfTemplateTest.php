@@ -4,7 +4,7 @@ use App\Models\PdfTemplate;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
     $this->owner = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->owner);
@@ -37,7 +37,7 @@ beforeEach(function () {
     $this->endpoint = route('open.forms.pdf-templates.duplicate', [$this->sourceForm, $this->sourceTemplate]);
 });
 
-it('duplicates all template settings into an independent file in the same form', function () {
+it('duplicates all template settings into an independent file in the same form', function (): void {
     $response = $this->postJson($this->endpoint, ['target_form_id' => $this->sourceForm->id, 'name' => 'Copy']);
     $response->assertCreated();
     $copy = PdfTemplate::findOrFail($response->json('data.id'));
@@ -57,7 +57,7 @@ it('duplicates all template settings into an independent file in the same form',
     expect($this->sourceTemplate->fresh()->name)->toBe('Original');
 });
 
-it('remaps fields to another form while preserving static zones and special fields', function () {
+it('remaps fields to another form while preserving static zones and special fields', function (): void {
     $this->postJson($this->endpoint, [
         'target_form_id' => $this->targetForm->id,
         'name' => 'Destination copy',
@@ -71,7 +71,7 @@ it('remaps fields to another form while preserving static zones and special fiel
     expect($this->sourceTemplate->fresh()->zone_mappings[0]['field_id'])->toBe($this->sourceFieldId);
 });
 
-it('supports computed variable destinations and explicitly skipped fields', function () {
+it('supports computed variable destinations and explicitly skipped fields', function (): void {
     $this->postJson($this->endpoint, [
         'target_form_id' => $this->targetForm->id, 'name' => 'Variable copy',
         'field_mappings' => [$this->sourceFieldId => 'target-total'],
@@ -85,7 +85,7 @@ it('supports computed variable destinations and explicitly skipped fields', func
     expect($response->json('data.zone_mappings.0.static_text'))->toBe('<b>Name</b>');
 });
 
-it('requires explicit mappings and rejects fields outside the destination', function (array $mappings) {
+it('requires explicit mappings and rejects fields outside the destination', function (array $mappings): void {
     $this->postJson($this->endpoint, [
         'target_form_id' => $this->targetForm->id, 'name' => 'Copy', 'field_mappings' => $mappings,
     ])->assertUnprocessable()->assertJsonValidationErrors('field_mappings');
@@ -96,7 +96,7 @@ it('requires explicit mappings and rejects fields outside the destination', func
     'unknown source field' => [['unknown-source' => 'target-name']],
 ]);
 
-it('rejects invalid mapped destination fields including layout blocks', function () {
+it('rejects invalid mapped destination fields including layout blocks', function (): void {
     $this->targetForm->update(['properties' => [['id' => 'heading', 'type' => 'nf-text', 'name' => 'Heading']]]);
     foreach ([$this->sourceFieldId, 'heading', 'not-a-field', 'submission_id'] as $fieldId) {
         $this->postJson($this->endpoint, [
@@ -107,21 +107,21 @@ it('rejects invalid mapped destination fields including layout blocks', function
     expect(PdfTemplate::count())->toBe(1);
 });
 
-it('rejects copying to another workspace even when the user owns both', function () {
+it('rejects copying to another workspace even when the user owns both', function (): void {
     $otherWorkspace = $this->createUserWorkspace($this->owner);
     $otherForm = $this->createForm($this->owner, $otherWorkspace);
     $this->postJson($this->endpoint, ['target_form_id' => $otherForm->id, 'name' => 'Copy'])->assertNotFound();
     expect(PdfTemplate::count())->toBe(1);
 });
 
-it('requires authentication and edit access', function () {
+it('requires authentication and edit access', function (): void {
     $this->actingAsGuest();
     $this->postJson($this->endpoint, ['target_form_id' => $this->sourceForm->id, 'name' => 'Copy'])->assertUnauthorized();
     $this->actingAsUser();
     $this->postJson($this->endpoint, ['target_form_id' => $this->sourceForm->id, 'name' => 'Copy'])->assertForbidden();
 });
 
-it('denies readonly workspace members', function () {
+it('denies readonly workspace members', function (): void {
     $reader = $this->createUser();
     $this->workspace->users()->attach($reader, ['role' => User::ROLE_READONLY]);
     $this->actingAsGuest();
@@ -129,19 +129,19 @@ it('denies readonly workspace members', function () {
     $this->postJson($this->endpoint, ['target_form_id' => $this->sourceForm->id, 'name' => 'Copy'])->assertForbidden();
 });
 
-it('checks the source template belongs to the source form', function () {
+it('checks the source template belongs to the source form', function (): void {
     $endpoint = route('open.forms.pdf-templates.duplicate', [$this->targetForm, $this->sourceTemplate]);
     $this->postJson($endpoint, ['target_form_id' => $this->targetForm->id, 'name' => 'Copy'])->assertNotFound();
 });
 
-it('does not create a template when the source file is missing', function () {
+it('does not create a template when the source file is missing', function (): void {
     Storage::delete($this->sourceTemplate->file_path);
     $this->postJson($this->endpoint, ['target_form_id' => $this->sourceForm->id, 'name' => 'Copy'])->assertNotFound();
     expect(PdfTemplate::count())->toBe(1);
 });
 
-it('cleans up the copied file when creating the database record fails', function () {
-    PdfTemplate::creating(function ($template) {
+it('cleans up the copied file when creating the database record fails', function (): void {
+    PdfTemplate::creating(function ($template): void {
         if ($template->name === 'Failed copy') {
             throw new RuntimeException('Simulated database failure');
         }
@@ -151,7 +151,7 @@ it('cleans up the copied file when creating the database record fails', function
     expect(Storage::allFiles())->toBe([$this->sourceTemplate->file_path]);
 });
 
-it('validates the copy name and target form', function () {
+it('validates the copy name and target form', function (): void {
     $this->postJson($this->endpoint, [])->assertUnprocessable()->assertJsonValidationErrors(['name', 'target_form_id']);
     $this->postJson($this->endpoint, ['target_form_id' => 999999999, 'name' => 'Copy'])->assertNotFound();
     expect(PdfTemplate::count())->toBe(1);

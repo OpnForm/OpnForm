@@ -15,7 +15,7 @@ function temporaryPassportKeyPair(): array
     return [$privateKey, $details['key']];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->originalPassportKeyPath = Passport::$keyPath;
     $this->emptyPassportKeyPath = storage_path('framework/testing/passport-keys-'.uniqid());
     File::ensureDirectoryExists($this->emptyPassportKeyPath);
@@ -24,12 +24,12 @@ beforeEach(function () {
     config()->set('passport.public_key');
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Passport::$keyPath = $this->originalPassportKeyPath;
     File::deleteDirectory($this->emptyPassportKeyPath);
 });
 
-it('accepts a valid stable Passport key pair from the environment', function () {
+it('accepts a valid stable Passport key pair from the environment', function (): void {
     [$privateKey, $publicKey] = temporaryPassportKeyPair();
     config()->set('passport.private_key', str_replace("\n", '\\n', $privateKey));
     config()->set('passport.public_key', str_replace("\n", '\\n', $publicKey));
@@ -39,13 +39,13 @@ it('accepts a valid stable Passport key pair from the environment', function () 
         ->assertSuccessful();
 });
 
-it('fails when Passport keys are missing', function () {
+it('fails when Passport keys are missing', function (): void {
     $this->artisan('mcp:check-oauth-keys --environment-only')
         ->expectsOutputToContain('requires both')
         ->assertFailed();
 });
 
-it('fails when only one Passport environment key is configured', function () {
+it('fails when only one Passport environment key is configured', function (): void {
     [$privateKey] = temporaryPassportKeyPair();
     config()->set('passport.private_key', $privateKey);
 
@@ -54,7 +54,7 @@ it('fails when only one Passport environment key is configured', function () {
         ->assertFailed();
 });
 
-it('fails when Passport keys do not belong to the same pair', function () {
+it('fails when Passport keys do not belong to the same pair', function (): void {
     [$privateKey] = temporaryPassportKeyPair();
     [, $publicKey] = temporaryPassportKeyPair();
     config()->set('passport.private_key', $privateKey);
@@ -65,7 +65,7 @@ it('fails when Passport keys do not belong to the same pair', function () {
         ->assertFailed();
 });
 
-it('checks OAuth keys before running Vapor migrations', function () {
+it('checks OAuth keys before running Vapor migrations', function (): void {
     $vaporConfig = file_get_contents(base_path('vapor.yml'));
     $checkBeforeMigrate = '/deploy:\s*\n\s*- "php artisan mcp:check-oauth-keys --environment-only"\s*\n\s*- "php artisan migrate --force"/';
 

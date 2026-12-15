@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-test('detaching user from last workspace creates a default one via controller', function () {
+test('detaching user from last workspace creates a default one via controller', function (): void {
     // Arrange: User with one workspace, acting user is admin
     $admin = User::factory()->create();
     $workspace = Workspace::factory()->create();
@@ -39,7 +39,7 @@ test('detaching user from last workspace creates a default one via controller', 
     expect($pivotData->role)->toBe('admin');
 });
 
-test('detaching user from one workspace when they have others does not create default one via controller', function () {
+test('detaching user from one workspace when they have others does not create default one via controller', function (): void {
     // Arrange: User with two workspaces, acting user is admin
     $admin = User::factory()->create();
     $workspace1 = Workspace::factory()->create();
@@ -67,7 +67,7 @@ test('detaching user from one workspace when they have others does not create de
     expect($userToDetach->workspaces()->pluck('workspaces.id')->toArray())->not->toContain($workspace1->id);
 });
 
-test('user leaving last workspace creates a default one', function () {
+test('user leaving last workspace creates a default one', function (): void {
     // Arrange: User with one workspace
     $workspace = Workspace::factory()->create();
     $user = User::factory()->create();
@@ -96,7 +96,7 @@ test('user leaving last workspace creates a default one', function () {
     expect($pivotData->role)->toBe('admin');
 });
 
-test('user leaving one workspace when they have others does not create default one', function () {
+test('user leaving one workspace when they have others does not create default one', function (): void {
     // Arrange: User with two workspaces
     $workspace1 = Workspace::factory()->create();
     $workspace2 = Workspace::factory()->create();
@@ -121,7 +121,7 @@ test('user leaving one workspace when they have others does not create default o
 });
 
 // Tests for RemoveWorkspaceGuests job
-test('removing guest from last workspace via job creates a default one', function () {
+test('removing guest from last workspace via job creates a default one', function (): void {
     // Arrange: Guest user with one workspace (the one they'll be removed from), Admin user
     $admin = User::factory()->create();
     $workspace = Workspace::factory()->create();
@@ -151,7 +151,7 @@ test('removing guest from last workspace via job creates a default one', functio
     expect($pivotData->role)->toBe('admin');
 });
 
-test('removing guest from one workspace when they have others via job does not create default one', function () {
+test('removing guest from one workspace when they have others via job does not create default one', function (): void {
     // Arrange: Guest user with two workspaces, Admin user
     $admin = User::factory()->create();
     $workspaceToRemoveFrom = Workspace::factory()->create();
@@ -176,7 +176,7 @@ test('removing guest from one workspace when they have others via job does not c
     expect($guest->workspaces()->where('name', 'My Workspace')->exists())->toBeFalse();
 });
 
-test('ensures user with no workspaces gets a default one', function () {
+test('ensures user with no workspaces gets a default one', function (): void {
     // Arrange: Create user without any workspaces
     $user = User::factory()->create();
     expect($user->workspaces()->count())->toBe(0);
@@ -185,7 +185,7 @@ test('ensures user with no workspaces gets a default one', function () {
     $controller = new class () {
         use \App\Traits\EnsureUserHasWorkspace;
 
-        public function ensureWorkspace(User $user)
+        public function ensureWorkspace(User $user): void
         {
             $this->ensureUserHasWorkspace($user);
         }

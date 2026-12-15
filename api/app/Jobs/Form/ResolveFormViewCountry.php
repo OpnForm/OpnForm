@@ -22,7 +22,7 @@ class ResolveFormViewCountry implements ShouldBeEncrypted, ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
-    public const QUEUE = 'form-view-country';
+    public const string QUEUE = 'form-view-country';
 
     public int $tries = 3;
 
