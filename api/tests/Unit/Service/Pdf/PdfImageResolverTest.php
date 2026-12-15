@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\PdfNotSupportedException;
 use App\Http\Controllers\Forms\FormController;
 use App\Models\Forms\Form;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\UnableToCheckFileExistence;
 use Tests\TestCase;
+use Tests\TestHelpers\MemoryHeadroom;
 
 uses(TestCase::class);
 
@@ -45,6 +47,33 @@ function pdfResolverTinyPngBytes(): string
 }
 
 describe('PdfImageResolver', function (): void {
+    it('declines PDF generation before opening an image too large for the worker', function (): void {
+        $form = createPdfImageResolverTestForm();
+        $path = FileUploadPathService::getFileUploadPath($form->id, 'photo.png');
+        Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
+        Storage::shouldReceive('size')->with($path)->once()->andReturn(16 * 1024 * 1024);
+        Storage::shouldNotReceive('readStream', 'get');
+
+        $resolve = fn (): ?string => (new PdfImageResolver($form))->resolveContent('photo.png');
+        expect(fn (): ?string => MemoryHeadroom::with(20, $resolve))->toThrow(PdfNotSupportedException::class);
+    });
+
+    it('reclaims a previous message before declining a small PDF image', function (): void {
+        $form = createPdfImageResolverTestForm();
+        Storage::put(FileUploadPathService::getFileUploadPath($form->id, 'photo.png'), pdfResolverTinyPngBytes());
+        $resolver = new PdfImageResolver($form);
+        $content = MemoryHeadroom::with(20, function () use ($resolver): ?string {
+            $previous = new stdClass();
+            $previous->view = $previous;
+            $previous->body = str_repeat('x', 14 * 1024 * 1024);
+            unset($previous);
+
+            return $resolver->resolveContent('photo.png');
+        });
+
+        expect($content)->toBe(pdfResolverTinyPngBytes());
+    });
+
     it('does not fetch unsafe remote image urls', function (): void {
         Http::fake();
 

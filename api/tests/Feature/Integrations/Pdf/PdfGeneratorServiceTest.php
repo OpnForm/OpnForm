@@ -15,6 +15,7 @@ use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
+use Tests\TestHelpers\MemoryHeadroom;
 
 beforeEach(function (): void {
     Storage::fake('local');
@@ -73,6 +74,19 @@ describe('PdfGeneratorService', function (): void {
         // Verify it's a valid PDF
         $content = Storage::get($resultPath);
         expect($content)->toStartWith('%PDF');
+    });
+
+    it('budgets a rebuilt PDF template by the actual bytes even with stale size metadata', function (): void {
+        $form = createTestForm();
+        Storage::put('pdf-templates/report.pdf', createTestPdf());
+        $template = PdfTemplate::create([
+            'form_id' => $form->id, 'name' => 'Report', 'filename' => 'report.pdf', 'original_filename' => 'report.pdf',
+            'file_path' => 'pdf-templates/report.pdf', 'file_size' => 5 * 1024 * 1024, 'page_count' => 1,
+        ]);
+        $submission = $form->submissions()->create(['data' => []]);
+        $path = MemoryHeadroom::with(12, fn (): string => app(PdfGeneratorService::class)
+            ->generateFromTemplate($form, $submission, $template));
+        expect(Storage::get($path))->toStartWith('%PDF');
     });
 
     it('generates pdf with zone mappings', function (): void {
