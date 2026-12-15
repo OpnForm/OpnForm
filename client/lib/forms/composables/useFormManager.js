@@ -448,7 +448,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           // Wait for an explicit submit. Restarting sync here would create another draft on its own.
           partialSubmissionService.clearSubmissionHash()
           if (form.submission_hash) form.update({ submission_hash: null })
-          error.message = 'This draft was already submitted. Your changes are still here. Submit again to send a new response.'
+          error.message = 'This draft was already submitted. Your changes are still here. Submit again to send your changes.'
         } else {
           if (submissionHash && !currentHash) partialSubmissionService.setSubmissionHash(submissionHash)
           partialSubmissionService.startSync()

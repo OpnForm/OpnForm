@@ -47,7 +47,7 @@ it.each([true, false])('keeps answers and retries only on request after another 
 
   await expect(manager.submit()).rejects.toBe(conflict)
   expect(vi.mocked(apiService.mutate).mock.calls[0][1].body.submission_hash).toBe('closed')
-  expect(conflict).toMatchObject({ message: expect.stringContaining('Submit again') })
+  expect(conflict).toMatchObject({ message: expect.stringContaining('Submit again to send your changes') })
   expect(manager.form.data().name).toBe('Second')
   manager.form.update({ name: 'Revised' })
   await vi.advanceTimersByTimeAsync(3000)
