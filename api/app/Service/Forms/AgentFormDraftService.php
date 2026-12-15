@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 readonly class AgentFormDraftService
 {
-    public const EXPIRY_DAYS = 7;
+    public const int EXPIRY_DAYS = 7;
 
     public function __construct(
         private AgentFormDefinition $formDefinition,
@@ -74,7 +74,7 @@ readonly class AgentFormDraftService
 
     public function restore(string $token, int $expectedVersion, int $version): AgentFormDraft
     {
-        return DB::transaction(function () use ($token, $expectedVersion, $version) {
+        return DB::transaction(function () use ($token, $expectedVersion, $version): AgentFormDraft {
             $draft = $this->resolveActive($token, lock: true);
             $this->assertActiveVersion($draft, $expectedVersion);
             $definition = $this->atVersion($draft, $version)->definition;
@@ -103,7 +103,7 @@ readonly class AgentFormDraftService
 
     public function patch(string $token, int $expectedVersion, array $operations): AgentFormDraft
     {
-        return DB::transaction(function () use ($token, $expectedVersion, $operations) {
+        return DB::transaction(function () use ($token, $expectedVersion, $operations): AgentFormDraft {
             $draft = $this->resolveActive($token, lock: true);
 
             if ($draft->version !== $expectedVersion) {
@@ -222,7 +222,7 @@ readonly class AgentFormDraftService
 
     public function replaceFromEditor(string $editorSession, int $expectedVersion, array $definition): AgentFormDraft
     {
-        return DB::transaction(function () use ($editorSession, $expectedVersion, $definition) {
+        return DB::transaction(function () use ($editorSession, $expectedVersion, $definition): AgentFormDraft {
             $draft = $this->resolveEditorSession($editorSession, lock: true);
             $this->assertActiveVersion($draft, $expectedVersion);
 

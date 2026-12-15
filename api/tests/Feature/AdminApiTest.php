@@ -132,6 +132,9 @@ it('refunds through the shared service with a provider key and verifies the remo
         expect($refundRequests)->toHaveCount(1);
         expect(implode(' ', $refundRequests[0]['headers']))->toContain('admin-api:'.$body['action_id']);
         expect($refundRequests[0]['params']['charge'])->toBe('ch_test');
+        $metadata = $refundRequests[0]['params']['metadata'];
+        expect($metadata['moderator_id'])->toBe((string) $actor->id)
+            ->and($metadata['user_id'])->toBe((string) $target->id);
         $invoiceReadsForbidden = true;
         $this->getJson('/external/admin/v1/actions/refund-payment/'.$body['action_id'].'?'.http_build_query(\Illuminate\Support\Arr::except($body, 'action_id')))
             ->assertOk()->assertJsonPath('status', $refundStatus === 'succeeded' ? 'completed' : 'uncertain')->assertJsonPath('result.refund_id', 're_test');
@@ -209,7 +212,7 @@ it('restores Stripe settings even on errors and preserves injected clients', fun
         expect($client->getTimeout())->toBe(45)->and($client->getConnectTimeout())->toBe(10)->and(\Stripe\Stripe::getMaxNetworkRetries())->toBe(2);
         $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
         \Stripe\ApiRequestor::setHttpClient($fake);
-        \App\Service\Admin\AdminStripe::withTimeout(fn () => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
+        \App\Service\Admin\AdminStripe::withTimeout(fn (): \Pest\Expectation => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
     } finally {
         \Stripe\ApiRequestor::setHttpClient($original);
         \Stripe\Stripe::setMaxNetworkRetries(0);
@@ -302,3 +305,37 @@ it('rejects query parameters that can shadow the approved JSON target', function
     expect($approved->fresh()->is_blocked)->toBeFalse()->and($other->fresh()->is_blocked)->toBeFalse();
     expect(AdminApiAction::count())->toBe(0);
 });
+
+it('matches only explicit invoice payment identifiers to customer charges', function (array $source, bool $known): void {
+    $target = User::factory()->create(['stripe_id' => 'cus_test']);
+    $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
+    $fake->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($source): array {
+        $item = match (parse_url($url, PHP_URL_PATH)) {
+            '/v1/invoices' => [
+                'object' => 'invoice', 'id' => 'in_test', 'status' => 'paid', 'customer' => 'cus_test',
+                'amount_paid' => 500, 'created' => 1700000000, 'currency' => 'usd',
+                'payments' => ['object' => 'list', 'has_more' => false, 'data' => [[
+                    'object' => 'invoice_payment', 'id' => 'inpay_test', 'payment' => $source,
+                ]]],
+            ],
+            '/v1/charges' => [
+                'object' => 'charge', 'id' => 'ch_test', 'payment_intent' => null,
+                'refunded' => false, 'amount' => 500, 'amount_refunded' => 100,
+            ],
+        };
+
+        return [json_encode(['object' => 'list', 'has_more' => false, 'data' => [$item]]), 200, []];
+    });
+    $previous = \Stripe\ApiRequestor::httpClient();
+    \Stripe\ApiRequestor::setHttpClient($fake);
+    try {
+        $rows = app(\App\Service\Admin\AdminStripe::class)->paymentRows($target);
+        expect($rows[0]['refund_status_known'])->toBe($known)
+            ->and($rows[0]['refundable_amount'])->toBe($known ? 400 : null);
+    } finally {
+        \Stripe\ApiRequestor::setHttpClient($previous);
+    }
+})->with([
+    'charge id' => [['type' => 'charge', 'charge' => 'ch_test'], true],
+    'missing payment intent' => [['type' => 'payment_intent', 'payment_intent' => null], false],
+]);

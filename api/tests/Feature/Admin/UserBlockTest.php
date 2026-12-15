@@ -55,7 +55,7 @@ it('can block a user', function (): void {
     expect($lastBlock['blocked_at'])->not->toBeNull();
     expect($lastBlock['unblocked_at'])->toBeNull();
 
-    Mail::assertSent(UserBlockedEmail::class, function ($mail) use ($user) {
+    Mail::assertSent(UserBlockedEmail::class, function ($mail) use ($user): bool {
         return $mail->hasTo($user->email);
     });
 });
@@ -86,7 +86,7 @@ it('can unblock a user', function (): void {
     expect($lastBlock['unblocked_by'])->toBe($moderator->id);
     expect($lastBlock['unblocked_at'])->not->toBeNull();
 
-    Mail::assertSent(UserUnblockedEmail::class, function ($mail) use ($user) {
+    Mail::assertSent(UserUnblockedEmail::class, function ($mail) use ($user): bool {
         return $mail->hasTo($user->email);
     });
 });

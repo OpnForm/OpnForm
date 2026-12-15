@@ -49,7 +49,7 @@ it('rejects special-use destinations in public-only paths even with private webh
     config(['opnform.webhooks.allow_private_urls' => true]);
     $url = 'https://' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip) . '/resource';
 
-    expect(fn () => PublicWebhookUrl::assertPublicOnly($url))
+    expect(fn (): null => PublicWebhookUrl::assertPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
     expect(fn (): array => PublicWebhookUrl::requestOptionsPublicOnly($url))
         ->toThrow(\InvalidArgumentException::class);
@@ -98,7 +98,7 @@ it('rejects link local metadata addresses', function (): void {
 it('still rejects private urls when public-only validation is requested', function (): void {
     config(['opnform.webhooks.allow_private_urls' => true]);
 
-    expect(fn () => PublicWebhookUrl::assertPublicOnly('https://127.0.0.1/webhook'))
+    expect(fn (): null => PublicWebhookUrl::assertPublicOnly('https://127.0.0.1/webhook'))
         ->toThrow(\InvalidArgumentException::class, 'The webhook URL must resolve only to public IP addresses.');
 });
 

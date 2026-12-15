@@ -489,7 +489,7 @@ it('consumes login tickets once and removes them from the authorization URL', fu
         ->and($sessions->withoutLoginTicket($request))->toContain('client_id=7')
         ->and($sessions->withoutLoginTicket($request))->toContain('state=state-1');
 
-    expect(fn () => $sessions->consumeLoginTicket($authorizationQuery['mcp_login_ticket'], $request))
+    expect(fn (): null => $sessions->consumeLoginTicket($authorizationQuery['mcp_login_ticket'], $request))
         ->toThrow(AccessDeniedHttpException::class);
 });
 
@@ -508,7 +508,7 @@ it('does not consume an authorization request while its atomic lock is held', fu
     expect($lock->get())->toBeTrue();
 
     try {
-        expect(fn () => $sessions->issueLoginTicket($frontendQuery['request'], User::factory()->create()))
+        expect(fn (): string => $sessions->issueLoginTicket($frontendQuery['request'], User::factory()->create()))
             ->toThrow(\Symfony\Component\HttpKernel\Exception\BadRequestHttpException::class);
     } finally {
         $lock->release();
@@ -533,7 +533,7 @@ it('binds each login ticket to the exact OAuth authorization request', function 
     );
     $swappedRequest->setLaravelSession(app('session.store'));
 
-    expect(fn () => $sessions->consumeLoginTicket(
+    expect(fn (): null => $sessions->consumeLoginTicket(
         $authorizationQuery['mcp_login_ticket'],
         $swappedRequest
     ))->toThrow(AccessDeniedHttpException::class);

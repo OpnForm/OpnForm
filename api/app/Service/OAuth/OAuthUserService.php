@@ -99,7 +99,7 @@ readonly class OAuthUserService
             'role' => $role,
         ]);
 
-        $user->new_user = true;
+        $user->setAttribute('new_user', true);
 
         return $user;
     }

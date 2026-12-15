@@ -64,7 +64,7 @@ class TypeformImporter extends AbstractImporter
             'settings' => [
                 'navigation_arrows' => true,
             ],
-        ], fn ($v): bool => $v !== null && $v !== '' && $v !== []);
+        ], fn ($v): bool => $v !== '' && $v !== []);
     }
 
     public function allowedDomains(): array
@@ -214,7 +214,7 @@ class TypeformImporter extends AbstractImporter
      * blob. The default screen appended by Typeform (ref: default_tys) is
      * skipped so imports don't inherit generic copy.
      *
-     * @param  array<int, array>  $screens
+     * @param  array<int, mixed>  $screens
      */
     private function renderThankYouScreens(array $screens): string
     {
@@ -292,7 +292,7 @@ class TypeformImporter extends AbstractImporter
         return $properties;
     }
 
-    private function mapSingleField(array $field): ?array
+    private function mapSingleField(array $field): array
     {
         $typeformType = $field['type'] ?? 'short_text';
         $opnType = self::FIELD_MAP[$typeformType] ?? 'text';

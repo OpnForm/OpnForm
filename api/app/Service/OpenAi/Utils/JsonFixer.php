@@ -91,7 +91,7 @@ class JsonFixer
      *
      * @throws InvalidJsonException When fixing fails.
      */
-    public function fix($json)
+    public function fix($json): string
     {
         $json = preg_replace('/(?<!\\\\)(?:\\\\{2})*\p{C}+/u', '', $json);
         [$head, $json, $tail] = $this->trim($json);
@@ -109,7 +109,7 @@ class JsonFixer
         return $head.$this->doFix($json).$tail;
     }
 
-    protected function trim($json)
+    protected function trim($json): array
     {
         \preg_match('/^(\s*)([^\s]+)(\s*)$/', $json, $match);
 
@@ -128,7 +128,7 @@ class JsonFixer
         return \json_last_error() === \JSON_ERROR_NONE;
     }
 
-    protected function quickFix($json)
+    protected function quickFix($json): ?string
     {
         if (\strlen($json) === 1 && isset($this->pairs[$json])) {
             return $json.$this->pairs[$json];
@@ -149,7 +149,7 @@ class JsonFixer
         $this->arrayPos = -1;
     }
 
-    protected function maybeLiteral($json)
+    protected function maybeLiteral($json): ?string
     {
         if (! \in_array($json[0], ['t', 'f', 'n'])) {
             return null;
@@ -166,7 +166,7 @@ class JsonFixer
         // @codeCoverageIgnoreEnd
     }
 
-    protected function doFix($json)
+    protected function doFix($json): string
     {
         [$index, $char] = [-1, ''];
 
@@ -202,12 +202,12 @@ class JsonFixer
         $this->updatePos($char, $index);
     }
 
-    protected function lastToken()
+    protected function lastToken(): string|false
     {
         return \end($this->stack);
     }
 
-    protected function popToken($token = null)
+    protected function popToken($token = null): ?string
     {
         // Last one
         if ($token === null) {
@@ -221,9 +221,11 @@ class JsonFixer
                 break;
             }
         }
+
+        return null;
     }
 
-    protected function maybeStr($prev, $char, $index)
+    protected function maybeStr($prev, $char, $index): bool
     {
         if ($prev !== '\\' && $char === '"') {
             $this->inStr = ! $this->inStr;
@@ -251,7 +253,7 @@ class JsonFixer
         }
     }
 
-    protected function fixOrFail($json)
+    protected function fixOrFail($json): string
     {
         $length = \strlen($json);
         $tmpJson = $this->pad($json);

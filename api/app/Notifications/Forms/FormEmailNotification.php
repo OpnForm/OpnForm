@@ -25,8 +25,8 @@ use Symfony\Component\Mime\Part\DataPart;
 class FormEmailNotification extends Notification
 {
     private const int MAX_PDF_ATTACHMENTS = 3;
-    private const MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
-    private const MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
+    private const int MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+    private const int MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
     private const array INLINE_IMAGE_MIME_TYPES = [
         'image/gif',
         'image/jpeg',
@@ -113,7 +113,7 @@ class FormEmailNotification extends Notification
      * @param mixed $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
@@ -175,7 +175,7 @@ class FormEmailNotification extends Notification
             try {
                 $pdfPath = $cacheService->getOrGenerateFromTemplate($form, $submission, $template, $generator);
                 $content = Storage::get($pdfPath);
-                if ($content !== false) {
+                if (is_string($content)) {
                     $nextSize = strlen($content);
                     if (($totalBytes + $nextSize) > self::MAX_TOTAL_ATTACHMENT_BYTES) {
                         logger()->warning('Skipping PDF email attachment: total size limit exceeded', [
@@ -255,7 +255,7 @@ class FormEmailNotification extends Notification
         return $parser->parseAsText();
     }
 
-    private function getReplyToEmail($default): string
+    private function getReplyToEmail(string $default): string
     {
         $replyTo = $this->integrationData->reply_to ?? null;
         if ($replyTo) {

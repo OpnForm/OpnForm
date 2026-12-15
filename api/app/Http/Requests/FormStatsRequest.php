@@ -7,7 +7,7 @@ use Carbon\Carbon;
 
 class FormStatsRequest extends FormRequest
 {
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }

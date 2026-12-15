@@ -7,6 +7,7 @@ use App\Models\OAuthProvider;
 use App\Service\FormImport\FormImportException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Response;
 
 class GoogleFormsImporter extends AbstractImporter
 {
@@ -78,7 +79,7 @@ class GoogleFormsImporter extends AbstractImporter
         return null;
     }
 
-    private function requestGoogleForm(string $formId, string $accessToken)
+    private function requestGoogleForm(string $formId, string $accessToken): Response
     {
         return Http::timeout(15)
             ->withToken($accessToken)
@@ -166,7 +167,7 @@ class GoogleFormsImporter extends AbstractImporter
         return null;
     }
 
-    private function mapQuestionItem(array $item): ?array
+    private function mapQuestionItem(array $item): array
     {
         $question = $item['questionItem']['question'] ?? [];
         $title = $this->sanitizeText($item['title'] ?? 'Untitled', 255);
@@ -332,7 +333,7 @@ class GoogleFormsImporter extends AbstractImporter
             'type' => 'matrix',
             'required' => (bool) ($questions[0]['required'] ?? false),
             'hidden' => false,
-            'rows' => array_values($rowLabels),
+            'rows' => $rowLabels,
             'columns' => array_values($columnLabels),
         ];
     }

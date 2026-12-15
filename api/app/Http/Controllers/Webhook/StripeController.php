@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Webhook;
 
 use App\Models\LicenseKey;
+use App\Models\User;
 use App\Notifications\Subscription\FailedPaymentNotification;
 use App\Service\BillingHelper;
 use App\Service\License\LicenseKeyService;
@@ -10,10 +11,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Http\Controllers\WebhookController;
 use Stripe\Subscription as StripeSubscription;
+use Symfony\Component\HttpFoundation\Response;
 
 class StripeController extends WebhookController
 {
-    public function handleCustomerSubscriptionCreated(array $payload)
+    public function handleCustomerSubscriptionCreated(array $payload): Response
     {
         return parent::handleCustomerSubscriptionCreated($payload);
     }
@@ -21,7 +23,7 @@ class StripeController extends WebhookController
     /**
      * Handle checkout.session.completed for self-hosted license purchases.
      */
-    protected function handleCheckoutSessionCompleted(array $payload)
+    protected function handleCheckoutSessionCompleted(array $payload): Response
     {
         $session = $payload['data']['object'];
         $metadata = $session['metadata'] ?? [];
@@ -75,15 +77,16 @@ class StripeController extends WebhookController
      * Override to add a sleep, and to detect plan upgrades.
      * Also handles self-hosted license subscription updates.
      *
-     * @return \Symfony\Component\HttpFoundation\Response|void
+     * @return Response|null
      */
-    protected function handleCustomerSubscriptionUpdated(array $payload)
+    protected function handleCustomerSubscriptionUpdated(array $payload): ?Response
     {
         sleep(1);
 
         $this->updateSelfHostedLicenseFromSubscription($payload);
 
-        if ($user = $this->getUserByStripeId($payload['data']['object']['customer'])) {
+        $user = $this->getUserByStripeId($payload['data']['object']['customer']);
+        if ($user instanceof User) {
             $data = $payload['data']['object'];
 
             // We keep one local row per Stripe subscription id. If duplicates exist for the same
@@ -97,10 +100,8 @@ class StripeController extends WebhookController
                 $subscription->items()->delete();
                 $subscription->delete();
 
-                return;
+                return null;
             }
-
-            $subscription->type = $subscription->type ?? $data['metadata']['name'] ?? $this->newSubscriptionName($payload);
 
             $mainItem = $this->getMainSubscriptionLineItem($data['items']['data']);
             $isSinglePrice = count($data['items']['data']) === 1;
@@ -109,7 +110,11 @@ class StripeController extends WebhookController
             $subscription->stripe_price = $mainItem['price']['id'] ?? ($isSinglePrice ? $data['items']['data'][0]['price']['id'] ?? null : null);
 
             // Type - previously (Name)
-            $subscription->type = $this->getSubscriptionName($mainItem['price']['product'] ?? null) ?? $subscription->type ?? $this->newSubscriptionName($payload);
+            $subscription->type = $this->getSubscriptionName($mainItem['price']['product'] ?? null)
+                ?? $subscription->type
+                ?? $data['metadata']['type']
+                ?? $data['metadata']['name']
+                ?? $this->newSubscriptionType($payload);
 
             // Quantity...
             $subscription->quantity = $isSinglePrice && isset($mainItem['quantity']) ? $mainItem['quantity'] : null;
@@ -167,23 +172,24 @@ class StripeController extends WebhookController
         return $this->successMethod();
     }
 
-    protected function handleChargeFailed(array $payload)
+    protected function handleChargeFailed(array $payload): Response
     {
-        if ($user = $this->getUserByStripeId($payload['data']['object']['customer'])) {
+        $user = $this->getUserByStripeId($payload['data']['object']['customer']);
+        if ($user instanceof User) {
             $user->notify(new FailedPaymentNotification());
         }
 
         return $this->successMethod();
     }
 
-    private function getMainSubscriptionLineItem(array $items)
+    private function getMainSubscriptionLineItem(array $items): array
     {
         return collect($items)->first(function ($item): bool {
             return $this->getSubscriptionName($item['price']['product'] ?? null) !== null;
         }) ?? ($items[0] ?? []);
     }
 
-    protected function handleCustomerSubscriptionDeleted(array $payload)
+    protected function handleCustomerSubscriptionDeleted(array $payload): Response
     {
         $data = $payload['data']['object'];
 

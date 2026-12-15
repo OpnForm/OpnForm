@@ -99,7 +99,7 @@ it('does not count an in-flight failure against updated settings', function (): 
     $listener = app(NotifyFormSubmission::class);
 
     Http::fake([
-        'https://example.com/old' => function () use ($integration) {
+        'https://example.com/old' => function () use ($integration): \GuzzleHttp\Promise\PromiseInterface {
             $integration->fresh()->update(['data' => ['webhook_url' => 'https://example.com/new']]);
 
             return Http::response([], 405);

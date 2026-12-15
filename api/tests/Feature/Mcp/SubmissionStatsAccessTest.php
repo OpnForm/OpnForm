@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Passport;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.debug' => false]);
     $user = User::factory()->create();
     $this->workspace = createUserWorkspace($user);
@@ -37,7 +37,7 @@ function callSubmissionStats(int $formId): TestResponse
     ]);
 }
 
-it('returns and counts plan denials separately over MCP', function (array $features, string $deniedFeature) {
+it('returns and counts plan denials separately over MCP', function (array $features, string $deniedFeature): void {
     if ($features !== []) {
         $this->workspace->update(['plan_overrides' => ['features' => $features]]);
     }
@@ -59,17 +59,17 @@ it('returns and counts plan denials separately over MCP', function (array $featu
 
     Exceptions::assertNothingReported();
     Queue::assertPushed(SendTelemetryJob::class, 1);
-    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job) => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
+    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job): bool => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
         && $job->properties['tool'] === 'get_submission_stats'
         && $job->properties['outcome'] === 'plan_required');
-    Log::shouldHaveReceived('info')->once()->withArgs(fn (string $message, array $context) => $message === 'MCP request completed'
+    Log::shouldHaveReceived('info')->once()->withArgs(fn (string $message, array $context): bool => $message === 'MCP request completed'
         && $context['outcome'] === 'plan_required');
 })->with([
     'free workspace' => [[], Feature::FORM_ANALYTICS],
     'only analytics granted' => [[Feature::FORM_ANALYTICS], Feature::FORM_SUMMARY],
 ]);
 
-it('returns statistics and counts a success when both features are granted', function () {
+it('returns statistics and counts a success when both features are granted', function (): void {
     $this->workspace->update([
         'plan_overrides' => ['features' => [Feature::FORM_ANALYTICS, Feature::FORM_SUMMARY]],
     ]);
@@ -80,11 +80,11 @@ it('returns statistics and counts a success when both features are granted', fun
         ->assertJsonPath('result.structuredContent.form_id', $this->form->id)
         ->assertJsonMissingPath('result._meta.opnform/error');
 
-    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job) => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
+    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job): bool => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
         && $job->properties['outcome'] === 'success');
 });
 
-it('checks form access before disclosing plan requirements', function () {
+it('checks form access before disclosing plan requirements', function (): void {
     $other = User::factory()->create();
     $form = createForm($other, createUserWorkspace($other));
 
@@ -95,7 +95,7 @@ it('checks form access before disclosing plan requirements', function () {
         ->assertJsonMissingPath('result._meta.opnform/error');
 });
 
-it('still reports unexpected statistics failures without exposing their details', function () {
+it('still reports unexpected statistics failures without exposing their details', function (): void {
     $this->workspace->update([
         'plan_overrides' => ['features' => [Feature::FORM_ANALYTICS, Feature::FORM_SUMMARY]],
     ]);
@@ -108,7 +108,7 @@ it('still reports unexpected statistics failures without exposing their details'
         ->assertJsonPath('result.content.0.text', 'An internal server error occurred.')
         ->assertJsonMissingPath('result._meta.opnform/error');
 
-    Exceptions::assertReported(fn (RuntimeException $exception) => $exception === $failure);
-    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job) => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
+    Queue::assertPushed(SendTelemetryJob::class, fn (SendTelemetryJob $job): bool => $job->eventName === TelemetryEvent::MCP_REQUEST->value()
         && $job->properties['outcome'] === 'error');
 });

@@ -20,16 +20,16 @@ afterEach(function (): void {
 });
 
 it('rejects dataset traversal before touching the filesystem', function (string $id): void {
-    expect(fn () => $this->datasetStore->datasetPath($id))->toThrow(InvalidArgumentException::class);
+    expect(fn (): string => $this->datasetStore->datasetPath($id))->toThrow(InvalidArgumentException::class);
 })->with(['../outside', '/tmp/outside', 'a/b', 'a\\b', '..', '', 'a' . "\0"]);
 
 it('rejects chunk traversal', function (): void {
-    expect(fn () => $this->datasetStore->chunkPath('dataset-2026', '../outside'))->toThrow(InvalidArgumentException::class);
+    expect(fn (): string => $this->datasetStore->chunkPath('dataset-2026', '../outside'))->toThrow(InvalidArgumentException::class);
 });
 
 it('keeps the previous complete file when JSON encoding fails', function (): void {
     $this->datasetStore->initialize('dataset-2026', ['label' => 'valid']);
-    expect(fn () => $this->datasetStore->updateMetadata('dataset-2026', ['label' => "\xB1\x31"]))->toThrow(JsonException::class);
+    expect(fn (): null => $this->datasetStore->updateMetadata('dataset-2026', ['label' => "\xB1\x31"]))->toThrow(JsonException::class);
     expect($this->datasetStore->readMetadata('dataset-2026')['label'])->toBe('valid');
 });
 

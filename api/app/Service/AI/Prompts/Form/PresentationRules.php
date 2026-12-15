@@ -4,8 +4,8 @@ namespace App\Service\AI\Prompts\Form;
 
 class PresentationRules
 {
-    public const MODE_CLASSIC = 'classic';
-    public const MODE_FOCUSED = 'focused';
+    public const string MODE_CLASSIC = 'classic';
+    public const string MODE_FOCUSED = 'focused';
 
     public static function buildContext(array $params = []): array
     {
