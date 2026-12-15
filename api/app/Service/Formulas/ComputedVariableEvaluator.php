@@ -45,7 +45,7 @@ class ComputedVariableEvaluator
 
         try {
             $order = $resolver->getEvaluationOrder();
-        } catch (FormulaException $e) {
+        } catch (FormulaException) {
             // If there's a cycle, evaluate what we can
             $order = array_column($this->computedVariables, 'id');
         }

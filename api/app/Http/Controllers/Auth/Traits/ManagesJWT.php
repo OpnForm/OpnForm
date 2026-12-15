@@ -27,7 +27,7 @@ trait ManagesJWT
             // Wrap in try-catch because logout may fail if user isn't authenticated
             try {
                 auth('api')->logout();
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 // Ignore logout errors - user may not be authenticated yet
             }
 

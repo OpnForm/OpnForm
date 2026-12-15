@@ -76,7 +76,7 @@ class PdfGeneratorService
             // The manifest and fixed-position zones define pagination, including near the page edge.
             $pdf->SetAutoPageBreak(false);
             $sourcePageCount = $pdf->setSourceFile($tempFile);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             @unlink($tempFile);
             throw new PdfNotSupportedException();
         }
@@ -118,7 +118,7 @@ class PdfGeneratorService
                     $size = $pdf->getTemplateSize($templateId);
                     $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 }
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 @unlink($tempFile);
                 throw new PdfNotSupportedException();
             }

@@ -27,7 +27,7 @@ class AuthenticateJWT
         // Parse JWT Payload
         try {
             $payload = app(JWTAuth::class)->parseToken()->getPayload();
-        } catch (JWTException $e) {
+        } catch (JWTException) {
             return $next($request);
         }
 

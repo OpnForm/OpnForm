@@ -58,7 +58,7 @@ class CustomFieldValidationRule implements ValidationRule
                 $formDataWithContext,
                 $this->form
             );
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $this->errorOccurred = true;
             return false;
         }

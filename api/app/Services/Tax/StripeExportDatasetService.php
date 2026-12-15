@@ -109,7 +109,7 @@ class StripeExportDatasetService
                     if ($onInvoiceProcessed) {
                         $onInvoiceProcessed($stats, $row);
                     }
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
                     $stats['missing_data_invoices_count']++;
                 }
             }
