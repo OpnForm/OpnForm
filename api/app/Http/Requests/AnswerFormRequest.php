@@ -246,7 +246,7 @@ class AnswerFormRequest extends FormRequest
 
         if (($property['type'] === 'files' || ($property['type'] === 'url' && ($property['file_upload'] ?? false)))
             && is_array($answer) && is_array($stored)) {
-            $answer = array_map(fn ($value) => is_string($value)
+            $answer = array_map(fn ($value): mixed => is_string($value)
                 ? FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id) ?? $value
                 : $value, $answer);
         }
@@ -404,7 +404,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        return [function ($attribute, $value, $fail) use ($limit) {
+        return [function ($attribute, $value, $fail) use ($limit): void {
             if (!is_string($value)) {
                 return;
             }
@@ -427,7 +427,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        return [function ($attribute, $value, $fail) use ($limit) {
+        return [function ($attribute, $value, $fail) use ($limit): void {
             if (is_scalar($value) && mb_strlen((string) $value) > $limit) {
                 $fail('validation.max.string')->translate(['max' => $limit]);
             }
@@ -444,7 +444,7 @@ class AnswerFormRequest extends FormRequest
      */
     private function getRangeRules(float $min, float $max, float $step): array
     {
-        return ['numeric', function ($attribute, $value, $fail) use ($min, $max, $step) {
+        return ['numeric', function ($attribute, $value, $fail) use ($min, $max, $step): void {
             if (!is_numeric($value)) {
                 return;
             }

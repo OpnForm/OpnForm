@@ -26,7 +26,7 @@ function answerField($test, $form, $value)
     );
 }
 
-it('enforces max_char_limit on text, email, url and simple phone fields', function (array $field, string $atLimit, string $overLimit) {
+it('enforces max_char_limit on text, email, url and simple phone fields', function (array $field, string $atLimit, string $overLimit): void {
     $form = formWithField($this, $field);
 
     answerField($this, $form, $atLimit)->assertSuccessful();
@@ -42,13 +42,13 @@ it('enforces max_char_limit on text, email, url and simple phone fields', functi
     'simple phone' => [['type' => 'phone_number', 'use_simple_text_input' => true, 'max_char_limit' => 20], str_repeat('1', 20), str_repeat('1', 21)],
 ]);
 
-it('counts multi-byte characters as one', function () {
+it('counts multi-byte characters as one', function (): void {
     $form = formWithField($this, ['type' => 'text', 'max_char_limit' => 3]);
 
     answerField($this, $form, 'éàü')->assertSuccessful();
 });
 
-it('counts the text of a rich text answer, not its HTML', function () {
+it('counts the text of a rich text answer, not its HTML', function (): void {
     $form = formWithField($this, ['type' => 'rich_text', 'max_char_limit' => 5]);
 
     answerField($this, $form, '<p><strong>Hello</strong></p>')->assertSuccessful();
@@ -59,7 +59,7 @@ it('counts the text of a rich text answer, not its HTML', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 5 characters']);
 });
 
-it('counts the characters of a number, not its value', function () {
+it('counts the characters of a number, not its value', function (): void {
     $form = formWithField($this, ['type' => 'number', 'max_char_limit' => 3]);
 
     answerField($this, $form, '999')->assertSuccessful();
@@ -68,7 +68,7 @@ it('counts the characters of a number, not its value', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not be greater than 3 characters']);
 });
 
-it('only accepts a rating the stars can give', function () {
+it('only accepts a rating the stars can give', function (): void {
     $form = formWithField($this, ['type' => 'rating', 'rating_max_value' => 5]);
 
     answerField($this, $form, 5)->assertSuccessful();
@@ -78,7 +78,7 @@ it('only accepts a rating the stars can give', function () {
     answerField($this, $form, 2.5)->assertStatus(422)->assertJsonValidationErrors(['limited_field' => 'must be an integer']);
 });
 
-it('only accepts a scale or slider value the input can give', function (array $field, array $valid, array $outOfRange, array $offStep) {
+it('only accepts a scale or slider value the input can give', function (array $field, array $valid, array $outOfRange, array $offStep): void {
     $form = formWithField($this, $field);
 
     foreach ($valid as $value) {
@@ -96,7 +96,7 @@ it('only accepts a scale or slider value the input can give', function (array $f
     'slider' => [['type' => 'slider', 'slider_min_value' => 0, 'slider_max_value' => 50, 'slider_step_value' => 5], [0, 25, 50], [-5, 55], [7]],
 ]);
 
-it('takes one file when the field does not allow multiple', function () {
+it('takes one file when the field does not allow multiple', function (): void {
     $form = formWithField($this, ['type' => 'files', 'multiple' => false]);
 
     answerField($this, $form, ['a_' . \Illuminate\Support\Str::uuid() . '.pdf', 'b_' . \Illuminate\Support\Str::uuid() . '.pdf'])
@@ -104,7 +104,7 @@ it('takes one file when the field does not allow multiple', function () {
         ->assertJsonValidationErrors(['limited_field' => 'may not have more than 1 items']);
 });
 
-it('rejects a phone number of a country the field leaves out', function () {
+it('rejects a phone number of a country the field leaves out', function (): void {
     $form = formWithField($this, ['type' => 'phone_number', 'unavailable_countries' => ['US']]);
 
     answerField($this, $form, '+12025550123')
@@ -117,7 +117,7 @@ it('rejects a phone number of a country the field leaves out', function () {
         ->assertJsonValidationErrors(['limited_field' => 'does not have a valid country code']);
 });
 
-it('allows a team note edit alongside an unchanged historical long answer', function () {
+it('allows a team note edit alongside an unchanged historical long answer', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -137,7 +137,7 @@ it('allows a team note edit alongside an unchanged historical long answer', func
     expect($submission->fresh()->data['note'])->toBe('Edited');
 });
 
-it('accepts a submission omitting an optional phone with historical country configuration', function () {
+it('accepts a submission omitting an optional phone with historical country configuration', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $fields = [
@@ -149,7 +149,7 @@ it('accepts a submission omitting an optional phone with historical country conf
     $this->postJson(route('forms.answer', ['form' => $form->slug]), ['name' => 'Alice'])->assertSuccessful();
 });
 
-it('applies the public slider defaults to an incomplete legacy configuration', function () {
+it('applies the public slider defaults to an incomplete legacy configuration', function (): void {
     $form = formWithField($this, [
         'type' => 'slider',
         'slider_min_value' => '10',
@@ -161,7 +161,7 @@ it('applies the public slider defaults to an incomplete legacy configuration', f
     answerField($this, $form, 11)->assertUnprocessable();
 });
 
-it('accepts a legacy inverted slider at its only displayed value', function () {
+it('accepts a legacy inverted slider at its only displayed value', function (): void {
     $form = formWithField($this, [
         'type' => 'slider',
         'slider_min_value' => 60,
@@ -172,7 +172,7 @@ it('accepts a legacy inverted slider at its only displayed value', function () {
     answerField($this, $form, 61)->assertUnprocessable();
 });
 
-it('accepts a configured prefill that a respondent cannot change', function (array $state) {
+it('accepts a configured prefill that a respondent cannot change', function (array $state): void {
     $form = formWithField($this, array_merge([
         'type' => 'text',
         'max_char_limit' => 3,
@@ -186,7 +186,7 @@ it('accepts a configured prefill that a respondent cannot change', function (arr
     'disabled field' => [['disabled' => true]],
 ]);
 
-it('compares the normalized answer with an uneditable configured prefill', function (array $field, mixed $answer, mixed $different) {
+it('compares the normalized answer with an uneditable configured prefill', function (array $field, mixed $answer, mixed $different): void {
     $form = formWithField($this, array_merge($field, ['hidden' => true]));
 
     answerField($this, $form, $answer)->assertSuccessful();
@@ -201,7 +201,7 @@ it('compares the normalized answer with an uneditable configured prefill', funct
     ],
 ]);
 
-it('applies the field limit according to the effective disabled state', function (bool $initiallyDisabled, string $action, int $status) {
+it('applies the field limit according to the effective disabled state', function (bool $initiallyDisabled, string $action, int $status): void {
     $form = formWithField($this, [
         'type' => 'text',
         'max_char_limit' => 3,
@@ -231,7 +231,7 @@ it('applies the field limit according to the effective disabled state', function
     'enabled by logic' => [true, 'enable-block', 422],
 ]);
 
-it('accepts a configured prefill when the field name is exempt from HTTP trimming', function () {
+it('accepts a configured prefill when the field name is exempt from HTTP trimming', function (): void {
     $form = formWithField($this, [
         'id' => 'password',
         'type' => 'text',
@@ -245,7 +245,7 @@ it('accepts a configured prefill when the field name is exempt from HTTP trimmin
     ])->assertSuccessful();
 });
 
-it('lets a respondent keep an existing hidden answer while editing the visible answer', function () {
+it('lets a respondent keep an existing hidden answer while editing the visible answer', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $fields = [
@@ -281,7 +281,7 @@ it('lets a respondent keep an existing hidden answer while editing the visible a
     ])->assertUnprocessable();
 });
 
-it('enforces field limits when a previously saved draft is finalized', function () {
+it('enforces field limits when a previously saved draft is finalized', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $fieldId = \Illuminate\Support\Str::uuid()->toString();
