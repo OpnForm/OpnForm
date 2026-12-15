@@ -5,7 +5,7 @@ use App\Service\Forms\SubmissionUrlService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
@@ -17,8 +17,8 @@ function getEncodedSubmissionId($submission): string
     return SubmissionUrlService::getSubmissionIdentifier($submission);
 }
 
-describe('PDF Template - Signed URL', function () {
-    it('can get a signed url for pdf download via template', function () {
+describe('PDF Template - Signed URL', function (): void {
+    it('can get a signed url for pdf download via template', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -62,7 +62,7 @@ describe('PDF Template - Signed URL', function () {
             ->toContain('signature=');
     });
 
-    it('requires authentication to get signed url', function () {
+    it('requires authentication to get signed url', function (): void {
         $user = $this->createProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -96,7 +96,7 @@ describe('PDF Template - Signed URL', function () {
         $response->assertStatus(401);
     });
 
-    it('returns 404 for non-existent submission', function () {
+    it('returns 404 for non-existent submission', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -126,7 +126,7 @@ describe('PDF Template - Signed URL', function () {
         $response->assertStatus(404);
     });
 
-    it('returns 404 for template belonging to different form', function () {
+    it('returns 404 for template belonging to different form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -163,8 +163,8 @@ describe('PDF Template - Signed URL', function () {
     });
 });
 
-describe('PDF Template - Download', function () {
-    it('can generate and download pdf with valid signed url', function () {
+describe('PDF Template - Download', function (): void {
+    it('can generate and download pdf with valid signed url', function (): void {
         config()->set('app.url', 'https://forms.example.test');
 
         $user = $this->actingAsProUser();
@@ -220,7 +220,7 @@ describe('PDF Template - Download', function () {
             ->assertHeader('content-type', 'application/pdf');
     });
 
-    it('rejects request without valid signature', function () {
+    it('rejects request without valid signature', function (): void {
         $user = $this->createProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -255,7 +255,7 @@ describe('PDF Template - Download', function () {
         $response->assertStatus(403);
     });
 
-    it('returns 404 for template belonging to different form', function () {
+    it('returns 404 for template belonging to different form', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -297,8 +297,8 @@ describe('PDF Template - Download', function () {
     });
 });
 
-describe('PDF Template - Preview', function () {
-    it('can preview pdf using latest submission', function () {
+describe('PDF Template - Preview', function (): void {
+    it('can preview pdf using latest submission', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -345,7 +345,7 @@ describe('PDF Template - Preview', function () {
             ->assertHeader('content-type', 'application/pdf');
     });
 
-    it('can preview pdf with empty data when no submissions exist', function () {
+    it('can preview pdf with empty data when no submissions exist', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -380,7 +380,7 @@ describe('PDF Template - Preview', function () {
             ->toContain('signature=');
     });
 
-    it('requires authentication for preview', function () {
+    it('requires authentication for preview', function (): void {
         $user = $this->createProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -410,8 +410,8 @@ describe('PDF Template - Preview', function () {
     });
 });
 
-describe('PDF with Zone Mappings', function () {
-    it('generates pdf with text in mapped zones', function () {
+describe('PDF with Zone Mappings', function (): void {
+    it('generates pdf with text in mapped zones', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -472,7 +472,7 @@ describe('PDF with Zone Mappings', function () {
         expect(Storage::allFiles('tmp/pdf-output'))->not->toBeEmpty();
     });
 
-    it('generates pdf with static text zones', function () {
+    it('generates pdf with static text zones', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -528,8 +528,8 @@ describe('PDF with Zone Mappings', function () {
     });
 });
 
-describe('PDF Branding', function () {
-    it('adds branding footer when remove_branding is false', function () {
+describe('PDF Branding', function (): void {
+    it('adds branding footer when remove_branding is false', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -570,7 +570,7 @@ describe('PDF Branding', function () {
             ->assertHeader('content-type', 'application/pdf');
     });
 
-    it('removes branding footer when remove_branding is true', function () {
+    it('removes branding footer when remove_branding is true', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);

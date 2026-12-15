@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->boolean('pdf_download_enabled')->default(false)->after('editable_submissions_button_text');
             $table->string('pdf_download_button_text')->nullable()->after('pdf_download_enabled');
             $table->foreignId('pdf_template_id')->nullable()->after('pdf_download_button_text');
@@ -22,7 +22,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropColumn(['pdf_download_enabled', 'pdf_download_button_text', 'pdf_template_id']);
         });
     }

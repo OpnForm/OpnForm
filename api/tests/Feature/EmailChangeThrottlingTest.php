@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('allows first two email changes within an hour', function () {
+it('allows first two email changes within an hour', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com'
     ]);
@@ -26,7 +26,7 @@ it('allows first two email changes within an hour', function () {
     $response->assertSuccessful();
 });
 
-it('blocks third email change within an hour', function () {
+it('blocks third email change within an hour', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com'
     ]);
@@ -61,7 +61,7 @@ it('blocks third email change within an hour', function () {
         ]);
 });
 
-it('does not throttle when email is not changed', function () {
+it('does not throttle when email is not changed', function (): void {
     $user = User::factory()->create([
         'email' => 'test@example.com'
     ]);
@@ -83,7 +83,7 @@ it('does not throttle when email is not changed', function () {
     $response->assertSuccessful();
 });
 
-it('resets throttle counter after one hour', function () {
+it('resets throttle counter after one hour', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com'
     ]);

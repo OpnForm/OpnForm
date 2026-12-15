@@ -41,8 +41,8 @@ class IdentityConnectionFactory extends Factory
      */
     public function forWorkspace(?Workspace $workspace = null): static
     {
-        return $this->state(fn (array $attributes) => [
-            'workspace_id' => $workspace?->id ?? Workspace::factory(),
+        return $this->state(fn (array $attributes): array => [
+            'workspace_id' => $workspace->id ?? Workspace::factory(),
         ]);
     }
 
@@ -51,7 +51,7 @@ class IdentityConnectionFactory extends Factory
      */
     public function disabled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'enabled' => false,
         ]);
     }
@@ -61,7 +61,7 @@ class IdentityConnectionFactory extends Factory
      */
     public function withRoleMappings(array $mappings): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'options' => array_merge($attributes['options'] ?? [], [
                 'group_role_mappings' => $mappings,
             ]),
@@ -73,7 +73,7 @@ class IdentityConnectionFactory extends Factory
      */
     public function withFieldMappings(array $mappings): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'options' => array_merge($attributes['options'] ?? [], [
                 'field_mappings' => $mappings,
             ]),

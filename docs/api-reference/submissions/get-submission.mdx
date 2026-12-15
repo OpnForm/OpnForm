@@ -1,0 +1,50 @@
+---
+openapi: get /open/forms/{id}/submissions/{submission_id}
+---
+
+# Get Submission
+
+Retrieve one submission of a form, in its current state.
+
+## Authentication & Scope
+
+Requires `forms-read` ability.
+
+## Request
+
+```http
+GET /open/forms/{id}/submissions/{submission_id} HTTP/1.1
+Host: api.opnform.com
+Authorization: Bearer <token>
+```
+
+### Path Parameters
+
+| Parameter     | Type   | Description                     |
+| ------------- | ------ | ------------------------------- |
+| id            | number | Numeric ID of the form.         |
+| submission_id | number | Numeric ID of the submission.   |
+
+## Response
+
+`200 OK` – Returns the `Submission` object.
+
+```json
+{
+    "data": {
+        "field-id-1": "Sample text response",
+        "field-id-2": ["Option 1", "Option 2"],
+        "status": "completed",
+        "created_at": "2024-06-12 09:15:23",
+        "id": 615432
+    },
+    "completion_time": 45,
+    "form_id": 123,
+    "id": 615432,
+    "submission_id": "0b0f7f5e-5a8e-4bb1-9f3e-6b6c2b0f5d11"
+}
+```
+
+`403 Forbidden` – the token lacks the `forms-read` ability or the token holder does not have access to the form.
+
+`404 Not Found` – the form has no submission with this ID.

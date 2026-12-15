@@ -15,7 +15,7 @@ function zapierIntegrationTokenAbilities(): array
     return ['manage-integrations'];
 }
 
-test('create an integration', function () {
+test('create an integration', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -41,7 +41,7 @@ test('create an integration', function () {
     assertEquals($hookUrl, $integration->data->hook_url);
 });
 
-test('writable workspace members can create integrations with only the manage integrations ability', function () {
+test('writable workspace members can create integrations with only the manage integrations ability', function (): void {
     $owner = User::factory()->create();
     $workspace = createUserWorkspace($owner);
     $form = createForm($owner, $workspace, ['title' => 'First form']);
@@ -64,7 +64,7 @@ test('writable workspace members can create integrations with only the manage in
     assertEquals($hookUrl, $integration->data->hook_url);
 });
 
-test('readonly workspace members cannot create integrations even with form write token ability', function () {
+test('readonly workspace members cannot create integrations even with form write token ability', function (): void {
     $owner = User::factory()->create();
     $workspace = createUserWorkspace($owner);
     $form = createForm($owner, $workspace, ['title' => 'First form']);
@@ -82,7 +82,7 @@ test('readonly workspace members cannot create integrations even with form write
     assertDatabaseCount('form_integrations', 0);
 });
 
-test('readonly workspace members cannot create integrations even with integration token abilities', function () {
+test('readonly workspace members cannot create integrations even with integration token abilities', function (): void {
     $owner = User::factory()->create();
     $workspace = createUserWorkspace($owner);
     $form = createForm($owner, $workspace, ['title' => 'First form']);
@@ -100,7 +100,7 @@ test('readonly workspace members cannot create integrations even with integratio
     assertDatabaseCount('form_integrations', 0);
 });
 
-test('readonly workspace members cannot delete integrations even with integration token abilities', function () {
+test('readonly workspace members cannot delete integrations even with integration token abilities', function (): void {
     $owner = User::factory()->create();
     $workspace = createUserWorkspace($owner);
     $form = createForm($owner, $workspace, ['title' => 'First form']);
@@ -126,7 +126,7 @@ test('readonly workspace members cannot delete integrations even with integratio
     assertDatabaseCount('form_integrations', 1);
 });
 
-test('readonly workspace members cannot poll submissions even with integration token abilities', function () {
+test('readonly workspace members cannot poll submissions even with integration token abilities', function (): void {
     $owner = User::factory()->create();
     $workspace = createUserWorkspace($owner);
     $form = createForm($owner, $workspace, ['title' => 'First form']);
@@ -140,7 +140,7 @@ test('readonly workspace members cannot poll submissions even with integration t
         ->assertForbidden();
 });
 
-test('cannot create an integration without a corresponding ability', function () {
+test('cannot create an integration without a corresponding ability', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -158,7 +158,7 @@ test('cannot create an integration without a corresponding ability', function ()
     assertDatabaseCount('form_integrations', 0);
 });
 
-test('cannot create an integration with a private hook url', function () {
+test('cannot create an integration with a private hook url', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -179,7 +179,7 @@ test('cannot create an integration with a private hook url', function () {
     assertDatabaseCount('form_integrations', 0);
 });
 
-test('cannot create an integration for other users form', function () {
+test('cannot create an integration for other users form', function (): void {
     $user = User::factory()->create();
 
     $user2 = User::factory()->create();
@@ -199,7 +199,7 @@ test('cannot create an integration for other users form', function () {
     assertDatabaseCount('form_integrations', 0);
 });
 
-test('delete an integration', function () {
+test('delete an integration', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -229,7 +229,7 @@ test('delete an integration', function () {
     assertSoftDeleted('form_integrations', ['id' => $integration->id]);
 });
 
-test('cannot delete an integration with an incorrect hook url', function () {
+test('cannot delete an integration with an incorrect hook url', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -257,7 +257,7 @@ test('cannot delete an integration with an incorrect hook url', function () {
     assertDatabaseCount('form_integrations', 1);
 });
 
-test('poll for the latest submission', function () {
+test('poll for the latest submission', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
     $form = createForm($user, $workspace, [
@@ -322,7 +322,7 @@ test('poll for the latest submission', function () {
     $this->assertSame($attribution, $responseData['meta']['attribution']);
 });
 
-test('make up a submission when polling without any submission', function () {
+test('make up a submission when polling without any submission', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
     $form = createForm($user, $workspace, [

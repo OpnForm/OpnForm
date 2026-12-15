@@ -66,7 +66,7 @@ class IpLocationServiceTest extends TestCase
     }
 
     #[DataProvider('ineligibleAddresses')]
-    public function test_ineligible_address_is_never_sent(string $ip)
+    public function test_ineligible_address_is_never_sent(string $ip): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         app(IpLocationHttpClient::class)->fake();
@@ -87,7 +87,7 @@ class IpLocationServiceTest extends TestCase
     }
 
     #[DataProvider('eligibleAddresses')]
-    public function test_public_address_is_looked_up_in_canonical_form(string $ip, string $sent)
+    public function test_public_address_is_looked_up_in_canonical_form(string $ip, string $sent): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(self::internetDataAnswer(), 200)]);
@@ -95,10 +95,10 @@ class IpLocationServiceTest extends TestCase
         $this->assertSame($sent, IpLocationService::lookupAddress($ip));
         $this->assertSame('United States', $this->service()->lookup($ip)?->country);
         app(IpLocationHttpClient::class)->assertSentCount(1);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === "https://api.internetdata.io/{$sent}");
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === "https://api.internetdata.io/{$sent}");
     }
 
-    public function test_no_lookup_when_ipinfo_has_no_token()
+    public function test_no_lookup_when_ipinfo_has_no_token(): void
     {
         Config::set('services.ipinfo.token', null);
         app(IpLocationHttpClient::class)->fake();
@@ -108,7 +108,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertNothingSent();
     }
 
-    public function test_ipinfo_lite_answer()
+    public function test_ipinfo_lite_answer(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         app(IpLocationHttpClient::class)->fake(['api.ipinfo.io/*' => Http::response(self::ipinfoAnswer(), 200)]);
@@ -117,10 +117,10 @@ class IpLocationServiceTest extends TestCase
 
         $this->assertSame('US', $location->countryCode);
         $this->assertSame('United States', $location->country);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === 'https://api.ipinfo.io/lite/8.8.8.8?token=test-token');
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === 'https://api.ipinfo.io/lite/8.8.8.8?token=test-token');
     }
 
-    public function test_internetdata_answer()
+    public function test_internetdata_answer(): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(self::internetDataAnswer(), 200)]);
@@ -131,7 +131,7 @@ class IpLocationServiceTest extends TestCase
         $this->assertSame('United States', $location->country);
     }
 
-    public function test_provider_labels_are_normalized_to_the_same_country()
+    public function test_provider_labels_are_normalized_to_the_same_country(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         app(IpLocationHttpClient::class)->fake([
@@ -145,10 +145,10 @@ class IpLocationServiceTest extends TestCase
         $this->assertSame('South Korea', $this->service()->lookup('8.8.8.8')->country);
     }
 
-    public function test_lookup_does_not_emit_global_http_events_with_the_visitor_ip()
+    public function test_lookup_does_not_emit_global_http_events_with_the_visitor_ip(): void
     {
         $events = 0;
-        Event::listen([RequestSending::class, ResponseReceived::class], function () use (&$events) {
+        Event::listen([RequestSending::class, ResponseReceived::class], function () use (&$events): void {
             $events++;
         });
         Http::fake();
@@ -163,7 +163,7 @@ class IpLocationServiceTest extends TestCase
         $this->assertSame(0, $events);
     }
 
-    public function test_caches_successful_api_response()
+    public function test_caches_successful_api_response(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         Config::set('services.ip_location.cache_ttl_hours', 1);
@@ -198,7 +198,7 @@ class IpLocationServiceTest extends TestCase
     }
 
     #[DataProvider('answersWithoutCountry')]
-    public function test_answer_without_valid_country_uses_failure_ttl(string $provider, string $url, array|string $answer)
+    public function test_answer_without_valid_country_uses_failure_ttl(string $provider, string $url, array|string $answer): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         Config::set('services.ip_location.provider', $provider);
@@ -215,7 +215,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(2);
     }
 
-    public function test_failed_lookup_is_cached_briefly()
+    public function test_failed_lookup_is_cached_briefly(): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         Config::set('services.ip_location.failure_cache_ttl_minutes', 5);
@@ -236,7 +236,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(2);
     }
 
-    public function test_failure_logs_carry_no_ip_or_exception_message()
+    public function test_failure_logs_carry_no_ip_or_exception_message(): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         Log::spy();
@@ -252,7 +252,7 @@ class IpLocationServiceTest extends TestCase
         Log::shouldHaveReceived('warning')->with('IP location lookup failed', ['provider' => 'internetdata', 'error' => 'connection'])->once();
     }
 
-    public function test_cache_clear_functionality()
+    public function test_cache_clear_functionality(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
 
@@ -272,7 +272,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(2);
     }
 
-    public function test_cache_statistics()
+    public function test_cache_statistics(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         app(IpLocationHttpClient::class)->fake(['api.ipinfo.io/*' => Http::response(self::ipinfoAnswer(), 200)]);
@@ -287,7 +287,7 @@ class IpLocationServiceTest extends TestCase
         $this->assertEquals(2, $stats['missing']);
     }
 
-    public function test_respects_custom_configuration()
+    public function test_respects_custom_configuration(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
         Config::set('services.ip_location.request_timeout', 10);
@@ -305,17 +305,17 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(2);
     }
 
-    public function test_self_hosted_uses_internetdata_without_token()
+    public function test_self_hosted_uses_internetdata_without_token(): void
     {
         Config::set('app.self_hosted', true);
         Config::set('services.ipinfo.token', null);
         app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(self::internetDataAnswer(), 200)]);
 
         $this->assertSame('United States', $this->service()->lookup('8.8.8.8')->country);
-        app(IpLocationHttpClient::class)->assertSent(fn ($request) => $request->url() === 'https://api.internetdata.io/8.8.8.8');
+        app(IpLocationHttpClient::class)->assertSent(fn ($request): bool => $request->url() === 'https://api.internetdata.io/8.8.8.8');
     }
 
-    public function test_self_hosted_uses_ipinfo_when_token_configured()
+    public function test_self_hosted_uses_ipinfo_when_token_configured(): void
     {
         Config::set('app.self_hosted', true);
         Config::set('services.ipinfo.token', 'test-token');
@@ -325,7 +325,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(1);
     }
 
-    public function test_provider_setting_overrides_default()
+    public function test_provider_setting_overrides_default(): void
     {
         Config::set('services.ip_location.provider', 'internetdata');
         Config::set('services.ipinfo.token', 'test-token');
@@ -335,7 +335,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertSentCount(1);
     }
 
-    public function test_provider_none_disables_external_lookups()
+    public function test_provider_none_disables_external_lookups(): void
     {
         Config::set('app.self_hosted', true);
         Config::set('services.ip_location.provider', 'none');
@@ -347,7 +347,7 @@ class IpLocationServiceTest extends TestCase
         app(IpLocationHttpClient::class)->assertNothingSent();
     }
 
-    public function test_switching_provider_ignores_warm_cache()
+    public function test_switching_provider_ignores_warm_cache(): void
     {
         Config::set('services.ipinfo.token', 'test-token');
 

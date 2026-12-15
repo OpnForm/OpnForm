@@ -10,7 +10,7 @@ return new class () extends Migration {
     {
         $driver = config('database.default');
 
-        Schema::table('forms', function (Blueprint $table) use ($driver) {
+        Schema::table('forms', function (Blueprint $table) use ($driver): void {
             if ($driver === 'mysql') {
                 $table->json('cover_settings')->default(new Expression('(JSON_OBJECT())'))->nullable(true);
             } else {
@@ -21,7 +21,7 @@ return new class () extends Migration {
 
     public function down(): void
     {
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropColumn('cover_settings');
         });
     }

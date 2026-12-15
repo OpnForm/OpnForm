@@ -22,10 +22,24 @@ for (const page of ['login', 'register']) {
 const { token } = await (await read(`${api}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: 'e2e@example.test', password: 'Abcd@1234' }) })).json()
 assert.ok(token)
 const mcp = { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_forms', arguments: {} } }) }
-const challenge = await (await read(`${api}/mcp`, mcp)).json()
+const metadataUrl = `${api}/.well-known/oauth-protected-resource/mcp`
+const bearerChallenge = `Bearer realm="mcp", resource_metadata="${metadataUrl}", scope="mcp:use"`
+const anonymous = await read(`${api}/mcp`, mcp, 401)
+assert.equal(anonymous.headers.get('WWW-Authenticate'), bearerChallenge)
+assert.equal((await (await read(metadataUrl)).json()).resource, `${api}/mcp`)
+
+const invalid = await read(`${api}/mcp`, { ...mcp, headers: { ...mcp.headers, Authorization: `Bearer ${token}` } }, 401)
+assert.equal(invalid.headers.get('WWW-Authenticate'), `${bearerChallenge}, error="invalid_token"`)
+
+const chatGptCall = JSON.parse(mcp.body)
+chatGptCall.params._meta = { 'openai/locale': 'en-US' }
+const chatGpt = await read(`${api}/mcp`, { ...mcp, body: JSON.stringify(chatGptCall) })
+assert.equal(chatGpt.headers.get('WWW-Authenticate'), null)
+const challenge = await chatGpt.json()
 assert.equal(challenge.result?.isError, true)
-assert.match(challenge.result?._meta?.['mcp/www_authenticate']?.[0] || '', /mcp:use/)
-await read(`${api}/mcp`, { ...mcp, headers: { ...mcp.headers, Authorization: `Bearer ${token}` } }, 401)
+assert.deepEqual(challenge.result?._meta?.['mcp/www_authenticate'], [
+  `${bearerChallenge}, error="insufficient_scope", error_description="Connect your OpnForm account to continue"`,
+])
 
 const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' }
 const workspaces = await (await read(`${api}/open/workspaces`, { headers })).json()
