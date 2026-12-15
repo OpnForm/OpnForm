@@ -412,9 +412,11 @@ it('cannot revert a completed submission back to partial', function (): void {
     $latePartialData['submission_hash'] = $submissionHash;
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
-        ->assertSuccessful();
+        ->assertSuccessful()
+        ->assertJsonPath('submission_hash', $submissionHash);
 
     // Verify the completed submission was not overwritten
+    expect($form->submissions()->count())->toBe(1);
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
