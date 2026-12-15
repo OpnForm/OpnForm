@@ -151,7 +151,8 @@ class FormLogicConditionChecker
             }
 
             return $isvalid;
-        } elseif ($conditions['operatorIdentifier'] === 'or') {
+        }
+        if ($conditions['operatorIdentifier'] === 'or') {
             $isvalid = false;
             foreach ($conditions['children'] as $childrenCondition) {
                 if ($this->conditionsAreMet($childrenCondition)) {
@@ -325,9 +326,8 @@ class FormLogicConditionChecker
         }
         if (is_array($condition['value'])) {
             return count(array_intersect($condition['value'], $fieldValue)) === count($condition['value']);
-        } else {
-            return in_array($condition['value'], $fieldValue);
         }
+        return in_array($condition['value'], $fieldValue);
     }
 
     private function checkStartsWith(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool

@@ -58,7 +58,8 @@ class AdminOperations
             return $this->error([
                 'message' => 'User not found.'
             ]);
-        } elseif ($user->admin) {
+        }
+        if ($user->admin) {
             return $this->error([
                 'message' => 'You cannot fetch an admin.'
             ]);

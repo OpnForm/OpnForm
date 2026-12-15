@@ -104,7 +104,8 @@ class ImpersonationMiddleware
                 'impersonated_account' => Auth::id(),
                 'url' => $request->url(),
             ], 403);
-        } elseif (in_array($routeName, self::LOG_ROUTES)) {
+        }
+        if (in_array($routeName, self::LOG_ROUTES)) {
             Log::warning(self::ADMIN_LOG_PREFIX . 'Impersonator action', [
                 'route' => $routeName,
                 'url' => $request->url(),

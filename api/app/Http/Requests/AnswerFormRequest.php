@@ -277,7 +277,8 @@ class AnswerFormRequest extends FormRequest
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
-        } elseif (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
+        }
+        if (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
             return ['date', 'before:tomorrow'];
         }
 
