@@ -37,12 +37,12 @@ export function usePartialSubmission(formConfig, formDataRef, pendingSubmissionS
   }
 
   /**
-   * Clears the submission hash from both localStorage and memory.
-   * Call this after successful form submission to prevent stale data.
+   * Invalidate late responses and forget the hash. Skip the storage write
+   * when the pending submission service already cleaned up the draft.
    */
-  const clearSubmissionHash = () => {
+  const clearSubmissionHash = ({ memoryOnly = false } = {}) => {
     syncGeneration++
-    pendingSubmissionService.setSubmissionHash(null)
+    if (!memoryOnly) pendingSubmissionService.setSubmissionHash(null)
     const key = pendingSubmissionService.formPendingSubmissionKey?.value
     if (key) {
       submissionHashes.value.delete(key)

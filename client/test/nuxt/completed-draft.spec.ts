@@ -12,13 +12,13 @@ vi.mock('~/api', () => ({
 
 afterEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   vi.useRealTimers()
   vi.restoreAllMocks()
   vi.resetAllMocks()
 })
 
-async function openDraft(autoSave = true) {
-  vi.useFakeTimers()
+function mountForm(autoSave = true) {
   let manager!: ReturnType<typeof useFormManager>
   const wrapper = mount(defineComponent({
     setup() {
@@ -29,14 +29,21 @@ async function openDraft(autoSave = true) {
       return () => h('div')
     },
   }))
-  onTestFinished(() => wrapper.unmount())
+  const unmount = () => { if (wrapper.exists()) wrapper.unmount() }
+  onTestFinished(unmount)
   const key = manager.pendingSubmission.formPendingSubmissionKey.value
+  return { manager, key, unmount }
+}
+
+async function openDraft(autoSave = true) {
+  vi.useFakeTimers()
+  const { manager, key, unmount } = mountForm(autoSave)
   localStorage.setItem(key, JSON.stringify({ name: 'First', submission_hash: 'closed' }))
   await manager.initialize()
   manager.form.update({ name: 'Second' })
   vi.mocked(formsApi.submissions.answer).mockResolvedValue({ submission_hash: 'closed' })
   await vi.advanceTimersByTimeAsync(3000)
-  return { manager, key }
+  return { manager, key, unmount }
 }
 
 it.each([true, false])('keeps answers and retries only on request after another tab completes the draft (autosave %s)', async (autoSave) => {
@@ -49,6 +56,10 @@ it.each([true, false])('keeps answers and retries only on request after another 
   expect(vi.mocked(apiService.mutate).mock.calls[0][1].body.submission_hash).toBe('closed')
   expect(conflict).toMatchObject({ message: expect.stringContaining('Submit again to send your changes') })
   expect(manager.form.data().name).toBe('Second')
+  if (!autoSave) {
+    expect(JSON.stringify(localStorage)).not.toContain('Second')
+    expect(JSON.stringify(sessionStorage)).not.toContain('Second')
+  }
   manager.form.update({ name: 'Revised' })
   await vi.advanceTimersByTimeAsync(3000)
   expect(formsApi.submissions.answer).toHaveBeenCalledTimes(1)
@@ -58,6 +69,82 @@ it.each([true, false])('keeps answers and retries only on request after another 
   const body = vi.mocked(apiService.mutate).mock.calls[1][1].body
   expect(body.name).toBe('Revised')
   expect(body.submission_hash).toBeFalsy()
+})
+
+it.each(['before', 'after'] as const)('restores unsent answers when the first tab clears the draft %s the 409', async (order) => {
+  const { manager, key, unmount } = await openDraft()
+  const conflict = { status: 409, data: { code: 'draft_completed' } }
+  vi.mocked(apiService.mutate).mockRejectedValueOnce(conflict).mockRejectedValueOnce(conflict)
+    .mockResolvedValueOnce({ type: 'success' })
+  if (order === 'before') localStorage.removeItem(key)
+  await expect(manager.submit()).rejects.toBe(conflict)
+  if (order === 'after') localStorage.removeItem(key)
+  unmount()
+
+  const { manager: reopened } = mountForm()
+  await reopened.initialize()
+  expect(reopened.form.data().name).toBe('Second')
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(formsApi.submissions.answer).toHaveBeenLastCalledWith('feedback', expect.objectContaining({
+    name: 'Second', submission_hash: 'closed',
+  }))
+  expect(apiService.mutate).toHaveBeenCalledTimes(1)
+  await expect(reopened.submit()).rejects.toBe(conflict)
+  expect(vi.mocked(apiService.mutate).mock.calls[1][1].body.submission_hash).toBe('closed')
+  await reopened.submit()
+  const sent = vi.mocked(apiService.mutate).mock.calls[2][1].body
+  expect(sent.name).toBe('Second')
+  expect(sent.submission_hash).toBeFalsy()
+  expect(reopened.pendingSubmission.get().name).toBeUndefined()
+})
+
+it.each(['before', 'after'])('protects another draft created %s the conflict is reported', async (order) => {
+  const { manager, key, unmount } = await openDraft()
+  const conflict = { status: 409, data: { code: 'draft_completed' } }
+  vi.mocked(apiService.mutate).mockRejectedValueOnce(conflict).mockRejectedValueOnce(conflict)
+    .mockResolvedValueOnce({ type: 'success' })
+  const other = { name: 'New response', submission_hash: 'new-draft' }
+  const pending = manager.submit()
+  if (order === 'before') localStorage.setItem(key, JSON.stringify(other))
+  await expect(pending).rejects.toBe(conflict)
+  if (order === 'after') localStorage.setItem(key, JSON.stringify(other))
+  manager.form.update({ name: 'Revised' })
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(other)
+  unmount()
+
+  const { manager: reopened } = mountForm()
+  await reopened.initialize()
+  expect(reopened.form.data().name).toBe('Revised')
+  await expect(reopened.submit()).rejects.toBe(conflict)
+  expect(vi.mocked(apiService.mutate).mock.calls[1][1].body.submission_hash).toBe('closed')
+  await reopened.submit()
+  expect(vi.mocked(apiService.mutate).mock.calls[2][1].body.submission_hash).toBeFalsy()
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(other)
+})
+
+it.each([true, false])('uses a shared fallback only when safe if session storage is full (empty slot %s)', async (empty) => {
+  const { manager, key } = await openDraft()
+  localStorage.removeItem(key)
+  const other = JSON.stringify({ name: 'Another tab' })
+  const write = Storage.prototype.setItem
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (this === sessionStorage) throw new DOMException('Storage quota reached', 'QuotaExceededError')
+    write.call(this, key, value)
+  })
+  const conflict = { status: 409, data: { code: 'draft_completed' } }
+  vi.mocked(apiService.mutate).mockRejectedValueOnce(conflict).mockResolvedValueOnce({ type: 'success' })
+  const pending = manager.submit()
+  if (!empty) localStorage.setItem(key, other)
+  await expect(pending).rejects.toBe(conflict)
+  if (empty) {
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ name: 'Second', submission_hash: 'closed' })
+  } else {
+    expect(localStorage.getItem(key)).toBe(other)
+  }
+  await manager.submit()
+  expect(vi.mocked(apiService.mutate).mock.calls[1][1].body.name).toBe('Second')
+  expect(localStorage.getItem(key)).toBe(empty ? null : other)
 })
 
 it('keeps the closed hash for background sync and automatic submission after reloading', async () => {

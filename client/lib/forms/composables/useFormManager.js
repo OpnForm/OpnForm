@@ -129,7 +129,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     formGeneration++
     pendingSubmissionService.pauseAutosave()
     pendingSubmissionService.clear()
-    partialSubmissionService.clearSubmissionHash()
+    // The pending service already cleared our draft, which may be private to this tab.
+    partialSubmissionService.clearSubmissionHash({ memoryOnly: true })
     payment.clearRetry()
   }
 
@@ -453,11 +454,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         const draftCompleted = error?.status === 409 && error.data?.code === 'draft_completed'
         const draftHash = submissionHash || form.submission_hash
         const currentHash = partialSubmissionService.getSubmissionHash()
-        if (draftCompleted && draftHash && !submitOptions.submissionId && !payment.hasCheckout()
-          && (!currentHash || currentHash === draftHash)) {
+        const canRetry = draftCompleted && draftHash && !submitOptions.submissionId && !payment.hasCheckout()
+        const preserved = canRetry && pendingSubmissionService.preserveCompletedDraft(draftHash)
+        if (canRetry && (preserved || !currentHash || currentHash === draftHash)) {
           // Keep the hash across reloads so auto-submit cannot duplicate the response.
           completedDraftHash = draftHash
-          if (!currentHash) partialSubmissionService.setSubmissionHash(draftHash)
+          if (!preserved && !currentHash) partialSubmissionService.setSubmissionHash(draftHash)
           error.message = 'This draft was already submitted. Your changes are still here. Submit again to send your changes.'
         } else {
           if (submissionHash && !currentHash) partialSubmissionService.setSubmissionHash(submissionHash)
