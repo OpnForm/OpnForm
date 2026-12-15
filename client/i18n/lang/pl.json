@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Przejdź do poprzedniego pytania",
+            "go_forward_one_question": "Przejdź do następnego pytania",
             "submit": "Wyślij",
             "next": "Dalej",
             "previous": "Poprzedni",
@@ -11,6 +13,31 @@
             "download_pdf": "Pobierz PDF"
         },
         "powered_by": "Obsługiwane przez",
+        "submission_confirmation": "Potwierdzenie wysłania",
+        "step_position": "Krok {current} z {total}",
+        "password_label": "Hasło",
+        "dateInput": {
+            "select": "Wybierz datę",
+            "selected": "Wybrana data: {date}",
+            "clear": "Wyczyść datę"
+        },
+        "audioPlayer": {
+            "play": "Odtwórz",
+            "pause": "Wstrzymaj",
+            "mute": "Wycisz",
+            "unmute": "Włącz dźwięk",
+            "position": "Pozycja odtwarzania"
+        },
+        "ratingInput": {
+            "label": "Ocena",
+            "stars": "Liczba gwiazdek: {count}"
+        },
+        "richTextInput": {
+            "label": "Edytor tekstu formatowanego",
+            "textColor": "Kolor tekstu",
+            "colorValue": "Kolor {color}",
+            "defaultColor": "Kolor domyślny"
+        },
         "password_protected": "Ten formularz jest chroniony hasłem.",
         "invalid_password": "Nieprawidłowe hasło.",
         "password_required": "Hasło jest wymagane.",
@@ -21,6 +48,9 @@
         "open_form": "Otwórz formularz",
         "restricted_to_workspace": "Dostęp ograniczony do członków przestrzeni roboczej Notion. Zaloguj się, aby uzyskać dostęp do tej treści.",
         "select": {
+            "options": "Opcje",
+            "clearSelection": "Wyczyść wybór",
+            "clearSearch": "Wyczyść wyszukiwanie",
             "search": "Szukaj",
             "searchOrTypeToCreateNew": "Szukaj lub wpisz, aby utworzyć nowy",
             "typeSomethingToAddAnOption": "Wpisz coś, aby dodać opcję",
@@ -28,12 +58,19 @@
             "create": "Utwórz"
         },
         "fileInput": {
+            "cancelUpload": "Anuluj przesyłanie",
+            "removeFile": "Usuń {name}",
+            "fileAdded": "Dodano plik: {name}",
+            "fileRemoved": "Usunięto plik: {name}",
+            "uploadFailed": "Nie udało się przesłać pliku.",
             "invalidFileType": "Nieprawidłowy typ pliku. Dozwolone są tylko: {types}",
             "chooseFiles": "Kliknij, aby wybrać plik(i) lub przeciągnij tutaj | Kliknij, aby wybrać plik lub przeciągnij tutaj",
             "sizeLimit": "Limit rozmiaru: {count}MB na plik",
             "uploadingFile": "Przesyłanie pliku..."
         },
         "cameraUpload": {
+            "takePhoto": "Zrób zdjęcie",
+            "switchCamera": "Przełącz kamerę",
             "allowCameraPermission": "Zezwól na dostęp do kamery",
             "allowCameraPermissionDescription": "Musisz zezwolić na dostęp do kamery przed robieniem zdjęć. Przejdź do ustawień przeglądarki, aby włączyć uprawnienia kamery na tej stronie.",
             "gotIt": "Rozumiem!",
@@ -46,6 +83,7 @@
             "clear": "Wyczyść"
         },
         "barcodeInput": {
+            "clearCode": "Wyczyść zeskanowany kod",
             "clickToOpenCamera": "Kliknij, aby otworzyć kamerę"
         },
         "payment": {

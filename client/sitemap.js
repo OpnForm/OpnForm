@@ -1,22 +1,37 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { defaultPublicLocale, publicSiteLocales } from './lib/public-site-routes.js'
 import templateIndustries from './data/forms/templates/industries.json'
 import templateTypes from './data/forms/templates/types.json'
+import { selfHostedMarketingPaths } from './lib/self-hosted-public.js'
 
 const isSelfHostedBuild = process.env.SELF_HOSTED === 'true'
   || process.env.NUXT_PUBLIC_SELF_HOSTED === 'true'
-  || process.env.NUXT_PUBLIC_API_BASE === '/api'
 
 export default {
+  autoI18n: false,
   exclude: [
     '/subscriptions/**',
+    '/admin/**',
+    '/agent-drafts/**',
+    '/forms/create/**',
+    '/home',
+    '/login',
+    '/register',
+    '/password/**',
+    '/redirect/**',
+    '/mcp/authorize',
+    '/chatgpt',
+    ...publicSiteLocales.filter(locale => locale.code !== defaultPublicLocale)
+      .map(locale => new RegExp(`^/${locale.code}(?:/|$)`)),
     '/templates/my-templates',
     '/setup',
     '/self-hosted/checkout/**',
-    ...(isSelfHostedBuild ? ['/self-hosted/license'] : []),
+    ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
   ],
-  sources: [`${(process.env.NUXT_PUBLIC_API_BASE || '').replace(/\/+$/, '')}/sitemap-urls`],
-  cacheMaxAgeSeconds: 60 * 60 * 2, // 2 hours
+  sources: ['/api/sitemap-template-urls'],
+  // The template source has its own cache. The sitemap uses the current installation mode.
+  cacheMaxAgeSeconds: false,
   xslColumns: [
     { label: 'URL', width: '50%' },
     { label: 'Last Modified', select: 'sitemap:lastmod', width: '25%' },
@@ -41,6 +56,11 @@ function getCloudMarketingUrls () {
       url: '/mcp',
       changefreq: 'monthly',
       priority: 0.9
+    },
+    {
+      url: '/form-builder-for-chatgpt',
+      changefreq: 'monthly',
+      priority: 0.8
     },
     {
       url: '/self-hosted/license',
@@ -97,6 +117,7 @@ function getTemplateIndustriesUrls () {
 }
 
 function getIntegrationsPages () {
+  if (isSelfHostedBuild) return []
   const integrationsDir = join(process.cwd(), 'content/integrations')
 
   if (!existsSync(integrationsDir)) return []

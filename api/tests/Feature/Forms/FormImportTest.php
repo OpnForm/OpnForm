@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 // Controller-level import tests
 // ---------------------------------------------------------------------------
 
-it('returns prefill data for a valid import request', function () {
+it('returns prefill data for a valid import request', function (): void {
     Http::fake([
         '*.typeform.com/*' => Http::response(typeformHtmlFixture(), 200),
     ]);
@@ -28,7 +28,7 @@ it('returns prefill data for a valid import request', function () {
         ->assertJsonPath('source', 'typeform');
 });
 
-it('does not persist a form record on import', function () {
+it('does not persist a form record on import', function (): void {
     Http::fake([
         '*.typeform.com/*' => Http::response(typeformHtmlFixture(), 200),
     ]);
@@ -43,21 +43,21 @@ it('does not persist a form record on import', function () {
     expect(\App\Models\Forms\Form::count())->toBe($countBefore);
 });
 
-it('rejects import with missing URL', function () {
+it('rejects import with missing URL', function (): void {
     $this->postJson(route('open.forms.import'), [
         'source' => 'typeform',
         'import_data' => [],
     ])->assertStatus(422);
 });
 
-it('rejects import with unsupported source', function () {
+it('rejects import with unsupported source', function (): void {
     $this->postJson(route('open.forms.import'), [
         'source' => 'notion',
         'import_data' => ['url' => 'https://notion.so/form/abc'],
     ])->assertStatus(422);
 });
 
-it('allows unauthenticated URL-based import requests', function () {
+it('allows unauthenticated URL-based import requests', function (): void {
     Http::fake([
         '*.typeform.com/*' => Http::response(typeformHtmlFixture(), 200),
     ]);
@@ -68,7 +68,7 @@ it('allows unauthenticated URL-based import requests', function () {
     ])->assertSuccessful();
 });
 
-it('rejects unauthenticated Google Forms import requests', function () {
+it('rejects unauthenticated Google Forms import requests', function (): void {
     $user = $this->createUser();
     $provider = OAuthProvider::factory()->create(['user_id' => $user->id]);
 
@@ -85,8 +85,8 @@ it('rejects unauthenticated Google Forms import requests', function () {
 // Typeform importer
 // ---------------------------------------------------------------------------
 
-describe('TypeformImporter', function () {
-    it('maps basic Typeform fields correctly', function () {
+describe('TypeformImporter', function (): void {
+    it('maps basic Typeform fields correctly', function (): void {
         Http::fake([
             '*.typeform.com/*' => Http::response(typeformHtmlFixture(), 200),
         ]);
@@ -104,7 +104,7 @@ describe('TypeformImporter', function () {
         expect($types)->toBe(['text', 'email', 'text', 'select']);
     });
 
-    it('flattens composite fields without adding page breaks', function () {
+    it('flattens composite fields without adding page breaks', function (): void {
         $fixture = typeformFormData();
         $fixture['fields'][] = [
             'type' => 'contact_info',
@@ -129,7 +129,7 @@ describe('TypeformImporter', function () {
         expect($types)->toContain('email');
     });
 
-    it('does not add page breaks for group composite fields', function () {
+    it('does not add page breaks for group composite fields', function (): void {
         $fixture = typeformFormData();
         $fixture['fields'][] = [
             'type' => 'group',
@@ -154,7 +154,7 @@ describe('TypeformImporter', function () {
         expect($types)->toContain('number');
     });
 
-    it('maps multiple choice with allow_multiple_selection', function () {
+    it('maps multiple choice with allow_multiple_selection', function (): void {
         $fixture = typeformFormData();
         $fixture['fields'][] = [
             'type' => 'multiple_choice',
@@ -181,7 +181,7 @@ describe('TypeformImporter', function () {
         expect($multi['multi_select']['options'])->toHaveCount(2);
     });
 
-    it('imports welcome screen as an nf-text block', function () {
+    it('imports welcome screen as an nf-text block', function (): void {
         $fixture = typeformFormData();
         $fixture['welcome_screens'] = [[
             'id' => 'w1',
@@ -209,7 +209,7 @@ describe('TypeformImporter', function () {
         expect($welcome['content'])->toContain('<br');
     });
 
-    it('imports thank-you screens into submitted_text and skips the default one', function () {
+    it('imports thank-you screens into submitted_text and skips the default one', function (): void {
         $fixture = typeformFormData();
         $fixture['thankyou_screens'] = [
             [
@@ -244,9 +244,9 @@ describe('TypeformImporter', function () {
         expect($result['submitted_text'])->not->toContain('create your own');
     });
 
-    it('keeps long Typeform dropdowns as a real dropdown (not a flat list)', function () {
+    it('keeps long Typeform dropdowns as a real dropdown (not a flat list)', function (): void {
         $choices = array_map(
-            fn ($i) => ['label' => "Option {$i}"],
+            fn (int $i): array => ['label' => "Option {$i}"],
             range(1, 16)
         );
 
@@ -274,7 +274,7 @@ describe('TypeformImporter', function () {
         expect($dropdown['use_focused_selector'])->toBeFalse();
     });
 
-    it('keeps short Typeform dropdowns as a real dropdown', function () {
+    it('keeps short Typeform dropdowns as a real dropdown', function (): void {
         $fixture = typeformFormData();
         $fixture['fields'] = [[
             'type' => 'dropdown',
@@ -303,7 +303,7 @@ describe('TypeformImporter', function () {
         expect($dropdown['use_focused_selector'])->toBeFalse();
     });
 
-    it('imports the real Typeform CSAT form cleanly', function () {
+    it('imports the real Typeform CSAT form cleanly', function (): void {
         Http::fake([
             '*.typeform.com/*' => Http::response(typeformCsatHtmlFixture(), 200),
         ]);
@@ -325,13 +325,13 @@ describe('TypeformImporter', function () {
 
         // 16-option country dropdown stays as a proper dropdown.
         $country = collect($result['properties'])
-            ->firstWhere(fn ($p) => str_contains($p['name'] ?? '', 'country'));
+            ->firstWhere(fn ($p): bool => str_contains($p['name'] ?? '', 'country'));
         expect($country['type'])->toBe('select');
         expect($country['select']['options'])->toHaveCount(16);
         expect($country)->not->toHaveKey('without_dropdown');
     });
 
-    it('throws on 404 from Typeform page', function () {
+    it('throws on 404 from Typeform page', function (): void {
         Http::fake([
             '*.typeform.com/*' => Http::response('Not found', 404),
         ]);
@@ -340,7 +340,7 @@ describe('TypeformImporter', function () {
         $importer->import(['url' => 'https://example.typeform.com/to/bad']);
     })->throws(\App\Service\FormImport\FormImportException::class);
 
-    it('throws on invalid Typeform URL format', function () {
+    it('throws on invalid Typeform URL format', function (): void {
         $importer = app(\App\Service\FormImport\Importers\TypeformImporter::class);
         $importer->import(['url' => 'https://example.typeform.com/signup']);
     })->throws(\App\Service\FormImport\FormImportException::class);
@@ -350,8 +350,8 @@ describe('TypeformImporter', function () {
 // Tally importer
 // ---------------------------------------------------------------------------
 
-describe('TallyImporter', function () {
-    it('maps basic Tally fields from __NEXT_DATA__', function () {
+describe('TallyImporter', function (): void {
+    it('maps basic Tally fields from __NEXT_DATA__', function (): void {
         Http::fake([
             'tally.so/*' => Http::response(tallyHtmlFixture(), 200),
         ]);
@@ -367,7 +367,7 @@ describe('TallyImporter', function () {
         expect($types)->toContain('email');
     });
 
-    it('synthesizes parent for child-only MULTI_SELECT blocks', function () {
+    it('synthesizes parent for child-only MULTI_SELECT blocks', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = ['uuid' => 't1', 'type' => 'TITLE', 'groupUuid' => 'q1', 'groupType' => 'QUESTION', 'payload' => ['safeHTMLSchema' => [['Favorite']]]];
         $blocks[] = ['uuid' => 'o1', 'type' => 'MULTI_SELECT_OPTION', 'groupUuid' => 'ms1', 'groupType' => 'MULTI_SELECT', 'payload' => ['index' => 0, 'isRequired' => true, 'text' => 'Opt A']];
@@ -385,7 +385,7 @@ describe('TallyImporter', function () {
         expect($multiSelect['multi_select']['options'])->toHaveCount(2);
     });
 
-    it('does not duplicate matrix when parent block exists', function () {
+    it('does not duplicate matrix when parent block exists', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = ['uuid' => 'm1', 'type' => 'MATRIX', 'groupUuid' => 'mg1', 'groupType' => 'MATRIX', 'payload' => ['isRequired' => true, 'name' => 'Grid']];
         $blocks[] = ['uuid' => 'mr1', 'type' => 'MATRIX_ROW', 'groupUuid' => 'mg1', 'groupType' => 'MATRIX', 'payload' => ['index' => 0, 'safeHTMLSchema' => [['R1']]]];
@@ -402,7 +402,7 @@ describe('TallyImporter', function () {
         expect($matrices)->toHaveCount(1);
     });
 
-    it('imports the real Tally lead-generation form cleanly', function () {
+    it('imports the real Tally lead-generation form cleanly', function (): void {
         Http::fake([
             'tally.so/*' => Http::response(tallyLeadGenHtmlFixture(), 200),
         ]);
@@ -439,11 +439,11 @@ describe('TallyImporter', function () {
         expect($result['submitted_text'])->toContain('<a href="https://tally.so/"');
 
         expect(
-            collect($result['properties'])->contains(fn ($p) => str_contains($p['name'] ?? '', 'Thanks for downloading'))
+            collect($result['properties'])->contains(fn ($p): bool => str_contains($p['name'] ?? '', 'Thanks for downloading'))
         )->toBeFalse();
     });
 
-    it('maps a standalone CHECKBOX block to a real checkbox field', function () {
+    it('maps a standalone CHECKBOX block to a real checkbox field', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = [
             'uuid' => 'c1',
@@ -465,7 +465,7 @@ describe('TallyImporter', function () {
         expect($checkbox['name'])->toBe('I agree to the terms');
     });
 
-    it('uses standalone LABEL widgets as the next input name', function () {
+    it('uses standalone LABEL widgets as the next input name', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = ['uuid' => 'l1', 'type' => 'LABEL', 'groupUuid' => 'lg1', 'groupType' => 'LABEL', 'payload' => ['safeHTMLSchema' => [['Company name']]]];
         $blocks[] = ['uuid' => 'i1', 'type' => 'INPUT_TEXT', 'groupUuid' => 'ig1', 'groupType' => 'INPUT_TEXT', 'payload' => ['placeholder' => '']];
@@ -485,7 +485,7 @@ describe('TallyImporter', function () {
         expect($named['type'])->toBe('text');
     });
 
-    it('keeps a Tally dropdown as a dropdown even with few options', function () {
+    it('keeps a Tally dropdown as a dropdown even with few options', function (): void {
         $blocks = tallyBlocks();
         // A 3-option DROPDOWN — pre-fix this would have been flattened into a
         // radio list because count <= 5, discarding the author's intent.
@@ -507,7 +507,7 @@ describe('TallyImporter', function () {
         expect($priority)->not->toHaveKey('without_dropdown');
     });
 
-    it('keeps long Tally dropdowns as a real dropdown', function () {
+    it('keeps long Tally dropdowns as a real dropdown', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = ['uuid' => 'd1', 'type' => 'DROPDOWN', 'groupUuid' => 'dg1', 'groupType' => 'DROPDOWN', 'payload' => ['name' => 'Country', 'isRequired' => true]];
         foreach (range(1, 16) as $i) {
@@ -527,7 +527,7 @@ describe('TallyImporter', function () {
         expect($country)->not->toHaveKey('without_dropdown');
     });
 
-    it('imports a leading Tally TEXT block as nf-text intro content', function () {
+    it('imports a leading Tally TEXT block as nf-text intro content', function (): void {
         // A TEXT block that is NOT a LABEL/QUESTION heading is the form's
         // intro copy — it must survive as editable nf-text, not be consumed
         // into the next input's name.
@@ -553,7 +553,7 @@ describe('TallyImporter', function () {
         expect($name['name'])->toBe('Name');
     });
 
-    it('stops at thank-you page break', function () {
+    it('stops at thank-you page break', function (): void {
         $blocks = tallyBlocks();
         $blocks[] = ['uuid' => 'pb1', 'type' => 'PAGE_BREAK', 'groupUuid' => 'pg1', 'groupType' => 'PAGE_BREAK', 'payload' => ['isThankYouPage' => true]];
         $blocks[] = ['uuid' => 'after', 'type' => 'INPUT_TEXT', 'groupUuid' => 'after', 'groupType' => 'INPUT_TEXT', 'payload' => ['placeholder' => 'Hidden']];
@@ -574,8 +574,8 @@ describe('TallyImporter', function () {
 // Fillout importer
 // ---------------------------------------------------------------------------
 
-describe('FilloutImporter', function () {
-    it('maps basic Fillout fields', function () {
+describe('FilloutImporter', function (): void {
+    it('maps basic Fillout fields', function (): void {
         Http::fake([
             'fillout.com/*' => Http::response(filloutHtmlFixture(), 200),
         ]);
@@ -590,9 +590,9 @@ describe('FilloutImporter', function () {
         expect($types)->toContain('text');
     });
 
-    it('keeps long Fillout dropdowns as a real dropdown', function () {
+    it('keeps long Fillout dropdowns as a real dropdown', function (): void {
         $options = array_map(
-            fn ($i) => ['label' => "Country {$i}"],
+            fn (int $i): array => ['label' => "Country {$i}"],
             range(1, 16)
         );
         $pageProps = [
@@ -633,7 +633,7 @@ describe('FilloutImporter', function () {
         expect($country)->not->toHaveKey('without_dropdown');
     });
 
-    it('imports the real Fillout registration form cleanly', function () {
+    it('imports the real Fillout registration form cleanly', function (): void {
         Http::fake([
             'fillout.com/*' => Http::response(filloutRegistrationHtmlFixture(), 200),
         ]);
@@ -646,7 +646,7 @@ describe('FilloutImporter', function () {
         // Step order follows firstStep → nextStep (button or step-level),
         // not the insertion order of the steps dictionary.
         $names = array_column($result['properties'], 'name');
-        $orderedFieldNames = array_values(array_filter($names, fn ($n) => $n !== 'Page Break' && $n !== 'Register with us online!'));
+        $orderedFieldNames = array_values(array_filter($names, fn ($n): bool => $n !== 'Page Break' && $n !== 'Register with us online!'));
         expect($orderedFieldNames[0])->toBe("What's your full name?");
         expect($orderedFieldNames[1])->toBe("What's your primary email address?");
         expect($orderedFieldNames[2])->toBe("Anything else you'd like to share?");
@@ -680,7 +680,7 @@ describe('FilloutImporter', function () {
         }
     });
 
-    it('keeps page breaks when the layout stays classic (non-focused)', function () {
+    it('keeps page breaks when the layout stays classic (non-focused)', function (): void {
         $pageProps = [
             'flow' => ['name' => 'Classic Form'],
             'flowSnapshot' => [
@@ -720,7 +720,7 @@ describe('FilloutImporter', function () {
         expect(array_count_values($types)['nf-page-break'] ?? 0)->toBe(1);
     });
 
-    it('drops page breaks when focused layout is inferred', function () {
+    it('drops page breaks when focused layout is inferred', function (): void {
         $pageProps = [
             'flow' => ['name' => 'Focused Form'],
             'flowSnapshot' => [
@@ -758,7 +758,7 @@ describe('FilloutImporter', function () {
         expect(array_count_values($types)['nf-page-break'] ?? 0)->toBe(0);
     });
 
-    it('does not infer focused layout when steps have multiple fields', function () {
+    it('does not infer focused layout when steps have multiple fields', function (): void {
         $pageProps = [
             'flow' => ['name' => 'Wide Form'],
             'flowSnapshot' => [
@@ -803,8 +803,8 @@ describe('FilloutImporter', function () {
 // Google Forms importer
 // ---------------------------------------------------------------------------
 
-describe('GoogleFormsImporter', function () {
-    it('maps Google Forms fields via API', function () {
+describe('GoogleFormsImporter', function (): void {
+    it('maps Google Forms fields via API', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -830,7 +830,7 @@ describe('GoogleFormsImporter', function () {
         expect($types)->toContain('date');
     });
 
-    it('renders Google Forms description as an intro nf-text block', function () {
+    it('renders Google Forms description as an intro nf-text block', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -856,7 +856,7 @@ describe('GoogleFormsImporter', function () {
         expect($first['content'])->toContain('Please answer honestly');
     });
 
-    it('keeps long Google Forms DROP_DOWN questions as a real dropdown', function () {
+    it('keeps long Google Forms DROP_DOWN questions as a real dropdown', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -872,7 +872,7 @@ describe('GoogleFormsImporter', function () {
                     'choiceQuestion' => [
                         'type' => 'DROP_DOWN',
                         'options' => array_map(
-                            fn ($i) => ['value' => "Country {$i}"],
+                            fn (int $i): array => ['value' => "Country {$i}"],
                             range(1, 16)
                         ),
                     ],
@@ -896,7 +896,7 @@ describe('GoogleFormsImporter', function () {
         expect($country)->not->toHaveKey('without_dropdown');
     });
 
-    it('keeps short Google Forms DROP_DOWN questions as a real dropdown', function () {
+    it('keeps short Google Forms DROP_DOWN questions as a real dropdown', function (): void {
         // Author explicitly picked a dropdown — pre-fix the ≤5 rule would
         // have flattened this into a radio list.
         $user = $this->actingAsUser();
@@ -938,7 +938,7 @@ describe('GoogleFormsImporter', function () {
         expect($priority)->not->toHaveKey('without_dropdown');
     });
 
-    it('maps grid questions to matrix', function () {
+    it('maps grid questions to matrix', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -973,7 +973,7 @@ describe('GoogleFormsImporter', function () {
         expect($matrix['columns'])->toBe(['Good', 'Bad']);
     });
 
-    it('throws on expired Google token', function () {
+    it('throws on expired Google token', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -992,14 +992,14 @@ describe('GoogleFormsImporter', function () {
         ]);
     })->throws(\App\Service\FormImport\FormImportException::class);
 
-    it('throws when oauth_provider_id is missing', function () {
+    it('throws when oauth_provider_id is missing', function (): void {
         $importer = app(\App\Service\FormImport\Importers\GoogleFormsImporter::class);
         $importer->import([
             'url' => 'https://docs.google.com/forms/d/1abc123/edit',
         ]);
     })->throws(\App\Service\FormImport\FormImportException::class);
 
-    it('rejects published form URLs during import', function () {
+    it('rejects published form URLs during import', function (): void {
         $user = $this->actingAsUser();
         $provider = OAuthProvider::factory()->create([
             'user_id' => $user->id,
@@ -1018,8 +1018,8 @@ describe('GoogleFormsImporter', function () {
 // Google Forms controller flow
 // ---------------------------------------------------------------------------
 
-describe('Google Forms controller flow', function () {
-    it('resolves Google token via oauth_provider_id', function () {
+describe('Google Forms controller flow', function (): void {
+    it('resolves Google token via oauth_provider_id', function (): void {
         $user = $this->actingAsUser();
 
         $provider = OAuthProvider::factory()->create([
@@ -1042,13 +1042,13 @@ describe('Google Forms controller flow', function () {
             ->assertSuccessful()
             ->assertJsonPath('form.title', 'Google Test Form');
 
-        Http::assertSent(function ($request) {
+        Http::assertSent(function ($request): bool {
             return str_contains($request->url(), 'forms.googleapis.com')
                 && $request->hasHeader('Authorization', 'Bearer valid-google-token');
         });
     });
 
-    it('returns error when oauth_provider_id is missing', function () {
+    it('returns error when oauth_provider_id is missing', function (): void {
         $this->actingAsUser();
 
         $this->postJson(route('open.forms.import'), [

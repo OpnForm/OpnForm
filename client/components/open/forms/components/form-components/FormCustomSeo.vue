@@ -7,12 +7,12 @@
             SEO & Social Sharing - Meta <PlanTag
             class="ml-2"
             feature="seo_meta"
-            upgrade-modal-title="Upgrade to Enhance Your Form's SEO"
-            upgrade-modal-description="Explore advanced SEO features in the editor on our Free plan. Upgrade to fully implement custom meta tags, Open Graph data, and improved search visibility. Boost your form's online presence and attract more respondents with our premium SEO toolkit."
+            upgrade-modal-title="Customize SEO and Link Previews with Pro"
+            upgrade-modal-description="Upgrade to Pro to publish your own page title, description, link preview image, and favicon. These settings are available on Pro and higher plans."
           />
           </h3>
           <p class="mt-1 text-sm text-neutral-500">
-            Customize the image and text that appear when you share your form on other sites (Open Graph).
+            On Pro and higher plans, customize your page title, description, link preview image, and favicon.
           </p>
         </div>
       <UButton
@@ -103,25 +103,19 @@
 </template>
 
 <script setup>
-const crisp = useCrisp()
+import { storeToRefs } from "pinia"
+import SelectInput from "~/components/forms/core/SelectInput.vue"
+import { useWorkingFormStore } from "~/stores/working_form"
 import PlanTag from "~/components/app/PlanTag.vue"
 import SeoPreview from "~/components/open/forms/components/SeoPreview.vue"
 
+const crisp = useCrisp()
 const workingFormStore = useWorkingFormStore()
-const { content: form } = storeToRefs(workingFormStore)
+const { content: form, editorWorkspace } = storeToRefs(workingFormStore)
 
-const { current: workspace } = useCurrentWorkspace()
-
-const customDomainOptions = computed(() => {
-  return workspace?.value?.custom_domains
-    ? workspace?.value?.custom_domains.map((domain) => {
-        return {
-          name: domain,
-          value: domain,
-        }
-      })
-    : []
-})
+const customDomainOptions = computed(() =>
+  (editorWorkspace.value?.custom_domains ?? []).map(domain => ({ name: domain, value: domain }))
+)
 
 onMounted(() => {
   if (!form.value.seo_meta || Array.isArray(form.value.seo_meta))
@@ -133,10 +127,6 @@ onMounted(() => {
     page_description: form.value.seo_meta.page_description === undefined ? null : form.value.seo_meta.page_description,
     page_thumbnail: form.value.seo_meta.page_thumbnail === undefined ? null : form.value.seo_meta.page_thumbnail,
     page_favicon: form.value.seo_meta.page_favicon === undefined ? null : form.value.seo_meta.page_favicon,
-  }
-
-  if (form.value.custom_domain && workspace.value?.custom_domains && !workspace.value.custom_domains.find((item) => { return item === form.value.custom_domain })) {
-    form.value.custom_domain = null
   }
 })
 </script>

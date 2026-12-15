@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Zur vorherigen Frage",
+            "go_forward_one_question": "Zur nächsten Frage",
             "submit": "Absenden",
             "next": "Weiter",
             "previous": "Zurück",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF herunterladen"
         },
         "powered_by": "Bereitgestellt von",
+        "submission_confirmation": "Sendebestätigung",
+        "step_position": "Schritt {current} von {total}",
+        "password_label": "Passwort",
+        "dateInput": {
+            "select": "Datum auswählen",
+            "selected": "Ausgewähltes Datum: {date}",
+            "clear": "Datum löschen"
+        },
+        "audioPlayer": {
+            "play": "Abspielen",
+            "pause": "Pausieren",
+            "mute": "Ton ausschalten",
+            "unmute": "Ton einschalten",
+            "position": "Wiedergabeposition"
+        },
+        "ratingInput": {
+            "label": "Bewertung",
+            "stars": "Sterne: {count}"
+        },
+        "richTextInput": {
+            "label": "Rich-Text-Editor",
+            "textColor": "Textfarbe",
+            "colorValue": "Farbe {color}",
+            "defaultColor": "Standardfarbe"
+        },
         "password_protected": "Dieses Formular ist passwortgeschützt.",
         "invalid_password": "Ungültiges Passwort.",
         "password_required": "Passwort erforderlich.",
@@ -21,6 +48,9 @@
         "open_form": "Formular öffnen",
         "restricted_to_workspace": "Beschränkt auf Mitglieder des Notion-Arbeitsbereichs. Melden Sie sich an, um auf diesen Inhalt zuzugreifen.",
         "select": {
+            "options": "Optionen",
+            "clearSelection": "Auswahl löschen",
+            "clearSearch": "Suche löschen",
             "search": "Suchen",
             "searchOrTypeToCreateNew": "Suchen oder Text eingeben, um Neues zu erstellen",
             "typeSomethingToAddAnOption": "Text eingeben, um eine Option hinzuzufügen",
@@ -28,12 +58,19 @@
             "create": "Erstellen"
         },
         "fileInput": {
+            "cancelUpload": "Upload abbrechen",
+            "removeFile": "{name} entfernen",
+            "fileAdded": "Datei hinzugefügt: {name}",
+            "fileRemoved": "Datei entfernt: {name}",
+            "uploadFailed": "Die Datei konnte nicht hochgeladen werden.",
             "invalidFileType": "Ungültiger Dateityp. Erlaubt sind nur: {types}",
             "chooseFiles": "Klicken Sie, um Datei(en) auszuwählen oder hierher zu ziehen | Klicken Sie, um eine Datei auszuwählen oder hierher zu ziehen",
             "sizeLimit": "Größenbeschränkung: {count}MB pro Datei",
             "uploadingFile": "Ihre Datei wird hochgeladen..."
         },
         "cameraUpload": {
+            "takePhoto": "Foto aufnehmen",
+            "switchCamera": "Kamera wechseln",
             "allowCameraPermission": "Kamerazugriff erlauben",
             "allowCameraPermissionDescription": "Sie müssen den Kamerazugriff erlauben, bevor Sie Fotos aufnehmen können. Gehen Sie zu den Browsereinstellungen, um die Kameraerlaubnis für diese Seite zu aktivieren.",
             "gotIt": "Verstanden!",
@@ -46,6 +83,7 @@
             "clear": "Löschen"
         },
         "barcodeInput": {
+            "clearCode": "Gelesenen Code löschen",
             "clickToOpenCamera": "Klicken Sie hier, um die Kamera zu öffnen"
         },
         "payment": {

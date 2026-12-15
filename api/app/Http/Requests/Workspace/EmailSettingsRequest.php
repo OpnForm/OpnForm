@@ -20,7 +20,7 @@ class EmailSettingsRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         $allFieldsPresent = $this->filled(['host', 'port', 'username', 'password', 'sender_address']);
 
@@ -34,6 +34,7 @@ class EmailSettingsRequest extends FormRequest
                 $allFieldsPresent ? 'required' : 'nullable',
                 'required_with:host,username,password,sender_address',
                 'integer',
+                'between:1,65535',
             ],
             'encryption' => [
                 'nullable',
@@ -51,6 +52,7 @@ class EmailSettingsRequest extends FormRequest
             ],
             'sender_address' => [
                 'nullable',
+                'required_with:host,port,username,password',
                 'email',
             ],
         ];
@@ -61,7 +63,7 @@ class EmailSettingsRequest extends FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         return [
             'host.required_with' => 'The host field is required.',

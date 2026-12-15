@@ -6,13 +6,13 @@
         <div class="relative z-2 px-5 py-10 sm:px-8 sm:py-16 lg:px-12">
           <div class="mx-auto max-w-4xl">
             <UButton
-              :to="{ name: 'integrations' }"
+              :to="publicPath({ name: 'integrations' })"
               variant="ghost"
               color="neutral"
               icon="i-heroicons-arrow-left"
               class="-ml-3 mb-10 animate-fade-in-up"
             >
-              All integrations
+              {{ publicCopy('allIntegrations') }}
             </UButton>
 
             <div class="text-center">
@@ -28,7 +28,7 @@
                 </div>
               </div>
 
-              <h1 class="mt-7 text-4xl font-semibold leading-tight tracking-[-1.2%] text-neutral-950 sm:text-5xl lg:text-[56px] lg:leading-[1.1]">
+              <h1 class="mt-7 wrap-anywhere text-3xl font-semibold leading-tight tracking-[-1.2%] text-neutral-950 sm:text-5xl lg:text-[56px] lg:leading-[1.1]">
                 {{ integration.title }}
               </h1>
 
@@ -38,18 +38,18 @@
 
               <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <UButton
-                  :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+                  :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
                   size="lg"
                   trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                  label="Create a form"
+                  :label="publicCopy('createAForm')"
                   class="w-fit rounded-[12px] py-2.5 pl-4 pr-3.5 text-base font-medium leading-7 tracking-[-1.1%]"
                 />
                 <UButton
-                  :to="{ name: 'integrations' }"
+                  :to="publicPath({ name: 'integrations' })"
                   size="lg"
                   variant="outline"
                   color="neutral"
-                  label="View all integrations"
+                  :label="publicCopy('viewAllIntegrations')"
                   class="w-fit rounded-[12px] px-4 py-2.5 text-base font-medium leading-7 tracking-[-1.1%]"
                 />
               </div>
@@ -64,19 +64,16 @@
           class="mx-auto mb-12 max-w-4xl overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:mb-16"
         >
           <img
+            width="1536" height="1024" decoding="async"
             :src="integration.heroImage"
             :alt="integration.heroImageAlt || integration.title"
-            width="1536"
-            height="1024"
-            class="h-auto w-full"
-            decoding="async"
-          />
+            class="h-auto w-full" />
         </figure>
         <div class="mx-auto max-w-3xl">
           <article class="min-w-0 animate-fade-in-up animation-delay-200">
             <ContentRenderer
               :value="integration"
-              class="integration-content"
+              class="integration-content wrap-anywhere"
             />
           </article>
         </div>
@@ -90,21 +87,21 @@
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p class="text-sm font-semibold uppercase tracking-[0.16em] text-blue-600">
-                Keep exploring
+                {{ publicCopy('keepExploring') }}
               </p>
               <h2 class="mt-3 text-3xl font-semibold tracking-[-1%] text-neutral-950">
-                More integrations
+                {{ publicCopy('moreIntegrations') }}
               </h2>
             </div>
             <UButton
-              :to="{ name: 'integrations' }"
+              :to="publicPath({ name: 'integrations' })"
               color="neutral"
               variant="outline"
-              label="View all integrations"
+              :label="publicCopy('viewAllIntegrations')"
             />
           </div>
 
-          <div class="mt-8 grid gap-5 sm:grid-cols-3">
+          <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <IntegrationCard
               v-for="otherIntegration in otherIntegrations"
               :key="otherIntegration.slug"
@@ -127,14 +124,14 @@
           />
         </div>
         <h1 class="mt-6 text-3xl font-semibold tracking-[-1%] text-neutral-950">
-          Integration not found
+          {{ publicCopy('integrationNotFound') }}
         </h1>
         <p class="mt-4 text-base leading-7 text-neutral-600">
-          This integration guide may have moved, or the content has not been published yet.
+          {{ publicCopy('thisIntegrationGuideMayHaveMovedOr') }}
         </p>
         <UButton
-          :to="{ name: 'integrations' }"
-          label="Browse all integrations"
+          :to="publicPath({ name: 'integrations' })"
+          :label="publicCopy('browseAllIntegrations')"
           class="mt-7 rounded-xl"
         />
       </div>
@@ -146,6 +143,9 @@
 
 <script setup>
 import { filterPublishedIntegrations, getIntegrationColorClasses, getOtherIntegrations, normalizeIntegration, sortIntegrations } from '~/lib/integrations.js'
+import { defaultPublicLocale, getIntegrationCollection, localizedPublicPath } from '~/lib/public-site-routes.js'
+
+const { publicCopy, publicPath, publicLocale } = usePublicSite()
 
 defineRouteRules({
   swr: 3600,
@@ -155,9 +155,9 @@ const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 
-const { data: integration } = await useAsyncData(`integration-${slug.value}`, () => {
-  return queryCollection('integrations')
-    .path(`/integrations/${slug.value}`)
+const { data: integration } = await useAsyncData(`integration-${publicLocale.value}-${slug.value}`, () => {
+  return queryCollection(getIntegrationCollection(publicLocale.value))
+    .path(localizedPublicPath(`/integrations/${slug.value}`, publicLocale.value))
     .first()
     .then((document) => {
       if (!document) return null
@@ -167,18 +167,22 @@ const { data: integration } = await useAsyncData(`integration-${slug.value}`, ()
     })
 })
 
-const { data: allIntegrations } = await useAsyncData('integrations-related-list', () => {
-  return queryCollection('integrations').all().then((documents) => {
+const { data: allIntegrations } = await useAsyncData(`integrations-related-list-${publicLocale.value}`, () => {
+  return queryCollection(getIntegrationCollection(publicLocale.value)).all().then((documents) => {
     return filterPublishedIntegrations(documents).sort(sortIntegrations)
   })
 })
+
+if (publicLocale.value !== defaultPublicLocale && !integration.value) {
+  throw createError({ statusCode: 404 })
+}
 
 const colorClasses = computed(() => getIntegrationColorClasses(integration.value?.color))
 const otherIntegrations = computed(() => getOtherIntegrations(integration.value, allIntegrations.value ?? []))
 
 useOpnSeoMeta({
-  title: () => integration.value?.seoTitle ?? integration.value?.title ?? 'Integrations',
-  description: () => integration.value?.seoDescription ?? integration.value?.summary ?? 'Connect OpnForm with your existing tools and workflows.',
+  title: () => integration.value?.seoTitle ?? integration.value?.title ?? publicCopy('integrations'),
+  description: () => integration.value?.seoDescription ?? integration.value?.summary ?? publicCopy('connectOpnformWithYourExistingToolsAnd'),
 })
 
 const integrationSchema = computed(() => {
@@ -186,7 +190,7 @@ const integrationSchema = computed(() => {
 
   const description = integration.value.seoDescription
     ?? integration.value.summary
-    ?? 'Connect OpnForm with your existing tools and workflows.'
+    ?? publicCopy('connectOpnformWithYourExistingToolsAnd')
 
   return buildSchemaGraph([
     buildWebPageSchema({
@@ -195,8 +199,8 @@ const integrationSchema = computed(() => {
       path: route.path,
     }),
     buildBreadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'Integrations', path: '/integrations' },
+      { name: publicCopy('home'), path: publicPath({ name: 'index' }) },
+      { name: publicCopy('integrations'), path: publicPath({ name: 'integrations' }) },
       { name: integration.value.title, path: route.path },
     ]),
   ])

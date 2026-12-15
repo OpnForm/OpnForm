@@ -6,9 +6,11 @@ use App\Http\Requests\Subscriptions\UpdateStripeDetailsRequest;
 use App\Service\Billing\BillingStateResolver;
 use App\Service\BillingHelper;
 use App\Service\UserHelper;
+use App\Support\PublicSiteLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\JsonResponse;
 
 class SubscriptionController extends Controller
 {
@@ -16,9 +18,9 @@ class SubscriptionController extends Controller
     {
     }
 
-    public const SUBSCRIPTION_PLANS = ['monthly', 'yearly'];
+    public const array SUBSCRIPTION_PLANS = ['monthly', 'yearly'];
 
-    public const SUBSCRIPTION_NAMES = [
+    public const array SUBSCRIPTION_NAMES = [
         'default',
         'pro',
         'business',
@@ -31,7 +33,7 @@ class SubscriptionController extends Controller
      * $pricing is the subscription name (pro, business, enterprise, or legacy 'default')
      * $plan is the billing interval (monthly/yearly) constrained with regex in api.php
      */
-    public function checkout($pricing, $plan, $trial = null)
+    public function checkout(Request $request, $pricing, $plan, $trial = null): JsonResponse
     {
         $this->middleware('not-subscribed');
 
@@ -78,11 +80,13 @@ class SubscriptionController extends Controller
             //     $checkoutBuilder->trialUntil(now()->addDays(3)->addHour());
             // }
 
+            $returnLanguage = $request->query('return_locale');
+            $cancelPath = PublicSiteLocale::path('/subscriptions/error', is_string($returnLanguage) ? $returnLanguage : 'en');
             $checkout = $checkoutBuilder
                 ->collectTaxIds()
                 ->checkout([
                     'success_url' => front_url('/subscriptions/success'),
-                    'cancel_url' => front_url('/subscriptions/error'),
+                    'cancel_url' => front_url($cancelPath),
                     'billing_address_collection' => 'required',
                     'customer_update' => [
                         'address' => 'auto',
@@ -91,14 +95,14 @@ class SubscriptionController extends Controller
                 ]);
 
             return $this->success([
-                'checkout_url' => $checkout->url,
+                'checkout_url' => $checkout->asStripeCheckoutSession()->url,
             ]);
         } finally {
             $checkoutLock->release();
         }
     }
 
-    public function getUsersCount()
+    public function getUsersCount(): array
     {
         $this->middleware('auth');
         return [
@@ -106,7 +110,7 @@ class SubscriptionController extends Controller
         ];
     }
 
-    public function updateStripeDetails(UpdateStripeDetailsRequest $request)
+    public function updateStripeDetails(UpdateStripeDetailsRequest $request): JsonResponse
     {
         $user = Auth::user();
         if (!$user->hasStripeId()) {
@@ -126,7 +130,7 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function billingPortal()
+    public function billingPortal(): JsonResponse
     {
         $this->middleware('auth');
         if (!Auth::user()->has_customer_id) {
@@ -144,7 +148,7 @@ class SubscriptionController extends Controller
      * Swap existing subscription to a different plan tier.
      * Stripe handles proration automatically.
      */
-    public function changePlan(Request $request)
+    public function changePlan(Request $request): JsonResponse
     {
         $request->validate([
             'plan' => 'required|string|in:pro,business,enterprise',

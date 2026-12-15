@@ -67,6 +67,8 @@ There are dedicated configuration pages available for more detailed setup instru
 | `OPEN_AI_API_KEY`                | API key for accessing OpenAI services.                                                                                                                                                    |
 | `UNSPLASH_ACCESS_KEY`            | Access key for Unsplash API.                                                                                                                                                              |
 | `UNSPLASH_SECRET_KEY`            | Secret key for Unsplash API.                                                                                                                                                              |
+| `IPINFO_TOKEN`                   | Token for IPinfo's lookups of the visitor country in form analytics.                                                                                                                       |
+| `IP_LOCATION_PROVIDER`           | Provider for the visitor country in form analytics: `ipinfo`, `internetdata` or `none`. Unset, it's `ipinfo` when `IPINFO_TOKEN` is set and `internetdata` otherwise, which needs no token ([terms](https://internetdata.io/terms), [privacy](https://internetdata.io/privacy)). Only public IPs are sent, from the dedicated `form-view-country` queue worker. With `none` or `QUEUE_CONNECTION=sync`, views are recorded with country `Unknown`. |
 | `APP_URL`                        | Public URL of the Laravel application. For a standard self-hosted deployment, set it to the public OpnForm URL.                                                                         |
 | `FRONT_URL`                      | Public facing URL of the front-end.                                                                                                                                                       |
 | `FRONT_API_SECRET`               | Shared secret with the front-end.                                                                                                                                                         |
@@ -76,11 +78,12 @@ There are dedicated configuration pages available for more detailed setup instru
 | `OAUTH_ENABLED`                  | Enables the delegated OAuth 2.1 infrastructure. Defaults to `true`; set it to `false` only when you need to disable OAuth routes independently of the MCP setting. |
 | `OAUTH_ACCESS_TOKEN_TTL`         | Passport access token lifetime in minutes. Defaults to `10080` (7 days) and does not change the first-party JWT lifetime. |
 | `OAUTH_REFRESH_TOKEN_TTL_DAYS`   | Passport refresh token lifetime in days. Defaults to `30`. |
+| `PUBLIC_UPLOADS_MAX_FILE_SIZE` | Maximum temporary file size in bytes for local uploads through `/upload-file`. Defaults to `50000000` (50 MB). Workspace and field limits still apply when submitting a response. |
 | `PUBLIC_UPLOADS_RATE_LIMIT_PER_MINUTE` | Maximum public upload requests allowed per client IP or authenticated user per route each minute. Defaults to `30`.                                                                 |
 | `PUBLIC_UPLOADS_RATE_LIMIT_PER_HOUR`   | Maximum public upload requests allowed per client IP or authenticated user per route each hour. Defaults to `300`.                                                                  |
 | `OIDC_FORCE_LOGIN`               | When set to `true`, password-based authentication is disabled and users must authenticate via OIDC SSO. See [Force Login Mode](../configuration/oidc-sso#7-force-login-mode) for details. |
 | `OIDC_RATE_LIMIT_PER_MINUTE`     | Maximum OIDC sign-in initiations allowed per client IP and OIDC connection each minute. Defaults to `100`. OIDC callbacks use the normal API limit and are protected by their single-use state verifier. |
-| `TRUSTED_PROXIES`                | Comma-separated IP addresses or CIDR ranges of reverse proxies allowed to provide `X-Forwarded-*` headers. Leave empty for a direct Docker deployment. Never use `*`; it would allow a direct client to spoof its IP. |
+| `TRUSTED_PROXIES`                | Comma-separated IP addresses or CIDR ranges allowed to provide `X-Forwarded-*` headers. When omitted or `null`, self-hosted instances trust only `X-Forwarded-Proto` from any source for HTTPS detection. Forwarded client IP, host, and port remain ignored. Cloud instances have no fallback. Set an explicit empty value to disable proxy trust, including the protocol fallback. Restrict ingress access to your proxy to prevent a direct HTTP client from claiming HTTPS. |
 | `CUSTOM_CODE_ENABLE_SELF_HOSTED` | Enables execution of user-provided custom code on self-hosted deployments. Defaults to `false` for safety reasons (XSS etc.).                                                             |
 | `LICENSE_API_ENDPOINT`           | Cloud API endpoint used by self-hosted instances for Enterprise license validation. Defaults to `https://api.opnform.com`.                                                                |
 | `LICENSE_CHECKOUT_SUCCESS_URL`   | Cloud checkout success URL used when creating self-hosted Enterprise license Stripe sessions.                                                                                             |
@@ -134,6 +137,8 @@ OAuth integrations enable user authentication and third-party service connection
 
 These PHP configuration variables are particularly important when handling file uploads and processing large amounts of data. If any of these variables are not set, PHP will use its default values from the php.ini configuration. When using Docker, these values are set in the docker-compose.yml file. For non-Docker installations, you'll need to configure these values in your PHP configuration (php.ini) file.
 
+For local file storage, `/upload-file` accepts temporary uploads up to `PUBLIC_UPLOADS_MAX_FILE_SIZE` (50 MB by default). If your workspace allows larger attachments, increase this value and ensure PHP and your reverse proxy accept the larger request, including multipart overhead. This setting does not change direct S3 uploads. Form assets, such as logos and cover images, retain their separate 5 MB limit.
+
 ### Database Configuration Environment Variables
 
 These variables are essential for connecting the Laravel backend to your database.
@@ -147,18 +152,17 @@ These variables are essential for connecting the Laravel backend to your databas
 | `DB_USERNAME`   | The username for connecting to the database.  |
 | `DB_PASSWORD`   | The password for the database user.           |
 
-### Anonymous Telemetry
+### Instance Telemetry
 
 OpnForm tracks usage of its products which helps the team to improve and deliver better software. You can opt-out of this telemetry at any time.
 
 **What data is collected?**
 
-None of your customer data is ever transmitted by OpnForm installation. The telemetry data collected are purely usage statistics of various software features:
+The telemetry includes instance metadata and usage statistics:
 
 - Basic usage metrics (form creation, submissions, workspace creation, user additions)
-- Anonymous instance identifier (UUID)
-- Distribution of forms by type
-- No personally identifiable information (PII)
+- Generated instance identifier (UUID), application version, and license status
+- Configured instance hostname, extracted from `FRONT_URL` with a fallback to `APP_URL`. URL paths, query parameters, ports, and credentials are excluded. Configured URLs using IP addresses or common local/internal hostnames are not reported.
 - No form content, submission data, or user emails
 
 **How is the data used?**
@@ -168,6 +172,9 @@ This data will only be used by OpnForm team for:
 - Directly improving the product and identifying the parts of product which are popular
 - Identifying areas with limited usage or where our users get stuck
 - Prioritizing the next set of features to be developed
+- Identifying installations when investigating usage and potential Enterprise licensing issues
+
+The hostname can identify your installation, so instance telemetry is not anonymous.
 
 **When is telemetry active?**
 
@@ -177,7 +184,14 @@ This data will only be used by OpnForm team for:
 
 **How to opt-out:**
 
-Set `OPNFORM_ANONYMOUS_TELEMETRY_DISABLED=true` in your environment variables to disable data collection.
+Set `OPNFORM_TELEMETRY_DISABLED=true` in your environment variables to disable data collection, then restart the application and workers. If you cache Laravel configuration, rebuild the configuration cache as well.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `OPNFORM_TELEMETRY_DISABLED` | `false` | Disable instance telemetry when `true`. Takes precedence over the legacy variable when set. |
+| `OPNFORM_ANONYMOUS_TELEMETRY_DISABLED` | `false` | **Deprecated name, still supported.** Used only when `OPNFORM_TELEMETRY_DISABLED` is absent. |
+
+Existing installations using only the deprecated variable do not need to change their configuration. When migrating, replace the old variable with the new name and retain its value. If both are set, the new variable wins, including when it is explicitly `false`.
 
 ### MCP and AI agents
 
@@ -206,7 +220,11 @@ MCP is disabled by default on self-hosted instances. Enable it from **Settings â
 | `NUXT_PUBLIC_H_CAPTCHA_SITE_KEY`  | Site key for hCaptcha integration on the front-end.                                                                                                                                                                                                                                                                                              |
 | `NUXT_PUBLIC_RE_CAPTCHA_SITE_KEY` | Site key for reCAPTCHA integration on the front-end.                                                                                                                                                                                                                                                                                             |
 | `NUXT_API_SECRET`                 | Shared secret key between Nuxt and Laravel backend.                                                                                                                                                                                                                                                                                              |
-| `NUXT_PUBLIC_ROOT_REDIRECT_URL`   | Permanently redirects users visiting the root path (/), /integrations, or any non-existent (404) page to the specified URL. This effectively "hides" OpnForm's public pages while keeping forms and admin functionality accessible. See [Subdomain Redirect Configuration](../configuration/subdomain-redirect) for detailed setup and examples. |
+| `NUXT_PUBLIC_ROOT_REDIRECT_URL`   | Redirects the self-hosted welcome page and unknown pages (HTTP 301), plus marketing pages (HTTP 302), to your website. Forms and application pages remain accessible. See [Subdomain Redirect Configuration](../configuration/subdomain-redirect). |
+| `NUXT_PUBLIC_SELF_HOSTED_NAME` | Name displayed on the self-hosted welcome page and navigation; defaults to `OpnForm`. |
+| `NUXT_PUBLIC_SELF_HOSTED_LOGO_URL` | Absolute HTTP(S) URL for the self-hosted instance logo. |
+| `NUXT_PUBLIC_SELF_HOSTED_PRIVACY_POLICY_URL` | Organization privacy policy URL for self-hosted visitors. |
+| `NUXT_PUBLIC_SELF_HOSTED_TERMS_URL` | Organization terms URL for self-hosted visitors. |
 
 import CloudVersion from "/snippets/cloud-version.mdx";
 

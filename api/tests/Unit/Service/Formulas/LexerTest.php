@@ -4,9 +4,9 @@ use App\Service\Formulas\Lexer;
 use App\Service\Formulas\Token;
 use App\Service\Formulas\FormulaException;
 
-describe('Formula Lexer', function () {
-    describe('number tokens', function () {
-        it('tokenizes integers', function () {
+describe('Formula Lexer', function (): void {
+    describe('number tokens', function (): void {
+        it('tokenizes integers', function (): void {
             $lexer = new Lexer('42');
             $tokens = $lexer->tokenize();
 
@@ -15,7 +15,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe(42.0);
         });
 
-        it('tokenizes decimals', function () {
+        it('tokenizes decimals', function (): void {
             $lexer = new Lexer('3.14159');
             $tokens = $lexer->tokenize();
 
@@ -23,7 +23,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe(3.14159);
         });
 
-        it('tokenizes negative numbers with unary minus', function () {
+        it('tokenizes negative numbers with unary minus', function (): void {
             $lexer = new Lexer('-5');
             $tokens = $lexer->tokenize();
 
@@ -34,8 +34,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('string tokens', function () {
-        it('tokenizes double-quoted strings', function () {
+    describe('string tokens', function (): void {
+        it('tokenizes double-quoted strings', function (): void {
             $lexer = new Lexer('"hello world"');
             $tokens = $lexer->tokenize();
 
@@ -43,7 +43,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe('hello world');
         });
 
-        it('tokenizes single-quoted strings', function () {
+        it('tokenizes single-quoted strings', function (): void {
             $lexer = new Lexer("'hello'");
             $tokens = $lexer->tokenize();
 
@@ -51,7 +51,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe('hello');
         });
 
-        it('handles escaped quotes', function () {
+        it('handles escaped quotes', function (): void {
             $lexer = new Lexer('"say \\"hello\\""');
             $tokens = $lexer->tokenize();
 
@@ -59,14 +59,14 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe('say "hello"');
         });
 
-        it('throws on unterminated strings', function () {
+        it('throws on unterminated strings', function (): void {
             $lexer = new Lexer('"unterminated');
             $lexer->tokenize();
         })->throws(FormulaException::class, 'Unterminated string');
     });
 
-    describe('boolean tokens', function () {
-        it('tokenizes TRUE', function () {
+    describe('boolean tokens', function (): void {
+        it('tokenizes TRUE', function (): void {
             $lexer = new Lexer('TRUE');
             $tokens = $lexer->tokenize();
 
@@ -74,7 +74,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe(true);
         });
 
-        it('tokenizes FALSE', function () {
+        it('tokenizes FALSE', function (): void {
             $lexer = new Lexer('FALSE');
             $tokens = $lexer->tokenize();
 
@@ -82,7 +82,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe(false);
         });
 
-        it('is case-insensitive for booleans', function () {
+        it('is case-insensitive for booleans', function (): void {
             $lexer1 = new Lexer('true');
             $lexer2 = new Lexer('True');
 
@@ -91,8 +91,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('identifier tokens', function () {
-        it('tokenizes function names', function () {
+    describe('identifier tokens', function (): void {
+        it('tokenizes function names', function (): void {
             $lexer = new Lexer('SUM');
             $tokens = $lexer->tokenize();
 
@@ -100,7 +100,7 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe('SUM');
         });
 
-        it('uppercases identifiers', function () {
+        it('uppercases identifiers', function (): void {
             $lexer = new Lexer('sum');
             $tokens = $lexer->tokenize();
 
@@ -108,8 +108,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('field reference tokens', function () {
-        it('tokenizes field references', function () {
+    describe('field reference tokens', function (): void {
+        it('tokenizes field references', function (): void {
             $lexer = new Lexer('{field_id}');
             $tokens = $lexer->tokenize();
 
@@ -117,21 +117,21 @@ describe('Formula Lexer', function () {
             expect($tokens[0]->value)->toBe('field_id');
         });
 
-        it('trims whitespace in field references', function () {
+        it('trims whitespace in field references', function (): void {
             $lexer = new Lexer('{ field_id }');
             $tokens = $lexer->tokenize();
 
             expect($tokens[0]->value)->toBe('field_id');
         });
 
-        it('throws on unterminated field references', function () {
+        it('throws on unterminated field references', function (): void {
             $lexer = new Lexer('{field_id');
             $lexer->tokenize();
         })->throws(FormulaException::class, 'Unterminated field reference');
     });
 
-    describe('operator tokens', function () {
-        it('tokenizes arithmetic operators', function () {
+    describe('operator tokens', function (): void {
+        it('tokenizes arithmetic operators', function (): void {
             $lexer = new Lexer('+ - * /');
             $tokens = $lexer->tokenize();
 
@@ -142,7 +142,7 @@ describe('Formula Lexer', function () {
             expect($tokens[3]->value)->toBe('/');
         });
 
-        it('tokenizes comparison operators', function () {
+        it('tokenizes comparison operators', function (): void {
             $lexer = new Lexer('= < > <= >= <>');
             $tokens = $lexer->tokenize();
 
@@ -156,8 +156,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('complex expressions', function () {
-        it('tokenizes a function call', function () {
+    describe('complex expressions', function (): void {
+        it('tokenizes a function call', function (): void {
             $lexer = new Lexer('SUM(1, 2, 3)');
             $tokens = $lexer->tokenize();
 
@@ -168,7 +168,7 @@ describe('Formula Lexer', function () {
             expect($tokens[3]->type)->toBe(Token::COMMA);
         });
 
-        it('tokenizes arithmetic expression with fields', function () {
+        it('tokenizes arithmetic expression with fields', function (): void {
             $lexer = new Lexer('{price} * {quantity}');
             $tokens = $lexer->tokenize();
 
@@ -179,8 +179,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('whitespace handling', function () {
-        it('skips whitespace', function () {
+    describe('whitespace handling', function (): void {
+        it('skips whitespace', function (): void {
             $lexer = new Lexer('  1  +  2  ');
             $tokens = $lexer->tokenize();
 
@@ -188,8 +188,8 @@ describe('Formula Lexer', function () {
         });
     });
 
-    describe('error handling', function () {
-        it('throws on unexpected characters', function () {
+    describe('error handling', function (): void {
+        it('throws on unexpected characters', function (): void {
             $lexer = new Lexer('1 @ 2');
             $lexer->tokenize();
         })->throws(FormulaException::class, 'Unexpected character');

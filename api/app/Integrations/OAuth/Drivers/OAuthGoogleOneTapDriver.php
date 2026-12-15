@@ -150,6 +150,10 @@ class OAuthGoogleOneTapDriver implements WidgetOAuthDriver
             throw new InvalidWidgetDataException('Invalid issuer');
         }
 
+        if (($payload['email_verified'] ?? false) !== true) {
+            throw new InvalidWidgetDataException('Google email is not verified');
+        }
+
         // Check required fields
         if (!isset($payload['sub']) || !isset($payload['email'])) {
             throw new InvalidWidgetDataException('Missing required fields');
@@ -181,7 +185,7 @@ class OAuthGoogleOneTapDriver implements WidgetOAuthDriver
     private function getGooglePublicKey(string $keyId): string
     {
         // Cache public keys for 1 hour
-        return Cache::remember("google_public_key_{$keyId}", 3600, function () use ($keyId) {
+        return Cache::remember("google_public_key_{$keyId}", 3600, function () use ($keyId): string {
             $response = Http::get('https://www.googleapis.com/oauth2/v3/certs');
 
             if (!$response->successful()) {

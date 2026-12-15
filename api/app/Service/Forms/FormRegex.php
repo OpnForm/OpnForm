@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 final class FormRegex
 {
-    public const MAX_PATTERN_LENGTH = 1000;
+    public const int MAX_PATTERN_LENGTH = 1000;
 
     public static function isValid(string $pattern): bool
     {

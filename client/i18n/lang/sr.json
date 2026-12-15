@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Idi na prethodno pitanje",
+            "go_forward_one_question": "Idi na sledeće pitanje",
             "submit": "Pošalji",
             "next": "Dalje",
             "previous": "Nazad",
@@ -11,6 +13,31 @@
             "download_pdf": "Preuzmi PDF"
         },
         "powered_by": "Pokreće",
+        "submission_confirmation": "Potvrda slanja",
+        "step_position": "Korak {current} od {total}",
+        "password_label": "Lozinka",
+        "dateInput": {
+            "select": "Izaberite datum",
+            "selected": "Izabrani datum: {date}",
+            "clear": "Obriši datum"
+        },
+        "audioPlayer": {
+            "play": "Reprodukuj",
+            "pause": "Pauziraj",
+            "mute": "Isključi zvuk",
+            "unmute": "Uključi zvuk",
+            "position": "Položaj reprodukcije"
+        },
+        "ratingInput": {
+            "label": "Ocena",
+            "stars": "Broj zvezdica: {count}"
+        },
+        "richTextInput": {
+            "label": "Uređivač formatiranog teksta",
+            "textColor": "Boja teksta",
+            "colorValue": "Boja {color}",
+            "defaultColor": "Podrazumevana boja"
+        },
         "password_protected": "Ovaj formular je zaštićen lozinkom.",
         "invalid_password": "Neispravna lozinka.",
         "password_required": "Lozinka je obavezna.",
@@ -21,6 +48,9 @@
         "open_form": "Otvori formular",
         "restricted_to_workspace": "Ograničeno na članove Notion Workspace-a. Prijavite se za pristup ovom sadržaju.",
         "select": {
+            "options": "Opcije",
+            "clearSelection": "Obriši izbor",
+            "clearSearch": "Obriši pretragu",
             "search": "Pretraga",
             "searchOrTypeToCreateNew": "Pretraži ili ukucaj da kreiraš novo",
             "typeSomethingToAddAnOption": "Ukucaj nešto da dodaš opciju",
@@ -28,12 +58,19 @@
             "create": "Kreiraj"
         },
         "fileInput": {
+            "cancelUpload": "Otkaži otpremanje",
+            "removeFile": "Ukloni {name}",
+            "fileAdded": "Datoteka je dodata: {name}",
+            "fileRemoved": "Datoteka je uklonjena: {name}",
+            "uploadFailed": "Nije moguće otpremiti datoteku.",
             "invalidFileType": "Погрешан тип датотеке. Дозвољени су само: {types}",
             "chooseFiles": "Kliknite da izaberete fajl(ove) ili prevucite ovde | Kliknite da izaberete fajl ili prevucite ovde",
             "sizeLimit": "Ograničenje veličine: {count}MB po fajlu",
             "uploadingFile": "Otpremanje vašeg fajla..."
         },
         "cameraUpload": {
+            "takePhoto": "Snimite fotografiju",
+            "switchCamera": "Prebacite kameru",
             "allowCameraPermission": "Dozvoli pristup kameri",
             "allowCameraPermissionDescription": "Morate dozvoliti pristup kameri pre snimanja. Idite u podešavanja pregledača da omogućite pristup kameri na ovoj stranici.",
             "gotIt": "U redu!",
@@ -46,6 +83,7 @@
             "clear": "Obriši"
         },
         "barcodeInput": {
+            "clearCode": "Obriši skenirani kod",
             "clickToOpenCamera": "Kliknite da otvorite kameru"
         },
         "payment": {

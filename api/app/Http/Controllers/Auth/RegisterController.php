@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Rules\MaxPasswordLength;
+use App\Rules\SafeAccountName;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\UserWorkspace;
@@ -11,11 +13,12 @@ use App\Service\WorkspaceInviteService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Rules\ValidReCaptcha;
+use Illuminate\Http\JsonResponse;
+use Tymon\JWTAuth\JWT;
 
 class RegisterController extends Controller
 {
@@ -43,24 +46,22 @@ class RegisterController extends Controller
     /**
      * The user has been registered.
      *
-     * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function registered(Request $request, User $user)
+    protected function registered(Request $request, User $user): JsonResponse
     {
         if ($user instanceof MustVerifyEmail) {
             return response()->json(['status' => trans('verification.sent')]);
         }
 
-        /** @var \Tymon\JWTAuth\JWTGuard $guard */
-        $guard = Auth::guard('api');
-        $token = $guard->fromUser($user);
+        $jwt = app(JWT::class);
+        $token = $jwt->fromUser($user);
 
         // The 'new_user' field is used by the front-end to ensure that we can track this event as a registration.
         return response()->json([
             'token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => $guard->factory()->getTTL() * 60,
+            'expires_in' => $jwt->factory()->getTTL() * 60,
             'appsumo_license' => $this->appsumoLicense,
             'new_user' => true,
             'user' => new UserResource($user),
@@ -72,14 +73,16 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\Contracts\Validation\Validator
      */
-    protected function validator(array $data)
+    protected function validator(array $data): \Illuminate\Contracts\Validation\Validator
     {
         $rules = [
-            'name' => 'required|max:255',
+            'name' => ['bail', 'required', 'string', 'max:255', new SafeAccountName()],
             'email' => 'required|email:filter|max:255|unique:users|indisposable',
             'password' => [
+                'bail',
                 'required',
                 'string',
+                new MaxPasswordLength(),
                 'min:8', // Minimum password length
                 'regex:/[A-Za-z]/', // Include letters
                 'regex:/[0-9]/', // Include numbers
@@ -102,21 +105,21 @@ class RegisterController extends Controller
         }
 
         return Validator::make($data, $rules, [
-            'agree_terms' => 'Please agree with the terms and conditions.',
+            'agree_terms' => trans('auth.agree_terms'),
         ]);
     }
 
     /**
      * Create a new user instance after a valid registration.
      */
-    protected function create(array $data)
+    protected function create(array $data): User
     {
         $this->checkRegistrationAllowed($data);
         if (!array_key_exists('invite_token', $data) || empty($data['invite_token'])) {
             app(SelfHostedSeatLimitService::class)->assertCanCreateUser($data['email']);
         }
 
-        $user = DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data): User {
             [$workspace, $role] = app(WorkspaceInviteService::class)->getWorkspaceAndRole($data);
 
             $user = User::create([
@@ -148,14 +151,14 @@ class RegisterController extends Controller
         return $user;
     }
 
-    private function checkRegistrationAllowed(array $data)
+    private function checkRegistrationAllowed(array $data): void
     {
-        if (config('app.self_hosted') && !array_key_exists('invite_token', $data) && (app()->environment() !== 'testing')) {
+        if (config('app.self_hosted') && empty($data['invite_token']) && (app()->environment() !== 'testing')) {
             // Allow registration during setup (when no users exist)
             if (!\App\Models\User::max('id')) {
                 return; // Setup mode - allow registration
             }
-            return response()->json(['message' => 'Registration is not allowed.'], 400)->throwResponse();
+            response()->json(['message' => 'Registration is not allowed.'], 400)->throwResponse();
         }
     }
 }

@@ -6,10 +6,13 @@ on:
     tags:
       - "v*"
     paths:
+      - ".dockerignore"
       - "amplify.yml"
       - "api/**"
       - "client/**"
       - "docker/**"
+      - "deploy/scaleway/**"
+      - "tests/Deployment/**"
       - "docker-compose*.yml"
       - "scripts/*security*.mjs"
       - "scripts/audit-npm.mjs"
@@ -59,7 +62,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: '8.3.37'
           extensions: dom, curl, mbstring, pdo, sqlite, pdo_sqlite, pdo_pgsql, pdo_mysql, bcmath, gd, zip, pcntl, intl
           tools: composer:v2
           coverage: none
@@ -79,6 +82,18 @@ jobs:
       - name: Run PHP lint check
         working-directory: ./api
         run: ./vendor/bin/pint --test
+
+      - name: Check PHP declarations across application code, routes and tests
+        working-directory: ./api
+        run: php tests/Lint/check.php
+
+      - name: Check PHP types with Larastan
+        working-directory: ./api
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
 
   client_checks:
     runs-on: ubuntu-latest
@@ -139,7 +154,7 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Check public form bundle
-        run: npm run check:public-form-bundle && npm run check:built-css
+        run: npm run check:public-form-bundle && npm run check:landing-bundle && npm run check:built-css
 
       - name: Preserve client manifest for browser chunk tests
         run: |
@@ -155,20 +170,6 @@ jobs:
         with:
           name: nuxt-output
           path: client/.output
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Build and validate Amplify Node 24 compute
-        run: npm run build:amplify
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-
-      - name: Upload standalone Amplify artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: amplify-output
-          path: client/.amplify-hosting
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
@@ -250,7 +251,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: '8.3.37'
           extensions: dom, curl, mbstring, pdo, sqlite, pdo_sqlite, pdo_pgsql, pdo_mysql, bcmath, gd, zip, pcntl, intl
           tools: composer:v2
           coverage: none
@@ -320,7 +321,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: '8.3.37'
           extensions: dom, curl, mbstring, pdo_pgsql, pdo_mysql, bcmath, gd, zip, intl
           tools: composer:v2
           coverage: none
@@ -367,7 +368,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: '8.3.37'
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_pgsql, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
           coverage: none
 
@@ -401,12 +402,12 @@ jobs:
       - name: Install Playwright system dependencies
         timeout-minutes: 5
         working-directory: ./client
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         timeout-minutes: 5
         working-directory: ./client
-        run: npx playwright install chromium
+        run: npx playwright install chromium webkit
 
       - name: Start E2E Stack
         run: ./scripts/e2e-up.sh
@@ -422,6 +423,7 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3100
           PLAYWRIGHT_API_BASE_URL: http://127.0.0.1:8089
           PLAYWRIGHT_WORKERS: "2"
+          PLAYWRIGHT_WEBKIT: "1"
         shell: bash
         run: |
           set -a
@@ -522,7 +524,7 @@ jobs:
     timeout-minutes: 30
     env:
       SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      APP_ENV: image-qa
+      APP_ENV: e2e
       APP_KEY: base64:ZGF0YWJhc2UtY29tcGF0aWJpbGl0eS1xYS1rZXktMDA=
       APP_URL: http://127.0.0.1:8089
       FRONT_URL: http://127.0.0.1:3100
@@ -552,13 +554,21 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: '8.3.37'
           extensions: dom, curl, mbstring, pdo_pgsql, bcmath, gd, zip, intl
           tools: composer:v2
           coverage: none
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.1"
+      - name: Locate Composer package cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Restore Composer downloads for the API fixture
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
       - name: Prepare real API for image health checks
         working-directory: api
         run: |
@@ -568,10 +578,20 @@ jobs:
           php artisan db:seed --class='Database\Seeders\E2ETestSeeder' --force
           php artisan passport:keys --force
           php artisan serve --no-reload --host=127.0.0.1 --port=8089 > ../image-api.log 2>&1 &
+      - uses: docker/setup-buildx-action@v4
       - name: Build Linux frontend image without publishing
-        run: docker build --build-arg NODE_BUILD_HEAP_MB=4096 --iidfile client-image.id -f docker/Dockerfile.client -t opnform-client-qa .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.client
+          build-args: NODE_BUILD_HEAP_MB=4096
+          load: true
+          tags: opnform-client-qa
+          cache-from: type=gha,scope=opnform-client-amd64
+          cache-to: type=gha,mode=max,scope=opnform-client-amd64,ignore-error=true
       - name: Inspect image and exercise real SSR routes
         run: |
+          docker image inspect --format '{{.Id}}' opnform-client-qa > client-image.id
           docker image inspect opnform-client-qa > client-image-inspect.json
           docker run -d --name opnform-client-qa --network host --memory=1g --cpus=2 \
             -e NITRO_HOST=127.0.0.1 -e NITRO_PORT=3100 \
@@ -582,20 +602,6 @@ jobs:
           docker cp client/scripts/check-built-css.mjs opnform-client-qa:/tmp/check-built-css.mjs
           docker exec opnform-client-qa node /tmp/check-built-css.mjs /app/public
           node scripts/check-linux-client-health.mjs
-      - uses: actions/download-artifact@v8
-        with:
-          name: amplify-output
-          path: ${{ runner.temp }}/opnform-amplify-qa
-      - name: Smoke standalone Amplify compute on Linux Node 24
-        run: node scripts/check-amplify-runtime.mjs "${{ runner.temp }}/opnform-amplify-qa"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: amplify-runtime-evidence
-          path: |
-            amplify-runtime*.json
-            amplify-runtime.log
-          retention-days: 7
       - name: Capture image and API logs
         if: always()
         run: docker logs opnform-client-qa > client-image.log 2>&1 || true
@@ -616,10 +622,16 @@ jobs:
     permissions:
       contents: read
 
+  scaleway-runtime:
+    name: Scaleway runtime
+    uses: ./.github/workflows/scaleway-validation.yml
+    permissions:
+      contents: read
+
   release-readiness:
     name: Release readiness
     if: always()
-    needs: [code_lint, client_checks, sync_check, tests, database_compatibility, e2e, linux_client_image, dependency-security]
+    needs: [code_lint, client_checks, sync_check, tests, database_compatibility, e2e, linux_client_image, dependency-security, scaleway-runtime]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -631,67 +643,56 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
 
-  production-deploy:
+  publish-scaleway-images:
+    name: Publish validated Scaleway images
     needs: [release-readiness]
     if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    name: Triggers Deployment (Vapor & Amplify)
-
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Get Composer cache directory
-        id: composer-cache
-        run: |
-          echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+          name: scaleway-runtime-images
+          path: ${{ runner.temp }}/scaleway-images
+      - name: Load the exact images exercised by the runtime gate
+        run: docker load -i "${{ runner.temp }}/scaleway-images/images.tar"
+      - uses: docker/login-action@v4
         with:
-          php-version: 8.3
-          extensions: dom, curl, mbstring, pdo, sqlite, pdo_sqlite, pdo_pgsql, pdo_mysql, bcmath, gd, zip, pcntl, intl
-          tools: composer:v2
-          coverage: none
-
-      - name: Prepare the environment
-        working-directory: ./api
-        run: cp .env.example .env
-
-      - name: Install composer dependencies
-        working-directory: ./api
-        run: composer install --prefer-dist --no-dev --no-interaction --no-progress --optimize-autoloader
-
-      - name: Directory permissions
-        working-directory: ./api
-        run: chmod -R 777 storage bootstrap/cache
-
-      - name: Trigger front-end deployment
-        run: |
-          URL="${{ secrets.AMPLIFY_DEPLOY_URL }}"
-          curl -X POST -d {} "$URL" -H "Content-Type: application/json"
-
-      - name: Created encrypted .env file before deployment
-        working-directory: ./api
-        run: |
-          echo "${{ secrets.ENCRYPTED_ENV_FILE }}" >> .env.production.encrypted
-
-      - name: Deploy back-end to production
-        working-directory: ./api
-        run: php vendor/bin/vapor deploy api-production --commit="${GITHUB_SHA}" --message="${GITHUB_REF}"
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish immutable private images and the Coolify promotion descriptor
         env:
-          VAPOR_API_TOKEN: ${{ secrets.VAPOR_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 deploy/scaleway/publish-release.py --output release.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opnform-coolify-release
+          overwrite: true
+          path: release.json
+          retention-days: 30
+      - name: Record the deployment boundary
+        run: |
+          echo 'Validated main release published. The private OpnForm controller deploys after this CI run completes successfully. No AWS deployment.' >> "$GITHUB_STEP_SUMMARY"
+
+  build-docker-client:
+    name: Build release client
+    needs: [release-readiness]
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    uses: ./.github/workflows/docker-client-release.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+      publish: false
+    secrets: inherit
+    permissions:
+      contents: read
 
   publish-docker-images:
     name: Push Docker images to Docker Hub
-    needs: [release-readiness]
+    needs: [release-readiness, build-docker-client]
     if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     permissions:
@@ -704,7 +705,6 @@ jobs:
             {
               echo "VERSION=${GITHUB_REF#refs/*/v}"
               echo "API_TAGS=${{secrets.DOCKER_API_REPO}}:latest,${{secrets.DOCKER_API_REPO}}:${GITHUB_REF#refs/*/v}"
-              echo "UI_TAGS=${{secrets.DOCKER_UI_REPO}}:latest,${{secrets.DOCKER_UI_REPO}}:${GITHUB_REF#refs/*/v}"
             } >> "$GITHUB_ENV"
           fi
 
@@ -718,7 +718,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
@@ -735,18 +735,35 @@ jobs:
             COMPOSER_FLAGS=${{ env.VERSION == 'dev' && '--optimize-autoloader --no-interaction' || '--no-dev --optimize-autoloader --no-interaction' }}
             APP_VERSION=${{ env.VERSION }}
           tags: ${{ env.API_TAGS }}
-          cache-from: type=registry,ref=${{secrets.DOCKER_API_REPO}}:dev
-          cache-to: type=inline
+          cache-from: |
+            type=registry,ref=${{secrets.DOCKER_API_REPO}}:buildcache
+            type=registry,ref=${{secrets.DOCKER_API_REPO}}:dev
+          cache-to: |
+            type=registry,mode=max,ref=${{secrets.DOCKER_API_REPO}}:buildcache,ignore-error=true
+            type=inline
 
-      - name: Build and push Client image
-        uses: docker/build-push-action@v7
+      - name: Download native client digests
+        uses: actions/download-artifact@v8
         with:
-          context: .
-          file: docker/Dockerfile.client
-          platforms: linux/amd64,linux/arm64
-          push: true
-          build-args: |
-            APP_VERSION=${{ env.VERSION }}
-          tags: ${{ env.UI_TAGS }}
-          cache-from: type=registry,ref=${{secrets.DOCKER_UI_REPO}}:dev
-          cache-to: type=inline
+          path: ${{ runner.temp }}/client-digests
+          pattern: release-client-digest-*
+          merge-multiple: true
+      - name: Publish multi-platform client manifest
+        working-directory: ${{ runner.temp }}/client-digests
+        env:
+          CLIENT_IMAGE: ${{ secrets.DOCKER_UI_REPO }}
+        run: |
+          digests=(*)
+          if [ "${#digests[@]}" -ne 2 ]; then
+            echo "Expected client digests for both AMD64 and ARM64" >&2
+            exit 1
+          fi
+          sources=()
+          for digest in "${digests[@]}"; do
+            sources+=("${CLIENT_IMAGE}@sha256:${digest}")
+          done
+          docker buildx imagetools create \
+            --tag "${CLIENT_IMAGE}:${VERSION}" \
+            --tag "${CLIENT_IMAGE}:latest" \
+            "${sources[@]}"
+          docker buildx imagetools inspect "${CLIENT_IMAGE}:${VERSION}"

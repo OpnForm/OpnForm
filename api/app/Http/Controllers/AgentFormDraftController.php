@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AgentFormDraftController extends Controller
 {
-    public const SESSION_HEADER = 'x-agent-draft-session';
+    public const string SESSION_HEADER = 'x-agent-draft-session';
 
     public function preview(Request $request, AgentFormDraft $draft, AgentFormDraftService $drafts): JsonResponse
     {

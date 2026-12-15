@@ -14,7 +14,7 @@ namespace App\Service\OpenAi\Utils;
  */
 trait PadsJson
 {
-    public function pad($tmpJson)
+    public function pad($tmpJson): string
     {
         if (! $this->inStr) {
             $tmpJson = \rtrim($tmpJson, ',');
@@ -29,7 +29,7 @@ trait PadsJson
         return $this->padStack($tmpJson);
     }
 
-    protected function padLiteral($tmpJson)
+    protected function padLiteral($tmpJson): string
     {
         if ($this->inStr) {
             return $tmpJson;
@@ -44,7 +44,7 @@ trait PadsJson
         return \substr($tmpJson, 0, 0 - \strlen($matches[1])).$literal;
     }
 
-    protected function padStack($tmpJson)
+    protected function padStack($tmpJson): string
     {
         foreach (\array_reverse($this->stack, true) as $token) {
             if (isset($this->pairs[$token])) {
@@ -55,7 +55,7 @@ trait PadsJson
         return $tmpJson;
     }
 
-    protected function padObject($tmpJson)
+    protected function padObject($tmpJson): string
     {
         if (! $this->objectNeedsPadding($tmpJson)) {
             return $tmpJson;
@@ -80,7 +80,7 @@ trait PadsJson
         return $tmpJson;
     }
 
-    protected function objectNeedsPadding($tmpJson)
+    protected function objectNeedsPadding($tmpJson): bool
     {
         $last = \substr($tmpJson, -1);
         $empty = $last === '{' && ! $this->inStr;
@@ -88,7 +88,7 @@ trait PadsJson
         return ! $empty && $this->arrayPos < $this->objectPos;
     }
 
-    protected function padString($string)
+    protected function padString($string): ?string
     {
         $last = \substr($string, -1);
         $last2 = \substr($string, -2);
@@ -102,7 +102,7 @@ trait PadsJson
         // @codeCoverageIgnoreEnd
     }
 
-    protected function padIf($string, $substr)
+    protected function padIf($string, $substr): string
     {
         if (\substr($string, 0 - \strlen($substr)) !== $substr) {
             return $string.$substr;

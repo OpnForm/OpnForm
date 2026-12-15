@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "前の質問に戻る",
+            "go_forward_one_question": "次の質問に進む",
             "submit": "送信",
             "next": "次へ",
             "previous": "前へ",
@@ -11,6 +13,31 @@
             "download_pdf": "PDFをダウンロード"
         },
         "powered_by": "開発者",
+        "submission_confirmation": "送信の確認",
+        "step_position": "ステップ {current} / {total}",
+        "password_label": "パスワード",
+        "dateInput": {
+            "select": "日付を選択",
+            "selected": "選択した日付：{date}",
+            "clear": "日付を消去"
+        },
+        "audioPlayer": {
+            "play": "再生",
+            "pause": "一時停止",
+            "mute": "ミュート",
+            "unmute": "ミュート解除",
+            "position": "再生位置"
+        },
+        "ratingInput": {
+            "label": "評価",
+            "stars": "星 {count} 個"
+        },
+        "richTextInput": {
+            "label": "リッチテキストエディター",
+            "textColor": "文字色",
+            "colorValue": "色 {color}",
+            "defaultColor": "既定の色"
+        },
         "password_protected": "このフォームはパスワードで保護されています。",
         "invalid_password": "無効なパスワード。",
         "password_required": "パスワードが必要です。",
@@ -21,6 +48,9 @@
         "open_form": "フォームを開く",
         "restricted_to_workspace": "Notion ワークスペースのメンバーに限定されています。このコンテンツにアクセスするにはログインしてください。",
         "select": {
+            "options": "選択肢",
+            "clearSelection": "選択を解除",
+            "clearSearch": "検索をクリア",
             "search": "検索",
             "searchOrTypeToCreateNew": "検索または新規作成",
             "typeSomethingToAddAnOption": "オプションを追加するには何かを書いてください",
@@ -28,12 +58,19 @@
             "create": "作成"
         },
         "fileInput": {
+            "cancelUpload": "アップロードをキャンセル",
+            "removeFile": "{name} を削除",
+            "fileAdded": "ファイルを追加しました：{name}",
+            "fileRemoved": "ファイルを削除しました：{name}",
+            "uploadFailed": "ファイルをアップロードできませんでした。",
             "invalidFileType": "ファイル形式が正しくありません。許可されている形式: {types}",
             "chooseFiles": "クリックしてファイルを選択するか、ここにドロップしてください | クリックしてファイルを選択するか、ここにドロップしてください",
             "sizeLimit": "サイズ制限：ファイルあたり{count}MB",
             "uploadingFile": "ファイルをアップロード中..."
         },
         "cameraUpload": {
+            "takePhoto": "写真を撮る",
+            "switchCamera": "カメラを切り替える",
             "allowCameraPermission": "カメラへのアクセスを許可",
             "allowCameraPermissionDescription": "写真を撮影する前にカメラへのアクセスを許可する必要があります。ブラウザの設定でこのページのカメラアクセスを有効にしてください。",
             "gotIt": "了解しました！",
@@ -46,6 +83,7 @@
             "clear": "クリア"
         },
         "barcodeInput": {
+            "clearCode": "読み取ったコードを消去",
             "clickToOpenCamera": "クリックしてカメラを開く"
         },
         "payment": {
