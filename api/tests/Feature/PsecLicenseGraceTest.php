@@ -4,7 +4,7 @@ use App\Service\License\LicenseService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-it('never grants grace to invalid licenses and stops grace at the original verification deadline', function () {
+it('never grants grace to invalid licenses and stops grace at the original verification deadline', function (): void {
     config(['app.self_hosted' => true, 'services.license.endpoint' => 'https://api.opnform.com']);
     Cache::flush();
     Http::fake(['*' => Http::response([], 500)]);
@@ -18,7 +18,7 @@ it('never grants grace to invalid licenses and stops grace at the original verif
     $this->travelBack();
 });
 
-it('does not reactivate a deleted subscription on a delayed active update', function () {
+it('does not reactivate a deleted subscription on a delayed active update', function (): void {
     $license = \App\Models\LicenseKey::create(['license_key' => 'lic_delayed', 'billing_email' => 'license@example.test', 'plan' => 'self_hosted', 'stripe_subscription_id' => 'sub_delayed', 'status' => 'active']);
     $service = app(\App\Service\License\LicenseKeyService::class);
     $service->handleSubscriptionDeleted('sub_delayed');

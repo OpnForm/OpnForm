@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('admin_api_actions', function (Blueprint $table) {
+        Schema::create('admin_api_actions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->unsignedBigInteger('actor_id')->index();
             $table->unsignedBigInteger('token_id')->index();
@@ -21,7 +21,7 @@ return new class () extends Migration {
             $table->timestamps();
             $table->unique(['token_id', 'idempotency_hash']);
         });
-        Schema::create('admin_api_action_locks', function (Blueprint $table) {
+        Schema::create('admin_api_action_locks', function (Blueprint $table): void {
             $table->string('target', 255)->primary();
             $table->uuid('action_id')->unique();
         });

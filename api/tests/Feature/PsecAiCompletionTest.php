@@ -3,7 +3,7 @@
 use App\Models\Forms\AI\AiFormCompletion;
 use Illuminate\Support\Facades\Bus;
 
-it('requires the completion secret even for callers sharing the same IP', function () {
+it('requires the completion secret even for callers sharing the same IP', function (): void {
     Bus::fake();
 
     $response = $this->postJson(route('forms.ai.generate'), ['form_prompt' => 'A contact form'])->assertSuccessful();

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Password;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
-it('keeps a pre-migration JWT without a version claim usable until credentials rotate', function () {
+it('keeps a pre-migration JWT without a version claim usable until credentials rotate', function (): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = User::factory()->create();
     expect($user->fresh()->auth_version)->toBeNull();
@@ -33,7 +33,7 @@ it('keeps a pre-migration JWT without a version claim usable until credentials r
     $this->withToken($login->json('token'))->getJson('/user')->assertOk();
 });
 
-it('preserves active credentials and reset links after a rejected password edit', function (string $failure) {
+it('preserves active credentials and reset links after a rejected password edit', function (string $failure): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = $this->actingAsUser();
     $jwt = JWTAuth::fromUser($user);
@@ -56,7 +56,7 @@ it('preserves active credentials and reset links after a rejected password edit'
     $this->withToken($jwt)->getJson('/user')->assertOk();
 })->with(['wrong current password', 'mismatched confirmation']);
 
-it('keeps active credentials and reset links on ordinary name and email-case edits', function () {
+it('keeps active credentials and reset links on ordinary name and email-case edits', function (): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = $this->actingAsUser();
     $jwt = JWTAuth::fromUser($user);
@@ -77,7 +77,7 @@ it('keeps active credentials and reset links on ordinary name and email-case edi
     $this->withToken($jwt)->getJson('/user')->assertOk();
 });
 
-it('rolls back the password and every credential when revocation storage fails', function (string $operation) {
+it('rolls back the password and every credential when revocation storage fails', function (string $operation): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = User::factory()->create();
     $jwt = JWTAuth::fromUser($user);
@@ -123,7 +123,7 @@ it('rolls back the password and every credential when revocation storage fails',
     expect(Hash::check('Abcd@1234', $user->fresh()->password))->toBeTrue();
 })->with(['email reset', 'authenticated change']);
 
-it('keeps existing two-factor enrollment usable after email reset without accepting its old login challenge', function () {
+it('keeps existing two-factor enrollment usable after email reset without accepting its old login challenge', function (): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $user = User::factory()->create();
     $secret = $user->createTwoFactorAuth();

@@ -12,7 +12,7 @@ return new class () extends Migration {
     {
         DB::table('form_submissions')
             ->whereNull('public_id')
-            ->chunkById(1000, function ($submissions) {
+            ->chunkById(1000, function ($submissions): void {
                 foreach ($submissions as $submission) {
                     DB::table('form_submissions')
                         ->where('id', $submission->id)
