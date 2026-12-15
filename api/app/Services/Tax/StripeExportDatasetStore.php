@@ -81,7 +81,7 @@ class StripeExportDatasetStore
             $balanceSummary = $this->sumNumericMaps($balanceSummary, $payload['balance_summary'] ?? []);
         }
 
-        usort($rows, function (array $left, array $right) {
+        usort($rows, function (array $left, array $right): int {
             return [$left['created_ts'] ?? 0, $left['invoice_id'] ?? ''] <=> [$right['created_ts'] ?? 0, $right['invoice_id'] ?? ''];
         });
 

@@ -2,14 +2,14 @@
 
 use Illuminate\Support\Str;
 
-it('can update form with existing record', function () {
+it('can update form with existing record', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
         'editable_submissions' => true,
     ]);
 
-    $nameProperty = collect($form->properties)->filter(function ($property) {
+    $nameProperty = collect($form->properties)->filter(function ($property): bool {
         return $property['name'] == 'Name';
     })->first();
 
@@ -40,7 +40,7 @@ it('can update form with existing record', function () {
     }
 });
 
-it('can update form with existing record but generates_uuid field is not update', function () {
+it('can update form with existing record but generates_uuid field is not update', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -94,7 +94,7 @@ it('can update form with existing record but generates_uuid field is not update'
     }
 });
 
-it('can set a custom form slug when self hosted', function () {
+it('can set a custom form slug when self hosted', function (): void {
     config(['app.self_hosted' => true]);
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -107,7 +107,7 @@ it('can set a custom form slug when self hosted', function () {
     expect($form->fresh()->slug)->toBe('my-custom-form');
 });
 
-it('rejects invalid or duplicate custom form slugs', function () {
+it('rejects invalid or duplicate custom form slugs', function (): void {
     config(['app.self_hosted' => true]);
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -124,7 +124,7 @@ it('rejects invalid or duplicate custom form slugs', function () {
         ->assertSuccessful();
 });
 
-it('cannot set a custom form slug when not self hosted', function () {
+it('cannot set a custom form slug when not self hosted', function (): void {
     config(['app.self_hosted' => false]);
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -137,7 +137,7 @@ it('cannot set a custom form slug when not self hosted', function () {
     expect($form->fresh()->slug)->toBe($originalSlug);
 });
 
-it('cannot set a custom form slug on a form the user cannot update', function () {
+it('cannot set a custom form slug on a form the user cannot update', function (): void {
     config(['app.self_hosted' => true]);
     $owner = $this->createUser();
     $workspace = $this->createUserWorkspace($owner);

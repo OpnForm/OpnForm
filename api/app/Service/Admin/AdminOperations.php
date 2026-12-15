@@ -11,14 +11,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Laravel\Cashier\Cashier;
+use Illuminate\Http\JsonResponse;
 
 class AdminOperations
 {
     use AdminResponses;
-    public const ADMIN_LOG_PREFIX = '[admin_action] ';
+    public const string ADMIN_LOG_PREFIX = '[admin_action] ';
 
 
-    public function createTemplate(Request $request)
+    public function createTemplate(Request $request): JsonResponse
     {
         $request->validate([
             'template_prompt' => 'required|string|max:4000'
@@ -34,11 +35,11 @@ class AdminOperations
         $job->handle();
 
         return $this->success([
-            'template_slug' => $job->generatedTemplate?->slug ?? null
+            'template_slug' => $job->generatedTemplate->slug ?? null
         ]);
     }
 
-    public function fetchUser($identifier)
+    public function fetchUser($identifier): JsonResponse
     {
         $user = null;
         if (is_numeric($identifier)) {
@@ -64,12 +65,12 @@ class AdminOperations
         }
 
         // Get two-factor authentication status
-        $user->two_factor_enabled = $user->hasTwoFactorEnabled();
+        $user->setAttribute('two_factor_enabled', $user->hasTwoFactorEnabled());
 
         $workspaces = $user->workspaces()
             ->withCount('forms')
             ->get()
-            ->map(function ($workspace) {
+            ->map(function ($workspace): array {
                 $plan = $workspace->is_trialing ? 'trialing' : $workspace->plan_tier;
                 return [
                     'id' => $workspace->id,
@@ -84,7 +85,7 @@ class AdminOperations
         ]);
     }
 
-    public function blockUser(UserBlockRequest $request, UserActionService $userActionService)
+    public function blockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
         $user = User::findOrFail($request->get('user_id'));
 
@@ -106,7 +107,7 @@ class AdminOperations
         ]);
     }
 
-    public function unblockUser(UserBlockRequest $request, UserActionService $userActionService)
+    public function unblockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
         $user = User::findOrFail($request->get('user_id'));
 
@@ -122,14 +123,14 @@ class AdminOperations
         ]);
     }
 
-    public function applyDiscount(Request $request)
+    public function applyDiscount(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
         ]);
         $user = User::findOrFail($request->get("user_id"));
 
-        $activeSubscriptions = $user->subscriptions()->where(function ($q) {
+        $activeSubscriptions = $user->subscriptions()->where(function ($q): void {
             $q->where('stripe_status', 'trialing')
                 ->orWhere('stripe_status', 'active');
         })->get();
@@ -153,7 +154,7 @@ class AdminOperations
             'expand' => ['discounts'],
         ]);
         if ($request->attributes->has('admin_api_action_id')) {
-            abort_unless(collect($updated->discounts)->contains(fn ($discount) => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
+            abort_unless(collect($updated->discounts)->contains(fn ($discount): bool => ($discount->coupon->id ?? null) === $couponId), 409, 'Discount not confirmed.');
         }
 
         self::log('Applying NGO/Student discount to sub', [
@@ -168,7 +169,7 @@ class AdminOperations
         ]);
     }
 
-    public function extendTrial(Request $request)
+    public function extendTrial(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -201,7 +202,7 @@ class AdminOperations
         ]);
     }
 
-    public function cancelSubscription(Request $request)
+    public function cancelSubscription(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -217,7 +218,7 @@ class AdminOperations
             ], 404);
         }
 
-        if ($subscription && !in_array($subscription->stripe_status, ['active', 'trialing'])) {
+        if (!in_array($subscription->stripe_status, ['active', 'trialing'])) {
             return $this->error([
                 "message" => "The subscription is not active or trialing."
             ]);
@@ -242,7 +243,7 @@ class AdminOperations
         ]);
     }
 
-    public function sendPasswordResetEmail(Request $request)
+    public function sendPasswordResetEmail(Request $request): JsonResponse
     {
         $user = User::findOrFail($request->user_id);
 
@@ -263,16 +264,16 @@ class AdminOperations
         ]);
     }
 
-    public function refundPayment(Request $request)
+    public function refundPayment(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
             'invoice_id' => 'required',
-            'refund_reason' => 'required'
+            'refund_reason' => 'required|string'
         ]);
 
         $user = User::findOrFail($request->get('user_id'));
-        $latestInvoice = $user->invoices()->first();
+        $latestInvoice = $user->invoices()->first()?->asStripeInvoice();
 
         if (!$latestInvoice) {
             return $this->error(['message' => 'No invoices found for this user.'], 404);
@@ -283,7 +284,7 @@ class AdminOperations
         }
 
         // Get the Stripe invoice to find the payment
-        $payment = app(AdminStripe::class)->refundablePayment($user, $latestInvoice->asStripeInvoice());
+        $payment = app(AdminStripe::class)->refundablePayment($user, $latestInvoice);
 
         abort_unless($payment['amount_paid'] > $payment['amount_refunded'], 422, 'The charge has already been refunded.');
         if ($request->attributes->has('admin_api_action_id')) {
@@ -297,8 +298,8 @@ class AdminOperations
                 'reason' => 'requested_by_customer',
                 'metadata' => [
                     'refund_reason' => $request->get('refund_reason'),
-                    'moderator_id' => request()->user()->id,
-                    'user_id' => $user->id
+                    'moderator_id' => (string) request()->user()->id,
+                    'user_id' => (string) $user->id
                 ]
             ], $request->attributes->get('admin_api_action_id')
                 ? ['idempotency_key' => 'admin-api:'.$request->attributes->get('admin_api_action_id')]
@@ -329,7 +330,7 @@ class AdminOperations
         ]);
     }
 
-    public function disableTwoFactorAuthentication(Request $request)
+    public function disableTwoFactorAuthentication(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id',
@@ -359,7 +360,7 @@ class AdminOperations
             'reason' => $request->get('reason')
         ]);
 
-        $user->two_factor_enabled = false;
+        $user->setAttribute('two_factor_enabled', false);
 
         return $this->success([
             'message' => "Two-factor authentication has been disabled successfully.",
@@ -367,7 +368,7 @@ class AdminOperations
         ]);
     }
 
-    public function clearUserCache(Request $request)
+    public function clearUserCache(Request $request): JsonResponse
     {
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
@@ -385,7 +386,7 @@ class AdminOperations
         ]);
     }
 
-    public static function log($message, $data = [])
+    public static function log($message, $data = []): void
     {
         $moderator = request()->user();
 

@@ -17,7 +17,7 @@ final class OAuthServiceProvider extends ServiceProvider
         // Laravel MCP currently resolves Passport's concrete repository from
         // the container. This adapter keeps dynamic PKCE registration working
         // with Passport 12 until the project can upgrade to Passport 13.
-        $this->app->singleton(ClientRepository::class, function () {
+        $this->app->singleton(ClientRepository::class, function (): McpPassportClientRepository {
             $personalAccessClient = config('passport.personal_access_client', []);
 
             return new McpPassportClientRepository(

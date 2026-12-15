@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LicenseCheckoutSession extends Model
 {
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_COMPLETED = 'completed';
+    public const string STATUS_PENDING = 'pending';
+    public const string STATUS_COMPLETED = 'completed';
 
     protected $fillable = [
         'stripe_session_id',
@@ -20,7 +21,7 @@ class LicenseCheckoutSession extends Model
         'license_email_sent_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'expires_at' => 'datetime',
@@ -28,7 +29,8 @@ class LicenseCheckoutSession extends Model
         ];
     }
 
-    public function licenseKey()
+    /** @return BelongsTo<LicenseKey, $this> */
+    public function licenseKey(): BelongsTo
     {
         return $this->belongsTo(LicenseKey::class);
     }

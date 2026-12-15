@@ -37,7 +37,7 @@ class PurgeExpiredFormSubmissions extends Command
             &$processedForms,
             &$expiredSubmissions,
             &$failedForms
-        ) {
+        ): void {
             $processedForms++;
 
             try {

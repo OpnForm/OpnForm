@@ -5,7 +5,7 @@ use Laravel\Sanctum\Sanctum;
 
 use function Pest\Laravel\get;
 
-test('list all workspaces of a user', function () {
+test('list all workspaces of a user', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -28,7 +28,7 @@ test('list all workspaces of a user', function () {
         ]);
 });
 
-test('cannot list workspaces without a corresponding ability', function () {
+test('cannot list workspaces without a corresponding ability', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('app.front_url', 'https://opnform.test');
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
     openssl_pkey_export($key, $privateKey);
@@ -42,18 +42,18 @@ function mcpCredentialLoginTicket(User $user, string $uri): array
     return [$ticketUrl, $ticketQuery['mcp_login_ticket']];
 }
 
-it('rejects a previously issued login ticket after password rotation', function () {
+it('rejects a previously issued login ticket after password rotation', function (): void {
     [$ticketUrl, $ticket] = mcpCredentialLoginTicket($this->user, $this->authorizationUri);
     $this->user->update(['password' => bcrypt('Changed@1234')]);
     $request = Request::create($ticketUrl);
     $request->setLaravelSession(app('session')->driver());
 
-    expect(fn () => app(McpOAuthSessionService::class)->consumeLoginTicket($ticket, $request))
+    expect(fn (): null => app(McpOAuthSessionService::class)->consumeLoginTicket($ticket, $request))
         ->toThrow(AccessDeniedHttpException::class);
     expect(Auth::guard('web')->guest())->toBeTrue();
 });
 
-it('rejects an existing consent session after password rotation', function (string $method) {
+it('rejects an existing consent session after password rotation', function (string $method): void {
     $consent = $this->actingAs($this->user, 'web')->get($this->authorizationUri)->assertOk();
     preg_match('/name="auth_token" value="([^"]+)"/', $consent->getContent(), $matches);
     $this->user->update(['password' => bcrypt('Changed@1234')]);
@@ -69,7 +69,7 @@ it('rejects an existing consent session after password rotation', function (stri
     expect(Auth::guard('web')->guest())->toBeTrue();
 })->with(['GET', 'POST']);
 
-it('rejects an unstamped legacy web session when credentials have already rotated', function () {
+it('rejects an unstamped legacy web session when credentials have already rotated', function (): void {
     $this->user->update(['password' => bcrypt('Changed@1234')]);
     $response = $this->actingAs($this->user, 'web')->get($this->authorizationUri)->assertRedirect();
 
@@ -77,7 +77,7 @@ it('rejects an unstamped legacy web session when credentials have already rotate
     expect(Auth::guard('web')->guest())->toBeTrue();
 });
 
-it('revokes an authorization code before it can mint tokens after password rotation', function () {
+it('revokes an authorization code before it can mint tokens after password rotation', function (): void {
     $consent = $this->actingAs($this->user, 'web')->get($this->authorizationUri)->assertOk();
     preg_match('/name="auth_token" value="([^"]+)"/', $consent->getContent(), $matches);
     $approval = $this->post('/oauth/authorize', [
@@ -100,7 +100,7 @@ it('revokes an authorization code before it can mint tokens after password rotat
     $this->assertDatabaseMissing('oauth_access_tokens', ['user_id' => $this->user->id, 'revoked' => false]);
 });
 
-it('still completes fresh ticket login and PKCE consent after password rotation', function () {
+it('still completes fresh ticket login and PKCE consent after password rotation', function (): void {
     $this->user->update(['password' => bcrypt('Changed@1234')]);
     [$ticketUrl] = mcpCredentialLoginTicket($this->user->fresh(), $this->authorizationUri);
     $this->get($ticketUrl)->assertRedirect();
@@ -121,7 +121,7 @@ it('still completes fresh ticket login and PKCE consent after password rotation'
     ])->assertOk()->assertJsonStructure(['access_token', 'refresh_token']);
 });
 
-it('keeps an existing OAuth refresh usable after a profile edit and revokes it after an email password reset', function () {
+it('keeps an existing OAuth refresh usable after a profile edit and revokes it after an email password reset', function (): void {
     config(['app.jwt_skip_ip_ua_validation' => true]);
     $consent = $this->actingAs($this->user, 'web')->get($this->authorizationUri)->assertOk();
     preg_match('/name="auth_token" value="([^"]+)"/', $consent->getContent(), $matches);

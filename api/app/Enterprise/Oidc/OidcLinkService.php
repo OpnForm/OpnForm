@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class OidcLinkService
 {
-    private const TOKEN_TTL_MINUTES = 15;
+    private const int TOKEN_TTL_MINUTES = 15;
 
     public function createLinkToken(int $connectionId, string $subject, string $email, array $claims): string
     {

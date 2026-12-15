@@ -6,7 +6,7 @@ use App\Service\FormImport\FormImportException;
 
 class FilloutImporter extends AbstractImporter
 {
-    private const FIELD_MAP = [
+    private const array FIELD_MAP = [
         'ShortAnswer' => 'text',
         'LongAnswer' => 'text',
         'EmailInput' => 'email',
@@ -32,7 +32,7 @@ class FilloutImporter extends AbstractImporter
         'PageBreak' => 'nf-page-break',
     ];
 
-    private const SKIP_TYPES = ['Button', 'ThankYou', 'thank_you'];
+    private const array SKIP_TYPES = ['Button', 'ThankYou', 'thank_you'];
 
     public function import(array $importData): array
     {
@@ -79,7 +79,7 @@ class FilloutImporter extends AbstractImporter
     {
         return array_filter(
             $settings,
-            fn ($value) => ! ($value === null || $value === '' || $value === [])
+            fn ($value): bool => ! ($value === null || $value === '' || $value === [])
         );
     }
 
@@ -127,7 +127,7 @@ class FilloutImporter extends AbstractImporter
         // the classic stacked layout looks awkward, so we propose a focused
         // presentation and let the user tweak from there.
         $totalGroups = count($questionGroups);
-        $singleFieldGroups = count(array_filter($questionGroups, fn ($g) => $g['interactive'] <= 1));
+        $singleFieldGroups = count(array_filter($questionGroups, fn ($g): bool => $g['interactive'] <= 1));
         $isFocused = $totalGroups >= 2 && $singleFieldGroups >= (int) ceil($totalGroups * 0.66);
 
         $properties = $coverProps;
@@ -264,7 +264,7 @@ class FilloutImporter extends AbstractImporter
         $list = array_values($this->asMap($widgets));
         usort(
             $list,
-            fn ($a, $b) => ($a['position']['row'] ?? PHP_INT_MAX) <=> ($b['position']['row'] ?? PHP_INT_MAX)
+            fn ($a, $b): int => ($a['position']['row'] ?? PHP_INT_MAX) <=> ($b['position']['row'] ?? PHP_INT_MAX)
         );
 
         return $list;
@@ -419,7 +419,7 @@ class FilloutImporter extends AbstractImporter
     private function mapMatrixAxis(array $items, string $fallback): array
     {
         return array_map(
-            fn ($item) => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
+            fn ($item): string => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
             $items
         );
     }
@@ -430,7 +430,7 @@ class FilloutImporter extends AbstractImporter
         $optionsData = $template['options']['staticOptions'] ?? $template['options'] ?? [];
 
         return array_values(array_filter(array_map(
-            fn ($opt) => $this->sanitizeText(
+            fn ($opt): string => $this->sanitizeText(
                 $this->unwrapString($opt['label'] ?? null) ?: ($opt['value'] ?? $opt['name'] ?? '')
             ),
             $optionsData
@@ -441,7 +441,7 @@ class FilloutImporter extends AbstractImporter
     {
         if ($options !== []) {
             $property[$property['type']]['options'] = array_map(
-                fn ($label) => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $options
             );
         }
