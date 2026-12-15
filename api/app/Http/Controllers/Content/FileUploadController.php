@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Content;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UploadAssetRequest;
 use App\Service\Storage\FileUploadPathService;
 use App\Service\Storage\UploadSecurityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class FileUploadController extends Controller
 {
@@ -18,10 +18,11 @@ class FileUploadController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function upload(Request $request, UploadSecurityService $uploadSecurityService)
+    public function upload(Request $request, UploadSecurityService $uploadSecurityService): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|max:' . (int) ceil(UploadAssetRequest::FORM_ASSET_MAX_SIZE / 1024),
+            // Temporary uploads include respondent attachments, not only form assets.
+            'file' => 'required|file|max:' . (config('opnform.public_uploads.max_file_size') / 1024),
         ]);
 
         try {
@@ -36,9 +37,13 @@ class FileUploadController extends Controller
         $path = FileUploadPathService::getTmpFileUploadPath($uuid);
 
         if ($inspection->isSvg) {
-            Storage::put($path, $inspection->sanitizedContents);
+            if (!Storage::put($path, $inspection->sanitizedContents)) {
+                throw new \RuntimeException('File storage failed.');
+            }
         } else {
-            Storage::putFileAs(FileUploadPathService::getTmpFileUploadPath(), $request->file('file'), $uuid);
+            if (!Storage::putFileAs(FileUploadPathService::getTmpFileUploadPath(), $request->file('file'), $uuid)) {
+                throw new \RuntimeException('File storage failed.');
+            }
         }
 
         return response()->json([

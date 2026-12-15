@@ -7,6 +7,9 @@ use App\Http\Requests\Integration\FormIntegrationsRequest;
 use App\Http\Resources\FormIntegrationResource;
 use App\Models\Forms\Form;
 use App\Models\Integration\FormIntegration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FormIntegrationsController extends Controller
 {
@@ -15,7 +18,7 @@ class FormIntegrationsController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Form $form)
+    public function index(Form $form): AnonymousResourceCollection
     {
         $this->authorize('manageIntegrations', $form);
 
@@ -27,7 +30,7 @@ class FormIntegrationsController extends Controller
         return FormIntegrationResource::collection($integrations);
     }
 
-    public function create(FormIntegrationsRequest $request, Form $form)
+    public function create(FormIntegrationsRequest $request, Form $form): JsonResponse
     {
         $this->authorize('manageIntegrations', $form);
 
@@ -47,12 +50,16 @@ class FormIntegrationsController extends Controller
         ]);
     }
 
-    public function update(FormIntegrationsRequest $request, Form $form, string $integrationid)
+    public function update(FormIntegrationsRequest $request, Form $form, string $integrationid): JsonResponse
     {
         $this->authorize('manageIntegrations', $form);
 
-        $formIntegration = $form->integrations()->findOrFail((int) $integrationid);
-        $formIntegration->update($request->toIntegrationData());
+        $formIntegration = DB::transaction(function () use ($request, $form, $integrationid): FormIntegration {
+            $integration = $form->integrations()->lockForUpdate()->findOrFail((int) $integrationid);
+            $integration->updateSettings($request->toIntegrationData(), $request->boolean('reactivate'));
+
+            return $integration;
+        });
         $formIntegration->load('provider.user');
 
         return $this->success([
@@ -61,7 +68,7 @@ class FormIntegrationsController extends Controller
         ]);
     }
 
-    public function destroy(Form $form, string $integrationid)
+    public function destroy(Form $form, string $integrationid): JsonResponse
     {
         $this->authorize('manageIntegrations', $form);
 

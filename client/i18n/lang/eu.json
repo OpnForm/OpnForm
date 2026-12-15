@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "Aurreko galderara joan",
+            "go_forward_one_question": "Hurrengo galderara joan",
             "submit": "Bidali",
             "next": "Hurrengoa",
             "previous": "Aurrekoa",
@@ -11,6 +13,31 @@
             "download_pdf": "Deskargatu PDFa"
         },
         "powered_by": "Honek sortua",
+        "submission_confirmation": "Bidalketaren berrespena",
+        "step_position": "{total} urratsetatik {current}.a",
+        "password_label": "Pasahitza",
+        "dateInput": {
+            "select": "Aukeratu data",
+            "selected": "Hautatutako data: {date}",
+            "clear": "Ezabatu data"
+        },
+        "audioPlayer": {
+            "play": "Erreproduzitu",
+            "pause": "Pausatu",
+            "mute": "isilarazi",
+            "unmute": "Aktibatu soinua",
+            "position": "Erreprodukzioaren posizioa"
+        },
+        "ratingInput": {
+            "label": "Balorazioa",
+            "stars": "Izarrak: {count}"
+        },
+        "richTextInput": {
+            "label": "Testu aberastuko editorea",
+            "textColor": "Testuaren kolorea",
+            "colorValue": "Kolorea {color}",
+            "defaultColor": "Kolore lehenetsia"
+        },
         "password_protected": "Inprimaki hau pasahitz bidez babestuta dago.",
         "invalid_password": "Pasahitz okerra.",
         "password_required": "Pasahitza beharrezkoa da.",
@@ -21,6 +48,9 @@
         "open_form": "Ireki inprimakia",
         "restricted_to_workspace": "Notion Workspace-ko kideentzat mugatuta. Saioa hasi edukira sartzeko.",
         "select": {
+            "options": "Aukerak",
+            "clearSelection": "Garbitu hautapena",
+            "clearSearch": "Garbitu bilaketa",
             "search": "Bilatu",
             "searchOrTypeToCreateNew": "Bilatu edo idatzi berria sortzeko",
             "typeSomethingToAddAnOption": "Idatzi zerbait aukera bat gehitzeko",
@@ -28,12 +58,19 @@
             "create": "Sortu"
         },
         "fileInput": {
+            "cancelUpload": "Utzi igoera bertan behera",
+            "removeFile": "Kendu {name}",
+            "fileAdded": "Fitxategia gehitu da: {name}",
+            "fileRemoved": "Fitxategia kendu da: {name}",
+            "uploadFailed": "Ezin izan da fitxategia igo.",
             "invalidFileType": "Fitxategi mota okerra. Hauek bakarrik onartzen dira: {types}",
             "chooseFiles": "Egin klik fitxategia(k) aukeratzeko edo arrastatu hona | Egin klik fitxategia aukeratzeko edo arrastatu hona",
             "sizeLimit": "Tamaina muga: {count}MB fitxateko",
             "uploadingFile": "Zure fitxategia kargatzen..."
         },
         "cameraUpload": {
+            "takePhoto": "Atera argazki bat",
+            "switchCamera": "Aldatu kamera",
             "allowCameraPermission": "Onartu kameraren baimena",
             "allowCameraPermissionDescription": "Kameraren baimena onartu behar duzu argazkiak atera aurretik. Joan nabigatzailearen ezarpenetara orri honetan kameraren baimena gaitzeko.",
             "gotIt": "Ulertuta!",
@@ -46,6 +83,7 @@
             "clear": "Garbitu"
         },
         "barcodeInput": {
+            "clearCode": "Ezabatu eskaneatutako kodea",
             "clickToOpenCamera": "Egin klik kamera irekitzeko"
         },
         "payment": {

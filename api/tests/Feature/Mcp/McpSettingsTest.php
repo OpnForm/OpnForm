@@ -16,7 +16,7 @@ function mcpSettingsPassportKeyPair(): array
     return [$privateKey, $details['key']];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Passport::$keyPath = null;
     config()->set('app.self_hosted', true);
     config()->set('app.url', 'https://forms.example.com');
@@ -32,7 +32,7 @@ beforeEach(function () {
     $this->workspace = $this->createUserWorkspace($this->user);
 });
 
-it('returns connection details generated for the self-hosted instance', function () {
+it('returns connection details generated for the self-hosted instance', function (): void {
     $response = $this->getJson('/settings/mcp');
 
     $response->assertSuccessful()
@@ -62,7 +62,7 @@ it('returns connection details generated for the self-hosted instance', function
         ->toBe(['url' => 'https://forms.example.com/mcp']);
 });
 
-it('stores an enabled override that wins over the environment default', function () {
+it('stores an enabled override that wins over the environment default', function (): void {
     $this->putJson('/settings/mcp', ['enabled' => true])
         ->assertSuccessful()
         ->assertJson([
@@ -75,7 +75,7 @@ it('stores an enabled override that wins over the environment default', function
     expect(Setting::get(SettingsKey::MCP_ENABLED))->toBeTrue();
 });
 
-it('stores a disabled override without revoking existing OAuth state', function () {
+it('stores a disabled override without revoking existing OAuth state', function (): void {
     Setting::set(SettingsKey::MCP_ENABLED, true);
 
     $this->putJson('/settings/mcp', ['enabled' => false])
@@ -89,7 +89,7 @@ it('stores a disabled override without revoking existing OAuth state', function 
     expect(Setting::get(SettingsKey::MCP_ENABLED))->toBeFalse();
 });
 
-it('refuses activation until Passport and public URLs are ready', function () {
+it('refuses activation until Passport and public URLs are ready', function (): void {
     config()->set('passport.private_key', null);
     config()->set('passport.public_key', null);
     Passport::loadKeysFrom(base_path('tests/Fixtures/missing-passport-keys'));
@@ -105,7 +105,7 @@ it('refuses activation until Passport and public URLs are ready', function () {
     expect(Setting::get(SettingsKey::MCP_ENABLED))->toBeNull();
 });
 
-it('still exposes readiness guidance when the API URL is invalid', function () {
+it('still exposes readiness guidance when the API URL is invalid', function (): void {
     config()->set('app.url', 'forms.example.com');
 
     $this->getJson('/settings/mcp')
@@ -114,7 +114,7 @@ it('still exposes readiness guidance when the API URL is invalid', function () {
         ->assertJsonPath('blockers.0.code', 'app_url_invalid');
 });
 
-it('rejects base URLs that would produce ambiguous MCP endpoints', function (string $url) {
+it('rejects base URLs that would produce ambiguous MCP endpoints', function (string $url): void {
     config()->set('app.url', $url);
 
     $response = $this->getJson('/settings/mcp')
@@ -129,7 +129,7 @@ it('rejects base URLs that would produce ambiguous MCP endpoints', function (str
     'fragment' => 'https://forms.example.com#settings',
 ]);
 
-it('supports self-hosted instances installed below a URL path', function () {
+it('supports self-hosted instances installed below a URL path', function (): void {
     config()->set('app.url', 'https://forms.example.com/opnform/');
     config()->set('app.front_url', 'https://forms.example.com/opnform/');
 
@@ -142,7 +142,7 @@ it('supports self-hosted instances installed below a URL path', function () {
         ]);
 });
 
-it('allows disabling even when OAuth readiness is broken', function () {
+it('allows disabling even when OAuth readiness is broken', function (): void {
     Setting::set(SettingsKey::MCP_ENABLED, true);
     config()->set('passport.private_key', null);
     config()->set('passport.public_key', null);
@@ -157,7 +157,7 @@ it('allows disabling even when OAuth readiness is broken', function () {
         ]);
 });
 
-it('requires a workspace admin to read or update instance MCP settings', function (string $method) {
+it('requires a workspace admin to read or update instance MCP settings', function (string $method): void {
     $member = $this->createUser();
     $this->workspace->users()->attach($member, ['role' => 'user']);
     $this->actingAs($member, 'api');
@@ -165,7 +165,7 @@ it('requires a workspace admin to read or update instance MCP settings', functio
     $this->json($method, '/settings/mcp', ['enabled' => true])->assertForbidden();
 })->with(['GET', 'PUT']);
 
-it('returns the hosted MCP connection guide to cloud users', function () {
+it('returns the hosted MCP connection guide to cloud users', function (): void {
     config()->set('app.self_hosted', false);
     config()->set('app.url', 'https://api.opnform.com');
     config()->set('app.front_url', 'https://opnform.com');
@@ -185,7 +185,7 @@ it('returns the hosted MCP connection guide to cloud users', function () {
         ]);
 });
 
-it('does not allow cloud users to update the hosted MCP availability', function () {
+it('does not allow cloud users to update the hosted MCP availability', function (): void {
     config()->set('app.self_hosted', false);
 
     $this->putJson('/settings/mcp', ['enabled' => false])

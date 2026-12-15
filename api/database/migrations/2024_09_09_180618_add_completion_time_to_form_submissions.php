@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->integer('completion_time')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->dropColumn('completion_time');
         });
     }

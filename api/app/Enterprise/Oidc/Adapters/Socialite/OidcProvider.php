@@ -3,6 +3,7 @@
 namespace App\Enterprise\Oidc\Adapters\Socialite;
 
 use Exception;
+use App\Service\Security\PublicWebhookUrl;
 use GuzzleHttp\RequestOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
@@ -12,7 +13,7 @@ use Laravel\Socialite\Two\User;
 
 class OidcProvider extends AbstractProvider
 {
-    public const IDENTIFIER = 'OIDC';
+    public const string IDENTIFIER = 'OIDC';
 
     protected $scopes = ['openid', 'profile', 'email'];
 
@@ -69,10 +70,12 @@ class OidcProvider extends AbstractProvider
 
         $cacheKey = "oidc_config_{$this->issuer}";
 
-        return Cache::remember($cacheKey, 3600, function () {
+        return Cache::remember($cacheKey, 3600, function (): array {
             $wellKnownUrl = rtrim($this->issuer, '/') . '/.well-known/openid-configuration';
 
             $response = $this->getHttpClient()->get($wellKnownUrl, [
+                ...PublicWebhookUrl::requestOptionsPublicOnly($wellKnownUrl),
+                RequestOptions::TIMEOUT => 10,
                 RequestOptions::HEADERS => ['Accept' => 'application/json'],
             ]);
 
@@ -109,8 +112,10 @@ class OidcProvider extends AbstractProvider
 
     protected function getAuthUrl($state): string
     {
+        $authorizationUrl = $this->getOpenIdConfig()['authorization_endpoint'];
+        PublicWebhookUrl::assertPublicOnly($authorizationUrl);
         return $this->buildAuthUrlFromBase(
-            $this->getOpenIdConfig()['authorization_endpoint'],
+            $authorizationUrl,
             $state
         );
     }
@@ -140,7 +145,7 @@ class OidcProvider extends AbstractProvider
         return array_merge($fields, $this->parameters);
     }
 
-    protected function getTokenUrl()
+    protected function getTokenUrl(): string
     {
         return $this->getOpenIdConfig()['token_endpoint'];
     }
@@ -150,7 +155,7 @@ class OidcProvider extends AbstractProvider
         return $this->getOpenIdConfig()['userinfo_endpoint'] ?? '';
     }
 
-    protected function getUserByToken($token)
+    protected function getUserByToken($token): ?array
     {
         if (!empty($this->tokenResponse['id_token'])) {
             return $this->decodeIdToken($this->tokenResponse['id_token']);
@@ -161,6 +166,8 @@ class OidcProvider extends AbstractProvider
             $response = $this->getHttpClient()->get(
                 $userInfoUrl,
                 [
+                    ...PublicWebhookUrl::requestOptionsPublicOnly($userInfoUrl),
+                    RequestOptions::TIMEOUT => 10,
                     RequestOptions::HEADERS => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
@@ -174,9 +181,12 @@ class OidcProvider extends AbstractProvider
         throw new Exception('Unable to retrieve user information: no ID token or userinfo endpoint');
     }
 
-    public function getAccessTokenResponse($code)
+    public function getAccessTokenResponse($code): array
     {
-        $response = $this->getHttpClient()->post($this->getTokenUrl(), [
+        $tokenUrl = $this->getTokenUrl();
+        $response = $this->getHttpClient()->post($tokenUrl, [
+            ...PublicWebhookUrl::requestOptionsPublicOnly($tokenUrl),
+            RequestOptions::TIMEOUT => 10,
             RequestOptions::HEADERS => ['Accept' => 'application/json'],
             RequestOptions::FORM_PARAMS => array_merge(
                 $this->getTokenFields($code),
@@ -196,6 +206,10 @@ class OidcProvider extends AbstractProvider
         try {
             [$header, $payload, $signature] = explode('.', $idToken);
             $decoded = json_decode($this->base64UrlDecode($payload), true);
+
+            if ($this->usesNonce && empty($decoded['nonce'])) {
+                throw new Exception('Missing nonce in ID token');
+            }
 
             if ($this->usesNonce && isset($decoded['nonce'])) {
                 $storedNonce = null;
@@ -242,7 +256,7 @@ class OidcProvider extends AbstractProvider
         ));
     }
 
-    protected function mapUserToObject(array $user)
+    protected function mapUserToObject(array $user): User
     {
         return (new User())->setRaw($user)->map([
             'id' => $user['sub'] ?? $user['id'] ?? null,

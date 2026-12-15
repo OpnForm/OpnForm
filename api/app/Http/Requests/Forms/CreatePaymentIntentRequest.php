@@ -26,7 +26,7 @@ class CreatePaymentIntentRequest extends FormRequest
     public function getFormattedSubmissionData(): array
     {
         return collect($this->input('submission_data', []))
-            ->map(fn ($value, $key) => ['id' => $key, 'value' => $value])
+            ->map(fn ($value, $key): array => ['id' => $key, 'value' => $value])
             ->values()
             ->all();
     }

@@ -20,4 +20,8 @@ return [
     'token' => 'This password reset token is invalid.',
     'user' => "We can't find a user with that email address.",
 
+    'reset_mail_subject' => 'Reset your OpnForm password',
+    'reset_mail_intro' => 'We received a request to reset your OpnForm password.',
+    'reset_mail_action' => 'Reset password',
+    'reset_mail_outro' => 'If you didn’t request a password reset, you can ignore this email.',
 ];

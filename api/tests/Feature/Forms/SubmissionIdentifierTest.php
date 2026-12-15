@@ -5,8 +5,15 @@ use App\Service\Forms\SubmissionUrlService;
 use Illuminate\Support\Str;
 use Vinkla\Hashids\Facades\Hashids;
 
-describe('Submission UUID Identifiers', function () {
-    beforeEach(function () {
+dataset('falsy submission hashes', [
+    'string zero' => ['0'],
+    'integer zero' => [0],
+    'false' => [false],
+    'empty array' => [[]],
+]);
+
+describe('Submission UUID Identifiers', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsBusinessUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace, [
@@ -14,7 +21,7 @@ describe('Submission UUID Identifiers', function () {
         ]);
     });
 
-    it('generates UUID for new submissions', function () {
+    it('generates UUID for new submissions', function (): void {
         $submissionData = $this->generateFormSubmissionData($this->form);
 
         $response = $this->postJson(route('forms.answer', $this->form), $submissionData)
@@ -31,7 +38,7 @@ describe('Submission UUID Identifiers', function () {
         expect($submission->public_id)->toBe($submissionId);
     });
 
-    it('fetches submission using UUID', function () {
+    it('fetches submission using UUID', function (): void {
         // Create a submission
         $submissionData = $this->generateFormSubmissionData($this->form);
         $response = $this->postJson(route('forms.answer', $this->form), $submissionData)
@@ -50,7 +57,7 @@ describe('Submission UUID Identifiers', function () {
         expect($fetchResponse->json('data'))->not->toBeNull();
     });
 
-    it('returns 404 for invalid UUID', function () {
+    it('returns 404 for invalid UUID', function (): void {
         $invalidUuid = Str::uuid()->toString();
 
         $this->actingAsGuest();
@@ -60,7 +67,7 @@ describe('Submission UUID Identifiers', function () {
         ]))->assertStatus(404);
     });
 
-    it('returns 404 when editing submission with invalid UUID', function () {
+    it('returns 404 when editing submission with invalid UUID', function (): void {
         $invalidUuid = Str::uuid()->toString();
 
         $submissionData = $this->generateFormSubmissionData($this->form);
@@ -71,7 +78,7 @@ describe('Submission UUID Identifiers', function () {
             ->assertStatus(404);
     });
 
-    it('allows editing submission using UUID', function () {
+    it('allows editing submission using UUID', function (): void {
         // Create initial submission
         $initialData = $this->generateFormSubmissionData($this->form);
         $response = $this->postJson(route('forms.answer', $this->form), $initialData)
@@ -90,7 +97,7 @@ describe('Submission UUID Identifiers', function () {
         expect($this->form->submissions()->count())->toBe(1);
     });
 
-    it('does not allow editing submission using raw numeric id', function () {
+    it('does not allow editing submission using raw numeric id', function (): void {
         $nameField = collect($this->form->properties)->where('name', 'Name')->first();
 
         $initialData = $this->generateFormSubmissionData($this->form, [
@@ -115,10 +122,35 @@ describe('Submission UUID Identifiers', function () {
         $submission->refresh();
         expect($submission->data[$nameField['id']])->toBe('ORIGINAL_DATA');
     });
+
+    it('does not allow editing submission using raw numeric id with a falsy submission hash', function ($submissionHash): void {
+        $nameField = collect($this->form->properties)->where('name', 'Name')->first();
+
+        $initialData = $this->generateFormSubmissionData($this->form, [
+            $nameField['id'] => 'ORIGINAL_DATA',
+        ]);
+        $this->postJson(route('forms.answer', $this->form), $initialData)
+            ->assertSuccessful();
+
+        $submission = $this->form->submissions()->firstOrFail();
+
+        $editData = $this->generateFormSubmissionData($this->form, [
+            $nameField['id'] => 'POISONED_DATA',
+        ]);
+        $editData['submission_hash'] = $submissionHash;
+        $editData['submission_id'] = (string) $submission->id;
+
+        $this->actingAsGuest();
+        $this->postJson(route('forms.answer', $this->form), $editData)
+            ->assertStatus(404);
+
+        expect($this->form->submissions()->count())->toBe(1);
+        expect($submission->refresh()->data[$nameField['id']])->toBe('ORIGINAL_DATA');
+    })->with('falsy submission hashes');
 });
 
-describe('Legacy Hashid Rejection', function () {
-    beforeEach(function () {
+describe('Legacy Hashid Rejection', function (): void {
+    beforeEach(function (): void {
         $this->user = $this->actingAsBusinessUser();
         $this->workspace = $this->createUserWorkspace($this->user);
         $this->form = $this->createForm($this->user, $this->workspace, [
@@ -126,7 +158,7 @@ describe('Legacy Hashid Rejection', function () {
         ]);
     });
 
-    it('rejects fetching legacy submission without UUID using hashid', function () {
+    it('rejects fetching legacy submission without UUID using hashid', function (): void {
         // Create a legacy submission (without UUID)
         $submission = new FormSubmission();
         $submission->form_id = $this->form->id;
@@ -143,7 +175,7 @@ describe('Legacy Hashid Rejection', function () {
         ]))->assertStatus(404);
     });
 
-    it('rejects hashid access when submission has UUID', function () {
+    it('rejects hashid access when submission has UUID', function (): void {
         // Create a submission with UUID
         $submission = new FormSubmission();
         $submission->form_id = $this->form->id;
@@ -160,7 +192,7 @@ describe('Legacy Hashid Rejection', function () {
         ]))->assertStatus(404);
     });
 
-    it('rejects hashid update when submission has UUID', function () {
+    it('rejects hashid update when submission has UUID', function (): void {
         $submission = new FormSubmission();
         $submission->form_id = $this->form->id;
         $submission->data = ['test' => 'data'];
@@ -177,7 +209,7 @@ describe('Legacy Hashid Rejection', function () {
             ->assertStatus(404);
     });
 
-    it('rejects hashid update for legacy submission without UUID', function () {
+    it('rejects hashid update for legacy submission without UUID', function (): void {
         $submission = new FormSubmission();
         $submission->form_id = $this->form->id;
         $submission->data = ['test' => 'data'];
@@ -193,7 +225,7 @@ describe('Legacy Hashid Rejection', function () {
             ->assertStatus(404);
     });
 
-    it('generates a UUID identifier for legacy submissions when building edit links', function () {
+    it('generates a UUID identifier for legacy submissions when building edit links', function (): void {
         $submission = new FormSubmission();
         $submission->form_id = $this->form->id;
         $submission->data = ['test' => 'data'];
@@ -206,7 +238,7 @@ describe('Legacy Hashid Rejection', function () {
         expect($submission->refresh()->public_id)->toBe($identifier);
     });
 
-    it('returns 404 for invalid hashid', function () {
+    it('returns 404 for invalid hashid', function (): void {
         $this->actingAsGuest();
         $this->getJson(route('forms.fetchSubmission', [
             'form' => $this->form->slug,
@@ -215,8 +247,8 @@ describe('Legacy Hashid Rejection', function () {
     });
 });
 
-describe('Submission Fetch Authorization', function () {
-    it('returns 404 for non-public forms', function () {
+describe('Submission Fetch Authorization', function (): void {
+    it('returns 404 for non-public forms', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -237,7 +269,7 @@ describe('Submission Fetch Authorization', function () {
         ]))->assertStatus(404);
     });
 
-    it('returns 403 when editable submissions disabled', function () {
+    it('returns 403 when editable submissions disabled', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -258,8 +290,8 @@ describe('Submission Fetch Authorization', function () {
     });
 });
 
-describe('Submission update blocked when editable submissions disabled', function () {
-    it('does not update legacy submission via hashid when editable_submissions is false', function () {
+describe('Submission update blocked when editable submissions disabled', function (): void {
+    it('does not update legacy submission via hashid when editable_submissions is false', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -287,7 +319,7 @@ describe('Submission update blocked when editable submissions disabled', functio
         expect($submission->data)->toBe($originalData);
     });
 
-    it('does not update submission via UUID when editable_submissions is false', function () {
+    it('does not update submission via UUID when editable_submissions is false', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -314,7 +346,38 @@ describe('Submission update blocked when editable submissions disabled', functio
         expect($submission->data)->toBe($originalData);
     });
 
-    it('rejects non-UUID submission identifier when only partial submissions are enabled', function () {
+    it('does not update submission using raw numeric id with a falsy submission hash when editing is disabled', function ($submissionHash): void {
+        $user = $this->actingAsBusinessUser();
+        $workspace = $this->createUserWorkspace($user);
+        $form = $this->createForm($user, $workspace, [
+            'editable_submissions' => false,
+            'enable_partial_submissions' => false,
+        ]);
+        $nameField = collect($form->properties)->where('name', 'Name')->first();
+
+        $initialData = $this->generateFormSubmissionData($form, [
+            $nameField['id'] => 'ORIGINAL_DATA',
+        ]);
+        $this->postJson(route('forms.answer', $form), $initialData)
+            ->assertSuccessful();
+
+        $submission = $form->submissions()->firstOrFail();
+
+        $editData = $this->generateFormSubmissionData($form, [
+            $nameField['id'] => 'POISONED_DATA',
+        ]);
+        $editData['submission_hash'] = $submissionHash;
+        $editData['submission_id'] = (string) $submission->id;
+
+        $this->actingAsGuest();
+        $this->postJson(route('forms.answer', $form), $editData)
+            ->assertSuccessful();
+
+        expect($form->submissions()->count())->toBe(2);
+        expect($submission->refresh()->data[$nameField['id']])->toBe('ORIGINAL_DATA');
+    })->with('falsy submission hashes');
+
+    it('rejects non-UUID submission identifier when only partial submissions are enabled', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [
@@ -345,8 +408,8 @@ describe('Submission update blocked when editable submissions disabled', functio
     });
 });
 
-describe('Partial Submissions with UUID', function () {
-    it('generates UUID for partial submissions', function () {
+describe('Partial Submissions with UUID', function (): void {
+    it('generates UUID for partial submissions', function (): void {
         $user = $this->actingAsBusinessUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace, [

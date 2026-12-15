@@ -6,14 +6,14 @@
           <h1
             class="text-4xl sm:text-[56px] sm:leading-16 tracking-[-1%] font-semibold text-gray-950"
           >
-            Simple pricing
+            {{ publicCopy('simplePricing') }}
             <br class="hidden sm:block" />
-            based on your needs
+            {{ publicCopy('basedOnYourNeeds') }}
           </h1>
           <p
             class="text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
           >
-            No locked-in contracts. Upgrade or cancel anytime.
+            {{ publicCopy('noLockedInContractsUpgradeOrCancel') }}
           </p>
         </div>
         <div
@@ -26,7 +26,7 @@
         </div>
 
         <div
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 max-w-266 mx-auto"
+          class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6 max-w-266 mx-auto [&_li>.iconify]:shrink-0"
         >
           <!-- Free -->
           <div
@@ -39,20 +39,20 @@
                   name="heroicons:bolt-20-solid"
                 />
               </span>
-              <h3 class="text-xl leading-7 font-medium text-gray-950">Free</h3>
+              <h3 class="text-xl leading-7 font-medium text-gray-950">{{ publicCopy('free') }}</h3>
             </div>
 
             <p
               class="mt-4 text-sm font-medium leading-5 tracking-[-0.6%] text-gray-600"
             >
-              Start collecting unlimited responses with no friction.
+              {{ publicCopy('startCollectingUnlimitedResponsesWithNoFriction') }}
             </p>
 
             <div class="mt-6">
-              <p class="flex items-center gap-2">
+              <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span
                   class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
-                  >$0</span
+                  >{{ publicCopy('zeroDollars') }}</span
                 >
               </p>
             </div>
@@ -60,18 +60,20 @@
             <div class="mt-6 flex justify-center sm:block sm:justify-normal">
               <UButton
                 v-if="!authenticated"
-                class="w-fit sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
                 variant="outline"
-                :to="{ name: 'register' }"
-                label="Get started free"
+                :to="publicPath({ name: 'register' })"
+                :label="publicCopy('getStartedFree')"
                 color="neutral"
               />
               <UButton
                 v-else
                 color="neutral"
-                class="w-fit sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
                 :to="{ name: 'home' }"
-                label="Go to app"
+                :label="publicCopy('goToApp')"
               />
             </div>
 
@@ -79,7 +81,7 @@
               <p
                 class="text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950"
               >
-                Includes
+                {{ publicCopy('includes') }}
               </p>
               <ul
                 class="mt-4 space-y-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
@@ -89,112 +91,104 @@
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Unlimited forms & submissions
+                  {{ publicCopy('unlimitedFormsSubmissions') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  File uploads (basic quota)
+                  {{ publicCopy('fileUploadsBasicQuota') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Form logic & validation
+                  {{ publicCopy('formLogicValidation') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Computed fields (calculations)
+                  {{ publicCopy('computedFieldsCalculations') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Pre-fills, URL parameters
+                  {{ publicCopy('preFillsUrlParameters') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Multi-user access (all admins, no roles)
+                  {{ publicCopy('1WorkspaceOnly') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  1 workspace only
+                  {{ publicCopy('brandingRequired') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Branding required
+                  {{ publicCopy('communitySupport') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Community support
+                  {{ publicCopy('apiAccess') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  API access
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <Icon
-                    class="w-4 h-5 text-emerald-600"
-                    name="heroicons:check-20-solid"
-                  />
-                  Basic integrations & webhooks
+                  {{ publicCopy('basicIntegrationsWebhooks') }}
                 </li>
               </ul>
             </div>
           </div>
 
-          <!-- Pro (Most popular) -->
+          <!-- Pro -->
           <div
             class="relative p-6 sm:p-8 bg-white border-2 shadow-sm rounded-3xl border-blue-500"
           >
-            <div class="absolute top-6 right-6">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div class="flex shrink-0 items-center gap-4">
+                <span class="inline-flex items-center justify-center w-5 h-5">
+                  <Icon
+                    class="w-3.75 h-[17.76px] text-blue-500"
+                    name="heroicons:sparkles-20-solid"
+                  />
+                </span>
+                <h3 class="text-xl leading-7 font-medium text-gray-950">Pro</h3>
+              </div>
               <span
                 class="inline-flex items-center px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 rounded-full ring-1 ring-blue-200"
               >
-                Most popular
+                {{ publicCopy('popularPlanBadge') }}
               </span>
-            </div>
-
-            <div class="flex items-center gap-4">
-              <span class="inline-flex items-center justify-center w-5 h-5">
-                <Icon
-                  class="w-3.75 h-[17.76px] text-blue-500"
-                  name="heroicons:sparkles-20-solid"
-                />
-              </span>
-              <h3 class="text-xl leading-7 font-medium text-gray-950">Pro</h3>
             </div>
 
             <p
               class="mt-4 text-sm font-medium leading-5 tracking-[-0.6%] text-gray-600"
             >
-              A polished, professional experience for serious work.
+              {{ publicCopy('aPolishedProfessionalExperienceForSeriousWork') }}
             </p>
 
             <div class="mt-6">
-              <p class="flex items-center gap-2">
+              <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span
                   class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
                 >
@@ -202,15 +196,16 @@
                 </span>
                 <span
                   class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >/mo</span
+                  >{{ publicCopy('mo') }}</span
                 >
               </p>
             </div>
 
             <div class="mt-6 flex justify-center sm:block sm:justify-normal">
               <UButton
-                class="w-fit sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
-                label="Get started free"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
+                :label="paidPlanCtaLabel('Pro')"
                 @click.prevent="handleProCta"
               />
             </div>
@@ -219,7 +214,7 @@
               <p
                 class="text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950"
               >
-                Everything in Free, plus
+                {{ publicCopy('everythingInFreePlus') }}
               </p>
               <ul
                 class="mt-4 space-y-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
@@ -229,84 +224,105 @@
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Remove branding
+                  {{ publicCopy('removeBranding') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Custom domains
+                  {{ publicCopy('customDomains') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Custom SMTP
+                  {{ publicCopy('formCustomCodeOnCustomDomains') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Discord, Slack, Telegram
+                  {{ publicCopy('customSeoLinkPreviewsFavicon') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Password-protected forms
+                  {{ publicCopy('customSmtp') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Form expiration
+                  {{ publicCopy('discordSlackTelegram') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Captcha
+                  {{ publicCopy('passwordProtectedForms') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Analytics dashboard
+                  {{ publicCopy('formExpiration') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  AI form generation
+                  {{ publicCopy('captcha') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Editable submissions
+                  {{ publicCopy('analyticsDashboard') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Unique submission IDs
+                  {{ publicCopy('aiFormGeneration') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Multiple workspaces
+                  {{ publicCopy('editableSubmissions') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
+                  {{ publicCopy('uniqueSubmissionIds') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
+                  {{ publicCopy('multipleWorkspaces') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
+                  {{ publicCopy('inviteTeamMembersToYourWorkspace') }}
                 </li>
               </ul>
             </div>
@@ -331,11 +347,11 @@
             <p
               class="mt-4 text-sm font-medium leading-5 tracking-[-0.6%] text-gray-600"
             >
-              Built for teams and agencies managing forms at scale.
+              {{ publicCopy('builtForTeamsAndAgenciesManagingForms') }}
             </p>
 
             <div class="mt-6">
-              <p class="flex items-center gap-2">
+              <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span
                   class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
                 >
@@ -343,16 +359,17 @@
                 </span>
                 <span
                   class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >/mo</span
+                  >{{ publicCopy('mo') }}</span
                 >
               </p>
             </div>
 
             <div class="mt-6 flex justify-center sm:block sm:justify-normal">
               <UButton
-                class="w-fit sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
                 variant="outline"
-                label="Get started free"
+                :label="paidPlanCtaLabel('Business')"
                 color="neutral"
                 @click.prevent="handleBusinessCta"
               />
@@ -362,7 +379,7 @@
               <p
                 class="text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950"
               >
-                Everything in Pro, plus
+                {{ publicCopy('everythingInProPlus') }}
               </p>
               <ul
                 class="mt-4 space-y-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
@@ -372,49 +389,56 @@
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Multi-user with roles & permissions
+                  {{ publicCopy('multiUserWithRolesPermissions') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Advanced branding (CSS, fonts, favicons)
+                  {{ publicCopy('advancedBrandingCssFontsa0ff3b') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Higher file upload size limits
+                  {{ publicCopy('workspaceCustomCodeOnCustomDomains') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Priority support
+                  {{ publicCopy('higherFileUploadSizeLimits') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Partial submissions
+                  {{ publicCopy('prioritySupport') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Versioning
+                  {{ publicCopy('partialSubmissions') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Advanced integrations
+                  {{ publicCopy('versioning') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <Icon
+                    class="w-4 h-5 text-emerald-600"
+                    name="heroicons:check-20-solid"
+                  />
+                  {{ publicCopy('advancedIntegrations') }}
                 </li>
               </ul>
             </div>
@@ -439,11 +463,11 @@
             <p
               class="mt-4 text-sm font-medium leading-5 tracking-[-0.6%] text-gray-600"
             >
-              Enterprise-grade security, compliance, and control.
+              {{ publicCopy('enterpriseGradeSecurityComplianceAndControl') }}
             </p>
 
             <div class="mt-6">
-              <p class="flex items-center gap-2">
+              <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span
                   class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
                 >
@@ -451,16 +475,17 @@
                 </span>
                 <span
                   class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >/mo</span
+                  >{{ publicCopy('mo') }}</span
                 >
               </p>
             </div>
 
             <div class="mt-6 flex justify-center sm:block sm:justify-normal">
               <UButton
-                class="w-fit sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
+                class="w-fit max-w-full sm:w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
                 variant="outline"
-                label="Get started free"
+                :label="paidPlanCtaLabel('Enterprise')"
                 color="neutral"
                 @click.prevent="handleEnterpriseCta"
               />
@@ -470,7 +495,7 @@
               <p
                 class="text-sm leading-5 tracking-[-0.6%] font-medium text-gray-950"
               >
-                Everything in Business, plus
+                {{ publicCopy('everythingInBusinessPlus') }}
               </p>
               <ul
                 class="mt-4 space-y-4 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-700"
@@ -480,35 +505,35 @@
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  SAML / LDAP SSO
+                  {{ publicCopy('samlLdapSso') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  Audit logs & compliance features
+                  {{ publicCopy('auditLogsComplianceFeatures') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  External storage support
+                  {{ publicCopy('externalStorageSupport') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  White-label hosting option
+                  {{ publicCopy('whiteLabelHostingOption') }}
                 </li>
                 <li class="flex items-center gap-2.5">
                   <Icon
                     class="w-4 h-5 text-emerald-600"
                     name="heroicons:check-20-solid"
                   />
-                  SLA & onboarding support
+                  {{ publicCopy('slaOnboardingSupport') }}
                 </li>
               </ul>
             </div>
@@ -557,14 +582,12 @@
           <h2
             class="text-4xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
           >
-            Self-host OpnForm
+            {{ publicCopy('selfHostOpnform') }}
           </h2>
           <p
             class="mt-4 text-base font-normal tracking-[-1.1%] leading-7 text-gray-600"
           >
-            Self-host the core product for free. Upgrade to a self-hosted
-            Enterprise license when you need more users, advanced identity
-            controls, branding, and support.
+            {{ publicCopy('selfHostTheCoreProductForFree') }}
           </p>
         </div>
 
@@ -582,22 +605,21 @@
                     />
                   </span>
                   <h3 class="text-xl leading-7 font-medium text-gray-950">
-                    Community Edition
+                    {{ publicCopy('communityEdition') }}
                   </h3>
                 </div>
 
                 <p
                   class="mt-4 text-base font-medium tracking-[-1.1%] leading-7 text-gray-600"
                 >
-                  Perfect for individuals and teams who want full control and
-                  community-driven software.
+                  {{ publicCopy('perfectForIndividualsAndTeamsWhoWant') }}
                 </p>
 
                 <div class="mt-6">
                   <p
                     class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
                   >
-                    Free OSS
+                    {{ publicCopy('freeOss') }}
                   </p>
                 </div>
 
@@ -606,7 +628,7 @@
                     size="lg"
                     variant="outline"
                     color="neutral"
-                    label="View self-hosting docs"
+                    :label="publicCopy('viewSelfHostingDocs')"
                     href="https://docs.opnform.com/deployment/docker"
                     target="_blank"
                     class="px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
@@ -647,15 +669,14 @@
                     />
                   </span>
                   <h3 class="text-xl leading-7 font-medium text-gray-950">
-                    Enterprise License
+                    {{ publicCopy('enterpriseLicense') }}
                   </h3>
                 </div>
 
                 <p
                   class="mt-4 text-base font-medium tracking-[-1.1%] leading-7 text-gray-600"
                 >
-                  Built for organizations that need governance, customization,
-                  and long-term reliability.
+                  {{ publicCopy('builtForOrganizationsThatNeedGovernanceCustomization') }}
                 </p>
 
                 <div class="mt-6">
@@ -663,12 +684,12 @@
                     <span
                       class="text-3xl sm:text-[40px] sm:leading-12 font-medium tracking-[-1%] text-gray-950"
                     >
-                      $1,999
+                      {{ formatPublicUsd(1999) }}
                     </span>
                     <span
                       class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
                     >
-                      /year per instance
+                      {{ publicCopy('yearPerInstance') }}
                     </span>
                   </p>
                 </div>
@@ -676,18 +697,18 @@
                 <div class="mt-6">
                   <UButton
                     size="lg"
-                    label="Buy license"
-                    :to="{ name: 'self-hosted-license' }"
+                    :label="publicCopy('buyLicense')"
+                    :to="publicPath({ name: 'self-hosted-license' })"
                     class="px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
                   />
                   <p class="mt-3 text-sm leading-5 tracking-[-0.6%] font-medium text-gray-600">
-                    Self-service checkout. License key delivered by email.
+                    {{ publicCopy('selfServiceCheckoutLicenseKeyDeliveredBy') }}
                   </p>
                   <UButton
                     size="sm"
                     variant="link"
                     color="neutral"
-                    label="Need invoice or procurement?"
+                    :label="publicCopy('needInvoiceOrProcurement')"
                     class="mt-1 p-0 text-sm font-medium"
                     @click.prevent="contactUs"
                   />
@@ -719,8 +740,8 @@
 
     <FaqSection
       :faqs="faqs"
-      :title-lines="['Everything you need to', 'know']"
-      description="Find answers about plans, onboarding, roles, and how teams use our tool every day."
+      :title="publicCopy('pricingFaqTitle')"
+      :description="publicCopy('findAnswersAboutPlansOnboardingRolesAnd')"
       :default-open-index="2"
       id-prefix="pricing-faq-answer"
       @contact="contactUs"
@@ -735,15 +756,17 @@ import FeatureComparison from "~/components/pages/pricing/FeatureComparison.vue"
 import FaqSection from "~/components/pages/FaqSection.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
+const { publicCopy, publicPath, formatPublicUsd } = usePublicSite()
+
 definePageMeta({
   layout: "default",
   middleware: ["self-hosted"],
 })
 
 useOpnSeoMeta({
-  title: "Pricing",
+  title: publicCopy('pricing'),
   description:
-    "Start free with unlimited forms and submissions. Upgrade to OpnForm Pro, Business, or Enterprise for advanced branding, collaboration, and self-hosted options.",
+    publicCopy('allOfOurCoreFeaturesAreFree'),
 })
 
 const { openSubscriptionModal } = useAppModals()
@@ -771,8 +794,7 @@ function easeOutCubic(progress) {
 
 function formatAnimatedPlanPrice(plan) {
   const price = displayedPlanPrices.value[plan]
-  if (price == null) return null
-  return `$${Math.round(price)}`
+  return price == null ? null : formatPublicUsd(price)
 }
 
 function animatePlanPrices(nextPrices) {
@@ -829,95 +851,104 @@ onBeforeUnmount(() => {
 })
 
 const communityEditionFeatures = [
-  "Unlimited forms & submissions",
-  "File uploads, logic, computed fields",
-  "Pre-fills, URL parameters",
-  "Up to 2 users across the instance",
-  "Core workspace management",
-  "OIDC SSO within the 2-user limit",
-  "Branding required",
-  "Community support",
+  publicCopy('unlimitedFormsSubmissions'),
+  publicCopy('licenseCoreFeatures'),
+  publicCopy('preFillsUrlParameters'),
+  publicCopy('licenseTwoUsers'),
+  publicCopy('licenseCoreWorkspaces'),
+  publicCopy('licenseCommunitySso'),
+  publicCopy('licenseBrandingRequired'),
+  publicCopy('communitySupport'),
 ]
 
 const enterpriseLicenseFeatures = [
-  "Branding removal",
-  "Custom SMTP",
-  "Advanced integrations (when ready)",
-  "Multi-workspace support",
-  "Multi-user with roles & permissions",
-  "SSO, audit logs, compliance features",
-  "White-labeling & theming",
-  "Packaged updates + migration tooling",
-  "Priority support",
+  publicCopy('brandingRemoval'),
+  publicCopy('customSmtp'),
+  publicCopy('advancedIntegrationsWhenReady'),
+  publicCopy('multiWorkspaceSupport'),
+  publicCopy('multiUserWithRolesPermissions'),
+  publicCopy('ssoAuditLogsComplianceFeatures'),
+  publicCopy('whiteLabelingTheming'),
+  publicCopy('packagedUpdatesMigrationTooling'),
+  publicCopy('prioritySupport'),
 ]
 
 const faqs = [
   {
-    question: "Is there any submission limit?",
+    question: publicCopy('isThereAnySubmissionLimit'),
     answer:
-      "No — submissions are unlimited on all plans. The Free plan gives you access to most features without restrictive usage caps.",
+      publicCopy('noSubmissionsAreUnlimitedOnAllPlans'),
   },
   {
-    question: "Are integrations included in the Free plan?",
+    question: publicCopy('areIntegrationsIncludedInTheFreePlan'),
     answer:
-      "Yes — basic integrations like webhooks and API access are available on the Free plan. Some advanced integrations are available on higher tiers.",
+      publicCopy('yesBasicIntegrationsLikeWebhooksAndApi'),
   },
   {
-    question: "Can I hide the OpnForm branding?",
+    question: publicCopy('canIHideTheOpnformBranding'),
     answer:
-      "Yes. You can remove the “Made with OpnForm” footer and add your own branding on the Pro plan or higher.",
+      publicCopy('yesYouCanRemoveTheMadeWith'),
   },
   {
-    question: "Is there a difference between monthly and yearly billing?",
+    question: publicCopy('canICustomizeMyFormSSeo'),
     answer:
-      "Yearly billing is discounted compared to paying monthly. You’ll be billed once per year and save versus the monthly plan.",
+      publicCopy('yesProAndHigherPlansIncludeA'),
   },
   {
-    question: "How can I pay for my subscription?",
+    question: publicCopy('isThereADifferenceBetweenMonthlyAnd'),
     answer:
-      "We support card payments via Stripe. You’ll get invoices/receipts automatically for your records.",
+      publicCopy('yearlyBillingIsDiscountedComparedToPaying'),
   },
   {
-    question: "Do you offer discounts for non-profits or education?",
+    question: publicCopy('howCanIPayForMySubscription'),
     answer:
-      "Yes — we offer discounted pricing for non-profits and students. Contact us and we’ll help you get set up.",
+      publicCopy('weSupportCardPaymentsViaStripeYou'),
   },
   {
-    question: "Can I cancel my subscription anytime?",
+    question: publicCopy('doYouOfferDiscountsForNonProfits'),
     answer:
-      "Yes. You can cancel anytime from the billing portal. Your subscription remains active until the end of the current billing period.",
+      publicCopy('yesWeOfferDiscountedPricingForNon'),
   },
   {
-    question: "Can I switch between plans?",
+    question: publicCopy('canICancelMySubscriptionAnytime'),
     answer:
-      "Yes — you can upgrade or downgrade at any time. Changes apply immediately, and billing adjusts accordingly.",
+      publicCopy('yesYouCanCancelAnytimeFromThe'),
   },
   {
-    question: "Do you offer refunds?",
+    question: publicCopy('canISwitchBetweenPlans'),
     answer:
-      "If something isn’t working as expected, reach out and we’ll do our best to help. Refunds are handled case-by-case.",
+      publicCopy('yesYouCanUpgradeOrDowngradeAt'),
   },
   {
-    question: "What’s included when I self-host OpnForm?",
+    question: publicCopy('doYouOfferRefunds'),
     answer:
-      "Self-hosting includes the core OpnForm app and lets you run it on your own infrastructure. Some hosted-only services (like managed billing) may not apply.",
+      publicCopy('ifSomethingIsnTWorkingAsExpected'),
   },
   {
-    question: "Do you offer a free trial of paid features?",
+    question: publicCopy('whatSIncludedWhenISelfHost'),
     answer:
-      "We don’t currently offer an automated trial, but you can contact us if you’d like to evaluate a paid plan for your team.",
+      publicCopy('selfHostingIncludesTheCoreOpnformApp'),
   },
   {
-    question: "Is there an API, and is it free?",
+    question: publicCopy('doYouOfferAFreeTrialOf'),
     answer:
-      "Yes — OpnForm has an API and API access tokens. They’re available on the Free plan, with higher tiers unlocking more advanced capabilities.",
+      publicCopy('weDonTCurrentlyOfferAnAutomated'),
   },
   {
-    question: "Can I collaborate with my team?",
+    question: publicCopy('isThereAnApiAndIsIt'),
     answer:
-      "Yes — multi-user collaboration is supported. Higher tiers add roles and permissions for larger teams.",
+      publicCopy('yesOpnformHasAnApiAndApi'),
+  },
+  {
+    question: publicCopy('canICollaborateWithMyTeam'),
+    answer:
+      publicCopy('youCanInviteTeamMembersToA'),
   },
 ]
+
+const paidPlanCtaLabel = (plan) => authenticated.value
+  ? publicCopy('upgradeChoose', { plan })
+  : publicCopy('createAccount')
 
 const pricingSchema = computed(() => buildSchemaGraph([
   buildOrganizationSchema(),
@@ -931,14 +962,14 @@ const pricingSchema = computed(() => buildSchemaGraph([
     ]),
   }),
   buildWebPageSchema({
-    name: "Pricing",
+    name: publicCopy('pricing'),
     description:
-      "Start free with unlimited forms and submissions. Upgrade to OpnForm Pro, Business, or Enterprise for advanced branding, collaboration, and self-hosted options.",
+      publicCopy('allOfOurCoreFeaturesAreFree'),
     path: "/pricing",
   }),
   buildBreadcrumbSchema([
     { name: "Home", path: "/" },
-    { name: "Pricing", path: "/pricing" },
+    { name: publicCopy('pricing'), path: "/pricing" },
   ]),
   buildFaqSchema(faqs),
 ]))
@@ -947,7 +978,7 @@ useJsonLd("pricing-schema", pricingSchema)
 
 const handlePlanCta = (plan) => {
   if (!authenticated.value) {
-    return navigateTo({ name: "register" })
+    return navigateTo(publicPath({ name: "register" }))
   }
   openSubscriptionModal({ plan, yearly: pricingIsYearly.value })
 }

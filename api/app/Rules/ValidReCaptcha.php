@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class ValidReCaptcha implements ImplicitRule
 {
-    public const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
+    public const string RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 
     private $error = 'validation.invalid_captcha';
 
@@ -17,9 +17,9 @@ class ValidReCaptcha implements ImplicitRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
+     * @return bool|null
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): ?bool
     {
         if (empty($value)) {
             $this->error = 'validation.complete_captcha';
@@ -45,7 +45,7 @@ class ValidReCaptcha implements ImplicitRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return trans($this->error);
     }

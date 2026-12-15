@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
-describe('File download with special characters in filename', function () {
-    it('downloads files with parentheses in filename using encoded URL', function () {
+describe('File download with special characters in filename', function (): void {
+    it('downloads files with parentheses in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -37,7 +37,7 @@ describe('File download with special characters in filename', function () {
         $response->assertOk();
     });
 
-    it('downloads files with spaces converted to dashes in filename using encoded URL', function () {
+    it('downloads files with spaces converted to dashes in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -65,7 +65,7 @@ describe('File download with special characters in filename', function () {
         $response->assertOk();
     });
 
-    it('downloads files with apostrophe in filename using encoded URL', function () {
+    it('downloads files with apostrophe in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -93,7 +93,7 @@ describe('File download with special characters in filename', function () {
         $response->assertOk();
     });
 
-    it('downloads files with multiple special characters in filename using encoded URL', function () {
+    it('downloads files with multiple special characters in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -122,7 +122,7 @@ describe('File download with special characters in filename', function () {
         $response->assertOk();
     });
 
-    it('downloads files with exclamation mark in filename using encoded URL', function () {
+    it('downloads files with exclamation mark in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -149,7 +149,7 @@ describe('File download with special characters in filename', function () {
         $response->assertOk();
     });
 
-    it('downloads files with asterisk in filename using encoded URL', function () {
+    it('downloads files with asterisk in filename using encoded URL', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);

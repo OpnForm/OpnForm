@@ -9,7 +9,9 @@
       :id="id || name"
       :dusk="name"
       :data="finalOptions"
-      :label="label"
+      :label="label || accessibleLabel"
+      :described-by="descriptionIds"
+      :invalid="hasError"
       :option-key="optionKey"
       :emit-key="emitKey"
       :required="required"
@@ -131,7 +133,7 @@
       </template>
     </v-select>
 
-    <template #help>
+    <template v-if="$slots.help" #help>
       <slot name="help" />
     </template>
 
@@ -152,7 +154,7 @@
       </small>
     </template>
 
-    <template #error>
+    <template v-if="$slots.error" #error>
       <slot name="error" />
     </template>
   </input-wrapper>

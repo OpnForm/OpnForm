@@ -3,15 +3,15 @@
     competitor-name="Tally"
     competitor-icon="opnform:tally"
     hero-import-source="tally"
-    :hero-title="'OpnForm — The Open-Source Tally Alternative'"
+    :hero-title="publicCopy('opnformTheOpenSourceTallyAlternative')"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
     :feature-comparison="featureComparison"
   >
     <template #hero-subtitle>
-      Create beautiful, logic‑driven forms with <b>unlimited responses, full customization, and complete control over your data.</b>
-      <br/><br/>
-      Whether you're a creator, startup, agency, or enterprise team, OpnForm delivers the simplicity of modern form builders like Tally — but with <b>more flexibility, developer control, and open infrastructure.</b>
+      {{ publicCopy('comparisonHeroFlexibleHosting') }}
+      <br /><br />
+      {{ publicCopy('comparisonTallyOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -19,59 +19,61 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs Tally",
+  title: publicCopy('opnformVsTally'),
   description:
-    "A powerful Tally alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulTallyAlternativeWithUnlimitedResponses'),
 })
 
 const freePlanComparison = [
   {
-    label: "Monthly responses",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('monthlyResponses'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Forms allowed",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('formsAllowed'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Questions per form",
-    cells: ["Unlimited", "Unlimited"],
+    label: publicCopy('questionsPerForm'),
+    cells: [publicCopy('unlimited'), publicCopy('unlimited')],
   },
   {
-    label: "Branding removal",
-    cells: ["Pro+", "Pro"],
+    label: publicCopy('brandingRemoval'),
+    cells: [publicCopy('pro'), "Pro"],
   },
   {
-    label: "Conditional logic",
-    cells: ["Included", "Included"],
+    label: publicCopy('conditionalLogic'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Included"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Custom CSS",
-    cells: ["Business+", "Pro"],
+    label: publicCopy('customCss'),
+    cells: [publicCopy('business'), "Pro"],
   },
   {
-    label: "Native integrations",
-    cells: ["Included", "Included"],
+    label: publicCopy('nativeIntegrations'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Webhooks",
-    cells: ["Included", "Included"],
+    label: publicCopy('webhooks'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
 ]
@@ -79,75 +81,75 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-heroicons-circle-stack",
-    title: "Open source platform",
-    description: "Extend and adapt OpnForm's codebase.",
+    title: publicCopy('openSourcePlatform'),
+    description: publicCopy('extendAndAdaptOpnformSCodebase'),
   },
   {
     icon: "i-heroicons-server-stack",
-    title: "Self-hosting option",
-    description: "Full control of your data and deployment environment.",
+    title: publicCopy('selfHostingOption'),
+    description: publicCopy('fullControlOfYourDataAndDeployment'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly workflows",
-    description: "Full API, webhooks, and automation support.",
+    title: publicCopy('developerFriendlyWorkflowsf35b4a'),
+    description: publicCopy('fullApiWebhooksAndAutomationSupport'),
   },
   {
     icon: "i-heroicons-puzzle-piece",
-    title: "Advanced customization",
-    description: "Deep integrations and extensible capabilities.",
+    title: publicCopy('advancedCustomization'),
+    description: publicCopy('deepIntegrationsAndExtensibleCapabilities'),
   },
   {
     icon: "i-heroicons-rectangle-stack",
-    title: "Flexible form infrastructure",
-    description: "Built for more than basic forms.",
+    title: publicCopy('flexibleFormInfrastructure'),
+    description: publicCopy('builtForMoreThanBasicForms'),
   },
   {
     icon: "i-heroicons-globe-alt",
-    title: "Custom domains & branding",
-    description: "Manage form identity easily.",
+    title: publicCopy('customDomainsBranding'),
+    description: publicCopy('manageFormIdentityEasily'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "Open source and community extensibility",
+    label: publicCopy('openSourceAndCommunityExtensibility'),
     cells: ["Y", "N"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "N"],
   },
   {
-    label: "Full API access",
-    cells: ["Included API + webhooks", "Available"],
+    label: publicCopy('fullApiAccess'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('available')],
   },
   {
-    label: "Custom domains for forms",
-    cells: ["Pro+", "N"],
+    label: publicCopy('customDomainsForForms'),
+    cells: [publicCopy('pro'), "N"],
   },
   {
-    label: "Advanced analytics / dashboard",
-    cells: ["Pro+", "Basic"],
+    label: publicCopy('advancedAnalyticsDashboard'),
+    cells: [publicCopy('pro'), publicCopy('basic')],
   },
   {
-    label: "Native integrations ecosystem",
-    cells: ["Basic included; advanced paid", "Zapier, Make, webhooks"],
+    label: publicCopy('nativeIntegrationsEcosystem'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('zapierMakeWebhooks')],
   },
   {
-    label: "Developer-first workflows",
-    cells: ["Included API + webhooks", "API + webhooks"],
+    label: publicCopy('developerFirstWorkflows'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('apiWebhooks')],
   },
   {
-    label: "Flexible form use cases",
-    cells: ["Lead, apps, workflows", "Forms and surveys"],
+    label: publicCopy('flexibleFormUseCases'),
+    cells: [publicCopy('leadAppsWorkflows'), publicCopy('formsAndSurveys')],
   },
   {
-    label: "Universal embedding (sites/apps)",
+    label: publicCopy('universalEmbeddingSitesApps'),
     cells: ["Y", "Y"],
   },
   {
-    label: "GDPR compliance",
+    label: publicCopy('gdprCompliance'),
     cells: ["Y", "Y"],
   },
 ]

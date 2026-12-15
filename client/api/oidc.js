@@ -21,15 +21,16 @@ export const oidcApi = {
   getOptionsForEmail: (email) => apiService.post('/auth/oidc/options', { email }),
 
   // Starts a fresh OIDC authorization request for a known connection.
-  redirect: (slug) => apiService.post(`/auth/${slug}/redirect`),
+  redirect: (slug, options) => apiService.post(`/auth/${slug}/redirect`, undefined, options),
   
   // OIDC callback - processes authorization code and returns token/user
-  callback: (slug, queryParams, stateVerifier = null) => {
+  callback: (slug, queryParams, stateVerifier = null, options) => {
     // Build query string from params
     const queryString = new URLSearchParams(queryParams).toString()
     const url = `/auth/${slug}/callback${queryString ? '?' + queryString : ''}`
     const headers = {
-      'Accept': 'application/json'
+      ...options?.headers,
+      'Accept': 'application/json',
     }
 
     if (stateVerifier) {
@@ -44,5 +45,5 @@ export const oidcApi = {
     })
   },
 
-  link: (linkToken) => apiService.post('/auth/oidc/link', { link_token: linkToken }),
+  link: (linkToken, options) => apiService.post('/auth/oidc/link', { link_token: linkToken }, options),
 }

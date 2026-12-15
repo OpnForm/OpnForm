@@ -1,12 +1,12 @@
 <template>
   <div class="relative px-4 py-8 sm:px-8 sm:py-10">
     <div
-      class="pointer-events-none absolute left-1/2 top-8 h-[21.75rem] w-full max-w-full -translate-x-1/2 rounded-full bg-blue-100/70 blur-3xl sm:w-[72rem] sm:max-w-[145%]"
+      class="pointer-events-none absolute left-1/2 top-8 h-[21.75rem] w-full max-w-[72rem] -translate-x-1/2 rounded-full bg-blue-100/70 blur-3xl"
       aria-hidden="true"
     ></div>
 
     <div class="relative z-10 mx-auto max-w-266">
-      <div class="grid gap-6 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div
           v-for="item in testimonials"
           :key="item.name"
@@ -24,7 +24,7 @@
           <div class="mt-10 flex items-center gap-4">
             <div
               :class="item.avatarClass"
-              class="flex h-10 w-10 items-center justify-center rounded-full ring-1"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1"
             >
               <span
                 :class="item.avatarTextClass"
@@ -34,7 +34,7 @@
               </span>
             </div>
             <div>
-              <div class="flex items-baseline justify-between gap-3">
+              <div class="flex flex-wrap items-baseline gap-x-3">
                 <div
                   class="text-base leading-7 traking-[-1.1%] font-medium text-gray-950"
                 >
@@ -70,7 +70,7 @@
           rel="noopener noreferrer"
           class="inline-flex items-center text-sm font-medium text-gray-600 hover:text-gray-800 hover:underline"
         >
-          More reviews on Trustpilot
+          {{ publicCopy('moreReviewsOnTrustpilot') }}
         </a>
       </div>
     </div>
@@ -78,41 +78,44 @@
 </template>
 
 <script setup>
+
+const { publicCopy } = usePublicSite()
+
 defineProps({
   title: {
     type: String,
     required: false,
-    default: "Loved by builders and <br> teams worldwide",
+    default: "",
   },
 })
 
 const testimonials = [
   {
     quote:
-      "Easy integrations, lots of flexibility, a responsive team, fast product updates, and the bonus of being open source.",
+      publicCopy('easyIntegrationsLotsOfFlexibilityAResponsive'),
     name: "kristelle F.",
     rating: 5,
-    date: "Mar 2026",
+    date: publicCopy('reviewMarch2026'),
     accentClass: "bg-blue-600",
     avatarClass: "bg-blue-50 ring-blue-100",
     avatarTextClass: "text-blue-700",
   },
   {
     quote:
-      "A strong fit for workflow tools: field management, conditional logic, and webhooks are already there and save serious build time.",
+      publicCopy('aStrongFitForWorkflowToolsField'),
     name: "Alexandre N.",
     rating: 5,
-    date: "Nov 2025",
+    date: publicCopy('reviewNovember2025'),
     accentClass: "bg-emerald-600",
     avatarClass: "bg-emerald-50 ring-emerald-100",
     avatarTextClass: "text-emerald-700",
   },
   {
     quote:
-      "Setup felt easy from day one, and Focused mode makes it feel like the best of classic forms and Typeform-style experiences.",
+      publicCopy('setupFeltEasyFromDayOneAnd'),
     name: "Axel A.",
     rating: 5,
-    date: "Oct 2025",
+    date: publicCopy('reviewOctober2025'),
     accentClass: "bg-violet-600",
     avatarClass: "bg-violet-50 ring-violet-100",
     avatarTextClass: "text-violet-700",

@@ -19,24 +19,22 @@
 </template>
 
 <script setup>
+const { publicCopy } = usePublicSite()
 const messages = [
-  { text: "Reading your brief", icon: "i-heroicons-document-magnifying-glass" },
-  { text: "Drafting the question flow", icon: "i-heroicons-queue-list" },
-  { text: "Choosing the right field types", icon: "i-heroicons-squares-plus" },
-  { text: "Shaping validation and copy", icon: "i-heroicons-pencil-square" },
-  { text: "Checking the form structure", icon: "i-heroicons-check-badge" },
-  { text: "Polishing the final draft", icon: "i-heroicons-sparkles" },
+  { key: "aiGenerationReadingBrief", icon: "i-heroicons-document-magnifying-glass" },
+  { key: "aiGenerationDraftingQuestions", icon: "i-heroicons-queue-list" },
+  { key: "aiGenerationChoosingFields", icon: "i-heroicons-squares-plus" },
+  { key: "aiGenerationWritingCopy", icon: "i-heroicons-pencil-square" },
+  { key: "aiGenerationCheckingStructure", icon: "i-heroicons-check-badge" },
+  { key: "aiGenerationRefiningDraft", icon: "i-heroicons-sparkles" },
 ]
 
-const currentMessage = ref(messages[0].text)
-const currentIcon = ref(messages[0].icon)
 const messageIndex = ref(0)
+const currentMessage = computed(() => publicCopy(messages[messageIndex.value].key))
+const currentIcon = computed(() => messages[messageIndex.value].icon)
 
 const interval = setInterval(() => {
-  const nextIndex = (messageIndex.value + 1) % messages.length
-  messageIndex.value = nextIndex
-  currentMessage.value = messages[nextIndex].text
-  currentIcon.value = messages[nextIndex].icon
+  messageIndex.value = (messageIndex.value + 1) % messages.length
 }, 2600)
 
 onUnmounted(() => {

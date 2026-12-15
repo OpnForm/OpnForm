@@ -45,7 +45,13 @@ describe('useOidcLinking', () => {
     startLink('token-123')
 
     expect(router.push).toHaveBeenCalledWith({
-      name: 'login',
+      path: '/login',
+      query: { oidc_link_token: 'token-123' },
+    })
+
+    startLink('token-123', 'fr')
+    expect(router.push).toHaveBeenLastCalledWith({
+      path: '/fr/login',
       query: { oidc_link_token: 'token-123' },
     })
   })
@@ -59,7 +65,7 @@ describe('useOidcLinking', () => {
 
     await completeLinkIfNeeded()
 
-    expect(oidcApi.link).toHaveBeenCalledWith('token-123')
+    expect(oidcApi.link).toHaveBeenCalledWith('token-123', undefined)
     expect(alert.success).toHaveBeenCalled()
     expect(router.replace).toHaveBeenCalledWith({
       query: { extra: 'keep' },

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Tests\TestHelpers;
 
 require_once __DIR__ . '/../../../TestHelpers/OidcTestHelpers.php';
+require_once __DIR__.'/../../../TestHelpers/TrustedProxyTestHelpers.php';
 
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
@@ -34,13 +35,13 @@ if (!function_exists('oidcVerifierHeaders')) {
     }
 }
 
-afterEach(function () {
+afterEach(function (): void {
     Mockery::close();
     Cache::flush();
 });
 
-describe('SsoController - Redirect', function () {
-    it('returns redirect URL for enabled connection', function () {
+describe('SsoController - Redirect', function (): void {
+    it('returns redirect URL for enabled connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
             'enabled' => true,
@@ -52,7 +53,7 @@ describe('SsoController - Redirect', function () {
         $mockDriver = Mockery::mock(\App\Enterprise\Oidc\Adapters\OAuthOidcDriver::class);
         $mockDriver->shouldReceive('setState')
             ->once()
-            ->with(Mockery::on(function ($state) use (&$capturedState) {
+            ->with(Mockery::on(function ($state) use (&$capturedState): bool {
                 $capturedState = $state;
 
                 return is_string($state) && strlen($state) === 32;
@@ -87,7 +88,7 @@ describe('SsoController - Redirect', function () {
             ->and(hash_equals($storedState['verifier_hash'], hash('sha256', $stateVerifier)))->toBeTrue();
     });
 
-    it('does not add state when explicitly disabled on the connection', function () {
+    it('does not add state when explicitly disabled on the connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-disabled',
             'enabled' => true,
@@ -120,7 +121,7 @@ describe('SsoController - Redirect', function () {
             ->and($response->json('state_verifier'))->toBeNull();
     });
 
-    it('returns 404 for non-existent connection', function () {
+    it('returns 404 for non-existent connection', function (): void {
         $mockConnectionManager = Mockery::mock(\App\Enterprise\Oidc\ConnectionManager::class);
         $mockConnectionManager->shouldReceive('getConnectionBySlug')
             ->with('non-existent')
@@ -136,7 +137,7 @@ describe('SsoController - Redirect', function () {
         ]);
     });
 
-    it('returns 404 for disabled connection', function () {
+    it('returns 404 for disabled connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'disabled-sso',
             'enabled' => false,
@@ -157,7 +158,7 @@ describe('SsoController - Redirect', function () {
         ]);
     });
 
-    it('requires HTTPS in production', function () {
+    it('requires HTTPS in production', function (): void {
         $originalEnv = config('app.env');
         config(['app.env' => 'production']);
 
@@ -195,10 +196,61 @@ describe('SsoController - Redirect', function () {
         config(['app.env' => $originalEnv]);
         URL::forceScheme('https');
     });
+
+    it('allows production self-hosted OIDC behind a proxy using the protocol fallback', function (): void {
+        config(['app.env' => 'production', 'app.self_hosted' => true]);
+        $proxyConfiguration = loadTrustedProxyConfiguration(null);
+        config(['trustedproxy.proxies' => $proxyConfiguration['proxies']]);
+
+        $connection = IdentityConnection::factory()->create([
+            'slug' => 'test-sso',
+            'enabled' => true,
+            'options' => ['require_state' => false],
+        ]);
+
+        $driver = Mockery::mock(\App\Enterprise\Oidc\Adapters\OAuthOidcDriver::class);
+        $driver->shouldReceive('getRedirectUrl')->once()->andReturn('https://idp.example.com/authorize');
+        $manager = Mockery::mock(\App\Enterprise\Oidc\ConnectionManager::class);
+        $manager->shouldReceive('getConnectionBySlug')->with('test-sso')->andReturn($connection);
+        $manager->shouldReceive('buildDriver')->once()->with($connection)->andReturn($driver);
+        $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $manager);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10', 'HTTPS' => 'off'])
+            ->postJson('http://localhost/auth/test-sso/redirect', [], ['X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertJson(['redirect_url' => 'https://idp.example.com/authorize']);
+
+        // The callback must recognize the same forwarded HTTPS before validating state.
+        $connection->options = ['require_state' => true];
+        $this->getJson('http://localhost/auth/test-sso/callback', ['X-Forwarded-Proto' => 'https'])
+            ->assertStatus(400)
+            ->assertJson(['message' => 'Missing or invalid state. Please try again.']);
+    });
 });
 
-describe('SsoController - Rate limiting', function () {
-    it('limits OIDC sign-in initiation per connection and returns the retry delay', function () {
+describe('SsoController - Rate limiting', function (): void {
+    it('keeps the client IP rate limit when self-hosted protocol fallback is active', function (): void {
+        $proxyConfiguration = loadTrustedProxyConfiguration(null);
+        config([
+            'app.self_hosted' => true,
+            'trustedproxy.proxies' => $proxyConfiguration['proxies'],
+            'oidc.rate_limit_per_minute' => 1,
+        ]);
+        $this->withMiddleware(ThrottleRequests::class);
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.30', 'HTTPS' => 'off']);
+
+        $this->postJson('http://localhost/auth/company-sso/redirect', [], [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-For' => '198.51.100.30',
+        ])->assertNotFound();
+
+        $this->postJson('http://localhost/auth/company-sso/redirect', [], [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-For' => '198.51.100.31',
+        ])->assertStatus(429);
+    });
+
+    it('limits OIDC sign-in initiation per connection and returns the retry delay', function (): void {
         config(['oidc.rate_limit_per_minute' => 2]);
         $this->withMiddleware(ThrottleRequests::class);
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.20']);
@@ -221,7 +273,7 @@ describe('SsoController - Rate limiting', function () {
         $this->postJson('/auth/another-company-sso/redirect')->assertNotFound();
     });
 
-    it('does not put callbacks in the OIDC initiation bucket', function () {
+    it('does not put callbacks in the OIDC initiation bucket', function (): void {
         config(['oidc.rate_limit_per_minute' => 1]);
         $this->withMiddleware(ThrottleRequests::class);
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.21']);
@@ -233,7 +285,7 @@ describe('SsoController - Rate limiting', function () {
         $this->postJson('/auth/company-sso/redirect')->assertStatus(429);
     });
 
-    it('uses the forwarded client IP when the reverse proxy is explicitly trusted', function () {
+    it('uses the forwarded client IP when the reverse proxy is explicitly trusted', function (): void {
         config([
             'oidc.rate_limit_per_minute' => 1,
             'trustedproxy.proxies' => '192.0.2.30',
@@ -259,7 +311,7 @@ describe('SsoController - Rate limiting', function () {
         $this->postJson('/auth/company-sso/redirect')->assertStatus(429);
     });
 
-    it('does not trust a forwarded client IP from an untrusted sender', function () {
+    it('does not trust a forwarded client IP from an untrusted sender', function (): void {
         config([
             'oidc.rate_limit_per_minute' => 1,
             'trustedproxy.proxies' => '192.0.2.40',
@@ -280,8 +332,8 @@ describe('SsoController - Rate limiting', function () {
     });
 });
 
-describe('SsoController - Get Options For Email', function () {
-    it('returns redirect action when connection exists for domain', function () {
+describe('SsoController - Get Options For Email', function (): void {
+    it('returns redirect action when connection exists for domain', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'company-sso',
             'domain' => 'company.com',
@@ -299,7 +351,7 @@ describe('SsoController - Get Options For Email', function () {
         ]);
     });
 
-    it('returns fallback action when no connection exists for domain', function () {
+    it('returns fallback action when no connection exists for domain', function (): void {
         IdentityConnection::factory()->create([
             'domain' => 'other.com',
             'enabled' => true,
@@ -315,7 +367,7 @@ describe('SsoController - Get Options For Email', function () {
         ]);
     });
 
-    it('returns blocked action when force login is enabled and no connection', function () {
+    it('returns blocked action when force login is enabled and no connection', function (): void {
         config(['oidc.force_login' => true]);
 
         $response = $this->postJson('/auth/oidc/options', [
@@ -328,7 +380,7 @@ describe('SsoController - Get Options For Email', function () {
         ]);
     });
 
-    it('returns fallback action for invalid email', function () {
+    it('returns fallback action for invalid email', function (): void {
         $response = $this->postJson('/auth/oidc/options', [
             'email' => 'invalid-email',
         ]);
@@ -337,7 +389,7 @@ describe('SsoController - Get Options For Email', function () {
         $response->assertJsonValidationErrors(['email']);
     });
 
-    it('only matches enabled connections', function () {
+    it('only matches enabled connections', function (): void {
         IdentityConnection::factory()->create([
             'slug' => 'disabled-sso',
             'domain' => 'company.com',
@@ -354,7 +406,7 @@ describe('SsoController - Get Options For Email', function () {
         ]);
     });
 
-    it('extracts domain correctly from email', function () {
+    it('extracts domain correctly from email', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
             'domain' => 'example.com',
@@ -372,8 +424,8 @@ describe('SsoController - Get Options For Email', function () {
     });
 });
 
-describe('SsoController - Callback', function () {
-    it('returns JSON response with token and user for new user', function () {
+describe('SsoController - Callback', function (): void {
+    it('returns JSON response with token and user for new user', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
             'enabled' => true,
@@ -432,7 +484,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('new_user'))->toBeTrue();
     });
 
-    it('rejects callback when state is missing', function () {
+    it('rejects callback when state is missing', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -446,7 +498,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Missing or invalid state');
     });
 
-    it('rejects callback when state verifier is missing', function () {
+    it('rejects callback when state verifier is missing', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -463,7 +515,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Invalid state');
     });
 
-    it('rejects callback when state was not issued by the OIDC login flow', function () {
+    it('rejects callback when state was not issued by the OIDC login flow', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -480,7 +532,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Invalid state');
     });
 
-    it('rejects callback when state verifier does not match', function () {
+    it('rejects callback when state verifier does not match', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -498,7 +550,7 @@ describe('SsoController - Callback', function () {
         expect(Cache::get("oidc_login_state:{$state}"))->not->toBeNull();
     });
 
-    it('rejects callback when state belongs to a different connection', function () {
+    it('rejects callback when state belongs to a different connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -519,7 +571,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Invalid state');
     });
 
-    it('rejects callback when state has expired in the current session', function () {
+    it('rejects callback when state has expired in the current session', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-required',
             'enabled' => true,
@@ -536,7 +588,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Invalid state');
     });
 
-    it('accepts callback without state when explicitly disabled on the connection', function () {
+    it('accepts callback without state when explicitly disabled on the connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-disabled',
             'enabled' => true,
@@ -580,7 +632,7 @@ describe('SsoController - Callback', function () {
         $response->assertSuccessful();
     });
 
-    it('accepts callback when state is valid', function () {
+    it('accepts callback when state is valid', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'state-valid',
             'enabled' => true,
@@ -625,7 +677,7 @@ describe('SsoController - Callback', function () {
         expect(Cache::get("oidc_login_state:{$state}"))->toBeNull();
     });
 
-    it('returns 404 for non-existent connection', function () {
+    it('returns 404 for non-existent connection', function (): void {
         $mockConnectionManager = Mockery::mock(\App\Enterprise\Oidc\ConnectionManager::class);
         $mockConnectionManager->shouldReceive('getConnectionBySlug')
             ->with('non-existent')
@@ -640,7 +692,7 @@ describe('SsoController - Callback', function () {
         $response->assertNotFound();
     });
 
-    it('returns error JSON when provisioning fails', function () {
+    it('returns error JSON when provisioning fails', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
             'enabled' => true,
@@ -695,7 +747,7 @@ describe('SsoController - Callback', function () {
         expect($response->json('message'))->toContain('Provisioning failed');
     });
 
-    it('blocks blocked users', function () {
+    it('blocks blocked users', function (): void {
         // Ensure we're not in production mode (which requires HTTPS)
         $originalEnv = config('app.env');
         config(['app.env' => 'testing']);

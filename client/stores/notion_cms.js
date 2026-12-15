@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import opnformConfig from "~/opnform.config.js"
+import { normalizeNotionRecordMap } from '~/lib/notion-record-map'
 
 function notionApiFetch (entityId, type = 'table') {
   const apiUrl = opnformConfig.notion.worker
@@ -13,24 +14,6 @@ function fetchNotionDatabasePages (databaseId) {
 
 function fetchNotionPageContent (pageId) {
   return notionApiFetch(pageId, 'page')
-}
-
-function normalizeNotionRecordMap (recordMap) {
-  if (!recordMap || typeof recordMap !== 'object') return recordMap
-
-  return Object.fromEntries(
-    Object.entries(recordMap).map(([id, record]) => {
-      if (!record || typeof record !== 'object') {
-        return [id, record]
-      }
-
-      if (record.value?.value) {
-        return [id, { ...record, value: record.value.value, role: record.value.role ?? record.role }]
-      }
-
-      return [id, record]
-    })
-  )
 }
 
 export const useNotionCmsStore = defineStore('notion_cms', () => {

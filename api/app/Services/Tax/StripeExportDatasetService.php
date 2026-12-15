@@ -10,7 +10,7 @@ class StripeExportDatasetService
 {
     private array $chargesByPaymentIntentId = [];
 
-    public const EU_TAX_RATES = [
+    public const array EU_TAX_RATES = [
         'AT' => 20,
         'BE' => 21,
         'BG' => 20,
@@ -270,7 +270,7 @@ class StripeExportDatasetService
         }
 
         foreach (($invoice->total_taxes ?? []) as $taxAmount) {
-            $taxRateCountry = $taxAmount->tax_rate_details->country ?? null;
+            $taxRateCountry = data_get($taxAmount, 'tax_rate_details.country');
             if (!empty($taxRateCountry)) {
                 return [$taxRateCountry, false];
             }
@@ -283,7 +283,7 @@ class StripeExportDatasetService
             }
         }
 
-        $autoTaxCountry = $invoice->automatic_tax->tax_location->country ?? null;
+        $autoTaxCountry = data_get($invoice, 'automatic_tax.tax_location.country');
         if (!empty($autoTaxCountry)) {
             return [$autoTaxCountry, false];
         }
@@ -464,8 +464,9 @@ class StripeExportDatasetService
             return (int) $invoice->tax;
         }
 
-        if (isset($invoice->total_excluding_tax) && is_numeric($invoice->total_excluding_tax) && isset($invoice->total)) {
-            return max(0, (int) $invoice->total - (int) $invoice->total_excluding_tax);
+        $excludingTax = $invoice->total_excluding_tax ?? null;
+        if (is_numeric($excludingTax) && isset($invoice->total)) {
+            return max(0, (int) $invoice->total - (int) $excludingTax);
         }
 
         $totalTaxes = $invoice->total_taxes ?? null;
@@ -549,18 +550,6 @@ class StripeExportDatasetService
         }
 
         return (int) round($partialAmount * ($netAmount / $originalAmount));
-    }
-
-    private function applyInvoiceAdjustmentsToGrossAmount(Invoice $invoice, int|float $grossAmount): int
-    {
-        $originalAmount = (int) ($invoice->total ?? 0);
-        $netAmount = $this->getNetInvoiceAmount($invoice);
-
-        if ($originalAmount === 0 || $grossAmount == 0.0 || $netAmount === $originalAmount) {
-            return (int) round($grossAmount);
-        }
-
-        return (int) round($grossAmount * ($netAmount / $originalAmount));
     }
 
     private function applyPartialInvoiceAdjustmentsToGrossAmount(Invoice $invoice, int|float $grossAmount, int|float $partialAmount): int
@@ -662,25 +651,16 @@ class StripeExportDatasetService
 
     private function getCustomerTaxIds(Invoice $invoice): array
     {
-        $taxIds = $invoice->customer_tax_ids ?? ($invoice->customer->tax_ids->data ?? []);
-        if (is_array($taxIds)) {
-            return $taxIds;
-        }
+        return $this->normalizeTaxIds($invoice->customer_tax_ids ?? ($invoice->customer->tax_ids->data ?? []));
+    }
 
+    private function normalizeTaxIds(mixed $taxIds): array
+    {
         if ($taxIds instanceof \Traversable) {
             return iterator_to_array($taxIds, false);
         }
 
-        if (is_iterable($taxIds)) {
-            $items = [];
-            foreach ($taxIds as $taxId) {
-                $items[] = $taxId;
-            }
-
-            return $items;
-        }
-
-        return [];
+        return is_array($taxIds) ? $taxIds : [];
     }
 
     private function getAccountingLookbackDays(): int
@@ -690,16 +670,11 @@ class StripeExportDatasetService
 
     private function resolveCustomerId(Invoice $invoice): string
     {
-        if (isset($invoice->customer) && is_string($invoice->customer) && $invoice->customer !== '') {
-            return $invoice->customer;
-        }
-
-        if (isset($invoice->customer->id) && is_string($invoice->customer->id) && $invoice->customer->id !== '') {
-            return $invoice->customer->id;
-        }
-
-        if (isset($invoice->customer_id) && is_string($invoice->customer_id) && $invoice->customer_id !== '') {
-            return $invoice->customer_id;
+        $customer = $invoice->customer ?? null;
+        foreach ([$customer, $customer->id ?? null, $invoice->customer_id ?? null] as $id) {
+            if (is_string($id) && $id !== '') {
+                return $id;
+            }
         }
 
         return 'unknown';

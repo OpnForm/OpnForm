@@ -15,7 +15,6 @@ trait ManagesJWT
      * @param User $user The authenticated user
      * @param array $context Additional context (method, remember, etc.) for 2FA
      * @param array $additionalData Additional data to include in response
-     * @return JsonResponse
      */
     protected function sendLoginResponse(
         User $user,
@@ -34,7 +33,7 @@ trait ManagesJWT
 
             throw new \Symfony\Component\HttpKernel\Exception\HttpException(
                 403,
-                'Your account has been blocked. Please contact support.'
+                trans('auth.blocked')
             );
         }
 
@@ -56,7 +55,7 @@ trait ManagesJWT
         }
 
         // No 2FA required, issue token normally
-        $guard = auth('api');
+        $guard = jwt_guard();
         $token = $guard->login($user);
 
         return response()->json(array_merge([

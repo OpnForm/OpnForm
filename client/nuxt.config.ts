@@ -1,6 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import runtimeConfig from "./runtimeConfig"
 import sitemap from "./sitemap"
+import { configurePublicSiteRoutes, defaultPublicLocale, getPublicLocale } from "./lib/public-site-routes.js"
+import { sentryVitePlugin } from "@sentry/vite-plugin"
+import { SENTRY_APPLICATION_KEY } from "./lib/telemetry/third-party-errors"
 
 const isUnitTestMode = !!process.env.VITEST
 const isE2EMode = process.env.E2E === '1'
@@ -18,7 +21,13 @@ export default defineNuxtConfig({
   buildDir: buildDir || '.nuxt',
   ...(viteCacheDir ? {vite: {cacheDir: viteCacheDir}} : {}),
   css: ['~/css/app.css'],
-  nitro: { awsAmplify: { runtime: 'nodejs24.x' } },
+  nitro: { awsAmplify: { runtime: 'nodejs24.x' }, compressPublicAssets: { gzip: true, brotli: true } },
+  routeRules: {
+      '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+      '/_nuxt/builds/latest.json': { headers: { 'cache-control': 'no-store' } },
+      '/fonts/**': { headers: { 'cache-control': 'public, max-age=3600' } },
+      '/img/**': { headers: { 'cache-control': 'public, max-age=3600' } },
+  },
   content: {
     experimental: { sqliteConnector: 'native' },
   },
@@ -26,6 +35,43 @@ export default defineNuxtConfig({
   postcss: { plugins: { '@tailwindcss/postcss': {} } },
 
   hooks: {
+      'pages:extend': configurePublicSiteRoutes,
+      'vite:extendConfig': (config, { isClient }) => {
+          if (!isClient) return
+          // The Nuxt Sentry module only installs its build plugin when source maps are enabled.
+          if (process.env.NODE_ENV === 'production' && !isE2EMode && !isUnitTestMode && !process.env.SENTRY_AUTH_TOKEN) {
+              config.plugins ??= []
+              config.plugins.push(sentryVitePlugin({
+                  applicationKey: SENTRY_APPLICATION_KEY,
+                  sourcemaps: { disable: true },
+                  release: { inject: false, create: false, finalize: false },
+                  telemetry: false,
+              }))
+          }
+          config.build ||= {}
+          config.build.rolldownOptions ||= {}
+          config.build.rolldownOptions.output = {
+              ...config.build.rolldownOptions.output,
+              codeSplitting: {
+                  groups: [{
+                      name: 'i18n-runtime',
+                      test: /node_modules\/(?:@nuxtjs\/i18n\/dist\/runtime\/|vue-i18n\/|@intlify\/)/,
+                      includeDependenciesRecursively: false,
+                  }, {
+                      name: 'nuxt-app-runtime',
+                      // These Nuxt utilities are loaded by the app entry on every page.
+                      test: /node_modules\/nuxt\/dist\/app\/(?:composables\/(?:ready|server-prefetch|state|url)|compat\/idle-callback|diagnostics\/state)\.js$/,
+                      includeDependenciesRecursively: false,
+                  }, {
+                      name: 'shared-runtime',
+                      // Share Nuxt UI's standalone utilities with the other common libraries.
+                      test: /node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|@vueuse\/|@unhead\/|unhead\/|@tanstack\/|reka-ui\/|defu\/|destr\/|ufo\/|ofetch\/|h3\/|unctx\/|hookable\/|klona\/|tailwind-variants\/|tailwind-merge\/|@nuxt\/ui\/dist\/runtime\/utils\/index\.js$)/,
+                      minShareCount: 20,
+                      includeDependenciesRecursively: false,
+                  }],
+              },
+          }
+      },
       'build:manifest': (manifest) => {
           // Nuxt follows every dynamicImports edge while generating resource hints,
           // including all route middleware, locales and optional form/editor code.
@@ -96,24 +142,37 @@ export default defineNuxtConfig({
         { code: 'ur', name: 'Urdu', iso: 'ur-PK', file: 'ur.json' },
         { code: 'vi', name: 'Vietnamese', iso: 'vi-VN', file: 'vi.json' },
         { code: 'zh', name: 'Chinese', iso: 'zh-CN', file: 'zh.json' },
-      ],
-      defaultLocale: 'en',
+      ].map((locale) => {
+        const site = getPublicLocale(locale.code)
+        return site ? {
+          code: locale.code,
+          name: locale.name,
+          iso: locale.iso,
+          language: site.language,
+          files: [locale.file, `site/${locale.code}.json`],
+        } : locale
+      }),
+      defaultLocale: defaultPublicLocale,
       langDir: 'lang/',
-      strategy: 'no_prefix',
-      detectBrowserLanguage: {
-          cookieSecure: true
-      }
+      strategy: 'prefix_except_default',
+      detectBrowserLanguage: false,
   },
 
   experimental: {
       inlineRouteRules: true,
+      defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
       emitRouteChunkError: 'manual'
   },
 
   sentry: {
+      applicationKey: SENTRY_APPLICATION_KEY,
       authToken: process.env.SENTRY_AUTH_TOKEN,
-      org: "opnform",
-      project: "opnform-vue",
+      org: process.env.SENTRY_ORG || 'opnform',
+      project: process.env.SENTRY_PROJECT || 'opnform-vue',
+      sourcemaps: {
+          disable: !process.env.SENTRY_AUTH_TOKEN,
+          filesToDeleteAfterUpload: ['./.output/public/**/*.map', './.nuxt/dist/client/**/*.map'],
+      },
       bundleSizeOptimizations: {
           excludeDebugStatements: true,
           excludeTracing: true,
@@ -123,7 +182,7 @@ export default defineNuxtConfig({
       },
   },
 
-  sourcemap: { client: 'hidden' },
+  sourcemap: { client: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false },
 
   gtag: {
       id: process.env.NUXT_PUBLIC_GOOGLE_ANALYTICS_CODE,

@@ -3,7 +3,7 @@
     <!--  Login modal  -->
     <UModal
       v-model:open="isLoginModalOpen"
-      title="Login to OpnForm"
+      :title="publicCopy('loginToOpnform')"
       :dismissible="!appStore.isUnauthorizedError"
       @pointer-down-outside="handlePointerDownOutside"
     >
@@ -11,7 +11,7 @@
         <template v-if="appStore.isUnauthorizedError">
           <div class="mb-4 p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-md">
             <p class="text-amber-800 dark:text-amber-200 text-sm font-medium">
-              Your session has expired. Please log in again to continue.
+              {{ publicCopy('yourSessionHasExpiredPleaseLogIn') }}
             </p>
           </div>
         </template>
@@ -25,7 +25,7 @@
           <div class="flex items-center my-6">
             <div class="h-[1px] bg-neutral-300 dark:bg-neutral-600 flex-1" />
             <div class="px-4 text-neutral-500 text-sm">
-              or
+              {{ publicCopy('or') }}
             </div>
             <div class="h-[1px] bg-neutral-300 dark:bg-neutral-600 flex-1" />
           </div>
@@ -34,13 +34,13 @@
             type="button"
             color="neutral"
             variant="outline"
-            label="Logout"
+            :label="publicCopy('logout')"
             :block="true"
             size="lg"
             @click="logout"
           />
           <p class="text-neutral-500 text-sm text-center mt-2">
-            Progress will be lost.
+            {{ publicCopy('progressWillBeLost') }}
           </p>
         </template>
       </template>
@@ -50,7 +50,7 @@
     <UModal
       v-model:open="isRegisterModalOpen"
       :ui="{ content: 'sm:max-w-lg' }"
-      title="Create an account"
+      :title="publicCopy('createAnAccount')"
       :dismissible="!appStore.isUnauthorizedError"
       @pointer-down-outside="handlePointerDownOutside"
     >
@@ -68,6 +68,8 @@
 import LoginForm from "./LoginForm.vue"
 import RegisterForm from "./RegisterForm.vue"
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
+
+const { publicCopy, publicPath } = usePublicSite()
 
 const AUTH_COOKIE_NAME = "opnform_token"
 const LEGACY_AUTH_COOKIE_NAME = "token"
@@ -148,7 +150,7 @@ const afterQuickLogin = () => {
   appStore.quickRegisterModal = false
   
   // Show success alert
-  useAlert().success("Successfully logged in!")
+  useAlert().success(publicCopy('successfullyLoggedIn'))
   
   // Use the window message for after-login instead of emitting the event
   afterLoginMessage.send(window, { useMessageChannel: false })
@@ -158,7 +160,7 @@ const logout = () => {
   appStore.isUnauthorizedError = false
   appStore.quickLoginModal = false
   appStore.quickRegisterModal = false
-  useRouter().push('/login')
+  useRouter().push(publicPath({ name: 'login' }))
 }
 
 // Handle pointer down outside modal to allow Google One Tap interaction

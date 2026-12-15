@@ -7,10 +7,15 @@
             "submit": "Submit",
             "next": "Next",
             "previous": "Previous",
+            "go_back_one_question": "Go back one question",
+            "go_forward_one_question": "Go forward one question",
             "re_fill": "Submit another response",
             "download_pdf": "Download PDF"
         },
         "powered_by": "Powered by",
+        "submission_confirmation": "Submission confirmation",
+        "step_position": "Step {current} of {total}",
+        "password_label": "Password",
         "password_protected": "This form is protected by a password.",
         "invalid_password": "Invalid password.",
         "password_required": "Password is required.",
@@ -21,19 +26,34 @@
         "open_form": "Open Form",
         "restricted_to_workspace": "Restricted to members of the Notion Workspace. Login to access this content.",
         "select": {
+            "options": "Options",
+            "clearSelection": "Clear selection",
+            "clearSearch": "Clear search",
             "search": "Search",
             "searchOrTypeToCreateNew": "Search or type to create new",
             "typeSomethingToAddAnOption": "Type something to add an option",
             "noOptionAvailable": "No option available",
             "create": "Create"
         },
+        "dateInput": {
+            "select": "Select date",
+            "selected": "Selected date: {date}",
+            "clear": "Clear date"
+        },
         "fileInput": {
+            "cancelUpload": "Cancel upload",
             "invalidFileType": "Incorrect file type. Allowed only: {types}",
             "chooseFiles": "Click to choose file(s) or drag here | Click to choose a file or drag here",
+            "removeFile": "Remove {name}",
             "sizeLimit": "Size limit: {count}MB per file",
-            "uploadingFile": "Uploading your file..."
+            "uploadingFile": "Uploading your file...",
+            "fileAdded": "File added: {name}",
+            "fileRemoved": "File removed: {name}",
+            "uploadFailed": "Could not upload the file."
         },
         "cameraUpload": {
+            "takePhoto": "Take a photo",
+            "switchCamera": "Switch camera",
             "allowCameraPermission": "Allow Camera Permission",
             "allowCameraPermissionDescription": "You need to allow camera permission before you can take pictures. Go to browser settings to enable camera permission on this page.",
             "gotIt": "Got it!",
@@ -46,7 +66,25 @@
             "clear": "Clear"
         },
         "barcodeInput": {
-            "clickToOpenCamera": "Click to open a camera"
+            "clickToOpenCamera": "Click to open a camera",
+            "clearCode": "Clear scanned code"
+        },
+        "audioPlayer": {
+            "play": "Play",
+            "pause": "Pause",
+            "mute": "Mute",
+            "unmute": "Unmute",
+            "position": "Playback position"
+        },
+        "ratingInput": {
+            "label": "Rating",
+            "stars": "{count} star | {count} stars"
+        },
+        "richTextInput": {
+            "label": "Rich text editor",
+            "textColor": "Text color",
+            "colorValue": "Color {color}",
+            "defaultColor": "Default color"
         },
         "payment": {
             "amount_to_pay": "Amount to pay",
@@ -77,4 +115,4 @@
             "no": "No"
         }
     }
-} 
+}

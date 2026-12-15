@@ -4,13 +4,13 @@ namespace App\Integrations\Handlers;
 
 use App\Models\Forms\Form;
 use App\Rules\PublicWebhookUrlRule;
-use App\Service\Security\PublicWebhookUrl;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class WebhookIntegration extends AbstractIntegrationHandler
 {
     // Headers that should not be customizable for security reasons
-    private const BLOCKED_HEADERS = [
+    private const array BLOCKED_HEADERS = [
         'Authorization',
         'X-Webhook-Signature',
         'Content-Type',
@@ -35,7 +35,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
             'webhook_headers' => [
                 'nullable',
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (!is_array($value)) {
                         return;
                     }
@@ -84,12 +84,12 @@ class WebhookIntegration extends AbstractIntegrationHandler
 
     protected function getWebhookUrl(): ?string
     {
-        return $this->integrationData->webhook_url;
-    }
+        $url = $this->integrationData->webhook_url ?? null;
+        if ($url !== null && !is_string($url)) {
+            throw new \InvalidArgumentException('Invalid webhook URL.');
+        }
 
-    protected function getWebhookSecret(): ?string
-    {
-        return $this->integrationData->webhook_secret ?? null;
+        return $url;
     }
 
     protected function getWebhookHeaders(): array
@@ -106,63 +106,26 @@ class WebhookIntegration extends AbstractIntegrationHandler
         return $headers;
     }
 
-    /**
-     * Generate HMAC-SHA256 signature for webhook payload
-     */
-    protected function generateSignature(string $payload): string
-    {
-        $secret = $this->getWebhookSecret();
-        if (!$secret) {
-            return '';
-        }
-
-        return 'sha256=' . hash_hmac('sha256', $payload, $secret);
-    }
-
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl()) && parent::shouldRun();
+        return filled($this->getWebhookUrl()) && parent::shouldRun();
+    }
+
+    protected function skipReason(): string
+    {
+        return blank($this->getWebhookUrl()) ? 'Webhook URL is missing. No request was sent.' : parent::skipReason();
     }
 
     /**
      * Override handle to inject signature and custom headers
      */
-    public function handle(): void
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
-        $data = $this->getWebhookData();
-        $payload = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $headers = $this->buildRequestHeaders($payload);
-
-        Http::throw()
-            ->timeout(5)
-            ->withOptions(PublicWebhookUrl::requestOptions($this->getWebhookUrl()))
-            ->withHeaders($headers)
-            ->withBody($payload, 'application/json')
-            ->post($this->getWebhookUrl());
-    }
-
-    /**
-     * Build request headers with signature and custom headers
-     */
-    protected function buildRequestHeaders(string $payload): array
-    {
-        $headers = [];
-
-        // Add signature header if secret is configured
-        $signature = $this->generateSignature($payload);
-        if ($signature) {
-            $headers['X-Webhook-Signature'] = $signature;
-        }
-
-        // Add custom headers
-        $customHeaders = $this->getWebhookHeaders();
-        $headers = array_merge($customHeaders, $headers);
-
-        return $headers;
+        return $this->sendJsonWebhook(Http::timeout(5)->withHeaders($this->getWebhookHeaders()));
     }
 
     public static function formatData(array $data): array

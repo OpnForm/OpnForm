@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, reactive } from 'vue'
 import { DatePicker } from 'v-calendar'
 import DateInput from '../../components/forms/heavy/DateInput.vue'
+import Errors from '../../composables/lib/vForm/Errors'
+import english from '../../i18n/lang/en.json'
 
 const wrappers: VueWrapper[] = []
 beforeEach(() => {
@@ -22,6 +24,12 @@ function createWrapper(props = {}) {
   const wrapper = mount(DateInput, {
     props: { name: 'appointment', modelValue: null, ...props },
     global: {
+      mocks: {
+        $t: (key: string, params?: { date: string }) => {
+          const message = english.forms.dateInput[key.split('.').at(-1) as keyof typeof english.forms.dateInput]
+          return message.replace('{date}', params?.date ?? '')
+        },
+      },
       stubs: {
         InputWrapper: { template: '<div><slot /></div>' },
         UPopover: Popover,
@@ -47,6 +55,16 @@ describe('DateInput with the installed calendar and date formatter', () => {
     expect(wrapper.findComponent(DatePicker).exists()).toBe(true)
   })
 
+  it('names both actions with the question and keeps them separate', async () => {
+    const wrapper = createWrapper({ label: 'Appointment', modelValue: '2026-10-25T12:30:00' })
+    await nextTick()
+    const trigger = wrapper.get('button[aria-label="Appointment — Selected date: 25/10/2026"]')
+    const clear = wrapper.get('button[aria-label="Appointment — Clear date"]')
+    expect(trigger.element.contains(clear.element)).toBe(false)
+    expect(wrapper.get('.vc-prev').text()).toBe('Previous month')
+    expect(wrapper.get('.vc-next').text()).toBe('Next month')
+  })
+
   it('emits an ISO timestamp preserving the selected instant', async () => {
     const wrapper = createWrapper({ withTime: true })
     const selected = new Date(2026, 9, 25, 12, 30)
@@ -67,6 +85,28 @@ describe('DateInput with the installed calendar and date formatter', () => {
     expect(values).toHaveLength(2)
     expect(values.map(value => new Date(value).getTime())).toEqual([start.getTime(), end.getTime()])
     expect(wrapper.find('button').attributes('aria-label')).toBe('Selected date: 24/10/2026 - 26/10/2026')
+  })
+
+  it('clears a nested validation error when a saved date range is corrected', async () => {
+    const stored = ['2026-10-23T12:00:00', '2026-10-25T12:00:00']
+    const form = reactive({ appointment: stored, errors: new Errors() })
+    const wrapper = createWrapper({ dateRange: true, form })
+    const trigger = wrapper.get('button#appointment')
+    await nextTick()
+    form.errors.set('appointment.0', 'Choose a later start date.')
+    await nextTick()
+    expect(trigger.attributes('aria-invalid')).toBe('true')
+    const eventsBeforeCorrection = wrapper.emitted('update:modelValue')?.length ?? 0
+
+    const start = new Date(2026, 9, 24, 12)
+    const end = new Date(2026, 9, 26, 12)
+    wrapper.findComponent(DatePicker).vm.$emit('update:modelValue', { start, end })
+    await nextTick()
+
+    expect(trigger.attributes('aria-invalid')).toBeUndefined()
+    expect(form.errors.any()).toBe(false)
+    expect(form.appointment).not.toEqual(stored)
+    expect(wrapper.emitted('update:modelValue')?.slice(eventsBeforeCorrection)).toEqual([[form.appointment]])
   })
 
   it('clears a saved selection through its visible clear action', async () => {
