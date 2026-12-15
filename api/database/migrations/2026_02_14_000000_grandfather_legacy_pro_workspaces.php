@@ -345,6 +345,6 @@ return new class () extends Migration {
             return [];
         }
 
-        return array_values(array_unique(array_filter($value, 'is_string')));
+        return array_values(array_unique(array_filter($value, is_string(...))));
     }
 };
