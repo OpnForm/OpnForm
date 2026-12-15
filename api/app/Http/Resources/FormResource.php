@@ -8,6 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User as UserModel;
 
+/**
+ * @mixin \App\Models\Forms\Form
+ */
 class FormResource extends JsonResource
 {
     private array $cleanings = [];
@@ -18,7 +21,7 @@ class FormResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         $userIsFormOwner = $this->userIsFormOwner();
 
@@ -81,14 +84,14 @@ class FormResource extends JsonResource
         return $data;
     }
 
-    public function setCleanings(array $cleanings)
+    public function setCleanings(array $cleanings): static
     {
         $this->cleanings = $cleanings;
 
         return $this;
     }
 
-    private function getProtectedForm()
+    private function getProtectedForm(): array
     {
         return [
             'id' => $this->id,
@@ -117,12 +120,12 @@ class FormResource extends JsonResource
         ];
     }
 
-    private function workspaceIsTrialing()
+    private function workspaceIsTrialing(): bool
     {
         return $this->workspace->is_trialing;
     }
 
-    private function userIsFormOwner()
+    private function userIsFormOwner(): bool
     {
         if (!Auth::check()) {
             return false;
@@ -165,20 +168,21 @@ class FormResource extends JsonResource
             ->exists();
     }
 
-    private function getCleanigns()
+    private function getCleanigns(): array
     {
         return $this->cleanings;
     }
 
-    private function hasPaymentBlock()
+    private function hasPaymentBlock(): array
     {
-        return array_filter($this->properties, function ($property) {
+        return array_filter($this->properties, function ($property): bool {
             return is_array($property) && ($property['type'] ?? null) === 'payment';
         });
     }
 
-    private function getAutoSave()
+    private function getAutoSave(): ?bool
     {
-        return $this->hasPaymentBlock() ? true : $this->auto_save;
+        // A newly created form may not have loaded the database default yet.
+        return $this->hasPaymentBlock() ? true : $this->resource->getAttribute('auto_save');
     }
 }

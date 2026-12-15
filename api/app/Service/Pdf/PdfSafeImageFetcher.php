@@ -10,11 +10,11 @@ use RuntimeException;
 
 class PdfSafeImageFetcher
 {
-    private const CONNECT_TIMEOUT_SECONDS = 3;
+    private const int CONNECT_TIMEOUT_SECONDS = 3;
 
-    private const TIMEOUT_SECONDS = 5;
+    private const int TIMEOUT_SECONDS = 5;
 
-    private const MAX_BYTES = 5 * 1024 * 1024;
+    private const int MAX_BYTES = 5 * 1024 * 1024;
 
     public function fetch(string $url): ?string
     {
@@ -93,11 +93,11 @@ class PdfSafeImageFetcher
     private function responseHeadersAreSafe(\Illuminate\Http\Client\Response $response): bool
     {
         $contentLength = $response->header('Content-Length');
-        if ($contentLength !== null && $contentLength !== '' && (int) $contentLength > self::MAX_BYTES) {
+        if ($contentLength !== '' && (int) $contentLength > self::MAX_BYTES) {
             return false;
         }
 
-        $contentType = strtolower((string) $response->header('Content-Type', ''));
+        $contentType = strtolower((string) $response->header('Content-Type'));
         if ($contentType !== '' && !str_starts_with($contentType, 'image/')) {
             return false;
         }
@@ -123,7 +123,7 @@ class PdfSafeImageFetcher
     /**
      * @param  resource  $bodyStream
      */
-    private function responseBody(\Illuminate\Http\Client\Response $response, $bodyStream): string
+    private function responseBody(\Illuminate\Http\Client\Response $response, mixed $bodyStream): string
     {
         rewind($bodyStream);
         $body = stream_get_contents($bodyStream);

@@ -2,16 +2,16 @@
 
 use App\Service\OAuth\OAuthInviteService;
 
-describe('OAuthInviteService', function () {
-    beforeEach(function () {
+describe('OAuthInviteService', function (): void {
+    beforeEach(function (): void {
         $this->inviteService = new OAuthInviteService();
     });
 
-    it('can be instantiated', function () {
+    it('can be instantiated', function (): void {
         expect($this->inviteService)->toBeInstanceOf(OAuthInviteService::class);
     });
 
-    it('has required public methods', function () {
+    it('has required public methods', function (): void {
         $reflection = new ReflectionClass(OAuthInviteService::class);
 
         expect($reflection->hasMethod('validateInviteToken'))->toBeTrue();
@@ -20,7 +20,7 @@ describe('OAuthInviteService', function () {
         expect($reflection->hasMethod('validateEmailRestrictions'))->toBeTrue();
     });
 
-    it('validates email restriction logic', function () {
+    it('validates email restriction logic', function (): void {
         // Test email case normalization concept
         $email1 = 'INVITED@EXAMPLE.COM';
         $email2 = 'invited@example.com';
@@ -29,7 +29,7 @@ describe('OAuthInviteService', function () {
         expect(strtolower($email1))->toBe('invited@example.com');
     });
 
-    it('validates email matching concepts', function () {
+    it('validates email matching concepts', function (): void {
         // Test email comparison logic
         $invitedEmail = 'invited@example.com';
         $sameEmail = 'invited@example.com';
@@ -39,7 +39,7 @@ describe('OAuthInviteService', function () {
         expect(strtolower($differentEmail) === strtolower($invitedEmail))->toBeFalse();
     });
 
-    it('validates email restriction error message format', function () {
+    it('validates email restriction error message format', function (): void {
         $invitedEmail = 'correct@example.com';
         $expectedMessage = 'You must login with the invited email address: ' . $invitedEmail;
 
@@ -47,7 +47,7 @@ describe('OAuthInviteService', function () {
         expect(strpos($expectedMessage, 'You must login with the invited email address:'))->toBe(0);
     });
 
-    it('validates interface compatibility concepts', function () {
+    it('validates interface compatibility concepts', function (): void {
         // Test that OAuth driver interface concepts are sound
         $interfaceName = 'App\Integrations\OAuth\Drivers\Contracts\SupportsEmailRestrictions';
         $methodName = 'setEmailRestrictions';
@@ -56,7 +56,7 @@ describe('OAuthInviteService', function () {
         expect($methodName)->toBe('setEmailRestrictions');
     });
 
-    it('validates invite token structure concepts', function () {
+    it('validates invite token structure concepts', function (): void {
         // Test invite token validation concepts
         $validTokenLength = 100; // As defined in UserInvite model
         $mockToken = str_repeat('a', $validTokenLength);
@@ -65,7 +65,7 @@ describe('OAuthInviteService', function () {
         expect($mockToken)->toBeString();
     });
 
-    it('validates email restriction flow', function () {
+    it('validates email restriction flow', function (): void {
         // Test the conceptual flow of email restrictions
         $driverHasCapability = true; // Mock driver supports email restrictions
         $invitedEmailExists = true;  // There is an invited email

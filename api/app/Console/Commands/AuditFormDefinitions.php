@@ -61,7 +61,7 @@ class AuditFormDefinitions extends Command
                     $autoRepairedForms++;
                 }
                 $workspace = collect($normalizedDefinition['properties'])
-                    ->contains(fn ($property) => is_array($property) && ($property['type'] ?? null) === 'payment')
+                    ->contains(fn ($property): bool => is_array($property) && ($property['type'] ?? null) === 'payment')
                         ? $form->workspace()->first()
                         : null;
                 $issues = $this->formStructureValidator->issues($normalizedDefinition, $workspace);
@@ -122,7 +122,7 @@ class AuditFormDefinitions extends Command
         if ($report['issues_by_code'] !== []) {
             $this->table(
                 ['Issue code', 'Occurrences'],
-                collect($report['issues_by_code'])->map(fn (int $count, string $code) => [$code, $count])->values()->all(),
+                collect($report['issues_by_code'])->map(fn (int $count, string $code): array => [$code, $count])->values()->all(),
             );
             $this->warn('Run again with --json to inspect the affected form IDs and exact paths.');
         }

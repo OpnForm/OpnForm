@@ -7,9 +7,9 @@ use Carbon\Carbon;
 
 class ExternalSubmissionFileLinkPolicy
 {
-    public const DEFAULT_EXPIRATION_HOURS = 24;
+    public const int DEFAULT_EXPIRATION_HOURS = 24;
 
-    public const ALLOWED_EXPIRATION_HOURS = [
+    public const array ALLOWED_EXPIRATION_HOURS = [
         24,
         72,
         168,

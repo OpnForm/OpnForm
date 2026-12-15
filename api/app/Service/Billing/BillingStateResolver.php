@@ -12,7 +12,7 @@ use App\Service\License\LicenseService;
 
 class BillingStateResolver
 {
-    private const ACTIVE_STATUSES = ['trialing', 'active'];
+    private const array ACTIVE_STATUSES = ['trialing', 'active'];
 
     public function __construct(protected PlanOverrideResolver $planOverrideResolver)
     {
@@ -24,7 +24,7 @@ class BillingStateResolver
             return $this->selfHostedState($workspace->id);
         }
 
-        $state = $workspace->remember('billing_state', 15 * 60, function () use ($workspace) {
+        $state = $workspace->remember('billing_state', 15 * 60, function () use ($workspace): BillingState {
             $overrides = $this->planOverrideResolver->getEffectiveOverrides($workspace);
             $overrideTier = $overrides['tier'] ?? null;
             if (is_string($overrideTier) && in_array($overrideTier, PlanTier::all(), true)) {

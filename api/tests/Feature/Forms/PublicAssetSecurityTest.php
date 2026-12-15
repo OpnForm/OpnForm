@@ -8,7 +8,7 @@ function pngFixture(): string
     return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO2Z9f8AAAAASUVORK5CYII=');
 }
 
-it('serves image assets inline with restrictive headers', function () {
+it('serves image assets inline with restrictive headers', function (): void {
     Storage::fake();
 
     $fileName = 'test_asset_' . uniqid() . '.png';
@@ -29,7 +29,7 @@ it('serves image assets inline with restrictive headers', function () {
         ->toContain('sandbox');
 });
 
-it('rejects invalid public asset names before accessing storage', function (string $fileName) {
+it('rejects invalid public asset names before accessing storage', function (string $fileName): void {
     Storage::shouldReceive('exists')->never();
 
     $this->getJson('/forms/assets/' . rawurlencode($fileName))
@@ -40,13 +40,13 @@ it('rejects invalid public asset names before accessing storage', function (stri
     'control character' => ["image\t.png"],
 ]);
 
-it('rejects invalid UTF-8 in the public asset route before accessing storage', function () {
+it('rejects invalid UTF-8 in the public asset route before accessing storage', function (): void {
     Storage::shouldReceive('exists')->never();
 
     $this->getJson('/forms/assets/' . rawurlencode("image\xFF.png"))->assertNotFound();
 });
 
-it('serves non-image public assets as attachments with restrictive headers', function () {
+it('serves non-image public assets as attachments with restrictive headers', function (): void {
     Storage::fake();
 
     $fileName = 'test_asset_' . uniqid() . '.pdf';
@@ -64,7 +64,7 @@ it('serves non-image public assets as attachments with restrictive headers', fun
         ->toBe('DENY');
 });
 
-it('serves signed local temporary files with restrictive anti-execution headers', function () {
+it('serves signed local temporary files with restrictive anti-execution headers', function (): void {
     config()->set('app.url', 'https://forms.example.test');
 
     $path = 'tmp/' . uniqid() . '.html';

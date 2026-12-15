@@ -7,7 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class PublicMediaUrlRule implements ValidationRule
 {
-    private const PRIVATE_HOST_SUFFIXES = [
+    private const array PRIVATE_HOST_SUFFIXES = [
         'home',
         'internal',
         'lan',
@@ -16,7 +16,7 @@ class PublicMediaUrlRule implements ValidationRule
         'test',
     ];
 
-    private const TEMPORARY_HOST_SUFFIXES = [
+    private const array TEMPORARY_HOST_SUFFIXES = [
         'loca.lt',
         'localtunnel.me',
         'ngrok-free.app',
@@ -24,7 +24,7 @@ class PublicMediaUrlRule implements ValidationRule
         'trycloudflare.com',
     ];
 
-    private const TEMPORARY_QUERY_PARAMETERS = [
+    private const array TEMPORARY_QUERY_PARAMETERS = [
         'expires',
         'signature',
         'x-amz-expires',
