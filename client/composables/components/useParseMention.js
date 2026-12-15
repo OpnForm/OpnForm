@@ -1,4 +1,4 @@
-import { getCachedFormatter } from '~/components/forms/components/FormSubmissionFormatter'
+import { clearFormatterCache, getCachedFormatter } from '~/components/forms/components/FormSubmissionFormatter'
 import { evaluateFormula, buildDependencyGraph } from '~/lib/formulas/index.js'
 
 // Cache for parsed mention results keyed by content + formData hash
@@ -182,9 +182,10 @@ export function useParseMention(content, mentionsAllowed, form, formData, comput
 }
 
 /**
- * Clear the mention parsing cache.
+ * Clear parsed mentions and the formatter used by this form.
  * Called when navigating away from forms to prevent memory leaks.
  */
-export function clearMentionCache() {
+export function clearMentionCache(formSlug) {
   mentionCache.clear()
+  clearFormatterCache(formSlug)
 }

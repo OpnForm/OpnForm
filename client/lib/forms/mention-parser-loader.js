@@ -18,6 +18,6 @@ export function loadMentionParser() {
   return mentionParserModulePromise
 }
 
-export function clearLoadedMentionCache() {
-  mentionParserModule?.clearMentionCache()
+export function clearLoadedMentionCache(formSlug) {
+  mentionParserModule?.clearMentionCache(formSlug)
 }

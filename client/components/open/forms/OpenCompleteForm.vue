@@ -189,7 +189,6 @@ import { useIsIframe } from '~/composables/useIsIframe'
 import Loader from '~/components/global/Loader.vue'
 import { tailwindcssPaletteGenerator } from '~/lib/colors.js'
 import { useRouter } from 'vue-router'
-import { clearFormatterCache } from '~/components/forms/components/FormSubmissionFormatter.js'
 import { clearLoadedMentionCache } from '~/lib/forms/mention-parser-loader.js'
 
 const OpenForm = defineAsyncComponent(() => import('./OpenForm.vue'))
@@ -520,9 +519,7 @@ watch(formLocale, applyFormLocale)
 onBeforeUnmount(() => {
   activeForm = false
   locale.value = getPublicLocalePrefix(router.currentRoute.value.path) ?? defaultPublicLocale
-  // Clear caches for this form to prevent memory leaks
-  clearFormatterCache(props.form?.slug)
-  clearLoadedMentionCache()
+  clearLoadedMentionCache(props.form?.slug)
 })
 
 const focusValidationError = (isActive = currentSession()) => {

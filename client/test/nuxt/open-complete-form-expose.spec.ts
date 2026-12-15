@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, getCurrentInstance, h, ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { loadMentionParser } from '~/lib/forms/mention-parser-loader.js'
 import OpenCompleteForm from '~/components/open/forms/OpenCompleteForm.vue'
 
 const { manager, loadLocaleMessages } = vi.hoisted(() => ({ manager: {}, loadLocaleMessages: vi.fn() }))
@@ -33,10 +34,30 @@ vi.mock('~/lib/forms/composables/useFormManager', async () => {
   })
   return { useFormManager: () => manager }
 })
-vi.mock('~/components/forms/components/FormSubmissionFormatter.js', () => ({ clearFormatterCache: vi.fn() }))
-vi.mock('~/lib/forms/mention-parser-loader.js', () => ({ clearLoadedMentionCache: vi.fn() }))
+const formatter = vi.hoisted(() => ({ loaded: false, clear: vi.fn() }))
+vi.mock('~/components/forms/components/FormSubmissionFormatter.js', () => {
+  formatter.loaded = true
+  return { clearFormatterCache: formatter.clear, getCachedFormatter: vi.fn() }
+})
 
 describe('OpenCompleteForm in a parent template ref', () => {
+  it('only loads the formatter for mentions and clears it for the unmounted form', async () => {
+    const mountForm = () => mountSuspended(OpenCompleteForm, {
+      props: { form: { id: 4, slug: 'ref-test', language: 'en' } },
+      global: { stubs: { OpenForm: true, UAlert: true, OpenFormButton: true, VTransition: true } },
+    })
+
+    const plain = await mountForm()
+    plain.unmount()
+    expect(formatter.loaded).toBe(false)
+
+    const withMentions = await mountForm()
+    await loadMentionParser()
+    expect(formatter.loaded).toBe(true)
+    withMentions.unmount()
+    expect(formatter.clear).toHaveBeenCalledExactlyOnceWith('ref-test')
+  })
+
   it('can restart from the parent while locale messages are loading', async () => {
     loadLocaleMessages.mockImplementationOnce(async () => {
       const exposed = getCurrentInstance()!.exposed as { restart: () => Promise<void> }
