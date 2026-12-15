@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
 
-describe('InitializeInstance Command', function () {
-    beforeEach(function () {
+describe('InitializeInstance Command', function (): void {
+    beforeEach(function (): void {
         Queue::fake();
         Config::set('telemetry.enabled', true);
         Config::set('app.self_hosted', true); // Enable self-hosted for tests
@@ -18,7 +18,7 @@ describe('InitializeInstance Command', function () {
         ])->delete();
     });
 
-    it('creates instance id when it does not exist', function () {
+    it('creates instance id when it does not exist', function (): void {
         Artisan::call('telemetry:initialize-instance');
 
         $instanceId = Setting::get(SettingsKey::INSTANCE_ID);
@@ -27,7 +27,7 @@ describe('InitializeInstance Command', function () {
         expect(strlen($instanceId))->toBeGreaterThan(0);
     });
 
-    it('creates instance created at timestamp', function () {
+    it('creates instance created at timestamp', function (): void {
         Artisan::call('telemetry:initialize-instance');
 
         $createdAt = Setting::get(SettingsKey::INSTANCE_CREATED_AT);
@@ -37,7 +37,7 @@ describe('InitializeInstance Command', function () {
         expect($createdAt)->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
     });
 
-    it('does not overwrite existing instance id', function () {
+    it('does not overwrite existing instance id', function (): void {
         $existingId = 'existing-instance-id';
         Setting::set(SettingsKey::INSTANCE_ID, $existingId);
 
@@ -47,15 +47,15 @@ describe('InitializeInstance Command', function () {
         expect($instanceId)->toBe($existingId);
     });
 
-    it('tracks instance created event on first initialization', function () {
+    it('tracks instance created event on first initialization', function (): void {
         Artisan::call('telemetry:initialize-instance');
 
-        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job) {
+        Queue::assertPushed(\App\Service\Telemetry\SendTelemetryJob::class, function ($job): bool {
             return $job->eventName === 'instance.created';
         });
     });
 
-    it('does not track instance created event when instance already exists', function () {
+    it('does not track instance created event when instance already exists', function (): void {
         Setting::set(SettingsKey::INSTANCE_ID, 'existing-id');
 
         Artisan::call('telemetry:initialize-instance');
@@ -63,13 +63,13 @@ describe('InitializeInstance Command', function () {
         Queue::assertNothingPushed();
     });
 
-    it('returns success status', function () {
+    it('returns success status', function (): void {
         $exitCode = Artisan::call('telemetry:initialize-instance');
 
         expect($exitCode)->toBe(0);
     });
 
-    it('generates valid UUID format', function () {
+    it('generates valid UUID format', function (): void {
         Artisan::call('telemetry:initialize-instance');
 
         $instanceId = Setting::get(SettingsKey::INSTANCE_ID);

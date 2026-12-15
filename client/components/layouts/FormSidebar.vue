@@ -59,6 +59,7 @@ const route = useRoute()
 const { sharedNavigationSections, createNavItem } = useSharedNavigation()
 
 const { current: workspace } = useCurrentWorkspace()
+const isReadonly = computed(() => props.form?.workspace?.is_readonly || workspace.value?.is_readonly)
 
 // Check if current route matches a prefix
 function isActiveRoute(routeName) {
@@ -122,14 +123,14 @@ const formNavigationItems = computed(() => [
       active: isActiveRoute('forms-slug-show-submissions')
     }),
     // Hide integrations for read-only workspaces
-    ...(workspace.value?.is_readonly ? [] : [createNavItem({
+    ...(isReadonly.value ? [] : [createNavItem({
       label: 'Integrations',
       icon: 'i-heroicons-puzzle-piece',
       to: { name: 'forms-slug-show-integrations', params: { slug: props.form?.slug } },
       active: isActiveRoute('forms-slug-show-integrations')
     })]),
     // Hide PDF Templates for read-only workspaces
-    ...(workspace.value?.is_readonly ? [] : [createNavItem({
+    ...(isReadonly.value ? [] : [createNavItem({
       label: 'PDF Templates',
       icon: 'i-heroicons-document-arrow-down',
       to: { name: 'forms-slug-show-pdf-templates', params: { slug: props.form?.slug } },

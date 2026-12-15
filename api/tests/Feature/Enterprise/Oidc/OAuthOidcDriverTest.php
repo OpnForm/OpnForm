@@ -8,12 +8,12 @@ use Tests\TestHelpers;
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
 
-afterEach(function () {
+afterEach(function (): void {
     Mockery::close();
 });
 
-describe('OAuthOidcDriver - Initialization', function () {
-    it('initializes with connection', function () {
+describe('OAuthOidcDriver - Initialization', function (): void {
+    it('initializes with connection', function (): void {
         $connection = IdentityConnection::factory()->create([
             'issuer' => 'https://idp.example.com',
             'client_id' => 'test-client',
@@ -25,7 +25,7 @@ describe('OAuthOidcDriver - Initialization', function () {
         expect($driver)->toBeInstanceOf(OAuthOidcDriver::class);
     });
 
-    it('sets issuer on provider', function () {
+    it('sets issuer on provider', function (): void {
         $connection = IdentityConnection::factory()->create([
             'issuer' => 'https://custom-idp.com',
         ]);
@@ -42,8 +42,8 @@ describe('OAuthOidcDriver - Initialization', function () {
     });
 });
 
-describe('OAuthOidcDriver - Redirect URL', function () {
-    it('uses connection scopes when available', function () {
+describe('OAuthOidcDriver - Redirect URL', function (): void {
+    it('uses connection scopes when available', function (): void {
         $connection = IdentityConnection::factory()->create([
             'scopes' => ['openid', 'profile', 'email', 'groups'],
         ]);
@@ -60,7 +60,7 @@ describe('OAuthOidcDriver - Redirect URL', function () {
         expect($scopes)->toBe([]);
     });
 
-    it('uses default scopes when connection has no scopes', function () {
+    it('uses default scopes when connection has no scopes', function (): void {
         config(['oidc.default_scopes' => ['openid', 'profile']]);
         $connection = IdentityConnection::factory()->create([
             'scopes' => null,
@@ -72,7 +72,7 @@ describe('OAuthOidcDriver - Redirect URL', function () {
         expect($connection->scopes)->toBeNull();
     });
 
-    it('uses custom redirect URL when set', function () {
+    it('uses custom redirect URL when set', function (): void {
         $connection = IdentityConnection::factory()->create([
             'redirect_path' => 'https://default-callback.com',
         ]);
@@ -89,7 +89,7 @@ describe('OAuthOidcDriver - Redirect URL', function () {
         expect($customUrl)->toBe('https://custom-callback.com');
     });
 
-    it('includes state parameter when set', function () {
+    it('includes state parameter when set', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
         $driver->setState('test-state-123');
@@ -103,8 +103,8 @@ describe('OAuthOidcDriver - Redirect URL', function () {
     });
 });
 
-describe('OAuthOidcDriver - Scopes', function () {
-    it('sets custom scopes', function () {
+describe('OAuthOidcDriver - Scopes', function (): void {
+    it('sets custom scopes', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 
@@ -118,7 +118,7 @@ describe('OAuthOidcDriver - Scopes', function () {
         expect($scopes)->toEqual(['openid', 'custom_scope']);
     });
 
-    it('returns scopes for auth intent', function () {
+    it('returns scopes for auth intent', function (): void {
         $connection = IdentityConnection::factory()->create([
             'scopes' => ['openid', 'profile', 'email'],
         ]);
@@ -129,7 +129,7 @@ describe('OAuthOidcDriver - Scopes', function () {
         expect($scopes)->toEqual(['openid', 'profile', 'email']);
     });
 
-    it('returns default scopes when connection has no scopes', function () {
+    it('returns default scopes when connection has no scopes', function (): void {
         config(['oidc.default_scopes' => ['openid', 'profile']]);
         $connection = IdentityConnection::factory()->create([
             'scopes' => null,
@@ -142,15 +142,15 @@ describe('OAuthOidcDriver - Scopes', function () {
     });
 });
 
-describe('OAuthOidcDriver - User Methods', function () {
-    it('can create user', function () {
+describe('OAuthOidcDriver - User Methods', function (): void {
+    it('can create user', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 
         expect($driver->canCreateUser())->toBeTrue();
     });
 
-    it('extracts ID token from provider token response', function () {
+    it('extracts ID token from provider token response', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 
@@ -188,8 +188,8 @@ describe('OAuthOidcDriver - User Methods', function () {
     });
 });
 
-describe('OAuthOidcDriver - Fluent Interface', function () {
-    it('setRedirectUrl returns self for method chaining', function () {
+describe('OAuthOidcDriver - Fluent Interface', function (): void {
+    it('setRedirectUrl returns self for method chaining', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 
@@ -198,7 +198,7 @@ describe('OAuthOidcDriver - Fluent Interface', function () {
         expect($result)->toBe($driver);
     });
 
-    it('setScopes returns self for method chaining', function () {
+    it('setScopes returns self for method chaining', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 
@@ -207,7 +207,7 @@ describe('OAuthOidcDriver - Fluent Interface', function () {
         expect($result)->toBe($driver);
     });
 
-    it('setState returns self for method chaining', function () {
+    it('setState returns self for method chaining', function (): void {
         $connection = IdentityConnection::factory()->create();
         $driver = new OAuthOidcDriver($connection);
 

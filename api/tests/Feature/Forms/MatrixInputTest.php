@@ -2,7 +2,7 @@
 
 
 
-it('can submit form with valid matrix input', function () {
+it('can submit form with valid matrix input', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -37,7 +37,7 @@ it('can submit form with valid matrix input', function () {
         ]);
 });
 
-it('silently ignores matrix rows that no longer exist', function () {
+it('silently ignores matrix rows that no longer exist', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -79,7 +79,7 @@ it('silently ignores matrix rows that no longer exist', function () {
     ]);
 });
 
-it('cannot submit form with invalid matrix input', function () {
+it('cannot submit form with invalid matrix input', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -118,7 +118,7 @@ it('cannot submit form with invalid matrix input', function () {
         ]);
 });
 
-it('can submit form with optional matrix input left empty', function () {
+it('can submit form with optional matrix input left empty', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -149,7 +149,7 @@ it('can submit form with optional matrix input left empty', function () {
         ]);
 });
 
-it('cannot submit form with required matrix input left empty', function () {
+it('cannot submit form with required matrix input left empty', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -184,7 +184,7 @@ it('cannot submit form with required matrix input left empty', function () {
         ]);
 });
 
-it('can validate matrix input with precognition', function () {
+it('can validate matrix input with precognition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -226,7 +226,7 @@ it('can validate matrix input with precognition', function () {
         ]);
 });
 
-it('can submit form with matrix logic condition when matrix has partial data', function () {
+it('can submit form with matrix logic condition when matrix has partial data', function (): void {
     // Reproduces issue #1026: Matrix logic condition throws "Undefined array key"
     // when checking conditions against partial matrix data
     $user = $this->actingAsUser();
@@ -294,7 +294,7 @@ it('can submit form with matrix logic condition when matrix has partial data', f
         ]);
 });
 
-it('can submit form when matrix logic condition has missing rows in submission', function () {
+it('can submit form when matrix logic condition has missing rows in submission', function (): void {
     // Additional test for issue #1026: Ensure no error when matrix field value
     // doesn't have all rows that the condition checks for
     $user = $this->actingAsUser();

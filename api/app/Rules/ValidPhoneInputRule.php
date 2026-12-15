@@ -12,11 +12,11 @@ class ValidPhoneInputRule implements ValidationRule
     /**
      * @param  array  $unavailableCountries  Country codes the field's country list leaves out
      */
-    public function __construct(public array $unavailableCountries = [])
+    public function __construct(public readonly array $unavailableCountries = [])
     {
     }
 
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         if (! is_string($value) || ! $value) {
             return false;
@@ -53,7 +53,7 @@ class ValidPhoneInputRule implements ValidationRule
         }
     }
 
-    public function message()
+    public function message(): string
     {
         return match ($this->reason) {
             \libphonenumber\ValidationResult::IS_POSSIBLE => 'The :attribute is not valid for an unknown reason.',

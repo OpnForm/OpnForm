@@ -7,7 +7,7 @@ use App\Models\Workspace;
 
 uses(\Tests\TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = User::factory()->create();
     $this->workspace = Workspace::factory()->create();
     $this->workspace->users()->attach($this->user->id, ['role' => 'admin']);
@@ -19,8 +19,8 @@ beforeEach(function () {
     ]);
 });
 
-describe('amount validation', function () {
-    it('accepts numeric amount greater than or equal to 1', function () {
+describe('amount validation', function (): void {
+    it('accepts numeric amount greater than or equal to 1', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $property = [
@@ -35,7 +35,7 @@ describe('amount validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('rejects numeric amount less than 1', function () {
+    it('rejects numeric amount less than 1', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $property = [
@@ -51,7 +51,7 @@ describe('amount validation', function () {
         expect($errors['amount'])->toBe('Amount must be a number of at least 1 or a field reference');
     });
 
-    it('accepts amount with mention field reference', function () {
+    it('accepts amount with mention field reference', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $mentionHtml = '<span mention="true" mention-field-id="field-123">Number Field</span>';
@@ -67,7 +67,7 @@ describe('amount validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('accepts amount with mention field containing currency symbol', function () {
+    it('accepts amount with mention field containing currency symbol', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $mentionHtml = '<span mention="true" mention-field-id="field-123">$50.00</span>';
@@ -83,7 +83,7 @@ describe('amount validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('rejects string amount without mention', function () {
+    it('rejects string amount without mention', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $property = [
@@ -99,7 +99,7 @@ describe('amount validation', function () {
         expect($errors['amount'])->toBe('Amount must be a number of at least 1 or a field reference');
     });
 
-    it('rejects missing amount', function () {
+    it('rejects missing amount', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $property = [
@@ -114,8 +114,8 @@ describe('amount validation', function () {
     });
 });
 
-describe('non-payment blocks', function () {
-    it('skips validation for non-payment blocks', function () {
+describe('non-payment blocks', function (): void {
+    it('skips validation for non-payment blocks', function (): void {
         $validator = new PaymentPropertyValidator($this->workspace);
 
         $property = [
@@ -129,8 +129,8 @@ describe('non-payment blocks', function () {
     });
 });
 
-describe('guest validation', function () {
-    it('defers provider lookup when no workspace security boundary exists', function () {
+describe('guest validation', function (): void {
+    it('defers provider lookup when no workspace security boundary exists', function (): void {
         $validator = new PaymentPropertyValidator();
         $property = [
             'type' => 'payment',

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('license_keys', function (Blueprint $table) {
+        Schema::create('license_keys', function (Blueprint $table): void {
             $table->id();
             $table->string('license_key', 64)->unique();
             $table->string('stripe_customer_id')->nullable()->index();

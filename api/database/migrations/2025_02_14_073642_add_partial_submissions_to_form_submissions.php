@@ -11,13 +11,13 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->enum('status', [FormSubmission::STATUS_PARTIAL, FormSubmission::STATUS_COMPLETED])
                 ->default(FormSubmission::STATUS_COMPLETED)
                 ->index();
         });
 
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->boolean('enable_partial_submissions')->default(false);
         });
     }
@@ -27,11 +27,11 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('form_submissions', function (Blueprint $table) {
+        Schema::table('form_submissions', function (Blueprint $table): void {
             $table->dropColumn('status');
         });
 
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->dropColumn('enable_partial_submissions');
         });
     }

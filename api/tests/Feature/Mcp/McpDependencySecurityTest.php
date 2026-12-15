@@ -1,11 +1,12 @@
 <?php
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Client;
 use Laravel\Mcp\Client\Exceptions\OAuthException;
 use Laravel\Mcp\Client\OAuth\AuthServerDiscovery;
 
-it('rejects unadvertised OAuth discovery before disclosing client credentials (GHSA-m25c-38v7-94p8)', function () {
+it('rejects unadvertised OAuth discovery before disclosing client credentials (GHSA-m25c-38v7-94p8)', function (): void {
     Http::preventStrayRequests();
     Http::fake([
         'https://mcp.example.test/mcp' => Http::response('', 401, [
@@ -13,23 +14,23 @@ it('rejects unadvertised OAuth discovery before disclosing client credentials (G
         ]),
     ]);
 
-    AuthServerDiscovery::resolveHostsUsing(fn () => ['93.184.216.34']);
+    AuthServerDiscovery::resolveHostsUsing(fn (): array => ['93.184.216.34']);
 
     try {
-        expect(fn () => Client::web('https://mcp.example.test/mcp')
+        expect(fn (): RedirectResponse => Client::web('https://mcp.example.test/mcp')
         ->withOAuth(clientId: 'test-client', clientSecret: 'test-secret', redirectUri: 'https://opnform.test/callback')
         ->oAuthClient('https://attacker.example.test/resource')
         ->redirect())
         ->toThrow(OAuthException::class, 'was not advertised by the resource');
 
         Http::assertSentCount(1);
-        Http::assertNotSent(fn ($request) => str_starts_with($request->url(), 'https://attacker.example.test'));
+        Http::assertNotSent(fn ($request): bool => str_starts_with($request->url(), 'https://attacker.example.test'));
     } finally {
         AuthServerDiscovery::resolveHostsUsing(null);
     }
 });
 
-it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm44)', function (string $redirect) {
+it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm44)', function (string $redirect): void {
     $this->postJson('/oauth/register', [
         'client_name' => 'Deceptive loopback client',
         'redirect_uris' => [$redirect],
@@ -43,9 +44,9 @@ it('rejects deceptive loopback redirects during registration (GHSA-mx2h-h55v-pm4
     'untrusted HTTPS' => 'https://attacker.example.test/callback',
 ]);
 
-it('registers exactly one protected dynamic client registration route', function () {
+it('registers exactly one protected dynamic client registration route', function (): void {
     $routes = collect(app('router')->getRoutes())->filter(
-        fn ($route) => $route->uri() === 'oauth/register' && in_array('POST', $route->methods(), true),
+        fn ($route): bool => $route->uri() === 'oauth/register' && in_array('POST', $route->methods(), true),
     );
 
     expect($routes)->toHaveCount(1)

@@ -5,7 +5,7 @@ import { unref } from 'vue'
 import { useFeatureFlag } from '~/composables/useFeatureFlag.js'
 import { useWorkspaceAbilities } from '~/composables/useWorkspaceAbilities.js'
 
-export function useFormIntegrations() {
+export function useFormIntegrations({ workspaceTier } = {}) {
   const queryClient = useQueryClient()
   const { currentWorkspaceTier, tierMeetsRequirement } = useWorkspaceAbilities()
 
@@ -28,7 +28,7 @@ export function useFormIntegrations() {
         enrichedIntegrations.set(key, {
           ...integration,
           id: key,
-          requires_upgrade: !tierMeetsRequirement(currentWorkspaceTier.value, requiredTier),
+          requires_upgrade: !tierMeetsRequirement(toValue(workspaceTier) ?? currentWorkspaceTier.value, requiredTier),
         })
       }
     }

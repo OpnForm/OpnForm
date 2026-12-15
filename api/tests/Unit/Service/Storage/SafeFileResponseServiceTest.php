@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('serves audio assets inline', function () {
+it('serves audio assets inline', function (): void {
     $stream = fopen('php://temp', 'r+');
     fwrite($stream, 'audio content');
     rewind($stream);
@@ -26,4 +26,11 @@ it('serves audio assets inline', function () {
     expect($response->headers->get('Content-Disposition'))->toBeNull();
 
     fclose($stream);
+});
+
+it('returns a 404 before streaming a missing file', function (): void {
+    Storage::fake('local');
+
+    expect(fn (): \Symfony\Component\HttpFoundation\StreamedResponse => app(SafeFileResponseService::class)->serve('missing.pdf'))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class, 'File not found.');
 });

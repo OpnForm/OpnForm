@@ -8,7 +8,7 @@ use App\Service\License\LicenseKeyService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Notification;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.self_hosted' => false]);
     config(['cashier.key' => 'pk_test_123']);
     config(['cashier.secret' => 'sk_test_123']);
@@ -26,8 +26,8 @@ function createLicenseCheckoutSession(string $stripeSessionId = 'cs_test_session
     ]);
 }
 
-describe('generateKeyForSession', function () {
-    it('generates a license key with lic_ prefix for a known checkout session', function () {
+describe('generateKeyForSession', function (): void {
+    it('generates a license key with lic_ prefix for a known checkout session', function (): void {
         createLicenseCheckoutSession('cs_test_session');
 
         $service = app(LicenseKeyService::class);
@@ -52,7 +52,7 @@ describe('generateKeyForSession', function () {
         expect(LicenseCheckoutSession::where('stripe_session_id', 'cs_test_session')->value('license_key_id'))->toBe($key->id);
     });
 
-    it('is idempotent for the same checkout session', function () {
+    it('is idempotent for the same checkout session', function (): void {
         createLicenseCheckoutSession('cs_test_idem');
 
         $service = app(LicenseKeyService::class);
@@ -75,7 +75,7 @@ describe('generateKeyForSession', function () {
         expect(LicenseKey::where('stripe_subscription_id', 'sub_idem_test')->count())->toBe(1);
     });
 
-    it('rejects unknown checkout sessions so Stripe can retry', function () {
+    it('rejects unknown checkout sessions so Stripe can retry', function (): void {
         $service = app(LicenseKeyService::class);
 
         $service->generateKeyForSession(
@@ -87,8 +87,8 @@ describe('generateKeyForSession', function () {
     })->throws(\InvalidArgumentException::class);
 });
 
-describe('sendLicenseKeyEmail', function () {
-    it('sends the license email synchronously before marking it sent', function () {
+describe('sendLicenseKeyEmail', function (): void {
+    it('sends the license email synchronously before marking it sent', function (): void {
         $checkoutSession = createLicenseCheckoutSession('cs_email_test');
         $licenseKey = app(LicenseKeyService::class)->generateKeyForSession(
             stripeSessionId: 'cs_email_test',
@@ -101,7 +101,7 @@ describe('sendLicenseKeyEmail', function () {
 
         app(LicenseKeyService::class)->sendLicenseKeyEmail($licenseKey, 'cs_email_test', 'fr');
 
-        Notification::assertSentOnDemand(LicenseKeyNotification::class, fn ($notification, $channels, $notifiable) =>
+        Notification::assertSentOnDemand(LicenseKeyNotification::class, fn ($notification, $channels, $notifiable): bool =>
             $notification->locale === 'fr'
             && $notification->toMail($notifiable)->subject === 'Votre clé de licence OpnForm Enterprise');
         expect(class_implements(LicenseKeyNotification::class))->not->toContain(ShouldQueue::class);
@@ -109,8 +109,8 @@ describe('sendLicenseKeyEmail', function () {
     });
 });
 
-describe('validate', function () {
-    it('returns valid for active license key and creates an activation', function () {
+describe('validate', function (): void {
+    it('returns valid for active license key and creates an activation', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_validatetest12345678901234567890',
             'billing_email' => 'admin@company.com',
@@ -133,7 +133,7 @@ describe('validate', function () {
         expect(LicenseActivation::where('instance_id', 'instance-1')->exists())->toBeTrue();
     });
 
-    it('returns invalid for non-existent key', function () {
+    it('returns invalid for non-existent key', function (): void {
         $service = app(LicenseKeyService::class);
         $result = $service->validate('lic_doesnotexist12345', 'instance-1');
 
@@ -142,7 +142,7 @@ describe('validate', function () {
         expect($result['features'])->toBeNull();
     });
 
-    it('returns activation_limit_reached for a second instance', function () {
+    it('returns activation_limit_reached for a second instance', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_limitvalidate12345678901234567',
             'billing_email' => 'admin@company.com',
@@ -163,7 +163,7 @@ describe('validate', function () {
         expect(LicenseActivation::count())->toBe(1);
     });
 
-    it('does not reactivate a revoked activation record', function () {
+    it('does not reactivate a revoked activation record', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_revokedvalidate123456789012345',
             'billing_email' => 'admin@company.com',
@@ -192,7 +192,7 @@ describe('validate', function () {
         expect(LicenseActivation::where('instance_id', 'instance-1')->value('status'))->toBe(LicenseActivation::STATUS_REVOKED);
     });
 
-    it('returns expired for past expiry date', function () {
+    it('returns expired for past expiry date', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_expiredvalidate12345678901234567',
             'billing_email' => 'admin@company.com',
@@ -211,7 +211,7 @@ describe('validate', function () {
         expect($result['status'])->toBe('expired');
     });
 
-    it('returns expired for cancelled license', function () {
+    it('returns expired for cancelled license', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_cancelledtest12345678901234567890',
             'billing_email' => 'admin@company.com',
@@ -231,8 +231,8 @@ describe('validate', function () {
     });
 });
 
-describe('handleSubscriptionDeleted', function () {
-    it('marks license as cancelled when subscription is deleted', function () {
+describe('handleSubscriptionDeleted', function (): void {
+    it('marks license as cancelled when subscription is deleted', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_subdeleted123456789012345678901',
             'billing_email' => 'admin@company.com',
@@ -251,7 +251,7 @@ describe('handleSubscriptionDeleted', function () {
         expect($licenseKey->status)->toBe('cancelled');
     });
 
-    it('does nothing for unknown subscription id', function () {
+    it('does nothing for unknown subscription id', function (): void {
         $service = app(LicenseKeyService::class);
         $service->handleSubscriptionDeleted('sub_unknown');
 
@@ -259,8 +259,8 @@ describe('handleSubscriptionDeleted', function () {
     });
 });
 
-describe('handleSubscriptionUpdated', function () {
-    it('updates license status and expiry', function () {
+describe('handleSubscriptionUpdated', function (): void {
+    it('updates license status and expiry', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_subupdated123456789012345678901',
             'billing_email' => 'admin@company.com',
@@ -281,7 +281,7 @@ describe('handleSubscriptionUpdated', function () {
         expect($licenseKey->expires_at->format('Y-m-d'))->toBe($newExpiry->format('Y-m-d'));
     });
 
-    it('ignores unknown subscription id', function () {
+    it('ignores unknown subscription id', function (): void {
         $service = app(LicenseKeyService::class);
         $service->handleSubscriptionUpdated('sub_unknown', 'active', now()->addYear());
 
@@ -289,7 +289,7 @@ describe('handleSubscriptionUpdated', function () {
     });
 });
 
-it('localizes OpnForm checkout returns without changing configured destinations or Stripe placeholders', function () {
+it('localizes OpnForm checkout returns without changing configured destinations or Stripe placeholders', function (): void {
     config(['app.front_url' => 'https://forms.example.test']);
     $default = 'https://opnform.com/self-hosted/checkout/success?session_id={CHECKOUT_SESSION_ID}#license';
     $custom = 'https://forms.example.test/self-hosted/checkout/canceled';

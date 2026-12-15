@@ -2,7 +2,7 @@
 
 use App\Service\Forms\AgentFormFieldCatalog;
 
-it('keeps the MCP field catalog aligned with the client block registry', function () {
+it('keeps the MCP field catalog aligned with the client block registry', function (): void {
     $registryPath = base_path('../client/data/blocks_types.json');
 
     expect($registryPath)->toBeFile();

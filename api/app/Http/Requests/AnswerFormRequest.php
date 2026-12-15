@@ -36,7 +36,7 @@ class AnswerFormRequest extends FormRequest
         $this->maxFileSize = $this->form->workspace->max_file_size;
     }
 
-    private function getFieldMaxFileSize($fieldProps)
+    private function getFieldMaxFileSize(array $fieldProps): int|float
     {
         return array_key_exists('max_file_size', $fieldProps) ?
             min($fieldProps['max_file_size'] * 1000000, $this->maxFileSize) : $this->maxFileSize;
@@ -48,7 +48,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Only skip validation for legitimate partial submissions (form + plan must allow it)
         if (
@@ -59,7 +59,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        $selectionFields = collect($this->form->properties)->filter(function ($pro) {
+        $selectionFields = collect($this->form->properties)->filter(function ($pro): bool {
             return in_array($pro['type'], ['select', 'multi_select']);
         });
         $data = $this->toArray();
@@ -71,14 +71,14 @@ class AnswerFormRequest extends FormRequest
             $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
 
             if (isset($data[$field['id']]) && is_array($data[$field['id']])) {
-                $data[$field['id']] = array_map(function ($val) use ($options) {
-                    $tmpop = collect($options)->first(function ($op) use ($val) {
+                $data[$field['id']] = array_map(function ($val) use ($options): mixed {
+                    $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });
                     return isset($tmpop['name']) ? $tmpop['name'] : $val;
                 }, $data[$field['id']]);
             } elseif (isset($data[$field['id']])) {
-                $tmpop = collect($options)->first(function ($op) use ($field, $data) {
+                $tmpop = collect($options)->first(function ($op) use ($field, $data): bool {
                     return isset($op['id'], $op['name']) && ($op['id'] === $data[$field['id']] || $op['name'] === $data[$field['id']]);
                 });
                 $data[$field['id']] = isset($tmpop['name']) ? $tmpop['name'] : $data[$field['id']];
@@ -177,7 +177,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function attributes()
+    public function attributes(): array
     {
         $fields = [];
         foreach ($this->form->properties as $property) {
@@ -192,7 +192,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function messages()
+    public function messages(): array
     {
         $messages = [];
         foreach ($this->form->properties as $property) {
@@ -283,7 +283,7 @@ class AnswerFormRequest extends FormRequest
     /**
      * Return validation rules for a given form property
      */
-    private function getPropertyRules($property, bool $enforceFieldLimits = true): array
+    private function getPropertyRules(array $property, bool $enforceFieldLimits = true): array
     {
         switch ($property['type']) {
             case 'text':
@@ -327,7 +327,7 @@ class AnswerFormRequest extends FormRequest
 
                 $options = $this->getSelectPropertyOptions($property);
 
-                return [function ($attribute, $value, $fail) use ($options) {
+                return [function ($attribute, $value, $fail) use ($options): void {
                     if (!in_array($value, $options, true)) {
                         $fail('validation.in')->translate();
                     }
@@ -473,7 +473,7 @@ class AnswerFormRequest extends FormRequest
         return ($property['multiple'] ?? false) ? [] : ['max:1'];
     }
 
-    private function getRulesForDate($property)
+    private function getRulesForDate(array $property): array
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
@@ -484,7 +484,7 @@ class AnswerFormRequest extends FormRequest
         return ['date'];
     }
 
-    private function getSelectPropertyOptions($property): array
+    private function getSelectPropertyOptions(array $property): array
     {
         $type = $property['type'];
         $options = $property[$type]['options'] ?? $property['options'] ?? [];
@@ -492,10 +492,10 @@ class AnswerFormRequest extends FormRequest
         return array_column($options, 'name');
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         // Set locale based on form language
-        if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {
+        if ($this->form->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
 
@@ -503,7 +503,7 @@ class AnswerFormRequest extends FormRequest
         $receivedData = $this->toArray();
         $mergeData = [];
         $countryCodeMapper = json_decode(file_get_contents(resource_path('data/country_code_mapper.json')), true);
-        collect($this->form->properties)->each(function ($property) use ($countryCodeMapper, $receivedData, &$mergeData) {
+        collect($this->form->properties)->each(function ($property) use ($countryCodeMapper, $receivedData, &$mergeData): void {
             $receivedValue = $receivedData[$property['id']] ?? null;
 
             if ($property['type'] === 'phone_number' && (!isset($property['use_simple_text_input']) || !$property['use_simple_text_input']) && $receivedValue && in_array($receivedValue, $countryCodeMapper)) {
