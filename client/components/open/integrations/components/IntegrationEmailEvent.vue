@@ -8,15 +8,15 @@
       <p class="font-medium break-all">{{ recipient.address }}</p>
       <p>{{ recipientLabel(recipient.status) }}</p>
       <p v-if="recipient.size_fallback?.cause === 'provider'" class="text-neutral-500">
-        The provider rejected the original email as too large. OpnForm retried with download links.
+        The provider rejected the original email as too large. OpnForm retried without attachments.
       </p>
       <p v-else-if="recipient.size_fallback?.cause === 'budget'" class="text-neutral-500">
-        OpnForm switched to download links before sending because the email exceeded 8 MB.
+        OpnForm removed one or more attachments because the email exceeded 8 MB.
       </p>
       <p v-else-if="recipient.size_fallback?.cause === 'memory'" class="text-neutral-500">
-        OpnForm switched to download links because the server had too little memory to send the attachments.
+        The server had too little memory to send all the attachments.
       </p>
-      <p v-else-if="recipient.linked_pdfs || recipient.linked_images" class="text-neutral-500">
+      <p v-if="recipient.linked_pdfs || recipient.linked_images" class="text-neutral-500">
         OpnForm included some files as download links.
       </p>
       <p v-if="recipient.unavailable_images" class="text-amber-600">
@@ -38,7 +38,7 @@
           <p v-if="recipient.reason_code" class="text-xs text-neutral-500">{{ recipient.reason_code }}</p>
           <p v-if="recipient.size_fallback" class="text-xs text-neutral-500">
             <template v-if="recipient.size_fallback.original_bytes">Original email: {{ formatSize(recipient.size_fallback.original_bytes) }} · </template>
-            Switched to links: {{ recipient.size_fallback.at }}
+            {{ recipient.size_fallback.cause === 'provider' ? 'Retry started' : 'Attachments adjusted' }} · {{ recipient.size_fallback.at }}
           </p>
           <p v-if="recipient.mime_bytes" class="text-xs text-neutral-500">Email size: {{ formatSize(recipient.mime_bytes) }}</p>
           <p v-if="recipient.linked_images" class="text-xs text-neutral-500">Images shared by link only: {{ recipient.linked_images }}</p>
