@@ -6,9 +6,9 @@ use App\Service\Formulas\Functions\FunctionRegistry;
 
 class Evaluator
 {
-    private const MAX_DEPTH = 10;
+    private const int MAX_DEPTH = 10;
 
-    private array $context;
+    private readonly array $context;
 
     private int $depth = 0;
 
@@ -163,7 +163,7 @@ class Evaluator
             }
 
             // Evaluate all arguments
-            $args = array_map(fn ($arg) => $this->evaluateNode($arg), $node['args']);
+            $args = array_map(fn ($arg): mixed => $this->evaluateNode($arg), $node['args']);
 
             return FunctionRegistry::call($funcName, $args);
         } catch (FormulaException $e) {

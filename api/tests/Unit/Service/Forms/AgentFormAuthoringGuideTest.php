@@ -6,9 +6,9 @@ use App\Service\Forms\AgentFormAuthoringGuide;
 
 uses(Tests\TestCase::class);
 
-beforeEach(fn () => config(['services.openai.api_key' => 'offline-unused-test-token']));
+beforeEach(fn (): null => config(['services.openai.api_key' => 'offline-unused-test-token']));
 
-it('provides one shared authoring baseline to MCP resources and native prompts', function () {
+it('provides one shared authoring baseline to MCP resources and native prompts', function (): void {
     $reference = AgentFormAuthoringGuide::reference();
     $completePrompt = AgentFormAuthoringGuide::completeFormPrompt();
     $fieldsPrompt = AgentFormAuthoringGuide::fieldsPrompt();
@@ -28,7 +28,7 @@ it('provides one shared authoring baseline to MCP resources and native prompts',
         ->and($fieldsPrompt)->not->toContain('Use a contextual submit label');
 });
 
-it('injects the shared authoring baseline into native form prompts', function () {
+it('injects the shared authoring baseline into native form prompts', function (): void {
     $formPrompt = new class ('Create a contact form') extends GenerateFormPrompt {
         public function compiled(): string
         {

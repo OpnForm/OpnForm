@@ -14,13 +14,13 @@ class TypePropertyValidator implements PropertyValidatorInterface
      * Regex pattern for input mask validation
      * Allows: 9 (digit), a (letter), * (alphanumeric), ? (optional), and common punctuation
      */
-    private const INPUT_MASK_PATTERN = '/^[9a*().\s\-?]*$/';
+    private const string INPUT_MASK_PATTERN = '/^[9a*().\s\-?]*$/';
 
     /**
      * Type-specific validation rules.
      * Key = property type, Value = array of field => validation config
      */
-    private const TYPE_RULES = [
+    private const array TYPE_RULES = [
         // Text field rules
         'text' => [
             'multi_lines' => ['type' => 'boolean'],
@@ -69,7 +69,7 @@ class TypePropertyValidator implements PropertyValidatorInterface
     /**
      * Fields that can appear on any input type (not layout blocks)
      */
-    private const COMMON_INPUT_RULES = [
+    private const array COMMON_INPUT_RULES = [
         'generates_uuid' => ['type' => 'boolean'],
         'generates_auto_increment_id' => ['type' => 'boolean'],
     ];
@@ -101,7 +101,7 @@ class TypePropertyValidator implements PropertyValidatorInterface
         $allRules = array_merge($typeRules, self::COMMON_INPUT_RULES);
 
         foreach ($allRules as $field => $config) {
-            if (!isset($property[$field]) || $property[$field] === null) {
+            if (!isset($property[$field])) {
                 continue; // Field not present or null, skip validation
             }
 

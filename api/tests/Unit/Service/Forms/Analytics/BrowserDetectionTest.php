@@ -2,11 +2,11 @@
 
 use App\Service\Forms\Analytics\BrowserDetection;
 
-afterEach(function () {
+afterEach(function (): void {
     \Mockery::close();
 });
 
-it('detects Chrome browser correctly', function () {
+it('detects Chrome browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
 
@@ -18,7 +18,7 @@ it('detects Chrome browser correctly', function () {
     expect($result['browser_chromium_version'])->toBe(91);
 });
 
-it('detects Firefox browser correctly', function () {
+it('detects Firefox browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:89.0) Gecko/20100101 Firefox/89.0';
 
@@ -30,7 +30,7 @@ it('detects Firefox browser correctly', function () {
     expect($result['browser_gecko_version'])->toBe(89);
 });
 
-it('detects Safari browser correctly', function () {
+it('detects Safari browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15';
 
@@ -42,7 +42,7 @@ it('detects Safari browser correctly', function () {
     expect($result['browser_webkit_version'])->toBe(605.1);
 });
 
-it('detects Edge browser correctly', function () {
+it('detects Edge browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36 Edg/91.0.864.59';
 
@@ -52,7 +52,7 @@ it('detects Edge browser correctly', function () {
     expect($result['browser_version'])->toBe(91.0);
 });
 
-it('detects Windows OS correctly', function () {
+it('detects Windows OS correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
 
@@ -65,7 +65,7 @@ it('detects Windows OS correctly', function () {
     expect($result['64bits_mode'])->toBe(1);
 });
 
-it('detects macOS correctly', function () {
+it('detects macOS correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
 
@@ -77,7 +77,7 @@ it('detects macOS correctly', function () {
     expect($result['64bits_mode'])->toBe(1);
 });
 
-it('detects Android OS correctly', function () {
+it('detects Android OS correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Linux; Android 11; SM-G991B) AppleWebKit/537.36';
 
@@ -89,7 +89,7 @@ it('detects Android OS correctly', function () {
     expect($result['os_type'])->toBe('mobile');
 });
 
-it('detects iOS correctly', function () {
+it('detects iOS correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15';
 
@@ -102,7 +102,7 @@ it('detects iOS correctly', function () {
     expect($result['64bits_mode'])->toBe(1);
 });
 
-it('detects Linux OS correctly', function () {
+it('detects Linux OS correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:89.0) Gecko/20100101 Firefox/89.0';
 
@@ -114,7 +114,7 @@ it('detects Linux OS correctly', function () {
     expect($result['64bits_mode'])->toBe(1);
 });
 
-it('detects desktop device type', function () {
+it('detects desktop device type', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
 
@@ -123,7 +123,7 @@ it('detects desktop device type', function () {
     expect($result['device_type'])->toBe('desktop');
 });
 
-it('detects mobile device type', function () {
+it('detects mobile device type', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15';
 
@@ -132,7 +132,7 @@ it('detects mobile device type', function () {
     expect($result['device_type'])->toBe('mobile');
 });
 
-it('detects tablet device type', function () {
+it('detects tablet device type', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPad; CPU OS 14_6 like Mac OS X) AppleWebKit/605.1.15';
 
@@ -141,7 +141,7 @@ it('detects tablet device type', function () {
     expect($result['device_type'])->toBe('mobile'); // iPads are classified as mobile
 });
 
-it('detects TV device type', function () {
+it('detects TV device type', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (SmartTV; Linux; Tizen 6.0) AppleWebKit/537.36 TV Safari/537.36';
 
@@ -150,7 +150,7 @@ it('detects TV device type', function () {
     expect($result['device_type'])->toBe('tv');
 });
 
-it('detects console device type', function () {
+it('detects console device type', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (PlayStation 4 3.11) AppleWebKit/537.73';
 
@@ -159,7 +159,7 @@ it('detects console device type', function () {
     expect($result['device_type'])->toBe('console');
 });
 
-it('detects mobile Safari correctly', function () {
+it('detects mobile Safari correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Mobile/15E148 Safari/604.1';
 
@@ -170,7 +170,7 @@ it('detects mobile Safari correctly', function () {
     expect($result['browser_ios_webview'])->toBe(0);
 });
 
-it('detects Chrome Mobile correctly', function () {
+it('detects Chrome Mobile correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Linux; Android 11; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36';
 
@@ -181,7 +181,7 @@ it('detects Chrome Mobile correctly', function () {
     expect($result['browser_chrome_original'])->toBe(1);
 });
 
-it('detects Samsung Browser correctly', function () {
+it('detects Samsung Browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Linux; Android 11; SAMSUNG SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/14.2 Chrome/87.0.4280.141 Mobile Safari/537.36';
 
@@ -191,7 +191,7 @@ it('detects Samsung Browser correctly', function () {
     expect($result['browser_version'])->toBe(14.2);
 });
 
-it('detects Opera browser correctly', function () {
+it('detects Opera browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36 OPR/77.0.4054.277';
 
@@ -201,7 +201,7 @@ it('detects Opera browser correctly', function () {
     expect($result['browser_version'])->toBe(77.0);
 });
 
-it('detects Android WebView correctly', function () {
+it('detects Android WebView correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Linux; Android 11; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.120 Mobile Safari/537.36';
 
@@ -210,7 +210,7 @@ it('detects Android WebView correctly', function () {
     expect($result['browser_android_webview'])->toBe(1);
 });
 
-it('detects iOS WebView correctly', function () {
+it('detects iOS WebView correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 
@@ -220,7 +220,7 @@ it('detects iOS WebView correctly', function () {
     expect($result['browser_ios_webview'])->toBe(1);
 });
 
-it('returns all data with getAll method', function () {
+it('returns all data with getAll method', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
 
@@ -253,7 +253,7 @@ it('returns all data with getAll method', function () {
     expect($result['device_type'])->toBe('desktop');
 });
 
-it('returns JSON format when requested', function () {
+it('returns JSON format when requested', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
 
@@ -267,7 +267,7 @@ it('returns JSON format when requested', function () {
     expect($decoded)->toHaveKey('os_name');
 });
 
-it('handles unknown user agents gracefully', function () {
+it('handles unknown user agents gracefully', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Unknown/1.0';
 
@@ -278,7 +278,7 @@ it('handles unknown user agents gracefully', function () {
     expect($result['device_type'])->toBe('unknown');
 });
 
-it('handles empty user agent', function () {
+it('handles empty user agent', function (): void {
     $detector = new BrowserDetection();
     $userAgent = '';
 
@@ -289,7 +289,7 @@ it('handles empty user agent', function () {
     expect($result['device_type'])->toBe('unknown');
 });
 
-it('detects Facebook App correctly', function () {
+it('detects Facebook App correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/325.0.0.44.273;]';
 
@@ -299,7 +299,7 @@ it('detects Facebook App correctly', function () {
     expect($result['browser_version'])->toBe(325.0);
 });
 
-it('detects Instagram App correctly', function () {
+it('detects Instagram App correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 190.0.0.32.124';
 
@@ -309,7 +309,7 @@ it('detects Instagram App correctly', function () {
     expect($result['browser_version'])->toBe(190.0);
 });
 
-it('detects touch support mode', function () {
+it('detects touch support mode', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
 
@@ -321,7 +321,7 @@ it('detects touch support mode', function () {
     expect($result)->toHaveKey('browser_desktop_mode');
 });
 
-it('detects Yandex Browser correctly', function () {
+it('detects Yandex Browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 YaBrowser/21.6.0.616 Safari/537.36';
 
@@ -331,7 +331,7 @@ it('detects Yandex Browser correctly', function () {
     expect($result['browser_version'])->toBe(21.6);
 });
 
-it('detects Internet Explorer correctly', function () {
+it('detects Internet Explorer correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko';
 
@@ -341,7 +341,7 @@ it('detects Internet Explorer correctly', function () {
     expect($result['browser_version'])->toBe(11);
 });
 
-it('detects UC Browser correctly', function () {
+it('detects UC Browser correctly', function (): void {
     $detector = new BrowserDetection();
     $userAgent = 'Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36 UCBrowser/13.4.0.1306';
 

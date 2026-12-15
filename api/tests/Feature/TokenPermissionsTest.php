@@ -3,7 +3,7 @@
 use App\Models\Workspace;
 use Laravel\Sanctum\Sanctum;
 
-it('can create token with any user', function () {
+it('can create token with any user', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -14,7 +14,7 @@ it('can create token with any user', function () {
 });
 
 
-it('can access read-only workspace endpoints with read token', function () {
+it('can access read-only workspace endpoints with read token', function (): void {
     $user = $this->createUser();
     $workspace = Workspace::factory()->create();
     $workspace->users()->attach($user, ['role' => 'admin']);
@@ -30,7 +30,7 @@ it('can access read-only workspace endpoints with read token', function () {
     ])->assertForbidden();
 });
 
-it('can access write workspace endpoints with write token', function () {
+it('can access write workspace endpoints with write token', function (): void {
     // Arrange: Create a user without any existing workspaces
     // Free users can create one workspace, but not additional ones
     $user = $this->createUser();
