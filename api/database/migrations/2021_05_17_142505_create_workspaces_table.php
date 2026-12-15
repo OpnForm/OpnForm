@@ -11,9 +11,9 @@ class CreateWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('workspaces', function (Blueprint $table) {
+        Schema::create('workspaces', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->string('access_token');
@@ -28,7 +28,7 @@ class CreateWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('workspaces');
     }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { getFieldOptions } from '../../lib/forms/field-options.js'
 import { getLiveDemoScenario } from '../../data/live-demo-scenarios.js'
 import { localizePublicDemo } from '../../data/localize-public-demo.js'
-import { configurePublicSiteRoutes, getPublicLegalRedirect, hasPublicSiteTranslation, isIndexablePublicSitePath, localizedPublicPath, matchPublicBrowserLocale, publicSiteLocales } from '../../lib/public-site-routes.js'
+import { configurePublicSiteRoutes, getPublicFallbackRedirect, hasPublicSiteTranslation, isIndexablePublicSitePath, localizedPublicPath, matchPublicBrowserLocale, publicSiteLocales } from '../../lib/public-site-routes.js'
 
 function readSiteCopy(locale: string) {
   const path = resolve(import.meta.dirname, '../../i18n/lang/site', `${locale}.json`)
@@ -71,10 +71,21 @@ describe('public site localization', () => {
   it('keeps English as the sole legal variant and redirects former localized URLs', () => {
     expect(hasPublicSiteTranslation('/privacy-policy', 'en')).toBe(true)
     expect(hasPublicSiteTranslation('/fr/privacy-policy', 'fr')).toBe(false)
-    expect(getPublicLegalRedirect('/fr/privacy-policy?ref=example#privacy')).toBe('/privacy-policy?ref=example#privacy')
-    expect(getPublicLegalRedirect('/pt/terms-conditions')).toBe('/terms-conditions')
-    expect(getPublicLegalRedirect('/terms-conditions')).toBeNull()
-    expect(getPublicLegalRedirect('/fr/pricing')).toBeNull()
+    expect(getPublicFallbackRedirect('/fr/privacy-policy?ref=example#privacy')).toBe('/privacy-policy?ref=example#privacy')
+    expect(getPublicFallbackRedirect('/pt/terms-conditions')).toBe('/terms-conditions')
+    expect(getPublicFallbackRedirect('/terms-conditions')).toBeNull()
+    expect(getPublicFallbackRedirect('/fr/pricing')).toBeNull()
+  })
+
+  it('redirects the old ChatGPT landing URL and keeps the new slug English-only', () => {
+    expect(isIndexablePublicSitePath('/chatgpt')).toBe(false)
+    expect(hasPublicSiteTranslation('/form-builder-for-chatgpt', 'en')).toBe(true)
+    expect(hasPublicSiteTranslation('/fr/form-builder-for-chatgpt', 'fr')).toBe(false)
+    expect(getPublicFallbackRedirect('/chatgpt')).toBe('/form-builder-for-chatgpt')
+    expect(getPublicFallbackRedirect('/chatgpt/?ref=footer')).toBe('/form-builder-for-chatgpt?ref=footer')
+    expect(getPublicFallbackRedirect('/fr/chatgpt?ref=launch#form-examples')).toBe('/form-builder-for-chatgpt?ref=launch#form-examples')
+    expect(getPublicFallbackRedirect('/fr/form-builder-for-chatgpt')).toBe('/form-builder-for-chatgpt')
+    expect(getPublicFallbackRedirect('/form-builder-for-chatgpt')).toBeNull()
   })
 
   it('uses the same translated choice for demo prefills, conditions and labels', () => {

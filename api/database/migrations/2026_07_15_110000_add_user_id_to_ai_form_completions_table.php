@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->foreignIdFor(User::class)->nullable()->constrained()->cascadeOnDelete();
         });
     }
 
     public function down(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('user_id');
         });
     }

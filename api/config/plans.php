@@ -40,6 +40,7 @@ return [
         'workspaces.multiple' => 'pro',
         'invite_user' => 'pro',
         'custom_domain' => 'pro',
+        'form_custom_code' => 'pro',
         'form_summary' => 'pro',
         'form_analytics' => 'pro',
         'ai.form_generation' => 'pro',

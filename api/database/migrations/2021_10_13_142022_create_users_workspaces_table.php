@@ -12,9 +12,9 @@ class CreateUsersWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('user_workspace', function (Blueprint $table) {
+        Schema::create('user_workspace', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('workspace_id')->references('id')->on('workspaces')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('user_id')->references('id')->on('users')->cascadeOnUpdate()->cascadeOnDelete();
@@ -25,14 +25,14 @@ class CreateUsersWorkspacesTable extends Migration
         });
 
         // Add creator id to forms table
-        Schema::table('forms', function (Blueprint $table) {
+        Schema::table('forms', function (Blueprint $table): void {
             $table->foreignId('creator_id')->references('id')->on('users')->cascadeOnUpdate()->cascadeOnDelete();
         });
 
         // Create relation - can't use models because of new methods clash
         DB::table('workspaces')
             ->orderBy('id')
-            ->chunk(100, function ($workspaces) {
+            ->chunk(100, function ($workspaces): void {
                 foreach ($workspaces as $workspace) {
                     echo '.';
 
@@ -63,11 +63,11 @@ class CreateUsersWorkspacesTable extends Migration
             });
 
         // Drop column
-        Schema::table('workspaces', function (Blueprint $table) {
+        Schema::table('workspaces', function (Blueprint $table): void {
             $table->dropColumn(['user_id', 'access_token']);
         });
 
-        Schema::table('user_workspace', function (Blueprint $table) {
+        Schema::table('user_workspace', function (Blueprint $table): void {
             $table->string('access_token')->nullable(false)->change();
         });
     }
@@ -77,10 +77,10 @@ class CreateUsersWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
-        \Illuminate\Support\Facades\DB::transaction(function () {
-            Schema::table('workspaces', function (Blueprint $table) {
+        \Illuminate\Support\Facades\DB::transaction(function (): void {
+            Schema::table('workspaces', function (Blueprint $table): void {
                 $table->integer('user_id')->unsigned()->nullable();
                 $table->string('access_token')->nullable();
                 $table->foreign('user_id')->references('id')->on('users')
@@ -89,20 +89,21 @@ class CreateUsersWorkspacesTable extends Migration
 
             // Remove relation
             \App\Models\Workspace::orderBy('id')
-                ->chunk(100, function ($workspaces) {
+                ->chunk(100, function ($workspaces): void {
                     foreach ($workspaces as $workspace) {
                         if ($workspace->users()->count() == 0) {
                             $workspace->delete();
                         } else {
-                            $workspace->user_id = $workspace->users->first()->id;
-                            $workspace->access_token = $workspace->users()->withPivot('access_token')->first()->pivot->access_token;
+                            $workspace->setAttribute('user_id', $workspace->users->first()->id);
+                            $pivot = $workspace->users()->withPivot('access_token')->first()->pivot;
+                            $workspace->setAttribute('access_token', $pivot->getAttribute('access_token'));
                             $workspace->save();
                         }
                     }
                 });
 
             // Add creator id to forms table
-            Schema::table('forms', function (Blueprint $table) {
+            Schema::table('forms', function (Blueprint $table): void {
                 $table->dropColumn('creator_id');
             });
             Schema::dropIfExists('user_workspace');

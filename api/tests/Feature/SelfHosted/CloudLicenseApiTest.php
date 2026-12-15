@@ -6,18 +6,18 @@ use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.self_hosted' => false]);
     config(['cashier.key' => 'pk_test_123']);
     config(['cashier.secret' => 'sk_test_123']);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ApiRequestor::setHttpClient(CurlClient::instance());
 });
 
-describe('POST /licenses/validate', function () {
-    it('returns invalid for non-existent key', function () {
+describe('POST /licenses/validate', function (): void {
+    it('returns invalid for non-existent key', function (): void {
         $response = $this->postJson('/licenses/validate', [
             'licenseKey' => 'lic_nonexistent12345678901234567890',
             'instanceId' => 'instance-1',
@@ -30,7 +30,7 @@ describe('POST /licenses/validate', function () {
             ]);
     });
 
-    it('returns valid for active license key', function () {
+    it('returns valid for active license key', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_cloudvalidkey1234567890123456789',
             'billing_email' => 'admin@company.com',
@@ -59,7 +59,7 @@ describe('POST /licenses/validate', function () {
         expect(LicenseActivation::where('instance_id', 'instance-1')->exists())->toBeTrue();
     });
 
-    it('allows the same instance to revalidate the same license key', function () {
+    it('allows the same instance to revalidate the same license key', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_revalidkey12345678901234567890',
             'billing_email' => 'admin@company.com',
@@ -92,7 +92,7 @@ describe('POST /licenses/validate', function () {
         expect(LicenseActivation::first()->usage)->toBe(['userCount' => 2]);
     });
 
-    it('blocks activating the same commercial key on a second instance', function () {
+    it('blocks activating the same commercial key on a second instance', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_oneinstance12345678901234567890',
             'billing_email' => 'admin@company.com',
@@ -123,7 +123,7 @@ describe('POST /licenses/validate', function () {
         expect(LicenseActivation::count())->toBe(1);
     });
 
-    it('returns invalid for expired license key', function () {
+    it('returns invalid for expired license key', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_expiredcloudkey123456789012345678',
             'billing_email' => 'admin@company.com',
@@ -147,7 +147,7 @@ describe('POST /licenses/validate', function () {
             ]);
     });
 
-    it('validates licenseKey is required', function () {
+    it('validates licenseKey is required', function (): void {
         $response = $this->postJson('/licenses/validate', []);
 
         $response->assertStatus(422)
@@ -155,8 +155,8 @@ describe('POST /licenses/validate', function () {
     });
 });
 
-describe('GET /licenses/{licenseKey}', function () {
-    it('does not expose license details through a URL containing the key', function () {
+describe('GET /licenses/{licenseKey}', function (): void {
+    it('does not expose license details through a URL containing the key', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_showkey12345678901234567890123456',
             'billing_email' => 'admin@company.com',
@@ -174,15 +174,15 @@ describe('GET /licenses/{licenseKey}', function () {
     });
 });
 
-describe('POST /licenses/create', function () {
-    it('validates required fields', function () {
+describe('POST /licenses/create', function (): void {
+    it('validates required fields', function (): void {
         $response = $this->postJson('/licenses/create', []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['billingEmail', 'plan', 'period']);
     });
 
-    it('validates plan must be self_hosted', function () {
+    it('validates plan must be self_hosted', function (): void {
         $response = $this->postJson('/licenses/create', [
             'billingEmail' => 'test@example.com',
             'plan' => 'pro',
@@ -193,7 +193,7 @@ describe('POST /licenses/create', function () {
             ->assertJsonValidationErrors(['plan']);
     });
 
-    it('validates period must be monthly or yearly', function () {
+    it('validates period must be monthly or yearly', function (): void {
         $response = $this->postJson('/licenses/create', [
             'billingEmail' => 'test@example.com',
             'plan' => 'self_hosted',
@@ -204,7 +204,7 @@ describe('POST /licenses/create', function () {
             ->assertJsonValidationErrors(['period']);
     });
 
-    it('allows promotion codes on self-hosted license checkout sessions', function () {
+    it('allows promotion codes on self-hosted license checkout sessions', function (): void {
         config([
             'pricing.test.self_hosted.pricing.yearly' => 'price_self_hosted_yearly',
         ]);
@@ -212,7 +212,7 @@ describe('POST /licenses/create', function () {
         $stripeClient = new class () implements ClientInterface {
             public array $requests = [];
 
-            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
                 $this->requests[] = compact('method', 'absUrl', 'headers', 'params', 'hasFile', 'apiMode');
 
@@ -245,8 +245,8 @@ describe('POST /licenses/create', function () {
     });
 });
 
-describe('POST /licenses/portal', function () {
-    it('creates a billing portal session for an active license key', function () {
+describe('POST /licenses/portal', function (): void {
+    it('creates a billing portal session for an active license key', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_portalcloudkey123456789012345678',
             'billing_email' => 'admin@company.com',
@@ -259,7 +259,7 @@ describe('POST /licenses/portal', function () {
         ]);
 
         ApiRequestor::setHttpClient(new class () implements ClientInterface {
-            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
                 return [
                     json_encode([
@@ -283,7 +283,7 @@ describe('POST /licenses/portal', function () {
             ]);
     });
 
-    it('rejects invalid or expired license keys', function () {
+    it('rejects invalid or expired license keys', function (): void {
         LicenseKey::create([
             'license_key' => 'lic_expiredportalkey1234567890123456',
             'billing_email' => 'admin@company.com',
@@ -305,7 +305,7 @@ describe('POST /licenses/portal', function () {
             ]);
     });
 
-    it('validates licenseKey is required', function () {
+    it('validates licenseKey is required', function (): void {
         $response = $this->postJson('/licenses/portal', []);
 
         $response->assertStatus(422)
@@ -313,8 +313,8 @@ describe('POST /licenses/portal', function () {
     });
 });
 
-describe('cloud license endpoints middleware', function () {
-    it('hides cloud license endpoints from self-hosted instances', function (string $method, string $uri, array $payload = []) {
+describe('cloud license endpoints middleware', function (): void {
+    it('hides cloud license endpoints from self-hosted instances', function (string $method, string $uri, array $payload = []): void {
         config(['app.self_hosted' => true]);
 
         $response = $this->json($method, $uri, $payload);

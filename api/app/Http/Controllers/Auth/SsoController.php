@@ -15,20 +15,21 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Illuminate\Http\JsonResponse;
 
 class SsoController extends Controller
 {
     use ManagesJWT;
 
-    private const STATE_CACHE_PREFIX = 'oidc_login_state:';
-    private const STATE_TTL_SECONDS = 600;
-    private const STATE_VERIFIER_HEADER = 'X-OIDC-State-Verifier';
+    private const string STATE_CACHE_PREFIX = 'oidc_login_state:';
+    private const int STATE_TTL_SECONDS = 600;
+    private const string STATE_VERIFIER_HEADER = 'X-OIDC-State-Verifier';
 
     public function __construct(
-        private ConnectionManager $connectionManager,
-        private ProvisioningService $provisioningService,
-        private IdTokenVerifier $idTokenVerifier,
-        private OidcLinkService $oidcLinkService
+        private readonly ConnectionManager $connectionManager,
+        private readonly ProvisioningService $provisioningService,
+        private readonly IdTokenVerifier $idTokenVerifier,
+        private readonly OidcLinkService $oidcLinkService
     ) {
     }
 
@@ -36,7 +37,7 @@ class SsoController extends Controller
      * Get redirect URL for OIDC provider authentication.
      * Returns JSON response so frontend can handle redirect and errors.
      */
-    public function redirect(Request $request, string $slug)
+    public function redirect(Request $request, string $slug): JsonResponse
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
@@ -94,7 +95,7 @@ class SsoController extends Controller
     /**
      * Handle OIDC callback from provider.
      */
-    public function callback(Request $request, string $slug)
+    public function callback(Request $request, string $slug): JsonResponse
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
@@ -148,17 +149,11 @@ class SsoController extends Controller
                 )), true) ?? [];
             }
 
-            // Also get claims from socialite user's raw data if available
-            // The ID token claims should already be in the user object from OidcProvider
-            if (is_object($socialiteUser)) {
-                // Try to get raw data if method exists (Socialite User objects have getRaw())
-                if (method_exists($socialiteUser, 'getRaw')) {
-                    /** @var \Laravel\Socialite\Two\User $socialiteUser */
-                    $raw = $socialiteUser->getRaw();
-                    if ($raw && is_array($raw)) {
-                        // Merge raw data into ID token claims (raw takes precedence for missing fields)
-                        $idTokenClaims = array_merge($idTokenClaims, $raw);
-                    }
+            // Socialite providers can also supply claims in their raw response.
+            if (method_exists($socialiteUser, 'getRaw')) {
+                $raw = $socialiteUser->getRaw();
+                if (is_array($raw) && $raw !== []) {
+                    $idTokenClaims = array_merge($idTokenClaims, $raw);
                 }
             }
 
@@ -256,7 +251,7 @@ class SsoController extends Controller
      * Get OIDC connection options for an email address.
      * Used by login form to determine if OIDC is available and should redirect.
      */
-    public function getOptionsForEmail(Request $request)
+    public function getOptionsForEmail(Request $request): JsonResponse
     {
         $request->validate([
             'email' => ['required', 'email'],

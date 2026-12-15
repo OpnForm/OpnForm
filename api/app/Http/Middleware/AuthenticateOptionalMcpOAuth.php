@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Mcp\McpOAuthChallenge;
 use Closure;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,8 +19,16 @@ class AuthenticateOptionalMcpOAuth
         $guard = Auth::guard('oauth');
         $user = $guard->user();
 
-        if (! $user || ! $user->tokenCan('mcp:use')) {
-            throw new AuthenticationException('Invalid or insufficient MCP access token.', ['oauth']);
+        if (! $user) {
+            return response()->json(['message' => 'Invalid MCP access token.'], 401, [
+                'WWW-Authenticate' => McpOAuthChallenge::header('invalid_token'),
+            ]);
+        }
+
+        if (! $user->tokenCan('mcp:use')) {
+            return response()->json(['message' => 'Insufficient MCP access token scope.'], 403, [
+                'WWW-Authenticate' => McpOAuthChallenge::header('insufficient_scope'),
+            ]);
         }
 
         if ($user->is_blocked) {

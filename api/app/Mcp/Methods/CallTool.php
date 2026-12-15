@@ -19,7 +19,7 @@ class CallTool extends \Laravel\Mcp\Server\Methods\CallTool
 
         $tool = $context->tools()->first(
             fn ($tool): bool => $tool->name() === $request->params['name'],
-            fn () => throw new JsonRpcException("Tool [{$request->params['name']}] not found.", -32602, $request->id),
+            fn (): never => throw new JsonRpcException("Tool [{$request->params['name']}] not found.", -32602, $request->id),
         );
 
         // MCP 1.x invokes tools in ToolInvoker, outside CallTool's response handling.

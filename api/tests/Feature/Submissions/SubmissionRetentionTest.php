@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
@@ -49,7 +49,7 @@ function createRetentionSubmission($form, CarbonImmutable $updatedAt, array $dat
     return $submission;
 }
 
-it('stores a custom submission retention period through the form API', function () {
+it('stores a custom submission retention period through the form API', function (): void {
     $form = createRetentionForm($this, [
         'submission_retention_value' => null,
         'submission_retention_unit' => null,
@@ -68,7 +68,7 @@ it('stores a custom submission retention period through the form API', function 
         ->submission_retention_unit->toBe('day');
 });
 
-it('disables retention through the form API by clearing both fields', function () {
+it('disables retention through the form API by clearing both fields', function (): void {
     $form = createRetentionForm($this);
     $formData = (new FormResource($form))->toArray(request());
     $formData['submission_retention_value'] = null;
@@ -85,7 +85,7 @@ it('disables retention through the form API by clearing both fields', function (
         ->submission_retention_unit->toBeNull();
 });
 
-it('requires a complete and valid retention value and unit pair', function (array $overrides, string $invalidField) {
+it('requires a complete and valid retention value and unit pair', function (array $overrides, string $invalidField): void {
     $form = createRetentionForm($this, [
         'submission_retention_value' => null,
         'submission_retention_unit' => null,
@@ -118,7 +118,7 @@ it('requires a complete and valid retention value and unit pair', function (arra
     ],
 ]);
 
-it('does not expose retention settings on public forms', function () {
+it('does not expose retention settings on public forms', function (): void {
     $form = createRetentionForm($this);
 
     $this->actingAsGuest();
@@ -134,7 +134,7 @@ it('calculates calendar-aware retention cutoffs for every supported unit', funct
     int $value,
     string $unit,
     string $expected
-) {
+): void {
     $form = createRetentionForm($this, [
         'submission_retention_value' => $value,
         'submission_retention_unit' => $unit,
@@ -151,7 +151,7 @@ it('calculates calendar-aware retention cutoffs for every supported unit', funct
     'years without overflow' => [1, 'year', '2023-03-31 12:00:00'],
 ]);
 
-it('purges expired submissions based on their last update and keeps newer submissions', function () {
+it('purges expired submissions based on their last update and keeps newer submissions', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     Carbon::setTestNow($now);
     $form = createRetentionForm($this);
@@ -167,7 +167,7 @@ it('purges expired submissions based on their last update and keeps newer submis
     $this->assertDatabaseHas('form_submissions', ['id' => $recent->id]);
 });
 
-it('revalidates the last update while holding the deletion lock', function () {
+it('revalidates the last update while holding the deletion lock', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     $form = createRetentionForm($this);
     $submission = createRetentionSubmission($form, $now->subDays(4));
@@ -187,7 +187,7 @@ it('revalidates the last update while holding the deletion lock', function () {
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('never deletes a submission belonging to another form', function () {
+it('never deletes a submission belonging to another form', function (): void {
     $form = createRetentionForm($this);
     $otherForm = $this->createForm(auth()->user(), $form->workspace);
     $submission = createRetentionSubmission(
@@ -204,7 +204,7 @@ it('never deletes a submission belonging to another form', function () {
     ]);
 });
 
-it('keeps an old partial submission that was updated within the retention period', function () {
+it('keeps an old partial submission that was updated within the retention period', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     Carbon::setTestNow($now);
     $form = createRetentionForm($this);
@@ -220,7 +220,7 @@ it('keeps an old partial submission that was updated within the retention period
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('does not purge submissions when retention is disabled', function () {
+it('does not purge submissions when retention is disabled', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     $form = createRetentionForm($this, [
         'submission_retention_value' => null,
@@ -232,7 +232,7 @@ it('does not purge submissions when retention is disabled', function () {
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('fails closed when persisted retention settings are invalid', function () {
+it('fails closed when persisted retention settings are invalid', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     $form = createRetentionForm($this);
     $form->forceFill(['submission_retention_unit' => 'hour'])->saveQuietly();
@@ -242,7 +242,7 @@ it('fails closed when persisted retention settings are invalid', function () {
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('permanently deletes uploaded files and submission versions', function () {
+it('permanently deletes uploaded files and submission versions', function (): void {
     Queue::fake();
 
     Storage::fake();
@@ -279,7 +279,7 @@ it('permanently deletes uploaded files and submission versions', function () {
         ->count())->toBe(0);
 });
 
-it('deletes replaced files after their submission versions have rotated out', function () {
+it('deletes replaced files after their submission versions have rotated out', function (): void {
     Queue::fake();
     Storage::fake();
 
@@ -305,7 +305,7 @@ it('deletes replaced files after their submission versions have rotated out', fu
         ]]);
     }
 
-    expect($submission->versions()->get()->contains(function (Version $version) use ($fileFieldId, $oldFileName) {
+    expect($submission->versions()->get()->contains(function (Version $version) use ($fileFieldId, $oldFileName): bool {
         return $version->getModel()->data[$fileFieldId] === [$oldFileName];
     }))->toBeFalse();
     expect(FormSubmissionFile::query()
@@ -322,7 +322,7 @@ it('deletes replaced files after their submission versions have rotated out', fu
     expect($deletions)->toHaveCount(2);
 
     $deletions->each(
-        fn (FormSubmissionFileDeletion $deletion) =>
+        fn (FormSubmissionFileDeletion $deletion): null =>
         (new DeletePendingSubmissionFile($deletion->id))->handle()
     );
 
@@ -333,7 +333,7 @@ it('deletes replaced files after their submission versions have rotated out', fu
     $this->assertDatabaseMissing('form_submission_file_deletions', ['path' => $currentFilePath]);
 });
 
-it('tracks the original file when a legacy submission is updated for the first time', function () {
+it('tracks the original file when a legacy submission is updated for the first time', function (): void {
     Queue::fake();
     Storage::fake();
 
@@ -346,7 +346,7 @@ it('tracks the original file when a legacy submission is updated for the first t
     Storage::put($oldFilePath, 'legacy contents');
     Storage::put($newFilePath, 'replacement contents');
 
-    $submission = FormSubmission::withoutEvents(fn () => $form->submissions()->create([
+    $submission = FormSubmission::withoutEvents(fn (): FormSubmission => $form->submissions()->create([
         'data' => [$fileFieldId => [$oldFileName]],
         'status' => FormSubmission::STATUS_COMPLETED,
     ]));
@@ -365,7 +365,7 @@ it('tracks the original file when a legacy submission is updated for the first t
         ->whereIn('path', [$oldFilePath, $newFilePath])
         ->get()
         ->each(
-            fn (FormSubmissionFileDeletion $deletion) =>
+            fn (FormSubmissionFileDeletion $deletion): null =>
             (new DeletePendingSubmissionFile($deletion->id))->handle()
         );
 
@@ -373,7 +373,7 @@ it('tracks the original file when a legacy submission is updated for the first t
     Storage::assertMissing($newFilePath);
 });
 
-it('keeps a retryable outbox entry when an uploaded file cannot be deleted', function () {
+it('keeps a retryable outbox entry when an uploaded file cannot be deleted', function (): void {
     Queue::fake();
 
     Storage::fake();
@@ -399,7 +399,7 @@ it('keeps a retryable outbox entry when an uploaded file cannot be deleted', fun
         ->with($filePath)
         ->andReturnFalse();
 
-    expect(fn () => (new DeletePendingSubmissionFile($deletion->id))->handle())
+    expect(fn (): null => (new DeletePendingSubmissionFile($deletion->id))->handle())
         ->toThrow(\RuntimeException::class, 'Unable to delete submission file');
 
     $this->assertDatabaseMissing('form_submissions', ['id' => $submission->id]);
@@ -409,7 +409,7 @@ it('keeps a retryable outbox entry when an uploaded file cannot be deleted', fun
     ]);
 });
 
-it('keeps the submission and file when the surrounding database transaction rolls back', function () {
+it('keeps the submission and file when the surrounding database transaction rolls back', function (): void {
     Queue::fake();
     Storage::fake();
 
@@ -423,7 +423,7 @@ it('keeps the submission and file when the surrounding database transaction roll
         $fileFieldId => [$fileName],
     ]);
 
-    expect(fn () => DB::transaction(function () use ($form, $submission) {
+    expect(fn (): never => DB::transaction(function () use ($form, $submission): never {
         app(DeleteFormSubmission::class)->execute($form, $submission->id);
 
         throw new RuntimeException('Abort surrounding operation');
@@ -439,7 +439,7 @@ it('keeps the submission and file when the surrounding database transaction roll
     Queue::assertNotPushed(DeletePendingSubmissionFile::class);
 });
 
-it('deletes files referenced by removed form properties', function () {
+it('deletes files referenced by removed form properties', function (): void {
     Queue::fake();
 
     Storage::fake();
@@ -451,7 +451,7 @@ it('deletes files referenced by removed form properties', function () {
     Storage::put($filePath, 'expired contents');
     $form->forceFill([
         'properties' => collect($form->properties)
-            ->reject(fn ($property) => $property['id'] === $fileProperty['id'])
+            ->reject(fn ($property): bool => $property['id'] === $fileProperty['id'])
             ->values()
             ->all(),
         'removed_properties' => array_merge($form->removed_properties, [$fileProperty]),
@@ -468,7 +468,7 @@ it('deletes files referenced by removed form properties', function () {
     $this->assertDatabaseMissing('form_submission_file_deletions', ['id' => $deletion->id]);
 });
 
-it('does not fail a committed deletion when cache invalidation fails', function () {
+it('does not fail a committed deletion when cache invalidation fails', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     $form = createRetentionForm($this);
     $submission = createRetentionSubmission($form, $now->subDays(4));
@@ -484,7 +484,7 @@ it('does not fail a committed deletion when cache invalidation fails', function 
     $this->assertDatabaseMissing('form_submissions', ['id' => $submission->id]);
 });
 
-it('processes more submissions than one deletion batch', function () {
+it('processes more submissions than one deletion batch', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     $form = createRetentionForm($this);
 
@@ -495,7 +495,7 @@ it('processes more submissions than one deletion batch', function () {
     $summaryService = Mockery::mock(FormSummaryService::class);
     $summaryService->shouldReceive('clearFormSummaryCache')
         ->once()
-        ->with(Mockery::on(fn (Form $cachedForm) => $cachedForm->is($form)));
+        ->with(Mockery::on(fn (Form $cachedForm): bool => $cachedForm->is($form)));
     $retentionService = new SubmissionRetentionService(
         new DeleteFormSubmission($summaryService)
     );
@@ -504,7 +504,7 @@ it('processes more submissions than one deletion batch', function () {
     expect($form->submissions()->count())->toBe(0);
 });
 
-it('supports a dry run without deleting expired submissions', function () {
+it('supports a dry run without deleting expired submissions', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     Carbon::setTestNow($now);
     $form = createRetentionForm($this);
@@ -520,7 +520,7 @@ it('supports a dry run without deleting expired submissions', function () {
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('dispatches a purge job for a soft-deleted form', function () {
+it('dispatches a purge job for a soft-deleted form', function (): void {
     Queue::fake();
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     Carbon::setTestNow($now);
@@ -532,7 +532,7 @@ it('dispatches a purge job for a soft-deleted form', function () {
 
     Queue::assertPushed(
         PurgeExpiredFormSubmissionsJob::class,
-        fn (PurgeExpiredFormSubmissionsJob $job) => $job->formId === $form->id
+        fn (PurgeExpiredFormSubmissionsJob $job): bool => $job->formId === $form->id
     );
 
     (new PurgeExpiredFormSubmissionsJob($form->id))
@@ -541,7 +541,7 @@ it('dispatches a purge job for a soft-deleted form', function () {
     $this->assertDatabaseMissing('form_submissions', ['id' => $submission->id]);
 });
 
-it('dispatches independent purge jobs for every configured form', function () {
+it('dispatches independent purge jobs for every configured form', function (): void {
     Queue::fake();
     $firstForm = createRetentionForm($this);
     $secondForm = $this->createForm(auth()->user(), $firstForm->workspace, [
@@ -555,14 +555,14 @@ it('dispatches independent purge jobs for every configured form', function () {
     Queue::assertPushed(PurgeExpiredFormSubmissionsJob::class, 2);
     Queue::assertPushed(
         PurgeExpiredFormSubmissionsJob::class,
-        fn (PurgeExpiredFormSubmissionsJob $job) => in_array($job->formId, [
+        fn (PurgeExpiredFormSubmissionsJob $job): bool => in_array($job->formId, [
             $firstForm->id,
             $secondForm->id,
         ], true)
     );
 });
 
-it('reloads the form policy once when a purge job starts', function () {
+it('reloads the form policy once when a purge job starts', function (): void {
     $now = CarbonImmutable::parse('2026-07-20 12:00:00');
     Carbon::setTestNow($now);
     $form = createRetentionForm($this);
@@ -578,7 +578,7 @@ it('reloads the form policy once when a purge job starts', function () {
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
-it('redispatches stale pending file deletions', function () {
+it('redispatches stale pending file deletions', function (): void {
     Queue::fake();
     $deletion = FormSubmissionFileDeletion::create([
         'path' => 'forms/1/submissions/stale.pdf',
@@ -597,12 +597,12 @@ it('redispatches stale pending file deletions', function () {
     Queue::assertPushed(DeletePendingSubmissionFile::class, 1);
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) =>
+        fn (DeletePendingSubmissionFile $job): bool =>
         $job->deletionId === $deletion->id
     );
 });
 
-it('rotates retry claims so older pending jobs cannot starve newer ones', function () {
+it('rotates retry claims so older pending jobs cannot starve newer ones', function (): void {
     Queue::fake();
     $firstDeletion = FormSubmissionFileDeletion::create([
         'path' => 'forms/1/submissions/first-stale.pdf',
@@ -619,10 +619,10 @@ it('rotates retry claims so older pending jobs cannot starve newer ones', functi
     Queue::assertPushed(DeletePendingSubmissionFile::class, 2);
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) => $job->deletionId === $firstDeletion->id
+        fn (DeletePendingSubmissionFile $job): bool => $job->deletionId === $firstDeletion->id
     );
     Queue::assertPushed(
         DeletePendingSubmissionFile::class,
-        fn (DeletePendingSubmissionFile $job) => $job->deletionId === $secondDeletion->id
+        fn (DeletePendingSubmissionFile $job): bool => $job->deletionId === $secondDeletion->id
     );
 });

@@ -4,15 +4,16 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class IsModerator
 {
     /**
      * Handle an incoming request.
      *
-     * @return mixed
+     * @return Response
      */
-    public function handle(Request $request, Closure $next, ?string $scope = null)
+    public function handle(Request $request, Closure $next, ?string $scope = null): Response
     {
         if ($request->is('external/admin/*')) {
             abort_if(config('app.self_hosted'), 404);
