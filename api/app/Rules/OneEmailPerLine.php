@@ -24,7 +24,7 @@ class OneEmailPerLine implements ValidationRule
      * @param  mixed  $value
      * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         if ($value === null || empty(trim($value))) {
             return true;
@@ -51,7 +51,7 @@ class OneEmailPerLine implements ValidationRule
      *
      * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'You need one valid email per line.';
     }

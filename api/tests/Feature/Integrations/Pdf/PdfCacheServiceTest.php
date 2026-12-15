@@ -8,7 +8,7 @@ use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use Illuminate\Support\Facades\Storage;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
 });
 
@@ -30,8 +30,8 @@ function createCacheTestForm(array $attributes = []): Form
         ->create(array_diff_key($attributes, ['properties' => true]));
 }
 
-describe('PdfCacheService', function () {
-    it('generates pdf on first request', function () {
+describe('PdfCacheService', function (): void {
+    it('generates pdf on first request', function (): void {
         $pdfContent = createCacheTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -62,7 +62,7 @@ describe('PdfCacheService', function () {
         expect(Storage::exists($path))->toBeTrue();
     });
 
-    it('returns cached pdf on subsequent requests', function () {
+    it('returns cached pdf on subsequent requests', function (): void {
         $pdfContent = createCacheTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -96,7 +96,7 @@ describe('PdfCacheService', function () {
         expect($path1)->toBe($path2);
     });
 
-    it('generates unique cache keys for different submissions', function () {
+    it('generates unique cache keys for different submissions', function (): void {
         $pdfContent = createCacheTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -132,7 +132,7 @@ describe('PdfCacheService', function () {
         expect($path1)->not->toBe($path2);
     });
 
-    it('can cleanup old cached pdfs', function () {
+    it('can cleanup old cached pdfs', function (): void {
         // Create some old cached files
         Storage::put('pdf-generated/old-file.pdf', 'old content');
 
@@ -147,7 +147,7 @@ describe('PdfCacheService', function () {
         expect(Storage::exists('pdf-generated/old-file.pdf'))->toBeTrue();
     });
 
-    it('invalidates cache when template is updated', function () {
+    it('invalidates cache when template is updated', function (): void {
         $pdfContent = createCacheTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);
@@ -186,7 +186,7 @@ describe('PdfCacheService', function () {
         expect(Storage::exists($path2))->toBeTrue();
     });
 
-    it('invalidates cache when computed variable definitions change', function () {
+    it('invalidates cache when computed variable definitions change', function (): void {
         $pdfContent = createCacheTestPdf();
         $templatePath = 'pdf-templates/1/template.pdf';
         Storage::put($templatePath, $pdfContent);

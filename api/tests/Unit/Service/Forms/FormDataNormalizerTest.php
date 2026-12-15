@@ -4,7 +4,7 @@ use App\Service\Forms\FormDataNormalizer;
 
 uses(Tests\TestCase::class);
 
-it('uses one normalization path for form titles, properties, and select options', function () {
+it('uses one normalization path for form titles, properties, and select options', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'title' => '  My form  ',
         'properties' => [
@@ -28,7 +28,7 @@ it('uses one normalization path for form titles, properties, and select options'
         ->and($normalized['properties'][0]['id'])->toBeString()->not->toBeEmpty();
 });
 
-it('canonicalizes legacy boolean representations before validating behavior', function () {
+it('canonicalizes legacy boolean representations before validating behavior', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalizeProperties([
         [
             'id' => 'choice',
@@ -44,7 +44,7 @@ it('canonicalizes legacy boolean representations before validating behavior', fu
         ->and($normalized[0]['allow_creation'])->toBeTrue();
 });
 
-it('clears invalid optional field settings without discarding the field', function () {
+it('clears invalid optional field settings without discarding the field', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalizeProperties([
         [
             'id' => 'message',
@@ -68,7 +68,7 @@ it('clears invalid optional field settings without discarding the field', functi
         ->and($normalized[0]['name'])->toBe('Message');
 });
 
-it('backfills a missing block id on every canonical normalization path', function () {
+it('backfills a missing block id on every canonical normalization path', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'name' => 'Email address',
@@ -79,7 +79,7 @@ it('backfills a missing block id on every canonical normalization path', functio
     expect($normalized['properties'][0]['id'])->toBeString()->not->toBeEmpty();
 });
 
-it('drops property entries that cannot represent a form block', function () {
+it('drops property entries that cannot represent a form block', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             'not-a-block',
@@ -92,7 +92,7 @@ it('drops property entries that cannot represent a form block', function () {
     ]);
 });
 
-it('normalizes supported field aliases on every authoring path', function () {
+it('normalizes supported field aliases on every authoring path', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'choice', 'name' => 'Choice', 'type' => 'radio'],
@@ -110,7 +110,7 @@ it('normalizes supported field aliases on every authoring path', function () {
     ]);
 });
 
-it('migrates deterministic legacy field aliases and removes obsolete non-fields', function () {
+it('migrates deterministic legacy field aliases and removes obsolete non-fields', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'long', 'name' => 'Details', 'type' => 'textarea'],
@@ -129,7 +129,7 @@ it('migrates deterministic legacy field aliases and removes obsolete non-fields'
         ->and($normalized['submit_button_text'])->toBe('Send it');
 });
 
-it('leaves a malformed field type for localized validation without throwing during alias normalization', function () {
+it('leaves a malformed field type for localized validation without throwing during alias normalization', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'id' => 'invalid',
@@ -145,7 +145,7 @@ it('leaves a malformed field type for localized validation without throwing duri
         ->and($validator->errors()->first('properties.0.type'))->toContain('must be a string');
 });
 
-it('preserves a valid string zero block id', function () {
+it('preserves a valid string zero block id', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'id' => '0',
@@ -157,7 +157,7 @@ it('preserves a valid string zero block id', function () {
     expect($normalized['properties'][0]['id'])->toBe('0');
 });
 
-it('preserves strikethrough help text while removing unsafe markup', function () {
+it('preserves strikethrough help text while removing unsafe markup', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalizeProperties([
         [
             'type' => 'select',
@@ -171,7 +171,7 @@ it('preserves strikethrough help text while removing unsafe markup', function ()
         ->not->toContain('<script>');
 });
 
-it('removes recoverably invalid logic instead of returning a validation burden', function () {
+it('removes recoverably invalid logic instead of returning a validation burden', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'source', 'name' => 'Source', 'type' => 'text'],
@@ -194,7 +194,7 @@ it('removes recoverably invalid logic instead of returning a validation burden',
     expect($normalized['properties'][1])->not->toHaveKey('logic');
 });
 
-it('removes over-nested logic without traversing beyond the validation limit', function () {
+it('removes over-nested logic without traversing beyond the validation limit', function (): void {
     $condition = [
         'identifier' => 'source',
         'value' => [
@@ -227,7 +227,7 @@ it('removes over-nested logic without traversing beyond the validation limit', f
     expect($normalized['properties'][1])->not->toHaveKey('logic');
 });
 
-it('repairs certain logic migrations before deciding whether to remove the rule', function () {
+it('repairs certain logic migrations before deciding whether to remove the rule', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'accepted', 'name' => 'Accepted', 'type' => 'checkbox'],
@@ -262,7 +262,7 @@ it('repairs certain logic migrations before deciding whether to remove the rule'
         ->and($condition['value'])->not->toHaveKey('value');
 });
 
-it('removes only unusable logic actions when valid actions remain', function () {
+it('removes only unusable logic actions when valid actions remain', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'source', 'name' => 'Source', 'type' => 'text'],
@@ -289,7 +289,7 @@ it('removes only unusable logic actions when valid actions remain', function () 
     expect($normalized['properties'][1]['logic']['actions'])->toBe(['hide-block']);
 });
 
-it('drops unusable select options while preserving valid response values', function () {
+it('drops unusable select options while preserving valid response values', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'id' => 'choice',
@@ -311,7 +311,7 @@ it('drops unusable select options while preserving valid response values', funct
     ]);
 });
 
-it('canonicalizes missing options for a select that allows respondent-created values', function () {
+it('canonicalizes missing options for a select that allows respondent-created values', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'id' => 'tags',
@@ -325,7 +325,7 @@ it('canonicalizes missing options for a select that allows respondent-created va
     expect($normalized['properties'][0]['multi_select'])->toBe(['options' => []]);
 });
 
-it('falls back to safe text option presentation when optional image settings are unusable', function () {
+it('falls back to safe text option presentation when optional image settings are unusable', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [[
             'id' => 'choice',
@@ -352,7 +352,7 @@ it('falls back to safe text option presentation when optional image settings are
     expect($validator->passes())->toBeTrue();
 });
 
-it('removes invalid computed variables and their invalid dependents in cascade', function () {
+it('removes invalid computed variables and their invalid dependents in cascade', function (): void {
     $normalizer = app(FormDataNormalizer::class);
     $base = [
         'properties' => [
@@ -411,7 +411,7 @@ it('removes invalid computed variables and their invalid dependents in cascade',
     ])->and($normalized['properties'][1])->not->toHaveKey('logic');
 });
 
-it('clears a malformed computed variables collection', function () {
+it('clears a malformed computed variables collection', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [
             ['id' => 'amount', 'name' => 'Amount', 'type' => 'number'],
@@ -422,7 +422,7 @@ it('clears a malformed computed variables collection', function () {
     expect($normalized['computed_variables'])->toBe([]);
 });
 
-it('is idempotent after applying deterministic repairs', function () {
+it('is idempotent after applying deterministic repairs', function (): void {
     $normalizer = app(FormDataNormalizer::class);
     $once = $normalizer->normalize([
         'properties' => [[

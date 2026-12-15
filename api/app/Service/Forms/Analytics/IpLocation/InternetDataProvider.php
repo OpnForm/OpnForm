@@ -5,11 +5,11 @@ namespace App\Service\Forms\Analytics\IpLocation;
 /**
  * Needs no token: https://internetdata.io/terms and https://internetdata.io/privacy
  */
-class InternetDataProvider implements IpLocationProvider
+readonly class InternetDataProvider implements IpLocationProvider
 {
     public function __construct(
-        private readonly IpLocationHttpClient $http,
-        private readonly int $timeout,
+        private IpLocationHttpClient $http,
+        private int $timeout,
     ) {
     }
 

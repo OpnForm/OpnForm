@@ -5,7 +5,7 @@ use App\Integrations\Handlers\DiscordIntegration;
 use App\Integrations\Handlers\SlackIntegration;
 use App\Models\Integration\FormIntegration;
 
-test('slack integration escapes submission values in mrkdwn blocks', function () {
+test('slack integration escapes submission values in mrkdwn blocks', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -39,7 +39,7 @@ test('slack integration escapes submission values in mrkdwn blocks', function ()
     expect($text)->not->toContain('<http://evil.test|Click me>');
 });
 
-test('discord integration escapes submission values in content and embeds', function () {
+test('discord integration escapes submission values in content and embeds', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

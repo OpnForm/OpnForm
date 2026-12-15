@@ -11,7 +11,7 @@ class FormIntegrationCreatedHandler implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle(FormIntegrationCreated $event)
+    public function handle(FormIntegrationCreated $event): void
     {
         $integration = FormIntegration::getIntegration($event->formIntegration->integration_id);
 

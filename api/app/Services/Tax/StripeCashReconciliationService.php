@@ -69,7 +69,7 @@ class StripeCashReconciliationService
             'amount_abs_eur' => '',
             'fee_eur' => '',
             'net_eur' => round(array_sum(array_map(
-                fn (array $row) => $row['bucket'] === 'payouts' ? 0 : (float) ($row['net_eur'] ?? 0),
+                fn (array $row): int|float => $row['bucket'] === 'payouts' ? 0 : (float) ($row['net_eur'] ?? 0),
                 $detailRows
             )), 2),
         ];

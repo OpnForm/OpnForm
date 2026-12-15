@@ -2,15 +2,15 @@
 
 use App\Service\OAuth\OAuthFlowOrchestrator;
 
-describe('OAuthFlowOrchestrator', function () {
-    it('defines correct intent constants', function () {
+describe('OAuthFlowOrchestrator', function (): void {
+    it('defines correct intent constants', function (): void {
         expect(OAuthFlowOrchestrator::INTENT_AUTH)->toBe('auth');
         expect(OAuthFlowOrchestrator::INTENT_INTEGRATION)->toBe('integration');
         expect(OAuthFlowOrchestrator::INTENT_FORMS_IMPORT)->toBe('forms_import');
         expect(OAuthFlowOrchestrator::INTENTS)->toBe(['auth', 'integration', 'forms_import']);
     });
 
-    it('has proper class structure', function () {
+    it('has proper class structure', function (): void {
         $reflection = new ReflectionClass(OAuthFlowOrchestrator::class);
         expect($reflection->isInstantiable())->toBeTrue();
         expect($reflection->hasMethod('processRedirect'))->toBeTrue();
@@ -18,14 +18,14 @@ describe('OAuthFlowOrchestrator', function () {
         expect($reflection->hasMethod('processWidgetCallback'))->toBeTrue();
     });
 
-    it('uses ManagesJWT trait', function () {
+    it('uses ManagesJWT trait', function (): void {
         $traits = class_uses_recursive(OAuthFlowOrchestrator::class);
         expect($traits)->toHaveKey('App\Http\Controllers\Auth\Traits\ManagesJWT');
     });
 });
 
-describe('OAuth constants validation', function () {
-    it('validates intent values', function () {
+describe('OAuth constants validation', function (): void {
+    it('validates intent values', function (): void {
         $validIntents = ['auth', 'integration', 'forms_import'];
 
         foreach ($validIntents as $intent) {
@@ -40,8 +40,8 @@ describe('OAuth constants validation', function () {
     });
 });
 
-describe('OAuth data structures', function () {
-    it('validates expected context structure', function () {
+describe('OAuth data structures', function (): void {
+    it('validates expected context structure', function (): void {
         $expectedContextKeys = [
             'intent',
             'utm_data',
@@ -57,7 +57,7 @@ describe('OAuth data structures', function () {
         expect(in_array('invite_token', $expectedContextKeys))->toBeTrue();
     });
 
-    it('validates expected user data structure', function () {
+    it('validates expected user data structure', function (): void {
         $requiredUserDataFields = ['id', 'name', 'email', 'provider_user_id'];
         $optionalUserDataFields = ['access_token', 'refresh_token', 'avatar', 'scopes'];
 
@@ -65,7 +65,7 @@ describe('OAuth data structures', function () {
         expect(count($optionalUserDataFields))->toBe(4);
     });
 
-    it('validates JWT response structure', function () {
+    it('validates JWT response structure', function (): void {
         $jwtResponseKeys = ['access_token', 'token_type', 'expires_in'];
         expect(count($jwtResponseKeys))->toBe(3);
         expect(in_array('access_token', $jwtResponseKeys))->toBeTrue();

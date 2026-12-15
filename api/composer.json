@@ -59,6 +59,7 @@
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
+        "nikic/php-parser": "^5.0",
         "nunomaduro/collision": "*",
         "pestphp/pest": "^3.0",
         "pestphp/pest-plugin-laravel": "^3.0",

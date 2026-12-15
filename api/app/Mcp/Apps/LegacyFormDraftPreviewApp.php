@@ -11,5 +11,5 @@ use Laravel\Mcp\Server\Attributes\Uri;
 #[Uri(LegacyFormDraftPreviewApp::URI)]
 class LegacyFormDraftPreviewApp extends FormDraftPreviewApp
 {
-    public const URI = 'ui://opnform/form-draft-preview-v8.html';
+    public const string URI = 'ui://opnform/form-draft-preview-v8.html';
 }

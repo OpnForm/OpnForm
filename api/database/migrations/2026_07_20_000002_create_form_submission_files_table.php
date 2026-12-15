@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     public function up(): void
     {
-        Schema::create('form_submission_files', function (Blueprint $table) {
+        Schema::create('form_submission_files', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('form_submission_id')
                 ->constrained('form_submissions')
