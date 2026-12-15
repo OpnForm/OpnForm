@@ -18,7 +18,7 @@ function formWithGeneratedIds($test)
     ]);
 }
 
-it('generates IDs on the server, whatever the answer sends', function () {
+it('generates IDs on the server, whatever the answer sends', function (): void {
     $form = formWithGeneratedIds($this);
     $sentUuid = Str::uuid()->toString();
 
@@ -34,7 +34,7 @@ it('generates IDs on the server, whatever the answer sends', function () {
     expect(Str::isUuid($data['reference']))->toBeTrue();
 });
 
-it('keeps the generated IDs when a submission is edited', function () {
+it('keeps the generated IDs when a submission is edited', function (): void {
     $form = formWithGeneratedIds($this);
 
     $response = $this->postJson(route('forms.answer', $form->slug), [
@@ -56,7 +56,7 @@ it('keeps the generated IDs when a submission is edited', function () {
     expect($submission->data['reference'])->toBe($original['reference']);
 });
 
-it('generates a UUID when an existing text field is switched to UUID generation', function () {
+it('generates a UUID when an existing text field is switched to UUID generation', function (): void {
     $form = formWithGeneratedIds($this);
     $properties = $form->properties;
     $properties[2]['generates_uuid'] = false;
@@ -79,7 +79,7 @@ it('generates a UUID when an existing text field is switched to UUID generation'
     expect(Str::isUuid($submission->fresh()->data['reference']))->toBeTrue();
 });
 
-it('allocates a sequence when a draft predates sequence generation', function (string $legacyTicket, bool $autosave) {
+it('allocates a sequence when a draft predates sequence generation', function (string $legacyTicket, bool $autosave): void {
     $form = formWithGeneratedIds($this);
     $properties = $form->properties;
     $nameId = Str::uuid()->toString();
@@ -125,7 +125,7 @@ it('allocates a sequence when a draft predates sequence generation', function (s
     'with numeric text' => ['1', false],
 ]);
 
-it('does not use a generated ID in automatic response matching', function (string $generatedField) {
+it('does not use a generated ID in automatic response matching', function (string $generatedField): void {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name', $generatedField]]);
 
@@ -141,7 +141,7 @@ it('does not use a generated ID in automatic response matching', function (strin
     expect($original->fresh()->data)->toBe($original->data);
 })->with(['ticket', 'reference']);
 
-it('rejects adding a generated ID to the matching fields', function (string $generatedField) {
+it('rejects adding a generated ID to the matching fields', function (string $generatedField): void {
     $form = formWithGeneratedIds($this);
     $payload = (new FormResource($form))->toArray(request());
     $payload['database_fields_update'] = ['name', $generatedField];
@@ -156,7 +156,7 @@ it('rejects adding a generated ID to the matching fields', function (string $gen
         ->assertJsonValidationErrors('database_fields_update');
 })->with(['ticket', 'reference']);
 
-it('treats a numeric matching ID and its string form as the same generated field', function () {
+it('treats a numeric matching ID and its string form as the same generated field', function (): void {
     $form = formWithGeneratedIds($this);
     $payload = (new FormResource($form))->toArray(request());
     $payload['properties'][2]['id'] = '123';
@@ -167,7 +167,7 @@ it('treats a numeric matching ID and its string form as the same generated field
         ->assertJsonValidationErrors('database_fields_update');
 });
 
-it('returns validation errors for malformed generated field IDs', function () {
+it('returns validation errors for malformed generated field IDs', function (): void {
     $form = formWithGeneratedIds($this);
     $payload = (new FormResource($form))->toArray(request());
     $payload['properties'][2]['id'] = ['invalid'];
@@ -176,7 +176,7 @@ it('returns validation errors for malformed generated field IDs', function () {
     $this->putJson(route('open.forms.update', $form), $payload)->assertUnprocessable();
 });
 
-it('rejects enabling ID generation on a saved matching field', function () {
+it('rejects enabling ID generation on a saved matching field', function (): void {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name']]);
     $payload = (new FormResource($form))->toArray(request());
@@ -188,7 +188,7 @@ it('rejects enabling ID generation on a saved matching field', function () {
         ->assertJsonValidationErrors('database_fields_update');
 });
 
-it('allows unrelated edits to existing matching settings and lets users remove the generated ID', function () {
+it('allows unrelated edits to existing matching settings and lets users remove the generated ID', function (): void {
     $form = formWithGeneratedIds($this);
     $form->update(['database_fields_update' => ['name', 'reference']]);
     $payload = (new FormResource($form))->toArray(request());

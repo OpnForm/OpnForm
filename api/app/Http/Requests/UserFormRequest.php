@@ -40,7 +40,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
     public function after(): array
     {
-        return [function (Validator $validator) {
+        return [function (Validator $validator): void {
             $storedFields = $this->form->database_fields_update ?? [];
             $matchingFields = $this->input('database_fields_update', $storedFields);
             $properties = $this->input('properties');
@@ -48,9 +48,9 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
                 return;
             }
 
-            $matchingIds = array_map(fn ($id) => is_string($id) || is_int($id) ? (string) $id : null, $matchingFields);
-            $generatedMatchingFields = fn (array $properties) => collect($properties)
-                ->filter(fn ($field) => ($field['type'] ?? null) === 'text'
+            $matchingIds = array_map(fn ($id): ?string => is_string($id) || is_int($id) ? (string) $id : null, $matchingFields);
+            $generatedMatchingFields = fn (array $properties): array => collect($properties)
+                ->filter(fn ($field): bool => ($field['type'] ?? null) === 'text'
                     && (($field['generates_uuid'] ?? false) || ($field['generates_auto_increment_id'] ?? false))
                     && is_string($field['id'] ?? null)
                     && in_array($field['id'], $matchingIds, true))
