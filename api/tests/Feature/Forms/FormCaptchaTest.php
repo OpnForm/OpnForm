@@ -40,7 +40,7 @@ it('create form with recaptcha and raise validation issue', function (): void {
         ]);
 });
 
-it('create form with cap and raise validation issue', function () {
+it('create form with cap and raise validation issue', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -60,7 +60,7 @@ it('create form with cap and raise validation issue', function () {
         ]);
 });
 
-it('checks a cap token with the cap server and accepts it once it passes', function () {
+it('checks a cap token with the cap server and accepts it once it passes', function (): void {
     config([
         'services.cap.api_endpoint' => 'https://cap.example.com/0123456789/',
         'services.cap.secret_key' => 'sk-test',
@@ -85,7 +85,7 @@ it('checks a cap token with the cap server and accepts it once it passes', funct
         ->assertStatus(422)
         ->assertJsonPath('errors.cap-token.0', 'Invalid CAPTCHA. Please prove you\'re not a bot.');
 
-    \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
+    \Illuminate\Support\Facades\Http::assertSent(fn ($request): bool =>
         $request->url() === 'https://cap.example.com/0123456789/siteverify'
         && $request['secret'] === 'sk-test'
         && $request['response'] === '0123456789:abc:def');
