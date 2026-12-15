@@ -76,9 +76,11 @@ beforeEach(function (): void {
     Event::fake([FormIntegrationsEventCreated::class]);
     $this->requests = [];
     $this->responses = [];
-    $ses = new SesClient([
+    $this->sesConfig = [
         'version' => 'latest', 'region' => 'eu-west-2', 'credentials' => ['key' => 'local', 'secret' => 'local'],
         'retries' => 0, // Count application attempts independently of the AWS SDK's connection retries.
+    ];
+    $ses = new SesClient($this->sesConfig + [
         'handler' => function ($command): \GuzzleHttp\Promise\PromiseInterface {
             $this->requests[] = (string) $command['RawMessage']['Data'];
             $error = array_shift($this->responses);
@@ -92,7 +94,7 @@ beforeEach(function (): void {
     Mail::extend('ses', fn (): SesTransport => new SesTransport($ses));
     Mail::purge('ses');
 
-    $this->deliver = function (array $settings = [], array $data = []): \App\Models\Integration\FormIntegrationsEvent {
+    $this->prepareDelivery = function (array $settings, array $data = []): EmailIntegration {
         $integration = FormIntegration::createQuietly([
             'form_id' => $this->form->id, 'integration_id' => 'email', 'status' => 'active',
             'data' => $settings + [
@@ -101,8 +103,9 @@ beforeEach(function (): void {
             ],
         ]);
         $event = new FormSubmitted($this->form, $data + ['photos' => [$this->photo]]);
-        return (new EmailIntegration($event, $integration, []))->run();
+        return new EmailIntegration($event, $integration, []);
     };
+    $this->deliver = fn (array $settings = [], array $data = []): \App\Models\Integration\FormIntegrationsEvent => ($this->prepareDelivery)($settings, $data)->run();
 });
 
 it('sends two 6 MiB photos as previews with signed originals in a single small MIME message', function (): void {
@@ -694,6 +697,44 @@ it('delivers an editor image over the attachment budget within the SES limit', f
         }
     });
 })->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
+
+it('checks available memory before serializing a large template for SES', function (int $headroom, string $status): void {
+    // Stub only HTTP so the SDK still builds and signs the actual request body.
+    $ses = new SesClient($this->sesConfig + [
+        'http_handler' => function ($request): \GuzzleHttp\Promise\PromiseInterface {
+            $this->requests[] = $request->getBody()->getSize();
+            return Create::promiseFor(new Response(
+                200,
+                ['Content-Type' => 'text/xml'],
+                '<SendRawEmailResponse><SendRawEmailResult><MessageId>sent-id</MessageId></SendRawEmailResult></SendRawEmailResponse>'
+            ));
+        },
+    ]);
+    Mail::extend('ses', fn (): SesTransport => new SesTransport($ses));
+    Mail::purge('ses');
+
+    withEmailMemoryHeadroom(144, function () use ($headroom, $status): void {
+        $handler = ($this->prepareDelivery)([
+            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 6_161_676, "\0")).'"><p>After</p>',
+            'include_submission_data' => false,
+            'embed_uploaded_images' => false,
+        ]);
+        $event = withEmailMemoryHeadroom($headroom, $handler->run(...));
+        $recipient = array_values((array) $event->data->email->recipients)[0];
+        expect($recipient->status)->toBe($status)
+            ->and($recipient->mime_bytes)->toBeGreaterThan(8_000_000);
+        if ($status === 'accepted') {
+            expect($this->requests)->toHaveCount(1)
+                ->and($this->requests[0])->toBeGreaterThan($recipient->mime_bytes);
+        } else {
+            expect($this->requests)->toBeEmpty()
+                ->and($recipient->reason)->toContain('memory');
+        }
+    });
+})->with([
+    'enough room to serialize the request' => [80, 'accepted'],
+    'insufficient memory even without attachments' => [64, 'blocked'],
+]);
 
 it('records a clear local failure without contacting SES when the body alone exceeds the SES limit', function (): void {
     $event = withEmailMemoryHeadroom(128, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([

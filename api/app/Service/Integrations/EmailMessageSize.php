@@ -10,9 +10,10 @@ final class EmailMessageSize
 {
     private const int ATTACHMENT_BUDGET_BYTES = 8_000_000;
 
-    // The SES SDK keeps the MIME message, its base64 copy and the request body in memory.
-    // Allow room for those buffers and the SDK's temporary copies during serialization.
-    private const int SES_MEMORY_FACTOR = 8;
+    // The SES v1 SDK peaks around 6.34 times the MIME size when serializing
+    // large messages. Round up and reserve fixed overhead even for small emails.
+    private const int SES_MEMORY_FACTOR = 7;
+    private const int MEMORY_OVERHEAD_BYTES = 2 * 1024 * 1024;
 
     // Reserve room for the body and headers during selection. The final MIME check is authoritative.
     private int $remaining = self::ATTACHMENT_BUDGET_BYTES - 64_000;
@@ -62,7 +63,7 @@ final class EmailMessageSize
         foreach ($attachments as $part) {
             $encodingMemory = max($encodingMemory, strlen($part->getBody()) * 5);
         }
-        $this->requireMemory($encodingMemory + 2 * 1024 * 1024);
+        $this->requireMemory($encodingMemory + self::MEMORY_OVERHEAD_BYTES);
 
         $this->bytes = 0;
         foreach ($message->toIterable() as $chunk) {
@@ -82,7 +83,7 @@ final class EmailMessageSize
         }
 
         if (in_array($transport, ['ses', 'ses-v2'], true)) {
-            $this->requireMemory($this->bytes * self::SES_MEMORY_FACTOR);
+            $this->requireMemory($this->bytes * self::SES_MEMORY_FACTOR + self::MEMORY_OVERHEAD_BYTES);
         }
     }
 

@@ -56,6 +56,9 @@ function createForm(User $user, Workspace $workspace, array $data = []): Form
 // Make the tested limit independent of memory retained by other tests in this worker.
 function withEmailMemoryHeadroom(int $mebibytes, Closure $callback): mixed
 {
+    // Collect earlier messages now so the in-flight check cannot reclaim extra headroom.
+    gc_collect_cycles();
+    gc_mem_caches();
     $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $mebibytes * 1024 * 1024));
     try {
         return $callback();
