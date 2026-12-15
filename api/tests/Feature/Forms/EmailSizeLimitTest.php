@@ -110,6 +110,20 @@ beforeEach(function (): void {
         return new EmailIntegration($event, $integration, []);
     };
     $this->deliver = fn (array $settings = [], array $data = []): \App\Models\Integration\FormIntegrationsEvent => ($this->prepareDelivery)($settings, $data)->run();
+
+    // A busy parallel test worker may have too little memory for even a tiny preview.
+    // Give ordinary cases 64 MiB free after setup. Memory-specific cases set their own headroom.
+    $this->previousMemoryLimit = ini_set('memory_limit', (string) (memory_get_usage(true) + 64 * 1024 * 1024));
+});
+
+afterEach(function (): void {
+    // Release captured MIME messages before restoring the worker's memory limit.
+    $this->requests = [];
+    gc_collect_cycles();
+    gc_mem_caches();
+    if (isset($this->previousMemoryLimit)) {
+        ini_set('memory_limit', $this->previousMemoryLimit);
+    }
 });
 
 it('sends two 6 MiB photos as previews with signed originals in a single small MIME message', function (): void {
