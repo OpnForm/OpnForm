@@ -10,7 +10,7 @@ class FormLogicPropertyResolver
 
     private array $formData = [];
 
-    private $logic = false;
+    private mixed $logic = false;
 
     public function __construct(array $prop, array $values, private readonly ?Form $form = null)
     {

@@ -9,8 +9,8 @@ use DOMNode;
 
 class MentionParser
 {
-    private $content;
-    private $data;
+    private readonly mixed $content;
+    private readonly mixed $data;
     private array $computedValues = [];
     private bool $urlFriendly = false;
 

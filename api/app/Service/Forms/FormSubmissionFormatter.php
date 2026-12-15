@@ -37,7 +37,7 @@ class FormSubmissionFormatter
     /**
      * Logic resolver needs an array id => value, so we create it here
      */
-    private $idFormData = null;
+    private ?array $idFormData = null;
 
     public function __construct(private readonly Form $form, private readonly array $formData)
     {

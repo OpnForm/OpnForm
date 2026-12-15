@@ -8,7 +8,7 @@ class UserAgentHelper
 {
     private ?BrowserDetection $browser = null;
     private ?Request $request = null;
-    private $userAgent;
+    private readonly string $userAgent;
 
     public function __construct(Request $request)
     {
