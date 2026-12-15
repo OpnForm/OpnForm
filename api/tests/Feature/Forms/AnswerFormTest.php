@@ -286,7 +286,7 @@ it('can validate form answer with precognition', function (): void {
 
 
     // Select only next fields for precognition validation
-    $validateOnlyFields = $validateOnlyFields = [
+    $validateOnlyFields = [
         $properties[3]['id'],
         $properties[4]['id'],
         $properties[5]['id']

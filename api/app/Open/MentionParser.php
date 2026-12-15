@@ -9,10 +9,10 @@ use DOMNode;
 
 class MentionParser
 {
-    private $content;
-    private $data;
-    private $computedValues;
-    private $urlFriendly = false;
+    private readonly mixed $content;
+    private readonly mixed $data;
+    private array $computedValues = [];
+    private bool $urlFriendly = false;
 
     public function __construct($content, $data, array $computedValues = [])
     {

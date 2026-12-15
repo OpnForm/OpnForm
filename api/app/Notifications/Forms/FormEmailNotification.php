@@ -46,7 +46,7 @@ class FormEmailNotification extends Notification
      *
      * @return void
      */
-    public function __construct(FormSubmitted $event, private $integrationData)
+    public function __construct(FormSubmitted $event, private readonly mixed $integrationData)
     {
         $this->event = $event;
     }
