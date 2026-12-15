@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import SubmissionHistory from '~/components/open/components/SubmissionHistory.vue'
 import FileInput from '~/components/forms/heavy/FileInput.vue'
@@ -10,6 +10,11 @@ vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ success: vi.fn() }
 vi.mock('~/composables/query/forms/useFormSubmissions', () => ({
   useFormSubmissions: () => ({ updateSubmission: () => ({ mutateAsync }), deleteSubmission: vi.fn() }),
 }))
+
+beforeEach(() => {
+  // Real navigation can finish prefetching after Vitest has disposed of the DOM.
+  vi.spyOn(useNuxtApp().$router, 'replace').mockResolvedValue(undefined)
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -152,6 +157,7 @@ it('edits a note without sending historical text or attachment objects as signat
 
 it('keeps the selected response and edit target when the result list refreshes', async () => {
   vi.stubGlobal('useClipboard', () => ({ copy: vi.fn() }))
+  const { replace } = useNuxtApp().$router
   const first = { id: 1, submission_id: 'first', note: 'Alice' }
   const second = { id: 2, submission_id: 'second', note: 'Bob' }
   const wrapper = mount(ViewSubmissionModal, {
@@ -168,17 +174,21 @@ it('keeps the selected response and edit target when the result list refreshes',
   })
   await flushPromises()
   expect(wrapper.get('#note').text()).toBe('Alice')
+  expect(replace).toHaveBeenLastCalledWith({ query: { view: 1 } })
   await wrapper.get('#next').trigger('click')
   await flushPromises()
   expect(wrapper.get('#note').text()).toBe('Bob')
+  expect(replace).toHaveBeenLastCalledWith({ query: { view: 2 } })
 
   const updated = { ...second, note: 'Bob updated' }
   await wrapper.setProps({ data: [updated, first] })
   await flushPromises()
   expect(wrapper.get('#note').text()).toBe('Bob updated')
+  expect(replace).toHaveBeenLastCalledWith({ query: { view: 2 } })
   expect(wrapper.getComponent(EditSubmissionModal).props('submission')).toEqual(updated)
   await wrapper.setProps({ data: [first] })
   expect(wrapper.findComponent(EditSubmissionModal).exists()).toBe(false)
   expect(wrapper.emitted('close')).toHaveLength(1)
+  expect(replace).toHaveBeenLastCalledWith({ query: {} })
   wrapper.unmount()
 })
