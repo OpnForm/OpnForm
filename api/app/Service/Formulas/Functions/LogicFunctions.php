@@ -30,7 +30,7 @@ class LogicFunctions
         return $value === null || $value === '' || $value === [];
     }
 
-    public static function IF(mixed $condition, mixed $valueIfTrue, mixed $valueIfFalse = '')
+    public static function IF(mixed $condition, mixed $valueIfTrue, mixed $valueIfFalse = ''): mixed
     {
         return self::isTruthy($condition) ? $valueIfTrue : $valueIfFalse;
     }
@@ -95,7 +95,7 @@ class LogicFunctions
         return is_string($value) && $value !== '';
     }
 
-    public static function IFERROR(mixed $value, mixed $fallback = '')
+    public static function IFERROR(mixed $value, mixed $fallback = ''): mixed
     {
         if ($value === null) {
             return $fallback;
@@ -103,7 +103,7 @@ class LogicFunctions
         return $value;
     }
 
-    public static function IFBLANK(mixed $value, mixed $fallback = '')
+    public static function IFBLANK(mixed $value, mixed $fallback = ''): mixed
     {
         if (self::isBlankValue($value)) {
             return $fallback;
@@ -111,7 +111,7 @@ class LogicFunctions
         return $value;
     }
 
-    public static function COALESCE(...$values)
+    public static function COALESCE(...$values): mixed
     {
         foreach ($values as $value) {
             if (!self::isBlankValue($value)) {
@@ -121,7 +121,7 @@ class LogicFunctions
         return null;
     }
 
-    public static function SWITCH(mixed $value, ...$caseResults)
+    public static function SWITCH(mixed $value, ...$caseResults): mixed
     {
         for ($i = 0; $i < count($caseResults) - 1; $i += 2) {
             if ($value === $caseResults[$i]) {
@@ -135,7 +135,7 @@ class LogicFunctions
         return null;
     }
 
-    public static function IFS(...$conditionResults)
+    public static function IFS(...$conditionResults): mixed
     {
         for ($i = 0; $i < count($conditionResults); $i += 2) {
             if (self::isTruthy($conditionResults[$i])) {
@@ -145,7 +145,7 @@ class LogicFunctions
         return null;
     }
 
-    public static function CHOOSE(mixed $index, ...$values)
+    public static function CHOOSE(mixed $index, ...$values): mixed
     {
         $idx = (int) $index;
         if ($idx < 1 || $idx > count($values)) {

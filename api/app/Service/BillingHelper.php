@@ -10,14 +10,14 @@ use Stripe\SubscriptionItem;
 
 class BillingHelper
 {
-    public static function getPricing($productName = 'default')
+    public static function getPricing($productName = 'default'): ?array
     {
         return App::environment() == 'production' ?
             config('pricing.production.' . $productName . '.pricing') :
             config('pricing.test.' . $productName . '.pricing');
     }
 
-    public static function getProductId($productName = 'default')
+    public static function getProductId($productName = 'default'): ?string
     {
         return App::environment() == 'production' ?
             config('pricing.production.' . $productName . '.product_id') :
@@ -29,7 +29,7 @@ class BillingHelper
         $mapping = config('billing_state.product_tier_mapping', []);
 
         return array_values(array_filter(array_map(
-            fn (string $productName) => self::getProductId($productName),
+            fn (string $productName): ?string => self::getProductId($productName),
             array_keys($mapping)
         )));
     }
@@ -51,7 +51,7 @@ class BillingHelper
             }
         }
 
-        return array_values(array_unique(array_filter($priceIds)));
+        return array_values(array_unique($priceIds));
     }
 
     public static function getTierForSubscription(BillingSubscription $subscription): ?string
@@ -86,7 +86,7 @@ class BillingHelper
         return null;
     }
 
-    public static function getMainPlanLineItem(iterable $lineItems)
+    public static function getMainPlanLineItem(iterable $lineItems): ?SubscriptionItem
     {
         $productIds = self::getKnownPlanProductIds();
 
@@ -99,12 +99,12 @@ class BillingHelper
         return null;
     }
 
-    public static function getLineItemInterval(SubscriptionItem $item)
+    public static function getLineItemInterval(SubscriptionItem $item): string
     {
         return $item->price->recurring->interval === 'year' ? 'yearly' : 'monthly';
     }
 
-    public static function getSubscriptionInterval(Subscription $subscription)
+    public static function getSubscriptionInterval(Subscription $subscription): ?string
     {
         try {
             $stripeSub = $subscription->asStripeSubscription();

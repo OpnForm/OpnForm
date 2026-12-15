@@ -6,7 +6,7 @@ use App\Rules\PropertyValidators\LogicPropertyValidator;
 
 class AgentFormFieldCatalog
 {
-    public const INPUT_TYPES = [
+    public const array INPUT_TYPES = [
         'text',
         'rich_text',
         'date',
@@ -27,7 +27,7 @@ class AgentFormFieldCatalog
         'payment',
     ];
 
-    public const LAYOUT_TYPES = [
+    public const array LAYOUT_TYPES = [
         'nf-text',
         'nf-page-break',
         'nf-divider',
@@ -37,14 +37,14 @@ class AgentFormFieldCatalog
         'nf-code',
     ];
 
-    public const ALIASES = [
+    public const array ALIASES = [
         'radio' => ['type' => 'select', 'without_dropdown' => true],
         'qrcode' => ['type' => 'barcode', 'decoders' => ['qr_reader']],
         'password' => ['type' => 'text', 'secret_input' => true, 'multi_lines' => false],
         'toggle_switch' => ['type' => 'checkbox', 'use_toggle_switch' => true],
     ];
 
-    public const LEGACY_ALIASES = [
+    public const array LEGACY_ALIASES = [
         'textarea' => ['type' => 'text', 'multi_lines' => true],
         'long_text' => ['type' => 'text', 'multi_lines' => true],
         'multi_lines' => ['type' => 'text', 'multi_lines' => true],
@@ -68,7 +68,7 @@ class AgentFormFieldCatalog
         'date_range' => ['type' => 'date', 'date_range' => true],
     ];
 
-    public const OBSOLETE_NON_FIELD_TYPES = [
+    public const array OBSOLETE_NON_FIELD_TYPES = [
         'submit',
         'submit_button',
         'nf-submit',

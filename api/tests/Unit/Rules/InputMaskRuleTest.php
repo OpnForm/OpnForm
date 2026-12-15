@@ -2,9 +2,9 @@
 
 use App\Rules\InputMaskRule;
 
-it('can validate input mask', function () {
+it('can validate input mask', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     $validator = new InputMaskRule('(999) 999-9999');
@@ -13,7 +13,7 @@ it('can validate input mask', function () {
         '(123) 456-7890',
         '(098) 765-4321',
         '(999) 999-9999'
-    ])->each(function ($value) use ($validator, $fail, &$failCalled) {
+    ])->each(function ($value) use ($validator, $fail, &$failCalled): void {
         $validator->validate('value', $value, $fail);
         $this->assertFalse($failCalled, "Validation should pass for value: " . $value);
         $failCalled = false; // Reset for the next iteration
@@ -24,9 +24,9 @@ it('can validate input mask', function () {
     $this->assertTrue($failCalled, "Validation should fail for value: 1234567890");
 });
 
-it('can validate all nine mask', function () {
+it('can validate all nine mask', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     $validator = new InputMaskRule('9999999999');
@@ -41,9 +41,9 @@ it('can validate all nine mask', function () {
     $this->assertTrue($failCalled, "Validation should fail for non-numeric value");
 });
 
-it('can validate mask with mixed characters', function () {
+it('can validate mask with mixed characters', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     $validator = new InputMaskRule('a*-999-a999');
@@ -77,9 +77,9 @@ it('can validate mask with mixed characters', function () {
     }
 });
 
-it('can validate mask with optional characters', function () {
+it('can validate mask with optional characters', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     // Mask: 999?999
@@ -117,9 +117,9 @@ it('can validate mask with optional characters', function () {
     $this->assertTrue($failCalled, "Validation should fail for 7 digits (exceeds max)");
 });
 
-it('can validate mask with optional at start', function () {
+it('can validate mask with optional at start', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     // Mask: ?999
@@ -148,9 +148,9 @@ it('can validate mask with optional at start', function () {
     $this->assertTrue($failCalled, "Validation should fail for non-numeric input");
 });
 
-it('can validate mask with optional middle character', function () {
+it('can validate mask with optional middle character', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     // Mask: 99?9-9999
@@ -180,9 +180,9 @@ it('can validate mask with optional middle character', function () {
     $this->assertTrue($failCalled, "Validation should fail for incomplete suffix");
 });
 
-it('can validate empty mask pattern', function () {
+it('can validate empty mask pattern', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
 
@@ -193,9 +193,9 @@ it('can validate empty mask pattern', function () {
     $this->assertTrue($failCalled, "Empty mask should fail validation");
 });
 
-it('can validate mask with only literals', function () {
+it('can validate mask with only literals', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
     $validator = new InputMaskRule('()');
@@ -210,9 +210,9 @@ it('can validate mask with only literals', function () {
     $this->assertTrue($failCalled, "Validation should fail for different literals");
 });
 
-it('can validate mask containing only question marks', function () {
+it('can validate mask containing only question marks', function (): void {
     $failCalled = false;
-    $fail = function () use (&$failCalled) {
+    $fail = function () use (&$failCalled): void {
         $failCalled = true;
     };
 

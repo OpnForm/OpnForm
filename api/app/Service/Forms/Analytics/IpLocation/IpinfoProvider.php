@@ -2,12 +2,12 @@
 
 namespace App\Service\Forms\Analytics\IpLocation;
 
-class IpinfoProvider implements IpLocationProvider
+readonly class IpinfoProvider implements IpLocationProvider
 {
     public function __construct(
-        private readonly IpLocationHttpClient $http,
-        private readonly string $token,
-        private readonly int $timeout,
+        private IpLocationHttpClient $http,
+        private string $token,
+        private int $timeout,
     ) {
     }
 

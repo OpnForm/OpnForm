@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Http;
 
 uses(\Tests\TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Config::set('services.unsplash.access_key', 'test-unsplash-key');
 });
 
-it('returns null when unsplash response has no results', function () {
+it('returns null when unsplash response has no results', function (): void {
     Http::fake([
         'api.unsplash.com/*' => Http::response(['results' => []]),
     ]);
@@ -22,7 +22,7 @@ it('returns null when unsplash response has no results', function () {
     expect($method->invoke($job, 'office workspace'))->toBeNull();
 });
 
-it('returns null when unsplash response is not an array', function () {
+it('returns null when unsplash response is not an array', function (): void {
     Http::fake([
         'api.unsplash.com/*' => Http::response('not-json', 500),
     ]);
@@ -34,7 +34,7 @@ it('returns null when unsplash response is not an array', function () {
     expect($method->invoke($job, 'office workspace'))->toBeNull();
 });
 
-it('returns a resized image url from unsplash results', function () {
+it('returns a resized image url from unsplash results', function (): void {
     Http::fake([
         'api.unsplash.com/*' => Http::response([
             'results' => [

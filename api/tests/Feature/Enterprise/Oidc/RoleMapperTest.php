@@ -5,8 +5,8 @@ use App\Enterprise\Oidc\RoleMapper;
 
 uses()->group('oidc', 'feature');
 
-describe('RoleMapper', function () {
-    it('returns null when no groups provided', function () {
+describe('RoleMapper', function (): void {
+    it('returns null when no groups provided', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [
                 'group_role_mappings' => [
@@ -19,7 +19,7 @@ describe('RoleMapper', function () {
         expect($mapper->mapGroupsToRole($connection, []))->toBeNull();
     });
 
-    it('returns null when no mappings configured', function () {
+    it('returns null when no mappings configured', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [],
         ]);
@@ -28,7 +28,7 @@ describe('RoleMapper', function () {
         expect($mapper->mapGroupsToRole($connection, ['admins']))->toBeNull();
     });
 
-    it('returns null when groups do not match any mapping', function () {
+    it('returns null when groups do not match any mapping', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [
                 'group_role_mappings' => [
@@ -41,7 +41,7 @@ describe('RoleMapper', function () {
         expect($mapper->mapGroupsToRole($connection, ['users']))->toBeNull();
     });
 
-    it('maps single group to role', function () {
+    it('maps single group to role', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [
                 'group_role_mappings' => [
@@ -54,40 +54,31 @@ describe('RoleMapper', function () {
         expect($mapper->mapGroupsToRole($connection, ['admins']))->toBe('admin');
     });
 
-    it('returns highest privilege role when multiple groups match', function () {
-        $connection = IdentityConnection::factory()->create([
-            'options' => [
-                'group_role_mappings' => [
-                    ['idp_group' => 'users', 'role' => 'member'],
-                    ['idp_group' => 'editors', 'role' => 'editor'],
-                    ['idp_group' => 'admins', 'role' => 'admin'],
-                    ['idp_group' => 'owners', 'role' => 'owner'],
-                ],
-            ],
-        ]);
+    it('prioritizes workspace roles regardless of mapping order', function (): void {
+        $connection = IdentityConnection::factory()->withRoleMappings([
+            ['idp_group' => 'admins', 'role' => 'admin'],
+            ['idp_group' => 'readers', 'role' => 'readonly'],
+            ['idp_group' => 'writers', 'role' => 'user'],
+        ])->make();
 
         $mapper = new RoleMapper();
-        // User has multiple groups - should return highest privilege (owner)
-        expect($mapper->mapGroupsToRole($connection, ['users', 'editors', 'owners']))->toBe('owner');
+        expect($mapper->mapGroupsToRole($connection, ['readers']))->toBe('readonly')
+            ->and($mapper->mapGroupsToRole($connection, ['writers', 'readers']))->toBe('user')
+            ->and($mapper->mapGroupsToRole($connection, ['readers', 'admins', 'writers']))->toBe('admin');
     });
 
-    it('prioritizes roles correctly', function () {
-        $connection = IdentityConnection::factory()->create([
-            'options' => [
-                'group_role_mappings' => [
-                    ['idp_group' => 'group1', 'role' => 'member'],
-                    ['idp_group' => 'group2', 'role' => 'admin'],
-                    ['idp_group' => 'group3', 'role' => 'editor'],
-                ],
-            ],
-        ]);
+    it('preserves legacy editing rights without masking an admin mapping', function (string $legacy): void {
+        $connection = IdentityConnection::factory()->withRoleMappings([
+            ['idp_group' => 'legacy', 'role' => $legacy],
+            ['idp_group' => 'admins', 'role' => 'admin'],
+        ])->make();
 
         $mapper = new RoleMapper();
-        // Should return admin (higher than editor and member)
-        expect($mapper->mapGroupsToRole($connection, ['group1', 'group2', 'group3']))->toBe('admin');
-    });
+        expect($mapper->mapGroupsToRole($connection, ['legacy']))->toBe('user')
+            ->and($mapper->mapGroupsToRole($connection, ['legacy', 'admins']))->toBe('admin');
+    })->with(['owner', 'editor', 'member']);
 
-    it('handles invalid mapping entries gracefully', function () {
+    it('handles invalid mapping entries gracefully', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [
                 'group_role_mappings' => [
@@ -105,7 +96,7 @@ describe('RoleMapper', function () {
         expect($mapper->mapGroupsToRole($connection, ['users']))->toBeNull();
     });
 
-    it('handles case-sensitive group matching', function () {
+    it('handles case-sensitive group matching', function (): void {
         $connection = IdentityConnection::factory()->create([
             'options' => [
                 'group_role_mappings' => [

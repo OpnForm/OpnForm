@@ -33,14 +33,17 @@ class FormIntegrationsEventCreationConfirmationMail extends OpenFormMail impleme
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
         $integration = FormIntegration::getIntegration($this->formIntegration->integration_id);
         return $this
             ->markdown('mail.form.integrations-event-created', [
                 'form' => $this->form,
                 'integration_name' => $integration['name'] ?? '',
-                'error' => json_encode($this->formIntegrationsEvent->data)
+                'events_url' => $this->form->edit_url . '/integrations?' . http_build_query([
+                    'integration_events' => $this->formIntegration->id,
+                ]),
+                'error' => json_encode($this->formIntegrationsEvent->displayData())
             ])->subject("Integration issue with your form: '" . $this->form->title . "'");
     }
 }

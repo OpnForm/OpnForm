@@ -6,8 +6,8 @@ use App\Enterprise\Oidc\Models\IdentityConnection;
 
 uses()->group('oidc', 'feature');
 
-describe('ConnectionManager', function () {
-    it('builds OAuthOidcDriver instance', function () {
+describe('ConnectionManager', function (): void {
+    it('builds OAuthOidcDriver instance', function (): void {
         $connection = IdentityConnection::factory()->create();
         $manager = new ConnectionManager();
 
@@ -16,7 +16,7 @@ describe('ConnectionManager', function () {
         expect($driver)->toBeInstanceOf(OAuthOidcDriver::class);
     });
 
-    it('gets connection by slug when enabled', function () {
+    it('gets connection by slug when enabled', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-connection',
             'enabled' => true,
@@ -30,7 +30,7 @@ describe('ConnectionManager', function () {
         expect($found->id)->toBe($connection->id);
     });
 
-    it('returns null for disabled connection', function () {
+    it('returns null for disabled connection', function (): void {
         IdentityConnection::factory()->create([
             'slug' => 'disabled-connection',
             'enabled' => false,
@@ -43,14 +43,14 @@ describe('ConnectionManager', function () {
         expect($found)->toBeNull();
     });
 
-    it('returns null for non-existent slug', function () {
+    it('returns null for non-existent slug', function (): void {
         $manager = new ConnectionManager();
         $found = $manager->getConnectionBySlug('non-existent');
 
         expect($found)->toBeNull();
     });
 
-    it('only returns OIDC type connections', function () {
+    it('only returns OIDC type connections', function (): void {
         IdentityConnection::factory()->create([
             'slug' => 'saml-connection',
             'enabled' => true,
