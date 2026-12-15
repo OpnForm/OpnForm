@@ -60,6 +60,22 @@ it.each([true, false])('keeps answers and retries only on request after another 
   expect(body.submission_hash).toBeFalsy()
 })
 
+it('keeps the closed hash for background sync and automatic submission after reloading', async () => {
+  const { manager, key } = await openDraft()
+  const conflict = { status: 409, data: { code: 'draft_completed' } }
+  vi.mocked(apiService.mutate).mockRejectedValue(conflict)
+  await expect(manager.submit()).rejects.toBe(conflict)
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ name: 'Second', submission_hash: 'closed' })
+
+  await manager.initialize()
+  await expect(manager.submit()).rejects.toBe(conflict)
+  expect(vi.mocked(apiService.mutate).mock.calls[1][1].body.submission_hash).toBe('closed')
+
+  await manager.initialize()
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(formsApi.submissions.answer).toHaveBeenLastCalledWith('feedback', expect.objectContaining({ submission_hash: 'closed' }))
+})
+
 it.each([
   ['another conflict', { status: 409, data: { code: 'other_conflict' } }],
   ['validation', { status: 422, data: { errors: { name: ['Required'] } } }],

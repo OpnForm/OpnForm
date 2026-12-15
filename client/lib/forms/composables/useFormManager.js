@@ -123,6 +123,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const payment = useFormPayment(config, form, pendingSubmissionService)
   const submission = useFormSubmission(config, form, submissionAttribution.attribution)
   let formGeneration = 0
+  let completedDraftHash = null
 
   const clearDraft = () => {
     formGeneration++
@@ -158,6 +159,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    */
   const initialize = async (options = {}) => {
     formGeneration++
+    completedDraftHash = null
     state.isProcessing = true
     state.isSubmitted = false
     state.currentPage = 0
@@ -373,6 +375,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // instead of upgrading the partial submission.
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
         submissionHash = partialSubmissionService.getSubmissionHash()
+        // Only a second submit in this session may detach the completed draft.
+        if (completedDraftHash && completedDraftHash === (submissionHash || form.submission_hash)
+          && !submitOptions.submissionId && !payment.hasCheckout()) {
+          partialSubmissionService.clearSubmissionHash()
+          if (form.submission_hash) form.update({ submission_hash: null })
+          submissionHash = null
+          completedDraftHash = null
+        }
       }
 
       // Stop partial submission sync during submission if enabled
@@ -445,9 +455,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         const currentHash = partialSubmissionService.getSubmissionHash()
         if (draftCompleted && draftHash && !submitOptions.submissionId && !payment.hasCheckout()
           && (!currentHash || currentHash === draftHash)) {
-          // Wait for an explicit submit. Restarting sync here would create another draft on its own.
-          partialSubmissionService.clearSubmissionHash()
-          if (form.submission_hash) form.update({ submission_hash: null })
+          // Keep the hash across reloads so auto-submit cannot duplicate the response.
+          completedDraftHash = draftHash
+          if (!currentHash) partialSubmissionService.setSubmissionHash(draftHash)
           error.message = 'This draft was already submitted. Your changes are still here. Submit again to send your changes.'
         } else {
           if (submissionHash && !currentHash) partialSubmissionService.setSubmissionHash(submissionHash)
