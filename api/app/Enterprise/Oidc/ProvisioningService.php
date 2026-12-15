@@ -15,9 +15,9 @@ use Laravel\Socialite\Contracts\User as SocialiteUser;
 class ProvisioningService
 {
     public function __construct(
-        private RoleMapper $roleMapper,
-        private DomainJoiner $domainJoiner,
-        private ExternalUserFactory $userFactory,
+        private readonly RoleMapper $roleMapper,
+        private readonly DomainJoiner $domainJoiner,
+        private readonly ExternalUserFactory $userFactory,
     ) {
     }
 
@@ -31,7 +31,7 @@ class ProvisioningService
         SocialiteUser $socialiteUser,
         array $idTokenClaims
     ): User {
-        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims) {
+        return DB::transaction(function () use ($connection, $socialiteUser, $idTokenClaims): User {
             // Validate ID token claims
             $this->validateIdToken($connection, $idTokenClaims);
 
@@ -51,13 +51,13 @@ class ProvisioningService
                 ->first();
 
             if ($userIdentity) {
+                $user = $userIdentity->user ?? throw new \RuntimeException('OIDC identity has no associated user.');
+
                 // Update claims and email if changed
                 $userIdentity->update([
                     'email' => $email,
                     'claims' => $idTokenClaims,
                 ]);
-
-                $user = $userIdentity->user;
 
                 Log::info('OIDC user authenticated', [
                     'connection_id' => $connection->id,
@@ -170,10 +170,9 @@ class ProvisioningService
         User $user,
         array $claims
     ): void {
-        // Get role from group mapping or default to member
         $groups = $claims['groups'] ?? $claims['group'] ?? [];
         $groupsArray = is_array($groups) ? $groups : [$groups];
-        $role = $this->roleMapper->mapGroupsToRole($connection, $groupsArray) ?? 'member';
+        $mappedRole = $this->roleMapper->mapGroupsToRole($connection, $groupsArray);
 
         // If connection has a workspace_id, ensure membership
         if ($connection->workspace_id) {
@@ -183,7 +182,7 @@ class ProvisioningService
             }
 
             $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-            $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+            $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
             Log::info('OIDC workspace membership ensured', [
                 'connection_id' => $connection->id,
@@ -206,7 +205,7 @@ class ProvisioningService
         }
 
         $wasMember = $user->workspaces()->where('workspaces.id', $workspace->id)->exists();
-        $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $role);
+        $role = $this->domainJoiner->ensureWorkspaceMembership($user, $workspace, $mappedRole);
 
         Log::info('OIDC workspace membership ensured via domain', [
             'connection_id' => $connection->id,

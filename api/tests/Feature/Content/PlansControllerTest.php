@@ -1,6 +1,6 @@
 <?php
 
-it('returns the public plans catalog', function () {
+it('returns the public plans catalog', function (): void {
     $response = $this->getJson(route('content.plans'));
 
     $response->assertSuccessful()

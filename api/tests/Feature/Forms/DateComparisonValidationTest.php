@@ -1,6 +1,6 @@
 <?php
 
-it('enforces date references on submission even without browser validation', function ($start, $end, bool $valid) {
+it('enforces date references on submission even without browser validation', function ($start, $end, bool $valid): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['properties' => [
@@ -29,7 +29,7 @@ it('enforces date references on submission even without browser validation', fun
     ['2026-10-30T12:00:00+02:00', '2026-10-30T10:00:00Z', true],
 ]);
 
-it('rejects invalid date references when saving through the API', function () {
+it('rejects invalid date references when saving through the API', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['properties' => [
@@ -50,14 +50,14 @@ it('rejects invalid date references when saving through the API', function () {
     $this->putJson(route('open.forms.update', $form->id), $payload)->assertSuccessful();
 });
 
-it('enforces a single leaf date validation condition', function () {
+it('enforces a single leaf date validation condition', function (): void {
     $condition = ['value' => ['property_meta' => ['id' => 'end', 'type' => 'date'], 'operator' => 'on_or_after',
         'value' => '<span mention-field-id="start">Start</span>']];
     $rule = new \App\Rules\CustomFieldValidationRule(['error_conditions' => ['conditions' => $condition]], ['start' => '2026-10-30', 'end' => '2026-10-29']);
     expect($rule->passes('end', '2026-10-29'))->toBeFalse();
 });
 
-it('does not trust submitted values for computed date references', function ($start, $end, $spoof, bool $valid) {
+it('does not trust submitted values for computed date references', function ($start, $end, $spoof, bool $valid): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

@@ -12,10 +12,8 @@ class Authenticate extends Middleware
      * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
-    protected function redirectTo($request)
+    protected function redirectTo($request): ?string
     {
-        if (! $request->expectsJson()) {
-            return redirect(front_url('login'));
-        }
+        return $request->expectsJson() ? null : front_url('login');
     }
 }

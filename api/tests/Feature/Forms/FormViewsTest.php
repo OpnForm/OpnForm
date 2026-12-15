@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
-it('can see form without counting view for form owner', function () {
+it('can see form without counting view for form owner', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -21,7 +21,7 @@ it('can see form without counting view for form owner', function () {
     expect($form->views()->count())->toBe(0);
 });
 
-it('can see form and count view for guest', function () {
+it('can see form and count view for guest', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -47,7 +47,7 @@ function viewedFormAsGuest($test, string $ip)
     return $form;
 }
 
-it('saves the view as Unknown and queues the country lookup', function (string $ip, string $queued) {
+it('saves the view as Unknown and queues the country lookup', function (string $ip, string $queued): void {
     config(['queue.default' => 'redis', 'services.ip_location.provider' => 'internetdata']);
     Queue::fake();
     app(IpLocationHttpClient::class)->fake();
@@ -56,14 +56,14 @@ it('saves the view as Unknown and queues the country lookup', function (string $
 
     $view = $form->views()->sole();
     expect($view->meta['country'])->toBe('Unknown');
-    Queue::assertPushedOn(ResolveFormViewCountry::QUEUE, ResolveFormViewCountry::class, fn ($job) => $job->viewId === $view->id && $job->ip === $queued);
+    Queue::assertPushedOn(ResolveFormViewCountry::QUEUE, ResolveFormViewCountry::class, fn ($job): bool => $job->viewId === $view->id && $job->ip === $queued);
     app(IpLocationHttpClient::class)->assertNothingSent();
 })->with([
     'IPv4' => ['8.8.8.8', '8.8.8.8'],
     'IPv4-mapped' => ['::ffff:8.8.8.8', '8.8.8.8'],
 ]);
 
-it('saves the view as Unknown without a lookup for a non-public address', function (string $ip) {
+it('saves the view as Unknown without a lookup for a non-public address', function (string $ip): void {
     config(['queue.default' => 'redis', 'services.ip_location.provider' => 'internetdata']);
     Queue::fake();
     app(IpLocationHttpClient::class)->fake();
@@ -75,7 +75,7 @@ it('saves the view as Unknown without a lookup for a non-public address', functi
     app(IpLocationHttpClient::class)->assertNothingSent();
 })->with(['192.168.1.1', '100.64.0.1', '224.0.0.1', '::ffff:10.0.0.1', 'ff02::1']);
 
-it('saves the view as Unknown without a lookup when lookups are off', function () {
+it('saves the view as Unknown without a lookup when lookups are off', function (): void {
     config(['queue.default' => 'redis', 'services.ip_location.provider' => 'none']);
     Queue::fake();
     app(IpLocationHttpClient::class)->fake();
@@ -87,7 +87,7 @@ it('saves the view as Unknown without a lookup when lookups are off', function (
     app(IpLocationHttpClient::class)->assertNothingSent();
 });
 
-it('saves the view as Unknown without a lookup on the sync queue', function () {
+it('saves the view as Unknown without a lookup on the sync queue', function (): void {
     config(['queue.default' => 'sync', 'services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake();
 
@@ -97,7 +97,7 @@ it('saves the view as Unknown without a lookup on the sync queue', function () {
     app(IpLocationHttpClient::class)->assertNothingSent();
 });
 
-it('records the view when the lookup cannot be queued', function () {
+it('records the view when the lookup cannot be queued', function (): void {
     app(IpLocationHttpClient::class)->fake();
 
     $user = $this->actingAsUser();
@@ -120,7 +120,7 @@ it('records the view when the lookup cannot be queued', function () {
     app(IpLocationHttpClient::class)->assertNothingSent();
 });
 
-it('uses the country cache without adding work to either queue', function (int $status, string $expectedCountry) {
+it('uses the country cache without adding work to either queue', function (int $status, string $expectedCountry): void {
     config(['queue.default' => 'redis', 'services.ip_location.provider' => 'internetdata']);
     Queue::fake();
     $http = app(IpLocationHttpClient::class);
@@ -149,7 +149,7 @@ function unknownView($test)
     ]]);
 }
 
-it('sets the country on the existing view, and a retry never counts it twice', function () {
+it('sets the country on the existing view, and a retry never counts it twice', function (): void {
     config(['services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(['ip' => '8.8.8.8', 'location' => ['country' => 'US', 'country_name' => 'United States']], 200)]);
     $view = unknownView($this);
@@ -163,7 +163,7 @@ it('sets the country on the existing view, and a retry never counts it twice', f
     app(IpLocationHttpClient::class)->assertSentCount(1);
 });
 
-it('leaves the view Unknown when the lookup fails', function () {
+it('leaves the view Unknown when the lookup fails', function (): void {
     config(['services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response('Service Unavailable', 503)]);
     $view = unknownView($this);
@@ -173,7 +173,7 @@ it('leaves the view Unknown when the lookup fails', function () {
     expect($view->fresh()->meta['country'])->toBe('Unknown');
 });
 
-it('does nothing once the view has been aggregated', function () {
+it('does nothing once the view has been aggregated', function (): void {
     config(['services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake(['api.internetdata.io/*' => Http::response(['ip' => '8.8.8.8', 'location' => ['country' => 'US', 'country_name' => 'United States']], 200)]);
     $view = unknownView($this);
@@ -186,7 +186,7 @@ it('does nothing once the view has been aggregated', function () {
     app(IpLocationHttpClient::class)->assertNothingSent();
 });
 
-it('lets a recently saved view be enriched before aggregating it', function () {
+it('lets a recently saved view be enriched before aggregating it', function (): void {
     config(['services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake([
         'api.internetdata.io/*' => Http::response(['location' => ['country' => 'US', 'country_name' => 'United States']]),
@@ -206,7 +206,7 @@ it('lets a recently saved view be enriched before aggregating it', function () {
         ->and($form->statistics()->sole()->data['meta_stats']['country'])->toBe(['United States' => 1]);
 });
 
-it('never sends an IP when the enrichment window has elapsed', function () {
+it('never sends an IP when the enrichment window has elapsed', function (): void {
     config(['services.ip_location.provider' => 'internetdata']);
     app(IpLocationHttpClient::class)->fake();
     $view = unknownView($this);
@@ -218,7 +218,7 @@ it('never sends an IP when the enrichment window has elapsed', function () {
     app(IpLocationHttpClient::class)->assertNothingSent();
 });
 
-it('processes an encrypted view payload through the database worker', function () {
+it('processes an encrypted view payload through the database worker', function (): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user));
     $this->actingAsGuest();

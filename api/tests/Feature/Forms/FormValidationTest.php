@@ -1,6 +1,6 @@
 <?php
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for select field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for select field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -67,7 +67,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for date field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for date field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -126,7 +126,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for multi_select field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for multi_select field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -190,7 +190,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for rating field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for rating field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -247,7 +247,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for scale field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for scale field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -304,7 +304,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for slider field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for slider field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -361,7 +361,7 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
         ]);
 });
 
-it('can submit form with does_not_exist_in_submissions validation condition for select field', function () {
+it('can submit form with does_not_exist_in_submissions validation condition for select field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -419,7 +419,7 @@ it('can submit form with does_not_exist_in_submissions validation condition for 
         ]);
 });
 
-it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for matrix field', function () {
+it('cannot submit form with duplicate value when does_not_exist_in_submissions validation is used for matrix field', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

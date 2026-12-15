@@ -3,7 +3,7 @@
 use App\Models\Forms\Form;
 use App\Models\Template;
 
-it('can create template', function () {
+it('can create template', function (): void {
     $user = $this->createUser([
         'email' => 'admin@opnform.com',
     ]);
@@ -32,7 +32,7 @@ it('can create template', function () {
         ]);
 });
 
-it('returns single template object when fetching by slug', function () {
+it('returns single template object when fetching by slug', function (): void {
     $user = $this->createUser([
         'email' => 'admin@opnform.com',
     ]);
@@ -79,7 +79,7 @@ it('returns single template object when fetching by slug', function () {
     expect(isset($responseData[0]))->toBeFalse();
 });
 
-it('returns empty response when template slug does not exist', function () {
+it('returns empty response when template slug does not exist', function (): void {
     // Clear cache to ensure fresh state
     \Cache::forget('prod_templates');
 
@@ -95,7 +95,7 @@ it('returns empty response when template slug does not exist', function () {
     expect($response->getContent())->toBeEmpty();
 });
 
-it('sanitizes FAQ answers and strips tags from FAQ questions', function () {
+it('sanitizes FAQ answers and strips tags from FAQ questions', function (): void {
     $user = $this->createUser([
         'email' => 'admin@opnform.com',
     ]);
@@ -148,7 +148,7 @@ function templateRequestPayload(Form $form, array $overrides = []): array
     ], $overrides);
 }
 
-it('does not allow changing creator_id on template update', function () {
+it('does not allow changing creator_id on template update', function (): void {
     $owner = $this->createUser(['email' => 'owner@example.com']);
     $attacker = $this->createUser(['email' => 'attacker@example.com']);
     $this->actingAsUser($attacker);
@@ -184,7 +184,7 @@ it('does not allow changing creator_id on template update', function () {
         ->and($template->name)->toBe('Hijacked Template');
 });
 
-it('does not allow regular users to list templates publicly on update', function () {
+it('does not allow regular users to list templates publicly on update', function (): void {
     $user = $this->createUser(['email' => 'creator@example.com']);
     $this->actingAsUser($user);
 
@@ -214,7 +214,7 @@ it('does not allow regular users to list templates publicly on update', function
     expect($template->fresh()->publicly_listed)->toBeFalse();
 });
 
-it('allows template editors to update publicly_listed on update', function () {
+it('allows template editors to update publicly_listed on update', function (): void {
     config(['opnform.template_editor_emails' => ['editor@example.com']]);
 
     $user = $this->createUser(['email' => 'editor@example.com']);
@@ -246,7 +246,7 @@ it('allows template editors to update publicly_listed on update', function () {
     expect($template->fresh()->publicly_listed)->toBeTrue();
 });
 
-it('does not change publicly_listed when editors omit the field on update', function () {
+it('does not change publicly_listed when editors omit the field on update', function (): void {
     config(['opnform.template_editor_emails' => ['editor@example.com']]);
 
     $user = $this->createUser(['email' => 'editor@example.com']);
@@ -285,7 +285,7 @@ it('does not change publicly_listed when editors omit the field on update', func
         ->and($template->publicly_listed)->toBeTrue();
 });
 
-it('preserves template list fields when omitted on update', function () {
+it('preserves template list fields when omitted on update', function (): void {
     config(['opnform.template_editor_emails' => ['editor@example.com']]);
 
     $user = $this->createUser(['email' => 'editor@example.com']);
@@ -328,7 +328,7 @@ it('preserves template list fields when omitted on update', function () {
         ->and($template->questions)->toBe([['question' => 'Q1', 'answer' => 'A1']]);
 });
 
-it('stores empty arrays instead of null for template list fields on update', function () {
+it('stores empty arrays instead of null for template list fields on update', function (): void {
     config(['opnform.template_editor_emails' => ['editor@example.com']]);
 
     $user = $this->createUser(['email' => 'editor@example.com']);

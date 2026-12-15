@@ -6,15 +6,15 @@ use App\Service\WorkspaceInviteService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Cache;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['app.self_hosted' => true]);
     config(['cashier.key' => null]);
     $this->user = $this->actingAsUser();
     $this->workspace = $this->createUserWorkspace($this->user);
 });
 
-describe('self-hosted invite limits without license', function () {
-    it('allows first invite when no existing invites', function () {
+describe('self-hosted invite limits without license', function (): void {
+    it('allows first invite when no existing invites', function (): void {
         $response = $this->postJson(
             route('open.workspaces.users.add', ['workspace' => $this->workspace]),
             ['email' => 'user2@example.com', 'role' => 'user']
@@ -23,7 +23,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertSuccessful();
     });
 
-    it('blocks a second pending invite because owner plus one invite uses the free seats', function () {
+    it('blocks a second pending invite because owner plus one invite uses the free seats', function (): void {
         UserInvite::create([
             'email' => 'first@example.com',
             'role' => 'user',
@@ -41,7 +41,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertStatus(403);
     });
 
-    it('blocks invites in another workspace when the instance free seats are already reserved', function () {
+    it('blocks invites in another workspace when the instance free seats are already reserved', function (): void {
         UserInvite::create([
             'email' => 'first@example.com',
             'role' => 'user',
@@ -61,7 +61,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertStatus(403);
     });
 
-    it('does not count expired pending invites toward the instance free seats', function () {
+    it('does not count expired pending invites toward the instance free seats', function (): void {
         UserInvite::create([
             'email' => 'expired@example.com',
             'role' => 'user',
@@ -79,7 +79,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertSuccessful();
     });
 
-    it('does not treat a differently-cased pending invite email as another free seat', function () {
+    it('does not treat a differently-cased pending invite email as another free seat', function (): void {
         UserInvite::create([
             'email' => 'MixedCase@example.com',
             'role' => 'user',
@@ -99,7 +99,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertSuccessful();
     });
 
-    it('blocks adding a third active user', function () {
+    it('blocks adding a third active user', function (): void {
         $member = $this->createUser(['email' => 'member@example.com']);
         $this->workspace->users()->attach($member, ['role' => 'user']);
 
@@ -111,7 +111,7 @@ describe('self-hosted invite limits without license', function () {
         $response->assertStatus(403);
     });
 
-    it('allows adding an existing instance user to another workspace at the free seat limit', function () {
+    it('allows adding an existing instance user to another workspace at the free seat limit', function (): void {
         $member = $this->createUser(['email' => 'member@example.com']);
         $this->workspace->users()->attach($member, ['role' => 'user']);
         $otherWorkspace = $this->createUserWorkspace($this->user);
@@ -125,7 +125,7 @@ describe('self-hosted invite limits without license', function () {
         expect($otherWorkspace->users()->whereKey($member->id)->exists())->toBeTrue();
     });
 
-    it('allows accepting the first invited free seat', function () {
+    it('allows accepting the first invited free seat', function (): void {
         $invite = UserInvite::create([
             'email' => 'first@example.com',
             'role' => 'user',
@@ -145,7 +145,7 @@ describe('self-hosted invite limits without license', function () {
         expect($invite->refresh()->status)->toBe(UserInvite::ACCEPTED_STATUS);
     });
 
-    it('blocks accepting an invite when the free seats are already filled', function () {
+    it('blocks accepting an invite when the free seats are already filled', function (): void {
         $member = $this->createUser(['email' => 'member@example.com']);
         $this->workspace->users()->attach($member, ['role' => 'user']);
 
@@ -158,7 +158,7 @@ describe('self-hosted invite limits without license', function () {
             'valid_until' => now()->addDays(7),
         ]);
 
-        expect(fn () => app(WorkspaceInviteService::class)->getWorkspaceAndRole([
+        expect(fn (): array => app(WorkspaceInviteService::class)->getWorkspaceAndRole([
             'email' => $invite->email,
             'invite_token' => $invite->token,
         ]))->toThrow(HttpResponseException::class);
@@ -167,8 +167,8 @@ describe('self-hosted invite limits without license', function () {
     });
 });
 
-describe('self-hosted invite limits with valid license', function () {
-    beforeEach(function () {
+describe('self-hosted invite limits with valid license', function (): void {
+    beforeEach(function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_enterprise12345',
             'status' => 'active',
@@ -185,7 +185,7 @@ describe('self-hosted invite limits with valid license', function () {
         ), 86400);
     });
 
-    it('allows inviting beyond 2 with valid license', function () {
+    it('allows inviting beyond 2 with valid license', function (): void {
         for ($i = 1; $i <= 3; $i++) {
             UserInvite::create([
                 'email' => "existing{$i}@example.com",
@@ -206,8 +206,8 @@ describe('self-hosted invite limits with valid license', function () {
     });
 });
 
-describe('self-hosted invite with expired license', function () {
-    it('blocks inviting beyond 2 when license is expired', function () {
+describe('self-hosted invite with expired license', function (): void {
+    it('blocks inviting beyond 2 when license is expired', function (): void {
         $this->storeSelfHostedLicense([
             'license_key' => 'lic_expired12345',
             'status' => 'expired',

@@ -7,10 +7,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Files\LocalTemporaryFile;
 use Maatwebsite\Excel\Files\TemporaryFileFactory;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
-it('round trips a real tax spreadsheet without losing identifiers, amounts, or headings', function () {
+it('round trips a real tax spreadsheet without losing identifiers, amounts, or headings', function (): void {
     Storage::fake('local');
     $export = new ArrayExport([
         ['Account' => '00123', 'Amount' => 0, 'Note' => 'Été 東京', 'Optional' => null, 'Empty' => '', 'Flag' => false],
@@ -38,7 +39,7 @@ it('round trips a real tax spreadsheet without losing identifiers, amounts, or h
     }
 });
 
-it('writes submission CSV with cleaned headings and quoted Unicode values', function () {
+it('writes submission CSV with cleaned headings and quoted Unicode values', function (): void {
     $file = (new FormSubmissionExport())->write([
         ['Name (title)' => 'Été, "Tokyo"', 'Count (number)' => 0, 'Optional' => null, 'Empty' => ''],
     ]);
@@ -54,11 +55,11 @@ it('writes submission CSV with cleaned headings and quoted Unicode values', func
     }
 });
 
-it('keeps Excel scratch files private and removes them after writing', function (bool $fails) {
+it('keeps Excel scratch files private and removes them after writing', function (bool $fails): void {
     $directory = sys_get_temp_dir().'/submission-export-'.Str::uuid();
     $this->app->instance(TemporaryFileFactory::class, new TemporaryFileFactory($directory));
     $export = new FormSubmissionXlsxExport();
-    $rows = function () use ($directory, $fails) {
+    $rows = function () use ($directory, $fails): \Generator {
         $workbooks = glob($directory.'/*.xlsx');
         $scratch = glob($directory.'/*.xlsx-scratch');
         expect($workbooks)->toHaveCount(1)
@@ -75,7 +76,7 @@ it('keeps Excel scratch files private and removes them after writing', function 
 
     try {
         if ($fails) {
-            expect(fn () => $export->write($rows()))->toThrow(RuntimeException::class, 'Simulated row read failure');
+            expect(fn (): LocalTemporaryFile => $export->write($rows()))->toThrow(RuntimeException::class, 'Simulated row read failure');
             expect(glob($directory.'/*.xlsx'))->toBeEmpty();
         } else {
             $file = $export->write($rows());

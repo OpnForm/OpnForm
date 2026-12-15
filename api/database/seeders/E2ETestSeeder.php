@@ -188,7 +188,7 @@ class E2ETestSeeder extends Seeder
 
     private function formProperties(array $fields): array
     {
-        return array_map(function (array $field) {
+        return array_map(function (array $field): array {
             return array_merge([
                 'id' => Str::uuid()->toString(),
                 'hidden' => false,

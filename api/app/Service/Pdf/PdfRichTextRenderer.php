@@ -6,7 +6,7 @@ use setasign\Fpdi\Fpdi;
 
 class PdfRichTextRenderer
 {
-    private const DEFAULT_FONT_SIZE = 12;
+    private const int DEFAULT_FONT_SIZE = 12;
 
     private readonly PdfColorParser $colorParser;
 
