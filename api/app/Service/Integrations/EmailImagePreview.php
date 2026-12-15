@@ -21,9 +21,16 @@ final class EmailImagePreview
     private int $remainingSourceBytes = 64 * 1024 * 1024;
     /** @var array<string, array{contents:string, mime_type:string}|int> */
     private array $cache = [];
+    /** @var array<string, true> */
+    private array $missing = [];
 
     public function __construct(private readonly ?int $formId)
     {
+    }
+
+    public function isMissing(string $name): bool
+    {
+        return isset($this->missing[$name]);
     }
 
     /** @return array{contents: string, mime_type: string}|null */
@@ -60,6 +67,8 @@ final class EmailImagePreview
     {
         $path = FileUploadPathService::getFileUploadPath($this->formId, $name);
         if (!Storage::exists($path)) {
+            // Only confirmed absence rules out a link. A failed preview can still have an original.
+            $this->missing[$name] = true;
             return null;
         }
 

@@ -56,6 +56,7 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
           address: 'five@example.com', status: 'accepted', linked_images: 21,
           size_fallback: { cause: 'memory', original_bytes: null, at: '2026-12-10T12:00:00Z' },
         },
+        sixth: { address: 'six@example.com', status: 'accepted', unavailable_images: 2 },
       } } },
     } }))
     assert.match(html, /Delivered to mail server/)
@@ -66,7 +67,11 @@ test('renders recipient evidence and the inbox limitation in the actual Vue comp
     assert.match(summary, /Receiving server rejected the email/)
     assert.match(summary, /provider rejected the original email as too large.*retried with download links/)
     assert.match(summary, /switched to download links before sending/)
-    assert.match(summary, /Some files are available by download link only/)
+    assert.match(summary, /OpnForm included some files as download links/)
+    const missing = summary.split('six@example.com')[1]
+    assert.match(missing, /could not find one or more uploaded images/)
+    assert.doesNotMatch(missing, /download links/)
+    assert.match(details, /Unavailable images: 2/)
     assert.match(summary, /server had too little memory/)
     assert.match(summary, /could not include one or more requested PDFs/)
     assert.match(details, /Images shared by link only: 2/)

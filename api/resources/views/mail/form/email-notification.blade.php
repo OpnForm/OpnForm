@@ -32,7 +32,11 @@
                 >
             </a>
             @endif
-            @include('mail::file-link', ['url' => $file['signed_url'], 'label' => ($file['is_image'] ? '🖼️ ' : '📎 ').$file['label']])
+            @if(!empty($file['unavailable']))
+                {{ $file['label'] }} (file unavailable)
+            @else
+                @include('mail::file-link', ['url' => $file['signed_url'], 'label' => ($file['is_image'] ? '🖼️ ' : '📎 ').$file['label']])
+            @endif
         </div>
         @endforeach
     @elseif(!empty($field['value_is_html']))

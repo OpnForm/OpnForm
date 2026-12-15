@@ -22,6 +22,7 @@ final class EmailMessageSize
     public bool $hasAttachments = false;
     public bool $hasPdfsAndPreviews = false;
     public int $linkedImages = 0;
+    public int $unavailableImages = 0;
     public int $linkedPdfs = 0;
     public int $unavailablePdfs = 0;
 
@@ -131,6 +132,7 @@ final class EmailMessageSize
             'size_fallback' => $this->previewFallback,
             'mime_bytes' => $this->bytes,
             'linked_images' => $this->linkedImages,
+            'unavailable_images' => $this->unavailableImages,
             'linked_pdfs' => $this->linkedPdfs,
             'unavailable_pdfs' => $this->unavailablePdfs,
         ]);

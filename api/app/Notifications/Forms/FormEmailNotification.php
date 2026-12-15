@@ -192,7 +192,12 @@ class FormEmailNotification extends Notification
                 continue;
             }
             try {
-                $pdf = $this->pdfCache[$template->id] ??= new EmailPdf($form, $submission, $template);
+                $pdf = $this->pdfCache[$template->id] ??= new EmailPdf(
+                    $form,
+                    $submission,
+                    $template,
+                    array_column($this->pdfCache->getArrayCopy(), 'name'),
+                );
                 $content = $this->linksOnly ? null : $this->pdfAttachment($pdf->path);
                 if ($content !== null) {
                     $mail->attachData($content, $pdf->name, ['mime' => 'application/pdf']);
@@ -382,6 +387,9 @@ class FormEmailNotification extends Notification
                 $inlineImage = $this->linksOnly || $this->size->previewFallback ? null : $this->prepareInlineImage($file);
                 if ($inlineImage) {
                     $file['inline_cid'] = $inlineImage['cid'];
+                } elseif ($this->previews->isMissing($file['file_name'])) {
+                    $file['unavailable'] = true;
+                    $this->size->unavailableImages++;
                 } else {
                     $this->size->linkedImages++;
                 }

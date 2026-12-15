@@ -13,6 +13,7 @@ use App\Service\Pdf\EmailPdf;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Pdf\PdfImageResolver;
+use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\FileUploadPathService;
 use Aws\Exception\AwsException;
 use Aws\Result;
@@ -263,13 +264,37 @@ it('never replays ambiguous failures or a message already using only links', fun
     'links only' => [['code' => 'MessageRejected', 'message' => 'Message too large'], false, 'rejected'],
 ]);
 
+it('distinguishes a missing image from a linked original across recipients and retries', function (): void {
+    $missing = 'missing_'.Str::uuid().'.jpg';
+    $this->responses = [null, ['code' => 'MessageRejected', 'message' => 'Message too large']];
+    $event = ($this->deliver)(['send_to' => "first@example.com\nsecond@example.com"], [
+        'photos' => [$missing, $this->photo],
+    ]);
+
+    $recipients = collect((array) $event->data->email->recipients)->keyBy('address');
+    expect($event->status)->toBe('accepted')
+        ->and($this->requests)->toHaveCount(3)
+        ->and($recipients['first@example.com']->unavailable_images)->toBe(1)
+        ->and($recipients['first@example.com']->linked_images ?? 0)->toBe(0)
+        ->and($recipients['second@example.com']->unavailable_images)->toBe(1)
+        ->and($recipients['second@example.com']->linked_images)->toBe(1);
+    foreach ($this->requests as $message) {
+        $decoded = quoted_printable_decode($message);
+        expect($decoded)->toContain('photo.jpg', FilenameUrlEncoder::encode($this->photo))
+            ->not->toContain(FilenameUrlEncoder::encode($missing))
+            ->and(substr_count($decoded, 'missing.jpg (file unavailable)'))->toBe(2);
+    }
+});
+
 it('does not re-read unusable or over-budget photos for each recipient', function (): void {
     $invalid = 'invalid_'.Str::uuid().'.jpg';
-    $photos = [$this->photo, $invalid];
+    $missing = 'missing_'.Str::uuid().'.jpg';
+    $photos = [$this->photo, $invalid, $missing];
     $notification = new FormEmailNotification(new FormSubmitted($this->form, ['photos' => $photos]), (object) [
         'include_submission_data' => true, 'embed_uploaded_images' => true,
     ]);
 
+    Storage::shouldReceive('exists')->with(FileUploadPathService::getFileUploadPath($this->form->id, $missing))->once()->andReturnFalse();
     foreach ([$this->photo => str_pad($this->jpeg, 200_000, "\0"), $invalid => 'invalid JPEG'] as $name => $contents) {
         $path = FileUploadPathService::getFileUploadPath($this->form->id, $name);
         Storage::shouldReceive('exists')->with($path)->once()->andReturnTrue();
@@ -284,7 +309,8 @@ it('does not re-read unusable or over-budget photos for each recipient', functio
         $attempt = $notification->forRecipient('event', (string) $recipient);
         expect($attempt->size->reserve(5_790_000))->toBeTrue();
         $attempt->toMail(new AnonymousNotifiable());
-        expect($attempt->size->linkedImages)->toBe(2);
+        expect($attempt->size->linkedImages)->toBe(2)
+            ->and($attempt->size->unavailableImages)->toBe(1);
     }
 });
 
@@ -608,6 +634,36 @@ it('uses the queued answers for both the attached and linked PDF after a submiss
     $reader = new PdfReader(new PdfParser(StreamReader::createByString($pdf)));
     expect($reader->getPage(1)->getContentStream())->toContain('OriginalAnswer')->not->toContain('RevisedAnswer');
     expect($submission->fresh()->data['answer'])->toBe('RevisedAnswer');
+});
+
+it('keeps colliding PDF names distinct on attachments, in both email bodies and on download', function (): void {
+    $this->form->update(['title' => 'Application']);
+    $submission = $this->form->submissions()->create(['data' => []]);
+    $ids = [];
+    $cache = $this->mock(PdfCacheService::class);
+    foreach (['Payment', 'Insurance', 'Approval'] as $name) {
+        $template = emailPdfTemplate($this->form, 'photos');
+        $template->update(['name' => $name]);
+        $ids[] = $template->id;
+        Storage::put("tmp/$name.pdf", "%PDF-1.4 $name");
+        $cache->shouldReceive('getOrGenerateFromTemplate')->once()->ordered()->andReturn("tmp/$name.pdf");
+    }
+    $this->responses = [['code' => 'MessageRejected', 'message' => 'Message too large']];
+    $event = ($this->deliver)(['pdf_template_ids' => $ids, 'include_submission_data' => false], [
+        'submission_id' => $submission->id,
+    ]);
+    expect($event->status)->toBe('accepted')->and($this->requests)->toHaveCount(2);
+    $decoded = html_entity_decode(quoted_printable_decode($this->requests[1]));
+    expect($decoded)->not->toContain('Payment', 'Insurance', 'Approval');
+    preg_match_all('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
+    expect($matches[1])->toHaveCount(3);
+    foreach (['Payment', 'Insurance', 'Approval'] as $index => $content) {
+        $suffix = $index === 0 ? '' : '-'.($index + 1);
+        $filename = "application-{$submission->id}{$suffix}.pdf";
+        expect($this->requests[0])->toContain($filename)
+            ->and(substr_count($decoded, "Download $filename"))->toBe(2);
+        expect($this->get($matches[1][$index])->assertOk()->assertDownload($filename)->streamedContent())->toBe("%PDF-1.4 $content");
+    }
 });
 
 it('keeps worker PDFs readable by PHP-FPM outside the served local disk', function (): void {

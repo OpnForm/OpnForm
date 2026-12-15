@@ -17,7 +17,10 @@
         OpnForm switched to download links because the server had too little memory to send the attachments.
       </p>
       <p v-else-if="recipient.linked_pdfs || recipient.linked_images" class="text-neutral-500">
-        Some files are available by download link only.
+        OpnForm included some files as download links.
+      </p>
+      <p v-if="recipient.unavailable_images" class="text-amber-600">
+        OpnForm could not find one or more uploaded images.
       </p>
       <p v-if="recipient.unavailable_pdfs" class="text-amber-600">
         OpnForm could not include one or more requested PDFs.
@@ -39,6 +42,7 @@
           </p>
           <p v-if="recipient.mime_bytes" class="text-xs text-neutral-500">Email size: {{ formatSize(recipient.mime_bytes) }}</p>
           <p v-if="recipient.linked_images" class="text-xs text-neutral-500">Images shared by link only: {{ recipient.linked_images }}</p>
+          <p v-if="recipient.unavailable_images" class="text-xs text-neutral-500">Unavailable images: {{ recipient.unavailable_images }}</p>
           <p v-if="recipient.linked_pdfs" class="text-xs text-neutral-500">PDFs shared by link only: {{ recipient.linked_pdfs }}</p>
           <p v-if="recipient.feedback?.bounce" class="text-neutral-500">
             Bounce: {{ recipient.feedback.bounce.type }} / {{ recipient.feedback.bounce.subtype }}

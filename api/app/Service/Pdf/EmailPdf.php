@@ -26,9 +26,18 @@ final class EmailPdf
         private readonly Form $form,
         private readonly FormSubmission $submission,
         private readonly PdfTemplate $template,
+        array $usedNames = [],
     ) {
         abort_unless($template->form_id === $form->id && $submission->form_id === $form->id, 404);
-        $this->name = $template->resolveFilename($form, $submission);
+        // The default filename contains only the form and submission, so different
+        // templates can resolve to the same name. Keep names stable across retries.
+        $name = $template->resolveFilename($form, $submission);
+        $stem = pathinfo($name, PATHINFO_FILENAME);
+        $usedNames = array_map(strtolower(...), $usedNames);
+        for ($suffix = 2; in_array(strtolower($name), $usedNames, true); $suffix++) {
+            $name = $stem . '-' . $suffix . '.pdf';
+        }
+        $this->name = $name;
         $this->path = app(PdfCacheService::class)->getOrGenerateFromTemplate(
             $form,
             $submission,
