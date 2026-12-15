@@ -408,8 +408,4 @@ useOpnSeoMeta(
     @apply list-disc list-inside;
   }
 }
-
-.aspect-video {
-  aspect-ratio: 16/9;
-}
 </style>

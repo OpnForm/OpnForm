@@ -831,16 +831,19 @@ test("the mobile home keeps sharing cards compact and restores illustrations on 
   for (const image of await decorations.all()) await expect(image).toBeVisible()
 })
 
+const customerRequestTemplate = {
+  id: 1, name: "Customer request", slug: "customer-request", image_url: "/img/logo.svg",
+  short_description: "Tell us what you need.", industries: ["business_forms"], types: ["contact_forms"],
+  structure: { title: "Customer request", properties: [] },
+}
+
 test("the public template catalog stays within the mobile viewport while its cards load", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 })
   const hydrationErrors: string[] = []
   page.on("console", message => {
     if (/hydration.*mismatch/i.test(message.text())) hydrationErrors.push(message.text())
   })
-  const template = {
-    id: 1, name: "Customer request", slug: "customer-request", short_description: "Tell us what you need.",
-    industries: ["business_forms"], types: ["contact_forms"],
-  }
+  const template = customerRequestTemplate
   for (const path of ["/templates", "/fr/industry"]) {
     let release!: () => void
     const pending = new Promise<void>(resolve => { release = resolve })
@@ -870,6 +873,30 @@ test("the public template catalog stays within the mobile viewport while its car
     await page.unroute(endpoint)
   }
   expect(hydrationErrors).toEqual([])
+})
+
+test("template covers and related cards switch aspect ratio together", async ({ page }) => {
+  const template = customerRequestTemplate
+  const related = { ...template, id: 2, name: "Feedback", slug: "feedback" }
+  await page.route(/\/templates(?:\?|$)/, route => route.request().isNavigationRequest()
+    ? route.continue()
+    : route.fulfill({ json: [template, related] }))
+  await page.route("**/templates/customer-request", route =>
+    route.fulfill({ json: { ...template, related_templates: [related.slug] } }))
+  await page.goto("/templates")
+  await waitForHydration(page)
+  await page.getByRole("link", { name: template.name, exact: true }).click()
+  await page.waitForURL("**/templates/customer-request")
+  const cover = page.getByAltText("Template cover image")
+  const card = page.getByRole("link", { name: related.name, exact: true }).locator("img")
+  for (const width of [320, 640, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const image of [cover, card]) {
+      await expect(image).toBeVisible()
+      const ratio = await image.evaluate(el => el.clientWidth / el.clientHeight)
+      expect(ratio).toBeCloseTo(width < 640 ? 16 / 9 : 4 / 3, 1)
+    }
+  }
 })
 
 test("the AI landing pages link to localized ChatGPT examples and MCP connections", async ({ page }) => {
