@@ -542,6 +542,20 @@ it('declines PDF generation before opening an image too large for the worker', f
     expect(fn (): ?string => withEmailMemoryHeadroom(20, $resolve))->toThrow(PdfNotSupportedException::class);
 });
 
+it('reclaims a previous message before declining a small PDF image', function (): void {
+    $resolver = new PdfImageResolver($this->form);
+    $content = withEmailMemoryHeadroom(20, function () use ($resolver): ?string {
+        $previous = new stdClass();
+        $previous->view = $previous;
+        $previous->body = str_repeat('x', 14 * 1024 * 1024);
+        unset($previous);
+
+        return $resolver->resolveContent($this->photo);
+    });
+
+    expect($content)->toBe($this->jpeg);
+});
+
 it('budgets a rebuilt PDF template by the actual bytes even with stale size metadata', function (): void {
     $template = emailPdfTemplate($this->form, 'photos');
     $template->updateQuietly(['file_size' => 5 * 1024 * 1024]);
@@ -585,19 +599,25 @@ it('never caches a partial PDF when a known image cannot be read', function (str
         ->not->toContain('Content-Type: application/pdf', '/pdf-templates/');
 })->with(['exists', 'size', 'stream']);
 
-it('sends the notification even when an image is too large to generate its PDF', function (bool $fits): void {
-    $photo = 'photo_'.Str::uuid().'.png';
-    withEmailMemoryHeadroom(64, function () use ($fits, $photo): void {
-        $image = imagecreatetruecolor($fits ? 200 : 2400, $fits ? 150 : 1800);
-        imagesavealpha($image, true);
+it('sends the notification even when an image is too large to generate its PDF', function (string $ext, int $width, int $height, int $headroom, bool $fits): void {
+    $photo = 'photo_'.Str::uuid().'.'.$ext;
+    withEmailMemoryHeadroom(64, function () use ($ext, $width, $height, $photo): void {
         ob_start();
-        imagepng($image);
+        if ($ext === 'gif') {
+            $image = imagecreate($width, $height);
+            imagecolorallocate($image, 20, 40, 60);
+            imagegif($image);
+        } else {
+            $image = imagecreatetruecolor($width, $height);
+            imagesavealpha($image, true);
+            imagepng($image);
+        }
         Storage::put(FileUploadPathService::getFileUploadPath($this->form->id, $photo), ob_get_clean());
     });
 
     $template = emailPdfTemplate($this->form, 'photos');
     $submission = $this->form->submissions()->create(['data' => ['photos' => [$photo]]]);
-    $event = withEmailMemoryHeadroom(24, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
+    $event = withEmailMemoryHeadroom($headroom, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         'pdf_template_ids' => [$template->id],
     ], ['submission_id' => $submission->id, 'photos' => [$photo]]));
 
@@ -606,13 +626,18 @@ it('sends the notification even when an image is too large to generate its PDF',
     expect($recipient->status)->toBe('accepted')
         ->and($recipient->unavailable_pdfs ?? 0)->toBe($fits ? 0 : 1)
         ->and($this->requests)->toHaveCount(1)
-        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.png', 'signature=')
+        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo.'.$ext, 'signature=')
         ->and(substr_count($this->requests[0], 'Content-Type: application/pdf'))->toBe((int) $fits)
         ->and($generated)->toHaveCount((int) $fits);
     if ($fits) {
-        expect(Storage::get($generated[0]))->toContain('/Width 200', '/Height 150', '/SMask');
+        expect(Storage::get($generated[0]))->toContain('/Width '.$width, '/Height '.$height, $ext === 'gif' ? '/Indexed' : '/SMask');
     }
-})->with(['small transparent PNG' => [true], 'large transparent PNG' => [false]]);
+})->with([
+    'small transparent PNG' => ['png', 200, 150, 24, true],
+    'large transparent PNG' => ['png', 2400, 1800, 24, false],
+    'large indexed GIF' => ['gif', 4096, 3072, 128, true],
+    'too little memory to convert a GIF' => ['gif', 4096, 3072, 24, false],
+]);
 
 it('uses the queued answers for both the attached and linked PDF after a submission edit', function (): void {
     $this->form->update(['properties' => [

@@ -41,10 +41,16 @@ class PdfImageRenderer
                 return;
             }
 
-            // FPDF embeds JPEGs and opaque PNGs compressed. It converts GIFs and
-            // expands PNG color types 4 and 6 into separate color and alpha buffers.
-            $hasAlpha = $ext === 'png' && in_array(ord($imageContent[25] ?? "\0"), [4, 6], true);
-            $decoded = $hasAlpha || $ext === 'gif' ? $imageInfo[0] * $imageInfo[1] * 12 : 0;
+            // FPDF embeds JPEGs and opaque PNGs compressed. GD converts GIFs to
+            // indexed PNGs. Only PNG types 4 and 6 need separate alpha buffers.
+            $pngType = $ext === 'png' ? ord($imageContent[25] ?? "\0") : null;
+            $bytesPerPixel = match (true) {
+                $ext === 'gif' => 4,
+                $pngType === 4 => 6,  // grayscale and alpha
+                $pngType === 6 => 12, // RGB and alpha
+                default => 0,
+            };
+            $decoded = $imageInfo[0] * $imageInfo[1] * $bytesPerPixel;
             if (!MemoryLimit::allows($decoded + 3 * strlen($imageContent) + 4 * 1024 * 1024)) {
                 throw new PdfNotSupportedException('An image is too large to render in this PDF.');
             }

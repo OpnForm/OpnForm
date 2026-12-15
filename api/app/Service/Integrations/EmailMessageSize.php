@@ -121,12 +121,6 @@ final class EmailMessageSize
 
     private function requireMemory(int $bytes): void
     {
-        if (MemoryLimit::allows($bytes)) {
-            return;
-        }
-
-        // A previous attempt or recipient can leave large rendered views in cycles.
-        gc_collect_cycles();
         if (!MemoryLimit::allows($bytes)) {
             $this->exceededLimit = 'memory';
             throw new \LengthException('Insufficient memory to send this message.');
