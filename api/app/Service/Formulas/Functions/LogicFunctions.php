@@ -17,7 +17,7 @@ class LogicFunctions
         }
         if (is_string($value)) {
             $lower = strtolower($value);
-            if ($lower === 'false' || $lower === 'no' || $lower === '0') {
+            if (in_array($lower, ['false', 'no', '0'], true)) {
                 return false;
             }
             return true;
