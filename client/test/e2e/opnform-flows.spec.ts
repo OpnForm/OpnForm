@@ -1093,6 +1093,29 @@ test("the English home suggests a supported browser language and remembers the c
   await expect(suggestion).toBeVisible()
 })
 
+test("the language prompt stays during interaction and fades without saving a choice", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { get: () => ["de-DE"] })
+  })
+  await page.clock.install()
+  await page.goto("/")
+  const link = page.getByRole("link", { name: "Weiter auf Deutsch" })
+  await expect(link).toBeVisible()
+  await expect(link).toContainText("🇩🇪")
+  await link.hover()
+  await page.clock.fastForward(9000)
+  await expect(link).toBeVisible()
+  await link.focus()
+  await page.mouse.move(0, 0)
+  await page.clock.fastForward(9000)
+  await expect(link).toBeVisible()
+  await link.blur()
+  await page.clock.fastForward(8100)
+  await expect(link).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem("opnform:language-suggestion-dismissed-until"))).toBeNull()
+})
+
 test("the footer remembers English and explicit public URLs keep their language", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "languages", { get: () => ["fr-FR"] })
