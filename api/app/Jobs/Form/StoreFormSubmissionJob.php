@@ -96,9 +96,11 @@ class StoreFormSubmissionJob implements ShouldQueue
     public function handle(): void
     {
         $this->extractMetadata();
-        // Check the locked draft before moving files, even for an autosave that arrived late.
+        // An autosave can find a completed response by hash or by matching fields.
+        // Wait for the locked status check before moving its files.
         $updatingDraft = $this->submissionId !== null && !$this->allowCompletedUpdate;
-        if (!isset($this->verifiedPayment) && !$updatingDraft) {
+        $matchingAutosave = $this->isPartial && !empty($this->form->database_fields_update);
+        if (!isset($this->verifiedPayment) && !$updatingDraft && !$matchingAutosave) {
             $this->prepareFormData();
         }
         if (!$this->storeSubmission()) {

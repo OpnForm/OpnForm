@@ -377,7 +377,7 @@ it('allows partial submissions on enterprise tier forms', function (): void {
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
 });
 
-it('ignores a late autosave without moving uploads or reopening the completed draft', function (bool $editable): void {
+it('ignores a late autosave without moving uploads or reopening the completed draft', function (bool $editable, bool $matchByEmail): void {
     Storage::fake();
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
@@ -409,14 +409,20 @@ it('ignores a late autosave without moving uploads or reopening the completed dr
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
 
-    // Step 3: Try to send another partial submission with the same hash
+    // The first autosave can arrive without a hash and still match the completed response.
     $latePartialData = $this->generateFormSubmissionData($form, [$targetField['id'] => 'Late partial update']);
     $uuid = '550e8400-e29b-41d4-a716-446655440001';
     $file = 'late_' . $uuid . '.pdf';
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'late upload');
     $latePartialData[collect($form->properties)->firstWhere('type', 'files')['id']] = [$file];
     $latePartialData['is_partial'] = true;
-    $latePartialData['submission_hash'] = $submissionHash;
+    if ($matchByEmail) {
+        $email = collect($form->properties)->firstWhere('type', 'email')['id'];
+        $form->update(['database_fields_update' => [$email]]);
+        $latePartialData[$email] = $completeData[$email];
+    } else {
+        $latePartialData['submission_hash'] = $submissionHash;
+    }
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
         ->assertSuccessful()
@@ -430,7 +436,11 @@ it('ignores a late autosave without moving uploads or reopening the completed dr
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
-})->with([true, false]);
+})->with([
+    'draft hash' => [false, false],
+    'draft hash with edits enabled' => [true, false],
+    'email match without a hash' => [false, true],
+]);
 
 it('validates required fields when is_partial sent to form without partial submissions', function (): void {
     $user = $this->actingAsBusinessUser();
