@@ -48,7 +48,12 @@ class LicenseKey extends Model
         if ($this->status !== self::STATUS_ACTIVE) {
             return false;
         }
-        return !($this->expires_at && $this->expires_at->isPast());
+
+        if ($this->expires_at && $this->expires_at->isPast()) {
+            return false;
+        }
+
+        return true;
     }
 
     public function scopeActive($query): Builder
