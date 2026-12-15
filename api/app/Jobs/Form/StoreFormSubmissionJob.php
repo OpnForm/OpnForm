@@ -6,9 +6,11 @@ use App\Events\Forms\FormSubmitted;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use App\Service\Forms\FormPaymentService;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
 use App\Service\Forms\FormLogicPropertyResolver;
+use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\StorageFileNameParser;
 use Illuminate\Bus\Queueable;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Stevebauman\Purify\Facades\Purify;
 
 /**
@@ -54,7 +57,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     public ?int $submissionId = null;
 
     /**
-     * When true, allows updating a completed submission (admin edit path only).
+     * Allows a completed response to be updated by an authorized edit.
      */
     public bool $allowCompletedUpdate = false;
 
@@ -77,8 +80,11 @@ class StoreFormSubmissionJob implements ShouldQueue
      * @param array $submissionData Form data including metadata fields (submission_id, completion_time, etc.)
      * @return void
      */
-    public function __construct(public Form $form, public array $submissionData)
-    {
+    public function __construct(
+        public Form $form,
+        public array $submissionData,
+        private readonly ?array $verifiedPayment = null
+    ) {
         $this->submittedAt = (float) now()->format('U.u');
     }
 
@@ -90,9 +96,13 @@ class StoreFormSubmissionJob implements ShouldQueue
     public function handle(): void
     {
         $this->extractMetadata();
-        $this->formData = $this->getFormData();
-        $this->addHiddenPrefills($this->formData);
-        $this->storeSubmission($this->formData);
+        $finalizingDraft = !$this->isPartial && $this->submissionId !== null && !$this->allowCompletedUpdate;
+        if (!isset($this->verifiedPayment) && !$finalizingDraft) {
+            $this->prepareFormData();
+        }
+        if (!$this->storeSubmission()) {
+            return;
+        }
         $this->formData['submission_id'] = $this->submissionId;
         if (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
@@ -200,33 +210,70 @@ class StoreFormSubmissionJob implements ShouldQueue
         return null;
     }
 
-    /**
-     * Store the submission in the database
-     */
-    private function storeSubmission(array &$formData): void
+    private function prepareFormData(): void
     {
-        DB::transaction(function () use (&$formData): void {
+        $this->formData = $this->getFormData();
+        $this->addHiddenPrefills($this->formData);
+    }
+
+    private function storeSubmission(): bool
+    {
+        return DB::transaction(function (): bool {
+            $requestedSubmissionId = $this->submissionId;
             if ($recordToUpdate = $this->resolveRecordToUpdate($this->submissionData)) {
                 $this->submissionId = $recordToUpdate;
-                $this->isClientProvidedSubmissionId = true;
             }
 
             if ($this->submissionId) {
                 $submission = $this->form->submissions()->lockForUpdate()->findOrFail($this->submissionId);
 
-                // Completed submissions are terminal for public/partial saves (prevents race overwrites)
-                if (
-                    $this->isPartial
-                    && !$this->allowCompletedUpdate
-                    && $submission->status === FormSubmission::STATUS_COMPLETED
-                ) {
-                    return;
+                if (!$this->allowCompletedUpdate && $submission->status === FormSubmission::STATUS_COMPLETED) {
+                    if ($this->isPartial) {
+                        return false;
+                    }
+
+                    if ($requestedSubmissionId !== null) {
+                        if (isset($this->verifiedPayment)) {
+                            throw ValidationException::withMessages([
+                                $this->verifiedPayment['field'] => 'This response was already received. Contact the form owner if you need help with your payment.',
+                            ]);
+                        }
+
+                        $this->formData = $submission->data ?? [];
+
+                        return false;
+                    }
                 }
             } else {
                 $submission = new FormSubmission();
                 $submission->form_id = $this->form->id;
             }
 
+            if (!$this->submissionId) {
+                $submission->public_id = Str::uuid()->toString();
+            }
+
+            $receiptKey = null;
+            if (isset($this->verifiedPayment)) {
+                $payments = app(FormPaymentService::class);
+                $submission->public_id ??= Str::uuid()->toString();
+                $claimed = $payments->claim(
+                    $this->form,
+                    $submission,
+                    $this->verifiedPayment,
+                    $this->allowCompletedUpdate && $submission->status === FormSubmission::STATUS_COMPLETED
+                    && $requestedSubmissionId !== null && $submission->id === $requestedSubmissionId
+                );
+                if ($claimed) {
+                    $receiptKey = $payments->receiptKey($this->verifiedPayment['account'], $this->verifiedPayment['intent']);
+                }
+            }
+
+            if ($this->formData === null) {
+                $this->prepareFormData();
+            }
+
+            $formData = &$this->formData;
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
@@ -267,10 +314,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                 ? FormSubmission::STATUS_PARTIAL
                 : FormSubmission::STATUS_COMPLETED;
 
-            if (!$this->submissionId) {
-                $submission->public_id = Str::uuid()->toString();
-            }
-
             $existingMeta = $submission->meta ?? [];
             $metaChanged = false;
 
@@ -293,14 +336,23 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
+            if ($receiptKey !== null) {
+                $existingMeta['payment_receipts'][$receiptKey] = ['completion_time' => $this->completionTime]
+                    + app(FormSubmissionProcessor::class)->getRedirectData($this->form, $formData);
+                $metaChanged = true;
+            }
+
             if ($metaChanged) {
                 $submission->meta = $existingMeta;
             }
 
             $submission->save();
             $this->submissionId = $submission->id;
-            $this->storedMeta = $submission->meta ?? [];
+            $this->storedMeta = $existingMeta;
+            unset($this->storedMeta['payment_receipts']);
             $this->completedAt = $submission->submitted_at?->toIso8601ZuluString();
+
+            return true;
         });
     }
 

@@ -3,6 +3,7 @@ import { useStorage, watchThrottled } from "@vueuse/core"
 import { computed, toValue } from 'vue'
 
 const PENDING_SUBMISSION_METADATA_KEYS = ['submission_hash']
+const PAYMENT_DRAFT_INTENT = '__opnform_payment_draft_intent'
 
 function pickPendingSubmissionMetadata(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -39,6 +40,44 @@ export function usePendingSubmission(formConfig, formDataRef) {
     return formPendingSubmissionKey.value ? formPendingSubmissionKey.value + "-timer" : ""
   })
 
+  const paymentRetryKey = computed(() => {
+    return formPendingSubmissionKey.value ? formPendingSubmissionKey.value + '-payment-retry' : ''
+  })
+
+  // A read-only receipt stays discoverable after a new form version invalidates the draft.
+  const paymentReceiptKey = computed(() => {
+    if (import.meta.server || !config.value?.id || !config.value.form_pending_submission_key) return ''
+    return 'opnform-payment-receipt-' + config.value.id + '-' + hash(window.location.href)
+  })
+
+  const getPaymentReceipt = () => {
+    if (!paymentReceiptKey.value) return null
+    try {
+      return JSON.parse(window.sessionStorage.getItem(paymentReceiptKey.value) ?? 'null')
+    } catch {
+      return null
+    }
+  }
+
+  const setPaymentReceipt = (checkout) => {
+    if (!paymentReceiptKey.value) return
+    try {
+      if (checkout) {
+        window.sessionStorage.setItem(paymentReceiptKey.value, JSON.stringify({
+          intent: checkout.intent,
+          token: checkout.token,
+          version: formPendingSubmissionKey.value,
+        }))
+      } else {
+        window.sessionStorage.removeItem(paymentReceiptKey.value)
+      }
+    } catch {
+      // The version-scoped checkout may still be available.
+    }
+  }
+
+  const hasPaymentBlock = computed(() => config.value?.properties?.some(field => field.type === 'payment') ?? false)
+
   const enabled = computed(() => {
     // Auto-save is enabled if the feature is turned on in the config
     return config.value?.auto_save ?? false
@@ -51,10 +90,10 @@ export function usePendingSubmission(formConfig, formDataRef) {
   })
 
   // Internal function to save data to localStorage
-  const saveData = (value) => {
-    if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return
+  const saveData = (value, key = formPendingSubmissionKey.value) => {
+    if (import.meta.server || !canUsePendingStorage.value || !key) return
     try {
-      useStorage(formPendingSubmissionKey.value).value =
+      useStorage(key).value =
         value === null ? null : JSON.stringify(value)
     } catch (e) {
       console.error("Error saving pending submission to localStorage:", e)
@@ -62,24 +101,68 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   // Internal function to retrieve data from localStorage
-  const retrieveData = (defaultValue = {}) => {
-    if (import.meta.server || !canUsePendingStorage.value || !formPendingSubmissionKey.value) return defaultValue
+  const retrieveData = (defaultValue = {}, key = formPendingSubmissionKey.value) => {
+    if (import.meta.server || !canUsePendingStorage.value || !key) return defaultValue
     try {
-      const storageValue = useStorage(formPendingSubmissionKey.value).value
+      const storageValue = useStorage(key).value
       return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
       // Attempt to clear corrupted data
-      remove()
+      saveData(null, key)
       return defaultValue
     }
   }
 
-  const mergeStoredMetadata = (value = {}) => {
-    return {
-      ...value,
-      ...pickPendingSubmissionMetadata(retrieveData({}))
+  const tabDraftKey = computed(() => {
+    return formPendingSubmissionKey.value ? formPendingSubmissionKey.value + '-tab-draft' : ''
+  })
+
+  const saveTabDraft = (draft) => {
+    const key = tabDraftKey.value
+    if (import.meta.server || !key) return
+
+    try {
+      if (draft) {
+        window.sessionStorage.setItem(key, JSON.stringify(draft))
+      } else {
+        window.sessionStorage.removeItem(key)
+      }
+    } catch {
+      // Shared autosave is still available when there is no other payment owner.
     }
+  }
+
+  const getTabDraft = () => {
+    const key = tabDraftKey.value
+    if (import.meta.server || !key) return null
+
+    try {
+      const draft = window.sessionStorage.getItem(key)
+      return draft ? JSON.parse(draft) : null
+    } catch {
+      return null
+    }
+  }
+
+  const savePaymentDraft = (draft, checkout = null) => {
+    const owner = retrieveData()?.[PAYMENT_DRAFT_INTENT]
+    if (!checkout && enabled.value) saveTabDraft(draft)
+    if (owner && owner !== checkout?.intent) return
+
+    if (checkout) {
+      saveData({ ...draft, [PAYMENT_DRAFT_INTENT]: checkout.intent })
+      saveData(checkout, paymentRetryKey.value)
+    } else {
+      saveData(draft)
+    }
+  }
+
+  const mergeStoredMetadata = (value = {}) => {
+    const metadata = hasPaymentBlock.value
+      ? { submission_hash: getKnownSubmissionHash() }
+      : pickPendingSubmissionMetadata(retrieveData({}))
+    return { ...value, ...metadata }
   }
 
   // Watch formDataRef with throttling
@@ -90,7 +173,16 @@ export function usePendingSubmission(formConfig, formDataRef) {
       // Only persist full draft when auto-save is on (not only partial-submission metadata)
       // A trailing throttle callback can still run after the watcher is paused.
       if (import.meta.client && enabled.value && !autosavePaused) {
-        saveData(mergeStoredMetadata(formDataRef.value))
+        const session = getPaymentSession()
+        if (session) {
+          const draft = { ...formDataRef.value, submission_hash: session.submissionHash }
+          savePaymentSession({ ...session, draft })
+          savePaymentDraft(draft, session.checkout)
+        } else if (hasPaymentBlock.value) {
+          savePaymentDraft(mergeStoredMetadata(formDataRef.value))
+        } else {
+          saveData(mergeStoredMetadata(formDataRef.value))
+        }
       }
     },
     { deep: true, throttle: 1000 } // Throttle saving to once per second
@@ -109,26 +201,183 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   const remove = () => {
-    // Clear the data from storage
+    const sharedDraft = retrieveData()
+    const sharedIntent = sharedDraft?.[PAYMENT_DRAFT_INTENT]
+    const session = getPaymentSession()
+
+    if (sharedIntent && sharedIntent !== session?.checkout.intent) return
+
+    if (session && !sharedIntent) {
+      const ownsPartialDraft = !enabled.value && session.submissionHash
+        && sharedDraft?.submission_hash === session.submissionHash
+      if (!ownsPartialDraft) return
+    }
+
     saveData(null)
   }
 
+  let activePaymentSession = null
+  let knownSubmissionHash = null
+
+  const submissionHashKey = computed(() => {
+    return formPendingSubmissionKey.value ? formPendingSubmissionKey.value + '-submission-hash' : ''
+  })
+
+  const rememberSubmissionHash = (value) => {
+    knownSubmissionHash = { key: formPendingSubmissionKey.value, value }
+    const key = submissionHashKey.value
+    if (import.meta.server || !hasPaymentBlock.value || !key) return
+
+    try {
+      if (value) {
+        window.sessionStorage.setItem(key, value)
+      } else {
+        window.sessionStorage.removeItem(key)
+      }
+    } catch {
+      // The current tab still has its in-memory hash.
+    }
+  }
+
+  const getKnownSubmissionHash = () => {
+    if (knownSubmissionHash?.key === formPendingSubmissionKey.value) return knownSubmissionHash.value
+    const key = submissionHashKey.value
+    if (import.meta.server || !hasPaymentBlock.value || !key) return null
+
+    try {
+      return window.sessionStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+
+  const getPaymentSession = () => {
+    const key = paymentRetryKey.value
+    if (import.meta.server || !key) return null
+    if (activePaymentSession?.key === key) return activePaymentSession.value
+
+    try {
+      const session = window.sessionStorage.getItem(key)
+      return session ? JSON.parse(session) : null
+    } catch {
+      return null
+    }
+  }
+
+  const savePaymentSession = (value) => {
+    const key = paymentRetryKey.value
+    if (import.meta.server || !key) return
+
+    activePaymentSession = { key, value }
+    try {
+      if (value) {
+        window.sessionStorage.setItem(key, JSON.stringify(value))
+      } else {
+        window.sessionStorage.removeItem(key)
+      }
+    } catch {
+      // Even if the answers exceed the quota, preserve the identity needed to recover an in-flight charge.
+      if (value?.draft) {
+        try {
+          window.sessionStorage.setItem(key, JSON.stringify({
+            checkout: value.checkout,
+            submissionHash: value.submissionHash,
+          }))
+        } catch {
+          // The current checkout can still be recovered from in-memory state.
+        }
+      }
+    }
+  }
+
+  let sharedCheckoutDraft = null
+
   const get = (defaultValue = {}) => {
-    // Retrieve the currently stored data
-    return retrieveData(defaultValue)
+    sharedCheckoutDraft = null
+    const session = getPaymentSession()
+    if (session?.draft && enabled.value) return session.draft
+
+    const tabDraft = !session && enabled.value && hasPaymentBlock.value ? getTabDraft() : null
+    if (tabDraft) return tabDraft
+
+    const draft = retrieveData(defaultValue)
+    if (session && enabled.value && (
+      draft?.[PAYMENT_DRAFT_INTENT] !== session.checkout.intent
+      || (draft?.submission_hash ?? null) !== session.submissionHash
+    )) {
+      return defaultValue
+    }
+    if (!draft || !Object.hasOwn(draft, PAYMENT_DRAFT_INTENT)) return draft
+
+    const answers = { ...draft }
+    delete answers[PAYMENT_DRAFT_INTENT]
+    sharedCheckoutDraft = { answers, intent: draft[PAYMENT_DRAFT_INTENT] }
+    return answers
+  }
+
+  const setPaymentRetry = (checkout) => {
+    const key = paymentRetryKey.value
+    if (import.meta.server || !key) return
+
+    const current = getPaymentSession()
+    const submissionHash = current ? current.submissionHash : getKnownSubmissionHash()
+    const draft = checkout && enabled.value ? { ...formDataRef.value, submission_hash: submissionHash } : null
+    savePaymentSession(checkout ? { checkout, submissionHash, draft } : null)
+    if (draft) savePaymentDraft(draft, checkout)
+
+    if (!checkout && current && enabled.value) {
+      if (current.draft) saveTabDraft(current.draft)
+      const sharedDraft = retrieveData()
+      if (sharedDraft?.[PAYMENT_DRAFT_INTENT] === current.checkout.intent) {
+        delete sharedDraft[PAYMENT_DRAFT_INTENT]
+        saveData(sharedDraft)
+      }
+      if (retrieveData(null, key)?.intent === current.checkout.intent) {
+        saveData(null, key)
+      }
+    }
+  }
+
+  const getPaymentRetry = () => getPaymentSession()?.checkout ?? null
+
+  const restorePaymentRetry = (draft) => {
+    rememberSubmissionHash(draft.submission_hash ?? null)
+    if (!enabled.value || getPaymentRetry()) return
+
+    // A live tab must never adopt the checkout for another tab's answers.
+    const checkout = retrieveData(null, paymentRetryKey.value)
+    if (checkout && (draft[checkout.field] === checkout.intent
+      || (sharedCheckoutDraft?.answers === draft && sharedCheckoutDraft.intent === checkout.intent))) {
+      setPaymentRetry(checkout)
+    }
   }
 
   const setSubmissionHash = (hash) => {
     if (!canUsePendingStorage.value) return
-    const currentData = retrieveData()
-    saveData({
-      ...currentData,
-      submission_hash: hash
-    })
+    rememberSubmissionHash(hash)
+    const session = getPaymentSession()
+    if (session) {
+      const draft = session.draft ? { ...session.draft, submission_hash: hash } : null
+      savePaymentSession({ ...session, submissionHash: hash, draft })
+      if (draft && hash) savePaymentDraft(draft, session.checkout)
+      return
+    }
+
+    if (hasPaymentBlock.value) {
+      if (hash) {
+        const draft = enabled.value ? formDataRef.value : {}
+        savePaymentDraft({ ...draft, submission_hash: hash })
+      }
+      return
+    }
+
+    saveData({ ...retrieveData(), submission_hash: hash })
   }
 
   const getSubmissionHash = () => {
-    return retrieveData()?.submission_hash ?? null
+    const session = getPaymentSession()
+    if (session) return session.submissionHash
+    return hasPaymentBlock.value ? getKnownSubmissionHash() : (retrieveData()?.submission_hash ?? null)
   }
 
   const setTimer = (value) => {
@@ -148,6 +397,9 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const clear = () => {
     remove()
     removeTimer()
+    setPaymentRetry(null)
+    saveTabDraft(null)
+    rememberSubmissionHash(null)
   }
 
   return {
@@ -159,6 +411,11 @@ export function usePendingSubmission(formConfig, formDataRef) {
     remove,               // Method to clear stored data
     setSubmissionHash,    // Method to specifically set the submission hash
     getSubmissionHash,    // Method to specifically get the submission hash
+    setPaymentRetry,
+    getPaymentRetry,
+    getPaymentReceipt,
+    setPaymentReceipt,
+    restorePaymentRetry,
     setTimer,             // Method to set the timer value
     removeTimer,          // Method to clear the timer value
     getTimer,             // Method to get the timer value
