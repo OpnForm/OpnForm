@@ -2,692 +2,240 @@
   <div class="wrap-anywhere">
     <section class="bg-white">
       <div class="relative">
-        <div class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 relative z-2">
-          <div class="max-w-3xl mx-auto text-center">
-            <div class="flex items-center justify-center gap-4">
-              <div
-                class="h-16 w-16 rounded-2xl bg-blue-500! shadow-sm flex items-center justify-center"
-              >
-                <img
-                  src="/img/logo.svg"
-                  alt="OpnForm"
-                  class="h-9 w-9 filter-[sepia(1)_brightness(2)_saturate(0)]"
-                />
+        <div class="py-9 sm:py-28 px-4 sm:px-8 lg:px-12 relative z-2">
+          <SiteHero>
+            <template #eyebrow>
+              <div class="flex items-center justify-center gap-4">
+                <div
+                  class="size-12 sm:size-16 rounded-2xl bg-blue-500! shadow-sm flex items-center justify-center"
+                >
+                  <img
+                    src="/img/logo.svg"
+                    alt="OpnForm"
+                    class="size-7 sm:size-9 filter-[sepia(1)_brightness(2)_saturate(0)]"
+                  />
+                </div>
+                <div
+                  class="text-xs leading-4 font-medium text-neutral-400 px-2 py-1"
+                >
+                  VS
+                </div>
+                <div
+                  class="size-12 sm:size-16 rounded-2xl flex items-center justify-center"
+                >
+                  <Icon :name="competitorIcon" :class="competitorIconClass" class="size-12 sm:size-16" />
+                </div>
               </div>
-              <div
-                class="text-xs leading-4 font-medium tracking-[4%] text-gray-400 px-2 py-1"
-              >
-                VS
-              </div>
-              <div
-                class="h-16 w-16 rounded-2xl flex items-center justify-center"
-              >
-                <Icon :name="competitorIcon" :class="competitorIconClass" class="h-16 w-16" />
-              </div>
-            </div>
-
-            <h1
-              class="mt-12 sm:mt-16 text-4xl sm:text-[56px] sm:leading-16 tracking-[-1%] font-semibold text-gray-950"
-            >
-              {{ heroTitle }}
-            </h1>
-            <p
-              class="my-8 text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
-            >
-              <slot name="hero-subtitle">
-                {{ publicCopy('comparisonHeroFreeForms') }}
-              </slot>
-            </p>
-
-            <div
-              class="flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
-              <UButton
-                size="lg"
+            </template>
+            <template #title>{{ heroTitle }}</template>
+            <template #description>
+              <slot name="hero-subtitle">{{ publicCopy('comparisonHeroFreeForms') }}</slot>
+            </template>
+            <template #actions>
+              <SiteButton
                 :to="publicPath({
                   name: authenticated ? 'forms-create' : 'forms-create-guest',
                 })"
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
                 :label="publicCopy('createFreeAccount')"
-                class="w-fit pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
               />
-              <UButton
+              <SiteButton
                 v-if="resolvedHeroSecondaryCtaTo"
-                size="lg"
                 variant="outline"
                 :to="resolvedHeroSecondaryCtaTo"
                 :label="resolvedHeroSecondaryCtaLabel"
-                :ui="{ label: 'whitespace-normal wrap-anywhere' }"
-                class="w-fit max-w-full justify-center px-4 py-2.5 rounded-[12px] text-center text-base leading-7 tracking-[-1.1%] font-medium"
               />
-            </div>
-          </div>
+            </template>
+          </SiteHero>
         </div>
         <div
-          class="w-full h-full bg-linear-to-b from-white from-40% via-blue-50 via-65% to-white to-90% absolute inset-0"
+          class="pointer-events-none w-full h-full bg-linear-to-b from-white from-40% via-blue-50 via-65% to-white to-90% absolute inset-0"
         ></div>
       </div>
       <div class="relative">
-        <div class="pt-1 pb-14 sm:pb-24 px-4 sm:px-8 lg:px-12 relative z-2">
+        <div class="pt-1 pb-8 sm:pb-24 px-4 sm:px-8 lg:px-12 relative z-2">
           <div class="max-w-3xl mx-auto text-center">
             <h2
-              class="text-2xl leading-8 font-semibold tracking-[-0.5%] text-gray-950"
+              class="text-2xl leading-8 font-semibold text-neutral-950"
             >
               {{ publicCopy('seeTheDifferenceTryItLive') }}
             </h2>
             <p
-              class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
+              class="mt-4 text-base font-medium leading-8 text-neutral-600"
             >
               {{ publicCopy('compareWithInteractiveDemo', { competitor: competitorName }) }}
             </p>
           </div>
           <LiveDemo
-            class="mt-12"
+            class="mt-6 sm:mt-12"
             variant="comparison"
             :competitor-name="competitorName"
             :import-source="heroImportSource"
           />
         </div>
         <div
-          class="w-full h-full bg-linear-to-b from-white from-50% via-blue-50 via-70% to-white to-90% absolute inset-0"
+          class="pointer-events-none w-full h-full bg-linear-to-b from-white from-50% via-blue-50 via-70% to-white to-90% absolute inset-0"
         ></div>
       </div>
     </section>
 
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ resolvedPlanComparisonTitleLines[0] }}
-            <br v-if="resolvedPlanComparisonTitleLines.length > 1" />
-            {{ resolvedPlanComparisonTitleLines[1] }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ resolvedPlanComparisonSubtitle }}
-          </p>
+    <SiteSection title-id="plan-comparison-title" :description="resolvedPlanComparisonSubtitle">
+      <template #title>
+        {{ resolvedPlanComparisonTitleLines[0] }}
+        <br v-if="resolvedPlanComparisonTitleLines.length > 1" />
+        {{ resolvedPlanComparisonTitleLines[1] }}
+      </template>
+
+      <ComparisonTable
+        aria-labelledby="plan-comparison-title"
+        :rows="freePlanComparison"
+        :plans="[planLabel(opnformPlanLabel), planLabel(competitorPlanLabel)]"
+        :competitor-name="competitorName"
+        :competitor-icon="competitorIcon"
+        :competitor-icon-class="competitorIconClass"
+      />
+
+      <div class="mt-7 flex items-center justify-center sm:mt-16">
+        <SiteButton
+          :to="publicPath({
+            name: authenticated ? 'forms-create' : 'forms-create-guest',
+          })"
+          trailing-icon="i-heroicons-arrow-up-right-20-solid"
+          :label="publicCopy('getStartedItSFree')"
+        />
+      </div>
+    </SiteSection>
+
+    <SiteSection>
+      <template #title>{{ switchSectionTitle }}</template>
+      <template #description>{{ competitorName }} {{ publicCopy('isBeautifulButOpnformIsPowerfulOpen') }}</template>
+
+      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <SiteFeatureCard v-for="item in switchReasons" :key="item.title" v-bind="item" />
+      </div>
+    </SiteSection>
+
+    <SiteSection
+      title-id="comparison-features-title"
+      :description="featureSectionSubtitle ?? publicCopy('comparisonFeatureSubtitle')"
+    >
+      <template #title>
+        {{ publicCopy('featureByFeature') }}
+        <br class="hidden sm:block" />
+        {{ publicCopy('comparison') }}
+      </template>
+
+      <ComparisonTable
+        aria-labelledby="comparison-features-title"
+        :rows="featureComparison"
+        :competitor-name="competitorName"
+        :competitor-icon="competitorIcon"
+        :competitor-icon-class="competitorIconClass"
+      />
+    </SiteSection>
+
+    <SiteSection
+      v-if="displayCompetitorPrice"
+      :description="publicCopy('moveTheSliderToEstimateYourMonthly')"
+    >
+      <template #title>
+        {{ publicCopy('seeTheRealCostAsYour') }}
+        <br class="hidden sm:block" />
+        {{ publicCopy('usageGrows') }}
+      </template>
+
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center text-xl leading-7 font-medium text-neutral-950">
+          {{ publicCopy('expectedSubmissionsPerMonth') }}
         </div>
 
-        <div class="mt-12 sm:mt-16">
-          <div class="grid gap-4 md:hidden">
-            <div
-              v-for="row in freePlanComparison"
-              :key="row.label"
-              class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
-            >
-              <div class="border-b border-gray-100 bg-gray-50 px-5 py-4 text-sm font-semibold leading-5 text-gray-950">
-                {{ row.label }}
-              </div>
-              <div class="divide-y divide-gray-100">
-                <div class="flex items-start justify-between gap-4 px-5 py-4">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <img src="/img/logo.svg" alt="OpnForm" class="h-6 w-6 shrink-0" />
-                    <span class="text-sm font-semibold leading-5 text-gray-950">
-                      OpnForm
-                    </span>
-                  </div>
-                  <div class="flex justify-end text-right text-sm font-medium leading-5 text-gray-700">
-                    <UIcon
-                      v-if="isYesCell(row.cells[0])"
-                      name="i-heroicons-check"
-                      class="h-5 w-5 text-green-500"
-                    />
-                    <UIcon
-                      v-else-if="isNoCell(row.cells[0])"
-                      name="i-heroicons-x-mark"
-                      class="h-5 w-5 text-red-500"
-                    />
-                    <span v-else>
-                      {{ row.cells[0] }}
-                    </span>
-                  </div>
-                </div>
-                <div class="flex items-start justify-between gap-4 px-5 py-4">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <Icon
-                      :name="competitorIcon"
-                      :class="competitorIconClass"
-                      class="h-6 w-6 shrink-0"
-                    />
-                    <span class="text-sm font-semibold leading-5 text-gray-950">
-                      {{ competitorName }}
-                    </span>
-                  </div>
-                  <div class="flex justify-end text-right text-sm font-medium leading-5 text-gray-700">
-                    <UIcon
-                      v-if="isYesCell(row.cells[1])"
-                      name="i-heroicons-check"
-                      class="h-5 w-5 text-green-500"
-                    />
-                    <UIcon
-                      v-else-if="isNoCell(row.cells[1])"
-                      name="i-heroicons-x-mark"
-                      class="h-5 w-5 text-red-500"
-                    />
-                    <span v-else>
-                      {{ row.cells[1] }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="hidden grid-cols-12 items-start md:grid">
-            <div class="col-span-12 md:col-span-4 pb-8">
-              <div class="h-20 hidden md:block" />
-              <div
-                v-for="(row, idx) in freePlanComparison"
-                :key="row.label"
-                class="px-8 py-4 text-base leading-8 tracking-[-1.1%] font-medium text-gray-950 rounded-l-[12px]"
-                :class="idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'"
-              >
-                {{ row.label }}
-              </div>
-            </div>
-
-            <div class="col-span-12 md:col-span-4">
-              <div
-                class="rounded-[24px] pb-8 border-2 border-blue-500 bg-white shadow-sm overflow-hidden"
-              >
-                <div class="h-20 px-6 flex items-center justify-center gap-2">
-                  <img src="/img/logo.svg" alt="OpnForm" class="h-9 w-9" />
-                  <div class="text-lg font-semibold text-gray-950">
-                    OpnForm
-                    <span
-                      class="ml-3 text-gray-600 text-base leading-8 tracking-[-1.1%] font-medium"
-                      >({{ planLabel(opnformPlanLabel) }})</span
-                    >
-                  </div>
-                </div>
-                <div
-                  v-for="(row, idx) in freePlanComparison"
-                  :key="row.label"
-                  class="px-6 py-4 text-base leading-8 tracking-[-1.1%] font-medium text-gray-950"
-                  :class="idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'"
-                >
-                  <div class="flex items-center justify-start gap-2">
-                    <UIcon
-                      v-if="isYesCell(row.cells[0])"
-                      name="i-heroicons-check"
-                      class="h-6 w-6 text-green-500"
-                    />
-                    <UIcon
-                      v-else-if="isNoCell(row.cells[0])"
-                      name="i-heroicons-x-mark"
-                      class="h-6 w-6 text-red-500"
-                    />
-                    <span v-else>
-                      {{ row.cells[0] }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-span-12 md:col-span-4 pb-8">
-              <div class="h-20 flex items-center justify-center gap-2">
-                <Icon :name="competitorIcon" :class="competitorIconClass" class="h-8 w-8" />
-                <div class="text-lg font-semibold text-gray-950">
-                  {{ competitorName }}
-                  <span
-                    class="ml-3 text-gray-600 text-base leading-8 tracking-[-1.1%] font-medium"
-                    >({{ planLabel(competitorPlanLabel) }})</span
-                  >
-                </div>
-              </div>
-              <div
-                v-for="(row, idx) in freePlanComparison"
-                :key="row.label"
-                class="px-6 py-4 text-base leading-8 tracking-[-1.1%] font-medium text-gray-600 rounded-r-[12px]"
-                :class="idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'"
-              >
-                <div class="flex items-center justify-start gap-2">
-                  <UIcon
-                    v-if="isYesCell(row.cells[1])"
-                    name="i-heroicons-check"
-                    class="h-6 w-6 text-green-500"
-                  />
-                  <UIcon
-                    v-else-if="isNoCell(row.cells[1])"
-                    name="i-heroicons-x-mark"
-                    class="h-6 w-6 text-red-500"
-                  />
-                  <span v-else>
-                    {{ row.cells[1] }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-12 sm:mt-16 flex justify-center items-center">
-          <UButton
-            size="lg"
-            :to="publicPath({
-              name: authenticated ? 'forms-create' : 'forms-create-guest',
-            })"
-            trailing-icon="i-heroicons-arrow-up-right-20-solid"
-            :label="publicCopy('getStartedItSFree')"
-            class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+        <div class="mt-2 sm:mt-6">
+          <input
+            v-model.number="submissionsIndex"
+            type="range"
+            :aria-label="publicCopy('expectedSubmissionsPerMonth')"
+            :aria-valuetext="formatSubmissionsLabel(submissionsPerMonth, submissionsIndex)"
+            :min="0"
+            :max="submissionOptions.length - 1"
+            :step="1"
+            class="block h-11 w-full cursor-pointer appearance-none rounded-full border-y-18 border-transparent bg-clip-padding sm:h-2 sm:border-0"
+            :style="sliderStyle"
           />
         </div>
-      </div>
-    </section>
 
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ switchSectionTitle }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ competitorName }} {{ publicCopy('isBeautifulButOpnformIsPowerfulOpen') }}
-          </p>
-        </div>
-
-        <div class="mt-12 sm:mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          <div
-            v-for="item in switchReasons"
-            :key="item.title"
-            class="rounded-3xl border border-gray-200 bg-gray-50 p-8"
-          >
-            <div
-              class="rounded-[20px] bg-white h-16 w-16 flex items-center justify-center shadow-sm"
-            >
-              <UIcon :name="item.icon" class="h-8 w-8 text-blue-600" />
-            </div>
-
-            <div class="mt-8 text-xl leading-7 font-semibold text-gray-950">
-              {{ item.title }}
-            </div>
-            <div
-              class="mt-4 text-base font-medium leading-7 tracking-[-1.1%] text-gray-600"
-            >
-              {{ item.description }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ publicCopy('featureByFeature') }}
-            <br />
-            {{ publicCopy('comparison') }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ featureSectionSubtitle ?? publicCopy('comparisonFeatureSubtitle') }}
-          </p>
-        </div>
-
-        <div class="mt-12 sm:mt-16">
-          <div class="grid gap-4 md:hidden">
-            <div
-              v-for="row in featureComparison"
-              :key="row.label"
-              class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
-            >
-              <div class="border-b border-gray-100 bg-gray-50 px-5 py-4 text-sm font-semibold leading-5 text-gray-950">
-                {{ row.label }}
-              </div>
-              <div class="divide-y divide-gray-100">
-                <div class="flex items-start justify-between gap-4 px-5 py-4">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <img src="/img/logo.svg" alt="OpnForm" class="h-6 w-6 shrink-0" />
-                    <span class="text-sm font-semibold leading-5 text-gray-950">
-                      OpnForm
-                    </span>
-                  </div>
-                  <div class="flex justify-end text-right text-sm font-medium leading-5 text-gray-700">
-                    <UIcon
-                      v-if="isYesCell(row.cells[0])"
-                      name="i-heroicons-check"
-                      class="h-5 w-5 text-green-500"
-                    />
-                    <UIcon
-                      v-else-if="isNoCell(row.cells[0])"
-                      name="i-heroicons-x-mark"
-                      class="h-5 w-5 text-red-500"
-                    />
-                    <span v-else>
-                      {{ row.cells[0] }}
-                    </span>
-                  </div>
-                </div>
-                <div class="flex items-start justify-between gap-4 px-5 py-4">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <Icon
-                      :name="competitorIcon"
-                      :class="competitorIconClass"
-                      class="h-6 w-6 shrink-0"
-                    />
-                    <span class="text-sm font-semibold leading-5 text-gray-950">
-                      {{ competitorName }}
-                    </span>
-                  </div>
-                  <div class="flex justify-end text-right text-sm font-medium leading-5 text-gray-700">
-                    <UIcon
-                      v-if="isYesCell(row.cells[1])"
-                      name="i-heroicons-check"
-                      class="h-5 w-5 text-green-500"
-                    />
-                    <UIcon
-                      v-else-if="isNoCell(row.cells[1])"
-                      name="i-heroicons-x-mark"
-                      class="h-5 w-5 text-red-500"
-                    />
-                    <span v-else>
-                      {{ row.cells[1] }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="hidden rounded-[24px] border border-gray-200 overflow-hidden bg-white md:block"
-          >
-            <table class="w-full border-collapse">
-              <thead>
-                <tr class="bg-white">
-                  <th
-                    class="w-[40%] sm:w-[45%] px-4 py-5 text-left text-sm font-semibold text-gray-700 border-b border-gray-200"
-                  />
-                  <th
-                    class="w-[30%] sm:w-[27.5%] px-4 py-5 border-b border-l border-gray-200 text-center"
-                  >
-                    <div
-                      class="flex items-center justify-center flex-col sm:flex-row gap-3"
-                    >
-                      <img src="/img/logo.svg" alt="OpnForm" class="h-8 w-8" />
-                      <span class="text-lg font-semibold text-gray-950"
-                        >OpnForm</span
-                      >
-                    </div>
-                  </th>
-                  <th
-                    class="w-[30%] sm:w-[27.5%] px-2 py-5 border-b border-l border-gray-200 text-center"
-                  >
-                    <div class="flex items-center justify-center gap-3">
-                      <Icon
-                        :name="competitorIcon"
-                        :class="competitorIconClass"
-                        class="h-8 w-8"
-                      />
-                      <span class="text-lg font-semibold text-gray-950">{{
-                        competitorName
-                      }}</span>
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr
-                  v-for="row in featureComparison"
-                  :key="row.label"
-                  class="border-b border-gray-200 last:border-b-0"
-                >
-                  <td
-                    class="px-4 sm:px-8 py-4 text-sm sm:text-base sm:leading-7 trackig-[-1.1%] font-medium text-gray-950"
-                  >
-                    {{ row.label }}
-                  </td>
-
-                  <td class="px-8 py-4 text-center border-l border-gray-200">
-                    <div class="flex items-center justify-center gap-2">
-                      <UIcon
-                        v-if="isYesCell(row.cells[0])"
-                        name="i-heroicons-check"
-                        class="h-6 w-6 text-green-500"
-                      />
-                      <UIcon
-                        v-else-if="isNoCell(row.cells[0])"
-                        name="i-heroicons-x-mark"
-                        class="h-6 w-6 text-red-500"
-                      />
-                      <span
-                        v-else
-                        class="text-sm sm:text-base sm:leading-7 trackig-[-1.1%] font-medium text-gray-600"
-                      >
-                        {{ row.cells[0] }}
-                      </span>
-                    </div>
-                  </td>
-
-                  <td class="px-8 py-4 text-center border-l border-neutral-200">
-                    <div class="flex items-center justify-center gap-2">
-                      <UIcon
-                        v-if="isYesCell(row.cells[1])"
-                        name="i-heroicons-check"
-                        class="h-6 w-6 text-green-500"
-                      />
-                      <UIcon
-                        v-else-if="isNoCell(row.cells[1])"
-                        name="i-heroicons-x-mark"
-                        class="h-6 w-6 text-red-500"
-                      />
-                      <span
-                        v-else
-                        class="text-sm sm:text-base sm:leading-7 trackig-[-1.1%] font-medium text-gray-600"
-                      >
-                        {{ row.cells[1] }}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section v-if="displayCompetitorPrice" class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ publicCopy('seeTheRealCostAsYour') }}
-            <br />
-            {{ publicCopy('usageGrows') }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ publicCopy('moveTheSliderToEstimateYourMonthly') }}
-          </p>
-        </div>
-
-        <div class="mt-12 sm:mt-16 max-w-3xl mx-auto">
-          <div class="text-center text-xl leading-7 font-medium text-gray-950">
-            {{ publicCopy('expectedSubmissionsPerMonth') }}
-          </div>
-
-          <div class="mt-6">
-            <input
-              v-model.number="submissionsIndex"
-              type="range"
-              :min="0"
-              :max="submissionOptions.length - 1"
-              :step="1"
-              class="w-full h-2 rounded-full appearance-none cursor-pointer"
-              :style="sliderStyle"
-            />
-          </div>
-
-          <div
-            class="mt-2 grid grid-cols-11 gap-2 text-center text-xs sm:text-sm leading-5 tracking-[-0.6%] font-medium text-gray-600"
-          >
-            <div
-              v-for="(val, idx) in submissionOptions"
-              :key="val"
-              class="flex flex-col items-center"
-            >
-              <div class="h-3 w-px bg-gray-300" />
-              <div class="mt-2 whitespace-nowrap">
-                {{ formatSubmissionsLabel(val, idx) }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-10 sm:mt-12 grid gap-6 sm:grid-cols-2 max-w-xl mx-auto">
-          <div
-            class="rounded-3xl border border-gray-200 bg-gray-50 p-8 text-center"
-          >
-            <div class="text-2xl leading-8 font-medium text-gray-950">
-              OpnForm
-            </div>
-            <div
-              class="mt-4 text-4xl sm:text-[56px] sm:leading-16 font-medium tracking-[-1%] text-gray-950"
-            >
-              {{ formatCurrency(opnformPrice) }}
-            </div>
-          </div>
-
-          <div
-            class="rounded-3xl border border-gray-200 bg-gray-50 p-8 text-center"
-          >
-            <div class="text-2xl leading-8 font-medium text-gray-950">
-              {{ competitorName }}
-            </div>
-            <div
-              class="mt-4 text-4xl sm:text-[56px] sm:leading-16 font-medium tracking-[-1%] text-gray-950"
-            >
-              {{ formatCurrency(competitorPrice) }}
-            </div>
-          </div>
-        </div>
-
+        <output class="block text-center text-lg font-semibold tabular-nums text-blue-700 sm:hidden">
+          {{ formatSubmissionsLabel(submissionsPerMonth, submissionsIndex) }}
+        </output>
         <div
-          class="mt-6 text-center text-xl font-medium leading-7 text-gray-950"
+          class="mt-2 hidden sm:grid grid-cols-11 gap-2 text-center text-xs sm:text-sm leading-5 font-medium text-neutral-600"
         >
-          {{ publicCopy('youSave') }} {{ formatCurrency(monthlySavings) }} {{ publicCopy('perMonthWithOpnform') }}
-        </div>
-      </div>
-    </section>
-
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ publicCopy('integrationsThat') }}
-            <br />
-            {{ publicCopy('workForYou') }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ publicCopy('connectOpnformToYourFavoriteToolsIn') }}
-          </p>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ publicCopy('syncFormDataAutomaticallyWithEmailGoogle') }}
-            <br class="hidden sm:block" />
-            {{ publicCopy('viaWebhooksAndAutomationPlatforms') }}
-          </p>
-        </div>
-
-        <div class="mt-12 sm:mt-14 max-w-md mx-auto">
-          <div class="flex justify-center items-center gap-3 sm:gap-6">
-            <div
-              v-for="item in integrationLogosrow1"
-              :key="item.name"
-              :title="item.name"
-              class="border flex items-center justify-center rounded-2xl h-15 w-15 sm:h-30 sm:w-30"
-            >
-              <UIcon
-                :name="item.icon"
-                class="h-10 sm:h-14 w-10 sm:w-14"
-                :class="item.iconClass"
-              />
-            </div>
-          </div>
-          <div class="mt-3 sm:mt-6 flex justify-center items-center gap-3 sm:gap-6">
-            <div
-              v-for="item in integrationLogosrow2"
-              :key="item.name"
-              :title="item.name"
-              class="border flex items-center justify-center rounded-2xl h-15 w-15 sm:h-30 sm:w-30"
-            >
-              <UIcon
-                :name="item.icon"
-                class="h-10 sm:h-14 w-10 sm:w-14"
-                :class="item.iconClass"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
-      <div class="max-w-266 mx-auto">
-        <div class="max-w-2xl mx-auto text-center">
-          <h2
-            class="text-4xl sm:text-5xl sm:leading-14 font-semibold tracking-[-1%] text-gray-950"
-          >
-            {{ publicCopy('privacyFirstAnd') }}
-            <br />
-            {{ publicCopy('openByDesign') }}
-          </h2>
-          <p
-            class="mt-4 text-base tracking-[-1.1%] font-medium leading-8 text-gray-600"
-          >
-            {{ publicCopy('builtForTeamsEnterprisesAndDevelopersWho') }}
-          </p>
-        </div>
-
-        <div class="mt-12 sm:mt-16 grid gap-6 md:grid-cols-2">
           <div
-            v-for="item in privacyFeatures"
-            :key="item.title"
-            class="rounded-3xl border border-gray-200 bg-gray-50 p-8 flex gap-6 items-start"
+            v-for="(val, idx) in submissionOptions"
+            :key="val"
+            class="flex flex-col items-center"
           >
-            <div
-              class="h-16 w-16 rounded-[20px] bg-white shadow-sm flex items-center justify-center shrink-0"
-            >
-              <UIcon :name="item.icon" class="h-8 w-8 text-blue-600" />
-            </div>
-
-            <div>
-              <div class="text-xl leading-7 font-medium text-gray-950">
-                {{ item.title }}
-              </div>
-              <div
-                class="mt-3 text-base font-medium leading-7 tracking-[-1.1%] text-gray-600"
-              >
-                {{ item.description }}
-              </div>
+            <div class="h-3 w-px bg-neutral-300" />
+            <div class="mt-2 whitespace-nowrap">
+              {{ formatSubmissionsLabel(val, idx) }}
             </div>
           </div>
         </div>
       </div>
-    </section>
 
-    <section class="py-14 sm:py-28 px-4 sm:px-8 lg:px-12 bg-white">
+      <div class="mt-5 sm:mt-12 grid grid-cols-2 gap-3 sm:gap-6 max-w-xl mx-auto">
+        <div
+          v-for="product in comparedPrices"
+          :key="product.name"
+          class="rounded-2xl border border-neutral-200 bg-neutral-50 px-2 py-4 text-center sm:rounded-3xl sm:p-6"
+        >
+          <div class="font-medium text-neutral-950 sm:text-2xl">{{ product.name }}</div>
+          <div class="mt-2 text-xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+            {{ formatPublicUsd(product.price) }}
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="mt-6 text-center text-xl font-medium leading-7 text-neutral-950"
+      >
+        {{ publicCopy('youSave') }} {{ formatPublicUsd(monthlySavings) }} {{ publicCopy('perMonthWithOpnform') }}
+      </div>
+    </SiteSection>
+
+    <SiteSection>
+      <template #title>
+        {{ publicCopy('integrationsThat') }}
+        <br class="hidden sm:block" />
+        {{ publicCopy('workForYou') }}
+      </template>
+      <template #description>
+        {{ publicCopy('connectOpnformToYourFavoriteToolsIn') }}
+        <span class="mt-4 block">
+          {{ publicCopy('syncFormDataAutomaticallyWithEmailGoogle') }}
+          <br class="hidden sm:block" />
+          {{ publicCopy('viaWebhooksAndAutomationPlatforms') }}
+        </span>
+      </template>
+
+      <SiteIntegrationLogos class="mx-auto" comparison />
+    </SiteSection>
+
+    <SiteSection
+      id="data-residency"
+      :description="publicCopy('builtForTeamsEnterprisesAndDevelopersWho')"
+    >
+      <template #title>
+        {{ publicCopy('privacyFirstAnd') }}
+        <br class="hidden sm:block" />
+        {{ publicCopy('openByDesign') }}
+      </template>
+
+      <div class="grid gap-4 sm:gap-6 md:grid-cols-2">
+        <SiteFeatureCard v-for="item in privacyFeatures" :key="item.title" v-bind="item" />
+      </div>
+    </SiteSection>
+
+    <section class="sm:py-28 sm:px-8 lg:px-12 bg-white">
       <Testimonials />
     </section>
 
@@ -700,7 +248,7 @@ import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Testimonials from "~/components/pages/welcome/Testimonials.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
-const { publicCopy, publicPath, publicFormImportPath, publicLocale, publicFormatLocale } = usePublicSite()
+const { publicCopy, publicPath, publicFormImportPath, formatPublicUsd, publicFormatLocale } = usePublicSite()
 
 const props = defineProps({
   competitorName: {
@@ -813,31 +361,18 @@ const resolvedHeroSecondaryCtaTo = computed(() => {
   return publicFormImportPath(props.heroImportSource, authenticated.value)
 })
 
-const integrationLogosrow1 = [
-  {name: "Email", icon: "heroicons:envelope-20-solid", iconClass: "text-[#2563EB]" },
-  { name: "Slack", icon: "simple-icons:slack", iconClass: "text-[#4A154B]" },
-  { name: "Discord", icon: "ic:baseline-discord", iconClass: "text-[#5865F2]" },
-  { name: "Webhook", icon: "material-symbols:webhook", iconClass: "text-[#0061FF]" },
-]
-
-const integrationLogosrow2 = [
-  { name: "Telegram", icon: "mdi:telegram", iconClass: "text-[#27A7E7]" },
-  { name: "Zapier", icon: "simple-icons:zapier", iconClass: "text-[#FF4A00]" },
-  { name: "Google Sheets", icon: "mdi:google-spreadsheet", iconClass: "text-[#34A853]" },
-  { name: "n8n", icon: "simple-icons:n8n", iconClass: "text-[#EA4B71]" },
-]
-
 const privacyFeatures = [
+  {
+    icon: "i-heroicons-globe-europe-africa",
+    title: publicCopy('hostedInFrance'),
+    description: publicCopy('enterpriseCloudLocation'),
+    to: publicPath({ name: 'enterprise', hash: '#data-residency' }),
+  },
   {
     icon: "i-heroicons-code-bracket-square",
     title: publicCopy('openSource650fab'),
     description:
       publicCopy('selfHostOpnformOrUseOurManaged'),
-  },
-  {
-    icon: "i-heroicons-globe-europe-africa",
-    title: publicCopy('gdprCompliant'),
-    description: publicCopy('yourFormsAndResponsesStayPrivateAnd'),
   },
   {
     icon: "i-heroicons-check-badge",
@@ -854,17 +389,7 @@ const privacyFeatures = [
 ]
 
 
-const displayCompetitorPrice = computed(() => {
-  return (props.getCompetitorPrice) ? true : false
-})
-
-function isYesCell(value) {
-  return value === "Y" || value === true
-}
-
-function isNoCell(value) {
-  return value === "N" || value === false
-}
+const displayCompetitorPrice = computed(() => Boolean(props.getCompetitorPrice))
 
 const submissionOptions = [
   100, 250, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000, 25000,
@@ -878,7 +403,7 @@ const sliderPercent = computed(
   () => (submissionsIndex.value / (submissionOptions.length - 1)) * 100,
 )
 const sliderStyle = computed(() => ({
-  background: `linear-gradient(to right, #2563eb 0%, #2563eb ${sliderPercent.value}%, #f3f4f6 ${sliderPercent.value}%, #f3f4f6 100%)`,
+  backgroundImage: `linear-gradient(to right, #2563eb 0%, #2563eb ${sliderPercent.value}%, #f3f4f6 ${sliderPercent.value}%, #f3f4f6 100%)`,
 }))
 
 function formatSubmissionsLabel(value, idx) {
@@ -886,19 +411,14 @@ function formatSubmissionsLabel(value, idx) {
   return idx === submissionOptions.length - 1 ? `${formatted}+` : formatted
 }
 
-function formatCurrency(amount) {
-  return new Intl.NumberFormat(publicFormatLocale.value, {
-    style: "currency",
-    currency: "USD",
-    currencyDisplay: publicLocale.value === "en" ? "symbol" : "code",
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
 const opnformPrice = computed(() => 0)
 const competitorPrice = computed(() =>
   props.getCompetitorPrice(submissionsPerMonth.value),
 )
+const comparedPrices = computed(() => [
+  { name: 'OpnForm', price: opnformPrice.value },
+  { name: props.competitorName, price: competitorPrice.value },
+])
 const monthlySavings = computed(() =>
   Math.max(0, competitorPrice.value - opnformPrice.value),
 )
