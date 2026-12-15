@@ -3,10 +3,12 @@ import { flushPromises } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import OpenCompleteForm from '~/components/open/forms/OpenCompleteForm.vue'
 
-const { submit, restart, ownerSignedUrl } = vi.hoisted(() => ({
+const { submit, restart, ownerSignedUrl, recoverPendingSubmission, updateConfig } = vi.hoisted(() => ({
   submit: vi.fn(),
   restart: vi.fn().mockResolvedValue(undefined),
   ownerSignedUrl: vi.fn(),
+  recoverPendingSubmission: vi.fn(),
+  updateConfig: vi.fn(),
 }))
 
 vi.mock('vue-i18n', async () => {
@@ -40,7 +42,8 @@ vi.mock('~/lib/forms/composables/useFormManager', async () => {
       submit,
       restart,
       setDarkMode: vi.fn(),
-      updateConfig: vi.fn(),
+      updateConfig,
+      recoverPendingSubmission,
     }),
   }
 })
@@ -53,12 +56,12 @@ vi.mock('~/components/open/forms/OpenForm.vue', () => ({
 vi.mock('~/components/forms/components/FormSubmissionFormatter.js', () => ({ clearFormatterCache: vi.fn() }))
 vi.mock('~/lib/forms/mention-parser-loader.js', () => ({ clearLoadedMentionCache: vi.fn() }))
 
-async function mountForm() {
+const pdfForm = { id: 4, slug: 'pdf-test', pdf_download_enabled: true, pdf_template_id: 3, language: 'en', re_fillable: true }
+
+async function mountForm(form = pdfForm, route = '/__support_pdf_download') {
   return mountSuspended(OpenCompleteForm, {
-    route: '/__support_pdf_download',
-    props: {
-      form: { id: 4, slug: 'pdf-test', pdf_download_enabled: true, pdf_template_id: 3, language: 'en', re_fillable: true },
-    },
+    route,
+    props: { form },
     global: {
       stubs: {
         OpenForm: {
@@ -122,4 +125,21 @@ describe('respondent PDF download', () => {
     wrapper.unmount()
   }, 5000)
 
+  it('checks for a recorded payment once a protected form unlocks', async () => {
+    const form = { ...pdfForm, is_password_protected: true }
+    const wrapper = await mountForm(form, '/forms/pdf-test')
+    try {
+      expect(recoverPendingSubmission).not.toHaveBeenCalled()
+      recoverPendingSubmission.mockResolvedValueOnce({ recovered: true, completion_time: 42 })
+      await wrapper.setProps({ form: { ...form, is_password_protected: false } })
+      await flushPromises()
+
+      expect(updateConfig).toHaveBeenCalledOnce()
+      expect(recoverPendingSubmission).toHaveBeenCalledOnce()
+      expect(wrapper.emitted('submitted')).toEqual([[true]])
+      expect(submit).not.toHaveBeenCalled()
+    } finally {
+      wrapper.unmount()
+    }
+  }, 5000)
 })
