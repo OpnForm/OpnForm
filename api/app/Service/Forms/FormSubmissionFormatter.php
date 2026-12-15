@@ -126,7 +126,7 @@ class FormSubmissionFormatter
         foreach ($fields as $field) {
 
             if ($field['removed'] ?? false) {
-                $field['name'] = $field['name'] . ' (deleted)';
+                $field['name'] .= ' (deleted)';
             }
 
             // Add ID to avoid name clashes
