@@ -120,8 +120,17 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   }
 
   const validation = useFormValidation(config, form, state)
-  const payment = useFormPayment(config, form)
+  const payment = useFormPayment(config, form, pendingSubmissionService)
   const submission = useFormSubmission(config, form, submissionAttribution.attribution)
+  let formGeneration = 0
+
+  const clearDraft = () => {
+    formGeneration++
+    pendingSubmissionService.pauseAutosave()
+    pendingSubmissionService.clear()
+    partialSubmissionService.clearSubmissionHash()
+    payment.clearRetry()
+  }
 
   /**
    * Updates the form configuration when the entire form reference changes.
@@ -148,6 +157,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @param {Object} options - Initialization options (passed to useFormInitialization).
    */
   const initialize = async (options = {}) => {
+    formGeneration++
     state.isProcessing = true
     state.isSubmitted = false
     state.currentPage = 0
@@ -258,6 +268,89 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     }
   }
 
+  const finishSubmission = (submissionResult, eventSubmissionData, completionTime, cloneDeep, clearVersionedDraft = true) => {
+    state.isSubmitted = true
+    state.isProcessing = false
+
+    if (import.meta.client && toValue(config).confetti_on_submission) {
+      useConfetti().play()
+    }
+
+    if (clearVersionedDraft) clearDraft()
+    else pendingSubmissionService.pauseAutosave()
+
+    if (import.meta.client && strategy.value?.validation?.performActualSubmission !== false) {
+      const amplitude = useAmplitude()
+      amplitude.logEvent('form_submission', {
+        workspace_id: toValue(config).workspace_id,
+        form_id: toValue(config).id
+      })
+    }
+
+    const redirectUrl = submissionResult?.redirect
+      && typeof submissionResult.redirect_url === 'string'
+      && /^https?:\/\//i.test(submissionResult.redirect_url)
+      ? submissionResult.redirect_url
+      : null
+
+    if (import.meta.client) {
+      const isIframe = useIsIframe()
+      const formConfig = toValue(config)
+      const payload = cloneDeep({
+        type: 'form-submitted',
+        form: {
+          slug: formConfig.slug,
+          id: formConfig.id,
+          redirect_target_url: redirectUrl
+        },
+        submission_data: eventSubmissionData,
+        completion_time: completionTime,
+        ...(Object.keys(submissionAttribution.attribution.value).length > 0
+          ? { meta: { attribution: submissionAttribution.attribution.value } }
+          : {}),
+      })
+
+      // Send message to parent if in iframe
+      if (isIframe) {
+        window.parent.postMessage(parentSubmissionPayload(payload, formConfig.share_submission_data_with_parent), '*')
+      }
+      // Also send to current window for potential internal listeners
+      window.postMessage(payload, window.location.origin)
+    }
+
+    if (import.meta.client && redirectUrl) {
+      window.location.href = redirectUrl
+    }
+
+    return submissionResult
+  }
+
+  const recoverRecordedSubmission = async (allowPreviousVersion = false) => {
+    const generation = formGeneration
+    const recorded = await payment.findReceipt(allowPreviousVersion)
+    if (!recorded || state.isSubmitted) return null
+
+    const { default: cloneDeep } = await import('clone-deep')
+    if (generation !== formGeneration || state.isSubmitted) return null
+    partialSubmissionService.stopSync({ skipFinalSync: true })
+    payment.forgetReceipt(recorded.token)
+    return finishSubmission(
+      { type: 'success', ...recorded.result }, {}, recorded.result.completion_time, cloneDeep, recorded.clearVersionedDraft
+    )
+  }
+
+  const recoverPendingSubmission = async () => {
+    if (state.isProcessing || state.isSubmitted || !payment.hasSignedReceipt()) return null
+
+    const generation = formGeneration
+    state.isProcessing = true
+    try {
+      return await recoverRecordedSubmission(true)
+    } finally {
+      if (generation === formGeneration) state.isProcessing = false
+    }
+  }
+
   /**
    * Attempts the final form submission.
    * Handles timer stop, final validation, captcha, and submission call.
@@ -269,13 +362,15 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         return Promise.reject('Processing')
     }
     state.isProcessing = true
+    const generation = formGeneration
+    let submissionHash = null
+    let submissionAttempted = false
 
     try {
       // Capture submission hash BEFORE stopSync: stopSync clears the in-memory hash map.
       // When auto_save is off, the hash is only in memory (not localStorage), so reading
       // after stopSync would lose it and the server would create a new completed row
       // instead of upgrading the partial submission.
-      let submissionHash = null
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
         submissionHash = partialSubmissionService.getSubmissionHash()
       }
@@ -312,83 +407,43 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       }
 
       const { default: cloneDeep } = await import('clone-deep')
+      if (generation !== formGeneration) return null
       const eventSubmissionData = cloneDeep(form.data())
 
       // 3. Perform Submission (using submission composable)
+      submissionAttempted = strategy.value.validation.performActualSubmission !== false
+      const paymentRetryToken = payment.getRetryToken()
+      if (submissionAttempted && !submitOptions.submissionId) payment.rememberReceipt()
       const submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
         completionTime: completionTime,
         submissionHash: submissionHash,
-        ...submitOptions
+        ...submitOptions,
+        paymentRetryToken
       })
 
-      // 5. Update State on Success
-      state.isSubmitted = true
-      state.isProcessing = false
-      
-      // 6. Play confetti if enabled in config
-      if (import.meta.client && toValue(config).confetti_on_submission) {
-        useConfetti().play()
+      if (paymentRetryToken && submissionAttempted && !submitOptions.submissionId && generation === formGeneration) {
+        payment.forgetReceipt(paymentRetryToken)
       }
-      
-      // 7. Clear pending submission data on successful submit
-      pendingSubmissionService?.pauseAutosave()
-      pendingSubmissionService?.clear()
-      
-      // 8. Clear partial submission hash to prevent stale data
-      partialSubmissionService?.clearSubmissionHash()
-      
-      // 9. Handle amplitude logging for real submissions only
-      if (import.meta.client && strategy.value?.validation?.performActualSubmission !== false) {
-        const amplitude = useAmplitude()
-        amplitude.logEvent('form_submission', {
-          workspace_id: toValue(config).workspace_id,
-          form_id: toValue(config).id
-        })
-      }
-      
-      const redirectUrl = submissionResult?.redirect
-        && typeof submissionResult.redirect_url === 'string'
-        && /^https?:\/\//i.test(submissionResult.redirect_url)
-        ? submissionResult.redirect_url
-        : null
-
-      // 10. Handle postMessage communication for iframe integration
-      if (import.meta.client) {
-        const isIframe = useIsIframe()
-        const formConfig = toValue(config)
-        const payload = cloneDeep({
-          type: 'form-submitted',
-          form: {
-            slug: formConfig.slug,
-            id: formConfig.id,
-            redirect_target_url: redirectUrl
-          },
-          submission_data: eventSubmissionData,
-          completion_time: completionTime,
-          ...(Object.keys(submissionAttribution.attribution.value).length > 0
-            ? { meta: { attribution: submissionAttribution.attribution.value } }
-            : {}),
-        })
-        
-        // Send message to parent if in iframe
-        if (isIframe) {
-          window.parent.postMessage(parentSubmissionPayload(payload, formConfig.share_submission_data_with_parent), '*')
-        }
-        // Also send to current window for potential internal listeners
-        window.postMessage(payload, window.location.origin)
-      }
-      
-      // 11. Handle redirect if server response includes redirect info
-      if (import.meta.client && redirectUrl) {
-        window.location.href = redirectUrl
-      }
-      
-      return submissionResult // Return result from submission composable
+      return generation === formGeneration
+        ? finishSubmission(submissionResult, eventSubmissionData, completionTime, cloneDeep)
+        : submissionResult
 
     } catch (error) {
+      if (generation !== formGeneration) throw error
+      if (submissionAttempted && !submitOptions.submissionId) {
+        const recovered = await recoverRecordedSubmission()
+        if (recovered) return recovered
+        if (generation !== formGeneration) throw error
+      }
+
+      payment.resetFailedPayment(error?.data?.payment_retry)
+
       // Restart partial submission sync if there was an error and it's enabled
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
+        if (submissionHash && !partialSubmissionService.getSubmissionHash()) {
+          partialSubmissionService.setSubmissionHash(submissionHash)
+        }
         partialSubmissionService.startSync()
       }
       
@@ -403,30 +458,59 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     }
   }
   
+  const canReset = () => !state.isProcessing && !hasPendingFileUploads.value
+    && (state.isSubmitted || !payment.hasCheckout())
+
+  const resetWhenSafe = (reset) => {
+    if (canReset()) {
+      pendingSubmissionService.setPaymentReceipt(null)
+      return reset()
+    }
+    if (state.isProcessing || hasPendingFileUploads.value || !payment.hasSignedCheckout()) return false
+
+    state.isProcessing = true
+    return payment.abandonCheckout().then(async (released) => {
+      state.isProcessing = false
+      if (!released) return false
+      await reset()
+      return true
+    }, (error) => {
+      state.isProcessing = false
+      throw error
+    })
+  }
+
+  const clearAll = () => resetWhenSafe(() => {
+    form.reset()
+    return true
+  })
+
   /** Resets the form to its initial state for refilling with optional URL parameters. */
-  const restart = async (options = {}) => {
+  const restart = (options = {}) => resetWhenSafe(() => {
     state.isSubmitted = false
     state.currentPage = 0
-    state.isProcessing = false
     timer.reset() // Reset timer via composable
     timer.start() // Restart timer
 
+    partialSubmissionService.stopSync({ skipFinalSync: true })
+    clearDraft()
+
     // Use resetAndFill with empty object to properly clear originalData and all fields
-    form.resetAndFill({})    
-    pendingSubmissionService?.clear()
+    form.resetAndFill({})
     
     // Reinitialize the form to reapply URL parameters and default values
-    await initialize({
+    return initialize({
       urlParams: options.urlParams,
       submissionId: options.submissionId, // Explicitly pass submissionId (usually null)
       skipPendingSubmission: true, // Don't reload from localStorage on restart
       skipUrlParams: options.skipUrlParams // Pass through the skipUrlParams option
     })
-  }
+  })
   
   // Clean up when component using the manager is unmounted
   if (import.meta.client) {
     onBeforeUnmount(() => {
+      formGeneration++
       if (toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
         partialSubmissionService.stopSync()
       }
@@ -467,6 +551,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     nextPage,
     previousPage,
     submit,
+    recoverPendingSubmission,
+    canReset,
+    clearAll,
     restart,
 
     // Convenience Computed Getters for vForm state

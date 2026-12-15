@@ -82,7 +82,10 @@ describe('PaymentInput with real payment state and a simulated Stripe SDK contra
     expect(elements.state.cardHolderName).toBe('Ada Lovelace')
     expect(elements.state.cardHolderEmail).toBe('ada@example.test')
     expect(await handler.processPayment(block)).toMatchObject({ success: true, intentId: 'pi_confirmed' })
-    expect(formsApi.stripe.createPaymentIntent).toHaveBeenCalledWith('payment-contract', { submission_data: { answer: 0, checkbox: false } })
+    expect(formsApi.stripe.createPaymentIntent).toHaveBeenCalledWith('payment-contract', {
+      submission_data: { answer: 0, checkbox: false },
+      checkout_token_supported: true,
+    })
     expect(sdk.confirmCardPayment).toHaveBeenCalledWith('contract_secret', expect.objectContaining({ payment_method: expect.objectContaining({ billing_details: { name: 'Ada Lovelace', email: 'ada@example.test' } }) }))
   })
 
