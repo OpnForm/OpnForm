@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Form::chunk(100, function ($forms) {
+        Form::chunk(100, function ($forms): void {
             foreach ($forms as $form) {
                 $properties = $form->properties;
                 if (!empty($form->description)) {
@@ -33,7 +33,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Form::chunk(100, function ($forms) {
+        Form::chunk(100, function ($forms): void {
             foreach ($forms as $form) {
                 $properties = $form->properties;
                 if (!empty($properties) && $properties[0]['type'] === 'nf-text' && $properties[0]['name'] === 'Description') {

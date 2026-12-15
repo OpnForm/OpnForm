@@ -2,7 +2,7 @@
 
 use App\Service\Forms\FormExportService;
 
-it('neutralizes spreadsheet formulas in text while preserving numeric cells', function () {
+it('neutralizes spreadsheet formulas in text while preserving numeric cells', function (): void {
     $file = app(FormExportService::class)->writeFile([
         ['=heading' => '=1+1', 'number' => -5, 'text' => "\t@SUM(1)"],
     ], 'csv');

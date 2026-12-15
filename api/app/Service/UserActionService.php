@@ -16,7 +16,7 @@ class UserActionService
         $user->blockUser($reason, $moderatorId);
 
         // Store current visibility status in tags before setting to draft
-        $user->forms()->get()->each(function ($form) {
+        $user->forms()->get()->each(function ($form): void {
             if ($form->visibility !== 'draft') {
                 $this->storePreviousFormStatus($form);
                 $form->update(['visibility' => 'draft']);
@@ -45,7 +45,7 @@ class UserActionService
 
         // Restore form visibility from previous-status tags
         $restoredFormsCount = 0;
-        $user->forms()->get()->each(function ($form) use (&$restoredFormsCount) {
+        $user->forms()->get()->each(function ($form) use (&$restoredFormsCount): void {
             $wasModified = $this->restorePreviousFormStatus($form);
             // Save the form if it was modified (either restored or cleaned up)
             // Use saveQuietly() to avoid triggering spam checks - forms are already admin-approved
@@ -86,7 +86,7 @@ class UserActionService
         $currentTags = $form->tags ?? [];
 
         // Remove any existing previous-status tags to avoid duplicates
-        $currentTags = array_filter($currentTags, function ($tag) {
+        $currentTags = array_filter($currentTags, function ($tag): bool {
             return !str_starts_with($tag, 'previous-status-');
         });
 
@@ -107,7 +107,7 @@ class UserActionService
 
         // Find the previous-status tag
         $previousStatusTag = collect($currentTags)
-            ->first(function ($tag) {
+            ->first(function ($tag): bool {
                 return str_starts_with($tag, 'previous-status-');
             });
 
@@ -119,7 +119,7 @@ class UserActionService
         $previousStatus = str_replace('previous-status-', '', $previousStatusTag);
 
         // Remove the previous-status tag regardless of validity
-        $updatedTags = array_filter($currentTags, function ($tag) {
+        $updatedTags = array_filter($currentTags, function ($tag): bool {
             return !str_starts_with($tag, 'previous-status-');
         });
 

@@ -22,7 +22,7 @@ return new class () extends Migration {
             return;
         }
 
-        Schema::table('form_statistics', function (Blueprint $table) {
+        Schema::table('form_statistics', function (Blueprint $table): void {
             $table->index('form_id');
         });
     }
@@ -35,7 +35,7 @@ return new class () extends Migration {
             return;
         }
 
-        Schema::table('form_statistics', function (Blueprint $table) {
+        Schema::table('form_statistics', function (Blueprint $table): void {
             $table->dropIndex(['form_id']);
         });
     }

@@ -1,13 +1,15 @@
 <?php
 
-use App\Mcp\Servers\OpnFormServer;
 use App\Http\Controllers\McpOAuthRegisterController;
+use App\Http\Middleware\ChallengeMcpToolAuthentication;
+use App\Mcp\Servers\OpnFormServer;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
+use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
 
 if (config('oauth.enabled', false)) {
-    Route::middleware('mcp.enabled')->group(function () {
-        Route::get('/.well-known/oauth-authorization-server', static fn () => response()->json([
+    Route::middleware('mcp.enabled')->group(function (): void {
+        Route::get('/.well-known/oauth-authorization-server', static fn (): \Illuminate\Http\JsonResponse => response()->json([
             'issuer' => config('mcp.authorization_server') ?? url('/'),
             'authorization_endpoint' => route('passport.authorizations.authorize'),
             'token_endpoint' => route('passport.token'),
@@ -26,8 +28,9 @@ if (config('oauth.enabled', false)) {
     });
 }
 
-Route::middleware('mcp.enabled')->group(function () {
+Route::middleware('mcp.enabled')->group(function (): void {
     Mcp::web('/mcp', OpnFormServer::class)
-        ->middleware(['auth.mcp.optional', 'throttle:mcp', 'observe.mcp']);
+        ->withoutMiddleware(AddWwwAuthenticateHeader::class)
+        ->middleware(['auth.mcp.optional', 'throttle:mcp', 'observe.mcp', ChallengeMcpToolAuthentication::class]);
 });
 Mcp::local('opnform', OpnFormServer::class);

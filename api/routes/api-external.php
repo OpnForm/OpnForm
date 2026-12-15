@@ -11,15 +11,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('external')
     ->middleware('auth:sanctum')
-    ->group(function () {
-        Route::prefix('zapier')->name('zapier.')->group(function () {
+    ->group(function (): void {
+        Route::prefix('zapier')->name('zapier.')->group(function (): void {
             Route::get('validate', Zapier\ValidateAuthController::class)
                 ->name('validate');
 
             // Set and delete webhooks / manage integrations
             Route::middleware('ability:manage-integrations')
                 ->name('webhooks.')
-                ->group(function () {
+                ->group(function (): void {
                     Route::post('webhook', [Zapier\IntegrationController::class, 'store'])
                         ->name('store');
 
@@ -39,7 +39,7 @@ Route::prefix('external')
     });
 
 // Internal managed-cloud support routes. No wildcard token authorization.
-Route::prefix('external/admin/v1')->middleware(['auth:sanctum', 'moderator'])->name('admin-api.')->group(function () {
+Route::prefix('external/admin/v1')->middleware(['auth:sanctum', 'moderator'])->name('admin-api.')->group(function (): void {
     Route::get('users/{identifier}', [\App\Http\Controllers\Admin\AdminController::class, 'fetchUser'])->defaults('admin_scope', 'admin:users:read');
     Route::get('users/{user}/billing/customer', [\App\Http\Controllers\Admin\BillingController::class, 'getCustomer'])->defaults('admin_scope', 'admin:billing:read');
     Route::get('users/{user}/billing/subscriptions', [\App\Http\Controllers\Admin\BillingController::class, 'getSubscriptions'])->defaults('admin_scope', 'admin:billing:read');

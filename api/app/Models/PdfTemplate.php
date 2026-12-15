@@ -10,14 +10,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PdfTemplate extends Model
 {
     use HasFactory;
     use SoftDeletes;
 
-    public const DEFAULT_FILENAME_PATTERN = '<span mention="true" mention-field-id="form_name" mention-field-name="Form Name" mention-fallback="" contenteditable="false" class="mention-item">Form Name</span>-<span mention="true" mention-field-id="submission_id" mention-field-name="Submission ID" mention-fallback="" contenteditable="false" class="mention-item">Submission ID</span>';
-    public const DEFAULT_TEMPLATE_NAME_PREFIX = 'My PDF Template';
+    public const string DEFAULT_FILENAME_PATTERN = '<span mention="true" mention-field-id="form_name" mention-field-name="Form Name" mention-fallback="" contenteditable="false" class="mention-item">Form Name</span>-<span mention="true" mention-field-id="submission_id" mention-field-name="Submission ID" mention-fallback="" contenteditable="false" class="mention-item">Submission ID</span>';
+    public const string DEFAULT_TEMPLATE_NAME_PREFIX = 'My PDF Template';
 
     protected $fillable = [
         'form_id',
@@ -88,8 +89,10 @@ class PdfTemplate extends Model
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Form, $this>
      */
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
@@ -103,11 +106,11 @@ class PdfTemplate extends Model
             ->where('form_id', $formId)
             ->where('name', 'like', $pattern . '%')
             ->pluck('name')
-            ->map(function (string $name) use ($pattern) {
+            ->map(function (string $name) use ($pattern): ?int {
                 $suffix = trim(substr($name, strlen($pattern)));
                 return ctype_digit($suffix) ? (int) $suffix : null;
             })
-            ->filter(fn ($value) => $value !== null)
+            ->filter(fn ($value): bool => $value !== null)
             ->values();
 
         $next = ($numbers->max() ?? 0) + 1;
@@ -119,7 +122,7 @@ class PdfTemplate extends Model
     {
         $count = max(1, $pageCount);
 
-        return collect(range(1, $count))->map(fn ($sourcePage) => [
+        return collect(range(1, $count))->map(fn ($sourcePage): array => [
             'id' => (string) Str::uuid(),
             'type' => 'source',
             'source_page' => $sourcePage,
@@ -128,7 +131,7 @@ class PdfTemplate extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (self $template) {
+        static::creating(function (self $template): void {
             if (!is_array($template->page_manifest) || empty($template->page_manifest)) {
                 $template->page_manifest = self::buildDefaultPageManifest((int) ($template->page_count ?: 1));
             }

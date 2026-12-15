@@ -14,11 +14,11 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 class McpOAuthSessionService
 {
-    private const AUTHORIZATION_REQUEST_PREFIX = 'mcp:oauth:authorization-request:';
+    private const string AUTHORIZATION_REQUEST_PREFIX = 'mcp:oauth:authorization-request:';
 
-    private const LOGIN_TICKET_PREFIX = 'mcp:oauth:login-ticket:';
+    private const string LOGIN_TICKET_PREFIX = 'mcp:oauth:login-ticket:';
 
-    private const WEB_SESSION_CREDENTIALS = 'mcp:oauth:credentials';
+    private const string WEB_SESSION_CREDENTIALS = 'mcp:oauth:credentials';
 
     public function beginAuthorization(Request $request): string
     {
