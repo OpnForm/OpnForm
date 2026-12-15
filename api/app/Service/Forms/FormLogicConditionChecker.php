@@ -67,11 +67,7 @@ class FormLogicConditionChecker
             return $this->computedValues[$fieldId];
         }
 
-        if (isset($this->formData[$fieldId])) {
-            return $this->formData[$fieldId];
-        }
-
-        return null;
+        return $this->formData[$fieldId] ?? null;
     }
 
     /**

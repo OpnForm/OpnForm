@@ -642,11 +642,7 @@ class StripeExportDatasetService
             return $invoice->payment_intent;
         }
 
-        if (isset($invoice->payment_intent->id)) {
-            return $invoice->payment_intent->id;
-        }
-
-        return null;
+        return $invoice->payment_intent->id ?? null;
     }
 
     private function getCustomerTaxIds(Invoice $invoice): array
