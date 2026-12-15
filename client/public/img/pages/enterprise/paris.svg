@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="416" viewBox="0 0 560 416">
+  <!-- Natural Earth 1:50m country outlines sampled every 7 units. Paris is at (203, 182). -->
+  <style>
+    #pulse:target .wave {
+      transform-origin: 203px 182px;
+      animation: ripple 4.5s ease-out infinite;
+    }
+    #pulse:target .halo {
+      transform-origin: 203px 182px;
+      animation: beacon 2.25s ease-out infinite;
+    }
+    @keyframes ripple {
+      0% { transform: scale(0); opacity: 1; }
+      40%, 100% { transform: scale(1); opacity: 0; }
+    }
+    @keyframes beacon {
+      0% { transform: scale(.5); opacity: .6; }
+      80%, 100% { transform: scale(1.6); opacity: 0; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="ripple">
+      <stop offset="60%" stop-color="#2563eb" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="land">
+      <path fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-dasharray="0 7" d="
+        M273 0h36M329 0h232
+        M266 7h43M329 7h232
+        M266 14h43M329 14h232
+        M252 21h50M322 21h239
+        M245 28h50M322 28h239
+        M238 35h57M322 35h239
+        M238 42h57M322 42h239
+        M238 49h57M322 49h22M371 49h190
+        M196 56h1M231 56h71M350 56h211
+        M238 63h71M343 63h218
+        M161 70h1M175 70h8M238 70h64M343 70h211
+        M161 77h15M238 77h15M273 77h22M350 77h176
+        M168 84h15M273 84h22M329 84h8M350 84h176
+        M161 91h22M259 91h1M273 91h29M329 91h190
+        M168 98h8M252 98h8M280 98h15M329 98h190
+        M140 105h15M168 105h15M252 105h8M273 105h8M329 105h183
+        M133 112h22M175 112h8M252 112h8M273 112h8M336 112h176
+        M133 119h15M182 119h8M252 119h1M266 119h1M308 119h1M322 119h197
+        M133 126h15M175 126h15M252 126h8M273 126h8M294 126h225
+        M126 133h22M168 133h22M245 133h295
+        M161 140h43M224 140h323
+        M168 147h29M224 147h316
+        M161 154h36M217 154h323
+        M210 161h330
+        M224 168h239M476 168h71
+        M231 175h225M476 175h71
+        M245 182h204M476 182h85
+        M245 189h169M427 189h1M441 189h8M462 189h99
+        M245 196h169M434 196h22M497 196h1
+        M238 203h169M448 203h1
+        M231 210h176M525 210h1
+        M238 217h169M518 217h15
+        M238 224h36M301 224h106M511 224h36
+        M105 231h29M238 231h36M301 231h99M462 231h8M490 231h57
+        M112 238h43M259 238h22M308 238h92M448 238h99
+        M105 245h64M266 245h22M322 245h85M441 245h113
+        M105 252h85M266 252h22M329 252h232
+        M105 259h92M280 259h15M343 259h57M420 259h141
+        M98 266h92M287 266h22M343 266h29M406 266h155
+        M98 273h78M252 273h1M294 273h29M343 273h22M378 273h1M399 273h162
+        M98 280h71M252 280h1M308 280h8M329 280h1M350 280h22M413 280h148
+        M98 287h71M252 287h1M315 287h1M357 287h8M378 287h1M399 287h71M490 287h71
+        M98 294h71M245 294h1M315 294h1M357 294h1M378 294h1M413 294h29M455 294h15M497 294h64
+        M112 301h50M308 301h1M364 301h15M420 301h1M434 301h8M497 301h64
+        M119 308h29M287 308h15M364 308h8M420 308h1M469 308h1M497 308h64
+        M252 315h8M301 315h1M497 315h64
+        M7 322h1M112 322h8M175 322h92M385 322h1M399 322h8M497 322h64
+        M112 329h29M154 329h106M497 329h64
+        M98 336h169M497 336h64
+        M84 343h176M497 343h64
+        M77 350h183M469 350h1M483 350h78
+        M70 357h197M364 357h15M455 357h106
+        M70 364h225M357 364h204
+        M70 371h239M357 371h204
+        M7 378h1M21 378h1M63 378h253M357 378h204
+        M49 385h295M357 385h134M518 385h43
+        M28 392h470M525 392h36
+        M21 399h477M539 399h22
+        M14 406h22M77 406h428M539 406h22
+        M7 413h22M84 413h428M553 413h8"/>
+    </mask>
+  </defs>
+  <g id="pulse">
+    <g mask="url(#land)">
+      <rect width="560" height="416" fill="#bdcadc"/>
+      <circle class="wave" cx="203" cy="182" r="400" fill="url(#ripple)" opacity="0"/>
+    </g>
+    <path fill="none" stroke="#2563eb" stroke-width="4.3" stroke-linecap="round" stroke-dasharray="0 7" d="
+        M203 161h1
+        M203 168h15
+        M175 175h50
+        M154 182h85
+        M161 189h78
+        M168 196h71
+        M175 203h57
+        M175 210h50
+        M175 217h57
+        M175 224h57
+        M175 231h57
+        M168 238h71
+        M175 245h29M224 245h8
+        M196 252h1
+        M252 259h1
+        M252 266h1"/>
+    <circle class="halo" cx="203" cy="182" r="22" fill="#2563eb" opacity="0"/>
+    <circle cx="203" cy="182" r="15" fill="#2563eb" fill-opacity=".2"/>
+    <circle cx="203" cy="182" r="8" fill="#1d4ed8" stroke="white" stroke-width="3.5"/>
+  </g>
+</svg>

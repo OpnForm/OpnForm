@@ -1,15 +1,13 @@
 <template>
-  <section class="py-12 sm:py-20 px-8 lg:px-12 bg-white">
+  <section class="py-9 sm:py-20 px-4 sm:px-8 lg:px-12 bg-white">
     <div class="mx-auto max-w-266">
       <div class="text-center">
         <p
-          class="text-base leading-7 tracking-[-1.1%] font-semibold text-blue-600"
+          class="text-base leading-7 font-semibold text-blue-600"
         >
           {{ eyebrow ?? publicCopy('frequentlyAskedQuestions') }}
         </p>
-        <h2
-          class="my-4 wrap-anywhere text-3xl sm:text-5xl sm:leading-14 tracking-[-1%] font-semibold text-gray-950"
-        >
+        <SiteSectionTitle class="my-3 sm:my-4">
           <template v-for="(line, index) in normalizedTitleLines" :key="line">
             {{ line }}
             <br
@@ -20,20 +18,20 @@
               {{ " " }}
             </template>
           </template>
-        </h2>
+        </SiteSectionTitle>
         <p
-          class="text-base leading-7 font-normal tracking-[-1.1%] text-gray-600"
+          class="text-base leading-7 font-normal text-neutral-600"
         >
           {{ description }}
         </p>
       </div>
 
-      <div class="mt-8 sm:mt-12">
+      <div class="mt-6 sm:mt-12">
         <div class="space-y-3 sm:space-y-4">
           <div
             v-for="(q, i) in faqs"
             :key="q.question"
-            class="bg-gray-50 rounded-2xl"
+            class="bg-neutral-50 rounded-2xl"
           >
             <button
               type="button"
@@ -44,20 +42,20 @@
             >
               <div class="flex items-center gap-3 sm:gap-8">
                 <span
-                  class="w-6 shrink-0 text-sm sm:text-base leading-7 tracking-[-0.6%] font-medium text-gray-400"
+                  class="hidden sm:inline w-6 shrink-0 text-sm sm:text-base leading-7 font-medium text-neutral-400"
                 >
                   {{ String(i + 1).padStart(2, "0") }}
                 </span>
                 <div
-                  class="flex min-w-0 flex-1 items-center justify-between gap-4 sm:gap-8"
+                  class="flex min-w-0 flex-1 items-center justify-between gap-3 sm:gap-8"
                 >
                   <p
-                    class="wrap-anywhere text-base sm:text-lg leading-7 tracking-[-0.6%] font-medium text-gray-600"
+                    class="wrap-anywhere text-pretty text-base sm:text-lg leading-6 sm:leading-7 font-medium text-neutral-600"
                   >
                     {{ q.question }}
                   </p>
                   <span
-                    class="inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full text-gray-400 transition-transform duration-200"
+                    class="inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full text-neutral-400 transition-transform duration-200"
                     :class="{ 'rotate-45': openFaqIndex === i }"
                   >
                     <Icon
@@ -79,7 +77,7 @@
             >
               <div class="overflow-hidden">
                 <p
-                  class="pl-9 sm:pl-14 pr-4 text-sm font-medium leading-6 text-gray-600"
+                  class="sm:pl-14 sm:pr-4 text-sm font-medium leading-6 text-neutral-600"
                 >
                   {{ q.answer }}
                 </p>
@@ -90,7 +88,7 @@
 
         <div v-if="showContact" class="mt-8 text-center sm:mt-12">
           <p
-            class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
+            class="text-base leading-7 font-medium text-neutral-600"
           >
             {{ contactText ?? publicCopy('didNotFindTheAnswer') }}
             <button
