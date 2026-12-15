@@ -12,7 +12,7 @@ class FormLogicPropertyResolver
 
     private $logic = false;
 
-    public function __construct(private readonly array $prop, private readonly array $values, private readonly ?Form $form = null)
+    public function __construct(array $prop, array $values, private readonly ?Form $form = null)
     {
         $this->property = $prop;
         $this->formData = $values;
