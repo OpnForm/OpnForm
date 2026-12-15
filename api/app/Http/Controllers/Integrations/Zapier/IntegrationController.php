@@ -9,12 +9,13 @@ use App\Integrations\Handlers\ZapierIntegration;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Service\Forms\FormSubmissionDataFactory;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\JsonResponse;
 
 class IntegrationController
 {
     use AuthorizesRequests;
 
-    public function store(CreateIntegrationRequest $request)
+    public function store(CreateIntegrationRequest $request): JsonResponse
     {
         $form = $request->form();
 
@@ -32,7 +33,7 @@ class IntegrationController
         return response()->json();
     }
 
-    public function destroy(DeleteIntegrationRequest $request)
+    public function destroy(DeleteIntegrationRequest $request): JsonResponse
     {
         $form = $request->form();
 
@@ -46,7 +47,7 @@ class IntegrationController
         return response()->json();
     }
 
-    public function poll(PollSubmissionRequest $request)
+    public function poll(PollSubmissionRequest $request): array
     {
         $form = $request->form();
 
@@ -63,7 +64,7 @@ class IntegrationController
             return [ZapierIntegration::formatWebhookData(
                 $form,
                 $submissionData ?? $lastSubmission->data,
-                $lastSubmission?->meta ?? []
+                $lastSubmission->meta ?? []
             )];
         });
     }

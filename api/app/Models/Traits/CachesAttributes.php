@@ -22,13 +22,12 @@ trait CachesAttributes
 
     public static function bootCachesAttributes(): void
     {
-        static::deleting(function (Model $model): void {
-            /** @var Model|CachableAttributes $model */
+        static::deleting(function (self $model): void {
             $model->flush();
         });
     }
 
-    public function remember(string $attribute, ?int $ttl, Closure $callback)
+    public function remember(string $attribute, ?int $ttl, Closure $callback): mixed
     {
         if ($ttl === 0 || ! $this->exists) {
             if (! isset($this->attributeCache[$attribute])) {
@@ -49,7 +48,7 @@ trait CachesAttributes
         return $this->getCacheRepository()->remember($this->getCacheKey($attribute), $ttl, $callback);
     }
 
-    public function rememberForever(string $attribute, Closure $callback)
+    public function rememberForever(string $attribute, Closure $callback): mixed
     {
         return $this->remember($attribute, null, $callback);
     }
@@ -84,7 +83,7 @@ trait CachesAttributes
             $this->getTable(),
             $this->getKey(),
             $attribute,
-            $this->updated_at?->timestamp ?? '0',
+            $this->updated_at->timestamp ?? '0',
         ]);
     }
 

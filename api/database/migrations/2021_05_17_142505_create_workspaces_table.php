@@ -11,7 +11,7 @@ class CreateWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('workspaces', function (Blueprint $table): void {
             $table->id();
@@ -28,7 +28,7 @@ class CreateWorkspacesTable extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('workspaces');
     }

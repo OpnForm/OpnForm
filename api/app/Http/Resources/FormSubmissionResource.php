@@ -11,7 +11,7 @@ use Stevebauman\Purify\Facades\Purify;
 use App\Service\Forms\SubmissionUrlService;
 
 /**
- * @property array $data
+ * @mixin \App\Models\Forms\FormSubmission
  */
 class FormSubmissionResource extends JsonResource
 {

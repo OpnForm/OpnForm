@@ -108,6 +108,7 @@ class GptCompleter
 
     public function getArray(): array
     {
+        $exception = null;
         for ($i = 0; $i < $this->retries; $i++) {
             $payload = Str::of($this->result)->trim();
             if ($payload->contains('```json')) {
@@ -116,7 +117,6 @@ class GptCompleter
                 $payload = $payload->after('```')->before('```');
             }
             $payload = $payload->toString();
-            $exception = null;
 
             try {
                 $newPayload = (new JsonFixer())->fix($payload);
@@ -129,7 +129,7 @@ class GptCompleter
                 $this->queryCompletion();
             }
         }
-        throw $exception;
+        throw $exception ?? new \InvalidArgumentException('At least one JSON parsing attempt is required.');
     }
 
     public function getHtml(): string

@@ -88,9 +88,9 @@ it('allows subscribed middleware access when at least one active subscription ex
     $request = Request::create('/subscription-test', 'GET', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
     ]);
-    $request->setUserResolver(fn () => $user->fresh());
+    $request->setUserResolver(fn (): ?\App\Models\User => $user->fresh());
 
-    $response = (new IsSubscribed(app(BillingStateResolver::class)))->handle($request, fn () => response()->json(['ok' => true]));
+    $response = (new IsSubscribed(app(BillingStateResolver::class)))->handle($request, fn (): \Illuminate\Http\JsonResponse => response()->json(['ok' => true]));
 
     expect($response->status())->toBe(200);
     expect($response->getData(true)['ok'])->toBeTrue();
@@ -104,9 +104,9 @@ it('blocks not subscribed middleware when at least one active subscription exist
     $request = Request::create('/subscription-test', 'GET', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
     ]);
-    $request->setUserResolver(fn () => $user->fresh());
+    $request->setUserResolver(fn (): ?\App\Models\User => $user->fresh());
 
-    $response = (new IsNotSubscribed(app(BillingStateResolver::class)))->handle($request, fn () => response()->json(['ok' => true]));
+    $response = (new IsNotSubscribed(app(BillingStateResolver::class)))->handle($request, fn (): \Illuminate\Http\JsonResponse => response()->json(['ok' => true]));
 
     expect($response->status())->toBe(401);
 });
@@ -124,9 +124,9 @@ it('treats business subscriptions as active for middleware and checkout blocking
     $request = Request::create('/subscription-test', 'GET', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
     ]);
-    $request->setUserResolver(fn () => $user->fresh());
+    $request->setUserResolver(fn (): ?\App\Models\User => $user->fresh());
 
-    $response = (new IsNotSubscribed(app(BillingStateResolver::class)))->handle($request, fn () => response()->json(['ok' => true]));
+    $response = (new IsNotSubscribed(app(BillingStateResolver::class)))->handle($request, fn (): \Illuminate\Http\JsonResponse => response()->json(['ok' => true]));
 
     expect($response->status())->toBe(401);
 });

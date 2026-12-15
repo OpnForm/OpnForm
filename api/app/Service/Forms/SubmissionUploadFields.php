@@ -19,7 +19,7 @@ final class SubmissionUploadFields
         if (!array_is_list($items)) {
             return $items;
         }
-        return array_values(array_filter($items, static fn ($item) => $item !== null && $item !== ''));
+        return array_values(array_filter($items, static fn ($item): bool => $item !== null && $item !== ''));
     }
 
     // Older names may have no UUID or predate the current filename sanitizer.
@@ -94,11 +94,11 @@ final class SubmissionUploadFields
         $removed = collect($form->removed_properties);
         $removedSignatures = $removed->where('type', 'signature')->keyBy('id');
         $removedUrls = $removed->where('type', 'url')->keyBy('id');
-        $removedFileLists = $removed->filter(fn ($field) => ($field['type'] ?? null) === 'files'
+        $removedFileLists = $removed->filter(fn ($field): bool => ($field['type'] ?? null) === 'files'
             || (($field['type'] ?? null) === 'url' && !empty($field['file_upload'])))->keyBy('id');
         $removedAnswers = $removed->whereNotIn('type', ['files', 'signature'])->keyBy('id');
         $formFields = $removed->concat($form->properties ?? [])
-            ->reject(fn ($field) => str_starts_with($field['type'] ?? '', 'nf-'))
+            ->reject(fn ($field): bool => str_starts_with($field['type'] ?? '', 'nf-'))
             ->keyBy('id');
 
         foreach ($formFields as $field) {
@@ -129,8 +129,8 @@ final class SubmissionUploadFields
                 // A missing legacy file must not hide a different, available attachment.
                 // Keep structured answers and ambiguous choice lists intact.
                 if (is_array($value) && array_is_list($items) && $type === 'files'
-                    && !array_filter($items, fn ($item) => !is_string($item))) {
-                    $items = array_values(array_filter($items, fn ($item) => $this->looksLikeStoredUpload($form, $item)));
+                    && !array_filter($items, fn ($item): bool => !is_string($item))) {
+                    $items = array_values(array_filter($items, fn ($item): bool => $this->looksLikeStoredUpload($form, $item)));
                 } elseif ($needsOwner || !$this->looksLikeStoredUpload($form, $value, $isUrlUpload || $removedUrls->has($fieldId))) {
                     // After a direct change to signature there may be no old
                     // field definition. Only recover mixed lists from this row's registry.
@@ -146,7 +146,7 @@ final class SubmissionUploadFields
                         }
                     }
                     $owned ??= $submission->storedFiles()->pluck('path')->flip();
-                    $items = array_values(array_filter($items, function ($item) use ($form, $owned) {
+                    $items = array_values(array_filter($items, function ($item) use ($form, $owned): bool {
                         if (!is_string($item) || !$this->looksLikeStoredUpload($form, $item)) {
                             return false;
                         }
@@ -185,7 +185,7 @@ final class SubmissionUploadFields
             return false;
         }
         $items = self::items($value);
-        if (!$items || !collect($items)->every(fn ($item) => is_string($item))) {
+        if (!$items || !collect($items)->every(fn ($item): bool => is_string($item))) {
             return false;
         }
 
@@ -200,7 +200,7 @@ final class SubmissionUploadFields
                 'range.0' => 'before_or_equal:range.1',
             ])->fails(),
             'matrix' => !is_array($field['rows'] ?? null) || !is_array($field['columns'] ?? null)
-                || !collect($field['rows'])->every(fn ($row) => is_string($row) || is_int($row))
+                || !collect($field['rows'])->every(fn ($row): bool => is_string($row) || is_int($row))
                 || (bool) array_diff(array_keys($value), $field['rows'])
                 || validator(['answer' => $value], ['answer' => [new \App\Rules\MatrixValidationRule(
                     $field,
@@ -244,6 +244,6 @@ final class SubmissionUploadFields
             default => false,
         };
         // A domain with a UUID can still be a valid answer to the new URL field.
-        return $incompatible && $this->looksLikeStoredUpload($form, $value, ($field['type'] ?? null) === 'url');
+        return $incompatible && $this->looksLikeStoredUpload($form, $value, $field['type'] === 'url');
     }
 }

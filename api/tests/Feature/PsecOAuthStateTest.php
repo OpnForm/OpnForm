@@ -32,7 +32,7 @@ it('consumes a valid state even if the provider exchange fails', function (): vo
     $state = $this->context->storeContext(['provider' => 'google', 'intent' => 'auth', 'user_id' => Auth::id()]);
     $this->userData->shouldReceive('extractFromRedirect')->once()->andThrow(new RuntimeException('Provider unavailable'));
     $flow = app(OAuthFlowOrchestrator::class);
-    expect(fn () => $flow->processCallback('google', ['state' => $state]))->toThrow(RuntimeException::class);
+    expect(fn (): \Illuminate\Http\JsonResponse => $flow->processCallback('google', ['state' => $state]))->toThrow(RuntimeException::class);
     expect($flow->processCallback('google', ['state' => $state])->status())->toBe(419);
 });
 

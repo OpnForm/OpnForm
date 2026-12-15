@@ -23,7 +23,7 @@ it('hides password for readonly members but shows for admins and users', functio
         ->assertSuccessful()
         ->assertJsonPath('id', $form->id)
         ->assertJsonPath('has_password', true)
-        ->assertJson(function ($json) {
+        ->assertJson(function ($json): \Illuminate\Testing\Fluent\AssertableJson {
             // Assert key exists and equals
             return $json->where('password', 'secret-pass')->etc();
         });

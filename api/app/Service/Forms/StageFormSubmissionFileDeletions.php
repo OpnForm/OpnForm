@@ -5,7 +5,6 @@ namespace App\Service\Forms;
 use App\Jobs\Form\DeletePendingSubmissionFile;
 use App\Models\Forms\FormSubmission;
 use App\Models\Forms\FormSubmissionFileDeletion;
-use App\Models\Version;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -65,9 +64,9 @@ readonly class StageFormSubmissionFileDeletions
             ->concat(
                 $submission->versions()
                     ->get()
-                    ->map(fn (Version $version) => $version->getModel())
+                    ->map->getModel()
             )
-            ->filter(fn ($snapshot): bool => $snapshot instanceof FormSubmission && is_array($snapshot->data))
+            ->filter(fn ($snapshot): bool => $snapshot instanceof FormSubmission && is_array($snapshot->getAttribute('data')))
             ->values();
     }
 }

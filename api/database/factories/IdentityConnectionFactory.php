@@ -42,7 +42,7 @@ class IdentityConnectionFactory extends Factory
     public function forWorkspace(?Workspace $workspace = null): static
     {
         return $this->state(fn (array $attributes): array => [
-            'workspace_id' => $workspace?->id ?? Workspace::factory(),
+            'workspace_id' => $workspace->id ?? Workspace::factory(),
         ]);
     }
 

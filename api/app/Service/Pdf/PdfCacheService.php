@@ -41,7 +41,7 @@ class PdfCacheService
         // Use atomic lock to prevent concurrent PDF generation
         $lockKey = $cacheKey . ':lock';
 
-        return Cache::lock($lockKey, self::LOCK_TTL)->block(self::LOCK_TTL, function () use ($cacheKey, $form, $submission, $template, $generator) {
+        return Cache::lock($lockKey, self::LOCK_TTL)->block(self::LOCK_TTL, function () use ($cacheKey, $form, $submission, $template, $generator): string {
             // Check cache again after acquiring lock (another request may have generated it)
             $cachedPath = Cache::get($cacheKey);
             if ($cachedPath && Storage::exists($cachedPath)) {

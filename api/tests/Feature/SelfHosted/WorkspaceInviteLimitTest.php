@@ -158,7 +158,7 @@ describe('self-hosted invite limits without license', function (): void {
             'valid_until' => now()->addDays(7),
         ]);
 
-        expect(fn () => app(WorkspaceInviteService::class)->getWorkspaceAndRole([
+        expect(fn (): array => app(WorkspaceInviteService::class)->getWorkspaceAndRole([
             'email' => $invite->email,
             'invite_token' => $invite->token,
         ]))->toThrow(HttpResponseException::class);

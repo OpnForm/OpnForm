@@ -6,8 +6,8 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class WorkspaceInviteException extends HttpResponseException
 {
-    public const INVALID = 'invite_invalid';
-    public const EXPIRED = 'invite_expired';
+    public const string INVALID = 'invite_invalid';
+    public const string EXPIRED = 'invite_expired';
 
     public function __construct(string $reason)
     {

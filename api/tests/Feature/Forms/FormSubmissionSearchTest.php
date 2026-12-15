@@ -8,7 +8,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\DB;
 
-it('paginates matching response values within the requested form and status', function (string $channel, string $search) {
+it('paginates matching response values within the requested form and status', function (string $channel, string $search): void {
     $user = $this->actingAsUser();
     $workspace = createUserWorkspace($user);
     $form = createForm($user, $workspace, ['enable_partial_submissions' => true]);
@@ -51,7 +51,7 @@ it('paginates matching response values within the requested form and status', fu
     expect($form->submissions()->count())->toBe(10);
 })->with(['http', 'mcp'])->with(['Match', '0']);
 
-it('searches public answers stored as lists for consecutive numeric field IDs', function (string $search) {
+it('searches public answers stored as lists for consecutive numeric field IDs', function (string $search): void {
     $user = $this->actingAsUser();
     $draft = $this->makeForm($user, createUserWorkspace($user), ['properties' => [
         ['id' => '0', 'name' => 'Comment', 'type' => 'text'],
@@ -87,7 +87,7 @@ it('searches public answers stored as lists for consecutive numeric field IDs', 
     expect($answer->fresh()->getRawOriginal('data'))->toBe($answer->getRawOriginal('data'));
 })->with(['Needle', '0']);
 
-it('preserves the original field ID when searching a sparse numeric answer', function () {
+it('preserves the original field ID when searching a sparse numeric answer', function (): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
         ['id' => '0', 'name' => 'Comment', 'type' => 'text'],
@@ -101,7 +101,7 @@ it('preserves the original field ID when searching a sparse numeric answer', fun
         ->assertJsonPath('data.0.data.1', 25);
 });
 
-it('formats files and rich text from field zero in HTTP search results', function (string $type) {
+it('formats files and rich text from field zero in HTTP search results', function (string $type): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
         ['id' => '0', 'name' => 'Details', 'type' => $type],
@@ -126,7 +126,7 @@ it('formats files and rich text from field zero in HTTP search results', functio
     }
 })->with(['files', 'signature', 'rich_text']);
 
-it('only accepts list indexes covered by current or removed answer fields', function () {
+it('only accepts list indexes covered by current or removed answer fields', function (): void {
     $user = $this->actingAsUser();
     $form = createForm($user, createUserWorkspace($user), [
         'properties' => [
@@ -144,7 +144,7 @@ it('only accepts list indexes covered by current or removed answer fields', func
         ->toBe([$first->id, $previous->id]);
 });
 
-it('preserves old attachments and new scalar values when a field ID is reused', function (string $id, string $type, string|int $value) {
+it('preserves old attachments and new scalar values when a field ID is reused', function (string $id, string $type, string|int $value): void {
     $user = $this->actingAsUser();
     $kept = ['id' => '1', 'name' => 'Count', 'type' => 'number'];
     $form = $this->createForm($user, createUserWorkspace($user), ['properties' => [
@@ -166,7 +166,7 @@ it('preserves old attachments and new scalar values when a field ID is reused', 
     expect($old->json("data.0.data.$id.0.file_url"))->toContain('signature=');
 })->with(['0', 'upload'])->with([['text', 'Needle'], ['number', 25]]);
 
-it('keeps historical signed URLs when the replacement cannot own the value', function (string $oldType, string $type) {
+it('keeps historical signed URLs when the replacement cannot own the value', function (string $oldType, string $type): void {
     $user = $this->actingAsUser();
     $file = $oldType === 'signature' ? 'sign_f18d161e-44a9-4bf8-a334-6ecf847436cf.png' : 'document.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -184,7 +184,7 @@ it('keeps historical signed URLs when the replacement cannot own the value', fun
     expect($old->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with([['signature', 'number'], ['signature', 'matrix'], ['files', 'nf-text']]);
 
-it('separates historical uploads from structured answers with the same ID', function (string $oldType, array $newField, array $answer) {
+it('separates historical uploads from structured answers with the same ID', function (string $oldType, array $newField, array $answer): void {
     $user = $this->actingAsUser();
     $file = 'paraphe_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -202,7 +202,7 @@ it('separates historical uploads from structured answers with the same ID', func
     [['type' => 'date', 'date_range' => true], ['2025-01-01', '2025-01-03']],
 ]);
 
-it('distinguishes stored uploads from payment identifiers and URLs', function (string $oldType, string $type, string $answer) {
+it('distinguishes stored uploads from payment identifiers and URLs', function (string $oldType, string $type, string $answer): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $file = 'doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
@@ -216,14 +216,14 @@ it('distinguishes stored uploads from payment identifiers and URLs', function (s
     $results = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
     $values = collect($results)->pluck('data.0');
     expect($values)->toContain($answer);
-    expect($values->first(fn ($item) => is_array($item))[0]['file_name'])->toBe($file);
+    expect($values->first(fn ($item): bool => is_array($item))[0]['file_name'])->toBe($file);
 })->with(['files', 'signature'])->with([
     ['payment', 'pi_123'],
     ['url', 'example.com'],
     ['url', 'https://example.com/doc_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'],
 ]);
 
-it('retains all historical uploads when only some matrix keys overlap or URLs store files', function (array $replacement, string $previous) {
+it('retains all historical uploads when only some matrix keys overlap or URLs store files', function (array $replacement, string $previous): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => 'upload', 'name' => 'Current'] + $replacement],
@@ -245,7 +245,7 @@ it('retains all historical uploads when only some matrix keys overlap or URLs st
     [['type' => 'matrix', 'rows' => ['0', '1'], 'columns' => ['Yes', 'No']], 'files'],
 ]);
 
-it('does not turn answers from an earlier field into fictitious uploads', function (string $type, string $previous, mixed $value) {
+it('does not turn answers from an earlier field into fictitious uploads', function (string $type, string $previous, mixed $value): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [
@@ -270,7 +270,7 @@ it('does not turn answers from an earlier field into fictitious uploads', functi
     ['matrix', ['Year' => '2025']],
 ]);
 
-it('keeps scalar partial uploads signed after an ID is reused by a number', function () {
+it('keeps scalar partial uploads signed after an ID is reused by a number', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
@@ -290,7 +290,7 @@ it('keeps scalar partial uploads signed after an ID is reused by a number', func
         ->assertOk()->assertJsonPath("data.0.data.$id.0.file_name", $file);
 });
 
-it('signs historical uploads when a numeric field replaces them', function (string $oldType, string $file, bool $encoded) {
+it('signs historical uploads when a numeric field replaces them', function (string $oldType, string $file, bool $encoded): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => 'previous', 'name' => 'Count', 'type' => 'number']],
@@ -302,7 +302,7 @@ it('signs historical uploads when a numeric field replaces them', function (stri
     expect($result->json('data.0.data.previous.0.file_url'))->toContain('signature=');
 })->with(['files', 'signature'])->with(['Needle.png', 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf'])->with([true, false]);
 
-it('downloads and removes historical signatures with unusual names only when the exact file exists', function (string $file) {
+it('downloads and removes historical signatures with unusual names only when the exact file exists', function (string $file): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
@@ -330,7 +330,7 @@ it('downloads and removes historical signatures with unusual names only when the
     \Illuminate\Support\Facades\Storage::assertMissing($path);
 })->with(['scan%2Ffinal.png', 'scan%23final.png', 'scan 14:30.png', 'scan 14:30_550e8400-e29b-41d4-a716-446655440000.png']);
 
-it('respects the current field constraints when recovering older uploads', function (array $field, mixed $old, mixed $current) {
+it('respects the current field constraints when recovering older uploads', function (array $field, mixed $old, mixed $current): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -356,7 +356,7 @@ it('respects the current field constraints when recovering older uploads', funct
     $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
     $values = collect($rows)->pluck('data.key');
     expect($values)->toContain($current);
-    $files = $values->first(fn ($value) => isset($value[0]['file_url']));
+    $files = $values->first(fn ($value): bool => isset($value[0]['file_url']));
     expect(array_column($files ?? [], 'file_name'))->toBe((array) $old)
         ->and($paths->fromData($form, ['key' => $old], partial: false))->toBe($stored)
         ->and($previous->storedFiles()->pluck('path')->all())->toEqualCanonicalizing($stored)
@@ -375,7 +375,7 @@ it('respects the current field constraints when recovering older uploads', funct
     'valid numeric answer' => [['type' => 'number'], 'one.pdf', '001.001'],
 ]);
 
-it('distinguishes an old upload from an incomplete matrix using submission status', function (bool $required, bool $partial, bool $hidden) {
+it('distinguishes an old upload from an incomplete matrix using submission status', function (bool $required, bool $partial, bool $hidden): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
@@ -412,7 +412,7 @@ it('distinguishes an old upload from an incomplete matrix using submission statu
     expect(\App\Models\Forms\FormSubmissionFileDeletion::where('path', $path)->exists())->toBe($historical);
 })->with([[true, false, false], [true, true, false], [false, false, false], [true, false, true]]);
 
-it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation) {
+it('distinguishes scalar signatures from multi-select answers allowing new choices', function (bool $allowCreation): void {
     $user = $this->actingAsUser();
     $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -424,12 +424,12 @@ it('distinguishes scalar signatures from multi-select answers allowing new choic
     $rows = $this->getJson(route('open.forms.submissions.index', ['form' => $form]))->assertOk()->json('data');
     $values = collect($rows)->pluck('data.previous');
     expect($values)->toContain(['Choice.pdf']);
-    $signature = $values->first(fn ($value) => isset($value[0]['file_url']));
+    $signature = $values->first(fn ($value): bool => isset($value[0]['file_url']));
     expect($signature[0]['file_name'] ?? null)->toBe($file);
     expect($signature[0]['file_url'])->toContain('signature=');
 })->with([false, true]);
 
-it('does not present earlier choices as signature files', function (string $key, bool $reuseAgain) {
+it('does not present earlier choices as signature files', function (string $key, bool $reuseAgain): void {
     $user = $this->actingAsUser();
     $file = 'sign_550e8400-e29b-41d4-a716-446655440000.png';
     $signature = ['id' => $key, 'name' => 'Signature', 'type' => 'signature'];
@@ -453,7 +453,7 @@ it('does not present earlier choices as signature files', function (string $key,
         ->and($values['signed'][0]['file_url'])->toContain('signature=');
 })->with(['0', 'previous'])->with([false, true]);
 
-it('round trips a scalar upload from a URL field through public editing', function () {
+it('round trips a scalar upload from a URL field through public editing', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
@@ -480,7 +480,7 @@ it('round trips a scalar upload from a URL field through public editing', functi
     expect($form->submissions()->sole()->data)->toMatchArray([$id => [$file], 'note' => 'Updated']);
 });
 
-it('distinguishes stored uploads from permitted choices in a closed list', function (string $type, string $previous, bool $open) {
+it('distinguishes stored uploads from permitted choices in a closed list', function (string $type, string $previous, bool $open): void {
     $user = $this->actingAsUser();
     $file = 'document_f18d161e-44a9-4bf8-a334-6ecf847436cf.pdf';
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -504,7 +504,7 @@ it('distinguishes stored uploads from permitted choices in a closed list', funct
     }
 })->with([['select', 'signature'], ['multi_select', 'files']])->with([true, false]);
 
-it('never registers choices as historical signatures when deleting a response', function () {
+it('never registers choices as historical signatures when deleting a response', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -522,7 +522,7 @@ it('never registers choices as historical signatures when deleting a response', 
     \Illuminate\Support\Facades\Storage::assertExists($path);
 });
 
-it('recognizes nonstandard historical names only when stored on the same form', function (string $file, string $type) {
+it('recognizes nonstandard historical names only when stored on the same form', function (string $file, string $type): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -549,7 +549,7 @@ it('recognizes nonstandard historical names only when stored on the same form', 
     $this->get($url)->assertOk()->assertDownload($file);
 })->with(['logo@2x_550e8400-e29b-41d4-a716-446655440000.png', 'logo@2x.png', 'logo+print.png', 'logo[2].png', 'README'])->with(['multi_select', 'url']);
 
-it('keeps multiline answers out of the upload registry after a field change', function (string $answer) {
+it('keeps multiline answers out of the upload registry after a field change', function (string $answer): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -566,7 +566,7 @@ it('keeps multiline answers out of the upload registry after a field change', fu
     expect(app(\App\Service\Forms\SubmissionFilePathService::class)->fromData($form, ['reused' => $answer]))->toBe([]);
 })->with(["First line\nSecond line", 'First%0D%0ASecond', "First\tSecond.pdf", \App\Service\Storage\FilenameUrlEncoder::encode("First\nSecond.pdf")]);
 
-it('distinguishes existing signature names containing an at sign from valid email answers', function () {
+it('distinguishes existing signature names containing an at sign from valid email answers', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -587,7 +587,7 @@ it('distinguishes existing signature names containing an at sign from valid emai
     $this->get($url)->assertOk()->assertDownload($file);
 });
 
-it('preserves the literal storage key when its name also decodes as base64url', function () {
+it('preserves the literal storage key when its name also decodes as base64url', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
@@ -608,7 +608,7 @@ it('preserves the literal storage key when its name also decodes as base64url', 
     \Illuminate\Support\Facades\Storage::assertMissing($path);
 });
 
-it('keeps text serializable when an earlier upload field contains a percent sequence', function () {
+it('keeps text serializable when an earlier upload field contains a percent sequence', function (): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [['id' => 'key', 'name' => 'Discount', 'type' => 'text']],
@@ -619,7 +619,7 @@ it('keeps text serializable when an earlier upload field contains a percent sequ
     expect(json_encode($output, JSON_THROW_ON_ERROR))->toContain('50%DE REMISE');
 });
 
-it('keeps an incomplete selection in a draft when a multi-select replaces a URL upload', function () {
+it('keeps an incomplete selection in a draft when a multi-select replaces a URL upload', function (): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [[
@@ -634,7 +634,7 @@ it('keeps an incomplete selection in a draft when a multi-select replaces a URL 
     expect($draft->storedFiles()->count())->toBe(0);
 });
 
-it('protects another registered owner when deleting an ambiguous encoded answer', function () {
+it('protects another registered owner when deleting an ambiguous encoded answer', function (): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
@@ -658,7 +658,7 @@ it('protects another registered owner when deleting an ambiguous encoded answer'
     }
 });
 
-it('never signs a former upload URL without a backing file after another field replaces it', function (string $domain) {
+it('never signs a former upload URL without a backing file after another field replaces it', function (string $domain): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -671,7 +671,7 @@ it('never signs a former upload URL without a backing file after another field r
     expect($submission->storedFiles()->count())->toBe(0);
 })->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
 
-it('preserves nullable matrix rows after an upload field is replaced', function (string $row, bool $draft) {
+it('preserves nullable matrix rows after an upload field is replaced', function (string $row, bool $draft): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
         'properties' => [[
@@ -689,7 +689,7 @@ it('preserves nullable matrix rows after an upload field is replaced', function 
     expect($submission->storedFiles()->count())->toBe(0);
 })->with(['Year', '1'])->with([true, false]);
 
-it('reads and removes historical uploads independently of live matrix rules', function (array $matrix) {
+it('reads and removes historical uploads independently of live matrix rules', function (array $matrix): void {
     \Illuminate\Support\Facades\Queue::fake();
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -723,7 +723,7 @@ it('reads and removes historical uploads independently of live matrix rules', fu
     ]],
 ]);
 
-it('signs only actual uploads after a matrix becomes a file field in MCP and exports', function (string $channel, array $matrix) {
+it('signs only actual uploads after a matrix becomes a file field in MCP and exports', function (string $channel, array $matrix): void {
     \Illuminate\Support\Facades\Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, createUserWorkspace($user), [
@@ -742,7 +742,7 @@ it('signs only actual uploads after a matrix becomes a file field in MCP and exp
         return;
     }
 
-    $read = fn ($row) => $channel === 'mcp'
+    $read = fn ($row): array|string|\Illuminate\Support\Collection => $channel === 'mcp'
         ? app(\App\Service\Forms\McpSubmissionService::class)->get($user, $form->id, $row->id)['responses']['Document (doc)']
         : app(\App\Service\Forms\FormExportService::class)->formatSubmissionForExport($form, $row, ['doc' => true])['Document (doc)'];
 

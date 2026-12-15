@@ -132,7 +132,7 @@ class PlanOverrideResolver
     {
         return implode(':', [
             $workspace->id,
-            $workspace->updated_at?->timestamp ?? 0,
+            $workspace->updated_at->timestamp ?? 0,
             $workspace->plan_overrides_subscription_id ?? 'permanent',
             md5(json_encode($workspace->plan_overrides ?? [])),
         ]);

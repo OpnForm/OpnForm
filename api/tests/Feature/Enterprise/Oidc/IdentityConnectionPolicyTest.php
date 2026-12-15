@@ -67,6 +67,17 @@ describe('IdentityConnectionPolicy', function (): void {
         expect($policy->viewAny($user, null))->toBeFalse();
     });
 
+    it('denies access when a workspace connection has lost its workspace', function (): void {
+        $admin = User::factory()->create(['email' => 'admin@test.com']);
+        $connection = IdentityConnection::factory()->make(['workspace_id' => 42]);
+        $connection->setRelation('workspace', null);
+        $policy = new IdentityConnectionPolicy();
+
+        expect($policy->view($admin, $connection))->toBeFalse()
+            ->and($policy->update($admin, $connection))->toBeFalse()
+            ->and($policy->delete($admin, $connection))->toBeFalse();
+    });
+
     it('allows admin to view global connection', function (): void {
         $admin = User::factory()->create(['email' => 'admin@test.com']);
         $connection = IdentityConnection::factory()->create(['workspace_id' => null]);

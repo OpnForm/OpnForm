@@ -97,7 +97,7 @@ it('keeps an existing upload canonical when an edited submission submits its sig
     expect($submission->fresh()->data[$fileFieldId])->toBe([$fileName]);
 });
 
-it('retains a historical answer when editing another field after an upload replaces it', function (string $key, mixed $original) {
+it('retains a historical answer when editing another field after an upload replaces it', function (string $key, mixed $original): void {
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [
@@ -125,7 +125,7 @@ it('retains a historical answer when editing another field after an upload repla
     ['0', 'https://example.com/previous'],
 ]);
 
-it('keeps a saved signature and historical text when editing a note in the submission modal', function (string $name, string $previousType, bool $encoded) {
+it('keeps a saved signature and historical text when editing a note in the submission modal', function (string $name, string $previousType, bool $encoded): void {
     $stored = $encoded ? FilenameUrlEncoder::encode('document.pdf') : 'document.pdf';
     Storage::fake('local');
     $user = $this->actingAsUser();
@@ -159,7 +159,7 @@ it('keeps a saved signature and historical text when editing a note in the submi
         ->not->toHaveKey('old');
 })->with(['sign_550e8400-e29b-41d4-a716-446655440000.png', 'Paraphe-(1)_550e8400-e29b-41d4-a716-446655440000.pdf'])->with(['files', 'url'])->with([true, false]);
 
-it('keeps an existing URL when enabling file upload on the same field', function (string $link) {
+it('keeps an existing URL when enabling file upload on the same field', function (string $link): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -177,7 +177,7 @@ it('keeps an existing URL when enabling file upload on the same field', function
     expect($submission->fresh()->data)->toMatchArray(['doc' => $link, 'note' => 'Updated']);
 })->with(['https://example.com/doc.pdf', 'example.com', 'www.example.org', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org']);
 
-it('does not restore historical answers on a public field match', function () {
+it('does not restore historical answers on a public field match', function (): void {
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'editable_submissions' => true,
@@ -195,7 +195,7 @@ it('does not restore historical answers on a public field match', function () {
     expect($form->submissions()->sole()->data)->not->toHaveKey('old');
 });
 
-it('retains the saved upload after its preview expires on an explicit edit', function (string $type, string $editor, string $name) {
+it('retains the saved upload after its preview expires on an explicit edit', function (string $type, string $editor, string $name): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
@@ -248,7 +248,7 @@ it('retains the saved upload after its preview expires on an explicit edit', fun
     "reçu (client's copy)_550e8400-e29b-41d4-a716-446655440000.pdf",
 ]);
 
-it('rejects a legacy file name from another submission or field even when the file exists', function () {
+it('rejects a legacy file name from another submission or field even when the file exists', function (): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $id = '550e8400-e29b-41d4-a716-446655440002';
@@ -275,7 +275,7 @@ it('rejects a legacy file name from another submission or field even when the fi
     expect($draft->fresh()->data[$id])->toBe([]);
 });
 
-it('includes the legacy signature returned by a public editor without exposing omitted answers', function (bool $encoded) {
+it('includes the legacy signature returned by a public editor without exposing omitted answers', function (bool $encoded): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -312,7 +312,7 @@ it('includes the legacy signature returned by a public editor without exposing o
     $this->get($email[0]['value'])->assertOk()->assertDownload('document.pdf');
 })->with([false, true]);
 
-it('only creates a signature file for a new image and not a returned name containing a comma', function (string $name, string $parameters) {
+it('only creates a signature file for a new image and not a returned name containing a comma', function (string $name, string $parameters): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -342,7 +342,7 @@ it('only creates a signature file for a new image and not a returned name contai
         ->and(Storage::get(FileUploadPathService::getFileUploadPath($form->id, $newName)))->toBe(base64_decode($image));
 })->with(['Paraphe,final.png', ' Paraphe.png'])->with(['', ';name=signature.png', ';charset=utf-8;name=signature.png']);
 
-it('keeps the physical name of an escaped upload across edits', function (string $type, string $stored, string $physical) {
+it('keeps the physical name of an escaped upload across edits', function (string $type, string $stored, string $physical): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -378,7 +378,7 @@ it('keeps the physical name of an escaped upload across edits', function (string
     'encoded leading space' => ['%20scan.png', ' scan.png'],
 ]);
 
-it('keeps a UUID-bearing domain after replacing an upload with a plain URL', function (string $previous) {
+it('keeps a UUID-bearing domain after replacing an upload with a plain URL', function (string $previous): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -399,7 +399,7 @@ it('keeps a UUID-bearing domain after replacing an upload with a plain URL', fun
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['url', 'files', 'signature']);
 
-it('retains a former domain omitted by a replacement file or signature input', function (string $type, string $domain, string $id, bool $upload) {
+it('retains a former domain omitted by a replacement file or signature input', function (string $type, string $domain, string $id, bool $upload): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -418,7 +418,7 @@ it('retains a former domain omitted by a replacement file or signature input', f
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['files', 'signature'])->with(['example.test', 'portal_550e8400-e29b-41d4-a716-446655440000.example.org'])->with(['doc', '0'])->with([true, false]);
 
-it('retains an invalid upload key after a direct field type change', function (string $type, string $domain) {
+it('retains an invalid upload key after a direct field type change', function (string $type, string $domain): void {
     Storage::fake('local');
     $user = $this->actingAsUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -437,7 +437,7 @@ it('retains an invalid upload key after a direct field type change', function (s
         ->and($submission->storedFiles()->count())->toBe(0);
 })->with(['files', 'signature'])->with(['https://example.test/ancien.pdf', 'https%3A%2F%2Fexample.test%2Fancien.pdf']);
 
-it('compacts stored file lists before a note-only edit', function ($empty, string $type, bool $reused) {
+it('compacts stored file lists before a note-only edit', function ($empty, string $type, bool $reused): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -464,7 +464,7 @@ it('compacts stored file lists before a note-only edit', function ($empty, strin
         ->and(Storage::get($path))->toBe('original');
 })->with([null, ''])->with(['files', 'url'])->with([false, true]);
 
-it('retains the single available attachment echoed by a signature input', function (bool $encoded, string $oldType, ?string $missing) {
+it('retains the single available attachment echoed by a signature input', function (bool $encoded, string $oldType, ?string $missing): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -490,7 +490,7 @@ it('retains the single available attachment echoed by a signature input', functi
     expect(Storage::get($path))->toBe('original');
 })->with([false, true])->with(['files', 'url'])->with([null, 'README']);
 
-it('keeps an available attachment when another historical file is missing', function (string $type) {
+it('keeps an available attachment when another historical file is missing', function (string $type): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -521,19 +521,19 @@ it('keeps an available attachment when another historical file is missing', func
     expect($submission->fresh()->data['doc'])->toBe([$file]);
 })->with(['files', 'url', 'multi_select']);
 
-it('checks historical names a bounded number of times per file during editing', function () {
+it('checks historical names a bounded number of times per file during editing', function (): void {
     $disk = Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
         'properties' => [['id' => 'doc', 'type' => 'files', 'name' => 'Upload', 'multiple' => true]],
     ]);
-    $names = array_map(fn ($i) => "logo@{$i}.png", range(1, 10));
+    $names = array_map(fn ($i): string => "logo@{$i}.png", range(1, 10));
     foreach ($names as $name) {
         $disk->put(FileUploadPathService::getFileUploadPath($form->id, $name), 'image');
     }
     $submission = $form->submissions()->create(['data' => ['doc' => $names]]);
     $calls = 0;
-    Storage::shouldReceive('exists')->andReturnUsing(function ($path) use ($disk, &$calls) {
+    Storage::shouldReceive('exists')->andReturnUsing(function ($path) use ($disk, &$calls): bool {
         $calls++;
         return $disk->exists($path);
     });
@@ -544,7 +544,7 @@ it('checks historical names a bounded number of times per file during editing', 
         ->and($calls)->toBeLessThanOrEqual(10 * count($names));
 });
 
-it('recovers registered attachments after a direct change to signature without claiming other answers', function (bool $encoded, ?string $previousType) {
+it('recovers registered attachments after a direct change to signature without claiming other answers', function (bool $encoded, ?string $previousType): void {
     Storage::fake('local');
     $user = $this->actingAsBusinessUser();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [

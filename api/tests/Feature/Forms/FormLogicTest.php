@@ -38,7 +38,7 @@ it('create form with logic', function (): void {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
                 ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
@@ -92,7 +92,7 @@ it('create form with multi select logic', function (): void {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
                 ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
@@ -369,7 +369,7 @@ it('can submit form with passed regex validation condition', function (): void {
     $submissionData = [];
     $validationMessage = 'Must be a Gmail address';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@gmail.com';
@@ -418,7 +418,7 @@ it('can not submit form with failed regex validation condition', function (): vo
     $submissionData = [];
     $validationMessage = 'Must be a Gmail address';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@yahoo.com'; // Non-Gmail address should fail
@@ -466,7 +466,7 @@ it('can submit form with does not match regex validation condition', function ()
     $submissionData = [];
     $validationMessage = 'Gmail addresses not allowed';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@yahoo.com'; // Non-Gmail address should pass
@@ -515,7 +515,7 @@ it('handles invalid regex patterns gracefully', function (): void {
     $submissionData = [];
     $validationMessage = 'Invalid regex pattern';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@gmail.com';
@@ -625,7 +625,7 @@ it('cannot submit form with failed exists_in_submissions validation condition', 
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }
@@ -671,7 +671,7 @@ it('cannot submit form with failed does_not_exist_in_submissions validation cond
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }

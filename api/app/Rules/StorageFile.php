@@ -19,7 +19,7 @@ class StorageFile implements ValidationRule
         public array $fileTypes = [],
         public ?Form $form = null,
         public ?array $field = null,
-        private ?Closure $editedAnswers = null,
+        private readonly ?Closure $editedAnswers = null,
     ) {
         $this->fileTypes = array_values(array_filter(array_map(
             fn ($type): string => strtolower(ltrim(trim($type), '.')),
@@ -51,7 +51,7 @@ class StorageFile implements ValidationRule
 
         $storedName = $fileNameParser->getMovedFileName();
         if ($this->form && $this->field && $this->editedAnswers && $storedName !== $value) {
-            $names = once(fn () => app(SubmissionUploadFields::class)->retainedNames($this->form, ($this->editedAnswers)(), $this->field['id']));
+            $names = once(fn (): array => app(SubmissionUploadFields::class)->retainedNames($this->form, ($this->editedAnswers)(), $this->field['id']));
             if (isset($names[$value])) {
                 return true;
             }

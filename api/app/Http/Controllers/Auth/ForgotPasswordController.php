@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\Auth\SendPasswordResetLink;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class ForgotPasswordController extends Controller
 {
@@ -26,7 +27,7 @@ class ForgotPasswordController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function sendResetLinkEmail(Request $request)
+    public function sendResetLinkEmail(Request $request): JsonResponse
     {
         $requestedEmail = $request->input('email');
 

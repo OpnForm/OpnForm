@@ -35,7 +35,7 @@ class AnswerFormRequest extends FormRequest
         $this->maxFileSize = $this->form->workspace->max_file_size;
     }
 
-    private function getFieldMaxFileSize($fieldProps)
+    private function getFieldMaxFileSize(array $fieldProps): int|float
     {
         return array_key_exists('max_file_size', $fieldProps) ?
             min($fieldProps['max_file_size'] * 1000000, $this->maxFileSize) : $this->maxFileSize;
@@ -47,7 +47,7 @@ class AnswerFormRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         // Only skip validation for legitimate partial submissions (form + plan must allow it)
         if (
@@ -70,7 +70,7 @@ class AnswerFormRequest extends FormRequest
             $options = $field[$field['type']]['options'] ?? $field['options'] ?? [];
 
             if (isset($data[$field['id']]) && is_array($data[$field['id']])) {
-                $data[$field['id']] = array_map(function ($val) use ($options) {
+                $data[$field['id']] = array_map(function ($val) use ($options): mixed {
                     $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });
@@ -204,7 +204,7 @@ class AnswerFormRequest extends FormRequest
     /**
      * Return validation rules for a given form property
      */
-    private function getPropertyRules($property): array
+    private function getPropertyRules(array $property): array
     {
         switch ($property['type']) {
             case 'text':
@@ -281,7 +281,7 @@ class AnswerFormRequest extends FormRequest
 
     private function editedAnswers(): array
     {
-        return once(function () {
+        return once(function (): array {
             if ($this->routeIs('open.forms.submissions.update')) {
                 $submission = $this->form->submissions()->find($this->route('submission_id'));
                 return $submission && $this->user()?->can('update', $submission) ? ($submission->data ?? []) : [];
@@ -290,13 +290,13 @@ class AnswerFormRequest extends FormRequest
             $id = $this->input('submission_id');
             if ($this->routeIs('forms.answer') && is_string($id) && $this->form->editable_submissions
                 && $this->form->workspace->hasFeature('editable_submissions')) {
-                return SubmissionUrlService::resolveSubmission($this->form, $id)?->data ?? [];
+                return SubmissionUrlService::resolveSubmission($this->form, $id)->data ?? [];
             }
             return [];
         });
     }
 
-    private function getRulesForDate($property): array
+    private function getRulesForDate(array $property): array
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
@@ -307,7 +307,7 @@ class AnswerFormRequest extends FormRequest
         return ['date'];
     }
 
-    private function getSelectPropertyOptions($property): array
+    private function getSelectPropertyOptions(array $property): array
     {
         $type = $property['type'];
         $options = $property[$type]['options'] ?? $property['options'] ?? [];
@@ -318,7 +318,7 @@ class AnswerFormRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         // Set locale based on form language
-        if ($this->form?->language && in_array($this->form->language, Form::LANGUAGES)) {
+        if ($this->form->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
 
@@ -376,7 +376,7 @@ class AnswerFormRequest extends FormRequest
             }
 
             $stored = (array) ($this->editedAnswers()[$id] ?? []);
-            $names = array_map(fn ($name) => is_string($name) ? SubmissionFilePathService::storedName($this->form, $name) : null, $stored);
+            $names = array_map(fn ($name): ?string => is_string($name) ? SubmissionFilePathService::storedName($this->form, $name) : null, $stored);
             $values = (array) $value;
             foreach ((array) $raw[$id] as $index => $name) {
                 if (is_string($name) && Str::trim($name) === ($values[$index] ?? null) && in_array($name, $names, true)) {

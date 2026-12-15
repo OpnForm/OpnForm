@@ -177,7 +177,7 @@ it('keeps a timeout visible and continues other recipients without replaying the
     });
     (new TrackedEmailHarness($integration))->run();
     $event = FormIntegrationsEvent::where('integration_id', 7)->sole();
-    $states = array_map(fn ($recipient) => $recipient->status, (array) $event->data->email->recipients);
+    $states = array_map(fn ($recipient): string => $recipient->status, (array) $event->data->email->recipients);
     expect(array_values($states))->toBe(['unknown', 'accepted']);
     expect($event->status)->toBe('unknown')->and(json_encode($event->data))->not->toContain('secret SMTP payload');
 });
@@ -195,7 +195,7 @@ it('verifies real SNS signatures and rejects tampering without certificate netwo
     $csr = openssl_csr_new(['commonName' => 'sns.eu-west-2.amazonaws.com'], $key);
     $cert = openssl_csr_sign($csr, null, $key, 1);
     openssl_x509_export($cert, $pem);
-    app()->instance(MessageValidator::class, new MessageValidator(fn () => $pem));
+    app()->instance(MessageValidator::class, new MessageValidator(fn (): string => $pem));
     $body = snsEmailEnvelope(emailFeedback($this));
     $canonical = '';
     foreach (['Message', 'MessageId', 'Timestamp', 'TopicArn', 'Type'] as $field) {
@@ -281,7 +281,7 @@ it('does not retry the sending job when tracking persistence fails after a possi
         $mock->shouldReceive('outcome')->once()->andThrow(new RuntimeException('Still unavailable'));
     });
     \Illuminate\Support\Facades\Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('Transport timeout'));
-    expect(fn () => (new TrackedEmailHarness($integration))->run())->not->toThrow(Throwable::class);
+    expect(fn (): FormIntegrationsEvent => (new TrackedEmailHarness($integration))->run())->not->toThrow(Throwable::class);
     expect(FormIntegrationsEvent::where('integration_id', 7)->sole()->status)->toBe('processing');
 });
 
@@ -308,7 +308,7 @@ it('does not fail ordinary email delivery when the final outcome read is unavail
     try {
         $handler = new TrackedEmailHarness($integration);
         if ($reserved) {
-            expect(fn () => $handler->run($attempt))->toThrow(RuntimeException::class);
+            expect(fn (): FormIntegrationsEvent => $handler->run($attempt))->toThrow(RuntimeException::class);
         } else {
             $result = $handler->run();
             expect($result->status)->toBe('processing');

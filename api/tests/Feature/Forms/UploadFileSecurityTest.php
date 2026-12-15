@@ -210,7 +210,7 @@ it('keeps public upload endpoint rate limit buckets separate for the same client
     ])->assertOk();
 });
 
-it('accepts a joined emoji in an original asset name and stores the sanitized key', function () {
+it('accepts a joined emoji in an original asset name and stores the sanitized key', function (): void {
     Storage::fake();
     $uuid = (string) Str::uuid();
     Storage::put('tmp/' . $uuid, 'safe file');

@@ -8,9 +8,11 @@ use App\Events\Models\FormSubmissionUpdating;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Version;
 use Mpociot\Versionable\VersionableTrait;
 use App\Contracts\VersionableNestedDiff;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormSubmission extends Model implements VersionableNestedDiff
 {
@@ -27,8 +29,8 @@ class FormSubmission extends Model implements VersionableNestedDiff
     ];
     protected $hidden = ['submitted_at'];
 
-    public const STATUS_PARTIAL = 'partial';
-    public const STATUS_COMPLETED = 'completed';
+    public const string STATUS_PARTIAL = 'partial';
+    public const string STATUS_COMPLETED = 'completed';
 
     protected $fillable = [
         'data',
@@ -52,7 +54,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
     /**
      * The event map for the model.
      *
-     * @var array
+     * @var array<string, class-string>
      */
     protected $dispatchesEvents = [
         'deleting' => FormSubmissionDeleting::class,
@@ -69,9 +71,9 @@ class FormSubmission extends Model implements VersionableNestedDiff
         $pattern = "%{$search}%";
         $maxLength = self::numericFieldPrefixLength($form);
 
-        return match ($query->getConnection()->getDriverName()) {
+        return match ($query->getModel()->getConnection()->getDriverName()) {
             // Guard each function input, including during pagination counts.
-            'pgsql' => $query->where(function (Builder $roots) use ($pattern, $maxLength) {
+            'pgsql' => $query->where(function (Builder $roots) use ($pattern, $maxLength): void {
                 $roots->whereRaw("EXISTS (
                     SELECT 1 FROM jsonb_each_text(
                         CASE WHEN jsonb_typeof(data) = 'object' THEN data ELSE '{}'::jsonb END
@@ -100,7 +102,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
             'mysql' => $query->whereRaw("(
                 JSON_TYPE(data) = 'OBJECT' OR (JSON_TYPE(data) = 'ARRAY' AND JSON_LENGTH(data) <= ?)
             )", [$maxLength])
-                ->where(function (Builder $values) use ($pattern, $search) {
+                ->where(function (Builder $values) use ($pattern, $search): void {
                     $values->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", [$pattern]);
 
                     // JSON_SEARCH skips numbers. Match substrings of numeric answers, never field IDs.
@@ -115,6 +117,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
                         )", [$pattern]);
                     }
                 }),
+            default => throw new \LogicException("Unsupported submission search driver."),
         };
     }
 
@@ -124,7 +127,7 @@ class FormSubmission extends Model implements VersionableNestedDiff
     {
         $ids = collect($form->properties)
             ->concat($form->removed_properties ?? [])
-            ->filter(fn ($field) => isset($field['id'], $field['type']) && !str_starts_with($field['type'], 'nf-'))
+            ->filter(fn ($field): bool => isset($field['id'], $field['type']) && !str_starts_with($field['type'], 'nf-'))
             ->pluck('id')
             ->flip();
 
@@ -136,15 +139,14 @@ class FormSubmission extends Model implements VersionableNestedDiff
         return $length;
     }
 
-    /**
-     * RelationShips
-     */
-    public function form()
+    /** @return BelongsTo<Form, $this> */
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    public function storedFiles()
+    /** @return HasMany<FormSubmissionFile, $this> */
+    public function storedFiles(): HasMany
     {
         return $this->hasMany(FormSubmissionFile::class);
     }
