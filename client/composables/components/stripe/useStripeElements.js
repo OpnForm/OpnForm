@@ -341,12 +341,12 @@ export const createStripeElements = (initialAccountId = null) => {
   }
 
   /**
-   * Sets the intent ID
-   * @param {String} intentId - The payment intent ID
+   * Sets or clears the intent ID
+   * @param {string|null} intentId - The payment intent ID
    */
   const setIntentId = (intentId) => {
     console.debug('[useStripeElements] Setting intentId:', intentId)
-    if (intentId && typeof intentId === 'string' && intentId.startsWith('pi_')) {
+    if (intentId === null || (typeof intentId === 'string' && intentId.startsWith('pi_'))) {
       state.intentId = intentId
     }
   }
