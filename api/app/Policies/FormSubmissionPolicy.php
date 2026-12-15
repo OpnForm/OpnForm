@@ -13,7 +13,7 @@ class FormSubmissionPolicy
     /**
      * Determine whether the user can view the form submission.
      */
-    public function view(User $user, FormSubmission $submission)
+    public function view(User $user, FormSubmission $submission): bool
     {
         return $user->can('view', $submission->form);
     }
@@ -21,7 +21,7 @@ class FormSubmissionPolicy
     /**
      * Determine whether the user can update the form submission.
      */
-    public function update(User $user, FormSubmission $submission)
+    public function update(User $user, FormSubmission $submission): bool
     {
         $form = $submission->form;
 

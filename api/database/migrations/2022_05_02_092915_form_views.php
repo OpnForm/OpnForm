@@ -10,9 +10,9 @@ return new class () extends Migration {
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('form_views', function (Blueprint $table) {
+        Schema::create('form_views', function (Blueprint $table): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Forms\Form::class, 'form_id');
             $table->timestamps();
@@ -24,7 +24,7 @@ return new class () extends Migration {
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('form_views');
     }

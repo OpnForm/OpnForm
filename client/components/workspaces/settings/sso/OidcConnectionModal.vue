@@ -1,11 +1,11 @@
 <template>
-  <UModal v-model:open="isOpen" @close="handleCancel">
+  <UModal v-model:open="isOpen" :dismissible="!isBusy" @close="handleCancel">
     <template #header>
       <h3 class="text-lg font-semibold">{{ modalTitle }}</h3>
     </template>
 
     <template #body>
-      <div class="flex justify-center">
+      <div class="flex justify-center" :inert="isBusy || undefined">
         <VForm :form="form" size="sm" @submit.prevent="handleSave" class="w-full max-w-md space-y-6">
           <div class="space-y-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-600">
             <p class="text-xs uppercase tracking-wide text-neutral-500">General</p>
@@ -70,8 +70,14 @@
                 :content="redirectUri"
                 label="Copy"
               />
+              <p v-if="form.errors.has('redirect_path')" role="alert" class="mt-2 text-xs text-red-600">
+                {{ form.errors.get('redirect_path') }}
+              </p>
               <div v-if="isEditing" class="mt-3 border-t border-blue-200 pt-3">
-                <p class="mb-2 text-xs text-blue-700">
+                <p v-if="needsRedirectRefresh" role="alert" class="mb-2 text-xs text-amber-800">
+                  This custom redirect URI cannot be updated automatically. Use the current app URL or restore the original slug before saving.
+                </p>
+                <p v-else class="mb-2 text-xs text-blue-700">
                   If your instance URL changed, refresh this callback URL, update it in your provider, then save this connection.
                 </p>
                 <UButton
@@ -163,11 +169,12 @@
             </template>
             <div class="space-y-4 pt-2">
               <p class="text-xs text-neutral-500">
-                Map IdP groups to workspace roles. Users will be assigned the highest privilege role from their groups.
+                When several groups match, Admin takes priority over User, then Read Only.
+                Without a match, new members join as User and read-only members keep their access.
               </p>
               
               <div v-if="roleMappings.length === 0" class="text-center py-4 text-sm text-neutral-400">
-                No role mappings configured. Users will be assigned the default "member" role.
+                No role mappings configured.
               </div>
               
               <div v-else class="space-y-2">
@@ -225,8 +232,8 @@
 
     <template #footer>
       <div class="flex justify-between gap-2 w-full">
-        <UButton variant="ghost" color="neutral" @click="handleCancel">Cancel</UButton>
-        <UButton type="submit" :loading="isBusy" :disabled="isBusy" @click="handleSave">
+        <UButton variant="ghost" color="neutral" :disabled="isBusy" @click="handleCancel">Cancel</UButton>
+        <UButton type="submit" :loading="isBusy" :disabled="isBusy || needsRedirectRefresh" @click="handleSave">
           {{ actionLabel }}
         </UButton>
       </div>
@@ -279,10 +286,9 @@ const openSupportChat = () => {
 }
 
 const roleOptions = [
-  { value: 'member', name: 'Member' },
-  { value: 'editor', name: 'Editor' },
+  { value: 'user', name: 'User' },
   { value: 'admin', name: 'Admin' },
-  { value: 'owner', name: 'Owner' },
+  { value: 'readonly', name: 'Read Only' },
 ]
 
 const roleMappings = computed({
@@ -306,21 +312,30 @@ const showFieldMappings = ref(hasFieldMappings.value)
 
 const showRoleMapping = ref(roleMappings.value.length > 0)
 
-const redirectUri = computed(() => {
-  if (props.form.redirect_path) {
-    return props.form.redirect_path
-  }
+const callbackSlug = computed(() => props.form.slug?.trim())
+const originalCallback = computed(() => `/auth/${props.connection?.slug}/callback`)
+const needsRedirectRefresh = computed(() => {
+  const { redirect_path } = props.form
+  const slug = callbackSlug.value
+  return isEditing.value && !!redirect_path && slug !== props.connection.slug &&
+    !redirect_path.split(/[?#]/)[0].endsWith(originalCallback.value)
+})
 
-  const slug = props.form.slug
+const redirectUri = computed(() => {
+  const { redirect_path } = props.form
+  const slug = callbackSlug.value
   if (!slug) return null
-  
-  // Use appUrl helper to construct the redirect URI
-  return appUrl(`/auth/${slug}/callback`)
+  const path = `/auth/${slug}/callback`
+  if (!redirect_path) return appUrl(path)
+  if (needsRedirectRefresh.value || slug === props.connection?.slug) return redirect_path
+
+  // Keep the configured origin and base path, even behind a reverse proxy.
+  const base = redirect_path.split(/[?#]/)[0]
+  return base.slice(0, -originalCallback.value.length) + path + redirect_path.slice(base.length)
 })
 
 const useCurrentAppUrl = () => {
-  if (!props.form.slug) return
-  props.form.redirect_path = appUrl(`/auth/${props.form.slug}/callback`)
+  props.form.redirect_path = ''
 }
 
 watch(hasFieldMappings, (newVal) => {
@@ -337,7 +352,7 @@ watch(roleMappings, (newVal) => {
 
 const addRoleMapping = () => {
   const current = roleMappings.value || []
-  roleMappings.value = [...current, { idp_group: '', role: 'member' }]
+  roleMappings.value = [...current, { idp_group: '', role: 'user' }]
   if (!showRoleMapping.value) {
     showRoleMapping.value = true
   }
@@ -348,7 +363,10 @@ const removeRoleMapping = (index) => {
   roleMappings.value = current.filter((_, i) => i !== index)
 }
 
-const handleSave = () => emit('save')
+const handleSave = () => {
+  if (props.isBusy || needsRedirectRefresh.value) return
+  emit('save', redirectUri.value)
+}
 const handleCancel = () => {
   emit('cancel')
   emit('update:modelValue', false)

@@ -13,11 +13,11 @@ use App\Service\Forms\FormRegex;
  */
 class LogicPropertyValidator implements PropertyValidatorInterface
 {
-    public const MAX_CONDITION_DEPTH = 10;
+    public const int MAX_CONDITION_DEPTH = 10;
 
-    public const MAX_CONDITION_COUNT = 100;
+    public const int MAX_CONDITION_COUNT = 100;
 
-    public const ACTIONS_VALUES = [
+    public const array ACTIONS_VALUES = [
         'show-block',
         'hide-block',
         'make-it-optional',

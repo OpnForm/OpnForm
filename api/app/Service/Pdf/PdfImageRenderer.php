@@ -34,7 +34,7 @@ class PdfImageRenderer
                 'image/png' => 'png',
                 'image/gif' => 'gif',
             ];
-            $ext = $mimeToExt[$imageInfo['mime'] ?? ''] ?? null;
+            $ext = $mimeToExt[$imageInfo['mime']] ?? null;
             if (!$ext) {
                 return;
             }

@@ -2,7 +2,7 @@
 
 use App\Service\Billing\StripePricingProvisioner;
 
-it('supports dry run without writing env values', function () {
+it('supports dry run without writing env values', function (): void {
     config(['cashier.secret' => 'sk_test_123']);
 
     $provisioner = \Mockery::mock(StripePricingProvisioner::class);

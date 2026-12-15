@@ -5,7 +5,7 @@ use Laravel\Sanctum\Sanctum;
 
 use function Pest\Laravel\get;
 
-test('list all forms of a given workspace', function () {
+test('list all forms of a given workspace', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -30,7 +30,7 @@ test('list all forms of a given workspace', function () {
         ]);
 });
 
-test('cannot list forms without a corresponding ability', function () {
+test('cannot list forms without a corresponding ability', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
 
@@ -43,7 +43,7 @@ test('cannot list forms without a corresponding ability', function () {
         ->assertForbidden();
 });
 
-test('cannot other users forms', function () {
+test('cannot other users forms', function (): void {
     $user = User::factory()->create();
 
     $user2 = User::factory()->create();

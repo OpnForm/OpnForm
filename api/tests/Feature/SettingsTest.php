@@ -3,7 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-it('update profile info', function () {
+it('update profile info', function (): void {
     $this->actingAs($user = User::factory()->create())
         ->patchJson('/settings/profile', [
             'name' => 'Test User',
@@ -20,7 +20,7 @@ it('update profile info', function () {
     ]);
 });
 
-it('requires the current password when changing email', function () {
+it('requires the current password when changing email', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com',
     ]);
@@ -36,7 +36,7 @@ it('requires the current password when changing email', function () {
     expect($user->refresh()->email)->toBe('original@example.com');
 });
 
-it('rejects an incorrect current password when changing email', function () {
+it('rejects an incorrect current password when changing email', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com',
     ]);
@@ -53,7 +53,7 @@ it('rejects an incorrect current password when changing email', function () {
     expect($user->refresh()->email)->toBe('original@example.com');
 });
 
-it('throttles repeated current password guesses when changing email', function () {
+it('throttles repeated current password guesses when changing email', function (): void {
     $user = User::factory()->create([
         'email' => 'original@example.com',
     ]);
@@ -79,7 +79,7 @@ it('throttles repeated current password guesses when changing email', function (
     expect($user->refresh()->email)->toBe('original@example.com');
 });
 
-it('does not require the current password when email is unchanged', function () {
+it('does not require the current password when email is unchanged', function (): void {
     $user = User::factory()->create([
         'name' => 'Original Name',
         'email' => 'original@example.com',
@@ -95,7 +95,7 @@ it('does not require the current password when email is unchanged', function () 
     expect($user->refresh()->name)->toBe('Updated Name');
 });
 
-it('rejects a structured email value without throwing a server error', function () {
+it('rejects a structured email value without throwing a server error', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -107,7 +107,7 @@ it('rejects a structured email value without throwing a server error', function 
         ->assertJsonValidationErrors('email');
 });
 
-it('does not offer an email change to a passwordless account', function () {
+it('does not offer an email change to a passwordless account', function (): void {
     $user = User::factory()->create([
         'email' => 'oauth@example.com',
         'password' => null,
@@ -133,7 +133,7 @@ it('does not offer an email change to a passwordless account', function () {
     expect($user->refresh()->email)->toBe('oauth@example.com');
 });
 
-it('does not offer an email change to an OIDC-managed account', function () {
+it('does not offer an email change to an OIDC-managed account', function (): void {
     $user = User::factory()->create([
         'email' => 'oidc@example.com',
         'password' => Hash::make('unavailable-random-password'),
@@ -160,7 +160,7 @@ it('does not offer an email change to an OIDC-managed account', function () {
     expect($user->refresh()->email)->toBe('oidc@example.com');
 });
 
-it('offers an email change to an account with a local password', function () {
+it('offers an email change to an account with a local password', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -169,7 +169,7 @@ it('offers an email change to an account with a local password', function () {
         ->assertJsonPath('can_change_email', true);
 });
 
-it('update password', function () {
+it('update password', function (): void {
     $this->actingAs($user = User::factory()->create())
         ->patchJson('/settings/password', [
             'current_password' => 'Abcd@1234',

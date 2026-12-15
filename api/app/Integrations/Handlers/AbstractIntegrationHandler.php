@@ -12,8 +12,10 @@ use App\Service\Forms\SubmissionUrlService;
 use App\Service\Formulas\ComputedVariableEvaluator;
 use App\Service\Integrations\RecordWebhookOutcome;
 use App\Service\Security\PublicWebhookUrl;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -59,11 +61,12 @@ abstract class AbstractIntegrationHandler
 
     protected function logicConditionsMet(): bool
     {
-        if (!$this->formIntegration->logic || empty((array) $this->formIntegration->logic)) {
+        $logic = $this->formIntegration->getAttribute('logic');
+        if (!$logic || empty((array) $logic)) {
             return true;
         }
         return FormLogicConditionChecker::conditionsMetWithForm(
-            json_decode(json_encode($this->formIntegration->logic), true),
+            json_decode(json_encode($logic), true),
             $this->submissionData,
             $this->form
         );
@@ -72,6 +75,11 @@ abstract class AbstractIntegrationHandler
     protected function shouldRun(): bool
     {
         return $this->logicConditionsMet();
+    }
+
+    protected function skipReason(): string
+    {
+        return 'Integration conditions were not met. No request was sent.';
     }
 
     protected function getWebhookUrl(): ?string
@@ -105,27 +113,26 @@ abstract class AbstractIntegrationHandler
 
         try {
             if (!$this->shouldRun()) {
-                $attributes = [
-                    'status' => 'skipped',
-                    'data' => array_merge($eventMetadata, ['message' => 'Integration conditions were not met. No request was sent.']),
-                ];
+                $attributes = ['status' => 'skipped', 'data' => ['message' => $this->skipReason()]];
             } else {
-                $this->handle();
-                $attributes = [
-                    'status' => FormIntegrationsEvent::STATUS_SUCCESS,
-                    'data' => $eventMetadata,
-                ];
+                $response = $this->handle();
+                $attributes = $response instanceof Response
+                    ? $this->httpOutcome($response)
+                    : ['status' => FormIntegrationsEvent::STATUS_SUCCESS, 'data' => []];
             }
         } catch (\Exception $e) {
-            $failureData = array_merge($eventMetadata, $this->extractEventDataFromException($e));
             $attributes = [
                 'status' => FormIntegrationsEvent::STATUS_ERROR,
-                'data' => $failureData,
+                'data' => $this->extractEventDataFromException($e),
             ];
+        }
+
+        $attributes['data'] = array_merge($eventMetadata, $attributes['data']);
+        if ($attributes['status'] === FormIntegrationsEvent::STATUS_ERROR) {
             Log::error('Integration failed', array_merge([
                 'form_id' => $this->form->id,
                 'integration_id' => $this->formIntegration->id,
-            ], $failureData));
+            ], $attributes['data']));
         }
 
         try {
@@ -145,8 +152,8 @@ abstract class AbstractIntegrationHandler
             // A recoverable history write failure must not prevent the other integrations from running.
             return $this->recordEvent([
                 'status' => 'unknown',
-                'data' => array_merge($attributes['data'] ?? [], [
-                    'message' => 'The integration outcome could not be recorded. Check the destination before sending again.',
+                'data' => array_merge($attributes['data'], [
+                    'message' => FormIntegrationsEvent::UNKNOWN_OUTCOME,
                 ]),
             ]);
         }
@@ -165,7 +172,7 @@ abstract class AbstractIntegrationHandler
 
     protected function recordEvent(array $attributes, ?FormIntegrationsEvent $attempt = null): FormIntegrationsEvent
     {
-        if ($this->formIntegration->pausesOnRepeatedFailures()) {
+        if ($this->formIntegration->pausesOnRepeatedFailures() || $this->formIntegration->integration_id === 'telegram') {
             return app(RecordWebhookOutcome::class)->handle($this->formIntegration, $attributes, $attempt);
         }
 
@@ -188,12 +195,12 @@ abstract class AbstractIntegrationHandler
     }
 
     /**
-     * Default handle. Can be changed in child classes.
+     * Handlers that track the HTTP outcome return the response for classification.
      */
-    public function handle(): void
+    public function handle(): ?Response
     {
         if (!$this->shouldRun()) {
-            return;
+            return null;
         }
 
         $url = $this->getWebhookUrl();
@@ -201,21 +208,38 @@ abstract class AbstractIntegrationHandler
         Http::throw()
             ->withOptions(PublicWebhookUrl::requestOptions($url))
             ->post($url, $this->getWebhookData());
+
+        return null;
     }
 
-    protected function sendJsonWebhook(PendingRequest $request): void
+    protected function sendJsonWebhook(PendingRequest $request): Response
     {
         $url = $this->getWebhookUrl();
         $payload = json_encode($this->getWebhookData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $secret = $this->integrationData->webhook_secret ?? null;
 
-        if ($secret) {
+        if ($secret !== null && !is_string($secret)) {
+            throw new \InvalidArgumentException('Invalid webhook signing secret.');
+        }
+        if ($secret !== null && $secret !== '') {
             $request->withHeaders(['X-Webhook-Signature' => 'sha256=' . hash_hmac('sha256', $payload, $secret)]);
         }
 
-        $request->withOptions(PublicWebhookUrl::requestOptions($url))
+        return $request->withOptions(PublicWebhookUrl::requestOptions($url))
             ->withBody($payload, 'application/json')
             ->post($url);
+    }
+
+    protected function httpOutcome(Response $response): array
+    {
+        $data = ['status' => $response->status()];
+        if (!$response->successful()) {
+            $data['message'] = FormIntegrationsEvent::HTTP_FAILURE;
+
+            return ['status' => FormIntegrationsEvent::STATUS_ERROR, 'data' => $data];
+        }
+
+        return ['status' => FormIntegrationsEvent::STATUS_SUCCESS, 'data' => $data];
     }
 
     abstract public static function getValidationRules(?Form $form): array;
@@ -287,15 +311,29 @@ abstract class AbstractIntegrationHandler
 
     public function extractEventDataFromException(\Exception $e): array
     {
+        $sanitize = $this->formIntegration->usesSanitizedHttpDiagnostics();
         if ($e instanceof RequestException) {
+            if (!$sanitize) {
+                return [
+                    'message' => $e->getMessage(),
+                    'response' => $e->response->json(),
+                    'status' => $e->response->status(),
+                ];
+            }
+
             return [
-                'message' => $e->getMessage(),
-                'response' => $e->response->json(),
+                'message' => FormIntegrationsEvent::HTTP_FAILURE,
                 'status' => $e->response->status(),
             ];
         }
+        if (!$sanitize) {
+            return ['message' => $e->getMessage()];
+        }
+
         return [
-            'message' => $e->getMessage()
+            'message' => $e instanceof ConnectionException
+                ? FormIntegrationsEvent::CONNECTION_FAILURE
+                : FormIntegrationsEvent::UNCONFIRMED_FAILURE,
         ];
     }
 
