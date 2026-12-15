@@ -495,7 +495,7 @@ it('stores completed submission when is_partial is string false on partial-enabl
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
 
-it('rejects a partial submission with a value beyond the field limits', function (array $field, $value) {
+it('rejects a partial submission with a value beyond the field limits', function (array $field, $value): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -517,14 +517,14 @@ it('rejects a partial submission with a value beyond the field limits', function
     'option that is not offered' => [['type' => 'select', 'select' => ['options' => [['id' => 'One', 'name' => 'One']]]], 'Other'],
 ]);
 
-it('saves a partial submission with answers that are still being typed', function () {
+it('saves a partial submission with answers that are still being typed', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
         'enable_partial_submissions' => true,
     ]);
     $ids = collect(['required', 'email', 'url', 'number', 'phone', 'masked', 'dates', 'multi'])
-        ->mapWithKeys(fn ($key) => [$key => \Illuminate\Support\Str::uuid()->toString()]);
+        ->mapWithKeys(fn ($key): array => [$key => \Illuminate\Support\Str::uuid()->toString()]);
     $form->update(['properties' => [
         ['id' => $ids['required'], 'name' => 'Required', 'type' => 'text', 'required' => true, 'hidden' => false],
         ['id' => $ids['email'], 'name' => 'Email', 'type' => 'email', 'required' => false, 'hidden' => false],

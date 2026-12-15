@@ -332,7 +332,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        return [function ($attribute, $value, $fail) use ($limit) {
+        return [function ($attribute, $value, $fail) use ($limit): void {
             if (is_string($value) && mb_strlen(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) > $limit) {
                 $fail('validation.max.string')->translate(['max' => $limit]);
             }
@@ -349,7 +349,7 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        return [function ($attribute, $value, $fail) use ($limit) {
+        return [function ($attribute, $value, $fail) use ($limit): void {
             if (is_scalar($value) && mb_strlen((string) $value) > $limit) {
                 $fail('validation.max.string')->translate(['max' => $limit]);
             }
@@ -361,7 +361,7 @@ class AnswerFormRequest extends FormRequest
      */
     private function getRangeRules(float $min, float $max, float $step): array
     {
-        return ['numeric', function ($attribute, $value, $fail) use ($min, $max, $step) {
+        return ['numeric', function ($attribute, $value, $fail) use ($min, $max, $step): void {
             if (!is_numeric($value)) {
                 return;
             }
