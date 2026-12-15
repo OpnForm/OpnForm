@@ -12,16 +12,14 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentPropertyValidator implements PropertyValidatorInterface
 {
-    private readonly ?Workspace $workspace;
-
     /**
      * Cached stripe currency codes (static to persist across requests)
      */
     private static ?array $stripeCurrencyCodes = null;
 
-    public function __construct(?Workspace $workspace = null)
-    {
-        $this->workspace = $workspace;
+    public function __construct(
+        private readonly ?Workspace $workspace = null,
+    ) {
     }
 
     public function validate(array $property, int $index, array $context): array

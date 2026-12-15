@@ -395,7 +395,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
-            if ($isNewSubmission && !empty($this->attribution)) {
+            if ($isNewSubmission && $this->attribution !== []) {
                 $existingMeta['attribution'] = $this->attribution;
                 $metaChanged = true;
             }
@@ -658,7 +658,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             if (!isset($property['prefill'])) {
                 return;
             }
-            if (in_array($property['type'], ['files']) || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
+            if ($property['type'] == 'files' || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
                 return;
             }
 
@@ -675,9 +675,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public function getProcessedData(): array
     {
-        if ($this->formData === null) {
-            $this->formData = $this->getFormData();
-        }
+        $this->formData ??= $this->getFormData();
         $data = $this->formData;
         $data['submission_id'] = $this->submissionId;
         return $data;

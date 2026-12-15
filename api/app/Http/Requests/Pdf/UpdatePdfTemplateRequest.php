@@ -62,7 +62,7 @@ class UpdatePdfTemplateRequest extends FormRequest
             }
 
             $zones = $this->input('zone_mappings');
-            if (is_array($zones) && !empty($manifestIds)) {
+            if (is_array($zones) && $manifestIds !== []) {
                 foreach ($zones as $zoneIndex => $zone) {
                     if (!is_array($zone)) {
                         continue;

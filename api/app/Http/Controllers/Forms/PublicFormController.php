@@ -101,8 +101,6 @@ class PublicFormController extends Controller
 
     /**
      * Handle partial form submissions
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     private function handlePartialSubmissions(array $submissionData, Form $form): JsonResponse
     {

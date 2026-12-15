@@ -40,7 +40,7 @@ class DomainValidator
             $registrable = $resolved->registrableDomain()->toString();
             // An unknown suffix or a suffix by itself must never join unrelated domains.
             return $resolved->suffix()->isKnown() && $registrable !== '' ? $registrable : $domain;
-        } catch (\Pdp\CannotProcessHost $exception) {
+        } catch (\Pdp\CannotProcessHost) {
             return $domain;
         }
     }

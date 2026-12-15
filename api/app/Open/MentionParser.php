@@ -9,10 +9,10 @@ use DOMNode;
 
 class MentionParser
 {
-    private $content;
-    private $data;
-    private $computedValues;
-    private $urlFriendly = false;
+    private readonly mixed $content;
+    private readonly mixed $data;
+    private array $computedValues = [];
+    private bool $urlFriendly = false;
 
     public function __construct($content, $data, array $computedValues = [])
     {
@@ -164,7 +164,7 @@ class MentionParser
         $text = preg_replace('/\n+/', "\n", trim($text));
 
         $lines = preg_split($lineSeparator, $text);
-        $lines = array_map('trim', $lines);
+        $lines = array_map(trim(...), $lines);
 
         return array_values(array_filter($lines));
     }
@@ -217,7 +217,7 @@ class MentionParser
 
         if ($this->urlFriendly && $value !== null) {
             return is_array($value)
-                ? array_map('urlencode', $value)
+                ? array_map(urlencode(...), $value)
                 : urlencode($value);
         }
 

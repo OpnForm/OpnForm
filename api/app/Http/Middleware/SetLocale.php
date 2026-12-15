@@ -11,7 +11,6 @@ class SetLocale
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return Response
      */
     public function handle($request, Closure $next): Response
     {
@@ -24,7 +23,6 @@ class SetLocale
 
     /**
      * @param  \Illuminate\Http\Request  $request
-     * @return string|null
      */
     protected function parseLocale($request): ?string
     {

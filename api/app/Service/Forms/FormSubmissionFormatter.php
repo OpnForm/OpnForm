@@ -17,32 +17,28 @@ class FormSubmissionFormatter
 
     /**
      * If true, creates html <a> links for emails and urls
-     *
-     * @var bool
      */
-    private $createLinks = false;
+    private bool $createLinks = false;
 
     /**
      * If true, serialize arrays
-     *
-     * @var bool
      */
-    private $outputStringsOnly = false;
+    private bool $outputStringsOnly = false;
 
-    private $showHiddenFields = false;
+    private bool $showHiddenFields = false;
 
-    private $setEmptyForNoValue = false;
+    private bool $setEmptyForNoValue = false;
 
-    private $showRemovedFields = false;
+    private bool $showRemovedFields = false;
 
-    private $useSignedUrlForFiles = false;
+    private bool $useSignedUrlForFiles = false;
 
     private ?Carbon $signedFileUrlExpiration = null;
 
     /**
      * Logic resolver needs an array id => value, so we create it here
      */
-    private $idFormData = null;
+    private ?array $idFormData = null;
 
     private ?array $uploadReferences = null;
 
@@ -453,7 +449,7 @@ class FormSubmissionFormatter
         $field = (string) $field;
 
         // If field contains comma, double quote, or newline, wrap in quotes
-        if (strpos($field, ',') !== false || strpos($field, '"') !== false || strpos($field, "\n") !== false || strpos($field, "\r") !== false) {
+        if (str_contains($field, ',') || str_contains($field, '"') || str_contains($field, "\n") || str_contains($field, "\r")) {
             // Escape any existing double quotes by doubling them
             $field = str_replace('"', '""', $field);
             // Wrap the entire field in double quotes
@@ -468,6 +464,6 @@ class FormSubmissionFormatter
      */
     private function implodeCsvSafe(array $values): string
     {
-        return implode(',', array_map([$this, 'escapeCsvField'], $values));
+        return implode(',', array_map($this->escapeCsvField(...), $values));
     }
 }

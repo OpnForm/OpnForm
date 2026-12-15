@@ -27,7 +27,7 @@ class SesIntegrationFeedbackController extends Controller
         }
         try {
             $validator->validate(new Message($body));
-        } catch (\Aws\Sns\Exception\InvalidSnsMessageException|\InvalidArgumentException $e) {
+        } catch (\Aws\Sns\Exception\InvalidSnsMessageException|\InvalidArgumentException) {
             abort(403, 'Invalid SNS signature.');
         }
         if ($body['Type'] === 'SubscriptionConfirmation') {

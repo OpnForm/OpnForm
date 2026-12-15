@@ -23,9 +23,9 @@ class Evaluator
             $ast = Parser::parse($formula);
             $evaluator = new self($context);
             return $evaluator->evaluateNode($ast);
-        } catch (FormulaException $e) {
+        } catch (FormulaException) {
             return null;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
     }
@@ -168,7 +168,7 @@ class Evaluator
             return FunctionRegistry::call($funcName, $args);
         } catch (FormulaException $e) {
             throw $e;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         } finally {
             $this->depth--;
@@ -202,7 +202,7 @@ class Evaluator
         }
         if (is_string($value)) {
             $lower = strtolower($value);
-            if ($lower === 'false' || $lower === 'no' || $lower === '0') {
+            if (in_array($lower, ['false', 'no', '0'], true)) {
                 return false;
             }
             return true;
