@@ -1,10 +1,10 @@
 <template>
   <section
     :id="id || undefined"
-    class="scroll-mt-20 py-16 sm:py-20 lg:py-24"
+    class="scroll-mt-20 py-10 sm:py-20 lg:py-24"
     :class="dark ? 'bg-neutral-950 text-white' : 'bg-[#f7f9fc] text-neutral-950'"
   >
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
       <div class="max-w-3xl">
         <p
           class="text-sm font-semibold uppercase tracking-[0.14em]"
@@ -12,12 +12,9 @@
         >
           {{ eyebrow }}
         </p>
-        <h2
-          class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl"
-          :class="dark ? '!text-white' : 'text-neutral-950'"
-        >
+        <SiteSectionTitle :inverse="dark" class="mt-4">
           {{ title }}
-        </h2>
+        </SiteSectionTitle>
         <p
           v-if="description"
           class="mt-5 max-w-2xl text-lg leading-8"
@@ -28,29 +25,29 @@
       </div>
 
       <ol
-        class="mt-12 grid gap-px overflow-hidden rounded-3xl"
+        class="mt-7 sm:mt-12 grid gap-px overflow-hidden rounded-3xl"
         :class="[dark ? 'bg-white/15' : 'bg-neutral-200', gridClass]"
       >
         <li
           v-for="(step, index) in steps"
           :key="step.title"
-          class="relative p-7 sm:p-8"
+          class="relative p-5 sm:p-8"
           :class="dark ? 'bg-neutral-950' : 'bg-white'"
         >
           <div class="flex items-center gap-3" aria-hidden="true">
             <span
-              class="text-6xl font-semibold tracking-tighter"
+              class="hidden text-6xl font-semibold tracking-tighter sm:block"
               :class="dark ? 'text-white/25' : 'text-neutral-200'"
             >
               {{ String(index + 1).padStart(2, "0") }}
             </span>
             <UIcon
               :name="step.icon"
-              class="h-7 w-7 shrink-0"
+              class="size-6 shrink-0 sm:size-7"
               :class="dark ? 'text-blue-300' : 'text-blue-600'"
             />
           </div>
-          <h3 class="mt-5 text-xl font-semibold" :class="dark ? 'text-white' : 'text-neutral-950'">
+          <h3 class="mt-3 text-lg font-semibold sm:mt-5 sm:text-xl" :class="dark ? 'text-white' : 'text-neutral-950'">
             {{ step.title }}
           </h3>
           <p class="mt-3 leading-7" :class="dark ? 'text-neutral-300' : 'text-neutral-600'">

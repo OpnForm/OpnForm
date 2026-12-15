@@ -1,7 +1,7 @@
 <template>
-  <section class="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+  <section class="bg-white px-4 py-10 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
     <div
-      class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-blue-700 px-6 py-12 text-center text-white shadow-xl shadow-blue-950/15 sm:px-12 sm:py-16"
+      class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-blue-700 px-4 py-8 text-center text-white shadow-xl shadow-blue-950/15 sm:px-12 sm:py-16"
     >
       <div
         aria-hidden="true"
@@ -11,9 +11,9 @@
         <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-100">
           {{ eyebrow }}
         </p>
-        <h2 class="mt-4 text-3xl font-semibold tracking-tight !text-white sm:text-4xl lg:text-5xl">
+        <SiteSectionTitle inverse class="mt-4">
           {{ title }}
-        </h2>
+        </SiteSectionTitle>
         <p class="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
           {{ description }}
         </p>

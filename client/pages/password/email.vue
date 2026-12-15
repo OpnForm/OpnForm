@@ -2,7 +2,7 @@
   <div>
     <div class="flex mt-6 mb-10">
       <div class="w-full md:w-2/3 md:mx-auto md:max-w-md px-4">
-        <h1 class="my-6">
+        <h1 class="my-6 text-balance text-3xl font-semibold tracking-tight">
           {{ publicCopy('resetPassword') }}
         </h1>
         <form
@@ -27,7 +27,7 @@
 
           <!-- Submit Button -->
           <UButton
-            class="w-full"
+            class="min-h-11 w-full justify-center"
             :loading="form.busy"
             type="submit"
             :label="publicCopy('sendPasswordResetLink')"

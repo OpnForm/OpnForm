@@ -1,14 +1,13 @@
 <template>
   <div>
-    <h1 class="mx-auto max-w-3xl px-5 pt-8 text-3xl font-semibold">
+    <h1 class="mx-auto max-w-3xl px-4 pt-8 text-3xl font-semibold">
       {{ publicCopy('reportAbuse323020') }}
     </h1>
-    <p class="mx-auto mt-4 max-w-3xl px-5 text-neutral-700">
+    <p class="mx-auto mt-4 max-w-3xl px-4 leading-7 text-neutral-700">
       {{ publicCopy('reportAbuseInstructions') }}
     </p>
     <div
-      class="h-screen w-screen mt-4"
-      style="height: 100%;"
+      class="mx-auto mt-4 w-full max-w-3xl"
     >
       <iframe
         id="opnform-form-abuse-report-wnociq"

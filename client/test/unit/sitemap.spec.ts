@@ -78,7 +78,8 @@ describe('runtime sitemap policy for published images', () => {
     return { resolve: hook.mock.calls[0][1], fetch }
   }
 
-  const paths = ['/', '/enterprise', '/pricing', '/integrations/slack', '/opnform-vs-typeform', '/privacy-policy', '/report-abuse', '/templates', '/templates/contact', '/forms/contact']
+  const translatedPaths = ['/', '/enterprise', '/pricing', '/integrations/slack', '/opnform-vs-typeform', '/form-builder-for-chatgpt', '/report-abuse']
+  const paths = [...translatedPaths, '/privacy-policy', '/templates', '/templates/contact', '/forms/contact']
 
   it('filters the rendered sitemap using the actual installation mode', async () => {
     const { resolve, fetch } = await prepare({ self_hosted: true })
@@ -95,7 +96,7 @@ describe('runtime sitemap policy for published images', () => {
     await resolve(context)
     expect(context.urls.map(({ loc }) => loc)).toEqual([
       ...paths,
-      ...paths.slice(0, 7).filter(path => path !== '/privacy-policy').flatMap(path => ['fr', 'es', 'de', 'pt', 'it', 'nl'].map(locale => `/${locale}${path === '/' ? '' : path}`)),
+      ...translatedPaths.flatMap(path => ['fr', 'es', 'de', 'pt', 'it', 'nl'].map(locale => `/${locale}${path === '/' ? '' : path}`)),
     ])
   })
 
