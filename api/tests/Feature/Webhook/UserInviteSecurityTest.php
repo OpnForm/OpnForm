@@ -3,8 +3,8 @@
 use App\Models\UserInvite;
 use Laravel\Sanctum\Sanctum;
 
-describe('Invite listing authorization', function () {
-    it('allows admin to list invites', function () {
+describe('Invite listing authorization', function (): void {
+    it('allows admin to list invites', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -13,7 +13,7 @@ describe('Invite listing authorization', function () {
             ->assertSuccessful();
     });
 
-    it('denies non-admin user role from listing invites', function () {
+    it('denies non-admin user role from listing invites', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -26,7 +26,7 @@ describe('Invite listing authorization', function () {
             ->assertStatus(403);
     });
 
-    it('denies readonly role from listing invites', function () {
+    it('denies readonly role from listing invites', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -39,7 +39,7 @@ describe('Invite listing authorization', function () {
             ->assertStatus(403);
     });
 
-    it('allows admin token with workspaces-write ability to list invites', function () {
+    it('allows admin token with workspaces-write ability to list invites', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -50,7 +50,7 @@ describe('Invite listing authorization', function () {
             ->assertSuccessful();
     });
 
-    it('denies admin token with workspace-users-read ability from listing invites', function () {
+    it('denies admin token with workspace-users-read ability from listing invites', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -61,7 +61,7 @@ describe('Invite listing authorization', function () {
             ->assertStatus(403);
     });
 
-    it('denies non-admin token with workspaces-write ability from listing invites', function () {
+    it('denies non-admin token with workspaces-write ability from listing invites', function (): void {
         $admin = $this->createProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -75,8 +75,8 @@ describe('Invite listing authorization', function () {
     });
 });
 
-describe('Invite token redaction', function () {
-    it('does not expose token in invite listing', function () {
+describe('Invite token redaction', function (): void {
+    it('does not expose token in invite listing', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);
@@ -90,7 +90,7 @@ describe('Invite token redaction', function () {
         expect($invites[0])->not->toHaveKey('token');
     });
 
-    it('does not expose token when creating an invite', function () {
+    it('does not expose token when creating an invite', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
 
@@ -105,7 +105,7 @@ describe('Invite token redaction', function () {
         }
     });
 
-    it('still stores the token in the database', function () {
+    it('still stores the token in the database', function (): void {
         $admin = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($admin);
         UserInvite::inviteUser('test@example.com', 'user', $workspace);

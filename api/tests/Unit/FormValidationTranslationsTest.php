@@ -17,7 +17,7 @@ function formValidationTranslator(string $locale): Translator
     return $translator;
 }
 
-it('keeps validation keys, placeholders and encoding intact in every supported form language', function (string $locale) {
+it('keeps validation keys, placeholders and encoding intact in every supported form language', function (string $locale): void {
     $english = Arr::dot(require __DIR__ . '/../../resources/lang/en/validation.php');
     $translated = Arr::dot(require __DIR__ . "/../../resources/lang/$locale/validation.php");
 
@@ -38,7 +38,7 @@ it('keeps validation keys, placeholders and encoding intact in every supported f
     }
 })->with(Form::LANGUAGES);
 
-it('renders date range, rating and selection failures through the real request messages', function (string $locale) {
+it('renders date range, rating and selection failures through the real request messages', function (string $locale): void {
     $previousContainer = Container::getInstance();
     $container = new Container();
     $translator = formValidationTranslator($locale);
@@ -77,7 +77,7 @@ it('renders date range, rating and selection failures through the real request m
     }
 })->with(Form::LANGUAGES);
 
-it('keeps the Arabic field name and allowed file types in file validation errors', function (string $rule) {
+it('keeps the Arabic field name and allowed file types in file validation errors', function (string $rule): void {
     $factory = new Factory(formValidationTranslator('ar'));
     $validator = $factory->make(['upload' => 'invalid'], ['upload' => "$rule:pdf"], [], ['upload' => 'المرفق']);
 

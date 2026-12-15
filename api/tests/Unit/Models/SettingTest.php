@@ -6,8 +6,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-describe('Setting', function () {
-    beforeEach(function () {
+describe('Setting', function (): void {
+    beforeEach(function (): void {
         // Clean up before each test
         Setting::whereIn('key', [
             SettingsKey::INSTANCE_ID->value,
@@ -16,26 +16,26 @@ describe('Setting', function () {
         ])->delete();
     });
 
-    describe('get', function () {
-        it('returns null when key does not exist', function () {
+    describe('get', function (): void {
+        it('returns null when key does not exist', function (): void {
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBeNull();
         });
 
-        it('returns value when key exists', function () {
+        it('returns value when key exists', function (): void {
             $value = 'test-value';
             Setting::set(SettingsKey::INSTANCE_ID, $value);
 
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBe($value);
         });
 
-        it('handles string values', function () {
+        it('handles string values', function (): void {
             $value = 'test-uuid-string';
             Setting::set(SettingsKey::INSTANCE_ID, $value);
 
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBe($value);
         });
 
-        it('handles array values', function () {
+        it('handles array values', function (): void {
             $value = ['key1' => 'value1', 'key2' => 'value2'];
             Setting::set(SettingsKey::INSTANCE_ID, $value);
 
@@ -43,21 +43,21 @@ describe('Setting', function () {
         });
     });
 
-    describe('set', function () {
-        it('creates new setting when key does not exist', function () {
+    describe('set', function (): void {
+        it('creates new setting when key does not exist', function (): void {
             Setting::set(SettingsKey::INSTANCE_ID, 'new-value');
 
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBe('new-value');
         });
 
-        it('updates existing setting when key exists', function () {
+        it('updates existing setting when key exists', function (): void {
             Setting::set(SettingsKey::INSTANCE_ID, 'initial-value');
             Setting::set(SettingsKey::INSTANCE_ID, 'updated-value');
 
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBe('updated-value');
         });
 
-        it('handles different value types', function () {
+        it('handles different value types', function (): void {
             Setting::set(SettingsKey::INSTANCE_ID, 'string-value');
             expect(Setting::get(SettingsKey::INSTANCE_ID))->toBe('string-value');
 
@@ -69,7 +69,7 @@ describe('Setting', function () {
         });
     });
 
-    it('stores boolean feature overrides without losing false values', function () {
+    it('stores boolean feature overrides without losing false values', function (): void {
         Setting::set(SettingsKey::MCP_ENABLED, false);
 
         expect(Setting::get(SettingsKey::MCP_ENABLED))->toBeFalse();

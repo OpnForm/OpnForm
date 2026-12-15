@@ -6,6 +6,9 @@ use App\Service\Billing\BillingStateResolver;
 use App\Service\Billing\PlanAccessService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\Workspace
+ */
 class WorkspaceResource extends JsonResource
 {
     public static $wrap = null;
@@ -31,7 +34,7 @@ class WorkspaceResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         if ($this->restrictForGuest) {
             // Minimal public shape: include settings with custom code for form rendering

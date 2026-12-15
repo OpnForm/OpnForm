@@ -16,7 +16,7 @@ function makeSpamAnalyzerForm(array $properties): Form
     ]);
 }
 
-it('scans visible rich content, help links, and image URLs', function () {
+it('scans visible rich content, help links, and image URLs', function (): void {
     $form = makeSpamAnalyzerForm([
         [
             'id' => 'image',
@@ -50,7 +50,7 @@ it('scans visible rich content, help links, and image URLs', function () {
         ->not->toContain('this should not be rendered');
 });
 
-it('counts only active input fields', function () {
+it('counts only active input fields', function (): void {
     $form = makeSpamAnalyzerForm([
         [
             'id' => 'visible-email',
@@ -90,7 +90,7 @@ it('counts only active input fields', function () {
     expect((new FormSpamContentAnalyzer())->activeInputFieldCount($form))->toBe(2);
 });
 
-it('keeps disabled visible help in the prompt without counting it as active', function () {
+it('keeps disabled visible help in the prompt without counting it as active', function (): void {
     $form = makeSpamAnalyzerForm([
         [
             'id' => 'disabled-url',
