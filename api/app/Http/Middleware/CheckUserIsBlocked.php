@@ -66,7 +66,7 @@ class CheckUserIsBlocked
             }
 
             return false;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Silently fail and don't allow impersonation if there are any errors
             return false;
         }

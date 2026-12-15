@@ -45,12 +45,10 @@ abstract class AbstractIntegrationHandler
      */
     protected function getComputedValues(): array
     {
-        if ($this->computedValues === null) {
-            $this->computedValues = ComputedVariableEvaluator::evaluateForSubmission(
-                $this->form,
-                $this->submissionData
-            );
-        }
+        $this->computedValues ??= ComputedVariableEvaluator::evaluateForSubmission(
+            $this->form,
+            $this->submissionData
+        );
         return $this->computedValues;
     }
 

@@ -90,7 +90,7 @@ class ImpersonationMiddleware
             if (! $payload?->get('impersonating')) {
                 return $next($request);
             }
-        } catch (JWTException $e) {
+        } catch (JWTException) {
             return $next($request);
         }
 

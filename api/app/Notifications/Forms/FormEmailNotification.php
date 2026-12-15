@@ -56,12 +56,10 @@ class FormEmailNotification extends Notification
      */
     private function getComputedValues(): array
     {
-        if ($this->computedValues === null) {
-            $this->computedValues = ComputedVariableEvaluator::evaluateForSubmission(
-                $this->event->form,
-                $this->event->data
-            );
-        }
+        $this->computedValues ??= ComputedVariableEvaluator::evaluateForSubmission(
+            $this->event->form,
+            $this->event->data
+        );
         return $this->computedValues;
     }
 

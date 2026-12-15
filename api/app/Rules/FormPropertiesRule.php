@@ -115,9 +115,7 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
                 // Collect errors with proper attribute keys
                 foreach ($propertyErrors as $field => $message) {
                     $errorKey = "properties.{$index}.{$field}";
-                    if (!isset($allErrors[$errorKey])) {
-                        $allErrors[$errorKey] = [];
-                    }
+                    $allErrors[$errorKey] ??= [];
                     $allErrors[$errorKey][] = $message;
                 }
             }

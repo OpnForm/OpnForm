@@ -248,10 +248,10 @@ class PdfTemplateController extends Controller
             $pdf = new \setasign\Fpdi\Fpdi();
 
             return $pdf->setSourceFile($filePath);
-        } catch (CrossReferenceException $e) {
+        } catch (CrossReferenceException) {
             // This exception is thrown for PDFs with unsupported compression (PDF 1.5+)
             throw new PdfNotSupportedException();
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Fail closed so invalid/unreadable PDFs are rejected at upload time.
             throw new PdfNotSupportedException();
         }

@@ -173,7 +173,7 @@ class JsonFixer
         while (isset($json[++$index])) {
             [$prev, $char] = [$char, $json[$index]];
 
-            $next = isset($json[$index + 1]) ? $json[$index + 1] : '';
+            $next = $json[$index + 1] ?? '';
 
             if (! \in_array($char, [' ', "\n", "\r"])) {
                 $this->stack($prev, $char, $index, $next);

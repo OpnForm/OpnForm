@@ -67,11 +67,7 @@ class FormLogicConditionChecker
             return $this->computedValues[$fieldId];
         }
 
-        if (isset($this->formData[$fieldId])) {
-            return $this->formData[$fieldId];
-        }
-
-        return null;
+        return $this->formData[$fieldId] ?? null;
     }
 
     /**
@@ -780,9 +776,7 @@ class FormLogicConditionChecker
     private function checkboxConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         // Treat null or missing values as false
-        if ($value === null) {
-            $value = false;
-        }
+        $value ??= false;
 
         switch ($propertyCondition['operator']) {
             case 'is_checked':

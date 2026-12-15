@@ -112,13 +112,13 @@ class AnswerFormRequest extends FormRequest
                     $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });
-                    return isset($tmpop['name']) ? $tmpop['name'] : $val;
+                    return $tmpop['name'] ?? $val;
                 }, $data[$field['id']]);
             } elseif (isset($data[$field['id']])) {
                 $tmpop = collect($options)->first(function ($op) use ($field, $data): bool {
                     return isset($op['id'], $op['name']) && ($op['id'] === $data[$field['id']] || $op['name'] === $data[$field['id']]);
                 });
-                $data[$field['id']] = isset($tmpop['name']) ? $tmpop['name'] : $data[$field['id']];
+                $data[$field['id']] = $tmpop['name'] ?? $data[$field['id']];
             }
         }
 

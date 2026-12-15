@@ -99,9 +99,7 @@ class WebhookIntegration extends AbstractIntegrationHandler
             : [];
 
         // Ensure Content-Type is set
-        if (!isset($headers['Content-Type'])) {
-            $headers['Content-Type'] = 'application/json';
-        }
+        $headers['Content-Type'] ??= 'application/json';
 
         return $headers;
     }

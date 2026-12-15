@@ -302,9 +302,7 @@ class FormSummaryService
         }
 
         foreach ($value as $row => $column) {
-            if (!isset($acc['rows'][$row])) {
-                $acc['rows'][$row] = [];
-            }
+            $acc['rows'][$row] ??= [];
 
             $columnKey = is_array($column) ? json_encode($column) : (string) $column;
             $acc['rows'][$row][$columnKey] = ($acc['rows'][$row][$columnKey] ?? 0) + 1;
