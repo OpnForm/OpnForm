@@ -110,7 +110,7 @@ class Handler extends ExceptionHandler
             ], 402);
         }
 
-        if ($this->shouldReport($e) && ! in_array(app()->environment(), ['testing'])) {
+        if ($this->shouldReport($e) && app()->environment() != 'testing') {
             Log::channel('slack_errors')->error('Exception', [
                 'exception' => $e,
                 'file' => $e->getFile(),

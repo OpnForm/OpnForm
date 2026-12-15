@@ -104,7 +104,7 @@ class SlackLogHandler extends AbstractProcessingHandler
             $fields = [];
             foreach ($record->context as $key => $value) {
                 // Skip special keys that we handle separately
-                if (in_array($key, ['actions'])) {
+                if ($key == 'actions') {
                     continue;
                 }
 

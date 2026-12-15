@@ -113,7 +113,7 @@ class AnswerFormRequest extends FormRequest
 
             // Clean id to escape "."
             $propertyId = $property['id'];
-            if (in_array($property['type'], ['multi_select'])) {
+            if ($property['type'] == 'multi_select') {
                 $rules[] = 'array';
 
                 // Add min/max selection constraints for multi_select

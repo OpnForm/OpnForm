@@ -524,7 +524,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             if (!isset($property['prefill'])) {
                 return;
             }
-            if (in_array($property['type'], ['files']) || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
+            if ($property['type'] == 'files' || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
                 return;
             }
 
