@@ -359,7 +359,7 @@ class GenerateTaxExport extends Command
 
     private function exportAsXlsx(array $data, string $filename): void
     {
-        if (count($data) == 0) {
+        if (count($data) === 0) {
             $this->info('Empty data. No file generated.');
 
             return;
