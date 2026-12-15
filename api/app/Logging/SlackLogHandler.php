@@ -104,7 +104,7 @@ class SlackLogHandler extends AbstractProcessingHandler
             $fields = [];
             foreach ($record->context as $key => $value) {
                 // Skip special keys that we handle separately
-                if (in_array($key, ['actions'])) {
+                if ($key == 'actions') {
                     continue;
                 }
 
@@ -114,7 +114,7 @@ class SlackLogHandler extends AbstractProcessingHandler
                 ];
             }
 
-            if (!empty($fields)) {
+            if ($fields !== []) {
                 $blocks[] = [
                     'type' => 'section',
                     'fields' => $fields,
@@ -130,7 +130,7 @@ class SlackLogHandler extends AbstractProcessingHandler
                     'type' => 'section',
                     'text' => [
                         'type' => 'mrkdwn',
-                        'text' => "*Exception:* `" . get_class($exception) . "`\n" .
+                        'text' => "*Exception:* `" . $exception::class . "`\n" .
                             "*File:* `" . $exception->getFile() . ":" . $exception->getLine() . "`\n" .
                             "*Message:* " . $exception->getMessage(),
                     ],
@@ -173,7 +173,7 @@ class SlackLogHandler extends AbstractProcessingHandler
         }
 
         if (is_object($value)) {
-            return get_class($value);
+            return $value::class;
         }
 
         if (is_bool($value)) {

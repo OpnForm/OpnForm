@@ -181,7 +181,7 @@ class FormSummaryService
                 'boolean' => $this->accumulateBoolean($acc, $value),
                 'text_list' => $this->accumulateText($acc, $value, $submissionId),
                 'date_summary' => $this->accumulateDate($acc, $value),
-                'matrix' => $this->accumulateMatrix($acc, $value, $property),
+                'matrix' => $this->accumulateMatrix($acc, $value),
                 'payment' => $this->accumulatePayment($acc, $value),
                 default => null,
             };
@@ -294,7 +294,7 @@ class FormSummaryService
         }
     }
 
-    private function accumulateMatrix(array &$acc, mixed $value, array $property): void
+    private function accumulateMatrix(array &$acc, mixed $value): void
     {
         // Matrix values are typically objects/arrays with row -> column mapping
         if (!is_array($value)) {
@@ -302,9 +302,7 @@ class FormSummaryService
         }
 
         foreach ($value as $row => $column) {
-            if (!isset($acc['rows'][$row])) {
-                $acc['rows'][$row] = [];
-            }
+            $acc['rows'][$row] ??= [];
 
             $columnKey = is_array($column) ? json_encode($column) : (string) $column;
             $acc['rows'][$row][$columnKey] = ($acc['rows'][$row][$columnKey] ?? 0) + 1;
@@ -336,7 +334,7 @@ class FormSummaryService
             }
         }
 
-        if (is_array($value) && !empty($value)) {
+        if (is_array($value) && $value !== []) {
             // Try first element
             return $this->extractNumericValue(reset($value));
         }
@@ -421,7 +419,7 @@ class FormSummaryService
             'boolean' => $this->formatBoolean($acc),
             'text_list' => $this->formatTextList($acc, $fieldType, $formId),
             'date_summary' => $this->formatDateSummary($acc),
-            'matrix' => $this->formatMatrix($acc, $property),
+            'matrix' => $this->formatMatrix($acc),
             'payment' => $this->formatPayment($acc),
             default => [],
         };
@@ -550,7 +548,7 @@ class FormSummaryService
         ];
     }
 
-    private function formatMatrix(array $acc, array $property): array
+    private function formatMatrix(array $acc): array
     {
         $rowsData = [];
 

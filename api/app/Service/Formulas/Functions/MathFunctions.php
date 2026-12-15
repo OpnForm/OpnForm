@@ -40,7 +40,7 @@ class MathFunctions
     public static function AVERAGE(...$values): ?float
     {
         $numbers = self::getNumbers($values);
-        if (empty($numbers)) {
+        if ($numbers === []) {
             return null;
         }
         return array_sum($numbers) / count($numbers);
@@ -49,7 +49,7 @@ class MathFunctions
     public static function MIN(...$values): ?float
     {
         $numbers = self::getNumbers($values);
-        if (empty($numbers)) {
+        if ($numbers === []) {
             return null;
         }
         return min($numbers);
@@ -58,7 +58,7 @@ class MathFunctions
     public static function MAX(...$values): ?float
     {
         $numbers = self::getNumbers($values);
-        if (empty($numbers)) {
+        if ($numbers === []) {
             return null;
         }
         return max($numbers);
@@ -117,7 +117,7 @@ class MathFunctions
         if ($b === null || $e === null) {
             return null;
         }
-        return pow($b, $e);
+        return $b ** $e;
     }
 
     public static function SQRT(mixed $value): ?float

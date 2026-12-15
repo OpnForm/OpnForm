@@ -70,7 +70,7 @@ class SelectOptionsPropertyValidator implements PropertyValidatorInterface
 
         // Validate each option
         foreach ($options as $optionIndex => $option) {
-            $optionErrors = $this->validateOption($option, $optionIndex, $type, $requiresImage);
+            $optionErrors = $this->validateOption($option, $requiresImage);
             foreach ($optionErrors as $field => $message) {
                 $errors["{$type}.options.{$optionIndex}.{$field}"] = $message;
             }
@@ -82,7 +82,7 @@ class SelectOptionsPropertyValidator implements PropertyValidatorInterface
     /**
      * Validate a single option.
      */
-    private function validateOption(mixed $option, int $optionIndex, string $type, bool $requiresImage): array
+    private function validateOption(mixed $option, bool $requiresImage): array
     {
         $errors = [];
 

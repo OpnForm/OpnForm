@@ -67,7 +67,7 @@ class OAuthContextService
      */
     public function getContext(?string $stateToken = null): ?array
     {
-        $stateToken = $stateToken ?? request()->input('state');
+        $stateToken ??= request()->input('state');
 
         if (!$stateToken) {
             return null;
@@ -111,7 +111,7 @@ class OAuthContextService
      */
     public function clearContext(?string $stateToken = null): void
     {
-        $stateToken = $stateToken ?? request()->input('state');
+        $stateToken ??= request()->input('state');
 
         if ($stateToken) {
             $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;

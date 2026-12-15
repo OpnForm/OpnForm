@@ -66,7 +66,7 @@ class FormSpamContentAnalyzer
             }
 
             $urls = $this->extractUrls($field);
-            if (!empty($urls)) {
+            if ($urls !== []) {
                 $content[] = '  External Links: ' . implode(', ', $urls);
             }
         }

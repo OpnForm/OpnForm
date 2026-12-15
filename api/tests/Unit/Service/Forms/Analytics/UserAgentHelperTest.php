@@ -164,7 +164,6 @@ it('returns hashed IP in metadata for privacy', function (): void {
     // Use reflection to inject the mock browser
     $reflection = new ReflectionClass($helper);
     $browserProperty = $reflection->getProperty('browser');
-    $browserProperty->setAccessible(true);
     $browserProperty->setValue($helper, $mockBrowser);
 
     $metadata = $helper->getMetadata();

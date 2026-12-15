@@ -81,7 +81,7 @@ class Parser
     private function match(string $type, array $values = []): bool
     {
         if ($this->check($type)) {
-            if (empty($values) || in_array($this->peek()->value, $values)) {
+            if ($values === [] || in_array($this->peek()->value, $values)) {
                 $this->advance();
                 return true;
             }

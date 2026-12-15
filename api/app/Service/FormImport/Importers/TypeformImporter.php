@@ -367,7 +367,7 @@ class TypeformImporter extends AbstractImporter
             case 'checkbox':
                 $property['type'] = 'checkbox';
                 $choices = $this->extractChoices($field);
-                if (!empty($choices)) {
+                if ($choices !== []) {
                     $property['name'] = $this->sanitizeText($choices[0], 255);
                 }
                 break;
@@ -394,7 +394,7 @@ class TypeformImporter extends AbstractImporter
 
     private function addSelectOptions(array $property, array $choices): array
     {
-        if (!empty($choices)) {
+        if ($choices !== []) {
             $property[$property['type']]['options'] = array_map(
                 fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $choices

@@ -10,7 +10,7 @@ class ValidHCaptcha implements ImplicitRule
 {
     public const string H_CAPTCHA_VERIFY_URL = 'https://hcaptcha.com/siteverify';
 
-    private $error = 'validation.invalid_captcha';
+    private string $error = 'validation.invalid_captcha';
 
     /**
      * Determine if the validation rule passes.

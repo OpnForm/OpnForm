@@ -76,7 +76,7 @@ class FormSpamService
         }
 
         // Random check for other users
-        return (rand(1, 100) <= config('spam.random_check_percentage', 0));
+        return (random_int(1, 100) <= config('spam.random_check_percentage', 0));
     }
 
     private function hasOpenAiApiKey(Form $form): bool

@@ -54,7 +54,7 @@ class Lexer
 
     private function isWhitespace(?string $char): bool
     {
-        return $char === ' ' || $char === "\t" || $char === "\n" || $char === "\r";
+        return in_array($char, [' ', "\t", "\n", "\r"], true);
     }
 
     private function skipWhitespace(): void

@@ -47,7 +47,7 @@ class PdfZoneMappingsRule implements ValidationRule
             $this->validateZone($zone, $index, $validFieldIds, $validComputedVariableIds);
         }
 
-        if (!empty($this->errors)) {
+        if ($this->errors !== []) {
             $fail('Zone mappings validation failed: ' . implode('; ', $this->errors));
         }
     }

@@ -1,138 +1,124 @@
 <template>
   <SelfHostedWelcome v-if="isSelfHosted" />
-  <main v-else class="marketing-landing">
+  <main v-else>
     <LanguageSuggestion />
     <section>
-      <div class="pt-8 sm:pt-16 px-8 lg:px-12 max-w-7xl mx-auto relative">
-        <div class="max-w-3xl mx-auto text-center">
-          <NuxtLink
-            :to="publicPath({ name: 'enterprise' })"
-            class="inline-flex items-center gap-2 rounded-[10px] border border-gray-100 bg-gray-100 px-2 py-0.5 text-sm transition-colors hover:bg-gray-200/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          >
-            <span
-              class="rounded-[5px] bg-white px-1.5 py-0.5 font-semibold text-blue-600 text-[11px] leading-3 tracking-wide"
+      <div class="pt-6 sm:pt-16 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto relative">
+        <SiteHero>
+          <template #eyebrow>
+            <NuxtLink
+              :to="publicPath({ name: 'enterprise' })"
+              class="inline-flex items-center gap-2 rounded-[10px] border border-neutral-100 bg-neutral-100 px-2 py-0.5 text-xs sm:text-sm transition-colors hover:bg-neutral-200/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {{ publicCopy('new') }}
-            </span>
-            <span class="font-normal text-gray-600">
-              {{ publicCopy('builtForTeamsEnterprises') }}
-            </span>
-          </NuxtLink>
-          <h1
-            class="text-4xl sm:text-[56px] sm:leading-16 tracking-[-1%] font-semibold text-gray-950 my-4"
-          >
+              <span
+                class="rounded-[5px] bg-white px-1.5 py-0.5 font-semibold text-blue-600 text-[11px] leading-3 tracking-wide"
+              >
+                {{ publicCopy('new') }}
+              </span>
+              <span class="font-normal text-neutral-600">
+                {{ publicCopy('builtForTeamsEnterprises') }}
+              </span>
+            </NuxtLink>
+          </template>
+          <template #title>
             {{ publicCopy('beautifulFormsUnlimitedResponses') }}
-            <span class="text-blue-600">{{ publicCopy('fullControl') }}</span>
-          </h1>
+            <span class="text-blue-600 max-sm:block">{{ publicCopy('fullControl') }}</span>
+          </template>
+          <template #description>{{ publicCopy('opnformHelpsYouCreateFormsSurveysAnd') }}</template>
+          <template #actions>
+            <SiteButton
+              :to="publicPath({
+                name: authenticated ? 'forms-create' : 'forms-create-guest',
+              })"
+              trailing-icon="i-heroicons-arrow-up-right-20-solid"
+              :label="publicCopy('createAFreeForm')"
+            />
+            <SiteButton
+              v-if="useFeatureFlag('billing.enabled')"
+              variant="outline"
+              :to="publicPath({ name: 'pricing' })"
+              :label="publicCopy('viewPricing')"
+            />
+          </template>
 
-          <p
-            class="text-lg sm:text-xl leading-7 tracking-[-1.5%] sm:leading-8 font-normal text-gray-600"
+          <div
+            class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:mt-8 sm:gap-x-6 sm:gap-y-3 text-sm font-semibold text-neutral-600"
           >
-            {{ publicCopy('opnformHelpsYouCreateFormsSurveysAnd') }}
-          </p>
-
-          <div class="relative mt-8">
-            <div
-              class="flex flex-col sm:flex-row items-center justify-center gap-3"
-            >
-              <UButton
-                size="lg"
-                :to="publicPath({
-                  name: authenticated ? 'forms-create' : 'forms-create-guest',
-                })"
-                trailing-icon="i-heroicons-arrow-up-right-20-solid"
-                :label="publicCopy('createAFreeForm')"
-                class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
+            <div class="flex items-center gap-2">
+              <UIcon
+                name="i-heroicons-building-office-2"
+                class="h-5 w-5 text-blue-600"
               />
-              <UButton
-                v-if="useFeatureFlag('billing.enabled')"
-                size="lg"
-                variant="outline"
-                :to="publicPath({ name: 'pricing' })"
-                :label="publicCopy('viewPricing')"
-                class="px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
-              />
+              <span
+                class="text-sm leading-5 sm:text-base sm:leading-7 font-medium text-neutral-600"
+                >{{ publicCopy('10kCompanies') }}</span
+              >
             </div>
 
-            <div
-              class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-semibold text-neutral-600"
-            >
-              <div class="flex items-center gap-2">
-                <UIcon
-                  name="i-heroicons-building-office-2"
-                  class="h-5 w-5 text-blue-600"
-                />
-                <span
-                  class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >{{ publicCopy('10kCompanies') }}</span
-                >
-              </div>
+            <span
+              class="hidden sm:block h-4 w-px bg-neutral-300/70"
+              aria-hidden="true"
+            ></span>
 
-              <span
-                class="hidden sm:block h-4 w-px bg-neutral-300/70"
-                aria-hidden="true"
-              ></span>
-
-              <div class="flex items-center gap-2">
-                <UIcon
-                  name="i-simple-icons-github"
-                  class="h-4 w-4 text-neutral-800"
-                />
-                <NuxtLink
-                  to="https://github.com/OpnForm/OpnForm"
-                  target="_blank"
-                  class="text-base leading-7 tracking-[-1.1%] font-medium text-gray-600"
-                  >{{ publicCopy('3kGithubStars') }}</NuxtLink
-                >
-              </div>
-
-              <span
-                class="hidden sm:block h-4 w-px bg-neutral-300/70"
-                aria-hidden="true"
-              ></span>
-
+            <div class="flex items-center gap-2">
+              <UIcon
+                name="i-simple-icons-github"
+                class="h-4 w-4 text-neutral-800"
+              />
               <NuxtLink
-                to="https://www.trustpilot.com/review/opnform.com"
-                :aria-label="publicCopy('readOpnformReviewsOnTrustpilot')"
+                to="https://github.com/OpnForm/OpnForm"
                 target="_blank"
-                class="flex items-center gap-2"
+                class="text-sm leading-5 sm:text-base sm:leading-7 font-medium text-neutral-600"
+                >{{ publicCopy('3kGithubStars') }}</NuxtLink
               >
-                <div class="flex items-center gap-1">
+            </div>
+
+            <span
+              class="hidden sm:block h-4 w-px bg-neutral-300/70"
+              aria-hidden="true"
+            ></span>
+
+            <NuxtLink
+              to="https://www.trustpilot.com/review/opnform.com"
+              :aria-label="publicCopy('readOpnformReviewsOnTrustpilot')"
+              target="_blank"
+              class="flex items-center gap-2"
+            >
+              <div class="flex items-center gap-1">
+                <UIcon
+                  name="i-heroicons-star-solid"
+                  class="h-5 w-5 text-green-500"
+                />
+                <UIcon
+                  name="i-heroicons-star-solid"
+                  class="h-5 w-5 text-green-500"
+                />
+                <UIcon
+                  name="i-heroicons-star-solid"
+                  class="h-5 w-5 text-green-500"
+                />
+                <UIcon
+                  name="i-heroicons-star-solid"
+                  class="h-5 w-5 text-green-500"
+                />
+                <div class="relative h-5 w-5">
                   <UIcon
-                    name="i-heroicons-star-solid"
-                    class="h-5 w-5 text-green-500"
+                    name="i-heroicons-star"
+                    class="absolute inset-0 h-5 w-5 text-green-500"
                   />
-                  <UIcon
-                    name="i-heroicons-star-solid"
-                    class="h-5 w-5 text-green-500"
-                  />
-                  <UIcon
-                    name="i-heroicons-star-solid"
-                    class="h-5 w-5 text-green-500"
-                  />
-                  <UIcon
-                    name="i-heroicons-star-solid"
-                    class="h-5 w-5 text-green-500"
-                  />
-                  <div class="relative h-5 w-5">
+                  <div class="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
                     <UIcon
-                      name="i-heroicons-star"
-                      class="absolute inset-0 h-5 w-5 text-green-500"
+                      name="i-heroicons-star-solid"
+                      class="h-5 w-5 text-green-500"
                     />
-                    <div class="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
-                      <UIcon
-                        name="i-heroicons-star-solid"
-                        class="h-5 w-5 text-green-500"
-                      />
-                    </div>
                   </div>
                 </div>
-              </NuxtLink>
-            </div>
+              </div>
+            </NuxtLink>
           </div>
-        </div>
+        </SiteHero>
       </div>
-      <div class="relative pt-12 pb-12 sm:pb-24 px-8 lg:px-12">
+      <div class="relative pt-7 sm:pt-12 pb-9 sm:pb-24 px-4 sm:px-8 lg:px-12">
         <div class="pointer-events-none absolute inset-0">
           <div
             class="pointer-events-none absolute inset-0 z-1 bg-[url('/img/pages/ai_form_builder/background-pattern.svg')] bg-cover bg-top opacity-20"
@@ -151,27 +137,23 @@
             class="w-[15%] min-h-full bg-linear-to-l from-[#fff8] to-transparent z-3 absolute top-0 right-0"
           ></div>
         </div>
-        <LiveDemo />
+        <LazyLiveDemo />
       </div>
     </section>
 
-    <TrustedTeams />
+    <LazyTrustedTeams />
 
     <Features />
 
-    <MoreFeatures />
+    <LazyMoreFeatures />
 
-    <!-- <AiFeature class="pb-8" /> -->
-
-    <div class="pt-12 sm:pt-16"><LazyOpenFormFooter /></div>
+    <div class="pt-4 sm:pt-16"><LazyOpenFormFooter /></div>
   </main>
 </template>
 
 <script setup>
-import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Features from "~/components/pages/welcome/Features.vue"
 import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
-import MoreFeatures from "../components/pages/welcome/MoreFeatures.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
 const { publicCopy, publicPath } = usePublicSite()
@@ -196,30 +178,3 @@ useOpnSeoMeta({
   robots: () => isSelfHosted.value ? 'noindex, nofollow' : null,
 })
 </script>
-
-<style lang="scss" scoped>
-.marketing-landing :deep(.bg-primary) {
-  background-color: #2563eb;
-}
-.marketing-landing :deep(.hover\:bg-primary\/75:hover) {
-  background-color: #1d4ed8;
-}
-
-.customer-logo-container {
-  max-width: 130px;
-  width: 100%;
-}
-
-.ticks {
-  color: #2563eb;
-}
-
-@media (width >= 48rem) {
-  #macbook-video {
-    position: absolute;
-    max-width: 84.8% !important;
-    right: 0px;
-    top: 6.8%;
-  }
-}
-</style>

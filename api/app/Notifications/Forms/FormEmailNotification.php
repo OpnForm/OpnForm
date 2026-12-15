@@ -43,7 +43,7 @@ class FormEmailNotification extends Notification
      *
      * @return void
      */
-    public function __construct(FormSubmitted $event, private $integrationData)
+    public function __construct(FormSubmitted $event, private readonly mixed $integrationData)
     {
         $this->size = new EmailMessageSize();
         $this->previews = new EmailImagePreview($event->form->id);
@@ -56,12 +56,10 @@ class FormEmailNotification extends Notification
      */
     private function getComputedValues(): array
     {
-        if ($this->computedValues === null) {
-            $this->computedValues = ComputedVariableEvaluator::evaluateForSubmission(
-                $this->event->form,
-                $this->event->data
-            );
-        }
+        $this->computedValues ??= ComputedVariableEvaluator::evaluateForSubmission(
+            $this->event->form,
+            $this->event->data
+        );
         return $this->computedValues;
     }
 

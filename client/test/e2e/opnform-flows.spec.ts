@@ -180,6 +180,16 @@ function buildPageBreak(id: string, nextText: string, previousText: string) {
   }
 }
 
+// SSR inputs are actionable before Vue attaches their event handlers.
+async function waitForHydration(page: Page) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector('#__nuxt') as Element & {
+      __vue_app__?: { $nuxt?: { isHydrating: boolean } }
+    }
+    return root?.__vue_app__?.$nuxt?.isHydrating === false
+  })
+}
+
 async function gotoPageWithRetry(page: Page, path: string, readyCheck: () => Promise<void>, attempts = 8) {
   let lastError: unknown
 
@@ -188,13 +198,7 @@ async function gotoPageWithRetry(page: Page, path: string, readyCheck: () => Pro
       const response = await page.goto(path, { waitUntil: "commit", timeout: 10_000 })
       expect(response?.status(), `unexpected status for ${path} on attempt ${attempt}`).toBeLessThan(500)
       await readyCheck()
-      // SSR inputs are actionable before Vue attaches their event handlers.
-      await page.waitForFunction(() => {
-        const root = document.querySelector('#__nuxt') as Element & {
-          __vue_app__?: { $nuxt?: { isHydrating: boolean } }
-        }
-        return root?.__vue_app__?.$nuxt?.isHydrating === false
-      })
+      await waitForHydration(page)
       if (process.env.PLAYWRIGHT_DEV_SERVER === "1") {
         await page.waitForTimeout(5000)
       }
@@ -654,6 +658,400 @@ test("public site switches between English and French while forms keep their own
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
 })
 
+test("the Enterprise hosting link keeps the selected section across reloads and language changes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/enterprise?utm_source=hosting")
+  await waitForHydration(page)
+  await page.getByRole("link", { name: "Hébergement en France" }).click()
+  await expect(page).toHaveURL(/\/fr\/enterprise\?utm_source=hosting#data-residency$/)
+  const section = page.locator("#data-residency")
+  await expect(section.getByRole("heading", { level: 2 })).toBeInViewport()
+  await expect(section).toContainText("Scaleway")
+  await expect(section).toContainText("AES-256")
+
+  await page.reload()
+  await waitForHydration(page)
+  const footer = page.locator("footer")
+  await footer.getByLabel("Langue", { exact: true }).click()
+  const english = footer.getByRole("link", { name: "English", exact: true })
+  await expect(english).toHaveAttribute("href", "/enterprise?utm_source=hosting#data-residency")
+  await english.click()
+  await expect(page).toHaveURL(/\/enterprise\?utm_source=hosting#data-residency$/)
+  await expect(section.getByRole("heading", { level: 2 })).toContainText("hosted in France")
+  await expect(section.getByRole("heading", { level: 2 })).toBeInViewport()
+})
+
+test("the mobile public menu respects feature flags and keyboard navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
+  await page.goto("/fr")
+  await waitForHydration(page)
+  const nav = page.locator("nav").first()
+  const optionalLinks = nav.locator('a[href="/fr/pricing"]:visible, a[href="/fr/ai-form-builder"]:visible')
+  // Exercise both configurations without requiring OpenAI or billing credentials in CI.
+  const setFeatures = (enabled: boolean) => page.evaluate((enabled) => {
+    const root = document.querySelector("#__nuxt") as Element & {
+      __vue_app__: { $nuxt: { payload: { state: Record<string, { ai_features: boolean, billing: { enabled: boolean } }> } } }
+    }
+    const flags = root.__vue_app__.$nuxt.payload.state["$sfeatureFlags"]
+    flags.ai_features = enabled
+    flags.billing.enabled = enabled
+  }, enabled)
+  await setFeatures(true)
+  await expect(optionalLinks).toHaveCount(2)
+  await page.setViewportSize({ width: 320, height: 844 })
+  const menu = nav.getByRole("button", { name: "Menu principal" })
+  await menu.focus()
+  await page.keyboard.press("Enter")
+  await expect(menu).toHaveAttribute("aria-expanded", "true")
+  await expect(optionalLinks).toHaveCount(2)
+  await setFeatures(false)
+  await expect(optionalLinks).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(menu).toBeFocused()
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
+  await menu.click()
+  await nav.getByRole("link", { name: "Connexion", exact: true }).focus()
+  await expect(menu).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Tab")
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
+  await expect(menu).not.toBeFocused()
+  await menu.click()
+  await nav.getByRole("link", { name: "Entreprise", exact: true }).click()
+  await expect(page).toHaveURL(/\/fr\/enterprise$/)
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
+})
+
+test("mobile pricing expands each plan independently", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/pricing")
+  await waitForHydration(page)
+  const cards = page.getByRole("article").filter({ has: page.getByRole("button", { name: "Toutes les fonctionnalités" }) })
+  await expect(cards).toHaveCount(4)
+  const free = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Gratuit", exact: true }) })
+  const features = free.getByRole("listitem")
+  await expect(features).toHaveCount(3)
+  await free.getByRole("button", { name: "Toutes les fonctionnalités" }).click()
+  await expect(features.nth(3)).toBeVisible()
+  await expect(cards).toHaveCount(3)
+  await free.getByRole("button", { name: "Voir moins" }).click()
+  await expect(features).toHaveCount(3)
+  await page.getByRole("link", { name: "Comparer les offres", exact: true }).click()
+  await expect(page.getByRole("table", { name: "Comparer les offres" })).toBeInViewport()
+})
+
+test("mobile comparisons keep both products visible and announce the selected volume", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/opnform-vs-typeform")
+  await waitForHydration(page)
+  const tables = page.getByRole("table")
+  await expect(tables).toHaveCount(2)
+  for (const table of await tables.all()) {
+    await table.getByRole("row").last().scrollIntoViewIfNeeded()
+    const headings = table.getByRole("columnheader")
+    await expect(headings).toHaveCount(2)
+    for (const header of await headings.all()) await expect(header).toBeInViewport({ ratio: 1 })
+  }
+  const slider = page.getByRole("slider")
+  await slider.press("Home")
+  await expect(slider).toHaveAttribute("aria-valuetext", "100")
+  await slider.press("ArrowRight")
+  await expect(slider).toHaveAttribute("aria-valuetext", "250")
+  await expect(page.locator("output")).toHaveText("250")
+})
+
+test("signed-in pricing opens the selected plan and billing period", async ({ page }) => {
+  await loginUi(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/pricing")
+  await waitForHydration(page)
+  const modal = page.getByRole("dialog")
+  for (const [plan, period] of [["Business", "Mensuel"], ["Enterprise", "Annuel"], ["Pro", "Mensuel"]]) {
+    await page.getByRole("button", { name: period, exact: true }).click()
+    await page.getByRole("button", { name: "Choisir l’offre " + plan, exact: true }).click()
+    await expect(modal.getByRole("heading", { level: 1 })).toHaveText("Passer à l’offre " + plan)
+    await expect(modal.getByRole("button", { name: period, exact: true })).toHaveAttribute("aria-pressed", "true")
+    await page.keyboard.press("Escape")
+    await expect(modal).toBeHidden()
+  }
+})
+
+test("mobile pricing keeps every plan and its price visible without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/pricing#feature-comparison")
+  await waitForHydration(page)
+  const table = page.getByRole("table", { name: "Comparer les offres" })
+  const headers = table.getByRole("columnheader")
+  await expect(headers).toHaveCount(4)
+  await expect(table).toContainText("Prix par mois, facturation annuelle.")
+  await expect(page.getByRole("link", { name: "Voir les tarifs", exact: true })).toHaveCount(0)
+  await expect(page.locator("img[src$='product-cover-half.webp']")).toBeHidden()
+
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await table.getByRole("row", { name: /Hébergement en France/ }).scrollIntoViewIfNeeded()
+    for (const header of await headers.all()) {
+      await expect(header).toBeInViewport({ ratio: 1 })
+      const price = header.locator("div").last()
+      expect(await price.evaluate(el => el.scrollWidth <= el.clientWidth && el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight))).toBe(true)
+    }
+  }
+
+  await page.getByRole("button", { name: "Mensuel", exact: true }).click()
+  await expect(table).toContainText("Tarifs mensuels.")
+  await expect(headers.last()).toContainText("250")
+  await page.getByRole("button", { name: "Annuel", exact: true }).click()
+  await expect(headers.last()).toContainText("220")
+})
+
+test("the mobile home keeps sharing cards compact and restores illustrations on wider screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr")
+  const heading = page.getByRole("heading", { name: "Partager par lien", exact: true })
+  await expect(heading).toBeVisible()
+  expect(await heading.evaluate(el => {
+    const icon = el.previousElementSibling!.getBoundingClientRect()
+    const title = el.getBoundingClientRect()
+    return icon.width > 0 && icon.right < title.left && icon.bottom > title.top && title.bottom > icon.top
+  })).toBe(true)
+  const decorations = page.locator("img[src$='product-cover-half.webp'], img[src$='/welcome/Graphic.svg']")
+  await expect(decorations).toHaveCount(2)
+  for (const image of await decorations.all()) await expect(image).toBeHidden()
+  const illustrations = page.locator("article img[src*='/welcome/team-']")
+  await expect(illustrations).toHaveCount(5)
+  for (const image of await illustrations.all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect(image).toBeVisible()
+    expect(await image.evaluate(el => {
+      const card = el.closest("article")!.getBoundingClientRect()
+      const img = el.getBoundingClientRect()
+      return Math.min(img.left - card.left, card.right - img.right)
+    })).toBeGreaterThanOrEqual(16)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  for (const image of await decorations.all()) await expect(image).toBeVisible()
+})
+
+const customerRequestTemplate = {
+  id: 1, name: "Customer request", slug: "customer-request", image_url: "/img/logo.svg",
+  short_description: "Tell us what you need.", industries: ["business_forms"], types: ["contact_forms"],
+  structure: { title: "Customer request", properties: [] },
+}
+
+test("the public template catalog stays within the mobile viewport while its cards load", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  const hydrationErrors: string[] = []
+  page.on("console", message => {
+    if (/hydration.*mismatch/i.test(message.text())) hydrationErrors.push(message.text())
+  })
+  const template = customerRequestTemplate
+  for (const path of ["/templates", "/fr/industry"]) {
+    let release!: () => void
+    const pending = new Promise<void>(resolve => { release = resolve })
+    const endpoint = /\/templates(?:\?|$)/
+    await page.route(endpoint, async route => {
+      if (route.request().isNavigationRequest()) return route.continue()
+      await pending
+      await route.fulfill({ json: [template] })
+    })
+    await page.goto(path)
+    await waitForHydration(page)
+    const grid = page.locator('.grid[aria-busy="true"]').first()
+    await expect(grid).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    release()
+    const result = page.getByRole("link", { name: template.name, exact: true })
+    await expect(result).toHaveAttribute("href", "/templates/customer-request")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    if (path === "/templates") {
+      const search = page.getByLabel("Search templates")
+      await search.fill("zzzzz")
+      await expect(page.getByText("No templates found.")).toBeVisible()
+      await expect(result).toHaveCount(0)
+      await search.clear()
+      await expect(result).toBeVisible()
+    }
+    await page.unroute(endpoint)
+  }
+  expect(hydrationErrors).toEqual([])
+})
+
+test("template covers and related cards switch aspect ratio together", async ({ page }) => {
+  const template = customerRequestTemplate
+  const related = { ...template, id: 2, name: "Feedback", slug: "feedback" }
+  await page.route(/\/templates(?:\?|$)/, route => route.request().isNavigationRequest()
+    ? route.continue()
+    : route.fulfill({ json: [template, related] }))
+  await page.route("**/templates/customer-request", route =>
+    route.fulfill({ json: { ...template, related_templates: [related.slug] } }))
+  await page.goto("/templates")
+  await waitForHydration(page)
+  await page.getByRole("link", { name: template.name, exact: true }).click()
+  await page.waitForURL("**/templates/customer-request")
+  const cover = page.getByAltText("Template cover image")
+  const card = page.getByRole("link", { name: related.name, exact: true }).locator("img")
+  for (const width of [320, 640, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const image of [cover, card]) {
+      await expect(image).toBeVisible()
+      const ratio = await image.evaluate(el => el.clientWidth / el.clientHeight)
+      expect(ratio).toBeCloseTo(width < 640 ? 16 / 9 : 4 / 3, 1)
+    }
+  }
+})
+
+test("the AI landing pages link to localized ChatGPT examples and MCP connections", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  for (const route of ["/fr/integrations", "/fr/ai-form-builder"]) {
+    await page.goto(route)
+    await waitForHydration(page)
+    const promo = page.getByRole("complementary").filter({ hasText: "OpnForm pour ChatGPT" })
+    await expect(promo.getByRole("link", { name: /via MCP/ })).toHaveAttribute("href", "/fr/mcp")
+    await expect(promo.getByRole("link", { name: "OpnForm pour ChatGPT" })).toHaveAttribute("href", "/fr/form-builder-for-chatgpt")
+  }
+  const video = page.locator("video")
+  await expect(video).toHaveAttribute("poster", /demo\.svg$/)
+  await expect(video).toHaveJSProperty("paused", true)
+  await expect(video).toHaveAttribute("preload", "none")
+  await page.getByRole("link", { name: "OpnForm pour ChatGPT" }).first().click()
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Créez des formulaires dans ChatGPT")
+  await waitForHydration(page)
+  await expect(page.getByText("Inscription à l’atelier")).toBeVisible()
+  const examples = page.locator("#form-examples")
+  for (const [tab, title] of [["Avis", "Vos premiers pas"], ["Contact", "Lancer un projet"], ["Inscription", "Repas de quartier"]]) {
+    await examples.getByRole("tab", { name: tab }).click()
+    await expect(examples.getByRole("tabpanel")).toContainText(title)
+  }
+  await expect(page.getByRole("link", { name: /via MCP/ })).toHaveAttribute("href", "/fr/mcp#connect")
+  await expect(page.getByRole("button", { name: /Faut-il un compte OpnForm/ })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test("the mobile MCP demo reserves the same space while typing and after rendering the form", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 540 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/fr/mcp")
+  const demo = page.getByRole("figure", { name: "Votre assistant IA" })
+  await waitForHydration(page)
+  await page.evaluate(() => document.fonts.ready)
+  const height = await demo.evaluate(el => el.offsetHeight)
+  await demo.scrollIntoViewIfNeeded()
+  for (const status of ["Lecture en cours", "Création en cours", "Prêt"]) {
+    await expect(demo.getByText(status, { exact: true })).toBeVisible()
+    expect(await demo.evaluate(el => el.offsetHeight)).toBe(height)
+  }
+  await expect(page.getByRole("link", { name: "Découvrir le plugin ChatGPT" })).toHaveAttribute("href", "/fr/form-builder-for-chatgpt")
+})
+
+test("mobile feature cards keep their icons alongside titles and stack them on larger screens", async ({ page }) => {
+  for (const [path, title] of [
+    ["/fr/enterprise", "Contrôle d’accès"],
+    ["/fr/mcp", "ChatGPT"],
+    ["/fr/pricing", "Licence Enterprise"],
+  ]) {
+    await page.setViewportSize({ width: 320, height: 844 })
+    await page.goto(path)
+    await waitForHydration(page)
+    await page.evaluate(() => document.fonts.ready)
+    const heading = page.getByRole("article").getByRole("heading", { name: title, exact: true })
+    await expect(heading).toBeVisible()
+    const arrangement = () => heading.evaluate(el => {
+      const icon = el.previousElementSibling!.getBoundingClientRect()
+      const title = el.getBoundingClientRect()
+      if (!icon.width) return "hidden"
+      if (icon.bottom <= title.top) return "stacked"
+      const aligned = Math.abs((icon.top + icon.bottom) - (title.top + title.bottom)) < 2
+      return aligned && icon.right < title.left ? "inline" : "overlap"
+    })
+    await expect.poll(arrangement).toBe("inline")
+    await page.setViewportSize({ width: 1280, height: 880 })
+    await expect.poll(arrangement).toBe("stacked")
+  }
+})
+
+test("pricing opens support from both the license card and FAQ", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/pricing")
+  await waitForHydration(page)
+  let opened = 0
+  await page.exposeFunction("recordChatOpen", () => { opened++ })
+  await page.evaluate(() => {
+    const open = (window as Window & { recordChatOpen: () => void }).recordChatOpen
+    Object.assign(window, { Crisp: { chat: { show: () => {}, open } } })
+  })
+  await expect(page.getByRole("link", { name: "Acheter une licence", exact: true })).toHaveAttribute("href", "/fr/self-hosted/license")
+  await page.getByRole("button", { name: "Facturation et achats", exact: true }).click()
+  await expect.poll(() => opened).toBe(1)
+  await page.getByRole("button", { name: "Contactez-nous", exact: true }).click()
+  await expect.poll(() => opened).toBe(2)
+})
+
+test("a self-hosted license shows the selected price and submits the matching period", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const orders: unknown[] = []
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  await page.route("**/licenses/create", async route => {
+    orders.push(route.request().postDataJSON())
+    await pending
+    await route.fulfill({ status: 422, json: { errors: { billingEmail: ["Vérifiez votre adresse e-mail."] } } })
+  })
+  await page.goto("/fr/self-hosted/license")
+  await waitForHydration(page)
+  const checkout = page.locator("#license")
+  const submit = checkout.getByRole("button", { name: "Continuer vers Stripe" })
+  await expect(submit).toBeInViewport()
+  await expect(submit).toBeDisabled()
+  const email = "billing@example.test"
+  await checkout.getByRole("textbox").fill(email)
+  for (const [name, period, price] of [["Annuel", "yearly", "167"], ["Mensuel", "monthly", "199"]]) {
+    const selector = checkout.getByRole("button", { name, exact: true })
+    await selector.click()
+    await expect(selector).toHaveAttribute("aria-pressed", "true")
+    await expect(checkout.locator('[aria-live="polite"]').first()).toContainText(price)
+    await submit.click()
+    if (period === "yearly") {
+      await expect(checkout.getByRole("button", { name: "Mensuel", exact: true })).toBeDisabled()
+      await expect(checkout.getByRole("textbox")).toBeDisabled()
+      release()
+    }
+    await expect(submit).toBeEnabled()
+    await expect(checkout).toContainText("Vérifiez votre adresse e-mail.")
+    expect(orders.at(-1)).toEqual({ billingEmail: email, plan: "self_hosted", period })
+  }
+  expect(orders).toHaveLength(2)
+  await page.getByRole("link", { name: "Acheter une licence", exact: true }).click()
+  await expect(checkout).toBeInViewport()
+})
+
+test("Cloud hosting is included across plans and explained on the financial and comparison pages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/pricing#data-residency")
+  const hosting = page.getByRole("row", { name: /Hébergement en France/ })
+  await expect(hosting).toBeInViewport()
+  const included = hosting.getByRole("cell", { name: /Inclus/ })
+  await expect(included).toHaveCount(4)
+  for (const cell of await included.all()) await expect(cell).toBeInViewport({ ratio: 1 })
+  const question = page.getByRole("button", { name: /hébergement dans l’UE/i })
+  await expect(question).toHaveAttribute("aria-expanded", "true")
+  await expect(page.getByText(/Avec toutes les offres OpnForm Cloud/)).toBeVisible()
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/fr/industry#data-residency")
+  const section = page.locator("#data-residency")
+  await expect(section).toContainText("justificatifs de revenus")
+  await expect(section).toContainText("AES-256")
+  await expect(section.locator("picture img")).toHaveJSProperty(
+    "currentSrc",
+    new URL("/img/pages/enterprise/paris.svg", page.url()).href,
+  )
+
+  await page.goto("/fr/opnform-vs-typeform#data-residency")
+  await expect(section).toContainText("Scaleway")
+  await section.getByRole("link", { name: "Hébergement en France (UE)" }).click()
+  await expect(page).toHaveURL(/\/fr\/enterprise#data-residency$/)
+  await expect(section.getByRole("heading", { level: 2 })).toBeInViewport()
+})
+
 test("the English home suggests a supported browser language and remembers the choice", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.addInitScript(() => {
@@ -675,11 +1073,49 @@ test("the English home suggests a supported browser language and remembers the c
   await page.evaluate(() => sessionStorage.setItem("prefer-german", "1"))
   await page.goto("/")
   await expect(suggestion).toBeVisible()
-  await page.getByRole("button", { name: "Rester en anglais" }).click()
+  const card = suggestion.locator("..")
+  await expect(card).toHaveCSS("position", "fixed")
+  await expect(card).toBeInViewport({ ratio: 1 })
+
+  await page.getByRole("button", { name: "Fermer la suggestion de langue" }).click()
   await expect(suggestion).toHaveCount(0)
+  const until = await page.evaluate(() => Number(localStorage.getItem("opnform:language-suggestion-dismissed-until")))
+  expect(Math.abs(until - Date.now() - 7 * 86400000)).toBeLessThan(5000)
+  expect(await page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("fr")
+
+  await page.clock.install({ time: until - 86400000 })
   await page.reload()
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBe("en")
-  await expect(suggestion).toHaveCount(0)
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
+  await page.clock.fastForward(1500)
+  await expect(suggestion).not.toBeVisible()
+  await page.clock.fastForward(86400000)
+  await page.reload()
+  await expect(suggestion).toBeVisible()
+})
+
+test("the language prompt stays during interaction and fades without saving a choice", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { get: () => ["de-DE"] })
+  })
+  await page.clock.install()
+  await page.goto("/")
+  const link = page.getByRole("link", { name: "Weiter auf Deutsch" })
+  await expect(link).toBeVisible()
+  await expect(link).toContainText("🇩🇪")
+  await link.hover()
+  await page.clock.fastForward(21_000)
+  await expect(link).toBeVisible()
+  await link.focus()
+  await page.mouse.move(0, 0)
+  await page.clock.fastForward(21_000)
+  await expect(link).toBeVisible()
+  await link.blur()
+  await page.clock.fastForward(19_000)
+  await expect(link).toBeVisible()
+  await page.clock.fastForward(1100)
+  await expect(link).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem("opnform:public-language"))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem("opnform:language-suggestion-dismissed-until"))).toBeNull()
 })
 
 test("the footer remembers English and explicit public URLs keep their language", async ({ page }) => {
@@ -707,8 +1143,10 @@ test("the footer remembers English and explicit public URLs keep their language"
 
 test("Google Forms import from a French comparison keeps the localized sign-in and import destination", async ({ page }) => {
   await page.goto("/fr/opnform-vs-googleforms")
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
   await page.getByRole("link", { name: "Importer un formulaire Google Forms", exact: true }).first().click()
   await expect(page).toHaveURL(/\/fr\/login$/)
+  await page.waitForFunction(() => "__vue_app__" in document.getElementById("__nuxt")!)
   await page.getByLabel("Adresse e-mail", { exact: true }).fill(seededUser.email)
   await page.getByLabel("Mot de passe", { exact: true }).fill(seededUser.password)
   await page.getByRole("button", { name: "Connectez-vous pour continuer", exact: true }).click()

@@ -267,7 +267,7 @@ class PdfImageResolver
         }
 
         $fileName = trim($fileName);
-        if ($fileName === '' || $fileName === '.' || $fileName === '..') {
+        if (in_array($fileName, ['', '.', '..'], true)) {
             return null;
         }
 

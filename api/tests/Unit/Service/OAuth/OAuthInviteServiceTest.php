@@ -1,5 +1,6 @@
 <?php
 
+use App\Integrations\OAuth\Drivers\Contracts\SupportsEmailRestrictions;
 use App\Service\OAuth\OAuthInviteService;
 
 describe('OAuthInviteService', function (): void {
@@ -49,7 +50,7 @@ describe('OAuthInviteService', function (): void {
 
     it('validates interface compatibility concepts', function (): void {
         // Test that OAuth driver interface concepts are sound
-        $interfaceName = 'App\Integrations\OAuth\Drivers\Contracts\SupportsEmailRestrictions';
+        $interfaceName = SupportsEmailRestrictions::class;
         $methodName = 'setEmailRestrictions';
 
         expect($interfaceName)->toBeString();

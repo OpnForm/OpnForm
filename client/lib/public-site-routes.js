@@ -9,7 +9,7 @@ const publicSitePaths = new Set([
   '/integrations', '/integrations/:slug', '/self-hosted/license',
   '/form-builder-for-chatgpt', '/privacy-policy', '/terms-conditions', '/report-abuse',
 ])
-const englishOnlyPaths = new Set(['/form-builder-for-chatgpt', '/privacy-policy', '/terms-conditions'])
+const englishOnlyPaths = new Set(['/privacy-policy', '/terms-conditions'])
 const coreSitePaths = new Set(['/', '/pricing'])
 const entryPaths = new Set([
   '/login', '/register', '/password/email', '/password/reset/:token', '/forms/create/guest',
@@ -82,7 +82,7 @@ export function getPublicPageLocales(path) {
 export function getPublicFallbackRedirect(path) {
   const pattern = getRoutePattern(path)
   if (pattern === '/chatgpt') {
-    return unlocalizedPublicPath(path).replace(/^\/chatgpt\/?(?=[?#]|$)/, '/form-builder-for-chatgpt')
+    return path.replace(/\/chatgpt\/?(?=[?#]|$)/, '/form-builder-for-chatgpt')
   }
 
   return getPublicLocalePrefix(path) && englishOnlyPaths.has(pattern)

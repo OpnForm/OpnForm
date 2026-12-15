@@ -111,7 +111,7 @@ class EmailDeliveryTracker
     public function prepare(string $id, array $addresses): array
     {
         $recipients = [];
-        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address): bool => $address !== '')) as $address) {
+        foreach (array_unique(array_filter(array_map(trim(...), $addresses), fn ($address): bool => $address !== '')) as $address) {
             $valid = (bool) filter_var($address, FILTER_VALIDATE_EMAIL);
             $recipients[(string) Str::uuid()] = [
                 'address' => $address,
@@ -287,7 +287,7 @@ class EmailDeliveryTracker
                         // Alert delivery must never interrupt the actual recipient sends or SNS acknowledgement.
                         \Illuminate\Support\Facades\Log::error('Integration failure alert could not be queued', [
                             'tracking_id' => $event->tracking_id,
-                            'exception_type' => get_class($exception),
+                            'exception_type' => $exception::class,
                         ]);
                     }
                 });
