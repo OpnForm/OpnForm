@@ -6,9 +6,9 @@ use App\Models\Forms\Form;
 
 class FormLogicPropertyResolver
 {
-    private $property = [];
+    private array $property = [];
 
-    private $formData = [];
+    private array $formData = [];
 
     private $logic = false;
 

@@ -16,25 +16,21 @@ class FormSubmissionFormatter
 
     /**
      * If true, creates html <a> links for emails and urls
-     *
-     * @var bool
      */
-    private $createLinks = false;
+    private bool $createLinks = false;
 
     /**
      * If true, serialize arrays
-     *
-     * @var bool
      */
-    private $outputStringsOnly = false;
+    private bool $outputStringsOnly = false;
 
-    private $showHiddenFields = false;
+    private bool $showHiddenFields = false;
 
-    private $setEmptyForNoValue = false;
+    private bool $setEmptyForNoValue = false;
 
-    private $showRemovedFields = false;
+    private bool $showRemovedFields = false;
 
-    private $useSignedUrlForFiles = false;
+    private bool $useSignedUrlForFiles = false;
 
     private ?Carbon $signedFileUrlExpiration = null;
 

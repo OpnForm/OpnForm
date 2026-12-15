@@ -11,8 +11,8 @@ class MentionParser
 {
     private $content;
     private $data;
-    private $computedValues;
-    private $urlFriendly = false;
+    private array $computedValues = [];
+    private bool $urlFriendly = false;
 
     public function __construct($content, $data, array $computedValues = [])
     {
