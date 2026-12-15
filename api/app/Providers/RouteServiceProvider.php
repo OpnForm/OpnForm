@@ -112,7 +112,7 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('submission-files', function (Request $request): array {
             $form = $request->route('form');
             $formId = $form instanceof \App\Models\Forms\Form ? $form->getKey() : $form;
-            $key = hash('sha256', $request->ip() . '|' . (string) $formId);
+            $key = hash('sha256', $request->ip() . '|' . $formId);
 
             return [
                 Limit::perMinute(600)->by('submission-files:minute:' . $key),

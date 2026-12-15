@@ -76,8 +76,8 @@ class DiscordIntegration extends AbstractIntegrationHandler
         }
 
         if (Arr::get($settings, 'views_submissions_count', true)) {
-            $countString = '**👀 Views**: ' . (string) $this->form->views_count . " \n";
-            $countString .= '**🖊️ Submissions**: ' . (string) $this->form->submissions_count;
+            $countString = '**👀 Views**: ' . $this->form->views_count . " \n";
+            $countString .= '**🖊️ Submissions**: ' . $this->form->submissions_count;
             $blocks[] = [
                 'type' => 'rich',
                 'color' => $color,
