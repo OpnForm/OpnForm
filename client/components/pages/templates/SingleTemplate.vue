@@ -1,9 +1,12 @@
 <template>
-  <div
+  <component
+    :is="template.slug ? NuxtLink : 'div'"
     v-if="template"
-    class="relative group border border-neutral-200 rounded-2xl sm:rounded-3xl overflow-hidden"
+    :to="template.slug ? { name: 'templates-slug', params: { slug: template.slug } } : undefined"
+    :aria-label="template.slug ? template.name : undefined"
+    class="group relative block overflow-hidden rounded-2xl border border-neutral-200 hover:no-underline focus-visible:outline-2 focus-visible:outline-blue-600 sm:rounded-3xl"
   >
-    <div v-if="template.is_new" class="absolute top-0 right-0 p-3 z-10">
+    <div v-if="template.is_new" class="pointer-events-none absolute top-0 right-0 p-3 z-10">
       <span
         class="inline-flex items-center gap-1 rounded-full bg-blue-500 px-2 py-1 text-xs font-medium text-white"
       >
@@ -31,7 +34,7 @@
         :src="template.image_url"
         alt=""
         loading="lazy"
-        @error="handleImageError"
+        @error="imageError = true"
       />
       <div
         v-else
@@ -60,42 +63,17 @@
       :template="template"
       class="flex mt-2 items-center flex-wrap gap-2 px-4 pb-4 sm:px-5 sm:pb-5"
     />
-    <NuxtLink
-      v-if="template.slug"
-      :aria-label="template.name"
-      :to="{ name: 'templates-slug', params: { slug: template.slug } }"
-    >
-      <span class="absolute inset-0" aria-hidden="true" />
-    </NuxtLink>
-  </div>
+  </component>
 </template>
 
-<script>
+<script setup>
+import { NuxtLink } from '#components'
+import { cleanQuotes } from '~/lib/utils'
 import TemplateTags from "./TemplateTags.vue"
 
-export default {
-  components: { TemplateTags },
+defineProps({
+  template: { type: Object, required: true },
+})
 
-  props: {
-    template: {
-      type: Object,
-    },
-  },
-
-  data() {
-    return {
-      imageError: false,
-    }
-  },
-
-  methods: {
-    cleanQuotes(str) {
-      // Remove starting and ending quotes if any
-      return str ? str.replace(/^"/, "").replace(/"$/, "") : ""
-    },
-    handleImageError() {
-      this.imageError = true
-    },
-  },
-}
+const imageError = ref(false)
 </script>

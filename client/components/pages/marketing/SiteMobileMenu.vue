@@ -1,5 +1,5 @@
 <template>
-  <div ref="menu" class="md:hidden" @keydown.esc="closeMenu">
+  <div ref="menu" class="md:hidden" @keydown.esc="closeMenu" @focusout="onFocusOut">
     <button
       ref="toggle"
       type="button"
@@ -40,6 +40,11 @@
 </template>
 
 <script setup>
+const props = defineProps({
+  showPricing: Boolean,
+  showAiBuilder: Boolean,
+})
+
 const { publicCopy, publicPath } = usePublicSite()
 const route = useRoute()
 const menu = useTemplateRef('menu')
@@ -50,13 +55,17 @@ const open = ref(false)
 const links = computed(() => [
   { name: 'templates', label: 'templates', icon: 'i-heroicons-squares-2x2' },
   { name: 'integrations', label: 'integrations', icon: 'i-heroicons-puzzle-piece' },
-  ...(useFeatureFlag('ai_features') ? [{ name: 'ai-form-builder', label: 'aiFormBuilder', icon: 'i-heroicons-sparkles' }] : []),
+  ...(props.showAiBuilder ? [{ name: 'ai-form-builder', label: 'aiFormBuilder', icon: 'i-heroicons-sparkles' }] : []),
   { name: 'enterprise', label: 'enterprise', icon: 'i-heroicons-building-office' },
-  { name: 'pricing', label: 'pricing', icon: 'i-heroicons-tag' },
+  ...(props.showPricing ? [{ name: 'pricing', label: 'pricing', icon: 'i-heroicons-tag' }] : []),
 ])
 
 onClickOutside(menu, () => { open.value = false })
 watch(() => route.path, () => { open.value = false })
+
+function onFocusOut({ currentTarget, relatedTarget }) {
+  if (relatedTarget && !currentTarget.contains(relatedTarget)) open.value = false
+}
 
 function closeMenu() {
   open.value = false

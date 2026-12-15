@@ -27,7 +27,7 @@
       </svg>
     </div>
 
-    <div class="p-5 sm:p-7">
+    <fieldset class="min-w-0 p-5 sm:p-7" :disabled="isLoading" :aria-label="publicCopy('enterpriseLicense')">
       <MonthlyYearlySelector v-model="isYearly" block :show-savings-badge="false" />
 
       <div class="mt-5" aria-live="polite" aria-atomic="true">
@@ -77,7 +77,7 @@
       <p class="mt-3 text-center text-sm leading-5 text-pretty text-neutral-600">
         {{ publicCopy('licenseCheckEmail') }}
       </p>
-    </div>
+    </fieldset>
   </div>
 </template>
 

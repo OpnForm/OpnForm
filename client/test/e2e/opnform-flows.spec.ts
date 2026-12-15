@@ -681,22 +681,39 @@ test("the Enterprise hosting link keeps the selected section across reloads and 
   await expect(section.getByRole("heading", { level: 2 })).toBeInViewport()
 })
 
-test("the mobile public menu opens localized pricing and each plan can be expanded independently", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 844 })
+test("the mobile public menu respects feature flags and keyboard navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
   await page.goto("/fr")
   await waitForHydration(page)
   const nav = page.locator("nav").first()
+  const optionalLinks = nav.locator('a[href="/fr/pricing"]:visible, a[href="/fr/ai-form-builder"]:visible')
+  const visiblePaths = () => optionalLinks.evaluateAll(links => links.map(link => link.getAttribute("href")).sort())
+  const desktopLinks = await visiblePaths()
+  await page.setViewportSize({ width: 320, height: 844 })
   const menu = nav.getByRole("button", { name: "Menu principal" })
-  await menu.click()
+  await menu.focus()
+  await page.keyboard.press("Enter")
   await expect(menu).toHaveAttribute("aria-expanded", "true")
+  expect(await visiblePaths()).toEqual(desktopLinks)
   await page.keyboard.press("Escape")
   await expect(menu).toBeFocused()
   await expect(menu).toHaveAttribute("aria-expanded", "false")
   await menu.click()
-  await nav.getByRole("link", { name: "Tarifs", exact: true }).click()
-  await expect(page).toHaveURL(/\/fr\/pricing$/)
+  await nav.getByRole("link", { name: "Connexion", exact: true }).focus()
+  await expect(menu).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Tab")
   await expect(menu).toHaveAttribute("aria-expanded", "false")
+  await expect(menu).not.toBeFocused()
+  await menu.click()
+  await nav.getByRole("link", { name: "Entreprise", exact: true }).click()
+  await expect(page).toHaveURL(/\/fr\/enterprise$/)
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
+})
 
+test("mobile pricing expands each plan independently", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/pricing")
+  await waitForHydration(page)
   const cards = page.getByRole("article").filter({ has: page.getByRole("button", { name: "Toutes les fonctionnalités" }) })
   await expect(cards).toHaveCount(4)
   const free = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Gratuit", exact: true }) })
@@ -728,6 +745,22 @@ test("mobile comparisons keep both products visible and announce the selected vo
   await slider.press("ArrowRight")
   await expect(slider).toHaveAttribute("aria-valuetext", "250")
   await expect(page.locator("output")).toHaveText("250")
+})
+
+test("signed-in pricing opens the selected plan and billing period", async ({ page }) => {
+  await loginUi(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/pricing")
+  await waitForHydration(page)
+  const modal = page.getByRole("dialog")
+  for (const [plan, period] of [["Business", "Mensuel"], ["Enterprise", "Annuel"], ["Pro", "Mensuel"]]) {
+    await page.getByRole("button", { name: period, exact: true }).click()
+    await page.getByRole("button", { name: "Choisir l’offre " + plan, exact: true }).click()
+    await expect(modal.getByRole("heading", { level: 1 })).toHaveText("Passer à l’offre " + plan)
+    await expect(modal.getByRole("button", { name: period, exact: true })).toHaveAttribute("aria-pressed", "true")
+    await page.keyboard.press("Escape")
+    await expect(modal).toBeHidden()
+  }
 })
 
 test("mobile pricing keeps every plan and its price visible without horizontal scrolling", async ({ page }) => {
@@ -813,6 +846,14 @@ test("the public template catalog stays within the mobile viewport while its car
     const result = page.getByRole("link", { name: template.name, exact: true })
     await expect(result).toHaveAttribute("href", "/templates/customer-request")
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    if (path === "/templates") {
+      const search = page.getByLabel("Search templates")
+      await search.fill("zzzzz")
+      await expect(page.getByText("No templates found.")).toBeVisible()
+      await expect(result).toHaveCount(0)
+      await search.clear()
+      await expect(result).toBeVisible()
+    }
     await page.unroute(endpoint)
   }
   expect(hydrationErrors).toEqual([])
@@ -907,8 +948,11 @@ test("pricing opens support from both the license card and FAQ", async ({ page }
 test("a self-hosted license shows the selected price and submits the matching period", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const orders: unknown[] = []
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
   await page.route("**/licenses/create", async route => {
     orders.push(route.request().postDataJSON())
+    await pending
     await route.fulfill({ status: 422, json: { errors: { billingEmail: ["Vérifiez votre adresse e-mail."] } } })
   })
   await page.goto("/fr/self-hosted/license")
@@ -925,6 +969,11 @@ test("a self-hosted license shows the selected price and submits the matching pe
     await expect(selector).toHaveAttribute("aria-pressed", "true")
     await expect(checkout.locator('[aria-live="polite"]').first()).toContainText(price)
     await submit.click()
+    if (period === "yearly") {
+      await expect(checkout.getByRole("button", { name: "Mensuel", exact: true })).toBeDisabled()
+      await expect(checkout.getByRole("textbox")).toBeDisabled()
+      release()
+    }
     await expect(submit).toBeEnabled()
     await expect(checkout).toContainText("Vérifiez votre adresse e-mail.")
     expect(orders.at(-1)).toEqual({ billingEmail: email, plan: "self_hosted", period })

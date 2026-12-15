@@ -61,12 +61,7 @@
             {{ publicCopy('integrations') }}
           </NuxtLink>
           <NuxtLink
-            v-if="
-              pageName !== 'ai-form-builder' &&
-              user === null &&
-              !useFeatureFlag('self_hosted') &&
-              useFeatureFlag('ai_features')
-            "
+            v-if="showAiBuilder"
             :to="publicPath({ name: 'ai-form-builder' })"
             :class="navLinkClasses"
             class="hidden lg:inline"
@@ -74,11 +69,7 @@
             {{ publicCopy('aiFormBuilder') }}
           </NuxtLink>
           <NuxtLink
-            v-if="
-              useFeatureFlag('billing.enabled') &&
-              pageName !== 'pricing' &&
-              !isSelfHosted
-            "
+            v-if="showPricing"
             :to="publicPath({ name: 'pricing' })"
             :class="navLinkClasses"
           >
@@ -170,7 +161,7 @@
                 </div>
               </div>
             </div>
-            <SiteMobileMenu v-if="showMobileMenu" />
+            <SiteMobileMenu v-if="showMobileMenu" :show-pricing="showPricing" :show-ai-builder="showAiBuilder" />
           </div>
         </div>
       </div>
@@ -204,6 +195,12 @@ const { workspaceIsPaid } = useBillingUpsell()
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()
 const pageName = computed(() => getRouteBaseName(route))
+const showPricing = computed(() =>
+  !isSelfHosted.value && pageName.value !== 'pricing' && !!useFeatureFlag('billing.enabled'),
+)
+const showAiBuilder = computed(() =>
+  !isSelfHosted.value && user.value === null && pageName.value !== 'ai-form-builder' && !!useFeatureFlag('ai_features'),
+)
 const showMobileMenu = computed(() =>
   !user.value && !isSelfHosted.value &&
   (getPublicPageLocales(route.path).length > 0 || route.path.startsWith('/templates')),

@@ -181,9 +181,5 @@ const { results: fuseResults } = useFuse(
   }
 )
 
-const enrichedTemplates = computed(() => {
-  const base = filteredBase.value
-  const results = fuseResults.value
-  return results && results.length > 0 ? results.map(r => r.item) : base
-})
+const enrichedTemplates = computed(() => fuseResults.value.map(result => result.item))
 </script>

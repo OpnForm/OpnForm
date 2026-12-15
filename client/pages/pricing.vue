@@ -51,7 +51,7 @@
             monthly
             featured
             :action="paidPlanCtaLabel('Pro')"
-            @select="handlePlanCta('Pro')"
+            @select="handlePlanCta('pro')"
           />
           <PricingPlanCard
             title="Business"
@@ -62,7 +62,7 @@
             :includes="publicCopy('everythingInProPlus')"
             monthly
             :action="paidPlanCtaLabel('Business')"
-            @select="handlePlanCta('Business')"
+            @select="handlePlanCta('business')"
           />
           <PricingPlanCard
             title="Enterprise"
@@ -73,7 +73,7 @@
             :includes="publicCopy('everythingInBusinessPlus')"
             monthly
             :action="paidPlanCtaLabel('Enterprise')"
-            @select="handlePlanCta('Enterprise')"
+            @select="handlePlanCta('enterprise')"
           />
         </div>
       </div>
