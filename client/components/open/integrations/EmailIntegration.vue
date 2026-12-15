@@ -209,7 +209,7 @@
       name="data.embed_uploaded_images"
       class="mt-4"
       label="Display uploaded images inline"
-      help="Show previews of JPEG, PNG, and small GIF uploads. Each original has a secure link. Previews stay in the email after links expire and may be skipped to keep the email under 8 MB."
+      help="Show previews of JPEG, PNG, and small GIF uploads. Each original has a secure link. If the email exceeds 8 MB, OpnForm can skip previews. Embedded previews remain visible after links expire."
     />
     <toggle-switch-input
       v-if="form.editable_submissions"

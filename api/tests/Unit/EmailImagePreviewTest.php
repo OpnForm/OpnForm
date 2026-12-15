@@ -9,7 +9,8 @@ it('keeps the aspect ratio and transparency of tall PNG previews', function (): 
     imagefill($image, 0, 0, imagecolorallocatealpha($image, 20, 100, 200, 80));
     ob_start();
     imagepng($image);
-    $preview = EmailImagePreview::make(ob_get_clean());
+    $bytes = ob_get_clean();
+    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($bytes));
 
     $result = imagecreatefromstring($preview['contents']);
     expect($preview['mime_type'])->toBe('image/png')
@@ -26,7 +27,7 @@ it('applies the camera orientation when resizing a JPEG', function (): void {
     // APP1 with a little-endian IFD0 containing only Orientation = 6 (90 degrees clockwise).
     $exif = "Exif\0\0II" . pack('vVvvvVVV', 42, 8, 1, 0x0112, 3, 1, 6, 0);
     $jpeg = substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif . substr($jpeg, 2);
-    $preview = EmailImagePreview::make($jpeg);
+    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($jpeg));
 
     [$width, $height] = getimagesizefromstring($preview['contents']);
     expect($preview['mime_type'])->toBe('image/jpeg')
@@ -44,7 +45,7 @@ it('reduces a detailed PNG below the byte budget even when its dimensions alread
     ob_start();
     imagepng($image);
     $bytes = ob_get_clean();
-    $preview = EmailImagePreview::make($bytes);
+    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($bytes));
 
     expect(strlen($bytes))->toBeGreaterThan(300_000)
         ->and(strlen($preview['contents']))->toBeLessThanOrEqual(300_000)

@@ -41,17 +41,6 @@ use setasign\Fpdi\PdfReader\PdfReader;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
 
-// Make the tested limit independent of memory retained by other tests in this worker.
-function withEmailMemoryHeadroom(int $mebibytes, Closure $deliver): mixed
-{
-    $previous = ini_set('memory_limit', (string) (memory_get_usage(true) + $mebibytes * 1024 * 1024));
-    try {
-        return $deliver();
-    } finally {
-        ini_set('memory_limit', $previous);
-    }
-}
-
 function emailPdfTemplate(Form $form, string $field): PdfTemplate
 {
     $source = new Fpdi();
@@ -670,10 +659,33 @@ it('prunes other expired PDFs if one deletion fails and retries the remaining fi
     EmailPdf::pruneExpired();
 });
 
-it('records a clear local failure without contacting SES when the body alone exceeds 8 MB', function (): void {
-    $event = withEmailMemoryHeadroom(64, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
+it('delivers an editor image over the attachment budget within the SES limit', function (bool $includeUpload): void {
+    withEmailMemoryHeadroom(256, function () use ($includeUpload): void {
+        // Rich text editor images live in the HTML, independently of uploaded files.
+        $image = base64_encode(str_pad($this->jpeg, 6_161_676, "\0"));
+        $event = ($this->deliver)([
+            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.$image.'"><p>After</p>',
+            'include_submission_data' => $includeUpload,
+            'embed_uploaded_images' => $includeUpload,
+        ]);
+
+        $recipient = array_values((array) $event->data->email->recipients)[0];
+        expect($event->status)->toBe('accepted')
+            ->and($this->requests)->toHaveCount(1)
+            ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))
+            ->toBeGreaterThan(8_000_000)->toBeLessThan(10 * 1024 * 1024)
+            ->and($recipient->size_fallback->cause ?? null)->toBe($includeUpload ? 'budget' : null)
+            ->and($recipient->linked_images ?? 0)->toBe((int) $includeUpload);
+        $decoded = quoted_printable_decode($this->requests[0]);
+        expect($decoded)->toContain('Before', 'data:image/jpeg;base64,'.$image, 'After')->not->toContain('cid:');
+        expect(str_contains($decoded, 'photo.jpg'))->toBe($includeUpload);
+    });
+})->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
+
+it('records a clear local failure without contacting SES when the body alone exceeds the SES limit', function (): void {
+    $event = withEmailMemoryHeadroom(128, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([
         // Both text and HTML escape "=" as "=3D" under quoted-printable encoding.
-        'email_content' => str_repeat('== ', 600_000),
+        'email_content' => str_repeat('== ', 800_000),
         'embed_uploaded_images' => false,
     ]));
 
@@ -682,5 +694,6 @@ it('records a clear local failure without contacting SES when the body alone exc
         ->and($event->status)->toBe('error')
         ->and($recipient->status)->toBe('blocked')
         ->and($recipient->reason_code)->toBe('EmailSizeLimitExceeded')
-        ->and($recipient->mime_bytes)->toBeGreaterThan(8_000_000);
+        ->and($recipient->reason)->toContain('SES')
+        ->and($recipient->mime_bytes)->toBeGreaterThan(10 * 1024 * 1024);
 });

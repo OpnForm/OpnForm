@@ -41,7 +41,7 @@ class EmailDeliveryTracker
 
     public function startSizeFallback(string $id, string $recipient, EmailMessageSize $size, \Throwable $error): bool
     {
-        if (!$size->hasAttachments || (!$size->exceededLimit && !EmailMessageSize::isProviderRejection($error))) {
+        if (!$size->hasAttachments || (!$size->exceededLimit && !EmailTransportSizeLimit::isRejection($error))) {
             return false;
         }
 
@@ -69,11 +69,11 @@ class EmailDeliveryTracker
                 'reason_code' => 'EmailSizeLimitExceeded',
                 'reason' => $size->exceededLimit === 'memory'
                     ? 'The server had too little memory to send the email even without attachments.'
-                    : 'The email exceeds 8 MB even without attachments. Reduce the email content or submitted data.',
+                    : 'The email exceeds the SES size limit even without attachments. Reduce the email content or submitted data.',
             ] + $details);
             return;
         }
-        if (EmailMessageSize::isProviderRejection($exception)) {
+        if (EmailTransportSizeLimit::isRejection($exception)) {
             $this->recipient($id, $recipient, [
                 'status' => 'rejected',
                 'reason_code' => 'MessageTooLarge',

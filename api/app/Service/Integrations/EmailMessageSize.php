@@ -3,20 +3,19 @@
 namespace App\Service\Integrations;
 
 use App\Support\MemoryLimit;
-use Aws\Exception\AwsException;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Email;
 
 /** One recipient and attempt. Laravel shallow-clones notifications before rendering them. */
 final class EmailMessageSize
 {
-    public const int MAX_BYTES = 8_000_000;
-    // SES v1 keeps the MIME message, its base64 copy and the URL-encoded POST body in memory.
+    private const int ATTACHMENT_BUDGET_BYTES = 8_000_000;
+
+    // The SES SDK keeps the MIME message, its base64 copy and the request body in memory.
     // Allow room for those buffers and the SDK's temporary copies during serialization.
     private const int SES_MEMORY_FACTOR = 8;
 
     // Reserve room for the body and headers during selection. The final MIME check is authoritative.
-    private int $remaining = self::MAX_BYTES - 64_000;
+    private int $remaining = self::ATTACHMENT_BUDGET_BYTES - 64_000;
     public ?int $bytes = null;
     public ?string $exceededLimit = null;
     public bool $hasAttachments = false;
@@ -73,12 +72,18 @@ final class EmailMessageSize
         foreach ($message->toIterable() as $chunk) {
             $this->bytes += strlen($chunk);
         }
-        if ($this->bytes > self::MAX_BYTES) {
+        // Once all removable parts are links, the body may still fit the transport.
+        if ($this->hasAttachments && $this->bytes > self::ATTACHMENT_BUDGET_BYTES) {
             $this->exceededLimit = 'budget';
-            throw new \LengthException('The encoded notification exceeds 8 MB.');
+            throw new \LengthException('The encoded notification exceeds the attachment budget.');
         }
 
-        if ($transport === 'ses' && !MemoryLimit::allows($this->bytes * self::SES_MEMORY_FACTOR)) {
+        if (EmailTransportSizeLimit::exceededBy($transport, $this->bytes)) {
+            $this->exceededLimit = 'transport';
+            throw new \LengthException('The encoded notification exceeds the SES message size limit.');
+        }
+
+        if (in_array($transport, ['ses', 'ses-v2'], true) && !MemoryLimit::allows($this->bytes * self::SES_MEMORY_FACTOR)) {
             $this->exceededLimit = 'memory';
             throw new \LengthException('Insufficient memory to serialize this message for SES.');
         }
@@ -102,41 +107,5 @@ final class EmailMessageSize
             'linked_pdfs' => $this->linkedPdfs,
             'unavailable_pdfs' => $this->unavailablePdfs,
         ]);
-    }
-
-    public static function isProviderRejection(\Throwable $error): bool
-    {
-        for ($cause = $error; $cause; $cause = $cause->getPrevious()) {
-            if ($cause instanceof AwsException && in_array($cause->getCommand()->getName(), ['SendRawEmail', 'SendEmail'], true)) {
-                if ($cause->isConnectionError()) {
-                    return false;
-                }
-                if ($cause->getStatusCode() === 413 || in_array($cause->getAwsErrorCode(), ['MessageTooLarge', 'RequestEntityTooLarge'], true)) {
-                    return true;
-                }
-                return self::mentionsSizeLimit($cause->getAwsErrorMessage() ?? '');
-            }
-
-            if ($cause instanceof TransportExceptionInterface && in_array($cause->getCode(), [550, 552, 554], true)) {
-                // Symfony wraps the raw reply. Only the leading enhanced code is
-                // authoritative, never digits in a host, address or diagnostic.
-                $reply = $cause->getMessage();
-                if (preg_match('/(?:^|, with message ")(?:550|552|554)[ -]+([245]\.\d{1,3}\.\d{1,3})(?=\s|"|$)/', $reply, $matches)
-                    && $matches[1] !== '5.0.0') {
-                    return in_array($matches[1], ['5.2.3', '5.3.4'], true);
-                }
-
-                return self::mentionsSizeLimit($reply);
-            }
-        }
-
-        return false;
-    }
-
-    private static function mentionsSizeLimit(string $message): bool
-    {
-        return preg_match('/\b(?:message|email|payload|request)(?: size| length)? (?:is )?too (?:large|big|long)\b/i', $message) === 1
-            || preg_match('/\bmessage (?:size|length) (?:is )?(?:more than|greater than|larger than|exceeds?) (?:the )?(?:\d+|maximum|allowed|limit|fixed)\b/i', $message) === 1
-            || preg_match('/\bmessage exceeds (?:the )?(?:fixed )?(?:maximum |allowed )?(?:message )?size\b|\bmessage size(?: limit)? exceeded\b/i', $message) === 1;
     }
 }

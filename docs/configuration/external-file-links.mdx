@@ -48,12 +48,16 @@ Larger GIFs, files beyond those limits and images that OpnForm cannot preview
 appear as download links. Click a preview or filename to download the original
 upload while its workspace link remains valid.
 
-OpnForm limits the entire encoded email to 8 MB, including the message,
-previews and attachments. Selected PDFs take priority over previews. If files
-do not fit, OpnForm replaces them with links. If SES or SMTP explicitly rejects
-a message with attachments for its size, OpnForm retries once with links for
-that recipient. Check the email integration's history to see how many images
-and PDFs were shared by link only and whether the provider accepted the message.
+OpnForm uses **8 MB** as a target when adding previews and PDFs. This includes
+the message and the files after email encoding. If the email exceeds that
+target, OpnForm replaces previews with links first, then PDFs if necessary.
+The message itself can exceed 8 MB, including images pasted into the email
+editor. Your email provider's size limit and available server memory still apply.
+
+If SES or SMTP explicitly rejects a message with attachments for its size,
+OpnForm retries once with links for that recipient. Check the email integration's
+history to see how many images and PDFs were shared by link only and whether
+the provider accepted the message.
 
 Links to generated PDFs expire after **24 hours**, regardless of your workspace's
 uploaded-file link setting. Each link downloads a private copy of the PDF

@@ -365,7 +365,7 @@ Route::group(['middleware' => 'auth.multi'], function (): void {
 
             Route::get(
                 '/{form}/pdf-templates/{pdfTemplate}/email/{file}/download',
-                [PdfGenerateController::class, 'downloadEmail']
+                [PdfGenerateController::class, 'downloadNotificationPdf']
             )
                 ->whereUuid('file')
                 ->middleware(['signed:relative', 'throttle:submission-files'])

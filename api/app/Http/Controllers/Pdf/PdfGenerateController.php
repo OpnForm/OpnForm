@@ -104,7 +104,8 @@ class PdfGenerateController extends Controller
         return $this->servePdfFromTemplate($form, $submission, $pdfTemplate, true);
     }
 
-    public function downloadEmail(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file): StreamedResponse
+    /** Download the PDF as it was generated for the original notification. */
+    public function downloadNotificationPdf(Request $request, Form $form, PdfTemplate $pdfTemplate, string $file): StreamedResponse
     {
         abort_unless($pdfTemplate->form_id === $form->id, 404);
         $id = Crypt::decryptString($request->query('record'));

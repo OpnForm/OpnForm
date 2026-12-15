@@ -4,6 +4,7 @@ use App\Models\Integration\FormIntegration;
 use App\Models\Integration\FormIntegrationsEvent;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Service\Integrations\EmailMessageSize;
+use App\Service\Integrations\EmailTransportSizeLimit;
 use Tests\TrackedEmailHarness;
 use Aws\Sns\MessageValidator;
 use Illuminate\Database\Schema\Blueprint;
@@ -101,6 +102,18 @@ it('does not treat a cancelled mail send as success', function (): void {
     $notification->emailTracking = ['event' => $this->id, 'recipient' => $this->recipientId];
     $this->tracker->handle(new NotificationSent(new stdClass(), $notification, 'mail', null));
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('blocked');
+});
+
+it('applies each SES API quota only to its own transport', function (): void {
+    foreach (['ses' => 10, 'ses-v2' => 40] as $transport => $mebibytes) {
+        $limit = $mebibytes * 1024 * 1024;
+        expect(EmailTransportSizeLimit::exceededBy($transport, $limit))->toBeFalse()
+            ->and(EmailTransportSizeLimit::exceededBy($transport, $limit + 1))->toBeTrue();
+    }
+
+    foreach (['smtp', 'custom_smtp', null] as $transport) {
+        expect(EmailTransportSizeLimit::exceededBy($transport, 41 * 1024 * 1024))->toBeFalse();
+    }
 });
 
 it('guards memory before encoding each part of the email', function (string $part): void {
