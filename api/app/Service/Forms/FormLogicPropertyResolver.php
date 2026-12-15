@@ -16,7 +16,7 @@ class FormLogicPropertyResolver
     {
         $this->property = $prop;
         $this->formData = $values;
-        $this->logic = isset($this->property['logic']) ? $this->property['logic'] : false;
+        $this->logic = $this->property['logic'] ?? false;
     }
 
     public static function isRequired(array $property, array $values, ?Form $form = null): bool

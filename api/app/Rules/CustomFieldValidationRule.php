@@ -81,6 +81,6 @@ class CustomFieldValidationRule implements ValidationRule
         if ($this->errorOccurred) {
             return 'An validation logic error occurred';
         }
-        return isset($this->validation['error_message']) ? $this->validation['error_message'] : 'Invalid input';
+        return $this->validation['error_message'] ?? 'Invalid input';
     }
 }
