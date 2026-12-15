@@ -167,7 +167,7 @@ class LicenseKeyService
         }
 
         $activation = $this->activateInstance($licenseKey, $instanceId, $usage);
-        if (!$activation) {
+        if (!$activation instanceof LicenseActivation) {
             return [
                 'valid' => false,
                 'status' => 'activation_limit_reached',

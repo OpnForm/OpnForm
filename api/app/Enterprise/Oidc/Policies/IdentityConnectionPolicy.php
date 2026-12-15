@@ -18,7 +18,7 @@ class IdentityConnectionPolicy
      */
     public function viewAny(User $user, ?\App\Models\Workspace $workspace = null): bool
     {
-        if ($workspace === null) {
+        if (!$workspace instanceof Workspace) {
             // Global connections - only admins can view
             return $user->admin;
         }
@@ -47,7 +47,7 @@ class IdentityConnectionPolicy
      */
     public function create(User $user, ?\App\Models\Workspace $workspace = null): bool
     {
-        if ($workspace === null) {
+        if (!$workspace instanceof Workspace) {
             // Global connection - only admins can create
             return $user->admin;
         }

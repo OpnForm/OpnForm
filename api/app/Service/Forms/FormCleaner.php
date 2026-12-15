@@ -117,7 +117,7 @@ class FormCleaner
             return (bool) config('opnform.custom_code.enable_self_hosted', false);
         }
 
-        if (!$workspace || !is_string($domain) || $domain === '' || !config('custom-domains.enabled')
+        if (!$workspace instanceof Workspace || !is_string($domain) || $domain === '' || !config('custom-domains.enabled')
             || !$this->getPlanAccessService()->hasFeature($workspace, Feature::FORM_CUSTOM_CODE)) {
             return false;
         }
@@ -127,7 +127,7 @@ class FormCleaner
             return false;
         }
 
-        if (!$request) {
+        if (!$request instanceof Request) {
             return true;
         }
 

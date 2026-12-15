@@ -90,7 +90,7 @@ class PaymentPropertyValidator implements PropertyValidatorInterface
         // Guest form definitions have no workspace security boundary yet. Defer
         // provider lookup until the draft is claimed so validation cannot be
         // used to enumerate OAuth provider IDs from other accounts.
-        if ($this->workspace === null) {
+        if (!$this->workspace instanceof Workspace) {
             return $errors;
         }
 

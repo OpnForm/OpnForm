@@ -54,7 +54,7 @@ class ModernCrossReference extends CrossReference
             $this->primaryTrailer ??= $trailer;
 
             $hybridReader = $this->readHybridXrefStream($trailer);
-            if ($hybridReader !== null) {
+            if ($hybridReader instanceof ReaderInterface) {
                 $this->readers[] = $hybridReader;
             }
 

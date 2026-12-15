@@ -42,7 +42,7 @@ class FormLogicConditionChecker
         }
 
         // If form has computed variables, evaluate them
-        if ($form && !empty($form->computed_variables)) {
+        if ($form instanceof Form && !empty($form->computed_variables)) {
             $checker->computedValues = ComputedVariableEvaluator::evaluateForSubmission($form, $formData);
         }
 

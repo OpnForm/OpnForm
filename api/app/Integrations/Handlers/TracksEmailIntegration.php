@@ -25,7 +25,7 @@ trait TracksEmailIntegration
                 'email' => ['version' => 1, 'recipients' => []],
             ],
         ];
-        if ($attempt) {
+        if ($attempt instanceof FormIntegrationsEvent) {
             $attributes['data'] = array_merge((array) $attempt->data, $attributes['data']);
             $attempt->fill($attributes)->saveQuietly();
             $integrationEvent = $attempt;
@@ -56,7 +56,7 @@ trait TracksEmailIntegration
         try {
             return $integrationEvent->refresh();
         } catch (\Throwable $exception) {
-            if ($attempt) {
+            if ($attempt instanceof FormIntegrationsEvent) {
                 throw $exception;
             }
 

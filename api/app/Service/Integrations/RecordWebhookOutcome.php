@@ -60,7 +60,7 @@ readonly class RecordWebhookOutcome
             return $attempt;
         });
 
-        if (!$attempt || $event->status === FormIntegrationsEvent::STATUS_ERROR) {
+        if (!$attempt instanceof FormIntegrationsEvent || $event->status === FormIntegrationsEvent::STATUS_ERROR) {
             DB::afterCommit(function () use ($event): void {
                 try {
                     FormIntegrationsEventCreated::dispatch($event);

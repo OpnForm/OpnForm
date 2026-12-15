@@ -3,6 +3,7 @@
 namespace App\Jobs\Form;
 
 use App\Models\Forms\FormView;
+use App\Service\Forms\Analytics\IpLocation\IpLocation;
 use App\Service\Forms\Analytics\IpLocationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -78,7 +79,7 @@ class ResolveFormViewCountry implements ShouldBeEncrypted, ShouldQueue
         }
 
         $location = $ipLocationService->lookup($this->ip);
-        if ($location) {
+        if ($location instanceof IpLocation) {
             $view->update(['meta' => array_merge($view->meta ?? [], ['country' => $location->country])]);
         }
     }

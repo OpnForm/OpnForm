@@ -37,14 +37,14 @@ class StorageFile implements ValidationRule
 
         // URLs may retain signed uploads or copy the field's configured prefill.
         if (filter_var($value, FILTER_VALIDATE_URL) !== false) {
-            return $this->form !== null
+            return $this->form instanceof Form
                 && (FileUploadPathService::resolveSubmissionFileUrl($value, $this->form->id) !== null
                     || FileUploadPathService::resolvePrefilledAssetUrl($value, $this->field) !== null);
         }
         $fileNameParser = StorageFileNameParser::parse($value);
 
         // This is use when updating a record, and file uploads aren't changed.
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             if (Storage::exists(FileUploadPathService::getFileUploadPath($this->form->id, $fileNameParser->getMovedFileName()))) {
                 return true;
             }

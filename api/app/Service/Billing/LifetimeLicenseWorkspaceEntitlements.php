@@ -46,7 +46,7 @@ class LifetimeLicenseWorkspaceEntitlements
     public function sourceForUser(User $user): ?string
     {
         $license = $user->activeLicense();
-        if ($license && $license->license_provider === 'appsumo') {
+        if ($license instanceof License && $license->license_provider === 'appsumo') {
             return self::SOURCE_LIFETIME_LICENSE;
         }
 

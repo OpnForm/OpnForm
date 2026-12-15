@@ -179,7 +179,7 @@ class StripePricingProvisioner
         }
 
         $existing = $this->findProductByMetadata($definition['plan']);
-        if ($existing) {
+        if ($existing instanceof Product) {
             return [
                 'id' => $existing->id,
                 'action' => 'existing_stripe',
@@ -233,7 +233,7 @@ class StripePricingProvisioner
                 currency: $currency,
             );
 
-            if ($existing) {
+            if ($existing instanceof Price) {
                 return [
                     'id' => $existing->id,
                     'action' => 'existing_stripe',

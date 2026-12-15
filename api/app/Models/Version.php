@@ -70,7 +70,7 @@ class Version extends BaseVersion
 
         // If the model opts-in, shrink specified fields to only the changed nested keys
         if ($model instanceof VersionableNestedDiff) {
-            $target = $againstVersion
+            $target = $againstVersion instanceof BaseVersion
                 ? $againstVersion->getModel()
                 : $this->versionable()->withTrashed()->first()->currentVersion()->getModel();
 

@@ -36,7 +36,7 @@ readonly class SubmissionRetentionService
     {
         $cutoff = $this->cutoff($form, $reference);
 
-        if (!$cutoff) {
+        if (!$cutoff instanceof CarbonImmutable) {
             return 0;
         }
 
@@ -49,7 +49,7 @@ readonly class SubmissionRetentionService
     {
         $cutoff = $this->cutoff($form, $reference);
 
-        if (!$cutoff) {
+        if (!$cutoff instanceof CarbonImmutable) {
             return 0;
         }
 

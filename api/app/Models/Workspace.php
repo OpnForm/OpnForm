@@ -300,7 +300,7 @@ class Workspace extends Model implements CachableAttributes
 
     public function isAdminUser(?User $user): bool
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -320,7 +320,7 @@ class Workspace extends Model implements CachableAttributes
 
     public function isReadonlyUser(?User $user): bool
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             return false;
         }
 

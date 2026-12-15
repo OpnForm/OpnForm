@@ -44,7 +44,7 @@ class CustomFieldValidationRule implements ValidationRule
         try {
             // Prepare form data with form context if form is provided
             $formDataWithContext = $this->formData;
-            if ($this->form) {
+            if ($this->form instanceof Form) {
                 $formDataWithContext = array_merge($this->formData, [
                     'form' => [
                         'id' => $this->form->id,

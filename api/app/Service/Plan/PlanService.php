@@ -54,7 +54,7 @@ class PlanService
     public function computeUserTier(User $user): string
     {
         // Check for active license first (AppSumo, special deals)
-        if ($license = $user->activeLicense()) {
+        if (($license = $user->activeLicense()) instanceof License) {
             return $this->licenseToTier($license);
         }
 

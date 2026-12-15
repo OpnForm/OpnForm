@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\JsonResponse;
+use App\Models\Billing\Subscription;
 
 class SubscriptionController extends Controller
 {
@@ -157,7 +158,7 @@ class SubscriptionController extends Controller
 
         $user = Auth::user();
         $subscription = $this->billingStateResolver->resolveActiveSubscription($user);
-        if (!$subscription) {
+        if (!$subscription instanceof Subscription) {
             return $this->error([
                 'message' => 'No active subscription found. Please subscribe first.',
             ]);

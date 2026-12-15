@@ -102,8 +102,8 @@ class PlanAccessService
             return;
         }
 
-        $currentTier = $workspace ? $this->getTier($workspace) : PlanTier::FREE;
-        if ($workspace && $this->hasFeature($workspace, $feature)) {
+        $currentTier = $workspace instanceof Workspace ? $this->getTier($workspace) : PlanTier::FREE;
+        if ($workspace instanceof Workspace && $this->hasFeature($workspace, $feature)) {
             return;
         }
 

@@ -3,6 +3,7 @@
 namespace App\Service\Billing;
 
 use App\Models\Billing\Subscription;
+use App\Models\License;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Service\BillingHelper;
@@ -81,12 +82,12 @@ class BillingStateResolver
             );
         }
 
-        if ($user->activeLicense() !== null) {
+        if ($user->activeLicense() instanceof License) {
             return $this->stateFromLicense($workspaceId);
         }
 
         $subscription = $this->resolveActiveSubscription($user);
-        if (!$subscription) {
+        if (!$subscription instanceof Subscription) {
             return new BillingState(
                 workspaceId: $workspaceId,
                 tier: PlanTier::FREE,
@@ -111,7 +112,7 @@ class BillingStateResolver
 
     public function hasActivePaidSubscription(User $user): bool
     {
-        return $this->resolveActiveSubscription($user) !== null;
+        return $this->resolveActiveSubscription($user) instanceof Subscription;
     }
 
     public function isSubscribed(User|Workspace $subject): bool

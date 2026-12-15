@@ -28,7 +28,7 @@ class CustomSlugRule implements ValidationRule
             return;
         }
 
-        if ($this->form && $this->form->slug === $value) {
+        if ($this->form instanceof Form && $this->form->slug === $value) {
             return;
         }
 
@@ -39,7 +39,7 @@ class CustomSlugRule implements ValidationRule
 
         // Check if the slug is unique, excluding current form
         $query = Form::where('slug', $value);
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             $query->where('id', '!=', $this->form->id);
         }
 

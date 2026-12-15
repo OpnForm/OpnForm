@@ -33,7 +33,7 @@ class PdfZoneMappingsRule implements ValidationRule
         // Get valid field IDs and computed variable IDs from the form
         $validFieldIds = [];
         $validComputedVariableIds = [];
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             $properties = $this->form->getAttribute('properties');
             if (is_array($properties)) {
                 $validFieldIds = array_column($properties, 'id');
@@ -111,7 +111,7 @@ class PdfZoneMappingsRule implements ValidationRule
         }
 
         // If field_id is set and we have a form context, validate it exists
-        if ($hasFieldId && $this->form !== null) {
+        if ($hasFieldId && $this->form instanceof Form) {
             $specialFields = ['submission_id', 'submission_date', 'form_name'];
             $isValidField = in_array($fieldId, $validFieldIds, true);
             $isSpecialField = in_array($fieldId, $specialFields, true);

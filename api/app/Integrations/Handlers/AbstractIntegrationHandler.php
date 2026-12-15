@@ -136,7 +136,7 @@ abstract class AbstractIntegrationHandler
         try {
             return $this->recordEvent($attributes, $attempt);
         } catch (\Exception $exception) {
-            if ($attempt) {
+            if ($attempt instanceof FormIntegrationsEvent) {
                 // Keep the durable retry reservation and never classify storage errors as delivery failures.
                 throw $exception;
             }
@@ -174,7 +174,7 @@ abstract class AbstractIntegrationHandler
             return app(RecordWebhookOutcome::class)->handle($this->formIntegration, $attributes, $attempt);
         }
 
-        if (!$attempt) {
+        if (!$attempt instanceof FormIntegrationsEvent) {
             return $this->formIntegration->events()->create($attributes);
         }
 

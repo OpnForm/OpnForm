@@ -31,7 +31,7 @@ class FormLogicPropertyResolver
 
     private function evaluateConditions(): bool
     {
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             return FormLogicConditionChecker::conditionsMetWithForm(
                 $this->logic['conditions'],
                 $this->formData,

@@ -251,7 +251,7 @@ class LicenseService
         }
 
         $lastChecked = $this->parseDate($stored['last_checked_at'] ?? null);
-        if (!$lastChecked) {
+        if (!$lastChecked instanceof \DateTimeImmutable) {
             return LicenseCheckResult::invalid();
         }
 

@@ -41,7 +41,7 @@ class SsoController extends Controller
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
-        if (!$connection || !$connection->enabled) {
+        if (!$connection instanceof IdentityConnection || !$connection->enabled) {
             return response()->json([
                 'error' => 'OIDC connection not found or disabled',
             ], 404);
@@ -99,7 +99,7 @@ class SsoController extends Controller
     {
         $connection = $this->connectionManager->getConnectionBySlug($slug);
 
-        if (!$connection || !$connection->enabled) {
+        if (!$connection instanceof IdentityConnection || !$connection->enabled) {
             abort(404, 'OIDC connection not found or disabled');
         }
 

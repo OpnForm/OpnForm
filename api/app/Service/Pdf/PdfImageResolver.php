@@ -81,7 +81,7 @@ class PdfImageResolver
         $restrictToFormAssets = $this->isUrl($imageValue);
 
         foreach ($this->extractFileNames($imageValue) as $fileName) {
-            if (!$restrictToFormAssets && $this->form) {
+            if (!$restrictToFormAssets && $this->form instanceof Form) {
                 $candidates[] = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
             }
 

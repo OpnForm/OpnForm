@@ -32,7 +32,7 @@ readonly class IpLocationService
 
     public function enabled(): bool
     {
-        return $this->provider !== null;
+        return $this->provider instanceof IpLocationProvider;
     }
 
     /**
@@ -70,7 +70,7 @@ readonly class IpLocationService
     public function lookup(string $ip): ?IpLocation
     {
         $ip = self::lookupAddress($ip);
-        if (!$this->provider || $ip === null) {
+        if (!$this->provider instanceof IpLocationProvider || $ip === null) {
             return null;
         }
 
@@ -80,7 +80,7 @@ readonly class IpLocationService
         }
 
         $location = $this->fetch($ip);
-        $expiresAt = $location
+        $expiresAt = $location instanceof IpLocation
             ? now()->addHours((int) config('services.ip_location.cache_ttl_hours', 24))
             : now()->addMinutes((int) config('services.ip_location.failure_cache_ttl_minutes', 5));
         Cache::put($this->getCacheKey($ip), $location?->toArray() ?? [], $expiresAt);

@@ -84,7 +84,7 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
         $workspace = null;
 
         // For update requests, try to get the workspace from the form
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             $workspace = $this->form->workspace;
         }
         // For create requests, get the workspace from the workspace parameter
@@ -97,12 +97,12 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
         }
 
         $pdfTemplateIdRules = [
-            Rule::excludeIf($this->form === null),
+            Rule::excludeIf(!$this->form instanceof Form),
             'nullable',
             'integer',
         ];
 
-        if ($this->form) {
+        if ($this->form instanceof Form) {
             $pdfTemplateIdRules[] = Rule::exists('pdf_templates', 'id')
                 ->where(fn ($query): \Illuminate\Database\Query\Builder => $query->where('form_id', $this->form->id));
         }
