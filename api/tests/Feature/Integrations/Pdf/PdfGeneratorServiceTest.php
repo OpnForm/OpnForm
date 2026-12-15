@@ -464,6 +464,17 @@ describe('Image resolving', function (): void {
 });
 
 describe('PdfContentRenderer scalar values', function (): void {
+    it('renders multiline answers ending in an image extension as text', function (): void {
+        $renderer = PdfContentRenderer::forForm(createTestForm());
+        $pdf = new Fpdi();
+        $pdf->SetCompression(false);
+        $pdf->AddPage();
+
+        $renderer->renderContent($pdf, "Photo name:\nexample.jpg", 10, 10, 80, 20, ['font_size' => 12], 210);
+
+        expect($pdf->Output('S'))->toContain('Photo', 'name:', 'example.jpg');
+    });
+
     it('renders numeric values without dropping them', function (): void {
         $renderer = PdfContentRenderer::forForm(null);
         $pdf = new Fpdi();

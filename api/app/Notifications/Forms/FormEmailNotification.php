@@ -490,12 +490,20 @@ class FormEmailNotification extends Notification
                 );
                 $parsedAttributes = [];
                 foreach ($attributeMatches as $attribute) {
-                    $parsedAttributes[strtolower($attribute[1][0])] ??= [
+                    $name = strtolower($attribute[1][0]);
+                    if ($name !== 'class' && $name !== 'style') {
+                        continue;
+                    }
+                    $parsedAttributes[$name] ??= [
                         'value' => $attribute[2][0] ?? $attribute[3][0] ?? $attribute[4][0],
                         'offset' => $attribute[0][1],
                         'length' => strlen($attribute[0][0]),
                     ];
                 }
+                // A captured src can hold two full copies of a pasted image.
+                // Release them before rebuilding the tag with inline styles.
+                unset($attributeMatches, $attribute);
+
                 $classAttribute = $parsedAttributes['class'] ?? null;
                 if (!$classAttribute) {
                     return $match[0];

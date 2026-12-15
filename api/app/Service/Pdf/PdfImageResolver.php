@@ -271,10 +271,12 @@ class PdfImageResolver
             return null;
         }
 
+        // A multiline text answer can end in ".jpg" without being a valid storage path.
         if (
             str_contains($fileName, '/')
             || str_contains($fileName, '\\')
             || str_contains($fileName, '..')
+            || preg_match('/\p{C}/u', $fileName) !== 0
         ) {
             return null;
         }

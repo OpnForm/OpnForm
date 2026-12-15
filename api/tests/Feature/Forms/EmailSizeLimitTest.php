@@ -778,7 +778,7 @@ it('delivers an editor image over the attachment budget within the SES limit', f
     });
 })->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
 
-it('keeps enough memory to render both email bodies and send to the next SMTP recipient', function (int $uploads, int $headroom, string $cause): void {
+it('keeps enough memory to render both email bodies and send to the next SMTP recipient', function (int $uploads, int $headroom, string $cause, string $attributes): void {
     // Consume the MIME stream without retaining a copy of each recipient's email.
     $smtp = new class () extends SmtpTransport {
         public array $sizes = [];
@@ -796,7 +796,7 @@ it('keeps enough memory to render both email bodies and send to the next SMTP re
     Mail::extend('smtp', fn (): SmtpTransport => $smtp);
     Mail::purge('smtp');
 
-    withEmailMemoryHeadroom(144, function () use ($smtp, $uploads, $headroom, $cause): void {
+    withEmailMemoryHeadroom(144, function () use ($smtp, $uploads, $headroom, $cause, $attributes): void {
         // The editor HTML fits below 8 MB, but the complete MIME message will not.
         // Eight full-size photos must stay on disk when Blade needs this memory.
         $photos = [$this->photo];
@@ -806,7 +806,7 @@ it('keeps enough memory to render both email bodies and send to the next SMTP re
         }
         $handler = ($this->prepareDelivery)([
             'send_to' => "first@example.com\nsecond@example.com",
-            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 5_859_043, "\0")).'"><p>After</p>',
+            'email_content' => '<p>Before</p><img'.$attributes.' src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 5_859_043, "\0")).'"><p>After</p>',
         ], ['photos' => $photos]);
         $event = withEmailMemoryHeadroom($headroom, $handler->run(...));
         expect($event->status)->toBe('accepted')
@@ -823,8 +823,9 @@ it('keeps enough memory to render both email bodies and send to the next SMTP re
         }
     });
 })->with([
-    'skip loading photos before rendering' => [8, 64, 'memory'],
-    'release the first render before rebuilding with links' => [1, 96, 'budget'],
+    'skip loading photos before rendering' => [8, 64, 'memory', ''],
+    'convert Quill image alignment without duplicating the image' => [8, 50, 'memory', ' class="ql-resize-style-center" style="max-width:100%;"'],
+    'release the first render before rebuilding with links' => [1, 96, 'budget', ''],
 ]);
 
 it('records a memory refusal when the editor image alone would exhaust the worker during rendering', function (): void {

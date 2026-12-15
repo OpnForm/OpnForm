@@ -240,6 +240,7 @@ it('falls back to a readable link for each image that is too large', function ()
 
 it('prioritizes selected PDFs and links files outside the encoded email budget', function (int $pdfSize, bool $attachPdf): void {
     Storage::fake('local');
+    $snapshots = Storage::fake('local-notifications', config('filesystems.disks.local-notifications'));
 
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -299,12 +300,16 @@ it('prioritizes selected PDFs and links files outside the encoded email budget',
 
     expect($html)->toContain('🖼️ budget-image.png');
     if ($attachPdf) {
-        expect($mailMessage->rawAttachments)->toHaveCount(1)
+        expect($snapshots->allFiles())->toBeEmpty()
+            ->and($mailMessage->rawAttachments)->toHaveCount(1)
             ->and($mailMessage->rawAttachments[0]['name'])->toEndWith('.pdf')
             ->and($html)->not->toContain('src="cid:', '/pdf-templates/')
             ->and($symfonyMessage->getAttachments())->toHaveCount(0);
     } else {
-        expect($mailMessage->rawAttachments)->toBeEmpty()
+        $files = $snapshots->allFiles();
+        expect($files)->toHaveCount(1)
+            ->and($snapshots->size($files[0]))->toBe($pdfSize)
+            ->and($mailMessage->rawAttachments)->toBeEmpty()
             ->and($html)->toContain('src="cid:', '/pdf-templates/'.$template->id.'/email/', 'signature=', '24 hours')
             ->and($html)->not->toContain($submission->refresh()->public_id)
             ->and($symfonyMessage->getAttachments())->toHaveCount(1);
