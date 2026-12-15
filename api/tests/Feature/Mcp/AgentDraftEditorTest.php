@@ -24,13 +24,13 @@ function editorDraftDefinition(array $overrides = []): array
     ], $overrides);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('app.self_hosted', false);
     config()->set('app.front_api_secret', 'test-front-secret');
     config()->set('app.front_url', 'https://opnform.test');
 });
 
-it('renders a read-only MCP App preview and creates an editor link only on demand', function () {
+it('renders a read-only MCP App preview and creates an editor link only on demand', function (): void {
     $created = app(AgentFormDraftService::class)->create(editorDraftDefinition());
 
     OpnFormServer::tool(PreviewFormDraftTool::class, [
@@ -70,7 +70,7 @@ it('renders a read-only MCP App preview and creates an editor link only on deman
         ->toBe(['https://opnform.test']);
 });
 
-it('publishes standard and ChatGPT-compatible CSP metadata with the full frontend origin', function () {
+it('publishes standard and ChatGPT-compatible CSP metadata with the full frontend origin', function (): void {
     config()->set('app.front_url', 'http://127.0.0.1:33676');
     $previewApp = app(FormDraftPreviewApp::class);
     $resource = $previewApp->handle(new \Laravel\Mcp\Request())
@@ -113,7 +113,7 @@ it('publishes standard and ChatGPT-compatible CSP metadata with the full fronten
         ->toBe(['https://opnform.test']);
 });
 
-it('keeps signed editor URLs private to the widget result metadata', function () {
+it('keeps signed editor URLs private to the widget result metadata', function (): void {
     $created = app(AgentFormDraftService::class)->create(editorDraftDefinition());
 
     $this->postJson('/mcp', [
@@ -135,7 +135,7 @@ it('keeps signed editor URLs private to the widget result metadata', function ()
         ));
 });
 
-it('keeps the current OpenAI snapshot preview URI readable without a catch-all template', function () {
+it('keeps the current OpenAI snapshot preview URI readable without a catch-all template', function (): void {
     $headers = ['Accept' => 'application/json, text/event-stream'];
 
     foreach ([FormDraftPreviewApp::URI, LegacyFormDraftPreviewApp::URI] as $index => $uri) {
@@ -172,7 +172,7 @@ it('keeps the current OpenAI snapshot preview URI readable without a catch-all t
         ->not->toContain('ui://opnform/form-draft-preview-{version}');
 });
 
-it('serves preview data only through a valid signed URL without exposing capabilities', function () {
+it('serves preview data only through a valid signed URL without exposing capabilities', function (): void {
     $draft = app(AgentFormDraftService::class)->create(editorDraftDefinition())['draft'];
     $signedUrl = URL::temporarySignedRoute('agent-drafts.preview', now()->addMinute(), ['draft' => $draft->id]);
 
@@ -185,7 +185,7 @@ it('serves preview data only through a valid signed URL without exposing capabil
     $this->getJson(route('agent-drafts.preview', $draft))->assertForbidden();
 });
 
-it('rate limits preview requests per draft instead of the shared frontend proxy', function () {
+it('rate limits preview requests per draft instead of the shared frontend proxy', function (): void {
     $this->withMiddleware(ThrottleRequests::class);
     config()->set('opnform.mcp.rate_limit.draft_preview_requests_per_minute', 2);
     config()->set('opnform.mcp.rate_limit.draft_proxy_pool_per_minute', 1000);
@@ -201,7 +201,7 @@ it('rate limits preview requests per draft instead of the shared frontend proxy'
     $this->getJson($secondUrl)->assertOk();
 });
 
-it('keeps each generated browser preview link valid until the draft expires', function () {
+it('keeps each generated browser preview link valid until the draft expires', function (): void {
     $this->freezeTime();
     $draft = app(AgentFormDraftService::class)->create(editorDraftDefinition())['draft'];
     $previewUrl = app(AgentFormDraftService::class)->previewUrl($draft);
@@ -218,7 +218,7 @@ it('keeps each generated browser preview link valid until the draft expires', fu
     $this->getJson($previewQuery['source'])->assertForbidden();
 });
 
-it('keeps every guest editor link reusable until the draft expires', function () {
+it('keeps every guest editor link reusable until the draft expires', function (): void {
     $this->freezeTime();
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(editorDraftDefinition());
@@ -276,7 +276,7 @@ it('keeps every guest editor link reusable until the draft expires', function ()
         ->assertJsonValidationErrors('handoff_token');
 });
 
-it('rate limits editor handoffs by capability instead of the shared frontend proxy', function () {
+it('rate limits editor handoffs by capability instead of the shared frontend proxy', function (): void {
     $this->withMiddleware(ThrottleRequests::class);
     config()->set('opnform.mcp.rate_limit.draft_handoffs_per_minute', 2);
     config()->set('opnform.mcp.rate_limit.draft_proxy_pool_per_minute', 1000);
@@ -311,7 +311,7 @@ it('rate limits editor handoffs by capability instead of the shared frontend pro
         ->assertTooManyRequests();
 });
 
-it('rate limits editor requests by session instead of the shared frontend proxy', function () {
+it('rate limits editor requests by session instead of the shared frontend proxy', function (): void {
     $this->withMiddleware(ThrottleRequests::class);
     config()->set('opnform.mcp.rate_limit.draft_editor_requests_per_minute', 2);
     config()->set('opnform.mcp.rate_limit.draft_proxy_pool_per_minute', 100);
@@ -343,7 +343,7 @@ it('rate limits editor requests by session instead of the shared frontend proxy'
     ])->getJson(route('agent-drafts.editor.current'))->assertOk();
 });
 
-it('requires the trusted frontend secret for editor endpoints', function () {
+it('requires the trusted frontend secret for editor endpoints', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(editorDraftDefinition());
     $session = $drafts->consumeEditorHandoff(
@@ -355,7 +355,7 @@ it('requires the trusted frontend secret for editor endpoints', function () {
         ->assertForbidden();
 });
 
-it('syncs editor replacements through the canonical optimistic version', function () {
+it('syncs editor replacements through the canonical optimistic version', function (): void {
     $drafts = app(AgentFormDraftService::class);
     $created = $drafts->create(editorDraftDefinition());
     $session = $drafts->consumeEditorHandoff(
@@ -389,7 +389,7 @@ it('syncs editor replacements through the canonical optimistic version', functio
     expect($drafts->get($created['token'])->version)->toBe(2);
 });
 
-it('claims a draft explicitly into an owned workspace as an unpublished form', function () {
+it('claims a draft explicitly into an owned workspace as an unpublished form', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
     $drafts = app(AgentFormDraftService::class);
@@ -439,7 +439,7 @@ it('claims a draft explicitly into an owned workspace as an unpublished form', f
     $this->assertDatabaseCount('forms', 1);
 });
 
-it('refuses claim into another users workspace', function () {
+it('refuses claim into another users workspace', function (): void {
     $user = User::factory()->create();
     $foreignWorkspace = createUserWorkspace(User::factory()->create());
     $drafts = app(AgentFormDraftService::class);
@@ -462,7 +462,7 @@ it('refuses claim into another users workspace', function () {
     $this->assertDatabaseCount('forms', 0);
 });
 
-it('refuses a guest payment account that does not belong to the claim workspace', function () {
+it('refuses a guest payment account that does not belong to the claim workspace', function (): void {
     $user = User::factory()->create();
     $workspace = createUserWorkspace($user);
     $foreignProvider = OAuthProvider::factory()->for(User::factory()->create())->create([

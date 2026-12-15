@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Auth\AuthenticationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateWithJwtOrSanctum
 {
     /**
      * Handle an incoming request by authenticating via JWT or Sanctum.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         // 1. Attempt authentication via the default 'api' guard (JWT)
         if (Auth::guard('api')->check()) {

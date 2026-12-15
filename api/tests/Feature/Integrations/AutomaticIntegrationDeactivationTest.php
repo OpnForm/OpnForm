@@ -8,13 +8,13 @@ use App\Models\Integration\FormIntegration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Mail::fake();
     $user = $this->actingAsProUser();
     $this->form = $this->createForm($user, $this->createUserWorkspace($user));
 });
 
-it('deactivates a failing integration and skips delivery from a stale handler', function (string $type, string $urlKey) {
+it('deactivates a failing integration and skips delivery from a stale handler', function (string $type, string $urlKey): void {
     Http::fake(['https://example.com/*' => Http::response([], 405)]);
 
     $integration = $this->form->integrations()->create([
@@ -59,7 +59,7 @@ it('deactivates a failing integration and skips delivery from a stale handler', 
     'Zapier' => ['zapier', 'hook_url'],
 ]);
 
-it('only counts consecutive configuration errors inside a rolling window', function () {
+it('only counts consecutive configuration errors inside a rolling window', function (): void {
     Http::fake(['https://example.com/*' => Http::sequence()
         ->pushStatus(405)->pushStatus(405)->pushStatus(200)
         ->pushStatus(405)->pushStatus(405)->pushStatus(429)
@@ -89,7 +89,7 @@ it('only counts consecutive configuration errors inside a rolling window', funct
     Http::assertSentCount(12);
 });
 
-it('does not count an in-flight failure against updated settings', function () {
+it('does not count an in-flight failure against updated settings', function (): void {
     $integration = $this->form->integrations()->create([
         'status' => FormIntegration::STATUS_ACTIVE,
         'integration_id' => 'webhook',
@@ -99,7 +99,7 @@ it('does not count an in-flight failure against updated settings', function () {
     $listener = app(NotifyFormSubmission::class);
 
     Http::fake([
-        'https://example.com/old' => function () use ($integration) {
+        'https://example.com/old' => function () use ($integration): \GuzzleHttp\Promise\PromiseInterface {
             $integration->fresh()->update(['data' => ['webhook_url' => 'https://example.com/new']]);
 
             return Http::response([], 405);
@@ -117,7 +117,7 @@ it('does not count an in-flight failure against updated settings', function () {
     Http::assertSentCount(4);
 });
 
-it('reactivates an existing Zapier hook through the integration update route', function () {
+it('reactivates an existing Zapier hook through the integration update route', function (): void {
     $hook = ['hook_url' => 'https://example.com/zapier'];
     $integration = $this->form->integrations()->create([
         'status' => FormIntegration::STATUS_INACTIVE,
@@ -146,7 +146,7 @@ it('reactivates an existing Zapier hook through the integration update route', f
     expect($integration->fresh()->failure_streak['resume_after'])->toBeFloat();
 });
 
-it('persists the pause only after Redis reports that the threshold was reached', function () {
+it('persists the pause only after Redis reports that the threshold was reached', function (): void {
     config(['cache.default' => 'redis']);
     $localCache = new \Illuminate\Cache\Repository(new \Illuminate\Cache\ArrayStore());
     \Illuminate\Support\Facades\Cache::shouldReceive('store')->with(null)->andReturn($localCache);
@@ -165,7 +165,7 @@ it('persists the pause only after Redis reports that the threshold was reached',
         'data' => ['webhook_url' => 'https://example.com/test'],
     ]);
     $connection->shouldReceive('command')->times(3)->withArgs(
-        fn ($command, $arguments) => $command === 'eval'
+        fn ($command, $arguments): bool => $command === 'eval'
             && $arguments[1][0] === "test:integration-failure-streak:{$integration->id}:initial"
             && $arguments[1][1] === '405'
     )->andReturn(1, 2, 3);

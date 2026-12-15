@@ -20,7 +20,7 @@ function formatterForField(string $type, mixed $value): FormSubmissionFormatter
         ->showHiddenFields();
 }
 
-it('formats safe submission links consistently', function (string $type, mixed $value, string $expected) {
+it('formats safe submission links consistently', function (string $type, mixed $value, string $expected): void {
     $formatter = formatterForField($type, $value);
 
     expect($formatter->getCleanKeyValue())->toBe([
@@ -55,7 +55,7 @@ it('formats safe submission links consistently', function (string $type, mixed $
     ],
 ]);
 
-it('renders unsafe or invalid links as escaped text', function (string $type, mixed $value, string $expected) {
+it('renders unsafe or invalid links as escaped text', function (string $type, mixed $value, string $expected): void {
     $formatter = formatterForField($type, $value);
 
     expect($formatter->getCleanKeyValue())->toBe([

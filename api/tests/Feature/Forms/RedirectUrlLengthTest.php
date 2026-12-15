@@ -1,6 +1,6 @@
 <?php
 
-test('form accepts long redirect urls', function () {
+test('form accepts long redirect urls', function (): void {
     $this->withoutExceptionHandling();
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -16,7 +16,7 @@ test('form accepts long redirect urls', function () {
     expect($form->fresh()->redirect_url)->toBe($longUrl);
 });
 
-test('form accepts null redirect url', function () {
+test('form accepts null redirect url', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);

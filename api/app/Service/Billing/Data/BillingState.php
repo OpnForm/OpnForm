@@ -2,19 +2,19 @@
 
 namespace App\Service\Billing\Data;
 
-class BillingState
+readonly class BillingState
 {
     public function __construct(
-        public readonly ?int $workspaceId,
-        public readonly string $tier,
-        public readonly bool $isPaid,
-        public readonly ?string $interval = null,
-        public readonly ?string $stripeSubscriptionId = null,
-        public readonly ?string $stripePriceId = null,
-        public readonly ?string $subscriptionType = null,
-        public readonly bool $isGrandfathered = false,
-        public readonly bool $hasLicense = false,
-        public readonly bool $hasOverrides = false,
+        public ?int $workspaceId,
+        public string $tier,
+        public bool $isPaid,
+        public ?string $interval = null,
+        public ?string $stripeSubscriptionId = null,
+        public ?string $stripePriceId = null,
+        public ?string $subscriptionType = null,
+        public bool $isGrandfathered = false,
+        public bool $hasLicense = false,
+        public bool $hasOverrides = false,
     ) {
     }
 }

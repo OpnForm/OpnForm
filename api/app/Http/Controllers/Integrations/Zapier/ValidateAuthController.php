@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ValidateAuthController
 {
-    public function __invoke()
+    public function __invoke(): array
     {
         $user = Auth::user();
 

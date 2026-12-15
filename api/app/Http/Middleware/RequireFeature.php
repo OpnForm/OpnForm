@@ -6,6 +6,8 @@ use App\Models\Workspace;
 use App\Service\Billing\PlanAccessService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class RequireFeature
 {
@@ -18,7 +20,7 @@ class RequireFeature
      *
      * @param  string  $feature  The feature key to check (e.g., 'custom_domain', 'integrations.slack')
      */
-    public function handle(Request $request, Closure $next, string $feature)
+    public function handle(Request $request, Closure $next, string $feature): Response
     {
         // Try to get workspace from route binding
         $workspace = $request->route('workspace');
@@ -62,7 +64,7 @@ class RequireFeature
     /**
      * Return access denied response.
      */
-    protected function denyAccess(string $feature, string $currentTier)
+    protected function denyAccess(string $feature, string $currentTier): JsonResponse
     {
         $requiredTier = $this->planAccessService->getRequiredTier($feature) ?? 'pro';
         $tierDisplayName = $this->planAccessService->getTierDisplayName($requiredTier);

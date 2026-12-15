@@ -7,14 +7,14 @@ use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Log;
 use setasign\Fpdi\Fpdi;
 
-class PdfContentRenderer
+readonly class PdfContentRenderer
 {
-    private readonly PdfImageResolver $imageResolver;
-    private readonly PdfImageRenderer $imageRenderer;
-    private readonly PdfRichTextRenderer $richTextRenderer;
+    private PdfImageResolver $imageResolver;
+    private PdfImageRenderer $imageRenderer;
+    private PdfRichTextRenderer $richTextRenderer;
 
     public function __construct(
-        private readonly ?Form $form = null,
+        private ?Form $form = null,
         ?PdfImageResolver $imageResolver = null,
         ?PdfImageRenderer $imageRenderer = null,
         ?PdfRichTextRenderer $richTextRenderer = null
