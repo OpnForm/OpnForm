@@ -69,7 +69,7 @@ trait CachesAttributes
         $result = true;
 
         foreach ($this->cachableAttributes ?? [] as $attribute) {
-            $result = $this->forget($attribute) && $result;
+            $result = $this->forget($attribute) ? $result : false;
         }
 
         return $result;
