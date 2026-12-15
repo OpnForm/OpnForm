@@ -19,6 +19,10 @@ export function useTemplates() {
     })
   }
 
+  // The catalog includes complete form definitions. Fetch it once in the browser so
+  // a late response can't replace the server's loading state during hydration.
+  const catalog = (params = {}) => list({ params, enabled: import.meta.client })
+
   const detail = (slug, options = {}) => {
     return useQuery({
       queryKey: ['templates', 'slug', slug],
@@ -179,6 +183,7 @@ export function useTemplates() {
   return {
     // Queries
     list,
+    catalog,
     detail,
     detailById,
     paginatedList,
@@ -195,4 +200,4 @@ export function useTemplates() {
     getTemplateBySlug,
     getTemplateById
   }
-} 
+}
