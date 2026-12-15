@@ -151,7 +151,7 @@ readonly class Validator
         $requirements = self::FUNCTION_ARGUMENTS[$funcName] ?? null;
         $argumentCount = count($node['args']);
 
-        if ($requirements !== null && isset($requirements['min']) && $argumentCount < $requirements['min']) {
+        if ($requirements !== null && $argumentCount < $requirements['min']) {
             $minimum = $requirements['min'];
             $argumentLabel = $minimum === 1 ? 'argument' : 'arguments';
 

@@ -299,8 +299,8 @@ describe('TwoFactorController - Regenerate Recovery Codes', function (): void {
         expect(count($newCodes))->toBeGreaterThan(0);
 
         // New codes should be different from old ones
-        $oldCodeStrings = $oldCodes->map(fn ($code) => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
-        $newCodeStrings = collect($newCodes)->map(fn ($code) => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
+        $oldCodeStrings = $oldCodes->map(fn ($code): ?string => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
+        $newCodeStrings = collect($newCodes)->map(fn ($code): ?string => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
 
         expect(array_intersect($oldCodeStrings, $newCodeStrings))->toBeEmpty();
     });

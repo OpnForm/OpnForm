@@ -56,3 +56,15 @@ it('preserves paths in MCP-safe validation messages', function (): void {
         ],
     ]);
 });
+
+it('accepts single messages and skips non-string entries consistently', function (): void {
+    $mapper = new FormValidationIssueMapper();
+    $errors = ['title' => 'Title required.', 'properties' => [null, ['unexpected'], 'Invalid field.']];
+
+    expect($mapper->count($errors))->toBe(2)
+        ->and(array_column($mapper->fromErrors($errors), 'message'))->toBe(['Title required.', 'Invalid field.'])
+        ->and($mapper->pathErrors($errors))->toBe([
+            'title' => ['title: Title required.'],
+            'properties' => ['properties: Invalid field.'],
+        ]);
+});

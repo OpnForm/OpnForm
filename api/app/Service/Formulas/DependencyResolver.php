@@ -58,8 +58,7 @@ class DependencyResolver
         $dfs = function ($nodeId) use (&$dfs, &$cycles, &$visited, &$recursionStack, &$path): bool {
             if (isset($recursionStack[$nodeId])) {
                 // Found a cycle
-                $cycleStart = array_search($nodeId, $path);
-                $cycle = array_slice($path, $cycleStart);
+                $cycle = array_slice($path, $recursionStack[$nodeId]);
                 $cycle[] = $nodeId;
                 $cycles[] = $cycle;
                 return true;
@@ -70,7 +69,7 @@ class DependencyResolver
             }
 
             $visited[$nodeId] = true;
-            $recursionStack[$nodeId] = true;
+            $recursionStack[$nodeId] = count($path);
             $path[] = $nodeId;
 
             $node = $this->nodes[$nodeId] ?? null;

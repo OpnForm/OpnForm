@@ -48,7 +48,7 @@ it('rejects a previously issued login ticket after password rotation', function 
     $request = Request::create($ticketUrl);
     $request->setLaravelSession(app('session')->driver());
 
-    expect(fn () => app(McpOAuthSessionService::class)->consumeLoginTicket($ticket, $request))
+    expect(fn (): null => app(McpOAuthSessionService::class)->consumeLoginTicket($ticket, $request))
         ->toThrow(AccessDeniedHttpException::class);
     expect(Auth::guard('web')->guest())->toBeTrue();
 });

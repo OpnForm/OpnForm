@@ -34,7 +34,7 @@ it('preserves traffic breakdown across repeated daily cleanups and combines rece
     // The cleanup invalidates the previously cached result.
     $this->getJson($this->statsUrl)->assertSuccessful()->assertJsonPath('meta_stats.source.Google', 4);
     Artisan::call('forms:database-cleanup');
-    expect($this->form->statistics()->get()->sum(fn ($row) => $row->data['views']))->toBe(4);
+    expect($this->form->statistics()->get()->sum(fn ($row): int => $row->data['views']))->toBe(4);
 
     $this->form->views()->create(['meta' => $meta]);
     $this->form->views()->create(['meta' => ['source' => 'Direct']]);
@@ -84,7 +84,7 @@ it('keeps views at the cutoff and rolls back aggregation if storing statistics f
         }
     });
     try {
-        expect(fn () => Artisan::call('forms:database-cleanup'))->toThrow(RuntimeException::class, 'Storage failed');
+        expect(fn (): int => Artisan::call('forms:database-cleanup'))->toThrow(RuntimeException::class, 'Storage failed');
         expect($this->form->views()->count())->toBe(3);
         expect($this->form->statistics()->count())->toBe(0);
     } finally {

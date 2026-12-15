@@ -14,7 +14,7 @@ final class FormUpdateService
     {
         $cleaner = (new FormCleaner())
             ->processData($data, $form)
-            ->simulateCleaning($form->workspace);
+            ->simulateCleaning($form->requireWorkspace());
         $formData = $cleaner->getData();
         unset($formData['schema_version']);
 

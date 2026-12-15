@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 it('loads accurate counters only for the returned page', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
-    $forms = collect(range(1, 3))->map(fn ($i) => $this->createForm($user, $workspace, [
+    $forms = collect(range(1, 3))->map(fn ($i): \App\Models\Forms\Form => $this->createForm($user, $workspace, [
         'updated_at' => now()->subMinutes($i),
         'max_submissions_count' => 2,
     ]));

@@ -2,7 +2,7 @@
 
 use App\Service\Forms\FormLogicConditionChecker;
 
-dataset('PSEC scalar and matrix parity', function () {
+dataset('PSEC scalar and matrix parity', function (): \Generator {
     $cases = json_decode(file_get_contents(__DIR__ . '/../../../fixtures/form-logic-parity.json'), true, flags: JSON_THROW_ON_ERROR);
     foreach ($cases as $case) {
         yield $case['name'] => [$case];

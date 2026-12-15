@@ -11,9 +11,9 @@ use Illuminate\Support\Carbon;
 
 class GoogleOAuthClient
 {
-    private const EXPIRY_MARGIN = 30;
+    private const int EXPIRY_MARGIN = 30;
 
-    private Client $client;
+    private readonly Client $client;
     private bool $refreshed = false;
 
     public function __construct(private ?OAuthProvider $provider)

@@ -15,7 +15,7 @@ class GenerateFormulaPrompt extends Prompt
 
     protected string $model = 'gpt-5.4-mini';
 
-    public const PROMPT_TEMPLATE = <<<'EOD'
+    public const string PROMPT_TEMPLATE = <<<'EOD'
         Generate a formula for a computed variable based on the user's requirement.
 
         <requirement>

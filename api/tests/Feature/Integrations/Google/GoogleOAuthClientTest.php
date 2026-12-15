@@ -25,7 +25,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Mail::fake();
     Http::preventStrayRequests();
     config(['services.google.client_id' => 'fixture', 'services.google.client_secret' => 'fixture']);
@@ -34,7 +34,7 @@ beforeEach(function () {
     $this->requests = [];
     // Record the final request after Google's authorization middleware runs.
     $stack = HandlerStack::create(Middleware::history($this->requests)($this->responses));
-    app()->bind(GoogleClient::class, function () use ($stack) {
+    app()->bind(GoogleClient::class, function () use ($stack): GoogleClient {
         $client = new GoogleClient();
         $client->setHttpClient(new Client(['handler' => $stack, 'http_errors' => false]));
 
@@ -42,7 +42,7 @@ beforeEach(function () {
     });
 });
 
-it('stores the Google redirect lifetime and clears a previous expiry when it is unknown', function () {
+it('stores the Google redirect lifetime and clears a previous expiry when it is unknown', function (): void {
     $this->freezeTime();
     $account = (new SocialiteUser())->map(['id' => 'fixture', 'name' => 'Test', 'email' => $this->user->email])
         ->setToken('first')->setRefreshToken('keep')->setExpiresIn(712);
@@ -62,7 +62,7 @@ it('stores the Google redirect lifetime and clears a previous expiry when it is 
     expect($link->refresh()->token_expires_at)->toBeNull()->and($link->refresh_token)->toBe('keep');
 });
 
-it('preserves integration credentials during Google sign-in', function (Provider $login) {
+it('preserves integration credentials during Google sign-in', function (Provider $login): void {
     $link = OAuthProvider::factory()->for($this->user)->create(['scopes' => ['drive.file']]);
     $updated = app(OAuthProviderService::class)->createOrUpdateProvider($this->user, $login, [
         'provider_user_id' => $link->provider_user_id,
@@ -80,7 +80,7 @@ it('preserves integration credentials during Google sign-in', function (Provider
         ->and($updated->scopes)->toBe(['drive.file']);
 })->with([Provider::Google, Provider::GoogleOneTap]);
 
-it('uses a valid access token independently of the last profile edit', function () {
+it('uses a valid access token independently of the last profile edit', function (): void {
     $provider = OAuthProvider::factory()->for($this->user)->create([
         'updated_at' => now()->subDay(), 'token_expires_at' => now()->addMinutes(10), 'refresh_token' => '',
     ]);
@@ -90,7 +90,7 @@ it('uses a valid access token independently of the last profile edit', function 
         ->and($this->requests)->toBeEmpty();
 });
 
-it('renews once before use and persists the actual lifetime and any rotation', function ($seconds, $rotation, $expected) {
+it('renews once before use and persists the actual lifetime and any rotation', function ($seconds, $rotation, $expected): void {
     $provider = OAuthProvider::factory()->for($this->user)->create([
         'token_expires_at' => $seconds === null ? null : now()->addSeconds($seconds),
     ]);
@@ -112,11 +112,11 @@ it('renews once before use and persists the actual lifetime and any rotation', f
     'within the SDK safety margin' => [15, ['refresh_token' => 'rotated'], 'rotated'],
 ]);
 
-it('does not persist or return an unusable renewal', function ($status, $payload, $reconnect) {
+it('does not persist or return an unusable renewal', function ($status, $payload, $reconnect): void {
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => now()->subMinute()]);
     $this->responses->append(new Response($status, [], json_encode($payload)));
     $oauth = new GoogleOAuthClient($provider);
-    expect(fn () => $oauth->getClient())->toThrow(function (GoogleAuthenticationException $e) use ($reconnect) {
+    expect(fn (): GoogleClient => $oauth->getClient())->toThrow(function (GoogleAuthenticationException $e) use ($reconnect): void {
         expect($e->requiresReconnect)->toBe($reconnect)->and($e->getMessage())->not->toContain('sensitive');
     });
     expect($provider->refresh()->access_token)->toBe('ac_test')
@@ -135,9 +135,9 @@ it('does not persist or return an unusable renewal', function ($status, $payload
     'error despite token' => [200, ['error' => 'invalid_grant', 'access_token' => 'bad', 'expires_in' => 900], true],
 ]);
 
-it('does not overwrite a concurrent Google reconnect', function () {
+it('does not overwrite a concurrent Google reconnect', function (): void {
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => now()->subMinute()]);
-    $this->responses->append(function () use ($provider) {
+    $this->responses->append(function () use ($provider): Response {
         $provider->fresh()->update(['access_token' => 'other', 'refresh_token' => 'new', 'token_expires_at' => now()->addHour()]);
 
         return new Response(200, [], '{"access_token":"late","refresh_token":"stale","expires_in":900}');
@@ -147,9 +147,9 @@ it('does not overwrite a concurrent Google reconnect', function () {
     expect($provider->refresh()->access_token)->toBe('other')->and($provider->refresh_token)->toBe('new');
 });
 
-it('requests a reconnect if the provider is removed during a renewal', function (int $status) {
+it('requests a reconnect if the provider is removed during a renewal', function (int $status): void {
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => now()->subMinute()]);
-    $this->responses->append(function () use ($provider, $status) {
+    $this->responses->append(function () use ($provider, $status): Response {
         $provider->fresh()->delete();
 
         return new Response($status, [], $status === 200
@@ -157,19 +157,19 @@ it('requests a reconnect if the provider is removed during a renewal', function 
             : '{"error":"temporarily_unavailable"}');
     });
 
-    expect(fn () => (new GoogleOAuthClient($provider))->getClient())
+    expect(fn (): GoogleClient => (new GoogleOAuthClient($provider))->getClient())
         ->toThrow(GoogleAuthenticationException::class, GoogleAuthenticationException::RECONNECT);
     expect($provider->fresh())->toBeNull()->and($this->requests)->toHaveCount(1);
 })->with([200, 503]);
 
-it('creates exactly one workbook after renewing a legacy link and uses the new token throughout setup', function (bool $reconnect) {
+it('creates exactly one workbook after renewing a legacy link and uses the new token throughout setup', function (bool $reconnect): void {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
     $provider = OAuthProvider::factory()->for($this->user)->create(['token_expires_at' => null]);
     $integration = FormIntegration::factory()->for($form)->for($provider, 'provider')->createQuietly([
         'integration_id' => 'google_sheets',
     ]);
     $this->responses->append(
-        $reconnect ? function () use ($provider) {
+        $reconnect ? function () use ($provider): Response {
             $provider->fresh()->update([
                 'access_token' => 'renewed', 'refresh_token' => 'reconnected', 'token_expires_at' => now()->addHour(),
             ]);
@@ -187,7 +187,7 @@ it('creates exactly one workbook after renewing a legacy link and uses the new t
         ->and($integration->events()->count())->toBe(0)
         ->and($this->requests)->toHaveCount(4);
     $writes = array_column(array_slice($this->requests, 1), 'request');
-    expect(array_map(fn ($request) => $request->getUri()->getPath(), $writes))->toBe([
+    expect(array_map(fn ($request): string => $request->getUri()->getPath(), $writes))->toBe([
         '/v4/spreadsheets', '/v4/spreadsheets/saved:batchUpdate', '/v4/spreadsheets/saved/values:batchUpdate',
     ]);
     foreach ($writes as $request) {
@@ -195,7 +195,7 @@ it('creates exactly one workbook after renewing a legacy link and uses the new t
     }
 })->with(['normal renewal' => false, 'concurrent reconnect before refusal' => true]);
 
-it('records a setup reconnect without replaying workbook creation', function ($operation, $expectedRequests) {
+it('records a setup reconnect without replaying workbook creation', function ($operation, $expectedRequests): void {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
     $provider = OAuthProvider::factory()->for($this->user)->create([
         'token_expires_at' => now()->subMinute(), 'refresh_token' => $operation === 'oauth' ? '' : 'refresh',
@@ -226,7 +226,7 @@ it('records a setup reconnect without replaying workbook creation', function ($o
     }
 })->with([['oauth', 0], ['spreadsheets.create', 2], ['spreadsheets.batchUpdate', 3]]);
 
-it('stops submission on a Sheets 401, including during optional layout checks', function ($operation) {
+it('stops submission on a Sheets 401, including during optional layout checks', function ($operation): void {
     $form = $this->createForm($this->user, $this->createUserWorkspace($this->user));
     $provider = OAuthProvider::factory()->for($this->user)->create();
     $integration = FormIntegration::factory()->for($form)->for($provider, 'provider')->createQuietly([
@@ -247,7 +247,7 @@ it('stops submission on a Sheets 401, including during optional layout checks', 
         ->and($this->requests)->toHaveCount($operation === 'spreadsheets.get' ? 1 : 2);
 })->with(['spreadsheets.get', 'spreadsheets.values.append']);
 
-it('limits Forms to one renewal and only retries the read with a valid token', function ($expired, $refused, $reads) {
+it('limits Forms to one renewal and only retries the read with a valid token', function ($expired, $refused, $reads): void {
     $provider = OAuthProvider::factory()->for($this->user)->create([
         'token_expires_at' => $expired ? now()->subHour() : now()->addHour(),
     ]);
@@ -255,7 +255,7 @@ it('limits Forms to one renewal and only retries the read with a valid token', f
         ? new Response(400, [], '{"error":"invalid_grant","error_description":"sensitive"}')
         : new Response(200, [], '{"access_token":"renewed","expires_in":600}'));
     Http::fake(['forms.googleapis.com/*' => Http::response('Unauthorized', 401)]);
-    $import = fn () => app(GoogleFormsImporter::class)->import([
+    $import = fn (): array => app(GoogleFormsImporter::class)->import([
         'url' => 'https://docs.google.com/forms/d/fixture/edit', 'oauth_provider_id' => $provider->id,
     ]);
 
@@ -263,7 +263,7 @@ it('limits Forms to one renewal and only retries the read with a valid token', f
     Http::assertSentCount($reads);
     expect($this->requests)->toHaveCount(1);
     if (!$refused) {
-        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer renewed'));
+        Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer renewed'));
     }
 })->with([
     'persistent 401' => [false, false, 2],

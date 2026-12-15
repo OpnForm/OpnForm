@@ -6,7 +6,7 @@ use RuntimeException;
 
 class GoogleAuthenticationException extends RuntimeException
 {
-    public const RECONNECT = 'Please reconnect your Google account.';
+    public const string RECONNECT = 'Please reconnect your Google account.';
 
     public function __construct(public readonly bool $requiresReconnect)
     {

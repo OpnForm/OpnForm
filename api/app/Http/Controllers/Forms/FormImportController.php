@@ -8,6 +8,7 @@ use App\Service\FormImport\FormImportException;
 use App\Service\FormImport\FormImportService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
 
 class FormImportController extends Controller
 {
@@ -16,7 +17,7 @@ class FormImportController extends Controller
     ) {
     }
 
-    public function import(FormImportRequest $request)
+    public function import(FormImportRequest $request): JsonResponse
     {
         $this->hydrateAuthenticatedUserIfPresent();
 

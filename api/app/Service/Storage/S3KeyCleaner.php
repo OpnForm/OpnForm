@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File;
 
 class S3KeyCleaner
 {
-    public static function sanitize($objectKey, $separator = '-')
+    public static function sanitize($objectKey, $separator = '-'): string
     {
         return (new self())->sanitizeS3Key($objectKey, $separator);
     }
@@ -25,19 +25,19 @@ class S3KeyCleaner
         return $result;
     }
 
-    private function removeIllegalCharacters($value)
+    private function removeIllegalCharacters(string $value): string
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return preg_replace($SAFE_CHARACTERS, '', $value);
     }
 
-    private function isValidSeparator($separator): bool
+    private function isValidSeparator(?string $separator): bool
     {
         $SAFE_CHARACTERS = '/[^0-9a-zA-Z! _\\.\\*\'\\(\\)\\-\\/]/';
         return $separator && !preg_match($SAFE_CHARACTERS, $separator);
     }
 
-    public function sanitizeS3Key($objectKey, $separator = '-')
+    public function sanitizeS3Key($objectKey, $separator = '-'): string
     {
         if (!$this->isValidSeparator($separator)) {
             throw new \Exception("${separator} is not a valid separator");

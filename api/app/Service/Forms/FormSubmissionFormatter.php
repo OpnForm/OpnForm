@@ -12,7 +12,7 @@ use Stevebauman\Purify\Facades\Purify;
 
 class FormSubmissionFormatter
 {
-    public const SIGNED_FILE_URL_EXPIRATION_MINUTES = 60 * 24;
+    public const int SIGNED_FILE_URL_EXPIRATION_MINUTES = 60 * 24;
 
     /**
      * If true, creates html <a> links for emails and urls
@@ -87,7 +87,7 @@ class FormSubmissionFormatter
     {
         $this->useSignedUrlForFiles = true;
         $this->signedFileUrlExpiration = $expiresAt ?? app(ExternalSubmissionFileLinkPolicy::class)
-            ->expiresAt($this->form->workspace);
+            ->expiresAt($this->form->requireWorkspace());
 
         return $this;
     }
@@ -96,7 +96,7 @@ class FormSubmissionFormatter
     {
         $parts = [];
         foreach ($val as $key => $value) {
-            if ($key !== null && $value !== null) {
+            if ($value !== null) {
                 $parts[] = "$key: $value";
             }
         }
@@ -172,7 +172,7 @@ class FormSubmissionFormatter
                         ', ',
                         collect($data[$field['id']])->filter(function ($file): bool {
                             return !is_null($file) && !empty($file);
-                        })->map(function ($file) use ($formId) {
+                        })->map(function ($file) use ($formId): string {
                             return $this->getFileUrl($formId, $file);
                         })->toArray()
                     );
@@ -410,22 +410,17 @@ class FormSubmissionFormatter
         }
     }
 
-    private function getFileUrl($formId, $file)
+    private function getFileUrl(int|string|null $formId, string $file): string
     {
-        try {
-            // Use base64url encoding to avoid URL encoding issues with special characters
-            // See: https://github.com/OpnForm/OpnForm/issues/1024
-            $encodedFilename = FilenameUrlEncoder::encode($file);
+        // Use base64url encoding to avoid URL encoding issues with special characters
+        // See: https://github.com/OpnForm/OpnForm/issues/1024
+        $encodedFilename = FilenameUrlEncoder::encode($file);
 
-            return $this->useSignedUrlForFiles ? URL::temporaryPublicSignedRoute(
-                'open.forms.submissions.file',
-                $this->signedFileUrlExpiration ?? now()->addMinutes(self::SIGNED_FILE_URL_EXPIRATION_MINUTES),
-                [$formId, $encodedFilename]
-            ) : route('open.forms.submissions.file', [$formId, $encodedFilename]);
-        } catch (\Exception $e) {
-            throw $e;
-            return null;
-        }
+        return $this->useSignedUrlForFiles ? URL::temporaryPublicSignedRoute(
+            'open.forms.submissions.file',
+            $this->signedFileUrlExpiration ?? now()->addMinutes(self::SIGNED_FILE_URL_EXPIRATION_MINUTES),
+            [$formId, $encodedFilename]
+        ) : route('open.forms.submissions.file', [$formId, $encodedFilename]);
     }
 
     /**
@@ -433,7 +428,7 @@ class FormSubmissionFormatter
      * Wraps fields containing commas or quotes in double quotes
      * Escapes internal quotes by doubling them
      */
-    private function escapeCsvField($field)
+    private function escapeCsvField(string|int|float|bool|\Stringable|null $field): string
     {
         // Convert to string if not already
         $field = (string) $field;
