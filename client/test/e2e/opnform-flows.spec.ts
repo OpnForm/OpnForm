@@ -742,6 +742,7 @@ test("mobile pricing expands each plan independently", async ({ page }) => {
 test("mobile comparisons keep both products visible and announce the selected volume", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto("/fr/opnform-vs-typeform")
+  await waitForHydration(page)
   const tables = page.getByRole("table")
   await expect(tables).toHaveCount(2)
   for (const table of await tables.all()) {
@@ -777,6 +778,7 @@ test("signed-in pricing opens the selected plan and billing period", async ({ pa
 test("mobile pricing keeps every plan and its price visible without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/fr/pricing#feature-comparison")
+  await waitForHydration(page)
   const table = page.getByRole("table", { name: "Comparer les offres" })
   const headers = table.getByRole("columnheader")
   await expect(headers).toHaveCount(4)
