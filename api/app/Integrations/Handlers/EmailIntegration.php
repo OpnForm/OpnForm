@@ -16,13 +16,13 @@ class EmailIntegration extends AbstractIntegrationHandler
 {
     use TracksEmailIntegration;
 
-    public const RISKY_USERS_LIMIT = 120;
-    public const MAX_PDF_ATTACHMENTS = 3;
+    public const int RISKY_USERS_LIMIT = 120;
+    public const int MAX_PDF_ATTACHMENTS = 3;
 
     public static function getValidationRules(?Form $form): array
     {
         $rules = [
-            'send_to' => ['required'],
+            'send_to' => ['bail', 'required', 'string'],
             'sender_name' => 'required',
             'sender_email' => 'email|nullable',
             'subject' => 'required',
@@ -46,17 +46,18 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         // Free plan users can only send to a single email address (avoid spam)
-        $rules['send_to'][] = function ($attribute, $value, $fail) use ($form) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
+            $value = self::normalizeLiteralRecipient($value);
             if (count(explode("\n", trim($value))) > 1 || count(explode(',', $value)) > 1) {
                 $fail('You can only send to a single email address on the free plan. Please upgrade to the Pro plan to create a new integration.');
             }
         };
 
         // Free plan users can only send to their own email address
-        $rules['send_to'][] = function ($attribute, $value, $fail) {
+        $rules['send_to'][] = function ($attribute, $value, $fail): void {
             $currentUser = Auth::user();
             $userEmail = $currentUser->email;
-            $sendToEmail = trim($value);
+            $sendToEmail = trim(self::normalizeLiteralRecipient($value));
 
             if ($sendToEmail !== $userEmail) {
                 $fail("You can only send email notification to your own email address ({$userEmail}). Please upgrade to the Pro plan to send to other email addresses.");
@@ -76,6 +77,38 @@ class EmailIntegration extends AbstractIntegrationHandler
         }
 
         return $rules;
+    }
+
+    public static function formatData(array $data): array
+    {
+        $data['data']['send_to'] = self::normalizeLiteralRecipient($data['data']['send_to']);
+
+        return $data;
+    }
+
+    private static function normalizeLiteralRecipient(string $value): string
+    {
+        // A contenteditable line break can be stored with non-breaking space padding.
+        $padding = '(?:\s|&nbsp;|\xC2\xA0)*+';
+        $lineBreak = '<br\s*/?>';
+        $emptyBlock = "<div>{$padding}{$lineBreak}{$padding}</div>";
+        $address = preg_replace(
+            "~(?:(?:{$lineBreak}|{$emptyBlock}){$padding})+\z~i",
+            '',
+            $value,
+            -1,
+            $removedBreaks
+        );
+
+        if ($address === null || !$removedBreaks) {
+            return $value;
+        }
+
+        // Try each padding run once, even when a pasted value contains a long run.
+        $address = preg_replace("~(?<!\s)(?<!&nbsp;)(?<!\xC2\xA0){$padding}\z~i", '', $address);
+        $address = trim($address ?? '');
+
+        return filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : $value;
     }
 
     protected function shouldRun(): bool
@@ -101,15 +134,15 @@ class EmailIntegration extends AbstractIntegrationHandler
         return false;
     }
 
-    public function handle(): void
+    public function handle(): null
     {
         if (!$this->emailTrackingId) {
             $this->run();
-            return;
+            return null;
         }
         if (!$this->shouldRun()) {
             $this->emailSkipped('No email sent: integration conditions were not met or recipients were not configured.');
-            return;
+            return null;
         }
 
         if ($this->riskLimitReached()) {
@@ -118,7 +151,7 @@ class EmailIntegration extends AbstractIntegrationHandler
                 'error',
                 'Email sending is blocked by account restrictions. Contact support to review the account.'
             );
-            return;
+            return null;
         }
 
         if ($this->form->workspace?->hasFeature(Feature::EMAIL_ADVANCED)) {
@@ -130,9 +163,11 @@ class EmailIntegration extends AbstractIntegrationHandler
             );
             $recipients = $parser->parseRecipientEntries();
         } else {
-            $recipients = preg_split("/\r\n|\n|\r/", $this->integrationData?->send_to);
+            $recipients = preg_split("/\r\n|\n|\r/", self::normalizeLiteralRecipient($this->integrationData->send_to));
         }
 
         $this->sendTrackedEmails($recipients);
+
+        return null;
     }
 }

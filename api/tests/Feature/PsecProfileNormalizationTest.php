@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('checks email uniqueness using the normalized address', function () {
+it('checks email uniqueness using the normalized address', function (): void {
     $user = $this->actingAsUser();
     User::factory()->create(['email' => 'existing@example.test']);
     $this->patchJson('/settings/profile', [

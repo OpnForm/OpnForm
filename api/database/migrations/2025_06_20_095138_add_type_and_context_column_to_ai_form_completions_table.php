@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->enum('type', ['form', 'fields'])->default('form');
             $table->json('context')->nullable();
         });
@@ -21,7 +21,7 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::table('ai_form_completions', function (Blueprint $table) {
+        Schema::table('ai_form_completions', function (Blueprint $table): void {
             $table->dropColumn('type');
             $table->dropColumn('context');
         });

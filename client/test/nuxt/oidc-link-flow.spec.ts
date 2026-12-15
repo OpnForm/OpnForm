@@ -4,6 +4,8 @@ import { ref } from 'vue'
 import OidcCallbackPage from '~/pages/auth/[slug]/callback.vue'
 import LoginForm from '~/components/pages/auth/components/LoginForm.vue'
 
+const pendingTwoFactorToken = ref<string | null>(null)
+
 const {
     startLinkSpy,
     completeLinkIfNeededSpy,
@@ -43,7 +45,7 @@ vi.mock('~/plugins/pinia-history.js', () => ({
 vi.mock('~/composables/useAuthFlow', () => ({
     useAuthFlow: () => ({
         showTwoFactorModal: ref(false),
-        pendingAuthToken: ref(null),
+        pendingAuthToken: pendingTwoFactorToken,
         handleTwoFactorVerified: vi.fn(() => Promise.resolve()),
         handleTwoFactorCancel: vi.fn(),
         handleTwoFactorError: vi.fn(() => null),
@@ -125,7 +127,7 @@ describe('OIDC link flow', () => {
         vi.stubGlobal('useRoute', () => route)
         vi.stubGlobal('useAuthFlow', () => ({
             showTwoFactorModal: ref(false),
-            pendingAuthToken: ref(null),
+            pendingAuthToken: pendingTwoFactorToken,
             handleTwoFactorVerified: vi.fn(() => Promise.resolve()),
             handleTwoFactorCancel: vi.fn(),
             handleTwoFactorError: vi.fn(() => null),
@@ -163,6 +165,7 @@ describe('OIDC link flow', () => {
     }
 
     beforeEach(() => {
+        pendingTwoFactorToken.value = null
         vi.clearAllMocks()
         Object.keys(featureFlagValues).forEach((key) => delete featureFlagValues[key])
         linkTokenValue.value = null
@@ -456,6 +459,7 @@ describe('OIDC link flow', () => {
     })
 
     it('links account after two-factor verification when token is present', async () => {
+        pendingTwoFactorToken.value = 'password-challenge'
         setupGlobals({
             query: { oidc_link_token: 'link-token-123' },
         })
@@ -481,7 +485,7 @@ describe('OIDC link flow', () => {
         })
 
         const vm = wrapper.vm as any
-        await vm.handleTwoFactorVerifiedAndRedirect({ token: 'verified-token' })
+        await vm.handleTwoFactorVerifiedAndRedirect({ token: 'verified-token' }, 'password-challenge')
 
         expect(completeLinkIfNeededSpy).toHaveBeenCalled()
     })

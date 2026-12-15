@@ -167,8 +167,8 @@ export default defineNuxtConfig({
   sentry: {
       applicationKey: SENTRY_APPLICATION_KEY,
       authToken: process.env.SENTRY_AUTH_TOKEN,
-      org: 'opnform',
-      project: 'opnform-vue',
+      org: process.env.SENTRY_ORG || 'opnform',
+      project: process.env.SENTRY_PROJECT || 'opnform-vue',
       sourcemaps: {
           disable: !process.env.SENTRY_AUTH_TOKEN,
           filesToDeleteAfterUpload: ['./.output/public/**/*.map', './.nuxt/dist/client/**/*.map'],

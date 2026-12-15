@@ -19,7 +19,7 @@ class FormStatsController extends Controller
         $this->middleware('auth');
     }
 
-    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form)
+    public function getFormStats(FormStatsRequest $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);
@@ -37,7 +37,7 @@ class FormStatsController extends Controller
         return $periodStats;
     }
 
-    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form)
+    public function getFormStatsDetails(Request $request, Workspace $workspace, Form $form): array
     {
         $this->ensureFormBelongsToWorkspace($form, $workspace);
         $this->authorize('view', $form);
@@ -45,13 +45,13 @@ class FormStatsController extends Controller
         $totalViews = $form->views_count;
         $totalSubmissions = $form->submissions_count;
 
-        $averageDuration = Cache::remember('form_stats_average_duration_' . $form->id, 1800, function () use ($form) {
-            $submissionsWithDuration = $form->submissions()->whereNotNull('completion_time')->count() ?? 0;
-            $totalDuration = $form->submissions()->whereNotNull('completion_time')->sum('completion_time') ?? 0;
+        $averageDuration = Cache::remember('form_stats_average_duration_' . $form->id, 1800, function () use ($form): ?float {
+            $submissionsWithDuration = $form->submissions()->whereNotNull('completion_time')->count();
+            $totalDuration = $form->submissions()->whereNotNull('completion_time')->sum('completion_time');
             return $submissionsWithDuration > 0 ? round($totalDuration / $submissionsWithDuration) : null;
         });
 
-        $metaStats = Cache::remember('form_stats_metadata_v2_' . $form->id, 300, function () use ($form) {
+        $metaStats = Cache::remember('form_stats_metadata_v2_' . $form->id, 300, function () use ($form): array {
             return app(FormViewStatistics::class)->metadata($form);
         });
 
@@ -59,7 +59,7 @@ class FormStatsController extends Controller
             'views' => $totalViews,
             'submissions' => $totalSubmissions,
             'completion_rate' => $totalViews > 0 ? round(($totalSubmissions / $totalViews) * 100, 2) : 0,
-            'average_duration' => $averageDuration ? $this->formatDuration($averageDuration) : null,
+            'average_duration' => $averageDuration ? $this->formatDuration((int) $averageDuration) : null,
             'meta_stats' => $metaStats
         ];
     }

@@ -31,7 +31,7 @@ class GenerateAiForm implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $this->completion->update([
             'status' => AiFormCompletion::STATUS_PROCESSING,
@@ -59,7 +59,7 @@ class GenerateAiForm implements ShouldQueue
         $this->onError($exception);
     }
 
-    private function onError(\Throwable $e)
+    private function onError(\Throwable $e): void
     {
         $this->completion->update([
             'status' => AiFormCompletion::STATUS_FAILED,

@@ -3,7 +3,7 @@
 use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Support\Facades\Cache;
 
-it('can create a contact form', function () {
+it('can create a contact form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->makeForm($user, $workspace);
@@ -23,7 +23,21 @@ it('can create a contact form', function () {
     ]);
 });
 
-it('does not treat a subsequent form as the users first form', function (bool $deletePreviousForm) {
+it('can create a form before the database default for auto save has been loaded', function (): void {
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+    $form = $this->makeForm($user, $workspace);
+    $payload = (new \App\Http\Resources\FormResource($form))->toArray(request());
+    unset($payload['auto_save']);
+
+    $response = $this->postJson(route('open.forms.store'), $payload)
+        ->assertSuccessful()
+        ->assertJsonPath('form.auto_save', null);
+
+    expect($workspace->forms()->findOrFail($response->json('form.id'))->auto_save)->toBeTrue();
+});
+
+it('does not treat a subsequent form as the users first form', function (bool $deletePreviousForm): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $previousForm = $this->createForm($user, $workspace);
@@ -43,7 +57,7 @@ it('does not treat a subsequent form as the users first form', function (bool $d
     'deleted form' => [true],
 ]);
 
-it('can fetch forms', function () {
+it('can fetch forms', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -56,7 +70,7 @@ it('can fetch forms', function () {
         ->assertJsonPath('data.0.title', $form->title);
 });
 
-it('supports a bounded form list page size', function () {
+it('supports a bounded form list page size', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -81,7 +95,7 @@ it('supports a bounded form list page size', function () {
         ->assertSuccessful()
         ->assertJsonPath('meta.per_page', 5)
         ->assertJsonPath('meta.last_page', 3)
-        ->assertJsonPath('links.next', fn (string $url) => str_contains($url, 'per_page=5'));
+        ->assertJsonPath('links.next', fn (string $url): bool => str_contains($url, 'per_page=5'));
 
     $this->getJson(route('open.workspaces.forms.index', [
         'workspace' => $workspace->id,
@@ -92,7 +106,7 @@ it('supports a bounded form list page size', function () {
         ->assertJsonPath('meta.per_page', 100);
 });
 
-it('returns lightweight form list without properties', function () {
+it('returns lightweight form list without properties', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -135,7 +149,7 @@ it('returns lightweight form list without properties', function () {
     expect($formData['updated_at'])->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}$/');
 });
 
-it('can fetch a form', function () {
+it('can fetch a form', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -149,7 +163,7 @@ it('can fetch a form', function () {
         ]);
 });
 
-it('returns effective no_branding for form owners on self-hosted', function () {
+it('returns effective no_branding for form owners on self-hosted', function (): void {
     config()->set('app.self_hosted', true);
     Cache::flush();
 
@@ -164,7 +178,7 @@ it('returns effective no_branding for form owners on self-hosted', function () {
     expect($formData['no_branding'])->toBeFalse();
 });
 
-it('does not leak workspace details on public form fetch', function () {
+it('does not leak workspace details on public form fetch', function (): void {
     $user = \App\Models\User::factory()->create();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -183,7 +197,7 @@ it('does not leak workspace details on public form fetch', function () {
     $response->assertJsonMissingPath('workspace.users_count');
 });
 
-it('can update a form', function () {
+it('can update a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -205,7 +219,7 @@ it('can update a form', function () {
     ]);
 });
 
-it('prevalidates recoverable logic after normalizing it without saving', function () {
+it('prevalidates recoverable logic after normalizing it without saving', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -232,7 +246,7 @@ it('prevalidates recoverable logic after normalizing it without saving', functio
     expect($form->fresh()->properties[1]['logic'] ?? null)->toBeNull();
 });
 
-it('authorizes definition prevalidation before running its validation rules', function () {
+it('authorizes definition prevalidation before running its validation rules', function (): void {
     $owner = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($owner);
     $form = $this->createForm($owner, $workspace);
@@ -244,7 +258,7 @@ it('authorizes definition prevalidation before running its validation rules', fu
     ])->assertForbidden();
 });
 
-it('removes recoverably invalid logic while saving the rest of the form', function () {
+it('removes recoverably invalid logic while saving the rest of the form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -273,7 +287,7 @@ it('removes recoverably invalid logic while saving the rest of the form', functi
         ->and($form->fresh()->properties[1])->not->toHaveKey('logic');
 });
 
-it('saves after discarding malformed legacy property entries', function () {
+it('saves after discarding malformed legacy property entries', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -295,7 +309,7 @@ it('saves after discarding malformed legacy property entries', function () {
     ]);
 });
 
-it('still blocks when cleanup would require inventing a select option', function () {
+it('still blocks when cleanup would require inventing a select option', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -317,13 +331,13 @@ it('still blocks when cleanup would require inventing a select option', function
         ->assertJsonPath('issues.0.code', 'invalid_definition');
 });
 
-it('applies the shared field count limit to human form saves', function () {
+it('applies the shared field count limit to human form saves', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
     $formData = (new \App\Http\Resources\FormResource($form))->toArray(request());
     $formData['properties'] = collect(range(1, \App\Service\Forms\FormStructureValidator::MAX_PROPERTY_COUNT + 1))
-        ->map(fn (int $index) => [
+        ->map(fn (int $index): array => [
             'id' => "field-{$index}",
             'name' => "Field {$index}",
             'type' => 'text',
@@ -336,7 +350,7 @@ it('applies the shared field count limit to human form saves', function () {
         ->assertJsonPath('issues.0.path', 'properties');
 });
 
-it('preserves strikethrough formatting when updating field help text', function () {
+it('preserves strikethrough formatting when updating field help text', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -352,7 +366,7 @@ it('preserves strikethrough formatting when updating field help text', function 
         ->toBe('<p><s>Unavailable option</s></p>');
 });
 
-it('truncates form titles longer than the database limit when updating a form', function () {
+it('truncates form titles longer than the database limit when updating a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -370,7 +384,7 @@ it('truncates form titles longer than the database limit when updating a form', 
     ]);
 });
 
-it('backfills missing select option ids when creating a form', function () {
+it('backfills missing select option ids when creating a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->makeForm($user, $workspace);
@@ -406,7 +420,7 @@ it('backfills missing select option ids when creating a form', function () {
     expect($legacySelect['select']['options'][1]['id'])->toBe('existing-option-id');
 });
 
-it('backfills missing multi select option ids when updating a form', function () {
+it('backfills missing multi select option ids when updating a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -442,7 +456,7 @@ it('backfills missing multi select option ids when updating a form', function ()
     expect($legacyMultiSelect['multi_select']['options'][1]['id'])->toBe('existing-choice-id');
 });
 
-it('can regenerate a form url', function () {
+it('can regenerate a form url', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -455,9 +469,9 @@ it('can regenerate a form url', function () {
 
     $this->putJson(route('open.forms.regenerate-link', [$form->id, 'uuid']))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('type', 'success')
-                ->where('form.slug', function ($value) {
+                ->where('form.slug', function ($value): bool {
                     if (!is_string($value) || (preg_match(
                         '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
                         $value
@@ -472,16 +486,16 @@ it('can regenerate a form url', function () {
 
     $this->putJson(route('open.forms.regenerate-link', [$form->id, 'slug']))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($newSlug) {
+        ->assertJson(function (AssertableJson $json) use ($newSlug): AssertableJson {
             return $json->where('type', 'success')
-                ->where('form.slug', function ($slug) use ($newSlug) {
+                ->where('form.slug', function ($slug) use ($newSlug): bool {
                     return substr($slug, 0, -6) == substr($newSlug, 0, -6);
                 })
                 ->etc();
         });
 });
 
-it('can duplicate a form', function () {
+it('can duplicate a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -501,7 +515,7 @@ it('can duplicate a form', function () {
     ]);
 });
 
-it('normalizes recoverable logic while duplicating without changing the source form', function () {
+it('normalizes recoverable logic while duplicating without changing the source form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -531,7 +545,7 @@ it('normalizes recoverable logic while duplicating without changing the source f
         ->and($form->fresh()->properties[1])->toHaveKey('logic');
 });
 
-it('can delete a form', function () {
+it('can delete a form', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -546,7 +560,7 @@ it('can delete a form', function () {
     expect($workspace->forms()->count())->toBe(0);
 });
 
-it('can create form with dark mode', function () {
+it('can create form with dark mode', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -563,14 +577,14 @@ it('can create form with dark mode', function () {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
                 ->where('dark_mode', 'dark')
                 ->etc();
         });
 });
 
-it('can create form with custom scripts', function () {
+it('can create form with custom scripts', function (): void {
     $user = $this->actingAsTrialingUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -593,7 +607,7 @@ it('can create form with custom scripts', function () {
         ]);
 })->skip(true, 'Trialing custom script form cleaning disabled for now.');
 
-it('can not set custom slug when not self hosted', function () {
+it('can not set custom slug when not self hosted', function (): void {
     config(['app.self_hosted' => false]);
 
     $user = $this->actingAsUser();
@@ -611,7 +625,7 @@ it('can not set custom slug when not self hosted', function () {
     $this->assertNotEquals($response->json('form.slug'), 'my-custom-slug-123');
 });
 
-it('can set custom slug when self hosted', function () {
+it('can set custom slug when self hosted', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -629,7 +643,7 @@ it('can set custom slug when self hosted', function () {
     $this->assertEquals($response->json('form.slug'), 'my-custom-slug-123');
 });
 
-it('rejects invalid custom slug format when self hosted', function () {
+it('rejects invalid custom slug format when self hosted', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -643,7 +657,7 @@ it('rejects invalid custom slug format when self hosted', function () {
         ->assertJsonValidationErrors(['slug']);
 });
 
-it('rejects duplicate custom slug when self hosted', function () {
+it('rejects duplicate custom slug when self hosted', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -663,7 +677,7 @@ it('rejects duplicate custom slug when self hosted', function () {
         ->assertJsonValidationErrors(['slug']);
 });
 
-it('allows empty custom slug when self hosted', function () {
+it('allows empty custom slug when self hosted', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -680,7 +694,7 @@ it('allows empty custom slug when self hosted', function () {
         ]);
 });
 
-it('can update form with custom slug when self hosted', function () {
+it('can update form with custom slug when self hosted', function (): void {
     config(['app.self_hosted' => true]);
 
     $user = $this->actingAsUser();
@@ -702,7 +716,7 @@ it('can update form with custom slug when self hosted', function () {
     ]);
 });
 
-it('can create form with multi select min/max selection constraints', function () {
+it('can create form with multi select min/max selection constraints', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->makeForm($user, $workspace);
@@ -748,7 +762,7 @@ it('can create form with multi select min/max selection constraints', function (
     expect($multiSelectField['max_selection'])->toBe('4');
 });
 
-it('can update form with multi select min/max selection constraints', function () {
+it('can update form with multi select min/max selection constraints', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -789,7 +803,7 @@ it('can update form with multi select min/max selection constraints', function (
     expect($multiSelectField['max_selection'])->toBe(3);
 });
 
-it('clears invalid optional selection constraints during form creation', function () {
+it('clears invalid optional selection constraints during form creation', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->makeForm($user, $workspace);
@@ -821,7 +835,7 @@ it('clears invalid optional selection constraints during form creation', functio
     expect($savedField)->not->toHaveKeys(['min_selection', 'max_selection']);
 });
 
-it('rejects non-web redirect schemes when updating a form', function () {
+it('rejects non-web redirect schemes when updating a form', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -833,7 +847,7 @@ it('rejects non-web redirect schemes when updating a form', function () {
         ->assertJsonValidationErrors('redirect_url');
 });
 
-it('preserves redirect URLs wrapped in editor markup', function () {
+it('preserves redirect URLs wrapped in editor markup', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -849,7 +863,7 @@ it('preserves redirect URLs wrapped in editor markup', function () {
         ->toBe(['redirect' => true, 'redirect_url' => 'https://example.com/thanks']);
 });
 
-it('allows unrelated edits to forms with a legacy redirect URL', function (string $storedUrl) {
+it('allows unrelated edits to forms with a legacy redirect URL', function (string $storedUrl): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
