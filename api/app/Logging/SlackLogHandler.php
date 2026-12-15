@@ -130,7 +130,7 @@ class SlackLogHandler extends AbstractProcessingHandler
                     'type' => 'section',
                     'text' => [
                         'type' => 'mrkdwn',
-                        'text' => "*Exception:* `" . get_class($exception) . "`\n" .
+                        'text' => "*Exception:* `" . $exception::class . "`\n" .
                             "*File:* `" . $exception->getFile() . ":" . $exception->getLine() . "`\n" .
                             "*Message:* " . $exception->getMessage(),
                     ],
@@ -173,7 +173,7 @@ class SlackLogHandler extends AbstractProcessingHandler
         }
 
         if (is_object($value)) {
-            return get_class($value);
+            return $value::class;
         }
 
         if (is_bool($value)) {

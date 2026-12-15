@@ -297,7 +297,7 @@ class GenerateFormulaPrompt extends Prompt
             'JOIN(array, separator)' => 'Join array into text',
         ];
 
-        $available = array_flip(array_map('strtoupper', FunctionRegistry::getAll()));
+        $available = array_flip(array_map(strtoupper(...), FunctionRegistry::getAll()));
         $lines = [];
 
         foreach ($signatures as $signature => $description) {

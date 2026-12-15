@@ -33,8 +33,6 @@ class PdfRichTextRenderer
         $ref = new \ReflectionClass($pdf);
         $lProp = $ref->getProperty('lMargin');
         $rProp = $ref->getProperty('rMargin');
-        $lProp->setAccessible(true);
-        $rProp->setAccessible(true);
         $savedLeftMargin = $lProp->getValue($pdf);
         $savedRightMargin = $rProp->getValue($pdf);
 

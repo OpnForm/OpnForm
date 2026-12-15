@@ -124,7 +124,7 @@ class SlackIntegration extends AbstractIntegrationHandler
     {
         return array_map(function (array $field): array {
             $field['value'] = is_array($field['value'] ?? null)
-                ? array_map([$this, 'escapeSlackMrkdwnText'], $field['value'])
+                ? array_map($this->escapeSlackMrkdwnText(...), $field['value'])
                 : $this->escapeSlackMrkdwnText((string) ($field['value'] ?? ''));
 
             return $field;

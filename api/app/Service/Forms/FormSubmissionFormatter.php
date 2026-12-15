@@ -434,7 +434,7 @@ class FormSubmissionFormatter
         $field = (string) $field;
 
         // If field contains comma, double quote, or newline, wrap in quotes
-        if (strpos($field, ',') !== false || strpos($field, '"') !== false || strpos($field, "\n") !== false || strpos($field, "\r") !== false) {
+        if (str_contains($field, ',') || str_contains($field, '"') || str_contains($field, "\n") || str_contains($field, "\r")) {
             // Escape any existing double quotes by doubling them
             $field = str_replace('"', '""', $field);
             // Wrap the entire field in double quotes
@@ -449,6 +449,6 @@ class FormSubmissionFormatter
      */
     private function implodeCsvSafe(array $values): string
     {
-        return implode(',', array_map([$this, 'escapeCsvField'], $values));
+        return implode(',', array_map($this->escapeCsvField(...), $values));
     }
 }

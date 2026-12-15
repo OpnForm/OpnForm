@@ -46,11 +46,11 @@ trait TracksEmailIntegration
             } catch (\Throwable $trackingException) {
                 // A database outage after a possible send must not replay the notification job.
                 \Illuminate\Support\Facades\Log::error('Could not persist interrupted email outcome', [
-                    'tracking_id' => $this->emailTrackingId, 'exception_type' => get_class($trackingException),
+                    'tracking_id' => $this->emailTrackingId, 'exception_type' => $trackingException::class,
                 ]);
             }
             \Illuminate\Support\Facades\Log::error('Email integration processing failed', [
-                'tracking_id' => $this->emailTrackingId, 'exception_type' => get_class($e),
+                'tracking_id' => $this->emailTrackingId, 'exception_type' => $e::class,
             ]);
         }
         try {
@@ -63,7 +63,7 @@ trait TracksEmailIntegration
             // Reading delivery history must not replay an ordinary notification or stop other integrations.
             \Illuminate\Support\Facades\Log::error('Could not read final email outcome', [
                 'tracking_id' => $this->emailTrackingId,
-                'exception_type' => get_class($exception),
+                'exception_type' => $exception::class,
             ]);
 
             return $integrationEvent;

@@ -144,7 +144,7 @@ abstract class AbstractIntegrationHandler
             Log::error('Could not record integration outcome', [
                 'form_id' => $this->form->id,
                 'integration_id' => $this->formIntegration->id,
-                'exception_type' => get_class($exception),
+                'exception_type' => $exception::class,
             ]);
 
             // A recoverable history write failure must not prevent the other integrations from running.
