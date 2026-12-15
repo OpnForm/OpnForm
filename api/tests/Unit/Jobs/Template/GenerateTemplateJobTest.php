@@ -17,7 +17,6 @@ it('returns null when unsplash response has no results', function (): void {
 
     $job = new GenerateTemplateJob('prompt');
     $method = new ReflectionMethod(GenerateTemplateJob::class, 'getImageCoverUrl');
-    $method->setAccessible(true);
 
     expect($method->invoke($job, 'office workspace'))->toBeNull();
 });
@@ -29,7 +28,6 @@ it('returns null when unsplash response is not an array', function (): void {
 
     $job = new GenerateTemplateJob('prompt');
     $method = new ReflectionMethod(GenerateTemplateJob::class, 'getImageCoverUrl');
-    $method->setAccessible(true);
 
     expect($method->invoke($job, 'office workspace'))->toBeNull();
 });
@@ -46,7 +44,6 @@ it('returns a resized image url from unsplash results', function (): void {
 
     $job = new GenerateTemplateJob('prompt');
     $method = new ReflectionMethod(GenerateTemplateJob::class, 'getImageCoverUrl');
-    $method->setAccessible(true);
 
     $url = $method->invoke($job, 'office workspace');
 

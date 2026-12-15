@@ -6,17 +6,17 @@ use App\Models\Forms\Form;
 
 class FormLogicPropertyResolver
 {
-    private $property = [];
+    private array $property = [];
 
-    private $formData = [];
+    private array $formData = [];
 
-    private $logic = false;
+    private mixed $logic = false;
 
-    public function __construct(private readonly array $prop, private readonly array $values, private readonly ?Form $form = null)
+    public function __construct(array $prop, array $values, private readonly ?Form $form = null)
     {
         $this->property = $prop;
         $this->formData = $values;
-        $this->logic = isset($this->property['logic']) ? $this->property['logic'] : false;
+        $this->logic = $this->property['logic'] ?? false;
     }
 
     public static function isRequired(array $property, array $values, ?Form $form = null): bool
@@ -70,7 +70,7 @@ class FormLogicPropertyResolver
 
     public function shouldBeHidden(): bool
     {
-        $this->property['hidden'] = $this->property['hidden'] ?? false;
+        $this->property['hidden'] ??= false;
 
         if (! $this->logic) {
             return $this->property['hidden'];
@@ -79,10 +79,10 @@ class FormLogicPropertyResolver
         $conditionsMet = $this->evaluateConditions();
         if ($conditionsMet && $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('show-block', $this->logic['actions'])) {
             return false;
-        } elseif ($conditionsMet && ! $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('hide-block', $this->logic['actions'])) {
-            return true;
-        } else {
-            return $this->property['hidden'];
         }
+        if ($conditionsMet && ! $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('hide-block', $this->logic['actions'])) {
+            return true;
+        }
+        return $this->property['hidden'];
     }
 }

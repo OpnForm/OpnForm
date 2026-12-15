@@ -12,7 +12,7 @@ class ActionRequest extends FormRequest
             'action_id' => 'required|uuid',
         ];
         $operation = $this->route()?->defaults['operation'] ?? null;
-        if (!in_array($operation, ['create-template'], true)) {
+        if ($operation !== 'create-template') {
             $rules['user_id'] = 'required|integer';
         }
         return $rules + match ($operation) {

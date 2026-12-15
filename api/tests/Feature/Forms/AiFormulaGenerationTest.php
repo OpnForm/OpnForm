@@ -208,7 +208,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, '{Price} * {Quantity}');
             expect($result)->toBe('{uuid-price} * {uuid-quantity}');
@@ -218,7 +217,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, '{price} * {QUANTITY}');
             expect($result)->toBe('{uuid-price} * {uuid-quantity}');
@@ -228,7 +226,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, '{Subtotal} * 1.1');
             expect($result)->toBe('{uuid-subtotal} * 1.1');
@@ -238,7 +235,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, '{Unknown} + {Price}');
             expect($result)->toBe('{Unknown} + {uuid-price}');
@@ -248,7 +244,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, '1 + 2 * 3');
             expect($result)->toBe('1 + 2 * 3');
@@ -258,7 +253,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'convertMentionsToIds');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt, 'UPPER({Full Name})');
             expect($result)->toBe('UPPER({uuid-name})');
@@ -270,7 +264,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFields');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt);
             expect($result)->toContain('{Price} (type: number)');
@@ -283,7 +276,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatComputedVariables');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt);
             expect($result)->toContain('{Subtotal}');
@@ -294,7 +286,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', [], $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFields');
-            $method->setAccessible(true);
 
             expect($method->invoke($prompt))->toBe('No form fields available');
         });
@@ -303,7 +294,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, []);
 
             $method = new ReflectionMethod($prompt, 'formatComputedVariables');
-            $method->setAccessible(true);
 
             expect($method->invoke($prompt))->toBe('No other computed variables available');
         });
@@ -318,7 +308,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             );
 
             $method = new ReflectionMethod($prompt, 'formatCurrentFormula');
-            $method->setAccessible(true);
 
             expect($method->invoke($prompt))
                 ->toContain('Current formula for the variable "Total Price"')
@@ -329,7 +318,6 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             $prompt = new GenerateFormulaPrompt('test', $testFields, $testVariables);
 
             $method = new ReflectionMethod($prompt, 'formatFunctions');
-            $method->setAccessible(true);
 
             $result = $method->invoke($prompt);
             expect($result)->toContain('IF(condition, trueValue, falseValue)');

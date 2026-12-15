@@ -1,0 +1,11 @@
+{
+  "preset": "empty",
+  "rules": {
+    "get_class_to_class_keyword": true,
+    "modernize_strpos": true,
+    "pow_to_exponentiation": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}

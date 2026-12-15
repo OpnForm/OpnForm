@@ -64,7 +64,7 @@ class StorageFileNameParser
             $this->fileName = substr($fileName, 0, strrpos($fileName, '_'));
             // get everything after the last dot
             $this->extension = substr($candidateString, strrpos($candidateString, '.') + 1);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return;
         }
     }

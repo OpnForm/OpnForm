@@ -12,18 +12,15 @@ class UserBlockedEmail extends Mailable
     use Queueable;
     use SerializesModels;
 
-    public User $user;
-    public string $reason;
-
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(User $user, string $reason)
-    {
-        $this->user = $user;
-        $this->reason = $reason;
+    public function __construct(
+        public User $user,
+        public string $reason,
+    ) {
     }
 
     /**

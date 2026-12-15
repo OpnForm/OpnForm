@@ -80,7 +80,7 @@ class FunctionRegistry
 
         try {
             return call_user_func_array($func, $args);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Gracefully handle any errors (ArgumentCountError, TypeError, etc.)
             return null;
         }

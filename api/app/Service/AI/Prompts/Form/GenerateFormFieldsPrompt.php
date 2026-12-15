@@ -186,7 +186,7 @@ class GenerateFormFieldsPrompt extends Prompt
      */
     private function formatExistingFields(): string
     {
-        if (empty($this->existingFields)) {
+        if ($this->existingFields === []) {
             return 'No existing fields';
         }
 

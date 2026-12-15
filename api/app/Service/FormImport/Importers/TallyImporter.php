@@ -221,9 +221,7 @@ class TallyImporter extends AbstractImporter
         $name = $property['name'] ?? '';
         $placeholder = $property['placeholder'] ?? null;
 
-        return $name === ''
-            || $name === 'Untitled'
-            || $name === 'Checkbox'
+        return in_array($name, ['', 'Untitled', 'Checkbox'], true)
             || ($placeholder !== null && $name === $placeholder);
     }
 

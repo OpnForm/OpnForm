@@ -21,7 +21,7 @@ class FontsController extends Controller
             $response = Http::get($url);
             if ($response->successful()) {
                 $fonts = collect($response->json()['items'])->filter(function ($font): bool {
-                    return !in_array($font['category'], ['monospace']);
+                    return $font['category'] != 'monospace';
                 })->map(function ($font): string {
                     return $font['family'];
                 })->toArray();

@@ -195,7 +195,7 @@ class IdTokenVerifier
             if (!empty($openIdConfig['jwks_uri'])) {
                 return 'openid_config';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Ignore
         }
 

@@ -59,7 +59,6 @@ it('builds a chat completions payload for the default model with existing parame
         ]);
 
     $method = new ReflectionMethod(GptCompleter::class, 'computeChatCompletion');
-    $method->setAccessible(true);
     $method->invoke(
         $completer,
         [['role' => 'user', 'content' => 'Say ok.']],
@@ -68,7 +67,6 @@ it('builds a chat completions payload for the default model with existing parame
     );
 
     $property = new ReflectionProperty(GptCompleter::class, 'completionInput');
-    $property->setAccessible(true);
     $payload = $property->getValue($completer);
 
     expect($payload['model'])->toBe('gpt-5.4-mini')

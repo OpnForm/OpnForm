@@ -115,13 +115,11 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
         $finalMessageText = implode("\n", $messageParts);
 
-        $payload = [
+        return [
             'chat_id' => $this->getChatId(),
             'text' => $finalMessageText,
             'parse_mode' => 'MarkdownV2'
         ];
-
-        return $payload;
     }
 
     /**
