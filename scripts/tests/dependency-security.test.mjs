@@ -117,8 +117,8 @@ test('CLI retains the raw nonzero scan, rejects a new upstream release and rejec
     writeFileSync(join(dir, 'bin/npm'), '#!/usr/bin/env node\n' + `if (process.argv[2] === 'audit') { process.stdout.write(${JSON.stringify(JSON.stringify(report))}); process.exit(1) } else { process.stdout.write(JSON.stringify(${JSON.stringify(latest)}[process.argv[3]])); process.exit(${failure ? 1 : 0}) }`)
     chmodSync(join(dir, 'bin/npm'), 0o755)
   }
-  const reviewedAt = policy.exceptions.map(entry => entry.reviewed).sort().at(-1)
-  writeFileSync(join(dir, 'clock.cjs'), `const NativeDate = Date; globalThis.Date = class extends NativeDate { constructor(...args) { super(...(args.length ? args : [${JSON.stringify(reviewedAt + 'T12:00:00Z')}])); } };`)
+  // Replay the historical braces/Quill fixture while both exceptions were valid.
+  writeFileSync(join(dir, 'clock.cjs'), `const NativeDate = Date; globalThis.Date = class extends NativeDate { constructor(...args) { super(...(args.length ? args : ['2026-10-23T12:00:00Z'])); } };`)
   const run = () => spawnSync(process.execPath, ['--import', join(dir, 'clock.cjs'), new URL('../audit-npm.mjs', import.meta.url).pathname, 'all', 'raw.json'], { cwd: dir, env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` }, encoding: 'utf8' })
   installFakeNpm(versions)
   // Freeze only the child test process; the real CLI uses the current clock.
