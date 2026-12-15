@@ -14,13 +14,13 @@ function adminApiCredentials(array $scopes = []): array
     return [$actor, $actor->createToken('Support', $scopes, now()->addDay())];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Mail::fake();
     Log::spy();
     Log::shouldReceive('channel')->andReturnSelf();
 });
 
-it('requires cloud and an explicit live moderator PAT scope', function () {
+it('requires cloud and an explicit live moderator PAT scope', function (): void {
     $target = User::factory()->create();
     [$actor, $token] = adminApiCredentials(['admin:users:read']);
     $url = '/external/admin/v1/users/'.$target->id;
@@ -38,7 +38,7 @@ it('requires cloud and an explicit live moderator PAT scope', function () {
     $this->getJson($url)->assertNotFound();
 });
 
-it('executes once and binds receipt to exact content key actor token and operation', function () {
+it('executes once and binds receipt to exact content key actor token and operation', function (): void {
     [$actor, $token] = adminApiCredentials(['admin:users:block', 'admin:users:unblock']);
     $user = User::factory()->create();
     $id = (string) Str::uuid();
@@ -60,14 +60,14 @@ it('executes once and binds receipt to exact content key actor token and operati
     expect(AdminApiAction::count())->toBe(1);
 });
 
-it('refuses invalid payloads before receipt and never exposes impersonation', function () {
+it('refuses invalid payloads before receipt and never exposes impersonation', function (): void {
     [$actor, $token] = adminApiCredentials(['admin:users:block']);
     $this->withToken($token->plainTextToken)->withHeader('Idempotency-Key', 'bad-body-123')->postJson('/external/admin/v1/actions/block-user', ['action_id' => (string) Str::uuid(), 'user_id' => $actor->id, 'reason' => 'reason', 'extra' => 'no'])->assertUnprocessable();
     expect(AdminApiAction::count())->toBe(0);
     $this->postJson('/external/admin/v1/actions/impersonate', [])->assertNotFound();
 });
 
-it('keeps uncertain requests non replayable', function () {
+it('keeps uncertain requests non replayable', function (): void {
     [$actor, $token] = adminApiCredentials(['admin:users:clear-cache']);
     $user = User::factory()->create();
     $id = (string) Str::uuid();
@@ -77,7 +77,7 @@ it('keeps uncertain requests non replayable', function () {
     $this->postJson('/external/admin/v1/actions/clear-user-cache', $body)->assertConflict()->assertJsonPath('status', 'uncertain');
 });
 
-it('admin token settings require cloud moderator and expiration', function () {
+it('admin token settings require cloud moderator and expiration', function (): void {
     $user = $this->actingAsUser();
     $body = ['name' => 'Bureau', 'abilities' => ['admin:users:block'], 'expires_at' => now()->addDay()->toIso8601String()];
     $this->postJson(route('settings.tokens.store'), $body)->assertForbidden();
@@ -91,13 +91,13 @@ it('admin token settings require cloud moderator and expiration', function () {
     $this->getJson(route('settings.tokens.abilities'))->assertExactJson([]);
 });
 
-it('refunds through the shared service with a provider key and verifies the remote receipt', function ($refundStatus) {
+it('refunds through the shared service with a provider key and verifies the remote receipt', function ($refundStatus): void {
     [$actor, $token] = adminApiCredentials(['admin:billing:refund']);
     $target = User::factory()->create(['stripe_id' => 'cus_test']);
     $refundRequests = [];
     $invoiceReadsForbidden = false;
     $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
-    $fake->shouldReceive('request')->andReturnUsing(function ($method, $url, $headers, $params) use (&$refundRequests, &$invoiceReadsForbidden, $refundStatus) {
+    $fake->shouldReceive('request')->andReturnUsing(function ($method, $url, $headers, $params) use (&$refundRequests, &$invoiceReadsForbidden, $refundStatus): array {
         if ($invoiceReadsForbidden && str_contains($url, '/invoices')) {
             throw new RuntimeException('Current invoice unavailable');
         }
@@ -132,6 +132,9 @@ it('refunds through the shared service with a provider key and verifies the remo
         expect($refundRequests)->toHaveCount(1);
         expect(implode(' ', $refundRequests[0]['headers']))->toContain('admin-api:'.$body['action_id']);
         expect($refundRequests[0]['params']['charge'])->toBe('ch_test');
+        $metadata = $refundRequests[0]['params']['metadata'];
+        expect($metadata['moderator_id'])->toBe((string) $actor->id)
+            ->and($metadata['user_id'])->toBe((string) $target->id);
         $invoiceReadsForbidden = true;
         $this->getJson('/external/admin/v1/actions/refund-payment/'.$body['action_id'].'?'.http_build_query(\Illuminate\Support\Arr::except($body, 'action_id')))
             ->assertOk()->assertJsonPath('status', $refundStatus === 'succeeded' ? 'completed' : 'uncertain')->assertJsonPath('result.refund_id', 're_test');
@@ -140,7 +143,7 @@ it('refunds through the shared service with a provider key and verifies the remo
     }
 })->with(['succeeded', 'pending']);
 
-it('refuses refunding a payment whose charge also covers another invoice', function () {
+it('refuses refunding a payment whose charge also covers another invoice', function (): void {
     $target = User::factory()->create(['stripe_id' => 'cus_test']);
     $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
     $fake->shouldReceive('request')->once()->andReturn([json_encode(['object' => 'list', 'has_more' => false, 'data' => [[
@@ -161,7 +164,7 @@ it('refuses refunding a payment whose charge also covers another invoice', funct
 });
 
 
-it('validates ownership before restoring and restores once', function () {
+it('validates ownership before restoring and restores once', function (): void {
     [, $token] = adminApiCredentials(['admin:forms:restore']);
     $owner = User::factory()->create();
     $other = User::factory()->create();
@@ -176,21 +179,21 @@ it('validates ownership before restoring and restores once', function () {
     expect($form->fresh()->deleted_at)->toBeNull();
 });
 
-it('queues only the template job and rechecks token revocation before generation', function () {
+it('queues only the template job and rechecks token revocation before generation', function (): void {
     \Illuminate\Support\Facades\Bus::fake([\App\Jobs\Template\GenerateTemplateJob::class]);
     [, $token] = adminApiCredentials(['admin:templates:create']);
     config(['queue.default' => 'database']);
     $id = (string) Str::uuid();
     $this->withToken($token->plainTextToken)->withHeader('Idempotency-Key', 'template-key-1')->postJson('/external/admin/v1/actions/create-template', ['action_id' => $id, 'template_prompt' => 'Contact template'])->assertAccepted()->assertJsonPath('status', 'running');
     $token->accessToken->delete();
-    \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\Template\GenerateTemplateJob::class, function ($job) {
+    \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\Template\GenerateTemplateJob::class, function ($job): bool {
         $job->handle();
         return true;
     });
     expect(AdminApiAction::find($id)->status)->toBe('uncertain');
 });
 
-it('restores Stripe settings even on errors and preserves injected clients', function () {
+it('restores Stripe settings even on errors and preserves injected clients', function (): void {
     $original = \Stripe\ApiRequestor::httpClient();
     $client = new \Stripe\HttpClient\CurlClient();
     $client->setTimeout(45);
@@ -199,7 +202,7 @@ it('restores Stripe settings even on errors and preserves injected clients', fun
     \Stripe\Stripe::setMaxNetworkRetries(2);
     try {
         try {
-            \App\Service\Admin\AdminStripe::withTimeout(function () use ($client) {
+            \App\Service\Admin\AdminStripe::withTimeout(function () use ($client): never {
                 expect($client->getTimeout())->toBe(4);
                 expect(\Stripe\Stripe::getMaxNetworkRetries())->toBe(0);
                 throw new RuntimeException('test');
@@ -209,20 +212,20 @@ it('restores Stripe settings even on errors and preserves injected clients', fun
         expect($client->getTimeout())->toBe(45)->and($client->getConnectTimeout())->toBe(10)->and(\Stripe\Stripe::getMaxNetworkRetries())->toBe(2);
         $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
         \Stripe\ApiRequestor::setHttpClient($fake);
-        \App\Service\Admin\AdminStripe::withTimeout(fn () => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
+        \App\Service\Admin\AdminStripe::withTimeout(fn (): \Pest\Expectation => expect(\Stripe\ApiRequestor::httpClient())->toBe($fake));
     } finally {
         \Stripe\ApiRequestor::setHttpClient($original);
         \Stripe\Stripe::setMaxNetworkRetries(0);
     }
 });
 
-it('allows public token creation with omitted or null abilities', function () {
+it('allows public token creation with omitted or null abilities', function (): void {
     $this->actingAsUser();
     $this->postJson(route('settings.tokens.store'), ['name' => 'empty'])->assertOk();
     $this->postJson(route('settings.tokens.store'), ['name' => 'empty', 'abilities' => null])->assertOk();
 });
 
-it('rejects revoked expired blocked and non PAT authentication', function () {
+it('rejects revoked expired blocked and non PAT authentication', function (): void {
     [$actor, $token] = adminApiCredentials(['admin:users:read']);
     $target = User::factory()->create();
     $url = '/external/admin/v1/users/'.$target->id;
@@ -239,7 +242,7 @@ it('rejects revoked expired blocked and non PAT authentication', function () {
     $this->getJson($url)->assertUnauthorized();
 });
 
-it('routes explicit actions to their existing admin services', function ($operation, $method, $scope, $parameters, $class) {
+it('routes explicit actions to their existing admin services', function ($operation, $method, $scope, $parameters, $class): void {
     [, $token] = adminApiCredentials([$scope]);
     $user = User::factory()->create();
     $service = Mockery::mock($class);
@@ -262,7 +265,7 @@ it('routes explicit actions to their existing admin services', function ($operat
     ['create-template', 'createTemplate', 'admin:templates:create', ['template_prompt' => 'Contact form'], \App\Service\Admin\AdminOperations::class],
 ]);
 
-it('routes explicit reads to existing services with their scope', function ($path, $method, $scope, $class) {
+it('routes explicit reads to existing services with their scope', function ($path, $method, $scope, $class): void {
     [, $token] = adminApiCredentials([$scope]);
     $user = User::factory()->create();
     $service = Mockery::mock($class);
@@ -277,11 +280,11 @@ it('routes explicit reads to existing services with their scope', function ($pat
     ['/deleted-forms', 'getDeletedForms', 'admin:forms:read', \App\Service\Admin\AdminForms::class],
 ]);
 
-it('does not downgrade a completed template when dispatch acknowledgement fails', function () {
+it('does not downgrade a completed template when dispatch acknowledgement fails', function (): void {
     [, $token] = adminApiCredentials(['admin:templates:create']);
     $id = (string) Str::uuid();
     $service = Mockery::mock(\App\Service\Admin\AdminOperations::class);
-    $service->shouldReceive('createTemplate')->once()->andReturnUsing(function () use ($id) {
+    $service->shouldReceive('createTemplate')->once()->andReturnUsing(function () use ($id): never {
         AdminApiAction::whereKey($id)->update(['status' => 'completed', 'result' => ['template_slug' => 'generated-template']]);
         throw new RuntimeException('Queue acknowledgement failed after processing');
     });
@@ -292,7 +295,7 @@ it('does not downgrade a completed template when dispatch acknowledgement fails'
     expect(AdminApiAction::find($id)->result)->toBe(['template_slug' => 'generated-template']);
 });
 
-it('rejects query parameters that can shadow the approved JSON target', function () {
+it('rejects query parameters that can shadow the approved JSON target', function (): void {
     [, $token] = adminApiCredentials(['admin:users:block']);
     $approved = User::factory()->create();
     $other = User::factory()->create();
@@ -302,3 +305,37 @@ it('rejects query parameters that can shadow the approved JSON target', function
     expect($approved->fresh()->is_blocked)->toBeFalse()->and($other->fresh()->is_blocked)->toBeFalse();
     expect(AdminApiAction::count())->toBe(0);
 });
+
+it('matches only explicit invoice payment identifiers to customer charges', function (array $source, bool $known): void {
+    $target = User::factory()->create(['stripe_id' => 'cus_test']);
+    $fake = Mockery::mock(\Stripe\HttpClient\ClientInterface::class);
+    $fake->shouldReceive('request')->twice()->andReturnUsing(function ($method, $url) use ($source): array {
+        $item = match (parse_url($url, PHP_URL_PATH)) {
+            '/v1/invoices' => [
+                'object' => 'invoice', 'id' => 'in_test', 'status' => 'paid', 'customer' => 'cus_test',
+                'amount_paid' => 500, 'created' => 1700000000, 'currency' => 'usd',
+                'payments' => ['object' => 'list', 'has_more' => false, 'data' => [[
+                    'object' => 'invoice_payment', 'id' => 'inpay_test', 'payment' => $source,
+                ]]],
+            ],
+            '/v1/charges' => [
+                'object' => 'charge', 'id' => 'ch_test', 'payment_intent' => null,
+                'refunded' => false, 'amount' => 500, 'amount_refunded' => 100,
+            ],
+        };
+
+        return [json_encode(['object' => 'list', 'has_more' => false, 'data' => [$item]]), 200, []];
+    });
+    $previous = \Stripe\ApiRequestor::httpClient();
+    \Stripe\ApiRequestor::setHttpClient($fake);
+    try {
+        $rows = app(\App\Service\Admin\AdminStripe::class)->paymentRows($target);
+        expect($rows[0]['refund_status_known'])->toBe($known)
+            ->and($rows[0]['refundable_amount'])->toBe($known ? 400 : null);
+    } finally {
+        \Stripe\ApiRequestor::setHttpClient($previous);
+    }
+})->with([
+    'charge id' => [['type' => 'charge', 'charge' => 'ch_test'], true],
+    'missing payment intent' => [['type' => 'payment_intent', 'payment_intent' => null], false],
+]);

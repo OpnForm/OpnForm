@@ -31,7 +31,7 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
      */
     private array $validators = [];
 
-    private ?Workspace $workspace;
+    private readonly ?Workspace $workspace;
 
     private ?Validator $validator = null;
 

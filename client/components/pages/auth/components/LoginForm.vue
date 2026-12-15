@@ -10,7 +10,7 @@
       :show="showTwoFactorModal"
       :pending-auth-token="pendingAuthToken"
       @verified="handleTwoFactorVerifiedAndRedirect"
-      @cancel="handleTwoFactorCancel"
+      @cancel="cancelTwoFactor"
     />
 
     <v-form
@@ -130,7 +130,10 @@
 
     <!-- Google One Tap -->
     <ClientOnly>
-      <GoogleOneTap context="signin" />
+      <GoogleOneTap
+        context="signin"
+        @two-factor-required="takeOverTwoFactor"
+      />
     </ClientOnly>
   </div>
 </template>
@@ -385,9 +388,33 @@ const signInwithGoogle = () => {
   }
 }
 
-const handleTwoFactorVerifiedAndRedirect = (tokenData) => {
-  handleTwoFactorVerified(tokenData).then(() => {
-    completeLinkIfNeeded().then((shouldRedirect) => {
+// This form's 2FA modal is the only one on the sign-in page. Google One Tap hands over its
+// challenge with its own next step (its redirect), which runs once the code is verified.
+let handedOverChallenge = null
+
+const takeOverTwoFactor = (challenge) => {
+  if (challenge.challengeToken === pendingAuthToken.value) {
+    handedOverChallenge = challenge
+  }
+}
+
+const cancelTwoFactor = () => {
+  handedOverChallenge = null
+  handleTwoFactorCancel()
+}
+
+const handleTwoFactorVerifiedAndRedirect = (tokenData, challengeToken) => {
+  if (challengeToken !== pendingAuthToken.value) return
+
+  const nextStep = handedOverChallenge?.challengeToken === challengeToken
+    ? handedOverChallenge.onVerified
+    : null
+  handedOverChallenge = null
+  return handleTwoFactorVerified(tokenData).then(() => {
+    if (nextStep) {
+      return nextStep(tokenData)
+    }
+    return completeLinkIfNeeded().then((shouldRedirect) => {
       if (shouldRedirect) {
         redirect()
       }
