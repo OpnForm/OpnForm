@@ -100,7 +100,7 @@ class SlackLogHandler extends AbstractProcessingHandler
         }
 
         // Add additional context as fields if present
-        if (!empty($record->context) && $this->hasNonSpecialContextKeys($record->context)) {
+        if ($record->context !== [] && $this->hasNonSpecialContextKeys($record->context)) {
             $fields = [];
             foreach ($record->context as $key => $value) {
                 // Skip special keys that we handle separately
@@ -149,7 +149,7 @@ class SlackLogHandler extends AbstractProcessingHandler
         $message = $record->message;
 
         // Perform simple string interpolation
-        if (!empty($record->context)) {
+        if ($record->context !== []) {
             foreach ($record->context as $key => $value) {
                 // Skip special keys and complex objects
                 if (in_array($key, ['actions', 'exception']) || is_object($value) || is_array($value)) {
