@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-3xl text-center wrap-anywhere">
+  <div class="mx-auto max-w-3xl text-center wrap-anywhere" :class="{ 'lg:mx-0 lg:text-left': split }">
     <div v-if="$slots.eyebrow" class="mb-4 sm:mb-5">
       <slot name="eyebrow" />
     </div>
@@ -9,9 +9,13 @@
     <p class="mt-4 text-pretty text-base leading-6 text-neutral-600 sm:text-xl sm:leading-8">
       <slot name="description" />
     </p>
-    <SiteActions v-if="$slots.actions" class="mt-6 sm:mt-8">
+    <SiteActions v-if="$slots.actions" class="mt-6 sm:mt-8" :class="{ 'lg:justify-start': split }">
       <slot name="actions" />
     </SiteActions>
     <slot />
   </div>
 </template>
+
+<script setup>
+defineProps({ split: Boolean })
+</script>

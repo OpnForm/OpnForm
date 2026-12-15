@@ -1,63 +1,27 @@
+import opnformConfig from '~/opnform.config.js'
+
 export const selfHostedColumns = [
-  {
-    label: "Cloud",
-    detail: "Managed by OpnForm",
-    icon: "i-heroicons-cloud",
-  },
-  {
-    label: "Community",
-    detail: "Self-hosted",
-    icon: "i-simple-icons-github",
-  },
-  {
-    label: "Enterprise",
-    detail: "Self-hosted",
-    icon: "i-heroicons-shield-check",
-    highlight: true,
-  },
+  { label: 'Community' },
+  { label: 'Enterprise', highlight: true },
+  { label: 'Cloud' },
 ]
 
-export const selfHostedRows = [
-  {
-    label: "Forms and submissions",
-    values: ["Unlimited", "Unlimited", "Unlimited"],
-  },
-  {
-    label: "Core form features",
-    values: ["Logic, calculations, files, embeds, and exports", "Logic, calculations, files, embeds, and exports", "Logic, calculations, files, embeds, and exports"],
-  },
-  {
-    label: "Integrations",
-    values: ["API, webhooks, and standard integrations", "API, webhooks, and standard integrations", "API, webhooks, and standard integrations"],
-  },
-  {
-    label: "Team size",
-    values: ["Based on Cloud plan", "Up to 2 users per instance", "More than 2 users"],
-  },
-  {
-    label: "Identity",
-    values: ["Based on Cloud plan", "OIDC within the 2-user limit", "OIDC plus SAML and LDAP"],
-  },
-  {
-    label: "Branding",
-    values: ["Based on Cloud plan", "OpnForm branding remains", "Branding removal and white label"],
-  },
-  {
-    label: "Advanced controls",
-    values: ["Based on Cloud plan", "Core workspace controls", "Roles, audit logs, external storage, and custom code"],
-  },
-  {
-    label: "Best fit",
-    values: ["Teams that want OpnForm to manage hosting", "Individuals and small teams", "Growing teams with advanced requirements"],
-  },
-  {
-    label: "Hosting",
-    values: ["Managed by OpnForm", "Runs in your environment", "Runs in your environment with priority support"],
-  },
-]
+export function getEditionRows(t) {
+  const cloudPlan = t('pillarByPlan')
+  return [
+    { label: t('pillarTeamSize'), values: [t('licenseTwoUsers'), t('moreThan2Users'), cloudPlan] },
+    { label: 'SSO', values: [t('licenseCommunitySso'), 'OIDC, SAML, LDAP', cloudPlan] },
+    { label: t('brandingControl'), values: [t('licenseBrandingRequired'), t('whiteLabelingTheming'), cloudPlan] },
+    { label: t('accessControl'), values: [t('licenseCoreWorkspaces'), t('pillarAdvancedControls'), cloudPlan] },
+    { label: t('pillarUseCases'), values: [t('pillarSmallTeams'), t('pillarEnterpriseTeams'), t('pillarManaged')] },
+    { label: t('deploymentOptions'), values: [t('selfHostedOnPremise'), t('pillarSupportedHosting'), t('hostedInFrance')] },
+  ]
+}
 
-export const selfHostedSources = [
-  { label: "Cloud vs self-hosting", href: "https://docs.opnform.com/deployment/cloud-vs-self-hosting" },
-  { label: "Self-hosted license", href: "https://docs.opnform.com/deployment/self-hosted-license" },
-  { label: "Docker deployment", href: "https://docs.opnform.com/deployment/docker" },
-]
+export function getDeploymentDocs(t) {
+  return [
+    { label: t('pillarHostingChoice'), href: 'https://docs.opnform.com/deployment/cloud-vs-self-hosting' },
+    { label: t('enterpriseLicense'), href: 'https://docs.opnform.com/deployment/self-hosted-license' },
+    { label: 'Docker', href: opnformConfig.links.self_hosting },
+  ]
+}

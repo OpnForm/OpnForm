@@ -10,7 +10,7 @@ const publicSitePaths = new Set([
   '/open-source-form-builder', '/self-hosted-form-builder', '/self-hosted-form-builder/license',
   '/form-builder-for-chatgpt', '/privacy-policy', '/terms-conditions', '/report-abuse',
 ])
-const englishOnlyPaths = new Set(['/open-source-form-builder', '/self-hosted-form-builder', '/privacy-policy', '/terms-conditions'])
+const englishOnlyPaths = new Set(['/privacy-policy', '/terms-conditions'])
 const coreSitePaths = new Set(['/', '/pricing'])
 const entryPaths = new Set([
   '/login', '/register', '/password/email', '/password/reset/:token', '/forms/create/guest',

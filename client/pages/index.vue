@@ -119,24 +119,14 @@
 
           <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
             <NuxtLink
-              :to="publicPath({ name: 'open-source-form-builder' })"
-              class="inline-flex min-h-11 sm:min-h-8 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-sm font-medium leading-5 tracking-[-0.6%] text-neutral-600 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:no-underline"
+              v-for="link in hostingLinks"
+              :key="link.name"
+              :to="publicPath({ name: link.name })"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-sm font-medium leading-5 text-neutral-600 shadow-sm transition-colors hover:no-underline sm:min-h-8"
+              :class="link.hover"
             >
-              <UIcon
-                name="i-simple-icons-github"
-                class="h-4 w-4 text-neutral-900"
-              />
-              {{ publicCopy('openSource') }}
-            </NuxtLink>
-            <NuxtLink
-              :to="publicPath({ name: 'self-hosted-form-builder' })"
-              class="inline-flex min-h-11 sm:min-h-8 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-sm font-medium leading-5 tracking-[-0.6%] text-neutral-600 shadow-sm transition-colors hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 hover:no-underline"
-            >
-              <UIcon
-                name="i-heroicons-server-stack"
-                class="h-4 w-4 text-emerald-600"
-              />
-              {{ publicCopy('selfHostedPlanName') }}
+              <UIcon :name="link.icon" class="size-4 shrink-0" :class="link.color" aria-hidden="true" />
+              {{ publicCopy(link.label) }}
             </NuxtLink>
           </div>
         </SiteHero>
@@ -180,6 +170,22 @@ import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vu
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
 const { publicCopy, publicPath } = usePublicSite()
+const hostingLinks = [
+  {
+    name: 'open-source-form-builder',
+    label: 'openSource',
+    icon: 'i-simple-icons-github',
+    color: 'text-neutral-900',
+    hover: 'hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700',
+  },
+  {
+    name: 'self-hosted-form-builder',
+    label: 'selfHostedPlanName',
+    icon: 'i-heroicons-server-stack',
+    color: 'text-emerald-600',
+    hover: 'hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700',
+  },
+]
 
 definePageMeta({
   layout: "default",

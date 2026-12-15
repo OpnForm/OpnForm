@@ -1,6 +1,8 @@
 export default defineCachedEventHandler(async () => {
   try {
     const repository = await $fetch("https://api.github.com/repos/OpnForm/OpnForm", {
+      timeout: 1500,
+      retry: 0,
       headers: {
         accept: "application/vnd.github+json",
         "user-agent": "OpnForm",

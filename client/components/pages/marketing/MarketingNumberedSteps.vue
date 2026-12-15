@@ -34,23 +34,25 @@
           class="relative p-5 sm:p-8"
           :class="dark ? 'bg-neutral-950' : 'bg-white'"
         >
-          <div class="flex items-center gap-3" aria-hidden="true">
-            <span
-              class="hidden text-6xl font-semibold tracking-tighter sm:block"
-              :class="dark ? 'text-white/25' : 'text-neutral-200'"
-            >
-              {{ String(index + 1).padStart(2, "0") }}
-            </span>
+          <span
+            aria-hidden="true"
+            class="mb-6 hidden text-6xl font-semibold tracking-tighter sm:block"
+            :class="dark ? 'text-white/25' : 'text-neutral-200'"
+          >
+            {{ String(index + 1).padStart(2, "0") }}
+          </span>
+          <div class="flex items-center gap-3 sm:block">
             <UIcon
               :name="step.icon"
               class="size-6 shrink-0 sm:size-7"
               :class="dark ? 'text-blue-300' : 'text-blue-600'"
+              aria-hidden="true"
             />
+            <h3 class="text-lg font-semibold sm:mt-4 sm:text-xl" :class="dark ? 'text-white' : 'text-neutral-950'">
+              {{ step.title }}
+            </h3>
           </div>
-          <h3 class="mt-3 text-lg font-semibold sm:mt-5 sm:text-xl" :class="dark ? 'text-white' : 'text-neutral-950'">
-            {{ step.title }}
-          </h3>
-          <p class="mt-3 leading-7" :class="dark ? 'text-neutral-300' : 'text-neutral-600'">
+          <p class="mt-3 text-[15px] leading-6 sm:text-base sm:leading-7" :class="dark ? 'text-neutral-300' : 'text-neutral-600'">
             {{ step.description }}
           </p>
         </li>

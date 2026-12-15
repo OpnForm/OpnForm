@@ -1,5 +1,5 @@
 <template>
-  <section :id="props.sectionId" class="scroll-mt-20 px-4 pb-9 sm:px-8 sm:pb-14 lg:px-12 lg:pb-0">
+  <section id="features" class="px-4 pb-9 sm:px-8 sm:pb-14 lg:px-12 lg:pb-0">
     <div class="space-y-4 sm:space-y-12 mx-auto w-full max-w-266 lg:hidden">
       <div
         v-for="panel in panels"
@@ -174,7 +174,7 @@
       </div>
     </div>
 
-    <div v-if="props.showExplorer" class="py-14 md:py-28">
+    <div class="py-14 md:py-28">
       <div class="max-w-3xl mx-auto text-center">
         <SiteSectionTitle>
           {{ publicCopy('everythingYouExpectFromAModernForm') }}
@@ -329,7 +329,7 @@ function panelSrcset(panel) {
   return `${src.replace('.webp', '-480.webp')} 480w, ${src.replace('.webp', '-640.webp')} 640w, ${src} 968w`
 }
 
-const defaultPanels = [
+const panels = [
   {
     eyebrow: publicCopy('modernFormBuilder'),
     eyebrowClass: "text-blue-600",
@@ -456,23 +456,6 @@ const defaultPanels = [
   },
 ]
 
-const props = defineProps({
-  panels: {
-    type: Array,
-    default: null,
-  },
-  sectionId: {
-    type: String,
-    default: "features",
-  },
-  showExplorer: {
-    type: Boolean,
-    default: true,
-  },
-})
-
-const panels = computed(() => props.panels || defaultPanels)
-
 const tabs = [
   { key: "smart", label: publicCopy('smartForms'), icon: "i-heroicons-sparkles" },
   { key: "inputs", label: publicCopy('richInputs'), icon: "i-heroicons-bars-3-20-solid" },
@@ -584,7 +567,7 @@ const activeTabTheme = computed(
 )
 
 const activeDesktopImage = computed(
-  () => panels.value[activeDesktopPanel.value] || panels.value[0],
+  () => panels[activeDesktopPanel.value] || panels[0],
 )
 
 function setDesktopPanelRef(element, index) {
