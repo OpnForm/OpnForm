@@ -246,7 +246,7 @@ class EmailDeliveryTracker
                         // Alert delivery must never interrupt the actual recipient sends or SNS acknowledgement.
                         \Illuminate\Support\Facades\Log::error('Integration failure alert could not be queued', [
                             'tracking_id' => $event->tracking_id,
-                            'exception_type' => get_class($exception),
+                            'exception_type' => $exception::class,
                         ]);
                     }
                 });

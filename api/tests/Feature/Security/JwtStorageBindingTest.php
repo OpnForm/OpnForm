@@ -20,7 +20,7 @@ it('reads existing auth-store revocations with the stock JWT provider without ch
     $provider = app('tymon.jwt.provider.storage');
 
     expect(config('jwt.providers.storage'))->toBe(JwtStorage::class)
-        ->and(get_class($provider))->toBe(JwtStorage::class)
+        ->and($provider::class)->toBe(JwtStorage::class)
         ->and($provider->get('existing-revocation'))->toBe($value)
         ->and(Cache::tags('tymon.jwt')->get('existing-revocation'))->toBeNull()
         ->and(app(Repository::class))->toBe(Cache::store());
@@ -38,7 +38,7 @@ it('keeps the package default cache when no JWT store is selected', function ():
     $provider = app('tymon.jwt.provider.storage');
     $provider->forever('default-revocation', ['valid_until' => time() + 120]);
 
-    expect(get_class($provider))->toBe(JwtStorage::class)
+    expect($provider::class)->toBe(JwtStorage::class)
         ->and($provider->get('default-revocation'))->toBe(Cache::tags('tymon.jwt')->get('default-revocation'))
         ->and(Cache::tags('tymon.jwt')->get('default-revocation'))->not->toBeNull();
 });
