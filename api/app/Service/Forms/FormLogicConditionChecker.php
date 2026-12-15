@@ -936,6 +936,6 @@ class FormLogicConditionChecker
 
     private function checkPaid(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
-        return ($value) ? str_starts_with($value, 'pi_') : false;
+        return $value && str_starts_with($value, 'pi_');
     }
 }
