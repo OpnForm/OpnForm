@@ -15,7 +15,7 @@ class RetryIntegrationEvent
     public function handle(FormIntegration $integration, int $eventId): FormIntegrationsEvent
     {
         // Reserve a durable attempt under a short lock, before any external send.
-        [$handler, $attempt] = DB::transaction(function () use ($integration, $eventId) {
+        [$handler, $attempt] = DB::transaction(function () use ($integration, $eventId): array {
             $integration = FormIntegration::whereKey($integration->id)->lockForUpdate()->firstOrFail();
             $event = $integration->events()->findOrFail($eventId);
             $event->setRelation('integration', $integration);
@@ -30,13 +30,19 @@ class RetryIntegrationEvent
                 throw ValidationException::withMessages(['event' => ['The completed submission is no longer available.']]);
             }
 
-            $retriedEvent = new FormSubmitted(
+            $formSubmitted = new FormSubmitted(
                 $integration->form,
                 array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
                 $submission->meta ?? []
             );
-            $retriedEvent->submissionMadeAt = $submission->created_at;
-            $handler = NotifyFormSubmission::getIntegrationHandler($retriedEvent, $integration);
+            $formSubmitted->submissionMadeAt = $submission->created_at;
+            if ($integration->integration_id === 'google_sheets') {
+                $formSubmitted->isResubmission = true;
+                $formSubmitted->completedAt = $submission->submitted_at?->toIso8601ZuluString()
+                    ?? data_get($event->data, 'submitted_at');
+            }
+
+            $handler = NotifyFormSubmission::getIntegrationHandler($formSubmitted, $integration);
             $attempt = $integration->events()->createQuietly([
                 'status' => 'processing',
                 'data' => ['submission_id' => $submission->id, 'retry_of' => $event->id],

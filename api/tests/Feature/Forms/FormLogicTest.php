@@ -2,7 +2,7 @@
 
 use Illuminate\Testing\Fluent\AssertableJson;
 
-it('create form with logic', function () {
+it('create form with logic', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -38,9 +38,9 @@ it('create form with logic', function () {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
-                ->where('properties', function ($values) {
+                ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
                 })
                 ->etc();
@@ -56,7 +56,7 @@ it('create form with logic', function () {
         ]);
 });
 
-it('create form with multi select logic', function () {
+it('create form with multi select logic', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -92,9 +92,9 @@ it('create form with multi select logic', function () {
 
     $this->getJson(route('forms.show', $form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) use ($form) {
+        ->assertJson(function (AssertableJson $json) use ($form): AssertableJson {
             return $json->where('id', $form->id)
-                ->where('properties', function ($values) {
+                ->where('properties', function ($values): bool {
                     return count($values[0]['logic']) > 0;
                 })
                 ->etc();
@@ -114,7 +114,7 @@ it('create form with multi select logic', function () {
         ]);
 });
 
-it('preserves multi-select values during validation with logic conditions', function () {
+it('preserves multi-select values during validation with logic conditions', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -184,7 +184,7 @@ it('preserves multi-select values during validation with logic conditions', func
     expect($response->json('errors.multi_select_field'))->toBeNull();
 });
 
-it('correctly handles multi-select values with complex form logic', function () {
+it('correctly handles multi-select values with complex form logic', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -259,7 +259,7 @@ it('correctly handles multi-select values with complex form logic', function () 
     expect($submission->data['93c8ebe9-b1ba-42ce-841c-bf3b9be1ca4b'])->toBe(['Jerusalem Marathon (April 4)']);
 });
 
-it('preserves multi-select values when building validation rules', function () {
+it('preserves multi-select values when building validation rules', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
 
@@ -339,7 +339,7 @@ it('preserves multi-select values when building validation rules', function () {
 });
 
 
-it('can submit form with passed regex validation condition', function () {
+it('can submit form with passed regex validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -369,7 +369,7 @@ it('can submit form with passed regex validation condition', function () {
     $submissionData = [];
     $validationMessage = 'Must be a Gmail address';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@gmail.com';
@@ -388,7 +388,7 @@ it('can submit form with passed regex validation condition', function () {
         ]);
 });
 
-it('can not submit form with failed regex validation condition', function () {
+it('can not submit form with failed regex validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -418,7 +418,7 @@ it('can not submit form with failed regex validation condition', function () {
     $submissionData = [];
     $validationMessage = 'Must be a Gmail address';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@yahoo.com'; // Non-Gmail address should fail
@@ -436,7 +436,7 @@ it('can not submit form with failed regex validation condition', function () {
         ]);
 });
 
-it('can submit form with does not match regex validation condition', function () {
+it('can submit form with does not match regex validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -466,7 +466,7 @@ it('can submit form with does not match regex validation condition', function ()
     $submissionData = [];
     $validationMessage = 'Gmail addresses not allowed';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@yahoo.com'; // Non-Gmail address should pass
@@ -485,7 +485,7 @@ it('can submit form with does not match regex validation condition', function ()
         ]);
 });
 
-it('handles invalid regex patterns gracefully', function () {
+it('handles invalid regex patterns gracefully', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -515,7 +515,7 @@ it('handles invalid regex patterns gracefully', function () {
     $submissionData = [];
     $validationMessage = 'Invalid regex pattern';
 
-    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'test@gmail.com';
@@ -533,7 +533,7 @@ it('handles invalid regex patterns gracefully', function () {
         ]);
 });
 
-it('skips validation for fields hidden by logic conditions', function () {
+it('skips validation for fields hidden by logic conditions', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -597,7 +597,7 @@ it('skips validation for fields hidden by logic conditions', function () {
         ]);
 });
 
-it('cannot submit form with failed exists_in_submissions validation condition', function () {
+it('cannot submit form with failed exists_in_submissions validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -625,7 +625,7 @@ it('cannot submit form with failed exists_in_submissions validation condition', 
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }
@@ -643,7 +643,7 @@ it('cannot submit form with failed exists_in_submissions validation condition', 
         ]);
 });
 
-it('cannot submit form with failed does_not_exist_in_submissions validation condition', function () {
+it('cannot submit form with failed does_not_exist_in_submissions validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -671,7 +671,7 @@ it('cannot submit form with failed does_not_exist_in_submissions validation cond
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField) {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
         if (in_array($property['name'], ['Name'])) {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }
@@ -696,7 +696,7 @@ it('cannot submit form with failed does_not_exist_in_submissions validation cond
         ]);
 });
 
-it('can submit form with at_least_x_days_ago date logic condition when date is within range', function () {
+it('can submit form with at_least_x_days_ago date logic condition when date is within range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -752,7 +752,7 @@ it('can submit form with at_least_x_days_ago date logic condition when date is w
         ]);
 });
 
-it('cannot submit form with at_least_x_days_ago date logic when required field is missing', function () {
+it('cannot submit form with at_least_x_days_ago date logic when required field is missing', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -812,7 +812,7 @@ it('cannot submit form with at_least_x_days_ago date logic when required field i
         ]);
 });
 
-it('can submit form with at_least_x_days_from_now date logic condition when date is within range', function () {
+it('can submit form with at_least_x_days_from_now date logic condition when date is within range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -868,7 +868,7 @@ it('can submit form with at_least_x_days_from_now date logic condition when date
         ]);
 });
 
-it('cannot submit form with at_least_x_days_from_now date logic when required field is missing', function () {
+it('cannot submit form with at_least_x_days_from_now date logic when required field is missing', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -928,7 +928,7 @@ it('cannot submit form with at_least_x_days_from_now date logic when required fi
         ]);
 });
 
-it('can submit form with within_past_x_days date logic condition when date is within range', function () {
+it('can submit form with within_past_x_days date logic condition when date is within range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -984,7 +984,7 @@ it('can submit form with within_past_x_days date logic condition when date is wi
         ]);
 });
 
-it('cannot submit form with within_past_x_days date logic when date is outside range', function () {
+it('cannot submit form with within_past_x_days date logic when date is outside range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -1041,7 +1041,7 @@ it('cannot submit form with within_past_x_days date logic when date is outside r
 });
 
 
-it('can submit form with within_next_x_days date logic condition when date is within range', function () {
+it('can submit form with within_next_x_days date logic condition when date is within range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -1097,7 +1097,7 @@ it('can submit form with within_next_x_days date logic condition when date is wi
         ]);
 });
 
-it('cannot submit form with within_next_x_days date logic when date is outside range', function () {
+it('cannot submit form with within_next_x_days date logic when date is outside range', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -1153,7 +1153,7 @@ it('cannot submit form with within_next_x_days date logic when date is outside r
         ]);
 });
 
-it('validates within_past_x_days includes today', function () {
+it('validates within_past_x_days includes today', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -1209,7 +1209,7 @@ it('validates within_past_x_days includes today', function () {
         ]);
 });
 
-it('validates within_next_x_days includes today', function () {
+it('validates within_next_x_days includes today', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -1265,7 +1265,7 @@ it('validates within_next_x_days includes today', function () {
         ]);
 });
 
-it('validates date logic properly rejects invalid numeric condition values', function () {
+it('validates date logic properly rejects invalid numeric condition values', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [

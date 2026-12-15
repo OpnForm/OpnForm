@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class LicenseController extends Controller
 {
-    public function __construct(private LicenseKeyService $licenseKeyService)
+    public function __construct(private readonly LicenseKeyService $licenseKeyService)
     {
     }
 

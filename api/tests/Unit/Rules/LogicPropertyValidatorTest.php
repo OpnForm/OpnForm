@@ -6,8 +6,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-describe('LogicPropertyValidator action validation', function () {
-    it('passes with empty logic', function () {
+describe('LogicPropertyValidator action validation', function (): void {
+    it('passes with empty logic', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -25,7 +25,7 @@ describe('LogicPropertyValidator action validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('fails when hidden block has hide-block action', function () {
+    it('fails when hidden block has hide-block action', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -59,7 +59,7 @@ describe('LogicPropertyValidator action validation', function () {
         expect($errors['logic.actions.0'])->toContain('not valid for this field');
     });
 
-    it('rejects no-op actions that the editor does not offer for the current field state', function () {
+    it('rejects no-op actions that the editor does not offer for the current field state', function (): void {
         $validator = new LogicPropertyValidator();
         $source = ['id' => 'source', 'name' => 'Source', 'type' => 'text'];
         $property = [
@@ -87,7 +87,7 @@ describe('LogicPropertyValidator action validation', function () {
         expect($errors['logic.actions.0'])->toContain('not valid for this field');
     });
 
-    it('fails when nf-text block has require-answer action', function () {
+    it('fails when nf-text block has require-answer action', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -120,8 +120,8 @@ describe('LogicPropertyValidator action validation', function () {
     });
 });
 
-describe('LogicPropertyValidator condition validation', function () {
-    it('passes with valid conditions', function () {
+describe('LogicPropertyValidator condition validation', function (): void {
+    it('passes with valid conditions', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -154,7 +154,7 @@ describe('LogicPropertyValidator condition validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('accepts browser-compatible regex patterns containing slashes and rejects oversized patterns', function () {
+    it('accepts browser-compatible regex patterns containing slashes and rejects oversized patterns', function (): void {
         $property = [
             'id' => 'target',
             'name' => 'Target',
@@ -180,7 +180,7 @@ describe('LogicPropertyValidator condition validation', function () {
             ->toHaveKey('logic.conditions.value.value');
     });
 
-    it('passes with computed variable conditions', function () {
+    it('passes with computed variable conditions', function (): void {
         $validator = new LogicPropertyValidator();
         $context = [
             'properties' => [],
@@ -219,7 +219,7 @@ describe('LogicPropertyValidator condition validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('accepts numeric strings that the runtime evaluates as numbers', function () {
+    it('accepts numeric strings that the runtime evaluates as numbers', function (): void {
         $property = [
             'id' => 'target',
             'name' => 'Target',
@@ -247,7 +247,7 @@ describe('LogicPropertyValidator condition validation', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('fails when condition value is missing', function () {
+    it('fails when condition value is missing', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -280,7 +280,7 @@ describe('LogicPropertyValidator condition validation', function () {
         expect($errors['logic.conditions.children.0.value.value'])->toContain('requires a comparison value');
     });
 
-    it('fails when operator is missing', function () {
+    it('fails when operator is missing', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -314,7 +314,7 @@ describe('LogicPropertyValidator condition validation', function () {
     });
 });
 
-describe('LogicPropertyValidator reference integrity', function () {
+describe('LogicPropertyValidator reference integrity', function (): void {
     function propertyWithReference(string $referenceId, string $referenceType = 'text'): array
     {
         return [
@@ -341,7 +341,7 @@ describe('LogicPropertyValidator reference integrity', function () {
         ];
     }
 
-    it('reports an unknown field reference at its exact path', function () {
+    it('reports an unknown field reference at its exact path', function (): void {
         $property = propertyWithReference('deleted_field');
         $errors = (new LogicPropertyValidator())->validate($property, 0, [
             'properties' => [$property],
@@ -354,7 +354,7 @@ describe('LogicPropertyValidator reference integrity', function () {
             ->toContain('no longer exists');
     });
 
-    it('reports a stale reference type', function () {
+    it('reports a stale reference type', function (): void {
         $property = propertyWithReference('source', 'number');
         $errors = (new LogicPropertyValidator())->validate($property, 0, [
             'properties' => [
@@ -368,7 +368,7 @@ describe('LogicPropertyValidator reference integrity', function () {
             ->toContain('must be [text]');
     });
 
-    it('rejects a condition identifier that does not match its reference', function () {
+    it('rejects a condition identifier that does not match its reference', function (): void {
         $property = propertyWithReference('source');
         $property['logic']['conditions']['children'][0]['identifier'] = 'stale_source';
         $errors = (new LogicPropertyValidator())->validate($property, 0, [
@@ -383,7 +383,7 @@ describe('LogicPropertyValidator reference integrity', function () {
             ->toContain('must match the referenced item [source]');
     });
 
-    it('rejects a field referencing itself', function () {
+    it('rejects a field referencing itself', function (): void {
         $property = propertyWithReference('target');
         $errors = (new LogicPropertyValidator())->validate($property, 0, [
             'properties' => [$property],
@@ -394,7 +394,7 @@ describe('LogicPropertyValidator reference integrity', function () {
             ->toContain('cannot reference the same field');
     });
 
-    it('rejects custom-validation-only operators in display logic', function () {
+    it('rejects custom-validation-only operators in display logic', function (): void {
         $property = propertyWithReference('source', 'email');
         $property['logic']['conditions']['children'][0]['value']['operator'] = 'exists_in_submissions';
         $property['logic']['conditions']['children'][0]['value']['value'] = true;
@@ -410,7 +410,7 @@ describe('LogicPropertyValidator reference integrity', function () {
             ->toContain('only available for custom validation');
     });
 
-    it('limits nested condition groups', function () {
+    it('limits nested condition groups', function (): void {
         $condition = [
             'identifier' => 'source',
             'value' => [
@@ -438,10 +438,10 @@ describe('LogicPropertyValidator reference integrity', function () {
             'computed_variables' => [],
         ]);
 
-        expect(collect($errors)->contains(fn (string $message) => str_contains($message, 'cannot be nested')))->toBeTrue();
+        expect(collect($errors)->contains(fn (string $message): bool => str_contains($message, 'cannot be nested')))->toBeTrue();
     });
 
-    it('limits the total number of conditions', function () {
+    it('limits the total number of conditions', function (): void {
         $leaf = [
             'identifier' => 'source',
             'value' => [
@@ -470,17 +470,17 @@ describe('LogicPropertyValidator reference integrity', function () {
             'computed_variables' => [],
         ]);
 
-        expect(collect($errors)->contains(fn (string $message) => str_contains($message, 'cannot contain more than')))->toBeTrue();
+        expect(collect($errors)->contains(fn (string $message): bool => str_contains($message, 'cannot contain more than')))->toBeTrue();
     });
 });
 
-describe('LogicPropertyValidator mention values', function () {
+describe('LogicPropertyValidator mention values', function (): void {
     function mentionValue(string $fieldId, string $fieldName): string
     {
         return '<span mention mention-field-id="' . $fieldId . '" mention-field-name="' . $fieldName . '" mention-fallback="">@' . $fieldName . '</span>';
     }
 
-    it('accepts mention HTML as valid string condition value', function () {
+    it('accepts mention HTML as valid string condition value', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -513,7 +513,7 @@ describe('LogicPropertyValidator mention values', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('accepts mention HTML as valid number condition value', function () {
+    it('accepts mention HTML as valid number condition value', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -546,7 +546,7 @@ describe('LogicPropertyValidator mention values', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('accepts mention HTML for starts_with operator', function () {
+    it('accepts mention HTML for starts_with operator', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -580,8 +580,8 @@ describe('LogicPropertyValidator mention values', function () {
     });
 });
 
-describe('LogicPropertyValidator operators without values', function () {
-    it('passes for checkbox is_checked without value', function () {
+describe('LogicPropertyValidator operators without values', function (): void {
+    it('passes for checkbox is_checked without value', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -612,7 +612,7 @@ describe('LogicPropertyValidator operators without values', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('passes for checkbox is_checked with value for backward compatibility', function () {
+    it('passes for checkbox is_checked with value for backward compatibility', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -644,7 +644,7 @@ describe('LogicPropertyValidator operators without values', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('passes for checkbox is_not_checked without value', function () {
+    it('passes for checkbox is_not_checked without value', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [
@@ -675,7 +675,7 @@ describe('LogicPropertyValidator operators without values', function () {
         expect($errors)->toBeEmpty();
     });
 
-    it('fails for invalid operator', function () {
+    it('fails for invalid operator', function (): void {
         $validator = new LogicPropertyValidator();
         $context = ['properties' => []];
         $property = [

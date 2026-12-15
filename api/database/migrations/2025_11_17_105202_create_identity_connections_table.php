@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::create('identity_connections', function (Blueprint $table) {
+        Schema::create('identity_connections', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('workspace_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('name');

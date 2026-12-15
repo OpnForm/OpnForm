@@ -5,21 +5,21 @@ use App\Models\User;
 use App\Models\UserInvite;
 use App\Models\Workspace;
 
-describe('WorkspaceInviteService', function () {
-    beforeEach(function () {
+describe('WorkspaceInviteService', function (): void {
+    beforeEach(function (): void {
         $this->workspaceInviteService = new WorkspaceInviteService();
     });
 
-    it('can be instantiated', function () {
+    it('can be instantiated', function (): void {
         expect($this->workspaceInviteService)->toBeInstanceOf(WorkspaceInviteService::class);
     });
 
-    it('has getWorkspaceAndRole method', function () {
+    it('has getWorkspaceAndRole method', function (): void {
         $reflection = new ReflectionClass(WorkspaceInviteService::class);
         expect($reflection->hasMethod('getWorkspaceAndRole'))->toBeTrue();
     });
 
-    it('validates default workspace creation pattern', function () {
+    it('validates default workspace creation pattern', function (): void {
         // Test the logic for default workspace creation
         $dataWithoutInvite = [
             'email' => 'user@example.com',
@@ -41,7 +41,7 @@ describe('WorkspaceInviteService', function () {
         expect($expectedRole)->toBe(User::ROLE_ADMIN);
     });
 
-    it('validates invite token processing logic', function () {
+    it('validates invite token processing logic', function (): void {
         // Test invite token detection logic
         $dataWithEmptyToken = [
             'email' => 'user@example.com',
@@ -63,19 +63,19 @@ describe('WorkspaceInviteService', function () {
         expect($hasValidToken)->toBeTrue();
     });
 
-    it('validates invite status constants', function () {
+    it('validates invite status constants', function (): void {
         // Test UserInvite status constants
         expect(UserInvite::PENDING_STATUS)->toBe('pending');
         expect(UserInvite::ACCEPTED_STATUS)->toBe('accepted');
     });
 
-    it('validates user role constants', function () {
+    it('validates user role constants', function (): void {
         // Test User role constants
         expect(User::ROLE_ADMIN)->toBe('admin');
         expect(User::ROLE_USER)->toBe('user');
     });
 
-    it('validates error response structure', function () {
+    it('validates error response structure', function (): void {
         // Test expected error response structure
         $expectedErrorResponse = [
             'message' => 'Invite token is invalid.'
@@ -85,7 +85,7 @@ describe('WorkspaceInviteService', function () {
         expect($expectedErrorResponse['message'])->toBeString();
     });
 
-    it('validates transaction usage pattern', function () {
+    it('validates transaction usage pattern', function (): void {
         // Test that transactions are conceptually used for consistency
         $useTransaction = true; // The service should use DB transactions
         $atomicUpdate = true;   // Should use atomic updates
@@ -94,7 +94,7 @@ describe('WorkspaceInviteService', function () {
         expect($atomicUpdate)->toBeTrue();
     });
 
-    it('validates workspace creation data structure', function () {
+    it('validates workspace creation data structure', function (): void {
         // Test expected workspace creation structure
         $expectedWorkspaceData = [
             'name' => 'My Workspace',

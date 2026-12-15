@@ -14,14 +14,14 @@ class AiFormCompletion extends Model
 {
     use HasFactory;
 
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_PROCESSING = 'processing';
-    public const STATUS_COMPLETED = 'completed';
-    public const STATUS_FAILED = 'failed';
+    public const string STATUS_PENDING = 'pending';
+    public const string STATUS_PROCESSING = 'processing';
+    public const string STATUS_COMPLETED = 'completed';
+    public const string STATUS_FAILED = 'failed';
 
-    public const TYPE_FORM = 'form';
-    public const TYPE_FIELDS = 'fields';
-    public const TYPE_FORMULA = 'formula';
+    public const string TYPE_FORM = 'form';
+    public const string TYPE_FIELDS = 'fields';
+    public const string TYPE_FORMULA = 'formula';
 
     protected $table = 'ai_form_completions';
 
@@ -45,7 +45,7 @@ class AiFormCompletion extends Model
         'type' => self::TYPE_FORM,
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'result' => 'array',
@@ -59,10 +59,10 @@ class AiFormCompletion extends Model
         return $this->belongsTo(User::class);
     }
 
-    protected static function booted()
+    protected static function booted(): void
     {
         // Dispatch completion job on creation
-        static::created(function (self $completion) {
+        static::created(function (self $completion): void {
             if ($completion->type === self::TYPE_FORM) {
                 GenerateAIForm::dispatch($completion);
             } elseif ($completion->type === self::TYPE_FIELDS) {

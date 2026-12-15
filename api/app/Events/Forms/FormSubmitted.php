@@ -21,6 +21,9 @@ class FormSubmitted
     public array $meta;
 
     public ?float $submittedAt = null;
+    public ?string $completedAt = null;
+    public bool $isResubmission = false;
+    public ?float $sheetsColumnCheckDeadline = null;
 
     /** When the submission was made, if earlier than this event, e.g. when an integration is retried */
     public ?\DateTimeInterface $submissionMadeAt = null;

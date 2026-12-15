@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Str;
 
-describe('Form submission sanitization', function () {
-    it('preserves plain text-like fields and cleans rich_text', function () {
+describe('Form submission sanitization', function (): void {
+    it('preserves plain text-like fields and cleans rich_text', function (): void {
         $user = $this->actingAsUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);

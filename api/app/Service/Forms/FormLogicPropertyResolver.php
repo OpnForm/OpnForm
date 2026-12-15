@@ -17,7 +17,7 @@ class FormLogicPropertyResolver
      * @param  DateTimeInterface|null  $now  The moment to decide conditions on the current time at, e.g.
      *                                       when the submission was made; the current time if null
      */
-    public function __construct(private array $prop, private array $values, private ?Form $form = null, private ?DateTimeInterface $now = null)
+    public function __construct(private readonly array $prop, private readonly array $values, private readonly ?Form $form = null, private readonly ?DateTimeInterface $now = null)
     {
         $this->property = $prop;
         $this->formData = $values;
