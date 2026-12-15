@@ -137,7 +137,7 @@
             class="w-[15%] min-h-full bg-linear-to-l from-[#fff8] to-transparent z-3 absolute top-0 right-0"
           ></div>
         </div>
-        <LiveDemo />
+        <LazyLiveDemo />
       </div>
     </section>
 
@@ -152,7 +152,6 @@
 </template>
 
 <script setup>
-import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Features from "~/components/pages/welcome/Features.vue"
 import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
