@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\Requests\StoreOidcConnectionRequest;
 use App\Enterprise\Oidc\Requests\UpdateOidcConnectionRequest;
+use App\Enterprise\Oidc\RoleMapper;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace;
 use App\Service\Telemetry\TelemetryEvent;
@@ -132,7 +133,7 @@ class OidcConnectionController extends Controller
             'client_id' => $connection->client_id,
             // Never expose client_secret
             'scopes' => $connection->scopes,
-            'options' => $connection->options, // Includes group_role_mappings
+            'options' => $connection->options === null ? null : RoleMapper::normalizeOptions($connection->options),
             'redirect_url' => $connection->redirect_url,
             'enabled' => $connection->enabled,
             'created_at' => $connection->created_at,

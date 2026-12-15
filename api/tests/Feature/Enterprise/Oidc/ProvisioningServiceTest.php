@@ -5,6 +5,8 @@ use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Enterprise\Oidc\ProvisioningService;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Policies\FormPolicy;
+use App\Policies\WorkspacePolicy;
 use App\Service\License\LicenseCheckResult;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Cache;
@@ -341,7 +343,7 @@ describe('ProvisioningService - Workspace Membership', function (): void {
         expect($user->workspaces()->where('workspaces.id', $workspace->id)->exists())->toBeTrue();
 
         $pivot = $user->workspaces()->withPivot('role')->where('workspaces.id', $workspace->id)->first();
-        expect($pivot->pivot->role)->toBe('member'); // Default role
+        expect($pivot->pivot->role)->toBe(User::ROLE_USER);
     });
 
     it('applies role mapping from groups for workspace-scoped connection', function (): void {
@@ -367,6 +369,49 @@ describe('ProvisioningService - Workspace Membership', function (): void {
         $pivot = $user->workspaces()->withPivot('role')->where('workspaces.id', $workspace->id)->first();
         expect($pivot->pivot->role)->toBe('admin'); // Highest privilege role
     });
+
+    it('applies the mapped workspace permissions on sign-in', function (array $groups, string $role): void {
+        $workspace = Workspace::factory()->create();
+        $admin = $this->createUser();
+        $admin->workspaces()->attach($workspace, ['role' => User::ROLE_ADMIN]);
+        $form = $this->createForm($admin, $workspace);
+        $connection = IdentityConnection::factory()->forWorkspace($workspace)->withRoleMappings([
+            ['idp_group' => 'owners', 'role' => 'owner'],
+            ['idp_group' => 'admins', 'role' => 'admin'],
+            ['idp_group' => 'readers', 'role' => 'readonly'],
+        ])->create();
+
+        $claims = createValidIdTokenClaims($connection, 'sub-mapped');
+        $claims['groups'] = $groups;
+        $user = app(ProvisioningService::class)->provisionUser($connection, createMockSocialiteUser('staff@example.com'), $claims);
+
+        expect($user->workspaces()->withPivot('role')->find($workspace->id)->pivot->role)->toBe($role)
+            ->and((new WorkspacePolicy())->adminAction($user, $workspace))->toBe($role === User::ROLE_ADMIN)
+            ->and((new FormPolicy())->update($user, $form))->toBe($role !== User::ROLE_READONLY);
+    })->with([
+        'legacy owner' => [['owners'], User::ROLE_USER],
+        'explicit admin and legacy owner' => [['admins', 'owners'], User::ROLE_ADMIN],
+        'read only' => [['readers'], User::ROLE_READONLY],
+        'unmatched' => [['unknown'], User::ROLE_USER],
+    ]);
+
+    it('preserves manual read-only access until an explicit mapping matches', function (bool $global): void {
+        $workspace = Workspace::factory()->create(['settings' => ['oidc' => ['allowed_domain' => 'company.com']]]);
+        $connection = IdentityConnection::factory()->withRoleMappings([
+            ['idp_group' => 'writers', 'role' => 'user'],
+        ])->create(['workspace_id' => $global ? null : $workspace->id]);
+        $claims = createValidIdTokenClaims($connection, 'sub-returning');
+        $profile = createMockSocialiteUser('staff@company.com');
+        $service = app(ProvisioningService::class);
+        $user = $service->provisionUser($connection, $profile, $claims);
+        $user->workspaces()->updateExistingPivot($workspace->id, ['role' => User::ROLE_READONLY]);
+
+        $service->provisionUser($connection, $profile, $claims);
+        expect($workspace->fresh()->isReadonlyUser($user))->toBeTrue();
+
+        $service->provisionUser($connection, $profile, $claims + ['group' => 'writers']);
+        expect($user->workspaces()->withPivot('role')->find($workspace->id)->pivot->role)->toBe(User::ROLE_USER);
+    })->with(['workspace' => false, 'global' => true]);
 
     it('finds workspace by domain for global connection', function (): void {
         $workspace = Workspace::factory()->create([
