@@ -65,10 +65,15 @@ created for that email. Later edits to the response or template leave the copy
 unchanged. The link still works if you delete the template. Deleting the
 response or form invalidates the link.
 
-If you self-host with local storage, the API, queue workers and scheduler need
-to share `storage/notifications` outside the web root. The standard Docker
-setup prepares this directory automatically. In a custom deployment, give
-these processes a common filesystem group and make new files inherit it.
+If you self-host with local storage, the standard Docker setup prepares the
+shared folders for you. For a custom deployment, check both locations.
+
+- For **original uploads**, make sure PHP-FPM can read the files and open the
+  directories the queue worker creates under `storage/app`. If you set
+  `LOCAL_FILESYSTEM_VISIBILITY=private`, run both as the same system user.
+- For **generated PDFs**, share `storage/notifications` outside the web root
+  across the API, queue workers and scheduler. Give these processes a common
+  filesystem group and make new files inherit it.
 
 <Warning>
     An image embedded in an email remains available in the recipient's mailbox.
