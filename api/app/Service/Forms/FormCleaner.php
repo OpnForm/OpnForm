@@ -266,6 +266,11 @@ class FormCleaner
      */
     private function commonCleaning(array $data, ?Form $storedForm = null): array
     {
+        // A null setting disables analytics. An omitted setting must survive a partial update.
+        if (array_key_exists('analytics', $data) && $data['analytics'] === null) {
+            $data['analytics'] = [];
+        }
+
         $storedCodeBlocks = [];
         if (!$this->allowCustomCode) {
             if (isset($data['custom_code'])) {
