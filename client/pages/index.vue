@@ -1,5 +1,5 @@
 <template>
-  <SelfHostedWelcome v-if="isSelfHosted" />
+  <LazySelfHostedWelcome v-if="isSelfHosted" />
   <main v-else class="marketing-landing">
     <LanguageSuggestion />
     <section>
@@ -182,7 +182,7 @@
 
     <Features />
 
-    <MoreFeatures />
+    <LazyMoreFeatures />
 
     <!-- <AiFeature class="pb-8" /> -->
 
@@ -194,7 +194,6 @@
 import LiveDemo from "~/components/pages/welcome/LiveDemo.vue"
 import Features from "~/components/pages/welcome/Features.vue"
 import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
-import MoreFeatures from "../components/pages/welcome/MoreFeatures.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
 const { publicCopy, publicPath } = usePublicSite()
