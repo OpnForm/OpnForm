@@ -144,13 +144,15 @@ it('budgets many small images together and links the excess without sending twic
     $event = withEmailMemoryHeadroom($headroom, fn (): \App\Models\Integration\FormIntegrationsEvent => ($this->deliver)([], ['photos' => $photos]));
 
     $recipient = array_values((array) $event->data->email->recipients)[0];
+    // Only the text and HTML are quoted-printable. Skip the large base64 image parts.
+    $body = $previews ? strstr($this->requests[0], 'Content-Type: image/jpeg', true) : $this->requests[0];
     expect($this->requests)->toHaveCount(1)
         ->and($recipient->status)->toBe('accepted')
         ->and($recipient->mime_bytes)->toBe(strlen($this->requests[0]))->toBeLessThanOrEqual(8_000_000)
         ->and($recipient->linked_images)->toBe(21 - $previews)
         ->and(substr_count($this->requests[0], 'Content-Type: image/jpeg'))->toBe($previews)
         ->and($recipient->size_fallback->cause ?? null)->toBe($previews === 0 ? 'memory' : null)
-        ->and(quoted_printable_decode($this->requests[0]))->toContain('photo-20.jpg', 'photo-21.jpg');
+        ->and(quoted_printable_decode($body))->toContain('photo-20.jpg', 'photo-21.jpg');
 })->with([
     'enough memory for the SES request' => [128, 19],
     'insufficient memory for the SES request' => [48, 0],

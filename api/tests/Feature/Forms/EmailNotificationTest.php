@@ -152,8 +152,7 @@ it('embeds multiple uploaded images and signatures vertically', function (): voi
     $imageFileName = 'company-logo_' . Str::uuid() . '.png';
     $signatureFileName = 'sign_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $imageFileName), emailTinyPngBytes());
-    $sixMegabyteImage = str_pad(emailTinyPngBytes(), 6 * 1024 * 1024, "\0");
-    Storage::put(FileUploadPathService::getFileUploadPath($form->id, $signatureFileName), $sixMegabyteImage);
+    putSizedEmailFile(FileUploadPathService::getFileUploadPath($form->id, $signatureFileName), 6 * 1024 * 1024, emailTinyPngBytes());
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
         'send_to' => $user->email,
@@ -211,11 +210,7 @@ it('falls back to a readable link for each image that is too large', function ()
     $inlineFileName = 'small-image_' . Str::uuid() . '.png';
     $largeFileName = 'large-image_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $inlineFileName), emailTinyPngBytes());
-    $largePath = FileUploadPathService::getFileUploadPath($form->id, $largeFileName);
-    Storage::put($largePath, emailTinyPngBytes());
-    $file = fopen(Storage::path($largePath), 'r+');
-    ftruncate($file, 16 * 1024 * 1024 + 1);
-    fclose($file);
+    putSizedEmailFile(FileUploadPathService::getFileUploadPath($form->id, $largeFileName), 16 * 1024 * 1024 + 1, emailTinyPngBytes());
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
         'send_to' => $user->email,
@@ -269,7 +264,7 @@ it('prioritizes selected PDFs and links files outside the encoded email budget',
         'page_count' => 1,
     ]);
     $pdfPath = 'tmp/pdf-output/selected.pdf';
-    Storage::put($pdfPath, str_repeat('p', $pdfSize));
+    putSizedEmailFile($pdfPath, $pdfSize, '%PDF-1.4');
     $cacheService = Mockery::mock(PdfCacheService::class);
     $cacheService->shouldReceive('getOrGenerateFromTemplate')->once()->andReturn($pdfPath);
     app()->instance(PdfCacheService::class, $cacheService);
@@ -788,6 +783,15 @@ it('renders rich text field values as html in submission data', function (): voi
     expect($html)->toContain('Sample </em>');
     expect($html)->not->toContain('&lt;p&gt;Test &lt;em&gt;Sample');
 });
+
+// Grow files on the fake disk without allocating the whole fixture in the test worker.
+function putSizedEmailFile(string $path, int $size, string $prefix): void
+{
+    Storage::put($path, $prefix);
+    $file = fopen(Storage::path($path), 'r+');
+    ftruncate($file, $size);
+    fclose($file);
+}
 
 function emailTinyPngBytes(): string
 {
