@@ -159,7 +159,7 @@ class PdfRichTextRenderer
             $this->extractTextSegments($root, $segments, $baseFontSize, $baseColor, false, false, false, $baseFontSize, $baseColor);
         }
 
-        if (empty($segments) && trim(strip_tags($html)) !== '') {
+        if ($segments === [] && trim(strip_tags($html)) !== '') {
             $segments[] = [
                 'text' => trim(strip_tags($html)),
                 'bold' => false,
@@ -233,7 +233,7 @@ class PdfRichTextRenderer
         }
 
         $blockElements = ['p', 'div', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
-        if (in_array($name, $blockElements, true) && !empty($segments)) {
+        if (in_array($name, $blockElements, true) && $segments !== []) {
             $segments[] = [
                 'text' => '',
                 'bold' => false,

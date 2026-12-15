@@ -145,7 +145,7 @@ class DependencyResolver
         $queue = [$id];
         $seen = [];
 
-        while (!empty($queue)) {
+        while ($queue !== []) {
             $current = array_shift($queue);
             $deps = $this->dependents[$current] ?? [];
 
@@ -167,7 +167,7 @@ class DependencyResolver
         $queue = [$variableId];
         $visited = [];
 
-        while (!empty($queue)) {
+        while ($queue !== []) {
             $current = array_shift($queue);
             if (isset($visited[$current])) {
                 continue;

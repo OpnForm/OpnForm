@@ -367,7 +367,7 @@ class TypeformImporter extends AbstractImporter
             case 'checkbox':
                 $property['type'] = 'checkbox';
                 $choices = $this->extractChoices($field);
-                if (!empty($choices)) {
+                if ($choices !== []) {
                     $property['name'] = $this->sanitizeText($choices[0], 255);
                 }
                 break;

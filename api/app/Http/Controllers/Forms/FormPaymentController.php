@@ -49,9 +49,8 @@ class FormPaymentController extends Controller
                 // Allow preview by returning a specific, non-blocking error message
                 if (Auth::check()) { // Only return this hint to authenticated users (in editor)
                     return $this->error(['message' => 'Please save the form and try again.'], 400);
-                } else {
-                    return $this->error(['message' => 'Payment configuration not found.'], 404); // Public error
                 }
+                return $this->error(['message' => 'Payment configuration not found.'], 404); // Public error
             }
 
             // Load provider based on saved ID
@@ -193,9 +192,8 @@ class FormPaymentController extends Controller
                         'retry_token' => $payments->retryToken($form, $account, $intent->id),
                     ],
                 ]);
-            } else {
-                return $this->error(['message' => 'Failed to create payment intent']);
             }
+            return $this->error(['message' => 'Failed to create payment intent']);
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Stripe\Exception\CardException $e) {

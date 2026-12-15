@@ -274,7 +274,7 @@ class GenerateTaxExport extends Command
             }
         }
 
-        if (!empty($chunkSummaries)) {
+        if ($chunkSummaries !== []) {
             $summary = $balanceSummaryService->aggregate($chunkSummaries);
             $store->updateMetadata($datasetId, ['balance_summary' => $summary]);
 
@@ -295,7 +295,7 @@ class GenerateTaxExport extends Command
             $recomputedChunkSummaries[] = $balanceSummaryService->summarize($chunkStartDate, $chunkEndDate);
         }
 
-        if (!empty($recomputedChunkSummaries)) {
+        if ($recomputedChunkSummaries !== []) {
             $summary = $balanceSummaryService->aggregate($recomputedChunkSummaries);
             $store->updateMetadata($datasetId, ['balance_summary' => $summary]);
 

@@ -82,7 +82,7 @@ class PdfGeneratorService
         }
 
         $pageManifest = $template->page_manifest;
-        if (!is_array($pageManifest) || empty($pageManifest)) {
+        if (!is_array($pageManifest) || $pageManifest === []) {
             @unlink($tempFile);
             throw new PdfNotSupportedException('Template page manifest is missing or invalid.');
         }

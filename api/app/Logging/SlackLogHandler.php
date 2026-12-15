@@ -114,7 +114,7 @@ class SlackLogHandler extends AbstractProcessingHandler
                 ];
             }
 
-            if (!empty($fields)) {
+            if ($fields !== []) {
                 $blocks[] = [
                     'type' => 'section',
                     'fields' => $fields,

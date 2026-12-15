@@ -37,7 +37,7 @@ class LogicFunctions
 
     public static function AND(...$conditions): bool
     {
-        if (empty($conditions)) {
+        if ($conditions === []) {
             return true;
         }
         foreach ($conditions as $condition) {
@@ -50,7 +50,7 @@ class LogicFunctions
 
     public static function OR(...$conditions): bool
     {
-        if (empty($conditions)) {
+        if ($conditions === []) {
             return false;
         }
         foreach ($conditions as $condition) {
