@@ -181,6 +181,7 @@ class LocalFormInstance extends EventEmitter {
 
   clearAll() { 
     const fm = this._getFormManager()
+    if (fm?.clearAll) return fm.clearAll()
     if (fm?.form?.reset) {
       fm.form.reset()
       return true
@@ -307,7 +308,11 @@ class LocalFormInstance extends EventEmitter {
   reset() { 
     const fm = this._getFormManager()
     if (fm?.restart) {
-      fm.restart()
+      const waitingForPayment = fm.canReset?.() === false
+      const restarting = fm.restart()
+      if (restarting === false || waitingForPayment) return restarting
+
+      Promise.resolve(restarting).catch(error => console.error('[OpnForm SDK Bridge] Reset failed:', error))
       return true
     } else if (fm?.form?.reset) {
       fm.form.reset()
@@ -774,6 +779,18 @@ export function useSdkBridge(options) {
   /**
    * Handle incoming command from parent
    */
+  function respondToReset(requestId, respond, result) {
+    Promise.resolve(result)
+      .then(accepted => {
+        if (accepted === false) {
+          respond(requestId, false, null, 'Finish the current operation or payment before resetting the form.')
+        } else {
+          respond(requestId, true, { success: true })
+        }
+      })
+      .catch(error => respond(requestId, false, null, error?.message || 'Reset failed'))
+  }
+
   function handleCommand(message, respond = sendResponse) {
     const { command, payload, requestId } = message
     const config = toValue(formConfig)
@@ -809,6 +826,10 @@ export function useSdkBridge(options) {
           break
 
         case 'clearAll':
+          if (formManager?.clearAll) {
+            respondToReset(requestId, respond, formManager.clearAll())
+            return
+          }
           if (formManager?.form) {
             formManager.form.reset()
             result = { success: true }
@@ -877,8 +898,8 @@ export function useSdkBridge(options) {
 
         case 'reset':
           if (formManager?.restart) {
-            formManager.restart()
-            result = { success: true }
+            respondToReset(requestId, respond, formManager.restart())
+            return
           } else if (formManager?.form) {
             formManager.form.reset()
             result = { success: true }
