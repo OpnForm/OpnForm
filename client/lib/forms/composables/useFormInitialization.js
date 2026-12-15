@@ -384,6 +384,7 @@ export function useFormInitialization(
     
     // Apply configured prefill to omitted draft fields before initializing checkbox defaults.
     form.resetAndFill(pendingData)
+    pendingSubmission.restorePaymentRetry(pendingData)
     return true
   }
 
