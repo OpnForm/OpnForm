@@ -98,8 +98,9 @@ trait TracksEmailIntegration
                         throw $e;
                     }
 
-                    // Release the previous message held in the exception trace before rendering again.
+                    // Release both the exception trace and the rendered views it kept in cycles.
                     unset($e);
+                    gc_collect_cycles();
                     $notification = $template->forRecipient($this->emailTrackingId, $recipientId, linksOnly: true);
                     $notifiable->notify($notification);
                 }
@@ -111,6 +112,10 @@ trait TracksEmailIntegration
             } catch (\Throwable $e) {
                 $tracker->failure($this->emailTrackingId, $recipientId, $e, $notification->size);
                 unset($e);
+            }
+            // The next recipient renders Blade before the MIME memory check can run.
+            if ($notification->size->bytes >= 1_000_000 || $notification->size->exceededLimit) {
+                gc_collect_cycles();
             }
         }
     }
@@ -126,6 +131,7 @@ trait TracksEmailIntegration
                 throw $e;
             }
             unset($e);
+            gc_collect_cycles();
             $notifiable->notify($notification);
         }
     }

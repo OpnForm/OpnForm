@@ -38,6 +38,7 @@ use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\PdfParser;
 use setasign\Fpdi\PdfParser\StreamReader;
 use setasign\Fpdi\PdfReader\PdfReader;
+use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\AbstractStream;
 
@@ -697,6 +698,40 @@ it('delivers an editor image over the attachment budget within the SES limit', f
         }
     });
 })->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
+
+it('releases large rendered views before rebuilding with links and sending to the next SMTP recipient', function (): void {
+    // Consume the MIME stream without retaining a copy of each recipient's email.
+    $smtp = new class () extends SmtpTransport {
+        public array $sizes = [];
+
+        protected function doSend(SentMessage $message): void
+        {
+            $bytes = 0;
+            foreach ($message->toIterable() as $chunk) {
+                $bytes += strlen($chunk);
+            }
+            $this->sizes[] = $bytes;
+        }
+    };
+    config(['mail.default' => 'smtp']);
+    Mail::extend('smtp', fn (): SmtpTransport => $smtp);
+    Mail::purge('smtp');
+
+    withEmailMemoryHeadroom(144, function () use ($smtp): void {
+        $handler = ($this->prepareDelivery)([
+            'send_to' => "first@example.com\nsecond@example.com",
+            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 6_161_676, "\0")).'"><p>After</p>',
+        ]);
+        $event = withEmailMemoryHeadroom(64, $handler->run(...));
+        expect($event->status)->toBe('accepted')
+            ->and($smtp->sizes)->toHaveCount(2);
+        foreach (array_values((array) $event->data->email->recipients) as $index => $recipient) {
+            expect($recipient->mime_bytes)->toBe($smtp->sizes[$index])->toBeGreaterThan(8_000_000)
+                ->and($recipient->size_fallback->cause)->toBe('budget')
+                ->and($recipient->linked_images)->toBe(1);
+        }
+    });
+});
 
 it('checks available memory before serializing a large template for SES', function (int $headroom, string $status): void {
     // Stub only HTTP so the SDK still builds and signs the actual request body.
