@@ -5,7 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
 
-function setupUsersFor2FA()
+function setupUsersFor2FA(): array
 {
     Config::set('opnform.moderator_emails', ['example@moderator.com']);
     $moderator = User::factory()->create([
