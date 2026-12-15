@@ -760,8 +760,8 @@ describe('FormPropertiesRule', function (): void {
         });
     });
 
-    describe('number formatting validation', function () {
-        it('passes with valid number formatting properties', function () {
+    describe('number formatting validation', function (): void {
+        it('passes with valid number formatting properties', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -783,7 +783,7 @@ describe('FormPropertiesRule', function (): void {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('passes when number fields omit formatting properties', function () {
+        it('passes when number fields omit formatting properties', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -802,7 +802,7 @@ describe('FormPropertiesRule', function (): void {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('fails with invalid number format preset', function () {
+        it('fails with invalid number format preset', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -823,7 +823,7 @@ describe('FormPropertiesRule', function (): void {
             expect($validator->errors()->has('properties.0.number_format'))->toBeTrue();
         });
 
-        it('fails when custom prefix exceeds max length', function () {
+        it('fails when custom prefix exceeds max length', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
