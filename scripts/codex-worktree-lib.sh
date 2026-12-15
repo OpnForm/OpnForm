@@ -342,7 +342,13 @@ client_dependencies_fingerprint() {
   fi
 
   lock_hash=$(hash_stdin <"$lock_file")
-  printf 'version=1\nnode=%s\nlock=%s\n' "$CODEX_NODE_VERSION" "$lock_hash" | hash_stdin
+  {
+    printf 'version=2\nnode=%s\nlock=%s\n' "$CODEX_NODE_VERSION" "$lock_hash"
+    for input in "$ROOT_DIR/client/package.json" "$ROOT_DIR"/client/scripts/patch-*.mjs; do
+      [ -f "$input" ] || continue
+      printf '%s=%s\n' "${input##*/}" "$(hash_stdin <"$input")"
+    done
+  } | hash_stdin
 }
 
 acquire_client_install_lock() {

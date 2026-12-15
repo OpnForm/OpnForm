@@ -133,3 +133,14 @@ test('built Nuxt redirects an unpublished form temporarily and serves it after p
   assert.equal(home.headers.get('location'), target)
   await home.text()
 })
+
+test('cold SSR renders with fallback configuration during persistent connection refusal', { timeout: 15000 }, async (t) => {
+  const backend = createServer()
+  const port = await listen(backend)
+  await close(backend)
+  const origin = await startClient(t, port)
+  const response = await fetch(`${origin}/`, { signal: AbortSignal.timeout(5000) })
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.ok(html.includes('featureFlags') && html.includes('planCatalog'))
+})
