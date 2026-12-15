@@ -31,6 +31,7 @@ class AdminStripe
         }
     }
 
+    /** @return array{charge_id: string, amount_paid: int, amount_refunded: int, currency: string} */
     public function refundablePayment(User $user, Invoice $invoice): array
     {
         abort_unless($invoice->customer === $user->stripe_id, 403);
@@ -42,7 +43,11 @@ class AdminStripe
         abort_if($payments->has_more || count($payments->data) !== 1, 422, 'A single paid invoice payment is required for this refund.');
         $payment = $payments->data[0];
         $source = $payment->payment;
-        $charge = $source->type === 'payment_intent' ? $source->payment_intent?->latest_charge : ($source->type === 'charge' ? $source->charge : null);
+        $charge = match ($source->type) {
+            'payment_intent' => $source->payment_intent->latest_charge ?? null,
+            'charge' => $source->charge ?? null,
+            default => null,
+        };
         abort_unless(is_object($charge) && $charge->customer === $user->stripe_id && $charge->paid, 422, 'No refundable customer charge.');
         abort_unless($payment->amount_paid === $charge->amount && $payment->amount_paid === $invoice->amount_paid, 422, 'Split or shared invoice payments require manual refund review.');
         return ['charge_id' => $charge->id, 'amount_paid' => $payment->amount_paid,
@@ -53,27 +58,29 @@ class AdminStripe
     {
         $invoices = $user->invoices(false, ['expand' => ['data.payments']]);
         $charges = Cashier::stripe()->charges->all(['customer' => $user->stripe_id, 'limit' => 100]);
-        return $invoices->map(function ($invoice) use ($charges) {
+        return $invoices->map(function ($cashierInvoice) use ($charges): array {
+            $invoice = $cashierInvoice->asStripeInvoice();
             $payments = $invoice->payments;
+            $paymentData = $payments->data ?? [];
+            $hasMore = $payments->has_more ?? true;
             $matched = [];
-            foreach ($payments?->data ?? [] as $payment) {
+            foreach ($paymentData as $payment) {
                 $source = $payment->payment;
                 foreach ($charges->data as $charge) {
-                    if (($source->type === 'charge' && $source->charge === $charge->id)
-                        || ($source->type === 'payment_intent' && $source->payment_intent === $charge->payment_intent)) {
+                    if (($source->type === 'charge' && isset($source->charge) && $source->charge === $charge->id)
+                        || ($source->type === 'payment_intent' && isset($source->payment_intent) && $source->payment_intent === $charge->payment_intent)) {
                         $matched[] = $charge;
                     }
                 }
             }
-            $refunded = count($matched) > 0 && !($payments?->has_more ?? true)
-                && count($matched) === count($payments->data)
-                && collect($matched)->every(fn ($charge) => $charge->refunded);
-            $single = count($matched) === 1 && count($payments->data ?? []) === 1 && !($payments?->has_more ?? true) && $matched[0]->amount === $invoice->amount_paid;
+            $known = !$hasMore && count($matched) === count($paymentData);
+            $refunded = $known && $matched !== [] && collect($matched)->every(fn ($charge): bool => $charge->refunded);
+            $single = $known && count($matched) === 1 && $matched[0]->amount === $invoice->amount_paid;
             return ['currency' => $invoice->currency, 'refundable_amount' => $single ? max(0, $matched[0]->amount - $matched[0]->amount_refunded) : null, 'id' => $invoice->id, 'amount_paid' => $invoice->amount_paid,
                 'name' => ucfirst($invoice->account_name ?? ''),
                 'creation_date' => \Carbon\Carbon::parse($invoice->created)->format('Y-m-d H:i:s'),
                 'status' => $refunded ? 'refunded' : $invoice->status,
-                'refund_status_known' => !($payments?->has_more ?? true) && count($matched) === count($payments->data ?? [])];
+                'refund_status_known' => $known];
         })->all();
     }
 }

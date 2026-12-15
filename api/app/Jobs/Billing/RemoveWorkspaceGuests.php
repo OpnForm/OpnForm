@@ -43,7 +43,7 @@ class RemoveWorkspaceGuests implements ShouldQueue
         }
 
         // User is not subscribed anymore - remove guests
-        $this->user->workspaces()->wherePivot('role', User::ROLE_ADMIN)->get()->each(function (Workspace $workspace) {
+        $this->user->workspaces()->wherePivot('role', User::ROLE_ADMIN)->get()->each(function (Workspace $workspace): void {
             // Flush workspace cache to be sure we have the latest data
             $workspace->flush();
             if ($workspace->hasFeature('workspaces.multiple')) {

@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
-class AgentFormDraftService
+readonly class AgentFormDraftService
 {
-    public const EXPIRY_DAYS = 7;
+    public const int EXPIRY_DAYS = 7;
 
     public function __construct(
-        private readonly AgentFormDefinition $formDefinition,
-        private readonly AgentFormQualityAnalyzer $qualityAnalyzer,
-        private readonly AgentFormDraftPatcher $patcher,
-        private readonly FormCreationService $formCreation,
+        private AgentFormDefinition $formDefinition,
+        private AgentFormQualityAnalyzer $qualityAnalyzer,
+        private AgentFormDraftPatcher $patcher,
+        private FormCreationService $formCreation,
     ) {
     }
 
@@ -74,7 +74,7 @@ class AgentFormDraftService
 
     public function restore(string $token, int $expectedVersion, int $version): AgentFormDraft
     {
-        return DB::transaction(function () use ($token, $expectedVersion, $version) {
+        return DB::transaction(function () use ($token, $expectedVersion, $version): AgentFormDraft {
             $draft = $this->resolveActive($token, lock: true);
             $this->assertActiveVersion($draft, $expectedVersion);
             $definition = $this->atVersion($draft, $version)->definition;
@@ -103,7 +103,7 @@ class AgentFormDraftService
 
     public function patch(string $token, int $expectedVersion, array $operations): AgentFormDraft
     {
-        return DB::transaction(function () use ($token, $expectedVersion, $operations) {
+        return DB::transaction(function () use ($token, $expectedVersion, $operations): AgentFormDraft {
             $draft = $this->resolveActive($token, lock: true);
 
             if ($draft->version !== $expectedVersion) {
@@ -144,7 +144,7 @@ class AgentFormDraftService
      */
     public function issueEditorHandoff(string $draftToken, ?int $expectedVersion = null): array
     {
-        return DB::transaction(function () use ($draftToken, $expectedVersion) {
+        return DB::transaction(function () use ($draftToken, $expectedVersion): array {
             $draft = $this->resolveActive($draftToken, lock: true);
             if ($expectedVersion !== null) {
                 $this->assertActiveVersion($draft, $expectedVersion);
@@ -171,7 +171,7 @@ class AgentFormDraftService
      */
     public function consumeEditorHandoff(string $handoffToken): array
     {
-        return DB::transaction(function () use ($handoffToken) {
+        return DB::transaction(function () use ($handoffToken): array {
             $this->assertTokenShape($handoffToken, 'handoff_token');
 
             $handoff = AgentFormDraftHandoff::query()
@@ -222,7 +222,7 @@ class AgentFormDraftService
 
     public function replaceFromEditor(string $editorSession, int $expectedVersion, array $definition): AgentFormDraft
     {
-        return DB::transaction(function () use ($editorSession, $expectedVersion, $definition) {
+        return DB::transaction(function () use ($editorSession, $expectedVersion, $definition): AgentFormDraft {
             $draft = $this->resolveEditorSession($editorSession, lock: true);
             $this->assertActiveVersion($draft, $expectedVersion);
 
@@ -244,7 +244,7 @@ class AgentFormDraftService
      */
     public function claim(string $editorSession, int $expectedVersion, Workspace $workspace, User $user): array
     {
-        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user) {
+        return DB::transaction(function () use ($editorSession, $expectedVersion, $workspace, $user): array {
             $draft = $this->resolveEditorSession($editorSession, lock: true, activeOnly: false);
 
             if ($draft->status === AgentFormDraft::STATUS_CLAIMED && $draft->claimed_form_id) {

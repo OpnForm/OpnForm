@@ -28,7 +28,7 @@ class FormCreationConfirmationMail extends OpenFormMail implements ShouldQueue
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
         return $this
             ->markdown('mail.form.created', [

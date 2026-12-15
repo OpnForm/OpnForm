@@ -25,21 +25,21 @@ class UserInviteFactory extends Factory
 
     public function expired(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'valid_until' => now()->subDays(1),
         ]);
     }
 
     public function accepted(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'status' => UserInvite::ACCEPTED_STATUS,
         ]);
     }
 
     public function pending(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'status' => UserInvite::PENDING_STATUS,
         ]);
     }

@@ -10,8 +10,8 @@ function integrationMentionValue(string $fieldId, string $fieldName): string
     return '<span mention mention-field-id="' . $fieldId . '" mention-field-name="' . $fieldName . '" mention-fallback="">@' . $fieldName . '</span>';
 }
 
-describe('IntegrationLogicRule mention values', function () {
-    it('accepts mention HTML as a numeric condition value', function () {
+describe('IntegrationLogicRule mention values', function (): void {
+    it('accepts mention HTML as a numeric condition value', function (): void {
         $rule = new IntegrationLogicRule();
 
         $logic = [
@@ -34,7 +34,7 @@ describe('IntegrationLogicRule mention values', function () {
         expect($rule->passes('logic', $logic))->toBeTrue();
     });
 
-    it('still rejects plain non-numeric values for numeric conditions', function () {
+    it('still rejects plain non-numeric values for numeric conditions', function (): void {
         $rule = new IntegrationLogicRule();
 
         $logic = [

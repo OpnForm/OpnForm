@@ -2,7 +2,7 @@
 
 use Illuminate\Testing\Fluent\AssertableJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->password = '12345';
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -12,11 +12,11 @@ beforeEach(function () {
     $this->formData = $this->generateFormSubmissionData($this->form);
 });
 
-it('can allow form owner to access and submit form without password', function () {
+it('can allow form owner to access and submit form without password', function (): void {
     // As Form Owner so can access form without password
     $this->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', false)
@@ -32,12 +32,12 @@ it('can allow form owner to access and submit form without password', function (
         ]);
 });
 
-it('can not access form without password for guest user', function () {
+it('can not access form without password for guest user', function (): void {
     $this->actingAsGuest();
 
     $this->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', true)
@@ -45,7 +45,7 @@ it('can not access form without password for guest user', function () {
         });
 });
 
-it('can not submit form without password for guest user', function () {
+it('can not submit form without password for guest user', function (): void {
     $this->actingAsGuest();
 
     $this->postJson(route('forms.answer', $this->form->slug), $this->formData)
@@ -56,7 +56,7 @@ it('can not submit form without password for guest user', function () {
         ]);
 });
 
-it('can not submit form with wrong password for guest user', function () {
+it('can not submit form with wrong password for guest user', function (): void {
     $this->actingAsGuest();
 
     $this->withHeaders(['form-password' => hash('sha256', 'WRONGPASSWORD')])
@@ -68,13 +68,13 @@ it('can not submit form with wrong password for guest user', function () {
         ]);
 });
 
-it('can access form with right password for guest user', function () {
+it('can access form with right password for guest user', function (): void {
     $this->actingAsGuest();
 
     $this->withHeaders(['form-password' => hash('sha256', $this->password)])
         ->getJson(route('forms.show', $this->form->slug))
         ->assertSuccessful()
-        ->assertJson(function (AssertableJson $json) {
+        ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('id', $this->form->id)
                 ->where('has_password', true)
                 ->where('is_password_protected', false)
@@ -82,7 +82,7 @@ it('can access form with right password for guest user', function () {
         });
 });
 
-it('can submit form with right password for guest user', function () {
+it('can submit form with right password for guest user', function (): void {
     $this->actingAsGuest();
 
     $this->withHeaders(['form-password' => hash('sha256', $this->password)])

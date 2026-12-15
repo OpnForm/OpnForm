@@ -26,8 +26,8 @@ class BackfillLifetimeLicenseWorkspaceEntitlements extends Command
         $extraProEmails = $entitlements->extraProEmails();
 
         $query = Workspace::query()
-            ->whereHas('owners', function (Builder $query) use ($extraProEmails) {
-                $query->whereHas('licenses', function (Builder $licenseQuery) {
+            ->whereHas('owners', function (Builder $query) use ($extraProEmails): void {
+                $query->whereHas('licenses', function (Builder $licenseQuery): void {
                     $licenseQuery
                         ->where('license_provider', 'appsumo')
                         ->where('status', License::STATUS_ACTIVE);
@@ -37,7 +37,7 @@ class BackfillLifetimeLicenseWorkspaceEntitlements extends Command
                     $query->orWhereIn('email', $extraProEmails);
                 }
             })
-            ->with(['users' => function ($query) {
+            ->with(['users' => function ($query): void {
                 $query->withPivot('role');
             }])
             ->orderBy('id');
@@ -47,10 +47,10 @@ class BackfillLifetimeLicenseWorkspaceEntitlements extends Command
         }
 
         if ($userId = $this->option('user-id')) {
-            $query->whereHas('owners', fn (Builder $query) => $query->whereKey($userId));
+            $query->whereHas('owners', fn (Builder $query): Builder => $query->whereKey($userId));
         }
 
-        $query->chunkById(100, function ($workspaces) use ($apply, $entitlements, &$updated, &$skipped) {
+        $query->chunkById(100, function ($workspaces) use ($apply, $entitlements, &$updated, &$skipped): void {
             foreach ($workspaces as $workspace) {
                 if ($entitlements->isComplete($workspace)) {
                     $this->line("skipped workspace={$workspace->id} reason=already_complete");

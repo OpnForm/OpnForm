@@ -35,7 +35,7 @@ class UpdateFormSubmissionRequest extends AnswerFormRequest
         return $this->submission()->status === FormSubmission::STATUS_PARTIAL;
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         // An update is never itself partial: it completes the submission
         $this->getInputSource()->remove('is_partial');
@@ -46,14 +46,14 @@ class UpdateFormSubmissionRequest extends AnswerFormRequest
      * A draft is completed by the update, so it is checked whole, its stored answers with the sent
      * ones, as a new submission would be: a required answer it still lacks refuses the update.
      */
-    public function validationData()
+    public function validationData(): array
     {
         return $this->completesDraft()
             ? array_merge($this->keptAnswers(), $this->all())
             : $this->all();
     }
 
-    public function rules()
+    public function rules(): array
     {
         $rules = parent::rules();
         $fieldIds = collect($this->form->properties)->pluck('id')->all();

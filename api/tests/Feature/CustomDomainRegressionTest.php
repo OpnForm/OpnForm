@@ -3,14 +3,14 @@
 use App\Models\User;
 use App\Service\CustomDomainOwnershipService;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->owner = $this->actingAsProUser();
     $this->workspace = $this->createUserWorkspace($this->owner);
     $this->ownership = Mockery::mock(CustomDomainOwnershipService::class)->makePartial()->shouldAllowMockingProtectedMethods();
     app()->instance(CustomDomainOwnershipService::class, $this->ownership);
 });
 
-it('keeps domain reservations global when a request comes from a custom domain', function () {
+it('keeps domain reservations global when a request comes from a custom domain', function (): void {
     config(['custom-domains.enabled' => true]);
     $this->workspace->forceFill(['custom_domains' => ['alpha.example.com']])->save();
     $otherWorkspace = $this->createUserWorkspace($this->owner);
@@ -19,7 +19,7 @@ it('keeps domain reservations global when a request comes from a custom domain',
     $this->ownership->shouldReceive('txtRecords')->andReturn([['txt' => $proof['value']]]);
 
     $scopeWasApplied = false;
-    $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next) use ($otherWorkspace, &$scopeWasApplied) {
+    $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next) use ($otherWorkspace, &$scopeWasApplied): \Symfony\Component\HttpFoundation\Response {
         $scopeWasApplied = ! $otherWorkspace->newQuery()->whereKey($otherWorkspace->id)->exists();
 
         return $next($request);
@@ -35,7 +35,7 @@ it('keeps domain reservations global when a request comes from a custom domain',
     expect($otherWorkspace->newQueryWithoutScopes()->findOrFail($otherWorkspace->id)->custom_domains)->toBe(['forms.example.com']);
 });
 
-it('allows the full domain verification flow while impersonating an authorized owner', function () {
+it('allows the full domain verification flow while impersonating an authorized owner', function (): void {
     $token = auth('api')->claims(['impersonating' => true])->login($this->owner);
     $proof = $this->ownership->challenge($this->workspace->id, 'forms.example.com');
     $this->ownership->shouldReceive('txtRecords')->andReturn([['txt' => $proof['value']]]);
@@ -45,7 +45,7 @@ it('allows the full domain verification flow while impersonating an authorized o
     $this->putJson(route('open.workspaces.save-custom-domains', $this->workspace), ['custom_domains' => ['forms.example.com']])->assertSuccessful();
 });
 
-it('keeps workspace authorization during impersonated domain verification', function () {
+it('keeps workspace authorization during impersonated domain verification', function (): void {
     $nonmember = User::factory()->create();
     $token = auth('api')->claims(['impersonating' => true])->login($nonmember);
     $this->ownership->shouldNotReceive('txtRecords');

@@ -5,7 +5,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('returns every actionable formula error on its variable path', function () {
+it('returns every actionable formula error on its variable path', function (): void {
     $validator = validator([
         'properties' => [
             ['id' => 'amount', 'name' => 'Amount', 'type' => 'number'],
@@ -27,7 +27,7 @@ it('returns every actionable formula error on its variable path', function () {
         ->and($validator->errors()->first('computed_variables.0.formula'))->toContain('missing_one');
 });
 
-it('rejects an ID shared by a field and computed variable', function () {
+it('rejects an ID shared by a field and computed variable', function (): void {
     $validator = validator([
         'properties' => [
             ['id' => 'cv_total', 'name' => 'Amount', 'type' => 'number'],
@@ -48,7 +48,7 @@ it('rejects an ID shared by a field and computed variable', function () {
         ->and($validator->errors()->first('computed_variables.0.id'))->toContain('already used by a form field');
 });
 
-it('returns circular dependency and unknown reference errors together', function () {
+it('returns circular dependency and unknown reference errors together', function (): void {
     $validator = validator([
         'properties' => [],
         'computed_variables' => [
@@ -66,7 +66,7 @@ it('returns circular dependency and unknown reference errors together', function
         ->and($validator->errors()->first('computed_variables.2.formula'))->toContain('missing');
 });
 
-it('reports malformed variables without throwing while calculating dependency depth', function () {
+it('reports malformed variables without throwing while calculating dependency depth', function (): void {
     $validator = validator([
         'properties' => [],
         'computed_variables' => ['not-an-object'],
@@ -78,7 +78,7 @@ it('reports malformed variables without throwing while calculating dependency de
         ->and($validator->errors()->first('computed_variables.0._'))->toContain('must be an array');
 });
 
-it('localizes a malformed variable id even when its formula must also be checked', function () {
+it('localizes a malformed variable id even when its formula must also be checked', function (): void {
     $validator = validator([
         'properties' => [],
         'computed_variables' => [[
@@ -95,7 +95,7 @@ it('localizes a malformed variable id even when its formula must also be checked
         ->and($validator->errors()->first('computed_variables.0.formula'))->toContain('missing');
 });
 
-it('does not throw when the sibling properties collection is malformed', function () {
+it('does not throw when the sibling properties collection is malformed', function (): void {
     $validator = validator([
         'properties' => 'not-an-array',
         'computed_variables' => [[
@@ -113,7 +113,7 @@ it('does not throw when the sibling properties collection is malformed', functio
         ->and($validator->errors()->first('computed_variables.0.formula'))->toContain('missing');
 });
 
-it('attaches excessive dependency depth to each affected variable formula', function () {
+it('attaches excessive dependency depth to each affected variable formula', function (): void {
     $variables = [];
     foreach (range(1, 21) as $index) {
         $variables[] = [
@@ -136,7 +136,7 @@ it('attaches excessive dependency depth to each affected variable formula', func
         ->and($validator->errors()->has('computed_variables.1.formula'))->toBeFalse();
 });
 
-it('counts multibyte variable names as characters and rejects whitespace-only names', function () {
+it('counts multibyte variable names as characters and rejects whitespace-only names', function (): void {
     $valid = validator([
         'properties' => [],
         'computed_variables' => [[
@@ -163,7 +163,7 @@ it('counts multibyte variable names as characters and rejects whitespace-only na
         ->and($invalid->errors()->first('computed_variables.0.name'))->toContain('cannot be empty');
 });
 
-it('rejects an unbounded computed variable collection before graph traversal', function () {
+it('rejects an unbounded computed variable collection before graph traversal', function (): void {
     $variables = array_fill(0, ComputedVariablesRule::MAX_VARIABLE_COUNT + 1, [
         'id' => 'cv_duplicate',
         'name' => 'Duplicate',

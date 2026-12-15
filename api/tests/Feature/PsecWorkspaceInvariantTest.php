@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-it('prevents the last administrator from leaving, being removed or being demoted', function () {
+it('prevents the last administrator from leaving, being removed or being demoted', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $this->postJson(route('open.workspaces.leave', $workspace))->assertStatus(422);

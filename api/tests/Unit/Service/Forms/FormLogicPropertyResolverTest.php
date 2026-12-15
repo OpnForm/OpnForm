@@ -2,7 +2,7 @@
 
 use App\Service\Forms\FormLogicPropertyResolver;
 
-it('can validate form logic property resolver', function ($property, $formData, $expectedResult) {
+it('can validate form logic property resolver', function ($property, $formData, $expectedResult): void {
     $isRequired = FormLogicPropertyResolver::isRequired($property, $formData);
     expect($isRequired)->toBe($expectedResult);
 })->with([
