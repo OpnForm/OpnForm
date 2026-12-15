@@ -1,7 +1,10 @@
 <template>
   <section class="py-9 sm:py-20 px-4 sm:px-8 lg:px-12 bg-white">
-    <div class="mx-auto max-w-266">
-      <div class="text-center">
+    <div
+      class="mx-auto"
+      :class="variant === 'split' ? 'grid max-w-5xl gap-10 lg:grid-cols-[0.8fr_1.2fr]' : 'max-w-266'"
+    >
+      <div :class="variant === 'split' ? '' : 'text-center'">
         <p
           class="text-base leading-7 font-semibold text-blue-600"
         >
@@ -20,13 +23,14 @@
           </template>
         </SiteSectionTitle>
         <p
+          v-if="description"
           class="text-base leading-7 font-normal text-neutral-600"
         >
           {{ description }}
         </p>
       </div>
 
-      <div class="mt-6 sm:mt-12">
+      <div :class="variant === 'split' ? '' : 'mt-6 sm:mt-12'">
         <div class="space-y-3 sm:space-y-4">
           <div
             v-for="(q, i) in faqs"
@@ -121,9 +125,13 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  variant: {
+    type: String,
+    default: "default",
+  },
   description: {
     type: String,
-    required: true,
+    default: "",
   },
   faqs: {
     type: Array,

@@ -161,8 +161,9 @@ const linkGroups = computed(() => [
     title: publicCopy('developers'),
     links: [
       { label: publicCopy('mcpForAiAgents'), to: publicPath({ name: "mcp" }) },
-      { label: publicCopy('openSource'), href: opnformConfig.links.github_url },
-      { label: publicCopy('selfHosting'), href: opnformConfig.links.self_hosting },
+      { label: publicCopy('openSource'), to: publicPath({ name: "open-source-form-builder" }) },
+      { label: publicCopy('selfHostedPlanName'), to: publicPath({ name: "self-hosted-form-builder" }) },
+      { label: publicCopy('viewSelfHostingDocs'), href: opnformConfig.links.self_hosting },
       { label: publicCopy('documentation'), href: opnformConfig.links.tech_docs },
       { label: "GitHub", href: opnformConfig.links.github_url },
     ],

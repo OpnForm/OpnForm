@@ -162,8 +162,8 @@ const hasPdfError = ref(false)
 const pdfPages = ref([])
 const pdfTotalPages = ref(0)
 const pdfCanvasRefs = {}
-const pdfDocument = shallowRef(null)
 const pdfjsLibRef = shallowRef(null)
+let pdfLoadingTask = null
 let pdfLoadId = 0
 
 const openFilePreview = (file) => {
@@ -237,14 +237,14 @@ const loadPdfPreview = () => {
 
   initPdfJs()
     .then((pdfjsLib) => {
-      return pdfjsLib.getDocument(selectedFile.value.file_url).promise
+      if (loadId !== pdfLoadId) return
+
+      pdfLoadingTask = pdfjsLib.getDocument({ url: selectedFile.value.file_url })
+      return pdfLoadingTask.promise
     })
     .then((document) => {
-      if (loadId !== pdfLoadId) {
-        return document.destroy()
-      }
+      if (loadId !== pdfLoadId) return
 
-      pdfDocument.value = document
       pdfTotalPages.value = document.numPages
       pdfPages.value = Array.from(
         { length: Math.min(document.numPages, PDF_PREVIEW_PAGE_LIMIT) },
@@ -274,11 +274,14 @@ const resetPdfPreview = () => {
   isPdfLoading.value = false
   clearPdfCanvasRefs()
 
-  if (pdfDocument.value) {
-    pdfDocument.value.destroy()
-    pdfDocument.value = null
-  }
+  pdfLoadingTask?.destroy().catch(() => {
+    // The preview has closed. A late worker error must not affect a new file.
+    console.warn("Could not release the PDF preview worker")
+  })
+  pdfLoadingTask = null
 }
+
+onBeforeUnmount(resetPdfPreview)
 
 watch(isFilePreviewOpen, (isOpen) => {
   if (isOpen && selectedFile.value?.is_pdf) {

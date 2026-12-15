@@ -7,6 +7,7 @@ export const publicSiteLocales = publicLocales
 const publicSitePaths = new Set([
   '/', '/pricing', '/enterprise', '/industry', '/ai-form-builder', '/mcp',
   '/integrations', '/integrations/:slug', '/self-hosted/license',
+  '/open-source-form-builder', '/self-hosted-form-builder', '/self-hosted-form-builder/license',
   '/form-builder-for-chatgpt', '/privacy-policy', '/terms-conditions', '/report-abuse',
 ])
 const englishOnlyPaths = new Set(['/privacy-policy', '/terms-conditions'])

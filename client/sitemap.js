@@ -28,6 +28,8 @@ export default {
     '/setup',
     '/self-hosted/checkout/**',
     ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
+    '/self-hosted/license',
+    '/self-hosted-form-builder/license',
   ],
   sources: ['/api/sitemap-template-urls'],
   // The template source has its own cache. The sitemap uses the current installation mode.
@@ -54,7 +56,7 @@ function getCloudMarketingUrls () {
 
   return [
     {
-      url: '/mcp',
+      url: '/open-source-form-builder',
       changefreq: 'monthly',
       priority: 0.9
     },
@@ -64,10 +66,15 @@ function getCloudMarketingUrls () {
       priority: 0.8
     },
     {
-      url: '/self-hosted/license',
+      url: '/self-hosted-form-builder',
       changefreq: 'monthly',
-      priority: 0.7
-    }
+      priority: 0.9
+    },
+    {
+      url: '/mcp',
+      changefreq: 'monthly',
+      priority: 0.9
+    },
   ]
 }
 

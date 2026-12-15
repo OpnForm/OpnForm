@@ -4,14 +4,7 @@
       <div class="py-9 sm:py-28 px-4 sm:px-8 lg:px-12 relative z-2">
         <SiteHero>
           <template #eyebrow>
-            <a
-              href="#data-residency"
-              class="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-700 max-[375px]:text-xs"
-            >
-              <img src="/img/pages/enterprise/eu.svg" width="21" height="14" alt="" class="rounded-xs" />
-              {{ publicCopy('hostedInFrance') }}
-              <Icon name="i-heroicons-arrow-down" class="size-4" aria-hidden="true" />
-            </a>
+            <SiteHostingBadge />
           </template>
           <template #title>{{ publicCopy('secureFormsForTeamsThatNeedControl') }}</template>
           <template #description>{{ publicCopy('createFormsSurveysAndInternalWorkflowsWithout') }}</template>
@@ -23,8 +16,7 @@
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
             />
             <SiteButton
-              :to="opnformConfig.links.self_hosting"
-              target="_blank"
+              :to="publicPath({ name: 'self-hosted-form-builder' })"
               :label="publicCopy('exploreSelfHosting')"
               variant="outline"
             />
@@ -199,8 +191,7 @@
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
               />
               <SiteButton
-                :to="opnformConfig.links.self_hosting"
-                target="_blank"
+                :to="publicPath({ name: 'self-hosted-form-builder' })"
                 :label="publicCopy('exploreSelfHosting')"
                 variant="outline"
                 color="neutral"
