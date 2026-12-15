@@ -1,16 +1,16 @@
 <template>
-  <section id="features" class="px-8 lg:px-12">
-    <div class="space-y-8 sm:space-y-12 mx-auto w-full max-w-266 lg:hidden">
+  <section id="features" class="px-4 pb-9 sm:px-8 sm:pb-14 lg:px-12 lg:pb-0">
+    <div class="space-y-4 sm:space-y-12 mx-auto w-full max-w-266 lg:hidden">
       <div
         v-for="panel in panels"
         :key="panel.eyebrow"
-        class="rounded-4xl border border-gray-200/80 bg-white py-8 sm:py-10 lg:py-14 xl:py-24 px-8 md:px-10 lg:px-14 xl:px-35"
+        class="rounded-3xl sm:rounded-4xl border border-neutral-200/80 bg-white p-5 sm:p-8"
       >
-        <div class="grid grid-cols-1 items-start gap-8">
+        <div class="grid grid-cols-1 items-start gap-5 sm:gap-8">
           <div class="wrap-anywhere">
             <div
               :class="[
-                'font-semibold text-sm tracking-[-0.6%]',
+                'font-semibold text-sm',
                 panel.eyebrowClass,
               ]"
             >
@@ -18,22 +18,22 @@
             </div>
 
             <h2
-              class="my-4 text-3xl sm:text-[40px] font-semibold sm:leading-12 tracking-[-1%] text-gray-950"
+              class="my-2 text-pretty text-2xl sm:my-4 sm:text-[40px] font-semibold sm:leading-12 tracking-tight text-neutral-950"
             >
               {{ panel.title }}
             </h2>
 
             <p
-              class="text-base mt-4 leading-7 font-normal tracking-[-1.1%] text-gray-600"
+              class="text-base mt-3 leading-6 sm:mt-4 sm:leading-7 font-normal text-neutral-600"
             >
               {{ panel.description }}
             </p>
 
-            <div class="mt-8 sm:mt-12 space-y-4">
+            <div class="mt-5 sm:mt-12 space-y-3 sm:space-y-4">
               <div
                 v-for="item in panel.items"
                 :key="item.title"
-                class="flex items-center gap-4"
+                class="flex items-center gap-3 sm:gap-4"
               >
                 <div
                   :class="[
@@ -47,14 +47,14 @@
                   />
                 </div>
                 <div
-                  class="text-base leading-7 font-medium tracking-[-1.1%] text-gray-600"
+                  class="text-sm leading-5 sm:text-base sm:leading-7 font-medium text-neutral-600"
                 >
                   {{ item.title }}
                 </div>
               </div>
             </div>
 
-            <div v-if="panel.link" class="mt-8 sm:mt-10">
+            <div v-if="panel.link" class="mt-5 sm:mt-10">
               <NuxtLink
                 :to="panel.link.to"
                 class="inline-flex items-center gap-2 font-semibold"
@@ -72,7 +72,7 @@
           <div class="flex justify-center lg:justify-end">
             <img
               :srcset="panelSrcset(panel)"
-              sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, calc(100vw - 130px)"
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, calc(100vw - 74px)"
               :width="panel.imageWidth" :height="panel.imageWidth" decoding="async" loading="lazy"
               :src="panel.imageSrc"
               :alt="panel.eyebrow"
@@ -98,7 +98,7 @@
           >
             <div
               :class="[
-                'font-semibold text-sm tracking-[-0.6%]',
+                'font-semibold text-sm',
                 panel.eyebrowClass,
               ]"
             >
@@ -106,13 +106,13 @@
             </div>
 
             <h2
-              class="my-4 text-3xl xl:text-[44px] font-semibold leading-tight tracking-[-1%] text-gray-950"
+              class="my-4 text-3xl xl:text-[44px] font-semibold leading-tight tracking-tight text-neutral-950"
             >
               {{ panel.title }}
             </h2>
 
             <p
-              class="text-base xl:text-lg mt-4 leading-7 xl:leading-8 font-normal tracking-[-1.1%] text-gray-600"
+              class="text-base xl:text-lg mt-4 leading-7 xl:leading-8 font-normal text-neutral-600"
             >
               {{ panel.description }}
             </p>
@@ -135,7 +135,7 @@
                   />
                 </div>
                 <div
-                  class="text-base leading-7 font-medium tracking-[-1.1%] text-gray-600"
+                  class="text-base leading-7 font-medium text-neutral-600"
                 >
                   {{ item.title }}
                 </div>
@@ -176,13 +176,11 @@
 
     <div class="py-14 md:py-28">
       <div class="max-w-3xl mx-auto text-center">
-        <h2
-          class="text-3xl sm:text-5xl sm:leading-14 font-semibold text-gray-950 tracking-[-1%]"
-        >
+        <SiteSectionTitle>
           {{ publicCopy('everythingYouExpectFromAModernForm') }}
-        </h2>
+        </SiteSectionTitle>
         <p
-          class="mx-auto max-w-lg mt-4 text-base leading-7 font-medium tracking-[-1.1%] text-gray-600"
+          class="mx-auto max-w-lg mt-4 text-base leading-7 font-medium text-neutral-600"
         >
           {{ publicCopy('homeFeaturesIntro') }}
         </p>
@@ -195,7 +193,7 @@
           v-for="tab in tabs"
           :key="tab.key"
           type="button"
-          class="inline-flex items-center gap-2 rounded-[14px] border px-3.5 py-2 text-base leading-7 font-medium tracking-[-1.1%] transition-all duration-300"
+          class="inline-flex items-center gap-2 rounded-[14px] border px-3.5 py-2 text-base leading-7 font-medium transition-all duration-300"
           :class="
             activeTab === tab.key
               ? `${activeTabTheme.tabActiveClass} -translate-y-0.5 shadow-lg shadow-neutral-200/70`
@@ -212,7 +210,7 @@
         class="mt-8 mx-auto max-w-266 overflow-hidden rounded-[28px] border border-neutral-200/80 bg-white p-1.5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.22)]"
       >
         <div
-          class="relative grid items-center gap-8 rounded-[24px] p-5 md:p-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10"
+          class="relative grid items-center gap-8 rounded-3xl p-5 md:p-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10"
           :class="activeTabTheme.panelClass"
         >
           <div
@@ -232,12 +230,12 @@
             <Transition name="feature-copy" mode="out-in">
               <div :key="activeContent.title" class="pt-5">
                 <div
-                  class="text-2xl leading-8 font-semibold tracking-[-0.5%] text-gray-950 sm:text-[32px] sm:leading-10"
+                  class="text-2xl leading-8 font-semibold text-neutral-950 sm:text-[32px] sm:leading-10"
                 >
                   {{ activeContent.title }}
                 </div>
                 <p
-                  class="mt-4 max-w-xl text-base leading-7 font-normal tracking-[-1.1%] text-neutral-700"
+                  class="mt-4 max-w-xl text-base leading-7 font-normal text-neutral-700"
                 >
                   {{ activeContent.description }}
                 </p>
@@ -246,7 +244,7 @@
                   <div
                     v-for="point in activeContent.points"
                     :key="point"
-                    class="flex items-center gap-4 text-base leading-7 font-medium tracking-[-1.1%] text-neutral-700"
+                    class="flex items-center gap-4 text-base leading-7 font-medium text-neutral-700"
                   >
                     <div
                       class="flex h-6 w-6 items-center justify-center rounded-[6px] bg-white/85 shadow-sm ring-1 ring-white/90"
@@ -270,7 +268,7 @@
               :class="activeTabTheme.glowClass"
             ></div>
             <div
-              class="relative w-full max-w-100 overflow-hidden rounded-[24px] border border-white/80 bg-white/75 p-2 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.55)] backdrop-blur-sm lg:max-w-121"
+              class="relative w-full max-w-100 overflow-hidden rounded-3xl border border-white/80 bg-white/75 p-2 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.55)] backdrop-blur-sm lg:max-w-121"
             >
               <div
                 class="relative aspect-[1.67/1] overflow-hidden rounded-[18px] bg-white"
@@ -294,28 +292,22 @@
       </div>
 
       <div class="mt-12 sm:mt-16 text-center">
-        <div
-          class="flex flex-col sm:flex-row items-center justify-center gap-6"
-        >
-          <UButton
-            size="lg"
+        <SiteActions>
+          <SiteButton
             :to="publicPath({
               name: authenticated ? 'forms-create' : 'forms-create-guest',
             })"
             trailing-icon="i-heroicons-arrow-up-right-20-solid"
             :label="publicCopy('getStartedItSFree')"
-            class="pl-4 pr-3.5 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
 
-          <UButton
+          <SiteButton
             :to="publicPath({ name: 'pricing' })"
             :label="publicCopy('seeTheFullFeatureList')"
             variant="outline"
             color="neutral"
-            size="lg"
-            class="px-4 py-2.5 rounded-[12px] text-base leading-7 tracking-[-1.1%] font-medium"
           />
-        </div>
+        </SiteActions>
       </div>
     </div>
   </section>

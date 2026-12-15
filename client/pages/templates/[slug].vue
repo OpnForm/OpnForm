@@ -57,13 +57,13 @@
       We could not find this template.
     </p>
     <template v-else>
-      <section class="pt-12 bg-neutral-50 sm:pt-16 border-b pb-[250px] relative">
+      <section class="pt-7 bg-neutral-50 sm:pt-16 border-b pb-[250px] relative">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div
-            class="flex flex-col items-center justify-center max-w-5xl gap-8 mx-auto md:gap-12 md:flex-row"
+            class="flex flex-col items-center justify-center max-w-5xl gap-5 sm:gap-8 mx-auto md:gap-12 md:flex-row"
           >
             <div
-              class="aspect-[4/3] shrink-0 rounded-lg shadow-xs overflow-hidden group w-full max-w-sm relative"
+              class="aspect-video sm:aspect-[4/3] shrink-0 rounded-lg shadow-xs overflow-hidden group w-full max-w-sm relative"
             >
               <img
                 class="object-cover w-full h-full transition-all duration-200 group-hover:scale-110 absolute inset-0"
@@ -74,11 +74,11 @@
 
             <div class="flex-1 text-center md:text-left relative">
               <h1
-                class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl"
+                class="text-balance text-2xl font-bold tracking-tight wrap-anywhere text-neutral-900 sm:text-4xl"
               >
                 {{ template.name }}
               </h1>
-              <p class="mt-2 text-lg font-normal text-neutral-600">
+              <p class="mt-2 text-base sm:text-lg font-normal text-neutral-600">
                 {{ cleanQuotes(template.short_description) }}
               </p>
               <template-tags
@@ -151,10 +151,10 @@
       <section class="pt-20 pb-12 bg-white sm:pb-16">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div
-            class="max-w-4xl mx-auto mt-16 space-y-12 sm:mt-16 sm:space-y-16"
+            class="max-w-4xl mx-auto mt-10 space-y-8 sm:mt-16 sm:space-y-16"
           >
             <div
-              class="nf-text"
+              class="nf-text wrap-anywhere"
               v-html="template.description"
             />
 
@@ -171,7 +171,7 @@
                     Everything you need to know about this template.
                   </p>
                 </div>
-                <dl class="mt-12 space-y-10">
+                <dl class="mt-6 space-y-6 sm:mt-12 sm:space-y-10">
                   <div
                     v-for="(ques, ques_key) in template.questions"
                     :key="ques_key"
@@ -194,10 +194,10 @@
 
       <section
         v-if="relatedTemplates && relatedTemplates.length > 0"
-        class="py-12 bg-white border-t border-neutral-200 sm:py-16"
+        class="py-8 bg-white border-t border-neutral-200 sm:py-16"
       >
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h4
               class="text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl"
             >
@@ -213,7 +213,7 @@
           </div>
 
           <div
-            class="grid grid-cols-1 gap-8 mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-y-12"
+            class="grid grid-cols-1 gap-4 mt-6 sm:gap-8 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-y-12"
           >
             <single-template
               v-for="related in relatedTemplates"
@@ -224,7 +224,7 @@
         </div>
       </section>
 
-      <section class="py-12 bg-white border-t border-neutral-200 sm:py-16">
+      <section class="py-8 bg-white border-t border-neutral-200 sm:py-16">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div class="text-center">
             <h4
@@ -234,7 +234,7 @@
             </h4>
           </div>
 
-          <div class="grid grid-cols-1 mt-12 md:grid-cols-2 gap-x-8 gap-y-12 max-w-5xl mx-auto">
+          <div class="grid grid-cols-1 mt-6 sm:mt-12 md:grid-cols-2 gap-x-8 gap-y-6 sm:gap-y-12 max-w-5xl mx-auto">
             <div
               class="flex flex-col items-center gap-4 text-center lg:items-start sm:text-left sm:items-start xl:flex-row"
             >
@@ -283,7 +283,7 @@
       </section>
     </template>
 
-    <open-form-footer class="mt-8 border-t" />
+    <OpenFormFooter />
   </div>
 </template>
 
@@ -301,10 +301,10 @@ import TrackClick from "~/components/global/TrackClick.vue"
 import { handleDarkMode, useDarkMode } from "~/lib/forms/public-page.js"
 
 const route = useRoute()
-const { detail, list } = useTemplates()
+const { detail, catalog } = useTemplates()
 
 const { data: template, suspense: templateSuspense } = detail(route.params.slug)
-const { data: allTemplates } = list()
+const { data: allTemplates } = catalog()
 
 // Handle SSR suspense to prevent flash of error message
 if (import.meta.server) {
@@ -407,9 +407,5 @@ useOpnSeoMeta(
   ul {
     @apply list-disc list-inside;
   }
-}
-
-.aspect-video {
-  aspect-ratio: 16/9;
 }
 </style>

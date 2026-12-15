@@ -7,14 +7,15 @@
       :ui="{
         root: 'gap-0 rounded-[1.375rem] bg-white shadow-xl shadow-blue-950/8 ring-1 ring-blue-950/8 sm:rounded-[1.5rem]',
         list: 'grid w-full grid-cols-3 self-center rounded-t-[inherit] border-b border-neutral-200 bg-neutral-50 px-2 py-0 sm:px-4',
-        trigger: 'min-w-0 justify-center px-1.5 py-3 text-xs sm:gap-2 sm:px-3 sm:text-sm',
+        trigger: 'min-h-11 min-w-0 justify-center px-1 py-3 text-xs sm:gap-2 sm:px-3 sm:text-sm',
+        label: 'whitespace-normal wrap-anywhere',
         leadingIcon: 'hidden sm:inline-block',
         content: 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500',
       }"
     >
       <template #content="{ item }">
-        <div class="grid text-left lg:grid-cols-[0.88fr_1.12fr]">
-          <div class="flex flex-col border-neutral-200 px-4 py-6 sm:px-8 sm:py-8 lg:border-r">
+        <div class="grid text-left wrap-anywhere lg:grid-cols-[0.88fr_1.12fr]">
+          <div class="flex flex-col border-neutral-200 px-4 py-4 sm:px-8 sm:py-8 lg:border-r">
             <div class="flex items-center gap-2 text-sm font-semibold text-neutral-950">
               <img src="/img/pages/chatgpt/openai-blossom.webp" alt="" width="34" height="34">
               ChatGPT
@@ -30,7 +31,7 @@
               </div>
               <div>
                 <p class="text-sm font-semibold text-neutral-950">OpnForm</p>
-                <p class="mt-1 text-sm leading-6 text-neutral-700">Here’s a private draft you can preview and refine.</p>
+                <p class="mt-1 text-sm leading-6 text-neutral-700">{{ publicCopy('chatgptPreviewIntro') }}</p>
               </div>
             </div>
           </div>
@@ -39,7 +40,7 @@
             <div class="mx-auto max-w-lg">
               <p class="mb-3 flex items-center gap-2 text-xs font-medium text-blue-900">
                 <UIcon name="i-heroicons-lock-closed-20-solid" class="size-4" />
-                Private draft preview
+                {{ publicCopy('chatgptPreviewTitle') }}
               </p>
               <div class="overflow-hidden rounded-2xl border border-blue-950/10 bg-white shadow-lg shadow-blue-950/5">
                 <div class="h-1 bg-linear-to-r from-blue-600 via-blue-400 to-sky-300" />
@@ -47,7 +48,7 @@
                   <p class="text-lg font-semibold tracking-tight text-neutral-950">{{ item.title }}</p>
                   <p class="mt-1 text-xs leading-5 text-neutral-600">{{ item.description }}</p>
 
-                  <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-label="Example form fields">
+                  <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" :aria-label="publicCopy('chatgptExampleFields')">
                     <div
                       v-for="field in item.fields"
                       :key="field.label"
@@ -71,43 +72,44 @@
 </template>
 
 <script setup>
+const { publicCopy } = usePublicSite()
 const examples = [
   {
     value: 'registration',
-    label: 'Registration',
+    label: publicCopy('chatgptRegistration'),
     icon: 'i-heroicons-calendar-days',
-    prompt: 'Create a registration form for my community dinner. Ask for the guest’s name, email, and any dietary preferences.',
-    title: 'Community dinner RSVP',
-    description: 'Save your seat and let us know what we should serve.',
+    prompt: publicCopy('chatgptDinnerPrompt'),
+    title: publicCopy('chatgptDinnerTitle'),
+    description: publicCopy('chatgptDinnerIntro'),
     fields: [
-      { label: 'Full name', placeholder: 'Jordan Lee' },
-      { label: 'Email address', placeholder: 'jordan@example.com' },
-      { label: 'Dietary preferences', placeholder: 'Anything we should know?', fullWidth: true },
+      { label: publicCopy('fullName'), placeholder: 'Jordan Lee' },
+      { label: publicCopy('email'), placeholder: 'jordan@example.com' },
+      { label: publicCopy('chatgptDiet'), placeholder: publicCopy('chatgptDietPlaceholder'), fullWidth: true },
     ],
   },
   {
     value: 'feedback',
-    label: 'Feedback',
+    label: publicCopy('chatgptFeedback'),
     icon: 'i-heroicons-chat-bubble-left-right',
-    prompt: 'Build a short feedback survey for new customers. Ask how easy it was to get started and what we could improve.',
-    title: 'Getting started survey',
-    description: 'Tell us about your first experience.',
+    prompt: publicCopy('chatgptFeedbackPrompt'),
+    title: publicCopy('chatgptFeedbackTitle'),
+    description: publicCopy('chatgptFeedbackIntro'),
     fields: [
-      { label: 'How easy was it to get started?', placeholder: 'Choose a rating', icon: 'i-heroicons-chevron-down', fullWidth: true },
-      { label: 'What could we improve?', placeholder: 'Share your feedback', fullWidth: true },
+      { label: publicCopy('chatgptEase'), placeholder: publicCopy('chatgptRating'), icon: 'i-heroicons-chevron-down', fullWidth: true },
+      { label: publicCopy('chatgptImprove'), placeholder: publicCopy('chatgptFeedbackPlaceholder'), fullWidth: true },
     ],
   },
   {
     value: 'contact',
-    label: 'Contact',
+    label: publicCopy('chatgptContact'),
     icon: 'i-heroicons-envelope',
-    prompt: 'Create a contact form for my design studio. Collect the client’s name, work email, and a short project brief.',
-    title: 'Start a project',
-    description: 'Tell us what you’re working on.',
+    prompt: publicCopy('chatgptContactPrompt'),
+    title: publicCopy('chatgptContactTitle'),
+    description: publicCopy('chatgptContactIntro'),
     fields: [
-      { label: 'Full name', placeholder: 'Jordan Lee' },
-      { label: 'Work email', placeholder: 'jordan@example.com' },
-      { label: 'Project brief', placeholder: 'Tell us about your project', fullWidth: true },
+      { label: publicCopy('fullName'), placeholder: 'Jordan Lee' },
+      { label: publicCopy('chatgptWorkEmail'), placeholder: 'jordan@example.com' },
+      { label: publicCopy('chatgptBrief'), placeholder: publicCopy('chatgptBriefPlaceholder'), fullWidth: true },
     ],
   },
 ]
