@@ -2,6 +2,7 @@
 
 namespace App\Integrations\Handlers;
 
+use App\Service\Integrations\Email\MessageSize;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Models\Integration\FormIntegrationsEvent;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -91,32 +92,38 @@ trait TracksEmailIntegration
             $notifiable = Notification::route('mail', $recipient['address']);
             try {
                 $this->emailSendAttempted = true;
-                try {
-                    $this->notifyWithPdfPriority($notifiable, $notification);
-                } catch (\Throwable $e) {
-                    if (!$tracker->startSizeFallback($this->emailTrackingId, $recipientId, $notification->size, $e)) {
-                        throw $e;
-                    }
-
-                    // Release both the exception trace and the rendered views it kept in cycles.
-                    unset($e);
-                    gc_collect_cycles();
-                    $notification = $template->forRecipient($this->emailTrackingId, $recipientId, linksOnly: true);
-                    $notifiable->notify($notification);
-                }
-                // If NotificationSending vetoed the send there is no NotificationSent event.
-                $record = \App\Models\Integration\FormIntegrationsEvent::where('tracking_id', $this->emailTrackingId)->first();
-                if (data_get($record?->data, "email.recipients.$recipientId.status") === 'sending') {
-                    $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'blocked', 'reason' => 'The application cancelled the notification.']);
-                }
+                $this->notifyRecipient($notifiable, $notification, $tracker, $recipientId);
+                $tracker->recordCancellationIfPending($this->emailTrackingId, $recipientId);
             } catch (\Throwable $e) {
                 $tracker->failure($this->emailTrackingId, $recipientId, $e, $notification->size);
                 unset($e);
             }
+
             // The next recipient renders Blade before the MIME memory check can run.
             if ($notification->size->bytes >= 1_000_000 || $notification->size->exceededLimit) {
                 gc_collect_cycles();
             }
+        }
+    }
+
+    private function notifyRecipient(
+        AnonymousNotifiable $notifiable,
+        FormEmailNotification $notification,
+        EmailDeliveryTracker $tracker,
+        string $recipientId,
+    ): void {
+        try {
+            $this->notifyWithPdfPriority($notifiable, $notification);
+        } catch (\Throwable $e) {
+            if (!$tracker->startSizeFallback($this->emailTrackingId, $recipientId, $notification->size, $e)) {
+                throw $e;
+            }
+
+            // Release the previous MIME message and rendered views before the final attempt.
+            unset($e);
+            gc_collect_cycles();
+            $notification->size = MessageSize::linksOnly();
+            $notifiable->notify($notification);
         }
     }
 
@@ -127,11 +134,13 @@ trait TracksEmailIntegration
         } catch (\LengthException $e) {
             // Only a failed local MIME check can take this path. No message
             // has reached the provider yet, so first try keeping the PDFs.
-            if (!$notification->dropPreviewsAfterLocalLimit()) {
+            $size = $notification->size->withoutPreviews();
+            if ($size === null) {
                 throw $e;
             }
             unset($e);
             gc_collect_cycles();
+            $notification->size = $size;
             $notifiable->notify($notification);
         }
     }

@@ -3,6 +3,8 @@
 namespace App\Service\Integrations;
 
 use App\Models\Integration\FormIntegrationsEvent;
+use App\Service\Integrations\Email\MessageSize;
+use App\Service\Integrations\Email\TransportSizeLimit;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,9 +41,18 @@ class EmailDeliveryTracker
         ] + ($size?->details() ?? []));
     }
 
-    public function startSizeFallback(string $id, string $recipient, EmailMessageSize $size, \Throwable $error): bool
+    /** NotificationSending can veto a send without dispatching NotificationSent. */
+    public function recordCancellationIfPending(string $id, string $recipient): void
     {
-        if (!$size->hasAttachments || (!$size->exceededLimit && !EmailTransportSizeLimit::isRejection($error))) {
+        $event = FormIntegrationsEvent::where('tracking_id', $id)->first();
+        if (data_get($event?->data, "email.recipients.$recipient.status") === 'sending') {
+            $this->recipient($id, $recipient, ['status' => 'blocked', 'reason' => 'The application cancelled the notification.']);
+        }
+    }
+
+    public function startSizeFallback(string $id, string $recipient, MessageSize $size, \Throwable $error): bool
+    {
+        if (!$size->canRetryWithLinks($error)) {
             return false;
         }
 
@@ -60,7 +71,7 @@ class EmailDeliveryTracker
         return $reserved;
     }
 
-    public function failure(string $id, string $recipient, \Throwable $exception, ?EmailMessageSize $size = null): void
+    public function failure(string $id, string $recipient, \Throwable $exception, ?MessageSize $size = null): void
     {
         $details = $size?->details() ?? [];
         if ($size?->exceededLimit) {
@@ -73,7 +84,7 @@ class EmailDeliveryTracker
             ] + $details);
             return;
         }
-        if (EmailTransportSizeLimit::isRejection($exception)) {
+        if (TransportSizeLimit::isRejection($exception)) {
             $this->recipient($id, $recipient, [
                 'status' => 'rejected',
                 'reason_code' => 'MessageTooLarge',

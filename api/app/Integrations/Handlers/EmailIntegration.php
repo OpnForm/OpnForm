@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Open\MentionParser;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormSubmissionFormatter;
+use App\Service\Integrations\Email\PdfAttachments;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,6 @@ class EmailIntegration extends AbstractIntegrationHandler
     use TracksEmailIntegration;
 
     public const int RISKY_USERS_LIMIT = 120;
-    public const int MAX_PDF_ATTACHMENTS = 3;
 
     public static function getValidationRules(?Form $form): array
     {
@@ -37,7 +37,7 @@ class EmailIntegration extends AbstractIntegrationHandler
             'font_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'outer_background_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'inner_background_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'pdf_template_ids' => ['nullable', 'array', 'max:' . self::MAX_PDF_ATTACHMENTS],
+            'pdf_template_ids' => ['nullable', 'array', 'max:' . PdfAttachments::MAX_COUNT],
             'pdf_template_ids.*' => ['integer', Rule::exists('pdf_templates', 'id')->where('form_id', $form->id)->withoutTrashed()],
         ];
 

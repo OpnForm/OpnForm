@@ -9,7 +9,7 @@ use App\Models\Integration\FormIntegration;
 use App\Models\PdfTemplate;
 use App\Notifications\Forms\FormEmailNotification;
 use App\Service\Integrations\EmailDeliveryTracker;
-use App\Service\Pdf\EmailPdf;
+use App\Service\Pdf\NotificationPdfStore;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Pdf\PdfImageResolver;
@@ -446,7 +446,7 @@ it('drops previews before a PDF that fits the final message on its own', functio
             ->not->toContain('Content-Type: application/pdf');
     } else {
         expect($recipient->size_fallback->original_bytes)->toBeGreaterThan(8_000_000)
-            ->and(EmailPdf::snapshotDisk()->files('email-pdfs'))->toBeEmpty();
+            ->and(Storage::disk('local-notifications')->files('email-pdfs'))->toBeEmpty();
     }
 })->with(['accepted PDF' => [false], 'provider requires links' => [true]]);
 
@@ -486,8 +486,8 @@ it('replaces the PDF and previews before contacting SES', function (int $headroo
     expect(strlen($pdf->streamedContent()))->toBe(5_700_000);
     $this->travel(25)->hours();
     $this->get($matches[1])->assertForbidden();
-    EmailPdf::pruneExpired();
-    expect(EmailPdf::snapshotDisk()->files('email-pdfs'))->toBeEmpty();
+    NotificationPdfStore::pruneExpired();
+    expect(Storage::disk('local-notifications')->files('email-pdfs'))->toBeEmpty();
     Storage::assertExists('tmp/report.pdf');
 })->with([
     'exact MIME measurement exceeds the budget' => [128, 'budget'],
@@ -709,8 +709,8 @@ it('keeps worker PDFs readable by PHP-FPM outside the served local disk', functi
     Storage::fake('local', ['visibility' => 'public', 'directory_visibility' => 'public', 'serve' => true]);
     $submission = $this->form->submissions()->create(['data' => []]);
     $template = emailPdfTemplate($this->form, 'photos');
-    $pdf = new EmailPdf($this->form, $submission, $template);
-    $url = $pdf->downloadUrl();
+    $source = app(PdfGeneratorService::class)->generateFromTemplate($this->form, $submission, $template);
+    $url = NotificationPdfStore::createLink($submission, $template, $source, 'report.pdf');
 
     $disk = Storage::disk('local-notifications');
     $snapshot = collect($disk->files('email-pdfs'))->sole();
@@ -719,7 +719,7 @@ it('keeps worker PDFs readable by PHP-FPM outside the served local disk', functi
         ->and(fileperms($disk->path($snapshot)) & 0777)->toBe(0640)
         ->and(config('filesystems.disks.local-notifications.serve', false))->toBeFalse();
     $this->actingAsGuest();
-    expect($this->get($url)->assertOk()->streamedContent())->toBe(Storage::get($pdf->path));
+    expect($this->get($url)->assertOk()->streamedContent())->toBe(Storage::get($source));
 });
 
 it('limits the fallback link to the original PDF without sharing edit access or later revisions', function (): void {
@@ -743,7 +743,7 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     preg_match('/href="([^"]+\/pdf-templates\/[^"]+)"/', $decoded, $matches);
     $url = $matches[1];
     expect($url)->toContain('/email/', 'signature=');
-    $disk = EmailPdf::snapshotDisk();
+    $disk = Storage::disk('local-notifications');
     expect($disk->getVisibility(collect($disk->files('email-pdfs'))->sole()))->toBe('private');
 
     $submission->updateQuietly(['data' => ['new' => 'A later revision']]);
@@ -751,7 +751,7 @@ it('limits the fallback link to the original PDF without sharing edit access or 
     Storage::delete('tmp/original.pdf');
     $this->actingAsGuest();
     $this->travel(2)->hours();
-    EmailPdf::pruneExpired();
+    NotificationPdfStore::pruneExpired();
     $this->get($url.'&extra=value')->assertForbidden();
     $download = $this->get($url)->assertOk()->assertDownload('original.pdf');
     expect($download->streamedContent())->toBe('%PDF-1.4 original');
@@ -769,9 +769,10 @@ it('limits the fallback link to the original PDF without sharing edit access or 
 
 it('prunes other expired PDFs if one deletion fails and retries the remaining file on the next run', function (): void {
     Exceptions::fake();
-    $first = EmailPdf::snapshotPath(Str::uuid(), now()->subHours(2)->timestamp);
-    $second = EmailPdf::snapshotPath(Str::uuid(), now()->subHour()->timestamp);
-    $live = EmailPdf::snapshotPath(Str::uuid(), now()->addHour()->timestamp);
+    $snapshot = fn (int $offset): string => 'email-pdfs/'.now()->addHours($offset)->timestamp.'-'.Str::uuid().'.pdf';
+    $first = $snapshot(-2);
+    $second = $snapshot(-1);
+    $live = $snapshot(1);
     $driver = Mockery::mock(FilesystemOperator::class);
     $disk = Mockery::mock(FilesystemAdapter::class);
     Storage::shouldReceive('disk')->twice()->andReturn($disk);
@@ -784,9 +785,9 @@ it('prunes other expired PDFs if one deletion fails and retries the remaining fi
     $driver->shouldReceive('delete')->with($second)->once()->ordered();
     $driver->shouldReceive('delete')->with($first)->once()->ordered();
 
-    EmailPdf::pruneExpired();
+    NotificationPdfStore::pruneExpired();
     Exceptions::assertReported(UnableToDeleteFile::class);
-    EmailPdf::pruneExpired();
+    NotificationPdfStore::pruneExpired();
 });
 
 it('delivers an editor image over the attachment budget within the SES limit', function (bool $includeUpload): void {

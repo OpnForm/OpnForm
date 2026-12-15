@@ -3,8 +3,8 @@
 use App\Models\Integration\FormIntegration;
 use App\Models\Integration\FormIntegrationsEvent;
 use App\Service\Integrations\EmailDeliveryTracker;
-use App\Service\Integrations\EmailMessageSize;
-use App\Service\Integrations\EmailTransportSizeLimit;
+use App\Service\Integrations\Email\MessageSize;
+use App\Service\Integrations\Email\TransportSizeLimit;
 use Tests\TrackedEmailHarness;
 use Aws\Sns\MessageValidator;
 use Illuminate\Database\Schema\Blueprint;
@@ -107,19 +107,19 @@ it('does not treat a cancelled mail send as success', function (): void {
 it('applies each SES API quota only to its own transport', function (): void {
     foreach (['ses' => 10, 'ses-v2' => 40] as $transport => $mebibytes) {
         $limit = $mebibytes * 1024 * 1024;
-        expect(EmailTransportSizeLimit::exceededBy($transport, $limit))->toBeFalse()
-            ->and(EmailTransportSizeLimit::exceededBy($transport, $limit + 1))->toBeTrue();
+        expect(TransportSizeLimit::exceededBy($transport, $limit))->toBeFalse()
+            ->and(TransportSizeLimit::exceededBy($transport, $limit + 1))->toBeTrue();
     }
 
     foreach (['smtp', 'custom_smtp', null] as $transport) {
-        expect(EmailTransportSizeLimit::exceededBy($transport, 41 * 1024 * 1024))->toBeFalse();
+        expect(TransportSizeLimit::exceededBy($transport, 41 * 1024 * 1024))->toBeFalse();
     }
 });
 
 it('allows a large base64 editor image when there is room to encode and send it', function (string $transport): void {
     $html = '<img src="data:image/jpeg;base64,'.str_repeat('QUJD', 2_054_000).'">';
     $email = (new Email())->from('sender@example.com')->to('person@example.com')->html($html);
-    $size = new EmailMessageSize();
+    $size = new MessageSize();
     withEmailMemoryHeadroom(80, function () use ($size, $email, $transport): void {
         $size->check($email, $transport);
     });
@@ -139,7 +139,7 @@ it('guards memory before encoding each part of the email', function (string $par
             'html' => $email->html(str_repeat('=', 3_000_000)),
             'line breaks' => $email->text(str_repeat("\n", 3_000_000)),
         };
-        $size = new App\Service\Integrations\EmailMessageSize();
+        $size = new App\Service\Integrations\Email\MessageSize();
         $headroom = match ($argv[1]) {
             'pdf' => 20, 'line breaks' => 40, default => 6,
         };
@@ -156,7 +156,7 @@ it('guards memory before encoding each part of the email', function (string $par
 })->with(['pdf', 'text', 'html', 'line breaks']);
 
 it('reserves the links-only attempt once and only before acceptance or SES feedback', function (string $state): void {
-    $size = new EmailMessageSize();
+    $size = new MessageSize();
     $size->check((new Email())->from('sender@example.com')->to('person@example.com')->text('test')->attach('file', 'file.pdf'));
     $error = new UnexpectedResponseException('552 Message is too long.', 552);
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'sending']);

@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Models\PdfTemplate;
-use App\Service\Pdf\EmailPdf;
+use App\Service\Pdf\NotificationPdfStore;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
 use App\Service\Forms\SubmissionUrlService;
@@ -112,15 +112,7 @@ class PdfGenerateController extends Controller
         $id = Crypt::decryptString($request->query('record'));
         abort_unless($form->submissions()->whereKey($id)->exists(), 404);
 
-        $path = EmailPdf::snapshotPath($file, (int) $request->query('expires'));
-        $disk = EmailPdf::snapshotDisk();
-        abort_unless($disk->exists($path), 404);
-
-        return $disk->download($path, $request->query('name'), [
-            'Content-Type' => 'application/pdf',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return NotificationPdfStore::download($file, (int) $request->query('expires'), $request->query('name'));
     }
 
     /**

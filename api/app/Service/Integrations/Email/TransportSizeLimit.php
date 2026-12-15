@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Service\Integrations;
+namespace App\Service\Integrations\Email;
 
 use Aws\Exception\AwsException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
-final class EmailTransportSizeLimit
+final class TransportSizeLimit
 {
     public static function exceededBy(?string $transport, int $bytes): bool
     {

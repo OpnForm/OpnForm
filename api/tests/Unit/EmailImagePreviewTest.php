@@ -1,6 +1,6 @@
 <?php
 
-use App\Service\Integrations\EmailImagePreview;
+use App\Service\Integrations\Email\ImagePreview;
 
 it('keeps the aspect ratio and transparency of tall PNG previews', function (): void {
     $image = imagecreatetruecolor(400, 1600);
@@ -10,10 +10,10 @@ it('keeps the aspect ratio and transparency of tall PNG previews', function (): 
     ob_start();
     imagepng($image);
     $bytes = ob_get_clean();
-    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($bytes));
+    $preview = withEmailMemoryHeadroom(64, fn (): ?ImagePreview => ImagePreview::make($bytes));
 
-    $result = imagecreatefromstring($preview['contents']);
-    expect($preview['mime_type'])->toBe('image/png')
+    $result = imagecreatefromstring($preview->contents);
+    expect($preview->mimeType)->toBe('image/png')
         ->and(imagesx($result))->toBe(300)
         ->and(imagesy($result))->toBe(1200)
         ->and(imagecolorsforindex($result, imagecolorat($result, 100, 100))['alpha'])->toBe(80);
@@ -27,12 +27,12 @@ it('applies the camera orientation when resizing a JPEG', function (): void {
     // APP1 with a little-endian IFD0 containing only Orientation = 6 (90 degrees clockwise).
     $exif = "Exif\0\0II" . pack('vVvvvVVV', 42, 8, 1, 0x0112, 3, 1, 6, 0);
     $jpeg = substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif . substr($jpeg, 2);
-    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($jpeg));
+    $preview = withEmailMemoryHeadroom(64, fn (): ?ImagePreview => ImagePreview::make($jpeg));
 
-    [$width, $height] = getimagesizefromstring($preview['contents']);
-    expect($preview['mime_type'])->toBe('image/jpeg')
+    [$width, $height] = getimagesizefromstring($preview->contents);
+    expect($preview->mimeType)->toBe('image/jpeg')
         ->and([$width, $height])->toBe([600, 1200])
-        ->and(strlen($preview['contents']))->toBeLessThanOrEqual(300_000);
+        ->and(strlen($preview->contents))->toBeLessThanOrEqual(300_000);
 })->skip(!function_exists('exif_read_data'), 'EXIF is unavailable on this installation.');
 
 it('reduces a detailed PNG below the byte budget even when its dimensions already fit', function (): void {
@@ -45,18 +45,20 @@ it('reduces a detailed PNG below the byte budget even when its dimensions alread
     ob_start();
     imagepng($image);
     $bytes = ob_get_clean();
-    $preview = withEmailMemoryHeadroom(64, fn (): ?array => EmailImagePreview::make($bytes));
+    $preview = withEmailMemoryHeadroom(64, fn (): ?ImagePreview => ImagePreview::make($bytes));
 
     expect(strlen($bytes))->toBeGreaterThan(300_000)
-        ->and(strlen($preview['contents']))->toBeLessThanOrEqual(300_000)
-        ->and(getimagesizefromstring($preview['contents'])[0])->toBeLessThan(700);
+        ->and(strlen($preview->contents))->toBeLessThanOrEqual(300_000)
+        ->and(getimagesizefromstring($preview->contents)[0])->toBeLessThan(700);
 });
 
 it('keeps small GIFs intact and skips large animations, unsupported files and unsafe dimensions', function (): void {
     $gif = base64_decode('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
-    expect(EmailImagePreview::make($gif))->toBe(['contents' => $gif, 'mime_type' => 'image/gif'])
-        ->and(EmailImagePreview::make(str_pad($gif, 300_001, "\0")))->toBeNull()
-        ->and(EmailImagePreview::make('<svg/>'))->toBeNull()
-        ->and(EmailImagePreview::make(''))->toBeNull()
-        ->and(EmailImagePreview::make(substr_replace($gif, pack('vv', 8000, 8000), 6, 4)))->toBeNull();
+    $preview = ImagePreview::make($gif);
+    expect($preview->contents)->toBe($gif)
+        ->and($preview->mimeType)->toBe('image/gif')
+        ->and(ImagePreview::make(str_pad($gif, 300_001, "\0")))->toBeNull()
+        ->and(ImagePreview::make('<svg/>'))->toBeNull()
+        ->and(ImagePreview::make(''))->toBeNull()
+        ->and(ImagePreview::make(substr_replace($gif, pack('vv', 8000, 8000), 6, 4)))->toBeNull();
 });

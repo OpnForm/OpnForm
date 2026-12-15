@@ -1,89 +1,22 @@
 <?php
 
-namespace App\Service\Integrations;
+namespace App\Service\Integrations\Email;
 
-use App\Service\Storage\BoundedFileReader;
-use App\Service\Storage\FileUploadPathService;
 use App\Support\MemoryLimit;
 use GdImage;
-use Illuminate\Support\Facades\Storage;
 
-final class EmailImagePreview
+final readonly class ImagePreview
 {
-    private const int MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+    public const int MAX_SOURCE_BYTES = 16 * 1024 * 1024;
     private const int MAX_PIXELS = 25_000_000;
     private const int MAX_EDGE = 1200;
     private const int MAX_BYTES = 300_000;
 
-    // Bound storage and resizing work even when none of the previews will fit.
-    // All recipients of one notification share the limits and prepared previews.
-    private int $remainingAttempts = 32;
-    private int $remainingSourceBytes = 64 * 1024 * 1024;
-    /** @var array<string, array{contents:string, mime_type:string}|int> */
-    private array $cache = [];
-    /** @var array<string, true> */
-    private array $missing = [];
-
-    public function __construct(private readonly ?int $formId)
+    private function __construct(public string $contents, public string $mimeType)
     {
     }
 
-    public function isMissing(string $name): bool
-    {
-        return isset($this->missing[$name]);
-    }
-
-    /** @return array{contents: string, mime_type: string}|null */
-    public function forMessage(string $name, EmailMessageSize $size): ?array
-    {
-        $cached = $this->cache[$name] ?? null;
-        if (is_array($cached)) {
-            return $size->reserve(strlen($cached['contents'])) ? $cached : null;
-        }
-
-        // Zero marks an unusable image. For previews that did not fit, keep
-        // just the byte count so a recipient with more room can still try.
-        if ($this->formId === null || !$size->fits($cached ?? 1) || !$this->remainingAttempts || !$this->remainingSourceBytes) {
-            return null;
-        }
-
-        $this->remainingAttempts--;
-        $preview = $this->load($name);
-        if (!$preview) {
-            $this->cache[$name] = 0;
-            return null;
-        }
-
-        $bytes = strlen($preview['contents']);
-        if (!$size->reserve($bytes)) {
-            $this->cache[$name] = $bytes;
-            return null;
-        }
-
-        return $this->cache[$name] = $preview;
-    }
-
-    private function load(string $name): ?array
-    {
-        $path = FileUploadPathService::getFileUploadPath($this->formId, $name);
-        if (!Storage::exists($path)) {
-            // Only confirmed absence rules out a link. A failed preview can still have an original.
-            $this->missing[$name] = true;
-            return null;
-        }
-
-        $bytes = Storage::size($path);
-        if ($bytes <= 0 || $bytes > min(self::MAX_SOURCE_BYTES, $this->remainingSourceBytes)) {
-            return null;
-        }
-
-        $this->remainingSourceBytes -= $bytes;
-        $contents = BoundedFileReader::read($path, $bytes);
-        return is_string($contents) ? self::make($contents) : null;
-    }
-
-    /** @return array{contents: string, mime_type: string}|null */
-    public static function make(string $contents): ?array
+    public static function make(string $contents): ?self
     {
         if (strlen($contents) < 10 || strlen($contents) > self::MAX_SOURCE_BYTES) {
             return null;
@@ -101,7 +34,7 @@ final class EmailImagePreview
         }
 
         if ($edge <= self::MAX_EDGE && strlen($contents) <= self::MAX_BYTES) {
-            return ['contents' => $contents, 'mime_type' => $info['mime']];
+            return new self($contents, $info['mime']);
         }
 
         // Keep small animations intact. GD would silently discard all but the first frame.
@@ -132,7 +65,7 @@ final class EmailImagePreview
                 return null;
             }
             if (strlen($bytes) <= self::MAX_BYTES) {
-                return ['contents' => $bytes, 'mime_type' => $info['mime']];
+                return new self($bytes, $info['mime']);
             }
             $scale *= 0.9 * sqrt(self::MAX_BYTES / strlen($bytes));
         }

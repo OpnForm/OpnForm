@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Service\Integrations;
+namespace App\Service\Integrations\Email;
 
 use App\Support\MemoryLimit;
 use Symfony\Component\Mime\Email;
 
-/** One recipient and attempt. Laravel shallow-clones notifications before rendering them. */
-final class EmailMessageSize
+/** Shared by the Laravel notification clones for one delivery attempt only. */
+final class MessageSize
 {
     private const int ATTACHMENT_BUDGET_BYTES = 8_000_000;
 
@@ -23,17 +23,37 @@ final class EmailMessageSize
     // Reserve room for the body and headers during selection. The final MIME check is authoritative.
     private int $remaining = self::ATTACHMENT_BUDGET_BYTES - 64_000;
     private ?array $earlyFallback = null;
+    private bool $hasPdfsAndPreviews = false;
+    public bool $hasAttachments = false;
     public ?int $bytes = null;
     public ?string $exceededLimit = null;
-    public bool $hasAttachments = false;
-    public bool $hasPdfsAndPreviews = false;
     public int $linkedImages = 0;
     public int $unavailableImages = 0;
     public int $linkedPdfs = 0;
     public int $unavailablePdfs = 0;
 
-    public function __construct(public readonly ?array $previewFallback = null)
+    public function __construct(private readonly ?array $previewFallback = null)
     {
+    }
+
+    public static function linksOnly(): self
+    {
+        $size = new self();
+        $size->remaining = 0;
+        return $size;
+    }
+
+    public function withoutPreviews(): ?self
+    {
+        // Only a local failure can be retried with PDFs before contacting the provider.
+        return $this->exceededLimit && $this->hasPdfsAndPreviews && !$this->previewFallback
+            ? new self($this->fallbackDetails())
+            : null;
+    }
+
+    public function canRetryWithLinks(\Throwable $error): bool
+    {
+        return $this->hasAttachments && ($this->exceededLimit || TransportSizeLimit::isRejection($error));
     }
 
     public function checkTemplate(string $html): void
@@ -47,6 +67,10 @@ final class EmailMessageSize
 
     public function reserveForRendering(string $html): void
     {
+        if (!$this->fits()) {
+            return;
+        }
+
         // After resolving mentions, leave room for the rendered message and its encoded copy.
         $length = strlen($html);
         $renderBytes = $length * (self::RENDER_MEMORY_FACTOR + 2);
@@ -61,10 +85,20 @@ final class EmailMessageSize
         }
     }
 
-    public function fits(int $bytes): bool
+    public function canPreview(int $bytes): bool
+    {
+        return $this->previewFallback === null && $this->fits($bytes);
+    }
+
+    public function fits(int $bytes = 1): bool
+    {
+        return $bytes > 0 && self::encodedBytes($bytes) <= $this->remaining;
+    }
+
+    private static function encodedBytes(int $bytes): int
     {
         // Each 57-byte block becomes a 76-character base64 line plus CRLF.
-        return $bytes > 0 && intdiv($bytes + 56, 57) * 78 <= $this->remaining;
+        return intdiv($bytes + 56, 57) * 78;
     }
 
     public function reserve(int $bytes): bool
@@ -73,16 +107,36 @@ final class EmailMessageSize
             return false;
         }
 
-        $this->remaining -= intdiv($bytes + 56, 57) * 78;
+        $this->remaining -= self::encodedBytes($bytes);
         return true;
     }
 
     public function check(Email $message, ?string $transport = null): void
     {
-        $attachments = $message->getAttachments();
-        $this->hasAttachments = count($attachments) > 0;
         $this->bytes = null;
         $this->exceededLimit = null;
+        $this->bytes = $this->measure($message);
+
+        // Once all removable parts are links, the body may still fit the transport.
+        if ($this->hasAttachments && $this->bytes > self::ATTACHMENT_BUDGET_BYTES) {
+            $this->exceededLimit = 'budget';
+            throw new \LengthException('The encoded notification exceeds the attachment budget.');
+        }
+
+        if (TransportSizeLimit::exceededBy($transport, $this->bytes)) {
+            $this->exceededLimit = 'transport';
+            throw new \LengthException('The encoded notification exceeds the SES message size limit.');
+        }
+
+        if (in_array($transport, ['ses', 'ses-v2'], true)) {
+            $this->requireMemory($this->bytes * self::SES_MEMORY_FACTOR + self::MEMORY_OVERHEAD_BYTES);
+        }
+    }
+
+    private function measure(Email $message): int
+    {
+        $attachments = $message->getAttachments();
+        $this->hasAttachments = count($attachments) > 0;
 
         // Symfony encodes one complete part at a time even with toIterable().
         // Base64 attachments keep the encoded, wrapped and trimmed copies.
@@ -92,31 +146,21 @@ final class EmailMessageSize
                 $encodingMemory = max($encodingMemory, self::quotedPrintableMemory($body));
             }
         }
+        $hasPdf = false;
+        $hasPreview = false;
         foreach ($attachments as $part) {
+            $hasPdf = $hasPdf || $part->getContentType() === 'application/pdf';
+            $hasPreview = $hasPreview || $part->getDisposition() === 'inline';
             $encodingMemory = max($encodingMemory, strlen($part->getBody()) * 5);
         }
+        $this->hasPdfsAndPreviews = $hasPdf && $hasPreview;
         $this->requireMemory($encodingMemory + self::MEMORY_OVERHEAD_BYTES);
 
-        $this->bytes = 0;
+        $bytes = 0;
         foreach ($message->toIterable() as $chunk) {
-            $this->bytes += strlen($chunk);
+            $bytes += strlen($chunk);
         }
-        unset($chunk);
-
-        // Once all removable parts are links, the body may still fit the transport.
-        if ($this->hasAttachments && $this->bytes > self::ATTACHMENT_BUDGET_BYTES) {
-            $this->exceededLimit = 'budget';
-            throw new \LengthException('The encoded notification exceeds the attachment budget.');
-        }
-
-        if (EmailTransportSizeLimit::exceededBy($transport, $this->bytes)) {
-            $this->exceededLimit = 'transport';
-            throw new \LengthException('The encoded notification exceeds the SES message size limit.');
-        }
-
-        if (in_array($transport, ['ses', 'ses-v2'], true)) {
-            $this->requireMemory($this->bytes * self::SES_MEMORY_FACTOR + self::MEMORY_OVERHEAD_BYTES);
-        }
+        return $bytes;
     }
 
     private function requireMemory(int $bytes): void
