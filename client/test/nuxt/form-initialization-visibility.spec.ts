@@ -44,6 +44,7 @@ function createFixture(configOverrides = {}, pendingData = null) {
   const initialization = useFormInitialization(config, form, {
     enabled: ref(true),
     get: () => pendingData,
+    restorePaymentRetry: vi.fn(),
   })
   const fieldState = useFieldState(
     computed(() => form.data()), config, ref(createFormModeStrategy(FormMode.LIVE)),

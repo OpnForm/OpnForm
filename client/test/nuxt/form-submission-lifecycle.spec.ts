@@ -593,9 +593,112 @@ describe('form submission lifecycle', () => {
     elements.setCardElement({ _empty: false })
     elements.setBillingDetails({ name: 'Test', email: 'test@example.test' })
     const createIntent = vi.mocked(formsApi.stripe.createPaymentIntent)
-    createIntent.mockResolvedValue({ type: 'success', intent: { secret: 'fake_secret' } })
+    createIntent.mockResolvedValue({ type: 'success', intent: { id: 'pi_current', secret: 'fake_secret' } })
     return { elements, createIntent, confirmCardPayment }
   }
+
+  it.each([true, false])('recovers a signed payment after the final response is lost with autosave %s', async autoSave => {
+    const { createIntent, confirmCardPayment } = await preparePayment({
+      auto_save: autoSave, enable_partial_submissions: true,
+    }, { amount: 10, currency: 'USD' })
+    const form = manager.config.value
+    createIntent.mockResolvedValueOnce({
+      type: 'success', intent: { id: 'pi_current', secret: 'fake_secret', retry_token: 'checkout-retry' },
+    })
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'usd' },
+    })
+    manager.partialSubmission.setSubmissionHash('finished-draft')
+    manager.form.email = 'respondent@example.test'
+    submit.mockRejectedValueOnce(new Error('offline'))
+    await expect(manager.submit()).rejects.toThrow('offline')
+    expect(submit.mock.calls[0][1].body).toMatchObject({
+      submission_hash: 'finished-draft', payment: 'pi_current', stripe_payment_retry_token: 'checkout-retry',
+    })
+    expect(JSON.stringify([sessionStorage, localStorage])).not.toContain('fake_secret')
+    expect(JSON.stringify(sessionStorage)).not.toContain('finished-draft')
+    if (!autoSave) expect(JSON.stringify(sessionStorage)).not.toContain('respondent@example.test')
+
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    createIntent.mockResolvedValueOnce({ receipt: { recovered: true, redirect: false, completion_time: 12 } })
+    await expect(manager.recoverPendingSubmission()).resolves.toMatchObject({ recovered: true })
+    expect(createIntent).toHaveBeenLastCalledWith('first', {
+      retry: { intent: 'pi_current', token: 'checkout-retry', receipt: true },
+    })
+    expect(manager.state.paymentRecovery).toBeNull()
+    expect(manager.state.isSubmitted).toBe(true)
+    expect(manager.pendingSubmission.getPaymentRetry()).toBeNull()
+    expect(manager.pendingSubmission.getPaymentReceipt()).toBeNull()
+    expect(JSON.stringify([sessionStorage, localStorage])).not.toContain('checkout-retry')
+    expect(JSON.stringify(vi.mocked(window.postMessage).mock.calls)).not.toContain('checkout-retry')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(partial).not.toHaveBeenCalled()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the amount of a signed checkout resumed after an interrupted confirmation', async () => {
+    const { createIntent, confirmCardPayment } = await preparePayment({
+      auto_save: true, enable_partial_submissions: false,
+    }, { amount: '<span mention="true" mention-field-id="total">Total</span>', currency: 'USD' },
+    [{ id: 'total', type: 'number', prefill: 10 }])
+    const form = manager.config.value
+    createIntent.mockResolvedValueOnce({
+      type: 'success', intent: { id: 'pi_current', secret: 'fake_secret', retry_token: 'checkout-retry' },
+    })
+    confirmCardPayment.mockRejectedValueOnce(new Error('interrupted'))
+    await expect(manager.submit()).rejects.toThrow()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    createIntent.mockResolvedValueOnce({
+      type: 'success',
+      intent: { id: 'pi_current', status: 'succeeded', amount: 1000, currency: 'usd', retry_token: 'checkout-retry' },
+    })
+    expect(await manager.nextPage()).toBe(true)
+    expect(manager.payment.receipt).toMatchObject({ id: 'pi_current', amount: 1000, currency: 'usd' })
+    manager.form.total = 11
+    await expect(manager.submit()).rejects.toThrow('amount')
+    manager.form.total = 10
+    await manager.submit()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(submit.mock.calls[0][1].body).toMatchObject({
+      payment: 'pi_current', stripe_payment_retry_token: 'checkout-retry', total: 10,
+    })
+    expect(manager.form.data()).not.toHaveProperty('stripe_payment_retry_token')
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
+
+  it.each([true, false])('does not rehydrate a declined payment after the server requests a retry (resume %s)', async resume => {
+    const { createIntent, confirmCardPayment } = await preparePayment({
+      auto_save: true, enable_partial_submissions: true,
+    }, { amount: 10, currency: 'USD' })
+    const form = manager.config.value
+    createIntent.mockResolvedValueOnce({
+      type: 'success', intent: { id: 'pi_current', secret: 'fake_secret', retry_token: 'checkout-retry' },
+    })
+    confirmCardPayment.mockResolvedValueOnce({
+      paymentIntent: { id: 'pi_current', status: 'processing', amount: 1000, currency: 'usd' },
+    })
+    manager.form.email = 'respondent@example.test'
+    const rejected = Object.assign(new Error('Payment not completed'), {
+      status: 422, data: { payment_retry: { field: 'payment', intent: 'pi_current', resume } },
+    })
+    submit.mockRejectedValueOnce(rejected)
+    await expect(manager.submit()).rejects.toThrow('Payment not completed')
+    expect(manager.form.payment).toBeFalsy()
+    wrapper.unmount()
+    createManager(form)
+    await manager.initialize()
+    expect(manager.state.paymentRecovery).not.toBe('available')
+    expect(manager.form.email).toBe('respondent@example.test')
+    expect(manager.form.payment).toBeFalsy()
+    expect(manager.payment.receipt).toBeFalsy()
+    expect(manager.payment.hasSignedCheckout()).toBe(resume)
+    expect(confirmCardPayment).toHaveBeenCalledOnce()
+  })
 
   async function payPrefilledTotal(auto_save = true, intent = 'pi_current') {
     const stripe = await preparePayment({ auto_save }, {
@@ -2266,7 +2369,7 @@ describe('form submission lifecycle', () => {
     const result = manager[action]()
     expect(createIntent).toHaveBeenCalledOnce()
     await resetFromSdk()
-    intent.resolve({ type: 'success', intent: { secret: 'old_secret' } })
+    intent.resolve({ type: 'success', intent: { id: 'pi_old', secret: 'old_secret' } })
     if (action === 'submit') await expect(result).rejects.toThrow('Form is no longer active')
     else expect(await result).toBe(false)
     expect(confirmCardPayment).not.toHaveBeenCalled()

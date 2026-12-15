@@ -32,17 +32,17 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const { onRestart, onRecoveredSubmission } = options
   const config = ref(initialFormConfig) // Use ref for potentially replaceable config
   const form = useForm() // Core vForm instance
-  
+
   // Make mode reactive - accept either a ref or a static value
-  const mode = options.mode && typeof options.mode === 'object' && 'value' in options.mode 
-    ? options.mode 
+  const mode = options.mode && typeof options.mode === 'object' && 'value' in options.mode
+    ? options.mode
     : ref(initialMode)
-  
+
   const strategy = computed(() => createFormModeStrategy(mode.value)) // Strategy based on reactive mode
-  
+
   // Use the passed darkMode ref if it's a ref, otherwise create a new ref
-  const darkMode = options.darkMode && typeof options.darkMode === 'object' && 'value' in options.darkMode 
-    ? options.darkMode 
+  const darkMode = options.darkMode && typeof options.darkMode === 'object' && 'value' in options.darkMode
+    ? options.darkMode
     : ref(options.darkMode || false)
 
   const payment = useFormPayment(config, form)
@@ -96,7 +96,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const pendingSubmissionService = usePendingSubmission(config, formDataRef, payment, (answers, receipt, fingerprint) => {
     if (mode.value === FormMode.LIVE) return recovery.backupDraft(answers, receipt, fingerprint)
   })
-  
+
+  payment.bindPendingSubmission?.(pendingSubmissionService)
+
   // Instantiate partial submission service (handles server auto-sync)
   const partialSubmissionService = usePartialSubmission(
     config,
@@ -252,7 +254,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
     // Update the config reference
     config.value = newConfig
-    
+
     // Reinitialize with new config
     return initialize(options)
   }
@@ -399,7 +401,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       if (paymentBlock) {
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
-        
+
         // A confirmed amount may depend on an answer the respondent can only fix later.
         const isLaterField = id => structure.value.fieldGroups.value
           .some((group, index) => index > state.currentPage && group.some(field => field.id === id))
@@ -435,6 +437,35 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const previousPage = () => {
     if (state.currentPage > 0 && !state.isProcessing && !hasPendingFileUploads.value) {
       state.currentPage--
+    }
+  }
+
+  const recoverRecordedSubmission = async (allowPreviousVersion = false) => {
+    const isActive = currentSession()
+    const recorded = await payment.findReceipt(allowPreviousVersion)
+    if (!recorded || !isActive() || state.isSubmitted) return null
+    partialSubmissionService.stopSync({ skipFinalSync: true })
+    pendingSubmissionService.pauseAutosave()
+    payment.forgetReceipt(recorded.token)
+    if (recorded.clearVersionedDraft) {
+      recovery.discardSession()
+      pendingSubmissionService.clear()
+      payment.clearRetry()
+    }
+    return finishSubmission(
+      { type: 'success', ...recorded.result }, {}, recorded.result.completion_time, config.value
+    )
+  }
+
+  const recoverPendingSubmission = async () => {
+    if (state.isProcessing || state.isSubmitted || !payment.hasSignedReceipt()) return null
+
+    const isActive = currentSession()
+    state.isProcessing = true
+    try {
+      return await recoverRecordedSubmission(true)
+    } finally {
+      if (isActive()) state.isProcessing = false
     }
   }
 
@@ -513,7 +544,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
           // A paid attempt now belongs to this tab. Retire only our own local
           // copy before a remount can adopt the same payment as a new draft.
           pendingSubmissionService.pauseAutosave()
-          pendingSubmissionService.clear()
+          pendingSubmissionService.clear({ keepCheckout: true })
         }
       }
 
@@ -533,12 +564,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // 2. Process payment if applicable
       const paymentBlock = structure.value.currentPagePaymentBlock.value
       if (paymentBlock) {
-        
+
         // In editor/test mode (not LIVE), skip payment validation
         const isPaymentRequired = mode.value === FormMode.LIVE ? !!paymentBlock.required : false
-        
+
         const paymentResult = await payment.processPayment(paymentBlock, isPaymentRequired, isActive)
-        
+
         if (!isActive()) throw new Error('Form is no longer active')
         if (!paymentResult.success) {
           // If payment was skipped because it's not required, we continue
@@ -567,7 +598,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         if (paymentAttempt?.ready) {
           // A remount while queuing for a lock will adopt the receipt alone.
           // Retire this session's paid draft before it loses ownership.
-          pendingSubmissionService.clear()
+          pendingSubmissionService.clear({ keepCheckout: true })
           await paymentAttempt.ready
           if (!isActive()) throw new Error('Form is no longer active')
           // The SDK may have edited the answers while another document held the lock.
@@ -583,22 +614,45 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       finishDraft = pendingSubmissionService.clearForSubmit(submissionHash, alreadyCompleted)
 
       // 3. Perform Submission (using submission composable)
+      const paymentRetryToken = payment.getRetryToken()
+      if (paymentRetryToken && canRecover) payment.rememberReceipt()
       posted = true
       submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
         completionTime,
         submissionHash,
         ...submitOptions,
+        paymentRetryToken,
         isActive
       })
       saved = true
+      if (paymentRetryToken && canRecover && isActive()) {
+        payment.forgetReceipt(paymentRetryToken)
+        payment.clearRetry()
+      }
     } catch (error) {
+      if (posted && !submitOptions.submissionId && isActive() && payment.hasSignedCheckout()) {
+        const recovered = await recoverRecordedSubmission()
+        if (recovered) {
+          saved = true
+          submissionResult = recovered
+          return recovered
+        }
+      }
+      const declined = isActive() && error?.data?.payment_retry && payment.resetFailedPayment(error.data.payment_retry)
+      if (declined) {
+        unresolvedIntent = null
+        if (paymentAttempt) paymentAttempt.declined = true
+      }
+
       // A validation rejection is definitive. A network failure could still
       // have reached the server, so don't resurrect a detached or paid draft.
       const status = error?.response?.status ?? error?.statusCode ?? error?.status
       // An iframe can be replaced during the request. Keep the receipt
       // scoped to this tab instead of restoring it under the old token.
-      if (status === 422 && !paymentAttempt?.embedded && !paymentAttempt?.closedDraft) rejectedAnswers = eventSubmissionData
+      if (!declined && status === 422 && !paymentAttempt?.embedded && !paymentAttempt?.closedDraft) {
+        rejectedAnswers = eventSubmissionData
+      }
       if (paymentAttempt && rejectedAnswers) paymentAttempt.rejected = true
       if (!isActive()) throw error
 
@@ -637,6 +691,11 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
     // Once the request succeeds, notification errors must never resume partial saves.
     if (!isActive()) return submissionResult
+    return finishSubmission(submissionResult, eventSubmissionData, completionTime, formConfig)
+  }
+
+  function finishSubmission(submissionResult, eventSubmissionData, completionTime, formConfig) {
+    state.paymentRecovery = null
     stopWaitingForPayment()
     unresolvedIntent = null
     state.isSubmitted = true
@@ -684,8 +743,46 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     return submissionResult
   }
 
+  const canReset = () => !state.isProcessing && !hasPendingFileUploads.value
+    && (state.isSubmitted || !payment.hasCheckout())
+
+  const resetWhenSafe = (reset) => {
+    if (canReset()) {
+      pendingSubmissionService.setPaymentReceipt(null)
+      return reset()
+    }
+    if (state.isProcessing || hasPendingFileUploads.value || !payment.hasSignedCheckout()) return false
+
+    const isActive = currentSession()
+    state.isProcessing = true
+    return payment.abandonCheckout().then(async (released) => {
+      if (!isActive()) return false
+      state.isProcessing = false
+      if (!released) return false
+      await reset()
+      return true
+    }, (error) => {
+      if (!isActive()) return false
+      state.isProcessing = false
+      throw error
+    })
+  }
+
+  const clearAll = () => resetWhenSafe(() => {
+    form.reset()
+    return true
+  })
+
   /** Resets the form to its initial state for refilling with optional URL parameters. */
-  const restart = async (options = {}) => {
+  const restart = (options = {}) => {
+    if (payment.hasSignedCheckout() && state.paymentRecovery !== 'waiting') {
+      return resetWhenSafe(() => restartForm(options))
+    }
+    if (state.isProcessing && !state.sessionId) return false
+    return restartForm(options)
+  }
+
+  const restartForm = async (options) => {
     if (scope?.active === false) return
     onRestart?.(options.submissionId)
     // A waiting frame only observes another session's POST. Reset detaches
@@ -700,9 +797,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     timer.start() // Restart timer
 
     // Use resetAndFill with empty object to properly clear originalData and all fields
-    form.resetAndFill({})    
+    form.resetAndFill({})
     pendingSubmissionService?.clear()
-    
+
     // Reinitialize the form to reapply URL parameters and default values
     await initialize({
       urlParams: options.urlParams,
@@ -712,8 +809,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     })
     if (discard) await discard
   }
-  
-  // --- Exposed API --- 
+
+  // --- Exposed API ---
   return {
     // Reactive State & Config
     state,          // Core state (currentPage, isProcessing, isSubmitted)
@@ -748,6 +845,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     nextPage,
     previousPage,
     submit,
+    canReset,
+    clearAll,
+    recoverPendingSubmission,
     restart,
 
     // Convenience Computed Getters for vForm state
@@ -756,4 +856,4 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     isDirty: computed(() => form.isDirty),
     busy: computed(() => form.busy), // Or potentially combine with state.isProcessing
   }
-} 
+}

@@ -319,17 +319,20 @@ if (props.form) {
 }
 
 // Watch for changes to the form prop and update formManager
-watch(() => props.form, (newForm, previousForm) => {
+watch(() => props.form, async (newForm, previousForm) => {
   // Only update if the form has changed and formManager is initialized
   if (formManager && newForm) {
     if (newForm.id !== previousForm?.id || newForm.slug !== previousForm?.slug) {
       setSubmissionMetadata(route.query.submission_id || null)
     }
     // Update form manager with the new config
-    formManager.updateConfig(newForm, {
+    await formManager.updateConfig(newForm, {
       submissionId: submissionId.value,
       urlParams: getUrlParams(),
     })
+    if (previousForm?.is_password_protected && !newForm.is_password_protected && props.form === newForm) {
+      await recoverActiveCheckout()
+    }
   }
 })
 
@@ -364,7 +367,44 @@ watch(() => formManager?.state.sessionId, () => {
 })
 
 // If auto_submit is true, trigger submit after component is mounted
-onMounted(() => {
+const handleSubmissionSuccess = (result) => {
+  submittedData.value = result.recovered ? null : formManager.form.data()
+  pdfDownloadUrl.value = result.pdf_download_url || null
+
+  if (result.submission_id) {
+    submissionId.value = result.submission_id
+  }
+
+  callSdkBridge('onSubmitSuccess', {
+    data: submittedData.value ?? {},
+    submissionId: result.submission_id,
+    completionTime: result.completion_time,
+  })
+
+  if (isFormOwner.value && !useIsIframe() && result.is_first_submission) {
+    showFirstSubmissionModal.value = true
+  }
+
+  emit('submitted', true)
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+async function recoverActiveCheckout() {
+  if (!activeForm || props.mode !== FormMode.LIVE || !isPublicFormPage.value
+    || props.form.is_password_protected || submissionId.value) return false
+
+  const isActive = currentSession()
+  const result = await formManager.recoverPendingSubmission?.()
+  if (!result || !isActive()) return false
+
+  isAutoSubmit.value = false
+  handleSubmissionSuccess(result)
+  return true
+}
+
+onMounted(async () => {
+  await draftRestoration
+  if (formManager && await recoverActiveCheckout()) return
   if (formManager?.state.paymentRecovery || formManager?.state.isSubmitted) isAutoSubmit.value = false
   if (isAutoSubmit.value && formManager && !formManager.state.editLoadFailed) {
     const isActive = currentSession()
@@ -526,30 +566,7 @@ const triggerSubmit = () => {
   }).then(result => {
       if (!isActive()) return
       if (result) {
-        submittedData.value = formManager.form.data()
-        pdfDownloadUrl.value = result.pdf_download_url || null
-        
-        if (result?.submission_id) {
-          submissionId.value = result.submission_id
-        }
-
-        // Emit SDK submit success event
-        callSdkBridge('onSubmitSuccess', {
-          data: submittedData.value,
-          submissionId: result?.submission_id,
-          completionTime: result?.completion_time
-        })
-
-        if (isFormOwner.value && !useIsIframe() && result?.is_first_submission) {
-          showFirstSubmissionModal.value = true
-        }
-        
-        emit('submitted', true)
-
-        // Ensure the submitted view starts at the top (parity with page change scroll)
-        if (import.meta.client) {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }
+        handleSubmissionSuccess(result)
       } else {
         console.warn('Form submission failed via composable, but no error thrown?')
         alert.error(t('forms.submission_error'))
@@ -598,12 +615,14 @@ async function restart() {
   }
   
   // Single restart call with conditional options
-  await formManager.restart({
+  const restarting = await formManager.restart({
     urlParams: shouldClearUrl ? new URLSearchParams() : urlParams,
     submissionId: null,
     skipUrlParams: shouldClearUrl
   })
   
+  if (restarting === false) return
+
   // Emit SDK reset event
   callSdkBridge('onReset')
   

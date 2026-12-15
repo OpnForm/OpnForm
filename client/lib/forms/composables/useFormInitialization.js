@@ -303,7 +303,8 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
     
     // Get the saved data
     // Neither the draft hash nor the receipt is a serializable answer.
-    const { [draftReceipt]: receipt, ...pendingData } = paidDraft ?? pendingSubmission.get({}, { restore: true }) ?? {}
+    const draft = paidDraft ?? pendingSubmission.get({}, { restore: true }) ?? {}
+    const { [draftReceipt]: receipt, ...pendingData } = draft
     delete pendingData.submission_hash
     
     if (Object.keys(pendingData).length === 0) {
@@ -321,6 +322,7 @@ export function useFormInitialization(formConfig, form, pendingSubmission, payme
 
     // Apply configured prefill to omitted draft fields before initializing checkbox defaults.
     form.resetAndFill(pendingData)
+    pendingSubmission.restorePaymentRetry?.(draft)
     return true
   }
 

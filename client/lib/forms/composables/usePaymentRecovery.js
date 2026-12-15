@@ -421,7 +421,7 @@ export function usePaymentRecovery(config, draftKey) {
     const previous = readRecord(current, key)
     const payment = paymentFields(current.form, id, intent, status)
     // Never persist the client secret, retired hash or submission response.
-    if (receipt?.id === intent) payment[draftReceipt] = { amount: receipt.amount, currency: receipt.currency, status }
+    if (receipt?.id === intent) payment[draftReceipt] = { amount: receipt.amount, currency: receipt.currency, status, retryToken: receipt.retryToken }
     return { key, previous, payment, intent }
   }
 
@@ -560,7 +560,7 @@ export function usePaymentRecovery(config, draftKey) {
       if (posting.get(key) === request) {
         posting.delete(key)
         // A definitive 422 may have restored the regular, editable draft.
-        if (saved || (request.rejected && hasSavedPayment(localKey, current.form, intent))) {
+        if (saved || request.declined || (request.rejected && hasSavedPayment(localKey, current.form, intent))) {
           discard({ key, value: request.value }, saved && intent, locked)
         }
       }
