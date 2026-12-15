@@ -4,7 +4,7 @@ use App\Events\Forms\FormSubmissionUpdated;
 use App\Events\Forms\FormSubmitted;
 use Illuminate\Support\Facades\Event;
 
-it('does not run the integrations again when the form owner edits a submission', function () {
+it('does not run the integrations again when the form owner edits a submission', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -22,11 +22,11 @@ it('does not run the integrations again when the form owner edits a submission',
     Event::assertNotDispatched(FormSubmitted::class);
     Event::assertDispatched(
         FormSubmissionUpdated::class,
-        fn (FormSubmissionUpdated $event) => $event->form->is($form) && $event->submissionId === $submission->id
+        fn (FormSubmissionUpdated $event): bool => $event->form->is($form) && $event->submissionId === $submission->id
     );
 });
 
-it('still runs the integrations when a respondent edits their submission', function () {
+it('still runs the integrations when a respondent edits their submission', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, ['editable_submissions' => true]);
@@ -42,7 +42,7 @@ it('still runs the integrations when a respondent edits their submission', funct
     Event::assertNotDispatched(FormSubmissionUpdated::class);
 });
 
-it('runs the integrations when the form owner completes a partial submission', function () {
+it('runs the integrations when the form owner completes a partial submission', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
