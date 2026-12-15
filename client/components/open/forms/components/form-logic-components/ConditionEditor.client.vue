@@ -142,7 +142,34 @@ export default {
         }
       })
       
-      return [...fieldRules, ...variableRules]
+      // The current time, by the server's clock when the form is submitted
+      const currentTimeProperty = {
+        id: 'current_date_time',
+        name: 'Current date & time',
+        type: 'current_date_time',
+      }
+      const currentTimeRule = {
+        identifier: currentTimeProperty.id,
+        name: currentTimeProperty.name,
+        icon: 'i-heroicons-clock',
+        component: defineComponent({
+          extends: ColumnCondition,
+          props: {
+            customValidation: {
+              type: Boolean,
+              default: customValidation
+            }
+          },
+          computed: {
+            property() {
+              return currentTimeProperty
+            },
+          },
+        }),
+      }
+
+      // Last, so new conditions still start on the first field
+      return [...fieldRules, ...variableRules, currentTimeRule]
     },
 
     config() {

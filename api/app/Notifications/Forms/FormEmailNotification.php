@@ -202,7 +202,8 @@ class FormEmailNotification extends Notification
     {
         $formatter = (new FormSubmissionFormatter($this->event->form, $this->event->data))
             ->outputStringsOnly()
-            ->useSignedUrlForFiles();
+            ->useSignedUrlForFiles()
+            ->decideLogicAt($this->event->submissionTime());
 
         if ($createLinks) {
             $formatter->createLinks();

@@ -3,6 +3,13 @@ import { computed, toValue } from 'vue'
 import { formsApi } from '~/api/forms'
 import { useIsAuthenticated } from '~/composables/useIsAuthenticated.js'
 import { useFormsListCache } from './useFormsList'
+import { noteServerTime } from '~/lib/forms/current-time.js'
+
+// Logic on the current time follows the server's clock, measured when the form arrives
+function withServerTimeNoted(form) {
+  if (import.meta.client) noteServerTime(form?.server_time)
+  return form
+}
 
 export function useForms() {
   const nuxtApp = useNuxtApp()
@@ -23,12 +30,12 @@ export function useForms() {
     
     return useQuery({
       queryKey: detailKey(scope, slug),
-      queryFn: () => nuxtApp.runWithContext(() => {
+      queryFn: async () => withServerTimeNoted(await nuxtApp.runWithContext(() => {
         if (usePrivate) {
           return formsApi.get(slug, requestOptions)
         }
         return formsApi.publicGet(slug, requestOptions)
-      }),
+      })),
       enabled: isQueryEnabled(slug, enabled, usePrivate),
       onSuccess: (form) => {
         if (form) {
@@ -46,12 +53,9 @@ export function useForms() {
     
     return useQuery({
       queryKey: detailByIdKey(scope, id),
-      queryFn: () => {
-        if (usePrivate) {
-          return formsApi.getById(toValue(id), queryOptions)
-        }
-        return formsApi.publicGetById(toValue(id), queryOptions)
-      },
+      queryFn: async () => withServerTimeNoted(await (usePrivate
+        ? formsApi.getById(toValue(id), queryOptions)
+        : formsApi.publicGetById(toValue(id), queryOptions))),
       enabled: isQueryEnabled(id, enabled, usePrivate),
       onSuccess: (form) => {
         if (form) {

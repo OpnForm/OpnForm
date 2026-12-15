@@ -5,14 +5,22 @@ namespace App\Service\Forms;
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
 use App\Service\Formulas\ComputedVariableEvaluator;
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Stringable;
 
 class FormLogicConditionChecker
 {
+    /** The id and type conditions on the current time refer to, in place of a field */
+    public const string CURRENT_DATE_TIME = 'current_date_time';
+
     private ?array $computedValues = null;
 
     private array $dateFields = [];
+
+    /** The moment conditions on the current time are decided at; the current time if not set */
+    private ?DateTimeInterface $now = null;
 
     public function __construct(private readonly ?array $conditions, private readonly ?array $formData)
     {
@@ -27,14 +35,18 @@ class FormLogicConditionChecker
 
     /**
      * Check conditions with computed variable support
+     *
+     * @param  DateTimeInterface|null  $now  The moment to decide conditions on the current time at, e.g.
+     *                                       when the submission was made; the current time if null
      */
-    public static function conditionsMetWithForm(?array $conditions, array $formData, ?Form $form): bool
+    public static function conditionsMetWithForm(?array $conditions, array $formData, ?Form $form, ?DateTimeInterface $now = null): bool
     {
         // Submission input must never override a declared computed variable.
         foreach ($form->computed_variables ?? [] as $variable) {
             unset($formData[$variable['id']]);
         }
         $checker = new self($conditions, $formData);
+        $checker->now = $now;
         foreach ($form->properties ?? [] as $property) {
             if (($property['type'] ?? null) === 'date') {
                 $checker->dateFields[$property['id']] = $property;
@@ -201,9 +213,32 @@ class FormLogicConditionChecker
                 return $this->matrixConditionMet($propertyCondition, $value);
             case 'payment':
                 return $this->paymentConditionMet($propertyCondition, $value);
+            case self::CURRENT_DATE_TIME:
+                return $this->currentTimeConditionMet($propertyCondition);
         }
 
         return false;
+    }
+
+    /**
+     * Compare the current time, by this server's clock, to a moment. Keep in sync with the browser's
+     * FormLogicConditionChecker, which follows this server's clock.
+     */
+    private function currentTimeConditionMet(array $propertyCondition): bool
+    {
+        $now = (float) Carbon::instance($this->now ?? now())->getTimestampMs();
+        $moment = FormDateValue::comparisonValue($propertyCondition['value'] ?? null, true);
+        if ($moment === null) {
+            return false;
+        }
+
+        return match ($propertyCondition['operator'] ?? null) {
+            'before' => $now < $moment,
+            'after' => $now > $moment,
+            'on_or_before' => $now <= $moment,
+            'on_or_after' => $now >= $moment,
+            default => false,
+        };
     }
 
     /**
