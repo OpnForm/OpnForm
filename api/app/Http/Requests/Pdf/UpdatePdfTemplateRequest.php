@@ -33,7 +33,7 @@ class UpdatePdfTemplateRequest extends FormRequest
 
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $manifest = $this->input('page_manifest');
             if (!is_array($manifest)) {
                 return;

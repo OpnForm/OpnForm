@@ -28,7 +28,7 @@ class GenerateTemplate extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         $job = new GenerateTemplateJob($this->argument('prompt'));
         $job->handle();

@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Models\Workspace;
+use Illuminate\Database\Eloquent\Collection;
 
 class WorkspaceHelper
 {
@@ -10,12 +11,12 @@ class WorkspaceHelper
     {
     }
 
-    public function getAllUsers()
+    public function getAllUsers(): Collection
     {
         return $this->workspace->users()->withPivot('role')->get();
     }
 
-    public function getAllInvites()
+    public function getAllInvites(): Collection
     {
         return $this->workspace->invites()->get();
     }

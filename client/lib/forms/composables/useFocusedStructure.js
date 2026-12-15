@@ -108,7 +108,10 @@ export function useFocusedStructure(formConfig, managerState, formData, fieldSta
     const properties = visibleProperties.value || []
     if (properties.length === 0) return 0
     const pageIdx = currentPageIndex ?? managerState?.currentPage ?? 0
-    return Math.max(0, Math.min(properties.length, pageIdx + 1))
+    if (pageIdx < 0) return 0
+    // Pages omit hidden fields, but the editor inserts into the full list.
+    const current = properties[Math.min(pageIdx, properties.length - 1)]
+    return form.value.properties.indexOf(current) + 1
   }
 
   return {

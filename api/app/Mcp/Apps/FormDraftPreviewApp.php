@@ -21,7 +21,7 @@ class FormDraftPreviewApp extends AppResource
      * This URI is persisted by OpenAI plugin versions and existing conversations.
      * Keep it stable for non-breaking widget changes and continue serving old URIs.
      */
-    public const URI = 'ui://opnform/form-draft-preview.html';
+    public const string URI = 'ui://opnform/form-draft-preview.html';
 
     public function shouldRegister(McpAvailability $availability): bool
     {

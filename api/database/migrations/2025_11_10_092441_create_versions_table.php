@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::create('versions', function (Blueprint $table) {
+        Schema::create('versions', function (Blueprint $table): void {
             $table->increments('version_id');
             $table->string('versionable_id');
             $table->string('versionable_type');

@@ -143,4 +143,3 @@ describe('the focused selector with exclusive options', () => {
     expect(lastValue(wrapper)).toEqual(['Steerer'])
   })
 })
-

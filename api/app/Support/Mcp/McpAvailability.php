@@ -5,9 +5,9 @@ namespace App\Support\Mcp;
 use App\Enums\SettingsKey;
 use App\Models\Setting;
 
-final class McpAvailability
+final readonly class McpAvailability
 {
-    public function __construct(private readonly McpOAuthReadiness $readiness)
+    public function __construct(private McpOAuthReadiness $readiness)
     {
     }
 

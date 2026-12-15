@@ -7,7 +7,7 @@ use App\Service\Storage\FileUploadPathService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
     config()->set('app.url', 'http://localhost');
     $user = $this->createUser();
@@ -19,7 +19,7 @@ beforeEach(function () {
     Storage::put('assets/forms/' . $this->fileName, 'shared cover');
 });
 
-it('rejects shared asset URLs in anonymous submissions', function (string $kind) {
+it('rejects shared asset URLs in anonymous submissions', function (string $kind): void {
     $url = $kind === 'query host'
         ? 'https://attacker.example/' . $this->fileName . '?h=localhost'
         : route('forms.assets.show', $this->fileName);
@@ -34,7 +34,7 @@ it('rejects shared asset URLs in anonymous submissions', function (string $kind)
     expect($this->form->submissions()->count())->toBe(0);
 })->with(['query host', 'real asset URL']);
 
-it('never moves a shared asset even when the job is invoked without validation', function (string $kind) {
+it('never moves a shared asset even when the job is invoked without validation', function (string $kind): void {
     $url = $kind === 'query host'
         ? 'https://attacker.example/' . $this->fileName . '?h=localhost'
         : route('forms.assets.show', $this->fileName);
@@ -46,7 +46,7 @@ it('never moves a shared asset even when the job is invoked without validation',
     expect($this->form->submissions()->first()->data['attachment'])->toBe([]);
 })->with(['query host', 'real asset URL']);
 
-it('rejects untrusted existing-upload URLs in both validation and storage', function (string $kind) {
+it('rejects untrusted existing-upload URLs in both validation and storage', function (string $kind): void {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $this->fileName);
     Storage::put($path, 'existing upload');
     $parameters = [$this->form->id, FilenameUrlEncoder::encode($this->fileName)];
@@ -74,7 +74,7 @@ it('rejects untrusted existing-upload URLs in both validation and storage', func
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 })->with(['unsigned', 'wrong host', 'host suffix', 'userinfo', 'wrong port', 'wrong scheme', 'tampered', 'expired', 'other form', 'other route', 'missing file']);
 
-it('retains a valid signed upload without moving or renaming it', function (string $fileName) {
+it('retains a valid signed upload without moving or renaming it', function (string $fileName): void {
     $path = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
     Storage::put($path, 'existing upload');
     $url = URL::publicSignedRoute('open.forms.submissions.file', [
@@ -88,7 +88,7 @@ it('retains a valid signed upload without moving or renaming it', function (stri
     expect(Storage::get($path))->toBe('existing upload');
 })->with(['receipt_550e8400-e29b-41d4-a716-446655440000.png', "reçu (client's copy)_550e8400-e29b-41d4-a716-446655440000.pdf"]);
 
-it('still moves a validated temporary upload into the form submissions', function () {
+it('still moves a validated temporary upload into the form submissions', function (): void {
     $uuid = '550e8400-e29b-41d4-a716-446655440001';
     $fileName = 'receipt_' . $uuid . '.pdf';
     Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'uploaded PDF');
@@ -100,7 +100,7 @@ it('still moves a validated temporary upload into the form submissions', functio
     expect(Storage::get(FileUploadPathService::getFileUploadPath($this->form->id, $fileName)))->toBe('uploaded PDF');
 });
 
-it('copies the configured prefilled file for each anonymous submission', function (bool $multiple) {
+it('copies the configured prefilled file for each anonymous submission', function (bool $multiple): void {
     $url = route('forms.assets.show', $this->fileName);
     $this->form->update(['properties' => [[
         'id' => 'attachment', 'name' => 'Attachment', 'type' => 'files',
@@ -114,7 +114,7 @@ it('copies the configured prefilled file for each anonymous submission', functio
         ])->assertSuccessful();
     }
 
-    $names = $this->form->submissions()->get()->map(fn ($submission) => $submission->data['attachment'][0]);
+    $names = $this->form->submissions()->get()->map(fn ($submission): string => $submission->data['attachment'][0]);
     expect($names)->toHaveCount(2);
     expect($names->unique())->toHaveCount(2);
     foreach ($names as $name) {
@@ -124,7 +124,7 @@ it('copies the configured prefilled file for each anonymous submission', functio
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 })->with([false, true]);
 
-it('copies configured prefills when the job bypasses request validation', function () {
+it('copies configured prefills when the job bypasses request validation', function (): void {
     $url = route('forms.assets.show', $this->fileName);
     $this->form->update(['properties' => [[
         'id' => 'attachment', 'name' => 'Attachment', 'type' => 'files', 'prefill' => [$url],
@@ -138,7 +138,7 @@ it('copies configured prefills when the job bypasses request validation', functi
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 });
 
-it('does not authorize a prefilled asset from a different field', function () {
+it('does not authorize a prefilled asset from a different field', function (): void {
     $url = route('forms.assets.show', $this->fileName);
     $this->form->update(['properties' => [
         ['id' => 'attachment', 'name' => 'Attachment', 'type' => 'files'],
@@ -155,7 +155,7 @@ it('does not authorize a prefilled asset from a different field', function () {
     Storage::assertMissing(FileUploadPathService::getFileUploadPath($this->form->id, $this->fileName));
 });
 
-it('reuses the prefilled copy through partial autosaves and completion', function () {
+it('reuses the prefilled copy through partial autosaves and completion', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $url = route('forms.assets.show', $this->fileName);
@@ -187,7 +187,7 @@ it('reuses the prefilled copy through partial autosaves and completion', functio
     expect(Storage::get('assets/forms/' . $this->fileName))->toBe('shared cover');
 });
 
-it('reuses the prefilled copy when matching an existing submission by field values', function () {
+it('reuses the prefilled copy when matching an existing submission by field values', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $url = route('forms.assets.show', $this->fileName);

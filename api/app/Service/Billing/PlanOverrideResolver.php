@@ -6,7 +6,7 @@ use App\Models\Workspace;
 
 class PlanOverrideResolver
 {
-    private const ACTIVE_STATUSES = ['trialing', 'active'];
+    private const array ACTIVE_STATUSES = ['trialing', 'active'];
 
     private array $effectiveOverridesCache = [];
 
@@ -58,7 +58,7 @@ class PlanOverrideResolver
         }
 
         return $this->activeLinkedSubscriptionCache[$cacheKey] = $workspace->owners()
-            ->whereHas('subscriptions', function ($query) use ($subscriptionId) {
+            ->whereHas('subscriptions', function ($query) use ($subscriptionId): void {
                 $query
                     ->where('subscriptions.id', $subscriptionId)
                     ->whereIn('subscriptions.stripe_status', self::ACTIVE_STATUSES);
@@ -132,7 +132,7 @@ class PlanOverrideResolver
     {
         return implode(':', [
             $workspace->id,
-            $workspace->updated_at?->timestamp ?? 0,
+            $workspace->updated_at->timestamp ?? 0,
             $workspace->plan_overrides_subscription_id ?? 'permanent',
             md5(json_encode($workspace->plan_overrides ?? [])),
         ]);

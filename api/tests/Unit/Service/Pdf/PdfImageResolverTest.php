@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('local');
     config(['opnform.webhooks.allow_private_urls' => false]);
 });
@@ -43,8 +43,8 @@ function pdfResolverTinyPngBytes(): string
     ) ?: '';
 }
 
-describe('PdfImageResolver', function () {
-    it('does not fetch unsafe remote image urls', function () {
+describe('PdfImageResolver', function (): void {
+    it('does not fetch unsafe remote image urls', function (): void {
         Http::fake();
 
         $resolver = new PdfImageResolver();
@@ -54,7 +54,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('fetches safe public remote image urls when not in storage', function () {
+    it('fetches safe public remote image urls when not in storage', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 pdfResolverTinyPngBytes(),
@@ -72,7 +72,7 @@ describe('PdfImageResolver', function () {
         Http::assertSentCount(1);
     });
 
-    it('does not treat unsplash photo ids as encoded storage filenames', function () {
+    it('does not treat unsplash photo ids as encoded storage filenames', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 pdfResolverTinyPngBytes(),
@@ -92,7 +92,7 @@ describe('PdfImageResolver', function () {
         Http::assertSentCount(1);
     });
 
-    it('prefers storage over remote fetch for local asset urls', function () {
+    it('prefers storage over remote fetch for local asset urls', function (): void {
         Http::fake();
         Storage::put('assets/forms/photo.png', 'stored-image-bytes');
 
@@ -103,7 +103,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('prefers form assets over submission storage for local asset urls', function () {
+    it('prefers form assets over submission storage for local asset urls', function (): void {
         Http::fake();
         $form = createPdfImageResolverTestForm();
         $fileName = 'photo.png';
@@ -117,7 +117,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('resolves asset path urls from storage when host matches front url', function () {
+    it('resolves asset path urls from storage when host matches front url', function (): void {
         Http::fake();
         config(['app.url' => 'http://api.test']);
         config(['app.front_url' => 'http://frontend.test']);
@@ -130,7 +130,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('treats localhost and 127.0.0.1 as the same app origin', function () {
+    it('treats localhost and 127.0.0.1 as the same app origin', function (): void {
         Http::fake();
         config(['app.url' => 'http://localhost']);
         Storage::put(FormController::ASSETS_UPLOAD_PATH . '/photo.png', 'asset-bytes');
@@ -142,7 +142,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('does not remote-fetch app-origin urls regardless of scheme', function () {
+    it('does not remote-fetch app-origin urls regardless of scheme', function (): void {
         Http::fake();
         config(['app.url' => 'http://api.test']);
         Storage::put(FormController::ASSETS_UPLOAD_PATH . '/photo.png', 'asset-bytes');
@@ -154,7 +154,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('caches repeated image lookups within the same resolver instance', function () {
+    it('caches repeated image lookups within the same resolver instance', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 pdfResolverTinyPngBytes(),
@@ -171,7 +171,7 @@ describe('PdfImageResolver', function () {
         Http::assertSentCount(1);
     });
 
-    it('does not remote-fetch app-origin urls that miss storage', function () {
+    it('does not remote-fetch app-origin urls that miss storage', function (): void {
         Http::fake();
 
         $resolver = new PdfImageResolver();
@@ -181,7 +181,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('does not treat remote urls with asset-like paths as local', function () {
+    it('does not treat remote urls with asset-like paths as local', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 pdfResolverTinyPngBytes(),
@@ -198,7 +198,7 @@ describe('PdfImageResolver', function () {
         Http::assertSentCount(1);
     });
 
-    it('resolves uploaded form asset urls from storage', function () {
+    it('resolves uploaded form asset urls from storage', function (): void {
         Http::fake();
         $fileName = 'logo_550e8400-e29b-41d4-a716-446655440000.png';
         Storage::put(FormController::ASSETS_UPLOAD_PATH . '/' . $fileName, 'asset-bytes');
@@ -210,7 +210,7 @@ describe('PdfImageResolver', function () {
         Http::assertNothingSent();
     });
 
-    it('resolves image content from form submission storage', function () {
+    it('resolves image content from form submission storage', function (): void {
         $form = createPdfImageResolverTestForm();
         $fileName = 'avatar-test.png';
         Storage::put(FileUploadPathService::getFileUploadPath($form->id, $fileName), 'form-upload-bytes');
@@ -221,7 +221,7 @@ describe('PdfImageResolver', function () {
         expect($content)->toBe('form-upload-bytes');
     });
 
-    it('resolves encoded submission filenames from storage', function () {
+    it('resolves encoded submission filenames from storage', function (): void {
         $form = createPdfImageResolverTestForm();
         $fileName = 'my (file)_550e8400-e29b-41d4-a716-446655440000.png';
         Storage::put(FileUploadPathService::getFileUploadPath($form->id, $fileName), 'encoded-upload-bytes');
@@ -232,7 +232,7 @@ describe('PdfImageResolver', function () {
         expect($content)->toBe('encoded-upload-bytes');
     });
 
-    it('resolves encoded submission filenames containing exclamation marks', function () {
+    it('resolves encoded submission filenames containing exclamation marks', function (): void {
         $form = createPdfImageResolverTestForm();
         $fileName = 'Important!-document_550e8400-e29b-41d4-a716-446655440000.png';
         Storage::put(FileUploadPathService::getFileUploadPath($form->id, $fileName), 'important-upload-bytes');
@@ -243,7 +243,7 @@ describe('PdfImageResolver', function () {
         expect($content)->toBe('important-upload-bytes');
     });
 
-    it('resolves encoded submission filenames containing asterisks', function () {
+    it('resolves encoded submission filenames containing asterisks', function (): void {
         $form = createPdfImageResolverTestForm();
         $fileName = 'star*file_550e8400-e29b-41d4-a716-446655440000.png';
         Storage::put(FileUploadPathService::getFileUploadPath($form->id, $fileName), 'star-upload-bytes');
@@ -254,7 +254,7 @@ describe('PdfImageResolver', function () {
         expect($content)->toBe('star-upload-bytes');
     });
 
-    it('does not probe arbitrary storage keys for slash-containing values', function () {
+    it('does not probe arbitrary storage keys for slash-containing values', function (): void {
         Storage::put('private/nested/photo.png', 'private-bytes');
 
         $resolver = new PdfImageResolver();
@@ -264,15 +264,15 @@ describe('PdfImageResolver', function () {
     });
 });
 
-describe('PdfSafeImageFetcher', function () {
-    it('pins the validated public destination ip for remote image requests', function () {
+describe('PdfSafeImageFetcher', function (): void {
+    it('pins the validated public destination ip for remote image requests', function (): void {
         $options = PdfRemoteImageUrl::requestOptions('https://93.184.216.34/image.png');
 
         expect($options['allow_redirects'])->toBeFalse()
             ->and($options['curl'][CURLOPT_RESOLVE])->toBe(['93.184.216.34:443:93.184.216.34']);
     });
 
-    it('rejects non-image content types', function () {
+    it('rejects non-image content types', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 '<html></html>',
@@ -287,7 +287,7 @@ describe('PdfSafeImageFetcher', function () {
         expect($content)->toBeNull();
     });
 
-    it('rejects private urls even when private webhook urls are allowed', function () {
+    it('rejects private urls even when private webhook urls are allowed', function (): void {
         config(['opnform.webhooks.allow_private_urls' => true]);
         Http::fake();
 
@@ -298,7 +298,7 @@ describe('PdfSafeImageFetcher', function () {
         Http::assertNothingSent();
     });
 
-    it('rejects Teredo image urls before making a request', function (bool $allowPrivateWebhooks) {
+    it('rejects Teredo image urls before making a request', function (bool $allowPrivateWebhooks): void {
         config(['opnform.webhooks.allow_private_urls' => $allowPrivateWebhooks]);
         Http::fake();
 
@@ -309,7 +309,7 @@ describe('PdfSafeImageFetcher', function () {
         Http::assertNothingSent();
     })->with([false, true]);
 
-    it('rejects responses whose content-length exceeds the download limit', function () {
+    it('rejects responses whose content-length exceeds the download limit', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 'ignored',
@@ -327,7 +327,7 @@ describe('PdfSafeImageFetcher', function () {
         expect($content)->toBeNull();
     });
 
-    it('rejects response bodies that exceed the download limit', function () {
+    it('rejects response bodies that exceed the download limit', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 str_repeat('a', (5 * 1024 * 1024) + 1),
@@ -342,7 +342,7 @@ describe('PdfSafeImageFetcher', function () {
         expect($content)->toBeNull();
     });
 
-    it('rejects chunked response bodies that exceed the download limit', function () {
+    it('rejects chunked response bodies that exceed the download limit', function (): void {
         Http::fake([
             'https://images.unsplash.com/*' => Http::response(
                 str_repeat('a', (5 * 1024 * 1024) + 1),
