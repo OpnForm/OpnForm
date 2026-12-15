@@ -2,7 +2,9 @@
 
 namespace App\Enterprise\Oidc\Requests;
 
+use App\Enterprise\Oidc\RoleMapper;
 use App\Enterprise\Oidc\Rules\ValidOidcDomain;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -56,7 +58,7 @@ class StoreOidcConnectionRequest extends FormRequest
             'options.field_mappings.name' => ['nullable', 'string', 'max:255'],
             'options.group_role_mappings' => ['nullable', 'array'],
             'options.group_role_mappings.*.idp_group' => ['required_with:options.group_role_mappings', 'string', 'max:255'],
-            'options.group_role_mappings.*.role' => ['required_with:options.group_role_mappings', 'string', Rule::in(['owner', 'admin', 'editor', 'member'])],
+            'options.group_role_mappings.*.role' => ['required_with:options.group_role_mappings', 'string', Rule::in(User::ROLES)],
             'redirect_path' => ['nullable', 'url', 'max:255'],
             'enabled' => ['boolean'],
         ];
@@ -76,14 +78,9 @@ class StoreOidcConnectionRequest extends FormRequest
             $this->merge(['enabled' => true]);
         }
 
-        if (!$this->has('options.require_state')) {
-            $options = $this->input('options', []);
-            if (!is_array($options)) {
-                $options = [];
-            }
-
-            $options['require_state'] = true;
-            $this->merge(['options' => $options]);
+        $options = $this->input('options') ?? [];
+        if (is_array($options)) {
+            $this->merge(['options' => RoleMapper::normalizeOptions($options + ['require_state' => true])]);
         }
     }
 }

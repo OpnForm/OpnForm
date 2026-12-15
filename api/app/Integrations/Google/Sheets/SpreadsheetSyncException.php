@@ -2,6 +2,7 @@
 
 namespace App\Integrations\Google\Sheets;
 
+use App\Integrations\Google\GoogleAuthenticationException;
 use Google\Exception as GoogleClientException;
 use Google\Service\Exception as GoogleServiceException;
 use GuzzleHttp\Exception\GuzzleException;
@@ -35,11 +36,16 @@ class SpreadsheetSyncException extends RuntimeException
         // The SDK exception message contains the full response body. Retain only a known status and diagnostic flag.
         return new self(
             $operation,
-            "Google Sheets request failed ($operation).",
+            $status === 401 ? GoogleAuthenticationException::RECONNECT : "Google Sheets request failed ($operation).",
             $status !== null && $status >= 400 && $status <= 599 ? $status : null,
             ($response['error']['status'] ?? null) === 'INVALID_ARGUMENT' ? 'INVALID_ARGUMENT' : null,
             is_string($providerMessage) && preg_match('/\bfield[\s_-]*mask\b/i', $providerMessage) === 1 ? true : null,
         );
+    }
+
+    public function requiresReconnect(): bool
+    {
+        return $this->httpStatus === 401;
     }
 
     public function eventData(): array
