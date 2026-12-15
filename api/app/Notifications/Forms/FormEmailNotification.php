@@ -146,6 +146,12 @@ class FormEmailNotification extends Notification
             ->from($this->getFromEmail(), $this->getSenderName())
             ->subject($this->getSubject());
 
+        $this->size->checkTemplate($this->integrationData->email_content ?? '');
+        $content = $this->getEmailContent();
+        if (!$this->linksOnly) {
+            $this->size->reserveForRendering($content);
+        }
+
         // Explicitly selected PDF attachments take priority over optional inline images.
         $pdfLinks = $this->attachPdfTemplatesIfRequested($mail);
 
@@ -156,7 +162,7 @@ class FormEmailNotification extends Notification
                 $this->addInlineImages($message);
                 $this->size->check($message, $this->emailTransport);
             })
-            ->markdown('mail.form.email-notification', $this->getMailData() + ['pdfLinks' => $pdfLinks]);
+            ->markdown('mail.form.email-notification', $this->getMailData($content) + ['pdfLinks' => $pdfLinks]);
     }
 
     /**
@@ -198,7 +204,7 @@ class FormEmailNotification extends Notification
                     $template,
                     array_column($this->pdfCache->getArrayCopy(), 'name'),
                 );
-                $content = $this->linksOnly ? null : $this->pdfAttachment($pdf->path);
+                $content = $this->linksOnly || !$this->size->fits(1) ? null : $this->pdfAttachment($pdf->path);
                 if ($content !== null) {
                     $mail->attachData($content, $pdf->name, ['mime' => 'application/pdf']);
                     continue;
@@ -339,7 +345,7 @@ class FormEmailNotification extends Notification
         $message->getHeaders()->addTextHeader('Thread-Index', $threadIndex);
     }
 
-    private function getMailData(): array
+    private function getMailData(string $emailContent): array
     {
         $form = $this->event->form;
         $hasAdvancedEmailCustomization = $form->workspace?->hasFeature(Feature::EMAIL_ADVANCED) ?? false;
@@ -354,7 +360,7 @@ class FormEmailNotification extends Notification
         ] : [];
 
         return [
-            'emailContent' => $this->getEmailContent(),
+            'emailContent' => $emailContent,
             'fields' => $fields,
             'form' => $form,
             'integrationData' => $this->integrationData,
@@ -460,6 +466,10 @@ class FormEmailNotification extends Notification
      */
     private function convertResizeAlignmentToInlineStyles(string $html): string
     {
+        if (!str_contains($html, 'ql-resize-style-')) {
+            return $html;
+        }
+
         $alignments = [
             'ql-resize-style-left' => 'float:left; margin:0 1em 1em 0;',
             'ql-resize-style-right' => 'float:right; margin:0 0 1em 1em;',

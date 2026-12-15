@@ -3,7 +3,7 @@
 'emailAppearance' => $emailAppearance ?? [],
 ])
 
-{!! $emailContent !!}
+@include('mail::form-content')
 
 @foreach($pdfLinks as $pdf)
 <p>@include('mail::file-link', ['url' => $pdf['url'], 'label' => 'Download '.$pdf['name']]) (link valid for 24 hours)</p>

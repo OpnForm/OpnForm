@@ -15,8 +15,14 @@ final class EmailMessageSize
     private const int SES_MEMORY_FACTOR = 7;
     private const int MEMORY_OVERHEAD_BYTES = 2 * 1024 * 1024;
 
+    // Measured with large editor images. Parsing and rendering the HTML alone
+    // can hold six copies. Preparing files also needs room for temporary buffers.
+    private const int RENDER_MEMORY_FACTOR = 6;
+    private const int ATTACHMENT_HEADROOM_BYTES = 16 * 1024 * 1024;
+
     // Reserve room for the body and headers during selection. The final MIME check is authoritative.
     private int $remaining = self::ATTACHMENT_BUDGET_BYTES - 64_000;
+    private ?array $earlyFallback = null;
     public ?int $bytes = null;
     public ?string $exceededLimit = null;
     public bool $hasAttachments = false;
@@ -28,6 +34,31 @@ final class EmailMessageSize
 
     public function __construct(public readonly ?array $previewFallback = null)
     {
+    }
+
+    public function checkTemplate(string $html): void
+    {
+        // The MIME check runs after both views. A pasted image can exhaust
+        // the worker while parsing the template even with no attachments.
+        if (stripos($html, 'data:image/') !== false) {
+            $this->requireMemory(strlen($html) * self::RENDER_MEMORY_FACTOR + self::MEMORY_OVERHEAD_BYTES);
+        }
+    }
+
+    public function reserveForRendering(string $html): void
+    {
+        // After resolving mentions, leave room for the rendered message and its encoded copy.
+        $length = strlen($html);
+        $renderBytes = $length * (self::RENDER_MEMORY_FACTOR + 2);
+        $cause = match (true) {
+            $length >= self::ATTACHMENT_BUDGET_BYTES => 'budget',
+            !MemoryLimit::allows($renderBytes + self::ATTACHMENT_HEADROOM_BYTES) => 'memory',
+            default => null,
+        };
+        if ($cause !== null) {
+            $this->remaining = 0;
+            $this->earlyFallback = $this->fallbackDetails($cause);
+        }
     }
 
     public function fits(int $bytes): bool
@@ -117,10 +148,10 @@ final class EmailMessageSize
         return 4 * (strlen($body) + 2 * $escaped + 5 * $loneBreaks);
     }
 
-    public function fallbackDetails(): array
+    public function fallbackDetails(?string $cause = null): array
     {
         return [
-            'cause' => $this->exceededLimit ?? 'provider',
+            'cause' => $cause ?? $this->exceededLimit ?? 'provider',
             'original_bytes' => $this->bytes,
             'at' => now()->toIso8601String(),
         ];
@@ -129,7 +160,7 @@ final class EmailMessageSize
     public function details(): array
     {
         return array_filter([
-            'size_fallback' => $this->previewFallback,
+            'size_fallback' => $this->previewFallback ?? ($this->linkedImages || $this->linkedPdfs ? $this->earlyFallback : null),
             'mime_bytes' => $this->bytes,
             'linked_images' => $this->linkedImages,
             'unavailable_images' => $this->unavailableImages,

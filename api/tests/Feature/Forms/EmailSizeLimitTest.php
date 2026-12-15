@@ -769,6 +769,8 @@ it('delivers an editor image over the attachment budget within the SES limit', f
                 ->and($recipient->size_fallback->cause ?? null)->toBe($includeUpload ? 'budget' : null)
                 ->and($recipient->linked_images ?? 0)->toBe((int) $includeUpload);
             $decoded = quoted_printable_decode($this->requests[$index]);
+            $text = strstr($decoded, 'Content-Type: text/html', true);
+            expect($text)->toContain('Before', 'After')->not->toContain('data:image/jpeg');
             expect($decoded)->toContain('To: '.$recipient->address, 'Before', 'data:image/jpeg;base64,'.$image, 'After')
                 ->not->toContain('cid:');
             expect(str_contains($decoded, 'photo.jpg'))->toBe($includeUpload);
@@ -776,7 +778,7 @@ it('delivers an editor image over the attachment budget within the SES limit', f
     });
 })->with(['editor image only' => false, 'after linking an uploaded photo' => true]);
 
-it('releases large rendered views before rebuilding with links and sending to the next SMTP recipient', function (): void {
+it('keeps enough memory to render both email bodies and send to the next SMTP recipient', function (int $uploads, int $headroom, string $cause): void {
     // Consume the MIME stream without retaining a copy of each recipient's email.
     $smtp = new class () extends SmtpTransport {
         public array $sizes = [];
@@ -794,18 +796,51 @@ it('releases large rendered views before rebuilding with links and sending to th
     Mail::extend('smtp', fn (): SmtpTransport => $smtp);
     Mail::purge('smtp');
 
-    withEmailMemoryHeadroom(144, function () use ($smtp): void {
+    withEmailMemoryHeadroom(144, function () use ($smtp, $uploads, $headroom, $cause): void {
+        // The editor HTML fits below 8 MB, but the complete MIME message will not.
+        // Eight full-size photos must stay on disk when Blade needs this memory.
+        $photos = [$this->photo];
+        if ($cause === 'memory') {
+            $photos = array_map(fn (int $index): string => 'photo-'.$index.'_'.Str::uuid().'.jpg', range(1, $uploads));
+            Storage::shouldReceive('exists', 'readStream', 'get')->never();
+        }
         $handler = ($this->prepareDelivery)([
             'send_to' => "first@example.com\nsecond@example.com",
-            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 6_161_676, "\0")).'"><p>After</p>',
-        ]);
-        $event = withEmailMemoryHeadroom(64, $handler->run(...));
+            'email_content' => '<p>Before</p><img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 5_859_043, "\0")).'"><p>After</p>',
+        ], ['photos' => $photos]);
+        $event = withEmailMemoryHeadroom($headroom, $handler->run(...));
         expect($event->status)->toBe('accepted')
             ->and($smtp->sizes)->toHaveCount(2);
         foreach (array_values((array) $event->data->email->recipients) as $index => $recipient) {
             expect($recipient->mime_bytes)->toBe($smtp->sizes[$index])->toBeGreaterThan(8_000_000)
-                ->and($recipient->size_fallback->cause)->toBe('budget')
-                ->and($recipient->linked_images)->toBe(1);
+                ->and($recipient->size_fallback->cause)->toBe($cause)
+                ->and($recipient->linked_images)->toBe($uploads);
+            if ($cause === 'memory') {
+                expect($recipient->size_fallback->original_bytes)->toBeNull();
+            } else {
+                expect($recipient->size_fallback->original_bytes)->toBeGreaterThan($recipient->mime_bytes);
+            }
+        }
+    });
+})->with([
+    'skip loading photos before rendering' => [8, 64, 'memory'],
+    'release the first render before rebuilding with links' => [1, 96, 'budget'],
+]);
+
+it('records a memory refusal when the editor image alone would exhaust the worker during rendering', function (): void {
+    withEmailMemoryHeadroom(144, function (): void {
+        $handler = ($this->prepareDelivery)([
+            'send_to' => "first@example.com\nsecond@example.com",
+            'email_content' => '<img src="data:image/jpeg;base64,'.base64_encode(str_pad($this->jpeg, 5_859_043, "\0")).'">',
+        ]);
+        $event = withEmailMemoryHeadroom(32, $handler->run(...));
+        expect($event->status)->toBe('error')
+            ->and($this->requests)->toBeEmpty()
+            ->and((array) $event->data->email->recipients)->toHaveCount(2);
+        foreach ($event->data->email->recipients as $recipient) {
+            expect($recipient->status)->toBe('blocked')
+                ->and($recipient->reason)->toContain('memory')
+                ->and($recipient->size_fallback ?? null)->toBeNull();
         }
     });
 });
