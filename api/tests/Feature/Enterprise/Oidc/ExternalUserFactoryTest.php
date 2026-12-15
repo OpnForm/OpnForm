@@ -6,9 +6,9 @@ use Tests\TestHelpers;
 uses(TestHelpers::class);
 uses()->group('oidc', 'feature');
 
-describe('ExternalUserFactory', function () {
+describe('ExternalUserFactory', function (): void {
 
-    it('creates verified user with normalized email', function () {
+    it('creates verified user with normalized email', function (): void {
         $factory = new ExternalUserFactory();
 
         $user = $factory->createVerifiedExternalUser(
@@ -22,7 +22,7 @@ describe('ExternalUserFactory', function () {
         expect($user->name)->toBe('John Doe');
     });
 
-    it('sets provider metadata', function () {
+    it('sets provider metadata', function (): void {
         $factory = new ExternalUserFactory();
 
         $user = $factory->createVerifiedExternalUser(
@@ -38,7 +38,7 @@ describe('ExternalUserFactory', function () {
         expect($user->meta)->toHaveKey('registration_ip');
     });
 
-    it('handles UTM data as array', function () {
+    it('handles UTM data as array', function (): void {
         $factory = new ExternalUserFactory();
 
         $utmData = ['source' => 'google', 'medium' => 'cpc'];
@@ -52,7 +52,7 @@ describe('ExternalUserFactory', function () {
         expect($user->utm_data)->toEqual($utmData);
     });
 
-    it('handles UTM data as JSON string', function () {
+    it('handles UTM data as JSON string', function (): void {
         $factory = new ExternalUserFactory();
 
         $utmData = json_encode(['source' => 'google', 'medium' => 'cpc']);
@@ -66,7 +66,7 @@ describe('ExternalUserFactory', function () {
         expect($user->utm_data)->toEqual(['source' => 'google', 'medium' => 'cpc']);
     });
 
-    it('sets random password when requested', function () {
+    it('sets random password when requested', function (): void {
         $factory = new ExternalUserFactory();
 
         $user = $factory->createVerifiedExternalUser(
@@ -80,7 +80,7 @@ describe('ExternalUserFactory', function () {
         expect(strlen($user->password))->toBeGreaterThan(50); // Hashed password length
     });
 
-    it('does not set password when not requested', function () {
+    it('does not set password when not requested', function (): void {
         $factory = new ExternalUserFactory();
 
         $user = $factory->createVerifiedExternalUser(
@@ -93,7 +93,7 @@ describe('ExternalUserFactory', function () {
         expect($user->password)->toBeNull();
     });
 
-    it('merges extra meta fields', function () {
+    it('merges extra meta fields', function (): void {
         $factory = new ExternalUserFactory();
 
         $user = $factory->createVerifiedExternalUser(

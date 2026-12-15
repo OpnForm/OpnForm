@@ -14,9 +14,9 @@ class FormPolicy
     /**
      * Determine whether the user can view any models.
      *
-     * @return mixed
+     * @return bool
      */
-    public function viewAny(User $user)
+    public function viewAny(User $user): bool
     {
         // Check if authenticated via Sanctum token
         if ($token = $user->currentAccessToken()) {
@@ -29,9 +29,9 @@ class FormPolicy
     /**
      * Determine whether the user can view the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function view(User $user, Form $form)
+    public function view(User $user, Form $form): bool
     {
         return $this->viewAny($user) && $user->ownsForm($form);
     }
@@ -39,9 +39,9 @@ class FormPolicy
     /**
      * Determine whether the user can create models.
      *
-     * @return mixed
+     * @return bool
      */
-    public function create(User $user, Workspace $workspace)
+    public function create(User $user, Workspace $workspace): bool
     {
         $userIsNotReadonly = !$workspace->isReadonlyUser($user);
         // If using Sanctum token, ensure the token has write ability
@@ -76,9 +76,9 @@ class FormPolicy
     /**
      * Determine whether the user can update the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function update(User $user, Form $form)
+    public function update(User $user, Form $form): bool
     {
         return $this->canPerformWriteOperation($user, $form);
     }
@@ -86,9 +86,9 @@ class FormPolicy
     /**
      * Determine whether the user can delete the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function delete(User $user, Form $form)
+    public function delete(User $user, Form $form): bool
     {
         return $this->canPerformWriteOperation($user, $form);
     }
@@ -96,9 +96,9 @@ class FormPolicy
     /**
      * Determine whether the user can restore the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function restore(User $user, Form $form)
+    public function restore(User $user, Form $form): bool
     {
         return $this->canPerformWriteOperation($user, $form);
     }
@@ -108,9 +108,9 @@ class FormPolicy
      * For Sanctum tokens, requires the manage-integrations ability.
      * For other auth methods, allows if user has write permission.
      *
-     * @return mixed
+     * @return bool
      */
-    public function manageIntegrations(User $user, Form $form)
+    public function manageIntegrations(User $user, Form $form): bool
     {
         if (!$this->canAccessWritableForm($user, $form)) {
             return false;
@@ -128,9 +128,9 @@ class FormPolicy
     /**
      * Determine whether the user can permanently delete the model.
      *
-     * @return mixed
+     * @return bool
      */
-    public function forceDelete(User $user, Form $form)
+    public function forceDelete(User $user, Form $form): bool
     {
         return $this->canPerformWriteOperation($user, $form);
     }
@@ -141,7 +141,7 @@ class FormPolicy
      *
      * @return bool
      */
-    public function answer(?User $user, Form $form)
+    public function answer(?User $user, Form $form): bool
     {
         return !$form->is_closed
             && !$form->max_number_of_submissions_reached

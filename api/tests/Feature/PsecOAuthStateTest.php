@@ -6,13 +6,13 @@ use App\Service\OAuth\OAuthUserDataService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->context = app(OAuthContextService::class);
     $this->userData = Mockery::mock(OAuthUserDataService::class);
     app()->instance(OAuthUserDataService::class, $this->userData);
 });
 
-it('rejects missing or wrong-provider states before contacting the provider', function () {
+it('rejects missing or wrong-provider states before contacting the provider', function (): void {
     $this->userData->shouldNotReceive('extractFromRedirect');
     $state = $this->context->storeContext(['provider' => 'stripe', 'intent' => 'auth', 'user_id' => null]);
     $flow = app(OAuthFlowOrchestrator::class);
@@ -20,7 +20,7 @@ it('rejects missing or wrong-provider states before contacting the provider', fu
         ->and($flow->processCallback('google', ['state' => 'unknown'])->status())->toBe(419);
 });
 
-it('binds integration states to the initiating user', function () {
+it('binds integration states to the initiating user', function (): void {
     $owner = $this->actingAsUser();
     $state = $this->context->storeContext(['provider' => 'google', 'intent' => 'integration', 'user_id' => $owner->id]);
     Auth::setUser($this->createUser());
@@ -28,15 +28,15 @@ it('binds integration states to the initiating user', function () {
     expect(app(OAuthFlowOrchestrator::class)->processCallback('google', ['state' => $state])->status())->toBe(419);
 });
 
-it('consumes a valid state even if the provider exchange fails', function () {
+it('consumes a valid state even if the provider exchange fails', function (): void {
     $state = $this->context->storeContext(['provider' => 'google', 'intent' => 'auth', 'user_id' => Auth::id()]);
     $this->userData->shouldReceive('extractFromRedirect')->once()->andThrow(new RuntimeException('Provider unavailable'));
     $flow = app(OAuthFlowOrchestrator::class);
-    expect(fn () => $flow->processCallback('google', ['state' => $state]))->toThrow(RuntimeException::class);
+    expect(fn (): \Illuminate\Http\JsonResponse => $flow->processCallback('google', ['state' => $state]))->toThrow(RuntimeException::class);
     expect($flow->processCallback('google', ['state' => $state])->status())->toBe(419);
 });
 
-it('keeps attribution available only for the consuming request', function () {
+it('keeps attribution available only for the consuming request', function (): void {
     $state = $this->context->storeContext(['intent' => 'auth', 'utm_data' => ['source' => 'test']]);
     request()->merge(['state' => $state]);
     expect($this->context->consumeContext($state))->not->toBeNull()

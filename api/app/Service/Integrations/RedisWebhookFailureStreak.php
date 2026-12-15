@@ -4,13 +4,14 @@ namespace App\Service\Integrations;
 
 use App\Models\Integration\FormIntegration;
 use Illuminate\Cache\RedisStore;
+use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class RedisWebhookFailureStreak
 {
-    private const UPDATE_STREAK = <<<'LUA'
+    private const string UPDATE_STREAK = <<<'LUA'
         local key = KEYS[1]
         local code = ARGV[1]
         if code == '' then
@@ -50,19 +51,26 @@ class RedisWebhookFailureStreak
         }
 
         try {
-            /** @var RedisStore $store */
             $store = Cache::store('volatile')->getStore();
+            if (!$store instanceof RedisStore) {
+                throw new \RuntimeException('The volatile cache must use Redis.');
+            }
+
+            $connection = $store->connection();
             $version = $integration->failure_streak['version'] ?? 'initial';
             $key = $store->getPrefix() . "integration-failure-streak:{$integration->id}:{$version}";
-            $count = $store->connection()->eval(
-                self::UPDATE_STREAK,
-                1,
+            $arguments = [
                 $key,
                 $code === null ? '' : (string) $code,
                 (string) now()->getTimestamp(),
                 (string) $window,
                 (string) $limit,
-            );
+            ];
+
+            // Laravel adapts the argument order for PhpRedis. Predis takes the raw Redis command.
+            $count = $connection instanceof PhpRedisConnection
+                ? $connection->eval(self::UPDATE_STREAK, 1, ...$arguments)
+                : $connection->command('eval', [self::UPDATE_STREAK, 1, ...$arguments]);
 
             if (!is_int($count)) {
                 throw new \RuntimeException('Redis did not return a failure count.');

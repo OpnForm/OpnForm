@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Http;
 
-it('can CRUD form integration', function () {
+it('can CRUD form integration', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace);
@@ -48,7 +48,7 @@ it('can CRUD form integration', function () {
         ]);
 });
 
-it('prevents updating another form integration via mismatched form and integration ids', function () {
+it('prevents updating another form integration via mismatched form and integration ids', function (): void {
     $victim = $this->actingAsProUser();
     $victimWorkspace = $this->createUserWorkspace($victim);
     $victimForm = $this->createForm($victim, $victimWorkspace);
@@ -82,7 +82,7 @@ it('prevents updating another form integration via mismatched form and integrati
     expect($victimIntegration->data->webhook_url)->toBe('https://example.com/victim-webhook');
 });
 
-it('prevents deleting another form integration via mismatched form and integration ids', function () {
+it('prevents deleting another form integration via mismatched form and integration ids', function (): void {
     $victim = $this->actingAsProUser();
     $victimWorkspace = $this->createUserWorkspace($victim);
     $victimForm = $this->createForm($victim, $victimWorkspace);
@@ -112,7 +112,7 @@ it('prevents deleting another form integration via mismatched form and integrati
     ]);
 });
 
-it('forbids non-admin users from viewing integrations and events', function () {
+it('forbids non-admin users from viewing integrations and events', function (): void {
     $owner = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($owner);
     $form = $this->createForm($owner, $workspace);
@@ -151,7 +151,7 @@ it('forbids non-admin users from viewing integrations and events', function () {
         ->assertStatus(403);
 });
 
-it('can create form integration with checkbox logic', function () {
+it('can create form integration with checkbox logic', function (): void {
     $user = $this->actingAsProUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
@@ -206,8 +206,8 @@ it('can create form integration with checkbox logic', function () {
         ]);
 });
 
-describe('Webhook Integration', function () {
-    it('rejects webhook urls that point to private or metadata addresses', function () {
+describe('Webhook Integration', function (): void {
+    it('rejects webhook urls that point to private or metadata addresses', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -232,7 +232,7 @@ describe('Webhook Integration', function () {
         }
     });
 
-    it('revalidates stored webhook urls before dispatching them', function () {
+    it('revalidates stored webhook urls before dispatching them', function (): void {
         Http::fake();
 
         $user = $this->actingAsProUser();
@@ -269,7 +269,7 @@ describe('Webhook Integration', function () {
         ]);
     });
 
-    it('signs the submission payload for :dataset', function (string $integrationId) {
+    it('signs the submission payload for :dataset', function (string $integrationId): void {
         Http::fake([
             'https://example.com/*' => Http::response(['ok' => true], 200),
         ]);
@@ -303,7 +303,7 @@ describe('Webhook Integration', function () {
         $this->postJson(route('forms.answer', $form->slug), $submissionData)
             ->assertSuccessful();
 
-        Http::assertSent(function ($request) use ($form, $submissionData, $integrationId) {
+        Http::assertSent(function ($request) use ($form, $submissionData, $integrationId): bool {
             $payload = json_decode($request->body(), true);
             $expectedSignature = 'sha256=' . hash_hmac(
                 'sha256',
@@ -322,7 +322,7 @@ describe('Webhook Integration', function () {
         });
     })->with(['webhook', 'make']);
 
-    it('can create webhook with secret and custom headers', function () {
+    it('can create webhook with secret and custom headers', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -356,7 +356,7 @@ describe('Webhook Integration', function () {
             ->toHaveKeys(['X-API-Key', 'X-Custom-ID']);
     });
 
-    it('can create webhook with secret only', function () {
+    it('can create webhook with secret only', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -380,7 +380,7 @@ describe('Webhook Integration', function () {
             ->toBeNull();
     });
 
-    it('can create webhook with headers only', function () {
+    it('can create webhook with headers only', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -407,7 +407,7 @@ describe('Webhook Integration', function () {
             ->toBeNull();
     });
 
-    it('can create webhook without secret or headers', function () {
+    it('can create webhook without secret or headers', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -428,7 +428,7 @@ describe('Webhook Integration', function () {
             ->toBe('https://example.com/webhook');
     });
 
-    it('rejects webhook with secret shorter than 12 characters', function () {
+    it('rejects webhook with secret shorter than 12 characters', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -448,7 +448,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_secret']);
     });
 
-    it('rejects webhook with blocked Authorization header', function () {
+    it('rejects webhook with blocked Authorization header', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -470,7 +470,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('rejects webhook with blocked Cookie header', function () {
+    it('rejects webhook with blocked Cookie header', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -492,7 +492,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('rejects webhook with blocked X-CSRF-Token header (case-insensitive)', function () {
+    it('rejects webhook with blocked X-CSRF-Token header (case-insensitive)', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -514,7 +514,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('rejects webhook with more than 10 custom headers', function () {
+    it('rejects webhook with more than 10 custom headers', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -548,7 +548,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('rejects webhook with header name exceeding 255 characters', function () {
+    it('rejects webhook with header name exceeding 255 characters', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -572,7 +572,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('rejects webhook with header value exceeding 255 characters', function () {
+    it('rejects webhook with header value exceeding 255 characters', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -596,7 +596,7 @@ describe('Webhook Integration', function () {
             ->assertJsonValidationErrors(['data.webhook_headers']);
     });
 
-    it('can update webhook to rotate secret', function () {
+    it('can update webhook to rotate secret', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -635,7 +635,7 @@ describe('Webhook Integration', function () {
             ->toBe('whsec_newsecret1234567890xyz');
     });
 
-    it('can update webhook headers', function () {
+    it('can update webhook headers', function (): void {
         $user = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($user);
         $form = $this->createForm($user, $workspace);
@@ -680,7 +680,7 @@ describe('Webhook Integration', function () {
         expect($headers['X-Request-ID'])->toBe('req-123');
     });
 
-    it('rejects oauth provider from outside form workspace', function () {
+    it('rejects oauth provider from outside form workspace', function (): void {
         $attacker = $this->actingAsProUser();
         $attackerWorkspace = $this->createUserWorkspace($attacker);
         $attackerForm = $this->createForm($attacker, $attackerWorkspace);

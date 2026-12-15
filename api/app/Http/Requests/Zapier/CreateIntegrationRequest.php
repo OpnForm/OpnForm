@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 class CreateIntegrationRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'form_id' => [

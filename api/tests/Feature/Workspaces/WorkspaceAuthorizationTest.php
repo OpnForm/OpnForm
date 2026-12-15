@@ -2,8 +2,8 @@
 
 use App\Service\CustomDomainOwnershipService;
 
-describe('Workspace admin-only endpoints', function () {
-    it('forbids non-admin users from updating custom domains', function () {
+describe('Workspace admin-only endpoints', function (): void {
+    it('forbids non-admin users from updating custom domains', function (): void {
         $owner = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($owner);
 
@@ -17,7 +17,7 @@ describe('Workspace admin-only endpoints', function () {
         ])->assertStatus(403);
     });
 
-    it('allows admins to update custom domains', function () {
+    it('allows admins to update custom domains', function (): void {
         $owner = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($owner);
         $this->mock(CustomDomainOwnershipService::class)
@@ -28,7 +28,7 @@ describe('Workspace admin-only endpoints', function () {
         ])->assertSuccessful();
     });
 
-    it('forbids non-admin users from updating email settings', function () {
+    it('forbids non-admin users from updating email settings', function (): void {
         $owner = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($owner);
 
@@ -45,7 +45,7 @@ describe('Workspace admin-only endpoints', function () {
         ])->assertStatus(403);
     });
 
-    it('allows admins to update email settings', function () {
+    it('allows admins to update email settings', function (): void {
         $owner = $this->actingAsProUser();
         $workspace = $this->createUserWorkspace($owner);
 

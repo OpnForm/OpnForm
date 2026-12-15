@@ -5,6 +5,7 @@ namespace App\Open;
 use DOMDocument;
 use DOMXPath;
 use DOMElement;
+use DOMNode;
 
 class MentionParser
 {
@@ -35,12 +36,12 @@ class MentionParser
         return $this;
     }
 
-    public function parse()
+    public function parse(): string
     {
         return $this->render();
     }
 
-    private function render(?callable $replaceMention = null, bool $decodeEntities = true)
+    private function render(?callable $replaceMention = null, bool $decodeEntities = true): string
     {
         $doc = new DOMDocument();
         // Disable libxml errors and use internal errors
@@ -88,7 +89,7 @@ class MentionParser
             : $result);
     }
 
-    public function parseAsText()
+    public function parseAsText(): string
     {
         if ($this->urlFriendly) {
             $content = trim($this->content);
@@ -121,7 +122,7 @@ class MentionParser
     {
         $prefix = bin2hex(random_bytes(16));
         $replacements = [];
-        $html = $this->render(function ($value) use ($prefix, &$replacements) {
+        $html = $this->render(function ($value) use ($prefix, &$replacements): string {
             $placeholder = $prefix . '_' . count($replacements) . '_';
             $replacements[$placeholder] = $value;
 
@@ -130,7 +131,7 @@ class MentionParser
 
         // Only the saved template can create entries. Resolved mentions remain literal text.
         return array_map(
-            fn ($entry) => strtr($entry, $replacements),
+            fn ($entry): string => strtr($entry, $replacements),
             $this->textLines($html, "/\r\n|\n|\r/")
         );
     }
@@ -168,7 +169,7 @@ class MentionParser
         return array_values(array_filter($lines));
     }
 
-    private function domToText($node, &$text)
+    private function domToText(DOMNode $node, string &$text): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             $text .= $node->nodeValue;
@@ -195,7 +196,7 @@ class MentionParser
         }
     }
 
-    private function getData($fieldId)
+    private function getData(string $fieldId): array|string|int|float|null
     {
         // First check regular field data
         $value = collect($this->data)->firstWhere('id', $fieldId)['value'] ?? null;

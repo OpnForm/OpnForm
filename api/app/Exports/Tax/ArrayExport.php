@@ -28,7 +28,7 @@ class ArrayExport implements FromArray, WithHeadings, WithStrictNullComparison
 
     public function array(): array
     {
-        return array_map(function (array $row) {
+        return array_map(function (array $row): array {
             $normalized = [];
             foreach ($this->headingsList as $heading) {
                 $normalized[$heading] = $row[$heading] ?? null;

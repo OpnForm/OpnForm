@@ -6,10 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\JsonResponse;
 
 class UnsplashController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $accessKey = config('services.unsplash.access_key');
 
@@ -28,14 +29,14 @@ class UnsplashController extends Controller
                     'query' => $term,
                     'per_page' => 9,
                 ],
-                fn ($json) => $json['results'] ?? []
+                fn ($json): array => $json['results'] ?? []
             );
 
             return response()->json($photos);
         }
 
         // No search term: return cached curated/latest photos
-        $photos = Cache::remember('unsplash_images', 60 * 60, function () use ($accessKey) {
+        $photos = Cache::remember('unsplash_images', 60 * 60, function () use ($accessKey): array {
             return $this->fetchUnsplash(
                 'https://api.unsplash.com/photos',
                 [
@@ -48,7 +49,7 @@ class UnsplashController extends Controller
         return response()->json($photos);
     }
 
-    public function download(Request $request)
+    public function download(Request $request): JsonResponse
     {
         $request->validate([
             'download_location' => 'required|url|regex:#^https://api\.unsplash\.com/photos/#',
@@ -97,7 +98,7 @@ class UnsplashController extends Controller
         }
 
         $photos = $transform ? $transform($json) : (is_array($json) ? $json : []);
-        return collect($photos)->map(function ($photo) {
+        return collect($photos)->map(function ($photo): array {
             return [
                 'id' => $photo['id'],
                 'url' => $photo['urls']['regular'] ?? null,
@@ -107,7 +108,7 @@ class UnsplashController extends Controller
                 'photographer_url' => $photo['user']['links']['html'] ?? null,
                 'download_location' => $photo['links']['download_location'] ?? null,
             ];
-        })->filter(function ($photo) {
+        })->filter(function ($photo): bool {
             return $photo['url'] !== null;
         })->take(9)->toArray();
     }

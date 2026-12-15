@@ -11,22 +11,28 @@ use App\Service\Billing\PlanAccessService;
 use App\Service\Billing\PlanOverrideResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Collection;
 
+/**
+ * @property-read int|null $forms_count
+ * @property-read Pivot|null $pivot
+ */
 class Workspace extends Model implements CachableAttributes
 {
     use CachesAttributes;
     use HasFactory;
 
-    public const MAX_FILE_SIZE_FREE = 5000000; // 5 MB
+    public const int MAX_FILE_SIZE_FREE = 5000000; // 5 MB
 
-    public const MAX_FILE_SIZE_PRO = 50000000; // 50 MB
+    public const int MAX_FILE_SIZE_PRO = 50000000; // 50 MB
 
-    public const MAX_DOMAIN_PRO = 1;
+    public const int MAX_DOMAIN_PRO = 1;
 
-    private const CACHE_TTL = 15 * 60;
+    private const int CACHE_TTL = 15 * 60;
 
     protected $fillable = [
         'name',
@@ -85,7 +91,7 @@ class Workspace extends Model implements CachableAttributes
         return $result;
     }
 
-    public function getMaxFileSizeAttribute()
+    public function getMaxFileSizeAttribute(): int
     {
         if (!pricing_enabled()) {
             return self::MAX_FILE_SIZE_PRO;
@@ -113,7 +119,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getCustomDomainCountLimitAttribute()
+    public function getCustomDomainCountLimitAttribute(): ?int
     {
         if (!pricing_enabled()) {
             return null;
@@ -152,7 +158,7 @@ class Workspace extends Model implements CachableAttributes
         return app(PlanAccessService::class)->getTier($this);
     }
 
-    public function getIsTrialingAttribute()
+    public function getIsTrialingAttribute(): bool
     {
         if (!pricing_enabled()) {
             return false;    // If no paid plan so FALSE for ALL
@@ -174,7 +180,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getIsRiskyAttribute()
+    public function getIsRiskyAttribute(): bool
     {
         return $this->remember('is_risky', self::CACHE_TTL, function (): bool {
             foreach ($this->owners as $owner) {
@@ -187,7 +193,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getIsYearlyPlanAttribute()
+    public function getIsYearlyPlanAttribute(): bool
     {
         if (!pricing_enabled()) {
             return false;
@@ -196,7 +202,7 @@ class Workspace extends Model implements CachableAttributes
         return $this->remember('is_yearly_plan', self::CACHE_TTL, fn (): bool => app(BillingStateResolver::class)->isYearly($this));
     }
 
-    public function getSubmissionsCountAttribute()
+    public function getSubmissionsCountAttribute(): int
     {
         return $this->remember('submissions_count', self::CACHE_TTL, function (): int {
             $total = 0;
@@ -213,7 +219,7 @@ class Workspace extends Model implements CachableAttributes
         });
     }
 
-    public function getUsersCountAttribute()
+    public function getUsersCountAttribute(): int
     {
         return $this->remember('users_count', self::CACHE_TTL, function (): int {
             // Use loaded relationship if available to avoid queries
@@ -226,17 +232,21 @@ class Workspace extends Model implements CachableAttributes
 
     /**
      * Relationships
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
     }
 
-    public function invites()
+    /** @return HasMany<UserInvite, $this> */
+    public function invites(): HasMany
     {
         return $this->hasMany(UserInvite::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function owners(): BelongsToMany
     {
         return $this->users()->wherePivot('role', 'admin');
@@ -258,10 +268,11 @@ class Workspace extends Model implements CachableAttributes
             return $this->owners;
         }
 
-        return $this->owners->filter(fn ($owner) => $owner->is_subscribed);
+        return $this->owners->filter(fn ($owner): bool => $owner->is_subscribed);
     }
 
-    public function forms()
+    /** @return HasMany<Form, $this> */
+    public function forms(): HasMany
     {
         return $this->hasMany(Form::class);
     }
@@ -269,9 +280,9 @@ class Workspace extends Model implements CachableAttributes
     /**
      * Get the OIDC identity connections for this workspace.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany<\App\Enterprise\Oidc\Models\IdentityConnection, $this>
      */
-    public function identityConnections()
+    public function identityConnections(): HasMany
     {
         return $this->hasMany(\App\Enterprise\Oidc\Models\IdentityConnection::class);
     }
@@ -282,12 +293,12 @@ class Workspace extends Model implements CachableAttributes
     public function hasProvider(int $providerId): bool
     {
         // Check if there's an intersection between workspace users and the provider owner
-        return $this->users()->whereHas('oauthProviders', function ($query) use ($providerId) {
+        return $this->users()->whereHas('oauthProviders', function ($query) use ($providerId): void {
             $query->where('id', $providerId);
         })->exists();
     }
 
-    public function isAdminUser(?User $user)
+    public function isAdminUser(?User $user): bool
     {
         if (!$user) {
             return false;
@@ -295,7 +306,7 @@ class Workspace extends Model implements CachableAttributes
 
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('users')) {
-            $pivot = $this->users->where('id', $user->id)->first()?->pivot;
+            $pivot = $this->users->firstWhere('id', $user->id)?->getRelationValue('pivot');
             if ($pivot && isset($pivot->role)) {
                 return $pivot->role === User::ROLE_ADMIN;
             }
@@ -307,7 +318,7 @@ class Workspace extends Model implements CachableAttributes
             ->exists();
     }
 
-    public function isReadonlyUser(?User $user)
+    public function isReadonlyUser(?User $user): bool
     {
         if (!$user) {
             return false;
@@ -315,7 +326,7 @@ class Workspace extends Model implements CachableAttributes
 
         // Use loaded relationship if available to avoid queries
         if ($this->relationLoaded('users')) {
-            $pivot = $this->users->where('id', $user->id)->first()?->pivot;
+            $pivot = $this->users->firstWhere('id', $user->id)?->getRelationValue('pivot');
             if ($pivot && isset($pivot->role)) {
                 return $pivot->role === User::ROLE_READONLY;
             }
