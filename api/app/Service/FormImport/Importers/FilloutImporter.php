@@ -127,7 +127,7 @@ class FilloutImporter extends AbstractImporter
         // the classic stacked layout looks awkward, so we propose a focused
         // presentation and let the user tweak from there.
         $totalGroups = count($questionGroups);
-        $singleFieldGroups = count(array_filter($questionGroups, fn ($g): bool => $g['interactive'] <= 1));
+        $singleFieldGroups = count(array_filter($questionGroups, fn (array $g): bool => $g['interactive'] <= 1));
         $isFocused = $totalGroups >= 2 && $singleFieldGroups >= (int) ceil($totalGroups * 0.66);
 
         $properties = $coverProps;

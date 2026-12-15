@@ -64,7 +64,7 @@ class FormSubmissionXlsxExport
                     $writer->addRow($this->makeRow(FormSubmissionExport::cleanColumnNames($columns)));
                 }
 
-                $values = array_map(fn ($column): mixed => $row[$column] ?? null, $columns);
+                $values = array_map(fn (int|string $column): mixed => $row[$column] ?? null, $columns);
                 $writer->addRow($this->makeRow($values));
             }
         } finally {

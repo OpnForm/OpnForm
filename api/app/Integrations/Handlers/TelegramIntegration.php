@@ -130,7 +130,7 @@ class TelegramIntegration extends AbstractIntegrationHandler
     {
         $specialChars = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!'];
         $text = str_replace('\\', '\\\\', $text);
-        return str_replace($specialChars, array_map(fn ($char): string => '\\' . $char, $specialChars), $text);
+        return str_replace($specialChars, array_map(fn (string $char): string => '\\' . $char, $specialChars), $text);
     }
 
     public static function isOAuthRequired(): bool

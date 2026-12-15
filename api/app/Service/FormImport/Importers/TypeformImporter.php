@@ -64,7 +64,7 @@ class TypeformImporter extends AbstractImporter
             'settings' => [
                 'navigation_arrows' => true,
             ],
-        ], fn ($v): bool => $v !== '' && $v !== []);
+        ], fn (string|array $v): bool => $v !== '' && $v !== []);
     }
 
     public function allowedDomains(): array
