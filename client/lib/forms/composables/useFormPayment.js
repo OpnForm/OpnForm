@@ -7,8 +7,90 @@ import { formsApi } from '~/api'
 /**
  * @fileoverview Composable for handling payment processing, currently focused on Stripe.
  */
-export function useFormPayment(formConfig, form) {
+export function useFormPayment(formConfig, form, pendingSubmission = null) {
   const stripeElements = ref(null)
+  let retryCheckout = null
+  let retryConfig = null
+
+  const setRetry = (checkout) => {
+    retryCheckout = checkout
+    retryConfig = toValue(formConfig)
+    pendingSubmission?.setPaymentRetry(checkout)
+  }
+
+  const getRetry = () => (retryConfig === toValue(formConfig) ? retryCheckout : null) ?? pendingSubmission?.getPaymentRetry()
+
+  const getRetryToken = () => {
+    const checkout = getRetry()
+    return checkout && form[checkout.field] === checkout.intent ? checkout.token : null
+  }
+
+  const hasCheckout = () => {
+    const field = toValue(formConfig)?.properties?.find(property => property.type === 'payment')
+    return Boolean(getRetry()) || (!form.submission_id && field && isPaymentIntentId(form[field.id]))
+  }
+
+  const clearRetry = () => {
+    setRetry(null)
+    stripeElements.value?.setIntentId(null)
+  }
+
+  const hasSignedCheckout = () => Boolean(getRetry()?.token)
+  const getReceiptCheckout = (allowPreviousVersion) => {
+    const checkout = getRetry()
+    return checkout?.token || !allowPreviousVersion ? checkout : pendingSubmission?.getPaymentReceipt()
+  }
+  const hasSignedReceipt = () => Boolean(getReceiptCheckout(true)?.token)
+
+  const rememberReceipt = () => {
+    if (getRetryToken()) pendingSubmission?.setPaymentReceipt(getRetry())
+  }
+
+  const forgetReceipt = (completedToken) => {
+    const savedReceipt = pendingSubmission?.getPaymentReceipt()
+    if (savedReceipt && savedReceipt.token === completedToken) pendingSubmission.setPaymentReceipt(null)
+  }
+
+  const findReceipt = async (allowPreviousVersion = false) => {
+    const checkout = getReceiptCheckout(allowPreviousVersion)
+    const slug = toValue(formConfig)?.slug
+    if (!import.meta.client || !checkout?.token || !slug) return null
+
+    try {
+      const response = await formsApi.stripe.createPaymentIntent(slug, {
+        retry: { intent: checkout.intent, token: checkout.token, receipt: true },
+      })
+      if (toValue(formConfig)?.slug !== slug || getReceiptCheckout(allowPreviousVersion)?.token !== checkout.token
+        || response?.receipt?.recovered !== true) return null
+
+      return {
+        result: response.receipt,
+        clearVersionedDraft: !checkout.version || checkout.version === pendingSubmission.formPendingSubmissionKey.value,
+        token: checkout.token,
+      }
+    } catch {
+      return null
+    }
+  }
+
+  const abandonCheckout = async () => {
+    const checkout = getRetry()
+    const slug = toValue(formConfig)?.slug
+    if (!checkout?.token || !slug) return false
+
+    const response = await formsApi.stripe.createPaymentIntent(slug, {
+      retry: { intent: checkout.intent, token: checkout.token, abandon: true },
+    })
+    if (response?.checkout_released !== true || toValue(formConfig)?.slug !== slug
+      || getRetry()?.intent !== checkout.intent) return false
+
+    if (form[checkout.field] === checkout.intent) {
+      form.update({ [checkout.field]: null, stripe_payment_intent_id: null, payment_status: null })
+    }
+    forgetReceipt(checkout.token)
+    clearRetry()
+    return true
+  }
   
   /**
    * Gets payment-related data for a specific payment block
@@ -31,8 +113,11 @@ export function useFormPayment(formConfig, form) {
         // Use the proper setter method to avoid readonly errors
         if (typeof stripeElements.value.setAccountId === 'function') {
           const changed = stripeElements.value.setAccountId(accountId)
-          if (changed && paymentBlock.id && isPaymentIntentId(form[paymentBlock.id])) {
-            form.update({ [paymentBlock.id]: null, stripe_payment_intent_id: null, payment_status: null })
+          if (changed) {
+            if (paymentBlock.id && isPaymentIntentId(form[paymentBlock.id])) {
+              form.update({ [paymentBlock.id]: null, stripe_payment_intent_id: null, payment_status: null })
+            }
+            clearRetry()
           }
         }
       }
@@ -65,12 +150,10 @@ export function useFormPayment(formConfig, form) {
 
   /**
    * Creates a payment intent with the Stripe API using a POST request.
-   * @param {Number} amount - The amount to charge in cents.
-   * @param {String} currency - The currency code (e.g., 'usd').
-   * @param {String} description - A description for the payment.
+   * @param {String} paymentBlockId - The form's payment field.
    * @returns {Promise<Object>} The result of creating the payment intent.
    */
-  const _createPaymentIntent = async (_amount, _currency, _description) => {
+  const _createPaymentIntent = async (paymentBlockId) => {
     if (!import.meta.client) {
       return { success: false, error: 'Client-side only operation' }
     }
@@ -86,15 +169,20 @@ export function useFormPayment(formConfig, form) {
         return { success: false, error: 'Invalid form configuration' }
       }
       
-      // Use formsApi for the payment intent creation
-      const response = await formsApi.stripe.createPaymentIntent(formSlug, { submission_data: form.data() ?? [] })
-      
-      // Handle response structure with type and intent fields
-      if (response?.type === 'success' && response?.intent?.secret) {
+      const checkout = getRetry()
+      const payload = { submission_data: form.data() ?? [], checkout_token_supported: true }
+      if (checkout?.resume && checkout.field === paymentBlockId) {
+        payload.retry = { intent: checkout.intent, token: checkout.token }
+      }
+
+      const response = await formsApi.stripe.createPaymentIntent(formSlug, payload)
+      if (response?.type === 'success' && response.intent?.id) {
         return {
           success: true,
           client_secret: response.intent.secret,
-          intentId: response.intent.id
+          intentId: response.intent.id,
+          retryToken: response.intent.retry_token,
+          status: response.intent.status,
         }
       }
       
@@ -106,9 +194,19 @@ export function useFormPayment(formConfig, form) {
     } catch (error) {
       return {
         success: false,
-        error: error.message || 'Failed to create payment'
+        error: error.data?.errors?.retry?.[0] || error.message || 'Failed to create payment'
       }
     }
+  }
+
+  const recordPayment = (field, intent, status, token) => {
+    setRetry(token ? { field, intent, token, resume: true } : null)
+    form.update({
+      ...(field ? { [field]: intent } : {}),
+      stripe_payment_intent_id: intent,
+      payment_status: status,
+    })
+    stripeElements.value?.setIntentId(intent)
   }
 
   /**
@@ -117,7 +215,7 @@ export function useFormPayment(formConfig, form) {
    * @param {String} paymentBlockId - The ID of the payment block for setting errors.
    * @returns {Promise<Object>} The result of the payment confirmation.
    */
-  const _confirmStripePayment = async (clientSecret, paymentBlockId) => {
+  const _confirmStripePayment = async (clientSecret, paymentBlockId, retryToken = null, resumeAuthentication = false) => {
     if (!import.meta.client) {
       return { success: false, error: 'Client-side only operation' }
     }
@@ -130,14 +228,14 @@ export function useFormPayment(formConfig, form) {
     const { stripe, card } = state
     const context = capturePaymentContext()
     
-    if (!stripe || !card) {
+    if (!stripe || (!resumeAuthentication && !card)) {
       const error = 'Stripe or card element not available'
       if (paymentBlockId) form.errors.set(paymentBlockId, error)
       return { success: false, error }
     }
     
     try {      
-      const result = await stripe.confirmCardPayment(clientSecret, {
+      const paymentDetails = resumeAuthentication ? undefined : {
         payment_method: {
           card: card,
           billing_details: {
@@ -146,7 +244,8 @@ export function useFormPayment(formConfig, form) {
           }
         },
         receipt_email: state.cardHolderEmail
-      })
+      }
+      const result = await stripe.confirmCardPayment(clientSecret, paymentDetails)
       if (!isPaymentContextCurrent(context)) return changedPaymentResult(paymentBlockId)
       
       // Check for errors
@@ -173,24 +272,8 @@ export function useFormPayment(formConfig, form) {
         
         // Store successful payment intent ID
         if (status === 'succeeded' || status === 'processing') {
-          // Update form data with payment information
-          const updateData = {}
-          updateData['stripe_payment_intent_id'] = intentId
-          updateData['payment_status'] = status
-          
-          // Update payment block field with intent ID
-          if (paymentBlockId) {
-            updateData[paymentBlockId] = intentId
-          }
-          
-          // Update form data
-          form.update(updateData)
-          
-          // Also update the Stripe state
-          if (state.intentId !== intentId && stripeElements.value.setIntentId) {
-            stripeElements.value.setIntentId(intentId)
-          }
-          
+          recordPayment(paymentBlockId, intentId, status, retryToken)
+
           return { 
             success: true, 
             paymentIntent: result.paymentIntent,
@@ -236,6 +319,18 @@ export function useFormPayment(formConfig, form) {
     }
   }
 
+  const validateCard = (required) => {
+    const state = stripeElements.value?.state
+    if (!state) return 'Payment system not ready'
+    if (!state.stripe) return 'Stripe.js not initialized'
+    if (!state.card || state.card._empty) {
+      return required ? 'Please enter your card details' : false
+    }
+    if (!state.cardHolderName) return 'Please enter the name on your card'
+    if (!state.cardHolderEmail) return 'Please enter your billing email'
+    return null
+  }
+
   /**
    * Process a payment for the form
    * @param {Object} paymentBlock - The payment block from the form config
@@ -263,48 +358,15 @@ export function useFormPayment(formConfig, form) {
       return { success: true, intentId: existingPaymentId }
     }
 
-    // Check if Stripe elements are initialized
-    if (!stripeElements.value || !stripeElements.value.state) {
-      console.error('Stripe elements not initialized')
-      if (paymentBlockId) form.errors.set(paymentBlockId, 'Payment system not ready')
-      return { success: false, error: 'Stripe elements not initialized' }
-    }
-
-    const state = stripeElements.value.state
-    const { stripe, card } = state
-
-    // Check if Stripe is loaded
-    if (!stripe) {
-      const error = 'Stripe.js not initialized'
-      console.error(error)
-      if (paymentBlockId) form.errors.set(paymentBlockId, error)
-      return { success: false, error }
-    }
-
-    // Check if card is complete
-    const cardComplete = card && !card._empty
-    if (!cardComplete) {
-      // If payment is not required and card is empty, just skip payment
-      if (!isRequired) {
-        return { success: true, skipped: true }
+    const checkout = getRetry()
+    const resuming = checkout?.resume && checkout.field === paymentBlockId
+    if (!resuming) {
+      const error = validateCard(isRequired)
+      if (error === false) return { success: true, skipped: true }
+      if (error) {
+        form.errors.set(paymentBlockId, error)
+        return { success: false, error }
       }
-      
-      const error = 'Please enter your card details'
-      if (paymentBlockId) form.errors.set(paymentBlockId, error)
-      return { success: false, error }
-    }
-
-    // Validate billing details
-    if (!state.cardHolderName) {
-      const error = 'Please enter the name on your card'
-      if (paymentBlockId) form.errors.set(paymentBlockId, error)
-      return { success: false, error }
-    }
-
-    if (!state.cardHolderEmail) {
-      const error = 'Please enter your billing email'
-      if (paymentBlockId) form.errors.set(paymentBlockId, error)
-      return { success: false, error }
     }
 
     try {
@@ -320,13 +382,21 @@ export function useFormPayment(formConfig, form) {
       
       // Create payment intent
       const context = capturePaymentContext()
-      const intentResult = await _createPaymentIntent(
-        paymentBlock.amount,
-        paymentBlock.currency || 'usd',
-        paymentBlock.description || ''
-      )
+      const intentResult = await _createPaymentIntent(paymentBlockId)
       if (!isPaymentContextCurrent(context)) return changedPaymentResult(paymentBlockId)
-      
+
+      if (intentResult.status === 'succeeded' || intentResult.status === 'processing') {
+        recordPayment(paymentBlockId, intentResult.intentId, intentResult.status, intentResult.retryToken)
+        return intentResult
+      }
+
+      if (intentResult.status === 'canceled') {
+        clearRetry()
+        const error = 'This payment attempt was canceled. You can try paying again.'
+        form.errors.set(paymentBlockId, error)
+        return { success: false, error }
+      }
+
       if (!intentResult.success || !intentResult.client_secret) {
         const error = intentResult.error || 'Failed to create payment intent'
         console.error('Payment intent creation failed:', error)
@@ -334,8 +404,23 @@ export function useFormPayment(formConfig, form) {
         return { success: false, error }
       }
       
+      const resumeAuthentication = intentResult.status === 'requires_action'
+      if (resuming && !resumeAuthentication) {
+        const error = validateCard(isRequired)
+        if (error === false) return { success: true, skipped: true }
+        if (error) {
+          form.errors.set(paymentBlockId, error)
+          return { success: false, error }
+        }
+      }
+
+      // A lost confirmation response must not start another payment on the next click.
+      if (intentResult.retryToken) {
+        setRetry({ field: paymentBlockId, intent: intentResult.intentId, token: intentResult.retryToken, resume: true })
+      }
+
       // Step 2: Confirm payment with Stripe
-      const confirmResult = await _confirmStripePayment(intentResult.client_secret, paymentBlockId)
+      const confirmResult = await _confirmStripePayment(intentResult.client_secret, paymentBlockId, intentResult.retryToken, resumeAuthentication)
       
       // Return the result from confirmation
       return confirmResult
@@ -369,11 +454,34 @@ export function useFormPayment(formConfig, form) {
     return typeof value === 'string' && value.startsWith('pi_')
   }
 
+  const resetFailedPayment = (retry) => {
+    const { field, intent, resume } = retry ?? {}
+    if (!field || !isPaymentIntentId(intent) || form[field] !== intent) return
+
+    const checkout = getRetry()
+    if (resume && (checkout?.field !== field || checkout.intent !== intent || !checkout.token)) return
+    setRetry(resume ? { ...checkout, resume: true } : null)
+    form.update({ [field]: null, stripe_payment_intent_id: null, payment_status: null })
+    if (stripeElements.value?.state?.intentId === intent) {
+      stripeElements.value.setIntentId(null)
+    }
+  }
+
   // Expose the main payment processing function
   return {
     processPayment,
     getPaymentData,
     createPaymentIntent: _createPaymentIntent,
-    confirmStripePayment
+    confirmStripePayment,
+    resetFailedPayment,
+    getRetryToken,
+    hasCheckout,
+    hasSignedCheckout,
+    hasSignedReceipt,
+    rememberReceipt,
+    forgetReceipt,
+    abandonCheckout,
+    findReceipt,
+    clearRetry
   }
 }
