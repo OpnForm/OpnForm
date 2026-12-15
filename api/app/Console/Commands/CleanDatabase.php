@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class CleanDatabase extends Command
 {
-    private const VIEW_BATCH_SIZE = 1000;
+    private const int VIEW_BATCH_SIZE = 1000;
 
     /**
      * The name and signature of the console command.
@@ -32,7 +32,7 @@ class CleanDatabase extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         $this->cleanFormStatistics();
 
@@ -44,16 +44,16 @@ class CleanDatabase extends Command
     /**
      * Manage FormViews & FormSubmissions records
      */
-    private function cleanFormStatistics()
+    private function cleanFormStatistics(): void
     {
         $this->line('Aggregating form views...');
         $statistics = app(FormViewStatistics::class);
-        $now = now();
+        $cutoff = now()->subSeconds(FormView::COUNTRY_ENRICHMENT_WINDOW_SECONDS);
         $maxId = FormView::max('id') ?? 0;
 
         do {
-            $batch = DB::transaction(function () use ($statistics, $now, $maxId) {
-                $ids = DB::table('form_views')->where('created_at', '<', $now)->where('id', '<=', $maxId)
+            $batch = DB::transaction(function () use ($statistics, $cutoff, $maxId): ?array {
+                $ids = DB::table('form_views')->where('created_at', '<', $cutoff)->where('id', '<=', $maxId)
                     ->orderBy('id')->limit(self::VIEW_BATCH_SIZE)->lockForUpdate()->pluck('id');
                 if ($ids->isEmpty()) {
                     return null;
@@ -64,7 +64,7 @@ class CleanDatabase extends Command
 
                 $statistics->groupedViews((clone $views)->select('form_id')->selectRaw('DATE(created_at) as date'))
                     ->groupBy('form_id')->groupByRaw('DATE(created_at)')->orderBy('form_id')->orderBy('date')
-                    ->get()->each(function ($row) use (&$finalData, $statistics) {
+                    ->get()->each(function ($row) use (&$finalData, $statistics): void {
                         $key = $row->form_id . '-' . $row->date;
                         $finalData[$key] ??= [
                             'form_id' => $row->form_id,

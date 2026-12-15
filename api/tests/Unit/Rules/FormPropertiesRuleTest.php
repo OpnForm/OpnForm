@@ -5,8 +5,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-describe('FormPropertiesRule', function () {
-    it('returns field-local errors for malformed core values without throwing', function () {
+describe('FormPropertiesRule', function (): void {
+    it('returns field-local errors for malformed core values without throwing', function (): void {
         $validator = validator([
             'properties' => [[
                 'id' => 123,
@@ -23,7 +23,7 @@ describe('FormPropertiesRule', function () {
             ->and($validator->errors()->first('properties.0.type'))->toContain('must be a string');
     });
 
-    it('rejects unsupported field types on the exact field path', function () {
+    it('rejects unsupported field types on the exact field path', function (): void {
         $validator = validator([
             'properties' => [[
                 'id' => 'unknown',
@@ -38,7 +38,7 @@ describe('FormPropertiesRule', function () {
             ->and($validator->errors()->first('properties.0.type'))->toContain('not supported');
     });
 
-    it('returns localized errors instead of throwing for malformed payment neighbours and values', function () {
+    it('returns localized errors instead of throwing for malformed payment neighbours and values', function (): void {
         $validator = validator([
             'properties' => [
                 'not-a-property',
@@ -60,7 +60,7 @@ describe('FormPropertiesRule', function () {
             ->and($validator->errors()->first('properties.1.currency'))->toContain('valid currency');
     });
 
-    it('rejects malformed nested image values without PHP warnings', function () {
+    it('rejects malformed nested image values without PHP warnings', function (): void {
         $validator = validator([
             'properties' => [[
                 'id' => 'photo',
@@ -77,8 +77,8 @@ describe('FormPropertiesRule', function () {
             ->and($validator->errors()->first('properties.0.image.brightness'))->toContain('must be an integer');
     });
 
-    describe('basic validation', function () {
-        it('passes with valid properties', function () {
+    describe('basic validation', function (): void {
+        it('passes with valid properties', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -102,7 +102,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('fails when properties is not an array', function () {
+        it('fails when properties is not an array', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -115,7 +115,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeFalse();
         });
 
-        it('fails when a property is not an array', function () {
+        it('fails when a property is not an array', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -136,7 +136,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0'))->toBeTrue();
         });
 
-        it('handles empty properties array per Laravel required rule', function () {
+        it('handles empty properties array per Laravel required rule', function (): void {
             // Note: Laravel's 'required' rule considers empty arrays as failing validation
             // This is expected behavior - forms should have at least one property
             $rules = [
@@ -153,8 +153,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('core property validation', function () {
-        it('counts multibyte field names as characters rather than bytes', function () {
+    describe('core property validation', function (): void {
+        it('counts multibyte field names as characters rather than bytes', function (): void {
             $validator = $this->app['validator']->make(
                 ['properties' => [[
                     'id' => 'multibyte-name',
@@ -167,7 +167,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('fails when id is missing', function () {
+        it('fails when id is missing', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -186,7 +186,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.id'))->toBeTrue();
         });
 
-        it('fails when name is missing', function () {
+        it('fails when name is missing', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -205,7 +205,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.name'))->toBeTrue();
         });
 
-        it('fails when type is missing', function () {
+        it('fails when type is missing', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -224,7 +224,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.type'))->toBeTrue();
         });
 
-        it('collects multiple missing field errors', function () {
+        it('collects multiple missing field errors', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -244,7 +244,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.type'))->toBeTrue();
         });
 
-        it('validates width enum values', function () {
+        it('validates width enum values', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -265,7 +265,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.width'))->toBeTrue();
         });
 
-        it('passes with valid width value', function () {
+        it('passes with valid width value', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -285,7 +285,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('validates help_position enum values', function () {
+        it('validates help_position enum values', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -306,7 +306,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.help_position'))->toBeTrue();
         });
 
-        it('validates boolean fields accept valid boolean-like values', function () {
+        it('validates boolean fields accept valid boolean-like values', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -328,8 +328,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('image validation', function () {
-        it('validates image URL format', function () {
+    describe('image validation', function (): void {
+        it('validates image URL format', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -352,7 +352,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.image.url'))->toBeTrue();
         });
 
-        it('passes with valid image URL', function () {
+        it('passes with valid image URL', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -376,7 +376,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('validates image layout enum', function () {
+        it('validates image layout enum', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -399,7 +399,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.image.layout'))->toBeTrue();
         });
 
-        it('validates focal point values are between 0 and 100', function () {
+        it('validates focal point values are between 0 and 100', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -426,8 +426,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('type-specific validation', function () {
-        it('validates text field max_char_limit must be integer', function () {
+    describe('type-specific validation', function (): void {
+        it('validates text field max_char_limit must be integer', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -448,7 +448,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.max_char_limit'))->toBeTrue();
         });
 
-        it('validates text field max_char_limit minimum value', function () {
+        it('validates text field max_char_limit minimum value', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -469,7 +469,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.max_char_limit'))->toBeTrue();
         });
 
-        it('passes with valid text field configuration', function () {
+        it('passes with valid text field configuration', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -490,7 +490,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('validates date field boolean options', function () {
+        it('validates date field boolean options', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -512,7 +512,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('validates select field min_selection must be at least 0', function () {
+        it('validates select field min_selection must be at least 0', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -533,7 +533,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.0.min_selection'))->toBeTrue();
         });
 
-        it('validates files max_file_size must be at least 1', function () {
+        it('validates files max_file_size must be at least 1', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -555,8 +555,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('layout blocks', function () {
-        it('passes for layout blocks with minimal fields', function () {
+    describe('layout blocks', function (): void {
+        it('passes for layout blocks with minimal fields', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -586,8 +586,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('multiple properties validation', function () {
-        it('validates all properties and collects errors from each', function () {
+    describe('multiple properties validation', function (): void {
+        it('validates all properties and collects errors from each', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -620,7 +620,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->errors()->has('properties.2.width'))->toBeTrue();
         });
 
-        it('passes with multiple valid properties of different types', function () {
+        it('passes with multiple valid properties of different types', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -669,8 +669,8 @@ describe('FormPropertiesRule', function () {
         });
     });
 
-    describe('logic validation integration', function () {
-        it('validates logic conditions through the rule', function () {
+    describe('logic validation integration', function (): void {
+        it('validates logic conditions through the rule', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];
@@ -715,7 +715,7 @@ describe('FormPropertiesRule', function () {
             expect($validator->passes())->toBeTrue();
         });
 
-        it('fails with invalid logic actions', function () {
+        it('fails with invalid logic actions', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],
             ];

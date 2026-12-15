@@ -9,7 +9,7 @@ class FormFieldSchemas
     /**
      * Base property schema that all field types extend
      */
-    public const BASE_PROPERTY_SCHEMA = [
+    public const array BASE_PROPERTY_SCHEMA = [
         'type' => 'object',
         'required' => ['name', 'help', 'hidden', 'required', 'placeholder', 'width'],
         'additionalProperties' => false,
@@ -45,7 +45,7 @@ class FormFieldSchemas
     /**
      * Complete field type definitions for all available form field types
      */
-    public const FIELD_TYPE_DEFINITIONS = [
+    public const array FIELD_TYPE_DEFINITIONS = [
         'baseProperty' => self::BASE_PROPERTY_SCHEMA,
         'option' => [
             'type' => 'object',

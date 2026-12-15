@@ -38,7 +38,8 @@ class IdentityConnectionPolicy
         }
 
         // Workspace-scoped connection - check if user is workspace admin
-        return (new WorkspacePolicy())->adminAction($user, $identityConnection->workspace);
+        $workspace = $identityConnection->workspace;
+        return $workspace !== null && (new WorkspacePolicy())->adminAction($user, $workspace);
     }
 
     /**
@@ -87,12 +88,13 @@ class IdentityConnectionPolicy
         }
 
         // Workspace-scoped connection - check if user is workspace admin
-        if (!(new WorkspacePolicy())->adminAction($user, $identityConnection->workspace)) {
+        $workspace = $identityConnection->workspace;
+        if (!$workspace || !(new WorkspacePolicy())->adminAction($user, $workspace)) {
             return false;
         }
 
         // For cloud (non-self-hosted), require Enterprise subscription for modifications
-        return $this->hasOidcAccess($identityConnection->workspace);
+        return $this->hasOidcAccess($workspace);
     }
 
     /**

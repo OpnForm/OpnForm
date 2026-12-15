@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="form"
+    ref="formRoot"
     class="open-complete-form flex flex-col min-h-full"
     :inert="isRestoringDraft || undefined"
     :aria-busy="isRestoringDraft || undefined"
@@ -27,13 +28,15 @@
         :is="FormComponent"
         :form-manager="formManager"
         @submit="triggerSubmit"
+        @invalid="focusValidationError"
         class="flex flex-col grow"
       >
         <template #password v-if="isPublicFormPage && form.is_password_protected" >
           <div class="w-full">
             <div class="form-group flex flex-wrap w-full max-w-sm mx-auto">
               <div class="relative w-full px-2">
-                <text-input :form="passwordForm" name="password" native-type="password" label="Password" :help="t('forms.password_protected')" @keydown.enter.prevent="passwordEntered" />
+                <text-input :form="passwordForm" name="password" native-type="password" :label="t('forms.password_label')" required :help="t('forms.password_protected')" @keydown.enter.prevent="passwordEntered" />
+                <p role="status" class="sr-only">{{ passwordForm.errors.get('password') }}</p>
               </div>
             </div>
             <div class="flex flex-wrap justify-center w-full text-center">
@@ -86,14 +89,23 @@
 
         <!-- Submitted view provided to renderer -->
         <template #after-submit>
-          <TextBlock
+          <div
             v-if="form.submitted_text"
-            class="form-description text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap"
-            :content="form.submitted_text"
-            :mentions-allowed="true"
-            :form="form"
-            :form-data="submittedData"
-          />
+            ref="submissionConfirmation"
+            tabindex="-1"
+            role="group"
+            :aria-label="t('forms.submission_confirmation')"
+            :aria-describedby="submissionConfirmationId"
+          >
+            <TextBlock
+              :id="submissionConfirmationId"
+              class="form-description text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap"
+              :content="form.submitted_text"
+              :mentions-allowed="true"
+              :form="form"
+              :form-data="submittedData"
+            />
+          </div>
           <div class="flex flex-col w-full gap-2 mt-4">
             <div class="flex gap-2 items-center">
               <open-form-button
@@ -146,6 +158,7 @@ import VTransition from '~/components/global/transitions/VTransition.vue'
 import { useForm } from '~/composables/useForm'
 import { useAlert } from '~/composables/useAlert'
 import { useI18n } from 'vue-i18n'
+import { defaultPublicLocale, getPublicLocalePrefix } from '~/lib/public-site-routes'
 import { useIsIframe } from '~/composables/useIsIframe'
 import Loader from '~/components/global/Loader.vue'
 import { tailwindcssPaletteGenerator } from '~/lib/colors.js'
@@ -173,13 +186,14 @@ const props = defineProps({
 
 const emit = defineEmits(['submitted', 'password-entered', 'restarted'])
 
-const { t, setLocale } = useI18n()
+const { t, locale, localeCodes, loadLocaleMessages } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const nuxtApp = useNuxtApp()
 const alert = useAlert()
 const workingFormStore = shallowRef(null)
 const passwordForm = useForm({ password: null })
+const formRoot = ref(null)
 // Removed unused hidePasswordDisabledMsg (was always false and unused)
 // submission_id is a public UUID identifier
 const submissionId = ref(route.query.submission_id || null)
@@ -187,7 +201,13 @@ const pdfDownloadUrl = ref(null)
 // Match SSR markup while keeping browser-only draft restoration non-interactive.
 const isRestoringDraft = ref(!!props.form.auto_save && !submissionId.value)
 const submittedData = ref(null)
+const submissionConfirmation = ref(null)
+const submissionConfirmationId = useId()
 const showFirstSubmissionModal = ref(false)
+
+watch(submissionConfirmation, (element) => {
+  if (props.mode === FormMode.LIVE) element?.focus()
+}, { flush: 'post' })
 
 const getUrlParams = () => {
   const params = new URLSearchParams()
@@ -214,6 +234,7 @@ provide('formBorderRadius', computed(() => props.form.border_radius || 'small'))
 provide('formPresentationStyle', computed(() => props.form.presentation_style || 'classic'))
 
 let formManager = null
+let initialization
 let restoreDraftAfterHydration = false
 let draftRestoration = Promise.resolve()
 const sdkBridge = shallowRef(null)
@@ -221,6 +242,16 @@ let resolveSdkBridgeReady
 const sdkBridgeReady = new Promise((resolve) => {
   resolveSdkBridgeReady = resolve
 })
+
+// Exposed before the first await: a parent's template ref gets this component as soon as its setup
+// starts, so what is exposed after an await never reaches it (the editor preview's Re-start).
+defineExpose({
+  restart,
+  get formManager() {
+    return formManager
+  },
+})
+
 if (props.form) {
   formManager = useFormManager(props.form, props.mode, {
     darkMode: darkModeRef,
@@ -246,12 +277,13 @@ if (props.form) {
   }
 
   // Await initialization so SSR includes form structure and fields
-  await formManager.initialize({
+  initialization = formManager.initialize({
     submissionId: submissionId.value,
     urlParams: getUrlParams(),
     skipPendingSubmission: restoreDraftAfterHydration,
     deferBackgroundSync: restoreDraftAfterHydration,
   })
+  await initialization
 
   if (import.meta.client && !restoreDraftAfterHydration) isRestoringDraft.value = false
 
@@ -386,42 +418,52 @@ useHead({
   )
 })
 
-const formLocale = computed(() => {
-  return typeof props.form?.language === 'string' && props.form.language ? props.form.language : 'en'
-})
-// Nuxt i18n loads messages asynchronously. Resolve the initial language before
-// SSR and hydration render the form, including the matching Nuxt UI locale.
-await setLocale(formLocale.value)
-watch(formLocale, (language) => setLocale(language))
+const formLocale = computed(() => localeCodes.value.includes(props.form?.language) ? props.form.language : defaultPublicLocale)
+let activeForm = true
+
+async function applyFormLocale(language) {
+  // Preview and respondent locales come from the form. Nuxt's setLocale
+  // also navigates, so load the messages and update the composer directly.
+  await Promise.all([loadLocaleMessages(language), nuxtApp.$loadUiLocale?.(language)])
+  if (activeForm && formLocale.value === language) locale.value = language
+}
+
+await applyFormLocale(formLocale.value)
+watch(formLocale, applyFormLocale)
 
 onBeforeUnmount(() => {
-  setLocale('en')
+  activeForm = false
+  locale.value = getPublicLocalePrefix(router.currentRoute.value.path) ?? defaultPublicLocale
   // Clear caches for this form to prevent memory leaks
   clearFormatterCache(props.form?.slug)
   clearLoadedMentionCache()
 })
 
-const handleScrollToError = () => {
-  if (import.meta.server) return
+const focusValidationError = () => {
+  if (import.meta.server || props.mode !== FormMode.LIVE) return
 
   nextTick(() => {
-      const firstErrorElement = document.querySelector('.form-group [error], .form-group .has-error')
-      if (firstErrorElement) {
-        const headerOffset = 60 // Offset for fixed headers, adjust as needed
-        const elementPosition = firstErrorElement.getBoundingClientRect().top
-        const offsetPosition = elementPosition + window.scrollY - headerOffset
-
-        window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-        })
-      } 
+    const pageIndex = formManager?.state.currentPage
+    const currentStep = formRoot.value?.querySelector(`[data-open-form-step="${pageIndex}"]`)
+    const firstError = currentStep?.querySelector('.has-error')
+    if (!firstError) return
+    const field = firstError.closest('[data-testid^="open-form-field-"]') || firstError.parentElement
+    const controls = 'input:not([type="hidden"]), textarea, select, button, [contenteditable="true"], [tabindex="0"]'
+    const visibleControls = Array.from(field.querySelectorAll(controls)).filter(
+      element => !element.disabled && element.getClientRects().length > 0
+        && !element.closest('[inert], [hidden], [aria-hidden="true"]')
+    )
+    const focusTarget = visibleControls.find(element => element.matches('[aria-invalid="true"]'))
+      || visibleControls.find(element => firstError.id && element.getAttribute('aria-describedby')?.split(/\s+/).includes(firstError.id))
+      || visibleControls.find(element => element.tabIndex >= 0)
+    focusTarget?.focus({ preventScroll: true })
+    field.scrollIntoView({ block: 'center' })
   })
 }
 
 const triggerSubmit = () => {
   if (restoreDraftAfterHydration) return draftRestoration.then(triggerSubmit)
-  if (!formManager || isProcessing.value) return
+  if (!formManager || isProcessing.value || formManager.hasPendingFileUploads?.value) return
 
   // Emit SDK submitStart event
   callSdkBridge('onSubmitStart')
@@ -471,14 +513,15 @@ const triggerSubmit = () => {
       } else if (error.message) {
         alert.error(error.message)
       }
-      handleScrollToError()
+      focusValidationError()
     }).finally(() => {
       isAutoSubmit.value = false
     })
 }
 
-const restart = async () => {
+async function restart() {
   if (!formManager) return
+  await initialization
   submittedData.value = null
   submissionId.value = null
   pdfDownloadUrl.value = null
@@ -527,6 +570,7 @@ const editSubmission = () => {
 
 const addPasswordError = (msg) => {
   passwordForm.errors.set('password', msg)
+  nextTick(() => formRoot.value?.querySelector('input[name="password"]')?.focus())
 }
 
 // Inject password error from parent
@@ -546,11 +590,6 @@ const passwordEntered = () => {
     addPasswordError(t('forms.password_required'))
   }
 }
-
-defineExpose({
-  restart,
-  formManager
-})
 
 </script>
 

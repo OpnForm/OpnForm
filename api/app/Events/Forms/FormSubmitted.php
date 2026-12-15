@@ -19,6 +19,11 @@ class FormSubmitted
 
     public array $meta;
 
+    public ?float $submittedAt = null;
+    public ?string $completedAt = null;
+    public bool $isResubmission = false;
+    public ?float $sheetsColumnCheckDeadline = null;
+
     /**
      * Create a new event instance.
      *
@@ -29,5 +34,6 @@ class FormSubmitted
         $this->form = $form;
         $this->data = $data;
         $this->meta = $meta;
+        $this->submittedAt = (float) now()->format('U.u');
     }
 }

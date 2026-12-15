@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "返回上一题",
+            "go_forward_one_question": "前往下一题",
             "submit": "提交",
             "next": "下一个",
             "previous": "上一个",
@@ -11,6 +13,31 @@
             "download_pdf": "下载 PDF"
         },
         "powered_by": "开发者",
+        "submission_confirmation": "提交确认",
+        "step_position": "第 {current} 步，共 {total} 步",
+        "password_label": "密码",
+        "dateInput": {
+            "select": "选择日期",
+            "selected": "已选日期：{date}",
+            "clear": "清除日期"
+        },
+        "audioPlayer": {
+            "play": "播放",
+            "pause": "暂停",
+            "mute": "静音",
+            "unmute": "取消静音",
+            "position": "播放位置"
+        },
+        "ratingInput": {
+            "label": "评分",
+            "stars": "星数：{count}"
+        },
+        "richTextInput": {
+            "label": "富文本编辑器",
+            "textColor": "文字颜色",
+            "colorValue": "颜色 {color}",
+            "defaultColor": "默认颜色"
+        },
         "password_protected": "此表单受密码保护。",
         "invalid_password": "无效密码。",
         "password_required": "密码是必需的。",
@@ -21,6 +48,9 @@
         "open_form": "打开表单",
         "restricted_to_workspace": "仅限 Notion 工作区成员访问。请登录以访问此内容。",
         "select": {
+            "options": "选项",
+            "clearSelection": "清除选择",
+            "clearSearch": "清除搜索",
             "search": "搜索",
             "searchOrTypeToCreateNew": "搜索或输入以创建新",
             "typeSomethingToAddAnOption": "输入一些东西以添加选项",
@@ -28,12 +58,19 @@
             "create": "创建"
         },
         "fileInput": {
+            "cancelUpload": "取消上传",
+            "removeFile": "移除 {name}",
+            "fileAdded": "已添加文件：{name}",
+            "fileRemoved": "已移除文件：{name}",
+            "uploadFailed": "无法上传文件。",
             "invalidFileType": "文件类型不正确。仅允许：{types}",
             "chooseFiles": "点击选择文件或将文件拖放到此处 | 点击选择文件或将文件拖放到此处",
             "sizeLimit": "大小限制：每个文件 {count}MB",
             "uploadingFile": "正在上传您的文件..."
         },
         "cameraUpload": {
+            "takePhoto": "拍照",
+            "switchCamera": "切换摄像头",
             "allowCameraPermission": "允许访问相机",
             "allowCameraPermissionDescription": "在拍照之前，您需要允许访问相机。请转到浏览器设置以启用此页面的相机访问权限。",
             "gotIt": "明白了！",
@@ -46,6 +83,7 @@
             "clear": "清除"
         },
         "barcodeInput": {
+            "clearCode": "清除已扫描的代码",
             "clickToOpenCamera": "点击打开相机"
         },
         "payment": {

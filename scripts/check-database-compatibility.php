@@ -85,8 +85,15 @@ try {
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
     openssl_pkey_export($key, $privateKey);
     $publicKey = openssl_pkey_get_details($key)['key'];
+    $httpPort = (int) (getenv('DB_COMPAT_HTTP_PORT') ?: 18081);
+    check($httpPort >= 1024 && $httpPort <= 65535, 'Valid dedicated HTTP port supplied');
+    $existingListener = @fsockopen('127.0.0.1', $httpPort, $errorCode, $errorMessage, 0.1);
+    if ($existingListener !== false) {
+        fclose($existingListener);
+        throw new RuntimeException('Compatibility HTTP port is already occupied');
+    }
     $server = new Symfony\Component\Process\Process(
-        [PHP_BINARY, '-S', '127.0.0.1:18081', '-t', 'public', 'public/index.php'],
+        [PHP_BINARY, '-S', '127.0.0.1:'.$httpPort, '-t', 'public', 'public/index.php'],
         __DIR__.'/../api',
         ['PASSPORT_PRIVATE_KEY' => $privateKey, 'PASSPORT_PUBLIC_KEY' => $publicKey],
     );
@@ -94,7 +101,7 @@ try {
     register_shutdown_function(static fn () => $server->stop());
     $ready = false;
     for ($attempt = 0; $attempt < 50; $attempt++) {
-        $socket = @fsockopen('127.0.0.1', 18081, $errorCode, $errorMessage, 0.1);
+        $socket = @fsockopen('127.0.0.1', $httpPort, $errorCode, $errorMessage, 0.1);
         if ($socket !== false) {
             fclose($socket);
             $ready = true;
@@ -104,17 +111,26 @@ try {
         usleep(100000);
     }
     check($ready, 'Compatibility HTTP server ready');
-    function requestJson(string $method, string $path, array $data, int $status, ?string $token = null): array
+    function requestJson(string $method, string $path, array $data, int $status, ?string $token = null, ?string $expectedChallenge = null): array
     {
-        $curl = curl_init('http://127.0.0.1:18081'.$path);
+        global $httpPort;
+        $curl = curl_init('http://127.0.0.1:'.$httpPort.$path);
         $headers = ['Accept: '.($path === '/mcp' ? 'application/json, text/event-stream' : 'application/json'), 'Content-Type: application/json'];
         if ($token !== null) {
             $headers[] = 'Authorization: Bearer '.$token;
         }
+        $challenges = [];
         curl_setopt_array($curl, [
             CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
             CURLOPT_POSTFIELDS => json_encode($data, JSON_THROW_ON_ERROR),
+            CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$challenges): int {
+                if (stripos($line, 'WWW-Authenticate:') === 0) {
+                    $challenges[] = trim(substr($line, strlen('WWW-Authenticate:')));
+                }
+
+                return strlen($line);
+            },
         ]);
         $body = curl_exec($curl);
         $actual = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
@@ -122,11 +138,14 @@ try {
             throw new RuntimeException(curl_error($curl));
         }
         curl_close($curl);
-        $result = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        $result = $body === '' ? [] : json_decode($body, true, flags: JSON_THROW_ON_ERROR);
         if ($actual !== $status) {
             echo json_encode(['message' => $result['message'] ?? null, 'errors' => $result['errors'] ?? null], JSON_THROW_ON_ERROR)."\n";
         }
         check($actual === $status, "HTTP {$method} {$path} returns {$status} (actual {$actual})");
+        if ($expectedChallenge !== null) {
+            check($challenges === [$expectedChallenge], 'MCP response sends exactly one expected Bearer challenge');
+        }
 
         return $result;
     }
@@ -139,9 +158,17 @@ try {
     $tools = requestJson('POST', '/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list', 'params' => []], 200);
     check(in_array('list_forms', array_column($tools['result']['tools'], 'name'), true), 'MCP tool catalog serves account tools');
     $call = ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/call', 'params' => ['name' => 'list_forms', 'arguments' => new stdClass]];
+    $metadataUrl = 'http://127.0.0.1:'.$httpPort.'/.well-known/oauth-protected-resource/mcp';
+    $bearerChallenge = 'Bearer realm="mcp", resource_metadata="'.$metadataUrl.'", scope="mcp:use"';
+    requestJson('POST', '/mcp', $call, 401, expectedChallenge: $bearerChallenge);
+    requestJson('POST', '/mcp', $call, 401, $login['token'], $bearerChallenge.', error="invalid_token"');
+
+    $call['params']['_meta'] = ['openai/locale' => 'en-US'];
     $challenge = requestJson('POST', '/mcp', $call, 200);
-    check(($challenge['result']['isError'] ?? false) === true && str_contains($challenge['result']['_meta']['mcp/www_authenticate'][0] ?? '', 'mcp:use'), 'MCP ToolInvoker preserves OAuth challenge');
-    requestJson('POST', '/mcp', $call, 401, $login['token']);
+    check(($challenge['result']['isError'] ?? false) === true
+        && ($challenge['result']['_meta']['mcp/www_authenticate'] ?? null) === [
+            $bearerChallenge.', error="insufficient_scope", error_description="Connect your OpnForm account to continue"',
+        ], 'ChatGPT tool call preserves its OAuth linking challenge');
 
     requestJson('POST', '/forms/'.$form->slug.'/answer', ['feedback' => 'Database-backed answer'], 200);
     $submission = $form->submissions()->firstOrFail();
@@ -166,6 +193,31 @@ try {
     $client = requestJson('POST', '/oauth/register', ['client_name' => 'Compatibility client', 'redirect_uris' => ['http://localhost:3210/callback']], 201);
     check($client['scope'] === 'mcp:use' && $client['token_endpoint_auth_method'] === 'none', 'MCP scope and public PKCE client response');
     check(DB::table('oauth_clients')->where('id', $client['client_id'])->exists(), 'Passport client persisted on actual database');
+
+    // Credential rotation must also persist through real PostgreSQL/MySQL requests.
+    $personalToken = $user->createToken('compatibility-before-reset')->plainTextToken;
+    $resetToken = Illuminate\Support\Facades\Password::broker()->createToken($user);
+    requestJson('POST', '/password/reset', [
+        'email' => $user->email, 'token' => $resetToken,
+        'password' => 'Reset-Compatibility-1234!', 'password_confirmation' => 'Reset-Compatibility-1234!',
+    ], 200);
+    check(Laravel\Sanctum\PersonalAccessToken::findToken($personalToken) === null, 'Email reset revokes personal token on actual database');
+    check(! Illuminate\Support\Facades\Password::broker()->tokenExists($user->fresh(), $resetToken), 'Email reset removes consumed reset link');
+    requestJson('GET', '/open/workspaces', [], 401, $login['token']);
+    $resetLogin = requestJson('POST', '/login', ['email' => $user->email, 'password' => 'Reset-Compatibility-1234!'], 200);
+    requestJson('GET', '/open/workspaces', [], 200, $resetLogin['token']);
+
+    $personalToken = $user->fresh()->createToken('compatibility-before-password-change')->plainTextToken;
+    $resetToken = Illuminate\Support\Facades\Password::broker()->createToken($user->fresh());
+    requestJson('PATCH', '/settings/password', [
+        'current_password' => 'Reset-Compatibility-1234!',
+        'password' => 'Changed-Compatibility-1234!', 'password_confirmation' => 'Changed-Compatibility-1234!',
+    ], 204, $resetLogin['token']);
+    check(Laravel\Sanctum\PersonalAccessToken::findToken($personalToken) === null, 'Password change revokes personal token on actual database');
+    check(! Illuminate\Support\Facades\Password::broker()->tokenExists($user->fresh(), $resetToken), 'Password change invalidates outstanding reset link');
+    requestJson('GET', '/open/workspaces', [], 401, $resetLogin['token']);
+    $changedLogin = requestJson('POST', '/login', ['email' => $user->email, 'password' => 'Changed-Compatibility-1234!'], 200);
+    requestJson('GET', '/open/workspaces', [], 200, $changedLogin['token']);
     echo "Database compatibility checks passed for {$expected}.\n";
 
 } catch (Throwable $error) {

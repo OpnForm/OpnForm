@@ -2,13 +2,13 @@
 
 use App\Service\OAuth\OAuthContextService;
 
-describe('OAuthContextService', function () {
-    it('can be instantiated', function () {
+describe('OAuthContextService', function (): void {
+    it('can be instantiated', function (): void {
         $contextService = new OAuthContextService();
         expect($contextService)->toBeInstanceOf(OAuthContextService::class);
     });
 
-    it('has required public methods', function () {
+    it('has required public methods', function (): void {
         $reflection = new ReflectionClass(OAuthContextService::class);
 
         expect($reflection->hasMethod('storeContext'))->toBeTrue();
@@ -20,7 +20,7 @@ describe('OAuthContextService', function () {
         expect($reflection->hasMethod('getUtmData'))->toBeTrue();
     });
 
-    it('has proper cache TTL constant', function () {
+    it('has proper cache TTL constant', function (): void {
         $reflection = new ReflectionClass(OAuthContextService::class);
         $constants = $reflection->getConstants();
 
@@ -30,7 +30,7 @@ describe('OAuthContextService', function () {
             $reflection->hasMethod('storeContext'))->toBeTrue();
     });
 
-    it('validates context structure', function () {
+    it('validates context structure', function (): void {
         // Test expected context keys
         $expectedContextKeys = [
             'intent',
@@ -46,7 +46,7 @@ describe('OAuthContextService', function () {
         expect(in_array('invite_token', $expectedContextKeys))->toBeTrue();
     });
 
-    it('validates state token generation concepts', function () {
+    it('validates state token generation concepts', function (): void {
         // Test token generation logic concepts
         $mockToken = bin2hex(random_bytes(16));
         expect($mockToken)->toBeString();
@@ -58,7 +58,7 @@ describe('OAuthContextService', function () {
         expect($token1)->not->toBe($token2);
     });
 
-    it('validates cache key structure', function () {
+    it('validates cache key structure', function (): void {
         $stateToken = 'mock_token_123';
         $expectedKey = "oauth-context:state:" . $stateToken;
 

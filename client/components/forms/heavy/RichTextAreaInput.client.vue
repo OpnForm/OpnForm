@@ -1,9 +1,10 @@
 <template>
   <InputWrapper
     v-bind="inputWrapperProps"
+    :group-label-id="groupLabelId"
     wrapper-class="not-draggable"
   >
-    <template #label>
+    <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
 
@@ -170,13 +171,17 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
-const { compVal, inputStyle, inputWrapperProps, ui, resolvedTheme } = useFormInput(props, { emit }, {
+const { t } = useI18n()
+const slots = useSlots()
+const groupLabelId = useId()
+const { compVal, inputStyle, inputWrapperProps, ui, resolvedTheme, descriptionIds, hasError } = useFormInput(props, { emit, slots }, {
   variants: richTextAreaInputTheme,
   additionalVariants: {
     focused: true // focus style is handled via focus-within by CSS
   }
 })
 const editor = ref(null)
+const editorRoot = shallowRef(null)
 const mentionState = ref(null)
 
 // Fullscreen functionality
@@ -216,8 +221,51 @@ if (import.meta.client) {
   mentionState.value = registerMentionExtension(Quill)
 }
 
-// Handle editor ready event
+watchEffect(() => {
+  const root = editorRoot.value
+  if (!root) return
+
+  root.setAttribute('role', 'textbox')
+  root.setAttribute('aria-multiline', 'true')
+  if (!isFullscreen.value && !slots.label && (props.label || props.accessibleLabel)) {
+    root.setAttribute('aria-labelledby', groupLabelId)
+    root.removeAttribute('aria-label')
+  } else {
+    root.removeAttribute('aria-labelledby')
+    root.setAttribute('aria-label', props.label || props.accessibleLabel || t('forms.richTextInput.label'))
+  }
+  root.setAttribute('aria-required', String(props.required))
+  root.setAttribute('aria-disabled', String(props.disabled))
+  root.setAttribute('aria-invalid', String(!!hasError.value))
+  if (descriptionIds.value) root.setAttribute('aria-describedby', descriptionIds.value)
+  else root.removeAttribute('aria-describedby')
+})
+
+// Quill renders its palette with custom buttons. Add the missing names and Space activation.
+const configureColorPicker = (quillInstance) => {
+  const picker = quillInstance.theme.pickers?.find(item => item.container.classList.contains('ql-color'))
+  if (!picker) return
+
+  picker.label.setAttribute('aria-label', t('forms.richTextInput.textColor'))
+  picker.label.addEventListener('keydown', event => {
+    if (event.key !== ' ') return
+    event.preventDefault()
+    picker.togglePicker()
+  })
+  picker.container.querySelectorAll('.ql-picker-item').forEach(option => {
+    const color = option.dataset.value
+    option.setAttribute('aria-label', color ? t('forms.richTextInput.colorValue', { color }) : t('forms.richTextInput.defaultColor'))
+    option.addEventListener('keydown', event => {
+      if (event.key !== ' ') return
+      event.preventDefault()
+      option.click()
+    })
+  })
+}
+
 const onEditorReady = (quillInstance) => {
+  editorRoot.value = quillInstance.root
+  configureColorPicker(quillInstance)
   // If we have a mention module, get its state
   if (props.enableMentions && quillInstance) {
     const mentionModule = quillInstance.getModule('mention')

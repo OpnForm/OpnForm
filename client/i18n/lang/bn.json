@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "আগের প্রশ্নে যান",
+            "go_forward_one_question": "পরের প্রশ্নে যান",
             "submit": "জমা দিন",
             "next": "পরবর্তী",
             "previous": "পূর্ববর্তী",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF ডাউনলোড করুন"
         },
         "powered_by": "দ্বারা চালিত",
+        "submission_confirmation": "জমা দেওয়ার নিশ্চয়তা",
+        "step_position": "ধাপ {current} / {total}",
+        "password_label": "পাসওয়ার্ড",
+        "dateInput": {
+            "select": "তারিখ নির্বাচন করুন",
+            "selected": "নির্বাচিত তারিখ: {date}",
+            "clear": "তারিখ মুছুন"
+        },
+        "audioPlayer": {
+            "play": "চালান",
+            "pause": "বিরতি দিন",
+            "mute": "শব্দ বন্ধ করুন",
+            "unmute": "শব্দ চালু করুন",
+            "position": "প্লেব্যাকের অবস্থান"
+        },
+        "ratingInput": {
+            "label": "রেটিং",
+            "stars": "তারকার সংখ্যা: {count}"
+        },
+        "richTextInput": {
+            "label": "সমৃদ্ধ পাঠ্য সম্পাদক",
+            "textColor": "পাঠ্যের রং",
+            "colorValue": "রং {color}",
+            "defaultColor": "ডিফল্ট রং"
+        },
         "password_protected": "এই ফর্মটি পাসওয়ার্ড দ্বারা সুরক্ষিত।",
         "invalid_password": "অবৈধ পাসওয়ার্ড।",
         "password_required": "পাসওয়ার্ড প্রয়োজন।",
@@ -21,6 +48,9 @@
         "open_form": "ফর্ম খুলুন",
         "restricted_to_workspace": "Notion ওয়ার্কস্পেসের সদস্যদের জন্য সীমাবদ্ধ। এই বিষয়বস্তু অ্যাক্সেস করতে লগইন করুন।",
         "select": {
+            "options": "বিকল্পসমূহ",
+            "clearSelection": "নির্বাচন মুছুন",
+            "clearSearch": "অনুসন্ধান মুছুন",
             "search": "অনুসন্ধান",
             "searchOrTypeToCreateNew": "অনুসন্ধান করুন বা নতুন তৈরি করতে টাইপ করুন",
             "typeSomethingToAddAnOption": "একটি অপশন যোগ করতে কিছু টাইপ করুন",
@@ -28,12 +58,19 @@
             "create": "তৈরি করুন"
         },
         "fileInput": {
+            "cancelUpload": "আপলোড বাতিল করুন",
+            "removeFile": "{name} সরান",
+            "fileAdded": "ফাইল যোগ করা হয়েছে: {name}",
+            "fileRemoved": "ফাইল সরানো হয়েছে: {name}",
+            "uploadFailed": "ফাইল আপলোড করা যায়নি।",
             "invalidFileType": "ভুল ফাইলের ধরন। অনুমোদিত ধরন: {types}",
             "chooseFiles": "ফাইল(গুলি) বেছে নিতে ক্লিক করুন বা এখানে টেনে আনুন | একটি ফাইল বেছে নিতে ক্লিক করুন বা এখানে টেনে আনুন",
             "sizeLimit": "সাইজ সীমা: প্রতি ফাইলে {count}MB",
             "uploadingFile": "আপনার ফাইল আপলোড হচ্ছে..."
         },
         "cameraUpload": {
+            "takePhoto": "ছবি তুলুন",
+            "switchCamera": "ক্যামেরা বদলান",
             "allowCameraPermission": "ক্যামেরা অনুমতি দিন",
             "allowCameraPermissionDescription": "ছবি তোলার আগে আপনাকে ক্যামেরা অনুমতি দিতে হবে। এই পৃষ্ঠায় ক্যামেরা অনুমতি সক্ষম করতে ব্রাউজার সেটিংসে যান।",
             "gotIt": "বুঝেছি!",
@@ -46,6 +83,7 @@
             "clear": "পরিষ্কার"
         },
         "barcodeInput": {
+            "clearCode": "স্ক্যান করা কোড মুছুন",
             "clickToOpenCamera": "ক্লিক করুন ক্যামেরা খোলা করতে"
         },
         "payment": {

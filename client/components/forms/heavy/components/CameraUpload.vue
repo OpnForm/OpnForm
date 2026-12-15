@@ -1,7 +1,10 @@
 <template>
   <div
+    ref="cameraPanel"
+    tabindex="-1"
     class="relative overflow-hidden"
     :class="variantSlots.container()"
+    @keydown.esc.stop.prevent="cancelCamera"
   >
     <video
       ref="webcamRef"
@@ -49,34 +52,41 @@
         v-if="isCapturing"
         class="p-2 px-4 flex items-center justify-center text-xs space-x-3"
       >
-        <span
+        <button
           v-if="!isBarcodeMode"
-                          class="cursor-pointer rounded-full w-12 h-12 border-2 grid place-content-center bg-white/20 backdrop-blur-xs shadow-sm"
+          type="button"
+          :aria-label="$t('forms.cameraUpload.takePhoto')"
+          class="cursor-pointer rounded-full w-12 h-12 border-2 grid place-content-center bg-white/20 backdrop-blur-xs shadow-sm focus-visible:outline-2 focus-visible:outline-white"
           @click="processCapturedImage"
         >
           <span
             class="cursor-pointer bg-white rounded-full w-8 h-8 grid place-content-center"
           />
-        </span>
-        <span
-          class="text-white cursor-pointer bg-black/40 rounded-full backdrop-blur-xs shadow-sm w-12 h-12 grid place-content-center"
+        </button>
+        <button
+          ref="cameraClose"
+          type="button"
+          :aria-label="$t('forms.cameraUpload.goBack')"
+          class="text-white cursor-pointer bg-black/40 rounded-full backdrop-blur-xs shadow-sm w-12 h-12 grid place-content-center focus-visible:outline-2 focus-visible:outline-white"
           @click="cancelCamera"
         >
           <Icon
             name="heroicons:x-mark"
             class="w-6 h-6"
           />
-        </span>
-        <span
+        </button>
+        <button
           v-if="isMobileDevice"
-          class="text-white cursor-pointer bg-black/40 rounded-full backdrop-blur-xs shadow-sm w-12 h-12 grid place-content-center"
+          type="button"
+          :aria-label="$t('forms.cameraUpload.switchCamera')"
+          class="text-white cursor-pointer bg-black/40 rounded-full backdrop-blur-xs shadow-sm w-12 h-12 grid place-content-center focus-visible:outline-2 focus-visible:outline-white"
           @click="switchCamera"
         >
           <Icon
             name="heroicons:arrow-path"
             class="w-6 h-6"
           />
-        </span>
+        </button>
       </div>
     </div>
     <div
@@ -96,6 +106,7 @@
         {{ $t('forms.cameraUpload.allowCameraPermissionDescription') }}
       </p>
       <UButton
+        ref="cameraBack"
         color="neutral"
         variant="outline"
         @click.stop="cancelCamera"
@@ -130,6 +141,7 @@
         {{ $t('forms.cameraUpload.cameraDeviceErrorDescription') }}
       </p>
       <UButton
+        ref="cameraBack"
         color="neutral"
         variant="outline"
         @click.stop="cancelCamera"
@@ -144,6 +156,7 @@
 import Webcam from "webcam-easy"
 import { BrowserMultiFormatReader, DecodeHintType, BarcodeFormat } from '@zxing/library'
 import { tv } from 'tailwind-variants'
+import { markRaw } from 'vue'
 import { fileInputTheme } from '~/lib/forms/themes/file-input.theme.js'
 
 export default {
@@ -166,7 +179,8 @@ export default {
     cameraPermissionStatus: "loading",
     zxingReader: null,
     currentFacingMode: 'user',
-    mediaStream: null
+    barcodeStartTimer: null,
+    streamRequest: 0,
   }),
   setup() {
     const themeName = inject('formTheme', null)
@@ -194,7 +208,17 @@ export default {
       return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
     }
   },
+  watch: {
+    cameraPermissionStatus() {
+      if (!this.$refs.cameraPanel?.contains(document.activeElement)) return
+      this.$nextTick(() => {
+        const control = this.$refs.cameraClose || this.$refs.cameraBack?.$el
+        control?.focus()
+      })
+    }
+  },
   mounted() {
+    this.$refs.cameraPanel.focus({ preventScroll: true })
     // For regular camera mode, we still need the webcam.js setup
     if (!this.isBarcodeMode) {
       this.webcam = new Webcam(this.$refs.webcamRef, "user", this.$refs.canvasRef)
@@ -207,7 +231,9 @@ export default {
   },
 
   methods: {
-    async cleanupCurrentStream() {
+    cleanupCurrentStream() {
+      this.streamRequest++
+      clearTimeout(this.barcodeStartTimer)
       if (this.zxingReader) {
         this.zxingReader.reset()
         this.zxingReader = null
@@ -238,9 +264,7 @@ export default {
 
         // Restart camera
         if (this.isBarcodeMode) {
-          setTimeout(() => {
-            this.initZxingDirect()
-          }, 500)
+          this.scheduleBarcodeScan()
         } else {
           await this.openCameraUpload()
         }
@@ -251,6 +275,7 @@ export default {
     },
 
     async openCameraUpload() {
+      const request = ++this.streamRequest
       this.isCapturing = true
       this.capturedImage = null
 
@@ -258,9 +283,7 @@ export default {
         if (this.isBarcodeMode) {
           // For barcode mode, let ZXing handle everything
           this.cameraPermissionStatus = "allowed"
-          setTimeout(() => {
-            this.initZxingDirect()
-          }, 500)
+          this.scheduleBarcodeScan()
           return
         }
 
@@ -298,18 +321,26 @@ export default {
           }
         }
 
-        this.mediaStream = stream  // Store the stream reference
-        this.$refs.webcamRef.srcObject = stream
+        if (request !== this.streamRequest) {
+          stream.getTracks().forEach(track => track.stop())
+          return
+        }
+        const video = this.$refs.webcamRef
+        video.srcObject = stream
         
         this.webcam = new Webcam(
-          this.$refs.webcamRef,
+          video,
           facingMode,
           this.$refs.canvasRef
         )
         
         await new Promise((resolve) => {
-          this.$refs.webcamRef.onloadedmetadata = () => {
-            this.$refs.webcamRef.play().then(() => {
+          video.onloadedmetadata = () => {
+            if (request !== this.streamRequest) {
+              resolve()
+              return
+            }
+            video.play().then(() => {
               resolve()
             }).catch(err => {
               console.error('Error playing video:', err)
@@ -318,8 +349,9 @@ export default {
           }
         })
 
-        this.cameraPermissionStatus = "allowed"
+        if (request === this.streamRequest) this.cameraPermissionStatus = "allowed"
       } catch (err) {
+        if (request !== this.streamRequest) return
         console.error('Camera error:', err)
         if (err.name === 'NotAllowedError' || err.toString().includes('Permission denied')) {
           this.cameraPermissionStatus = "blocked"
@@ -327,6 +359,10 @@ export default {
           this.cameraPermissionStatus = "unknown"
         }
       }
+    },
+    scheduleBarcodeScan() {
+      clearTimeout(this.barcodeStartTimer)
+      this.barcodeStartTimer = setTimeout(() => this.initZxingDirect(), 500)
     },
     initZxingDirect() {
       if (this.zxingReader) {
@@ -367,7 +403,8 @@ export default {
         hints.set(DecodeHintType.POSSIBLE_FORMATS, formats)
       }
 
-      this.zxingReader = new BrowserMultiFormatReader(hints)
+      const reader = markRaw(new BrowserMultiFormatReader(hints))
+      this.zxingReader = reader
 
       // Use simple constraints approach instead of device enumeration
       const facingMode = this.isMobileDevice && this.currentFacingMode === 'user' ? 'environment' : this.currentFacingMode
@@ -380,21 +417,27 @@ export default {
         }
       }
 
-      // Use ZXing's decodeFromConstraints method
-      this.zxingReader.decodeFromConstraints(constraints, this.$refs.webcamRef, (result, error) => {
-        if (result) {
-          this.$emit('barcodeDetected', result.text)
+      Promise.resolve().then(() => navigator.mediaDevices.getUserMedia(constraints)).then(stream => {
+        if (this.zxingReader !== reader) {
+          stream.getTracks().forEach(track => track.stop())
+          return
         }
-        // Don't log NotFoundException errors - they're expected during scanning
-        // Only log other types of errors
-        else if (error && error.name && !error.name.includes('NotFoundException') && !error.message?.includes('No MultiFormat Readers')) {
-          console.error('ZXing decoding error:', error.name, error.message)
-        }
+        return reader.decodeFromStream(stream, this.$refs.webcamRef, (result, error) => {
+          if (this.zxingReader !== reader) return
+          if (result) {
+            this.$emit('barcodeDetected', result.text)
+          } else if (error && error.name && !error.name.includes('NotFoundException') && !error.message?.includes('No MultiFormat Readers')) {
+            // NotFoundException is expected while the camera is looking for a code.
+            console.error('ZXing decoding error:', error.name, error.message)
+          }
+        })
       })
       .then(() => {
-        this.cameraPermissionStatus = "allowed"
+        if (this.zxingReader === reader) this.cameraPermissionStatus = "allowed"
+        else reader.reset()
       })
       .catch(err => {
+        if (this.zxingReader !== reader) return
         console.error('Camera error in ZXing Direct:', err)
         if (err.name === 'NotAllowedError' || err.toString().includes('Permission denied')) {
           this.cameraPermissionStatus = "blocked"

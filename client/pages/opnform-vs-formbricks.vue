@@ -3,7 +3,7 @@
     competitor-name="Formbricks"
     competitor-icon="i-simple-icons-formbricks"
     competitor-icon-class="text-[#00CABA]"
-    :hero-title="'OpnForm — The Open-Source Formbricks Alternative'"
+    :hero-title="publicCopy('opnformTheOpenSourceFormbricksAlternative')"
     competitor-plan-label="Hobby"
     :free-plan-comparison="freePlanComparison"
     :switch-reasons="switchReasons"
@@ -11,11 +11,9 @@
     :get-competitor-price="getPrice"
   >
     <template #hero-subtitle>
-      Create beautiful, logic‑driven forms with <b>unlimited responses, full control, and zero limits</b> — all for free.
-      <br/><br/>
-      While Formbricks focuses primarily on <b>surveys and in‑app feedback, OpnForm is built as a general‑purpose form platform</b> — ideal for lead capture, registrations, applications, workflows, embedded forms, and more.
-      <br/><br/>
-      Whether you're a creator, startup, agency, or enterprise team, OpnForm delivers a modern form‑building experience with <b>greater flexibility, extensibility, and scalability.</b>
+      {{ publicCopy('comparisonHeroFreeForms') }}
+      <br /><br />
+      {{ publicCopy('comparisonFormbricksOverview') }}
     </template>
   </ComparisonPage>
 </template>
@@ -23,47 +21,49 @@
 <script setup>
 import ComparisonPage from "~/components/pages/comparisons/ComparisonPage.vue"
 
+const { publicCopy } = usePublicSite()
+
 definePageMeta({
   layout: "default",
 })
 
 useOpnSeoMeta({
-  title: "OpnForm vs Formbricks",
+  title: publicCopy('opnformVsFormbricks'),
   description:
-    "A powerful Formbricks alternative with unlimited responses and full control — for free.",
+    publicCopy('aPowerfulFormbricksAlternativeWithUnlimitedResponses'),
 })
 
 const freePlanComparison = [
   {
-    label: "Monthly responses",
-    cells: ["Unlimited", "250/month on Cloud Hobby"],
+    label: publicCopy('monthlyResponses'),
+    cells: [publicCopy('unlimited'), publicCopy('250MonthOnCloudHobby')],
   },
   {
-    label: "Unlimited forms / surveys",
+    label: publicCopy('unlimitedFormsSurveys'),
     cells: ["Y", "Y"],
   },
   {
-    label: "File uploads",
-    cells: ["Included", "Included"],
+    label: publicCopy('fileUploads'),
+    cells: [publicCopy('included'), publicCopy('included')],
   },
   {
-    label: "Custom CSS / styling",
-    cells: ["Business+", "Included self-host"],
+    label: publicCopy('customCssStyling'),
+    cells: [publicCopy('business'), publicCopy('includedSelfHost')],
   },
   {
-    label: "Native integrations",
-    cells: ["Included", "Pro cloud / self-host"],
+    label: publicCopy('nativeIntegrations'),
+    cells: [publicCopy('included'), publicCopy('proCloudSelfHost')],
   },
   {
-    label: "API access",
-    cells: ["Included", "Self-host / paid cloud"],
+    label: publicCopy('apiAccess'),
+    cells: [publicCopy('included'), publicCopy('selfHostPaidCloud')],
   },
   {
-    label: "Open source",
+    label: publicCopy('openSource6cc336'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Self-hosting option",
+    label: publicCopy('selfHostingOption'),
     cells: ["Y", "Y"],
   },
 ]
@@ -71,68 +71,68 @@ const freePlanComparison = [
 const switchReasons = [
   {
     icon: "i-heroicons-rectangle-stack",
-    title: "Flexible form capabilities",
-    description: "Build beyond surveys: lead capture, signup flows, workflows, applications.",
+    title: publicCopy('flexibleFormCapabilities'),
+    description: publicCopy('buildBeyondSurveysLeadCaptureSignupFlows'),
   },
   {
     icon: "i-ph-infinity-bold",
-    title: "Unlimited responses and forms",
-    description: "No usage ceilings.",
+    title: publicCopy('unlimitedResponsesAndForms'),
+    description: publicCopy('noUsageCeilings'),
   },
   {
     icon: "i-heroicons-code-bracket-square",
-    title: "Developer-friendly workflows",
-    description: "API, webhook support, and automation integration.",
+    title: publicCopy('developerFriendlyWorkflowsf35b4a'),
+    description: publicCopy('apiWebhookSupportAndAutomationIntegration'),
   },
   {
     icon: "i-heroicons-globe-alt",
-    title: "Custom domains & embeds",
-    description: "Use custom domains and branding controls on paid plans.",
+    title: publicCopy('customDomainsEmbeds'),
+    description: publicCopy('useCustomDomainsAndBrandingControlsOnff8980'),
   },
   {
     icon: "i-heroicons-puzzle-piece",
-    title: "Rich integration ecosystem",
-    description: "Connect to modern workflows with ease.",
+    title: publicCopy('richIntegrationEcosystem'),
+    description: publicCopy('connectToModernWorkflowsWithEase'),
   },
   {
     icon: "i-heroicons-arrow-trending-up",
-    title: "Scales with your business",
-    description: "From solo creator to enterprise teams.",
+    title: publicCopy('scalesWithYourBusiness'),
+    description: publicCopy('fromSoloCreatorToEnterpriseTeams'),
   },
 ]
 
 const featureComparison = [
   {
-    label: "Open source platform",
+    label: publicCopy('openSourcePlatform'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Self-hosting with cloud option",
+    label: publicCopy('selfHostingWithCloudOption'),
     cells: ["Y", "Y"],
   },
   {
-    label: "Developer extensibility (API + webhooks)",
-    cells: ["Included API + webhooks", "Cloud tiers / self-host"],
+    label: publicCopy('developerExtensibilityApiWebhooks'),
+    cells: [publicCopy('includedApiWebhooks'), publicCopy('cloudTiersSelfHost')],
   },
   {
-    label: "Custom domains for forms",
-    cells: ["Pro+", "Custom URL self-host"],
+    label: publicCopy('customDomainsForForms'),
+    cells: [publicCopy('pro'), publicCopy('customUrlSelfHost')],
   },
   {
-    label: "Flexible form uses (lead capture, workflows, apps)",
-    cells: ["Y", "Survey-oriented"],
+    label: publicCopy('flexibleFormUsesLeadCaptureWorkflowsApps'),
+    cells: ["Y", publicCopy('surveyOriented')],
   },
   {
-    label: "Native ecosystem integrations",
-    cells: ["Basic included; advanced paid", "Pro cloud / self-host"],
+    label: publicCopy('nativeEcosystemIntegrations'),
+    cells: [publicCopy('basicIncludedAdvancedPaid'), publicCopy('proCloudSelfHost')],
   },
   {
-    label: "Advanced analytics & dashboards",
-    cells: ["Pro+", "Survey metrics only"],
+    label: publicCopy('advancedAnalyticsDashboards'),
+    cells: [publicCopy('pro'), publicCopy('surveyMetricsOnly')],
   },
   {
-    label: "Branding removal & customization",
-    cells: ["Branding Pro+; CSS Business+", "Pro cloud / Enterprise self-host"],
+    label: publicCopy('brandingRemovalCustomization'),
+    cells: [publicCopy('brandingProCssBusiness'), publicCopy('proCloudEnterpriseSelfHost')],
   },
 ]
 

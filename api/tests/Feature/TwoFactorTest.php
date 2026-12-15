@@ -6,13 +6,13 @@ use Illuminate\Support\Facades\RateLimiter;
 
 uses()->group('two-factor', 'feature');
 
-beforeEach(function () {
+beforeEach(function (): void {
     // Clear cache before each test
     Cache::flush();
 });
 
-describe('TwoFactorController - Enable', function () {
-    it('can enable 2FA and get QR code', function () {
+describe('TwoFactorController - Enable', function (): void {
+    it('can enable 2FA and get QR code', function (): void {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user, 'api')
@@ -29,7 +29,7 @@ describe('TwoFactorController - Enable', function () {
         expect($response->json('qr_code'))->toBeString();
     });
 
-    it('cannot enable 2FA if already enabled', function () {
+    it('cannot enable 2FA if already enabled', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -43,14 +43,14 @@ describe('TwoFactorController - Enable', function () {
             ]);
     });
 
-    it('requires authentication to enable 2FA', function () {
+    it('requires authentication to enable 2FA', function (): void {
         $this->postJson(route('settings.two-factor.enable'))
             ->assertUnauthorized();
     });
 });
 
-describe('TwoFactorController - Confirm', function () {
-    it('can confirm 2FA setup with valid code', function () {
+describe('TwoFactorController - Confirm', function (): void {
+    it('can confirm 2FA setup with valid code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
 
@@ -72,7 +72,7 @@ describe('TwoFactorController - Confirm', function () {
         expect(count($response->json('recovery_codes')))->toBeGreaterThan(0);
     });
 
-    it('cannot confirm with invalid code', function () {
+    it('cannot confirm with invalid code', function (): void {
         $user = User::factory()->create();
         $user->createTwoFactorAuth();
 
@@ -86,7 +86,7 @@ describe('TwoFactorController - Confirm', function () {
         expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
     });
 
-    it('requires valid code format', function () {
+    it('requires valid code format', function (): void {
         $user = User::factory()->create();
         $user->createTwoFactorAuth();
 
@@ -98,7 +98,7 @@ describe('TwoFactorController - Confirm', function () {
             ->assertJsonValidationErrors(['code']);
     });
 
-    it('cannot confirm if already confirmed', function () {
+    it('cannot confirm if already confirmed', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -132,8 +132,8 @@ describe('TwoFactorController - Confirm', function () {
     });
 });
 
-describe('TwoFactorController - Disable', function () {
-    it('can disable 2FA with valid TOTP code', function () {
+describe('TwoFactorController - Disable', function (): void {
+    it('can disable 2FA with valid TOTP code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -167,7 +167,7 @@ describe('TwoFactorController - Disable', function () {
         expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
     });
 
-    it('can disable 2FA with recovery code', function () {
+    it('can disable 2FA with recovery code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -188,7 +188,7 @@ describe('TwoFactorController - Disable', function () {
         expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
     });
 
-    it('cannot disable 2FA with invalid code', function () {
+    it('cannot disable 2FA with invalid code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -204,7 +204,7 @@ describe('TwoFactorController - Disable', function () {
         expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
     });
 
-    it('cannot disable if 2FA is not enabled', function () {
+    it('cannot disable if 2FA is not enabled', function (): void {
         $user = User::factory()->create();
 
         $this->actingAs($user, 'api')
@@ -218,8 +218,8 @@ describe('TwoFactorController - Disable', function () {
     });
 });
 
-describe('TwoFactorController - Recovery Codes', function () {
-    it('can get recovery codes with valid password', function () {
+describe('TwoFactorController - Recovery Codes', function (): void {
+    it('can get recovery codes with valid password', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -240,7 +240,7 @@ describe('TwoFactorController - Recovery Codes', function () {
         expect(count($response->json('recovery_codes')))->toBeGreaterThan(0);
     });
 
-    it('cannot get recovery codes with invalid password', function () {
+    it('cannot get recovery codes with invalid password', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -256,7 +256,7 @@ describe('TwoFactorController - Recovery Codes', function () {
             ->assertJsonValidationErrors(['password']);
     });
 
-    it('cannot get recovery codes if 2FA is not enabled', function () {
+    it('cannot get recovery codes if 2FA is not enabled', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -272,8 +272,8 @@ describe('TwoFactorController - Recovery Codes', function () {
     });
 });
 
-describe('TwoFactorController - Regenerate Recovery Codes', function () {
-    it('can regenerate recovery codes with valid TOTP code', function () {
+describe('TwoFactorController - Regenerate Recovery Codes', function (): void {
+    it('can regenerate recovery codes with valid TOTP code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -299,13 +299,13 @@ describe('TwoFactorController - Regenerate Recovery Codes', function () {
         expect(count($newCodes))->toBeGreaterThan(0);
 
         // New codes should be different from old ones
-        $oldCodeStrings = $oldCodes->map(fn ($code) => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
-        $newCodeStrings = collect($newCodes)->map(fn ($code) => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
+        $oldCodeStrings = $oldCodes->map(fn ($code): ?string => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
+        $newCodeStrings = collect($newCodes)->map(fn ($code): ?string => is_string($code) ? $code : (is_array($code) ? $code['code'] : $code->code ?? $code))->toArray();
 
         expect(array_intersect($oldCodeStrings, $newCodeStrings))->toBeEmpty();
     });
 
-    it('can regenerate recovery codes with recovery code', function () {
+    it('can regenerate recovery codes with recovery code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -324,7 +324,7 @@ describe('TwoFactorController - Regenerate Recovery Codes', function () {
         expect($response->json('recovery_codes'))->toBeArray();
     });
 
-    it('cannot regenerate with invalid code', function () {
+    it('cannot regenerate with invalid code', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -338,7 +338,7 @@ describe('TwoFactorController - Regenerate Recovery Codes', function () {
             ->assertJsonValidationErrors(['code']);
     });
 
-    it('cannot regenerate if 2FA is not enabled', function () {
+    it('cannot regenerate if 2FA is not enabled', function (): void {
         $user = User::factory()->create();
 
         $this->actingAs($user, 'api')
@@ -352,8 +352,8 @@ describe('TwoFactorController - Regenerate Recovery Codes', function () {
     });
 });
 
-describe('TwoFactorVerificationController - Verify', function () {
-    it('can verify 2FA code during login and get JWT token', function () {
+describe('TwoFactorVerificationController - Verify', function (): void {
+    it('can verify 2FA code during login and get JWT token', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -382,7 +382,7 @@ describe('TwoFactorVerificationController - Verify', function () {
 
         // Verify 2FA code - use recovery code for more reliable testing (TOTP codes are time-sensitive)
         // Get the first unused recovery code
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -432,7 +432,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('user.id'))->toBe($user->id);
     });
 
-    it('can verify with recovery code during login', function () {
+    it('can verify with recovery code during login', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -455,7 +455,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
         // Get the first unused recovery code
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -473,7 +473,7 @@ describe('TwoFactorVerificationController - Verify', function () {
             ->assertJsonStructure(['token']);
     });
 
-    it('cannot verify with invalid code', function () {
+    it('cannot verify with invalid code', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -505,7 +505,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($responseData['errors'])->toHaveKey('code');
     });
 
-    it('cannot verify with expired pending auth token', function () {
+    it('cannot verify with expired pending auth token', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -530,7 +530,7 @@ describe('TwoFactorVerificationController - Verify', function () {
             ->assertJsonValidationErrors(['pending_auth_token']);
     });
 
-    it('cannot verify with invalid pending auth token', function () {
+    it('cannot verify with invalid pending auth token', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -547,7 +547,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.pending_auth_token'))->toBeArray();
     });
 
-    it('respects rate limiting for verification attempts', function () {
+    it('respects rate limiting for verification attempts', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -587,7 +587,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($responseData['errors'])->toHaveKey('code');
     });
 
-    it('rate limiting is per pending_auth_token not per IP', function () {
+    it('rate limiting is per pending_auth_token not per IP', function (): void {
         $user1 = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -641,7 +641,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response2->json('errors.code.0'))->not->toContain('Too many attempts');
     });
 
-    it('cannot verify with token that expired due to cache TTL', function () {
+    it('cannot verify with token that expired due to cache TTL', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -680,7 +680,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.pending_auth_token.0'))->toContain('expired');
     });
 
-    it('cannot verify with token that was manually cleared from cache', function () {
+    it('cannot verify with token that was manually cleared from cache', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -705,7 +705,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         auth('api')->login($user);
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
-        $recoveryCode = $recoveryCodes->first(function ($code) {
+        $recoveryCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -722,7 +722,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.pending_auth_token.0'))->toContain('expired');
     });
 
-    it('cannot verify with invalid code formats', function () {
+    it('cannot verify with invalid code formats', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -760,7 +760,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         }
     });
 
-    it('cannot verify with code that is too short or too long', function () {
+    it('cannot verify with code that is too short or too long', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -791,7 +791,7 @@ describe('TwoFactorVerificationController - Verify', function () {
             ->assertJsonValidationErrors(['code']);
     });
 
-    it('handles concurrent verification attempts with same token', function () {
+    it('handles concurrent verification attempts with same token', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -813,7 +813,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         auth('api')->logout();
 
         // Get one unused recovery code
-        $unusedCode = $recoveryCodes->first(function ($code) {
+        $unusedCode = $recoveryCodes->first(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         });
@@ -848,7 +848,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         }
     });
 
-    it('handles concurrent verification attempts with different tokens', function () {
+    it('handles concurrent verification attempts with different tokens', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -883,7 +883,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         $recoveryCodes = $user->getRecoveryCodes();
         auth('api')->logout();
 
-        $unusedCodes = $recoveryCodes->filter(function ($code) {
+        $unusedCodes = $recoveryCodes->filter(function ($code): bool {
             $usedAt = is_array($code) ? ($code['used_at'] ?? null) : ($code->used_at ?? null);
             return $usedAt === null;
         })->take(2);
@@ -922,7 +922,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response2->json('token'))->toBeString();
     });
 
-    it('cannot verify with missing pending_auth_token', function () {
+    it('cannot verify with missing pending_auth_token', function (): void {
         $user = User::factory()->create();
         $secret = $user->createTwoFactorAuth();
         $code = $secret->makeCode();
@@ -938,7 +938,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.pending_auth_token'))->toBeArray();
     });
 
-    it('cannot verify with missing code', function () {
+    it('cannot verify with missing code', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -963,7 +963,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.code'))->toBeArray();
     });
 
-    it('cannot verify with token for non-existent user', function () {
+    it('cannot verify with token for non-existent user', function (): void {
         $nonExistentUserId = 99999;
         $fakeToken = \Illuminate\Support\Str::random(64);
 
@@ -987,7 +987,7 @@ describe('TwoFactorVerificationController - Verify', function () {
         expect($response->json('errors.pending_auth_token.0'))->toContain('not found');
     });
 
-    it('rate limiting resets after time window expires', function () {
+    it('rate limiting resets after time window expires', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -1035,8 +1035,8 @@ describe('TwoFactorVerificationController - Verify', function () {
     });
 });
 
-describe('Login Flow with 2FA', function () {
-    it('requires 2FA verification for users with 2FA enabled', function () {
+describe('Login Flow with 2FA', function (): void {
+    it('requires 2FA verification for users with 2FA enabled', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -1061,7 +1061,7 @@ describe('Login Flow with 2FA', function () {
         expect($response->json('pending_auth_token'))->toBeString();
     });
 
-    it('allows login without 2FA for users without 2FA enabled', function () {
+    it('allows login without 2FA for users without 2FA enabled', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
         ]);
@@ -1076,7 +1076,7 @@ describe('Login Flow with 2FA', function () {
         expect($response->json('requires_2fa'))->toBeNull();
     });
 
-    it('blocks login for blocked users even with 2FA', function () {
+    it('blocks login for blocked users even with 2FA', function (): void {
         $user = User::factory()->create([
             'password' => bcrypt('password123'),
             'blocked_at' => now(),

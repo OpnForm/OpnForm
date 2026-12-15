@@ -5,14 +5,19 @@ namespace App\Exceptions;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Support\Facades\Log;
+use Laravel\Passport\Exceptions\OAuthServerException as PassportException;
+use League\OAuth2\Server\Exception\OAuthServerException;
 use Throwable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class Handler extends ExceptionHandler
 {
     /**
      * A list of the exception types that are not reported.
      *
-     * @var array
+     * @var array<int, class-string<\Throwable>>
      */
     protected $dontReport = [
         //
@@ -30,7 +35,7 @@ class Handler extends ExceptionHandler
     /**
      * A list of the inputs that are never flashed for validation exceptions.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $dontFlash = [
         'password',
@@ -40,7 +45,7 @@ class Handler extends ExceptionHandler
     /**
      * Convert an authentication exception into a response.
      */
-    protected function unauthenticated($request, AuthenticationException $exception)
+    protected function unauthenticated($request, AuthenticationException $exception): JsonResponse|RedirectResponse
     {
         if ($request->routeIs('passport.authorizations.authorize')) {
             return redirect(app(\App\Service\OAuth\McpOAuthSessionService::class)->beginAuthorization($request));
@@ -49,7 +54,7 @@ class Handler extends ExceptionHandler
         return response()->json(['message' => $exception->getMessage()], 401);
     }
 
-    public function report(Throwable $exception)
+    public function report(Throwable $exception): void
     {
         if ($this->shouldReport($exception)) {
             if (app()->bound('sentry') && $this->sentryShouldReport($exception)) {
@@ -66,7 +71,35 @@ class Handler extends ExceptionHandler
         parent::report($exception);
     }
 
-    public function render($request, Throwable $e)
+    protected function shouldntReport(Throwable $e): bool
+    {
+        if ((! $e instanceof PassportException && ! $e instanceof OAuthServerException)
+            || ! $this->container->bound('request')) {
+            return parent::shouldntReport($e);
+        }
+
+        $request = $this->container->make('request');
+
+        // Passport renders refresh failures and reports rejected bearer tokens itself.
+        // Keep the OAuth responses while excluding these expected client errors.
+        if ($e instanceof PassportException && $e->statusCode() === 401
+            && $request->routeIs('passport.token') && $request->input('grant_type') === 'refresh_token') {
+            $previous = $e->getPrevious();
+            if ($previous instanceof OAuthServerException
+                && in_array($previous->getErrorType(), ['invalid_request', 'invalid_grant'], true)) {
+                return true;
+            }
+        }
+
+        if ($e instanceof OAuthServerException && $e->getHttpStatusCode() === 401
+            && $e->getErrorType() === 'access_denied' && $request->is('mcp')) {
+            return true;
+        }
+
+        return parent::shouldntReport($e);
+    }
+
+    public function render($request, Throwable $e): Response
     {
         if ($e instanceof FeatureAccessDeniedException) {
             return response()->json([
@@ -89,7 +122,7 @@ class Handler extends ExceptionHandler
         return parent::render($request, $e);
     }
 
-    private function sentryShouldReport(Throwable $e)
+    private function sentryShouldReport(Throwable $e): bool
     {
         foreach ($this->sentryDontReport as $exceptionType) {
             if ($e instanceof $exceptionType) {

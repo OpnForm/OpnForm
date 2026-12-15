@@ -6,8 +6,8 @@ use App\Models\Forms\Form;
 
 class ComputedVariableEvaluator
 {
-    private array $computedVariables;
-    private array $fieldValues;
+    private readonly array $computedVariables;
+    private readonly array $fieldValues;
     private array $evaluatedValues = [];
 
     public function __construct(array $computedVariables, array $fieldValues)

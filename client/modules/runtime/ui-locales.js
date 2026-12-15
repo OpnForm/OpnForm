@@ -22,6 +22,7 @@ export default defineNuxtPlugin({
     // Load before switching so UI controls and vue-i18n change language together.
     // State is serialized per request, avoiding a shared SSR locale cache.
     nuxtApp.hook('i18n:beforeLocaleSwitch', ({ newLocale }) => loadLocale(newLocale))
+    nuxtApp.provide('loadUiLocale', loadLocale)
     nuxtApp.vueApp.provide(localeContextInjectionKey, computed(() => {
       return locales.value[resolveUiLocaleKey(localeCode.value, available)] || en
     }))

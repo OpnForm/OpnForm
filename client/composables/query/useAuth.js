@@ -6,8 +6,8 @@ export function useAuth() {
   const nuxtApp = useNuxtApp()
   const queryClient = useQueryClient()
   const { isAuthenticated } = useIsAuthenticated()
-  const getAuthFlow = () => import('~/composables/useAuthFlow')
-    .then((authFlow) => nuxtApp.runWithContext(() => authFlow.useAuthFlow()))
+  const getAuthFlow = (publicCopy) => import('~/composables/useAuthFlow')
+    .then((authFlow) => nuxtApp.runWithContext(() => authFlow.useAuthFlow(publicCopy)))
 
   // Queries
   const user = (options = {}) => {
@@ -56,9 +56,9 @@ export function useAuth() {
     })
   }
 
-  const login = (options = {}) => {
+  const login = ({ requestOptions, ...options } = {}) => {
     return useMutation({
-      mutationFn: (data) => authApi.login(data),
+      mutationFn: (data) => authApi.login(data, toValue(requestOptions)),
       onSuccess: async (tokenData, variables) => {
         // Cache user data if provided
         if (tokenData.user) {
@@ -90,9 +90,9 @@ export function useAuth() {
     })
   }
 
-  const register = (options = {}) => {
+  const register = ({ requestOptions, publicCopy, ...options } = {}) => {
     return useMutation({
-      mutationFn: (data) => authApi.register(data),
+      mutationFn: (data) => authApi.register(data, toValue(requestOptions)),
       onSuccess: async (tokenData, variables) => {
         // Cache user data if provided
         if (tokenData.user) {
@@ -105,7 +105,7 @@ export function useAuth() {
         queryClient.invalidateQueries({ queryKey: ['workspaces'] })
         
         // Handle auth flow coordination (includes AppSumo license handling)
-        const { handleAuthSuccess } = await getAuthFlow()
+        const { handleAuthSuccess } = await getAuthFlow(publicCopy)
         return handleAuthSuccess(tokenData, variables?.source, true)
       },
       ...options

@@ -48,7 +48,7 @@
               Do you want to know why users choose OpnForm? 
               <NuxtLink
                 class="text-blue-500 hover:text-blue-600"
-                :to="{ name: 'ai-form-builder' }"
+                :to="publicPath({ name: 'ai-form-builder' })"
               >
                 Learn more here!
               </NuxtLink>
@@ -57,7 +57,7 @@
               Browse Templates
               <NuxtLink
                 class="text-blue-500 hover:text-blue-600"
-                :to="{ name: 'templates' }"
+                :to="publicPath({ name: 'templates' })"
               >
                 Get inspired with ready-to-use form templates!
               </NuxtLink>
@@ -83,16 +83,19 @@
 </template>
 
 <script setup>
+
+const { publicPath } = usePublicSite()
+
 const crisp = useCrisp()
 
 const actions = [
   {
-    to: { name: 'forms-create-guest' },
+    to: publicPath({ name: 'forms-create-guest' }),
     icon: 'i-heroicons-rocket-launch',
     text: 'Create Form'
   },
   {
-    to: { name: 'login' },
+    to: publicPath({ name: 'login' }),
     icon: 'i-heroicons-list-bullet',
     text: 'Find Your Forms'
   },
@@ -103,7 +106,7 @@ const actions = [
     onClick: () => crisp.openHelpdesk()
   },
   {
-    to: { name: 'index' },
+    to: publicPath({ name: 'index' }),
     icon: 'i-heroicons-document-magnifying-glass',
     text: 'Explore OpnForm'
   },

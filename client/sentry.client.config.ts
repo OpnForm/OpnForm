@@ -1,49 +1,51 @@
 import * as Sentry from "@sentry/nuxt";
-import { CHUNK_ERROR_RECOVERY_TAG } from './lib/chunk-error-recovery.js'
+import { getActivePinia } from "pinia";
+import { hasChunkReload } from "./lib/chunk-error-recovery.js";
+import { createBrowserNoiseFilter } from "./lib/telemetry/browser-noise.js";
+import { isAnonymousFormMessageCloneError } from "./lib/telemetry/custom-message-event-error.js";
+import { SENTRY_APPLICATION_KEY, shouldDropThirdPartyError } from "./lib/telemetry/third-party-errors.js";
+
+const runtimeConfig = useRuntimeConfig()
+const shouldDropBrowserNoise = createBrowserNoiseFilter()
 
 Sentry.init({
   // If set up, you can use your runtime config here
   // dsn: useRuntimeConfig().public.sentry.dsn,
-  dsn: useRuntimeConfig().public.SENTRY_DSN_PUBLIC ?? null,
+  dsn: runtimeConfig.public.SENTRY_DSN_PUBLIC ?? null,
 
-  // If you don't want to use Session Replay, just remove the line below:
-  integrations: [],
+  integrations: [
+    Sentry.thirdPartyErrorFilterIntegration({
+      filterKeys: [SENTRY_APPLICATION_KEY],
+      behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
+    }),
+  ],
   
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
 
   // Ensure that source maps are properly handled
   attachStacktrace: true,
+  initialScope: { tags: { nuxt_build: runtimeConfig.app.buildId } },
 
-  beforeSend (event) {
-    if (event.exception?.values?.length) {
-      const errorType = event.exception.values[0]?.type || '';
-      const errorValue = event.exception.values[0]?.value || '';
-      
-      // Don't send validation exceptions to Sentry
-      if (
-        errorType === 'FetchError' &&
-        (errorValue.includes('422') || errorValue.includes('401'))
-      ) {
-        return null
-      }
-      
-      // The recovery plugin reports exact Nuxt chunk errors before reloading.
-      // Keep filtering noisy browser errors that merely resemble chunk failures.
-      const isRecoveredChunkError = event.tags?.handled_by === CHUNK_ERROR_RECOVERY_TAG
-      const resemblesChunkError =
-        errorValue.includes('Failed to fetch dynamically imported module') ||
-        errorValue.includes('Loading chunk') ||
-        errorValue.includes('Failed to load resource')
-
-      if (!isRecoveredChunkError && resemblesChunkError) {
-        return null
-      }
+  beforeSend (event, hint) {
+    if (hasChunkReload(hint.originalException) || isAnonymousFormMessageCloneError(event)) {
+      return null
     }
+    if (shouldDropThirdPartyError(event, [
+      window.location.origin, runtimeConfig.public.appUrl, runtimeConfig.app.cdnURL,
+    ])) {
+      return null
+    }
+    if (shouldDropBrowserNoise(event)) {
+      return null
+    }
+    // The SDK tag only means it found no marked frame. Kept events may be ours.
+    delete event.tags?.third_party_code
 
     // Avoid useAuth()/vue-query here: beforeSend runs outside Vue injection context.
-    const authStore = useAuthStore()
-    if (authStore.token && authStore.user) {
+    const pinia = getActivePinia()
+    const authStore = pinia ? useAuthStore(pinia) : null
+    if (authStore?.token && authStore.user) {
       Sentry.setUser({
         id: authStore.user?.id,
         email: authStore.user?.email

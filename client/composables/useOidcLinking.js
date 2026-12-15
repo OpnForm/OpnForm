@@ -1,6 +1,7 @@
 import { oidcApi } from "~/api"
+import { defaultPublicLocale, getPublicLocale, localizedPublicPath } from '~/lib/public-site-routes'
 
-export const useOidcLinking = () => {
+export const useOidcLinking = ({ publicCopy, publicLocale, publicRequestOptions } = {}) => {
   const router = useRouter()
   const route = useRoute()
   const alert = useAlert()
@@ -13,13 +14,13 @@ export const useOidcLinking = () => {
     return token || null
   })
 
-  const startLink = (token) => {
+  const startLink = (token, locale) => {
     if (!token) {
       return
     }
 
     router.push({
-      name: 'login',
+      path: localizedPublicPath('/login', getPublicLocale(locale)?.code ?? defaultPublicLocale),
       query: { oidc_link_token: token },
     })
   }
@@ -39,13 +40,14 @@ export const useOidcLinking = () => {
       return Promise.resolve(true)
     }
 
-    return oidcApi.link(linkToken.value)
+    return oidcApi.link(linkToken.value, publicRequestOptions?.())
       .then(() => {
-        alert.success("Your SSO account has been linked.")
+        alert.success(publicCopy?.('oidcLinkSucceeded') ?? 'Your SSO account has been linked.')
         return true
       })
       .catch((error) => {
-        const errorMessage = error.response?._data?.message || 'Failed to link your SSO account.'
+        const apiMessage = publicLocale?.value && publicLocale.value !== 'en' ? null : error.response?._data?.message
+        const errorMessage = apiMessage || publicCopy?.('oidcLinkFailed') || 'Failed to link your SSO account.'
         alert.error(errorMessage)
         return false
       })

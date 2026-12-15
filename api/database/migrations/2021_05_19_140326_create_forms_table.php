@@ -13,11 +13,11 @@ class CreateFormsTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
         $driver = DB::getDriverName();
 
-        Schema::create('forms', function (Blueprint $table) use ($driver) {
+        Schema::create('forms', function (Blueprint $table) use ($driver): void {
             $table->id();
             $table->foreignIdFor(\App\Models\Workspace::class, 'workspace_id');
             $table->string('title');
@@ -68,7 +68,7 @@ class CreateFormsTable extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('forms');
     }

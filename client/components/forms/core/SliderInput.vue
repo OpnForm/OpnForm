@@ -15,8 +15,10 @@
         </div>
         <input
           ref="range"
+          :id="id || name"
           v-model.number="compVal"
           type="range"
+          :aria-label="hideFieldName ? label : undefined"
           :class="[ui.slider({ class: props.ui?.slots?.slider }), 'slider']"
           :style="{ '--thumb-color': color }"
           :disabled="disabled"

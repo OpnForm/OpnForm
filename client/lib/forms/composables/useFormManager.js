@@ -1,3 +1,4 @@
+import { parentSubmissionPayload } from '../embedSubmissionEvent'
 import { reactive, computed, ref, toValue, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { useForm } from '~/composables/useForm.js' // Assuming useForm handles vForm setup
 import { FormMode, createFormModeStrategy } from '../FormModeStrategy'
@@ -44,6 +45,12 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     isSubmitted: false,
     isProcessing: false, // Unified flag for async ops
   })
+  const pendingFileUploads = ref(0)
+  const hasPendingFileUploads = computed(() => pendingFileUploads.value > 0)
+  const beginFileUpload = () => {
+    pendingFileUploads.value++
+    return () => { pendingFileUploads.value-- }
+  }
 
   // --- Initialize services that depend on config and form data ---
   // Create a reactive reference to the form data for dependent composables to watch
@@ -144,33 +151,29 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
     state.isProcessing = true
     state.isSubmitted = false
     state.currentPage = 0
-    submissionAttribution.captureIframeAttribution(options.urlParams)
-   
-    const initializationPromise = initialization.initialize({
-      ...options
-    })
 
-    if (options.eagerStructure) {
+    try {
+      submissionAttribution.captureIframeAttribution(options.urlParams)
+      const initializationPromise = initialization.initialize({ ...options })
+
+      if (options.eagerStructure) {
+        replaceStructure()
+        timer.reset()
+        timer.start()
+      }
+
+      await initializationPromise
+      if (!options.eagerStructure) {
+        timer.reset()
+        timer.start()
+      }
       replaceStructure()
-      timer.reset()
-      timer.start()
+
+      // Resume draft saving and partial sync only once the answers are ready.
+      if (!options.deferBackgroundSync) startBackgroundSync()
+    } finally {
       state.isProcessing = false
     }
-
-    await initializationPromise
-
-    if (!options.eagerStructure) {
-      timer.reset()
-      timer.start()
-    }
-
-    // Ensure structure is built after initialization
-    replaceStructure()
-    
-    // Resume draft saving and partial sync only once the answers are ready.
-    if (!options.deferBackgroundSync) startBackgroundSync()
-    
-    state.isProcessing = false
   }
 
   // React to presentation_style changes
@@ -182,7 +185,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * Navigates to the next page, handling validation and payment intent creation.
    */
   const nextPage = async () => {
-    if (state.isProcessing) {
+    if (state.isProcessing || hasPendingFileUploads.value) {
       return false
     }
 
@@ -250,7 +253,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   /** Navigates to the previous page */
   const previousPage = () => {
-    if (state.currentPage > 0 && !state.isProcessing) {
+    if (state.currentPage > 0 && !state.isProcessing && !hasPendingFileUploads.value) {
       state.currentPage--
     }
   }
@@ -262,7 +265,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    * @returns {Promise<Object>} Result from submission composable.
    */
   const submit = async (submitOptions = {}) => {
-    if (state.isProcessing) {
+    if (state.isProcessing || hasPendingFileUploads.value) {
         return Promise.reject('Processing')
     }
     state.isProcessing = true
@@ -308,6 +311,9 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         }
       }
 
+      const { default: cloneDeep } = await import('clone-deep')
+      const eventSubmissionData = cloneDeep(form.data())
+
       // 3. Perform Submission (using submission composable)
       const submissionResult = await submission.submit({
         formModeStrategy: strategy.value,
@@ -341,21 +347,24 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         })
       }
       
+      const redirectUrl = submissionResult?.redirect
+        && typeof submissionResult.redirect_url === 'string'
+        && /^https?:\/\//i.test(submissionResult.redirect_url)
+        ? submissionResult.redirect_url
+        : null
+
       // 10. Handle postMessage communication for iframe integration
       if (import.meta.client) {
         const isIframe = useIsIframe()
         const formConfig = toValue(config)
-        const { default: cloneDeep } = await import('clone-deep')
         const payload = cloneDeep({
           type: 'form-submitted',
           form: {
             slug: formConfig.slug,
             id: formConfig.id,
-            redirect_target_url: (submissionResult?.redirect && submissionResult?.redirect_url)
-                              ? submissionResult.redirect_url 
-                              : null
+            redirect_target_url: redirectUrl
           },
-          submission_data: form.data(),
+          submission_data: eventSubmissionData,
           completion_time: completionTime,
           ...(Object.keys(submissionAttribution.attribution.value).length > 0
             ? { meta: { attribution: submissionAttribution.attribution.value } }
@@ -364,15 +373,15 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
         
         // Send message to parent if in iframe
         if (isIframe) {
-          window.parent.postMessage(payload, '*')
+          window.parent.postMessage(parentSubmissionPayload(payload, formConfig.share_submission_data_with_parent), '*')
         }
         // Also send to current window for potential internal listeners
-        window.postMessage(payload, '*')
+        window.postMessage(payload, window.location.origin)
       }
       
       // 11. Handle redirect if server response includes redirect info
-      if (import.meta.client && submissionResult?.redirect && submissionResult?.redirect_url) {
-        window.location.href = submissionResult.redirect_url
+      if (import.meta.client && redirectUrl) {
+        window.location.href = redirectUrl
       }
       
       return submissionResult // Return result from submission composable
@@ -428,6 +437,8 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   return {
     // Reactive State & Config
     state,          // Core state (currentPage, isProcessing, isSubmitted)
+    hasPendingFileUploads,
+    beginFileUpload,
     config,         // Form configuration (ref)
     form,           // The vForm instance (from useForm)
     strategy,       // Current mode strategy (computed)

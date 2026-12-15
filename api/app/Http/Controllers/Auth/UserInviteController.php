@@ -7,6 +7,8 @@ use App\Models\Workspace;
 use App\Service\WorkspaceHelper;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 
 class UserInviteController extends Controller
 {
@@ -15,14 +17,14 @@ class UserInviteController extends Controller
         $this->middleware('auth');
     }
 
-    public function listInvites(Request $request, Workspace $workspace)
+    public function listInvites(Request $request, Workspace $workspace): Collection
     {
         $this->authorize('adminAction', $workspace);
 
         return (new WorkspaceHelper($workspace))->getAllInvites();
     }
 
-    public function resendInvite(Workspace $workspace, $inviteId)
+    public function resendInvite(Workspace $workspace, $inviteId): JsonResponse
     {
         $this->authorize('adminAction', $workspace);
         $userInvite = $workspace->invites()->find($inviteId);
@@ -39,7 +41,7 @@ class UserInviteController extends Controller
         return $this->success(['message' => 'Invite email resent successfully.']);
     }
 
-    public function cancelInvite(Workspace $workspace, $inviteId)
+    public function cancelInvite(Workspace $workspace, $inviteId): JsonResponse
     {
         $this->authorize('adminAction', $workspace);
         $userInvite = $workspace->invites()->find($inviteId);

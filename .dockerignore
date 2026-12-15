@@ -5,6 +5,10 @@
 
 # API ignores
 api/vendor/
+api/bootstrap/cache/*.php
+api/storage/clockwork/
+api/.phpunit.result.cache
+api/.vapor/
 api/storage/framework/
 api/storage/logs/
 api/storage/app/
@@ -20,10 +24,20 @@ api/*.log
 # Client ignores
 client/node_modules/
 client/.nuxt/
+client/.data/
+client/.nitro/
+client/.cache/
 client/dist/
 client/.output/
 client/.amplify-hosting/
 client/coverage/
+client/test/
+client/tests/
+client/test-results/
+client/playwright-report/
+client/README.md
+client/playwright.config.ts
+client/vitest.config.ts
 client/.env
 client/.env.*
 client/.git/

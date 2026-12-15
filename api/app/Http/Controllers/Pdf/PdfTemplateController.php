@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Pdf;
 use App\Exceptions\PdfNotSupportedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pdf\CreatePdfTemplateRequest;
+use App\Http\Requests\Pdf\DuplicatePdfTemplateRequest;
 use App\Http\Requests\Pdf\UpdatePdfTemplateRequest;
 use App\Models\Forms\Form;
 use App\Models\PdfTemplate;
+use App\Service\Pdf\DuplicatePdfTemplate;
 use App\Service\Pdf\PdfFormFieldRenderer;
 use App\Service\Pdf\PdfTemplateRebuildService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PdfTemplateController extends Controller
 {
@@ -25,7 +29,7 @@ class PdfTemplateController extends Controller
     /**
      * List all PDF templates for a form.
      */
-    public function index(Form $form)
+    public function index(Form $form): JsonResponse
     {
         $this->authorize('view', $form);
 
@@ -37,7 +41,7 @@ class PdfTemplateController extends Controller
     /**
      * Upload a new PDF template.
      */
-    public function store(CreatePdfTemplateRequest $request, Form $form)
+    public function store(CreatePdfTemplateRequest $request, Form $form): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -92,10 +96,25 @@ class PdfTemplateController extends Controller
         ], 201);
     }
 
+    public function duplicate(DuplicatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate, DuplicatePdfTemplate $duplicator): JsonResponse
+    {
+        $this->authorize('update', $form);
+        abort_unless($pdfTemplate->form_id === $form->id, 404);
+
+        $target = Form::where('workspace_id', $form->workspace_id)
+            ->findOrFail($request->validated('target_form_id'));
+        $this->authorize('update', $target);
+
+        return response()->json([
+            'message' => 'PDF template duplicated successfully.',
+            'data' => $duplicator->duplicate($pdfTemplate, $target, $request->validated()),
+        ], 201);
+    }
+
     /**
      * Get a specific PDF template.
      */
-    public function show(Form $form, PdfTemplate $pdfTemplate)
+    public function show(Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('view', $form);
 
@@ -113,7 +132,7 @@ class PdfTemplateController extends Controller
      * Update a PDF template (zone mappings, name, filename pattern, branding).
      * If page_manifest is sent, the stored PDF file is rebuilt to match the explicit logical page order/content.
      */
-    public function update(UpdatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate)
+    public function update(UpdatePdfTemplateRequest $request, Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -166,7 +185,7 @@ class PdfTemplateController extends Controller
     /**
      * Delete a PDF template.
      */
-    public function destroy(Form $form, PdfTemplate $pdfTemplate)
+    public function destroy(Form $form, PdfTemplate $pdfTemplate): JsonResponse
     {
         $this->authorize('update', $form);
 
@@ -197,7 +216,7 @@ class PdfTemplateController extends Controller
     /**
      * Download the PDF template file.
      */
-    public function download(Form $form, PdfTemplate $pdfTemplate)
+    public function download(Form $form, PdfTemplate $pdfTemplate): StreamedResponse
     {
         $this->authorize('view', $form);
 

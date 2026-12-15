@@ -3,6 +3,7 @@
 namespace App\Enterprise\Oidc;
 
 use App\Models\User;
+use Pdp\Rules;
 
 class DomainValidator
 {
@@ -12,10 +13,6 @@ class DomainValidator
      * Checks that:
      * 1. Domain is not a blocked email provider
      * 2. Domain matches the user's email domain (exact or root domain)
-     *
-     * @param  string  $domain
-     * @param  User  $user
-     * @return bool
      */
     public function validateDomainForUser(string $domain, User $user): bool
     {
@@ -32,29 +29,24 @@ class DomainValidator
      * Extract root domain from a domain string.
      *
      * Example: mail.company.com -> company.com
-     *
-     * @param  string  $domain
-     * @return string
      */
     public function extractRootDomain(string $domain): string
     {
         $domain = strtolower(trim($domain));
-        $parts = explode('.', $domain);
-
-        // If domain has 2 or fewer parts, it's already a root domain
-        if (count($parts) <= 2) {
+        static $rules = null;
+        $rules ??= Rules::fromPath(resource_path('data/public_suffix_list.dat'));
+        try {
+            $resolved = $rules->resolve($domain);
+            $registrable = $resolved->registrableDomain()->toString();
+            // An unknown suffix or a suffix by itself must never join unrelated domains.
+            return $resolved->suffix()->isKnown() && $registrable !== '' ? $registrable : $domain;
+        } catch (\Pdp\CannotProcessHost $exception) {
             return $domain;
         }
-
-        // Return last two parts (e.g., company.com from mail.company.com)
-        return implode('.', array_slice($parts, -2));
     }
 
     /**
      * Check if domain is a blocked email provider.
-     *
-     * @param  string  $domain
-     * @return bool
      */
     public function isBlockedProvider(string $domain): bool
     {
@@ -73,10 +65,6 @@ class DomainValidator
 
     /**
      * Check if domain matches user's email domain (exact or root domain).
-     *
-     * @param  string  $domain
-     * @param  string  $userEmail
-     * @return bool
      */
     public function matchesUserDomain(string $domain, string $userEmail): bool
     {
@@ -102,9 +90,6 @@ class DomainValidator
 
     /**
      * Get email domain from user's email address.
-     *
-     * @param  User  $user
-     * @return string|null
      */
     public function getUserEmailDomain(User $user): ?string
     {
@@ -113,9 +98,6 @@ class DomainValidator
 
     /**
      * Extract domain from email address.
-     *
-     * @param  string  $email
-     * @return string|null
      */
     protected function extractDomainFromEmail(string $email): ?string
     {

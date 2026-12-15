@@ -1,3 +1,4 @@
+import { rememberAiCompletion, aiCompletionOptions } from '~/lib/aiCompletionToken'
 import { apiService } from './base'
 import { getOpnRequestsOptions } from '~/composables/useOpnApi'
 import { resolvePdfDownloadUrl } from '~/lib/pdf-editor'
@@ -52,15 +53,15 @@ export const formsApi = {
   },
 
   // Form import
-  import: (data) => apiService.post('/open/forms/import', data),
+  import: (data, options) => apiService.post('/open/forms/import', data, options),
 
   // AI form generation
   ai: {
-    generate: (data) => apiService.post('/forms/ai/generate', data),
-    generateFields: (data) => apiService.post('/forms/ai/generate-fields', data),
+    generate: (data) => apiService.post('/forms/ai/generate', data).then(rememberAiCompletion),
+    generateFields: (data) => apiService.post('/forms/ai/generate-fields', data).then(rememberAiCompletion),
     generateFormula: (data) => apiService.post('/forms/ai/generate-formula', data),
     getFormula: (generationId, options) => apiService.get(`/forms/ai/formula/${generationId}`, options),
-    get: (generationId, options) => apiService.get(`/forms/ai/${generationId}`, options)
+    get: (generationId, options) => apiService.get(`/forms/ai/${generationId}`, aiCompletionOptions(generationId, options))
   },
 
   // Stripe/Payment
@@ -89,6 +90,7 @@ export const formsApi = {
   pdfTemplates: {
     list: (formId, options) => apiService.get(`/open/forms/${formId}/pdf-templates`, options),
     upload: (formId, data, options) => apiService.post(`/open/forms/${formId}/pdf-templates`, data, options),
+    duplicate: (formId, templateId, data) => apiService.post(`/open/forms/${formId}/pdf-templates/${templateId}/duplicate`, data),
     get: (formId, templateId, options) => apiService.get(`/open/forms/${formId}/pdf-templates/${templateId}`, options),
     update: (formId, templateId, data) => apiService.put(`/open/forms/${formId}/pdf-templates/${templateId}`, data),
     delete: (formId, templateId) => apiService.delete(`/open/forms/${formId}/pdf-templates/${templateId}`),

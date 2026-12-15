@@ -4,6 +4,8 @@
     },
     "forms": {
         "buttons": {
+            "go_back_one_question": "मागील प्रश्नाकडे जा",
+            "go_forward_one_question": "पुढील प्रश्नाकडे जा",
             "submit": "सबमिट करा",
             "next": "पुढील",
             "previous": "मागील",
@@ -11,6 +13,31 @@
             "download_pdf": "PDF डाउनलोड करा"
         },
         "powered_by": "द्वारे संचालित",
+        "submission_confirmation": "सबमिशनची पुष्टी",
+        "step_position": "पायरी {current} / {total}",
+        "password_label": "पासवर्ड",
+        "dateInput": {
+            "select": "तारीख निवडा",
+            "selected": "निवडलेली तारीख: {date}",
+            "clear": "तारीख काढा"
+        },
+        "audioPlayer": {
+            "play": "प्ले करा",
+            "pause": "विराम द्या",
+            "mute": "आवाज बंद करा",
+            "unmute": "आवाज सुरू करा",
+            "position": "प्लेबॅकची स्थिती"
+        },
+        "ratingInput": {
+            "label": "रेटिंग",
+            "stars": "ताऱ्यांची संख्या: {count}"
+        },
+        "richTextInput": {
+            "label": "रिच टेक्स्ट संपादक",
+            "textColor": "मजकुराचा रंग",
+            "colorValue": "रंग {color}",
+            "defaultColor": "डीफॉल्ट रंग"
+        },
         "password_protected": "हा फॉर्म पासवर्डने संरक्षित आहे.",
         "invalid_password": "अवैध पासवर्ड.",
         "password_required": "पासवर्ड आवश्यक आहे.",
@@ -21,6 +48,9 @@
         "open_form": "फॉर्म उघडा",
         "restricted_to_workspace": "Notion वर्कस्पेस सदस्यांसाठी मर्यादित. ही सामग्री प्रवेश करण्यासाठी लॉगिन करा.",
         "select": {
+            "options": "पर्याय",
+            "clearSelection": "निवड साफ करा",
+            "clearSearch": "शोध साफ करा",
             "search": "शोधा",
             "searchOrTypeToCreateNew": "शोधा किंवा नवीन तयार करण्यासाठी टाइप करा",
             "typeSomethingToAddAnOption": "पर्याय जोडण्यासाठी काहीतरी टाइप करा",
@@ -28,12 +58,19 @@
             "create": "तयार करा"
         },
         "fileInput": {
+            "cancelUpload": "अपलोड रद्द करा",
+            "removeFile": "{name} काढा",
+            "fileAdded": "फाइल जोडली: {name}",
+            "fileRemoved": "फाइल काढली: {name}",
+            "uploadFailed": "फाइल अपलोड करता आली नाही.",
             "invalidFileType": "चुकीचा फाइल प्रकार. फक्त हे प्रकार अनुमत आहेत: {types}",
             "chooseFiles": "फाइल्स निवडण्यासाठी क्लिक करा किंवा येथे ड्रॅग करा | फाइल निवडण्यासाठी क्लिक करा किंवा येथे ड्रॅग करा",
             "sizeLimit": "साइज मर्यादा: प्रति फाइल {count}MB",
             "uploadingFile": "तुमची फाइल अपलोड होत आहे..."
         },
         "cameraUpload": {
+            "takePhoto": "फोटो काढा",
+            "switchCamera": "कॅमेरा बदला",
             "allowCameraPermission": "कॅमेरा प्रवेश परवानगी द्या",
             "allowCameraPermissionDescription": "फोटो काढण्यापूर्वी तुम्हाला कॅमेरा प्रवेश परवानगी देणे आवश्यक आहे. या पृष्ठावर कॅमेरा परवानगी सक्षम करण्यासाठी ब्राउझर सेटिंग्जवर जा.",
             "gotIt": "समजले!",
@@ -46,6 +83,7 @@
             "clear": "साफ करा"
         },
         "barcodeInput": {
+            "clearCode": "स्कॅन केलेला कोड काढा",
             "clickToOpenCamera": "क्लिक करा कैमरा खोलण्यासाठी"
         },
         "payment": {

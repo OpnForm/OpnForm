@@ -18,6 +18,7 @@
     <div
       v-if="block.type === 'nf-text' && block.content"
       :id="block.id"
+      tabindex="-1"
       :key="'text-' + block.id"
       class="nf-text w-full my-1.5 break-words whitespace-break-spaces"
       :class="[getFieldAlignClasses(block)]"
@@ -38,10 +39,10 @@
       class="nf-code w-full px-2 my-1.5"
     >
       <div
-        v-if="disableCustomCodeExecution"
+        v-if="!allowCustomCodeExecution || disableCustomCodeExecution"
         class="rounded-lg border border-dashed bg-neutral-50 p-4 text-sm text-neutral-500"
       >
-        Custom code is preserved but does not execute in an agent draft preview.
+        Custom code is disabled in this view.
       </div>
       <div v-else v-html="block.content" />
     </div>
@@ -149,6 +150,7 @@ const dataForm = computed(() => props.formManager?.form || {})
 const darkMode = computed(() => props.formManager?.darkMode?.value || false)
 const strategy = computed(() => props.formManager?.strategy?.value || {})
 const isAdminPreview = computed(() => strategy.value?.admin?.showAdminControls || false)
+const allowCustomCodeExecution = inject('allowCustomCodeExecution', false)
 const disableCustomCodeExecution = inject('disableCustomCodeExecution', false)
 
 // Debounce form data changes to avoid excessive re-renders when user types
@@ -183,6 +185,9 @@ const fieldState = computed(() => props.formManager?.fieldState)
 
 const { getFormComponent } = useComponentRegistry()
 
+const usesFocusedSelector = computed(() => form.value.presentation_style === 'focused' && props.block?.use_focused_selector !== false)
+const usesFlatSelector = computed(() => !usesFocusedSelector.value && props.block?.without_dropdown)
+
 const componentInfo = computed(() => {
   const field = props.block
   if (!field || !field.type) return null
@@ -191,8 +196,8 @@ const componentInfo = computed(() => {
   else if (field.type === 'text' && field.input_mask) componentName = 'MaskInput'
   else if (field.type === 'url' && field.file_upload) componentName = 'FileInput'
   // In focused mode, use FocusedSelectorInput by default unless explicitly disabled
-  else if (['select','multi_select'].includes(field.type) && form.value.presentation_style === 'focused' && field.use_focused_selector !== false) componentName = 'FocusedSelectorInput'
-  else if (['select','multi_select'].includes(field.type) && field.without_dropdown) componentName = 'FlatSelectInput'
+  else if (['select','multi_select'].includes(field.type) && usesFocusedSelector.value) componentName = 'FocusedSelectorInput'
+  else if (['select','multi_select'].includes(field.type) && usesFlatSelector.value) componentName = 'FlatSelectInput'
   // In focused mode, use FocusedToggleInput by default unless explicitly disabled
   else if (field.type === 'checkbox' && form.value.presentation_style === 'focused' && field.use_focused_toggle !== false) componentName = 'FocusedToggleInput'
   else if (field.type === 'checkbox' && field.use_toggle_switch) componentName = 'ToggleSwitchInput'
@@ -308,38 +313,45 @@ const boundProps = computed(() => {
   const field = props.block
   if (!field) return {}
   const unified = fieldState.value?.getState(field) || { required: !!field?.required, effectiveDisabled: !!field?.disabled, hiddenIndicator: !!field?.hidden }
+  const isFileField = field.type === 'files' || (field.type === 'url' && field.file_upload)
 
   const inputProperties = {
     key: field.id,
     name: field.id,
     form: dataForm.value,
     label: (field.hide_field_name) ? null : field.name + (unified.hiddenIndicator ? ' (Hidden Field)' : ''),
+    accessibleLabel: field.hide_field_name ? field.name : undefined,
     color: form.value.color,
     placeholder: processedPlaceholder.value,
     help: processedHelp.value,
     helpPosition: (field.help_position) ? field.help_position : 'below_input',
     uppercaseLabels: form.value.uppercase_labels == 1 || form.value.uppercase_labels == true,
-    maxCharLimit: (field.max_char_limit) ? parseInt(field.max_char_limit) : null,
     showCharLimit: field.show_char_limit || false,
     isDark: darkMode.value,
     locale: (form.value?.language) ? form.value.language : 'en',
     media: shouldInjectBetweenMedia.value ? field.image : null,
-    presentation: form.value?.presentation_style || 'classic',
     required: !!unified.required,
     disabled: !!unified.effectiveDisabled
   }
 
+  if (['text', 'email', 'rich_text', 'number'].includes(field.type) || (field.type === 'url' && !field.file_upload) || (field.type === 'phone_number' && field.use_simple_text_input)) {
+    inputProperties.maxCharLimit = field.max_char_limit ? parseInt(field.max_char_limit) : null
+  }
   if (field.type === 'matrix') {
     inputProperties.rows = field.rows
     inputProperties.columns = field.columns
   }
   if (field.type === 'barcode') inputProperties.decoders = field.decoders
+  if (isFileField || field.type === 'signature') {
+    inputProperties.beginFileUpload = props.formManager?.beginFileUpload
+    inputProperties.uploadLocked = props.formManager?.state?.isProcessing
+  }
 
   if (['select', 'multi_select'].includes(field.type)) {
     inputProperties.options = selectOptions.value ?? []
     inputProperties.multiple = (field.type === 'multi_select')
-    inputProperties.allowCreation = (field.allow_creation === true)
-    inputProperties.searchable = (inputProperties.options.length > 4)
+    if (!usesFlatSelector.value) inputProperties.allowCreation = field.allow_creation === true
+    if (!usesFlatSelector.value && !usesFocusedSelector.value) inputProperties.searchable = inputProperties.options.length > 4
     inputProperties.clearable = !unified.required
     // Image display options
     inputProperties.optionDisplayMode = field.option_display_mode || 'text_only'
@@ -355,7 +367,7 @@ const boundProps = computed(() => {
     if (field.date_range) inputProperties.dateRange = true
     if (field.disable_past_dates) inputProperties.disablePastDates = true
     else if (field.disable_future_dates) inputProperties.disableFutureDates = true
-  } else if (field.type === 'files' || (field.type === 'url' && field.file_upload)) {
+  } else if (isFileField) {
     inputProperties.multiple = (field.multiple !== undefined && field.multiple)
     inputProperties.cameraUpload = (field.camera_upload !== undefined && field.camera_upload)
     let maxFileSize = (form.value?.workspace && form.value?.workspace.max_file_size) ? form.value?.workspace?.max_file_size : 10

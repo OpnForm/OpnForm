@@ -71,21 +71,13 @@
     </div>
 
     <IntegrationModal
-      v-if="form && integration && integrationTypeInfo"
+      v-if="showIntegrationModal && form && integration && integrationTypeInfo"
       :form="form"
       :integration="integrationTypeInfo"
       :integration-key="integration.integration_id"
       :form-integration-id="integration.id"
       :show="showIntegrationModal"
       @close="showIntegrationModal = false"
-    />
-
-    <IntegrationEventsModal
-      v-if="form && integration"
-      :form="form"
-      :form-integration-id="integration.id"
-      :show="showIntegrationEventsModal"
-      @close="showIntegrationEventsModal = false"
     />
     </div>
   </DashboardPanel>
@@ -96,7 +88,6 @@ import { computed } from "vue"
 import DashboardPanel from "~/components/dashboard/DashboardPanel.vue"
 import { useComponentRegistry } from "~/composables/components/useComponentRegistry"
 import IntegrationModal from "~/components/open/integrations/components/IntegrationModal.vue"
-import IntegrationEventsModal from "./IntegrationEventsModal.vue"
 
 const props = defineProps({
   integration: {
@@ -108,9 +99,10 @@ const props = defineProps({
     required: true,
   },
 })
+const emit = defineEmits(["show-events"])
 
 const alert = useAlert()
-const { availableIntegrations, deleteIntegration } = useFormIntegrations()
+const { availableIntegrations, deleteIntegration, updateIntegration } = useFormIntegrations()
 const { getActionComponent } = useComponentRegistry()
 const integrations = availableIntegrations
 const integrationTypeInfo = computed(() =>
@@ -118,7 +110,6 @@ const integrationTypeInfo = computed(() =>
 )
 
 const showIntegrationModal = ref(false)
-const showIntegrationEventsModal = ref(false)
 const loadingDelete = ref(false)
 
 const actionsComponent = computed(() => {
@@ -128,6 +119,12 @@ const actionsComponent = computed(() => {
 
   return null
 })
+
+const reactivateIntegration = updateIntegration(
+  () => props.form.id,
+  () => props.integration.id,
+)
+const isReactivating = reactivateIntegration.isPending
 
 const dropdownItems = computed(() => {
   const items = []
@@ -151,13 +148,32 @@ const dropdownItems = computed(() => {
     })
   }
 
+  if (props.integration.integration_id === 'zapier' && props.integration.status === 'inactive') {
+    items.push({
+      label: 'Reactivate',
+      icon: 'i-heroicons-play',
+      disabled: isReactivating.value,
+      onClick: () => {
+        const { integration_id, data, logic, oauth_id } = props.integration
+        reactivateIntegration.mutateAsync({
+          integration_id,
+          data,
+          logic: Array.isArray(logic) ? null : logic,
+          oauth_id,
+          status: 'active',
+          reactivate: true,
+        })
+          .then(() => alert.success('Integration reactivated.'))
+          .catch((error) => alert.error(error.data?.message || 'Could not reactivate the integration.'))
+      },
+    })
+  }
+
   // Past Events option
   items.push({
     label: 'Past Events',
     icon: 'i-heroicons-clock',
-    onClick: () => {
-      showIntegrationEventsModal.value = true
-    }
+    onClick: () => emit("show-events", props.integration.id),
   })
 
   // Delete option

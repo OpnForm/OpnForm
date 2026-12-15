@@ -8,21 +8,22 @@ use App\Models\Workspace;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class CustomDomainRestriction
 {
-    public const CUSTOM_DOMAIN_HEADER = 'x-custom-domain';
+    public const string CUSTOM_DOMAIN_HEADER = 'x-custom-domain';
 
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         if (! $request->hasHeader(self::CUSTOM_DOMAIN_HEADER) || ! config('custom-domains.enabled')) {
             return $next($request);
         }
 
-        $customDomain = $request->header(self::CUSTOM_DOMAIN_HEADER);
+        $customDomain = strtolower((string) $request->header(self::CUSTOM_DOMAIN_HEADER));
         if (! preg_match(CustomDomainRequest::CUSTOM_DOMAINS_REGEX, $customDomain)) {
             return response()->json([
                 'success' => false,
@@ -38,7 +39,8 @@ class CustomDomainRestriction
         }
 
         // Check if domain is known
-        if (! $workspaces = Workspace::whereJsonContains('custom_domains', $customDomain)->get()) {
+        $workspaces = Workspace::whereJsonContains('custom_domains', $customDomain)->get();
+        if ($workspaces->isEmpty()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unknown domain',
@@ -47,13 +49,27 @@ class CustomDomainRestriction
         }
 
         $workspacesIds = $workspaces->pluck('id')->toArray();
-        Workspace::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds) {
+        new Form(); // Boot built-in scopes before taking the snapshot.
+        $originalScopes = Workspace::getAllGlobalScopes();
+        Workspace::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds): void {
             $builder->whereIn('id', $workspacesIds);
         });
-        Form::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds) {
+        Form::addGlobalScope('domain-restricted', function (Builder $builder) use ($workspacesIds): void {
             $builder->whereIn('workspace_id', $workspacesIds);
         });
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            $scopes = Workspace::getAllGlobalScopes();
+            foreach ([Workspace::class, Form::class] as $model) {
+                if (isset($originalScopes[$model])) {
+                    $scopes[$model] = $originalScopes[$model];
+                } else {
+                    unset($scopes[$model]);
+                }
+            }
+            Workspace::setAllGlobalScopes($scopes);
+        }
     }
 }

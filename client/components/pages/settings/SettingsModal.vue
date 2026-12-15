@@ -4,7 +4,8 @@
     :ui="{
       content: 'max-w-5xl h-[80vh] overflow-hidden',
     }"
-    title=""
+    :title="title"
+    :dismissible="!busy"
     :content="{
       onPointerDownOutside: (event) => { if (event.target?.closest('.crisp-client')) {return event.preventDefault()}}
     }"
@@ -12,7 +13,7 @@
     <template #content>
       <div class="flex h-full flex-col sm:flex-row">
         <!-- Left Sidebar -->
-        <aside class="flex flex-col border-b border-neutral-200 bg-neutral-50 sm:w-56 sm:shrink-0 sm:border-r sm:border-b-0">
+        <aside :inert="busy" class="flex flex-col border-b border-neutral-200 bg-neutral-50 sm:w-56 sm:shrink-0 sm:border-r sm:border-b-0">
           <!-- Navigation Menu -->
           <nav class="relative p-2 pt-2 sm:flex-1 sm:overflow-y-auto sm:pt-4">
             <slot name="nav-top" />
@@ -32,11 +33,11 @@
 
               <NavigationList
                 ref="navContainer"
-                :items="registeredPages.map(page => ({ ...createNavItem(page), id: page.id }))"
+                :items="navItems"
                 :tracking-enabled="false"
                 button-class="justify-start whitespace-nowrap !w-auto sm:!w-full"
                 list-class="flex flex-row space-x-1 overflow-x-auto sm:flex-col sm:space-y-1 sm:space-x-0"
-                @item-click="(item) => setActiveItem(item.id)"
+                @item-click="(item) => item.id && setActiveItem(item.id)"
               />
 
               <!-- Right Arrow -->
@@ -58,7 +59,7 @@
         <!-- Main Content -->
         <main class="relative flex flex-1 flex-col overflow-hidden">
           <!-- Content Body -->
-          <div class="flex-1 overflow-y-auto">
+          <div :inert="busy" class="flex-1 overflow-y-auto">
             <div class="p-6">
               <!-- Modal pages will register themselves and render here -->
               <slot />
@@ -78,6 +79,9 @@
               </div>
             </div>
           </div>
+          <div v-if="$slots.footer" class="shrink-0 border-t border-neutral-200 p-4">
+            <slot name="footer" />
+          </div>
         </main>
       </div>
     </template>
@@ -96,12 +100,24 @@ const emit = defineEmits(['close', 'item-changed', 'update:activeTab'])
 const registeredPages = ref([])
 
 const props = defineProps({
+  busy: {
+    type: Boolean,
+    default: false
+  },
+  title: {
+    type: String,
+    default: 'Settings'
+  },
   modelValue: {
     type: Boolean,
     default: false
   },
   activeTab: {
     type: String,
+    default: null
+  },
+  navShortcut: {
+    type: Object,
     default: null
   }
 })
@@ -185,7 +201,7 @@ const createNavItem = (item) => {
     ...defaultButtonProps,
     label: item.label,
     icon: item.icon,
-    active: activeTabRef.value === item.id
+    active: !!item.id && activeTabRef.value === item.id
   }
   
   // Add custom classes to darken ghost/soft variants for better visibility on neutral-50 background
@@ -209,6 +225,20 @@ const createNavItem = (item) => {
     class: customClasses.length > 0 ? customClasses.join(' ') : undefined
   }
 }
+
+const navItems = computed(() => {
+  const items = registeredPages.value.map(page => ({ ...createNavItem(page), id: page.id }))
+  if (props.navShortcut) {
+    const shortcut = createNavItem(props.navShortcut)
+    items.push({
+      ...shortcut,
+      trailingIcon: 'i-heroicons-arrow-up-right',
+      ui: { ...shortcut.ui, trailingIcon: 'ml-auto text-muted' },
+      onClick: props.navShortcut.onClick
+    })
+  }
+  return items
+})
 
 // Set active item
 const setActiveItem = (itemId) => {
@@ -299,4 +329,4 @@ provide('unregisterModalPage', unregisterModalPage)
 ul::-webkit-scrollbar {
   display: none;
 }
-</style> 
+</style>

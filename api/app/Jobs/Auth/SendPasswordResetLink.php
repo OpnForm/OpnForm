@@ -16,14 +16,22 @@ class SendPasswordResetLink implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public function __construct(public string $email)
+    public string $locale = 'en';
+
+    public function __construct(public string $email, string $locale = 'en')
     {
+        $this->locale = $locale;
     }
 
     public function handle(): void
     {
-        Password::broker()->sendResetLink([
-            'email' => $this->email,
-        ]);
+        $previousLocale = app()->getLocale();
+        app()->setLocale($this->locale);
+
+        try {
+            Password::broker()->sendResetLink(['email' => $this->email]);
+        } finally {
+            app()->setLocale($previousLocale);
+        }
     }
 }

@@ -1,11 +1,13 @@
 <script setup>
 
+const { publicCopy, publicPath } = usePublicSite()
+
 definePageMeta({
   middleware: 'auth'
 })
 
 onMounted(() => {
-  useAlert().error('Checkout was canceled or could not be confirmed.')
-  navigateTo({ name: 'pricing' })
+  useAlert().error(publicCopy('billingCheckoutCanceled'))
+  navigateTo(publicPath({ name: 'pricing' }))
 })
 </script>

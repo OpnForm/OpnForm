@@ -5,17 +5,17 @@ use Stripe\StripeClient;
 
 uses(\Tests\TestCase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->provisioner = new StripePricingProvisioner(new StripeClient('sk_test_fake'));
 });
 
-it('infers provisioning mode from stripe secret prefix', function () {
+it('infers provisioning mode from stripe secret prefix', function (): void {
     expect($this->provisioner->inferModeFromSecret('sk_test_123'))->toBe(StripePricingProvisioner::MODE_TEST);
     expect($this->provisioner->inferModeFromSecret('sk_live_123'))->toBe(StripePricingProvisioner::MODE_PRODUCTION);
     expect($this->provisioner->inferModeFromSecret('foo'))->toBeNull();
 });
 
-it('builds current plan definitions without legacy default by default', function () {
+it('builds current plan definitions without legacy default by default', function (): void {
     $definitions = $this->provisioner->getPlanDefinitions(StripePricingProvisioner::MODE_TEST);
 
     expect(array_column($definitions, 'plan'))->toBe(['pro', 'business', 'enterprise', 'self_hosted']);
@@ -33,7 +33,7 @@ it('builds current plan definitions without legacy default by default', function
     ]);
 });
 
-it('writes env values only for missing or empty keys', function () {
+it('writes env values only for missing or empty keys', function (): void {
     $envPath = tempnam(sys_get_temp_dir(), 'stripe-pricing-env-');
     file_put_contents($envPath, "STRIPE_TEST_PRO_PRODUCT_ID=prod_existing\nSTRIPE_TEST_PRO_PRICING_MONTHLY=\n");
 
@@ -67,7 +67,7 @@ it('writes env values only for missing or empty keys', function () {
     @unlink($envPath);
 });
 
-it('skips null values when writing env values', function () {
+it('skips null values when writing env values', function (): void {
     $envPath = tempnam(sys_get_temp_dir(), 'stripe-pricing-env-');
     file_put_contents($envPath, "STRIPE_TEST_PRO_PRODUCT_ID=\n");
 

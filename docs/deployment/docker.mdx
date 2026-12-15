@@ -94,22 +94,38 @@ before setting up SSO.
 
 When Caddy, Traefik, Cloudflare, or another reverse proxy forwards traffic to
 the Docker ingress, set `TRUSTED_PROXIES` in `api/.env` to the IP address or
-CIDR range from which that proxy connects to the ingress. This lets OpnForm use
-the real client IP for OIDC and other rate limits.
+CIDR range from which that proxy connects to the ingress. This lets OpnForm
+recognize HTTPS terminated by that proxy and use the real client IP for rate limits.
 
 ```bash
 # Example only: use the actual address or CIDR of your own reverse proxy.
 TRUSTED_PROXIES=192.0.2.10,2001:db8:1234::/48
 ```
 
-Leave it empty when users connect directly to the Docker ingress. Do not set
-it to `*`: doing so would make a direct client-provided forwarding header
-trustworthy and allow rate-limit bypasses. Recreate the API container after
-changing it.
+When `TRUSTED_PROXIES` is omitted or `null`, self-hosted OpnForm accepts only
+`X-Forwarded-Proto` from any IPv4 or IPv6 source. This restores HTTPS detection
+for existing installations affected by the removal of Vapor, without adding a
+setting. Forwarded client IP, host, and port headers are ignored in this mode.
+Your proxy must forward `X-Forwarded-Proto: https` and overwrite any value supplied
+by the client. Cloud instances do not use this fallback.
+
+The protocol fallback cannot verify that TLS was actually used upstream. Restrict
+ingress access to your reverse proxy to prevent a direct HTTP client from claiming
+HTTPS. Configure explicit proxy addresses to trust forwarding headers only from
+known sources and use the real client IP for rate limits.
+
+Set `TRUSTED_PROXIES=` explicitly to disable proxy trust, including the protocol
+fallback, for a direct deployment. Existing explicit values are preserved.
+Recreate the API container after changing its environment.
 
 ### Initial Setup
 
 After deployment, OpnForm will automatically redirect you to a setup page where you can create your admin account. Simply visit `http://localhost` and you'll be guided through the setup process.
+
+After you create the admin account, setup is complete. Reloading the dashboard
+should keep you in the application without restarting any containers. While
+setup is pending, the frontend checks the API's setup status on each page load;
+after completion, normal server-side feature-flag caching resumes.
 
 <Note>
     Public registration is disabled in the self-hosted version after setup is
@@ -152,9 +168,9 @@ graph TD
         PostgreSQL and Redis connections
     </Tab>
     <Tab title="Workers">
-        Background processing services: - **API Worker**: Processes queued jobs
-        (emails, exports, etc.) - **API Scheduler**: Handles scheduled tasks and
-        periodic cleanups - Both share the same codebase as the main API
+        - **API Worker** processes jobs such as submissions, emails and exports.
+        - **API Country Worker** processes visitor country lookups.
+        - **API Scheduler** runs scheduled tasks and periodic cleanups.
     </Tab>
     <Tab title="Databases">
         Data storage services: - **PostgreSQL**: Primary database for all
@@ -224,6 +240,20 @@ For detailed information about environment variables and how to update them in D
     docker compose pull
     docker compose up -d
     ```
+
+<Warning>
+    Visitor countries in form analytics: after upgrading, an instance without
+    `IPINFO_TOKEN` sends public visitor IPs to InternetData to look up their
+    country by default. It needs no key
+    ([terms](https://internetdata.io/terms),
+    [privacy](https://internetdata.io/privacy)). Private and other non-public
+    addresses are never sent. The updated Compose file runs a dedicated
+    `form-view-country` worker. If you run your own workers, start
+    `php artisan queue:work --queue=form-view-country --timeout=30` on the same
+    async connection. Set `IP_LOCATION_PROVIDER=none` to turn off
+    external lookups, and views are then recorded with country `Unknown`. See
+    [Environment Variables](/configuration/environment-variables).
+</Warning>
 
 ### Monitoring
 
@@ -354,3 +384,15 @@ ingress port mapping from `80:80` to another host port, such as `8800:80`.
 See [GitHub issue #1005](https://github.com/OpnForm/OpnForm/issues/1005) for a
 working Synology Container Manager configuration and its troubleshooting
 history.
+
+## Direct object-storage uploads
+
+S3-compatible uploads use the application's AWS SDK without `laravel/vapor-core`.
+The compatibility endpoint `POST /vapor/signed-storage-url` is unchanged, including
+temporary keys, ACLs, upload metadata and response headers. Signatures expire
+after five minutes by default; adjust
+`filesystems.signed_storage_url_expires_after` in `api/config/filesystems.php`
+if needed. Local-disk uploads continue to use `/upload-file`.
+
+The old `api/vapor.yml` configurations require restoring the Vapor runtime
+dependency before they can be used for deployments.
