@@ -4,23 +4,18 @@ namespace App\Http\Controllers\Forms;
 
 use App\Http\Controllers\Controller;
 use App\Models\Forms\Form;
-use App\Models\OAuthProvider;
-use App\Integrations\OAuth\OAuthProviderService;
+use App\Service\Forms\FormPaymentService;
 use App\Http\Requests\Forms\CreatePaymentIntentRequest;
 use App\Http\Requests\Forms\GetStripeAccountRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Stripe\Stripe;
 use Stripe\PaymentIntent;
 use Illuminate\Http\JsonResponse;
 
 class FormPaymentController extends Controller
 {
-    /**
-     * Currencies without a minor unit, see https://docs.stripe.com/currencies#zero-decimal
-     */
-    private const array ZERO_DECIMAL_CURRENCIES = ['JPY', 'KRW', 'VND'];
-
     /**
      * Get the Stripe Connect Account ID for the form's payment block.
      *
@@ -30,7 +25,7 @@ class FormPaymentController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getAccount(GetStripeAccountRequest $request, Form $form): JsonResponse
+    public function getAccount(GetStripeAccountRequest $request, Form $form, FormPaymentService $payments): JsonResponse
     {
         // Disable payment features on self-hosted instances
         if (config('app.self_hosted')) {
@@ -48,7 +43,7 @@ class FormPaymentController extends Controller
         }
         // Case 2: Public Form / Loading from Saved Form Data
         else {
-            $paymentBlock = collect($form->properties)->first(fn ($prop): bool => $prop['type'] === 'payment');
+            $paymentBlock = $payments->paymentBlock($form);
 
             if (!$paymentBlock || !isset($paymentBlock['stripe_account_id'])) {
                 // Allow preview by returning a specific, non-blocking error message
@@ -60,13 +55,13 @@ class FormPaymentController extends Controller
             }
 
             // Load provider based on saved ID
-            $provider = OAuthProvider::find($paymentBlock['stripe_account_id']);
+            $provider = $payments->findProvider($paymentBlock);
             if ($provider === null) {
                 return $this->error(['message' => 'Configured Stripe account not found.'], 404);
             }
 
             // Use the new workspace method to check if the provider belongs to *any* workspace user
-            if ($provider->provider !== OAuthProviderService::Stripe || !$form->workspace->hasProvider($provider->id)) {
+            if (!$payments->allowsProvider($form, $provider)) {
                 Log::error('User attempted to use Stripe account not associated with the workspace', [
                     'form_id' => $form->id,
                     'stripe_account_id' => $paymentBlock['stripe_account_id'],
@@ -82,8 +77,18 @@ class FormPaymentController extends Controller
         return $this->success(['stripeAccount' => $provider->provider_user_id]);
     }
 
-    public function createIntent(CreatePaymentIntentRequest $request, Form $form): JsonResponse
-    {
+    public function createIntent(
+        CreatePaymentIntentRequest $request,
+        Form $form,
+        FormPaymentService $payments
+    ): JsonResponse {
+        $retry = $request->validated('retry');
+        if ($retry['receipt'] ?? false) {
+            return $this->success([
+                'receipt' => $payments->receipt($form, $retry['intent'], $retry['token']),
+            ]);
+        }
+
         // Disable payment features on self-hosted instances
         if (config('app.self_hosted')) {
             return $this->error(['message' => 'Payment features are not available in the self-hosted version.'], 403);
@@ -98,7 +103,7 @@ class FormPaymentController extends Controller
         }
 
         // Get payment block (only one allowed)
-        $paymentBlock = collect($form->properties)->first(fn ($prop): bool => $prop['type'] === 'payment');
+        $paymentBlock = $payments->paymentBlock($form);
         if (!$paymentBlock) {
             Log::warning('Attempt to create payment for form without payment block', [
                 'form_id' => $form->id
@@ -107,7 +112,7 @@ class FormPaymentController extends Controller
         }
 
         // Get provider
-        $provider = OAuthProvider::find($paymentBlock['stripe_account_id']);
+        $provider = $payments->findProvider($paymentBlock);
         if ($provider === null) {
             Log::error('Failed to find Stripe account', [
                 'stripe_account_id' => $paymentBlock['stripe_account_id']
@@ -115,45 +120,64 @@ class FormPaymentController extends Controller
             return $this->error(['message' => 'Failed to find Stripe account']);
         }
 
-        if ($provider->provider !== OAuthProviderService::Stripe || !$form->workspace->hasProvider($provider->id)) {
+        if (!$payments->allowsProvider($form, $provider)) {
             return $this->error(['message' => 'The configured Stripe account is not associated with this workspace.'], 403);
         }
 
         // Resolve amount from submission data
-        $amount = $request->resolveAmount($paymentBlock['amount']);
+        $amountInMinorUnits = $payments->amountInMinorUnits($paymentBlock, $request->validated('submission_data', []));
 
-        // Validate amount
-        if (!is_numeric($amount) || $amount <= 0) {
+        if ($amountInMinorUnits === null && $retry === null) {
             Log::warning('Invalid payment amount', [
                 'form_id' => $form->id,
-                'amount' => $amount,
                 'original_amount' => $paymentBlock['amount']
             ]);
             return $this->error(['message' => 'Invalid payment amount. Please ensure the amount field has a valid value.']);
         }
 
         try {
+            Stripe::setApiKey(config('cashier.secret'));
+            $account = $provider->provider_user_id;
+            $currency = strtolower($paymentBlock['currency']);
+            if ($retry !== null) {
+                if ($retry['abandon'] ?? false) {
+                    return $this->success(['checkout_released' => $payments->abandonCheckout($form, $account, $retry)]);
+                }
+
+                $intent = $payments->resumeIntent($form, $account, $retry, $amountInMinorUnits, $currency);
+
+                return $this->success([
+                    'intent' => [
+                        'id' => $intent->id,
+                        'status' => $intent->status,
+                        'secret' => in_array($intent->status, ['requires_payment_method', 'requires_action'], true)
+                            ? $intent->client_secret
+                            : null,
+                        'retry_token' => $payments->retryToken($form, $account, $intent->id),
+                    ],
+                ]);
+            }
+
             Log::info('Creating payment intent', [
                 'form_id' => $form->id,
-                'amount' => $amount,
+                'amount_minor_units' => $amountInMinorUnits,
                 'currency' => $paymentBlock['currency']
             ]);
-
-            Stripe::setApiKey(config('cashier.secret'));
 
             $intent = PaymentIntent::create([
                 // Use description from payment block if available, fallback to form title
                 'description' => $paymentBlock['description'] ?? ('Form - ' . $form->title),
-                'amount' => $this->toMinorUnits($amount, $paymentBlock['currency']),
-                'currency' => strtolower($paymentBlock['currency']),
+                'amount' => $amountInMinorUnits,
+                'currency' => $currency,
                 'payment_method_types' => ['card'],
                 'metadata' => [
                     'form_id' => (string) $form->id,
                     'workspace_id' => (string) $form->workspace_id,
                     'form_name' => $form->title,
+                    ...($request->boolean('checkout_token_supported') ? ['opnform_checkout_token' => 'required'] : []),
                 ],
             ], [
-                'stripe_account' => $provider->provider_user_id
+                'stripe_account' => $account
             ]);
 
             Log::info('Payment intent created', [
@@ -163,11 +187,17 @@ class FormPaymentController extends Controller
 
             if ($intent->id) {
                 return $this->success([
-                    'intent' => ['id' => $intent->id, 'secret' => $intent->client_secret]
+                    'intent' => [
+                        'id' => $intent->id,
+                        'secret' => $intent->client_secret,
+                        'retry_token' => $payments->retryToken($form, $account, $intent->id),
+                    ],
                 ]);
             } else {
                 return $this->error(['message' => 'Failed to create payment intent']);
             }
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Stripe\Exception\CardException $e) {
             Log::warning('Failed to create payment intent', [
                 'form_id' => $form->id,
@@ -181,15 +211,5 @@ class FormPaymentController extends Controller
             ]);
             return $this->error(['message' => 'Failed to initialize payment.']);
         }
-    }
-
-    /**
-     * Stripe requires the amount in the smallest unit of the currency (e.g. cents)
-     */
-    private function toMinorUnits(float $amount, string $currency): int
-    {
-        $isZeroDecimal = in_array(strtoupper($currency), self::ZERO_DECIMAL_CURRENCIES, true);
-
-        return (int) round($isZeroDecimal ? $amount : $amount * 100);
     }
 }
