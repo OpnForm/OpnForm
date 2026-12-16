@@ -468,9 +468,11 @@ class SpreadsheetManager
     private function matchesColumn(?Sheets\DeveloperMetadataLocation $location, int $sheetId, int $index): bool
     {
         $range = $location?->getDimensionRange();
+        // The Google client leaves an omitted zero sheet ID null despite its int annotation.
+        $rangeSheetId = $range?->getSheetId() ?? 0;
 
         return $range?->getDimension() === 'COLUMNS'
-            && ($range->getSheetId() ?? 0) === $sheetId
+            && $rangeSheetId === $sheetId
             && $range->getStartIndex() === $index;
     }
 
