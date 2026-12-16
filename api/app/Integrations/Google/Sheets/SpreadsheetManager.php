@@ -469,7 +469,9 @@ class SpreadsheetManager
     {
         $range = $location?->getDimensionRange();
 
-        return $range?->getSheetId() === $sheetId && $range->getStartIndex() === $index;
+        return $range?->getDimension() === 'COLUMNS'
+            && ($range->getSheetId() ?? 0) === $sheetId
+            && $range->getStartIndex() === $index;
     }
 
     private function timestampLayoutIndex(array $columns): ?int
