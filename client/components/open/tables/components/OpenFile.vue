@@ -65,7 +65,8 @@
     >
       <template #actions>
         <UButton
-          :href="selectedFile?.file_url"
+          :href="selectedFile?.is_pdf ? pdfUrl : selectedFile?.file_url"
+          :disabled="selectedFile?.is_pdf && !pdfUrl"
           :download="selectedFile?.file_name"
           target="_blank"
           color="neutral"
@@ -99,7 +100,8 @@
               name="i-heroicons-document-text"
               class="h-10 w-10"
             />
-            <span>Unable to preview this PDF.</span>
+            <span v-if="pdfUrl">Unable to preview this PDF. Try downloading it instead.</span>
+            <span v-else>Unable to get the file link. Refresh the table and try again.</span>
           </div>
           <div
             v-else
@@ -154,6 +156,7 @@ const props = defineProps({
 
 const PDF_PREVIEW_PAGE_LIMIT = 10
 
+const fileLinks = inject('submissionFileLinks', null)
 const failedImages = ref([])
 const isFilePreviewOpen = ref(false)
 const selectedFile = ref(null)
@@ -162,7 +165,8 @@ const hasPdfError = ref(false)
 const pdfPages = ref([])
 const pdfTotalPages = ref(0)
 const pdfCanvasRefs = {}
-const pdfDocument = shallowRef(null)
+const pdfUrl = ref(null)
+let pdfLoadingTask = null
 const pdfjsLibRef = shallowRef(null)
 let pdfLoadId = 0
 
@@ -227,6 +231,26 @@ const renderPdfPages = (document, loadId) => {
   }, Promise.resolve())
 }
 
+const resolvePdfUrl = (file) => {
+  const url = new URL(file.file_url, window.location.href)
+  const expires = url.searchParams.get('expires')
+  if (!fileLinks || !expires || Number(expires) * 1000 > Date.now() + 30000 || fileLinks.isFresh(file.file_url)) {
+    return Promise.resolve(file.file_url)
+  }
+
+  return fileLinks.refresh()
+    .then(() => nextTick())
+    .then(() => {
+      // The table may have changed during refresh. Only reuse the same storage path.
+      const renewed = parsedFiles.value.find(candidate => {
+        const next = new URL(candidate.file_url, window.location.href)
+        return next.origin === url.origin && next.pathname === url.pathname && fileLinks.isFresh(candidate.file_url)
+      })
+      if (!renewed) throw new Error('PDF link unavailable')
+      return renewed.file_url
+    })
+}
+
 const loadPdfPreview = () => {
   const loadId = ++pdfLoadId
   isPdfLoading.value = true
@@ -235,16 +259,19 @@ const loadPdfPreview = () => {
   pdfTotalPages.value = 0
   clearPdfCanvasRefs()
 
-  initPdfJs()
-    .then((pdfjsLib) => {
-      return pdfjsLib.getDocument(selectedFile.value.file_url).promise
+  const link = resolvePdfUrl(selectedFile.value).then(url => {
+    if (loadId === pdfLoadId) pdfUrl.value = url
+    return url
+  })
+  Promise.all([initPdfJs(), link])
+    .then(([pdfjsLib, url]) => {
+      if (loadId !== pdfLoadId) return
+      pdfLoadingTask = pdfjsLib.getDocument({ url })
+      return pdfLoadingTask.promise
     })
     .then((document) => {
-      if (loadId !== pdfLoadId) {
-        return document.destroy()
-      }
+      if (loadId !== pdfLoadId) return
 
-      pdfDocument.value = document
       pdfTotalPages.value = document.numPages
       pdfPages.value = Array.from(
         { length: Math.min(document.numPages, PDF_PREVIEW_PAGE_LIMIT) },
@@ -256,7 +283,7 @@ const loadPdfPreview = () => {
     .catch((error) => {
       if (loadId !== pdfLoadId) return
 
-      console.error("Failed to load PDF preview:", error)
+      console.error("Failed to load PDF preview:", error?.name)
       hasPdfError.value = true
     })
     .finally(() => {
@@ -274,11 +301,12 @@ const resetPdfPreview = () => {
   isPdfLoading.value = false
   clearPdfCanvasRefs()
 
-  if (pdfDocument.value) {
-    pdfDocument.value.destroy()
-    pdfDocument.value = null
-  }
+  pdfUrl.value = null
+  pdfLoadingTask?.destroy().catch(() => console.warn('Unable to close PDF preview'))
+  pdfLoadingTask = null
 }
+
+onBeforeUnmount(resetPdfPreview)
 
 watch(isFilePreviewOpen, (isOpen) => {
   if (isOpen && selectedFile.value?.is_pdf) {
