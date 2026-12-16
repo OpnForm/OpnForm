@@ -66,14 +66,15 @@
       <template #actions>
         <UButton
           :href="selectedFile?.is_pdf ? pdfUrl : selectedFile?.file_url"
-          :disabled="selectedFile?.is_pdf && !pdfUrl"
+          :disabled="selectedFile?.is_pdf && !pdfUrl && !downloadFailed"
           :download="selectedFile?.file_name"
           target="_blank"
           color="neutral"
           variant="outline"
           size="sm"
           icon="i-heroicons-arrow-down-tray-20-solid"
-          label="Download"
+          :label="downloadFailed ? 'Retry download' : 'Download'"
+          @click="handleDownload"
         />
       </template>
 
@@ -92,6 +93,13 @@
           v-else-if="selectedFile?.is_pdf"
           class="h-[75vh] overflow-y-auto bg-neutral-200 p-4 dark:bg-neutral-900"
         >
+          <p
+            v-if="downloadFailed"
+            role="alert"
+            class="mb-3 text-center text-sm text-error"
+          >
+            Unable to refresh the download link. Please try again.
+          </p>
           <div
             v-if="hasPdfError"
             class="flex h-full flex-col items-center justify-center gap-3 text-center text-neutral-600 dark:text-neutral-300"
@@ -100,7 +108,8 @@
               name="i-heroicons-document-text"
               class="h-10 w-10"
             />
-            <span v-if="pdfUrl">Unable to preview this PDF. Try downloading it instead.</span>
+            <span v-if="pdfUrl || downloadFailed">Unable to preview this PDF. Try downloading it instead.</span>
+            <span v-else-if="pdfAccessError">This PDF is unavailable. Refresh the table and try again.</span>
             <span v-else>Unable to get the file link. Refresh the table and try again.</span>
           </div>
           <div
@@ -166,6 +175,8 @@ const pdfPages = ref([])
 const pdfTotalPages = ref(0)
 const pdfCanvasRefs = {}
 const pdfUrl = ref(null)
+const pdfAccessError = ref(false)
+const downloadFailed = ref(false)
 let pdfLoadingTask = null
 const pdfjsLibRef = shallowRef(null)
 let pdfLoadId = 0
@@ -231,24 +242,69 @@ const renderPdfPages = (document, loadId) => {
   }, Promise.resolve())
 }
 
-const resolvePdfUrl = (file) => {
-  const url = new URL(file.file_url, window.location.href)
-  const expires = url.searchParams.get('expires')
-  if (!fileLinks || !expires || Number(expires) * 1000 > Date.now() + 30000 || fileLinks.isFresh(file.file_url)) {
-    return Promise.resolve(file.file_url)
-  }
+const shouldRenewPdf = (src, requireFresh = false) => {
+  if (!fileLinks || fileLinks.isFresh(src)) return false
+  const expires = new URL(src, window.location.href).searchParams.get('expires')
+  return expires && (requireFresh || Number(expires) * 1000 <= Date.now() + 30000)
+}
 
+const renewPdfUrl = (src, loadId) => {
+  const url = new URL(src, window.location.href)
+  pdfUrl.value = null
   return fileLinks.refresh()
     .then(() => nextTick())
     .then(() => {
+      if (loadId !== pdfLoadId) return
       // The table may have changed during refresh. Only reuse the same storage path.
       const renewed = parsedFiles.value.find(candidate => {
         const next = new URL(candidate.file_url, window.location.href)
         return next.origin === url.origin && next.pathname === url.pathname && fileLinks.isFresh(candidate.file_url)
       })
       if (!renewed) throw new Error('PDF link unavailable')
+      pdfUrl.value = renewed.file_url
       return renewed.file_url
     })
+}
+
+const handleDownload = (event) => {
+  if (!selectedFile.value?.is_pdf) return
+  // Native downloads cannot retry a 403. Only trust signed URLs inside the
+  // table's monotonic freshness window, regardless of the browser clock.
+  if (!downloadFailed.value && (!pdfUrl.value || !shouldRenewPdf(pdfUrl.value, true))) return
+  event.preventDefault()
+  const loadId = pdfLoadId
+  downloadFailed.value = false
+  return renewPdfUrl(selectedFile.value.file_url, loadId)
+    .then(url => {
+      if (loadId !== pdfLoadId) return
+      const link = document.createElement('a')
+      link.href = url
+      link.download = selectedFile.value.file_name
+      link.click()
+    })
+    .catch(() => {
+      if (loadId === pdfLoadId) downloadFailed.value = true
+    })
+}
+
+const destroyPdfTask = () => {
+  pdfLoadingTask?.destroy().catch(() => console.warn('Unable to close PDF preview'))
+  pdfLoadingTask = null
+}
+
+const openPdfDocument = (pdfjsLib, url, loadId, canRetry) => {
+  if (loadId !== pdfLoadId) return
+  pdfLoadingTask = pdfjsLib.getDocument({ url })
+  return pdfLoadingTask.promise.catch(error => {
+    if (loadId !== pdfLoadId) return
+    // A slow client clock can make an expired signature look valid.
+    if (canRetry && error.status === 403 && shouldRenewPdf(url, true)) {
+      destroyPdfTask()
+      return renewPdfUrl(url, loadId)
+        .then(renewed => openPdfDocument(pdfjsLib, renewed, loadId, false))
+    }
+    throw error
+  })
 }
 
 const loadPdfPreview = () => {
@@ -259,16 +315,12 @@ const loadPdfPreview = () => {
   pdfTotalPages.value = 0
   clearPdfCanvasRefs()
 
-  const link = resolvePdfUrl(selectedFile.value).then(url => {
-    if (loadId === pdfLoadId) pdfUrl.value = url
-    return url
-  })
+  const src = selectedFile.value.file_url
+  const renew = shouldRenewPdf(src)
+  if (!renew) pdfUrl.value = src
+  const link = renew ? renewPdfUrl(src, loadId) : Promise.resolve(src)
   Promise.all([initPdfJs(), link])
-    .then(([pdfjsLib, url]) => {
-      if (loadId !== pdfLoadId) return
-      pdfLoadingTask = pdfjsLib.getDocument({ url })
-      return pdfLoadingTask.promise
-    })
+    .then(([pdfjsLib, url]) => openPdfDocument(pdfjsLib, url, loadId, !renew))
     .then((document) => {
       if (loadId !== pdfLoadId) return
 
@@ -283,6 +335,10 @@ const loadPdfPreview = () => {
     .catch((error) => {
       if (loadId !== pdfLoadId) return
 
+      if ([401, 403, 404, 410].includes(error?.status)) {
+        pdfAccessError.value = true
+        pdfUrl.value = null
+      }
       console.error("Failed to load PDF preview:", error?.name)
       hasPdfError.value = true
     })
@@ -302,8 +358,9 @@ const resetPdfPreview = () => {
   clearPdfCanvasRefs()
 
   pdfUrl.value = null
-  pdfLoadingTask?.destroy().catch(() => console.warn('Unable to close PDF preview'))
-  pdfLoadingTask = null
+  pdfAccessError.value = false
+  downloadFailed.value = false
+  destroyPdfTask()
 }
 
 onBeforeUnmount(resetPdfPreview)
