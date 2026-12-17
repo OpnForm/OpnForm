@@ -126,9 +126,6 @@ class PdfGenerateController extends Controller
         return $this->servePdfFromTemplate($form, $submission, $pdfTemplate, false);
     }
 
-    /**
-     * Serve PDF from template.
-     */
     private function servePdfFromTemplate(
         Form $form,
         FormSubmission $submission,

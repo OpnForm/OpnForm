@@ -271,9 +271,6 @@ class OAuthFlowOrchestrator
         ]);
     }
 
-    /**
-     * Validate intent requirements
-     */
     private function validateIntentRequirements(string $intent, OAuthProviderService $providerService): void
     {
         if (in_array($intent, [self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT], true) && !Auth::check()) {

@@ -274,8 +274,6 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      */
 
     /**
-     * Send the password reset notification.
-     *
      * @param  string  $token
      * @return void
      */
@@ -285,8 +283,6 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     }
 
     /**
-     * Send the email verification notification.
-     *
      * @return void
      */
     public function sendEmailVerificationNotification(): void

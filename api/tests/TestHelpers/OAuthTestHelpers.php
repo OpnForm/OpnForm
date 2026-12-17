@@ -26,9 +26,6 @@ trait OAuthTestHelpers
         ], $data));
     }
 
-    /**
-     * Create an expired user invite
-     */
     public function createExpiredUserInvite(array $data = []): UserInvite
     {
         return $this->createUserInvite(array_merge([
@@ -36,9 +33,6 @@ trait OAuthTestHelpers
         ], $data));
     }
 
-    /**
-     * Create an accepted user invite
-     */
     public function createAcceptedUserInvite(array $data = []): UserInvite
     {
         return $this->createUserInvite(array_merge([
