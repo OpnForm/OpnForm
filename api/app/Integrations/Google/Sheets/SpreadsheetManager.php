@@ -134,7 +134,7 @@ class SpreadsheetManager
 
                 $column = Arr::only($property, ['id', 'name']);
 
-                if (!is_null($key)) {
+                if ($key !== null) {
                     $this->data->columns[$key] = $column;
                 } else {
                     $this->data->columns[] = $column;

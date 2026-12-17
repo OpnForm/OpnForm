@@ -309,7 +309,7 @@ class FormLogicConditionChecker
 
     private function checkListContains(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
-        if (is_null($fieldValue)) {
+        if ($fieldValue === null) {
             return false;
         }
 

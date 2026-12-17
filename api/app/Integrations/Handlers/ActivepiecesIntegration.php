@@ -22,7 +22,7 @@ class ActivepiecesIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl()) && parent::shouldRun();
+        return $this->getWebhookUrl() !== null && parent::shouldRun();
     }
 
     protected function getWebhookData(): array

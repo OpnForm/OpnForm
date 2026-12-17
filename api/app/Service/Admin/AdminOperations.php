@@ -143,7 +143,7 @@ class AdminOperations
         }
 
         $couponId = config('pricing.discount_coupon_id');
-        if (is_null($couponId)) {
+        if ($couponId === null) {
             return $this->error([
                 "message" => "Coupon id not defined."
             ]);

@@ -56,7 +56,7 @@ class VerificationController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (is_null($user)) {
+        if ($user === null) {
             throw ValidationException::withMessages([
                 'email' => [trans('verification.user')],
             ]);
