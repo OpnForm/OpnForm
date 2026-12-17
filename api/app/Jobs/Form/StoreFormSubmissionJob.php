@@ -135,13 +135,13 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
         if (isset($this->submissionData['submission_id']) && $this->submissionData['submission_id']) {
             if (is_numeric($this->submissionData['submission_id'])) {
-                $this->submissionId = (int)$this->submissionData['submission_id'];
+                $this->submissionId = (int) $this->submissionData['submission_id'];
                 $this->isClientProvidedSubmissionId = true;
             }
             unset($this->submissionData['submission_id']);
         }
         if (isset($this->submissionData['is_partial'])) {
-            $this->isPartial = (bool)$this->submissionData['is_partial'];
+            $this->isPartial = (bool) $this->submissionData['is_partial'];
             unset($this->submissionData['is_partial']);
         }
         if (isset($this->submissionData['submitter_ip'])) {

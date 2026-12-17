@@ -58,7 +58,7 @@ class SpreadsheetManager
                 url: $this->integration->data->url ?? '',
                 spreadsheet_id: $this->integration->data->spreadsheet_id ?? '',
                 columns: array_map(
-                    fn ($column): array => (array)$column,
+                    fn ($column): array => (array) $column,
                     $this->integration->data->columns ?? []
                 )
             );
@@ -601,7 +601,7 @@ class SpreadsheetManager
         while ($columnIndex > 0) {
             $columnIndex--;
             $columnLetter = chr(65 + ($columnIndex % 26)) . $columnLetter;
-            $columnIndex = (int)($columnIndex / 26);
+            $columnIndex = (int) ($columnIndex / 26);
         }
         return $columnLetter;
     }
