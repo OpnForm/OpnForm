@@ -59,19 +59,19 @@ class CorePropertyValidator implements PropertyValidatorInterface
         // Enum validations (only if value is set and not null)
         if (isset($property['help_position'])) {
             if (!in_array($property['help_position'], self::VALID_HELP_POSITIONS, true)) {
-                $errors['help_position'] = "The help_position must be one of: " . implode(', ', self::VALID_HELP_POSITIONS);
+                $errors['help_position'] = 'The help_position must be one of: ' . implode(', ', self::VALID_HELP_POSITIONS);
             }
         }
 
         if (isset($property['width'])) {
             if (!in_array($property['width'], self::VALID_WIDTHS, true)) {
-                $errors['width'] = "The width must be one of: " . implode(', ', self::VALID_WIDTHS);
+                $errors['width'] = 'The width must be one of: ' . implode(', ', self::VALID_WIDTHS);
             }
         }
 
         if (isset($property['align'])) {
             if (!in_array($property['align'], self::VALID_ALIGNS, true)) {
-                $errors['align'] = "The align must be one of: " . implode(', ', self::VALID_ALIGNS);
+                $errors['align'] = 'The align must be one of: ' . implode(', ', self::VALID_ALIGNS);
             }
         }
 
@@ -82,18 +82,18 @@ class CorePropertyValidator implements PropertyValidatorInterface
             $image = $property['image'];
 
             if (isset($image['url']) && !filter_var($image['url'], FILTER_VALIDATE_URL)) {
-                $errors['image.url'] = "The image URL must be a valid URL.";
+                $errors['image.url'] = 'The image URL must be a valid URL.';
             }
 
             if (isset($image['alt'])) {
                 if (!is_string($image['alt']) || Str::length($image['alt']) > 125) {
-                    $errors['image.alt'] = "The image alt text must be a string with max 125 characters.";
+                    $errors['image.alt'] = 'The image alt text must be a string with max 125 characters.';
                 }
             }
 
             if (isset($image['layout'])) {
                 if (!in_array($image['layout'], self::VALID_IMAGE_LAYOUTS, true)) {
-                    $errors['image.layout'] = "The image layout must be one of: " . implode(', ', self::VALID_IMAGE_LAYOUTS);
+                    $errors['image.layout'] = 'The image layout must be one of: ' . implode(', ', self::VALID_IMAGE_LAYOUTS);
                 }
             }
 
@@ -105,13 +105,13 @@ class CorePropertyValidator implements PropertyValidatorInterface
 
                 if (isset($focalPoint['x'])) {
                     if (!is_numeric($focalPoint['x']) || $focalPoint['x'] < 0 || $focalPoint['x'] > 100) {
-                        $errors['image.focal_point.x'] = "The focal point x must be a number between 0 and 100.";
+                        $errors['image.focal_point.x'] = 'The focal point x must be a number between 0 and 100.';
                     }
                 }
 
                 if (isset($focalPoint['y'])) {
                     if (!is_numeric($focalPoint['y']) || $focalPoint['y'] < 0 || $focalPoint['y'] > 100) {
-                        $errors['image.focal_point.y'] = "The focal point y must be a number between 0 and 100.";
+                        $errors['image.focal_point.y'] = 'The focal point y must be a number between 0 and 100.';
                     }
                 }
             }
@@ -120,9 +120,9 @@ class CorePropertyValidator implements PropertyValidatorInterface
                 $brightness = $image['brightness'];
                 if (! is_int($brightness)
                     && (! is_string($brightness) || preg_match('/^-?\d+$/', $brightness) !== 1)) {
-                    $errors['image.brightness'] = "The image brightness must be an integer.";
+                    $errors['image.brightness'] = 'The image brightness must be an integer.';
                 } elseif ((int) $brightness < -100 || (int) $brightness > 100) {
-                    $errors['image.brightness'] = "The image brightness must be between -100 and 100.";
+                    $errors['image.brightness'] = 'The image brightness must be between -100 and 100.';
                 }
             }
         }

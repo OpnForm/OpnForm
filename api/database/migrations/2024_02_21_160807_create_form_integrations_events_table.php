@@ -19,7 +19,7 @@ return new class () extends Migration {
             $table->foreignIdFor(\App\Models\Integration\FormIntegration::class, 'integration_id');
             $table->string('status');
             if ($driver === 'mysql') {
-                $table->jsonb('data')->default(new Expression("(JSON_OBJECT())"));
+                $table->jsonb('data')->default(new Expression('(JSON_OBJECT())'));
             } else {
                 $table->jsonb('data')->default('{}');
             }

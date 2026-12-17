@@ -23,9 +23,9 @@ it('sanitizes rich_text and maps files in FormSubmissionResource', function (): 
     $form->properties = array_merge($form->properties, $extra);
     $form->save();
 
-    $rtPayload = "<p onclick=alert(1)><script>alert(1)</script><a href=javascript:alert(1)>bad</a><strong>ok</strong></p>";
+    $rtPayload = '<p onclick=alert(1)><script>alert(1)</script><a href=javascript:alert(1)>bad</a><strong>ok</strong></p>';
     $files = ['example_1.png', 'doc_2.pdf'];
-    $textPayload = "<b>do not execute</b>";
+    $textPayload = '<b>do not execute</b>';
 
     // Create submission directly
     /** @var FormSubmission $submission */

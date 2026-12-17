@@ -124,7 +124,7 @@ class GenerateDesXmlExport extends Command
         $filename = "DES_{$period}.xml";
         file_put_contents(storage_path("app/{$filename}"), $xml->asXML());
 
-        $this->info("XML file generated: " . storage_path("app/{$filename}"));
+        $this->info('XML file generated: ' . storage_path("app/{$filename}"));
 
         return Command::SUCCESS;
     }

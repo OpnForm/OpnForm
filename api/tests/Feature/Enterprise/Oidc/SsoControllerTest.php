@@ -71,7 +71,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/test-sso/redirect");
+        $response = $this->postJson('/auth/test-sso/redirect');
 
         $response->assertSuccessful();
         $response->assertJson([
@@ -129,7 +129,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/non-existent/redirect");
+        $response = $this->postJson('/auth/non-existent/redirect');
 
         $response->assertNotFound();
         $response->assertJson([
@@ -150,7 +150,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/disabled-sso/redirect");
+        $response = $this->postJson('/auth/disabled-sso/redirect');
 
         $response->assertNotFound();
         $response->assertJson([
@@ -183,7 +183,7 @@ describe('SsoController - Redirect', function (): void {
 
         // Force HTTP scheme and simulate non-HTTPS request
         URL::forceScheme('http');
-        $response = $this->postJson("/auth/test-sso/redirect", [
+        $response = $this->postJson('/auth/test-sso/redirect', [
             'HTTP_X_FORWARDED_PROTO' => 'http',
         ]);
 
@@ -685,7 +685,7 @@ describe('SsoController - Callback', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->getJson("/auth/non-existent/callback", [
+        $response = $this->getJson('/auth/non-existent/callback', [
             'Accept' => 'application/json',
         ]);
 

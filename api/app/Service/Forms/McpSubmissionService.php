@@ -45,15 +45,15 @@ readonly class McpSubmissionService
             if ($driver === 'mysql') {
                 $query->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", ['%'.$search.'%']);
             } elseif ($driver === 'sqlite') {
-                $query->whereRaw("EXISTS (
+                $query->whereRaw('EXISTS (
                     SELECT 1 FROM json_each(data)
                     WHERE CAST(json_each.value AS TEXT) LIKE ?
-                )", ['%'.$search.'%']);
+                )', ['%'.$search.'%']);
             } else {
-                $query->whereRaw("EXISTS (
+                $query->whereRaw('EXISTS (
                     SELECT 1 FROM jsonb_each_text(data) AS kv(key, value)
                     WHERE kv.value ILIKE ?
-                )", ['%'.$search.'%']);
+                )', ['%'.$search.'%']);
             }
         }
 
