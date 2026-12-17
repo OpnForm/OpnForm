@@ -116,7 +116,7 @@ class FormEmailNotification extends Notification
         $mail = (new MailMessage())
             ->mailer($mailer = $this->getMailer())
             ->withSymfonyMessage(function ($message) use ($mailer): void {
-                $this->emailTransport = config("mail.mailers.$mailer.transport", $mailer);
+                $this->emailTransport = config("mail.mailers.{$mailer}.transport", $mailer);
                 if ($this->emailTracking) {
                     $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $this->emailTracking['event']);
                     $message->getHeaders()->addTextHeader('X-Form-Email-Recipient-ID', $this->emailTracking['recipient']);

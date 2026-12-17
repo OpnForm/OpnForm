@@ -99,7 +99,7 @@ final class ReadonlyPropertyRule implements Rule
             if ($write->isByReference() || (!$write->isPromotedPropertyWrite() && !isset($initializers[$write->getFetch()->getStartFilePos()]))) {
                 continue;
             }
-            $errors[] = RuleErrorBuilder::message("Declare private property \$$name readonly.")
+            $errors[] = RuleErrorBuilder::message("Declare private property \${$name} readonly.")
                 ->identifier('opnform.readonlyProperty')
                 ->line($property->getStartLine())
                 ->build();

@@ -301,7 +301,7 @@ class SpreadsheetManager
                 $firstColumn = $this->getColumnLetter($index + 1);
                 $lastColumn = $pending === null ? $this->getColumnLetter($width) : $firstColumn;
                 $grid = $this->sheetsRequest('spreadsheets.get', fn (): Spreadsheet => $this->boundedDriver($deadline)->spreadsheets->get($id, [
-                    'ranges' => [$this->sheetRange("$firstColumn:$lastColumn", $title)],
+                    'ranges' => [$this->sheetRange("{$firstColumn}:{$lastColumn}", $title)],
                     'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,effectiveValue,dataValidation))))',
                 ]));
                 $checkedSheet = $grid->getSheets()[0] ?? null;

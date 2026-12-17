@@ -145,7 +145,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
     {
         return vsprintf('https://www.gravatar.com/avatar/%s.jpg?s=200&d=%s', [
             md5(strtolower($this->email)),
-            $this->name ? urlencode("https://ui-avatars.com/api/$this->name.jpg") : 'mp',
+            $this->name ? urlencode("https://ui-avatars.com/api/{$this->name}.jpg") : 'mp',
         ]);
     }
 

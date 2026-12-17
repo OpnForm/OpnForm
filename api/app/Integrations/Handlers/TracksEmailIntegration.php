@@ -92,7 +92,7 @@ trait TracksEmailIntegration
                 Notification::route('mail', $recipient['address'])->notify($notification);
                 // If NotificationSending vetoed the send there is no NotificationSent event.
                 $record = \App\Models\Integration\FormIntegrationsEvent::where('tracking_id', $this->emailTrackingId)->first();
-                if (data_get($record?->data, "email.recipients.$recipientId.status") === 'sending') {
+                if (data_get($record?->data, "email.recipients.{$recipientId}.status") === 'sending') {
                     $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'blocked', 'reason' => 'The application cancelled the notification.']);
                 }
             } catch (\Throwable $e) {
