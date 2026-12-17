@@ -10,7 +10,9 @@ use PHPStan\Node\InClassMethodNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/** @implements Rule<InClassMethodNode> */
+/**
+ * @implements Rule<InClassMethodNode>
+ */
 final class NativeMethodTypesRule implements Rule
 {
     public function getNodeType(): string

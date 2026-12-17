@@ -7,7 +7,9 @@ use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Updates the existing integration event; never sends or retries email. */
+/**
+ * Updates the existing integration event; never sends or retries email.
+ */
 class EmailDeliveryTracker
 {
     public function handle(NotificationSent $event): void

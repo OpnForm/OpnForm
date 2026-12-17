@@ -691,7 +691,9 @@ class FormSummaryService
         });
     }
 
-    /** @return HasMany<FormSubmission, Form> */
+    /**
+     * @return HasMany<FormSubmission, Form>
+     */
     private function buildBaseQuery(Form $form, ?string $dateFrom, ?string $dateTo, string $status): HasMany
     {
         $query = $form->submissions();

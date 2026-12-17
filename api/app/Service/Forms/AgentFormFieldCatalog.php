@@ -86,7 +86,9 @@ class AgentFormFieldCatalog
         return array_merge(self::ALIASES, self::LEGACY_ALIASES);
     }
 
-    /** @return array<string, array<int, string>> */
+    /**
+     * @return array<string, array<int, string>>
+     */
     public static function logicOperatorsByReferenceType(): array
     {
         return collect(LogicPropertyValidator::getConditionMapping())
@@ -101,7 +103,9 @@ class AgentFormFieldCatalog
             ->all();
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     */
     public static function logicOperators(): array
     {
         return collect(self::logicOperatorsByReferenceType())

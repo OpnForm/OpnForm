@@ -25,7 +25,9 @@ class FileUploadPathService
      */
     private const string TMP_FILE_UPLOAD_PATH = 'tmp/';
 
-    /** Resolve only signed download URLs for an existing upload in this form. */
+    /**
+     * Resolve only signed download URLs for an existing upload in this form.
+     */
     public static function resolveSubmissionFileUrl(string $value, int|string $formId): ?string
     {
         if (!self::hasApplicationOrigin($value)) {
@@ -56,7 +58,9 @@ class FileUploadPathService
             && !str_contains($fileName, "\0");
     }
 
-    /** Only the persisted prefill for this field can authorize a shared asset copy. */
+    /**
+     * Only the persisted prefill for this field can authorize a shared asset copy.
+     */
     public static function resolvePrefilledAssetUrl(string $value, ?array $field): ?string
     {
         if (($field['type'] ?? null) !== 'files'

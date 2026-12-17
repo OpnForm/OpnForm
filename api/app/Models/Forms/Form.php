@@ -410,7 +410,9 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         );
     }
 
-    /** @return BelongsTo<Workspace, $this> */
+    /**
+     * @return BelongsTo<Workspace, $this>
+     */
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
@@ -421,49 +423,65 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return $this->workspace ?? throw (new ModelNotFoundException())->setModel(Workspace::class, [$this->workspace_id]);
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-    /** @return HasMany<FormSubmission, $this> */
+    /**
+     * @return HasMany<FormSubmission, $this>
+     */
     public function submissions(): HasMany
     {
         return $this->hasMany(FormSubmission::class);
     }
 
-    /** @return HasMany<FormView, $this> */
+    /**
+     * @return HasMany<FormView, $this>
+     */
     public function views(): HasMany
     {
         return $this->hasMany(FormView::class);
     }
 
-    /** @return HasMany<FormStatistic, $this> */
+    /**
+     * @return HasMany<FormStatistic, $this>
+     */
     public function statistics(): HasMany
     {
         return $this->hasMany(FormStatistic::class);
     }
 
-    /** @return HasMany<FormZapierWebhook, $this> */
+    /**
+     * @return HasMany<FormZapierWebhook, $this>
+     */
     public function zappierHooks(): HasMany
     {
         return $this->hasMany(FormZapierWebhook::class);
     }
 
-    /** @return HasMany<FormIntegration, $this> */
+    /**
+     * @return HasMany<FormIntegration, $this>
+     */
     public function integrations(): HasMany
     {
         return $this->hasMany(FormIntegration::class);
     }
 
-    /** @return HasMany<PdfTemplate, $this> */
+    /**
+     * @return HasMany<PdfTemplate, $this>
+     */
     public function pdfTemplates(): HasMany
     {
         return $this->hasMany(PdfTemplate::class);
     }
 
-    /** @return BelongsTo<PdfTemplate, $this> */
+    /**
+     * @return BelongsTo<PdfTemplate, $this>
+     */
     public function pdfDownloadTemplate(): BelongsTo
     {
         return $this->belongsTo(PdfTemplate::class, 'pdf_template_id');

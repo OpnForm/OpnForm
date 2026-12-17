@@ -102,13 +102,17 @@ class FormIntegration extends Model
         return $this->belongsTo(Form::class);
     }
 
-    /** @return HasMany<FormIntegrationsEvent, $this> */
+    /**
+     * @return HasMany<FormIntegrationsEvent, $this>
+     */
     public function events(): HasMany
     {
         return $this->hasMany(FormIntegrationsEvent::class, 'integration_id');
     }
 
-    /** @return BelongsTo<OAuthProvider, $this> */
+    /**
+     * @return BelongsTo<OAuthProvider, $this>
+     */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(OAuthProvider::class, 'oauth_id');

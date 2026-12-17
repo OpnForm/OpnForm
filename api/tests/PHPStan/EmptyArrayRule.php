@@ -11,7 +11,9 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/** @implements Rule<Empty_> */
+/**
+ * @implements Rule<Empty_>
+ */
 final class EmptyArrayRule implements Rule
 {
     public function getNodeType(): string

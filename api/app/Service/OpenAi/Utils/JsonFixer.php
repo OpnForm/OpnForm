@@ -26,29 +26,43 @@ class JsonFixer
 {
     use PadsJson;
 
-    /** @var array Current token stack indexed by position */
+    /**
+     * @var array Current token stack indexed by position
+     */
     protected $stack = [];
 
-    /** @var bool If current char is within a string */
+    /**
+     * @var bool If current char is within a string
+     */
     protected $inStr = false;
 
-    /** @var bool Whether to throw Exception on failure */
+    /**
+     * @var bool Whether to throw Exception on failure
+     */
     protected $silent = false;
 
-    /** @var array The complementary pairs */
+    /**
+     * @var array The complementary pairs
+     */
     protected $pairs = [
         '{' => '}',
         '[' => ']',
         '"' => '"',
     ];
 
-    /** @var int The last seen object `{` type position */
+    /**
+     * @var int The last seen object `{` type position
+     */
     protected $objectPos = -1;
 
-    /** @var int The last seen array `[` type position */
+    /**
+     * @var int The last seen array `[` type position
+     */
     protected $arrayPos = -1;
 
-    /** @var string Missing value. (Options: true, false, null) */
+    /**
+     * @var string Missing value. (Options: true, false, null)
+     */
     protected $missingValue = 'null';
 
     /**

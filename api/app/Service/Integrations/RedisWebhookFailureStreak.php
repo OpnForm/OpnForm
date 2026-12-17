@@ -43,7 +43,9 @@ class RedisWebhookFailureStreak
         return #failures
         LUA;
 
-    /** A null result requests the SQL fallback. */
+    /**
+     * A null result requests the SQL fallback.
+     */
     public function reachedLimit(FormIntegration $integration, ?int $code, int $window, int $limit): ?bool
     {
         if (config('cache.stores.' . config('cache.default') . '.driver') !== 'redis') {

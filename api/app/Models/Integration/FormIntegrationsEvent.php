@@ -56,7 +56,9 @@ class FormIntegrationsEvent extends Model
         }
     }
 
-    /** @return BelongsTo<FormIntegration, $this> */
+    /**
+     * @return BelongsTo<FormIntegration, $this>
+     */
     public function integration(): BelongsTo
     {
         return $this->belongsTo(FormIntegration::class, 'integration_id');

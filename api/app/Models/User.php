@@ -303,25 +303,33 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->accessToken;
     }
 
-    /** @return BelongsToMany<Workspace, $this> */
+    /**
+     * @return BelongsToMany<Workspace, $this>
+     */
     public function workspaces(): BelongsToMany
     {
         return $this->belongsToMany(Workspace::class);
     }
 
-    /** @return HasMany<Form, $this> */
+    /**
+     * @return HasMany<Form, $this>
+     */
     public function forms(): HasMany
     {
         return $this->hasMany(Form::class, 'creator_id');
     }
 
-    /** @return HasMany<Template, $this> */
+    /**
+     * @return HasMany<Template, $this>
+     */
     public function formTemplates(): HasMany
     {
         return $this->hasMany(Template::class, 'creator_id');
     }
 
-    /** @return HasMany<License, $this> */
+    /**
+     * @return HasMany<License, $this>
+     */
     public function licenses(): HasMany
     {
         return $this->hasMany(License::class);

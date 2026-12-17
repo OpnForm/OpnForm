@@ -88,7 +88,9 @@ readonly class IpLocationService
         return $location;
     }
 
-    /** Read a lookup without contacting the provider. False is a cached failure, null a cache miss. */
+    /**
+     * Read a lookup without contacting the provider. False is a cached failure, null a cache miss.
+     */
     public function cachedLookup(string $ip): IpLocation|false|null
     {
         $cached = Cache::get($this->getCacheKey($ip));

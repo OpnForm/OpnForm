@@ -49,7 +49,9 @@ final class FormValidationIssueMapper
             : "The form contains {$issueCount} issues that must be fixed before saving.";
     }
 
-    /** @param array<string, string|array<array-key, mixed>> $errors */
+    /**
+     * @param array<string, string|array<array-key, mixed>> $errors
+     */
     public function count(array $errors): int
     {
         $count = 0;
@@ -113,7 +115,9 @@ final class FormValidationIssueMapper
         };
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function metaFor(string $code, string $message): array
     {
         if ($code === 'reference_type_mismatch' && preg_match('/for \[([^\]]+)]/', $message, $matches) === 1) {

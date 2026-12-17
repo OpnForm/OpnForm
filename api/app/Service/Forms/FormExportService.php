@@ -42,7 +42,9 @@ class FormExportService
         return $count > self::SYNC_EXPORT_THRESHOLD;
     }
 
-    /** @return Builder<FormSubmission> */
+    /**
+     * @return Builder<FormSubmission>
+     */
     public function submissionQuery(Form $form, array $submissionIds): Builder
     {
         $query = $form->submissions()->getQuery();
@@ -55,7 +57,9 @@ class FormExportService
         return $query->where('id', '<=', $lastId ?? 0);
     }
 
-    /** @param Builder<FormSubmission> $query */
+    /**
+     * @param Builder<FormSubmission> $query
+     */
     public function iterateSubmissions(Builder $query, int $chunkSize): Generator
     {
         $last = null;

@@ -28,7 +28,9 @@ class LicenseActivation extends Model
         ];
     }
 
-    /** @return BelongsTo<LicenseKey, $this> */
+    /**
+     * @return BelongsTo<LicenseKey, $this>
+     */
     public function licenseKey(): BelongsTo
     {
         return $this->belongsTo(LicenseKey::class);

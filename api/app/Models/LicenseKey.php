@@ -31,13 +31,17 @@ class LicenseKey extends Model
         ];
     }
 
-    /** @return HasMany<LicenseCheckoutSession, $this> */
+    /**
+     * @return HasMany<LicenseCheckoutSession, $this>
+     */
     public function checkoutSessions(): HasMany
     {
         return $this->hasMany(LicenseCheckoutSession::class);
     }
 
-    /** @return HasMany<LicenseActivation, $this> */
+    /**
+     * @return HasMany<LicenseActivation, $this>
+     */
     public function activations(): HasMany
     {
         return $this->hasMany(LicenseActivation::class);

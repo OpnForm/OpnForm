@@ -64,7 +64,9 @@ class UserInvite extends Model
         return Carbon::parse($this->valid_until)->isPast();
     }
 
-    /** @return BelongsTo<Workspace, $this> */
+    /**
+     * @return BelongsTo<Workspace, $this>
+     */
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);

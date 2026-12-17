@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Version extends BaseVersion
 {
-    /** @return MorphTo<Form|FormSubmission, $this> */
+    /**
+     * @return MorphTo<Form|FormSubmission, $this>
+     */
     public function versionable(): MorphTo
     {
         return parent::versionable();
@@ -49,7 +51,9 @@ class Version extends BaseVersion
         return $model;
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

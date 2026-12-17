@@ -21,7 +21,9 @@ use PHPStan\Node\Property\PropertyWrite;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/** @implements Rule<ClassPropertiesNode> */
+/**
+ * @implements Rule<ClassPropertiesNode>
+ */
 final class ReadonlyPropertyRule implements Rule
 {
     public function getNodeType(): string

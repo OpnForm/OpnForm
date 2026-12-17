@@ -37,7 +37,9 @@ readonly class McpFormManagementService
         return $workspace;
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function listWorkspaces(User $user): array
     {
         return $user->workspaces()
@@ -48,7 +50,9 @@ readonly class McpFormManagementService
             ->all();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function serializeWorkspace(Workspace $workspace): array
     {
         $role = $workspace->pivot?->getAttribute('role');
@@ -62,7 +66,9 @@ readonly class McpFormManagementService
         ];
     }
 
-    /** @return array{forms: array<int, array<string, mixed>>, pagination: array<string, int>} */
+    /**
+     * @return array{forms: array<int, array<string, mixed>>, pagination: array<string, int>}
+     */
     public function listForms(
         User $user,
         ?int $workspaceId,
@@ -118,7 +124,9 @@ readonly class McpFormManagementService
         return $form;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function create(User $user, ?int $workspaceId, array $definition): array
     {
         $workspace = $this->resolveCreationWorkspace($user, $workspaceId);
@@ -137,7 +145,9 @@ readonly class McpFormManagementService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function update(User $user, int $formId, string $expectedRevision, array $definition): array
     {
         return DB::transaction(function () use ($user, $formId, $expectedRevision, $definition): array {
@@ -158,7 +168,9 @@ readonly class McpFormManagementService
         });
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function publish(User $user, int $formId, string $expectedRevision, bool $confirmed): array
     {
         if (! $confirmed) {
@@ -180,7 +192,9 @@ readonly class McpFormManagementService
         });
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function trash(User $user, int $formId, string $expectedRevision, bool $confirmed): array
     {
         if (! $confirmed) {
@@ -203,7 +217,9 @@ readonly class McpFormManagementService
         });
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function serializeForm(Form $form): array
     {
         return array_merge($this->serializeFormSummary($form), [
@@ -213,7 +229,9 @@ readonly class McpFormManagementService
         ]);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serializeFormSummary(Form $form): array
     {
         return [

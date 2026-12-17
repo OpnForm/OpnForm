@@ -280,7 +280,9 @@ class LogicPropertyValidator implements PropertyValidatorInterface
         return false;
     }
 
-    /** @param array<string, string> $errors */
+    /**
+     * @param array<string, string> $errors
+     */
     private function validateActions(mixed $actions, array $property, array &$errors): void
     {
         if (! is_array($actions) || $actions === []) {
@@ -303,7 +305,9 @@ class LogicPropertyValidator implements PropertyValidatorInterface
         }
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     */
     public static function allowedActionsFor(array $property): array
     {
         $layoutBlocks = ['nf-text', 'nf-code', 'nf-page-break', 'nf-divider', 'nf-image', 'nf-video', 'nf-audio'];

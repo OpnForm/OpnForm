@@ -374,7 +374,9 @@ class FormDataNormalizer
         return $properties;
     }
 
-    /** @param array<string, array{type: string}> $references */
+    /**
+     * @param array<string, array{type: string}> $references
+     */
     private function repairConditionReferences(
         mixed &$condition,
         mixed $targetId,
@@ -420,7 +422,9 @@ class FormDataNormalizer
         }
     }
 
-    /** @return array<string, array{type: string}> */
+    /**
+     * @return array<string, array{type: string}>
+     */
     private function buildReferenceMap(array $properties, array $computedVariables): array
     {
         $references = [];
@@ -473,7 +477,9 @@ class FormDataNormalizer
         } while (true);
     }
 
-    /** @return array<int, int> */
+    /**
+     * @return array<int, int>
+     */
     private function invalidComputedVariableIndexes(array $variables, array $properties): array
     {
         $validator = Validator::make([

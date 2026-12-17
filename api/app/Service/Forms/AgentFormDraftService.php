@@ -51,7 +51,9 @@ readonly class AgentFormDraftService
         return $this->atVersion($this->resolveActive($token), $version);
     }
 
-    /** Return a detached view of a revision; never save this view back to the draft. */
+    /**
+     * Return a detached view of a revision; never save this view back to the draft.
+     */
     public function atVersion(AgentFormDraft $draft, ?int $version): AgentFormDraft
     {
         if ($version === null || $version === $draft->version) {

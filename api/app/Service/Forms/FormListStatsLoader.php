@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 class FormListStatsLoader
 {
-    /** @param Collection<int, Form> $forms */
+    /**
+     * @param Collection<int, Form> $forms
+     */
     public function load(Collection $forms): void
     {
         if ($forms->isEmpty()) {

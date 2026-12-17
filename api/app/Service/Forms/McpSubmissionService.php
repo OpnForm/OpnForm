@@ -25,7 +25,9 @@ readonly class McpSubmissionService
     ) {
     }
 
-    /** @return array{submissions: array<int, array<string, mixed>>, pagination: array<string, int>} */
+    /**
+     * @return array{submissions: array<int, array<string, mixed>>, pagination: array<string, int>}
+     */
     public function list(
         User $user,
         int $formId,
@@ -72,7 +74,9 @@ readonly class McpSubmissionService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function get(User $user, int $formId, int $submissionId): array
     {
         $form = $this->forms->form($user, $formId);
@@ -87,7 +91,9 @@ readonly class McpSubmissionService
         return $this->serialize($form, $submission);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function stats(
         User $user,
         int $formId,
@@ -129,7 +135,9 @@ readonly class McpSubmissionService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function startExport(User $user, int $formId, array $submissionIds): array
     {
         $form = $this->forms->form($user, $formId);
@@ -166,7 +174,9 @@ readonly class McpSubmissionService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function exportStatus(User $user, int $formId, string $jobId): array
     {
         $form = $this->forms->form($user, $formId);
@@ -192,7 +202,9 @@ readonly class McpSubmissionService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(Form $form, FormSubmission $submission): array
     {
         $responses = (new FormSubmissionFormatter($form, $submission->data ?? []))
@@ -212,7 +224,9 @@ readonly class McpSubmissionService
         ];
     }
 
-    /** @return Builder<FormSubmission> */
+    /**
+     * @return Builder<FormSubmission>
+     */
     private function submissionQuery(
         Form $form,
         string $status,

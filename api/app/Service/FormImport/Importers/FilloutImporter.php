@@ -270,7 +270,9 @@ class FilloutImporter extends AbstractImporter
         return $list;
     }
 
-    /** @return array<string|int, array> */
+    /**
+     * @return array<string|int, array>
+     */
     private function asMap(mixed $value): array
     {
         return is_array($value) ? array_filter($value, is_array(...)) : [];
@@ -415,7 +417,9 @@ class FilloutImporter extends AbstractImporter
         return $property;
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     */
     private function mapMatrixAxis(array $items, string $fallback): array
     {
         return array_map(
@@ -424,7 +428,9 @@ class FilloutImporter extends AbstractImporter
         );
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     */
     private function extractOptions(array $template): array
     {
         $optionsData = $template['options']['staticOptions'] ?? $template['options'] ?? [];

@@ -422,7 +422,9 @@ class SpreadsheetManager
         return $properties?->getSheetId() === $sheetId;
     }
 
-    /** @return array{string, bool} */
+    /**
+     * @return array{string, bool}
+     */
     private function verifyTimestampColumn(string $id, int $sheetId, int $index, ?float $deadline = null): array
     {
         $fields = implode(',', [

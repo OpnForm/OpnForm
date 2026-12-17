@@ -240,13 +240,17 @@ class Workspace extends Model implements CachableAttributes
         return $this->belongsToMany(User::class);
     }
 
-    /** @return HasMany<UserInvite, $this> */
+    /**
+     * @return HasMany<UserInvite, $this>
+     */
     public function invites(): HasMany
     {
         return $this->hasMany(UserInvite::class);
     }
 
-    /** @return BelongsToMany<User, $this> */
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function owners(): BelongsToMany
     {
         return $this->users()->wherePivot('role', 'admin');
@@ -271,7 +275,9 @@ class Workspace extends Model implements CachableAttributes
         return $this->owners->filter(fn ($owner): bool => $owner->is_subscribed);
     }
 
-    /** @return HasMany<Form, $this> */
+    /**
+     * @return HasMany<Form, $this>
+     */
     public function forms(): HasMany
     {
         return $this->hasMany(Form::class);

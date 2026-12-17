@@ -61,13 +61,17 @@ class FormSubmission extends Model implements VersionableNestedDiff
         'updating' => FormSubmissionUpdating::class,
     ];
 
-    /** @return BelongsTo<Form, $this> */
+    /**
+     * @return BelongsTo<Form, $this>
+     */
     public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
 
-    /** @return HasMany<FormSubmissionFile, $this> */
+    /**
+     * @return HasMany<FormSubmissionFile, $this>
+     */
     public function storedFiles(): HasMany
     {
         return $this->hasMany(FormSubmissionFile::class);

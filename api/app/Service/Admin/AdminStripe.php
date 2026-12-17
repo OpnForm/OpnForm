@@ -6,7 +6,9 @@ use App\Models\User;
 use Laravel\Cashier\Cashier;
 use Stripe\Invoice;
 
-/** Stripe Basil uses invoice payments and plural subscription discounts. */
+/**
+ * Stripe Basil uses invoice payments and plural subscription discounts.
+ */
 class AdminStripe
 {
     public static function withTimeout(callable $callback): mixed
@@ -31,7 +33,9 @@ class AdminStripe
         }
     }
 
-    /** @return array{charge_id: string, amount_paid: int, amount_refunded: int, currency: string} */
+    /**
+     * @return array{charge_id: string, amount_paid: int, amount_refunded: int, currency: string}
+     */
     public function refundablePayment(User $user, Invoice $invoice): array
     {
         abort_unless($invoice->customer === $user->stripe_id, 403);

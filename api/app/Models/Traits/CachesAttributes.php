@@ -17,7 +17,9 @@ use InvalidArgumentException;
  */
 trait CachesAttributes
 {
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     protected $attributeCache = [];
 
     public static function bootCachesAttributes(): void

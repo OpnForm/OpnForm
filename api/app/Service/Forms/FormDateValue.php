@@ -18,7 +18,9 @@ class FormDateValue
         return self::timestamp(substr($value, 0, 10));
     }
 
-    /** Strict ISO dates only; timezone-free values use UTC in both runtimes. */
+    /**
+     * Strict ISO dates only; timezone-free values use UTC in both runtimes.
+     */
     public static function timestamp(mixed $value): ?float
     {
         if (! is_string($value) || ! preg_match('/\A(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?(Z|[+-]\d{2}:\d{2})?)?\z/', $value, $parts)) {

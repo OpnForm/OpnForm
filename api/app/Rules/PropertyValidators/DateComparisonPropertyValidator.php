@@ -4,7 +4,9 @@ namespace App\Rules\PropertyValidators;
 
 use App\Service\Forms\FormDateValue;
 
-/** Validate date operands in both display logic and custom validation. */
+/**
+ * Validate date operands in both display logic and custom validation.
+ */
 class DateComparisonPropertyValidator implements PropertyValidatorInterface
 {
     public function validate(array $property, int $index, array $context): array

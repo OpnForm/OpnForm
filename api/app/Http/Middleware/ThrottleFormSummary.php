@@ -34,7 +34,9 @@ readonly class ThrottleFormSummary
         return $response;
     }
 
-    /** @return array<string, int> */
+    /**
+     * @return array<string, int>
+     */
     private function headers(int $userId, ?int $retryAfter = null): array
     {
         return array_filter([

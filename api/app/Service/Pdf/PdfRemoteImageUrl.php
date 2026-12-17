@@ -13,7 +13,9 @@ use App\Service\Security\PublicWebhookUrl;
  */
 class PdfRemoteImageUrl
 {
-    /** @var array<string, true> */
+    /**
+     * @var array<string, true>
+     */
     private static array $validatedUrls = [];
 
     public static function assertSafe(string $url): void
