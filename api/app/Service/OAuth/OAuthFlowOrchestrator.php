@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * OAuthFlowOrchestrator
- *
  * Orchestrates the OAuth authentication and integration flows.
  * Handles:
  * - OAuth redirect initiation with state token generation

@@ -8,8 +8,6 @@ use App\Integrations\OAuth\Drivers\Contracts\WidgetOAuthDriver;
 use Illuminate\Http\Request;
 
 /**
- * OAuthUserDataService
- *
  * Extracts and normalizes user data from OAuth providers.
  * Handles:
  * - Redirect-based OAuth flows (authorization code grant)

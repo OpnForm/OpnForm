@@ -7,8 +7,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * ExternalUserFactory
- *
  * Shared factory for creating users coming from external identity providers
  * (OAuth providers, OIDC connections, etc.).
  *
