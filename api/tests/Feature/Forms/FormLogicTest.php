@@ -338,7 +338,6 @@ it('preserves multi-select values when building validation rules', function (): 
         ]);
 });
 
-
 it('can submit form with passed regex validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -1039,7 +1038,6 @@ it('cannot submit form with within_past_x_days date logic when date is outside r
             'message' => 'Form submission saved.',
         ]);
 });
-
 
 it('can submit form with within_next_x_days date logic condition when date is within range', function (): void {
     $user = $this->actingAsUser();

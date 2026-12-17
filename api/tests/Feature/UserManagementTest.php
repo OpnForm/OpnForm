@@ -15,7 +15,6 @@ beforeEach(function (): void {
     ]);
 });
 
-
 it('can register with invite token', function (): void {
     $email = 'invitee@gmail.com';
     $inviteData = ['email' => $email, 'role' => 'user'];

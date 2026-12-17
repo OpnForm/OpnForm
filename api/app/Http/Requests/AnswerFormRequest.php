@@ -83,7 +83,6 @@ class AnswerFormRequest extends FormRequest
             min($fieldProps['max_file_size'] * 1000000, $this->maxFileSize) : $this->maxFileSize;
     }
 
-
     /**
      * Get the validation rules that apply to the form.
      */
@@ -338,7 +337,6 @@ class AnswerFormRequest extends FormRequest
         if ($this->form->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
-
 
         $receivedData = $this->toArray();
         $mergeData = [];
