@@ -12,6 +12,13 @@ on:
       publish_latest:
         type: boolean
         default: false
+    secrets:
+      DOCKER_USERNAME:
+        required: true
+      DOCKER_ACCESS_TOKEN:
+        required: true
+      DOCKER_UI_REPO:
+        required: true
   workflow_dispatch:
     inputs:
       release_tag:

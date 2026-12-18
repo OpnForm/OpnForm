@@ -686,7 +686,10 @@ jobs:
     with:
       release_tag: ${{ github.ref_name }}
       publish: false
-    secrets: inherit
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_ACCESS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+      DOCKER_UI_REPO: ${{ secrets.DOCKER_UI_REPO }}
     permissions:
       contents: read
 
