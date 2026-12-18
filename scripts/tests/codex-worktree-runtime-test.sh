@@ -53,13 +53,13 @@ fi
 
 echo "Codex PHP runtime selection tests passed."
 
-for version in 20.20.1 22.17.0 22.22.2 24.14.0 25.9.0 invalid; do
+for version in 20.20.1 22.17.0 22.23.4 24.23.0 25.9.0 26.15.0 invalid; do
   if node_version_is_supported "$version"; then
     echo "Expected Node $version to be rejected." >&2
     exit 1
   fi
 done
-for version in 22.22.3 22.23.0 24.15.0 24.22.1 26.0.0; do
+for version in 22.24.0 24.24.0 26.15.1 26.16.0; do
   node_version_is_supported "$version"
 done
 

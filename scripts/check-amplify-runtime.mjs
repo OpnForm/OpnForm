@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { readFileSync, realpathSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-assert.equal(process.version, 'v24.22.1')
+assert.equal(process.version, 'v24.24.0')
 const root = realpathSync(process.argv[2])
 const compute = resolve(root, 'compute/default')
 const checkout = fileURLToPath(new URL('../', import.meta.url))
