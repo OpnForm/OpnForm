@@ -122,7 +122,7 @@
     "/lib/jaro-winkler.js"
   ],
   "engines": {
-    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+    "node": "^22.24.0 || ^24.24.0 || >=26.15.1"
   },
   "overrides": {
     "@nuxt/content": {
