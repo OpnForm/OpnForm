@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: python3 -m unittest discover -s tests/Deployment -p 'test_*.py'
   runtime:
     name: Native AMD64 application images
@@ -20,6 +22,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: docker/setup-buildx-action@v4
       - name: Build backend image without secrets or publication
         uses: docker/build-push-action@v7
