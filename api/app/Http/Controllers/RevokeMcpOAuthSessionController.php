@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Laravel\Passport\Token;
+use Laravel\Passport\AccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 class RevokeMcpOAuthSessionController extends Controller
@@ -16,7 +16,7 @@ class RevokeMcpOAuthSessionController extends Controller
         $user = $request->user();
         $token = $user instanceof User ? $user->currentAccessToken() : null;
 
-        if (! $token instanceof Token || ! $token->can('mcp:use')) {
+        if (! $token instanceof AccessToken || ! $token->can('mcp:use')) {
             throw new AuthenticationException('A valid MCP access token is required.', ['oauth']);
         }
 

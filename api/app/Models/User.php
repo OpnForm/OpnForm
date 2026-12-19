@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use Laragear\TwoFactor\Contracts\TwoFactorAuthenticatable as TwoFactorAuthenticatableContract;
 use Laragear\TwoFactor\TwoFactorAuthentication;
 use Laravel\Cashier\Billable;
-use Laravel\Passport\Token as PassportToken;
+use Laravel\Passport\AccessToken as PassportToken;
 use Laravel\Passport\TransientToken as PassportTransientToken;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
