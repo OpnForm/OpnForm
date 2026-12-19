@@ -188,8 +188,8 @@ class PublicFormController extends Controller
 
     private function resolveSubmission(AnswerFormRequest $request, array $submissionData, Form $form): ?FormSubmission
     {
-        $draftHash = $request->get('submission_hash');
-        $editId = $request->get('submission_id') ?? ($submissionData['submission_id'] ?? null);
+        $draftHash = $request->input('submission_hash');
+        $editId = $request->input('submission_id') ?? ($submissionData['submission_id'] ?? null);
         $submissionIdentifier = $draftHash ?? $editId;
 
         if ($submissionIdentifier === null) {

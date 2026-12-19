@@ -100,7 +100,7 @@ class LoginController extends Controller
     protected function credentials(Request $request): array
     {
         return [
-            $this->username() => strtolower($request->get($this->username())),
+            $this->username() => strtolower($request->input($this->username())),
             'password' => $request->password,
         ];
     }
@@ -134,7 +134,7 @@ class LoginController extends Controller
             throw VerifyEmailException::forUser($user);
         }
 
-        $user = \App\Models\User::where($this->username(), strtolower($request->get($this->username())))->first();
+        $user = \App\Models\User::where($this->username(), strtolower($request->input($this->username())))->first();
 
         if ($user && $user->is_blocked) {
             throw ValidationException::withMessages([

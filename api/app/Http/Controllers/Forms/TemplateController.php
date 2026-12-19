@@ -41,8 +41,8 @@ class TemplateController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $limit = (int) $request->get('limit', 0);
-        $onlyMy = (bool) $request->get('onlymy', false);
+        $limit = (int) $request->input('limit', 0);
+        $onlyMy = (bool) $request->input('onlymy', false);
 
         $query = Template::query();
 

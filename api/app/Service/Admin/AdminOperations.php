@@ -88,7 +88,7 @@ class AdminOperations
 
     public function blockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
-        $user = User::findOrFail($request->get('user_id'));
+        $user = User::findOrFail($request->input('user_id'));
 
         if ($user->admin) {
             return $this->error([
@@ -98,7 +98,7 @@ class AdminOperations
 
         $user = $userActionService->block(
             $user,
-            $request->get('reason'),
+            $request->input('reason'),
             request()->user()->id
         );
 
@@ -110,11 +110,11 @@ class AdminOperations
 
     public function unblockUser(UserBlockRequest $request, UserActionService $userActionService): JsonResponse
     {
-        $user = User::findOrFail($request->get('user_id'));
+        $user = User::findOrFail($request->input('user_id'));
 
         $user = $userActionService->unblock(
             $user,
-            $request->get('reason'),
+            $request->input('reason'),
             request()->user()->id
         );
 
@@ -129,7 +129,7 @@ class AdminOperations
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
         ]);
-        $user = User::findOrFail($request->get("user_id"));
+        $user = User::findOrFail($request->input("user_id"));
 
         $activeSubscriptions = $user->subscriptions()->where(function ($q): void {
             $q->where('stripe_status', 'trialing')
@@ -177,15 +177,15 @@ class AdminOperations
             'number_of_day' => 'required_without:trial_ends_at|integer|min:1|max:14',
             'trial_ends_at' => 'sometimes|date|after:now|before_or_equal:'.now()->addDays(14)->toIso8601String()
         ]);
-        $user = User::findOrFail($request->get("user_id"));
+        $user = User::findOrFail($request->input("user_id"));
 
         $subscription = $user->subscriptions()
             ->where('stripe_status', 'trialing')
             ->orderBy('id')->firstOrFail();
 
         $trialEndDate = $request->filled('trial_ends_at')
-            ? \Carbon\Carbon::parse($request->get('trial_ends_at'))
-            : now()->addDays($request->get('number_of_day'));
+            ? \Carbon\Carbon::parse($request->input('trial_ends_at'))
+            : now()->addDays($request->input('number_of_day'));
         $subscription->extendTrial($trialEndDate);
         if ($request->attributes->has('admin_api_action_id')) {
             abort_unless($subscription->asStripeSubscription()->trial_end === $trialEndDate->timestamp, 409, 'Trial end not confirmed.');
@@ -194,7 +194,7 @@ class AdminOperations
         self::log('Trial extended', [
             'user_id' => $user->id,
             'subcription_id' => $subscription->id,
-            'nb_days' => $request->get('number_of_day'),
+            'nb_days' => $request->input('number_of_day'),
             'subscription_stripe_id' => $subscription->stripe_id,
         ]);
 
@@ -210,8 +210,8 @@ class AdminOperations
             'subscription_id' => 'required',
             'cancellation_reason' => 'required'
         ]);
-        $user = User::findOrFail($request->get("user_id"));
-        $subscription = $user->subscriptions()->find($request->get("subscription_id"));
+        $user = User::findOrFail($request->input("user_id"));
+        $subscription = $user->subscriptions()->find($request->input("subscription_id"));
 
         if (! $subscription) {
             return $this->error([
@@ -234,7 +234,7 @@ class AdminOperations
 
         self::log('Cancel Subscription', [
             'user_id' => $user->id,
-            'cancel_reason' => $request->get('cancellation_reason'),
+            'cancel_reason' => $request->input('cancellation_reason'),
             'subcription_id' => $subscription->id,
             'subscription_stripe_id' => $subscription->stripe_id
         ]);
@@ -273,14 +273,14 @@ class AdminOperations
             'refund_reason' => 'required|string'
         ]);
 
-        $user = User::findOrFail($request->get('user_id'));
+        $user = User::findOrFail($request->input('user_id'));
         $latestInvoice = $user->invoices()->first()?->asStripeInvoice();
 
         if (!$latestInvoice) {
             return $this->error(['message' => 'No invoices found for this user.'], 404);
         }
 
-        if ($latestInvoice->id !== $request->get('invoice_id')) {
+        if ($latestInvoice->id !== $request->input('invoice_id')) {
             return $this->error(['message' => 'You can only refund the last invoice.'], 422);
         }
 
@@ -290,7 +290,7 @@ class AdminOperations
         abort_unless($payment['amount_paid'] > $payment['amount_refunded'], 422, 'The charge has already been refunded.');
         if ($request->attributes->has('admin_api_action_id')) {
             abort_unless($request->integer('expected_amount') === $payment['amount_paid'] - $payment['amount_refunded']
-                && $request->get('expected_currency') === $payment['currency'], 409, 'Approved refund amount or currency changed.');
+                && $request->input('expected_currency') === $payment['currency'], 409, 'Approved refund amount or currency changed.');
         }
         try {
             $refund = Cashier::stripe()->refunds->create([
@@ -298,7 +298,7 @@ class AdminOperations
                 'amount' => $payment['amount_paid'] - $payment['amount_refunded'],
                 'reason' => 'requested_by_customer',
                 'metadata' => [
-                    'refund_reason' => $request->get('refund_reason'),
+                    'refund_reason' => $request->input('refund_reason'),
                     'moderator_id' => (string) request()->user()->id,
                     'user_id' => (string) $user->id
                 ]
@@ -308,13 +308,13 @@ class AdminOperations
 
             if ($request->attributes->has('admin_api_action_id')) {
                 \App\Models\AdminApiAction::whereKey($request->attributes->get('admin_api_action_id'))->update(['result' => ['refund_id' => $refund->id, 'charge_id' => $payment['charge_id']]]);
-                abort_unless($refund->status === 'succeeded' && $refund->amount === $request->integer('expected_amount') && $refund->currency === $request->get('expected_currency'), 409, 'Refund is not confirmed; reconcile before retrying.');
+                abort_unless($refund->status === 'succeeded' && $refund->amount === $request->integer('expected_amount') && $refund->currency === $request->input('expected_currency'), 409, 'Refund is not confirmed; reconcile before retrying.');
             }
             self::log('Refund Payment', [
                 'user_id' => $user->id,
                 'invoice_id' => $latestInvoice->id,
                 'stripe_refund_id' => $refund->id,
-                'refund_reason' => $request->get('refund_reason'),
+                'refund_reason' => $request->input('refund_reason'),
             ]);
         } catch (\Exception $e) {
             self::log('Refund Error', [
@@ -338,7 +338,7 @@ class AdminOperations
             'reason' => 'required'
         ]);
 
-        $user = User::findOrFail($request->get('user_id'));
+        $user = User::findOrFail($request->input('user_id'));
 
         if ($user->admin) {
             return $this->error([
@@ -358,7 +358,7 @@ class AdminOperations
         self::log('Disable Two-Factor Authentication ', [
             'user_id' => $user->id,
             'user_email' => $user->email,
-            'reason' => $request->get('reason')
+            'reason' => $request->input('reason')
         ]);
 
         $user->setAttribute('two_factor_enabled', false);
@@ -375,7 +375,7 @@ class AdminOperations
             'user_id' => 'required|integer|exists:users,id'
         ]);
 
-        $user = User::findOrFail($request->get('user_id'));
+        $user = User::findOrFail($request->input('user_id'));
         $user->flushCache();
 
         self::log('Clear user cache', [
