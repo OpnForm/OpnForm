@@ -3,7 +3,10 @@
     <template v-if="$slots.label" #label>
       <slot name="label" />
     </template>
-    <div :class="ui.container({ class: props.ui?.slots?.container })">
+    <div
+      :class="ui.container({ class: props.ui?.slots?.container })"
+      :style="inputStyle"
+    >
       <table
         class="w-full table-auto"
         :aria-labelledby="(label || accessibleLabel) && !$slots.label ? tableLabelId : undefined"
@@ -101,7 +104,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
 
-const { compVal, inputWrapperProps, descriptionIds, hasError, ui, resolvedTheme } = useFormInput(props, { emit }, {
+const { compVal, inputWrapperProps, inputStyle, descriptionIds, hasError, ui, resolvedTheme } = useFormInput(props, { emit }, {
   variants: matrixInputTheme
 })
 
