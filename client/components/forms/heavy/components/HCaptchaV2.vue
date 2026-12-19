@@ -5,6 +5,8 @@
 </template>
 
 <script setup>
+import { buildHCaptchaScriptUrl } from '~/lib/captcha/hcaptcha.js'
+
 const props = defineProps({
   sitekey: {
     type: String,
@@ -21,6 +23,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['verify', 'expired', 'opened', 'closed'])
+const runtimeConfig = useRuntimeConfig()
 const hcaptchaContainer = ref(null)
 let widgetId = null
 
@@ -85,7 +88,11 @@ const loadHcaptchaScript = () => {
     // Create the script
     const script = document.createElement('script')
     script.id = SCRIPT_ID
-    script.src = `https://js.hcaptcha.com/1/api.js?render=explicit&onload=${callbackName}&recaptchacompat=off`
+    script.src = buildHCaptchaScriptUrl(
+      runtimeConfig.public.hCaptchaScriptUrl,
+      callbackName,
+      window.location.origin
+    )
     script.async = true
     script.defer = true
 
@@ -194,4 +201,4 @@ defineExpose({
     await renderHcaptcha()
   }
 })
-</script> 
+</script>
