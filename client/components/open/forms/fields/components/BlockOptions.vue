@@ -70,6 +70,7 @@
       <rich-text-area-input
         class="mx-4"
         :allow-fullscreen="true"
+        allow-source
         name="content"
         :form="field"
         label="Content"

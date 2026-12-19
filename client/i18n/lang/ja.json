@@ -36,7 +36,9 @@
             "label": "リッチテキストエディター",
             "textColor": "文字色",
             "colorValue": "色 {color}",
-            "defaultColor": "既定の色"
+            "defaultColor": "既定の色",
+            "highlightColor": "蛍光ペンの色",
+            "noHighlight": "蛍光ペンなし"
         },
         "password_protected": "このフォームはパスワードで保護されています。",
         "invalid_password": "無効なパスワード。",

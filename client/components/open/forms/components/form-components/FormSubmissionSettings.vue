@@ -256,6 +256,7 @@
                 :mentions="form.properties"
                 :computed-variables="form.computed_variables"
                 :allow-fullscreen="true"
+                allow-source
                 name="submitted_text"
                 class="w-full"
                 :form="form"

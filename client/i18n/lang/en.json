@@ -84,7 +84,9 @@
             "label": "Rich text editor",
             "textColor": "Text color",
             "colorValue": "Color {color}",
-            "defaultColor": "Default color"
+            "defaultColor": "Default color",
+            "highlightColor": "Highlight color",
+            "noHighlight": "No highlight"
         },
         "payment": {
             "amount_to_pay": "Amount to pay",
