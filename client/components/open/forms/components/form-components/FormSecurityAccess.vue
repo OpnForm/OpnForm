@@ -110,7 +110,7 @@ const { content: form } = storeToRefs(workingFormStore)
 const config = useRuntimeConfig()
 
 const hasCaptcha = computed(() => {
-  return config.public.hCaptchaSiteKey || config.public.reCaptchaSiteKey
+  return config.public.hCaptchaSiteKey || config.public.reCaptchaSiteKey || config.public.capApiEndpoint
 })
 
 const captchaOptions = computed(() => {
@@ -122,6 +122,10 @@ const captchaOptions = computed(() => {
   
   if (config.public.hCaptchaSiteKey) {
     options.push({ name: 'hCaptcha', value: 'hcaptcha' })
+  }
+
+  if (config.public.capApiEndpoint) {
+    options.push({ name: 'Cap', value: 'cap' })
   }
   
   return options
