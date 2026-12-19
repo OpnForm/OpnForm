@@ -171,9 +171,13 @@ class StoreFormSubmissionJob implements ShouldQueue
             return null;
         }
 
-        $propertyIds = $this->form->database_fields_update;
+        $propertyIds = array_map(
+            fn ($id): ?string => is_string($id) || is_int($id) ? (string) $id : null,
+            $this->form->database_fields_update,
+        );
         $properties = collect($this->form->properties)->filter(function ($property) use ($propertyIds): bool {
-            return in_array($property['id'], $propertyIds);
+            $id = $property['id'] ?? null;
+            return (is_string($id) || is_int($id)) && in_array((string) $id, $propertyIds, true);
         });
 
         // Every configured match must have a value before running a lookup.
@@ -184,6 +188,12 @@ class StoreFormSubmissionJob implements ShouldQueue
 
         $query = $this->form->submissions();
         foreach ($properties as $property) {
+            if ($property['type'] === 'text'
+                && (($property['generates_uuid'] ?? false) || ($property['generates_auto_increment_id'] ?? false))) {
+                // A server-owned field cannot be used to match an incoming response.
+                return null;
+            }
+
             $fieldId = $property['id'];
             if (!array_key_exists($fieldId, $submissionData)
                 || $submissionData[$fieldId] === null
@@ -275,6 +285,26 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             $formData = &$this->formData;
             $isNewSubmission = !$submission->exists;
+            $isCompletedEdit = !$isNewSubmission && $submission->status === FormSubmission::STATUS_COMPLETED;
+
+            // Keep generated IDs through edits and plan changes. A sequence belongs to a completed submission.
+            $existingData = $submission->exists ? ($submission->data ?? []) : [];
+            foreach ($this->form->properties as $property) {
+                $fieldId = $property['id'];
+                if ($property['type'] !== 'text' || !array_key_exists($fieldId, $formData)) {
+                    continue;
+                }
+
+                $existingValue = $existingData[$fieldId] ?? null;
+                if ($property['generates_uuid'] ?? false) {
+                    if (is_string($existingValue) && Str::isUuid($existingValue)) {
+                        $formData[$fieldId] = $existingValue;
+                    }
+                } elseif (($property['generates_auto_increment_id'] ?? false) && $isCompletedEdit && is_numeric($existingValue)) {
+                    $formData[$fieldId] = $existingValue;
+                }
+            }
+
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
@@ -284,8 +314,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                     }
                 }
             } elseif (in_array(self::AUTO_INCREMENT_ID_PLACEHOLDER, $formData, true)) {
-                $existingData = $submission->exists ? ($submission->data ?? []) : [];
-                $isCompletedEdit = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
                 $generatedAutoIncrementId = null;
 
                 foreach ($formData as $fieldId => $value) {
@@ -293,7 +321,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                         continue;
                     }
 
-                    if (array_key_exists($fieldId, $existingData)) {
+                    if ($isCompletedEdit && array_key_exists($fieldId, $existingData)) {
                         $formData[$fieldId] = $existingData[$fieldId];
                         continue;
                     }
@@ -416,18 +444,11 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             } else {
                 // Standard field processing (text, ID generation, etc.)
+                // Generated IDs ignore the answer: an existing submission keeps its own (see storeSubmission)
                 if (isset($field['generates_uuid']) && $field['generates_uuid'] && $field['type'] == 'text') {
-                    if (empty($answerValue) || !Str::isUuid($answerValue)) {
-                        $finalData[$field['id']] = $this->workspaceHasIdGenerationAccess() ? Str::uuid()->toString() : 'Please upgrade your OpenForm subscription to use our ID generation features';
-                    } else {
-                        $finalData[$field['id']] = $answerValue;
-                    }
+                    $finalData[$field['id']] = $this->workspaceHasIdGenerationAccess() ? Str::uuid()->toString() : 'Please upgrade your OpenForm subscription to use our ID generation features';
                 } elseif (isset($field['generates_auto_increment_id']) && $field['generates_auto_increment_id'] && $field['type'] == 'text') {
-                    if (empty($answerValue) || !is_numeric($answerValue)) {
-                        $finalData[$field['id']] = $this->autoIncrementIdPlaceholder();
-                    } else {
-                        $finalData[$field['id']] = $answerValue;
-                    }
+                    $finalData[$field['id']] = $this->autoIncrementIdPlaceholder();
                 } else {
                     $finalData[$field['id']] = $answerValue;
                 }
