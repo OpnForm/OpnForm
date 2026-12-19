@@ -151,8 +151,6 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     /**
-     * Get the submission ID
-     *
      * @return int|null
      */
     public function getSubmissionId(): ?int
@@ -161,8 +159,6 @@ class StoreFormSubmissionJob implements ShouldQueue
     }
 
     /**
-     * Resolve the record to update
-     *
      * @return int|null
      */
     private function resolveRecordToUpdate(array $submissionData): ?int

@@ -241,7 +241,6 @@ class PdfGeneratorService
     }
 
     /**
-     * Get formatted submission data.
      * For file/signature fields, keeps raw filenames instead of URLs for direct storage access.
      */
     private function getFormattedSubmissionData(Form $form, FormSubmission $submission): array

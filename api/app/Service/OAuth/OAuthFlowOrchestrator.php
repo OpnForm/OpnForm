@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * OAuthFlowOrchestrator
- *
  * Orchestrates the OAuth authentication and integration flows.
  * Handles:
  * - OAuth redirect initiation with state token generation
@@ -271,9 +269,6 @@ class OAuthFlowOrchestrator
         ]);
     }
 
-    /**
-     * Validate intent requirements
-     */
     private function validateIntentRequirements(string $intent, OAuthProviderService $providerService): void
     {
         if (in_array($intent, [self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT], true) && !Auth::check()) {

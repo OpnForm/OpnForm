@@ -20,8 +20,6 @@ use App\Service\Forms\FormValidationIssueMapper;
 
 /**
  * Abstract class to validate create/update forms
- *
- * Class UserFormRequest
  */
 abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 {

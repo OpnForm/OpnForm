@@ -222,9 +222,6 @@ class IdTokenVerifier
         });
     }
 
-    /**
-     * Base64 URL decode.
-     */
     protected function base64UrlDecode(string $data): string
     {
         return base64_decode(str_pad(

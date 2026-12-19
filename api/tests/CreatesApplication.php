@@ -14,8 +14,6 @@ trait CreatesApplication
     private static ?array $passportTestKeys = null;
 
     /**
-     * Creates the application.
-     *
      * @return \Illuminate\Foundation\Application
      */
     public function createApplication()

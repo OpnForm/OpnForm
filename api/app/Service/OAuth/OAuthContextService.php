@@ -5,8 +5,6 @@ namespace App\Service\OAuth;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * OAuthContextService
- *
  * Manages OAuth flow context and metadata across authentication attempts.
  * Handles storage and retrieval of temporary data needed during OAuth callbacks:
  * - State tokens (for security in redirect-based flows)
