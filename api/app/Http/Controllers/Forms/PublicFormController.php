@@ -269,6 +269,9 @@ class PublicFormController extends Controller
         $resource = new FormSubmissionResource($submission);
         $resource->publiclyAccessed();
 
-        return $this->success($resource->toArray($request));
+        return $this->success([
+            ...$resource->toArray($request),
+            'status' => $submission->status,
+        ]);
     }
 }

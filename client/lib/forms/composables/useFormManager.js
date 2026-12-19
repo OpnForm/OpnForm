@@ -79,7 +79,13 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
   // --- Instantiate Other Composables (Services) ---
   const timer = useFormTimer(pendingSubmissionService)
-  const initialization = useFormInitialization(config, form, pendingSubmissionService)
+  const initialization = useFormInitialization(
+    config,
+    form,
+    pendingSubmissionService,
+    () => mode.value === FormMode.EDIT || mode.value === FormMode.READ_ONLY,
+    fieldState.getState,
+  )
   // Structure adapter (hot-swappable)
   const structure = shallowRef(null)
 

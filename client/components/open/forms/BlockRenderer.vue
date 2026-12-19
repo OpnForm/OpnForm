@@ -131,6 +131,7 @@
 </template>
 
 <script setup>
+import { numericFieldSetting, sliderFieldSettings } from '~/lib/forms/numeric-field-setting.js'
 import { refDebounced } from '@vueuse/core'
 import ClientOnlyWrapper from '~/components/global/ClientOnlyWrapper.vue'
 import { useComponentRegistry } from '~/composables/components/useComponentRegistry'
@@ -375,19 +376,20 @@ const boundProps = computed(() => {
     inputProperties.mbLimit = maxFileSize
     inputProperties.accept = field.allowed_file_types || ''
   } else if (field.type === 'rating') {
-    inputProperties.numberOfStars = parseInt(field.rating_max_value) ?? 5
+    inputProperties.numberOfStars = Math.trunc(numericFieldSetting(field.rating_max_value, 5))
   } else if (field.type === 'scale') {
-    inputProperties.minScale = parseFloat(field.scale_min_value) ?? 1
-    inputProperties.maxScale = parseFloat(field.scale_max_value) ?? 5
-    inputProperties.stepScale = parseFloat(field.scale_step_value) ?? 1
+    inputProperties.minScale = numericFieldSetting(field.scale_min_value, 1)
+    inputProperties.maxScale = numericFieldSetting(field.scale_max_value, 5)
+    inputProperties.stepScale = numericFieldSetting(field.scale_step_value, 1)
   } else if (field.type === 'slider') {
-    inputProperties.minSlider = parseFloat(field.slider_min_value) ?? 0
-    inputProperties.maxSlider = parseFloat(field.slider_max_value) ?? 50
-    inputProperties.stepSlider = parseFloat(field.slider_step_value) ?? 5
+    const { min, max, step } = sliderFieldSettings(field)
+    inputProperties.minSlider = min
+    inputProperties.maxSlider = max
+    inputProperties.stepSlider = step
   } else if (field.type === 'number' || (field.type === 'phone_number' && field.use_simple_text_input)) {
     inputProperties.pattern = '/d*'
   } else if (field.type === 'phone_number' && !field.use_simple_text_input) {
-    inputProperties.unavailableCountries = field.unavailable_countries ?? []
+    inputProperties.unavailableCountries = Array.isArray(field.unavailable_countries) ? field.unavailable_countries : []
   } else if (field.type === 'text' && field.secret_input) {
     inputProperties.nativeType = 'password'
   } else if(field.type === 'text' && field.input_mask) {
