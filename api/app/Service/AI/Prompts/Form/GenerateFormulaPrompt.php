@@ -229,7 +229,7 @@ class GenerateFormulaPrompt extends Prompt
         foreach ($this->fields as $field) {
             $name = $field['name'] ?? 'Unnamed field';
             $type = $field['type'] ?? 'unknown';
-            $lines[] = "- {" . $name . "} (type: {$type})";
+            $lines[] = '- {' . $name . "} (type: {$type})";
         }
 
         return implode("\n", $lines);
@@ -244,7 +244,7 @@ class GenerateFormulaPrompt extends Prompt
         $lines = ['Use these exact mentions in the formula:'];
         foreach ($this->computedVariables as $variable) {
             $name = $variable['name'] ?? 'Unnamed variable';
-            $lines[] = "- {" . $name . "}";
+            $lines[] = '- {' . $name . '}';
         }
 
         return implode("\n", $lines);

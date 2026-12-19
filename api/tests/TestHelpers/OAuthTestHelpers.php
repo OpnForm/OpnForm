@@ -61,7 +61,7 @@ trait OAuthTestHelpers
     public function createOAuthContext(array $context = []): string
     {
         $stateToken = bin2hex(random_bytes(16));
-        $key = "oauth-context:state:" . $stateToken;
+        $key = 'oauth-context:state:' . $stateToken;
 
         $defaultContext = [
             'intent' => 'auth',
@@ -82,7 +82,7 @@ trait OAuthTestHelpers
      */
     public function assertOAuthContextExists(string $stateToken): void
     {
-        $key = "oauth-context:state:" . $stateToken;
+        $key = 'oauth-context:state:' . $stateToken;
         $this->assertTrue(Cache::has($key), "OAuth context should exist for state token: {$stateToken}");
     }
 
@@ -91,7 +91,7 @@ trait OAuthTestHelpers
      */
     public function assertOAuthContextCleared(string $stateToken): void
     {
-        $key = "oauth-context:state:" . $stateToken;
+        $key = 'oauth-context:state:' . $stateToken;
         $this->assertFalse(Cache::has($key), "OAuth context should be cleared for state token: {$stateToken}");
     }
 

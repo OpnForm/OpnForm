@@ -199,7 +199,7 @@ it('verifies real SNS signatures and rejects tampering without certificate netwo
     $body = snsEmailEnvelope(emailFeedback($this));
     $canonical = '';
     foreach (['Message', 'MessageId', 'Timestamp', 'TopicArn', 'Type'] as $field) {
-        $canonical .= "$field\n{$body[$field]}\n";
+        $canonical .= "{$field}\n{$body[$field]}\n";
     }
     openssl_sign($canonical, $signature, $key, OPENSSL_ALGO_SHA1);
     $body['Signature'] = base64_encode($signature);

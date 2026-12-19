@@ -20,8 +20,8 @@ return new class () extends Migration {
             $table->string('status');
             $table->string('integration_id');
             if ($driver === 'mysql') {
-                $table->jsonb('logic')->default(new Expression("(JSON_OBJECT())"));
-                $table->jsonb('data')->default(new Expression("(JSON_OBJECT())"));
+                $table->jsonb('logic')->default(new Expression('(JSON_OBJECT())'));
+                $table->jsonb('data')->default(new Expression('(JSON_OBJECT())'));
             } else {
                 $table->jsonb('logic')->default('{}');
                 $table->jsonb('data')->default('{}');

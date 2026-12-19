@@ -654,25 +654,25 @@ class FormLogicConditionChecker
             // PostgreSQL: Use parameterized queries with -> operator
             if (is_array($fieldValue)) {
                 // For array values (multi_select, matrix)
-                $query->whereRaw("data->? @> ?::jsonb", [
+                $query->whereRaw('data->? @> ?::jsonb', [
                     $fieldId,
                     json_encode($fieldValue)
                 ]);
             } else {
                 // For scalar values
-                $query->whereRaw("data->? = ?::jsonb", [$fieldId, json_encode($fieldValue)]);
+                $query->whereRaw('data->? = ?::jsonb', [$fieldId, json_encode($fieldValue)]);
             }
         } elseif ($dbConnection === 'sqlite') {
             // SQLite JSON1: compare extracted JSON values from submissions.
             $jsonPath = '$."' . $fieldId . '"';
 
             if (is_array($fieldValue)) {
-                $query->whereRaw("json_extract(data, ?) = json(?)", [
+                $query->whereRaw('json_extract(data, ?) = json(?)', [
                     $jsonPath,
                     json_encode($fieldValue),
                 ]);
             } else {
-                $query->whereRaw("json_extract(data, ?) = ?", [$jsonPath, $fieldValue]);
+                $query->whereRaw('json_extract(data, ?) = ?', [$jsonPath, $fieldValue]);
             }
         } else {
             return false;

@@ -113,7 +113,7 @@ describe('MentionParser', function (): void {
             expect($result)->toBe(
                 "Contact: primary@example.com\n" .
                     "CC: secondary@example.com\n" .
-                    "Additional: test@example.com"
+                    'Additional: test@example.com'
             );
         });
 

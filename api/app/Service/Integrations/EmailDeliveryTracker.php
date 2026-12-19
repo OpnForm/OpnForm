@@ -138,18 +138,18 @@ class EmailDeliveryTracker
             'mail.headers.*.name' => 'required|string|max:256',
             'mail.headers.*.value' => 'present|string|max:10000',
             $type => 'required|array',
-            "$type.timestamp" => 'sometimes|string|max:128',
+            "{$type}.timestamp" => 'sometimes|string|max:128',
         ];
         $list = match ($type) {
             'delivery' => 'recipients', 'bounce' => 'bouncedRecipients', 'complaint' => 'complainedRecipients',
         };
-        $rules["$type.$list"] = 'required|array|max:1000';
-        $rules["$type.$list.*"] = $type === 'delivery' ? 'required|string|max:320' : 'required|array';
+        $rules["{$type}.{$list}"] = 'required|array|max:1000';
+        $rules["{$type}.{$list}.*"] = $type === 'delivery' ? 'required|string|max:320' : 'required|array';
         if ($type !== 'delivery') {
-            $rules["$type.$list.*.emailAddress"] = 'required|string|max:320';
+            $rules["{$type}.{$list}.*.emailAddress"] = 'required|string|max:320';
         }
         foreach (['bounceType', 'bounceSubType', 'complaintFeedbackType'] as $field) {
-            $rules["$type.$field"] = 'sometimes|string|max:128';
+            $rules["{$type}.{$field}"] = 'sometimes|string|max:128';
         }
         if (\Illuminate\Support\Facades\Validator::make($payload, $rules)->fails()) {
             return false;

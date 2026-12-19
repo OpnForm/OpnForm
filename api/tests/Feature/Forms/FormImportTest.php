@@ -1093,7 +1093,7 @@ function wrapTypeformHtml(array $formData): string
     return '<html><head></head><body><div id="root"></div>'
         . '<script data-csp-hash="">'
         . "window.rendererData={rootDomNode:'root',form:" . $formJson
-        . ",messages:{},trackingInfo:{}};"
+        . ',messages:{},trackingInfo:{}};'
         . '</script></body></html>';
 }
 

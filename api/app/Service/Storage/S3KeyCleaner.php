@@ -44,7 +44,7 @@ class S3KeyCleaner
         }
 
         if (!$objectKey || (!is_string($objectKey) && !is_numeric($objectKey))) {
-            throw new \Exception("Invalid object key: Expected non-empty string or number, received " . (is_object($objectKey) ? $objectKey::class : gettype($objectKey)));
+            throw new \Exception('Invalid object key: Expected non-empty string or number, received ' . (is_object($objectKey) ? $objectKey::class : gettype($objectKey)));
         }
 
         if (is_numeric($objectKey)) {

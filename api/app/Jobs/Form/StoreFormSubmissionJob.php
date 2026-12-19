@@ -196,7 +196,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
-            $query->where("data->$fieldId", $newValue);
+            $query->where("data->{$fieldId}", $newValue);
         }
         $record = $query->first();
 

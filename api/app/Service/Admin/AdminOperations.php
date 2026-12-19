@@ -102,8 +102,8 @@ class AdminOperations
         );
 
         return $this->success([
-            "message" => "User has been blocked.",
-            "user" => $user->makeVisible('meta'),
+            'message' => 'User has been blocked.',
+            'user' => $user->makeVisible('meta'),
         ]);
     }
 
@@ -118,8 +118,8 @@ class AdminOperations
         );
 
         return $this->success([
-            "message" => "User has been unblocked.",
-            "user" => $user->makeVisible('meta'),
+            'message' => 'User has been unblocked.',
+            'user' => $user->makeVisible('meta'),
         ]);
     }
 
@@ -128,7 +128,7 @@ class AdminOperations
         $request->validate([
             'user_id' => 'required|integer|exists:users,id'
         ]);
-        $user = User::findOrFail($request->get("user_id"));
+        $user = User::findOrFail($request->get('user_id'));
 
         $activeSubscriptions = $user->subscriptions()->where(function ($q): void {
             $q->where('stripe_status', 'trialing')
@@ -137,14 +137,14 @@ class AdminOperations
 
         if ($activeSubscriptions->count() != 1) {
             return $this->error([
-                "message" => "The user has more than one active subscriptions or doesn't have one."
+                'message' => "The user has more than one active subscriptions or doesn't have one."
             ]);
         }
 
         $couponId = config('pricing.discount_coupon_id');
         if ($couponId === null) {
             return $this->error([
-                "message" => "Coupon id not defined."
+                'message' => 'Coupon id not defined.'
             ]);
         }
 
@@ -165,7 +165,7 @@ class AdminOperations
         ]);
 
         return $this->success([
-            "message" => "40% Discount applied for the next 12 months."
+            'message' => '40% Discount applied for the next 12 months.'
         ]);
     }
 
@@ -176,7 +176,7 @@ class AdminOperations
             'number_of_day' => 'required_without:trial_ends_at|integer|min:1|max:14',
             'trial_ends_at' => 'sometimes|date|after:now|before_or_equal:'.now()->addDays(14)->toIso8601String()
         ]);
-        $user = User::findOrFail($request->get("user_id"));
+        $user = User::findOrFail($request->get('user_id'));
 
         $subscription = $user->subscriptions()
             ->where('stripe_status', 'trialing')
@@ -198,7 +198,7 @@ class AdminOperations
         ]);
 
         return $this->success([
-            "message" => "Subscription trial extend until the " . $trialEndDate->format('d/m/Y')
+            'message' => 'Subscription trial extend until the ' . $trialEndDate->format('d/m/Y')
         ]);
     }
 
@@ -209,18 +209,18 @@ class AdminOperations
             'subscription_id' => 'required',
             'cancellation_reason' => 'required'
         ]);
-        $user = User::findOrFail($request->get("user_id"));
-        $subscription = $user->subscriptions()->find($request->get("subscription_id"));
+        $user = User::findOrFail($request->get('user_id'));
+        $subscription = $user->subscriptions()->find($request->get('subscription_id'));
 
         if (! $subscription) {
             return $this->error([
-                "message" => "Subscription not found."
+                'message' => 'Subscription not found.'
             ], 404);
         }
 
         if (!in_array($subscription->stripe_status, ['active', 'trialing'])) {
             return $this->error([
-                "message" => "The subscription is not active or trialing."
+                'message' => 'The subscription is not active or trialing.'
             ]);
         }
 
@@ -239,7 +239,7 @@ class AdminOperations
         ]);
 
         return $this->success([
-            "message" => "The subscription cancellation has been successfully completed."
+            'message' => 'The subscription cancellation has been successfully completed.'
         ]);
     }
 
@@ -251,7 +251,7 @@ class AdminOperations
 
         if ($status !== Password::RESET_LINK_SENT) {
             return $this->error([
-                'message' => "Password reset email failed to send"
+                'message' => 'Password reset email failed to send'
             ]);
         }
 
@@ -324,7 +324,7 @@ class AdminOperations
         }
 
         return $this->success([
-            'message' => "The payment has been successfully refunded.",
+            'message' => 'The payment has been successfully refunded.',
             'refund_id' => $refund->id,
             'charge_id' => $payment['charge_id']
         ]);
@@ -347,7 +347,7 @@ class AdminOperations
 
         if (!$user->hasTwoFactorEnabled()) {
             return $this->error([
-                'message' => "Two-factor authentication is not enabled."
+                'message' => 'Two-factor authentication is not enabled.'
             ]);
         }
 
@@ -363,7 +363,7 @@ class AdminOperations
         $user->setAttribute('two_factor_enabled', false);
 
         return $this->success([
-            'message' => "Two-factor authentication has been disabled successfully.",
+            'message' => 'Two-factor authentication has been disabled successfully.',
             'user' => $user->makeVisible('meta')
         ]);
     }

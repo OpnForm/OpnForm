@@ -34,6 +34,6 @@ it('limits membership checks to literal strings and stable comparisons', functio
 
     expect($lint->errors())->toHaveCount(3);
     foreach ([2, 3, 4] as $index => $line) {
-        expect($lint->errors()[$index])->toStartWith("app/Example.php:$line ");
+        expect($lint->errors()[$index])->toStartWith("app/Example.php:{$line} ");
     }
 });

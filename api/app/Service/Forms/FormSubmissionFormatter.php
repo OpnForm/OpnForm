@@ -93,7 +93,7 @@ class FormSubmissionFormatter
         $parts = [];
         foreach ($val as $key => $value) {
             if ($value !== null) {
-                $parts[] = "$key: $value";
+                $parts[] = "{$key}: {$value}";
             }
         }
         return implode(' | ', $parts);

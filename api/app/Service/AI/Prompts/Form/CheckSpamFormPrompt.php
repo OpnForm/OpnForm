@@ -178,14 +178,14 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         $history = $this->form->creator->meta['blocking_history'] ?? [];
 
         if (empty($history)) {
-            return "No previous blocking history - clean record.";
+            return 'No previous blocking history - clean record.';
         }
 
         $totalBlocks = count($history);
         $manualUnblocks = collect($history)->filter(fn ($block): bool => $block['unblocked_by'] !== null)->count();
 
         $summary = [];
-        $summary[] = "📊 BLOCKING SUMMARY:";
+        $summary[] = '📊 BLOCKING SUMMARY:';
         $summary[] = "• Total blocks: {$totalBlocks}";
         $summary[] = "• Manual admin unblocks: {$manualUnblocks}";
 
@@ -196,18 +196,18 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         // Get the most recent block details
         $lastBlock = end($history);
         if ($lastBlock) {
-            $summary[] = "";
-            $summary[] = "📋 MOST RECENT BLOCK:";
-            $summary[] = "• Block reason: " . ($lastBlock['reason'] ?? 'N/A');
-            $summary[] = "• Blocked at: " . ($lastBlock['blocked_at'] ?? 'N/A');
+            $summary[] = '';
+            $summary[] = '📋 MOST RECENT BLOCK:';
+            $summary[] = '• Block reason: ' . ($lastBlock['reason'] ?? 'N/A');
+            $summary[] = '• Blocked at: ' . ($lastBlock['blocked_at'] ?? 'N/A');
 
             if ($lastBlock['unblocked_by']) {
-                $summary[] = "• 🔓 MANUALLY UNBLOCKED by admin ID: " . $lastBlock['unblocked_by'];
-                $summary[] = "• Unblock reason: " . ($lastBlock['unblock_reason'] ?? 'N/A');
-                $summary[] = "• Unblocked at: " . ($lastBlock['unblocked_at'] ?? 'N/A');
-                $summary[] = "🟢 STATUS: User was manually reviewed and APPROVED by admin";
+                $summary[] = '• 🔓 MANUALLY UNBLOCKED by admin ID: ' . $lastBlock['unblocked_by'];
+                $summary[] = '• Unblock reason: ' . ($lastBlock['unblock_reason'] ?? 'N/A');
+                $summary[] = '• Unblocked at: ' . ($lastBlock['unblocked_at'] ?? 'N/A');
+                $summary[] = '🟢 STATUS: User was manually reviewed and APPROVED by admin';
             } else {
-                $summary[] = "🔴 STATUS: Block is still active or auto-resolved";
+                $summary[] = '🔴 STATUS: Block is still active or auto-resolved';
             }
         }
 

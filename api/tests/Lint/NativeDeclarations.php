@@ -59,16 +59,16 @@ final class NativeDeclarations extends NodeVisitorAbstract
                 $catch->setAttribute('usageChecked', true);
                 if (!VariableUsage::mayUse([$node], $catch->var)) {
                     $name = $catch->var->name;
-                    $this->errors[] = "{$this->file}:{$catch->getStartLine()} Remove unused catch variable \$$name.";
+                    $this->errors[] = "{$this->file}:{$catch->getStartLine()} Remove unused catch variable \${$name}.";
                 }
             }
         }
         if (($node instanceof Closure || $node instanceof ArrowFunction) && !$node->returnType) {
             $kind = $node instanceof Closure ? 'closure' : 'arrow function';
-            $this->errors[] = "$location Declare a native return type for this $kind.";
+            $this->errors[] = "{$location} Declare a native return type for this {$kind}.";
         }
         if ($node instanceof ClassConst && !$node->type) {
-            $this->errors[] = "$location Declare a native type for class constant {$node->consts[0]->name}.";
+            $this->errors[] = "{$location} Declare a native type for class constant {$node->consts[0]->name}.";
         }
         if ($node instanceof Class_ && str_starts_with($this->file, 'app/')) {
             $this->checkPrivateMembers($node);
@@ -78,7 +78,7 @@ final class NativeDeclarations extends NodeVisitorAbstract
                 $this->extended[$node->extends->toLowerString()] = true;
             }
             if ($this->canBeReadonly($node)) {
-                $this->candidates[$node->namespacedName->toLowerString()] = "$location Declare class $node->name readonly.";
+                $this->candidates[$node->namespacedName->toLowerString()] = "{$location} Declare class {$node->name} readonly.";
             }
         }
         if ($node instanceof CallLike && $this->isMockFactory($node)) {
@@ -94,7 +94,7 @@ final class NativeDeclarations extends NodeVisitorAbstract
         if ($node instanceof Expr && $this->file !== 'app/Service/Forms/Analytics/BrowserDetection.php') {
             $issue = MembershipChecks::issue($node);
             if ($issue !== null) {
-                $this->errors[] = "$location $issue";
+                $this->errors[] = "{$location} {$issue}";
             }
         }
 
@@ -120,13 +120,13 @@ final class NativeDeclarations extends NodeVisitorAbstract
             foreach ($method->params as $param) {
                 $name = $param->var->name;
                 if ($param->isPrivate() && !$param->type) {
-                    $this->errors[] = "{$this->file}:{$param->getStartLine()} Declare a native type for private property \$$name.";
+                    $this->errors[] = "{$this->file}:{$param->getStartLine()} Declare a native type for private property \${$name}.";
                 }
                 if (!$method->isPrivate() || $method->stmts === null || $param->isPromoted() || $param->byRef) {
                     continue;
                 }
                 if (!VariableUsage::mayUse($method->stmts, $param->var)) {
-                    $this->errors[] = "{$this->file}:{$param->getStartLine()} Remove unused parameter \$$name from {$method->name}().";
+                    $this->errors[] = "{$this->file}:{$param->getStartLine()} Remove unused parameter \${$name} from {$method->name}().";
                 }
             }
         }

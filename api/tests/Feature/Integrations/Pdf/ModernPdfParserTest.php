@@ -135,7 +135,7 @@ function createModernPdfWithXrefStreamAndObjectStream(): string
     $addObject(1, '<< /Type /Catalog /Pages 2 0 R >>');
 
     $pageContent = "BT\n/F1 12 Tf\n72 720 Td\n(Modern PDF) Tj\nET\n";
-    $addObject(4, "<< /Length " . strlen($pageContent) . " >>\nstream\n{$pageContent}endstream");
+    $addObject(4, '<< /Length ' . strlen($pageContent) . " >>\nstream\n{$pageContent}endstream");
 
     $pagesObject = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
     $pageObject = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>';

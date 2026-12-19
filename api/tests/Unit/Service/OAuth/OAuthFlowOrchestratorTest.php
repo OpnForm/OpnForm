@@ -36,7 +36,7 @@ describe('OAuth constants validation', function (): void {
         }
 
         expect(in_array('invalid', OAuthFlowOrchestrator::INTENTS))->toBeFalse(
-            "Invalid intents should not be accepted"
+            'Invalid intents should not be accepted'
         );
     });
 });

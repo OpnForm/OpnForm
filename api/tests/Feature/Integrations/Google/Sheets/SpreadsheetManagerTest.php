@@ -680,7 +680,7 @@ test('checks the timestamp marker in column I before appending', function (int $
     [, $integration] = submittedSheetFixture($this, $this->createUser());
     $columns = [['id' => 'name', 'name' => 'Name']];
     foreach (range(1, 7) as $i) {
-        $columns[] = ['id' => "field-$i", 'name' => "Field $i"];
+        $columns[] = ['id' => "field-{$i}", 'name' => "Field {$i}"];
     }
     $columns[] = ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => $sheetId];
     $integration->updateQuietly(['data' => new SpreadsheetData('', 'sp_test', $columns)]);

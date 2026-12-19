@@ -48,10 +48,10 @@ class FormSubmissionController extends Controller
                 $query->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", ["%{$searchTerm}%"]);
             } else {
                 // PostgreSQL: Use jsonb_each_text to search only in values
-                $query->whereRaw("EXISTS (
+                $query->whereRaw('EXISTS (
                     SELECT 1 FROM jsonb_each_text(data) AS kv(key, value) 
                     WHERE kv.value ILIKE ?
-                )", ["%{$searchTerm}%"]);
+                )', ["%{$searchTerm}%"]);
             }
         }
 

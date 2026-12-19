@@ -60,7 +60,7 @@ describe('OAuthContextService', function (): void {
 
     it('validates cache key structure', function (): void {
         $stateToken = 'mock_token_123';
-        $expectedKey = "oauth-context:state:" . $stateToken;
+        $expectedKey = 'oauth-context:state:' . $stateToken;
 
         expect($expectedKey)->toBe('oauth-context:state:mock_token_123');
         expect(strpos($expectedKey, 'oauth-context:state:'))->toBe(0);
