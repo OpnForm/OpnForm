@@ -594,7 +594,6 @@ class SpreadsheetManager
         return $this->sheetRange("A1:{$endColumn}1", $this->sheetTitle);
     }
 
-
     protected function getColumnLetter(int $columnIndex): string
     {
         $columnLetter = '';

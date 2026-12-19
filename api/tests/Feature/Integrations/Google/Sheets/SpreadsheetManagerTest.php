@@ -101,7 +101,6 @@ test('update columns', function (): void {
             )
         ]);
 
-
     $google = new Google($integration);
     $manager = new SpreadsheetManager($google, $integration);
 
@@ -161,7 +160,6 @@ test('build row', function (): void {
                 ]
             )
         ]);
-
 
     $google = new Google($integration);
     $manager = new SpreadsheetManager($google, $integration);

@@ -3,8 +3,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 24.22.1
-        - nvm use 24.22.1
+        - nvm install 24.24.0
+        - nvm use 24.24.0
         - cd client
         - npm ci
         - node ../scripts/check-security-versions.mjs

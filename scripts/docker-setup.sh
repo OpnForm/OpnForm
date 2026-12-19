@@ -150,7 +150,11 @@ fi
 
 # Start Docker containers
 echo -e "${GREEN}Starting Docker containers...${NC}"
-"${COMPOSE_CMD[@]}" "${COMPOSE_ARGS[@]}" up -d
+if [ "$DEV_MODE" = true ]; then
+    "${COMPOSE_CMD[@]}" "${COMPOSE_ARGS[@]}" up -d --build
+else
+    "${COMPOSE_CMD[@]}" "${COMPOSE_ARGS[@]}" up -d
+fi
 
 # Display access instructions
 if [ "$DEV_MODE" = true ]; then

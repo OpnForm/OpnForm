@@ -21,7 +21,6 @@ it('resolves and validates computed date references and missing variables', func
     expect(FormLogicConditionChecker::conditionsMetWithForm($condition, ['end' => '2026-10-31'], $form))->toBeFalse();
 });
 
-
 it('uses owning form date metadata instead of stale condition metadata', function (): void {
     $form = new \App\Models\Forms\Form();
     $form->properties = [['id' => 'end', 'type' => 'date', 'with_time' => false]];
