@@ -93,6 +93,7 @@ class FormSubmissionController extends Controller
         $submissionData['submission_id'] = $submission->id;
         $job = new StoreFormSubmissionJob($form, $submissionData);
         $job->allowCompletedUpdate = true;
+        $job->editedByOwner = true;
         $job->handle();
 
         $submission = $submission->fresh()->setRelation('form', $form);

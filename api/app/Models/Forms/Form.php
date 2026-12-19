@@ -245,6 +245,17 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'saved' => FormSaved::class,
     ];
 
+    /**
+     * The ids of the internal fields: filled by the form's team only, never shown to respondents.
+     */
+    public function internalFieldIds(): array
+    {
+        return collect($this->properties ?? [])
+            ->filter(fn ($property): bool => is_array($property) && ($property['internal'] ?? false) === true)
+            ->pluck('id')
+            ->all();
+    }
+
     public function getShareUrlAttribute(): string
     {
         if ($this->custom_domain) {

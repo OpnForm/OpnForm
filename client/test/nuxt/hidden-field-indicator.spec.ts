@@ -284,4 +284,18 @@ describe('Hidden Field Indicator', () => {
       expect(strategy.display.showHiddenFields).toBe(false)
     })
   })
+
+  describe('Internal fields', () => {
+    it('are shown only where the form owner edits or reads a submission', () => {
+      expect(createFormModeStrategy(FormMode.EDIT).display.showInternalFields).toBe(true)
+      expect(createFormModeStrategy(FormMode.READ_ONLY).display.showInternalFields).toBe(true)
+    })
+
+    it('are not shown to respondents, nor when building a prefill link', () => {
+      const modes = [FormMode.LIVE, FormMode.PREFILL, FormMode.PREVIEW, FormMode.TEST, FormMode.DEMO, FormMode.TEMPLATE]
+      modes.forEach(mode => {
+        expect(createFormModeStrategy(mode).display.showInternalFields).toBe(false)
+      })
+    })
+  })
 })

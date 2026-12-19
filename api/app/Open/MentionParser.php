@@ -120,6 +120,17 @@ class MentionParser
 
     public function parseRecipientEntries(): array
     {
+        return array_column($this->parseRecipientEntriesWithSource(), 0);
+    }
+
+    /**
+     * The recipient entries, each with whether a mention gave it: an address taken from the answers
+     * rather than written in the template.
+     *
+     * @return array<int, array{0: string, 1: bool}>
+     */
+    public function parseRecipientEntriesWithSource(): array
+    {
         $prefix = bin2hex(random_bytes(16));
         $replacements = [];
         $html = $this->render(function ($value) use ($prefix, &$replacements): string {
@@ -131,7 +142,7 @@ class MentionParser
 
         // Only the saved template can create entries. Resolved mentions remain literal text.
         return array_map(
-            fn ($entry): string => strtr($entry, $replacements),
+            fn ($entry): array => [strtr($entry, $replacements), str_contains($entry, $prefix)],
             $this->textLines($html, "/\r\n|\n|\r/")
         );
     }

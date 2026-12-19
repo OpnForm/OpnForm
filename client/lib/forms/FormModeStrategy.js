@@ -32,6 +32,7 @@ export function createFormModeStrategy(mode) {
     // Display behaviors
     display: {
       showHiddenFields: false,
+      showInternalFields: false, // Internal fields are filled by the form's team, never by respondents
       enableDisabledFields: false,
       showFormCleanings: true,
       showFontLink: false,
@@ -98,6 +99,7 @@ export function createFormModeStrategy(mode) {
       // Editing submission - same validation as LIVE mode, but show hidden fields
       // This ensures edit mode behaves like live mode for validation
       strategy.display.showHiddenFields = true
+      strategy.display.showInternalFields = true
       strategy.display.forceClassicPresentation = true
       strategy.display.showBranding = false
       strategy.submission.enablePartialSubmissions = false
@@ -131,6 +133,7 @@ export function createFormModeStrategy(mode) {
       // Read only mode - no validation, no submission, fields are disabled
       strategy.validation.validateOnNextPage = false
       strategy.display.showHiddenFields = true
+      strategy.display.showInternalFields = true
       strategy.validation.validateOnSubmit = false
       strategy.validation.performActualSubmission = false
       strategy.display.disableFields = true

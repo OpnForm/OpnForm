@@ -117,6 +117,7 @@ const props = defineProps({
 // Derive everything from formManager
 const form = computed(() => props.formManager?.config?.value || {})
 const showHidden = computed(() => props.formManager?.strategy?.value?.display?.showHiddenFields || false)
+const showInternal = computed(() => props.formManager?.strategy?.value?.display?.showInternalFields || false)
 
 // Setup stores and reactive state
 const nuxtApp = useNuxtApp()
@@ -138,7 +139,7 @@ watch(isAdminPreview, (isAdmin) => {
 
 const fieldState = computed(() => props.formManager?.fieldState)
 const shouldBeHidden = computed(() => fieldState.value?.getState?.(props.field)?.hidden ?? false)
-const isFieldHidden = computed(() => !showHidden.value && shouldBeHidden.value)
+const isFieldHidden = computed(() => (props.field.internal && !showInternal.value) || (!showHidden.value && shouldBeHidden.value))
 
 // Required/props now handled inside BlockRenderer
 /* noop */

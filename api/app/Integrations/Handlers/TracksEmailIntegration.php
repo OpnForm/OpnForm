@@ -77,16 +77,20 @@ trait TracksEmailIntegration
         }
     }
 
-    private function sendTrackedEmails(array $addresses): void
+    private function sendTrackedEmails(array $addresses, array $respondentAddresses = []): void
     {
         $tracker = app(EmailDeliveryTracker::class);
+        // Respondents never see the answers to internal fields, which only the form's team fills in
+        $respondentEvent = clone $this->event;
+        $respondentEvent->data = array_diff_key($this->event->data, array_flip($this->event->form->internalFieldIds()));
         foreach ($tracker->prepare($this->emailTrackingId, $addresses) as $recipientId => $recipient) {
             if ($recipient['status'] === 'invalid') {
                 continue;
             }
             $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'sending']);
             try {
-                $notification = new FormEmailNotification($this->event, $this->integrationData);
+                $event = in_array($recipient['address'], $respondentAddresses, true) ? $respondentEvent : $this->event;
+                $notification = new FormEmailNotification($event, $this->integrationData);
                 $notification->emailTracking = ['event' => $this->emailTrackingId, 'recipient' => $recipientId];
                 $this->emailSendAttempted = true;
                 Notification::route('mail', $recipient['address'])->notify($notification);

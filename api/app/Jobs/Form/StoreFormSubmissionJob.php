@@ -61,6 +61,8 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
 
+    public bool $editedByOwner = false;
+
     private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
@@ -213,6 +215,9 @@ class StoreFormSubmissionJob implements ShouldQueue
     private function prepareFormData(): void
     {
         $this->formData = $this->getFormData();
+        if (!$this->editedByOwner) {
+            $this->formData = array_diff_key($this->formData, array_flip($this->form->internalFieldIds()));
+        }
         $this->addHiddenPrefills($this->formData);
     }
 
@@ -274,6 +279,14 @@ class StoreFormSubmissionJob implements ShouldQueue
             }
 
             $formData = &$this->formData;
+            if ($submission->exists && !$this->editedByOwner) {
+                // A public edit must leave the team's internal answers unchanged.
+                $formData = array_replace(
+                    $formData,
+                    array_intersect_key($submission->data ?? [], array_flip($this->form->internalFieldIds()))
+                );
+            }
+
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
 
