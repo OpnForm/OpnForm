@@ -4,7 +4,10 @@
       <span />
     </template>
 
-    <div class="flex space-x-2 items-center">
+    <div
+      ref="row"
+      class="flex space-x-2 items-center"
+    >
       <VCheckbox
         :id="id ? id : name"
         v-model="compVal"
@@ -13,7 +16,7 @@
         :name="name"
         :color="color"
       />
-      <div>
+      <div @click="toggleFromText">
         <slot
           v-if="helpPosition === 'above_input'"
           name="help"
@@ -83,6 +86,16 @@ export default {
       ...formInput,
       props
     }
+  },
+
+  methods: {
+    // Clicking the help text works like clicking the label. Links and other controls in the
+    // help text keep their own click, and selecting the text does not toggle
+    toggleFromText(event) {
+      if (event.target.closest('label, a, button, input, select, textarea')) return
+      if (window.getSelection()?.toString()) return
+      this.$refs.row?.querySelector('input[type="checkbox"]')?.click()
+    },
   },
 
   mounted() {
