@@ -378,7 +378,6 @@ class StoreFormSubmissionJob implements ShouldQueue
                 continue;
             }
 
-
             // Sanitize only rich text; plain text fields are stored as-is and rendered safely in UI
             if ($field['type'] === 'rich_text') {
                 if (is_string($answerValue)) {

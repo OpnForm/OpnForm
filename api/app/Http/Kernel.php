@@ -75,7 +75,6 @@ class Kernel extends HttpKernel
         \Illuminate\Auth\Middleware\Authorize::class,
     ];
 
-
     /**
      * The application's route middleware groups.
      *

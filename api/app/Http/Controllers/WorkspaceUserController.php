@@ -71,10 +71,10 @@ class WorkspaceUserController extends Controller
 
         if (
             UserInvite::where('email', $email)
-            ->where('workspace_id', $workspace->id)
-            ->notExpired()
-            ->pending()
-            ->exists()
+                ->where('workspace_id', $workspace->id)
+                ->notExpired()
+                ->pending()
+                ->exists()
         ) {
             return $this->error([
                 'message' => 'User has already been invited.'

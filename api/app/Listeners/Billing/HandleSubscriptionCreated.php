@@ -12,7 +12,6 @@ class HandleSubscriptionCreated
      *
      * @return void
      */
-
     public function handle(SubscriptionCreated $event): void
     {
         $user =  $event->subscription->user;

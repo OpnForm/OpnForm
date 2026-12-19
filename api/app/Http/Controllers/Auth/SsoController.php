@@ -84,7 +84,6 @@ class SsoController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-
             return response()->json([
                 'error' => 'Failed to initiate OIDC authentication',
                 'message' => $e->getMessage(),

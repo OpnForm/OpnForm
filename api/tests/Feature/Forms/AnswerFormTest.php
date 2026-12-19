@@ -146,7 +146,6 @@ it('can not submit form with future dates', function (): void {
         ]);
 });
 
-
 it('can submit form with passed custom validation condition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -237,7 +236,6 @@ it('can not submit form with failed custom validation condition', function (): v
         ]);
 });
 
-
 it('can validate form answer with precognition', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
@@ -284,7 +282,6 @@ it('can validate form answer with precognition', function (): void {
 
     $response->assertSuccessfulPrecognition();
 
-
     // Select only next fields for precognition validation
     $validateOnlyFields = [
         $properties[3]['id'],
@@ -302,7 +299,6 @@ it('can validate form answer with precognition', function (): void {
     $this->assertEquals(sizeof($errors), 1);
     $response->assertStatus(422);
 });
-
 
 it('executes custom validation before required field validation', function (): void {
     $user = $this->actingAsUser();

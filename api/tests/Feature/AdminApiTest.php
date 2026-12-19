@@ -163,7 +163,6 @@ it('refuses refunding a payment whose charge also covers another invoice', funct
     }
 });
 
-
 it('validates ownership before restoring and restores once', function (): void {
     [, $token] = adminApiCredentials(['admin:forms:restore']);
     $owner = User::factory()->create();

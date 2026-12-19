@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build stage - using PHP CLI image with extensions
-FROM php:8.3.37-cli AS builder
+FROM php:8.3.38-cli AS builder
 
 # Install composer and extensions needed for dependency installation
 RUN apt-get update && apt-get install -y \
@@ -28,7 +28,7 @@ COPY api/ .
 RUN composer dump-autoload --optimize --no-interaction
 
 # Final stage - smaller runtime image
-FROM php:8.3.37-fpm-alpine
+FROM php:8.3.38-fpm-alpine
 
 # Install runtime dependencies
 RUN apk add --no-cache \

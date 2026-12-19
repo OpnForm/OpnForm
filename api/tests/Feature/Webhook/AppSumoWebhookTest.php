@@ -1,6 +1,5 @@
 <?php
 
-
 beforeEach(function (): void {
     $this->apiKey = 'test-appsumo-api-key';
     config(['services.appsumo.api_key' => $this->apiKey]);
