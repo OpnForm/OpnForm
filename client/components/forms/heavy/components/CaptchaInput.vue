@@ -151,7 +151,9 @@ const onCaptchaOpen = () => {
     nextTick(() => {
       const captchaElement = captchaRef.value?.$el
       if (captchaElement) {
-        captchaElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        // In a frame the challenge opens next to the captcha: scroll the page only as far as
+        // needed to see it, not to the middle of the screen
+        captchaElement.scrollIntoView({ behavior: 'smooth', block: isIframe.value ? 'nearest' : 'center' })
       }
     })
   }
