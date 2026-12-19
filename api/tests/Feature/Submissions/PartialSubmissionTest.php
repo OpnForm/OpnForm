@@ -45,6 +45,28 @@ it('can submit form partially and complete it later using submission identifier'
     expect($submission->data)->toHaveKey(array_key_first($completeData));
 });
 
+it('distinguishes a completed draft from an explicit edit or a new answer', function (): void {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $url = route('forms.answer', $form->slug);
+    $answer = $this->generateFormSubmissionData($form);
+    $hash = $this->postJson($url, $answer + ['is_partial' => true])
+        ->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $answer + ['submission_hash' => $hash])->assertSuccessful();
+
+    $this->postJson($url, $answer + ['submission_hash' => $hash])
+        ->assertConflict()
+        ->assertJsonPath('code', 'draft_completed');
+    $this->postJson($url, $answer + ['submission_id' => $hash])->assertSuccessful();
+    expect($form->submissions()->count())->toBe(1);
+
+    $this->postJson($url, $answer)->assertSuccessful();
+    expect($form->submissions()->count())->toBe(2);
+});
+
 it('can update partial submission multiple times', function (): void {
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);

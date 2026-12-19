@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Form;
 
+use App\Models\Forms\FormSubmissionFile;
 use App\Models\Forms\FormSubmissionFileDeletion;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -40,7 +41,10 @@ class DeletePendingSubmissionFile implements ShouldBeUnique, ShouldQueue
         }
 
         try {
-            if (Storage::exists($deletion->path) && !Storage::delete($deletion->path)) {
+            // Another submission may still own this path after a draft was
+            // matched, including legacy drafts that already shared the upload.
+            if (!FormSubmissionFile::where('path_hash', hash('sha256', $deletion->path))->exists()
+                && Storage::exists($deletion->path) && !Storage::delete($deletion->path)) {
                 throw new RuntimeException("Unable to delete submission file at {$deletion->path}.");
             }
 

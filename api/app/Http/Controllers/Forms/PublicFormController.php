@@ -232,7 +232,10 @@ class PublicFormController extends Controller
                 return $submission;
             }
 
-            abort(409, 'This response was already received.');
+            abort($this->error([
+                'code' => 'draft_completed',
+                'message' => 'This response was already received.',
+            ], 409));
         }
 
         return null;

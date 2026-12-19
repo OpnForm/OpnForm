@@ -242,6 +242,35 @@ it('fails closed when persisted retention settings are invalid', function (): vo
     $this->assertDatabaseHas('form_submissions', ['id' => $submission->id]);
 });
 
+it('keeps a shared upload until both the original and the retried response are deleted', function (): void {
+    Storage::fake();
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), ['enable_partial_submissions' => true]);
+    $url = route('forms.answer', $form->slug);
+    $field = collect($form->properties)->firstWhere('type', 'files')['id'];
+    $uuid = '550e8400-e29b-41d4-a716-446655440002';
+    $file = 'report_' . $uuid . '.pdf';
+    $path = FileUploadPathService::getFileUploadPath($form->id, $file);
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'report');
+    $answer = $this->generateFormSubmissionData($form, [$field => [$file]]);
+    $hash = $this->postJson($url, $answer + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $answer + ['submission_hash' => $hash])->assertSuccessful();
+    $this->postJson($url, $answer + ['submission_hash' => $hash])->assertConflict();
+    $this->postJson($url, $answer + ['submission_hash' => null])->assertSuccessful();
+
+    Queue::fake();
+    [$original, $retry] = $form->submissions()->orderBy('id')->get();
+    expect($retry->data[$field])->toBe([$file]);
+
+    app(DeleteFormSubmission::class)->execute($form, $original->id);
+    (new DeletePendingSubmissionFile(FormSubmissionFileDeletion::where('path', $path)->sole()->id))->handle();
+    Storage::assertExists($path);
+
+    app(DeleteFormSubmission::class)->execute($form, $retry->id);
+    (new DeletePendingSubmissionFile(FormSubmissionFileDeletion::where('path', $path)->sole()->id))->handle();
+    Storage::assertMissing($path);
+});
+
 it('permanently deletes uploaded files and submission versions', function (): void {
     Queue::fake();
 
