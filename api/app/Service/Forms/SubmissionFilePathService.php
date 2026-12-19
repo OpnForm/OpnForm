@@ -18,7 +18,7 @@ class SubmissionFilePathService
                     || ($type === 'url' && ($property['file_upload'] ?? false));
             })
             ->pluck('id')
-            ->filter()
+            ->filter(fn ($id): bool => $id !== null && $id !== '')
             ->map(fn ($id): string => (string) $id)
             ->all();
 
