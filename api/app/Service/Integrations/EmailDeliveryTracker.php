@@ -3,6 +3,7 @@
 namespace App\Service\Integrations;
 
 use App\Models\Integration\FormIntegrationsEvent;
+use App\Service\Integrations\Email\EmailSizeException;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,8 +39,35 @@ class EmailDeliveryTracker
         ]);
     }
 
+    public function startImageFallback(string $id, string $recipient): bool
+    {
+        $reserved = false;
+        $this->update($id, function (&$data) use ($recipient, &$reserved): void {
+            $current = $data['email']['recipients'][$recipient] ?? [];
+            if (($current['status'] ?? null) !== 'sending' || isset($current['feedback']) || isset($current['image_fallback'])) {
+                return;
+            }
+
+            $data['email']['recipients'][$recipient]['image_fallback'] = 'MessageTooLarge';
+            $reserved = true;
+        });
+
+        return $reserved;
+    }
+
     public function failure(string $id, string $recipient, \Throwable $exception): void
     {
+        $localLimit = $exception instanceof EmailSizeException;
+        if ($localLimit || EmailSizeException::isProviderRejection($exception)) {
+            $this->recipient($id, $recipient, [
+                'status' => $localLimit ? 'blocked' : 'rejected',
+                'reason_code' => $localLimit ? $exception->reasonCode : 'MessageTooLarge',
+                'reason' => $localLimit ? $exception->getMessage()
+                    : 'The email exceeds the provider’s size limit. Reduce the email content or the size of any attached PDFs.',
+            ]);
+            return;
+        }
+
         $code = null;
         for ($cause = $exception; $cause; $cause = $cause->getPrevious()) {
             if ($cause instanceof \Aws\Exception\AwsException) {
