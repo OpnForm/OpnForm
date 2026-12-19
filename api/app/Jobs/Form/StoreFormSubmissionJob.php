@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Form;
 
+use App\Events\Forms\FormSubmissionUpdated;
 use App\Events\Forms\FormSubmitted;
 use App\Service\Storage\FileUploadPathService;
 use App\Models\Forms\Form;
@@ -61,6 +62,15 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
 
+    /**
+     * When true, a form owner is changing the answers: the form's integrations (notifications,
+     * webhooks, sheets) are not run again, as they are for a new or respondent-edited submission.
+     */
+    public bool $editedByOwner = false;
+
+    /** Whether the submission was already completed before this save. */
+    private bool $wasCompleted = false;
+
     private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
@@ -104,7 +114,10 @@ class StoreFormSubmissionJob implements ShouldQueue
             return;
         }
         $this->formData['submission_id'] = $this->submissionId;
-        if (!$this->isPartial) {
+        // The team completing a partial submission is its first completion, so it runs the integrations
+        if ($this->editedByOwner && $this->wasCompleted) {
+            event(new FormSubmissionUpdated($this->form, $this->submissionId));
+        } elseif (!$this->isPartial) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
             $event->completedAt = $this->completedAt;
@@ -276,6 +289,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             $formData = &$this->formData;
             $isNewSubmission = !$submission->exists;
             $this->isResubmission = $submission->status === FormSubmission::STATUS_COMPLETED;
+            $this->wasCompleted = $submission->exists && $submission->status === FormSubmission::STATUS_COMPLETED;
 
             if ($this->isPartial) {
                 foreach ($formData as $fieldId => $value) {

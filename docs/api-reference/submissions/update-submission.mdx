@@ -28,11 +28,11 @@ Authorization: Bearer <token>
 
 ### Body Parameters
 
-The payload should be an object whose keys correspond to the **field IDs** in the form definition. You only need to send the fields you intend to change. Other special meta-fields:
+The payload should be an object whose keys correspond to the **field IDs** in the form definition. You only need to send the fields you intend to change: fields you leave out keep their current answers and are not validated again. Send `null` or an empty value to clear an answer. No captcha response is needed, even when the form uses a captcha. Other special meta-fields:
 
 | Field            | Type    | Description                           |
 |------------------|---------|---------------------------------------|
-| completion_time  | integer | Optional; total time in seconds.      |
+| completion_time  | integer | Optional; total time in seconds. Kept when left out. |
 
 Example (updating two answers):
 
@@ -43,6 +43,8 @@ Example (updating two answers):
   "completion_time": 125
 }
 ```
+
+Updating a submission does not run the form's integrations (email notifications, webhooks, Google Sheets and the others) again: they run when a submission is made, or edited by its respondent.
 
 ## Response
 
