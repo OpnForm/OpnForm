@@ -184,7 +184,7 @@ class GenerateTaxExport extends Command
         $aggregatedReport = [];
         foreach ($invoices as $invoice) {
             $country = $invoice['cust_country'];
-            $customerType = $invoice['customer_type'] ?? (is_null($invoice['cust_vat_id']) && $this->isEuropeanCountry($country) ? 'individual' : 'business');
+            $customerType = $invoice['customer_type'] ?? ($invoice['cust_vat_id'] === null && $this->isEuropeanCountry($country) ? 'individual' : 'business');
             if (! isset($aggregatedReport[$country])) {
                 $defaultVal = [
                     'count' => 0,

@@ -167,7 +167,7 @@ class FormSubmissionFormatter
                     $returnArray[$field['name']] = implode(
                         ', ',
                         collect($data[$field['id']])->filter(function ($file): bool {
-                            return !is_null($file) && !empty($file);
+                            return $file !== null && !empty($file);
                         })->map(function ($file) use ($formId): string {
                             return $this->getFileUrl($formId, $file);
                         })->toArray()

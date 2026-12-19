@@ -30,7 +30,7 @@ class SlackIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl())
+        return $this->getWebhookUrl() !== null
             && $this->form->workspace?->hasFeature('integrations.slack')
             && parent::shouldRun();
     }

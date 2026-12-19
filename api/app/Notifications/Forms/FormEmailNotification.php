@@ -529,6 +529,6 @@ class FormEmailNotification extends Notification
 
     public static function validateEmail($email): bool
     {
-        return (bool)filter_var($email, FILTER_VALIDATE_EMAIL);
+        return (bool) filter_var($email, FILTER_VALIDATE_EMAIL);
     }
 }

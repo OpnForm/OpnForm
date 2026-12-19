@@ -177,13 +177,13 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->remember('is_subscribed', 5 * 60, function (): bool {
             return app(BillingStateResolver::class)->hasActivePaidSubscription($this)
                 || in_array($this->email, config('opnform.extra_pro_users_emails'))
-                || !is_null($this->activeLicense());
+                || $this->activeLicense() !== null;
         });
     }
 
     public function getHasCustomerIdAttribute(): bool
     {
-        return !is_null($this->stripe_id);
+        return $this->stripe_id !== null;
     }
 
     public function getAdminAttribute(): bool
@@ -214,7 +214,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     public function getIsBlockedAttribute(): bool
     {
-        return !is_null($this->blocked_at);
+        return $this->blocked_at !== null;
     }
 
     public function canChangeEmail(): bool

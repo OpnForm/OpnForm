@@ -135,13 +135,13 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
         if (isset($this->submissionData['submission_id']) && $this->submissionData['submission_id']) {
             if (is_numeric($this->submissionData['submission_id'])) {
-                $this->submissionId = (int)$this->submissionData['submission_id'];
+                $this->submissionId = (int) $this->submissionData['submission_id'];
                 $this->isClientProvidedSubmissionId = true;
             }
             unset($this->submissionData['submission_id']);
         }
         if (isset($this->submissionData['is_partial'])) {
-            $this->isPartial = (bool)$this->submissionData['is_partial'];
+            $this->isPartial = (bool) $this->submissionData['is_partial'];
             unset($this->submissionData['is_partial']);
         }
         if (isset($this->submissionData['submitter_ip'])) {
@@ -462,7 +462,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function storeFile(?string $value, ?array $field = null): ?string
     {
-        if (is_null($value) || empty($value)) {
+        if ($value === null || empty($value)) {
             return null;
         }
         // Re-check URLs here because partial submissions may skip request validation.
@@ -550,7 +550,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
         })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property
-            if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {
+            if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && $formData[$property['id']] !== null) {
                 return;
             }
 

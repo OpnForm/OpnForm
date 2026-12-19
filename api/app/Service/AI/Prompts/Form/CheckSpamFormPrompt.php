@@ -120,7 +120,7 @@ class CheckSpamFormPrompt extends Prompt
             $recentUnblockInfo = '';
 
             // Check if user was recently manually unblocked
-            if ($lastBlock && !is_null($lastBlock['unblocked_by']) && !is_null($lastBlock['unblocked_at'])) {
+            if ($lastBlock && $lastBlock['unblocked_by'] !== null && $lastBlock['unblocked_at'] !== null) {
                 $daysSinceUnblock = \Carbon\Carbon::parse($lastBlock['unblocked_at'])->diffInDays(now());
 
                 if ($daysSinceUnblock <= 30) {
@@ -182,7 +182,7 @@ THIS USER HAS BLOCKING HISTORY - READ CAREFULLY:
         }
 
         $totalBlocks = count($history);
-        $manualUnblocks = collect($history)->filter(fn ($block): bool => !is_null($block['unblocked_by']))->count();
+        $manualUnblocks = collect($history)->filter(fn ($block): bool => $block['unblocked_by'] !== null)->count();
 
         $summary = [];
         $summary[] = "📊 BLOCKING SUMMARY:";
