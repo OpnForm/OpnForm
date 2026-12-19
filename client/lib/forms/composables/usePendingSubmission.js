@@ -153,12 +153,13 @@ export function usePendingSubmission(formConfig, formDataRef) {
   // The winning tab can clear the shared slot even after this tab gets its 409.
   // Keep the losing tab's answers and original hash together until retry or reset.
   let completedDraft = null
-  const hasCompletedDraft = () => enabled.value && completedDraft?.key === tabDraftKey.value
+  const hasCompletedDraft = () => completedDraft?.key === tabDraftKey.value
   const ownsSharedDraft = (shared) => completedDraft.fallback
     ? JSON.stringify(shared) === completedDraft.fallback
     : completedDraft.hash && shared?.submission_hash === completedDraft.hash
 
   const saveCompletedDraft = (hash) => {
+    if (!enabled.value) return
     const draft = { ...formDataRef.value, submission_hash: hash }
     if (saveTabDraft(draft)) return
 
@@ -174,7 +175,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   }
 
   const preserveCompletedDraft = (hash) => {
-    if (!enabled.value || hasPaymentBlock.value) return false
+    if (hasPaymentBlock.value) return false
     completedDraft = { key: tabDraftKey.value, hash }
     rememberSubmissionHash(hash)
     saveCompletedDraft(hash)

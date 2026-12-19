@@ -177,3 +177,19 @@ it.each([
   expect(formsApi.submissions.answer).toHaveBeenCalledTimes(2)
   expect(formsApi.submissions.answer).toHaveBeenLastCalledWith('feedback', expect.objectContaining({ submission_hash: 'closed' }))
 })
+
+it.each([true, false])('keeps a different draft created between conflict and retry with autosave %s', async (autoSave) => {
+  const { manager, key } = await openDraft(autoSave)
+  localStorage.removeItem(key)
+  const conflict = { status: 409, data: { code: 'draft_completed' } }
+  vi.mocked(apiService.mutate).mockRejectedValueOnce(conflict).mockResolvedValueOnce({ type: 'success' })
+  await expect(manager.submit()).rejects.toBe(conflict)
+
+  const replacement = { submission_hash: 'new-draft' }
+  localStorage.setItem(key, JSON.stringify(replacement))
+  await manager.submit()
+
+  const requests = vi.mocked(apiService.mutate).mock.calls.map(call => call[1].body.submission_hash ?? null)
+  expect(requests).toEqual(['closed', null])
+  expect(JSON.parse(localStorage.getItem(key) ?? 'null')).toEqual(replacement)
+})
