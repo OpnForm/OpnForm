@@ -226,17 +226,17 @@ it('returns authoring quality warnings with their persistence severity', functio
         ->assertOk()
         ->assertStructuredContent(
             fn (AssertableJson $json): AssertableJson => $json
-            ->where('valid', true)
-            ->where('schema_version', 1)
-            ->has('definition')
-            ->has(
-                'quality_warnings',
-                fn (AssertableJson $warnings): AssertableJson => $warnings
-                ->each(
-                    fn (AssertableJson $warning): AssertableJson => $warning
-                    ->hasAll(['code', 'message', 'path', 'blocking'])
+                ->where('valid', true)
+                ->where('schema_version', 1)
+                ->has('definition')
+                ->has(
+                    'quality_warnings',
+                    fn (AssertableJson $warnings): AssertableJson => $warnings
+                        ->each(
+                            fn (AssertableJson $warning): AssertableJson => $warning
+                                ->hasAll(['code', 'message', 'path', 'blocking'])
+                        )
                 )
-            )
         );
 });
 

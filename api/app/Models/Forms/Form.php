@@ -55,7 +55,6 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'share_url'
     ];
 
-
     public const array DARK_MODE_VALUES = ['auto', 'light', 'dark'];
 
     public const string DEFAULT_COLOR = '#2563EB';
@@ -328,8 +327,6 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
                 'COALESCE((SELECT ' . $statisticsExpression . ' FROM form_statistics WHERE form_statistics.form_id = forms.id), 0) AS total_views_count'
         );
     }
-
-
 
     public function setSubmittedTextAttribute($value): void
     {

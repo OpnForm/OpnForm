@@ -32,7 +32,6 @@ use Illuminate\Console\Command;
  * --full-month : Use the full month of the start date
  * --vat        : Company VAT number (required, must start with FR)
  */
-
 class GenerateDesXmlExport extends Command
 {
     /**
