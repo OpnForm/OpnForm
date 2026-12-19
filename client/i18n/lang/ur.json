@@ -36,7 +36,9 @@
             "label": "رچ ٹیکسٹ ایڈیٹر",
             "textColor": "متن کا رنگ",
             "colorValue": "رنگ {color}",
-            "defaultColor": "طے شدہ رنگ"
+            "defaultColor": "طے شدہ رنگ",
+            "highlightColor": "نمایاں کرنے کا رنگ",
+            "noHighlight": "نمایاں نہیں"
         },
         "password_protected": "یہ فارم پاس ورڈ سے محفوظ ہے۔",
         "invalid_password": "غلط پاس ورڈ۔",
