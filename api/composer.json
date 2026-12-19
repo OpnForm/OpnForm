@@ -28,7 +28,7 @@
         "laravel/framework": "^12.74.0",
         "laravel/horizon": "*",
         "laravel/mcp": "^1.1.1",
-        "laravel/passport": "^12.4",
+        "laravel/passport": "^13.13",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
