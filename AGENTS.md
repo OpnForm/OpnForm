@@ -37,6 +37,8 @@ Instructions for AI coding agents working in this repository.
 - Run targeted checks for changed areas first.
 - If frontend code changed, run `npm run lint` (in `client/`) and relevant tests.
 - If backend code changed, run relevant `php artisan test --filter=...` and broaden only if needed.
+- When introducing an objective coding convention, add an automated check in the same PR. Prefer existing Pint, PHPStan or AST checks and explain any gap before adding tooling. Leave subjective cleanup to review.
+- From `api/`, run `php tests/Lint/check.php` to check scoped Pint rules and AST conventions. Use `vendor/bin/pint --config=tests/Lint/pint/style.json` to fix PHP style violations.
 - Report what was run and what could not be run.
 
 ## Codex Worktrees
