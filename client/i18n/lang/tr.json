@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Ara veya yeni oluşturmak için yaz",
             "typeSomethingToAddAnOption": "Bir seçenek eklemek için bir şeyl`er yazın",
             "noOptionAvailable": "Seçenek mevcut değil",
-            "create": "Oluştur"
+            "create": "Oluştur",
+            "other": "Diğer"
         },
         "fileInput": {
             "cancelUpload": "Yüklemeyi iptal et",
