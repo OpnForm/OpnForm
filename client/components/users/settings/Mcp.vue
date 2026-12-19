@@ -18,6 +18,7 @@
       </div>
 
       <UButton
+        v-if="!branding.hide_docs"
         to="https://docs.opnform.com/integrations/mcp"
         target="_blank"
         label="Setup guide"
@@ -174,7 +175,7 @@
           <template #instructions>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm leading-6 text-neutral-300">
-                {{ activeSnippet.description }}
+                {{ withAppName(activeSnippet.description) }}
               </p>
               <UButton
                 v-if="activeSnippet.installUrl"
@@ -218,6 +219,7 @@ import CopyContent from '~/components/open/forms/components/CopyContent.vue'
 import McpCodeSnippet from '~/components/users/settings/mcp/McpCodeSnippet.vue'
 
 const alert = useAlert()
+const { branding, withAppName } = useInstanceBranding()
 const { copy } = useClipboard()
 const route = useRoute()
 const router = useRouter()
@@ -286,7 +288,7 @@ const isSelfHosted = computed(() => settings.value?.self_hosted !== false)
 
 const pageDescription = computed(() => {
   return isSelfHosted.value
-    ? 'Connect AI assistants directly to this OpnForm instance.'
+    ? withAppName('Connect AI assistants directly to this OpnForm instance.')
     : 'Connect AI assistants to OpnForm Cloud.'
 })
 
@@ -299,7 +301,7 @@ const statusTitle = computed(() => {
 const statusDescription = computed(() => {
   if (!isSelfHosted.value) return 'Create private drafts without signing in, or connect your account to manage forms and read submissions.'
   if (!settings.value?.ready) return 'Resolve the prerequisites below before exposing the MCP endpoint.'
-  if (isMcpAvailable.value) return 'Connected AI assistants can create and manage forms and read submissions using your OpnForm account.'
+  if (isMcpAvailable.value) return withAppName('Connected AI assistants can create and manage forms and read submissions using your OpnForm account.')
   return 'OAuth is ready. Enable MCP when you want this instance to accept agent connections.'
 })
 

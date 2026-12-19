@@ -46,7 +46,16 @@
       label="License"
       icon="i-heroicons-check-circle"
     >
-      <LazyUsersSettingsLicense />
+      <LazyUsersSettingsLicense @white-label="localActiveTab = 'white-label'" />
+    </SettingsModalPage>
+
+    <SettingsModalPage
+      v-if="isSelfHosted && user?.admin"
+      id="white-label"
+      label="White label"
+      icon="i-heroicons-paint-brush"
+    >
+      <LazyUsersSettingsWhiteLabel :can-manage-license="canManageLicense" @license="localActiveTab = 'license'" />
     </SettingsModalPage>
 
     <SettingsModalPage

@@ -13,9 +13,8 @@ const getFeatureFlags = defineCachedFunction(() => {
   name: 'feature-flags',
   // Arbitrary public query parameters must not create a new upstream fetch.
   getKey: () => 'global',
-  // Registration clears Laravel's cache, but cannot invalidate this Nitro cache.
-  // Keep checking the API until setup finishes, then cache normally.
-  validate: (entry) => entry.value !== undefined && entry.value.setup_required !== true,
+  // Instance settings and license changes must be visible to signed-out visitors immediately.
+  validate: (entry) => entry.value !== undefined && entry.value.setup_required !== true && !entry.value.branding,
   swr: true
 })
 

@@ -65,6 +65,7 @@ import {
 definePageMeta({ layout: 'empty' })
 
 const { publicCopy, publicLocale, publicPath, publicRequestOptions, restoreLocale } = usePublicAuthLocale()
+const { withAppName } = useInstanceBranding()
 
 const router = useRouter()
 const consumeIntendedUrl = useIntendedUrl()
@@ -215,7 +216,7 @@ const handleTwoFactorVerifiedAndRedirect = async (tokenData) => {
 
 const finishSignIn = (newUser) => {
   router.push(consumeIntendedUrl() || { name: newUser ? 'forms-create' : 'home' })
-  useAlert(publicCopy).success(publicCopy(newUser ? 'welcomeToOpnform' : 'successfullyLoggedIn'))
+  useAlert(publicCopy).success(newUser ? withAppName(publicCopy('welcomeToOpnform')) : publicCopy('successfullyLoggedIn'))
 }
 
 onMounted(() => {

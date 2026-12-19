@@ -152,6 +152,7 @@ import GoogleOneTap from "~/components/vendor/GoogleOneTap.vue"
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
 
 const { publicCopy, publicLanguage, publicPath, publicRequestOptions } = usePublicSite()
+const { withAppName } = useInstanceBranding()
 
 // Props
 const props = defineProps({
@@ -278,7 +279,7 @@ const register = () => {
       emit('registered')
     } else {
     useAlert().success({
-      title: publicCopy('welcomeToOpnform'),
+      title: withAppName(publicCopy('welcomeToOpnform')),
       ...!props.isQuick ? {description: publicCopy('timeToCreateYourFirstForm')} : {}
     })
     redirect()

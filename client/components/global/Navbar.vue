@@ -82,6 +82,7 @@
           </NuxtLink>
 
           <NuxtLink
+            v-if="!branding.hide_docs"
             :href="opnformConfig.links.tech_docs"
             :class="navLinkClasses"
             target="_blank"
@@ -190,7 +191,7 @@ const { current: workspace } = useCurrentWorkspace()
 const { data: user } = useAuth().user()
 const isIframe = useIsIframe()
 const isSelfHosted = computed(() => useFeatureFlag("self_hosted"))
-const { name: instanceName, logoUrl: instanceLogoUrl } = useSelfHostedPresentation()
+const { branding, instanceName, instanceLogoUrl } = useInstanceBranding()
 const { workspaceIsPaid } = useBillingUpsell()
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()

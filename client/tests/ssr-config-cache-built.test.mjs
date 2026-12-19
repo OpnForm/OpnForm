@@ -144,3 +144,59 @@ test('cold SSR renders with fallback configuration during persistent connection 
   const html = await response.text()
   assert.ok(html.includes('featureFlags') && html.includes('planCatalog'))
 })
+
+test('login branding follows the self-hosted instance and never overrides Cloud', { timeout: 30000 }, async (t) => {
+  const flags = {
+    self_hosted: true, setup_required: false, services: {}, billing: { enabled: false },
+    branding: { name: 'Atelier Forms', favicon_url: 'https://example.test/atelier.png', hide_attribution: true }
+  }
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? flags : { tiers: {} }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend))
+  const login = async () => {
+    const response = await fetch(origin + '/login')
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  const branded = await login()
+  assert.match(branded, /<title>Login - Atelier Forms<\/title>/)
+  assert.match(branded, /Log in to Atelier Forms/)
+  assert.match(branded, /rel="manifest"/)
+  const manifest = await fetch(origin + '/api/instance.webmanifest')
+  const app = await manifest.json()
+  assert.equal(app.name, 'Atelier Forms')
+  assert.deepEqual(app.icons, [{ src: flags.branding.favicon_url, sizes: '512x512', type: 'image/png' }])
+  assert.match(branded, /rel="apple-touch-icon"[^>]+atelier.png/)
+  flags.self_hosted = false
+  const cloud = await login()
+  assert.match(cloud, /<title>Login - OpnForm<\/title>/)
+  assert.match(cloud, /Log in to OpnForm/)
+  assert.doesNotMatch(cloud, /rel="manifest"/)
+  assert.equal((await fetch(origin + '/api/instance.webmanifest')).status, 404)
+})
+
+test('template HTML follows license changes on self-hosted and remains cached on Cloud', { timeout: 30000 }, async (t) => {
+  const flags = { self_hosted: true, setup_required: false, branding: { name: 'Acme Forms' } }
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? flags : { tiers: {}, data: [] }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend))
+  const templates = () => fetch(origin + '/templates')
+  const branded = await templates()
+  assert.match(await branded.text(), /<title>Form Templates - Acme Forms<\/title>/)
+  flags.branding.name = null
+  const unlicensed = await templates()
+  assert.match(await unlicensed.text(), /<title>Form Templates - OpnForm<\/title>/)
+  assert.match(unlicensed.headers.get('cache-control'), /no-store/)
+
+  flags.self_hosted = false
+  delete flags.branding
+  const cloud = await templates()
+  assert.match(await cloud.text(), /<title>Form Templates - OpnForm<\/title>/)
+  assert.match(cloud.headers.get('cache-control'), /s-maxage=3600/)
+})

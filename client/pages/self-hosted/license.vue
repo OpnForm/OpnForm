@@ -125,7 +125,7 @@
 </template>
 
 <script setup>
-const { publicCopy } = usePublicSite()
+const { publicCopy, publicPath } = usePublicSite()
 const { openChat } = useCrisp()
 
 definePageMeta({
@@ -152,6 +152,7 @@ const activationSteps = [
 
 const faqs = [
   { label: publicCopy('licenseCommunityQuestion'), content: publicCopy('licenseCommunityAnswer') },
+  { label: publicCopy('licenseBrandingQuestion'), content: publicCopy('licenseBrandingAnswer') },
   { label: publicCopy('licenseInstanceQuestion'), content: publicCopy('licenseInstanceAnswer') },
   { label: publicCopy('licenseRequirementsQuestion'), content: publicCopy('licenseRequirementsAnswer') },
 ]
@@ -169,8 +170,10 @@ const licenseFeatures = [
   },
   {
     icon: 'i-heroicons-paint-brush',
-    title: publicCopy('brandingControls'),
-    description: publicCopy('removeOpnformBrandingAndUseAdvancedWorkspace'),
+    title: publicCopy('licenseBrandingTitle'),
+    description: publicCopy('licenseBrandingDescription'),
+    to: publicPath({ name: 'enterprise', hash: '#white-label' }),
+    variant: 'highlight',
   },
   {
     icon: 'i-heroicons-document-text',
