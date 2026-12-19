@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Поиск или ввод для создания нового",
             "typeSomethingToAddAnOption": "Введите что-нибудь, чтобы добавить вариант",
             "noOptionAvailable": "Нет доступных вариантов",
-            "create": "Создать"
+            "create": "Создать",
+            "other": "Другое"
         },
         "fileInput": {
             "cancelUpload": "Отменить загрузку",
