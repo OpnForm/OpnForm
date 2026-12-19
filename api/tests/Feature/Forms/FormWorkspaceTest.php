@@ -77,7 +77,6 @@ it('rejects moving a form without access to its source workspace', function (): 
         ->and($unchangedForm->creator_id)->toBe($owner->id);
 });
 
-
 it('rejects moving a form into a workspace without membership', function (): void {
     $owner = $this->createUser();
     $source = $this->createUserWorkspace($owner);

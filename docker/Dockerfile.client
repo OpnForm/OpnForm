@@ -1,9 +1,11 @@
 # syntax=docker/dockerfile:1
-FROM node:24.22.1-alpine AS javascript-builder
+FROM node:24.24.0-alpine AS javascript-base
 WORKDIR /app
 
 # better-sqlite3 13 builds its native addon during npm ci.
 RUN apk add --no-cache git python3 make g++
+
+FROM javascript-base AS javascript-builder
 COPY client/package.json client/package-lock.json ./
 COPY client/scripts/patch-node-pre-gyp.mjs client/scripts/patch-v-calendar.mjs ./scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci
@@ -20,7 +22,7 @@ ENV NUXT_TELEMETRY_DISABLED=1
 RUN --mount=type=tmpfs,target=/tmp \
     NUXT_BUILD_CONCURRENCY=1 npm run build
 
-FROM node:24.22.1-alpine
+FROM node:24.24.0-alpine
 WORKDIR /app
 COPY --from=javascript-builder /app/.output/ /app/
 
