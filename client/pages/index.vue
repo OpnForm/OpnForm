@@ -116,6 +116,19 @@
               </div>
             </NuxtLink>
           </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <NuxtLink
+              v-for="link in hostingLinks"
+              :key="link.name"
+              :to="publicPath({ name: link.name })"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-sm font-medium leading-5 text-neutral-600 shadow-sm transition-colors hover:no-underline sm:min-h-8"
+              :class="link.hover"
+            >
+              <UIcon :name="link.icon" class="size-4 shrink-0" :class="link.color" aria-hidden="true" />
+              {{ publicCopy(link.label) }}
+            </NuxtLink>
+          </div>
         </SiteHero>
       </div>
       <div class="relative pt-7 sm:pt-12 pb-9 sm:pb-24 px-4 sm:px-8 lg:px-12">
@@ -157,6 +170,22 @@ import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vu
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
 const { publicCopy, publicPath } = usePublicSite()
+const hostingLinks = [
+  {
+    name: 'open-source-form-builder',
+    label: 'openSource',
+    icon: 'i-simple-icons-github',
+    color: 'text-neutral-900',
+    hover: 'hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700',
+  },
+  {
+    name: 'self-hosted-form-builder',
+    label: 'selfHostedPlanName',
+    icon: 'i-heroicons-server-stack',
+    color: 'text-emerald-600',
+    hover: 'hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700',
+  },
+]
 
 definePageMeta({
   layout: "default",
@@ -164,6 +193,18 @@ definePageMeta({
 })
 
 useHead({ link: [{ rel: 'preload', href: '/img/pages/ai_form_builder/background-pattern.svg', as: 'image', fetchpriority: 'high' }] })
+
+useJsonLd("homepage-schema", buildSchemaGraph([
+  buildOrganizationSchema(),
+  buildWebsiteSchema(),
+  buildSoftwareApplicationSchema(),
+  buildWebPageSchema({
+    name: "Free Online Form Builder with Unlimited Responses",
+    description:
+      "Build beautiful online forms with OpnForm. Create forms, surveys, and workflows for free, collect unlimited responses, and keep control of your data.",
+    path: "/",
+  }),
+]))
 
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 const featureFlags = useState('featureFlags', () => ({}))

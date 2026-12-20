@@ -56,7 +56,7 @@
           <p class="mt-4 leading-relaxed text-pretty text-slate-600">{{ publicCopy('pillarGovernance') }}</p>
           <SiteActions class="mt-5 sm:mt-7 sm:justify-start">
             <SiteButton :to="publicPath({ name: 'enterprise' })" :label="publicCopy('pillarExploreEnterprise')" trailing-icon="i-heroicons-arrow-right" />
-            <NuxtLink :to="publicPath({ name: 'self-hosted-license' })" class="inline-flex min-h-10 items-center gap-2 font-medium text-blue-700 hover:underline">
+            <NuxtLink :to="publicPath({ name: 'self-hosted-form-builder-license' })" class="inline-flex min-h-10 items-center gap-2 font-medium text-blue-700 hover:underline">
               {{ publicCopy('buyLicense') }}
               <Icon name="i-heroicons-arrow-right" class="size-4" aria-hidden="true" />
             </NuxtLink>

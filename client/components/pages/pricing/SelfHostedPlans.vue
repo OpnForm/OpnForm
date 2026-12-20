@@ -34,7 +34,7 @@
       class="bg-blue-50/60!"
       :class="selection === 'enterprise' ? 'border-blue-500! ring-4 ring-blue-100' : 'border-blue-200!'"
     >
-      <SiteButton class="w-full" :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-license' })" />
+      <SiteButton class="w-full" :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-form-builder-license' })" />
       <template #note>
         {{ publicCopy('selfServiceCheckoutLicenseKeyDeliveredBy') }}
         <br />
@@ -80,7 +80,7 @@ const enterpriseLicenseFeatures = [
   publicCopy('multiUserWithRolesPermissions'),
   publicCopy('advancedSsoSamlLdap'),
   publicCopy('auditLogsComplianceFeatures'),
-  publicCopy('whiteLabelingTheming'),
+  publicCopy('licenseBrandingTitle'),
   publicCopy('packagedUpdatesMigrationTooling'),
   publicCopy('prioritySupport'),
 ]

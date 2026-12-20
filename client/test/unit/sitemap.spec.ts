@@ -43,6 +43,10 @@ describe('self-hosted sitemap', () => {
     expect(include('/templates/contact')).toBe(true)
     const urls = await sitemap.urls()
     expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(false)
+    for (const path of ['/open-source-form-builder', '/self-hosted-form-builder']) {
+      expect(include(path)).toBe(false)
+      expect(urls.some(({ url }) => url === path)).toBe(false)
+    }
     expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/features'))).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/templates'))).toBe(true)
@@ -62,6 +66,11 @@ describe('self-hosted sitemap', () => {
     expect(include('/chatgpt')).toBe(false)
     const urls = await sitemap.urls()
     expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(true)
+    for (const path of ['/open-source-form-builder', '/self-hosted-form-builder']) {
+      expect(include(path)).toBe(true)
+      expect(urls.some(({ url }) => url === path)).toBe(true)
+    }
+    expect(include('/self-hosted-form-builder/license')).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(true)
     expect(urls.some(({ url }) => url === '/features/custom-smtp')).toBe(true)
     const features = urls.map(({ url }) => url).filter(url => url.startsWith('/features/'))

@@ -112,13 +112,21 @@
             :price="publicCopy('freeOss')"
             :features="communityEditionFeatures"
           >
-            <SiteButton
-              variant="outline"
-              color="neutral"
-              :label="publicCopy('viewSelfHostingDocs')"
-              to="https://docs.opnform.com/deployment/docker"
-              target="_blank"
-            />
+            <SiteActions class="sm:justify-start">
+              <SiteButton
+                variant="outline"
+                color="neutral"
+                :label="publicCopy('exploreSelfHosting')"
+                :to="publicPath({ name: 'self-hosted-form-builder' })"
+              />
+              <SiteButton
+                variant="outline"
+                color="neutral"
+                :label="publicCopy('viewSelfHostingDocs')"
+                to="https://docs.opnform.com/deployment/docker"
+                target="_blank"
+              />
+            </SiteActions>
           </SelfHostedPlanCard>
 
           <SelfHostedPlanCard
@@ -130,7 +138,7 @@
             :features="enterpriseLicenseFeatures"
           >
             <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <SiteButton :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-license' })" />
+              <SiteButton :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-form-builder-license' })" />
               <UButton
                 :label="publicCopy('licenseBrandingDemo')"
                 :to="publicPath({ name: 'enterprise', hash: '#white-label' })"
@@ -437,6 +445,32 @@ const faqs = [
 const paidPlanCtaLabel = (plan) => authenticated.value
   ? publicCopy('upgradeChoose', { plan })
   : publicCopy('createAccount')
+
+const pricingSchema = computed(() => buildSchemaGraph([
+  buildOrganizationSchema(),
+  buildWebsiteSchema(),
+  buildSoftwareApplicationSchema({
+    offers: buildOfferCatalogSchema([
+      { name: "Free", price: 0 },
+      { name: "Pro", price: getPlanPrice("pro", false) },
+      { name: "Business", price: getPlanPrice("business", false) },
+      { name: "Enterprise", price: getPlanPrice("enterprise", false) },
+    ]),
+  }),
+  buildWebPageSchema({
+    name: publicCopy('pricing'),
+    description:
+      publicCopy('allOfOurCoreFeaturesAreFree'),
+    path: "/pricing",
+  }),
+  buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: publicCopy('pricing'), path: "/pricing" },
+  ]),
+  buildFaqSchema(faqs),
+]))
+
+useJsonLd("pricing-schema", pricingSchema)
 
 const handlePlanCta = (plan) => {
   if (!authenticated.value) {

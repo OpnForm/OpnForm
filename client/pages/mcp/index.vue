@@ -1,5 +1,5 @@
 <template>
-  <div class="flex-1 overflow-hidden bg-white">
+  <main class="flex-1 overflow-hidden bg-white">
     <section class="relative border-b border-neutral-200 bg-[#f7f9fc]">
       <div
         aria-hidden="true"
@@ -267,76 +267,43 @@
       </div>
     </section>
 
-    <section class="border-y border-neutral-200 bg-neutral-50 py-10 sm:py-20 lg:py-24">
-      <div class="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
-        <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">FAQ</p>
-            <SiteSectionTitle compact class="mt-4">
-              {{ publicCopy('questionsAboutTheOpnformMcp') }}
-            </SiteSectionTitle>
-          </div>
-          <div class="divide-y divide-neutral-200 border-y border-neutral-200">
-            <details v-for="faq in faqs" :key="faq.question" class="group py-5">
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-5 font-semibold text-neutral-950"
-              >
-                {{ faq.question }}
-                <UIcon
-                  name="i-heroicons-plus-20-solid"
-                  class="h-5 w-5 shrink-0 text-neutral-500 transition group-open:rotate-45"
-                />
-              </summary>
-              <p class="mt-3 max-w-2xl pr-8 leading-7 text-neutral-600">{{ faq.answer }}</p>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
+    <FaqSection
+      variant="split"
+      eyebrow="FAQ"
+      :title="publicCopy('questionsAboutTheOpnformMcp')"
+      :faqs="faqs"
+      :show-contact="false"
+      id-prefix="mcp-faq"
+    />
 
-    <section class="bg-white px-4 py-10 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-      <div
-        class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-blue-700 px-6 py-12 text-center text-white shadow-xl shadow-blue-950/15 sm:px-12 sm:py-16"
-      >
-        <div
-          aria-hidden="true"
-          class="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_center,white_1px,transparent_1.5px)] [background-size:22px_22px]"
-        />
-        <div class="relative mx-auto max-w-3xl">
-          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-100">
-            {{ publicCopy('yourNextFormCanStartAsA') }}
-          </p>
-          <SiteSectionTitle inverse class="mt-4">
-            {{ publicCopy('connectOpnformToYourAiAssistant') }}
-          </SiteSectionTitle>
-          <p class="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
-            {{ publicCopy('startWithAPrivateDraftNoOpnform') }}
-          </p>
-          <SiteActions class="mt-8">
-            <SiteButton
-              to="#connect"
-              inverse
-              :label="publicCopy('mcpChooseConnection')"
-              trailing-icon="i-heroicons-arrow-up-20-solid"
-            />
-            <SiteButton
-              :to="createFormTarget"
-              variant="solid"
-              color="neutral"
-              :label="publicCopy('createAFormInOpnform')"
-              trailing-icon="i-heroicons-arrow-right-20-solid"
-              class="bg-blue-950 text-white hover:bg-blue-900"
-            />
-          </SiteActions>
-        </div>
-      </div>
-    </section>
+    <MarketingCtaPanel
+      :eyebrow="publicCopy('yourNextFormCanStartAsA')"
+      :title="publicCopy('connectOpnformToYourAiAssistant')"
+      :description="publicCopy('startWithAPrivateDraftNoOpnform')"
+    >
+      <SiteButton
+        to="#connect"
+        inverse
+        :label="publicCopy('mcpChooseConnection')"
+        trailing-icon="i-heroicons-arrow-up-20-solid"
+      />
+      <SiteButton
+        :to="createFormTarget"
+        variant="solid"
+        color="neutral"
+        :label="publicCopy('createAFormInOpnform')"
+        trailing-icon="i-heroicons-arrow-right-20-solid"
+        class="bg-blue-950 text-white hover:bg-blue-900"
+      />
+    </MarketingCtaPanel>
 
     <OpenFormFooter :show-cta="false" />
-  </div>
+  </main>
 </template>
 
 <script setup>
+import FaqSection from "~/components/pages/FaqSection.vue"
+import MarketingCtaPanel from "~/components/pages/marketing/MarketingCtaPanel.vue"
 import { chatgptPluginUrl } from '~/lib/chatgpt-plugin'
 
 const { publicCopy, publicPath } = usePublicSite()

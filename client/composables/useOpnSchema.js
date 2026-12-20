@@ -131,6 +131,26 @@ export function buildCollectionPageSchema({ name, description, path = "/", url }
   }
 }
 
+export function buildCreativeWorkSchema({ name, description, path = "/", url, image } = {}) {
+  const pageUrl = url || resolveSchemaUrl(path)
+  const schema = {
+    "@type": "CreativeWork",
+    "@id": `${pageUrl}#creative-work`,
+    url: pageUrl,
+    name: stripSchemaText(name),
+    description: stripSchemaText(description),
+    publisher: {
+      "@id": schemaId(ORGANIZATION_ID),
+    },
+  }
+
+  if (image) {
+    schema.image = resolveSchemaUrl(image)
+  }
+
+  return schema
+}
+
 export function buildFaqSchema(faqs = []) {
   const mainEntity = faqs
     .map((faq) => ({
@@ -218,5 +238,29 @@ export function buildHowToSchema({ name, description, steps = [], path = "/", ur
       position: index + 1,
       text: step,
     })),
+  }
+}
+
+export function buildOfferCatalogSchema(offers = []) {
+  const itemListElement = offers
+    .map((offer) => {
+      if (!offer.name || offer.price === null || offer.price === undefined) return null
+
+      return {
+        "@type": "Offer",
+        name: offer.name,
+        price: String(offer.price),
+        priceCurrency: offer.priceCurrency || "USD",
+        url: resolveSchemaUrl(offer.url || "/pricing"),
+      }
+    })
+    .filter(Boolean)
+
+  if (itemListElement.length === 0) return null
+
+  return {
+    "@type": "OfferCatalog",
+    name: "OpnForm plans",
+    itemListElement,
   }
 }

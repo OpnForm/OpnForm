@@ -302,7 +302,7 @@
           />
 
           <SiteButton
-            :to="publicPath({ name: 'pricing' })"
+            :to="publicPath({ name: 'features' })"
             :label="publicCopy('seeTheFullFeatureList')"
             variant="outline"
             color="neutral"

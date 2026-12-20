@@ -81,7 +81,7 @@
       <SiteButton
         color="neutral"
         variant="outline"
-        :to="publicPath({ name: 'self-hosted-license' })"
+        :to="publicPath({ name: 'self-hosted-form-builder-license' })"
         :label="publicCopy('buyLicense')"
         trailing-icon="i-heroicons-arrow-right"
       />

@@ -11,7 +11,7 @@ export function getEditionRows(t) {
   return [
     { label: t('pillarTeamSize'), values: [t('licenseTwoUsers'), t('moreThan2Users'), cloudPlan] },
     { label: 'SSO', values: [t('licenseCommunitySso'), 'OIDC, SAML, LDAP', cloudPlan] },
-    { label: t('brandingControl'), values: [t('licenseBrandingRequired'), t('whiteLabelingTheming'), cloudPlan] },
+    { label: t('brandingControl'), values: [t('licenseBrandingRequired'), t('licenseBrandingTitle'), cloudPlan] },
     { label: t('accessControl'), values: [t('licenseCoreWorkspaces'), t('pillarAdvancedControls'), cloudPlan] },
     { label: t('pillarUseCases'), values: [t('pillarSmallTeams'), t('pillarEnterpriseTeams'), t('pillarManaged')] },
     { label: t('deploymentOptions'), values: [t('selfHostedOnPremise'), t('pillarSupportedHosting'), t('hostedInFrance')] },

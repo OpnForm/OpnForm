@@ -27,6 +27,8 @@ export default {
     '/templates/my-templates',
     '/setup',
     '/self-hosted/checkout/**',
+    '/self-hosted/license',
+    '/self-hosted-form-builder/license',
     ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', '/features', '/features/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
   ],
   sources: ['/api/sitemap-template-urls'],
@@ -64,9 +66,14 @@ function getCloudMarketingUrls () {
       priority: 0.8
     },
     {
-      url: '/self-hosted/license',
+      url: '/open-source-form-builder',
       changefreq: 'monthly',
-      priority: 0.7
+      priority: 0.9
+    },
+    {
+      url: '/self-hosted-form-builder',
+      changefreq: 'monthly',
+      priority: 0.9
     }
   ]
 }

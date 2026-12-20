@@ -52,6 +52,7 @@
               class="p-3 align-top sm:p-5"
               :class="{ 'bg-blue-50 text-blue-950': columns[index].highlight }"
             >
+              <span class="sr-only sm:hidden">{{ columns[index].label }}</span>
               {{ value }}
             </td>
           </tr>
