@@ -109,7 +109,7 @@
         :form="field"
         label="Upload Image"
         :required="false"
-        @update:model-value="measureImageBlock"
+        @update:model-value="measureImageBlock(field, $event)"
       />
     </div>
     
@@ -159,6 +159,7 @@
 </template>
 
 <script setup>
+import { measureImageBlock } from '~/lib/forms/image-block-size'
 import HiddenRequiredDisabled from './HiddenRequiredDisabled.vue'
 import BlockMediaOptions from '~/components/open/forms/components/media/BlockMediaOptions.vue'
 
@@ -175,20 +176,6 @@ const props = defineProps({
 
 const workingFormStore = useWorkingFormStore()
 const isFocused = computed(() => props.form?.presentation_style === 'focused')
-
-// Measure only on selection. Opening an existing form must not dirty its fields.
-function measureImageBlock(url) {
-  const field = props.field
-  delete field.image_block_size
-  if (!url) return
-
-  const image = new Image()
-  image.onload = () => {
-    if (field.image_block !== url || !image.naturalWidth || !image.naturalHeight) return
-    field.image_block_size = { width: image.naturalWidth, height: image.naturalHeight }
-  }
-  image.src = url
-}
 
 watch(() => props.field?.width, (val) => {
   if (val === undefined || val === null) {

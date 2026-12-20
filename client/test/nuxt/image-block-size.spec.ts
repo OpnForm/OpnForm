@@ -1,6 +1,9 @@
 import { mount, shallowMount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
+import { pendingImageSizes } from '~/lib/forms/image-block-size'
+import { setFormDefaults } from '~/composables/forms/initForm'
+import { useForm } from '~/composables/useForm'
 import BlockRenderer from '~/components/open/forms/BlockRenderer.vue'
 import BlockOptions from '~/components/open/forms/fields/components/BlockOptions.vue'
 
@@ -13,7 +16,7 @@ function imageBlock() {
 
 function edit(field: ReturnType<typeof imageBlock>) {
   vi.stubGlobal('useWorkingFormStore', () => ({}))
-  const images: { naturalWidth?: number, naturalHeight?: number, onload?: () => void }[] = []
+  const images: { naturalWidth?: number, naturalHeight?: number, onload?: () => void, onerror?: () => void }[] = []
   vi.stubGlobal('Image', class {
     onload?: () => void
     constructor() {
@@ -39,7 +42,10 @@ function edit(field: ReturnType<typeof imageBlock>) {
   }
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('image blocks in conditional fields', () => {
   it('reserves the image aspect ratio before the public image loads', () => {
@@ -55,6 +61,42 @@ describe('image blocks in conditional fields', () => {
     const view = mount(BlockRenderer, { props: { block, formManager } })
     expect(view.get('img').attributes()).toMatchObject({ src: '/photo.png', width: '1200', height: '800' })
     view.unmount()
+  })
+
+  it('waits for the selected image before the save snapshot replaces the block', async () => {
+    const form = useForm({ properties: [imageBlock()] })
+    const editor = edit(form.properties[0])
+    editor.select('/slow.png')
+    editor.wrapper.unmount()
+
+    const pending = pendingImageSizes(form.properties)
+    expect(pending).not.toBeNull()
+    const save = pending!.then(() => form.fill(setFormDefaults(form.data())))
+    await Promise.resolve()
+    editor.load(0, 600, 350)
+    await save
+    expect(form.data().properties[0].image_block_size).toEqual({ width: 600, height: 350 })
+    expect(pendingImageSizes(form.properties)).toBeNull()
+  })
+
+  it('does not block saves for failed, removed or unresponsive images', async () => {
+    vi.useFakeTimers()
+    const field = imageBlock()
+    const editor = edit(field)
+    editor.select('/missing.png')
+    const failed = pendingImageSizes([field])
+    editor.images[0].onerror?.()
+    await failed
+    expect(pendingImageSizes([field])).toBeNull()
+    editor.select('/removed.png')
+    editor.select('')
+    expect(pendingImageSizes([field])).toBeNull()
+    editor.select('/stalled.png')
+    const stalled = pendingImageSizes([field])
+    await vi.advanceTimersByTimeAsync(2000)
+    await stalled
+    expect(field.image_block_size).toBeUndefined()
+    editor.wrapper.unmount()
   })
 
   it('drops the previous size on replacement and ignores a late load after replacement or removal', () => {
