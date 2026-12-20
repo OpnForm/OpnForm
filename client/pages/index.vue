@@ -168,10 +168,10 @@ useHead({ link: [{ rel: 'preload', href: '/img/pages/ai_form_builder/background-
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 const featureFlags = useState('featureFlags', () => ({}))
 const isSelfHosted = computed(() => !!featureFlags.value.self_hosted)
-const { name: instanceName } = useSelfHostedPresentation()
+const { instanceName } = useInstanceBranding()
 
 useOpnSeoMeta({
-  title: () => isSelfHosted.value ? `${instanceName} workspace` : publicCopy('freeOnlineFormBuilderWithUnlimitedResponses'),
+  title: () => isSelfHosted.value ? `${instanceName.value} workspace` : publicCopy('freeOnlineFormBuilderWithUnlimitedResponses'),
   description: () => isSelfHosted.value
     ? publicCopy('signInToYourSelfHostedForm')
     : publicCopy('buildBeautifulOnlineFormsWithOpnformCreate'),

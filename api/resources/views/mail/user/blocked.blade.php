@@ -26,5 +26,5 @@ Contact Support via Live Chat
 @endcomponent
 
 Thanks,<br>
-{{ config('app.name') }} Security Team
+{{ app(\App\Service\Branding\InstanceBranding::class)->email()['name'] ?? config('app.name') }} Security Team
 @endcomponent

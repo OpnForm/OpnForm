@@ -68,8 +68,8 @@
       :class="{ 'hidden': !isMobileMenuOpen, 'sm:block': true }"
     >
       <slot name="footer" :isMobileMenuOpen="isMobileMenuOpen">
-        <p class="text-xs text-neutral-400 text-center">
-          <span class="font-bold"><NuxtLink class="text-neutral-400" :to="{ name: 'home' }">OpnForm</NuxtLink></span>
+        <p v-if="!branding.hide_attribution || branding.name" class="truncate text-xs text-neutral-400 text-center">
+          <span class="font-bold"><NuxtLink class="text-neutral-400" :to="{ name: 'home' }">{{ appName }}</NuxtLink></span>
           <span class="text-neutral-500" v-if="version"> v{{ version }}</span>
         </p>
       </slot>
@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+const { appName, branding } = useInstanceBranding()
 const slots = useSlots()
 
 const isMobileMenuOpen = ref(false)

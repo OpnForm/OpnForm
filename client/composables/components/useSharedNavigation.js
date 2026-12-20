@@ -3,6 +3,7 @@ import opnformConfig from "~/opnform.config.js"
 export const useSharedNavigation = () => {
   const appStore = useAppStore()
   const crisp = useCrisp()
+  const { branding } = useInstanceBranding()
   const changelogRequested = useState('featurebase-changelog-requested', () => false)
   
   const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))
@@ -73,7 +74,7 @@ export const useSharedNavigation = () => {
   // Shared navigation sections (Product and Help)
   const sharedNavigationSections = computed(() => [
     // Product section
-    {
+    ...(branding.value.hide_community ? [] : [{
       name: 'Product',
       items: [
         // What's new - only show if feature base enabled
@@ -112,23 +113,23 @@ export const useSharedNavigation = () => {
           target: '_blank'
         }))
       ]
-    },
+    }]),
     // Help section
     {
       name: 'Help',
       items: [
-        createNavItem({
-          label: 'Help Center',
+        ...(branding.value.support_url || !branding.value.hide_docs ? [createNavItem({
+          label: branding.value.support_url ? 'Support' : 'Help Center',
           icon: 'i-heroicons-question-mark-circle',
-          to: opnformConfig.links.help_url,
+          to: branding.value.support_url || opnformConfig.links.help_url,
           target: '_blank'
-        }),
-        createNavItem({
+        })] : []),
+        ...(!branding.value.hide_docs ? [createNavItem({
           label: 'API Docs',
           icon: 'i-heroicons-code-bracket',
           to: opnformConfig.links.api_docs,
           target: '_blank'
-        }),
+        })] : []),
         ...(isSelfHosted.value || !crisp ? [] : [createNavItem({
           label: 'Contact Support',
           icon: 'i-heroicons-chat-bubble-left-right',
@@ -136,7 +137,7 @@ export const useSharedNavigation = () => {
         })])
       ]
     }
-  ])
+  ].filter(section => section.items.length))
 
   return {
     sharedNavigationSections,

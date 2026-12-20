@@ -34,7 +34,7 @@
         color="primary"
         variant="subtle"
         :title="publicCopy('linkYourExistingAccount')"
-        :description="publicCopy('signInOnceWithYourExistingOpnform')"
+        :description="withAppName(publicCopy('signInOnceWithYourExistingOpnform'))"
       />
 
       <UAlert
@@ -149,6 +149,7 @@ import {
 import { clearOidcAutomaticRetry, storeOidcStateVerifier } from "~/lib/oidc/state-verifier"
 
 const { publicCopy, publicPath, publicLocale, publicRequestOptions } = usePublicSite()
+const { withAppName } = useInstanceBranding()
 
 // Props
 const props = defineProps({

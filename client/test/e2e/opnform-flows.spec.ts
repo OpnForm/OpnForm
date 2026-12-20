@@ -550,6 +550,15 @@ test("login succeeds for the seeded user", async ({ page }) => {
   await expect(page.getByTestId("home-page").getByRole("link", { name: "Create Form" }).first()).toBeVisible()
 })
 
+test("MCP authorization uses the application name in the page and tab titles", async ({ page }) => {
+  await loginUi(page)
+  await page.goto("/mcp/authorize")
+  await expect(page.getByText("This authorization request is invalid or has expired.")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Connecting your OpnForm account" })).toBeVisible()
+  await expect(page).toHaveTitle("Connect your OpnForm account - OpnForm")
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Connect your OpnForm account")
+})
+
 test("invalid login stays on the login page", async ({ page }) => {
   await openLogin(page)
   await page.locator('input[name="email"]').fill(seededUser.email)
@@ -983,6 +992,42 @@ test("pricing opens support from both the license card and FAQ", async ({ page }
   await expect.poll(() => opened).toBe(1)
   await page.getByRole("button", { name: "Contactez-nous", exact: true }).click()
   await expect.poll(() => opened).toBe(2)
+})
+
+test("the localized white-label example compares brands on all three screens", async ({ page }) => {
+  await page.goto("/fr/enterprise#white-label")
+  await waitForHydration(page)
+  const demo = page.locator("#white-label")
+  const example = demo.locator("[aria-live=polite]")
+  const choose = (name: string) => demo.getByRole("button", { name, exact: true }).click()
+  await expect(example).toContainText("Connectez-vous à Atelier Forms")
+  await choose("OpnForm")
+  await expect(example).toContainText("Connectez-vous à OpnForm")
+  await choose("Tableau de bord")
+  await expect(example).toContainText("Feuille de route")
+  await choose("Atelier Forms")
+  await expect(example).not.toContainText("Feuille de route")
+  await expect(example).toContainText("Assistance")
+  await choose("Invitation")
+  await expect(example).toContainText("Rejoignez Design Studio sur Atelier Forms")
+  await choose("OpnForm")
+  await expect(example).toContainText("Rejoignez Design Studio sur OpnForm")
+  await expect(demo.getByRole("link", { name: /licence Enterprise/ })).toHaveAttribute("href", "/fr/self-hosted/license")
+})
+
+test("pricing distinguishes form branding from the self-hosted white-label app", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/pricing#self-hosted")
+  await waitForHydration(page)
+  const comparison = page.locator("#feature-comparison")
+  await expect(comparison.getByRole("row", { name: /Retirer la mention OpnForm/ }).getByRole("cell", { name: /Inclus/ })).toHaveCount(3)
+  await expect(comparison.getByRole("row", { name: /Option d’hébergement en marque blanche/ }).getByRole("cell", { name: /Inclus/ })).toHaveCount(1)
+  const plans = page.locator("#self-hosted")
+  await expect(plans.getByRole("link", { name: /démo en marque blanche/ })).toHaveAttribute("href", "/fr/enterprise#white-label")
+  await page.getByRole("button", { name: /Puis-je mettre toute l’application/ }).click()
+  await expect(page.getByText(/un administrateur de l’instance/)).toBeVisible()
+  await plans.getByRole("link", { name: "Acheter une licence" }).click()
+  await expect(page.locator("#included").getByRole("link", { name: "Application en marque blanche" })).toHaveAttribute("href", "/fr/enterprise#white-label")
 })
 
 test("a self-hosted license shows the selected price and submits the matching period", async ({ page }) => {

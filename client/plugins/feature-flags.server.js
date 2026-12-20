@@ -10,6 +10,10 @@ export default defineNuxtPlugin({
     try {
       const flags = await $fetch('/api/feature-flags', { retry: 0 })
       featureFlagsState.value = flags
+      // Cached HTML would keep the previous brand even after license removal.
+      if (flags.self_hosted && flags.branding && nuxtApp.ssrContext?.event.context.cache) {
+        useResponseHeader('cache-control').value = 'private, no-store'
+      }
     } catch (error) {
       console.error('Failed to load feature flags on server:', error)
       // Keep empty object as fallback

@@ -8,6 +8,8 @@ import FormCustomSeo from '~/components/open/forms/components/form-components/Fo
 import { useWorkingFormStore } from '~/stores/working_form'
 
 const flags = vi.hoisted(() => ({ read: vi.fn() }))
+const alertError = vi.hoisted(() => vi.fn())
+vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ error: alertError }) }))
 const billing = vi.hoisted(() => ({
   activeWorkspace: { plan_tier: 'pro', features: ['form_custom_code'] },
 }))
@@ -122,6 +124,14 @@ describe('form editor custom code eligibility', () => {
     store.editorWorkspace = { features: ['form_custom_code'], custom_domains: [domain] }
     expect(store.addGeneratedFields([code])).toBe(1)
     expect(store.formBlocks).toEqual([email, code])
+  })
+
+  it.each([false, true])('respects hide_docs=%s in the self-hosted custom code warning', (hideDocs) => {
+    flags.read.mockImplementation((flag) => flag === 'self_hosted' || (flag === 'branding.hide_docs' && hideDocs))
+    useWorkingFormStore().showCustomCodeDisabledAlert()
+    const [message, , { actions }] = alertError.mock.lastCall!
+    expect(message.includes('technical docs')).toBe(!hideDocs)
+    expect(actions.map(action => action.label)).toEqual(hideDocs ? [] : ['View docs'])
   })
 
   it.each([false, true])('respects the self-hosted opt-in (%s) even with an assigned domain', (optIn) => {

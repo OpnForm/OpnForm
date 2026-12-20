@@ -26,5 +26,5 @@ Access Your Account
 If you have any questions about form best practices, feel free to reach out via live chat.
 
 Thanks,<br>
-{{ config('app.name') }} Security Team
+{{ app(\App\Service\Branding\InstanceBranding::class)->email()['name'] ?? config('app.name') }} Security Team
 @endcomponent
