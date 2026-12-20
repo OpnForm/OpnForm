@@ -55,8 +55,9 @@ $check($expiry > 0 && $expiry <= config('session.lifetime') * 60000);
 
 $state = app('redis')->connection('state');
 $queue = app('redis')->connection('default');
-$queueKey = 'queues:'.config('queue.connections.redis.queue');
-$check($queueKey !== 'queues:default');
+$queueKey = 'queues:'.config('queue.submission_queue');
+$check($queueKey === 'queues:submissions');
+$check($queueKey !== 'queues:'.config('queue.connections.redis.queue'));
 $pending = $queue->llen($queueKey);
 $check($pending > 0); // The real HTTP submission is waiting for its worker.
 $memory = $state->info('memory');
