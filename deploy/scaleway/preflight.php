@@ -40,11 +40,15 @@ if (config('queue.default') !== 'redis' || config('database.default') !== 'pgsql
 if (config('queue.connections.redis.retry_after') <= 3650) {
     $fail('REDIS_QUEUE_RETRY_AFTER must exceed worker and job shutdown limits (3650 seconds)');
 }
-if (! preg_match('/^[1-9][0-9]?$/', getenv('WORKER_COUNT') ?: '4')) {
-    $fail('WORKER_COUNT must be an integer between 1 and 99');
+foreach (['WORKER_COUNT', 'SUBMISSION_WORKER_COUNT', 'WORKER_TRIES'] as $name) {
+    if (! preg_match('/^[1-9][0-9]?$/D', (string) getenv($name))) {
+        $fail("$name must be an integer between 1 and 99");
+    }
 }
-if (! preg_match('/^[1-9][0-9]?$/', getenv('WORKER_TRIES') ?: '3')) {
-    $fail('WORKER_TRIES must be an integer between 1 and 99');
+$queue = config('queue.connections.redis.queue');
+if (config('queue.submission_queue') !== 'submissions' || ! preg_match('/^[a-zA-Z0-9_.:{}-]+$/D', (string) $queue)
+    || in_array($queue, ['submissions', 'form-view-country'], true)) {
+    $fail('Hosted Redis workers require distinct submission, general and country queues');
 }
 // Preserve the live Laravel cache/auth/session bindings; there is no import mode.
 if (config('cache.default') !== 'redis' || config('cache.stores.redis.connection') !== 'state'
