@@ -387,7 +387,7 @@ useOpnSeoMeta(
 )
 
 const templateSchema = computed(() => {
-  if (!template.value) return null
+  if (!template.value || useFeatureFlag('self_hosted')) return null
 
   return buildSchemaGraph([
     buildWebPageSchema({

@@ -30,19 +30,19 @@ defineRouteRules({
   swr: 3600,
 })
 
-useOpnSeoMeta({
-  title: "Free Online Form Templates",
-  description:
-    "Browse free online form templates for contact forms, registrations, surveys, orders, feedback, applications, and more. Customize and publish with OpnForm.",
-})
+const selfHosted = useFeatureFlag('self_hosted')
+const title = selfHosted ? 'Form Templates' : 'Free Online Form Templates'
+const description = selfHosted
+  ? 'Our collection of beautiful templates to create your own forms!'
+  : 'Browse free online form templates for contact forms, registrations, surveys, orders, feedback, applications, and more. Customize and publish with OpnForm.'
+useOpnSeoMeta({ title, description })
 
 const { data: templates, isPending: loading } = useTemplates().catalog()
 
-const templatesSchema = computed(() => buildSchemaGraph([
+const templatesSchema = computed(() => selfHosted ? null : buildSchemaGraph([
   buildCollectionPageSchema({
-    name: "Free Online Form Templates",
-    description:
-      "Browse free online form templates for contact forms, registrations, surveys, orders, feedback, applications, and more. Customize and publish with OpnForm.",
+    name: title,
+    description,
     path: "/templates",
   }),
   buildBreadcrumbSchema([

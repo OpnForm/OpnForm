@@ -95,6 +95,14 @@ export function buildSoftwareApplicationSchema(overrides = {}) {
   }
 }
 
+export function useFormBuilderAppSchema(description) {
+  const { publicCopy, publicPath } = usePublicSite()
+  const app = buildSoftwareApplicationSchema({ description })
+  app.offers.name = publicCopy('freePlanName')
+  app.offers.url = resolveSchemaUrl(publicPath({ name: 'pricing' }))
+  return app
+}
+
 export function buildWebPageSchema({ name, description, path = "/", url } = {}) {
   const pageUrl = url || resolveSchemaUrl(path)
 

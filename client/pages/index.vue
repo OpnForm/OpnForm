@@ -1,5 +1,5 @@
 <template>
-  <SelfHostedWelcome v-if="isSelfHosted" />
+  <LazySelfHostedWelcome v-if="isSelfHosted" />
   <main v-else>
     <LanguageSuggestion />
     <section>
@@ -169,7 +169,7 @@ import Features from "~/components/pages/welcome/Features.vue"
 import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
-const { publicCopy, publicPath } = usePublicSite()
+const { publicCopy, publicPath, publicLanguage } = usePublicSite()
 const hostingLinks = [
   {
     name: 'open-source-form-builder',
@@ -194,22 +194,21 @@ definePageMeta({
 
 useHead({ link: [{ rel: 'preload', href: '/img/pages/ai_form_builder/background-pattern.svg', as: 'image', fetchpriority: 'high' }] })
 
-useJsonLd("homepage-schema", buildSchemaGraph([
-  buildOrganizationSchema(),
-  buildWebsiteSchema(),
-  buildSoftwareApplicationSchema(),
-  buildWebPageSchema({
-    name: "Free Online Form Builder with Unlimited Responses",
-    description:
-      "Build beautiful online forms with OpnForm. Create forms, surveys, and workflows for free, collect unlimited responses, and keep control of your data.",
-    path: "/",
-  }),
-]))
-
 const { isAuthenticated: authenticated } = useIsAuthenticated()
 const featureFlags = useState('featureFlags', () => ({}))
 const isSelfHosted = computed(() => !!featureFlags.value.self_hosted)
 const { instanceName } = useInstanceBranding()
+
+if (!isSelfHosted.value) {
+  const name = publicCopy('freeOnlineFormBuilderWithUnlimitedResponses')
+  const description = publicCopy('buildBeautifulOnlineFormsWithOpnformCreate')
+  useJsonLd('homepage-schema', buildSchemaGraph([
+    buildOrganizationSchema(),
+    buildWebsiteSchema(),
+    useFormBuilderAppSchema(description),
+    { ...buildWebPageSchema({ name, description, path: publicPath('/') }), inLanguage: publicLanguage.value },
+  ]))
+}
 
 useOpnSeoMeta({
   title: () => isSelfHosted.value ? `${instanceName.value} workspace` : publicCopy('freeOnlineFormBuilderWithUnlimitedResponses'),

@@ -66,7 +66,7 @@ useHead({
 })
 
 useJsonLd('template-category-schema', computed(() => {
-  if (!category.value) return null
+  if (!category.value || useFeatureFlag('self_hosted')) return null
 
   const path = route.path
   return buildSchemaGraph([

@@ -1,4 +1,28 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { getPublicPageLocales, localizedPublicPath } from '../../lib/public-site-routes.js'
+
+test('robots.txt announces the sitemap containing every published feature and translation', async ({ request }) => {
+  expect((await request.head('/robots.txt')).status()).toBe(200)
+  const robots = await request.get('/robots.txt')
+  expect(robots.status()).toBe(200)
+  expect(robots.headers()['content-type']).toContain('text/plain')
+  const text = await robots.text()
+  expect(text).toContain('User-agent: *\nDisallow:\n')
+  const sitemap = text.match(/^Sitemap: (https?:\/\/\S+\/sitemap\.xml)$/m)?.[1]
+  expect(sitemap).toBeTruthy()
+
+  const response = await request.get('/sitemap.xml')
+  expect(response.status()).toBe(200)
+  const xml = await response.text()
+  const features = [...xml.matchAll(/<loc>([^<]+\/features(?:\/[^<]+)?)<\/loc>/g)].map(match => match[1])
+  const expected = getPublicPageLocales('/features').flatMap(({ code }) => {
+    const files = readdirSync(code === 'en' ? 'content/features' : `content/features/${code}`)
+    const paths = files.filter(file => file.endsWith('.mdx')).map(file => '/features/' + file.slice(0, -4))
+    return ['/features', ...paths].map(path => new URL(localizedPublicPath(path, code), sitemap).href)
+  })
+  expect(features.sort()).toEqual(expected.sort())
+})
 
 async function openFeaturePage(page: Page, path = '/features') {
   await page.goto(path)
@@ -179,17 +203,21 @@ test('displays the two embed examples as copyable text without running them', as
   }
 })
 
-test('localizes the application and pricing offer in the feature page metadata', async ({ page }) => {
-  await openFeaturePage(page, '/fr/features/rest-api')
-  const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents()
-  const graph = scripts.flatMap(script => JSON.parse(script)['@graph'] ?? [])
-  const description = await page.locator('meta[name="description"]').getAttribute('content')
-  expect(graph.find(node => node['@type'] === 'SoftwareApplication')).toMatchObject({
-    description,
-    offers: { name: 'Gratuit', url: 'https://opnform.com/fr/pricing' },
+for (const path of ['/fr', '/fr/features/rest-api']) {
+  test(`localizes the page, application and pricing offer metadata on ${path}`, async ({ page }) => {
+    await openFeaturePage(page, path)
+    const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents()
+    const graph = scripts.flatMap(script => JSON.parse(script)['@graph'] ?? [])
+    const description = await page.locator('meta[name="description"]').getAttribute('content')
+    expect(graph.find(node => node['@type'] === 'SoftwareApplication')).toMatchObject({
+      description,
+      offers: { name: 'Gratuit', url: 'https://opnform.com/fr/pricing' },
+    })
+    expect(graph.find(node => node['@type'] === 'WebPage')).toMatchObject({
+      url: `https://opnform.com${path}`, description, inLanguage: 'fr',
+    })
   })
-  expect(graph.find(node => node['@type'] === 'WebPage')).toMatchObject({ description, inLanguage: 'fr' })
-})
+}
 
 test('switches languages on the API page and returns to a localized directory', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 812 })
