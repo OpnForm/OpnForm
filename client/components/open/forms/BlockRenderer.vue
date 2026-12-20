@@ -74,7 +74,9 @@
         v-else
         :alt="block.name"
         :src="block.image_block"
-        class="max-w-full inline-block"
+        :width="block.image_block_size?.width"
+        :height="block.image_block_size?.height"
+        class="max-w-full h-auto inline-block"
         :class="roundedClass"
       >
     </div>

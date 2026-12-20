@@ -109,6 +109,7 @@
         :form="field"
         label="Upload Image"
         :required="false"
+        @update:model-value="measureImageBlock(field, $event)"
       />
     </div>
     
@@ -158,6 +159,7 @@
 </template>
 
 <script setup>
+import { measureImageBlock } from '~/lib/forms/image-block-size'
 import HiddenRequiredDisabled from './HiddenRequiredDisabled.vue'
 import BlockMediaOptions from '~/components/open/forms/components/media/BlockMediaOptions.vue'
 
