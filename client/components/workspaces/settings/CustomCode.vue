@@ -11,6 +11,7 @@
       </div>
       <div class="flex gap-2">
         <UButton
+          v-if="!branding.hide_docs"
           label="SDK Docs"
           icon="i-heroicons-code-bracket"
           variant="outline"
@@ -110,8 +111,11 @@
 </template>
 
 <script setup>
+import { selfHostedCustomCodeHelp } from '~/lib/forms/custom-code-eligibility.js'
+
 const alert = useAlert()
 const crisp = useCrisp()
+const { branding } = useInstanceBranding()
 const { current: workspace } = useCurrentWorkspace()
 const { invalidateAll } = useWorkspaces()
 const { hasFeature } = usePlanFeatures()
@@ -167,7 +171,7 @@ const customCodeHelp = computed(() => {
     return upgradeCalloutDescription.value
   }
   if (isSelfHosted.value && !allowSelfHosted.value && !hasCustomDomain.value) {
-    return 'Custom code is disabled for safety on self-hosted. Enable via CUSTOM_CODE_ENABLE_SELF_HOSTED=true. See technical docs: https://docs.opnform.com/deployment/enterprise-features/custom-code'
+    return selfHostedCustomCodeHelp(branding.value.hide_docs)
   }
   return 'Register a custom domain in this workspace to use workspace custom code.'
 })

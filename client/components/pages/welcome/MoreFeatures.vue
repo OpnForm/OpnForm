@@ -118,7 +118,7 @@
     </div>
   </section>
 
-  <SiteSection :description="publicCopy('manageFormsAtScaleWithPowerfulCollaboration')">
+  <SiteSection id="teams" :description="publicCopy('manageFormsAtScaleWithPowerfulCollaboration')">
     <template #title>
       {{ publicCopy('flexibleForIndividuals') }}
       <br class="hidden sm:block" />
@@ -261,6 +261,7 @@ const teamFeatureBlocks = [
   },
   {
     title: publicCopy('brandingControl'),
+    to: publicPath({ name: 'enterprise', hash: '#white-label' }),
     description: publicCopy('fullyBrandYourFormsOrWhiteLabel'),
     image: { src: "/img/pages/welcome/team-3.png", width: 480, height: 292 },
   },

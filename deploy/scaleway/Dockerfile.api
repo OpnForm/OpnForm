@@ -38,7 +38,7 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
  && composer check-platform-reqs --no-dev
 
 FROM runtime AS production
-ENV APP_ROLE=api SELF_HOSTED=false WORKER_COUNT=4 WORKER_TRIES=3
+ENV APP_ROLE=api SELF_HOSTED=false REDIS_QUEUE=default SUBMISSION_QUEUE=submissions WORKER_COUNT=32 SUBMISSION_WORKER_COUNT=32 WORKER_TRIES=3
 RUN printf 'access.log = /dev/null\n' >> /usr/local/etc/php-fpm.d/zz-docker.conf \
  && printf 'upload_max_filesize=100M\npost_max_size=110M\nmemory_limit=512M\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/opnform-hosted.ini
 # PHP advisory of 23 Oct: disable upload progress before request parsing.

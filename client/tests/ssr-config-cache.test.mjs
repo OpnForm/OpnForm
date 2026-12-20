@@ -126,6 +126,15 @@ test('SSR configuration uses the real Nitro cache across requests', { timeout: 6
       assert.equal(calls.length, 3, 'completed installations still reuse the shared cache')
     })
 
+    await t.test('feature-flags: signed-out pages see instance branding changes immediately', async () => {
+      for (const name of [null, 'Acme', null]) {
+        upstream.set('/content/feature-flags', {
+          status: 200, data: { self_hosted: true, branding: { name } }
+        })
+        assert.equal((await read('feature-flags')).branding.name, name)
+      }
+    })
+
     await t.test('feature-flags: HTTP clients cannot cache the setup redirect flag', async () => {
       for (const setupRequired of [true, false]) {
         upstream.set('/content/feature-flags', {

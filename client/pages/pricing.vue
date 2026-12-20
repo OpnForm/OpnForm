@@ -91,7 +91,7 @@
       <Testimonials />
     </section>
 
-    <section class="pt-4 pb-4 sm:pt-6 sm:pb-28 px-4 sm:px-8 lg:px-12 bg-white">
+    <section id="self-hosted" class="scroll-mt-20 pt-4 pb-4 sm:pt-6 sm:pb-28 px-4 sm:px-8 lg:px-12 bg-white">
       <div class="mx-auto max-w-266">
         <div class="text-center">
           <SiteSectionTitle>
@@ -129,7 +129,17 @@
             :period="publicCopy('yearPerInstance')"
             :features="enterpriseLicenseFeatures"
           >
-            <SiteButton :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-license' })" />
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <SiteButton :label="publicCopy('buyLicense')" :to="publicPath({ name: 'self-hosted-license' })" />
+              <UButton
+                :label="publicCopy('licenseBrandingDemo')"
+                :to="publicPath({ name: 'enterprise', hash: '#white-label' })"
+                variant="link"
+                trailing-icon="i-heroicons-arrow-right-20-solid"
+                class="min-h-11 max-w-full px-0 text-blue-700 max-sm:w-full max-sm:justify-center"
+                :ui="{ label: 'whitespace-normal' }"
+              />
+            </div>
             <p class="mt-3 text-sm leading-5 text-neutral-600">
               {{ publicCopy('selfServiceCheckoutLicenseKeyDeliveredBy') }}
             </p>
@@ -330,13 +340,15 @@ const communityEditionFeatures = [
 ]
 
 const enterpriseLicenseFeatures = [
-  publicCopy('brandingRemoval'),
+  publicCopy('licenseBrandingTitle'),
+  publicCopy('licenseBrandingSignIn'),
+  publicCopy('licenseBrandingEmails'),
+  publicCopy('removeBranding'),
   publicCopy('customSmtp'),
   publicCopy('advancedIntegrationsWhenReady'),
   publicCopy('multiWorkspaceSupport'),
   publicCopy('multiUserWithRolesPermissions'),
   publicCopy('ssoAuditLogsComplianceFeatures'),
-  publicCopy('whiteLabelingTheming'),
   publicCopy('packagedUpdatesMigrationTooling'),
   publicCopy('prioritySupport'),
 ]
@@ -360,6 +372,10 @@ const faqs = [
     question: publicCopy('canIHideTheOpnformBranding'),
     answer:
       publicCopy('yesYouCanRemoveTheMadeWith'),
+  },
+  {
+    question: publicCopy('licenseBrandingQuestion'),
+    answer: publicCopy('licenseBrandingAnswer'),
   },
   {
     question: publicCopy('canICustomizeMyFormSSeo'),

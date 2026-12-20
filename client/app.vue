@@ -42,6 +42,7 @@ const config = useRuntimeConfig()
 const route = useRoute()
 const { locale } = useI18n()
 const { publicCopy } = usePublicSite()
+const { branding, appName } = useInstanceBranding()
 const isSelfHosted = useFeatureFlag('self_hosted')
 const siteUrl = resolveCanonicalBaseUrl().replace(/\/+$/, '')
 
@@ -86,7 +87,7 @@ useOpnSeoMeta({
 
 useHead({
   titleTemplate: (titleChunk) => {
-    return titleChunk ? `${titleChunk} - OpnForm` : "OpnForm"
+    return titleChunk ? `${titleChunk} - ${appName.value}` : appName.value
   },
   meta: [
     {
@@ -98,13 +99,13 @@ useHead({
       content: 'black-translucent'
     },
   ],
-  link: [
-    {
-      rel: 'apple-touch-icon',
-      type: 'image/png',
-      href: '/favicon.ico'
-    }
-  ],
+  link: computed(() => {
+    const favicon = branding.value.favicon_url
+    const links = [{ rel: 'apple-touch-icon', type: 'image/png', href: favicon || '/favicon.ico' }]
+    if (favicon && !isPublicFormPage.value) links.push({ rel: 'icon', href: favicon })
+    if (favicon) links.push({ rel: 'manifest', href: '/api/instance.webmanifest' })
+    return links
+  }),
   htmlAttrs: () => ({
     dir: 'ltr',
     lang: getPublicLocale(getPublicLocalePrefix(route.path))?.language || locale.value

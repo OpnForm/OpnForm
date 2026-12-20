@@ -8,7 +8,7 @@
     >
       <!-- Loading overlay -->
       <div
-        v-if="form.busy || loading"
+        v-if="form.busy || loading || waitingForImages"
         class="absolute inset-0 bg-white bg-opacity-70 z-50 flex items-center justify-center"
       >
         <loader class="h-6 w-6 text-blue-500" />
@@ -41,7 +41,7 @@
       <FormEditorNavbar
         ref="formEditorNavbar"
         :back-button="backButton"
-        :update-form-loading="form.busy"
+        :update-form-loading="form.busy || waitingForImages"
         :save-button-class="saveButtonClass"
         :is-edit="isEdit"
         :has-unsaved-changes="hasUnsavedChanges"
@@ -152,6 +152,7 @@ import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { formsApi } from "~/api"
 import { useResizable } from '~/composables/components/useResizable'
 import ResizeHandle from '~/components/global/ResizeHandle.vue'
+import { pendingImageSizes } from '~/lib/forms/image-block-size'
 import { normalizeFormSaveErrors } from '~/lib/forms/form-save-errors'
 
 const { publicCopy, publicPath } = usePublicSite()
@@ -439,7 +440,19 @@ const editInvalidComputedVariable = ({ variableId, variableIndex }) => {
   }
 }
 
-const saveForm = () => {
+const waitingForImages = ref(false)
+const editorScope = getCurrentScope()
+const saveForm = async () => {
+  if (waitingForImages.value) return
+  const editing = form.value
+  const pending = pendingImageSizes(editing.properties ?? [])
+  if (pending) {
+    waitingForImages.value = true
+    await pending
+    waitingForImages.value = false
+    if (!editorScope.active || editing !== form.value) return
+  }
+
   // Apply defaults to the form
   const defaultedData = setFormDefaults(form.value.data())
   form.value.fill(defaultedData)

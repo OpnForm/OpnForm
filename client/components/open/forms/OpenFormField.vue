@@ -15,6 +15,7 @@
     @dblclick="fieldDoubleClick"
   >
     <div
+      data-transition-content
       class="-m-[1px] w-full max-w-full mx-auto"
       :class="{'relative transition-colors':isAdminPreview}"
     >

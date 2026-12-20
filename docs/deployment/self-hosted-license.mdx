@@ -25,6 +25,7 @@ OpnForm also includes Enterprise features under a separate Enterprise License. T
 | Add more than 2 users across the instance | No | Yes |
 | Configure instance-wide SMTP, storage, domains, and OAuth | Yes | Yes |
 | Use OIDC SSO | Yes, within the 2-user limit | Yes |
+| [Brand the sign-in page and system emails](/deployment/enterprise-features/white-label-branding) | No | Yes, across all workspaces |
 | Use Enterprise workspace features | No | Yes |
 | Use Enterprise support and licensing terms | No | Yes |
 
@@ -52,7 +53,7 @@ Self-hosted Enterprise unlocks advanced workspace and organization controls:
 | --------------- | --------------- |
 | SSO | SAML and LDAP single sign-on features; OIDC remains available on Community self-hosted within the 2-user limit |
 | Multi-org | Multiple workspaces and advanced team role features |
-| White label | Branding removal, advanced branding, and white-label controls |
+| [White label](/deployment/enterprise-features/white-label-branding) | Set your application name, logo, favicon, and support link. Customize system emails and hide OpnForm links and promotions. |
 | Workspace Custom SMTP | Dedicated SMTP settings for individual workspaces |
 | Audit logs | Audit and compliance-oriented visibility features |
 | External storage | Enterprise storage controls beyond the instance-wide default |
@@ -63,15 +64,15 @@ Self-hosted Enterprise unlocks advanced workspace and organization controls:
     listed above for the instance.
 </Note>
 
-## Instance configuration vs Enterprise workspace features
+## Instance and workspace settings
 
-Some OpnForm settings exist at two levels. The instance-wide configuration is available to self-hosted installations without an Enterprise license. The workspace-level Enterprise feature gives specific workspaces their own dedicated controls.
+Community includes instance-wide defaults. Enterprise adds controls for specific workspaces, such as a separate SMTP server. White label applies one brand to the whole instance.
 
-| Area | Community instance-wide configuration | Enterprise workspace feature |
+| Area | Community configuration | Enterprise feature |
 | ---- | ------------------------------------- | ---------------------------- |
 | Email | Configure the default sender with `MAIL_*` variables | Configure Workspace Custom SMTP for a specific workspace |
 | Storage | Configure the default filesystem or S3-compatible storage | Use Enterprise external storage controls when available |
-| Branding | Use core form customization options | Remove OpnForm branding and use advanced white-label controls |
+| Branding | Customize forms and set the welcome page name and logo with environment variables | Manage application branding in **Settings → White label** for all workspaces |
 | Authentication | Use standard login, configured OAuth providers, and OIDC within the 2-user limit | Use SAML/LDAP SSO and add more than 2 users |
 
 <Note>

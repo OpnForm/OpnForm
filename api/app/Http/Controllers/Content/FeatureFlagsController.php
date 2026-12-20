@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Content;
 
 use App\Http\Controllers\Controller;
+use App\Service\Branding\InstanceBranding;
 use App\Service\License\LicenseService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\JsonResponse;
@@ -51,23 +52,24 @@ class FeatureFlagsController extends Controller
                     'available' => $this->isOidcAvailable(),
                     'forced' => config('oidc.force_login', false) && $this->isOidcAvailable(),
                 ],
-                'license' => $this->getLicenseFlags(),
+                'license' => null,
             ];
         });
+
+        // License changes must apply on the next page load, independent of the static flags cache.
+        if (config('app.self_hosted')) {
+            $featureFlags['license'] = $this->getLicenseFlags();
+            $featureFlags['branding'] = array_diff_key(
+                app(InstanceBranding::class)->effective(),
+                ['brand_emails' => true, 'hide_email_promotions' => true],
+            );
+        }
 
         return response()->json($featureFlags);
     }
 
-    /**
-     * Get license flags for self-hosted instances.
-     * Returns null for cloud deployments.
-     */
-    private function getLicenseFlags(): ?array
+    private function getLicenseFlags(): array
     {
-        if (!config('app.self_hosted')) {
-            return null;
-        }
-
         $licenseService = app(LicenseService::class);
         $result = $licenseService->checkLicense();
 

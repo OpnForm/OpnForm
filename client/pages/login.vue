@@ -18,7 +18,7 @@
               data-testid="login-page"
               class="mt-4 text-balance text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950"
             >
-              {{ publicCopy('logInToOpnform') }}
+              {{ withAppName(publicCopy('logInToOpnform')) }}
             </h1>
 
             <div class="mt-6">
@@ -36,6 +36,7 @@
 <script setup>
 import LoginForm from "~/components/pages/auth/components/LoginForm.vue"
 
+const { withAppName } = useInstanceBranding()
 const { publicCopy } = usePublicSite()
 
 definePageMeta({

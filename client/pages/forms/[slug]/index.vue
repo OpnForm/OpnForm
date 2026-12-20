@@ -61,6 +61,7 @@ import {
   handleDarkMode,
   handleTransparentMode,
   focusOnFirstFormElement,
+  useEmbeddedHeight,
   useDarkMode
 } from '~/lib/forms/public-page'
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
@@ -78,6 +79,7 @@ const crisp = useCrisp()
 const appStore = useAppStore()
 const darkMode = useDarkMode()
 const isIframe = useIsIframe()
+useEmbeddedHeight()
 const slug = useRoute().params.slug
 const { t } = useI18n()
 const { performRedirect } = useSubdomainRedirect()
@@ -284,6 +286,7 @@ const getFontUrl = computed(() => {
   return `https://fonts.googleapis.com/css?family=${family}:wght@400,500,700,800,900&display=swap`
 })
 
+const { appName, branding } = useInstanceBranding()
 const headLinks = computed(() => {
   const links = []
   if (form.value && form.value.font_family) {
@@ -306,6 +309,8 @@ const headLinks = computed(() => {
       rel: 'shortcut icon',
       href: pageMeta.value.page_favicon
     })
+  } else if (branding.value.favicon_url) {
+    links.push({ rel: 'icon', href: branding.value.favicon_url })
   }
   return links
 })
@@ -377,7 +382,7 @@ useHead({
       // Disable template if custom SEO title
       return titleChunk
     }
-    return titleChunk ? `${titleChunk} - OpnForm` : 'OpnForm'
+    return titleChunk ? `${titleChunk} - ${appName.value}` : appName.value
   },
   link: headLinks.value,
   meta: pageMeta.value.page_favicon ? [

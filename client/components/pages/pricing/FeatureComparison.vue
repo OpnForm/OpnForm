@@ -181,7 +181,7 @@ const sections = [
     title: publicCopy('branding'),
     rows: [
       {
-        label: publicCopy('brandingRemoval'),
+        label: publicCopy('removeBranding'),
         values: [false, true, true, true],
       },
       {
@@ -205,7 +205,7 @@ const sections = [
         values: [false, false, true, true],
       },
       {
-        label: publicCopy('whiteLabelHosting'),
+        label: publicCopy('whiteLabelHostingOption'),
         values: [false, false, false, true],
       },
     ],

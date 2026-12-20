@@ -85,6 +85,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         public array $submissionData,
         private readonly ?array $verifiedPayment = null
     ) {
+        $this->onQueue(config('queue.submission_queue'));
         $this->submittedAt = (float) now()->format('U.u');
     }
 

@@ -90,9 +90,15 @@
           :description="option.description"
         >
           <SiteFeatureList class="mt-6" :features="option.features" />
+          <a v-if="option.selfHosted" href="#white-label" class="mt-4 inline-flex items-center gap-1 font-medium text-blue-700 hover:underline">
+            {{ publicCopy('licenseBrandingDemo') }}
+            <UIcon name="i-heroicons-arrow-down" class="size-4 shrink-0" />
+          </a>
         </SiteFeatureCard>
       </div>
     </SiteSection>
+
+    <WhiteLabelShowcase />
 
     <SiteSection
       :eyebrow="publicCopy('featuresForEnterpriseTeams')"
@@ -297,6 +303,7 @@ const deploymentOptions = [
   },
   {
     icon: "i-heroicons-server-stack",
+    selfHosted: true,
     title: publicCopy('selfHostedOnPremise'),
     description:
       publicCopy('runOpnformOnYourOwnInfrastructureWhen'),

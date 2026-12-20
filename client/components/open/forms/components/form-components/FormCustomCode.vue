@@ -19,6 +19,7 @@
         </div>
         <div class="flex gap-2">
           <UButton
+            v-if="!branding.hide_docs"
             label="SDK Docs"
             icon="i-heroicons-code-bracket"
             variant="outline"
@@ -94,12 +95,13 @@
 import { storeToRefs } from 'pinia'
 import PlanTag from "~/components/app/PlanTag.vue"
 import VForm from '~/components/forms/core/VForm.vue'
-import { FORM_CUSTOM_CODE_REQUIREMENTS } from '~/lib/forms/custom-code-eligibility.js'
+import { FORM_CUSTOM_CODE_REQUIREMENTS, selfHostedCustomCodeHelp } from '~/lib/forms/custom-code-eligibility.js'
 import { useWorkingFormStore } from '~/stores/working_form'
 
 const workingFormStore = useWorkingFormStore()
 const { content: form, editorWorkspace } = storeToRefs(workingFormStore)
 const crisp = useCrisp()
+const { branding } = useInstanceBranding()
 
 const canUseCustomCode = computed(() => workingFormStore.isCustomCodeAllowed)
 const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))
@@ -109,7 +111,7 @@ const customCodeHelp = computed(() => {
     return 'Save changes and visit the actual form page to test.'
   }
   if (isSelfHosted.value) {
-    return 'Custom code is disabled for safety on self-hosted. Enable via CUSTOM_CODE_ENABLE_SELF_HOSTED=true. See technical docs: https://docs.opnform.com/deployment/enterprise-features/custom-code'
+    return selfHostedCustomCodeHelp(branding.value.hide_docs)
   }
   return FORM_CUSTOM_CODE_REQUIREMENTS
 })
