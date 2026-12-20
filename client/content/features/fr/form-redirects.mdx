@@ -1,0 +1,98 @@
+---
+title: Redirection après envoi
+description: Après l’inscription, ouvrez un plan d’accès, un calendrier ou un guide sur votre site. En cas d’erreur, la personne reste sur le formulaire.
+seo:
+  title: Rediriger vers une page après l’envoi du formulaire
+category: Réponses
+order: 835
+benefit: Ouvrez la page suivante dès l’envoi du formulaire.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Week-end de marche
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Ouvrir le guide après l’envoi
+  label: Après l’inscription
+  before: Message de confirmation
+  after: Guide du sentier
+  detail: Les marcheurs retrouvent le point de départ et la carte.
+  fallback: L’inscription se termine sur le message de confirmation.
+---
+
+::feature-setup
+---
+title: Ouvrir le guide après l’inscription
+steps:
+  - title: Choisir une redirection
+    text: Dans les réglages après l’envoi, sélectionnez la redirection vers une adresse web.
+    panel:
+      kind: input
+      title: Choisir une redirection
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Après l’envoi
+      value: Redirection vers une URL
+      action: Sélectionner
+  - title: Entrer l’adresse du guide
+    text: Collez le lien complet du parcours. Ouvrez-le dans une nouvelle fenêtre pour vérifier que tous les inscrits ont accès à la carte.
+    panel:
+      kind: fields
+      title: Destination
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Site web
+          - Ridge Club
+        - - Page
+          - Guide de randonnée
+  - title: Tester les deux issues
+    text: Essayez d’abord avec un champ obligatoire vide. Complétez-le et envoyez à nouveau. Vérifiez que la réponse est enregistrée et que le guide s’ouvre.
+    panel:
+      kind: checks
+      title: Tester les deux issues
+      icon: i-heroicons-check
+      value: Inscription
+      rows:
+        - - Réponse
+          - Enregistrée
+        - - Carte
+          - Ouverte
+---
+::
+
+::feature-example
+---
+title: Le bon sentier après la réservation
+---
+Ridge Club prépare une randonnée. Les marcheurs ont besoin du tracé et du point de rencontre dès qu’ils sont inscrits.
+
+Une fois le formulaire envoyé, le site du club s’ouvre sur le guide du sentier. Les participants peuvent enregistrer la carte pour le jour du départ.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: custom-thank-you-pages
+    reason: Présenter la suite sur l’écran final du formulaire.
+  - slug: traffic-attribution
+    reason: Distinguer les liens qui ont conduit à l’inscription.
+---
+::
+
+::feature-platform
+Pour un atelier, redirigez les participants vers la liste du matériel à apporter. Ajoutez aussi le lien à l’e-mail de confirmation pour qu’ils le retrouvent après avoir fermé la page.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment vérifier que la redirection attend la validation du formulaire ?
+    answer: Laissez un champ obligatoire vide et essayez d’envoyer. Le formulaire doit afficher l’erreur. Corrigez la réponse puis vérifiez que le second envoi ouvre la destination.
+  - question: Comment laisser le temps de lire une consigne avant de partir ?
+    answer: Choisissez une page de confirmation avec un lien sur lequel la personne pourra cliquer après lecture. Une redirection automatique peut quitter la page immédiatement.
+  - question: L’adresse de destination peut-elle reprendre une réponse ?
+    answer: Utilisez les références proposées dans les options de redirection. Évitez les informations personnelles dans les adresses. Testez les valeurs vides et celles qui contiennent des espaces.
+---
+::

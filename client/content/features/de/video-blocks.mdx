@@ -1,0 +1,100 @@
+---
+title: Videoblöcke
+description: Du planst ein Vortanzen? Bette ein Video der Choreografie vor den Fragen ein. Interessierte können es direkt im Bewerbungsformular ansehen.
+seo:
+  title: Ein Video in ein Online-Formular einbetten
+category: Design und Branding
+order: 355
+benefit: Erkläre einen Schritt mit einem Video.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Vortanzen
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Choreografie einbetten
+  label: Anleitung
+  before: Schriftliche Anleitung
+  after: Choreografie ansehen
+  detail: Das Antwortfeld steht unter dem Video.
+  fallback: Die Tanzschritte sind nur schriftlich erklärt.
+---
+
+::feature-setup
+---
+title: Ein Video vor der Frage zeigen
+steps:
+  - title: Video auswählen
+    text: Wähle ein Video, das sich einbetten lässt, und kopiere die Adresse.
+    panel:
+      kind: input
+      title: Video auswählen
+      icon: i-heroicons-play-circle
+      label: Clip
+      value: Probenvideo
+      action: Video hinzufügen
+  - title: Clip platzieren
+    text: Setze es über die Frage. Ergänze eine schriftliche Anleitung für alle, die ohne Ton zuschauen.
+    panel:
+      kind: mapping
+      title: Vorspiel
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Video
+          - Demo
+        - - Nächste Frage
+          - Dein Videolink
+  - title: Wiedergabe testen
+    text: Öffne den öffentlichen Link am Handy. Teste Wiedergabe, Untertitel und die nächste Frage.
+    panel:
+      kind: checks
+      title: Wiedergabe testen
+      icon: i-heroicons-check
+      value: Vorschau
+      rows:
+        - - Wiedergabe
+          - Verfügbar
+        - - Frage
+          - Sichtbar
+---
+::
+
+::feature-example
+---
+title: Die Choreografie fürs Vortanzen
+---
+Eine Tanzkompanie bittet bei der Bewerbung um eine kurze Schrittfolge. Die Beschreibung einer Drehung allein lässt verschiedene Deutungen zu.
+
+Zeige den Probenmitschnitt über den Fragen und fasse die Schritte schriftlich zusammen. Teste das Video ohne Ton, bevor du um einen Link zur eigenen Aufnahme bittest.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: url-fields
+    reason: Frage nach einem Link zur Aufnahme des Vorspiels.
+  - slug: rich-content-blocks
+    reason: Ergänze Probenhinweise und Zeitangaben zur Übung.
+---
+::
+
+::feature-platform
+Frage in einer Schulung nach dem nächsten Schritt im gezeigten Ablauf. Beschreibe die wichtigsten Schritte auch im Text, falls das Video nicht lädt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich Bewerber um ein Video bitten?
+    answer: Frage mit einem URL-Feld nach dem Link oder erlaube den Upload, wenn Format und Größe passen.
+  - question: Warum sehe nur ich das Video?
+    answer: Prüfe die Freigabe beim Videodienst. Private Videos sind oft nur für den Besitzer sichtbar.
+  - question: Wie vermittle ich die Übung ohne Ton?
+    answer: Schreibe die Schritte neben das Video und nutze, wenn möglich, Untertitel.
+  - question: Wie prüfe ich den Zugriff?
+    answer: Öffne das Formular in einem privaten Fenster ohne Anmeldung beim Videodienst. Prüfe, ob das Einbetten und Abspielen funktioniert.
+---
+::

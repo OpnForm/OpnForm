@@ -1,0 +1,100 @@
+---
+title: Ordre aléatoire des choix
+description: Mélangez les parfums, produits ou slogans pour éviter de présenter le même choix en premier. Gardez les échelles de notation dans l’ordre.
+seo:
+  title: Afficher les choix d’une question dans un ordre aléatoire
+category: Sondages et quiz
+order: 645
+benefit: Faites varier l’ordre des réponses proposées.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Dégustation de glaces
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Mélanger les options
+  label: Premier parfum affiché
+  before: Abricot
+  after: Myrtille
+  detail: Les mêmes parfums apparaissent dans un ordre différent.
+  fallback: Le même parfum arrive toujours en tête de liste.
+---
+
+::feature-setup
+---
+title: Varier la première option d’un vote
+steps:
+  - title: Préparer la liste
+    text: Créez une question avec les parfums à comparer. Écrivez des descriptions de longueur similaire pour chaque proposition.
+    panel:
+      kind: input
+      title: Préparer la liste
+      icon: i-heroicons-arrows-up-down
+      label: Question
+      value: Parfum préféré
+      action: Ajouter des choix
+  - title: Activer l’ordre aléatoire
+    text: Activez le mélange des réponses pour cette question. Conservez un ordre fixe pour les questions où la position représente une note ou une date.
+    panel:
+      kind: table
+      title: Paramètres des choix
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Options
+          - 3 parfums
+        - - Ordre aléatoire
+          - Activé
+  - title: Comparer plusieurs ouvertures
+    text: Ouvrez plusieurs fois le formulaire dans de nouvelles sessions. Vérifiez que l’ordre peut changer et que le parfum choisi garde son nom dans les réponses.
+    panel:
+      kind: summary
+      title: Comparer plusieurs ouvertures
+      icon: i-heroicons-document-text
+      value: Dégustation
+      rows:
+        - - Visite 1
+          - Abricot
+        - - Visite 2
+          - Myrtille
+---
+::
+
+::feature-example
+---
+title: Quel parfum proposer cet été ?
+---
+Gelato Lab hésite entre trois nouveautés. Si l’abricot apparaît toujours en premier, sa place dans la liste peut influencer le vote.
+
+Certains visiteurs voient l’abricot en premier et d’autres la myrtille. Le glacier compare ensuite les votes par parfum, quelle que soit sa place à l’écran.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: image-choice-questions
+    reason: Illustrer chaque option de la dégustation.
+  - slug: response-summaries
+    reason: Compter les voix reçues par parfum.
+---
+::
+
+::feature-platform
+Pour choisir un nom de produit, donnez à chaque proposition la même place visuelle. Mélangez les noms et demandez dans une deuxième question ce qui rend le choix retenu facile à mémoriser.
+::
+
+::feature-questions
+---
+items:
+  - question: Le premier choix change-t-il à chaque visite ?
+    answer: Un tirage aléatoire peut donner deux fois le même ordre. Ouvrez plusieurs aperçus indépendants pour voir comment la liste varie.
+  - question: Faut-il mélanger les notes d’une échelle ?
+    answer: Gardez un ordre cohérent pour les échelles et les séquences. Mélangez plutôt des options indépendantes comme les parfums d’une glace.
+  - question: Les images restent-elles associées à leur option ?
+    answer: Oui. Ajoutez la photo à chaque option en mode illustré puis vérifiez plusieurs ordres dans l’aperçu.
+  - question: Puis-je analyser les résultats selon la position des choix ?
+    answer: Appuyez-vous sur le libellé ou la valeur enregistrée. Une même réponse peut apparaître à des positions différentes d’une personne à l’autre.
+---
+::

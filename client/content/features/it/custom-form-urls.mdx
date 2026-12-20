@@ -1,0 +1,98 @@
+---
+title: URL personalizzati per i moduli
+description: Sul tuo server scegli un percorso breve come /forms/book-fair al posto di quello generato. Decidilo prima di stampare i cartelli o condividere il link.
+seo:
+  title: Personalizza l’URL di un modulo sul tuo server
+category: Condivisione e incorporamento
+order: 725
+benefit: Scegli un indirizzo facile da ricordare.
+availability: Hosting autonomo · Percorso personalizzato per il modulo
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Fiera del libro
+  icon: i-heroicons-link
+  variant: change
+  toggle: Personalizza il percorso
+  label: Link per espositori
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: Il link breve entra nell’invito.
+  fallback: L’invito usa il percorso generato in automatico.
+---
+
+::feature-setup
+---
+title: Abbrevia l’indirizzo della domanda
+steps:
+  - title: Scegli un percorso breve
+    text: Nella tua installazione apri l’URL personalizzato nelle impostazioni SEO. Usa un nome breve con minuscole, numeri e trattini.
+    panel:
+      kind: code
+      title: Scegli un percorso breve
+      icon: i-heroicons-link
+      label: URL del modulo
+      value: book-fair
+      action: Verifica disponibilità
+  - title: Salva l’indirizzo
+    text: Scegli un percorso disponibile e salva. Copia l’URL completo dal pannello di condivisione.
+    panel:
+      kind: table
+      title: Anteprima del collegamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Percorso
+          - book-fair
+        - - Stato
+          - Disponibile
+  - title: Prova prima di stampare
+    text: Apri l’indirizzo senza accedere. Dopo una modifica, prova i vecchi codici QR, i moduli incorporati e gli inviti.
+    panel:
+      kind: checks
+      title: Prova prima di stampare
+      icon: i-heroicons-check
+      value: Link per espositori
+      rows:
+        - - Indirizzo
+          - Apre
+        - - Modulo
+          - Corretto
+---
+::
+
+::feature-example
+---
+title: Un link leggibile sul volantino
+---
+Una fiera del libro stampa la guida prima di aprire le iscrizioni. Alcuni espositori dovranno digitare l’indirizzo sul telefono.
+
+Sulla tua installazione scegli book-fair se disponibile. Digita l’URL che termina con /forms/book-fair e scansiona il QR. Stampa la guida dopo aver verificato che si apra lo stesso modulo.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: custom-domains
+    reason: Abbina il nome dell’evento a un dominio riconoscibile.
+  - slug: qr-code-sharing
+    reason: Offri agli espositori un codice QR.
+---
+::
+
+::feature-platform
+Per un evento annuale inserisci l’anno nell’indirizzo del modulo. Lascia un link fisso sul sito e aggiorna la destinazione a ogni edizione.
+::
+
+::feature-questions
+---
+items:
+  - question: È lo stesso di un dominio personalizzato?
+    answer: Il dominio è il nome del sito, come forms.example.com. Lo slug è l’ultima parte, come fiera-libro. Scegli il dominio per il marchio e lo slug per l’evento.
+  - question: Cosa succede ai link stampati se cambio lo slug?
+    answer: Puntano all’indirizzo precedente. Provali e sostituisci quelli che non aprono il modulo giusto.
+  - question: E se l’indirizzo è occupato?
+    answer: Aggiungi ad esempio l’anno dell’evento. L’indirizzo deve essere libero per salvarlo.
+---
+::

@@ -1,0 +1,99 @@
+---
+title: Píxeles de seguimiento
+description: Introduce el ID de medición, del contenedor o del píxel en el formulario. Envía una prueba y verifica que el evento llegue a la cuenta adecuada.
+seo:
+  title: Conectar un formulario con GA4, GTM o Meta Pixel
+category: Analítica
+order: 1120
+benefit: Mide los envíos en tus herramientas de análisis.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Campaña de carteles
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Conectar una herramienta de análisis
+  label: Formulario de campaña
+  before: Sin proveedor
+  after: Google Analytics 4
+  detail: Revisa la campaña en tu herramienta de analítica.
+  fallback: Solo ves el informe de OpnForm.
+---
+
+::feature-setup
+---
+title: Mide las visitas de una campaña de carteles
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Elige un proveedor
+    text: Abre las opciones de análisis del editor. Elige el proveedor y busca en su cuenta el identificador de seguimiento o de contenedor.
+    panel:
+      kind: input
+      title: Elige un proveedor
+      icon: i-heroicons-signal
+      label: Proveedor de análisis
+      value: Google Analytics 4
+      action: Elegir proveedor
+  - title: Conecta la propiedad
+    text: Guarda el ID de la propiedad correcta. Revisa el aviso de seguimiento antes de publicar.
+    panel:
+      kind: fields
+      title: Configuración de seguimiento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Propiedad
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Comprueba una visita
+    text: Envía una prueba en el formulario público. Mira en las herramientas del proveedor si el evento llega a la propiedad elegida.
+    panel:
+      kind: checks
+      title: Comprueba una visita
+      icon: i-heroicons-check
+      value: Verificación de campaña
+      rows:
+        - - Propiedad
+          - Correcto
+        - - Actividad
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: De un cartel a una consulta
+---
+Una imprenta promociona una edición limitada. El equipo ya consulta las visitas de su web en Google Analytics 4 y quiere encontrar el formulario en la misma propiedad.
+
+Sustituye G-EXAMPLE por tu ID de medición. Anota la hora, abre el formulario público y busca la visita en la propiedad. Comprueba qué eventos llegan al enviar una solicitud antes de usarlos para contar pedidos.
+::
+
+::feature-related
+---
+title: Analiza los resultados del formulario
+items:
+  - slug: form-analytics
+    reason: Compara las cifras del proveedor con las de OpnForm.
+  - slug: traffic-attribution
+    reason: Identifica las fuentes de la campaña.
+---
+::
+
+::feature-platform
+Si la campaña lleva a un formulario incrustado en una página que ya mides, haz una visita y un envío de prueba. Revisa qué eventos genera cada uno antes de contar las conversiones.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué servicios están incluidos?
+    answer: En el editor puedes elegir Google Analytics 4, Google Tag Manager o Meta Pixel.
+  - question: ¿Por qué no coinciden las cifras?
+    answer: Compara las mismas fechas y el mismo evento. Las opciones del visitante y las restricciones del navegador también afectan al recuento.
+  - question: ¿Por qué se duplica un evento?
+    answer: Comprueba si la web, el formulario o el gestor de etiquetas cargan el mismo ID varias veces. Observa un solo envío en las herramientas de prueba.
+---
+::

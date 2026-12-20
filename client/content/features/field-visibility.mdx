@@ -1,0 +1,100 @@
+---
+title: Field visibility and requirements
+description: Keep a room number visible but locked, let guests update their names and leave the booking source out of view. Set the rules separately for each field.
+seo:
+  title: Hidden, disabled and required form fields explained
+category: Logic & Validation
+order: 240
+benefit: Choose which questions people see and can change.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Rehearsal booking
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Disable the studio field
+  label: Selected room
+  before: Editable
+  after: Studio B · Read only
+  detail: Contact name is required. The source stays hidden.
+  fallback: Visitors can change the reserved room.
+---
+
+::feature-setup
+---
+title: Choose a state for each field
+steps:
+  - title: Select the field
+    text: Open the field options and decide whether the visitor needs to see, edit or answer the question.
+    panel:
+      kind: input
+      title: Select the field
+      icon: i-heroicons-eye
+      label: Field
+      value: Selected room
+      action: Edit options
+  - title: Choose a state
+    text: Use Required for essential contact details. Disable a displayed room value, or hide a separate field carrying context.
+    panel:
+      kind: table
+      title: Booking options
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Room
+          - Disabled
+        - - Name
+          - Required
+  - title: Test as a visitor
+    text: Try leaving the name empty and changing the room. Send an entry and verify the saved values.
+    panel:
+      kind: checks
+      title: Test as a visitor
+      icon: i-heroicons-check
+      value: Rehearsal
+      rows:
+        - - Room
+          - Studio B
+        - - Name
+          - Provided
+---
+::
+
+::feature-example
+---
+title: A fixed room and an editable time
+---
+Each rehearsal room has its own booking link. A band choosing a time for Studio B needs to see the room name without accidentally changing it.
+
+Keep Studio B visible and disable editing. Require a contact name and hide the internal source field. Check the room in the saved request before confirming the booking.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: hidden-fields
+    reason: Keep an internal rehearsal reference out of the visible questions.
+  - slug: conditional-required-fields
+    reason: Require instruments or access details only for the bookings that need them.
+---
+::
+
+::feature-platform
+For a workshop booking, show the selected venue as a disabled field so visitors can check it. Keep an internal event tag hidden and leave the contact email editable.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a hidden value be trusted for access decisions?
+    answer: No. Use these settings to shape the form experience. Enforce access and check important values separately on your server.
+  - question: What if a question is required only sometimes?
+    answer: Use conditional logic to change the requirement when an earlier answer makes the question relevant.
+  - question: When should I disable a field instead of hiding it?
+    answer: Disable a field if a musician should see the rehearsal room that was assigned but should not edit it. Hide the field if it adds nothing to the booking decision.
+  - question: Why does a required field seem impossible to complete?
+    answer: Check whether the field is disabled or hidden while empty. Give it a valid starting value or make it required only when the visitor can fill it in. Test every affected path.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Escalas lineales
+description: Pide una nota del 1 al 10 y explica los dos extremos. Repite la misma pregunta y la misma escala en cada evento para comparar los resultados.
+seo:
+  title: Crear una escala lineal del 1 al 10 en una encuesta
+category: Encuestas y cuestionarios
+order: 635
+benefit: Mide una opinión entre dos extremos claros.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Noche de cine
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Etiquetar la escala
+  label: ¿Volverías?
+  before: Números sin etiquetas
+  after: 8 de 10
+  detail: 1 = Poco probable · 10 = Muy probable
+  fallback: Falta explicar los extremos.
+---
+
+::feature-setup
+---
+title: Define los extremos de la escala
+steps:
+  - title: Haz una sola pregunta
+    text: En un campo de escala, pregunta si volverían al cine. Pregunta por el precio aparte.
+    panel:
+      kind: input
+      title: Haz una sola pregunta
+      icon: i-heroicons-chart-bar
+      label: Pregunta
+      value: ¿Volverías?
+      action: Añadir escala
+  - title: Nombra los extremos
+    text: Define el intervalo y etiqueta los extremos desde «Poco probable» hasta «Muy probable».
+    panel:
+      kind: fields
+      title: Escala de respuesta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bajo
+          - Poco probable
+        - - Alto
+          - Muy probable
+  - title: Revisa una respuesta
+    text: Prueba valores cercanos a ambos extremos y compara la cifra guardada con la intención de cada etiqueta.
+    panel:
+      kind: summary
+      title: Revisa una respuesta
+      icon: i-heroicons-document-text
+      value: Noche de cine
+      rows:
+        - - Puntuación
+          - 8 de 10
+        - - Respuesta
+          - Guardado
+---
+::
+
+::feature-example
+---
+title: ¿Qué significa un cinco al salir del cine?
+---
+Roof Cinema quiere saber si el público volvería después de cada sesión al aire libre. Un 8 aislado dice poco sin la pregunta y los extremos de la escala.
+
+Pregunta «¿Volverías?». Asigna «Poco probable» al 1 y «Muy probable» al 10. Repite la pregunta con las mismas etiquetas para comparar las dos sesiones.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: ratings-and-scales
+    reason: Pide estrellas al salir del cine.
+  - slug: matrix-questions
+    reason: Valora el reparto, el sonido y la historia con la misma escala.
+---
+::
+
+::feature-platform
+Después de una proyección, pregunta si recomendarían la película. Etiqueta el 1 como «Muy improbable» y el 10 como «Muy probable». Añade una pregunta opcional sobre el motivo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿En qué se diferencia de las estrellas?
+    answer: La escala destaca los números y las etiquetas de los extremos. Las estrellas permiten dar una nota visual rápida.
+  - question: ¿Puedo comparar dos eventos?
+    answer: Repite la misma pregunta, el mismo intervalo y las mismas etiquetas en ambos.
+  - question: ¿Necesito una pregunta por punto?
+    answer: No. Una escala recoge un valor. Para varios temas, usa preguntas distintas o una matriz.
+  - question: ¿Del 1 al 5 o del 1 al 10?
+    answer: Usa pocos puntos para una consulta rápida y más para distinguir matices. Conserva el intervalo y el sentido al comparar periodos.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Reutilizar respostas
+description: Peça o nome uma vez e use a resposta na próxima pergunta. Inclua esse dado ou um total calculado no e-mail de confirmação.
+seo:
+  title: Use uma resposta na pergunta seguinte
+category: Lógica e validação
+order: 215
+benefit: Personalize o restante do formulário durante o preenchimento.
+availability: Disponibilidade conforme o destino
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Aulas de vela
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Inserir nome
+  label: Próxima pergunta
+  before: Já velejou antes?
+  after: Jo, você já velejou antes?
+  detail: O nome vem da resposta anterior.
+  fallback: A pergunta não inclui o nome do aluno.
+---
+
+::feature-setup
+---
+title: Use o nome do aluno na pergunta seguinte
+steps:
+  - title: Peça o nome
+    text: Peça o primeiro nome do aluno em um campo curto, separado do nome de quem faz a reserva.
+    panel:
+      kind: input
+      title: Peça o nome
+      icon: i-heroicons-at-symbol
+      label: Pergunta
+      value: Primeiro nome do aluno
+      action: Adicionar campo
+  - title: Insira a resposta
+    text: Na pergunta seguinte, abra o seletor de menções e insira o nome do aluno.
+    panel:
+      kind: mapping
+      title: Pergunta sobre experiência
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Inserir
+          - Nome
+        - - Posição
+          - No início da frase
+  - title: Teste dois nomes
+    text: Teste um nome curto e outro longo. Se o campo for opcional, leia a frase sem o nome também.
+    panel:
+      kind: summary
+      title: Teste dois nomes
+      icon: i-heroicons-document-text
+      value: Prévia
+      rows:
+        - - Aluno
+          - Jo
+        - - Pergunta
+          - Jo já velejou?
+---
+::
+
+::feature-example
+---
+title: Uma pergunta para cada aluno
+---
+Uma mãe reserva uma aula de vela para a filha. Quando aparece a pergunta sobre experiência, ela não sabe se deve responder por si ou pela aluna.
+
+A Wind School usa o nome da aluna nas perguntas seguintes. Com “Jo já velejou antes?”, fica claro de quem é a experiência que interessa.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: prefilled-forms
+    reason: Informe o tipo de aula no link de reserva.
+  - slug: custom-thank-you-pages
+    reason: Inclua o nome do aluno na confirmação.
+---
+::
+
+::feature-platform
+Em um pedido de conserto, pergunte qual é o produto. Se a pessoa escrever “Torradeira”, use a resposta na pergunta seguinte, por exemplo, “Qual é o problema com a torradeira?”.
+::
+
+::feature-questions
+---
+items:
+  - question: É o mesmo que preencher um campo antes?
+    answer: Não. A menção mostra a resposta em um texto. O preenchimento prévio dá um valor inicial a um campo.
+  - question: Posso inserir um cálculo?
+    answer: Sim, se a variável calculada aparecer no seletor. Teste com valores diferentes.
+  - question: E se a primeira pergunta for opcional?
+    answer: Leia a frase sem o dado. Se perder o sentido, reescreva ou torne a primeira pergunta obrigatória.
+  - question: Como conferir o nome mostrado?
+    answer: Use dois nomes em sessões diferentes. Confira a pergunta seguinte e as duas confirmações.
+---
+::

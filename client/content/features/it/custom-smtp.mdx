@@ -1,0 +1,107 @@
+---
+title: SMTP personalizzato
+description: Inserisci server SMTP, porta e indirizzo di invio del tuo fornitore. Prova una conferma e una notifica interna per verificare il mittente.
+seo:
+  title: Invia le email del modulo dal tuo server SMTP
+category: Email e avvisi
+order: 915
+benefit: Invia le email dal tuo indirizzo.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Serata di ceramica
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Usa il tuo server SMTP
+  label: Da
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: La tua lezione di ceramica è prenotata!
+---
+
+::feature-setup
+---
+title: Invia le email con il tuo provider
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: Apri le impostazioni email
+    text: Apri Email nelle impostazioni dello spazio di lavoro. Tieni a portata di mano i dati SMTP del fornitore.
+    panel:
+      kind: settings
+      title: Impostazioni email
+      icon: i-heroicons-envelope
+      rows:
+        - - Server SMTP
+          - smtp.kiln.studio
+        - - Porta
+          - "587"
+      label: Crittografia
+      options:
+        - TLS
+        - SSL
+        - Nessuno
+  - title: Aggiungi il mittente
+    text: Inserisci server, porta, cifratura, credenziali e un indirizzo mittente autorizzato.
+    panel:
+      kind: settings
+      title: Dettagli del mittente
+      icon: i-heroicons-envelope
+      rows:
+        - - Nome utente
+          - Kiln Studio
+        - - Password
+          - ••••••••
+      label: Indirizzo del mittente
+      value: hello@kiln.studio
+  - title: Controlla la conferma
+    text: Salva e prova un modulo con conferma via email. Controlla il mittente nella posta in arrivo.
+    panel:
+      kind: mail
+      title: Email di conferma
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: La tua lezione di ceramica è prenotata!
+---
+::
+
+::feature-example
+---
+title: Una prenotazione facile da trovare venerdì
+---
+Un’allieva prenota il corso di ceramica lunedì. Venerdì cerca la conferma tra le email della settimana e ricorda solo il nome Kiln Studio.
+
+Il laboratorio usa il proprio provider e l’indirizzo autorizzato hello@kiln.studio. Invia una prova con il tuo mittente. Cerca l’email per mittente e verifica che i dettagli del corso siano facili da trovare.
+::
+
+::feature-related
+---
+title: Dal modulo alla posta in arrivo
+items:
+  - slug: custom-domains
+    reason: Usa lo stesso dominio nel link di prenotazione.
+  - slug: partial-submissions
+    reason: Distingui le prenotazioni incomplete da quelle concluse.
+---
+::
+
+::feature-platform
+Lo studio può tenere il modulo su OpnForm e inviare le conferme da hello@kiln.studio. Fai una prenotazione di prova, verifica il mittente e rispondi per vedere dove arriva il messaggio.
+::
+
+::feature-questions
+---
+items:
+  - question: Quale piano include SMTP personalizzato?
+    answer: Su OpnForm Cloud è disponibile a partire da Pro.
+  - question: Vale per tutti gli spazi di lavoro?
+    answer: No. Ogni spazio può avere un mittente diverso. Gli altri mantengono le proprie impostazioni.
+  - question: Mi serve un dominio per il modulo?
+    answer: No. Il fornitore email autorizza il mittente. Il dominio del modulo definisce il link pubblico.
+  - question: Cosa controllo prima di pubblicare?
+    answer: Usa un indirizzo autorizzato dal fornitore e controllalo in una conferma ricevuta.
+  - question: Il test SMTP riesce. Perché la conferma non arriva?
+    answer: Controlla spazio, destinatario e condizioni di invio. Cerca il messaggio nel registro delle consegne del fornitore.
+---
+::

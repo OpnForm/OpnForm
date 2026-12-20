@@ -1,0 +1,107 @@
+---
+title: Eigen SMTP-server
+description: Vul de SMTP-server, poort en het afzenderadres van je provider in. Test met een bevestiging en een interne melding welke afzender zichtbaar is.
+seo:
+  title: E-mails van een formulier via je eigen SMTP-server versturen
+category: E-mails en meldingen
+order: 915
+benefit: Verstuur e-mails vanaf je eigen adres.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Keramiekavond
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Eigen SMTP-server gebruiken
+  label: Van
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: Je keramiekles is geboekt!
+---
+
+::feature-setup
+---
+title: Verstuur e-mail via je eigen provider
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: Open de e-mailinstellingen
+    text: Open E-mails bij de instellingen van je werkruimte. Pak de SMTP-gegevens van je aanbieder erbij.
+    panel:
+      kind: settings
+      title: E-mailinstellingen
+      icon: i-heroicons-envelope
+      rows:
+        - - SMTP-server
+          - smtp.kiln.studio
+        - - Poort
+          - "587"
+      label: Versleuteling
+      options:
+        - TLS
+        - SSL
+        - Geen
+  - title: Voeg de afzender toe
+    text: Vul de server, poort, versleuteling, aanmeldgegevens en een toegestaan afzenderadres in.
+    panel:
+      kind: settings
+      title: Details van de afzender
+      icon: i-heroicons-envelope
+      rows:
+        - - Gebruikersnaam
+          - Kiln Studio
+        - - Wachtwoord
+          - ••••••••
+      label: Afzendadres
+      value: hello@kiln.studio
+  - title: Controleer de bevestiging
+    text: Sla op en test een formulier met e-mailbevestiging. Bekijk de afzender in je inbox.
+    panel:
+      kind: mail
+      title: Bevestigingsmail
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: Je pottenbakcursus is geboekt!
+---
+::
+
+::feature-example
+---
+title: Op vrijdag de boeking terugvinden
+---
+Een cursist boekt maandag een pottenbakles. Vrijdag zit de bevestiging tussen een week aan e-mails. De cursist weet de naam Kiln Studio nog wel.
+
+Kiln Studio gebruikt de eigen provider en het goedgekeurde adres hello@kiln.studio. Stuur een test met je eigen afzender. Zoek op afzender in je inbox en kijk of je de lesgegevens terugvindt.
+::
+
+::feature-related
+---
+title: Van formulier naar inbox
+items:
+  - slug: custom-domains
+    reason: Gebruik hetzelfde domein voor de boekingslink.
+  - slug: partial-submissions
+    reason: Houd onvolledige en afgeronde boekingen uit elkaar.
+---
+::
+
+::feature-platform
+De studio kan het formulier bij OpnForm houden en bevestigingen versturen vanaf hello@kiln.studio. Maak een testboeking, controleer de afzender en kijk waar je antwoord terechtkomt.
+::
+
+::feature-questions
+---
+items:
+  - question: Welk abonnement bevat eigen SMTP?
+    answer: Bij OpnForm Cloud is eigen SMTP beschikbaar vanaf Pro.
+  - question: Geldt dit voor elke werkruimte?
+    answer: Nee. Elke werkruimte kan een eigen afzender hebben. Andere werkruimtes houden hun instellingen.
+  - question: Heb ik een eigen formulierdomein nodig?
+    answer: Nee. De maildienst staat het afzenderadres toe. Het formulierdomein bepaalt de openbare link.
+  - question: Wat controleer ik voor publicatie?
+    answer: Gebruik een toegestaan afzenderadres en controleer dat in een ontvangen bevestiging.
+  - question: De SMTP-test lukt. Waarom ontbreekt de bevestiging?
+    answer: Controleer de werkruimte, ontvanger en verzendvoorwaarden. Zoek het bericht in het bezorglogboek van de aanbieder.
+---
+::

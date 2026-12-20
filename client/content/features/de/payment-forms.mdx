@@ -1,0 +1,101 @@
+---
+title: Zahlungsformulare mit Stripe
+description: Verkaufe Tageskarten, kassiere Kursgebühren oder berechne den Preis anhand der Menge. Verbinde Stripe mit OpnForm Cloud und prüfe den Gesamtbetrag.
+seo:
+  title: Stripe-Zahlungen im Formular annehmen
+category: Formularfelder
+order: 510
+benefit: Kassiere feste oder berechnete Beträge mit Stripe.
+availability: Stripe-Konto erforderlich
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Freibad
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Zahlung annehmen
+  label: Zwei Tageskarten
+  before: Nur Anfrage
+  after: 40 € über Stripe
+  detail: 2 Karten × 20 € · Zahlung
+  fallback: Das Team kassiert nach der Anmeldung.
+---
+
+::feature-setup
+---
+title: Eintritt mit Stripe kassieren
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Stripe verbinden
+    text: Verbinde Stripe in OpnForm Cloud. Prüfe, welches Konto die Zahlungen erhält.
+    panel:
+      kind: input
+      title: Stripe verbinden
+      icon: i-heroicons-credit-card
+      label: Zahlungsanbieter
+      value: Stripe
+      action: Verbinden
+  - title: Betrag festlegen
+    text: Füge ein Zahlungsfeld hinzu und wähle Währung und Preis. Prüfe den Gesamtbetrag für verschiedene Anzahlen an Pässen.
+    panel:
+      kind: fields
+      title: Tagespässe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Einzelpreis
+          - €20
+        - - Menge
+          - "2"
+  - title: Zahlung prüfen
+    text: Nutze die Testumgebung von Stripe. Vergleiche den Betrag mit der Buchung und prüfe die Bestätigung.
+    panel:
+      kind: summary
+      title: Zahlung prüfen
+      icon: i-heroicons-document-text
+      value: Testzahlung
+      rows:
+        - - Währung
+          - EUR
+        - - Gesamtsumme
+          - €40
+---
+::
+
+::feature-example
+---
+title: Die Tageskarte fürs Schwimmbad gleich bezahlen
+---
+Eine Pension verkauft Tageskarten für den Pool zu je 20 €. Bisher musste die Rezeption jede Überweisung einer Mail zuordnen.
+
+Ein Gast wählt zwei Karten und sieht beim Bezahlen 40 €. Öffne vor der Ausgabe die Buchung und prüfe die Anzahl sowie den Zahlungsstatus bei Stripe.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: form-calculations
+    reason: Berechne den Preis aus der Zahl der Pässe.
+  - slug: confirmation-emails
+    reason: Sende die Details zum Tagespass per E-Mail.
+---
+::
+
+::feature-platform
+Ein Workshop kostet 30 € pro Gruppe, ob zwei oder vier Personen kommen. Lege einen Festpreis fest und frage die Gruppengröße für die Kursleitung separat ab. Prüfe, ob in beiden Fällen 30 € zu zahlen sind.
+
+[Stripe-Zahlungen einrichten](/de/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: Fester oder berechneter Preis?
+    answer: Nimm für einen Mitgliedsbeitrag einen Festbetrag. Hängt der Preis von der Anzahl ab, zeige den Stückpreis und berechne die Summe.
+  - question: Brauche ich Stripe?
+    answer: Das Feld nutzt ein mit der OpnForm Cloud verbundenes Stripe-Konto. Prüfe Verfügbarkeit und Gebühren für dein Konto.
+  - question: Was teste ich vor der ersten Zahlung?
+    answer: Prüfe die Währung. Bei 20 € pro Karte kosten zwei 40 €. Mache die Anzahl zur Pflicht und teste eine leere Eingabe.
+---
+::

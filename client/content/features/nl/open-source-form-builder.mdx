@@ -1,0 +1,101 @@
+---
+title: Opensource-formulierbouwer
+description: De kern van OpnForm staat op GitHub onder de AGPLv3. Maak een enquête en exporteer de antwoorden als CSV in OpnForm Cloud of op je eigen server.
+seo:
+  title: Opensource-formulierbouwer met visuele editor en API
+category: Open source en hosting
+order: 405
+benefit: Bekijk de code en draai je eigen installatie.
+availability: Opensourcebasis · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Buurtproject
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Opensourceversie starten
+  label: Buurtenquête
+  before: Broncode op GitHub
+  after: Formulier draait lokaal
+  detail: De testreactie komt op je eigen installatie binnen.
+  fallback: Je kunt de code voor de installatie lezen.
+---
+
+::feature-setup
+---
+title: Test de Community-editie van OpnForm
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Bekijk de broncode
+    text: Open de OpnForm-repository. Kijk welke functies van je enquête onder de kernlicentie vallen en welke bij Enterprise horen.
+    panel:
+      kind: input
+      title: Bekijk de broncode
+      icon: i-heroicons-code-bracket-square
+      label: Project
+      value: OpnForm
+      action: Broncode bekijken
+  - title: Start een testinstallatie
+    text: Volg de Docker-handleiding in een testomgeving. Stel URL’s, database, opslag en e-mail in.
+    panel:
+      kind: table
+      title: Installatie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Editie
+          - Community
+        - - Hosting
+          - Je server
+  - title: Stuur een antwoord in
+    text: Publiceer een korte enquête. Verstuur een antwoord met bijlage, controleer beide opslaglocaties en test de export.
+    panel:
+      kind: checks
+      title: Stuur een antwoord in
+      icon: i-heroicons-check
+      value: Proefenquête
+      rows:
+        - - Antwoord
+          - Bewaard
+        - - CSV
+          - Geëxporteerd
+---
+::
+
+::feature-example
+---
+title: Een buurtenquête als praktijktest
+---
+Common Works vraagt buurtbewoners naar hun mening over een nieuwe voetbrug. Voordat de vrijwilligers de hosting kiezen, willen ze een reactie van het formulier tot de export volgen.
+
+Bekijk de broncode, installeer Community op een testserver en stuur een proefreactie. Zoek die in het dashboard en het CSV-bestand. Vergelijk het werk aan de eigen server met de beheerde dienst.
+::
+
+::feature-related
+---
+title: Hosting voor je formulieren kiezen
+items:
+  - slug: self-hosted-form-builder
+    reason: Publiceer de enquête op je eigen server.
+  - slug: s3-file-storage
+    reason: Kies waar de bijlagen terechtkomen.
+---
+::
+
+::feature-platform
+Probeer OpnForm uit met een van je eigen formulieren en testgegevens. Controleer een voorwaardelijke vraag, download een CSV-bestand en test de koppeling die je team gebruikt. Bekijk ook de [broncode](https://github.com/OpnForm/OpnForm).
+::
+
+::feature-questions
+---
+items:
+  - question: Heb ik een eigen server nodig?
+    answer: Nee. OpnForm Cloud verzorgt de hosting. Je kunt de openbare broncode gewoon bekijken.
+  - question: Hoort alle code bij Community?
+    answer: De open kern valt onder de AGPLv3. Voor Enterprise-functies geldt een aparte licentie.
+  - question: Waar meld ik een fout in de kern?
+    answer: Maak op GitHub een issue met de stappen om de fout te herhalen, een klein formulier en verzonnen antwoorden.
+  - question: Hoe vergelijk ik Community met Cloud?
+    answer: Test hetzelfde formulier in beide versies. Vergelijk velden, aantal bewerkers en koppelingen. Reken ook de tijd voor updates en back-ups mee.
+---
+::

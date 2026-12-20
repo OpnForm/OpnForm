@@ -1,0 +1,100 @@
+---
+title: Campos de texto
+description: Usa una línea para el nombre y un cuadro más grande para la descripción. Limita los caracteres si el texto debe caber en una etiqueta.
+seo:
+  title: Elegir un campo de texto corto o una respuesta larga
+category: Campos de formulario
+order: 535
+benefit: Recoge unas palabras o una nota detallada.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adopción
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Permitir respuestas largas
+  label: Describe tu hogar
+  before: Una línea
+  after: Varias líneas
+  detail: Casa tranquila con jardín vallado.
+  fallback: Solo cabe una nota breve.
+---
+
+::feature-setup
+---
+title: Da a cada respuesta el espacio adecuado
+steps:
+  - title: Añade un campo de texto
+    text: Añade un campo de texto y pregunta por un aspecto concreto de la vida del animal.
+    panel:
+      kind: input
+      title: Añade un campo de texto
+      icon: i-heroicons-bars-3-bottom-left
+      label: Pregunta
+      value: Cuéntanos sobre tu hogar
+      action: Añadir campo
+  - title: Elige la longitud
+    text: Usa una línea para el nombre y varias para describir la rutina diaria.
+    panel:
+      kind: fields
+      title: Formato de respuesta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nombre
+          - Una línea
+        - - Hogar
+          - Multilínea
+  - title: Lee una respuesta de prueba
+    text: Escribe dos frases en el móvil y comprueba la respuesta en la tabla.
+    panel:
+      kind: summary
+      title: Lee una respuesta de prueba
+      icon: i-heroicons-document-text
+      value: Adopción
+      rows:
+        - - Nombre
+          - Sam
+        - - Hogar
+          - Jardín
+---
+::
+
+::feature-example
+---
+title: Una solicitud de adopción con contexto
+---
+La protectora necesita un nombre para la lista de solicitudes y una descripción de la vivienda para valorar la adopción.
+
+New Paws reserva una línea al nombre. En el segundo campo, Sam describe el jardín vallado, las demás mascotas y la rutina diaria. Revisa que se guarde el texto completo.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: rich-text-answers
+    reason: Permite listas y párrafos en el relato.
+  - slug: field-help-text
+    reason: Da un ejemplo de los detalles que necesita la protectora.
+---
+::
+
+::feature-platform
+En una solicitud de adopción, usa una línea para el nombre del animal y varias para la rutina diaria de la familia. En la tabla se ve el nombre y al abrir la ficha se puede leer el relato completo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Sirve para pedir un correo?
+    answer: Usa un campo de correo para validar el formato o enviar una confirmación automática.
+  - question: ¿Se puede dar formato a la respuesta?
+    answer: El texto simple admite saltos de línea. Elige texto enriquecido para destacar palabras o incluir listas.
+  - question: ¿Texto corto o largo?
+    answer: Usa un campo corto para el nombre. En una solicitud de adopción, deja más espacio para describir el futuro hogar del animal.
+  - question: ¿Conviene pedir una referencia como texto?
+    answer: Sí, si funciona como identificador. El texto conserva ceros iniciales, letras y guiones.
+---
+::

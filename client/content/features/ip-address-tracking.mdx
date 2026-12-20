@@ -1,0 +1,98 @@
+---
+title: IP address tracking
+description: Add the source IP to a support request in OpnForm. Compare it with the time, location and reported network when investigating a connection problem.
+seo:
+  title: Record an IP address with a form submission
+category: Submissions
+order: 880
+benefit: Record the IP address with each response.
+availability: OpnForm Cloud · Business plan
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Network survey
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: Record IP addresses
+  label: Network report
+  before: No IP stored
+  after: 192.0.2.14
+  detail: The address appears with the submitted report.
+  fallback: Reports include only the room details entered.
+---
+
+::feature-setup
+---
+title: Add context to a network issue report
+steps:
+  - title: Define the purpose
+    text: Decide which issue you need to investigate. Explain the collection near the start of the report and identify who will review it.
+    panel:
+      kind: input
+      title: Define the purpose
+      icon: i-heroicons-globe-alt
+      label: Issue type
+      value: Campus Wi-Fi
+      action: Add question
+  - title: Enable collection
+    text: Open submission settings and turn on IP tracking. Publish only after checking that the form’s notice reflects what you collect.
+    panel:
+      kind: table
+      title: Submission data
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Room number
+          - Asked
+        - - IP address
+          - Recorded
+  - title: Check a sample
+    text: Send a test report. Review the IP value with a workspace member who handles support and check your retention settings.
+    panel:
+      kind: summary
+      title: Check a sample
+      icon: i-heroicons-document-text
+      value: Report review
+      rows:
+        - - Room
+          - B12
+        - - IP address
+          - Present
+---
+::
+
+::feature-example
+---
+title: Which campus network needs attention?
+---
+Students report Wi-Fi problems in room B12. Some use the guest network and others use campus Wi-Fi. The support team needs a way to compare reports with network logs.
+
+Explain the purpose of the check. For a test report, compare the room, time and recorded address with the relevant log entry. Several students can share an address, so ask which network they used too.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: submission-retention
+    reason: Limit how long the diagnostic reports remain on file.
+  - slug: submission-management
+    reason: Inspect a report alongside the room and time supplied by the visitor.
+---
+::
+
+::feature-platform
+A student may report a classroom outage over a phone’s mobile connection. The recorded IP belongs to the connection used to send the report. Ask for the affected network by name before routing the issue.
+::
+
+::feature-questions
+---
+items:
+  - question: Does an IP address identify a particular person?
+    answer: No. Several people may use the same network or proxy, and the address can change. Compare it with details supplied in the report.
+  - question: How can I tell two reports apart on a shared network?
+    answer: Give each submission a unique reference. Keep both reports if their references differ, then compare the affected rooms and times before grouping them under one incident.
+  - question: Should I keep tracking on for every survey?
+    answer: Enable it only for forms that need the extra context. Explain its purpose to respondents and decide who should be able to review the resulting information.
+---
+::

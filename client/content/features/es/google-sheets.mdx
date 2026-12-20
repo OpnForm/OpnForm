@@ -1,0 +1,102 @@
+---
+title: Integración con Google Sheets
+description: ¿Otro pedido de plantas? Google Sheets añade una fila con ID, hora y respuestas. Agrupa las variedades y suma las cantidades antes de la recogida.
+seo:
+  title: Enviar respuestas a Google Sheets automáticamente
+category: Integraciones
+order: 1005
+benefit: Añade una fila por respuesta a la hoja de cálculo.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Pedidos de plantas
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Conectar Google Sheets
+  label: Pedido de plantas
+  before: Solo en OpnForm
+  after: Nueva fila añadida
+  detail: Albahaca · 12 plantas · Recogida el viernes
+  fallback: Hay que copiar el pedido a la hoja.
+---
+
+::feature-setup
+---
+title: Registra pedidos de plantas en Google Sheets
+steps:
+  - title: Conecta la cuenta
+    text: En Integraciones, añade Google Sheets y conecta una cuenta que pueda crear y gestionar la hoja de pedidos.
+    panel:
+      kind: input
+      title: Conecta la cuenta
+      icon: i-heroicons-table-cells
+      label: Conexión
+      value: Centro de jardinería
+      action: Conectar Google
+  - title: Abre la hoja nueva
+    text: Guarda y espera a que se cree la hoja. Ábrela desde la integración y comprueba los encabezados.
+    panel:
+      kind: mapping
+      title: Hoja de pedidos
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - ID de respuesta
+          - Columna A
+        - - Envío (UTC)
+          - Columna B
+  - title: Envía un pedido de prueba
+    text: Pide doce plantas de albahaca. Busca en la hoja el ID del envío, comprueba la cantidad y revisa quién tiene acceso.
+    panel:
+      kind: summary
+      title: Envía un pedido de prueba
+      icon: i-heroicons-document-text
+      value: Nuevo pedido
+      rows:
+        - - Planta
+          - Albahaca
+        - - Cantidad
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Una lista de recogida que crece con cada pedido
+---
+Plant House necesita la lista del viernes. El equipo quiere saber cuánta albahaca preparar aunque lleguen pedidos durante la noche.
+
+Envía un pedido de 12 plantas de albahaca y otro de 3. Comprueba que estén en dos filas con identificadores distintos. Filtra por fecha de recogida y variedad. La suma debe ser de 15 plantas.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: csv-export
+    reason: Descarga los pedidos anteriores en un CSV.
+  - slug: conditional-integrations
+    reason: Envía a la hoja solo los pedidos del invernadero.
+---
+::
+
+::feature-platform
+En un vivero, separa la variedad y la cantidad en dos campos. Suma las unidades por variedad en otra pestaña de Google Sheets y prepara la recogida de cada mañana.
+
+[Conectar Google Sheets](/es/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cambiar una celda modifica la respuesta original?
+    answer: No. Corrige el original en OpnForm. La integración añade datos a Sheets.
+  - question: ¿Cómo recupero los pedidos anteriores?
+    answer: Expórtalos en CSV. Comprueba los ID antes de importar el archivo para evitar pedidos duplicados.
+  - question: ¿Quién ve las filas nuevas?
+    answer: Revisa los permisos de la hoja en Google Sheets. El acceso al espacio de OpnForm se gestiona aparte.
+  - question: ¿Cómo sé si está conectado?
+    answer: Abre la hoja desde la integración. Busca el ID y la hora UTC del pedido de prueba. Comprueba la variedad y la cantidad en esa fila. La fecha de recogida procede de la pregunta correspondiente.
+---
+::

@@ -1,0 +1,99 @@
+---
+title: Unvollständige Antworten
+description: Sieh nach, welche Fragen vor einem Abbruch beantwortet wurden. Vergleiche unvollständige und abgeschickte Formulare, um Hürden zu erkennen.
+seo:
+  title: Unvollständige Antworten speichern und Abbrüche untersuchen
+category: Antworten
+order: 805
+benefit: Behalte Antworten, auch wenn jemand abbricht.
+availability: OpnForm Cloud · Business-Tarif
+demo:
+  scene: tide
+  brand: Tide School
+  event: Surfcamp
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Teilantworten erfassen
+  label: Unvollständig
+  before: Keine Antwort gespeichert
+  after: 2 Antworten gespeichert
+  detail: Sam · Anfängerkurs · —
+  fallback: Vor der Antwort abgebrochen.
+---
+
+::feature-setup
+---
+title: Abbrüche im Formular untersuchen
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Erfassung aktivieren
+    text: Aktiviere in den erweiterten Versandeinstellungen die Erfassung unvollständiger Antworten.
+    panel:
+      kind: toggle
+      title: Antwortoptionen
+      icon: i-heroicons-document-text
+      label: Teilantworten erfassen
+      note: Antworten speichern, bevor jemand das Formular fertigstellt.
+  - title: Teilantworten prüfen
+    text: Vergleiche angefangene und abgeschlossene Buchungen. Bis zu welcher Frage kamen die Teilnehmer?
+    panel:
+      kind: table
+      title: Teilantwort
+      icon: i-heroicons-document-text
+      rows:
+        - - Name
+          - Sam
+        - - Kurs
+          - Anfängerkurs
+        - - Ausrüstung
+          - Keine Antwort
+          - true
+  - title: Kürzere Version testen
+    text: Hören viele bei derselben Frage auf, erkläre ihren Zweck oder teste sie als freiwillige Angabe.
+    panel:
+      kind: edit
+      title: Frage bearbeiten
+      icon: i-heroicons-pencil-square
+      label: Pflichtfeld
+      value: Brauchst du ein Surfbrett?
+      note: Die Miete für das Surfbrette ist inklusive.
+---
+::
+
+::feature-example
+---
+title: Die Frage, an der die Buchung scheitert
+---
+Sam beginnt die Anmeldung zum Surfkurs, wählt den Anfängerkurs und hört vor der Frage zur Ausrüstung auf. Zwei Angaben sind im unvollständigen Eintrag zu sehen.
+
+Prüfe bei wiederholten Lücken, wer die Frage überhaupt gesehen hat. Erkläre, ob ein Brett inbegriffen ist, und vergleiche die nächsten Buchungen. Zähle für den Kurs nur fertige Anmeldungen.
+::
+
+::feature-related
+---
+title: Buchung vereinfachen
+items:
+  - slug: custom-domains
+    reason: Nutze eine Buchungsadresse, die Lernende erkennen.
+  - slug: custom-smtp
+    reason: Sende die Bestätigung von der Adresse der Schule.
+---
+::
+
+::feature-platform
+Brechen viele Bewerber beim Portfolio ab? Nenne Formate und Dateigröße schon am Anfang. Vergleiche die nächste Bewerbungsrunde mit der vorigen, bevor du weitere Änderungen vornimmst.
+::
+
+::feature-questions
+---
+items:
+  - question: Ab welchem Tarif gibt es Teilantworten?
+    answer: In der OpnForm Cloud ab Business.
+  - question: Zählen sie als abgeschickt?
+    answer: Nein. Sie enthalten vor dem Absenden gespeicherte Angaben. Werte sie getrennt aus.
+  - question: Kann man später weitermachen?
+    answer: Das Speichern für Besucher ist eine eigene Einstellung. Teilantworten zeigen dir die bisher ausgefüllten Felder.
+  - question: Wie erkenne ich Abbruchstellen?
+    answer: Suche wiederkehrende Lücken und prüfe, ob die Frage sichtbar war. Auch Regeln und freiwillige Fragen können leere Werte erklären.
+---
+::

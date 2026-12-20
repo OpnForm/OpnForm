@@ -1,0 +1,103 @@
+---
+title: Página de agradecimiento personalizada
+description: Confirma la recepción y explica qué ocurrirá después. Añade una referencia, el plazo de respuesta o un enlace a una guía en la pantalla final.
+seo:
+  title: Personalizar la página de agradecimiento del formulario
+category: Respuestas
+order: 830
+benefit: Explica qué pasará después del envío.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Solicitud de reserva
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Editar el mensaje final
+  label: Después del envío
+  before: Gracias
+  after: Revisa tu correo
+  detail: Te diremos si hay mesa antes de las 17:00.
+  fallback: Los clientes ven un agradecimiento genérico.
+---
+
+::feature-setup
+---
+title: Explica cuándo se confirmará la reserva
+steps:
+  - title: Elige la página final
+    text: En los ajustes de envío, elige mostrar la página de confirmación.
+    panel:
+      kind: input
+      title: Elige la página final
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: Tras el envío
+      value: Mostrar página final
+      action: Selecciona
+  - title: Escribe el siguiente paso
+    text: Agradece la solicitud. Explica que la mesa aún está pendiente de confirmación y cuándo llegará el correo.
+    panel:
+      kind: table
+      title: Mensaje de éxito
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Solicitud
+          - Recibido
+        - - Respuesta antes de
+          - 17:00
+  - title: Léelo como cliente
+    text: Envía una prueba desde el enlace público. Lee la primera línea en el móvil para comprobar que no dé la reserva por hecha.
+    panel:
+      kind: checks
+      title: Léelo como cliente
+      icon: i-heroicons-check
+      value: Vista del invitado
+      rows:
+        - - Mensaje
+          - Visible
+        - - Siguiente paso
+          - Claro
+---
+::
+
+::feature-example
+---
+title: Cuándo esperar noticias del restaurante
+snippet:
+  label: Mensaje de ejemplo
+  text: Hemos recibido tu solicitud. Comprobaremos las mesas disponibles y te escribiremos hoy antes de las 17:00. Tu mesa quedará reservada cuando recibas la confirmación.
+---
+Un restaurante comprueba las mesas antes de aceptar cada solicitud. Un simple «Gracias» puede hacer creer al cliente que ya tiene mesa.
+
+Lee el mensaje como cliente. ¿Queda claro qué ha recibido el restaurante, cuándo mirar el correo y qué mensaje confirma la reserva?
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: confetti
+    reason: Celebra una inscripción a un evento especial.
+  - slug: form-redirects
+    reason: Muestra cómo llegar al restaurante tras la solicitud.
+---
+::
+
+::feature-platform
+Después de una candidatura, muestra el puesto y el número de referencia. Indica cuándo llegará la respuesta y adónde enviar un CV corregido. Prueba el mensaje con dos vacantes distintas.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo mostrar datos de la respuesta?
+    answer: Usa el selector de menciones para insertar el nombre del invitado donde esté disponible. Prueba también el texto sin nombre.
+  - question: ¿Se envía un correo con el mensaje?
+    answer: No. Se ve en el navegador. Configura una confirmación si quieres enviar además una copia por correo.
+  - question: ¿Puedo ofrecer un documento?
+    answer: Sí. Crea una plantilla PDF, activa la descarga en la página final y elige el documento.
+  - question: ¿Mensaje o redirección?
+    answer: Usa un mensaje para dar instrucciones o una referencia. Redirige si el siguiente paso está en otra página, como una agenda.
+---
+::

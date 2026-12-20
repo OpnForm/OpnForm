@@ -1,0 +1,101 @@
+---
+title: Armazenamento de arquivos no S3
+description: Em uma instalação própria, salve fotos e documentos no seu bucket compatível com S3. Mantenha as respostas no banco de dados e teste um download.
+seo:
+  title: Salve arquivos em um serviço compatível com S3
+category: Código aberto e hospedagem
+order: 420
+benefit: Armazene anexos no seu próprio bucket S3.
+availability: Hospedagem própria · Configuração de armazenamento
+demo:
+  scene: hangar
+  mark: cube
+  brand: Cargo Hub
+  event: Anexos da vistoria
+  icon: i-heroicons-cloud-arrow-up
+  variant: code
+  toggle: Usar armazenamento de objetos
+  label: Foto da obra
+  before: Disco local
+  after: Bucket S3
+  detail: A equipe abre a foto pela resposta.
+  fallback: As fotos ficam no servidor da aplicação.
+---
+
+::feature-setup
+---
+title: Salve fotos de inspeção em um bucket
+guide: https://docs.opnform.com/configuration/aws-s3
+steps:
+  - title: Prepare o armazenamento
+    text: Escolha um bucket de teste e configure permissões e origens permitidas. Mantenha as credenciais no servidor.
+    panel:
+      kind: code
+      title: Prepare o armazenamento
+      icon: i-heroicons-cloud-arrow-up
+      label: Driver de armazenamento
+      value: Compatível com S3
+      action: Verificar bucket
+  - title: Configure a instalação
+    text: Siga o guia de armazenamento para definir o disco, o bucket, a região e o endpoint. Aplique os ajustes aos processos de envio e download.
+    panel:
+      kind: fields
+      title: Armazenamento da instância
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Disco
+          - S3
+        - - Bucket
+          - Inspeções
+  - title: Confira uma foto
+    text: Envie uma foto de teste. Localize no bucket e abra pelo painel com uma conta autorizada. Teste também a exclusão.
+    panel:
+      kind: checks
+      title: Confira uma foto
+      icon: i-heroicons-check
+      value: Inspeção
+      rows:
+        - - Arquivo
+          - Armazenado
+        - - Prévia
+          - Aberto
+---
+::
+
+::feature-example
+---
+title: Fotos fora do servidor da aplicação
+---
+A Cargo Hub anexa uma foto a cada inspeção. O depósito precisa manter as fotos disponíveis quando trocar o servidor da aplicação.
+
+Conecte uma instalação de teste a um bucket compatível com S3. Envie uma foto, localize o arquivo no bucket e abra pelo painel. Inclua o bucket no teste de recuperação.
+::
+
+::feature-related
+---
+title: Escolha onde hospedar seus formulários
+items:
+  - slug: file-upload-forms
+    reason: Defina formatos e tamanhos aceitos para as fotos.
+  - slug: expiring-file-links
+    reason: Limite a validade dos links externos.
+---
+::
+
+::feature-platform
+A equipe de vistoria pode guardar fotos fora dos servidores do OpnForm. Inclua o bucket no backup e teste se a foto abre em uma resposta restaurada.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso do S3 para hospedar?
+    answer: Não. Use armazenamento local ou compatível com S3. Planeje como restaurar os arquivos.
+  - question: A configuração vale para um só espaço?
+    answer: Não. O sistema de arquivos vale para toda a instalação. A edição Enterprise oferece controles por espaço.
+  - question: Preciso da edição Enterprise para usar S3?
+    answer: A Community aceita S3 para a instalação inteira. Confira a Enterprise se os espaços exigirem configurações distintas.
+  - question: Como testar o bucket?
+    answer: Envie um arquivo fácil de reconhecer, localize no bucket e baixe pela resposta. Assim você testa a gravação e a leitura.
+---
+::

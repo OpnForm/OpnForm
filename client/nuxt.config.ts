@@ -36,6 +36,10 @@ export default defineNuxtConfig({
 
   hooks: {
       'pages:extend': configurePublicSiteRoutes,
+      // Our .mdx files use Markdown with Vue components (MDC).
+      'content:file:beforeParse': ({ file }) => {
+          if (file.extension === '.mdx') file.extension = '.md'
+      },
       'vite:extendConfig': (config, { isClient }) => {
           if (!isClient) return
           // The Nuxt Sentry module only installs its build plugin when source maps are enabled.

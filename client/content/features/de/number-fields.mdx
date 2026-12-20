@@ -1,0 +1,98 @@
+---
+title: Zahlenfelder
+description: Frage nach Gästezahl, Maßen oder Bestellmenge. Setze sinnvolle Grenzen, gib die Einheit an und verwende die Zahl in Berechnungen.
+seo:
+  title: Mindest- und Höchstwerte für Zahlenfelder festlegen
+category: Formularfelder
+order: 555
+benefit: Nutze eingegebene Mengen für Berechnungen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Erntebestellungen
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Zahl abfragen
+  label: Anzahl der Kisten
+  before: Drei Kisten
+  after: "3"
+  detail: 3 Kisten × 12 € = 36 €
+  fallback: Die Menge ist als Wort angegeben.
+---
+
+::feature-setup
+---
+title: Eine Menge als Zahl abfragen
+steps:
+  - title: Einheit angeben
+    text: Füge ein Zahlenfeld mit Einheit hinzu, etwa „Anzahl der Kisten“.
+    panel:
+      kind: input
+      title: Einheit angeben
+      icon: i-heroicons-hashtag
+      label: Feldbezeichnung
+      value: Anzahl der Kisten
+      action: Zahl hinzufügen
+  - title: Grenzen prüfen
+    text: Lege den erlaubten Bereich fest. Teste einen Wert knapp unter und einen knapp über der Grenze.
+    panel:
+      kind: fields
+      title: Bestellmenge
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - "1"
+        - - Beispiel
+          - "3"
+  - title: Menge weiterverwenden
+    text: Nutze die Menge in einer Formel oder exportiere sie. Vergleiche die Summe mit einer Testbestellung.
+    panel:
+      kind: summary
+      title: Menge weiterverwenden
+      icon: i-heroicons-document-text
+      value: Bestellüberprüfung
+      rows:
+        - - Kisten
+          - "3"
+        - - Gesamtsumme
+          - €36
+---
+::
+
+::feature-example
+---
+title: Wie viele Kisten braucht die Ernte?
+---
+Eine Obstgenossenschaft braucht die Zahl der Kisten pro Abholung. Im Textfeld landen „drei“, „3 Kisten“ und Gewichte in Kilogramm.
+
+Apple Lane nennt die Einheit im Feldnamen und fragt eine Zahl ab. Gib 3 ein. Bei 12 € je Kiste muss die Summe 36 € betragen. Prüfe vor dem Export die Mengenspalte.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: form-calculations
+    reason: Multipliziere die Kistenzahl mit dem aktuellen Preis.
+  - slug: slider-fields
+    reason: Nutze für einen kleinen Bereich einen Schieberegler.
+---
+::
+
+::feature-platform
+Erfasse bei einer Inventur die Artikelnummer als Text und den Bestand als Zahl. So bleiben die Nullen in 0042 erhalten und du kannst die Mengen in einer Tabelle addieren.
+::
+
+::feature-questions
+---
+items:
+  - question: Zahlenfeld oder Regler?
+    answer: Nutze ein Zahlenfeld für genaue Werte. Ein Regler passt zu einer groben Angabe wie der gewünschten Dauer.
+  - question: Kann die Zahl eine andere Frage steuern?
+    answer: Ja. Blende etwa ab einer bestimmten Menge die Lieferhinweise ein.
+  - question: Wie berechne ich die Summe?
+    answer: Multipliziere in einer berechneten Variable die Menge mit dem Preis pro Kiste. Teste eine und mehrere Kisten.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Saisie de texte masqué
+description: Masquez une référence pendant la saisie sur un poste partagé. Vérifiez ensuite ce qui reste visible dans la réponse enregistrée et les notifications.
+seo:
+  title: Masquer le texte pendant la saisie dans un formulaire
+category: Champs de formulaire
+order: 565
+benefit: Évitez qu’un voisin lise ce que vous tapez.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Accueil du tournoi
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Masquer la saisie
+  label: Numéro d’adhérent
+  before: ABC-417
+  after: •••••••
+  detail: La valeur est masquée à l’écran.
+  fallback: Une personne à proximité peut lire le numéro.
+---
+
+::feature-setup
+---
+title: Cacher une référence pendant la saisie
+steps:
+  - title: Choisir le champ
+    text: Ajoutez un champ de saisie masquée ou ouvrez un champ texte qui propose cette option. Nommez-le « Référence adhérent ».
+    panel:
+      kind: input
+      title: Choisir le champ
+      icon: i-heroicons-eye-slash
+      label: Libellé
+      value: Numéro d’adhérent
+      action: Modifier
+  - title: Activer le masquage
+    text: Dans l’aperçu, saisissez une référence fictive. Vérifiez que des points remplacent les caractères à l’écran.
+    panel:
+      kind: table
+      title: Numéro d’adhérent
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Masquage
+          - Activé
+        - - Affichage
+          - •••••••
+  - title: Contrôler la suite du parcours
+    text: Envoyez la référence fictive. Consultez la réponse, les exports et les notifications pour savoir où la valeur reste lisible.
+    panel:
+      kind: checks
+      title: Vérifier la réception
+      icon: i-heroicons-check
+      value: Vérification
+      rows:
+        - - Saisie
+          - Masquée
+        - - Réception
+          - Vérifiée
+---
+::
+
+::feature-example
+---
+title: Une inscription sur un écran partagé
+---
+Clock Club met une tablette à disposition à l’entrée du tournoi. Plusieurs joueurs attendent à côté de la personne qui saisit sa référence.
+
+Sur l’écran, la référence apparaît sous forme de points. L’organisateur contrôle aussi les destinataires des notifications puisque le masquage concerne la saisie.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: input-masks
+    reason: Imposer un format de référence précis.
+  - slug: password-protection
+    reason: Demander un mot de passe à l’ouverture du formulaire.
+---
+::
+
+::feature-platform
+Pour un accueil en libre-service, testez le parcours entier avec un numéro inventé. Décidez ensuite qui doit recevoir cette donnée et retirez-la des messages où elle est inutile.
+::
+
+::feature-questions
+---
+items:
+  - question: La valeur reste-t-elle masquée dans les réponses et les e-mails ?
+    answer: Non. Cette option masque les caractères pendant la saisie. La valeur peut rester visible dans les réponses, les notifications ou les outils connectés.
+  - question: Puis-je ainsi verrouiller tout le formulaire ?
+    answer: Pour demander un mot de passe avant d’afficher les questions, activez la protection par mot de passe dans les réglages du formulaire.
+  - question: Comment tester la saisie masquée ?
+    answer: Utilisez une valeur fictive. Regardez ce qui apparaît à l’écran, puis ouvrez la fiche reçue et les notifications qui reprennent ce champ.
+  - question: Quelle différence avec un masque de format ?
+    answer: La saisie masquée dissimule les caractères à l’écran. Un masque de format guide leur disposition, par exemple quatre chiffres, un tiret et quatre autres chiffres.
+---
+::

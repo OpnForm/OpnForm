@@ -1,0 +1,99 @@
+---
+title: Tracking-Pixel
+description: Trage die Mess-, Container- oder Pixel-ID im Formular ein. Sende eine Testantwort und prüfe, ob das Ereignis im richtigen Konto ankommt.
+seo:
+  title: Formular mit GA4, GTM oder Meta Pixel verbinden
+category: Statistiken
+order: 1120
+benefit: Verfolge die Nutzung in deinen Analysetools.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Plakatkampagne
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Analysedienst verbinden
+  label: Aktionsformular
+  before: Kein Anbieter
+  after: Google Analytics 4
+  detail: Prüfe die Kampagne in deinem Analysedienst.
+  fallback: Es gibt nur den OpnForm-Bericht.
+---
+
+::feature-setup
+---
+title: Besuche aus einer Plakatkampagne messen
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Anbieter auswählen
+    text: Öffne im Editor die Analyseoptionen. Wähle den Anbieter und suche dort die Tracking- oder Container-ID.
+    panel:
+      kind: input
+      title: Anbieter auswählen
+      icon: i-heroicons-signal
+      label: Analyse-Anbieter
+      value: Google Analytics 4
+      action: Anbieter wählen
+  - title: Property verbinden
+    text: Speichere die ID der richtigen Property. Prüfe vor dem Veröffentlichen deine Hinweise zur Erfassung.
+    panel:
+      kind: fields
+      title: Tracking-Einstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Property
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Besuch prüfen
+    text: Sende eine Anfrage im öffentlichen Formular. Prüfe mit dem Testwerkzeug des Anbieters, wo das Ereignis ankommt.
+    panel:
+      kind: checks
+      title: Besuch prüfen
+      icon: i-heroicons-check
+      value: Kampagnen-Check
+      rows:
+        - - Property
+          - Korrekt
+        - - Aktivitäten
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Vom Plakat zur Anfrage
+---
+Eine Druckerei bewirbt eine limitierte Auflage. Das Team prüft Websitebesuche in Google Analytics 4 und möchte dort auch das Formular finden.
+
+Ersetze G-EXAMPLE durch die Mess-ID der Druckerei. Notiere die Zeit, öffne das öffentliche Formular und suche den Besuch in der Property. Prüfe vor dem Zählen von Bestellungen, welche Ereignisse beim Absenden ankommen.
+::
+
+::feature-related
+---
+title: Formularergebnisse auswerten
+items:
+  - slug: form-analytics
+    reason: Vergleiche die Zahlen des Anbieters mit OpnForm.
+  - slug: traffic-attribution
+    reason: Ermittle die Herkunft der Besucher zum Start.
+---
+::
+
+::feature-platform
+Ein Plakat führt zu einer Website, die bereits Besuche zählt. Rufe die Seite einmal auf und sende das eingebettete Formular einmal ab. Prüfe, welche Ereignisse die Seite und das Formular jeweils übermitteln.
+::
+
+::feature-questions
+---
+items:
+  - question: Welche Dienste sind integriert?
+    answer: Du kannst Google Analytics 4, Google Tag Manager oder Meta Pixel wählen.
+  - question: Warum weichen die Zahlen ab?
+    answer: Vergleiche denselben Zeitraum und dasselbe Ereignis. Auch Browser und Entscheidungen der Besucher beeinflussen die Zählung.
+  - question: Warum erscheint ein Ereignis doppelt?
+    answer: Prüfe, ob Website, Formular oder Tag-Manager dieselbe ID mehrfach laden. Beobachte einen einzelnen Test im Werkzeug des Anbieters.
+---
+::

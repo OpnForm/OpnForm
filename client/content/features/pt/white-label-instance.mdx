@@ -1,0 +1,100 @@
+---
+title: Formulários com marca própria
+description: Use sua marca em uma instalação Enterprise com hospedagem própria. Confira separadamente o logotipo, o selo, o domínio e os e-mails enviados.
+seo:
+  title: Formulários com marca própria no seu servidor
+category: Código aberto e hospedagem
+order: 415
+benefit: A identidade da sua empresa na sua instalação.
+availability: Hospedagem própria · Licença Enterprise
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Novos clientes
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Aplicar a marca da equipe
+  label: Primeiro contato
+  before: Marca padrão
+  after: Identidade da Brand House
+  detail: O formulário usa o logo e as cores do estúdio.
+  fallback: O público vê a aparência padrão.
+---
+
+::feature-setup
+---
+title: Personalize o formulário da agência
+steps:
+  - title: Escolha o formulário
+    text: Na sua instalação Enterprise, abra o primeiro formulário que o cliente costuma ver, como o de contato.
+    panel:
+      kind: input
+      title: Escolha o formulário
+      icon: i-heroicons-building-storefront
+      label: Formulários para clientes
+      value: Consulta de projeto
+      action: Editar design
+  - title: Aplique a marca
+    text: Aplique o logotipo e o tema do estúdio. Se disponível, ative a opção de remover a marca.
+    panel:
+      kind: table
+      title: Formulário do estúdio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo
+          - Brand House
+        - - Selo
+          - Oculto
+  - title: Confira o resultado
+    text: Teste o link e a versão incorporada. Envie um pedido e confira a confirmação e os e-mails separadamente.
+    panel:
+      kind: checks
+      title: Confira o resultado
+      icon: i-heroicons-check
+      value: Prévia pública
+      rows:
+        - - Independente
+          - Revisados
+        - - Incorporado
+          - Revisados
+---
+::
+
+::feature-example
+---
+title: Do site do estúdio ao e-mail do cliente
+---
+A Brand House hospeda os formulários de contato em uma instalação Enterprise. O estúdio quer manter o mesmo tom de azul do site até a página de agradecimento.
+
+Adicione o logotipo, escolha as cores e oculte a marca padrão. Compare o link direto com o formulário incorporado. Envie um teste para conferir o remetente e o layout do e-mail.
+::
+
+::feature-related
+---
+title: Escolha onde hospedar seus formulários
+items:
+  - slug: self-hosted-form-builder
+    reason: Hospede as solicitações na sua infraestrutura.
+  - slug: branding-removal
+    reason: Oculte o selo nos formulários compatíveis.
+---
+::
+
+::feature-platform
+Comece com um formulário de cliente. Envie uma solicitação pela página pública, abra a confirmação no celular e compare o remetente e o logo com o site do cliente.
+
+[Comparar as edições com hospedagem própria](/pt/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Todos os logotipos do painel são removidos?
+    answer: As opções variam por tela. Revise cada página pública e cada mensagem que chega ao cliente.
+  - question: E se eu só quiser personalizar um formulário?
+    answer: Confira primeiro o logotipo, o domínio e a remoção da marca no Cloud. Considere Enterprise se também gerenciar o servidor.
+  - question: O visual dos e-mails muda?
+    answer: Não. Confira o remetente e o modelo na integração e envie um e-mail de teste.
+---
+::

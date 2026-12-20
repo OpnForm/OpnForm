@@ -1,0 +1,104 @@
+---
+title: Assistant IA pour les formules
+description: Demandez à l’IA de multiplier les champs Quantité et Prix unitaire. Vérifiez que trois étagères à 18 € donnent 54 € et faites varier la quantité.
+seo:
+  title: Créer une formule de calcul avec l’IA dans OpnForm
+category: Logique et validation
+order: 250
+benefit: Passez d’une règle de prix à une formule modifiable.
+availability: Accès à l’IA requis
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Devis d’étagères
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Suggérer une formule
+  label: 3 étagères à 18 €
+  before: Total à calculer
+  after: 54 €
+  detail: Le calcul multiplie la quantité par le prix unitaire.
+  fallback: Il reste à écrire la formule du devis.
+---
+
+::feature-setup
+---
+title: Demander une formule de devis à l’IA
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Nommer les champs
+    text: Créez deux champs numériques « Quantité » et « Prix unitaire ». Ouvrez une variable calculée et reprenez ces deux noms dans votre consigne.
+    panel:
+      kind: code
+      title: Nommer les champs
+      icon: i-heroicons-calculator
+      label: Calcul
+      value: Quantité × prix unitaire
+      action: Suggérer une formule
+  - title: Relire le calcul
+    text: Vérifiez que la formule multiplie les bons champs et que le prix est bien en euros. Gardez un résultat numérique si vous souhaitez le réutiliser.
+    panel:
+      kind: fields
+      title: Valeurs du calcul
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantité
+          - "3"
+        - - Prix unitaire
+          - 18 €
+  - title: Vérifier trois cas
+    text: Essayez une étagère à 18 €, puis trois. Vous devez obtenir 18 € et 54 €. Videz ensuite la quantité pour vérifier le comportement du devis.
+    panel:
+      kind: summary
+      title: Vérifier trois cas
+      icon: i-heroicons-document-text
+      value: Exemples de totaux
+      rows:
+        - - 1 étagère
+          - 18 €
+        - - 3 étagères
+          - 54 €
+---
+::
+
+::feature-example
+---
+title: Un prix par étagère, un total par commande
+snippet:
+  label: Exemple de consigne
+  text: Multiplie la quantité par le prix unitaire en euros. Renvoie un nombre pour que je puisse réutiliser le total dans un autre calcul.
+---
+Oak Works teste trois étagères à 18 € chacune. La formule doit donner 54. Modifiez la quantité en laissant le prix intact. Pour une seule étagère, le résultat doit revenir à 18.
+
+Si le total reste à 54, vérifiez que la formule multiplie les valeurs des deux champs. Un prix saisi directement dans la formule ne suivra pas vos changements de tarif.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: form-calculations
+    reason: Afficher le montant calculé dans le formulaire.
+  - slug: lead-scoring-and-quizzes
+    reason: Additionner des points pour recommander un niveau de cours.
+---
+::
+
+::feature-platform
+Pour une remise, précisez si elle débute à dix exemplaires ou au-delà de dix. Vérifiez le total avec neuf, dix et onze articles pour éviter une erreur au seuil.
+::
+
+::feature-questions
+---
+items:
+  - question: L’assistant connaît-il nos tarifs particuliers ?
+    answer: Décrivez les remises et les seuils explicitement. Comparez ensuite la formule proposée avec quelques commandes dont vous connaissez le montant.
+  - question: Puis-je modifier la formule proposée à la main ?
+    answer: Oui. Dans l’éditeur de variable calculée, vérifiez les champs utilisés, modifiez les références ou les opérateurs et contrôlez le nouveau résultat.
+  - question: Comment traiter un champ laissé vide ?
+    answer: Décidez si le champ vide doit laisser le résultat vide, prendre une valeur par défaut ou déclencher une demande de saisie. Testez ce cas avant d’utiliser le calcul dans un devis.
+  - question: Comment obtenir une formule adaptée à mes unités ?
+    answer: Donnez le nom exact des champs, leur unité et un résultat attendu. Si les prix sont enregistrés en centimes, précisez si le total doit apparaître en centimes ou en euros.
+---
+::

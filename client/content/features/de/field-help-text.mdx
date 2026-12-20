@@ -1,0 +1,103 @@
+---
+title: Platzhalter und Hilfetexte
+description: Zeige einen Beispielwert im leeren Feld. Platziere Einheiten und Hinweise darunter, damit sie auch während der Eingabe sichtbar bleiben.
+seo:
+  title: Beispiele und Hilfetexte zu Formularfeldern hinzufügen
+category: Formularfelder
+order: 585
+benefit: Kläre Rückfragen direkt am Eingabefeld.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Buchreparatur
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Beispiel anzeigen
+  label: Buchmaße
+  before: Kein Beispiel
+  after: Z. B. 21 × 15 cm
+  detail: Miss den Einband samt Buchrücken.
+  fallback: Es fehlt ein Beispiel für die Maße.
+---
+
+::feature-setup
+---
+title: Beispiel und Hilfetext kombinieren
+steps:
+  - title: Feld benennen
+    text: Nutze eine sichtbare Beschriftung wie „Buchmaße“. Sie bleibt beim Tippen stehen.
+    panel:
+      kind: input
+      title: Feld benennen
+      icon: i-heroicons-question-mark-circle
+      label: Frage
+      value: Buchmaße
+      action: Feld bearbeiten
+  - title: Beide Hinweise anlegen
+    text: Trage „21 × 15 cm“ als Platzhalter ein. Erkläre darunter die Reihenfolge der Maße.
+    panel:
+      kind: table
+      title: Buchmaße
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Beispiel
+          - 21 × 15 cm
+        - - Messen
+          - Titelbild
+  - title: Eingabe testen
+    text: Fang an zu tippen. Das Beispiel verschwindet, der Hinweis bleibt sichtbar.
+    panel:
+      kind: summary
+      title: Eingabe testen
+      icon: i-heroicons-document-text
+      value: Beispielantwort
+      rows:
+        - - Größe
+          - 21 × 15
+        - - Einheit
+          - cm
+---
+::
+
+::feature-example
+---
+title: Die richtigen Maße für die Buchbinderei
+snippet:
+  label: Hinweis zum Feld
+  text: Miss den Einband des geschlossenen Buchs samt Buchrücken. Gib Höhe × Breite in Zentimetern an, zum Beispiel 21 × 15 cm.
+---
+Eine Buchbinderei braucht die Maße des beschädigten Einbands. Manche Kunden messen die Seiten, andere vergessen die Maßeinheit.
+
+Gib die Maße ein. Das Beispiel im Feld verschwindet, der Hilfetext bleibt sichtbar. So können Kunden Reihenfolge und Maßeinheit noch einmal prüfen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: input-masks
+    reason: Gib das Format der Reparaturnummer vor.
+  - slug: answer-piping
+    reason: Verwende den Buchtitel in den nächsten Hinweisen.
+---
+::
+
+::feature-platform
+Nutze bei einer Buchreparatur „21 × 15 cm“ als Beispiel. Lass den Hinweis „Erst Höhe, dann Breite in Zentimetern“ beim Tippen unter dem Feld stehen.
+::
+
+::feature-questions
+---
+items:
+  - question: Ist ein Platzhalter ein Startwert?
+    answer: Nein. Er steht nur im leeren Feld. Nutze für eine echte Vorbelegung einen Standardwert.
+  - question: Kann ich eine frühere Antwort erwähnen?
+    answer: Ja, wenn der Editor die Auswahl anbietet. Lies den Satz auch ohne den Wert.
+  - question: Wo stehen Hinweise, die beim Tippen sichtbar bleiben sollen?
+    answer: Unter der Frage. Der Platzhalter verschwindet beim Tippen und eignet sich für ein kurzes Beispiel.
+  - question: Wie helfe ich bei Fehlern?
+    answer: Lass die Regel neben dem Feld stehen. Teste eine ungültige Eingabe und prüfe Einheit, Format und Fehlermeldung zusammen.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Pabbly-Connect-Integration
+description: Erstelle aus jeder Antwort eine Zeile oder Aufgabe in einer anderen Anwendung. Ordne die Felder in Pabbly Connect zu und prüfe eine Testbestellung.
+seo:
+  title: Formulare mit Pabbly Connect verknüpfen
+category: Integrationen
+order: 1045
+benefit: Gib Bestellungen automatisch an andere Apps weiter.
+availability: Pabbly Connect-Konto erforderlich
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Teppichanfragen
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Workflow aktivieren
+  label: Teppich nach Maß
+  before: Neue Anfrage
+  after: Bestellliste aktualisiert
+  detail: Maße und Webart stehen für das Angebot bereit.
+  fallback: Die Werkstatt überträgt die Maße von Hand.
+---
+
+::feature-setup
+---
+title: Anfragen in die Bestellübersicht übernehmen
+steps:
+  - title: Auslöser auswählen
+    text: Erstelle in Pabbly Connect einen Ablauf mit OpnForm als Quelle. Verbinde das Konto und wähle das Teppichformular.
+    panel:
+      kind: input
+      title: Auslöser auswählen
+      icon: i-heroicons-link
+      label: Quelle
+      value: Teppichanfragen
+      action: Auslöser hinzufügen
+  - title: Beispiel erfassen
+    text: Sende Maße und Webart. Ordne jeder Angabe eine Spalte zu und nenne die Einheit im Spaltenkopf.
+    panel:
+      kind: fields
+      title: Details zum Teppich
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Breite
+          - 180 cm
+        - - Webart
+          - Flach
+  - title: Bestellung prüfen
+    text: Vergleiche die Zeile mit der Anfrage. Teste vor der Aktivierung eine andere Breite.
+    panel:
+      kind: summary
+      title: Bestellung prüfen
+      icon: i-heroicons-document-text
+      value: Tabellenzeile
+      rows:
+        - - Breite
+          - 180 cm
+        - - Webart
+          - Flach
+---
+::
+
+::feature-example
+---
+title: Die Maße für einen individuellen Teppich
+---
+Eine Weberei bekommt eine Anfrage für einen 180 cm breiten Flachgewebeteppich. Das Team prüft den Wollvorrat über eine gemeinsame Auftragsliste.
+
+Ordne Breite und Webart in Pabbly Connect getrennten Spalten zu. Sende eine Testanfrage. In der Spalte für die Breite sollte 180 stehen und in der Überschrift die Einheit Zentimeter.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: number-fields
+    reason: Erfasse die Maße in derselben Einheit.
+  - slug: albato
+    reason: Nutze Albato für vorhandene Kundenabläufe.
+---
+::
+
+::feature-platform
+Lege für Breite und Länge des Teppichs getrennte Spalten mit Einheit an. Bei einer Testbestellung über 80 × 120 cm fallen vertauschte Werte sofort auf.
+
+[Pabbly Connect verbinden](/de/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich an mehrere Apps senden?
+    answer: Ergänze die verfügbaren Aktionen in Pabbly Connect und prüfe das Format in jeder Ziel-App.
+  - question: Wo ändere ich die Spalten?
+    answer: Im Zielschritt in Pabbly Connect. Lade nach Änderungen am Formular eine neue Testantwort.
+  - question: Wie trenne ich Zentimeter und Zoll?
+    answer: Nenne die Einheit im Formular und übermittle sie mit der Zahl. Prüfe Umrechnungen an einer bekannten Breite.
+  - question: Wie teste ich den Ablauf?
+    answer: Bestelle zwei unterschiedliche Größen. Vergleiche Nummer und Einheit je Zeile und lass einmal die freiwillige Notiz leer.
+---
+::

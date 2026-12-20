@@ -1,0 +1,101 @@
+---
+title: Campos de firma
+description: Permite firmar con el dedo o el ratón. Guarda la firma en la misma respuesta que el nombre, la referencia del artículo y el texto aceptado.
+seo:
+  title: Añadir un campo de firma a un formulario en línea
+category: Campos de formulario
+order: 515
+benefit: Recoge una firma manuscrita con la respuesta.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Préstamo de material
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Mostrar el campo de firma
+  label: Recibí del préstamo
+  before: Solo el nombre
+  after: Firmado por Alex
+  detail: Material · Arnés 14
+  fallback: Solo se registra un nombre.
+---
+
+::feature-setup
+---
+title: Recoge una firma junto a las condiciones
+steps:
+  - title: Explica el préstamo
+    text: Explica las condiciones del préstamo en un bloque de texto e identifica el equipo.
+    panel:
+      kind: input
+      title: Explica el préstamo
+      icon: i-heroicons-pencil-square
+      label: Equipo
+      value: Arnés 14
+      action: Añadir condiciones
+  - title: Añade la firma
+    text: Coloca el campo de firma debajo. Decide si hace falta firmar para enviar.
+    panel:
+      kind: table
+      title: Formulario de préstamo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Entrada
+          - Firma
+        - - Obligatorio
+          - Sí
+  - title: Firma en pantalla
+    text: Dibuja una firma de prueba con el dedo o el ratón. Ábrela en la respuesta y verifica la referencia del equipo.
+    panel:
+      kind: checks
+      title: Firma en pantalla
+      icon: i-heroicons-check
+      value: Entrega
+      rows:
+        - - Arnés
+          - "14"
+        - - Firma
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: Un préstamo de material en el rocódromo
+---
+Una instructora presta el arnés 14. Al terminar la clase, una firma en un papel no siempre permite saber quién se llevó cada arnés.
+
+Muestra las condiciones y el número 14 sobre el campo de firma. Alex firma en la tableta. La instructora abre la respuesta y comprueba los datos antes de entregar el equipo.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: consent-forms
+    reason: Añade una casilla para aceptar las condiciones.
+  - slug: pdf-generation
+    reason: Incluye el equipo y la imagen de la firma en un PDF.
+---
+::
+
+::feature-platform
+Para devolver material, coloca una lista de comprobación encima de la firma. En la misma respuesta queda constancia del artículo, del estado en que llegó y de quién lo recibió.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se puede firmar en el móvil?
+    answer: Sí. Deja espacio alrededor del recuadro y prueba en el dispositivo que usarán los visitantes.
+  - question: ¿Se verifica la identidad?
+    answer: El campo guarda un dibujo junto con las respuestas. Si necesitas identificar al firmante o usar una firma certificada, organiza ese paso por separado.
+  - question: ¿Puedo incluir la firma en un PDF?
+    answer: Sí. Asocia un campo de firma compatible a la plantilla y comprueba el PDF generado.
+  - question: ¿Dónde pongo la firma?
+    answer: Justo debajo de la declaración. Muestra encima la referencia del trabajo para que se vea en el móvil qué se firma.
+---
+::

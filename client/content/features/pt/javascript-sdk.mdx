@@ -1,0 +1,109 @@
+---
+title: SDK JavaScript
+description: Passe a data do espetáculo ao formulário incorporado com o SDK JavaScript. Mostre uma confirmação no seu site assim que o visitante enviar a reserva.
+seo:
+  title: Controle um formulário incorporado com o SDK JavaScript
+category: Ferramentas para desenvolvedores
+order: 1210
+benefit: Preencha campos e acompanhe o envio no seu site.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Reservas de teatro
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Detectar o envio
+  label: Widget de reserva
+  before: Reserva enviada
+  after: Confirmação visível
+  detail: A página é atualizada após a reserva.
+  fallback: A página do espetáculo continua igual.
+---
+
+::feature-setup
+---
+title: Envie a sessão escolhida ao formulário
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Carregue o SDK
+    text: Adicione o código de instalação do SDK no site. Escolha o formulário publicado e onde ele vai aparecer.
+    panel:
+      kind: code
+      title: Carregue o SDK
+      icon: i-heroicons-code-bracket
+      label: Destino
+      value: Painel de reservas
+      action: Iniciar incorporação
+  - title: Preencha a sessão
+    text: Aguarde o formulário ficar pronto. Preencha o campo pelo ID e escute o evento submit.
+    panel:
+      kind: table
+      title: Configuração do formulário
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sessão
+          - Sábado
+        - - Evento
+          - Resposta
+  - title: Teste a confirmação
+    text: Deixe um campo obrigatório em branco e tente enviar o formulário. A mensagem deve continuar oculta. Preencha o campo e envie de novo para ver uma única confirmação.
+    panel:
+      kind: checks
+      title: Teste a confirmação
+      icon: i-heroicons-check
+      value: Reserva de teste
+      rows:
+        - - Data
+          - Sábado
+        - - Atualizações
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Uma confirmação após o envio
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Adicione `<p id="booking-confirmation" hidden>Reserva recebida.</p>` ao lado do formulário no seu site. Troque `show-booking` pelo slug do formulário e execute o código depois que o SDK e o formulário carregarem.
+
+A Big Top mostra a mensagem após o primeiro envio bem-sucedido. Com `once`, o código reage uma única vez. Recarregue a página para testar outra reserva.
+::
+
+::feature-related
+---
+title: Conecte suas ferramentas
+items:
+  - slug: embed-forms
+    reason: Comece com o formulário incorporado à página do evento.
+  - slug: embedded-form-builder
+    reason: Ofereça o editor no portal de um organizador autorizado.
+---
+::
+
+::feature-platform
+O evento `submit` pode chegar ao navegador sem o ID da resposta. Para associar a reserva a um registro no seu servidor, use o identificador numérico `submission_id` enviado pelo webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso programar para incorporar o formulário?
+    answer: Para a incorporação básica, copie o código de compartilhamento. Use o SDK para controlar o formulário pelo site.
+  - question: Como enviar uma escolha da página ao formulário?
+    answer: Quando o formulário estiver pronto, chame setField(fieldId, value) na instância de opnform.get("show-booking"). Use o ID do campo. Troque a data duas vezes e confira a última escolha.
+  - question: Qual evento confirma o envio?
+    answer: Escute submit no formulário certo. submitStart avisa apenas que a tentativa começou.
+  - question: Quando usar um webhook?
+    answer: Use o SDK para atualizar a página e um webhook para avisar o servidor mesmo com a aba fechada. Guarde o token no servidor.
+---
+::

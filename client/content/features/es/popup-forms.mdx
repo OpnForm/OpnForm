@@ -1,0 +1,113 @@
+---
+title: Formularios emergentes
+description: Añade un botón flotante a la ficha del producto. Los visitantes pueden pedir una muestra y seguir leyendo en el mismo sitio.
+seo:
+  title: Abrir un formulario emergente con un botón de tu web
+category: Compartir e insertar
+order: 710
+benefit: Abre un formulario con un botón flotante.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Pedido de muestras
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Abrir en una ventana emergente
+  label: Página de producto
+  before: Salir de la página
+  after: Formulario superpuesto
+  detail: Cierra la ventana y sigue leyendo.
+  fallback: La solicitud se abre en otra página.
+---
+
+::feature-setup
+---
+title: Abre una solicitud desde la página de producto
+steps:
+  - title: Publica el formulario
+    text: Publica un formulario corto en modo clásico. Elige la ventana emergente al compartir y prueba el botón de la esquina inferior.
+    panel:
+      kind: input
+      title: Publica el formulario
+      icon: i-heroicons-rectangle-stack
+      label: Formulario
+      value: Muestras de té
+      action: Elegir ventana
+  - title: Personaliza el botón
+    text: Elige el emoji, el color y el lado. Ajusta el ancho y pega el script generado en un bloque de código del sitio.
+    panel:
+      kind: mapping
+      title: Botón flotante
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Posición
+          - Abajo a la derecha
+        - - Ancho máximo
+          - 420 px
+  - title: Prueba en el móvil
+    text: Abre y cierra la ventana. Vuelve a abrirla, envía una prueba y comprueba que puedes seguir leyendo la ficha.
+    panel:
+      kind: checks
+      title: Prueba en el móvil
+      icon: i-heroicons-check
+      value: Página de producto
+      rows:
+        - - Ventana emergente
+          - Abierto
+        - - Solicitud
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Una muestra de té junto a las notas de cata
+snippet:
+  label: Botón flotante · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Una tienda de té ofrece muestras junto a las instrucciones de cada mezcla. Un formulario largo desplazaría la guía de preparación.
+
+Sustituye el valor de `formurl` por el enlace público completo. En la web publicada, pulsa la taza y cierra la ventana. Comprueba que sigues viendo el mismo té. Vuelve a abrirla para hacer la prueba.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: embed-forms
+    reason: Muestra la solicitud debajo de las notas de cata.
+  - slug: javascript-sdk
+    reason: Actualiza la página del producto después de recibir la solicitud.
+---
+::
+
+::feature-platform
+Para un botón de llamada, pide solo el nombre, el teléfono y la hora preferida. Prueba a cerrar y volver a abrir la ventana en el móvil antes de añadir más preguntas.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo mostrar las preguntas directamente?
+    answer: Sí. Inserta el formulario en la página para dejarlo visible. La ventana se abre al pulsar el botón.
+  - question: ¿Por qué no puedo elegir la ventana emergente?
+    answer: Necesitas el modo clásico. Para una pregunta por pantalla, conserva el modo enfocado y usa la inserción directa o un enlace.
+  - question: ¿También puedo compartirlo por enlace?
+    answer: Sí. Prueba ambas vías y comprueba que las respuestas llegan al mismo formulario.
+  - question: ¿Qué hago si no se abre?
+    answer: Prueba la web fuera del editor. Revisa que aparezca el botón y que formurl tenga el enlace público. Si falta el botón, comprueba si el sitio admite scripts.
+---
+::

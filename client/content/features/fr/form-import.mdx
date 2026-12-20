@@ -1,0 +1,98 @@
+---
+title: Import de formulaires
+description: Importez vos questions depuis Google Forms, Typeform, Tally ou Fillout. Vérifiez le résultat dans OpnForm et gardez un export des anciennes réponses.
+seo:
+  title: Importer un formulaire Google Forms, Typeform, Tally ou Fillout
+category: Création de formulaires
+order: 130
+benefit: Évitez de ressaisir vos questions une à une.
+availability: Plateformes de formulaires compatibles
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Course en ville
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Importer le formulaire
+  label: Inscription à la course
+  before: Formulaire externe
+  after: Brouillon modifiable
+  detail: Nom · Distance · Taille du maillot
+  fallback: Les inscriptions sont encore gérées sur l’ancienne plateforme.
+---
+
+::feature-setup
+---
+title: Changer d’outil sans perdre le fil des inscriptions
+steps:
+  - title: Choisir la source
+    text: Choisissez votre outil d’origine. Pour Google Forms, connectez le compte Google et utilisez le lien de modification du formulaire.
+    panel:
+      kind: input
+      title: Choisir la source
+      icon: i-heroicons-arrow-down-on-square
+      label: Importer depuis
+      value: Google Forms
+      action: Démarrer l’importation
+  - title: Contrôler les champs importés
+    text: Vérifiez l’ordre, les choix et les avertissements de conversion. Recréez les éléments manquants et testez les règles qui dépendent de ces champs.
+    panel:
+      kind: mapping
+      title: Champs importés
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Distance
+          - Choix unique
+        - - Taille du maillot
+          - Liste déroulante
+  - title: Remplacer le lien
+    text: Effectuez une inscription complète et vérifiez les e-mails. Remplacez ensuite les liens et les formulaires intégrés sur votre site.
+    panel:
+      kind: summary
+      title: Remplacer le lien
+      icon: i-heroicons-document-text
+      value: Inscription à la course
+      rows:
+        - - Distance
+          - 10 km
+        - - Taille du maillot
+          - M
+---
+::
+
+::feature-example
+---
+title: Passer à OpnForm entre deux courses
+---
+Pace Team reprend son inscription depuis Google Forms. Le club veut conserver les distances et les tailles de tee-shirts sans mélanger les réponses des deux éditions.
+
+Le responsable choisit le 10 km et une taille M sur le nouveau formulaire. Il vérifie ces deux valeurs, puis met à jour le site de la course et garde un export des anciennes inscriptions.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: no-code-form-builder
+    reason: Retoucher les questions importées dans l’éditeur.
+  - slug: conditional-logic
+    reason: Recréer un parcours qui dépend de la distance choisie.
+---
+::
+
+::feature-platform
+Pour transférer une enquête client, envoyez les mêmes trois réponses types dans les deux versions. Comparez les questions de suivi et les colonnes utilisées pour votre rapport.
+::
+
+::feature-questions
+---
+items:
+  - question: L’import reprend-il les anciennes réponses ?
+    answer: L’import sert à recréer le formulaire. Exportez séparément les réponses dont vous aurez encore besoin depuis l’ancien outil.
+  - question: Vais-je retrouver tous mes réglages à l’identique ?
+    answer: Les types de champs, les conditions et les intégrations varient selon les outils. Avant de remplacer le lien, faites le même essai sur les deux formulaires.
+  - question: Comment récupérer les réponses reçues pendant la transition ?
+    answer: Choisissez une date de bascule et mettez à jour les liens et les formulaires intégrés. Surveillez encore les réponses tardives dans l’ancien outil. Notez les dates couvertes par chaque export.
+---
+::

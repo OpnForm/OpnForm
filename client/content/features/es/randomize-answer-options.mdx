@@ -1,0 +1,100 @@
+---
+title: Opciones en orden aleatorio
+description: Mezcla sabores, productos o lemas para que la misma opción no aparezca siempre primero. Mantén en orden las escalas de valoración.
+seo:
+  title: Mostrar las respuestas en orden aleatorio
+category: Encuestas y cuestionarios
+order: 645
+benefit: Cambia el orden de las opciones de respuesta.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Degustación
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Mezclar las opciones
+  label: Primer sabor de la lista
+  before: Albaricoque
+  after: Arándano
+  detail: Las opciones se mantienen y cambia el orden.
+  fallback: El mismo sabor siempre aparece primero.
+---
+
+::feature-setup
+---
+title: Cambia el orden de las opciones
+steps:
+  - title: Añade los sabores
+    text: Pide que elijan un solo sabor. Pon a cada opción un nombre que siga siendo claro en cualquier posición.
+    panel:
+      kind: input
+      title: Añade los sabores
+      icon: i-heroicons-arrows-up-down
+      label: Pregunta
+      value: Sabor favorito
+      action: Añadir opciones
+  - title: Activa el orden aleatorio
+    text: Activa el orden aleatorio en las opciones de la pregunta. Comprueba que se mantengan los mismos sabores.
+    panel:
+      kind: table
+      title: Opciones
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opciones
+          - 3 sabores
+        - - Aleatorizar
+          - Activado
+  - title: Compara varias vistas
+    text: Abre el formulario varias veces y vota siempre por albaricoque. Comprueba que las respuestas registren el sabor, independientemente de su posición.
+    panel:
+      kind: summary
+      title: Compara varias vistas
+      icon: i-heroicons-document-text
+      value: Resultados de la cata
+      rows:
+        - - Primera visita
+          - Albaricoque
+        - - Visita siguiente
+          - Arándano
+---
+::
+
+::feature-example
+---
+title: Cada sabor puede aparecer primero
+---
+Una heladería deja que sus clientes elijan el sabor de temporada. ¿Gana el albaricoque por su sabor o por aparecer siempre el primero?
+
+Gelato Lab muestra los sabores en orden aleatorio. Cada voto queda asociado al nombre del sabor para poder comparar los resultados.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: image-choice-questions
+    reason: Asocia cada foto con el nombre de su sabor.
+  - slug: response-summaries
+    reason: Compara los votos después de la cata.
+---
+::
+
+::feature-platform
+Para probar nombres de producto, presenta todas las propuestas con descripciones de longitud similar. Cambia el orden al azar y pregunta después por qué eligieron ese nombre.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cambia siempre la primera opción?
+    answer: El azar puede repetir la misma secuencia. Abre varias vistas previas nuevas para comparar.
+  - question: ¿Conviene mezclar una escala de valoración?
+    answer: Mantén el orden de las escalas. Mezcla opciones independientes como sabores, nombres o diseños.
+  - question: ¿Puedo asignar una imagen a cada opción?
+    answer: Sí. Activa la vista de imágenes y revisa en varios órdenes que cada foto siga con su etiqueta.
+  - question: ¿Puedo contar los votos por posición?
+    answer: Usa la etiqueta o el valor guardado. La misma opción puede aparecer en lugares distintos.
+---
+::

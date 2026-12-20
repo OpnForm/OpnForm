@@ -1,0 +1,103 @@
+---
+title: Ejemplos y textos de ayuda
+description: Muestra un ejemplo en el campo vacío. Coloca las unidades y las instrucciones debajo para que sigan visibles mientras se escribe.
+seo:
+  title: Añadir ejemplos y ayuda a los campos de un formulario
+category: Campos de formulario
+order: 585
+benefit: Aclara el formato esperado junto al campo.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Reparación de libros
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Mostrar un ejemplo
+  label: Medidas del libro
+  before: Sin ejemplo
+  after: Ej. 21 × 15 cm
+  detail: Mide la cubierta, incluido el lomo.
+  fallback: Falta un ejemplo de las medidas.
+---
+
+::feature-setup
+---
+title: Combina un ejemplo con ayuda visible
+steps:
+  - title: Nombra el campo
+    text: Escribe una etiqueta visible como «Medidas del libro». Debe seguir clara al empezar a escribir.
+    panel:
+      kind: input
+      title: Nombra el campo
+      icon: i-heroicons-question-mark-circle
+      label: Pregunta
+      value: Medidas del libro
+      action: Editar campo
+  - title: Añade las dos indicaciones
+    text: Pon «21 × 15 cm» como ejemplo dentro del campo. Explica debajo en qué orden van las medidas.
+    panel:
+      kind: table
+      title: Medidas del libro
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ejemplo
+          - 21 × 15 cm
+        - - Medir
+          - Portada
+  - title: Prueba al escribir
+    text: Empieza a escribir. El ejemplo debe desaparecer y las instrucciones seguir visibles.
+    panel:
+      kind: summary
+      title: Prueba al escribir
+      icon: i-heroicons-document-text
+      value: Respuesta de ejemplo
+      rows:
+        - - Tamaño
+          - 21 × 15
+        - - Unidad
+          - cm
+---
+::
+
+::feature-example
+---
+title: Medidas útiles para encuadernar un libro
+snippet:
+  label: Ayuda del campo
+  text: Mide la cubierta del libro cerrado, incluido el lomo. Indica el alto y después el ancho en centímetros, por ejemplo 21 × 15 cm.
+---
+Un encuadernador necesita las medidas de una cubierta dañada. Algunos clientes miden las páginas y otros olvidan la unidad.
+
+Empieza a escribir las medidas. El ejemplo del campo desaparece, pero la indicación sigue a la vista para comprobar el orden de las cifras y la unidad.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: input-masks
+    reason: Usa una máscara para el número de reparación.
+  - slug: answer-piping
+    reason: Repite el título del libro en las instrucciones siguientes.
+---
+::
+
+::feature-platform
+En la reparación de un libro, usa «21 × 15 cm» como ejemplo. Mantén «Primero el alto y después el ancho, en centímetros» debajo del campo para que siga visible al escribir.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿El texto de ejemplo cuenta como respuesta inicial?
+    answer: No. Aparece dentro del campo vacío. Para rellenarlo usa un valor predeterminado.
+  - question: ¿Puedo mencionar una respuesta anterior?
+    answer: Sí, cuando el editor ofrece el selector de respuestas. Revisa la frase si ese dato queda vacío.
+  - question: ¿Dónde pongo las instrucciones para escribir?
+    answer: Debajo de la pregunta. El ejemplo del campo desaparece al escribir y conviene que sea breve.
+  - question: ¿Cómo ayudo a corregir errores?
+    answer: Mantén la regla junto al campo. Prueba un valor incorrecto y lee juntos la unidad, el formato y el mensaje de error.
+---
+::

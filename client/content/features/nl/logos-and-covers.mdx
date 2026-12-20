@@ -1,0 +1,100 @@
+---
+title: Logo’s en omslagafbeeldingen
+description: Plaats een logo boven je vragen en toon de locatie of het evenement op de omslagfoto. Controleer op een telefoon hoe de foto wordt bijgesneden.
+seo:
+  title: Een logo en omslagafbeelding aan je formulier toevoegen
+category: Ontwerp en huisstijl
+order: 320
+benefit: Laat je merk direct op het eerste scherm zien.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Open repetitie
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Omslagfoto orkest tonen
+  label: Kop van de uitnodiging
+  before: Alleen titel
+  after: Logo en repetitiefoto
+  detail: Het orkest staat boven de eerste vraag.
+  fallback: Alleen de titel van de repetitie is zichtbaar.
+---
+
+::feature-setup
+---
+title: Geef de uitnodiging een herkenbare kop
+steps:
+  - title: Kies een logo
+    text: Upload een logo dat ook op klein formaat herkenbaar is.
+    panel:
+      kind: input
+      title: Kies een logo
+      icon: i-heroicons-photo
+      label: Merk
+      value: Allegro
+      action: Logo toevoegen
+  - title: Voeg een omslagfoto toe
+    text: Kies een liggende foto met ruimte om het onderwerp. Controleer bij één vraag per scherm de mediaopties van elk scherm.
+    panel:
+      kind: table
+      title: Kopafbeeldingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Aan
+        - - Omslag
+          - Repetitie
+  - title: Controleer de uitsnede
+    text: Bekijk verschillende breedtes. Controleer de uitsnede, titel en eerste vraag.
+    panel:
+      kind: checks
+      title: Controleer de uitsnede
+      icon: i-heroicons-check
+      value: Gastweergave
+      rows:
+        - - Logo
+          - Zichtbaar
+        - - Omslag
+          - Past
+---
+::
+
+::feature-example
+---
+title: Een uitnodiging van het orkest
+---
+Een orkest nodigt lezers van verschillende nieuwsbrieven uit voor een openbare repetitie. Na de klik moeten de bezoekers het orkest herkennen.
+
+Plaats het logo en een brede repetitiefoto boven het formulier. Open de uitnodiging op je telefoon. Zijn de muzikanten in beeld en is de eerste vraag goed te vinden?
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: form-customization
+    reason: Gebruik de kleuren van de concertposter.
+  - slug: image-blocks
+    reason: Voeg een plattegrond met de zitplaatsen toe.
+---
+::
+
+::feature-platform
+Heeft de locatie meerdere ingangen? Zet het logo bovenaan en een foto van de juiste deur bij de vraag over de aankomst. Schrijf de naam van de ingang er ook bij.
+::
+
+::feature-questions
+---
+items:
+  - question: Logo of omslagfoto?
+    answer: Het logo laat zien wie het organiseert. De foto geeft een indruk van het evenement. Gebruik beide als de eerste vraag goed te vinden blijft.
+  - question: Kan er verderop nog een afbeelding staan?
+    answer: Ja. Zet een voorbeeld of schema in een afbeeldingsblok bij de vraag.
+  - question: Waar plaats ik het onderwerp van de omslagfoto?
+    answer: Dicht bij het midden met ruimte aan alle kanten. Bekijk de uitsnede op een telefoon en op een breed scherm.
+  - question: Wat als de titel wegvalt op een telefoon?
+    answer: Zet naam, datum en uitleg in de tekst van het formulier. Gebruik de omslag voor de foto.
+---
+::

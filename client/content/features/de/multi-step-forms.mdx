@@ -1,0 +1,100 @@
+---
+title: Mehrstufige Formulare
+description: Verteile Kontaktdaten, Kurswahl und Prüfung auf mehrere Seiten. Ein Fortschrittsbalken zeigt den Weg bis zum gemeinsamen Absenden.
+seo:
+  title: Mehrstufige Formulare mit Fortschrittsbalken erstellen
+category: Formularerstellung
+order: 120
+benefit: Teile lange Formulare in kurze Abschnitte auf.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Zeltlager
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Seitenumbruch einfügen
+  label: Anmeldung
+  before: Eine lange Seite
+  after: Seite 1 von 3
+  detail: Gruppe → Ausrüstung → Anreise
+  fallback: Alle Fragen stehen auf einer Seite.
+---
+
+::feature-setup
+---
+title: Ein langes Formular in Themen aufteilen
+steps:
+  - title: Fragen gruppieren
+    text: Ordne im klassischen Modus die Fragen nach Themen und lege die Reihenfolge fest.
+    panel:
+      kind: input
+      title: Fragen gruppieren
+      icon: i-heroicons-rectangle-stack
+      label: Erster Abschnitt
+      value: Deine Gruppe
+      action: Felder anordnen
+  - title: Seitenumbrüche einfügen
+    text: Setze zwischen die Themen einen Seitenumbruch. Passe die Navigation und die Fortschrittsanzeige an.
+    panel:
+      kind: mapping
+      title: Anmeldung
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Seite 2
+          - Ausrüstung
+        - - Seite 3
+          - Ankunft
+  - title: Alle Seiten testen
+    text: Gehe in der Vorschau vor und zurück. Lass ein Pflichtfeld leer und prüfe danach eine vollständige Anmeldung.
+    panel:
+      kind: summary
+      title: Alle Seiten testen
+      icon: i-heroicons-document-text
+      value: Wochenendbuchung
+      rows:
+        - - Seiten
+          - "3"
+        - - Antwort
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Ein Wochenende in drei Schritten
+---
+Ein Campingplatz fragt nach Gruppengröße, Ausrüstung und Anreise. Auf dem Smartphone möchten die Gäste wissen, wie viel noch fehlt.
+
+Night Pines verteilt die Fragen auf drei Seiten und zeigt den Fortschritt an. Die Gäste können die Ausrüstung noch ändern und senden am Ende eine einzige Buchung.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: progress-bar
+    reason: Zeige den Familien den Stand der Anmeldung.
+  - slug: save-and-resume
+    reason: Lass Eltern fehlende Reisedaten später ergänzen.
+---
+::
+
+::feature-platform
+Frage bei einer Bewerbung zuerst die Kontaktdaten ab und lass das Portfolio auf der zweiten Seite hochladen. Nenne Dateiformat und Größe schon am Anfang, damit die Bewerber die Datei vorbereiten können.
+::
+
+::feature-questions
+---
+items:
+  - question: Speichert der Seitenwechsel eine Teilantwort?
+    answer: Der Umbruch steuert die Aufteilung. Aktiviere die Erfassung von Teilantworten separat, wenn dein Tarif sie enthält.
+  - question: Wie zeige ich jeweils eine Frage?
+    answer: Nutze den Fokusmodus. Mit Seitenumbrüchen kannst du mehrere Felder zusammen anzeigen.
+  - question: Sind mehrere Fragen pro Seite möglich?
+    answer: Ja. Füge nach jeder Gruppe einen Umbruch ein und prüfe die letzte Frage jeder Seite.
+---
+::

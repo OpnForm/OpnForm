@@ -1,0 +1,100 @@
+---
+title: CAPTCHA-Schutz
+description: Wähle einen verfügbaren Dienst wie hCaptcha oder reCAPTCHA. Teste die Prüfung auf der öffentlichen Formularseite und in deiner Website.
+seo:
+  title: Formular-Spam mit CAPTCHA reduzieren
+category: Teilen und Einbetten
+order: 745
+benefit: Begrenze automatische Einsendungen von Bots.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Kontaktanfragen
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: CAPTCHA aktivieren
+  label: Kontaktformular
+  before: Direkt absenden
+  after: Prüfung erforderlich
+  detail: Das Ergebnis wird vor der Annahme geprüft.
+  fallback: Vor dem Absenden gibt es keine Prüfung.
+---
+
+::feature-setup
+---
+title: Das Kontaktformular um eine Prüfung ergänzen
+steps:
+  - title: Anbieter auswählen
+    text: Wähle in den Sicherheitseinstellungen ein verfügbares CAPTCHA und speichere.
+    panel:
+      kind: input
+      title: Anbieter auswählen
+      icon: i-heroicons-shield-check
+      label: Anbieter
+      value: hCaptcha
+      action: CAPTCHA aktivieren
+  - title: Formular aufrufen
+    text: Öffne den öffentlichen Link in einer neuen Sitzung. Prüfe, ob die Verifizierung geladen wird.
+    panel:
+      kind: table
+      title: Öffentliches Formular
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Überprüfung
+          - Aktiviert
+        - - Anbieter
+          - hCaptcha
+  - title: Testanfrage senden
+    text: Schließe die Prüfung ab, sende eine Nachricht und kontrolliere den Eingang. Wiederhole den Test am Handy.
+    panel:
+      kind: checks
+      title: Testanfrage senden
+      icon: i-heroicons-check
+      value: Leser-Prüfung
+      rows:
+        - - Herausforderung
+          - Bestanden
+        - - Nachricht
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Weniger Spam im Posteingang
+---
+Ein lokaler Newsletter verlinkt in jeder Ausgabe das Kontaktformular. Zwischen automatisierten Nachrichten gehen Leserfragen unter.
+
+Die Redaktion aktiviert hCaptcha und sendet eine Nachricht vom Handy. Prüfe den Eingang und biete Lesern, die mit der Prüfung Probleme haben, eine weitere Kontaktmöglichkeit an.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: password-protection
+    reason: Beschränke das Kontaktformular per Passwort auf Mitglieder.
+  - slug: ip-address-tracking
+    reason: Erfasse die IP-Adresse nur bei einem konkreten Bedarf.
+---
+::
+
+::feature-platform
+Vergleiche das Spamaufkommen vor und nach der Umstellung über gleich lange Zeiträume. Prüfe auch die Zahl echter Anfragen, besonders von mobilen Geräten.
+::
+
+::feature-questions
+---
+items:
+  - question: Welche Dienste unterstützt OpnForm?
+    answer: hCaptcha und reCAPTCHA. Die Auswahl hängt von den eingerichteten Diensten ab.
+  - question: Stoppt das jeden Spam?
+    answer: Nein. Es kann automatische Antworten reduzieren. Prüfe eingehende Nachrichten und begrenze bei einer bekannten Gruppe gegebenenfalls den Zugang.
+  - question: Warum fehlt ein Anbieter?
+    answer: Prüfe die Freischaltung für das Formular und die Einstellungen des Anbieters. Frage bei eigener Installation den Administrator.
+  - question: Was prüfe ich bei Problemen mit dem Absenden?
+    answer: Teste Link und Einbettung auf dem betroffenen Gerät. Prüfe Domain, Anzeige der Aufgabe und mögliche Blockaden im Browser.
+---
+::

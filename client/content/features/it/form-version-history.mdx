@@ -1,0 +1,100 @@
+---
+title: Cronologia delle versioni
+description: Una modifica ha eliminato una domanda? Confronta le versioni per data, ripristina quella giusta e verifica il modulo pubblicato.
+seo:
+  title: Trova e ripristina una versione precedente del modulo
+category: Creazione di moduli
+order: 165
+benefit: Annulla le modifiche anche a editor chiuso.
+availability: OpnForm Cloud · Piano Business
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Nuovo progetto
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Ripristina la versione precedente
+  label: Richiesta del cliente
+  before: Mancano due domande
+  after: Tutte le domande ripristinate
+  detail: Tornano le domande su accesso e budget.
+  fallback: Mancano le domande su accesso e budget.
+---
+
+::feature-setup
+---
+title: Recupera due domande eliminate
+steps:
+  - title: Apri la cronologia
+    text: Apri la cronologia e cerca la modifica che ha eliminato le domande.
+    panel:
+      kind: input
+      title: Apri la cronologia
+      icon: i-heroicons-clock
+      label: Modulo
+      value: Nuovo progetto
+      action: Visualizza la cronologia
+  - title: Confronta le versioni
+    text: Controlla data e contenuto della versione che include ancora budget e accesso al cantiere.
+    panel:
+      kind: table
+      title: Versione precedente
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Accesso al cantiere
+          - Presente
+        - - Budget
+          - Presente
+  - title: Ripristina e prova
+    text: Ripristinala e verifica il modulo e le notifiche che usano quei campi.
+    panel:
+      kind: checks
+      title: Ripristina e prova
+      icon: i-heroicons-check
+      value: Modulo ripristinato
+      rows:
+        - - Accesso al cantiere
+          - Incluso
+        - - Budget
+          - Incluso
+---
+::
+
+::feature-example
+---
+title: Tornano le domande su budget e accesso
+---
+Due architetti accorciano il modulo per una piccola ristrutturazione. Al progetto successivo si accorgono che mancano le domande sull’accesso al cantiere.
+
+Esaminano la cronologia, ripristinano la versione con quelle domande e provano il modulo prima di inviarlo al prossimo cliente.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: team-collaboration
+    reason: Decidi chi cambia le domande e chi esamina le risposte.
+  - slug: duplicate-forms
+    reason: Prova le modifiche su una copia prima di aggiornare l’originale.
+---
+::
+
+::feature-platform
+Se una domanda sul prezzo è cambiata prima del lancio, cerca le opzioni originali nella cronologia. Dopo il ripristino invia un ordine di prova e confronta il totale con il listino.
+::
+
+::feature-questions
+---
+items:
+  - question: Recupero una risposta eliminata?
+    answer: La cronologia ripristina domande e impostazioni. Le risposte si gestiscono separatamente.
+  - question: Quando uso Annulla?
+    answer: Usa Annulla e Ripeti per modifiche recenti nell’editor. Cerca le versioni delle sessioni precedenti nella cronologia.
+  - question: Le email inviate vengono richiamate?
+    answer: No. I messaggi e le esportazioni restano nei servizi esterni. Controlla ogni integrazione.
+  - question: Cosa provo dopo?
+    answer: Invia una risposta con il campo ripristinato. Verifica le regole, i modelli email e le colonne che usano quel campo.
+---
+::

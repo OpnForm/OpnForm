@@ -1,0 +1,100 @@
+---
+title: Felder für Telefonnummern
+description: Erfasse für einen Rückruf oder eine Lieferung eine internationale Telefonnummer. Lass die Person die Ländervorwahl wählen und kündige den Anruf an.
+seo:
+  title: Telefonnummern mit Ländervorwahl erfassen
+category: Formularfelder
+order: 545
+benefit: Speichere die Ländervorwahl mit der Rufnummer.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Abholauftrag
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Länderauswahl anzeigen
+  label: Rückrufnummer
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Großbritannien · London
+  fallback: Der Fahrer kennt die Landesvorwahl nicht.
+---
+
+::feature-setup
+---
+title: Internationale Telefonnummern erfassen
+steps:
+  - title: Telefonfeld anlegen
+    text: Füge ein Telefonfeld hinzu und erkläre, wann der Fahrer anrufen könnte.
+    panel:
+      kind: input
+      title: Telefonfeld anlegen
+      icon: i-heroicons-phone
+      label: Kontakt
+      value: Telefon zur Abholung
+      action: Feld hinzufügen
+  - title: Länderauswahl prüfen
+    text: Prüfe die Ländereinstellungen und teste eine häufig genutzte Vorwahl.
+    panel:
+      kind: fields
+      title: Ländervorwahl
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Land
+          - UK
+        - - Präfix
+          - "+44"
+  - title: Ganze Nummer prüfen
+    text: Sende einen Test mit gewähltem Land. Prüfe, welche Nummer die Disposition sieht.
+    panel:
+      kind: summary
+      title: Ganze Nummer prüfen
+      icon: i-heroicons-document-text
+      value: Abholdaten
+      rows:
+        - - Land
+          - UK
+        - - Anzahl
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Eine Abholung aus dem Ausland organisieren
+---
+Loop Couriers holt Pakete in mehreren Ländern ab. Fehlt die Ländervorwahl, weiß der Fahrer oft nicht, welche Nummer er wählen soll.
+
+Wähle für das Londoner Beispiel das Vereinigte Königreich mit der Vorwahl +44. Prüfe Telefonnummer und Abholadresse, bevor du den Auftrag weitergibst.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: input-masks
+    reason: Gib das Format der Abholnummer vor.
+  - slug: field-help-text
+    reason: Erkläre, welche Telefonnummer am Abholtag nützlich ist.
+---
+::
+
+::feature-platform
+Frage bei einer Abholung nur dann nach der Telefonnummer, wenn ein Rückruf gewünscht ist. Zeige daneben die bevorzugte Uhrzeit, damit der Fahrer weiß, wann er anrufen kann.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich die Landesvorwahl wechseln?
+    answer: Biete die Länder an, die du bedienst. Prüfe die Auswahl in der Vorschau.
+  - question: Verschickt das Feld SMS?
+    answer: Es erfasst die Nummer. Verbinde für SMS einen passenden Dienst.
+  - question: Kann ich ein Land für lokale Buchungen vorschlagen?
+    answer: Prüfe die Ländereinstellungen und die Vorauswahl. Reisende sollten sie leicht ändern können.
+  - question: Was teste ich vor der Übergabe an eine Tabelle?
+    answer: Teste Nummern aus zwei Ländern, eine mit führender Null. Formatiere die Spalte als Text und kontrolliere die Vorwahl.
+---
+::

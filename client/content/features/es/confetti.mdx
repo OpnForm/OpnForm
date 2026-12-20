@@ -1,0 +1,100 @@
+---
+title: Confeti tras el envío
+description: Celebra el final de un reto o test con confeti. Añade un mensaje que confirme que la respuesta se ha guardado, incluso después de la animación.
+seo:
+  title: Mostrar confeti al enviar el formulario
+category: Respuestas
+order: 840
+benefit: Anima la pantalla de confirmación.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Encuesta al finalizar
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Mostrar confeti
+  label: Después del envío
+  before: Mensaje de agradecimiento
+  after: Confeti y agradecimiento
+  detail: ¡Has cruzado la meta!
+  fallback: La encuesta acaba con un mensaje sencillo.
+---
+
+::feature-setup
+---
+title: Celebra el envío del formulario
+steps:
+  - title: Escribe el mensaje
+    text: En la página final, confirma qué ha terminado el corredor y qué debe hacer ahora.
+    panel:
+      kind: input
+      title: Escribe el mensaje
+      icon: i-heroicons-sparkles
+      label: Mensaje
+      value: ¡Lo has logrado!
+      action: Guardar mensaje
+  - title: Activa el confeti
+    text: Activa el confeti al completar el envío. El mensaje debe entenderse sin la animación.
+    panel:
+      kind: table
+      title: Pantalla final
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Confeti
+          - Activado
+        - - Siguiente paso
+          - Fotos del evento
+  - title: Envía una prueba
+    text: Envía una prueba en el móvil y comprueba que se vean tanto la celebración como el texto.
+    panel:
+      kind: checks
+      title: Envía una prueba
+      icon: i-heroicons-check
+      value: Prueba final
+      rows:
+        - - Respuesta
+          - Recibido
+        - - Mensaje
+          - Mostrado
+---
+::
+
+::feature-example
+---
+title: Otra meta después de la carrera
+---
+Tras la carrera, los participantes responden a una encuesta y quieren encontrar las fotos de la meta. El club también quiere celebrar su llegada.
+
+Pon el enlace a las fotos en el mensaje final y activa el confeti. Envía la encuesta en el móvil. Cuando termine la animación, el enlace debe seguir a la vista.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: custom-thank-you-pages
+    reason: Indica cuándo se publicarán los tiempos y las fotos.
+  - slug: refillable-forms
+    reason: Deja que un voluntario registre a otro equipo.
+---
+::
+
+::feature-platform
+Un club de atletismo puede celebrar un reto y enlazar la siguiente carrera. Comprueba en el móvil que el mensaje final se sigue leyendo cuando termina la animación.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se ve el confeti si redirijo enseguida?
+    answer: La redirección puede saltarse la pantalla de celebración. Usa un mensaje en la página y prueba el recorrido completo.
+  - question: ¿Hay que pulsar algo?
+    answer: El efecto aparece tras el envío correcto. Deja las instrucciones en el mensaje.
+  - question: ¿Conviene usarlo siempre?
+    answer: Encaja al terminar un reto. Para una consulta de soporte o un tema delicado, usa una confirmación discreta.
+  - question: ¿Dónde pongo la información importante?
+    answer: En el mensaje de agradecimiento. Incluye la confirmación, la referencia y el siguiente paso para quienes no vean el efecto.
+---
+::

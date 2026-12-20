@@ -1,0 +1,101 @@
+---
+title: Caselle di controllo
+description: Usa una casella per confermare la lettura delle istruzioni o chiedere un servizio extra. Decidi se la selezione è obbligatoria.
+seo:
+  title: Aggiungi caselle di controllo a un modulo
+category: Campi del modulo
+order: 570
+benefit: Offri un’opzione da spuntare con un clic.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Visita all’apiario
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Richiedi conferma
+  label: Abbigliamento protettivo
+  before: Nessuna risposta
+  after: Indosserò scarpe chiuse
+  detail: La richiesta di visita può proseguire.
+  fallback: Si può saltare la conferma sull’abbigliamento.
+---
+
+::feature-setup
+---
+title: Chiedi una conferma esplicita
+steps:
+  - title: Inserisci una casella
+    text: Aggiungi una casella accanto alle istruzioni per la visita all’apiario.
+    panel:
+      kind: input
+      title: Inserisci una casella
+      icon: i-heroicons-check-circle
+      label: Tipo di campo
+      value: Casella di controllo
+      action: Aggiungi campo
+  - title: Scrivi la condizione
+    text: Scrivi una frase come «Indosserò scarpe chiuse». Lascia la casella vuota all’inizio.
+    panel:
+      kind: table
+      title: Indosserò scarpe chiuse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valore predefinito
+          - Non selezionata
+        - - Obbligatorio
+          - Sì
+  - title: Prova entrambi i casi
+    text: Prova a inviare con e senza spunta. Verifica il valore salvato.
+    panel:
+      kind: checks
+      title: Prova entrambi i casi
+      icon: i-heroicons-check
+      value: Richiesta di visita
+      rows:
+        - - Scarpe chiuse
+          - Confermato
+        - - Modulo
+          - Inviato
+---
+::
+
+::feature-example
+---
+title: Scarpe chiuse per la visita all’apiario
+---
+Honey Yard fornisce i veli per la visita agli alveari. Le scarpe chiuse vanno portate da casa, un dettaglio che può sfuggire nell’email di benvenuto.
+
+Accanto alla data inserisci “Indosserò scarpe chiuse” e rendi la casella obbligatoria. Prova a prenotare prima senza spunta e poi con la spunta.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: toggle-switches
+    reason: Offri il prestito di attrezzatura con un interruttore separato.
+  - slug: consent-forms
+    reason: Spiega cosa accetta il visitatore.
+---
+::
+
+::feature-platform
+Per una gita separa “Ho letto l’elenco del materiale” da “Mi serve una giacca in prestito”. Rendi obbligatoria la prima casella e chiedi la taglia solo a chi seleziona la seconda.
+::
+
+::feature-questions
+---
+items:
+  - question: Può essere facoltativa?
+    answer: Sì. Disattiva l’obbligo per preferenze come ricevere la newsletter.
+  - question: Come propongo più scelte indipendenti?
+    answer: Usa una selezione multipla o caselle separate per registrare ogni decisione singolarmente.
+  - question: Posso mostrare un’altra domanda quando viene selezionata?
+    answer: Sì. Per una visita chiedi la taglia solo a chi vuole prendere in prestito le protezioni.
+  - question: Come distinguo un no esplicito?
+    answer: Richiedi una scelta tra «Sì» e «No». Una casella vuota potrebbe essere sfuggita.
+---
+::

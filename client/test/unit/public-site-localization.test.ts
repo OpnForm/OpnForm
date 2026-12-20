@@ -13,7 +13,10 @@ function readSiteCopy(locale: string) {
 
 describe('public site localization', () => {
   it('registers the public showcase and account routes in all seven languages', () => {
-    const translated = ['/', '/pricing', '/login', '/forms/create/guest', '/enterprise', '/integrations/:slug()', '/opnform-vs-typeform', '/form-builder-for-chatgpt']
+    const translated = [
+      '/', '/pricing', '/login', '/forms/create/guest', '/enterprise', '/integrations/:slug()',
+      '/opnform-vs-typeform', '/form-builder-for-chatgpt', '/open-source-form-builder', '/self-hosted-form-builder',
+    ]
     const unlocalized = ['/forms/:slug()', '/forms/:slug()/edit', '/templates', '/templates/:slug()', '/home', '/admin']
     const legal = ['/privacy-policy', '/terms-conditions']
     const pages = [...translated, ...unlocalized, ...legal].map(path => ({ path, meta: { i18n: undefined } }))

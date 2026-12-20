@@ -1,0 +1,100 @@
+---
+title: Histórico de versões
+description: Uma pergunta sumiu depois de uma edição? Compare as versões por data, restaure a que você precisa e teste o formulário publicado.
+seo:
+  title: Consulte e restaure versões anteriores do formulário
+category: Criação de formulários
+order: 165
+benefit: Desfaça alterações mesmo após fechar o editor.
+availability: OpnForm Cloud · Plano Business
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Novo projeto
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Restaurar versão anterior
+  label: Dados do cliente
+  before: Faltam duas perguntas
+  after: Todas as perguntas de volta
+  detail: As perguntas de acesso e orçamento voltaram.
+  fallback: Faltam as perguntas de acesso e orçamento.
+---
+
+::feature-setup
+---
+title: Recupere duas perguntas removidas
+steps:
+  - title: Abra o histórico
+    text: Abra o histórico do formulário e localize a alteração que retirou as perguntas.
+    panel:
+      kind: input
+      title: Abra o histórico
+      icon: i-heroicons-clock
+      label: Formulário
+      value: Novo projeto
+      action: Visualizar o histórico
+  - title: Compare as versões
+    text: Confira a data e o conteúdo da versão que ainda pede o orçamento e o acesso à obra.
+    panel:
+      kind: table
+      title: Versão anterior
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Acesso à obra
+          - Presente
+        - - Orçamento
+          - Presente
+  - title: Restaure e teste
+    text: Restaure essa versão. Envie um teste e confira as notificações que usam esses campos.
+    panel:
+      kind: checks
+      title: Restaure e teste
+      icon: i-heroicons-check
+      value: Formulário restaurado
+      rows:
+        - - Acesso à obra
+          - Incluído
+        - - Orçamento
+          - Incluído
+---
+::
+
+::feature-example
+---
+title: De volta às perguntas sobre orçamento e acesso
+---
+Dois arquitetos encurtam o formulário para uma reforma pequena. No projeto seguinte, sentem falta das perguntas sobre o acesso à obra.
+
+Eles consultam o histórico, restauram a versão com essas perguntas e testam o formulário antes de enviá-lo ao próximo cliente.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: team-collaboration
+    reason: Defina quem altera as perguntas e quem revisa as respostas.
+  - slug: duplicate-forms
+    reason: Teste o novo formato em uma cópia antes de alterar o original.
+---
+::
+
+::feature-platform
+Se uma pergunta sobre preços mudou antes do lançamento, confira as opções originais no histórico. Depois de restaurar a versão, envie um pedido de teste e compare o total com a tabela de preços.
+::
+
+::feature-questions
+---
+items:
+  - question: O histórico recupera uma resposta apagada?
+    answer: Ele restaura perguntas e configurações. As respostas são gerenciadas à parte.
+  - question: Quando usar Desfazer?
+    answer: Use Desfazer e Refazer para alterações recentes no editor. Procure versões de outras sessões no histórico.
+  - question: Os e-mails enviados são cancelados?
+    answer: Não. Mensagens e exportações anteriores permanecem fora do formulário. Confira as integrações.
+  - question: O que testar depois?
+    answer: Envie uma resposta com o campo restaurado. Confira as regras, os modelos de e-mail e as colunas da planilha que usam o campo.
+---
+::

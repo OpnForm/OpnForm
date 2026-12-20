@@ -1,0 +1,98 @@
+---
+title: Matrix questions
+description: Put several items in rows and let people rate them against the same set of choices. Compare taste, aroma and texture in one survey question.
+seo:
+  title: Matrix survey questions with a shared rating scale
+category: Surveys & Quizzes
+order: 620
+benefit: Collect a set of ratings in a single grid.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Tasting notes
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Group into a matrix
+  label: Tasting survey
+  before: 3 separate questions
+  after: 3 rows · 1 scale
+  detail: Aroma · Body · Finish
+  fallback: Each tasting note repeats the same scale.
+---
+
+::feature-setup
+---
+title: Build a grid people can read
+steps:
+  - title: Add the matrix
+    text: Choose a matrix field and write a question that applies equally to each row.
+    panel:
+      kind: input
+      title: Add the matrix
+      icon: i-heroicons-table-cells
+      label: Question
+      value: Rate the tasting
+      action: Add matrix
+  - title: Name both axes
+    text: Put the attributes in rows and use one set of response labels for the columns. Keep each label short.
+    panel:
+      kind: table
+      title: Tasting grid
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Rows
+          - Aroma, body, finish
+        - - Columns
+          - Low to high
+  - title: Try the smallest screen
+    text: Complete the grid on a phone and check a sample response to make sure each answer is tied to the intended row.
+    panel:
+      kind: summary
+      title: Try the smallest screen
+      icon: i-heroicons-document-text
+      value: Tasting notes
+      rows:
+        - - Aroma
+          - High
+        - - Body
+          - Medium
+---
+::
+
+::feature-example
+---
+title: Three notes for each tasting
+---
+At a vineyard tasting, guests rate the aroma, body and finish of the same sample. Repeating the scale three times makes the survey harder to scan.
+
+Put the three qualities in rows and use one set of columns from low to high. Enter a high score for aroma and a medium score for body. Check that the results keep the two ratings separate.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: linear-scale
+    reason: Give a single overall tasting score a clear range.
+  - slug: response-summaries
+    reason: Compare ratings across aroma, body and finish after the tasting.
+---
+::
+
+::feature-platform
+For a hotel survey, put check-in, breakfast and housekeeping in rows. Add a “Did not use” choice so a guest who skipped breakfast can answer accurately.
+::
+
+::feature-questions
+---
+items:
+  - question: When should two questions use different scales?
+    answer: Separate them when the labels mean different things. Frequency choices such as “Weekly” cannot also explain how satisfied someone was with the service.
+  - question: Can I use a matrix for a service review?
+    answer: Yes. With one satisfaction scale, put booking, arrival and support in separate rows to see which part of the service needs attention.
+  - question: Can I collect free-form comments for each rating?
+    answer: Add a separate text field for explanations. Keep the grid for answers that can share one set of column labels.
+---
+::

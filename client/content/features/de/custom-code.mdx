@@ -1,0 +1,99 @@
+---
+title: Eigener Code im Formular
+description: Lade ein Widget oder Skript in einem Formular auf deiner registrierten Domain. Nutze für Aktionen auf der umgebenden Seite das JavaScript-SDK.
+seo:
+  title: Eigenes JavaScript in ein Formular einfügen
+category: Teilen und Einbetten
+order: 765
+benefit: Füge dem veröffentlichten Formular ein Skript hinzu.
+availability: OpnForm Cloud · Pro mit registrierter eigener Domain
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Künstlerbewerbung
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Eigenen Code laden
+  label: Bewerbungsseite
+  before: Standardseite
+  after: Widget geladen
+  detail: Die Zeitzone steht neben dem Formular.
+  fallback: Die Künstler haben nur den gedruckten Zeitplan.
+---
+
+::feature-setup
+---
+title: Eine Zeitzonenhilfe einfügen
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Domain prüfen
+    text: Weise dem Formular eine registrierte eigene Domain zu. Prüfe, ob dein Arbeitsbereich eigenen Code pro Formular erlaubt.
+    panel:
+      kind: input
+      title: Domain prüfen
+      icon: i-heroicons-code-bracket
+      label: Formulardomain
+      value: apply.pulselive.example
+      action: Domain festlegen
+  - title: Code einfügen
+    text: Füge das geprüfte Skript im Bereich für eigenen Code ein. Speichere die Zeiten auch als Text im Formular.
+    panel:
+      kind: table
+      title: Benutzerdefinierter Code
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Umfang
+          - Dieses Formular
+        - - Ort
+          - Seitenkopf
+  - title: Beide Fälle testen
+    text: Öffne den Link auf deiner Domain. Prüfe eine bekannte Ortszeit und teste die Bewerbung ohne Skript.
+    panel:
+      kind: checks
+      title: Beide Fälle testen
+      icon: i-heroicons-check
+      value: Testbewerbung
+      rows:
+        - - Lokale Zeit
+          - Korrekt
+        - - Absenden
+          - Funktioniert
+---
+::
+
+::feature-example
+---
+title: Die Auftrittszeit richtig einordnen
+---
+Künstler aus mehreren Ländern bewerben sich für ein Festival. Vor der Auswahl eines Probentermins brauchen sie die Uhrzeit in ihrer Zeitzone.
+
+Pulse Live ergänzt das Formular auf der eigenen Domain um einen Zeitumrechner. Prüfe eine bekannte Uhrzeit in zwei Zonen. Lass die Ortszeit im Formular stehen, falls das Skript nicht lädt.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: custom-css
+    reason: Passe Zeitrechner und Felder an das Festivaldesign an.
+  - slug: javascript-sdk
+    reason: Lass die Website auf eine abgeschickte Bewerbung reagieren.
+---
+::
+
+::feature-platform
+Probiere das Hilfe-Widget an einer Kopie des Formulars aus. Es sollte den Absende-Button frei lassen und das Absenden auch dann ermöglichen, wenn es nicht geladen wird.
+::
+
+::feature-questions
+---
+items:
+  - question: Gehört der Code auf die Website oder ins Formular?
+    answer: Steuere die Website von außen und das Formular über dessen eigenen Code. Teste Direktlink und Einbettung.
+  - question: Brauche ich Code für einen anderen Button?
+    answer: Probiere zuerst Design und Button-Einstellungen. Für Details gibt es im passenden Tarif den CSS-Editor.
+  - question: Brauche ich in der Cloud eine eigene Domain?
+    answer: Ja. Ordne dem Formular ab Pro eine registrierte eigene Domain zu. Für Code im ganzen Arbeitsbereich und eigenes Hosting gelten eigene Voraussetzungen.
+---
+::

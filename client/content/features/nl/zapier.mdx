@@ -1,0 +1,100 @@
+---
+title: Zapier-integratie
+description: Maak van een aanvraag een taak, CRM-record of welkomstmail. Kies OpnForm als trigger in Zapier en koppel de velden met een voorbeeldreactie.
+seo:
+  title: Een Zap starten bij elke formulierreactie
+category: Integraties
+order: 1010
+benefit: Start bij elke nieuwe reactie een Zap.
+availability: Zapier-account vereist
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Koffiemonsters
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Zap inschakelen
+  label: Proefaanvraag
+  before: In OpnForm ontvangen
+  after: Vervolgtaak aangemaakt
+  detail: Verkoop kan een proeverij plannen.
+  fallback: De taak moet handmatig worden gemaakt.
+---
+
+::feature-setup
+---
+title: Maak een taak om de klant te bellen
+steps:
+  - title: Kies de trigger
+    text: Maak een Zap en koppel OpnForm. Kies een nieuwe aanvraag van proefmonsters als trigger.
+    panel:
+      kind: input
+      title: Kies de trigger
+      icon: i-heroicons-bolt
+      label: Bronformulier
+      value: Koffiemonsters
+      action: Trigger testen
+  - title: Vul de taak in
+    text: Maak als actie een taak. Gebruik de naam van het café als titel en zet de gewenste week in de details.
+    panel:
+      kind: mapping
+      title: Taakvelden
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titel
+          - Naam van het café
+        - - Notities
+          - Leverweek
+  - title: Test de hele Zap
+    text: Controleer een proeftaak. Zet de Zap aan en stuur een nieuwe aanvraag om de trigger te testen.
+    panel:
+      kind: summary
+      title: Test de hele Zap
+      icon: i-heroicons-document-text
+      value: Verkooptaken
+      rows:
+        - - Café
+          - Daybreak
+        - - Taak
+          - Aangemaakt
+---
+::
+
+::feature-example
+---
+title: Van koffieproefje naar verkoopgesprek
+---
+Een koffiebrander stuurt proefpakketten naar cafés. De verkoopafdeling wil na de levering elk café bellen en heeft daarvoor een taak nodig.
+
+Vraag een pakket aan voor Daybreak en kies een leverweek. Zet in Zapier de cafénaam in de taaktitel en de week in de notities. Controleer beide in de verkoopapp.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: google-sheets
+    reason: Houd een gezamenlijke lijst van cafés bij.
+  - slug: make
+    reason: Maak verschillende routes per type aanvraag.
+---
+::
+
+::feature-platform
+Zet bij een proefaanvraag de naam van het café in de taaktitel en de gewenste week in de omschrijving. Voeg het reactienummer toe, zodat de verkoper de hele aanvraag kan terugvinden.
+
+[Zapier koppelen](/nl/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Waar kies ik de actie?
+    answer: In Zapier. Kies de actie en koppel de antwoorden uit OpnForm aan de invoervelden.
+  - question: Waarom ontbreekt een veld in mijn Zap?
+    answer: Vul het veld in bij een nieuwe test. Laad het voorbeeld opnieuw in Zapier, kies het veld in de actie en test nogmaals.
+  - question: Heb ik voor elk veld een Zap nodig?
+    answer: Nee. Eén actie kan meerdere velden gebruiken. Gebruik filters of extra acties voor verschillende vervolgstappen.
+---
+::

@@ -1,0 +1,120 @@
+---
+title: Webhooks de formulaire
+description: Ouvrez un ticket dès qu’un client envoie le formulaire. OpnForm transmet les réponses en JSON par requête POST vers votre URL HTTPS et journalise l’envoi.
+seo:
+  title: Envoyer les réponses en JSON avec un webhook
+category: Intégrations
+order: 1020
+benefit: Déclenchez une action dans votre appli à chaque envoi.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Course de relais
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Envoyer un webhook
+  label: Liste des coureurs
+  before: Réponse dans OpnForm
+  after: Requête POST reçue
+  detail: Le logiciel de course reçoit la liste de l’équipe.
+  fallback: La liste est disponible dans les réponses OpnForm.
+---
+
+::feature-setup
+---
+title: Transmettre une inscription à votre application
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Préparer la réception
+    text: Créez une adresse HTTPS dans votre application pour recevoir les inscriptions. Ajoutez-la dans l’intégration webhook du formulaire.
+    panel:
+      kind: code
+      title: Préparer la réception
+      icon: i-heroicons-arrows-right-left
+      label: Destination
+      value: race.example/rosters
+      action: Ajouter cette adresse
+  - title: Configurer l’envoi
+    text: Renseignez les en-têtes attendus par votre application. Si vous utilisez la signature des envois, prévoyez sa vérification à la réception.
+    panel:
+      kind: table
+      title: Paramètres d’envoi
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Méthode
+          - POST
+        - - Format
+          - JSON
+  - title: Contrôler une inscription
+    text: Envoyez une équipe test. Comparez le nom et l’ordre des coureurs avec les données JSON reçues, puis consultez l’historique de livraison.
+    panel:
+      kind: checks
+      title: Contrôler une inscription
+      icon: i-heroicons-check
+      value: Course de relais
+      rows:
+        - - Envoi
+          - Reçu
+        - - Liste
+          - 1 équipe
+---
+::
+
+::feature-example
+---
+title: Une équipe de relais dans le logiciel de course
+snippet:
+  label: Extrait JSON
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Pour chaque inscription, Baton League transmet le nom de l’équipe et l’ordre des coureurs au logiciel de course. L’extrait montre un champ texte. Remplacez `team_id` par l’ID du champ de votre formulaire.
+
+Lisez le nom dans `data.team_id.value`. Conservez `form_id` et `submission_id` avec la liste des coureurs pour retrouver la même équipe si l’envoi se répète.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: rest-api
+    reason: Importer les réponses passées ou reprendre une livraison manquée.
+  - slug: n8n
+    reason: Transformer les données dans un flux n8n.
+---
+::
+
+::feature-platform
+Pour créer un ticket d’assistance, utilisez le produit choisi pour sélectionner l’équipe destinataire. Reprenez l’objet comme titre et la description comme premier message. Testez deux produits et vérifiez que chaque ticket arrive chez la bonne équipe.
+
+[Configurer un webhook](/fr/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Faut-il interroger l’API en continu ?
+    answer: Non. Le webhook transmet les données à votre application lors de l’événement. Utilisez l’API pour charger l’historique ou reprendre une période manquante.
+  - question: Comment éviter les doublons lors d’une nouvelle tentative ?
+    answer: Conservez l’identifiant de la réponse ou de l’événement déjà traité. Vérifiez-le avant de créer une autre tâche lorsque la livraison est répétée.
+  - question: Comment vérifier que la liste est arrivée dans le logiciel de course ?
+    answer: Consultez l’historique des événements de l’intégration pour voir si le serveur a confirmé la réception. Comparez ensuite le nom de l’équipe et l’ordre des coureurs dans le logiciel.
+  - question: Puis-je configurer des webhooks signés depuis mon application ?
+    answer: Oui. Créez le webhook dans OpnForm ou via l’API et configurez la signature pour que votre application puisse vérifier les envois reçus.
+  - question: Comment voir les données reçues par mon application ?
+    answer: Envoyez une équipe test avec un nom connu, un ordre de départ et une réponse facultative vide. Inspectez le JSON reçu et associez les identifiants des champs aux données de votre application.
+---
+::

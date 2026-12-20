@@ -1,0 +1,100 @@
+---
+title: Visibilità e stato dei campi
+description: Mostra la sala in sola lettura, consenti agli ospiti di modificare il nome e nascondi l’origine della prenotazione. Configura ogni campo separatamente.
+seo:
+  title: Mostra o nascondi i campi in base alle risposte
+category: Logica e convalida
+order: 240
+benefit: Scegli quali campi mostrare e rendere modificabili.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Prenotazione prove
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Blocca la sala scelta
+  label: Sala scelta
+  before: Sala modificabile
+  after: Studio B · Sola lettura
+  detail: Il nome è obbligatorio e l’origine resta nascosta.
+  fallback: Si può modificare la sala prenotata.
+---
+
+::feature-setup
+---
+title: Decidi quali campi si possono modificare
+steps:
+  - title: Scegli la sala
+    text: Decidi cosa può vedere, modificare o deve compilare chi prenota.
+    panel:
+      kind: input
+      title: Scegli la sala
+      icon: i-heroicons-eye
+      label: Campo
+      value: Sala scelta
+      action: Modifica opzioni
+  - title: Configura ogni campo
+    text: Rendi obbligatorio il nome. Mostra la sala assegnata in un campo disattivato e nascondi il riferimento interno.
+    panel:
+      kind: table
+      title: Opzioni di prenotazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sala
+          - Disattivato
+        - - Nome
+          - Obbligatorio
+  - title: Prova come visitatore
+    text: Lascia vuoto il nome e prova a cambiare sala. Inserisci il nome, invia e verifica i dati salvati.
+    panel:
+      kind: checks
+      title: Prova come visitatore
+      icon: i-heroicons-check
+      value: Prova
+      rows:
+        - - Sala
+          - Studio B
+        - - Nome
+          - Fornito
+---
+::
+
+::feature-example
+---
+title: La sala prove resta visibile
+---
+Ogni sala prove ha un link. Chi sceglie un orario per lo studio B deve vedere il nome della sala senza rischiare di cambiarlo per errore.
+
+Mostra lo studio B in sola lettura. Rendi obbligatorio il nome del referente e nascondi la fonte interna. Controlla la sala nella richiesta prima di confermare la prenotazione.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: hidden-fields
+    reason: Nascondi il riferimento interno delle prove.
+  - slug: conditional-required-fields
+    reason: Chiedi i dati di accesso solo per le prenotazioni interessate.
+---
+::
+
+::feature-platform
+Per un laboratorio mostra la sede scelta in un campo disabilitato. Nascondi il codice interno dell’evento e lascia modificabile l’email di contatto.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso controllare l’accesso con un dato nascosto?
+    answer: No. Le opzioni controllano la visualizzazione. Verifica permessi e valori importanti sul server.
+  - question: E se la domanda è obbligatoria solo a volte?
+    answer: Usa una condizione basata su una risposta precedente.
+  - question: Quando disattivo un campo?
+    answer: Disattiva la sala prove se il musicista deve vederla senza cambiarla. Nascondila se il dato è inutile.
+  - question: Perché non posso compilare un campo obbligatorio?
+    answer: Verifica se il campo vuoto è nascosto o disattivato. Assegna un valore valido o richiedilo solo quando si può modificare.
+---
+::

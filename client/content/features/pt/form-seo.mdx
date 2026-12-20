@@ -1,0 +1,107 @@
+---
+title: SEO e prévias de links
+description: Escreva o título e a descrição, escolha a imagem de prévia e o ícone. Defina se os buscadores podem indexar a página do formulário.
+seo:
+  title: Personalize o título de SEO e a prévia do formulário
+category: Compartilhamento e incorporação
+order: 730
+benefit: Escolha o título e a imagem do link compartilhado.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Passe da temporada
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Editar prévia do link
+  label: Prévia do link
+  before: Formulário sem título
+  after: City United · Temporada
+  detail: Uma foto do estádio e o prazo de inscrição.
+  fallback: A conversa mostra o título padrão.
+---
+
+::feature-setup
+---
+title: Prepare a prévia do passe da temporada
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Defina o título
+    text: Nos ajustes de SEO, inclua o clube e os passes da temporada no título. O texto deve funcionar mesmo sem a mensagem.
+    panel:
+      kind: input
+      title: Defina o título
+      icon: i-heroicons-magnifying-glass
+      label: Título da página
+      value: City United · Temporada
+      action: Salvar título
+  - title: Adicione uma imagem
+    text: Adicione uma foto horizontal do estádio, uma descrição com o prazo e um favicon para a aba.
+    panel:
+      kind: fields
+      title: Prévia para redes
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Miniatura
+          - Estádio
+        - - Resumo
+          - Até 15 de maio
+  - title: Compartilhe um link de teste
+    text: Salve e cole o link em um rascunho de mensagem. Confira a prévia e, separadamente, a opção de indexação.
+    panel:
+      kind: checks
+      title: Compartilhe um link de teste
+      icon: i-heroicons-check
+      value: Prévia
+      rows:
+        - - Foto
+          - Visível
+        - - Título
+          - Correto
+---
+::
+
+::feature-example
+---
+title: Um link fácil de reconhecer no grupo da torcida
+snippet:
+  label: Título e descrição
+  text: |-
+    City United · Temporada
+
+    Peça seu passe de temporada até 15 de maio. Escolha o setor e a quantidade de lugares. Vamos confirmar a disponibilidade por e-mail.
+---
+O City United divulga a inscrição para a temporada em vários grupos. Os torcedores querem reconhecer o clube e saber até quando podem se inscrever.
+
+Inclua o clube e a temporada no título. Informe o prazo de maio na descrição, adicione uma foto do estádio e cole o link em uma mensagem de teste para conferir a prévia.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: form-sharing
+    reason: Compartilhe o link público dos passes.
+  - slug: custom-form-urls
+    reason: Use um endereço legível na sua instalação.
+---
+::
+
+::feature-platform
+Para uma oficina, coloque a atividade e a cidade no título. Use a descrição para informar o público e a data. Envie o link para você e confira quanto texto aparece na prévia.
+::
+
+::feature-questions
+---
+items:
+  - question: Todos os serviços mostram a mesma prévia?
+    answer: Não. Cada um escolhe os dados, o corte da imagem e quando atualizar a cópia.
+  - question: Posso tirar o formulário das buscas?
+    answer: Peça isso nas opções de indexação. O link público ainda dá acesso. Restrinja o acesso a conteúdo privado.
+  - question: O título da página pode ser diferente?
+    answer: Sim. Use um título descritivo nas configurações de SEO e um curto sobre as perguntas.
+  - question: Por que ainda aparece a imagem antiga?
+    answer: Confira a página publicada. Se o serviço mantiver uma prévia antiga, use a ferramenta de atualização dele, quando disponível.
+---
+::

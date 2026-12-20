@@ -1,0 +1,106 @@
+---
+title: Maschere di input
+description: Guida l’inserimento di un numero di tessera come 1234-5678. Scegli un formato o indica dove inserire cifre, lettere e separatori.
+seo:
+  title: Maschere di input per numeri di telefono e codici
+category: Logica e convalida
+order: 245
+benefit: Uniforma il formato di numeri e codici.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Skipass
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Formatta il numero dello skipass
+  label: Numero dello skipass
+  before: "12345678"
+  after: 1234-5678
+  detail: Le cifre sono raggruppate come sullo skipass.
+  fallback: Le cifre appaiono tutte di seguito.
+---
+
+::feature-setup
+---
+title: Imposta il formato dello skipass
+steps:
+  - title: Scegli un campo di testo
+    text: Apri le opzioni del campo di testo e cerca la maschera di inserimento.
+    panel:
+      kind: input
+      title: Scegli un campo di testo
+      icon: i-heroicons-numbered-list
+      label: Campo
+      value: Numero dello skipass
+      action: Aggiungi maschera
+  - title: Inserisci la maschera
+    text: Scegli un modello o scrivi 9999-9999. Ogni 9 accetta una cifra. Il trattino separa i due gruppi.
+    panel:
+      kind: fields
+      title: Formato del pass
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cifre
+          - "8"
+        - - Gruppi
+          - 4 + 4
+  - title: Verifica il valore salvato
+    text: Prova un codice completo, uno corto e uno con uno zero iniziale. Controlla i valori salvati.
+    panel:
+      kind: summary
+      title: Verifica il valore salvato
+      icon: i-heroicons-document-text
+      value: Pass di prova
+      rows:
+        - - Visualizzato
+          - 1234-5678
+        - - Cifre
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Otto cifre in due gruppi
+snippet:
+  label: Maschera di input
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Esempio di inserimento
+---
+Per rinnovare lo skipass si copiano due gruppi di quattro cifre. È facile dimenticare il trattino. Alcuni codici iniziano con uno zero.
+
+Prova a digitare 01234567. Verifica che appaia 0123-4567 e controlla il valore salvato. Il personale può cercare il codice nel registro degli skipass.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: field-validation
+    reason: Verifica il numero del pass prima di accettare la richiesta.
+  - slug: masked-inputs
+    reason: Nascondi il codice sullo schermo mentre viene digitato.
+---
+::
+
+::feature-platform
+Se i codici iniziano con zero, usa un campo di testo. Prova 0012-0345 e importa la colonna come testo nel foglio di calcolo per conservare gli zeri.
+::
+
+::feature-questions
+---
+items:
+  - question: La maschera controlla se il codice esiste?
+    answer: Guida il formato. Verifica il codice separatamente nel tuo archivio.
+  - question: Nasconde i caratteri?
+    answer: Per nascondere i caratteri usa l’inserimento segreto. La maschera di formato guida la digitazione.
+  - question: E se i codici hanno lunghezze diverse?
+    answer: Prova ogni formato valido. Se variano molto, usa un campo di testo con convalida.
+  - question: Come separo otto cifre in due gruppi?
+    answer: Usa 9999-9999. Ogni 9 accetta una cifra. Prova a scrivere il codice e a incollarlo.
+---
+::

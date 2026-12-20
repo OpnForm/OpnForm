@@ -1,0 +1,100 @@
+---
+title: Per QR-Code teilen
+description: Erstelle aus dem Formularlink einen QR-Code für Plakate, Verpackungen oder Tischkarten. Prüfe das Ziel vor dem Druck mit dem Smartphone.
+seo:
+  title: QR-Code für ein Formular erstellen und ausdrucken
+category: Teilen und Einbetten
+order: 715
+benefit: Verlinke dein Formular auf einem Plakat.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Standanfragen
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: QR-Code anzeigen
+  label: Auf dem Markt
+  before: Adresse eingeben
+  after: Scannen und bewerben
+  detail: Ein Scan öffnet die Anmeldung auf dem Handy.
+  fallback: Die Adresse muss abgetippt werden.
+---
+
+::feature-setup
+---
+title: Ein Formular per Plakat zugänglich machen
+steps:
+  - title: Anmeldung veröffentlichen
+    text: Öffne die endgültige Adresse abgemeldet. Prüfe, ob Bewerbungen möglich sind.
+    panel:
+      kind: input
+      title: Anmeldung veröffentlichen
+      icon: i-heroicons-qr-code
+      label: Formular
+      value: Standanmeldung
+      action: Veröffentlichen
+  - title: QR-Code herunterladen
+    text: Lade den QR-Code im Bereich zum Teilen herunter. Lass einen freien Rand und ergänze eine Anweisung und einen lesbaren Link.
+    panel:
+      kind: table
+      title: Willkommenskarte
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Aktion
+          - Scannen und bewerben
+        - - Link
+          - Gedruckt
+  - title: Ausdruck scannen
+    text: Drucke ein Muster in Originalgröße. Scanne es aus der üblichen Entfernung und sende eine Bewerbung per Handy.
+    panel:
+      kind: checks
+      title: Ausdruck scannen
+      icon: i-heroicons-check
+      value: Marktschild
+      rows:
+        - - Scan
+          - Geöffnet
+        - - Bewerbung
+          - Gesendet
+---
+::
+
+::feature-example
+---
+title: Einen Stand direkt auf dem Markt anfragen
+---
+Interessierte Händler fragen beim Aufbau des Sonntagsmarkts nach der Anmeldung. Für eine lange Adresse am Handy bleibt kaum Zeit.
+
+Stell eine Karte mit QR-Code am Infotisch auf. Ergänze „Scannen und bewerben“ und den lesbaren Link. Teste einen Ausdruck aus einer Armlänge Entfernung, bevor du alle Karten druckst.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: barcode-qr-code-fields
+    reason: Erfasse Produktcodes direkt im Formular.
+  - slug: mobile-friendly-forms
+    reason: Prüfe die Darstellung auf dem Handy nach dem Scannen.
+---
+::
+
+::feature-platform
+Hänge am Infostand des Marktes den Code für Standanfragen auf und am Ausgang den für Feedback. Beschreibe jeweils das Ziel und drucke den Link darunter.
+::
+
+::feature-questions
+---
+items:
+  - question: Scanne ich damit eine Antwort?
+    answer: Nein. Der Code öffnet das Formular. Nimm für Produktcodes als Antwort ein Scannerfeld.
+  - question: Muss ich nach jeder neuen Frage nachdrucken?
+    answer: Bei gleicher URL gilt der Code weiter. Teste bei einer neuen Adresse die Ausdrucke und ersetze veraltete Codes.
+  - question: Entfällt mit dem QR-Code das Passwort?
+    answer: Nein. Passwort, Frist und Antwortlimit gelten weiterhin.
+  - question: Wie teste ich den Ausdruck?
+    answer: Drucke ein Exemplar in Originalgröße. Scanne bei echter Beleuchtung aus der üblichen Entfernung und sende über Mobilfunk ab.
+---
+::

@@ -1,0 +1,118 @@
+---
+title: Editor de formulários incorporado
+description: Deixe os clientes criarem formulários no seu produto. Parceiros autorizados podem incorporar o editor e receber eventos ao salvar ou excluir formulários.
+seo:
+  title: Incorpore um editor de formulários ao seu aplicativo
+category: Ferramentas para desenvolvedores
+order: 1220
+benefit: Abra o editor de formulários no seu app.
+availability: Parceiros autorizados · Requer contrato assinado
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Portal do expositor
+  icon: i-heroicons-window
+  variant: code
+  toggle: Incorporar o editor
+  label: Editor de formulários
+  before: Editor em outra aba
+  after: Editor no portal
+  detail: O organizador edita o pedido no portal.
+  fallback: O OpnForm abre em outra aba.
+---
+
+::feature-setup
+---
+title: Integre o editor ao portal de um parceiro
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Verifique o acesso
+    text: Confirme que o OpnForm ativou o editor incorporado conforme o acordo de parceria assinado. Confira o acesso do organizador.
+    panel:
+      kind: input
+      title: Verifique o acesso
+      icon: i-heroicons-window
+      label: Editor
+      value: Pedido de estande
+      action: Abrir editor
+  - title: Configure o iframe
+    text: Configure a origem permitida do portal conforme o guia. Use um iframe e aceite mensagens apenas da janela e da origem esperadas.
+    panel:
+      kind: table
+      title: Ajustes do portal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visualização
+          - Editor
+        - - Origem
+          - Portal
+  - title: Salve uma alteração
+    text: Altere uma pergunta e salve. Confira o evento no portal e abra o formulário novamente para verificar a mudança.
+    panel:
+      kind: checks
+      title: Salve uma alteração
+      icon: i-heroicons-check
+      value: Pedido de estande
+      rows:
+        - - Evento ao salvar
+          - Recebido
+        - - Alteração
+          - Visível
+---
+::
+
+::feature-example
+---
+title: Solicitações de estande no portal da feira
+snippet:
+  label: Salvamento · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Uma organizadora atualiza as dimensões dos estandes enquanto consulta a planta. O parceiro autorizado quer exibir a planta e o editor juntos no portal.
+
+Altere a pergunta sobre as dimensões e salve. No evento `formSaved`, procure o ID em `payload.form.id`. O valor de `isNew` é false porque o formulário já existia. Abra pelo portal e confira a alteração.
+::
+
+::feature-related
+---
+title: Conecte suas ferramentas
+items:
+  - slug: javascript-sdk
+    reason: Incorpore o formulário público após salvar.
+  - slug: rest-api
+    reason: Crie um formulário por feira pelo servidor do portal.
+---
+::
+
+::feature-platform
+Salve o ID do formulário junto com o da feira. Crie dois eventos de teste, edite a inscrição do primeiro e confira se o segundo mantém o próprio formulário.
+::
+
+::feature-questions
+---
+items:
+  - question: Qualquer visitante pode abrir o editor?
+    answer: Não. O recurso é para parceiros aprovados. Quem edita precisa entrar na conta e ter permissão para aquele formulário.
+  - question: Como exibir o formulário para preenchimento?
+    answer: Incorpore o formulário público. O editor serve para criar e alterar perguntas.
+  - question: Quais eventos o portal pode receber?
+    answer: Escute formSaved, formDeleted e navigateBack. Ao salvar, confira payload.form.id antes de atualizar o título ou o status no portal.
+  - question: Como testar o editor antes do lançamento?
+    answer: Use dois eventos e duas contas autorizadas. Salve uma mudança e reabra os formulários. Teste o login e o botão de voltar em cada navegador.
+---
+::

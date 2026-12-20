@@ -1,0 +1,101 @@
+---
+title: Campi per la firma
+description: Permetti di firmare con il dito o il mouse. Conserva la firma insieme al nome, al riferimento dell’articolo e alla dichiarazione accettata.
+seo:
+  title: Aggiungi un campo firma a un modulo online
+category: Campi del modulo
+order: 515
+benefit: Raccogli una firma a mano insieme alla risposta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Prestito attrezzature
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Mostra il campo firma
+  label: Conferma di ritiro
+  before: Solo il nome
+  after: Firmato da Alex
+  detail: Attrezzatura · Imbracatura 14
+  fallback: Al ritiro si registra solo il nome.
+---
+
+::feature-setup
+---
+title: Raccogli una firma sotto le condizioni
+steps:
+  - title: Spiega il prestito
+    text: Indica in un blocco di testo le condizioni del prestito e l’attrezzatura.
+    panel:
+      kind: input
+      title: Spiega il prestito
+      icon: i-heroicons-pencil-square
+      label: Attrezzatura
+      value: Imbracatura 14
+      action: Aggiungi condizioni
+  - title: Inserisci la firma
+    text: Inserisci il campo firma subito sotto e decidi se renderlo obbligatorio.
+    panel:
+      kind: table
+      title: Modulo di prestito
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Input
+          - Firma
+        - - Obbligatorio
+          - Sì
+  - title: Firma sullo schermo
+    text: Traccia una firma di prova con il dito o il mouse. Apri la risposta e verifica la firma e il codice dell’articolo.
+    panel:
+      kind: checks
+      title: Firma sullo schermo
+      icon: i-heroicons-check
+      value: Consegna
+      rows:
+        - - Imbracatura
+          - "14"
+        - - Firma
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Un prestito di attrezzatura in palestra di arrampicata
+---
+Un istruttore di arrampicata presta l’imbracatura 14. A fine lezione, una firma su un elenco dice poco su chi abbia ricevuto quale imbracatura.
+
+Mostra le condizioni di prestito e il numero 14 sopra il campo firma. Alex firma sul tablet. L’istruttore verifica i due dati nella risposta prima della consegna.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: consent-forms
+    reason: Aggiungi una casella per accettare le condizioni.
+  - slug: pdf-generation
+    reason: Inserisci i dati e l’immagine della firma in un PDF.
+---
+::
+
+::feature-platform
+Per la restituzione di un’attrezzatura, inserisci un elenco di controlli sopra la firma. In un’unica risposta trovi l’articolo, le sue condizioni e la firma di chi lo ha ricevuto.
+::
+
+::feature-questions
+---
+items:
+  - question: Si può firmare dal telefono?
+    answer: Sì. Lascia spazio attorno al campo e prova il dispositivo usato dai visitatori.
+  - question: Verifica l’identità di chi firma?
+    answer: Il campo salva un disegno con le risposte. Organizza a parte eventuali verifiche di identità o firme certificate.
+  - question: Posso inserire la firma in un PDF?
+    answer: Sì. Associa un campo firma compatibile al modello e verifica il PDF generato.
+  - question: Dove metto la firma?
+    answer: Subito dopo la dichiarazione. Mostra sopra il campo il riferimento del lavoro perché sia chiaro anche sul telefono cosa si firma.
+---
+::

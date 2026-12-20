@@ -1,0 +1,98 @@
+---
+title: Numerieke velden
+description: Vraag het aantal gasten, een afmeting of een bestelhoeveelheid. Stel grenzen in, vermeld de eenheid en gebruik het getal in berekeningen.
+seo:
+  title: Een minimum en maximum instellen voor een getalveld
+category: Formuliervelden
+order: 555
+benefit: Gebruik ingevulde aantallen in berekeningen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Oogstbestellingen
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Een getal vragen
+  label: Aantal kratten
+  before: Drie kratten
+  after: "3"
+  detail: 3 kratten × € 12 = € 36
+  fallback: Het aantal is uitgeschreven.
+---
+
+::feature-setup
+---
+title: Vraag om een aantal in cijfers
+steps:
+  - title: Noem de eenheid
+    text: Voeg een getalveld toe met de eenheid in het label, bijvoorbeeld ‘Aantal kratten’.
+    panel:
+      kind: input
+      title: Noem de eenheid
+      icon: i-heroicons-hashtag
+      label: Label voor het veld
+      value: Aantal kratten
+      action: Getal toevoegen
+  - title: Controleer de grenzen
+    text: Stel het toegestane bereik in. Test een aantal net onder het minimum en net boven het maximum.
+    panel:
+      kind: fields
+      title: Bestelhoeveelheid
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - "1"
+        - - Voorbeeld
+          - "3"
+  - title: Gebruik het getal
+    text: Gebruik het aantal in een formule of exporteer het. Vergelijk het totaal met een proefbestelling.
+    panel:
+      kind: summary
+      title: Gebruik het getal
+      icon: i-heroicons-document-text
+      value: Bestelcontrole
+      rows:
+        - - Kratten
+          - "3"
+        - - Totaal
+          - €36
+---
+::
+
+::feature-example
+---
+title: Hoeveel kratten zijn er nodig?
+---
+Een fruitcoöperatie heeft per afhaalmoment het aantal kratten nodig. In een tekstveld komen ‘drie’, ‘3 kratten’ en gewichten in kilo’s door elkaar te staan.
+
+Apple Lane zet de eenheid in de vraag en vraagt een getal. Vul 3 in. Bij € 12 per krat hoort het totaal € 36 te zijn. Controleer de kolom met de aantallen voordat je de lijst exporteert.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: form-calculations
+    reason: Vermenigvuldig het aantal kratten met de huidige prijs.
+  - slug: slider-fields
+    reason: Gebruik bij een klein bereik een schuifregelaar.
+---
+::
+
+::feature-platform
+Vraag bij een inventarisatie de artikelcode als tekst en de voorraad als getal. Zo behoud je de nullen in 0042 en kun je de aantallen in een spreadsheet optellen.
+::
+
+::feature-questions
+---
+items:
+  - question: Wanneer kies ik een getal in plaats van een schuifregelaar?
+    answer: Vraag een getal voor een exacte waarde. Gebruik een schuifregelaar voor een voorkeur zoals de gewenste duur van een sessie.
+  - question: Kan een getal een andere vraag beïnvloeden?
+    answer: Ja. Toon bijvoorbeeld bezorginstructies vanaf een bepaald aantal.
+  - question: Hoe bereken ik het totaal?
+    answer: Vermenigvuldig het aantal met de prijs per krat in een berekende variabele. Test één krat en daarna meerdere kratten.
+---
+::

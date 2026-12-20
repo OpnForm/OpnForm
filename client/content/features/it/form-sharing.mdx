@@ -1,0 +1,102 @@
+---
+title: Link pubblici ai moduli
+description: Pubblica un’iscrizione o un sondaggio e condividi il link via email o chat. Provalo come visitatore e chiudi il modulo alla scadenza.
+seo:
+  title: Pubblica e condividi un modulo tramite link
+category: Condivisione e incorporamento
+order: 720
+benefit: Condividi il modulo senza creare un sito.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Cena di quartiere
+  icon: i-heroicons-link
+  variant: change
+  toggle: Pubblica il modulo
+  label: Invito
+  before: Bozza privata
+  after: Link pubblico pronto
+  detail: I vicini aprono l’invito dal messaggio.
+  fallback: Solo chi organizza vede la bozza.
+---
+
+::feature-setup
+---
+title: Invita il quartiere a cena
+steps:
+  - title: Pubblica l’invito
+    text: Chiedi il nome e il piatto che porterà ogni vicino. Pubblica il modulo.
+    panel:
+      kind: input
+      title: Pubblica l’invito
+      icon: i-heroicons-link
+      label: Titolo del modulo
+      value: Invito
+      action: Pubblica
+  - title: Copia il link pubblico
+    text: Copia l’URL dalle opzioni di condivisione. Usa lo stesso link nella chat e nella newsletter.
+    panel:
+      kind: table
+      title: Opzioni di condivisione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visibilità
+          - Pubblico
+        - - Link del modulo
+          - Copiato
+  - title: Aprilo come ospite
+    text: Apri l’invito senza accedere. Invia un piatto di prova e controlla la risposta prima di avvisare il quartiere.
+    panel:
+      kind: summary
+      title: Aprilo come ospite
+      icon: i-heroicons-document-text
+      value: Risposta di prova
+      rows:
+        - - Ospite
+          - Ari
+        - - Piatto
+          - Insalata
+---
+::
+
+::feature-example
+---
+title: Un link per tutta la via
+---
+Alcuni vicini usano la chat di quartiere, altri leggono la newsletter settimanale. Tutti devono indicare cosa porteranno alla cena.
+
+Long Table condivide lo stesso link nei due inviti. Prova entrambi. Quando Ari propone di portare un’insalata, il nome e il piatto finiscono nello stesso elenco.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: qr-code-sharing
+    reason: Stampa un cartello per i vicini.
+  - slug: form-seo
+    reason: Aggiungi una foto riconoscibile all’invito.
+---
+::
+
+::feature-platform
+Per una cena di quartiere usa lo stesso link nell’invito e nel promemoria. Aggiorna il menu sul modulo esistente per mostrare in entrambi i casi le scelte attuali.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve un sito o un dominio proprio?
+    answer: No. OpnForm ospita la pagina. Il dominio personalizzato è facoltativo.
+  - question: Posso cambiare l’invito dopo averlo inviato?
+    answer: Sì. Pubblica le modifiche sullo stesso modulo. Se non cambi o rigeneri l’indirizzo, il link resta valido.
+  - question: Serve un account per rispondere?
+    answer: Non per un modulo pubblico. Verifica eventuali password e scadenze prima di condividerlo.
+  - question: Posso chiudere dopo la condivisione?
+    answer: Sì. Chiudi a mano o fissa una scadenza o un limite di risposte. Puoi ancora consultare le risposte ricevute.
+  - question: Quale link invio?
+    answer: Copia il link pubblico da Condividi. Verifica titolo e accesso in una finestra privata. Il link dell’editor è per il team.
+---
+::

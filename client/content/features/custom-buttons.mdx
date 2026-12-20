@@ -1,0 +1,101 @@
+---
+title: Custom button labels
+description: Use “Request a quote” for a request or “Join the waitlist” for a signup. Give the next step its own label so people know when a response will be sent.
+seo:
+  title: Change the submit button and next step labels
+category: Design & Branding
+order: 335
+benefit: Tell people exactly what their next click does.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Group crossings
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Write a specific label
+  label: Final button
+  before: Submit
+  after: Request a crossing
+  detail: A request goes to the crew for confirmation.
+  fallback: The last button uses a generic label.
+---
+
+::feature-setup
+---
+title: Give the final button a specific job
+steps:
+  - title: Choose the final action
+    text: Open submission settings and write a short verb phrase in Submit button text. Name the request as a passenger would describe it.
+    panel:
+      kind: input
+      title: Choose the final action
+      icon: i-heroicons-cursor-arrow-rays
+      label: Submit button text
+      value: Request a crossing
+      action: Apply label
+  - title: Name the next step
+    text: In focused mode, set the Next button text too. Choose wording that makes sense wherever that button repeats.
+    panel:
+      kind: fields
+      title: Button labels
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Next
+          - Continue
+        - - Submit
+          - Request trip
+  - title: Read it on a phone
+    text: Preview the journey at a narrow width. Check that long labels fit and that the final action clearly differs from moving to another question.
+    panel:
+      kind: checks
+      title: Read it on a phone
+      icon: i-heroicons-check
+      value: Booking preview
+      rows:
+        - - Next
+          - Continues
+        - - Last click
+          - Sends
+---
+::
+
+::feature-example
+---
+title: A request is different from a ticket
+---
+A ferry crew checks the available space before accepting a group booking. Passengers need to know their last click sends a request for review.
+
+Island Line labels the middle steps “Continue” and the final button “Request a crossing”. Try both. Only the last click should create a request in the crew’s inbox.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: conversational-forms
+    reason: Present group travel questions one by one.
+  - slug: date-time-fields
+    reason: Ask for the crossing date before the passenger submits a request.
+---
+::
+
+::feature-platform
+A booking form can say “Choose a date” before the calendar and “Request a booking” at the end. Use the same wording in the confirmation if staff still need to approve it.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I change the next and submit buttons independently?
+    answer: Yes. The next button advances a focused form. The submit button sends the completed response.
+  - question: Does changing the label change what the form does?
+    answer: No. The label describes the action. Configure the success message or redirect separately to control what happens after submission.
+  - question: Can I translate a button on a copy of my form?
+    answer: Yes. Set the button text on the translated form and review it with the surrounding questions, validation messages and thank you page.
+  - question: What should I put on the last button?
+    answer: Name the action the form actually performs. Use “Send application” when staff will review it. Reserve “Confirm booking” for a flow that really confirms a place.
+---
+::

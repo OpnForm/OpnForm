@@ -1,0 +1,100 @@
+---
+title: QR code sharing
+description: Turn a published form link into a QR code for signs, packaging or table cards. Scan it on a phone and check the destination before printing a full run.
+seo:
+  title: Share an online form with a printable QR code
+category: Sharing & Embed
+order: 715
+benefit: Take people from a poster to your form in one scan.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Vendor applications
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: Show the form QR code
+  label: At the market
+  before: Type the link
+  after: Scan to apply
+  detail: A scan opens the vendor application on a phone.
+  fallback: Vendors must type the address from the sign.
+---
+
+::feature-setup
+---
+title: Put a vendor application on a market sign
+steps:
+  - title: Publish the application
+    text: Open the public form from a signed-out browser and confirm the application is open. Use the final address before generating the code.
+    panel:
+      kind: input
+      title: Publish the application
+      icon: i-heroicons-qr-code
+      label: Form
+      value: Vendor application
+      action: Publish
+  - title: Get the QR code
+    text: Open the sharing options and download the QR code. Place it next to a short instruction and a readable link with enough clear space around the code.
+    panel:
+      kind: table
+      title: Welcome card
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Action
+          - Scan to apply
+        - - Link
+          - Printed
+  - title: Scan the printed copy
+    text: Print a sample at the intended size and scan it from a visitor’s distance. Check the first question and send a test application on the phone.
+    panel:
+      kind: checks
+      title: Scan the printed copy
+      icon: i-heroicons-check
+      value: Market sign
+      rows:
+        - - Scan
+          - Opened
+        - - Application
+          - Sent
+---
+::
+
+::feature-example
+---
+title: A new stall application at the market
+---
+Vendors ask about applying to the Sunday market while the organizers are setting up. Few have time to type a long address into a phone.
+
+Put the QR code on a card at the welcome table. Add “Scan to apply” and a readable link underneath. Scan one printed copy at arm’s length before ordering the rest.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scan codes into the form when vendors need to register individual products.
+  - slug: mobile-friendly-forms
+    reason: Check how the form looks on a phone after scanning the code.
+---
+::
+
+::feature-platform
+A market can print a vendor application at the information desk and a feedback form at the exit. Label each code with the action it opens and include a readable link underneath.
+::
+
+::feature-questions
+---
+items:
+  - question: Does this scan a QR code into one of my questions?
+    answer: No. This code opens the public form. Use a barcode or QR scanning field when you want a visitor to capture a product code as an answer.
+  - question: Do I need to reprint it when I change a question?
+    answer: If the public address stays the same, the code still points to that form. Test or replace the printed code whenever the form address changes.
+  - question: Will scanning the code bypass a password?
+    answer: No. A QR code opens the form address. Visitors still encounter any password, deadline or submission limit configured on the form.
+  - question: How should I test a printed QR code?
+    answer: Print one copy at its final size. Scan it from the distance visitors will use, try the actual lighting and complete a test response using a mobile connection.
+---
+::

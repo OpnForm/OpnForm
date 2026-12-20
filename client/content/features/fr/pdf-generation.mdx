@@ -1,0 +1,103 @@
+---
+title: Génération de PDF
+description: Créez un rapport de visite, une attestation ou un récapitulatif de commande. Associez les réponses aux champs du modèle PDF puis téléchargez le document.
+seo:
+  title: Générer un PDF à partir des réponses d’un formulaire
+category: Réponses
+order: 820
+benefit: Transformez une réponse en PDF à télécharger.
+availability: Modèles PDF · Options d’envoi selon l’offre
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Visites de chantier
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Appliquer le modèle PDF
+  label: Compte rendu
+  before: Réponses reçues
+  after: Rapport de visite.pdf
+  detail: Le document reprend le chantier et les notes de visite.
+  fallback: Les notes se trouvent dans le tableau des réponses.
+---
+
+::feature-setup
+---
+title: Produire un rapport à partir d’une visite
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Créer un modèle
+    text: Préparez un modèle PDF pour le rapport de visite. Réservez une zone pour le nom du projet et suffisamment de place pour les observations.
+    panel:
+      kind: input
+      title: Créer un modèle
+      icon: i-heroicons-document-text
+      label: Nom du modèle
+      value: Rapport de visite
+      action: Créer le modèle
+  - title: Insérer les réponses
+    text: Placez le champ du projet dans l’en-tête et les notes de visite dans le corps du document. Ajoutez la date et les autres champs utiles.
+    panel:
+      kind: mapping
+      title: Mise en page du document
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - En-tête
+          - Projet
+        - - Corps
+          - Notes de visite
+  - title: Relire le PDF
+    text: Générez un rapport avec une réponse longue. Relisez chaque page avant d’activer un téléchargement ou l’ajout en pièce jointe d’un e-mail.
+    panel:
+      kind: checks
+      title: Relire le PDF
+      icon: i-heroicons-check
+      value: Aperçu du rapport
+      rows:
+        - - Projet
+          - Affiché
+        - - Notes
+          - Lisibles
+---
+::
+
+::feature-example
+---
+title: Un compte rendu prêt après la visite
+---
+North Studio suit plusieurs chantiers. Les architectes notent leurs observations sur place, puis envoient un compte rendu au client.
+
+Le modèle reprend le nom du chantier et les notes de la visite. La personne qui envoie le document contrôle la pagination et le nom du projet avant de le transmettre.
+::
+
+::feature-related
+---
+title: Utiliser le document généré
+items:
+  - slug: signature-forms
+    reason: Recueillir une signature avant de générer le document.
+  - slug: custom-email-design
+    reason: Personnaliser le message qui accompagne le PDF.
+---
+::
+
+::feature-platform
+Pour un rapport signé, associez le lieu, la date, les observations et la signature au modèle. Testez le champ le plus long et une réponse vide pour vérifier le positionnement des éléments suivants.
+::
+
+::feature-questions
+---
+items:
+  - question: Faut-il déjà disposer d’un PDF ?
+    answer: Non. Vous pouvez commencer avec une page vierge ou importer un PDF existant pour y placer les réponses.
+  - question: Que vérifier si je modifie une question ?
+    answer: Contrôlez les zones du modèle qui reprennent cette question, surtout après une suppression ou un remplacement. Générez un nouveau document d’essai.
+  - question: Comment remettre une copie à la personne ?
+    answer: Choisissez le modèle pour le bouton de téléchargement de la page de confirmation ou joignez le PDF à une notification compatible.
+  - question: Puis-je télécharger le PDF d’une seule réponse ?
+    answer: Oui. Ouvrez la fiche concernée, choisissez le modèle PDF puis téléchargez le document rempli.
+  - question: Comment éviter les réponses coupées dans le PDF ?
+    answer: Générez un essai avec un nom long, une remarque sur plusieurs lignes et une réponse facultative vide. Ajustez la place de chaque valeur et vérifiez le nouveau document avant les premiers envois.
+---
+::

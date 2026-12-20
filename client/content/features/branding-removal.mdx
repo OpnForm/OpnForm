@@ -1,0 +1,100 @@
+---
+title: Remove OpnForm branding
+description: Hide the OpnForm badge on a client form. Add your own logo and check the public link and website embed before sharing either version.
+seo:
+  title: Remove the OpnForm badge from a published form
+category: Design & Branding
+order: 315
+benefit: Keep your own identity on the published form.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Guest preferences
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Hide the OpnForm badge
+  label: Form footer
+  before: OpnForm badge
+  after: Badge hidden
+  detail: The hotel logo stays in the header.
+  fallback: The standard badge is visible under the form.
+---
+
+::feature-setup
+---
+title: Remove the badge from a live form
+steps:
+  - title: Open the design settings
+    text: Select the form you want to update and find the branding controls in the design panel.
+    panel:
+      kind: input
+      title: Open the design settings
+      icon: i-heroicons-eye-slash
+      label: Form
+      value: Guest preferences
+      action: Edit design
+  - title: Hide the badge
+    text: Select the option to remove OpnForm branding and check your own logo and cover in preview.
+    panel:
+      kind: table
+      title: Branding
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Hotel logo
+          - On
+        - - OpnForm badge
+          - Off
+  - title: Check the visitor view
+    text: Save and open the public form in a separate window. Check both the standalone page and any embedded version you use.
+    panel:
+      kind: checks
+      title: Check the visitor view
+      icon: i-heroicons-check
+      value: Public form
+      rows:
+        - - Hotel logo
+          - Visible
+        - - Badge
+          - Hidden
+---
+::
+
+::feature-example
+---
+title: One hotel brand through every step
+---
+The booking email from Dune House links to a form about breakfast and room preferences. Guests should recognize the hotel when they follow the link.
+
+Add the hotel logo and hide the OpnForm badge. Open the published form in a private window and check the bottom of the page before updating the welcome email.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: custom-domains
+    reason: Share the preference form from the hotel’s domain.
+  - slug: logos-and-covers
+    reason: Put the hotel logo and a photo of the property above the questions.
+---
+::
+
+::feature-platform
+For a client handover, check the entire path from the invitation to the confirmation. The address, form badge and email sender each have separate controls in OpnForm.
+::
+
+::feature-questions
+---
+items:
+  - question: Does hiding the badge change the form URL?
+    answer: No. Connect a custom domain to change the address people see when they open your form.
+  - question: Can I rebrand an entire installation?
+    answer: Removing a form badge is a form-level setting. A licensed white-label setup provides separate installation-level controls.
+  - question: Can I show my own logo on the form?
+    answer: Yes. Upload your logo in the form’s design settings. Preview the top of the form and the submission area to check the full guest experience.
+  - question: Which plan lets me hide the badge?
+    answer: On OpnForm Cloud you can hide the badge from Pro onwards. Open the public form in a private window to check the footer visitors see.
+---
+::

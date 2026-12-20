@@ -1,0 +1,100 @@
+---
+title: Scelta tra immagini
+description: Fai scegliere una sedia, una confezione o un manifesto dalle foto. Aggiungi un nome a ogni immagine e indica quante opzioni si possono selezionare.
+seo:
+  title: Usa immagini come opzioni di risposta nel modulo
+category: Sondaggi e quiz
+order: 610
+benefit: Semplifica il confronto fra più stili.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Sala espositiva
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Mostra opzioni con immagini
+  label: Sedia preferita
+  before: Solo nomi
+  after: Poltrona selezionata
+  detail: Ogni modello ha una foto e un nome.
+  fallback: I clienti devono ricordare i nomi dei modelli.
+---
+
+::feature-setup
+---
+title: Crea una scelta di sedie con foto
+steps:
+  - title: Dai un nome alle opzioni
+    text: Consenti una sola scelta per una sedia o più scelte per una rosa di modelli. Dai a ciascuno un nome distinto.
+    panel:
+      kind: input
+      title: Dai un nome alle opzioni
+      icon: i-heroicons-photo
+      label: Domanda
+      value: Sedia preferita
+      action: Aggiungi opzioni
+  - title: Aggiungi le foto
+    text: Attiva le immagini nelle opzioni. Aggiungi una foto per sedia e lascia spazio al nome.
+    panel:
+      kind: mapping
+      title: Scelte con foto
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Poltrona
+          - Foto 1
+        - - Sedia a dondolo
+          - Foto 2
+  - title: Prova sul telefono
+    text: Scegli una sedia dalla foto. Controlla il nome nella risposta e il ritaglio sul telefono.
+    panel:
+      kind: checks
+      title: Prova sul telefono
+      icon: i-heroicons-check
+      value: Selezione
+      rows:
+        - - Immagine
+          - Poltrona
+        - - Risposta
+          - Poltrona
+---
+::
+
+::feature-example
+---
+title: Scegliere una sedia senza conoscere il modello
+---
+I clienti riconoscono la poltrona curva provata in negozio, ma raramente ricordano il modello. Il consulente deve capire quali campioni di tessuto preparare.
+
+Seat Studio affianca il nome del modello a ogni foto. Scegli la poltrona sul telefono e verifica che il consulente riceva il nome nella risposta.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: single-choice-questions
+    reason: Chiedi un solo modello per la consulenza.
+  - slug: randomize-answer-options
+    reason: Varia l’ordine dei modelli nella votazione.
+---
+::
+
+::feature-platform
+Per confrontare confezioni, fotografa ogni proposta sullo stesso sfondo e alla stessa scala. Aggiungi un codice breve a ogni etichetta per riconoscere il progetto nei risultati.
+::
+
+::feature-questions
+---
+items:
+  - question: Si possono scegliere più immagini?
+    answer: Sì. Usa la selezione multipla per più risposte e la scelta singola per una preferenza.
+  - question: Mantengo le etichette?
+    answer: Sì. Distinguono immagini simili e aiutano il team a capire la risposta.
+  - question: E se voglio solo mostrare un esempio?
+    answer: Usa un blocco immagine. Le scelte visive servono quando la foto è la risposta.
+  - question: Come distinguo le foto sul telefono?
+    answer: Controlla la dimensione minima. Metti il dettaglio al centro e usa un’etichetta chiara anche da sola, come «Cornice in rovere».
+---
+::

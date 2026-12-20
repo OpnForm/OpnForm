@@ -1,0 +1,100 @@
+---
+title: Langue et écriture de droite à gauche
+description: Réglez la langue des messages et le sens de lecture, notamment pour l’arabe ou l’hébreu. Rédigez les questions et les choix dans la langue souhaitée.
+seo:
+  title: Changer la langue et le sens d’écriture d’un formulaire
+category: Création de formulaires
+order: 135
+benefit: Adaptez les libellés et le sens de lecture.
+availability: Langue et sens d’écriture · Polices personnalisées sur les offres payantes
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Visite du marché
+  icon: i-heroicons-language
+  variant: change
+  toggle: Écrire de droite à gauche
+  label: Formulaire en arabe
+  before: De gauche à droite
+  after: من اليمين إلى اليسار
+  detail: Vérifiez les libellés, la police et le sens de lecture.
+  fallback: Le formulaire se lit de gauche à droite.
+---
+
+::feature-setup
+---
+title: Préparer une visite en arabe
+steps:
+  - title: Choisir la langue
+    text: Dans les réglages de personnalisation, choisissez la langue des messages intégrés au formulaire. Provoquez une erreur sur un champ obligatoire pour vérifier le résultat.
+    panel:
+      kind: input
+      title: Choisir la langue
+      icon: i-heroicons-language
+      label: Langue du formulaire
+      value: Arabe
+      action: Appliquer la langue
+  - title: Traduire vos textes
+    text: Rédigez les questions, les choix, les consignes et le message final en arabe. Choisissez une police qui contient les caractères nécessaires.
+    panel:
+      kind: table
+      title: Typographie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Écriture
+          - Arabe
+        - - Direction
+          - RTL
+  - title: Vérifier le sens de lecture
+    text: Activez l’écriture de droite à gauche (RTL). Sur téléphone, contrôlez les dates, les nombres, la position des boutons et la saisie d’un e-mail.
+    panel:
+      kind: checks
+      title: Vérifier le sens de lecture
+      icon: i-heroicons-check
+      value: Réservation
+      rows:
+        - - Libellés
+          - En arabe
+        - - Sens de lecture
+          - RTL
+---
+::
+
+::feature-example
+---
+title: Des consignes lisibles avant la visite
+---
+Medina Tours propose une visite du marché en arabe. Les visiteurs doivent pouvoir choisir une date et retrouver le point de rendez-vous.
+
+Le guide traduit la description et les questions. Une collègue vérifie que le numéro de téléphone et la date restent lisibles au milieu du texte arabe.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: duplicate-forms
+    reason: Préparer une copie pour une autre langue.
+  - slug: custom-buttons
+    reason: Adapter le libellé du dernier bouton à la langue de la visite.
+---
+::
+
+::feature-platform
+Pour un événement bilingue, dupliquez le formulaire. Traduisez les questions, la confirmation et les e-mails de la copie. Placez les deux liens côte à côte sur votre site avec le nom de chaque langue.
+::
+
+::feature-questions
+---
+items:
+  - question: Changer la langue traduit-il aussi mes questions ?
+    answer: Non. Le réglage change les textes d’interface disponibles dans cette langue. Vous fournissez les questions, les choix et les consignes traduits.
+  - question: Comment proposer deux versions du formulaire ?
+    answer: Dupliquez le formulaire. Traduisez la copie et réglez sa langue. Sur chaque version de votre site, affichez le lien du formulaire correspondant.
+  - question: Que vérifier pour une langue qui se lit de droite à gauche ?
+    answer: Contrôlez l’alignement des libellés, des choix, des boutons et des erreurs. Essayez une réponse qui contient des chiffres ou une adresse e-mail écrite de gauche à droite.
+  - question: Quels textes dois-je traduire moi-même ?
+    answer: Reprenez les libellés, les aides, les options, les boutons personnalisés et les e-mails. Laissez aussi un champ obligatoire vide pour voir la langue du message automatique.
+---
+::

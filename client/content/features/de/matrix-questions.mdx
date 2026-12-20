@@ -1,0 +1,98 @@
+---
+title: Matrixfragen
+description: Ordne Merkmale in Zeilen und die Bewertung in Spalten an. Vergleiche etwa Geschmack, Geruch und Konsistenz auf einer gemeinsamen Skala.
+seo:
+  title: Matrixfragen für eine Umfrage erstellen
+category: Umfragen und Quizze
+order: 620
+benefit: Sammle Bewertungen in einer einzigen Tabelle.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Verkostung
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Als Matrix gruppieren
+  label: Bewertungsbogen
+  before: 3 einzelne Fragen
+  after: 3 Zeilen · 1 Skala
+  detail: Aroma · Körper · Abgang
+  fallback: Jede Frage wiederholt dieselbe Skala.
+---
+
+::feature-setup
+---
+title: Eine Bewertung als Matrix aufbauen
+steps:
+  - title: Matrix einfügen
+    text: Füge eine Matrix ein und stelle eine Frage, die für alle Zeilen gilt.
+    panel:
+      kind: input
+      title: Matrix einfügen
+      icon: i-heroicons-table-cells
+      label: Frage
+      value: Wein bewerten
+      action: Matrix hinzufügen
+  - title: Zeilen und Spalten benennen
+    text: Nutze je eine Zeile für Aroma, Körper und Abgang. Beschrifte die gemeinsame Skala in den Spalten kurz.
+    panel:
+      kind: table
+      title: Verkostungsbogen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Zeilen
+          - Aroma, Körper, Abgang
+        - - Spalten
+          - Von niedrig bis hoch
+  - title: Kleinen Bildschirm testen
+    text: Fülle die Matrix am Handy aus. Prüfe in der Antwort, ob jeder Wert zur richtigen Zeile gehört.
+    panel:
+      kind: summary
+      title: Kleinen Bildschirm testen
+      icon: i-heroicons-document-text
+      value: Verkostung
+      rows:
+        - - Aroma
+          - Hoch
+        - - Körper
+          - Mittel
+---
+::
+
+::feature-example
+---
+title: Drei Noten für jede Kostprobe
+---
+Bei einer Weinprobe bewerten die Gäste Aroma, Körper und Abgang. Drei getrennte Skalen machen den Fragebogen unübersichtlich.
+
+Nutze je eine Zeile pro Merkmal und gemeinsame Spalten von niedrig bis hoch. Wähle für das Aroma „Hoch“ und für den Körper „Mittel“. Prüfe beide Werte getrennt in der Antwort.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: linear-scale
+    reason: Ergänze eine Gesamtbewertung für die Verkostung.
+  - slug: response-summaries
+    reason: Vergleiche die drei Merkmale nach der Verkostung.
+---
+::
+
+::feature-platform
+Setze in einer Hotelumfrage Check-in, Frühstück und Reinigung in die Zeilen. Gib Gästen ohne Frühstück die Möglichkeit, „Nicht genutzt“ auszuwählen.
+::
+
+::feature-questions
+---
+items:
+  - question: Wann trenne ich zwei Skalen?
+    answer: Wenn die Spalten Verschiedenes bedeuten. „Wöchentlich“ beschreibt die Häufigkeit, aber keine Zufriedenheit.
+  - question: Kann ich damit einen Service bewerten lassen?
+    answer: Ja. Setze Buchung, Ankunft und Betreuung in einzelne Zeilen mit derselben Zufriedenheitsskala.
+  - question: Wo frage ich nach Gründen?
+    answer: Nutze ein eigenes Textfeld. Behalte in der Matrix nur Fragen mit denselben Spalten.
+---
+::

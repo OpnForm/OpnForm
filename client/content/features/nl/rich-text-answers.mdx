@@ -1,0 +1,100 @@
+---
+title: Antwoorden met opmaak
+description: Laat deelnemers hun voorstel in het formulier schrijven en ordenen met koppen, vetgedrukte tekst en lijsten.
+seo:
+  title: Antwoorden met tekstopmaak toestaan in een formulier
+category: Formuliervelden
+order: 560
+benefit: Maak lange antwoorden beter leesbaar.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Voorstel aflevering
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Tekstopmaak toestaan
+  label: Opzet
+  before: Platte tekst
+  after: Koppen en lijsten
+  detail: Intro · Interview · Vragen van luisteraars
+  fallback: Het voorstel is één blok tekst.
+---
+
+::feature-setup
+---
+title: Vraag om een voorstel in onderdelen
+steps:
+  - title: Zet opmaak aan
+    text: Gebruik een veld met tekstopmaak voor het afleveringsvoorstel.
+    panel:
+      kind: input
+      title: Zet opmaak aan
+      icon: i-heroicons-document-text
+      label: Veldtype
+      value: Opgemaakte tekst
+      action: Veld toevoegen
+  - title: Leg de indeling uit
+    text: Noem de gewenste onderdelen, zoals opening, gasten en onderwerpen.
+    panel:
+      kind: table
+      title: Opzet
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opening
+          - Eén zin
+        - - Onderwerpen
+          - Lijst
+  - title: Bekijk het resultaat
+    text: Stuur een opzet met een kort lijstje. Bekijk de opmaak bij de antwoorden.
+    panel:
+      kind: summary
+      title: Bekijk het resultaat
+      icon: i-heroicons-document-text
+      value: Controle door producent
+      rows:
+        - - Gast
+          - Genoemd
+        - - Onderwerpen
+          - 3 items
+---
+::
+
+::feature-example
+---
+title: Een overzichtelijk voorstel voor een aflevering
+---
+Een podcast krijgt voorstellen voor afleveringen. De producent wil snel de gast, drie gesprekspunten en een slotvraag vinden.
+
+Vraag om een openingszin, een lijstje met drie onderwerpen en de laatste vraag op een eigen regel. Lees de opzet direct in de reactie.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: text-fields
+    reason: Gebruik gewone tekst voor de werktitel.
+  - slug: file-upload-forms
+    reason: Vraag ook om een kort audiofragment.
+---
+::
+
+::feature-platform
+Vraag voor een subsidie om een samenvatting en een lijst met mijlpalen. Zet het aangevraagde bedrag in een apart getalveld om voorstellen te kunnen vergelijken.
+::
+
+::feature-questions
+---
+items:
+  - question: Is dit hetzelfde als een tekstblok?
+    answer: Een blok toont jouw uitleg. Het veld geeft de invuller een editor voor het antwoord.
+  - question: Moet ik de export controleren?
+    answer: Ja. Test een antwoord in de e-mail of spreadsheet. De opmaak kan verschillen.
+  - question: Wanneer is gewone tekst handiger?
+    answer: Bij namen of titels om te sorteren of te kopiëren. Gebruik voor het voorstel zelf alinea’s en lijsten.
+  - question: Wat zet ik in aparte velden?
+    answer: Gegevens waarmee je wilt filteren, rekenen of regels instellen, zoals datums, categorieën en prijzen.
+---
+::

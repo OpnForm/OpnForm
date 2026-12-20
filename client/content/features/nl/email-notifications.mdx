@@ -1,0 +1,102 @@
+---
+title: E-mailmeldingen
+description: Stuur aanvragen naar de teaminbox. Zet de datum of referentie in het onderwerp en gebruik waar mogelijk het ingevulde e-mailadres als antwoordadres.
+seo:
+  title: Een e-mailmelding ontvangen bij elke nieuwe reactie
+category: E-mails en meldingen
+order: 910
+benefit: Breng je team op de hoogte van nieuwe aanvragen.
+availability: Basismeldingen gratis · Geavanceerde e-mailopties met Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Verblijfsaanvragen
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Receptie informeren
+  label: Nieuwe aanvraag
+  before: Alleen op het dashboard
+  after: Naar receptie gestuurd
+  detail: De aankomstdatum staat in het onderwerp.
+  fallback: De receptie bekijkt de aanvragen in het dashboard.
+---
+
+::feature-setup
+---
+title: Stuur aanvragen naar de receptie
+steps:
+  - title: Voeg de melding toe
+    text: Voeg bij Integraties een e-mailmelding toe. Gebruik een gedeeld adres als het abonnement extra ontvangers toestaat.
+    panel:
+      kind: input
+      title: Voeg de melding toe
+      icon: i-heroicons-envelope
+      label: Ontvanger
+      value: desk@example.com
+      action: E-mail toevoegen
+  - title: Pas het onderwerp aan
+    text: Zet de aankomstdatum in het onderwerp. Kies indien mogelijk het adres van de gast als antwoordadres.
+    panel:
+      kind: fields
+      title: E-mailinstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Onderwerp
+          - Verblijfsdata
+        - - Antwoord aan
+          - E-mail van de gast
+  - title: Lees een testbericht
+    text: Stuur een proefaanvraag. Controleer bij de receptie de datums en het adres dat bij Beantwoorden verschijnt.
+    panel:
+      kind: checks
+      title: Lees een testbericht
+      icon: i-heroicons-check
+      value: Baliepostbus
+      rows:
+        - - Data
+          - Correct
+        - - Antwoord aan
+          - Gast
+---
+::
+
+::feature-example
+---
+title: Een gedeelde inbox voor de receptie
+---
+De balie van Riviera Rooms beantwoordt tussen aankomsten door vragen. Het team wil de verblijfsdata in het onderwerp zien en vanuit de gedeelde mailbox reageren.
+
+Stuur een vraag met een eigen adres. Klik in de baliepostbus op Beantwoorden en controleer de geadresseerde. De melding moet bij de balie aankomen en het antwoord naar de gast gaan.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: confirmation-emails
+    reason: Bevestig de aankomst apart aan de gast.
+  - slug: custom-email-design
+    reason: Zet de datums en de kamer bovenaan.
+---
+::
+
+::feature-platform
+Stuur losse aanvragen naar de receptie en grote groepen naar de evenementencoördinator. Test beide gevallen en controleer in beide inboxen het onderwerp en de ontvanger.
+
+[E-mailmeldingen instellen](/nl/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik een collega bericht sturen?
+    answer: Met Free ontvang je meldingen op je eigen accountadres. Voor extra ontvangers en dynamische adressen heb je de bijbehorende betaalde opties nodig.
+  - question: Hoe stuur ik de gast iets anders?
+    answer: Maak een bevestiging voor de gast. Houd interne notities in de teammelding.
+  - question: Kan ik een rapport bijvoegen?
+    answer: Ja. Maak een pdf-sjabloon en kies het als bijlage als die optie beschikbaar is. Test een boeking.
+  - question: Waarom krijg ik mijn antwoorden zelf?
+    answer: Kies bij Reply-To het e-mailveld van de gast. Houd je domein als afzender en controleer bij Beantwoorden waar de mail naartoe gaat.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Lecture de codes-barres et QR codes
+description: Utilisez la caméra d’un téléphone pour lire un numéro de billet, une étiquette de matériel ou un code produit. Vérifiez la valeur obtenue avant l’envoi.
+seo:
+  title: Scanner un code-barres ou un QR code dans un formulaire
+category: Champs de formulaire
+order: 525
+benefit: Enregistrez une référence sans la recopier.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Inventaire
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Scanner avec la caméra
+  label: Référence de l’article
+  before: Saisie manuelle
+  after: PS-04712
+  detail: La référence scannée remplit le champ.
+  fallback: Un membre de l’équipe recopie le numéro.
+---
+
+::feature-setup
+---
+title: Scanner une référence pendant l’inventaire
+steps:
+  - title: Choisir le lecteur
+    text: Ajoutez un lecteur de code-barres ou de QR code selon les étiquettes de vos articles. Prévoyez ensuite un champ pour la quantité.
+    panel:
+      kind: input
+      title: Choisir le lecteur
+      icon: i-heroicons-qr-code
+      label: Inventaire
+      value: Lecteur de codes
+      action: Ajouter le champ
+  - title: Lire une étiquette
+    text: Sur un téléphone compatible, autorisez la caméra. Cadrez une étiquette bien éclairée et vérifiez le code qui apparaît dans le champ.
+    panel:
+      kind: table
+      title: Aperçu du lecteur
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Caméra
+          - Autorisée
+        - - Référence
+          - PS-04712
+  - title: Comparer le résultat
+    text: Indiquez le nombre d’articles puis envoyez la fiche. Comparez la valeur enregistrée au code imprimé, en particulier les éventuels zéros initiaux.
+    panel:
+      kind: summary
+      title: Vérifier la référence
+      icon: i-heroicons-document-text
+      value: Inventaire
+      rows:
+        - - Référence
+          - PS-04712
+        - - Quantité
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Compter 24 articles sans recopier la référence
+---
+Chez Paper Store, les références se distinguent parfois par un seul chiffre. Une erreur pendant le comptage affecte le stock d’un autre article.
+
+L’équipe scanne l’étiquette PS-04712, puis saisit 24. Le responsable compare la référence et la quantité à l’inventaire précédent.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: number-fields
+    reason: Demander une quantité en plus du code.
+  - slug: refillable-forms
+    reason: Commencer une nouvelle fiche pour l’article suivant.
+---
+::
+
+::feature-platform
+Pour un prêt, scannez la référence du matériel avant de demander la date de retour. Testez le parcours avec deux étiquettes proches pour vérifier que chaque numéro arrive sur la bonne fiche.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle solution prévoir sans accès à la caméra ?
+    answer: Vérifiez les autorisations du navigateur et prévoyez un champ texte pour saisir manuellement la référence si le scan est impossible.
+  - question: Est-ce le QR code qui sert à ouvrir le formulaire ?
+    answer: Non. Le lecteur enregistre le contenu du code comme réponse. Un QR code de partage ouvre le formulaire public.
+  - question: Comment relever une référence et une quantité ?
+    answer: Réservez un champ à la référence scannée et un champ numérique au nombre d’articles. Vous pourrez exploiter les deux valeurs dans des colonnes distinctes.
+  - question: Le scan retrouve-t-il la description du produit ?
+    answer: Le lecteur capture la valeur inscrite dans le code. Utilisez cette référence pour consulter votre catalogue ou votre outil de stock si vous voulez obtenir un nom ou une quantité.
+---
+::

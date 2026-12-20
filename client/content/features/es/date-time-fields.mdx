@@ -1,0 +1,100 @@
+---
+title: Campos de fecha y hora
+description: Pide la hora de una cita, una fecha límite o dos fechas de alquiler. Limita los días disponibles e indica el formato esperado.
+seo:
+  title: Añadir un selector de fecha y hora al formulario
+category: Campos de formulario
+order: 530
+benefit: Facilita las reservas con un calendario.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Alquiler de esquís
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Activar un intervalo de fechas
+  label: Periodo de alquiler
+  before: 14 de febrero
+  after: Del 14 al 17 de febrero
+  detail: Recogida a las 09:00 · Hora local
+  fallback: Falta la fecha de devolución.
+---
+
+::feature-setup
+---
+title: Define las fechas de alquiler
+steps:
+  - title: Añade las fechas
+    text: Añade un campo de fecha y elige un día o un intervalo.
+    panel:
+      kind: input
+      title: Añade las fechas
+      icon: i-heroicons-calendar-days
+      label: Fechas de alquiler
+      value: Rango de fechas
+      action: Aplicar
+  - title: Configura los límites
+    text: Configura el formato y los días disponibles. Si pides una hora, revisa la zona horaria.
+    panel:
+      kind: table
+      title: Período de alquiler
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fechas pasadas
+          - Desactivado
+        - - Zona horaria
+          - París
+  - title: Prueba un intervalo
+    text: Prueba el primer y el último día permitidos. Comprueba las fechas guardadas en la tabla.
+    panel:
+      kind: summary
+      title: Prueba un intervalo
+      icon: i-heroicons-document-text
+      value: Solicitud de alquiler
+      rows:
+        - - Inicio
+          - 14 de febrero
+        - - Fin
+          - 17 de febrero
+---
+::
+
+::feature-example
+---
+title: Recogida y devolución de los esquís
+---
+El alquiler de esquís necesita las fechas de inicio y fin y la hora de recogida. Si cada familia escribe las fechas a su manera, cuesta preparar el material.
+
+Elige del 14 al 17 de febrero en el calendario y añade la hora de recogida aparte. Comprueba que el personal pueda leer los tres datos en la solicitud.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: form-expiration
+    reason: Cierra las reservas antes del primer día de alquiler.
+  - slug: form-calculations
+    reason: Calcula el precio del alquiler con los datos de la reserva.
+---
+::
+
+::feature-platform
+En un alquiler, llama a los campos «Recogida» y «Devolución». Si admites devoluciones el mismo día, prueba ese caso y otro en el que la devolución sea anterior a la recogida.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo excluir fechas pasadas?
+    answer: Sí. Ajusta las restricciones y prueba una fecha anterior a hoy.
+  - question: ¿El calendario reserva una plaza?
+    answer: Guarda la fecha o el intervalo solicitado. Verifica la disponibilidad en tu sistema antes de confirmar.
+  - question: ¿Cómo evito una devolución anterior a la recogida?
+    answer: Usa un intervalo para el alquiler. Prueba el primer y último día permitidos y las fechas fuera del límite.
+  - question: ¿Y si hay varias zonas horarias?
+    answer: Indica la zona junto al campo y en la confirmación. Haz una prueba desde otra zona y compara la hora elegida con la guardada.
+---
+::

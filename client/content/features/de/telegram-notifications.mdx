@@ -1,0 +1,102 @@
+---
+title: Telegram-Benachrichtigungen
+description: Schicke Abholort, Menge und Auftragsnummer an Telegram. Filtere die Meldungen, die das Team unterwegs während der Schicht braucht.
+seo:
+  title: Formularantworten per Telegram erhalten
+category: E-Mails und Benachrichtigungen
+order: 930
+benefit: Erhalte neue Anfragen über Telegram.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Geräteausleihe
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Koordination informieren
+  label: Funkgeräte anfordern
+  before: Im Dashboard
+  after: An Telegram gesendet
+  detail: Station Nord braucht zwei Funkgeräte.
+  fallback: Das Team prüft das Dashboard zwischen den Fahrten.
+---
+
+::feature-setup
+---
+title: Materialanfragen in Telegram empfangen
+steps:
+  - title: Telegram verbinden
+    text: Füge unter Integrationen eine Telegram-Benachrichtigung hinzu. Verbinde das Konto der Einsatzleitung oder nutze eine vorhandene Verbindung.
+    panel:
+      kind: input
+      title: Telegram verbinden
+      icon: i-heroicons-paper-airplane
+      label: Telegram-Konto
+      value: Gerätewart
+      action: Konto verbinden
+  - title: Nachricht einrichten
+    text: Füge mit der @-Schaltfläche den Abholort, die Ausrüstung und die Stückzahl in die Nachricht ein. Schalte „Include submission data“ und, falls sichtbar, „Edit Submission Link“ aus.
+    panel:
+      kind: fields
+      title: Materialanfrage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Abholung
+          - Nord
+        - - Funkgeräte
+          - "2"
+  - title: Zustellung prüfen
+    text: Fordere zwei Funkgeräte für die Nordstation mit einer fiktiven Telefonnummer an. Prüfe, ob die Anfrage in Telegram ohne die Nummer und ohne Link zum Bearbeiten der Antwort ankommt.
+    panel:
+      kind: summary
+      title: Zustellung prüfen
+      icon: i-heroicons-document-text
+      value: Testmeldung
+      rows:
+        - - Funkgeräte
+          - "2"
+        - - Nachricht
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Die Ausleihe von unterwegs organisieren
+---
+Der Gerätewart ist unterwegs, als die Nordstation zwei Funkgeräte anfordert. Bei der Meldung „Neue Antwort“ müsste er erst zum Lager zurück.
+
+Ridge Crew ergänzt Abholort, Gerät und Anzahl in der Telegram-Nachricht. Sende eine zweite Anfrage für die Südstation und prüfe, ob beide Aufträge am Handy unterscheidbar sind.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: conditional-integrations
+    reason: Informiere die Ausgabe nur bei dringenden Anfragen.
+  - slug: confirmation-emails
+    reason: Schicke Abholhinweise an die Person, die Funkgeräte bestellt hat.
+---
+::
+
+::feature-platform
+„Abholung Nord, zwei Funkgeräte“ reicht dem Team, um die Geräte bereitzulegen. Lass Kontaktdaten und interne Notizen im Arbeitsbereich.
+
+[Telegram verbinden](/de/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Muss das Dashboard geöffnet bleiben?
+    answer: Nein. Bei aktiver Verbindung kommen die Nachrichten auch bei geschlossenem Dashboard in Telegram an.
+  - question: Wie erhalte ich nur dringende Meldungen?
+    answer: Lege eine Bedingung fest. Die übrigen Anfragen bleiben für die Bestandsprüfung im Dashboard.
+  - question: Wo wechsle ich das Konto?
+    answer: Wähle in den Verbindungseinstellungen das Telegram-Konto der nächsten Schicht. Teste vor der Übergabe.
+  - question: Wie unterscheide ich ähnliche Anfragen?
+    answer: Ergänze Kennung oder Abholort. Teste dieselben Geräte mit zwei verschiedenen Orten.
+---
+::

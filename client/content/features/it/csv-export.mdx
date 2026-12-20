@@ -1,0 +1,101 @@
+---
+title: Esporta le risposte in CSV
+description: Scarica le risposte in CSV e importale in un foglio di calcolo. Controlla date, riferimenti e link agli allegati prima di condividerlo.
+seo:
+  title: Esporta risposte in CSV per Excel o Google Sheets
+category: Risposte
+order: 860
+benefit: Apri le risposte in Excel o Google Sheets.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Raccolto settimanale
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Esporta in CSV
+  label: Rapporti di raccolta
+  before: Tabella delle risposte
+  after: harvest.csv
+  detail: Ogni consegna ha la sua riga.
+  fallback: Nel foglio mancano i nuovi dati.
+---
+
+::feature-setup
+---
+title: Prepara il foglio settimanale del raccolto
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Controlla l’origine
+    text: Apri le risposte sulla raccolta. Annota il numero di cassette di un produttore per il confronto.
+    panel:
+      kind: input
+      title: Controlla l’origine
+      icon: i-heroicons-arrow-down-tray
+      label: Modulo di raccolta
+      value: Consegne settimanali
+      action: Apri risposte
+  - title: Scarica il CSV
+    text: Scegli l’esportazione CSV e controlla cosa include. Segui lo stato fino a quando il file è pronto.
+    panel:
+      kind: table
+      title: Esportazione CSV
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - CSV
+        - - Stato
+          - Pronto
+  - title: Verifica il file
+    text: Apri il CSV nel foglio di calcolo. Confronta intestazioni e quantità con le risposte originali.
+    panel:
+      kind: summary
+      title: Verifica il file
+      icon: i-heroicons-document-text
+      value: Verifica delle consegne
+      rows:
+        - - Produttore
+          - Solis
+        - - Cassette
+          - "42"
+---
+::
+
+::feature-example
+---
+title: Un elenco di carico prima dell’arrivo dei camion
+---
+Una cooperativa chiede quante cassette consegnerà ogni produttore. Il magazzino calcola i pallet da preparare con un foglio di lavoro.
+
+Esporta il modulo del raccolto e importa il CSV in una copia del foglio. Cerca Solis, verifica che 42 sia un numero e confronta il totale con la lista delle consegne prima di prenotare il camion.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: google-sheets
+    reason: Registra le prossime consegne direttamente in Google Sheets.
+  - slug: expiring-file-links
+    reason: Scegli la durata dei link ai file nel CSV.
+---
+::
+
+::feature-platform
+Nel rapporto settimanale del raccolto confronta le righe con gli ordini attesi. Importa i codici come testo e le quantità come numeri per sommare senza alterare i codici.
+::
+
+::feature-questions
+---
+items:
+  - question: Il CSV si aggiorna con le nuove risposte?
+    answer: No. Esporta di nuovo o collega Google Sheets per ricevere le risposte future.
+  - question: Come mantengo gli zeri iniziali?
+    answer: Durante l’importazione imposta la colonna come testo. Verifica un riferimento noto prima di salvare.
+  - question: I link ai file funzionano per sempre?
+    answer: No. Lo spazio di lavoro stabilisce la durata. Scarica i file necessari prima della scadenza.
+  - question: CSV o Google Sheets?
+    answer: Usa CSV per archiviare o creare un rapporto occasionale. Collega Google Sheets per aggiungere una riga per invio senza altri download.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Vragen met meerdere antwoorden
+description: Laat vrijwilligers meerdere taken of gasten twee workshops kiezen. Stel een minimum of maximum in en vertel hoeveel opties iemand mag aankruisen.
+seo:
+  title: Meerdere antwoorden op één vraag toestaan
+category: Enquêtes en quizzen
+order: 625
+benefit: Meerdere keuzes bij dezelfde vraag.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Bemanning aanmelden
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Meerdere antwoorden toestaan
+  label: Rollen aan boord
+  before: Roer
+  after: Roer en bemanning
+  detail: 2 van 3 rollen gekozen
+  fallback: Je kunt maar één rol kiezen.
+---
+
+::feature-setup
+---
+title: Laat mensen meerdere taken kiezen
+steps:
+  - title: Maak de vraag
+    text: Voeg een vraag over de taken aan boord toe met meerdere antwoorden mogelijk.
+    panel:
+      kind: input
+      title: Maak de vraag
+      icon: i-heroicons-list-bullet
+      label: Vraag
+      value: Rollen aan boord
+      action: Opties toevoegen
+  - title: Beperk het aantal keuzes
+    text: Stel zo nodig een minimum en maximum in voor het aantal taken.
+    panel:
+      kind: fields
+      title: Bemanning aanmelden
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 1 rol
+        - - Maximum
+          - 3 rollen
+  - title: Test een combinatie
+    text: Kies twee taken en bekijk de reactie. Test ook een lege keuze en meer dan het maximum.
+    panel:
+      kind: summary
+      title: Test een combinatie
+      icon: i-heroicons-document-text
+      value: Voorkeursrollen
+      rows:
+        - - Roer
+          - Geselecteerd
+        - - Bemanning
+          - Geselecteerd
+---
+::
+
+::feature-example
+---
+title: Meerdere rollen per teamlid
+---
+Sommige zeilers kunnen aan het roer staan of als bemanning meevaren. Als ze één rol kiezen, weet de club niet wie kan invallen.
+
+Sta één tot drie rollen toe. Kies ‘Roer’ en ‘Bemanning’. Controleer of de club beide rollen in dezelfde aanmelding ziet.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: single-choice-questions
+    reason: Laat ieder bemanningslid één vertrek kiezen.
+  - slug: randomize-answer-options
+    reason: Wissel de volgorde van de taken.
+---
+::
+
+::feature-platform
+Bied op een congres zes workshops aan en vraag om twee voorkeuren. Kies in het voorbeeld één, twee en drie opties. Je hoort alleen met twee verder te kunnen.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat als iemand maar één rol mag kiezen?
+    answer: Maak met een enkele keuze duidelijk dat er één antwoord mogelijk is.
+  - question: Kan ik de volgorde laten wisselen?
+    answer: Zet bij geschikte velden de willekeurige volgorde aan als de eerste plek de keuze kan beïnvloeden.
+  - question: Wat helpt bij veel rollen?
+    answer: Probeer een keuzelijst bij veel opties. Laat een korte lijst zichtbaar om te vergelijken.
+  - question: Zie ik de volgorde van voorkeur?
+    answer: Je ziet welke rollen zijn gekozen. Vraag met een aparte vraag met één antwoord naar de eerste voorkeur.
+---
+::

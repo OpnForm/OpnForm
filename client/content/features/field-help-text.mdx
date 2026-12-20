@@ -1,0 +1,103 @@
+---
+title: Placeholders and help text
+description: Show a sample value inside an empty field and keep units or instructions visible below it. People can still check the rule after they start typing.
+seo:
+  title: Form field help text and placeholder examples
+category: Form Fields
+order: 585
+benefit: Explain an unfamiliar field while someone fills it in.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Book repairs
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Show a helpful example
+  label: Book dimensions
+  before: No example
+  after: e.g. 21 × 15 cm
+  detail: Measure the cover, including the binding.
+  fallback: Readers have no example to follow.
+---
+
+::feature-setup
+---
+title: Show an example that stays useful
+steps:
+  - title: Label the question
+    text: Start with a visible field label so the question is still clear after someone has begun typing.
+    panel:
+      kind: input
+      title: Label the question
+      icon: i-heroicons-question-mark-circle
+      label: Question
+      value: Book dimensions
+      action: Edit field
+  - title: Add two kinds of guidance
+    text: Enter an example as the placeholder and put lasting instructions in the help text below the answer.
+    panel:
+      kind: table
+      title: Book dimensions
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Example
+          - 21 × 15 cm
+        - - Measure
+          - Cover
+  - title: Type a sample
+    text: Start entering the dimensions. Confirm the example disappears and the instructions remain visible.
+    panel:
+      kind: summary
+      title: Type a sample
+      icon: i-heroicons-document-text
+      value: Sample answer
+      rows:
+        - - Size
+          - 21 × 15
+        - - Unit
+          - cm
+---
+::
+
+::feature-example
+---
+title: A measurement the binder can use
+snippet:
+  label: Field hint
+  text: Measure the closed cover, including the binding. Enter height × width in centimeters, for example 21 × 15 cm.
+---
+A bookbinder needs the dimensions of a damaged cover. Some customers measure the pages, while others leave out the units.
+
+Try entering a size. The example inside the field disappears, but the note stays in view so customers can check the order of the measurements and the unit.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: input-masks
+    reason: Guide the entry of a repair ticket in a fixed format.
+  - slug: answer-piping
+    reason: Reuse the book title in later instructions.
+---
+::
+
+::feature-platform
+For book repairs, show “21 × 15 cm” as the example. Keep “Height first, then width, in centimeters” in persistent help text so the order remains visible.
+::
+
+::feature-questions
+---
+items:
+  - question: Is a placeholder a default answer?
+    answer: No. A placeholder is a hint inside an empty field. Use a default value to supply a real starting answer.
+  - question: Can help text mention an earlier answer?
+    answer: Use the answer picker where the editor offers it to insert a previous response. Check how the text reads when that answer is empty.
+  - question: Where should I put instructions that people need while typing?
+    answer: Use help text below the question. A placeholder disappears as soon as the person starts writing, so it works best for a short example.
+  - question: Where should I put information needed to correct an error?
+    answer: Keep the rule visible next to the input. Try an invalid value and check that the unit, accepted format and correction message still make sense together.
+---
+::

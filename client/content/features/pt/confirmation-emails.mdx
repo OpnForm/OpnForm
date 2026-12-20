@@ -1,0 +1,105 @@
+---
+title: E-mails de confirmação
+description: Após reservar uma sessão de cinema, a pessoa recebe um e-mail de confirmação com horário, código da reserva e um PDF para mostrar na entrada.
+seo:
+  title: Envie um e-mail de confirmação após o envio do formulário
+category: E-mails e alertas
+order: 905
+benefit: Envie um recibo ou os próximos passos.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Reservas de cinema
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Enviar e-mail ao convidado
+  label: Após a reserva
+  before: Mensagem na tela
+  after: Confirmação enviada
+  detail: A data da sessão chega por e-mail.
+  fallback: As instruções aparecem só no navegador.
+---
+
+::feature-setup
+---
+title: Confirme a reserva da sessão por e-mail
+steps:
+  - title: Peça o e-mail
+    text: Adicione um campo de e-mail para confirmação. Torne obrigatório se todos precisarem receber a mensagem.
+    panel:
+      kind: input
+      title: Peça o e-mail
+      icon: i-heroicons-envelope-open
+      label: Campo
+      value: E-mail do visitante
+      action: Adicionar campo de e-mail
+  - title: Escolha o destinatário
+    text: Em “Send To”, escolha o campo de e-mail do visitante. Inclua o horário da sessão e as instruções de acesso. Desative “Include submission data” e, se aparecer, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Entrega
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Enviar para
+          - E-mail do visitante
+        - - Assunto
+          - Reserva de cinema
+  - title: Faça uma reserva
+    text: Reserve um lugar para sexta com seu endereço. Confira o horário e a entrada do parque no e-mail. Verifique se as notas internas e o link de edição ficaram de fora.
+    panel:
+      kind: checks
+      title: Faça uma reserva
+      icon: i-heroicons-check
+      value: Reserva de teste
+      rows:
+        - - Exibição
+          - Sexta-feira
+        - - E-mail
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Um lembrete para o dia da sessão
+snippet:
+  label: Exemplo de mensagem
+  text: Seus lugares estão reservados para sexta-feira às 20h. Use a entrada do parque próxima ao lago. Chegue 15 minutos antes e mostre esta mensagem na portaria.
+---
+O público reserva o cinema ao ar livre com dias de antecedência. Na sexta, precisa encontrar o horário e a entrada do parque pelo celular.
+
+A Open Air envia a mensagem ao e-mail da reserva. Reserve com seu endereço. Confira se é fácil achar a hora e as instruções e se o aviso interno chega ao escritório.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: email-notifications
+    reason: Envie um aviso separado à bilheteria.
+  - slug: custom-email-design
+    reason: Destaque o horário da sessão e a entrada do parque.
+---
+::
+
+::feature-platform
+Para uma sessão de cinema, coloque o filme e a data no assunto e o local no corpo do e-mail. Envie ao público os dados para a entrada e deixe as notas da equipe em um aviso separado.
+
+[Configurar e-mails de confirmação](/pt/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: A equipe pode receber um aviso separado?
+    answer: Sim. Crie outra notificação para a equipe. Reserve as instruções internas para esse aviso.
+  - question: Posso anexar um PDF personalizado?
+    answer: Se a opção estiver disponível, escolha um modelo de PDF na integração. Faça uma reserva de teste e abra o anexo.
+  - question: Como incluir um resumo?
+    answer: Use o seletor de campos para inserir a data da sessão e o número de pessoas.
+  - question: Por que o teste não chegou?
+    answer: Confira o e-mail salvo, o campo do destinatário e as condições de envio. Veja se a notificação está ativa e olhe a pasta de spam.
+---
+::

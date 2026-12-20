@@ -1,0 +1,104 @@
+---
+title: Traffic attribution
+description: Add UTM parameters to a newsletter and a hotel link. Open the source and campaign columns in OpnForm to see which link each applicant used.
+seo:
+  title: Track form traffic sources and UTM campaigns
+category: Analytics
+order: 1115
+benefit: Trace each signup back to a campaign link.
+availability: UTM columns on Free · Analytics on Pro
+demo:
+  scene: crossing
+  mark: bridge
+  brand: Visit Office
+  event: City pass
+  icon: i-heroicons-map
+  variant: report
+  toggle: Show the UTM source
+  label: utm_source
+  before: Hidden column
+  after: newsletter
+  detail: This pass request came through the newsletter link.
+  fallback: The source column is hidden by default.
+---
+
+::feature-setup
+---
+title: Compare routes to a city pass form
+steps:
+  - title: Label the campaign
+    text: Use consistent campaign parameters for the newsletter and partner links. Open both published links and check that any redirects preserve the intended values.
+    panel:
+      kind: input
+      title: Label the campaign
+      icon: i-heroicons-map
+      label: Campaign
+      value: summer_pass
+      action: Prepare links
+  - title: Submit two test requests
+    text: Open the newsletter link and submit a test. In a separate session, use the hotel link for a second request. Check that the tags survive any redirects.
+    panel:
+      kind: table
+      title: Newsletter link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - utm_source
+          - newsletter
+        - - utm_campaign
+          - summer_pass
+  - title: Compare the two rows
+    text: In Submissions, open Columns, expand “Attribution & tracking” and select “Show detected”. Compare utm_source on both rows. Both should have the same utm_campaign.
+    panel:
+      kind: summary
+      title: One campaign
+      icon: i-heroicons-document-text
+      value: summer_pass
+      rows:
+        - - First request
+          - newsletter
+        - - Second request
+          - hotel
+---
+::
+
+::feature-example
+---
+title: A city pass promoted in several places
+snippet:
+  label: UTM
+  code: true
+  text: ?utm_source=newsletter&utm_medium=email&utm_campaign=summer_pass
+---
+The tourist office promotes a summer pass in its newsletter and through a hotel. It wants to know which channel brought each application to the form.
+
+Append the sample to the public form URL. If the link already has a query string, start with `&` instead of `?`. For the hotel link, use `utm_source=hotel` and `utm_medium=referral`. Keep `utm_campaign=summer_pass` on both.
+::
+
+::feature-related
+---
+title: Look closer at form performance
+items:
+  - slug: form-analytics
+    reason: Compare visits with completed pass applications over the same period.
+  - slug: analytics-pixels
+    reason: Review campaign events in an external analytics property.
+---
+::
+
+::feature-platform
+A newsletter reader can appear as Direct in Analytics. The traffic chart uses the referring site sent by the browser. The saved response can still show `utm_source=newsletter` because that value came from the link.
+::
+
+::feature-questions
+---
+items:
+  - question: Why do some visits have no referrer?
+    answer: An email app or a browser can open the form without sending a referrer. Analytics counts that visit as Direct. To check a tagged link, read the UTM columns on the response.
+  - question: Do campaign parameters work with an embed?
+    answer: The OpnForm SDK can capture supported campaign parameters from the host page. Test the final page and check the stored submission context for your campaign.
+  - question: Can I compare two campaigns with different dates?
+    answer: Use the same reporting window length where possible and record which channels were active. Differences in timing and audience can influence the totals.
+  - question: What is the simplest UTM test?
+    answer: Use two links to the same form with different utm_source values and the same utm_campaign. Submit a test from each in a fresh session and compare the saved campaign details.
+---
+::

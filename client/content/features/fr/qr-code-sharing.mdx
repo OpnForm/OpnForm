@@ -1,0 +1,100 @@
+---
+title: Partage par QR code
+description: Créez un QR code pour une affiche, un emballage ou une carte de table. Scannez un exemplaire avec votre téléphone avant de lancer l’impression.
+seo:
+  title: Créer un QR code à imprimer pour votre formulaire
+category: Partage et intégration web
+order: 715
+benefit: Rendez le formulaire accessible depuis une affiche.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Candidatures au marché
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: Afficher le QR code
+  label: Affiche à l’accueil
+  before: Adresse à recopier
+  after: Scannez pour exposer
+  detail: Le formulaire s’ouvre sur le téléphone de l’artisan.
+  fallback: L’artisan doit saisir l’adresse du formulaire.
+---
+
+::feature-setup
+---
+title: Préparer une affiche qui mène au formulaire
+steps:
+  - title: Vérifier le lien public
+    text: Publiez la fiche d’inscription et ouvrez son adresse définitive sans être connecté. Vérifiez que les candidatures sont encore ouvertes.
+    panel:
+      kind: input
+      title: Vérifier le lien
+      icon: i-heroicons-qr-code
+      label: Formulaire
+      value: Candidature au marché
+      action: Publier
+  - title: Télécharger le QR code
+    text: Dans les options de partage, téléchargez le code. Ajoutez une consigne courte et une adresse lisible sur l’affiche. Laissez de l’espace autour du code.
+    panel:
+      kind: table
+      title: Affiche du marché
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Consigne
+          - Scannez pour exposer
+        - - Support
+          - Affiche
+  - title: Scanner une impression test
+    text: Imprimez un exemplaire à sa taille finale. Scannez-le à la distance prévue et vérifiez que la première question correspond bien à l’annonce.
+    panel:
+      kind: checks
+      title: Tester le QR code
+      icon: i-heroicons-check
+      value: Affiche du marché
+      rows:
+        - - Lien
+          - Ouvert
+        - - Dossier
+          - Envoyé
+---
+::
+
+::feature-example
+---
+title: S’inscrire comme exposant depuis le marché
+---
+Des artisans découvrent Sunday Market en visitant les stands. Ils souhaitent proposer leurs produits pour la prochaine édition.
+
+Au point d’accueil, l’affiche « Exposer au prochain marché » mène directement à la candidature. L’artisan peut ouvrir la fiche et vérifier les informations demandées.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: barcode-qr-code-fields
+    reason: Lire un code dans une question du formulaire.
+  - slug: mobile-friendly-forms
+    reason: Optimiser le premier écran après le scan.
+---
+::
+
+::feature-platform
+Un marché peut utiliser un code pour les candidatures à l’accueil et un autre pour les avis à la sortie. Indiquez l’action attendue à côté de chaque code et testez-les séparément.
+::
+
+::feature-questions
+---
+items:
+  - question: Le QR code remplit-il une question du formulaire ?
+    answer: Ce code ouvre le formulaire public. Pour recueillir la référence d’un produit comme réponse, ajoutez un champ de lecture de code-barres ou de QR code.
+  - question: Dois-je le réimprimer quand je modifie une question ?
+    answer: Tant que l’adresse publique reste identique, le code ouvre le même formulaire. Testez ou remplacez les supports imprimés si vous changez l’adresse.
+  - question: Un scan permet-il de passer outre le mot de passe ?
+    answer: Non. Le code ouvre l’adresse du formulaire. Le mot de passe, la date limite et le plafond de réponses restent applicables.
+  - question: Comment tester le QR code avant l’impression en série ?
+    answer: Imprimez un exemplaire à sa taille définitive. Scannez-le à la distance et sous l’éclairage prévus, puis envoyez une réponse depuis un téléphone en connexion mobile.
+---
+::

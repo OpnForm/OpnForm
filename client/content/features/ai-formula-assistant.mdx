@@ -1,0 +1,104 @@
+---
+title: AI formula assistant
+description: Ask AI to multiply quantity by unit price using your form fields. Test three shelves at €18 each, then change the quantity and check the new total.
+seo:
+  title: AI formula generator for form calculations
+category: Logic & Validation
+order: 250
+benefit: Turn a pricing rule into an editable formula.
+availability: AI access required
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Shelf quotes
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Suggest a formula
+  label: Three shelves at €18
+  before: No total
+  after: €54
+  detail: Quantity and unit price determine the quote.
+  fallback: A calculated amount still needs a formula.
+---
+
+::feature-setup
+---
+title: Draft a quantity calculation with AI
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Name the inputs
+    text: Add number fields for quantity and unit price. Open a computed variable and describe the calculation using the same names as the questions.
+    panel:
+      kind: code
+      title: Name the inputs
+      icon: i-heroicons-calculator
+      label: Calculation
+      value: Quantity × unit price
+      action: Suggest formula
+  - title: Review the expression
+    text: Check which questions the assistant used. Confirm that the expression multiplies the two inputs and that the price is in the right unit.
+    panel:
+      kind: fields
+      title: Formula inputs
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantity
+          - "3"
+        - - Unit price
+          - €18
+  - title: Test known values
+    text: Compare the output with a hand calculation. Test a single shelf and an empty quantity before displaying the result in the form.
+    panel:
+      kind: summary
+      title: Test known values
+      icon: i-heroicons-document-text
+      value: Example totals
+      rows:
+        - - 1 shelf
+          - €18
+        - - 3 shelves
+          - €54
+---
+::
+
+::feature-example
+---
+title: Check a quote with real numbers
+snippet:
+  label: Example prompt
+  text: Multiply Quantity by Unit price. The price is in euros. Return a number so I can use the total in another calculation.
+---
+Oak Works tests the suggested formula with three shelves at €18 each. The total should be €54. Change only the quantity to one and check that the total drops to €18.
+
+If it stays at €54, check the field references. The expression should multiply the current quantity by the current price. Remove any sample numbers left in the formula.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: form-calculations
+    reason: Use the reviewed expression in a live quote.
+  - slug: lead-scoring-and-quizzes
+    reason: Apply the same formula workflow to a scored questionnaire.
+---
+::
+
+::feature-platform
+For a discount, spell out whether it starts at ten items or above ten. Calculate the expected totals for nine, ten and eleven items before accepting the suggestion.
+::
+
+::feature-questions
+---
+items:
+  - question: Will the assistant know our special pricing rules?
+    answer: Only if you describe them. Explain discounts and thresholds explicitly and compare the suggested formula with your own examples.
+  - question: Can I adjust the formula manually?
+    answer: Yes. Review the expression in the computed variable editor, edit its references or operators and preview the revised output.
+  - question: How should I handle an empty input?
+    answer: Decide whether a missing value should produce no result, a default or a request to complete the question. Test that case in the editor before using the calculation in a quote.
+  - question: What makes a formula request precise?
+    answer: Use the exact field names, the unit of each input and an expected result. If prices are stored in cents, say whether you want the answer in cents or euros.
+---
+::

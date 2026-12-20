@@ -1,0 +1,102 @@
+---
+title: Slider fields
+description: Let people choose a duration, budget or preference by moving a slider. Set the minimum, maximum and step so the available values fit the decision.
+seo:
+  title: Slider questions for ranges, budgets and preferences
+category: Surveys & Quizzes
+order: 640
+benefit: Offer a range of numbers to choose from.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Training signup
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Use a slider
+  label: Practice time
+  before: Type a number
+  after: 45 minutes
+  detail: Choose a session from 15 to 60 minutes.
+  fallback: Participants type the duration by hand.
+---
+
+::feature-setup
+---
+title: Turn a range into a question
+steps:
+  - title: Set the unit
+    text: Insert a slider and make the unit part of the question so a visitor can interpret the number.
+    panel:
+      kind: input
+      title: Set the unit
+      icon: i-heroicons-adjustments-horizontal
+      label: Label
+      value: Practice time in minutes
+      action: Add slider
+  - title: Define the range
+    text: Set the minimum to 15, the maximum to 60 and the step to 15. Move the handle one step at a time and check the values.
+    panel:
+      kind: fields
+      title: Training time
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 15 minutes
+        - - Maximum
+          - 60 minutes
+  - title: Test a middle value
+    text: Choose a duration on a phone and check the number stored with the response.
+    panel:
+      kind: summary
+      title: Test a middle value
+      icon: i-heroicons-document-text
+      value: Training request
+      rows:
+        - - Minutes
+          - "45"
+        - - Range
+          - Valid
+---
+::
+
+::feature-example
+---
+title: A training time that fits
+---
+A beach volleyball coach plans drills lasting 15 to 60 minutes. Players need to choose how long they can stay in a unit the coach can use.
+
+Set the step to 15 minutes. Move the handle to 45 on a phone and submit the form. Look for the number 45 in the response and keep “minutes” in the question label.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: number-fields
+    reason: Collect an exact number when preset increments would be too restrictive.
+  - slug: linear-scale
+    reason: Ask how challenging the session felt on a labeled scale.
+---
+::
+
+::feature-platform
+A coach offers sessions of 30, 45 or 60 minutes. Set the minimum to 30, the maximum to 60 and the step to 15. Check that the selected duration appears in the saved response.
+::
+
+::feature-questions
+---
+items:
+  - question: When is a number field better?
+    answer: Use a typed number for a precise measurement or a value with a very large range. A slider works well for a bounded preference.
+  - question: Can a slider be used in a calculation?
+    answer: Use the numeric answer as an input to a supported formula and check the result at both ends of the range.
+  - question: Should a slider cover every possible number?
+    answer: Set a useful minimum, maximum and increment. Use a number field instead when visitors need a value outside a predictable range.
+  - question: How do I prevent choices that I cannot offer?
+    answer: Pick a step that matches your available increments. If the options are irregular, such as 20, 45 and 90 minutes, use a single-choice list instead.
+---
+::

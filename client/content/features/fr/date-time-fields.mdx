@@ -1,0 +1,100 @@
+---
+title: Champs de date et d’heure
+description: Demandez l’heure d’un rendez-vous, une échéance ou les dates d’une location. Limitez les dates acceptées et vérifiez le début et la fin de la période.
+seo:
+  title: Ajouter un sélecteur de date et d’heure à un formulaire
+category: Champs de formulaire
+order: 530
+benefit: Proposez un calendrier pour les réservations.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Location de skis
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Choisir une période
+  label: Période de location
+  before: 14 février
+  after: Du 14 au 17 février
+  detail: Retrait à 9 h · Heure locale
+  fallback: La date de retour reste à préciser.
+---
+
+::feature-setup
+---
+title: Demander les dates d’une location
+steps:
+  - title: Choisir la durée
+    text: Insérez un champ de date. Sélectionnez une date unique pour un rendez-vous ou une période pour une location.
+    panel:
+      kind: input
+      title: Choisir la durée
+      icon: i-heroicons-calendar-days
+      label: Location
+      value: Plage de dates
+      action: Appliquer
+  - title: Définir les dates autorisées
+    text: Choisissez le format et les dates admissibles. Si l’heure de retrait compte, activez la sélection de l’heure et contrôlez le fuseau horaire.
+    panel:
+      kind: table
+      title: Fenêtre de location
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dates passées
+          - Bloquées
+        - - Fuseau
+          - Paris
+  - title: Tester les bornes
+    text: Essayez le premier et le dernier jour autorisés. Envoyez ensuite une demande du 14 au 17 février et vérifiez les deux dates dans la réponse.
+    panel:
+      kind: summary
+      title: Tester les bornes
+      icon: i-heroicons-document-text
+      value: Demande de location
+      rows:
+        - - Début
+          - 14 février
+        - - Fin
+          - 17 février
+---
+::
+
+::feature-example
+---
+title: Préparer des skis pour le bon séjour
+---
+Powder Line organise ses retraits de matériel avant les vacances. L’équipe doit connaître le début et la fin de chaque location pour préparer les paires.
+
+Le client choisit une période du 14 au 17 février. L’équipe vérifie la disponibilité du matériel sur ces dates avant de confirmer la location.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: form-expiration
+    reason: Fermer les demandes à la fin de la saison.
+  - slug: form-calculations
+    reason: Utiliser une durée pour établir un devis.
+---
+::
+
+::feature-platform
+Utilisez les libellés « Retrait » et « Retour » pour éviter les malentendus. Si un retour le jour même est possible, testez ce cas et vérifiez le montant obtenu pour une journée.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je empêcher le choix d’une date passée ?
+    answer: Oui. Activez la restriction correspondante et essayez de sélectionner une date passée dans l’aperçu.
+  - question: Choisir une date réserve-t-il le matériel ?
+    answer: Le champ enregistre les dates demandées. Vérifiez les disponibilités dans votre système de réservation avant de confirmer le matériel.
+  - question: Comment éviter un retour avant le retrait ?
+    answer: Utilisez une plage de dates pour la période de location. Testez les dates limites dans l’aperçu et vérifiez séparément les contraintes propres à votre activité.
+  - question: Et si les clients réservent depuis plusieurs fuseaux horaires ?
+    answer: Nommez le fuseau à côté du champ et reprenez-le dans la confirmation. Faites un essai depuis un appareil réglé sur un autre fuseau.
+---
+::

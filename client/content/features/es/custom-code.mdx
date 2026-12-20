@@ -1,0 +1,99 @@
+---
+title: Código personalizado
+description: Añade un widget o un script a un formulario con dominio propio registrado. Para actuar sobre la página que lo contiene, usa el SDK de JavaScript.
+seo:
+  title: Añadir JavaScript personalizado a un formulario
+category: Compartir e insertar
+order: 765
+benefit: Amplía el formulario con tu propio código.
+availability: OpnForm Cloud · Pro con dominio propio registrado
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Candidaturas de artistas
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Cargar código propio
+  label: Página de solicitud
+  before: Página estándar
+  after: Widget cargado
+  detail: Junto al formulario aparece la zona horaria.
+  fallback: Los artistas solo tienen el programa impreso.
+---
+
+::feature-setup
+---
+title: Muestra la zona horaria en la solicitud
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Comprueba el dominio
+    text: Asigna al formulario un dominio propio registrado. Comprueba que el espacio permita añadir código al formulario.
+    panel:
+      kind: input
+      title: Comprueba el dominio
+      icon: i-heroicons-code-bracket
+      label: Dominio del formulario
+      value: apply.pulselive.example
+      action: Definir dominio
+  - title: Añade el código
+    text: En el editor de código personalizado, añade el script revisado y guarda. Mantén también el horario en texto.
+    panel:
+      kind: table
+      title: Código personalizado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Alcance
+          - Este formulario
+        - - Ubicación
+          - Encabezado de la página
+  - title: Prueba ambos casos
+    text: Abre el enlace publicado. Compara el resultado con una hora local conocida y comprueba que la solicitud funciona sin el script.
+    panel:
+      kind: checks
+      title: Prueba ambos casos
+      icon: i-heroicons-check
+      value: Prueba de inscripción
+      rows:
+        - - Hora local
+          - Correcto
+        - - Enviar
+          - Funciona
+---
+::
+
+::feature-example
+---
+title: El horario de la actuación en contexto
+---
+Un festival recibe solicitudes de varios países. Cada artista necesita saber a qué hora le tocaría ensayar en su zona horaria.
+
+Pulse Live añade un conversor al formulario de su dominio. Comprueba una hora conocida en dos zonas. Conserva el horario local en las preguntas por si el script no se carga.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: custom-css
+    reason: Adapta los estilos del conversor y los campos a la web del festival.
+  - slug: javascript-sdk
+    reason: Haz que la web reaccione al recibir la candidatura.
+---
+::
+
+::feature-platform
+Prueba el widget de ayuda en una copia del formulario. Comprueba que deja libre el botón de envío y que puedes completar la solicitud aunque el widget no cargue.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Pongo el código en la web o en el formulario?
+    answer: Controla desde la web los elementos de la página. Usa el código del formulario para lo que ocurra dentro. Prueba el enlace y la inserción.
+  - question: ¿Necesito código para cambiar un botón?
+    answer: Prueba primero el tema y el botón. Para estilos específicos, usa el editor de CSS en un plan compatible.
+  - question: ¿Hace falta dominio propio en la nube?
+    answer: Sí. Asigna un dominio propio registrado al formulario desde Pro. El código de todo el espacio y el alojamiento propio tienen otros requisitos.
+---
+::

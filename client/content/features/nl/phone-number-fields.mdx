@@ -1,0 +1,100 @@
+---
+title: Telefoonvelden
+description: Vraag een telefoonnummer voor een terugbelverzoek of levering. Laat bezoekers hun landcode kiezen en vertel wanneer je belt.
+seo:
+  title: Telefoonnummers met landcode verzamelen
+category: Formuliervelden
+order: 545
+benefit: Bewaar de landcode bij het telefoonnummer.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Ophaalverzoek
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Landenlijst tonen
+  label: Telefoonnummer
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Verenigd Koninkrijk · Londen
+  fallback: De chauffeur moet het landnummer raden.
+---
+
+::feature-setup
+---
+title: Verzamel internationale telefoonnummers
+steps:
+  - title: Voeg het telefoonveld toe
+    text: Voeg een telefoonveld toe en leg uit wanneer de chauffeur kan bellen.
+    panel:
+      kind: input
+      title: Voeg het telefoonveld toe
+      icon: i-heroicons-phone
+      label: Contact
+      value: Telefoon bij ophalen
+      action: Veld toevoegen
+  - title: Controleer de landen
+    text: Bekijk de landinstellingen en test een landnummer dat klanten gebruiken.
+    panel:
+      kind: fields
+      title: Landnummer
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Land
+          - VK
+        - - Voorvoegsel
+          - "+44"
+  - title: Controleer het hele nummer
+    text: Verstuur een test met het gekozen land. Welk nummer ziet de planning?
+    panel:
+      kind: summary
+      title: Controleer het hele nummer
+      icon: i-heroicons-document-text
+      value: Afhaalgegevens
+      rows:
+        - - Land
+          - VK
+        - - Aantal
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Vanuit het buitenland een afspraak maken
+---
+Loop Couriers haalt pakketten op in meerdere landen. Zonder landnummer weet een chauffeur soms niet welk nummer hij moet bellen.
+
+Kies voor het voorbeeld in Londen het Verenigd Koninkrijk met +44. Controleer het opgeslagen nummer bij het ophaaladres voordat je de opdracht aan de chauffeur geeft.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: input-masks
+    reason: Geef het ophaalnummer een vast formaat.
+  - slug: field-help-text
+    reason: Leg uit op welk nummer de klant op de ophaaldag bereikbaar moet zijn.
+---
+::
+
+::feature-platform
+Vraag bij een ophaalverzoek alleen om een nummer als de klant gebeld wil worden. Zet de gewenste beltijd ernaast, zodat de chauffeur weet wanneer hij kan bellen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan iemand het landnummer wijzigen?
+    answer: Bied de landen aan waar je actief bent en test de keuzelijst in de voorvertoning.
+  - question: Verstuurt het veld sms’jes?
+    answer: Het veld verzamelt het nummer. Koppel voor sms een berichtendienst.
+  - question: Kan ik bij lokale boekingen een land voorstellen?
+    answer: Bekijk de landen en de standaardkeuze. Houd die makkelijk aanpasbaar voor reizigers.
+  - question: Wat test ik bij de export naar een spreadsheet?
+    answer: Probeer nummers uit twee landen, één met een nul vooraan. Maak de kolom op als tekst en controleer het landnummer.
+---
+::

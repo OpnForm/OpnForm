@@ -1,0 +1,102 @@
+---
+title: Bestandslinks met vervaldatum
+description: Bepaal hoelang nieuwe externe downloadlinks werken. Geef ontvangers genoeg tijd om een foto of document te openen en op te slaan.
+seo:
+  title: De geldigheidsduur van downloadlinks instellen
+category: Reacties
+order: 875
+benefit: Beperk de geldigheidsduur van downloadlinks.
+availability: Instellingen voor werkruimtebeheerders
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Proeffoto’s
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Geldigheidsduur instellen
+  label: Bijgevoegde foto
+  before: Link aangemaakt
+  after: Verloopt na 24 uur
+  detail: Het bestand blijft in de werkruimte.
+  fallback: De link volgt de termijn van de werkruimte.
+---
+
+::feature-setup
+---
+title: Beperk de geldigheid van een downloadlink
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Bepaal de benodigde tijd
+    text: Kijk hoelang het lab nodig heeft om links uit e-mails of exports te openen. Houd rekening met de dienstwisseling.
+    panel:
+      kind: input
+      title: Bepaal de benodigde tijd
+      icon: i-heroicons-clock
+      label: Beoordelingsperiode
+      value: Eén dag
+      action: Instellingen openen
+  - title: Stel de duur in
+    text: Open als beheerder de externe bestandslinks bij beveiliging en gegevens. Kies de termijn en sla op.
+    panel:
+      kind: table
+      title: Bestandslinks
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Geldigheid
+          - 24 uur
+        - - Van toepassing op
+          - Nieuwe links
+  - title: Test een nieuwe link
+    text: Upload een testbestand. Probeer de link uit een nieuwe melding voor en na de vervaldatum.
+    panel:
+      kind: checks
+      title: Test een nieuwe link
+      icon: i-heroicons-check
+      value: Downloadtest
+      rows:
+        - - Tijdens de dienst
+          - Beschikbaar
+        - - Na de vervaldatum
+          - Verlopen
+          - true
+---
+::
+
+::feature-example
+---
+title: Een dag om de proeffoto’s te downloaden
+---
+Een fotolab stuurt aan het begin van de dienst proefdrukken ter controle. De beoordelaar heeft de link één dag nodig. Het lab gebruikt de originelen later voor het drukwerk.
+
+Kies 24 uur en maak een nieuwe link. Probeer die tijdens de dienst en na het verlopen. Controleer of het team in de werkruimte nog bij het origineel kan.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: file-upload-forms
+    reason: Kies welke foto’s het lab accepteert.
+  - slug: submission-retention
+    reason: Stel apart in wanneer de originelen worden verwijderd.
+---
+::
+
+::feature-platform
+Een link van 24 uur die je vrijdagavond verstuurt verloopt zaterdag. Kijkt de klant maandagmiddag naar de proefdrukken, kies dan een langere termijn voor je de link maakt.
+::
+
+::feature-questions
+---
+items:
+  - question: Verandert de termijn van verstuurde links?
+    answer: Nee. Ze behouden hun vervaldatum. De nieuwe termijn geldt voor links die na het opslaan zijn gemaakt.
+  - question: Verdwijnt de afbeelding als de link verloopt?
+    answer: Nee. Het origineel blijft bij de reactie tot het wordt verwijderd. Wie een kopie heeft gedownload, houdt die.
+  - question: Welke termijnen zijn mogelijk?
+    answer: Beheerders kunnen 24 uur, 3, 7, 14 of 30 dagen kiezen. Nieuwe werkruimten beginnen met 24 uur.
+  - question: Wordt een verlopen link dan weer geldig?
+    answer: Nee. Maak voor een nog bewaard bestand een nieuwe link en controleer de vervaldatum voor je die verstuurt.
+---
+::

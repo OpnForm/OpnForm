@@ -1,0 +1,100 @@
+---
+title: Travail en équipe
+description: Invitez un collègue à relire les demandes, autorisez une autre personne à modifier le formulaire ou séparez les projets clients par espace de travail.
+seo:
+  title: Créer des formulaires en équipe et gérer les accès
+category: Création de formulaires
+order: 160
+benefit: Répartissez le travail entre vos collègues.
+availability: OpnForm Cloud · Invitations avec Pro, rôles avec Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Studio de création
+  icon: i-heroicons-users
+  variant: change
+  toggle: Inviter un collègue
+  label: Espace de travail
+  before: Un seul membre
+  after: Invitation envoyée
+  detail: L’équipe peut consulter les nouvelles demandes ensemble.
+  fallback: Seuls les membres actuels voient les demandes.
+---
+
+::feature-setup
+---
+title: Donner accès aux bonnes demandes
+steps:
+  - title: Choisir l’espace de travail
+    text: Repérez l’espace qui contient les formulaires du client. Séparez les projets qui n’ont pas la même équipe.
+    panel:
+      kind: input
+      title: Choisir l’espace de travail
+      icon: i-heroicons-users
+      label: Espace de travail
+      value: Paper Union
+      action: Afficher les membres
+  - title: Inviter un collègue
+    text: Envoyez l’invitation par e-mail. Si votre offre permet d’attribuer des rôles, choisissez la lecture seule pour une personne qui consulte les demandes.
+    panel:
+      kind: table
+      title: Invitation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Membre
+          - Sam
+        - - Statut
+          - En attente
+  - title: Vérifier les accès
+    text: Après acceptation, demandez au collègue de retrouver une réponse test. Vérifiez qu’il voit les informations utiles à son travail.
+    panel:
+      kind: checks
+      title: Vérifier les accès
+      icon: i-heroicons-check
+      value: Accès de l’équipe
+      rows:
+        - - Sam
+          - Membre
+        - - Demande
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Partager les demandes d’un studio
+---
+Chez Paper Union, Sam reprend les demandes de devis pendant les congés de la responsable. Sam doit consulter les dossiers et retrouver les coordonnées des prospects.
+
+La responsable invite Sam dans l’espace du studio. Tous deux vérifient le parcours avec une demande fictive avant le passage de relais.
+::
+
+::feature-related
+---
+title: Assurer le suivi des demandes
+items:
+  - slug: submission-management
+    reason: Retrouver une demande dans le tableau des réponses.
+  - slug: email-notifications
+    reason: Prévenir l’équipe à chaque nouveau dossier.
+---
+::
+
+::feature-platform
+Pour un recrutement, regroupez les candidatures dans un espace dédié. Un membre du jury peut lire les réponses pendant que la personne chargée du recrutement ajuste les questions.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je limiter les modifications d’un collègue ?
+    answer: Oui. Les offres Business et Enterprise permettent de donner un accès en lecture seule aux personnes qui consultent les réponses. Les autres membres autorisés peuvent continuer à modifier le formulaire.
+  - question: Une invitation donne-t-elle accès à tous mes espaces ?
+    answer: Invitez chaque personne dans l’espace dont elle a besoin. Vérifiez la liste des membres de chaque espace séparément.
+  - question: Quand utiliser des étiquettes ou des espaces distincts ?
+    answer: Si la même équipe travaille sur tous les projets, utilisez des étiquettes pour les classer par client. Si les équipes doivent voir des formulaires et des réponses différents, séparez les espaces.
+  - question: Quel rôle donner à une personne qui relit les réponses ?
+    answer: Privilégiez la lecture seule lorsqu’elle est disponible. Réservez les droits de modification aux personnes responsables des questions et des réglages.
+---
+::

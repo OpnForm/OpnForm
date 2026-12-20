@@ -1,0 +1,101 @@
+---
+title: Testo dei pulsanti
+description: Usa «Richiedi preventivo» o «Entra in lista d’attesa» sul pulsante finale. Scegli un testo diverso per passare alla pagina successiva.
+seo:
+  title: Personalizza i pulsanti Avanti e Invia
+category: Design e identità visiva
+order: 335
+benefit: Indica cosa succede al prossimo clic.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Traversate di gruppo
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Modifica il testo del pulsante
+  label: Pulsante finale
+  before: Invia
+  after: Richiedi la traversata
+  detail: L’equipaggio riceve la richiesta da confermare.
+  fallback: Il testo del pulsante è generico.
+---
+
+::feature-setup
+---
+title: Indica cosa succede con l’ultimo clic
+steps:
+  - title: Scegli l’azione
+    text: Nelle impostazioni di invio scegli un testo preciso come «Richiedi una traversata».
+    panel:
+      kind: input
+      title: Scegli l’azione
+      icon: i-heroicons-cursor-arrow-rays
+      label: Testo del pulsante di invio
+      value: Richiedi la traversata
+      action: Applica etichetta
+  - title: Scrivi il testo
+    text: Con una domanda per schermata scegli anche il testo per avanzare. Deve funzionare per tutte le domande.
+    panel:
+      kind: fields
+      title: Etichette dei pulsanti
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Avanti
+          - Continua
+        - - Invia
+          - Richiedi viaggio
+  - title: Leggilo sul telefono
+    text: Prova sul telefono. Verifica che il testo sia leggibile e che sia chiaro quando parte la richiesta.
+    panel:
+      kind: checks
+      title: Leggilo sul telefono
+      icon: i-heroicons-check
+      value: Anteprima della prenotazione
+      rows:
+        - - Avanti
+          - Prosegue
+        - - Ultimo clic
+          - Invia
+---
+::
+
+::feature-example
+---
+title: Richiedere la traversata prima del biglietto
+---
+L’equipaggio del traghetto verifica i posti a bordo prima di accettare un gruppo. L’ultimo pulsante deve chiarire che la prenotazione è ancora da confermare.
+
+Island Line usa “Continua” tra le domande e “Richiedi la traversata” alla fine. Prova entrambi i pulsanti. Solo l’ultimo deve inviare la richiesta.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: conversational-forms
+    reason: Presenta una domanda alla volta sul viaggio di gruppo.
+  - slug: date-time-fields
+    reason: Chiedi la data della traversata prima dell’invio.
+---
+::
+
+::feature-platform
+Usa “Scegli una data” prima del calendario e “Richiedi prenotazione” alla fine. Se serve l’approvazione dello staff, parla di richiesta anche nel messaggio di conferma.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso cambiare Avanti e Invia separatamente?
+    answer: Sì. Avanti passa alla domanda successiva in modalità focalizzata. Invia consegna la risposta.
+  - question: Il testo cambia l’azione?
+    answer: No. Configura separatamente il messaggio finale o il reindirizzamento.
+  - question: Posso tradurre il pulsante in una copia?
+    answer: Sì. Controlla il testo insieme a domande, errori e pagina di ringraziamento.
+  - question: Cosa scrivo sull’ultimo pulsante?
+    answer: Usa «Invia richiesta» se il team deve ancora esaminarla. Scegli «Conferma posto» per una prenotazione immediata.
+---
+::

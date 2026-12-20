@@ -1,0 +1,103 @@
+---
+title: Bloques de texto y contenido
+description: Añade una lista de material, un enlace a una guía o un plazo junto a las preguntas. Las instrucciones quedan fuera de la tabla de respuestas.
+seo:
+  title: Añadir títulos e instrucciones a un formulario
+category: Diseño y marca
+order: 345
+benefit: Ayuda a responder con instrucciones y enlaces.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Taller de papel
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Mostrar instrucciones
+  label: Antes de venir
+  before: Sin introducción
+  after: Trae una carpeta seca
+  detail: Transporta las hojas artesanales en plano.
+  fallback: La primera pregunta aparece sin instrucciones.
+---
+
+::feature-setup
+---
+title: Intercala instrucciones entre preguntas
+steps:
+  - title: Elige la posición
+    text: Inserta un bloque de texto antes de la pregunta que necesita explicación.
+    panel:
+      kind: input
+      title: Elige la posición
+      icon: i-heroicons-document-text
+      label: Tipo de bloque
+      value: Texto
+      action: Insertar bloque
+  - title: Escribe un aviso breve
+    text: Escribe un título y una o dos frases. Empieza por la acción y enlaza las instrucciones largas si hacen falta.
+    panel:
+      kind: table
+      title: Nota del taller
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Encabezado
+          - Antes de venir
+        - - Recordatorio
+          - Lleva una carpeta
+  - title: Lee toda la página
+    text: Lee el aviso en el móvil y comprueba que la pregunta siguiente sea fácil de encontrar.
+    panel:
+      kind: checks
+      title: Lee toda la página
+      icon: i-heroicons-check
+      value: Vista previa
+      rows:
+        - - Instrucciones
+          - Visible
+        - - Entrada
+          - Debajo
+---
+::
+
+::feature-example
+---
+title: Cómo recoger las hojas del taller
+snippet:
+  label: Nota del taller
+  text: Trae una carpeta rígida y seca para hojas A3. El papel que hagas en el taller debe quedar plano durante el viaje de vuelta.
+---
+Un taller de papel pide una fecha y una hora de recogida. Las instrucciones para llevarse las hojas tienen sentido justo al elegir la hora.
+
+Coloca el aviso encima de la pregunta de recogida. Abre la vista previa en el móvil y comprueba que quede claro qué traer y dónde elegir la hora.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: video-blocks
+    reason: Muestra en vídeo cómo proteger la hoja.
+  - slug: html-blocks
+    reason: Inserta un recurso externo compatible si necesitas más que texto.
+---
+::
+
+::feature-platform
+Antes de pedir archivos, indica los formatos aceptados y el tamaño máximo en un bloque de texto. Si una instrucción solo afecta a un campo, ponla debajo de ese campo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿El texto crea una columna de respuestas?
+    answer: No. Para registrar una respuesta añade un campo de entrada.
+  - question: ¿Puedo mostrar una nota según la respuesta?
+    answer: Sí. En los bloques compatibles, usa una regla de visibilidad basada en una respuesta anterior.
+  - question: ¿Dónde pongo una pista breve?
+    answer: Para un solo campo, usa el texto de ayuda. Para toda una sección, añade un bloque.
+  - question: ¿Cómo facilito la lectura de un formulario largo?
+    answer: Pon un título cada vez que cambies de tema y una instrucción justo debajo. Enlaza la información adicional con un texto descriptivo.
+---
+::

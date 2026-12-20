@@ -1,0 +1,100 @@
+---
+title: Themes and colors
+description: What will customers see on a dark screen? Pick a form theme, set an accent color and preview buttons, text and selected answers in light and dark modes.
+seo:
+  title: Customize form colors, themes and dark mode
+category: Design & Branding
+order: 310
+benefit: Match the appearance of a form to your brand.
+availability: Free themes · Advanced branding on paid plans
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Listening party
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Apply the store theme
+  label: Form appearance
+  before: Default style
+  after: Dark · Tangerine
+  detail: Buttons and selected answers use the accent color.
+  fallback: The invitation uses the standard palette.
+---
+
+::feature-setup
+---
+title: Build a recognizable theme
+steps:
+  - title: Choose a base
+    text: Open the design panel and try a theme that suits the amount of information on the form.
+    panel:
+      kind: input
+      title: Choose a base
+      icon: i-heroicons-swatch
+      label: Theme
+      value: Listening party
+      action: Preview theme
+  - title: Pick the colors
+    text: Set the accent and choose light, dark or system appearance. Check buttons, selected answers and focus outlines.
+    panel:
+      kind: fields
+      title: Appearance
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mode
+          - Dark
+        - - Accent
+          - Orange
+  - title: Compare screens
+    text: Preview on a phone and a desktop. Try a validation error and make sure it remains readable.
+    panel:
+      kind: checks
+      title: Compare screens
+      icon: i-heroicons-check
+      value: Theme review
+      rows:
+        - - Buttons
+          - Visible
+        - - Errors
+          - Readable
+---
+::
+
+::feature-example
+---
+title: From a record sleeve to a sign-up form
+---
+A record store uses a midnight-blue sleeve with an orange label to announce a listening party. The same artwork links to the invitation.
+
+Use a dark theme with an orange accent. Select a time slot, then leave a required question empty. Check that both the selected option and the error are legible against the dark background.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: logos-and-covers
+    reason: Add album art above the listening party form.
+  - slug: multilingual-forms
+    reason: Adjust labels and text direction for the local audience.
+---
+::
+
+::feature-platform
+For a ticket form, check the selected seat, the disabled option and the payment button against the same background. Each should be easy to distinguish before you publish.
+::
+
+::feature-questions
+---
+items:
+  - question: Can the form follow device preferences?
+    answer: Choose system appearance where available and test both light and dark settings.
+  - question: Do I need CSS for a brand color?
+    answer: No. Use the accent color control first. Custom CSS is available separately for more specific styling needs.
+  - question: How can I check my colors before publishing?
+    answer: Preview the form with a selected option, a focused input and a validation error. Check that the labels and button text remain readable in every state.
+  - question: Will my logo stay visible in dark mode?
+    answer: Check the real logo on both backgrounds. If dark lettering disappears, try a logo with a light outline or a solid background behind it.
+---
+::

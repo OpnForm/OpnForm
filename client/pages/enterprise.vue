@@ -114,7 +114,7 @@
 
       <div class="mt-7 sm:mt-16 flex justify-center">
         <SiteButton
-          :to="publicPath({ name: 'index', hash: '#features' })"
+          :to="publicPath({ name: 'features' })"
           variant="outline"
           :label="publicCopy('exploreAllFeatures')"
           trailing-icon="i-heroicons-arrow-right-20-solid"

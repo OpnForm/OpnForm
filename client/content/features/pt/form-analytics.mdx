@@ -1,0 +1,101 @@
+---
+title: Estatísticas do formulário
+description: Calcule a taxa de conclusão em duas semanas usando as visualizações e respostas diárias. Veja como a taxa pode cair mesmo com mais inscrições.
+seo:
+  title: Acompanhe visitas, respostas e taxa de conclusão
+category: Análises
+order: 1105
+benefit: Veja quantas visitas viram respostas.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Corrida de ciclismo
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Comparar visitas e envios
+  label: Inscrições
+  before: 240 visualizações
+  after: 84 envios
+  detail: 35% das visitas viraram inscrições.
+  fallback: As visitas não mostram quantas inscrições houve.
+---
+
+::feature-setup
+---
+title: Meça a conclusão das inscrições
+steps:
+  - title: Escolha o período
+    text: Abra o Analytics do formulário e escolha uma semana no gráfico diário. Os indicadores no topo e a distribuição por dispositivo consideram todo o histórico do formulário.
+    panel:
+      kind: input
+      title: Escolha o período
+      icon: i-heroicons-chart-bar
+      label: Período de relatório
+      value: Semana 1
+      action: Aplicar datas
+  - title: Calcule a taxa semanal
+    text: Some as visualizações e as respostas completas da semana separadamente. Divida as respostas pelas visualizações e multiplique por 100. Com 84 inscrições em 240 visualizações, a taxa é de 35%.
+    panel:
+      kind: table
+      title: Semana 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visualizações
+          - "240"
+        - - Respostas
+          - "84"
+  - title: Compare duas semanas
+    text: Selecione os sete dias seguintes e repita o cálculo. Com 96 inscrições em 320 visualizações, a taxa cai para 30%.
+    panel:
+      kind: summary
+      title: Compare duas semanas
+      icon: i-heroicons-document-text
+      value: Taxa de conclusão
+      rows:
+        - - Semana 1
+          - 35%
+        - - Semana 2
+          - 30%
+---
+::
+
+::feature-example
+---
+title: Quantos ciclistas concluem a inscrição?
+---
+Na primeira semana, o formulário da corrida da Track Union recebe 84 inscrições em 240 visualizações. São 35 inscrições a cada 100 visualizações.
+
+Na semana seguinte, o clube recebe 96 inscrições em 320 visualizações. São 12 ciclistas a mais, mas a taxa cai para 30%. Confira onde o link foi compartilhado antes de escolher uma versão do formulário.
+::
+
+::feature-related
+---
+title: Analise os resultados do formulário
+items:
+  - slug: traffic-attribution
+    reason: Identifique o link de campanha associado a cada inscrição.
+  - slug: partial-submissions
+    reason: Confira se as pessoas param na pergunta sobre a licença.
+---
+::
+
+::feature-platform
+Use a distribuição geral por dispositivo para decidir onde testar o formulário. Se o celular predomina, tente preencher o número da licença em uma tela pequena.
+::
+
+::feature-questions
+---
+items:
+  - question: Visualizações são pessoas diferentes?
+    answer: Não. Uma pessoa pode abrir o link várias vezes. A taxa compara envios e visualizações.
+  - question: Onde os visitantes param?
+    answer: Se você coleta respostas parciais, confira os últimos campos preenchidos. As estatísticas gerais abrangem o formulário inteiro.
+  - question: Posso consultar respostas de um período?
+    answer: Abra as respostas e busque uma referência ou outro valor conhecido. Para analisar um período específico, exporte as respostas e filtre a coluna de data em uma planilha.
+  - question: Como avaliar uma mudança?
+    answer: Anote o dia da mudança. Compare dois períodos de mesma duração com tráfego parecido e calcule as taxas usando o gráfico diário. A porcentagem no topo considera todo o histórico.
+---
+::

@@ -1,0 +1,105 @@
+---
+title: Email di conferma
+description: Dopo aver prenotato un posto al cinema, lo spettatore riceve un’email con orario, riferimento e un PDF da mostrare all’ingresso.
+seo:
+  title: Invia un’email di conferma dopo la compilazione
+category: Email e avvisi
+order: 905
+benefit: Invia una ricevuta o i prossimi passaggi.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Prenotazioni cinema
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Invia un’email all’ospite
+  label: Dopo la prenotazione
+  before: Messaggio sullo schermo
+  after: Conferma inviata
+  detail: La data della proiezione arriva via email.
+  fallback: Le istruzioni sono solo nel browser.
+---
+
+::feature-setup
+---
+title: Conferma la prenotazione del cinema via email
+steps:
+  - title: Chiedi l’indirizzo
+    text: Aggiungi un campo email per la conferma. Rendilo obbligatorio se tutti devono ricevere il messaggio.
+    panel:
+      kind: input
+      title: Chiedi l’indirizzo
+      icon: i-heroicons-envelope-open
+      label: Campo
+      value: Email dello spettatore
+      action: Aggiungi campo email
+  - title: Scegli il destinatario
+    text: In «Send To» scegli il campo email dello spettatore. Aggiungi l’orario della proiezione e le indicazioni per arrivare. Disattiva «Include submission data» e, se presente, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Consegna
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Invia a
+          - Email dello spettatore
+        - - Oggetto
+          - Prenotazione cinema
+  - title: Fai una prenotazione
+    text: Prenota un posto per venerdì con il tuo indirizzo. Controlla l’orario e l’ingresso al parco nell’email ricevuta. Verifica che non contenga note interne né il link di modifica.
+    panel:
+      kind: checks
+      title: Fai una prenotazione
+      icon: i-heroicons-check
+      value: Prenotazione di prova
+      rows:
+        - - Proiezione
+          - Venerdì
+        - - Email
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Un promemoria per la serata al cinema
+snippet:
+  label: Esempio di messaggio
+  text: I tuoi posti sono riservati per venerdì alle 20. Usa l’ingresso del parco vicino al lago. Arriva 15 minuti prima e mostra questo messaggio all’entrata.
+---
+I posti al cinema all’aperto si prenotano con giorni di anticipo. Venerdì gli spettatori devono ritrovare sul telefono l’orario e l’ingresso del parco.
+
+Open Air invia il messaggio all’email della prenotazione. Prenota con il tuo indirizzo. Controlla che orario e indicazioni siano facili da trovare e che l’avviso interno arrivi in ufficio.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: email-notifications
+    reason: Avvisa separatamente la biglietteria.
+  - slug: custom-email-design
+    reason: Metti in evidenza orario e ingresso al parco.
+---
+::
+
+::feature-platform
+Per una proiezione scrivi film e data nell’oggetto e luogo nel messaggio. Invia agli ospiti le informazioni per l’ingresso e allo staff un avviso separato con le note interne.
+
+[Configura le email di conferma](/it/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Il personale può ricevere un avviso separato?
+    answer: Sì. Crea una seconda notifica per il personale e riserva a quella le istruzioni interne.
+  - question: Posso allegare un PDF personalizzato?
+    answer: Se disponibile, scegli un modello PDF nell’integrazione. Fai una prenotazione di prova e apri l’allegato.
+  - question: Come includo un riepilogo?
+    answer: Usa il selettore dei campi per inserire data dello spettacolo e numero di ospiti.
+  - question: Perché la prova non è arrivata?
+    answer: Verifica l’email salvata, il campo del destinatario e le condizioni di invio. Controlla che la notifica sia attiva e guarda nello spam.
+---
+::

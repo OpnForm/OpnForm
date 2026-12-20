@@ -1,0 +1,100 @@
+---
+title: Campi per indirizzi web
+description: Richiedi il link a un portfolio, un profilo o un progetto. Il campo URL segnala gli indirizzi incompleti per consentire la correzione prima dell’invio.
+seo:
+  title: Chiedi e verifica un URL nel modulo
+category: Campi del modulo
+order: 550
+benefit: Verifica il formato dei link inseriti.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Candidature di artisti
+  icon: i-heroicons-link
+  variant: field
+  toggle: Verifica il formato del link
+  label: Portfolio
+  before: Il mio portfolio
+  after: https://example.com
+  detail: Un link per la giuria.
+  fallback: La giuria ha bisogno dell’indirizzo completo.
+---
+
+::feature-setup
+---
+title: Chiedi un link accessibile al team
+steps:
+  - title: Scegli il campo URL
+    text: Aggiungi un campo URL e indica la pagina del portfolio richiesta dalla giuria.
+    panel:
+      kind: input
+      title: Scegli il campo URL
+      icon: i-heroicons-link
+      label: Etichetta del campo
+      value: Link del portfolio
+      action: Aggiungi campo
+  - title: Fornisci un esempio
+    text: Mostra un indirizzo completo e specifica se la pagina deve aprirsi senza accesso.
+    panel:
+      kind: table
+      title: Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - URL completo
+        - - Accesso
+          - Pubblico
+  - title: Prova il link
+    text: Prova un URL scritto male. Poi invia un link completo e aprilo in un altro browser senza accedere.
+    panel:
+      kind: checks
+      title: Prova il link
+      icon: i-heroicons-check
+      value: Revisione del portfolio
+      rows:
+        - - Formato
+          - Accettato
+        - - Pagina
+          - Accessibile
+---
+::
+
+::feature-example
+---
+title: Un portfolio senza allegati pesanti
+---
+Una fiera di gioielli chiede un link per ogni artista. Un indirizzo valido può comunque portare la giuria a una pagina che richiede l’accesso.
+
+Chiedi l’URL completo. Invita ogni artista ad aprirlo in una finestra privata e verificare che la collezione sia visibile senza credenziali.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: file-upload-forms
+    reason: Accetta un file da chi non ha un sito.
+  - slug: field-validation
+    reason: Verifica gli altri dati della candidatura.
+---
+::
+
+::feature-platform
+Per un concorso di design chiedi un link al portfolio e uno al progetto in gara. Dai ai due campi nomi diversi per portare la giuria direttamente al lavoro presentato.
+::
+
+::feature-questions
+---
+items:
+  - question: Un URL valido è pubblico?
+    answer: No. Un link corretto può portare a una pagina privata.
+  - question: E se il candidato non ha un sito?
+    answer: Accetta un file o mostra il caricamento solo se manca il link al portfolio.
+  - question: Posso chiedere più link?
+    answer: Usa un campo URL per destinazione con etichette come «Portfolio» e «Video del prodotto».
+  - question: Come evito problemi di accesso per la giuria?
+    answer: Chiedi di aprire il link in una finestra privata prima di inviarlo. Se compare un accesso, occorre rivedere i permessi.
+---
+::

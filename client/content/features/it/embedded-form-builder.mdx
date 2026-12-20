@@ -1,0 +1,118 @@
+---
+title: Editor di moduli incorporato
+description: Consenti ai clienti di creare moduli nel tuo prodotto. I partner autorizzati possono integrare l’editor in un iframe e rilevare salvataggi ed eliminazioni.
+seo:
+  title: Incorpora un editor di moduli nella tua app
+category: Strumenti per sviluppatori
+order: 1220
+benefit: Apri l’editor di moduli nella tua app.
+availability: Partner autorizzati · È richiesto un accordo firmato
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Portale espositori
+  icon: i-heroicons-window
+  variant: code
+  toggle: Integra l’editor
+  label: Editor del modulo
+  before: Editor in un’altra scheda
+  after: Editor nel portale
+  detail: L’organizzatore modifica la domanda nel portale.
+  fallback: OpnForm si apre in un’altra scheda.
+---
+
+::feature-setup
+---
+title: Integra l’editor nel portale di un partner
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Verifica l’accesso
+    text: Verifica che OpnForm abbia attivato l’editor in base all’accordo di partnership firmato. Prova l’accesso dell’organizzatore.
+    panel:
+      kind: input
+      title: Verifica l’accesso
+      icon: i-heroicons-window
+      label: Editor
+      value: Richiesta di stand
+      action: Apri editor
+  - title: Configura l’iframe
+    text: Configura l’origine consentita del portale come da guida. Usa un iframe e accetta messaggi solo dalla finestra e dall’origine previste.
+    panel:
+      kind: table
+      title: Opzioni del portale
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vista
+          - Editor
+        - - Origine
+          - Portale
+  - title: Salva una modifica
+    text: Modifica una domanda e salva. Verifica l’evento nel portale e riapri il modulo per controllare la modifica.
+    panel:
+      kind: checks
+      title: Salva una modifica
+      icon: i-heroicons-check
+      value: Richiesta di stand
+      rows:
+        - - Evento di salvataggio
+          - Ricevuto
+        - - Modifica
+          - Visibile
+---
+::
+
+::feature-example
+---
+title: Le richieste di stand nel portale della fiera
+snippet:
+  label: Salvataggio · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Un’organizzatrice aggiorna le misure degli stand mentre consulta la planimetria. Il partner autorizzato vuole mostrare la mappa e l’editor insieme nel portale.
+
+Modifica la domanda sulle dimensioni e salva. Nell’evento `formSaved` trovi l’ID in `payload.form.id`. Il valore di `isNew` è false perché il modulo esisteva già. Riaprilo dal portale per verificare la modifica.
+::
+
+::feature-related
+---
+title: Collega i tuoi strumenti
+items:
+  - slug: javascript-sdk
+    reason: Incorpora il modulo pubblico dopo il salvataggio.
+  - slug: rest-api
+    reason: Crea un modulo per fiera dal server del portale.
+---
+::
+
+::feature-platform
+Salva l’ID del modulo insieme a quello della fiera. Crea due eventi di prova, modifica la prima domanda e verifica che il secondo evento conservi il suo modulo.
+::
+
+::feature-questions
+---
+items:
+  - question: Chiunque può aprire l’editor?
+    answer: No. È riservato ai partner autorizzati. Chi modifica deve accedere e avere i permessi per il modulo.
+  - question: Come mostro il modulo da compilare?
+    answer: Incorpora il modulo pubblico. L’editor serve a creare e modificare le domande.
+  - question: Quali eventi può ricevere il portale?
+    answer: Ascolta formSaved, formDeleted e navigateBack. Al salvataggio verifica payload.form.id prima di aggiornare titolo o stato nel portale.
+  - question: Come provo l’editor prima del lancio?
+    answer: Usa due eventi e due utenti autorizzati. Salva una modifica e riapri entrambi i moduli. Prova accesso e pulsante Indietro in ogni browser.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Campi per il numero di telefono
+description: Chiedi un numero di telefono per una richiamata o una consegna. Lascia scegliere il prefisso internazionale e indica quando chiamerai.
+seo:
+  title: Raccogli numeri di telefono con prefisso internazionale
+category: Campi del modulo
+order: 545
+benefit: Salva il prefisso internazionale con il numero.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Richiesta di ritiro
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Mostra il selettore del paese
+  label: Recapito telefonico
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Regno Unito · Londra
+  fallback: L’autista deve indovinare il prefisso.
+---
+
+::feature-setup
+---
+title: Raccogli numeri internazionali
+steps:
+  - title: Aggiungi il telefono
+    text: Aggiungi un campo telefono e spiega quando potrebbe chiamare il corriere.
+    panel:
+      kind: input
+      title: Aggiungi il telefono
+      icon: i-heroicons-phone
+      label: Contatto
+      value: Telefono per il ritiro
+      action: Aggiungi campo
+  - title: Verifica i paesi
+    text: Controlla le opzioni dei paesi e prova un prefisso usato dai clienti.
+    panel:
+      kind: fields
+      title: Prefisso internazionale
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Paese
+          - Regno Unito
+        - - Prefisso
+          - "+44"
+  - title: Verifica il numero completo
+    text: Invia una prova con il paese selezionato e verifica il numero che vedrà la squadra.
+    panel:
+      kind: summary
+      title: Verifica il numero completo
+      icon: i-heroicons-document-text
+      value: Dettagli del ritiro
+      rows:
+        - - Paese
+          - Regno Unito
+        - - Numero
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Organizzare un ritiro dall’estero
+---
+Loop Couriers ritira pacchi in diversi paesi. Senza il prefisso internazionale l’autista rischia di chiamare il numero sbagliato.
+
+Per l’esempio di Londra seleziona il Regno Unito con il prefisso +44. Verifica il numero accanto all’indirizzo di ritiro prima di affidare la consegna all’autista.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: input-masks
+    reason: Imposta un formato per il codice di ritiro.
+  - slug: field-help-text
+    reason: Indica quale recapito serve il giorno del ritiro.
+---
+::
+
+::feature-platform
+Per un ritiro, chiedi il numero solo a chi vuole una telefonata. Affianca l’orario preferito per far sapere all’autista quando chiamare.
+::
+
+::feature-questions
+---
+items:
+  - question: Si può cambiare il prefisso?
+    answer: Offri i paesi in cui lavori e verifica la scelta nell’anteprima.
+  - question: Il campo invia SMS?
+    answer: Raccoglie il numero. Collega un servizio di messaggistica per inviare SMS.
+  - question: Posso suggerire un paese per le prenotazioni locali?
+    answer: Controlla i paesi disponibili e la selezione iniziale. Lascia che chi viaggia possa cambiarla.
+  - question: Cosa controllo nel foglio di calcolo?
+    answer: Prova numeri di due paesi, uno con uno zero iniziale. Imposta la colonna come testo e controlla il prefisso.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Speichern und später fortsetzen
+description: Die Buchungsnummer fehlt? Schließe das Formular, suche die Nummer und fahre im selben Browser auf demselben Gerät fort, solange der Entwurf gespeichert ist.
+seo:
+  title: Formular speichern und später weiter ausfüllen
+category: Antworten
+order: 810
+benefit: Lass Besucher im selben Browser weitermachen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Reiseanträge
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Fortschritt lokal speichern
+  label: Bei der Rückkehr
+  before: Neu beginnen
+  after: Entwurf wiederhergestellt
+  detail: Reiseziel und Termine sind noch eingetragen.
+  fallback: Die Eingabe beginnt wieder von vorn.
+---
+
+::feature-setup
+---
+title: Eine Reiseanfrage später fortsetzen
+steps:
+  - title: Lokal speichern
+    text: Aktiviere das automatische Speichern in den Versandeinstellungen und veröffentliche die Änderung.
+    panel:
+      kind: input
+      title: Lokal speichern
+      icon: i-heroicons-bookmark
+      label: Fortschritt speichern
+      value: Gleicher Browser
+      action: Speichern aktivieren
+  - title: Eingabe unterbrechen
+    text: Trage Ziel und Reisedaten ein. Schließe den Tab, ohne die Anfrage abzuschicken.
+    panel:
+      kind: table
+      title: Reiseantrag
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ziel
+          - Lissabon
+        - - Projektcode
+          - Fehlt
+  - title: Formular erneut öffnen
+    text: Öffne denselben Link im selben Browserprofil. Prüfe die Angaben, ergänze den Projektcode und sende die Anfrage.
+    panel:
+      kind: checks
+      title: Formular erneut öffnen
+      icon: i-heroicons-check
+      value: Reiseanfrage
+      rows:
+        - - Ziel
+          - Wiederhergestellt
+        - - Code
+          - Hinzugefügt
+---
+::
+
+::feature-example
+---
+title: Eine Reiseanfrage in zwei Etappen
+---
+Für eine Reise nach Lissabon stehen die Termine fest. Der Projektcode fehlt noch und muss bei einem Kollegen erfragt werden.
+
+Gib Lissabon und die Reisedaten ein. Schließe den Tab und öffne den Link auf demselben Gerät im selben Browser. Prüfe die wiederhergestellten Angaben, ergänze den Code und sende die Anfrage einmal ab.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: partial-submissions
+    reason: Entscheide separat, ob das Reiseteam Entwürfe erhalten soll.
+  - slug: multi-step-forms
+    reason: Trenne Reiseplan, Kosten und Freigabe.
+---
+::
+
+::feature-platform
+Fehlt für den Reiseantrag noch ein Projektcode? Weise darauf hin, dass die Rückkehr über dasselbe Gerät und Browserprofil erfolgen muss. Teste mit einem Entwurf, welche Antworten wieder erscheinen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich am Handy anfangen und am Laptop weitermachen?
+    answer: Der Entwurf liegt im Browser. Bei Gerätewechsel, gelöschten Websitedaten oder nach einer privaten Sitzung ist er möglicherweise nicht mehr verfügbar.
+  - question: Was unterscheidet den Entwurf von einer Teilantwort?
+    answer: Der Entwurf hilft Besuchern im selben Browser weiterzumachen. Mit Teilantworten kann der Besitzer unvollständige Angaben prüfen. Beide Optionen sind unabhängig.
+  - question: Was gilt auf gemeinsam genutzten Geräten?
+    answer: Weise auf gespeicherte Daten im Browser hin. An einem öffentlichen Terminal ist es oft sinnvoll, automatisches Speichern auszuschalten.
+---
+::

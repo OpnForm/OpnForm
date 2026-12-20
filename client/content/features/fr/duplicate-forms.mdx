@@ -1,0 +1,100 @@
+---
+title: Dupliquer un formulaire
+description: Reprenez les inscriptions de la saison passée. Changez les dates et les destinataires sur la copie. Les anciennes réponses restent dans le formulaire d’origine.
+seo:
+  title: Dupliquer un formulaire sans reprendre les réponses
+category: Création de formulaires
+order: 150
+benefit: Gardez les questions et repartez avec une liste vide.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Tournoi d’été
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Dupliquer le formulaire
+  label: Inscriptions
+  before: Tournoi de printemps
+  after: Tournoi d’été · Copie
+  detail: Les inscriptions du printemps restent sur le formulaire d’origine.
+  fallback: Les nouveaux joueurs rejoignent la liste du printemps.
+---
+
+::feature-setup
+---
+title: Relancer les inscriptions pour une nouvelle saison
+steps:
+  - title: Copier le bon formulaire
+    text: Retrouvez l’inscription du printemps, dupliquez-la et donnez à la copie un nom qui indique la saison d’été.
+    panel:
+      kind: input
+      title: Copier le bon formulaire
+      icon: i-heroicons-document-duplicate
+      label: Source
+      value: Tournoi de printemps
+      action: Dupliquer
+  - title: Actualiser les détails
+    text: Changez les dates, les catégories de jeu et le message final. Contrôlez les destinataires des notifications et les intégrations de la copie.
+    panel:
+      kind: fields
+      title: Tournoi d’été
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Catégorie
+          - Double
+        - - Saison
+          - Été
+  - title: Diffuser la nouvelle adresse
+    text: Ouvrez le nouveau lien et inscrivez une équipe test. Confirmez que sa réponse figure dans la liste d’été et que celle du printemps est intacte.
+    panel:
+      kind: summary
+      title: Diffuser la nouvelle adresse
+      icon: i-heroicons-document-text
+      value: Inscriptions
+      rows:
+        - - Printemps
+          - Inchangé
+        - - Été
+          - 1 essai
+---
+::
+
+::feature-example
+---
+title: Les mêmes questions pour la ligue d’été
+---
+Court Club conserve les inscriptions du printemps pour établir son classement. En juin, le club ouvre un nouveau tournoi en double.
+
+Le responsable duplique le formulaire, remplace la saison et envoie le nouveau lien. La première inscription d’été arrive dans une liste distincte.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: form-version-history
+    reason: Retrouver une version antérieure après une modification.
+  - slug: form-expiration
+    reason: Fermer les inscriptions à la date du tournoi.
+---
+::
+
+::feature-platform
+En agence, gardez une fiche de démarrage vierge. Pour chaque client, remplacez le logo, relisez les questions et vérifiez à qui part la première alerte avant d’envoyer le lien.
+::
+
+::feature-questions
+---
+items:
+  - question: La copie contient-elle les anciennes réponses ?
+    answer: Non. La copie démarre avec son propre tableau de réponses. Vous retrouverez les anciennes inscriptions sur le formulaire d’origine.
+  - question: Puis-je reprendre uniquement les réglages ?
+    answer: Oui. Ouvrez le formulaire cible et choisissez l’option qui permet de copier les paramètres d’un autre formulaire.
+  - question: Les joueurs peuvent-ils utiliser le lien du printemps ?
+    answer: Utilisez le lien de partage de la nouvelle édition. Les invitations du printemps pointent toujours vers le formulaire d’origine.
+  - question: Que vérifier avant de partager une copie ?
+    answer: Contrôlez la date de fermeture, la capacité, les destinataires des notifications et les services connectés. Ouvrez le lien public dans une autre fenêtre pour vérifier le titre et les choix.
+---
+::

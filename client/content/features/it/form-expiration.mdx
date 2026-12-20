@@ -1,0 +1,101 @@
+---
+title: Data di chiusura del modulo
+description: Fissa il giorno e l’ora di chiusura delle iscrizioni. Dopo la scadenza, usa lo stesso link per indicare la data della prossima sessione.
+seo:
+  title: Chiudi automaticamente il modulo a una data prestabilita
+category: Condivisione e incorporamento
+order: 750
+benefit: Chiudi le iscrizioni alla data prevista.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Viaggio in treno
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Programma la chiusura
+  label: Dopo venerdì alle 17:00
+  before: Iscrizioni aperte
+  after: Iscrizioni chiuse
+  detail: L’elenco definitivo dei passeggeri è pronto.
+  fallback: L’elenco resta aperto dopo la scadenza.
+---
+
+::feature-setup
+---
+title: Chiudi le iscrizioni venerdì
+steps:
+  - title: Imposta la scadenza
+    text: Scegli giorno e ora di chiusura. Verifica il fuso della gita prima di annunciare la scadenza.
+    panel:
+      kind: input
+      title: Imposta la scadenza
+      icon: i-heroicons-clock
+      label: Chiusura iscrizioni
+      value: Venerdì · 17:00
+      action: Imposta scadenza
+  - title: Scrivi l’avviso
+    text: Spiega che l’elenco è chiuso e come informarsi sulla prossima gita. Salva il messaggio con la data.
+    panel:
+      kind: fields
+      title: Dopo la data limite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Stato
+          - Chiuso
+        - - Messaggio
+          - Prossimo viaggio
+  - title: Verifica l’orario
+    text: In una copia imposta la chiusura tra pochi minuti. Apri il link prima e dopo e controlla l’avviso.
+    panel:
+      kind: checks
+      title: Verifica l’orario
+      icon: i-heroicons-check
+      value: Prova di venerdì
+      rows:
+        - - 16:59
+          - Aperto
+        - - 17:01
+          - Chiuso
+          - true
+---
+::
+
+::feature-example
+---
+title: Una lista passeggeri da consegnare venerdì
+---
+Il circolo ferroviario deve consegnare l’elenco dei passeggeri il venerdì sera. Alle 17, quando chiudono le iscrizioni, l’organizzatore sarà già in stazione.
+
+Prova la scadenza su una copia. Alle 16:59 deve ancora accettare iscrizioni. Alle 17:01 deve spiegare come partecipare al viaggio successivo.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: submission-limits
+    reason: Chiudi prima al raggiungimento del limite.
+  - slug: form-sharing
+    reason: Invia il link ai viaggiatori prima della scadenza.
+---
+::
+
+::feature-platform
+Per una borsa di studio indica anche nell’invito la scadenza e il fuso orario. Nel messaggio di chiusura inserisci la data del prossimo bando.
+::
+
+::feature-questions
+---
+items:
+  - question: Cosa succede alle risposte precedenti?
+    answer: Restano nel pannello secondo le regole di conservazione. La chiusura blocca i nuovi invii.
+  - question: Posso riaprire le iscrizioni?
+    answer: Sì. Cambia o rimuovi la data e verifica gli altri limiti prima di condividere di nuovo.
+  - question: Il link scompare?
+    answer: Mostra il messaggio di chiusura. Indica la scadenza e dove trovare la prossima iscrizione.
+  - question: Scadenza o limite di risposte?
+    answer: La scadenza chiude a un orario preciso, il limite dopo un certo numero di risposte. Usa il limite se ogni invio occupa un posto.
+---
+::

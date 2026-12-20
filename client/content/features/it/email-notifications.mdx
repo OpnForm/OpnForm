@@ -1,0 +1,102 @@
+---
+title: Notifiche via email
+description: Invia le richieste alla casella del team. Inserisci date o riferimenti nell’oggetto e, se il piano lo consente, usa l’email del visitatore per le risposte.
+seo:
+  title: Ricevi un’email per ogni risposta al modulo
+category: Email e avvisi
+order: 910
+benefit: Avvisa il team quando arriva una richiesta.
+availability: Avvisi di base gratuiti · Email avanzate con Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Richieste di soggiorno
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Avvisa la reception
+  label: Nuova richiesta
+  before: Solo nella dashboard
+  after: Inviato alla reception
+  detail: L’oggetto indica la data di arrivo.
+  fallback: La reception controlla le richieste nel pannello.
+---
+
+::feature-setup
+---
+title: Invia le richieste alla reception
+steps:
+  - title: Aggiungi una notifica
+    text: In Integrazioni aggiungi una notifica email. Usa una casella condivisa se il piano consente altri destinatari.
+    panel:
+      kind: input
+      title: Aggiungi una notifica
+      icon: i-heroicons-envelope
+      label: Destinatario
+      value: desk@example.com
+      action: Aggiungi email
+  - title: Personalizza l’oggetto
+    text: Inserisci l’arrivo nell’oggetto. Se disponibile, scegli l’email dell’ospite come indirizzo di risposta.
+    panel:
+      kind: fields
+      title: Impostazioni email
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Oggetto
+          - Date del soggiorno
+        - - Rispondi a
+          - Email dell’ospite
+  - title: Leggi un’email di prova
+    text: Invia una richiesta di prova. In reception controlla le date e l’indirizzo che compare con Rispondi.
+    panel:
+      kind: checks
+      title: Leggi un’email di prova
+      icon: i-heroicons-check
+      value: Posta della reception
+      rows:
+        - - Date
+          - Corretto
+        - - Rispondi a
+          - Ospite
+---
+::
+
+::feature-example
+---
+title: Una casella condivisa alla reception
+---
+La reception di Riviera Rooms risponde alle domande tra un arrivo e l’altro. Vuole vedere le date nell’oggetto e rispondere dalla casella condivisa.
+
+Invia una richiesta con un tuo indirizzo. Dalla casella della reception premi Rispondi e controlla il destinatario. L’avviso deve arrivare alla reception e la risposta deve essere indirizzata all’ospite.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: confirmation-emails
+    reason: Conferma l’arrivo all’ospite con un messaggio separato.
+  - slug: custom-email-design
+    reason: Metti date e camera all’inizio dell’email.
+---
+::
+
+::feature-platform
+Un hotel può inviare le richieste individuali alla reception e quelle dei gruppi numerosi al responsabile eventi. Prova entrambi i casi e verifica oggetto e destinatario nelle due caselle.
+
+[Configura gli avvisi via email](/it/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso avvisare un collega?
+    answer: Con Free ricevi avvisi all’indirizzo del tuo account. Per altri destinatari e indirizzi dinamici servono le relative opzioni a pagamento.
+  - question: Come mando un messaggio diverso all’ospite?
+    answer: Crea una conferma per l’ospite. Lascia le note interne nella notifica al personale.
+  - question: Posso allegare un rapporto?
+    answer: Sì. Crea un modello PDF e sceglilo come allegato se disponibile. Provalo con una prenotazione.
+  - question: Perché le risposte arrivano a me?
+    answer: In Reply-To seleziona il campo email dell’ospite. Mantieni il tuo dominio come mittente e verifica l’indirizzo quando rispondi.
+---
+::

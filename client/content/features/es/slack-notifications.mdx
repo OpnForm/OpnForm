@@ -1,0 +1,107 @@
+---
+title: Avisos en Slack
+description: Envía pedidos, incidencias urgentes o nuevos contactos a Slack. Incluye las respuestas que ayuden al equipo a decidir quién debe actuar.
+seo:
+  title: Enviar respuestas del formulario a un canal de Slack
+category: Correos y avisos
+order: 925
+benefit: Avisa a tu equipo en Slack con cada envío.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Pedidos de catering
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Avisar a cocina
+  label: Nuevo pedido
+  before: Pendiente de revisión
+  after: "#catering"
+  detail: Almuerzo para 24 el jueves.
+  fallback: Cocina tiene que consultar el panel.
+---
+
+::feature-setup
+---
+title: Envía los pedidos de grupo a Slack
+steps:
+  - title: Elige el canal
+    text: Crea un webhook entrante en el canal de cocina de Slack. Pide ayuda al administrador si no tienes permisos.
+    panel:
+      kind: input
+      title: Elige el canal
+      icon: i-heroicons-chat-bubble-left-right
+      label: Canal de Slack
+      value: "#catering"
+      action: Crear webhook
+  - title: Redacta el aviso
+    text: Pega la URL del webhook en la integración de Slack. Usa el botón @ para insertar la fecha y el número de comensales. Desactiva «Include submission data» y, si aparece, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Contenido del mensaje
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fecha
+          - Jueves
+        - - Invitados
+          - "24"
+  - title: Comprueba el canal
+    text: Simula una reserva para 24 personas el jueves con datos de contacto ficticios. Comprueba que cocina ve la fecha y el número de comensales sin los datos de contacto ni el enlace para editar la respuesta.
+    panel:
+      kind: summary
+      title: Comprueba el canal
+      icon: i-heroicons-document-text
+      value: Aviso a cocina
+      rows:
+        - - Canal
+          - Catering
+        - - Invitados
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Cuántos menús preparar antes del almuerzo
+snippet:
+  label: "Ejemplo para #catering"
+  text: |-
+    Almuerzo del jueves · 24 personas
+    ¿Podemos atender al grupo a las 12:00? Revisad la capacidad de la cocina y responded en este hilo antes de confirmar.
+---
+Un grupo de 24 personas pide almorzar el jueves. Antes de contestar, la cocina debe confirmar si puede preparar tantos menús al mediodía.
+
+Inserta el día y el número de comensales en el mensaje de Slack. Omite la respuesta completa. Haz otra prueba con 12 personas y revisa el nuevo número en el canal de cocina.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: conditional-integrations
+    reason: Avisa al chef solo de grupos grandes.
+  - slug: discord-notifications
+    reason: Publica un aviso similar en Discord.
+---
+::
+
+::feature-platform
+En una alerta de catering, pon la fecha y el número de comensales en la primera línea. Conserva el pedido completo en OpnForm y avisa a cocina solo a partir del tamaño de grupo acordado.
+
+[Conectar Slack](/es/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué determina el canal de destino?
+    answer: El webhook entrante apunta a un canal de Slack. Usa el de cocina al conectar el formulario.
+  - question: ¿Puedo avisar solo de reservas grandes?
+    answer: Sí. Filtra por número de comensales. Prueba una reserva por debajo del umbral y otra por encima.
+  - question: ¿Quién ve el mensaje?
+    answer: Cualquiera con acceso al canal. Revisa sus miembros y comparte solo los campos necesarios.
+  - question: ¿Cómo compruebo el aviso?
+    answer: Envía una referencia fácil de reconocer. Revisa canal, mensaje y permisos del enlace. Repite con una reserva que deba quedar fuera.
+---
+::

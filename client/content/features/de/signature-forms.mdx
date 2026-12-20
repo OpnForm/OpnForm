@@ -1,0 +1,101 @@
+---
+title: Unterschriftsfelder
+description: Lass Kunden mit dem Finger oder der Maus unterschreiben. Die Unterschrift bleibt mit dem Namen, der Artikelnummer und der Erklärung verknüpft.
+seo:
+  title: Unterschriftsfeld in ein Online-Formular einfügen
+category: Formularfelder
+order: 515
+benefit: Erfasse eine Unterschrift zusammen mit der Antwort.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Materialausleihe
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Unterschriftsfeld anzeigen
+  label: Empfangsbestätigung
+  before: Nur Name
+  after: Von Alex unterschrieben
+  detail: Ausrüstung · Klettergurt 14
+  fallback: Bei der Ausgabe wird nur der Name erfasst.
+---
+
+::feature-setup
+---
+title: Eine Unterschrift unter den Bedingungen erfassen
+steps:
+  - title: Ausleihe erklären
+    text: Nenne in einem Textblock das Gerät und die Leihbedingungen.
+    panel:
+      kind: input
+      title: Ausleihe erklären
+      icon: i-heroicons-pencil-square
+      label: Ausrüstung
+      value: Klettergurt 14
+      action: Bedingungen ergänzen
+  - title: Unterschriftsfeld einfügen
+    text: Platziere das Unterschriftsfeld darunter. Entscheide, ob die Unterschrift verpflichtend ist.
+    panel:
+      kind: table
+      title: Ausleihformular
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Eingabe
+          - Unterschrift
+        - - Pflichtfeld
+          - Ja
+  - title: Am Gerät unterschreiben
+    text: Unterschreibe zur Probe mit Finger oder Maus. Prüfe die Unterschrift neben der Gerätenummer in der Antwort.
+    panel:
+      kind: checks
+      title: Am Gerät unterschreiben
+      icon: i-heroicons-check
+      value: Übergabe
+      rows:
+        - - Klettergurt
+          - "14"
+        - - Unterschrift
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Materialverleih in der Kletterhalle
+---
+Ein Klettertrainer verleiht Gurt 14. Am Ende des Kurses lässt sich aus einer Namensliste kaum ablesen, wer welchen Gurt erhalten hat.
+
+Zeige die Leihbedingungen und die Nummer 14 über dem Unterschriftsfeld. Alex unterschreibt auf dem Tablet. Der Trainer prüft vor der Übergabe die Nummer und die Unterschrift in der Antwort.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: consent-forms
+    reason: Ergänze ein Kästchen für die Leihbedingungen.
+  - slug: pdf-generation
+    reason: Übernimm Gerätedaten und Unterschriftsbild in eine PDF-Datei.
+---
+::
+
+::feature-platform
+Setze bei der Rückgabe eine Checkliste zum Zustand über das Unterschriftsfeld. So stehen Gerät, Zustand und die Unterschrift zur Übergabe im selben Eintrag.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich am Handy unterschreiben?
+    answer: Ja. Lass Platz um das Feld und teste es auf den Geräten deiner Besucher.
+  - question: Wird die Identität geprüft?
+    answer: Das Feld speichert eine Zeichnung bei der Antwort. Organisiere nötige Identitätsprüfungen oder eine zertifizierte Signatur separat.
+  - question: Kann die Unterschrift ins PDF?
+    answer: Ja. Ordne der Vorlage ein geeignetes Unterschriftsfeld zu und prüfe das erzeugte PDF.
+  - question: Wohin mit dem Feld?
+    answer: Direkt unter die Erklärung. Zeige die Auftragsnummer darüber, damit auch am Handy klar ist, was unterschrieben wird.
+---
+::

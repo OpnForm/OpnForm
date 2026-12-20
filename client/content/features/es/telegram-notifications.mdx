@@ -1,0 +1,102 @@
+---
+title: Avisos en Telegram
+description: Envía el punto de recogida, la cantidad y la referencia a Telegram. Filtra los avisos que necesita el equipo de reparto durante su turno.
+seo:
+  title: Recibir respuestas del formulario en Telegram
+category: Correos y avisos
+order: 930
+benefit: Recibe cada solicitud en Telegram.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Préstamo de material
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Avisar al coordinador
+  label: Solicitud de radios
+  before: En el panel
+  after: Enviado a Telegram
+  detail: La estación norte pide dos radios.
+  fallback: El coordinador consulta el panel entre viajes.
+---
+
+::feature-setup
+---
+title: Recibe las solicitudes de material en Telegram
+steps:
+  - title: Conecta Telegram
+    text: Añade un aviso de Telegram en Integraciones. Conecta la cuenta del coordinador o elige una conexión existente.
+    panel:
+      kind: input
+      title: Conecta Telegram
+      icon: i-heroicons-paper-airplane
+      label: Cuenta de Telegram
+      value: Responsable de material
+      action: Conectar cuenta
+  - title: Escribe el aviso
+    text: Pulsa el botón @ del mensaje para insertar el punto de recogida, el material y la cantidad. Desactiva «Include submission data» y, si aparece, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Solicitud de material
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Recogida
+          - Norte
+        - - Radios
+          - "2"
+  - title: Prueba la entrega
+    text: Pide dos radios para el puesto norte con un teléfono ficticio. Comprueba que el coordinador recibe la solicitud en Telegram sin el número ni el enlace para editar la respuesta.
+    panel:
+      kind: summary
+      title: Prueba la entrega
+      icon: i-heroicons-document-text
+      value: Aviso de prueba
+      rows:
+        - - Radios
+          - "2"
+        - - Mensaje
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: Préstamos de material desde el sendero
+---
+El responsable de material está en la ruta cuando piden dos radios en el puesto norte. Un simple aviso de «Nueva respuesta» le obliga a volver al almacén.
+
+Ridge Crew incluye punto de recogida, artículo y cantidad en Telegram. Envía otra solicitud para el puesto sur y comprueba que se distingan los dos encargos en el móvil.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: conditional-integrations
+    reason: Avisa solo si el pedido requiere atención urgente.
+  - slug: confirmation-emails
+    reason: Envía instrucciones de recogida a quien pidió las radios.
+---
+::
+
+::feature-platform
+«Punto norte, dos radios» basta para preparar el material desde el almacén. Deja los datos de contacto y las notas internas en el espacio de trabajo.
+
+[Conectar Telegram](/es/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Necesito dejar el panel abierto?
+    answer: No. Con la integración activa, los avisos llegan a Telegram aunque cierres el panel.
+  - question: ¿Cómo limito los avisos a urgencias?
+    answer: Pon una condición en la integración. Los demás pedidos seguirán en el panel para el control de existencias.
+  - question: ¿Dónde cambio la cuenta?
+    answer: Abre los ajustes de conexión y selecciona la cuenta de Telegram del siguiente coordinador. Envía una prueba antes del relevo.
+  - question: ¿Cómo distingo dos pedidos parecidos?
+    answer: Incluye una referencia o ubicación. Prueba el mismo equipo con dos puntos de recogida.
+---
+::

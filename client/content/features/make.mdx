@@ -1,0 +1,102 @@
+---
+title: Make integration
+description: Send one form into different Make routes. Use the submitted quantity or request type to create tasks for the right team and pass along the details.
+seo:
+  title: Route form responses with Make scenarios
+category: Integrations
+order: 1015
+benefit: Route one form into several Make actions.
+availability: Make account required
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Bike rentals
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Activate the scenario
+  label: Group bike request
+  before: Form entry
+  after: Rental task created
+  detail: A separate route handles group bookings.
+  fallback: The rental desk still needs to route the inquiry.
+---
+
+::feature-setup
+---
+title: Route group rentals in a Make scenario
+steps:
+  - title: Connect the form
+    text: Add the OpnForm app to Make using the integration link if needed. Create a scenario with the submission trigger and select the rental form.
+    panel:
+      kind: input
+      title: Connect the form
+      icon: i-heroicons-arrows-pointing-out
+      label: Trigger
+      value: Bike rental
+      action: Add module
+  - title: Set up the routes
+    text: Capture a sample request and map the number of bicycles. Add one route for large parties and another for standard requests.
+    panel:
+      kind: mapping
+      title: Party size
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - 1 to 5
+          - Day desk
+        - - 6 or more
+          - Groups
+  - title: Test each route
+    text: Send requests for five and six bicycles. Inspect the records created by the destination modules and activate the scenario once each reaches the correct desk.
+    panel:
+      kind: checks
+      title: Test each route
+      icon: i-heroicons-check
+      value: Route check
+      rows:
+        - - 5 bikes
+          - Day desk
+        - - 6 bikes
+          - Groups
+---
+::
+
+::feature-example
+---
+title: Two routes for a bicycle rental shop
+---
+City Cycles handles rentals of up to five bikes at the front desk. For six or more, the group coordinator checks the fleet and plans pickup.
+
+Give the two routes separate filters in Make. Submit a request for five bikes and another for six. Look for one task at each desk. Two tasks for the same order mean the filters may overlap.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: conditional-integrations
+    reason: Filter the submissions that should start an integration.
+  - slug: zapier
+    reason: Send a rental request to a tool that your team already uses in Zapier.
+---
+::
+
+::feature-platform
+A rental desk can handle one to five bikes and send groups of six or more to a coordinator. Test requests for five and six bikes and check that each creates just one task.
+
+[Connect Make](/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Where should the routing rule live?
+    answer: A Make route works well when several actions share one trigger. Use an OpnForm integration condition when you want to decide if that particular integration should run at all.
+  - question: Can I use a webhook as the first module?
+    answer: Yes. If your scenario starts with a receiving webhook, configure its URL on the form and use a test response to identify the incoming fields.
+  - question: Can one form run several actions in the same scenario?
+    answer: Yes. Map the captured response into each module. Verify the actual destination records, particularly if one module needs an ID returned by another.
+  - question: What if a request matches two routes?
+    answer: Review the filters on both routes. If only one action should run, make the ranges mutually exclusive and test values on each side of the boundary.
+---
+::

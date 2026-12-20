@@ -1,0 +1,100 @@
+---
+title: Form version history
+description: Recover questions or a layout after an unwanted edit. Compare saved versions by date, restore the right one and test the public form before your next campaign.
+seo:
+  title: Form version history and restoring earlier questions
+category: Form Creation
+order: 165
+benefit: Undo unwanted changes, even after you close the editor.
+availability: OpnForm Cloud · Business plan
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Project intake
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Restore previous version
+  label: Client brief
+  before: Shortened brief
+  after: Full brief restored
+  detail: The site and budget questions are back.
+  fallback: The site and budget questions are still missing.
+---
+
+::feature-setup
+---
+title: Recover an earlier edit
+steps:
+  - title: Open the history
+    text: Find the form’s version history and review the available saved changes.
+    panel:
+      kind: input
+      title: Open the history
+      icon: i-heroicons-clock
+      label: Form
+      value: Project intake
+      action: View history
+  - title: Compare versions
+    text: Check the timestamp and content of the version that still has the questions you need.
+    panel:
+      kind: table
+      title: Earlier version
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Site access
+          - Present
+        - - Budget
+          - Present
+  - title: Restore and test
+    text: Restore the chosen version, then test the form and any connected notifications that rely on its fields.
+    panel:
+      kind: checks
+      title: Restore and test
+      icon: i-heroicons-check
+      value: Restored brief
+      rows:
+        - - Site access
+          - Included
+        - - Budget
+          - Included
+---
+::
+
+::feature-example
+---
+title: An edit that went too far
+---
+Two architects shorten a project brief for a renovation. A week later, the questions about the site entrance and the project budget are missing from the form they use for every client.
+
+Find a saved version that includes both questions. Restore it, send a sample brief and check the site access notes and budget before inviting the next client.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: team-collaboration
+    reason: Choose who can change the brief and who reviews the responses.
+  - slug: duplicate-forms
+    reason: Try a new intake format on a separate copy before changing the live brief.
+---
+::
+
+::feature-platform
+If a pricing question changed just before launch, check an older version for the original choices. After restoring, send a sample order and check the total against the price list.
+::
+
+::feature-questions
+---
+items:
+  - question: Will this restore a deleted response?
+    answer: Form history concerns the form’s structure and settings. Review submission management separately for questions about individual responses.
+  - question: When should I use undo and redo?
+    answer: Use undo and redo for recent changes while the editor is open. Open version history to return to a design you saved in an earlier session.
+  - question: Does restoring a version recall emails already sent?
+    answer: No. Earlier notifications and exported copies remain outside the form. Check connected services separately after restoring a version.
+  - question: What else should I check after restoring a form?
+    answer: Submit a test that uses a restored field. Check any conditions, email templates or spreadsheet columns that depend on the field before sending the link.
+---
+::

@@ -1,0 +1,103 @@
+---
+title: Blocs de texte et de contenu
+description: Listez le matériel à prévoir, ajoutez un lien vers un guide ou rappelez une échéance. Ces consignes restent hors du tableau des réponses.
+seo:
+  title: Ajouter des titres et des consignes dans un formulaire
+category: Design et marque
+order: 345
+benefit: Donnez le bon repère au moment de répondre.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Atelier de papier
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Ajouter une consigne
+  label: Avant votre arrivée
+  before: Aucune introduction
+  after: Apportez une chemise rigide
+  detail: Elle permettra de rapporter vos feuilles à plat.
+  fallback: La première question apparaît sans consigne.
+---
+
+::feature-setup
+---
+title: Ajouter une consigne avant l’inscription
+steps:
+  - title: Choisir l’emplacement
+    text: Insérez un bloc de texte juste avant la section concernée. Il ne demande aucune saisie au participant.
+    panel:
+      kind: input
+      title: Choisir l’emplacement
+      icon: i-heroicons-document-text
+      label: Type de bloc
+      value: Texte
+      action: Insérer un bloc
+  - title: Rédiger une consigne courte
+    text: Donnez un titre au bloc, puis indiquez le matériel à apporter. Ajoutez un lien vers la liste complète si nécessaire.
+    panel:
+      kind: table
+      title: Note de l’atelier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Titre
+          - Avant votre arrivée
+        - - Rappel
+          - Apportez une chemise rigide
+  - title: Relire le formulaire
+    text: Dans l’aperçu, vérifiez l’ordre des informations et des questions. La personne doit connaître la consigne au moment de répondre.
+    panel:
+      kind: checks
+      title: Relire le formulaire
+      icon: i-heroicons-check
+      value: Aperçu
+      rows:
+        - - Consignes
+          - Visibles
+        - - Saisie
+          - En dessous
+---
+::
+
+::feature-example
+---
+title: Le détail qui évite de plier une feuille
+snippet:
+  label: Consigne pour l’atelier
+  text: Apportez une chemise cartonnée sèche au format A3. Vos feuilles de papier devront rester à plat pendant le trajet du retour.
+---
+À la fin de l’atelier de Sheet Works, les participants repartent avec le papier qu’ils ont fabriqué. Il doit rester à plat pendant le trajet.
+
+Avant le choix du créneau, l’atelier conseille d’apporter une chemise cartonnée. Les participants voient le rappel sans avoir à cocher une case supplémentaire.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: video-blocks
+    reason: Montrer les gestes à reproduire dans une vidéo.
+  - slug: html-blocks
+    reason: Ajouter une carte ou un autre contenu intégré.
+---
+::
+
+::feature-platform
+Avant un dépôt de fichier, indiquez les formats acceptés et le poids maximal dans un bloc de texte. Précisez ensuite le nom attendu pour chaque pièce sous le champ correspondant.
+::
+
+::feature-questions
+---
+items:
+  - question: Un bloc de texte ajoute-t-il une colonne dans les réponses ?
+    answer: Non. Un bloc de texte affiche une information. Ajoutez un champ de saisie si vous attendez une réponse.
+  - question: Puis-je adapter une consigne à une réponse ?
+    answer: Oui, sur les blocs compatibles. Utilisez une règle d’affichage pour présenter la consigne uniquement après le choix concerné.
+  - question: Où placer une courte indication pour un seul champ ?
+    answer: Utilisez le texte d’aide du champ. Réservez un bloc de contenu à l’introduction d’une section entière.
+  - question: Comment faciliter la lecture d’un long formulaire ?
+    answer: Ajoutez un titre à chaque changement de sujet et placez juste dessous la consigne nécessaire pour la suite. Un lien explicite peut mener aux explications plus longues.
+---
+::

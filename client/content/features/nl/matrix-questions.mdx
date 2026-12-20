@@ -1,0 +1,98 @@
+---
+title: Matrixvragen
+description: Zet de onderdelen in rijen en de antwoordopties in kolommen. Vergelijk smaak, geur en textuur op dezelfde schaal.
+seo:
+  title: Een matrixvraag voor een enquête maken
+category: Enquêtes en quizzen
+order: 620
+benefit: Verzamel beoordelingen in één tabel.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Proefnotities
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Groeperen in een matrix
+  label: Proeverij beoordelen
+  before: 3 losse vragen
+  after: 3 rijen · 1 schaal
+  detail: Aroma · Body · Afdronk
+  fallback: Elke vraag herhaalt dezelfde schaal.
+---
+
+::feature-setup
+---
+title: Zet beoordelingen in rijen en kolommen
+steps:
+  - title: Voeg een matrix toe
+    text: Voeg een matrix toe met een vraag die voor alle rijen geldt.
+    panel:
+      kind: input
+      title: Voeg een matrix toe
+      icon: i-heroicons-table-cells
+      label: Vraag
+      value: Beoordeel de wijn
+      action: Matrix toevoegen
+  - title: Benoem rijen en kolommen
+    text: Geef aroma, body en afdronk elk een rij. Zet dezelfde schaal met korte labels in de kolommen.
+    panel:
+      kind: table
+      title: Proefformulier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Rijen
+          - Aroma, body, afdronk
+        - - Kolommen
+          - Van laag naar hoog
+  - title: Test op een klein scherm
+    text: Vul de matrix op je telefoon in. Controleer in de reactie of elke score bij de juiste rij staat.
+    panel:
+      kind: summary
+      title: Test op een klein scherm
+      icon: i-heroicons-document-text
+      value: Proefnotities
+      rows:
+        - - Aroma
+          - Hoog
+        - - Body
+          - Gemiddeld
+---
+::
+
+::feature-example
+---
+title: Drie cijfers per proeverij
+---
+Bij een wijnproeverij beoordelen gasten het aroma, de body en de afdronk. Drie losse schalen maken de enquête onoverzichtelijk.
+
+Zet de drie kenmerken in de rijen en gebruik dezelfde kolommen van laag naar hoog. Kies hoog voor het aroma en gemiddeld voor de body. Controleer of beide scores apart terugkomen.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: linear-scale
+    reason: Vraag ook naar een totaalscore voor de proeverij.
+  - slug: response-summaries
+    reason: Vergelijk de scores van de drie eigenschappen.
+---
+::
+
+::feature-platform
+Zet in een hotelenquête de ontvangst, het ontbijt en de schoonmaak in de rijen. Geef gasten die niet ontbeten hebben ook de optie ‘Geen gebruik van gemaakt’.
+::
+
+::feature-questions
+---
+items:
+  - question: Wanneer splits ik twee schalen?
+    answer: Als de kolommen iets anders betekenen. ‘Wekelijks’ geeft de frequentie aan en zegt niets over tevredenheid.
+  - question: Kan ik zo een dienst laten beoordelen?
+    answer: Ja. Zet boeking, ontvangst en hulp in aparte rijen met dezelfde tevredenheidsschaal.
+  - question: Waar vraag ik om uitleg?
+    answer: Voeg een apart tekstveld toe. Houd de matrix voor vragen met dezelfde kolommen.
+---
+::

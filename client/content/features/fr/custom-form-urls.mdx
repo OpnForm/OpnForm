@@ -1,0 +1,98 @@
+---
+title: URL de formulaire personnalisées
+description: Remplacez l’adresse générée par un chemin court comme /forms/book-fair. Choisissez-le avant d’imprimer une affiche ou de donner le lien à vos partenaires.
+seo:
+  title: Personnaliser l’URL d’un formulaire auto-hébergé
+category: Partage et intégration web
+order: 725
+benefit: Choisissez une adresse facile à retenir.
+availability: Auto-hébergement · Chemin du formulaire personnalisable
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Salon du livre
+  icon: i-heroicons-link
+  variant: change
+  toggle: Personnaliser le chemin
+  label: Lien des exposants
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: L’adresse courte tient sur le carton d’invitation.
+  fallback: Le lien contient un identifiant généré.
+---
+
+::feature-setup
+---
+title: Créer une adresse facile à recopier
+steps:
+  - title: Choisir le chemin
+    text: Sur votre installation auto-hébergée, ouvrez le réglage de l’URL dans les options SEO. Choisissez un nom court en minuscules, par exemple book-fair.
+    panel:
+      kind: code
+      title: Choisir le chemin
+      icon: i-heroicons-link
+      label: URL du formulaire
+      value: book-fair
+      action: Vérifier la disponibilité
+  - title: Enregistrer l’adresse
+    text: Vérifiez que le chemin est disponible puis enregistrez. Copiez le lien complet du panneau de partage pour conserver le bon domaine.
+    panel:
+      kind: table
+      title: Aperçu du lien
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Chemin
+          - book-fair
+        - - Statut
+          - Disponible
+  - title: Tester avant impression
+    text: Ouvrez la nouvelle adresse sans être connecté. Si vous avez remplacé un lien existant, vérifiez aussi les anciens QR codes, intégrations et favoris.
+    panel:
+      kind: checks
+      title: Tester avant impression
+      icon: i-heroicons-check
+      value: Lien des exposants
+      rows:
+        - - Adresse
+          - Accessible
+        - - Formulaire
+          - Correct
+---
+::
+
+::feature-example
+---
+title: Une adresse lisible sur une affiche
+---
+River Fair ouvre les inscriptions des libraires. Le formulaire doit être accessible aussi bien par message qu’à partir d’une affiche en vitrine.
+
+L’équipe choisit /forms/book-fair et imprime le lien complet à côté du QR code. Une personne peut ainsi recopier l’adresse sans scanner l’affiche.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: custom-domains
+    reason: Personnaliser le domaine qui précède le chemin.
+  - slug: qr-code-sharing
+    reason: Créer le QR code à partir de l’adresse définitive.
+---
+::
+
+::feature-platform
+Si votre événement revient chaque année, vous pouvez indiquer l’édition dans le chemin. Gardez un bouton permanent sur le site et changez sa destination à chaque ouverture des inscriptions.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence entre un domaine et un chemin personnalisés ?
+    answer: Le domaine est l’hôte, par exemple forms.example.com. Le chemin identifie le formulaire, par exemple /forms/book-fair. Vous pouvez ainsi reprendre votre marque dans le domaine et l’événement dans le chemin.
+  - question: Que deviennent les liens déjà imprimés ?
+    answer: Ils indiquent toujours l’ancienne adresse. Testez-les et remplacez les références sur votre site et vos supports avant de diffuser le nouveau lien.
+  - question: Et si le chemin voulu est déjà pris ?
+    answer: Choisissez un identifiant plus précis, comme le nom et l’année du salon. Vérifiez sa disponibilité avant de l’imprimer.
+---
+::

@@ -36,7 +36,7 @@ describe('self-hosted sitemap', () => {
     const { createFilter } = await import('nuxtseo-shared/utils')
     const include = createFilter({ exclude: sitemap.exclude })
 
-    for (const path of ['/', '/enterprise', '/pricing', '/industry', '/mcp', '/form-builder-for-chatgpt', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/privacy-policy', '/terms-conditions']) {
+    for (const path of ['/', '/enterprise', '/pricing', '/industry', '/mcp', '/form-builder-for-chatgpt', '/features', '/features/custom-smtp', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/privacy-policy', '/terms-conditions']) {
       expect(include(path), path).toBe(false)
     }
     expect(include('/templates')).toBe(true)
@@ -44,6 +44,7 @@ describe('self-hosted sitemap', () => {
     const urls = await sitemap.urls()
     expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(false)
+    expect(urls.some(({ url }) => url.startsWith('/features'))).toBe(false)
     expect(urls.some(({ url }) => url.startsWith('/templates'))).toBe(true)
   })
 
@@ -62,6 +63,12 @@ describe('self-hosted sitemap', () => {
     const urls = await sitemap.urls()
     expect(urls.some(({ url }) => url === '/form-builder-for-chatgpt')).toBe(true)
     expect(urls.some(({ url }) => url.startsWith('/integrations'))).toBe(true)
+    expect(urls.some(({ url }) => url === '/features/custom-smtp')).toBe(true)
+    const features = urls.map(({ url }) => url).filter(url => url.startsWith('/features/'))
+    expect(features).toContain('/features/rest-api')
+    for (const slug of ['account-registration', 'account-recovery', 'profile-settings', 'personal-api-tokens', 'manage-api-tokens', 'plans-and-billing']) {
+      expect(features).not.toContain(`/features/${slug}`)
+    }
   })
 })
 
@@ -78,7 +85,7 @@ describe('runtime sitemap policy for published images', () => {
     return { resolve: hook.mock.calls[0][1], fetch }
   }
 
-  const translatedPaths = ['/', '/enterprise', '/pricing', '/integrations/slack', '/opnform-vs-typeform', '/form-builder-for-chatgpt', '/report-abuse']
+  const translatedPaths = ['/', '/enterprise', '/pricing', '/features', '/features/rest-api', '/integrations/slack', '/opnform-vs-typeform', '/form-builder-for-chatgpt', '/report-abuse']
   const paths = [...translatedPaths, '/privacy-policy', '/templates', '/templates/contact', '/forms/contact']
 
   it('filters the rendered sitemap using the actual installation mode', async () => {

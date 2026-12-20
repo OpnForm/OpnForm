@@ -1,0 +1,102 @@
+---
+title: Link ai file con scadenza
+description: Imposta la durata dei nuovi link esterni per il download. Lascia al destinatario il tempo di aprire e salvare la foto o il documento.
+seo:
+  title: Imposta la scadenza dei link per il download
+category: Risposte
+order: 875
+benefit: Limita la durata di accesso ai file condivisi.
+availability: Impostazioni dell’amministratore dell’area di lavoro
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Provini fotografici
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Limita la validità del link
+  label: Foto allegata
+  before: Link creato
+  after: Scade tra 24 ore
+  detail: Il file resta nello spazio di lavoro.
+  fallback: Il link usa la durata dello spazio di lavoro.
+---
+
+::feature-setup
+---
+title: Limita la validità del link di download
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Stima il tempo necessario
+    text: Calcola quando il laboratorio aprirà il link da un’email o un’esportazione. Considera il cambio di turno.
+    panel:
+      kind: input
+      title: Stima il tempo necessario
+      icon: i-heroicons-clock
+      label: Periodo di verifica
+      value: Un giorno
+      action: Apri impostazioni
+  - title: Imposta la durata
+    text: Come amministratore, apri Sicurezza e dati e cerca i link esterni ai file. Scegli una durata e salva.
+    panel:
+      kind: table
+      title: Link ai file
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Validità
+          - 24 ore
+        - - Si applica a
+          - Nuovi link
+  - title: Prova un link nuovo
+    text: Carica un campione. Prova il link di una nuova notifica prima e dopo la scadenza.
+    panel:
+      kind: checks
+      title: Prova un link nuovo
+      icon: i-heroicons-check
+      value: Prova di download
+      rows:
+        - - Durante il turno
+          - Disponibile
+        - - Dopo la scadenza
+          - Scaduta
+          - true
+---
+::
+
+::feature-example
+---
+title: Un giorno per scaricare i provini
+---
+Un laboratorio fotografico invia le prove a inizio turno. Il revisore ha bisogno del link per la giornata e al laboratorio servono gli originali per la stampa.
+
+Scegli 24 ore e genera un nuovo link. Provalo durante il turno e dopo la scadenza. Verifica che il personale possa ancora aprire il file originale nello spazio di lavoro.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: file-upload-forms
+    reason: Scegli le foto accettate dal laboratorio.
+  - slug: submission-retention
+    reason: Imposta a parte la scadenza degli originali.
+---
+::
+
+::feature-platform
+Un link di 24 ore inviato venerdì sera scade sabato. Se il cliente guarda le prove lunedì pomeriggio, scegli una durata maggiore prima di generare il link.
+::
+
+::feature-questions
+---
+items:
+  - question: Il nuovo periodo cambia i link già inviati?
+    answer: No. Mantengono la scadenza originale. Il nuovo periodo vale per i link generati dopo il salvataggio.
+  - question: L’immagine viene eliminata alla scadenza del link?
+    answer: No. L’originale resta con la risposta fino alla rimozione. Chi ha già scaricato una copia la conserva.
+  - question: Quali durate posso scegliere?
+    answer: Gli amministratori possono scegliere 24 ore, 3, 7, 14 o 30 giorni. I nuovi spazi partono da 24 ore.
+  - question: Un cambio di durata riattiva un link scaduto?
+    answer: No. Se il file è ancora disponibile, genera un nuovo link e verifica la scadenza prima di inviarlo.
+---
+::

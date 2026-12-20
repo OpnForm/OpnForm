@@ -1,0 +1,100 @@
+---
+title: Leitura de códigos de barras e QR
+description: Leia um código de produto, uma etiqueta ou um ingresso com a câmera do celular. Confira o valor antes de enviar o formulário.
+seo:
+  title: Leia códigos de barras ou QR codes em um formulário
+category: Campos de formulário
+order: 525
+benefit: Registre o código sem digitar os números.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Estoque
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Ler com a câmera
+  label: Código do produto
+  before: Digitação manual
+  after: PS-04712
+  detail: O código lido preenche o campo.
+  fallback: A equipe digita o código à mão.
+---
+
+::feature-setup
+---
+title: Leia o código de um item
+steps:
+  - title: Escolha o leitor
+    text: Adicione um leitor de código de barras ou QR conforme as etiquetas do estoque.
+    panel:
+      kind: input
+      title: Escolha o leitor
+      icon: i-heroicons-qr-code
+      label: Estoque
+      value: Leitor de código de barras
+      action: Adicionar campo
+  - title: Teste a câmera
+    text: Abra o formulário em um aparelho compatível. Autorize a câmera e aponte para uma etiqueta bem iluminada.
+    panel:
+      kind: table
+      title: Visualização do leitor
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Câmera
+          - Permitido
+        - - Referência
+          - PS-04712
+  - title: Confira o código
+    text: Informe a quantidade e envie. Compare o código salvo com a etiqueta, incluindo os zeros à esquerda.
+    panel:
+      kind: summary
+      title: Confira o código
+      icon: i-heroicons-document-text
+      value: Inventário
+      rows:
+        - - Referência
+          - PS-04712
+        - - Quantidade
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Contagem de estoque na loja da galeria
+---
+Uma galeria faz o inventário de cartões e gravuras pelo celular. Duas edições quase idênticas têm códigos diferentes.
+
+Leia a etiqueta de um lote com 24 cartões. Confira se o registro mostra PS-04712 e a quantidade 24. Compare o zero do código com o da etiqueta antes de continuar.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: number-fields
+    reason: Anote as unidades de cada produto.
+  - slug: refillable-forms
+    reason: Inicie outra contagem sem abrir um novo link.
+---
+::
+
+::feature-platform
+Em um empréstimo, leia a etiqueta e peça a data de devolução. Compare o código salvo com o impresso, especialmente se começar com zero.
+::
+
+::feature-questions
+---
+items:
+  - question: E se não houver câmera?
+    answer: Confira as permissões do navegador e ofereça um campo de texto para digitar o código.
+  - question: É o QR Code para compartilhar o formulário?
+    answer: Não. O leitor registra o código como resposta. O QR Code de compartilhamento abre o formulário.
+  - question: A quantidade precisa de outro campo?
+    answer: Sim. Registre código e quantidade separadamente para conferir cada coluna na planilha.
+  - question: A leitura traz a descrição do produto?
+    answer: O leitor captura o valor da etiqueta. Use esse valor para consultar nome e estoque no seu catálogo.
+---
+::

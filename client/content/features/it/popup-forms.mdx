@@ -1,0 +1,113 @@
+---
+title: Moduli in popup
+description: Aggiungi un pulsante alla scheda del prodotto. I visitatori possono chiedere un campione e riprendere la lettura nello stesso punto.
+seo:
+  title: Apri un modulo popup con un pulsante del sito
+category: Condivisione e incorporamento
+order: 710
+benefit: Apri un modulo con un pulsante in sovrimpressione.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Richiesta di campioni
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Apri in un popup
+  label: Pagina del prodotto
+  before: Esci dalla pagina
+  after: Modulo in sovrimpressione
+  detail: Chiudi la finestra e continua a leggere.
+  fallback: Il modulo si apre su un’altra pagina.
+---
+
+::feature-setup
+---
+title: Apri la richiesta dalla pagina del prodotto
+steps:
+  - title: Pubblica il modulo
+    text: Pubblica un modulo breve in modalità classica. Nelle opzioni di condivisione scegli il popup e prova il pulsante nell’angolo in basso.
+    panel:
+      kind: input
+      title: Pubblica il modulo
+      icon: i-heroicons-rectangle-stack
+      label: Modulo
+      value: Campioni di tè
+      action: Scegli pop-up
+  - title: Personalizza il pulsante
+    text: Scegli emoji, colore e lato. Imposta la larghezza e incolla lo script generato in un blocco di codice del sito.
+    panel:
+      kind: mapping
+      title: Pulsante sul sito
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Posizione
+          - In basso a destra
+        - - Larghezza max
+          - 420 px
+  - title: Prova sul telefono
+    text: Apri e chiudi il popup. Riaprilo, invia una prova e verifica di poter tornare alla scheda del prodotto.
+    panel:
+      kind: checks
+      title: Prova sul telefono
+      icon: i-heroicons-check
+      value: Pagina del prodotto
+      rows:
+        - - Pop-up
+          - Aperto
+        - - Richiesta
+          - Inviato
+---
+::
+
+::feature-example
+---
+title: Un assaggio di tè accanto alle note di degustazione
+snippet:
+  label: Pulsante mobile · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Un negozio di tè offre campioni accanto alle istruzioni per ogni miscela. Un modulo lungo sposterebbe la guida in fondo alla pagina.
+
+Sostituisci il valore di `formurl` con il link pubblico completo. Sul sito pubblicato fai clic sulla tazza e chiudi il popup. Verifica che lo stesso tè resti visibile. Riapri per provare la richiesta.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: embed-forms
+    reason: Mostra la richiesta sotto le note di degustazione.
+  - slug: javascript-sdk
+    reason: Aggiorna la scheda prodotto dopo l’invio della richiesta.
+---
+::
+
+::feature-platform
+Per una richiamata chiedi solo nome, telefono e orario preferito. Prova a chiudere e riaprire la finestra sul telefono prima di aggiungere domande.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso mostrare subito le domande?
+    answer: Sì. Incorpora il modulo nella pagina per lasciarlo visibile. Il popup si apre al clic.
+  - question: Perché il popup non è disponibile?
+    answer: Richiede la modalità classica. Per una domanda per schermata, mantieni la modalità focalizzata e usa un link o il modulo nella pagina.
+  - question: Posso condividerlo anche tramite link?
+    answer: Sì. Prova entrambi i percorsi e verifica che le risposte arrivino allo stesso modulo.
+  - question: E se il popup non si apre?
+    answer: Prova il sito fuori dall’editor. Controlla il pulsante e il link pubblico in formurl. Se manca il pulsante, verifica che il sito accetti script.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Intégration Albato
+description: Envoyez le nom, l’e-mail et les détails du projet vers votre CRM avec Albato. Vérifiez le traitement d’une adresse déjà présente dans votre fichier clients.
+seo:
+  title: Créer des contacts dans un CRM avec un formulaire et Albato
+category: Intégrations
+order: 1040
+benefit: Créez un contact à partir d’une demande.
+availability: Compte Albato requis
+demo:
+  scene: sofa
+  mark: gallery
+  brand: Room Index
+  event: Conseil en décoration
+  icon: i-heroicons-squares-plus
+  variant: notification
+  toggle: Envoyer au CRM via Albato
+  label: Fiche client
+  before: Nouvelle demande
+  after: Contact créé dans le CRM
+  detail: La pièce à aménager et le budget accompagnent le contact.
+  fallback: La demande est disponible dans le formulaire.
+---
+
+::feature-setup
+---
+title: Créer un contact avec sa demande de projet
+steps:
+  - title: Choisir la source
+    text: Dans Albato, sélectionnez OpnForm, connectez votre compte et choisissez le formulaire des demandes de rendez-vous.
+    panel:
+      kind: input
+      title: Choisir la source
+      icon: i-heroicons-squares-plus
+      label: Source
+      value: Consultations
+      action: Ajouter un déclencheur
+  - title: Associer les champs
+    text: Récupérez une demande d’essai. Dans votre CRM, associez le nom et l’e-mail au contact et placez les détails de la pièce dans les notes.
+    panel:
+      kind: mapping
+      title: Coordonnées de contact
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - E-mail
+          - Contact
+        - - Pièce
+          - Notes
+  - title: Contrôler le contact
+    text: Exécutez l’automatisation et ouvrez la fiche créée. Recommencez avec la même adresse pour vérifier le traitement des clients connus.
+    panel:
+      kind: summary
+      title: Contrôler le contact
+      icon: i-heroicons-document-text
+      value: Fiche du client
+      rows:
+        - - Pièce
+          - Salon
+        - - Contacts
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un rendez-vous pour réaménager le salon
+---
+Room Index reçoit des demandes pour plusieurs pièces du logement. Une même personne peut demander un devis pour le salon puis pour la cuisine.
+
+La première demande crée le contact avec une note sur le salon. L’équipe vérifie ensuite comment le CRM traite le second projet associé à la même adresse.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: pabbly
+    reason: Transmettre une commande à un autre outil avec Pabbly Connect.
+  - slug: email-fields
+    reason: Contrôler le format de l’adresse de contact.
+---
+::
+
+::feature-platform
+Avant d’activer l’automatisation, choisissez où conserver l’historique des projets. Si les notes doivent s’ajouter, vérifiez que la deuxième demande ne remplace pas le détail de la première.
+
+[Connecter Albato](/fr/integrations/albato).
+::
+
+::feature-questions
+---
+items:
+  - question: Où connecter l’application de destination ?
+    answer: Choisissez et autorisez la destination dans Albato. Les actions de cette application déterminent quels dossiers vous pouvez créer ou modifier.
+  - question: Puis-je tester avec un contact existant ?
+    answer: Utilisez une fiche de test pour vérifier si l’action met à jour le contact trouvé ou en crée un second. Adaptez ensuite l’action du CRM au résultat souhaité.
+  - question: Pourquoi un champ reste-t-il vide sur la fiche créée ?
+    answer: Comparez la valeur de l’exemple dans Albato au type de champ attendu par le CRM. Corrigez la correspondance et testez un dossier complet puis un dossier sans ce détail facultatif.
+  - question: Quels champs associer en premier ?
+    answer: Commencez par les valeurs obligatoires de la destination et le champ qui permet de retrouver un contact. Ajoutez ensuite les détails facultatifs un par un et testez une réponse qui les laisse vides.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Schakelaars
+description: Wil een klant cadeauverpakking? Zodra die optie aanstaat, verschijnt er een veld voor een persoonlijke boodschap. Bij andere bestellingen blijft het verborgen.
+seo:
+  title: Met een schakelaar tussen ja en nee kiezen
+category: Formuliervelden
+order: 580
+benefit: Schakel een optie met één tik in of uit.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Zomerbestellingen
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Als schakelaar tonen
+  label: Lepels erbij
+  before: Selectievakje
+  after: Ja, graag
+  detail: Er zijn lepels voor iedereen.
+  fallback: De optie is een selectievakje.
+---
+
+::feature-setup
+---
+title: Toon een optie als schakelaar
+steps:
+  - title: Maak een selectievakje
+    text: Maak een selectievakje met een tekst als ‘Lepels toevoegen’.
+    panel:
+      kind: input
+      title: Maak een selectievakje
+      icon: i-heroicons-adjustments-horizontal
+      label: Optie
+      value: Lepels erbij
+      action: Veld toevoegen
+  - title: Pas de weergave aan
+    text: Kies de weergave als schakelaar en bekijk de beginstand in het voorbeeld.
+    panel:
+      kind: table
+      title: Weergave
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Stijl
+          - Schakelaar
+        - - Standaardwaarde
+          - Uit
+  - title: Test beide standen
+    text: Bestel een keer met en een keer zonder lepels. Vergelijk de waarden voordat je regels toevoegt.
+    panel:
+      kind: checks
+      title: Test beide standen
+      icon: i-heroicons-check
+      value: Testbestelling
+      rows:
+        - - Lepeltjes
+          - Ja
+        - - Bakken
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Een extraatje bij de bestelling
+---
+De ijssalon geeft op verzoek lepeltjes mee. Voor de zak met twee bakken ijs dichtgaat, wil de medewerker weten of er lepeltjes bij moeten.
+
+Laat ‘Lepeltjes toevoegen’ uit staan. Plaats twee proefbestellingen en zet de optie bij één ervan aan. Vergelijk de antwoorden naast het aantal bakken.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: checkbox-fields
+    reason: Gebruik een vinkje om een verklaring te bevestigen.
+  - slug: conditional-logic
+    reason: Toon een vervolgvraag alleen als de extra optie aanstaat.
+---
+::
+
+::feature-platform
+Vraag bij een cateringbestelling of er bestek nodig is. Toon het aantal alleen als de schakelaar aanstaat. Test ook wat er gebeurt als je hem voor het versturen weer uitzet.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan een schakelaar meer dan twee antwoorden hebben?
+    answer: Nee. Gebruik voor een derde optie een keuzerondje of keuzelijst.
+  - question: Kan ik bij inschakelen een vraag tonen?
+    answer: Ja. Stel een voorwaarde in bij de volgende vraag, bijvoorbeeld hoeveel lepeltjes je moet inpakken.
+  - question: Wanneer is een selectievakje duidelijker?
+    answer: Voor een verklaring zoals ‘Ik accepteer de afhaalvoorwaarden’. Een schakelaar past bij extra’s zoals toppings.
+  - question: Hoe krijg ik een uitdrukkelijk ja of nee?
+    answer: Gebruik een verplichte vraag met twee keuzes. Bewaar schakelaars voor voorkeuren met een duidelijke beginstand.
+---
+::

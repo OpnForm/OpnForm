@@ -1,0 +1,102 @@
+---
+title: Activepieces-Integration
+description: Ordne Antworten einem Activepieces-Ablauf zu. Erstelle einen Packauftrag, benachrichtige das Team oder lege einen Kunden in deiner Anwendung an.
+seo:
+  title: Activepieces-Flow mit einer Formularantwort starten
+category: Integrationen
+order: 1035
+benefit: Starte mit einer Antwort einen Flow.
+availability: Activepieces-Konto erforderlich
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Spielzeugbestellungen
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Activepieces verbinden
+  label: Wunschzug
+  before: Bestellung abgeschickt
+  after: Packauftrag erstellt
+  detail: Die Werkstatt sieht die Farben des Zuges.
+  fallback: Es gibt eine Bestellung ohne Packauftrag.
+---
+
+::feature-setup
+---
+title: Eine Packliste in Activepieces erstellen
+steps:
+  - title: Ablauf erstellen
+    text: Wähle in Activepieces eine neue OpnForm-Antwort als Auslöser. Verbinde dein Konto und wähle die Zugbestellung.
+    panel:
+      kind: input
+      title: Ablauf erstellen
+      icon: i-heroicons-puzzle-piece
+      label: Formular
+      value: Wunschzüge
+      action: Auslöser hinzufügen
+  - title: Teile zuordnen
+    text: Übernimm aus einer Testbestellung die Farbe der Lok und die Zahl der Waggons in einen Packauftrag.
+    panel:
+      kind: fields
+      title: Packauftrag
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Lokomotive
+          - Orange
+        - - Waggons
+          - "3"
+  - title: Veröffentlichen und testen
+    text: Prüfe die Teile im Auftrag. Veröffentliche den Ablauf und sende eine neue Bestellung über den echten Link.
+    panel:
+      kind: checks
+      title: Veröffentlichen und testen
+      icon: i-heroicons-check
+      value: Werkstattaufträge
+      rows:
+        - - Aufgabe
+          - Erstellt
+        - - Teile
+          - Passend
+---
+::
+
+::feature-example
+---
+title: Ein Spielzeugset nach Wunsch verpacken
+---
+Ein Kunde bestellt einen Holzzug mit einer orangefarbenen Lok und drei Wagen. Beim Packen soll klar sein, welche Teile aus dem Regal kommen.
+
+Erstelle mit Activepieces eine Packaufgabe aus den Antworten. Prüfe die orangefarbene Lok und die drei Wagen. Bestelle danach eine andere Farbe und prüfe die zweite Aufgabe.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: webhooks
+    reason: Verbinde Bestellungen mit der Lagerverwaltung.
+  - slug: conditional-integrations
+    reason: Nutze den besonderen Packablauf nur für Sonderanfertigungen.
+---
+::
+
+::feature-platform
+Übernimm bei einer Spielzeugeisenbahn die Farbe der Lok und die Zahl der Waggons in die Packliste. Teste zwei Bestellungen mit unterschiedlichen Farben und vergleiche die Aufgaben.
+
+[Activepieces verbinden](/de/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Wo entsteht der Packauftrag?
+    answer: In der Ziel-App, die du in Activepieces auswählst. Der Auslöser liefert die Daten, die Aktion erstellt den Auftrag.
+  - question: Was tun bei einer freiwilligen Farbauswahl?
+    answer: Teste eine Bestellung ohne Farbe. Setze einen Standardwert oder leite sie zur Prüfung weiter.
+  - question: Warum fehlt eine Aufgabe?
+    answer: Prüfe, ob der Ablauf aktiv ist und die Testbestellung alle Pflichtangaben der Ziel-App enthält.
+  - question: Wie finde ich den Fehler?
+    answer: Prüfe den ersten Schritt. Sind Farbe und Wagenzahl da, kontrolliere die Feldzuordnung der Zielaktion.
+---
+::

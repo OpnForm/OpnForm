@@ -1,0 +1,98 @@
+---
+title: Salva e continua più tardi
+description: Manca il codice di prenotazione? Si può chiudere il modulo, cercare il codice e tornare sullo stesso browser e dispositivo finché la bozza è salvata.
+seo:
+  title: Salva un modulo e riprendi la compilazione più tardi
+category: Risposte
+order: 810
+benefit: Consenti di riprendere dallo stesso browser.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Richieste di trasferta
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Salva sul dispositivo
+  label: Al ritorno
+  before: Ricomincia
+  after: Bozza ripristinata
+  detail: Destinazione e date sono già compilate.
+  fallback: Chi torna deve ricominciare.
+---
+
+::feature-setup
+---
+title: Permetti di riprendere la richiesta
+steps:
+  - title: Attiva il salvataggio locale
+    text: Attiva il salvataggio automatico nelle impostazioni di invio e pubblica la modifica.
+    panel:
+      kind: input
+      title: Attiva il salvataggio locale
+      icon: i-heroicons-bookmark
+      label: Salva progressi
+      value: Stesso browser
+      action: Attiva salvataggio
+  - title: Fai una pausa
+    text: Apri il modulo, indica destinazione e date e chiudi la scheda senza inviare.
+    panel:
+      kind: table
+      title: Bozza del viaggio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Destinazione
+          - Lisbona
+        - - Codice progetto
+          - Mancante
+  - title: Torna al modulo
+    text: Torna con lo stesso link e profilo del browser. Verifica i dati, aggiungi il codice del progetto e invia.
+    panel:
+      kind: checks
+      title: Torna al modulo
+      icon: i-heroicons-check
+      value: Richiesta di viaggio
+      rows:
+        - - Destinazione
+          - Ripristinato
+        - - Codice
+          - Aggiunto
+---
+::
+
+::feature-example
+---
+title: Una richiesta di viaggio in due momenti
+---
+Le date del viaggio a Lisbona sono già fissate, ma chi parte aspetta il codice del progetto da un collega.
+
+Inserisci Lisbona e le date, poi chiudi la scheda. Riapri il link nello stesso browser e sullo stesso dispositivo. Controlla i dati ripristinati, aggiungi il codice e invia una sola richiesta.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: partial-submissions
+    reason: Decidi a parte se l’ufficio viaggi deve ricevere le richieste incomplete.
+  - slug: multi-step-forms
+    reason: Separa itinerario, costi e approvazione.
+---
+::
+
+::feature-platform
+Se manca un codice di progetto per una trasferta, invita la persona a tornare con lo stesso dispositivo e browser. Prova una bozza per capire quali risposte ricompaiono.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso iniziare sul telefono e finire sul computer?
+    answer: La bozza resta nel browser. Cambiando dispositivo, cancellando i dati del sito o chiudendo la finestra privata potresti perderne l’accesso.
+  - question: È come una risposta parziale?
+    answer: La bozza permette di riprendere nello stesso browser. Le risposte parziali consentono al proprietario di vedere dati incompleti. Le opzioni sono indipendenti.
+  - question: Cosa spiego su un dispositivo condiviso?
+    answer: Avvisa che i dati possono restare nel browser. Su una postazione pubblica valuta di disattivare il salvataggio automatico.
+---
+::

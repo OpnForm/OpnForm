@@ -1,0 +1,101 @@
+---
+title: Aufbewahrungsfrist für Antworten
+description: Bestimme, wann alte Antworten und Anhänge gelöscht werden. Die Aufbewahrungsfrist beginnt mit der letzten Änderung der jeweiligen Antwort.
+seo:
+  title: Aufbewahrungsfrist für Antworten und Dateien festlegen
+category: Antworten
+order: 870
+benefit: Lösche ältere Antworten nach einer festen Frist.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Besuche
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Automatisch löschen
+  label: Besucherliste
+  before: Keine automatische Löschung
+  after: 30 Tage nach Änderung
+  detail: Alte Antworten und Dateien werden fristgerecht gelöscht.
+  fallback: Einträge bleiben bis zur manuellen Löschung.
+---
+
+::feature-setup
+---
+title: Die Aufbewahrung von Besucherdaten begrenzen
+steps:
+  - title: Bestehende Daten prüfen
+    text: Prüfe, wie alt die Antworten sind und wie lange der Empfang sie braucht. Eine kürzere Frist kann vorhandene Einträge löschen.
+    panel:
+      kind: input
+      title: Bestehende Daten prüfen
+      icon: i-heroicons-calendar-days
+      label: Aufbewahrungsfrist
+      value: 30 Tage
+      action: Einträge prüfen
+  - title: Dauer einstellen
+    text: Aktiviere das automatische Löschen. Wähle Wert und Einheit und lies den Hinweis vor dem Speichern. Es zählt die letzte Änderung.
+    panel:
+      kind: table
+      title: Automatische Löschung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Zeitraum
+          - 30 Tage
+        - - Basierend auf
+          - Letztes Update
+  - title: Regel prüfen
+    text: Teste den Ablauf mit entbehrlichen Testdaten. Prüfe E-Mails, Exporte und verbundene Systeme getrennt.
+    panel:
+      kind: checks
+      title: Regel prüfen
+      icon: i-heroicons-check
+      value: Frist prüfen
+      rows:
+        - - Aktuell
+          - Beibehalten
+        - - Abgelaufen
+          - Gelöscht
+          - true
+---
+::
+
+::feature-example
+---
+title: Eine Besucherliste mit Löschfrist
+---
+Der Empfang braucht Besuchsanfragen nur kurze Zeit. Vor dem Aktivieren der 30-Tage-Regel prüft das Team, welche Einträge die Frist bereits überschreiten.
+
+Prüfe die letzte Änderung einschließlich der Korrekturen durch Mitarbeiter und die Folgen für Anhänge. Kopien in E-Mails und Tabellen bleiben dort erhalten und müssen separat geprüft werden.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: expiring-file-links
+    reason: Begrenze die Gültigkeit eines Links, ohne die Datei zu löschen.
+  - slug: csv-export
+    reason: Prüfe separat, welche Listen exportiert wurden.
+---
+::
+
+::feature-platform
+Teste bei einer Frist von 30 Tagen einen unveränderten und einen nachträglich bearbeiteten Besuchereintrag. Vergleiche das Datum der letzten Änderung, bevor du die Regel auf echte Daten anwendest.
+::
+
+::feature-questions
+---
+items:
+  - question: Was passiert nach einer Änderung?
+    answer: Die Frist beginnt mit der letzten Aktualisierung. Eine bearbeitete Antwort kann länger bleiben als eine unveränderte vom selben Tag.
+  - question: Kann ich automatisch gelöschte Antworten wiederherstellen?
+    answer: Nein. Die Bereinigung entfernt betroffene Antworten samt Dateien dauerhaft. Prüfe den Bestand, bevor du die Frist verkürzt.
+  - question: Gilt eine kürzere Frist für alte Einträge?
+    answer: Ja. Beim nächsten Lauf können auch ältere Einträge gelöscht werden, wenn die neue Frist bereits abgelaufen ist. Prüfe sie vor dem Speichern.
+  - question: Werden externe Kopien auch gelöscht?
+    answer: Prüfe Tabellen, Exporte, Anhänge und verbundene Dienste getrennt. Die Bereinigung betrifft nur die vom Formular verwalteten Daten.
+---
+::

@@ -1,0 +1,116 @@
+---
+title: Pontuação de leads e testes
+description: Atribua pontos às respostas e mostre um resultado por faixa de pontuação. Recomende o nível de um curso ou identifique quem precisa de uma ligação.
+seo:
+  title: Crie um teste com pontuação ou classifique leads
+category: Pesquisas e questionários
+order: 605
+benefit: Recomende um curso ou priorize contatos comerciais.
+availability: Cálculos e lógica condicional
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: Cursos de vela
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Calcular pontuação
+  label: Curso recomendado
+  before: 3 respostas
+  after: 8 pontos · Nível 2
+  detail: A sugestão é o curso intermediário.
+  fallback: O instrutor compara as respostas manualmente.
+---
+
+::feature-setup
+---
+title: Recomende um curso com base nos pontos
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Defina a pontuação
+    text: Defina os pontos de cada opção. Neste curso, de 6 a 9 pontos correspondem ao nível 2.
+    panel:
+      kind: input
+      title: Defina a pontuação
+      icon: i-heroicons-academic-cap
+      label: Nível intermediário
+      value: De 6 a 9 pontos
+      action: Adicionar regra
+  - title: Calcule o resultado
+    text: Some os pontos em uma variável calculada. Use a lógica para mostrar o nível correspondente.
+    panel:
+      kind: mapping
+      title: Curso recomendado
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Manobras
+          - 5 pontos
+        - - Navegação
+          - 3 pontos
+  - title: Teste os limites
+    text: Teste com 5, 6, 9 e 10 pontos. Deve aparecer uma única indicação. Teste também uma pergunta em branco.
+    panel:
+      kind: summary
+      title: Teste os limites
+      icon: i-heroicons-document-text
+      value: Resultado do curso
+      rows:
+        - - 5 pontos
+          - Iniciante
+        - - 8 pontos
+          - Nível 2
+---
+::
+
+::feature-example
+---
+title: Uma aula de vela para cada nível
+snippet:
+  label: De pontos a nível
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Pontos → Nível
+---
+Cinco pontos em manobras e três em navegação somam oito. A Sail Academy recomenda o nível 2 de seis a nove pontos.
+
+Em outra variável calculada, substitua `{score}` pelo total e mostre o curso do nível obtido. Teste cinco pontos para o nível 1, dez para o nível 3 e o total vazio para ficar sem indicação.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: form-calculations
+    reason: Some os pontos das perguntas de experiência.
+  - slug: conditional-logic
+    reason: Mostre o curso de acordo com o total.
+---
+::
+
+::feature-platform
+Em uma consulta comercial, dê pontos por um projeto em andamento e um orçamento compatível. Ofereça uma ligação a quem atingir o limite e um guia aos demais. Teste a pontuação exata do corte.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso pontuar contatos comerciais?
+    answer: Sim. Dê pontos pelos critérios de venda e teste pedidos no limite.
+  - question: Posso explicar o resultado?
+    answer: Mostre um bloco por faixa com o motivo da recomendação e o próximo passo.
+  - question: E se duas pessoas empatarem?
+    answer: Com o mesmo total, as duas verão o mesmo curso. Se a experiência no mar importar, pergunte e inclua a resposta na regra.
+  - question: Como evitar lacunas?
+    answer: Para pontos inteiros, use 0 a 5, 6 a 9 e 10 ou mais. Teste 5, 6, 9 e 10 e confira se aparece um único resultado.
+---
+::

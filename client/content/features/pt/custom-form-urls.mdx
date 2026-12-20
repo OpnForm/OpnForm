@@ -1,0 +1,98 @@
+---
+title: URLs de formulário personalizadas
+description: Na sua instalação, use um caminho curto como /forms/book-fair. Escolha o endereço antes de imprimir cartazes ou divulgar o link.
+seo:
+  title: Personalize a URL de um formulário no seu servidor
+category: Compartilhamento e incorporação
+order: 725
+benefit: Escolha um endereço fácil de lembrar.
+availability: Hospedagem própria · Caminho personalizado do formulário
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Feira do livro
+  icon: i-heroicons-link
+  variant: change
+  toggle: Personalizar caminho do link
+  label: Link para expositores
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: O link curto cabe no convite.
+  fallback: O convite usa o endereço gerado automaticamente.
+---
+
+::feature-setup
+---
+title: Encurte o endereço de inscrição
+steps:
+  - title: Escolha um caminho curto
+    text: Na sua instalação própria, abra a URL personalizada nos ajustes de SEO. Use um nome curto com minúsculas, números e hífens.
+    panel:
+      kind: code
+      title: Escolha um caminho curto
+      icon: i-heroicons-link
+      label: URL do formulário
+      value: book-fair
+      action: Verificar disponibilidade
+  - title: Salve o endereço
+    text: Escolha um caminho disponível e salve. Copie a URL completa nas opções de compartilhamento.
+    panel:
+      kind: table
+      title: Visualização do link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Caminho
+          - book-fair
+        - - Status
+          - Disponível
+  - title: Teste antes de imprimir
+    text: Abra o endereço sem fazer login. Se houve mudança, teste os códigos QR, as incorporações e os convites antigos.
+    panel:
+      kind: checks
+      title: Teste antes de imprimir
+      icon: i-heroicons-check
+      value: Link para expositores
+      rows:
+        - - Endereço
+          - Abre
+        - - Formulário
+          - Correto
+---
+::
+
+::feature-example
+---
+title: Um link legível no folheto
+---
+Uma feira do livro imprime o guia antes de abrir as inscrições. Alguns expositores vão digitar o endereço no celular.
+
+Na instalação própria, escolha book-fair se estiver disponível. Digite a URL que termina em /forms/book-fair e leia o QR Code. Imprima o guia depois de confirmar que os dois abrem o mesmo formulário.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: custom-domains
+    reason: Combine o nome do evento com um domínio conhecido.
+  - slug: qr-code-sharing
+    reason: Ofereça um código QR aos expositores.
+---
+::
+
+::feature-platform
+Para um evento anual, inclua o ano no endereço do formulário. Mantenha um link fixo no site e atualize o destino a cada edição.
+::
+
+::feature-questions
+---
+items:
+  - question: É o mesmo que um domínio próprio?
+    answer: O domínio identifica o site, como forms.example.com. O slug é a parte final, como feira-do-livro. Use o domínio para a marca e o slug para o evento.
+  - question: O que acontece com links impressos se eu mudar o slug?
+    answer: Eles apontam para o endereço antigo. Teste e troque os que já não levam ao formulário certo.
+  - question: E se o endereço estiver em uso?
+    answer: Seja mais específico, por exemplo com o ano do evento. O endereço precisa estar livre para salvar.
+---
+::

@@ -1,0 +1,107 @@
+---
+title: SEO und Linkvorschau
+description: Schreibe Titel und Beschreibung und wähle Vorschaubild und Favicon. Lege fest, ob Suchmaschinen die Formularseite indexieren dürfen.
+seo:
+  title: SEO-Titel und Linkvorschau eines Formulars anpassen
+category: Teilen und Einbetten
+order: 730
+benefit: Bestimme Titel und Bild des geteilten Links.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Dauerkarten
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Linkvorschau anpassen
+  label: Linkvorschau
+  before: Formular ohne Titel
+  after: City United · Dauerkarten
+  detail: Stadionfoto und Anmeldefrist.
+  fallback: Im Chat steht der Standardtitel.
+---
+
+::feature-setup
+---
+title: Eine Vorschau für die Dauerkarte gestalten
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Seitentitel festlegen
+    text: Nenne in den SEO-Einstellungen den Verein und die Dauerkarten im Titel. Er soll auch ohne Begleittext verständlich sein.
+    panel:
+      kind: input
+      title: Seitentitel festlegen
+      icon: i-heroicons-magnifying-glass
+      label: Seitentitel
+      value: City United · Dauerkarten
+      action: Titel speichern
+  - title: Vorschaubild hinzufügen
+    text: Ergänze ein Stadionfoto im Querformat, eine Beschreibung mit Frist und ein Favicon für den Browser.
+    panel:
+      kind: fields
+      title: Vorschau beim Teilen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Miniaturansicht
+          - Stadion
+        - - Zusammenfassung
+          - Bis 15. Mai
+  - title: Testlink teilen
+    text: Speichere und füge den Link in einen Nachrichtenentwurf ein. Prüfe die Vorschau und separat die Einstellung zur Indexierung.
+    panel:
+      kind: checks
+      title: Testlink teilen
+      icon: i-heroicons-check
+      value: Vorschau
+      rows:
+        - - Foto
+          - Sichtbar
+        - - Titel
+          - Korrekt
+---
+::
+
+::feature-example
+---
+title: Ein vertrautes Bild im Fan-Chat
+snippet:
+  label: Titel und Beschreibung
+  text: |-
+    City United · Dauerkarten
+
+    Beantrage deine Dauerkarte bis zum 15. Mai. Wähle eine Tribüne und gib die Zahl der Plätze an. Wir bestätigen die Verfügbarkeit per E-Mail.
+---
+City United teilt die Anmeldung für Dauerkarten in mehreren Chats. Fans sollen den Verein und die Frist schon in der Vorschau erkennen.
+
+Schreibe den Vereinsnamen und „Dauerkarten“ in den Seitentitel. Ergänze die Frist im Mai in der Beschreibung und ein Stadionfoto. Teste den Link in einer Nachricht.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: form-sharing
+    reason: Teile den öffentlichen Link für Dauerkarten.
+  - slug: custom-form-urls
+    reason: Wähle beim Selbsthosting einen lesbaren Pfad.
+---
+::
+
+::feature-platform
+Nenne bei einem Workshop die Aktivität und die Stadt im Titel. Schreibe Zielgruppe und Termin in die Beschreibung. Schicke dir den Link, um zu sehen, wie viel Text in die Vorschau passt.
+::
+
+::feature-questions
+---
+items:
+  - question: Zeigen alle Dienste dieselbe Vorschau?
+    answer: Nein. Jeder Dienst bestimmt die Daten, den Bildausschnitt und den Zeitpunkt der Aktualisierung.
+  - question: Kann ich das Formular aus der Suche ausschließen?
+    answer: Bitte Suchmaschinen über die Indexierungseinstellung darum. Der öffentliche Link bleibt erreichbar. Schütze private Inhalte über die Zugriffsregeln.
+  - question: Darf der Seitentitel anders lauten?
+    answer: Ja. Nutze in den SEO-Einstellungen einen beschreibenden Titel und über den Fragen eine kurze Überschrift.
+  - question: Warum erscheint das alte Bild?
+    answer: Prüfe zuerst die veröffentlichte Seite. Nutzt der Dienst eine alte Vorschau, aktualisiere sie nach Möglichkeit mit seinem Vorschauwerkzeug.
+---
+::

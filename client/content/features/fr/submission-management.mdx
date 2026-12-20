@@ -1,0 +1,102 @@
+---
+title: Gestion des réponses
+description: Retrouvez une commande par sa référence, affichez les colonnes utiles et corrigez un détail sans demander au client de tout remplir à nouveau.
+seo:
+  title: Retrouver et modifier les réponses d’un formulaire
+category: Réponses
+order: 845
+benefit: Recherchez, filtrez et corrigez les réponses.
+availability: OpnForm Cloud · Actions avancées selon l’offre
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Prêts de films
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Chercher le cinéma
+  label: Demandes de prêt
+  before: 128 réponses
+  after: 6 pour Palace Cinema
+  detail: Vérifiez la date de retrait sur les six demandes de ce cinéma.
+  fallback: Le tableau regroupe les demandes de toutes les salles.
+---
+
+::feature-setup
+---
+title: Retrouver une demande de prêt
+steps:
+  - title: Chercher dans les réponses
+    text: Ouvrez les réponses du formulaire de prêt. Recherchez le nom d’un cinéma ou le titre du film demandé.
+    panel:
+      kind: input
+      title: Chercher dans les réponses
+      icon: i-heroicons-table-cells
+      label: Recherche
+      value: Palace Cinema
+      action: Rechercher
+  - title: Afficher les colonnes utiles
+    text: Affichez la salle, le film et la date de retrait. Repérez les retraits du samedi dans cette colonne. Passez en plein écran si le tableau est large.
+    panel:
+      kind: table
+      title: Affichage du tableau
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cinéma
+          - Palace Cinema
+        - - Colonnes
+          - 3 visibles
+  - title: Ouvrir la fiche
+    text: Consultez les remarques sur la ligne de la demande. Vérifiez le titre et la date avant de préparer la bobine à retirer.
+    panel:
+      kind: summary
+      title: Ouvrir la fiche
+      icon: i-heroicons-document-text
+      value: Demande de prêt
+      rows:
+        - - Cinéma
+          - Palace
+        - - Retrait
+          - Samedi
+---
+::
+
+::feature-example
+---
+title: Les films à préparer pour samedi
+---
+Reel Library prête des films à plusieurs salles. Avant le week-end, l’équipe veut retrouver les demandes à préparer pour le samedi.
+
+Recherchez Palace Cinema pour retrouver ses six demandes parmi les 128 reçues. Lisez la date de retrait et ouvrez les fiches du samedi pour consulter les consignes. Pour filtrer toute la liste par période, exportez les réponses dans un tableur.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: team-collaboration
+    reason: Donner à un collègue accès aux demandes.
+  - slug: csv-export
+    reason: Extraire une liste de préparation pour le week-end.
+---
+::
+
+::feature-platform
+Pour le prêt de matériel, conservez la référence, la date de retrait et l’emprunteur côte à côte. Retrouvez l’objet par sa référence avant de corriger un détail et contrôlez la ligne modifiée.
+::
+
+::feature-questions
+---
+items:
+  - question: Masquer une colonne efface-t-il les données ?
+    answer: Non. Le choix des colonnes change la vue du tableau. Ouvrez une fiche pour consulter le détail de ses réponses.
+  - question: Comment partager une fiche précise avec un collègue ?
+    answer: Utilisez l’action de copie du lien pour la fiche concernée. Vérifiez les droits nécessaires au destinataire et gardez les liens de modification confidentiels.
+  - question: Comment lire le tableau sur un écran étroit ?
+    answer: Passez en plein écran et masquez les colonnes peu utiles. Gardez une référence courte visible pour retrouver la bonne fiche.
+  - question: Puis-je corriger une réponse pour quelqu’un ?
+    answer: Oui, si vous avez les droits de modification. Ouvrez la réponse, modifiez la valeur concernée puis vérifiez la fiche enregistrée.
+  - question: Comment éviter de corriger la mauvaise fiche ?
+    answer: Cherchez une référence unique puis confirmez un second détail, comme la date ou le matériel. Ouvrez la fiche, corrigez le champ et relisez la valeur enregistrée dans le tableau.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: URL-Felder
+description: Frage nach einem Portfolio, Profil oder Projektlink. Das URL-Feld weist auf unvollständige Adressen hin, damit sie vor dem Absenden korrigiert werden können.
+seo:
+  title: Webadressen im Formular abfragen und prüfen
+category: Formularfelder
+order: 550
+benefit: Prüfe das Format eingegebener Links.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Bewerbungen
+  icon: i-heroicons-link
+  variant: field
+  toggle: Linkformat prüfen
+  label: Portfolio
+  before: Mein Portfolio
+  after: https://example.com
+  detail: Ein Link für die Jury.
+  fallback: Die Jury braucht die vollständige Adresse.
+---
+
+::feature-setup
+---
+title: Einen zugänglichen Link abfragen
+steps:
+  - title: URL-Feld auswählen
+    text: Füge ein URL-Feld ein und nenne die gewünschte Seite im Portfolio.
+    panel:
+      kind: input
+      title: URL-Feld auswählen
+      icon: i-heroicons-link
+      label: Feldbezeichnung
+      value: Link zum Portfolio
+      action: Feld hinzufügen
+  - title: Beispiel zeigen
+    text: Zeige eine vollständige Adresse und sage, ob die Jury ohne Anmeldung Zugriff braucht.
+    panel:
+      kind: table
+      title: Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - Vollständige URL
+        - - Zugriff
+          - Öffentlich
+  - title: Link öffnen
+    text: Teste eine fehlerhafte URL. Sende danach einen vollständigen Link und öffne ihn abgemeldet in einem anderen Browser.
+    panel:
+      kind: checks
+      title: Link öffnen
+      icon: i-heroicons-check
+      value: Portfolio-Überprüfung
+      rows:
+        - - Format
+          - Akzeptiert
+        - - Seite
+          - Zugänglich
+---
+::
+
+::feature-example
+---
+title: Ein Portfolio ohne große Anhänge
+---
+Eine Schmuckmesse bittet um einen Portfoliolink pro Person. Selbst eine formal gültige Adresse kann die Jury zu einer Anmeldeseite führen.
+
+Frage nach der vollständigen Webadresse. Bitte die Aussteller, sie in einem privaten Fenster zu öffnen. Die Kollektion sollte ohne Anmeldung sichtbar sein.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: file-upload-forms
+    reason: Nimm ein Portfolio als Datei an, wenn eine Website fehlt.
+  - slug: field-validation
+    reason: Prüfe die übrigen Angaben der Bewerbung.
+---
+::
+
+::feature-platform
+Frage bei einem Designwettbewerb nach zwei Links. Beschrifte einen mit „Portfolio“ und den anderen mit „Eingereichtes Projekt“. So findet die Jury den richtigen Entwurf direkt.
+::
+
+::feature-questions
+---
+items:
+  - question: Ist eine gültige URL öffentlich?
+    answer: Nein. Ein korrekt aufgebauter Link kann zu einer privaten Seite führen.
+  - question: Was geht ohne eigene Website?
+    answer: Erlaube eine Datei als Alternative oder zeige den Upload an, wenn der Link zum Portfolio fehlt.
+  - question: Kann ich mehrere Links abfragen?
+    answer: Setze für jedes Ziel ein URL-Feld mit einer klaren Bezeichnung wie „Portfolio“ oder „Produktvideo“ ein.
+  - question: Wie vermeide ich Zugriffsprobleme für die Jury?
+    answer: Bitte um einen Test in einem privaten Fenster vor dem Absenden. Erscheint eine Anmeldung, sollten Bewerber die Freigabe prüfen.
+---
+::

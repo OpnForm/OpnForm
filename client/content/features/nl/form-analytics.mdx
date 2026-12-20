@@ -1,0 +1,101 @@
+---
+title: Formulierstatistieken
+description: Bereken het voltooiingspercentage per week uit weergaven en inzendingen. Zie waarom het percentage kan dalen bij meer aanmeldingen.
+seo:
+  title: Weergaven, reacties en voltooiingspercentage meten
+category: Statistieken
+order: 1105
+benefit: Bekijk hoeveel bezoeken een reactie opleveren.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Wielerwedstrijd
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Weergaven en reacties vergelijken
+  label: Inschrijvingen
+  before: 240 weergaven
+  after: 84 reacties
+  detail: 35% van de weergaven leidde tot inschrijving.
+  fallback: Het aantal bezoeken zegt niets over inschrijvingen.
+---
+
+::feature-setup
+---
+title: Meet hoeveel mensen de inschrijving afronden
+steps:
+  - title: Kies een periode
+    text: Open Analytics voor het inschrijfformulier en selecteer één week in de daggrafiek. De cijfers bovenaan en de verdeling per apparaat gelden voor de hele looptijd van het formulier.
+    panel:
+      kind: input
+      title: Kies een periode
+      icon: i-heroicons-chart-bar
+      label: Rapportperiode
+      value: Week 1
+      action: Datums toepassen
+  - title: Bereken het weekpercentage
+    text: Tel de weergaven en volledige inzendingen van de week afzonderlijk op. Deel de inzendingen door de weergaven en vermenigvuldig met 100. Bij 84 aanmeldingen en 240 weergaven is dat 35%.
+    panel:
+      kind: table
+      title: Week 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Weergaven
+          - "240"
+        - - Reacties
+          - "84"
+  - title: Vergelijk twee weken
+    text: Kies de volgende zeven dagen en herhaal de berekening. Bij 96 aanmeldingen en 320 weergaven daalt het percentage naar 30%.
+    panel:
+      kind: summary
+      title: Vergelijk twee weken
+      icon: i-heroicons-document-text
+      value: Voltooiingspercentage
+      rows:
+        - - Week 1
+          - 35%
+        - - Week 2
+          - 30%
+---
+::
+
+::feature-example
+---
+title: Hoeveel fietsers voltooien de inschrijving?
+---
+In de eerste week ontvangt Track Union 84 aanmeldingen voor de wedstrijd bij 240 weergaven van het formulier. Dat zijn 35 aanmeldingen per 100 weergaven.
+
+De week erna zijn er 96 aanmeldingen bij 320 weergaven. De club trekt 12 fietsers meer, maar het percentage daalt naar 30%. Kijk ook waar de link is gedeeld voordat je een versie van het formulier kiest.
+::
+
+::feature-related
+---
+title: Formulierresultaten analyseren
+items:
+  - slug: traffic-attribution
+    reason: Bekijk per aanmelding welke campagnelink is gebruikt.
+  - slug: partial-submissions
+    reason: Controleer of ze bij de licentievraag stoppen.
+---
+::
+
+::feature-platform
+De verdeling per apparaat over alle bezoeken helpt je bij het testen. Gebruikt de meerderheid een telefoon, probeer dan het licentienummer op een klein scherm in te vullen.
+::
+
+::feature-questions
+---
+items:
+  - question: Zijn weergaven unieke personen?
+    answer: Nee. Eén persoon kan de link vaker openen. Het percentage vergelijkt inzendingen met weergaven.
+  - question: Waar haken bezoekers af?
+    answer: Bekijk bij gedeeltelijke reacties de laatst ingevulde velden. De algemene statistieken gaan over het hele formulier.
+  - question: Kan ik losse antwoorden bekijken?
+    answer: Open de reacties en zoek op een referentie of een andere bekende waarde. Exporteer de reacties naar een spreadsheet en filter op de datumkolom om een bepaalde periode te bekijken.
+  - question: Hoe meet ik een verbetering?
+    answer: Noteer de datum van de wijziging. Vergelijk twee even lange periodes met vergelijkbaar verkeer en bereken beide percentages uit de daggrafiek. Het percentage bovenaan geldt voor de hele looptijd.
+---
+::

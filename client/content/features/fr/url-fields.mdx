@@ -1,0 +1,100 @@
+---
+title: Champs d’adresse web
+description: Demandez un lien vers un portfolio, un profil ou un projet. Le champ vérifie le format de l’adresse. Ouvrez ensuite le lien pour contrôler les droits d’accès.
+seo:
+  title: Demander et vérifier un lien web dans un formulaire
+category: Champs de formulaire
+order: 550
+benefit: Vérifiez le format des liens saisis.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Dossiers de candidature
+  icon: i-heroicons-link
+  variant: field
+  toggle: Vérifier le format du lien
+  label: Lien vers le portfolio
+  before: Mon portfolio
+  after: https://example.com
+  detail: Le jury reçoit une adresse web.
+  fallback: Il manque le lien complet pour ouvrir le portfolio.
+---
+
+::feature-setup
+---
+title: Demander un lien vers un portfolio
+steps:
+  - title: Choisir le champ URL
+    text: Ajoutez une question de type URL. Distinguez le lien du portfolio de celui du profil ou de la page d’un projet.
+    panel:
+      kind: input
+      title: Choisir le champ URL
+      icon: i-heroicons-link
+      label: Libellé
+      value: Lien vers le portfolio
+      action: Ajouter le champ
+  - title: Montrer une adresse complète
+    text: Donnez un exemple qui commence par https et indiquez si le jury doit pouvoir ouvrir la page sans compte.
+    panel:
+      kind: table
+      title: Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - URL complète
+        - - Accès
+          - Public
+  - title: Tester le lien
+    text: Essayez d’abord une adresse incomplète. Envoyez ensuite une adresse valide et ouvrez-la dans une fenêtre privée pour vérifier les droits d’accès.
+    panel:
+      kind: checks
+      title: Tester le lien
+      icon: i-heroicons-check
+      value: Portfolio
+      rows:
+        - - Format
+          - Accepté
+        - - Page
+          - Accessible
+---
+::
+
+::feature-example
+---
+title: Un portfolio accessible à tout le jury
+---
+Facet Workshop sélectionne des exposants à partir de leurs réalisations. Un lien correctement écrit peut tout de même mener à un espace privé.
+
+Le formulaire vérifie le format de l’adresse. Les consignes demandent à chaque candidat de tester son lien sans être connecté à son compte.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: file-upload-forms
+    reason: Accepter un dossier PDF à la place du lien.
+  - slug: field-validation
+    reason: Aider le candidat à corriger une adresse incomplète.
+---
+::
+
+::feature-platform
+Pour un concours, séparez le portfolio général de la page du projet présenté. Donnez un libellé précis à chaque champ. Le jury pourra ouvrir directement le projet à évaluer.
+::
+
+::feature-questions
+---
+items:
+  - question: Une adresse valide garantit-elle un accès public ?
+    answer: Non. Une adresse correctement formée peut mener à une page privée. Précisez les réglages de partage nécessaires.
+  - question: Et si le candidat n’a pas de site ?
+    answer: Proposez un dépôt de fichier facultatif ou affichez cette possibilité lorsqu’une personne indique qu’elle n’a pas de portfolio en ligne.
+  - question: Comment demander plusieurs liens distincts ?
+    answer: Prévoyez un champ URL pour chaque destination à distinguer, par exemple un portfolio et un profil professionnel.
+  - question: Comment éviter les portfolios que le jury ne peut pas ouvrir ?
+    answer: Demandez au candidat d’ouvrir son lien en navigation privée avant de l’envoyer. S’il doit se connecter, il pourra ajuster les droits de partage avant la sélection.
+---
+::

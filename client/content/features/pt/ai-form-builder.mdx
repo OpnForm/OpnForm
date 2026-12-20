@@ -1,0 +1,106 @@
+---
+title: Crie formulários com IA
+description: Peça à IA um formulário de reserva com data, número de pessoas e e-mail. Revise as perguntas e os tipos de campo antes de compartilhar o link.
+seo:
+  title: Crie um formulário com IA a partir de uma descrição
+category: Criação de formulários
+order: 110
+benefit: Transforme uma ideia em um formulário editável.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Voos de balão
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Gerar perguntas
+  label: Pedido de voo
+  before: Uma breve instrução
+  after: 3 perguntas sugeridas
+  detail: Data · Passageiros · Contato
+  fallback: Você escreve cada pergunta à mão.
+---
+
+::feature-setup
+---
+title: Crie um formulário de reserva com IA
+steps:
+  - title: Descreva o público
+    text: Diga à IA quem vai solicitar o voo, quais dados o piloto precisa receber e por que o horário fica em aberto.
+    panel:
+      kind: input
+      title: Descreva o público
+      icon: i-heroicons-sparkles
+      label: Instrução
+      value: Passeio de balão ao amanhecer
+      action: Gerar formulário
+  - title: Revise os campos
+    text: Confira se o campo de data abre um calendário, o de passageiros aceita números e o de e-mail é obrigatório.
+    panel:
+      kind: mapping
+      title: Dados do voo
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Data do voo
+          - Data
+        - - Tamanho do grupo
+          - Número
+  - title: Teste a reserva
+    text: Inclua as condições da reserva. Envie uma solicitação de teste e confira os dados que chegam à equipe.
+    panel:
+      kind: checks
+      title: Teste a reserva
+      icon: i-heroicons-check
+      value: Solicitação de voo
+      rows:
+        - - Passageiros
+          - "4"
+        - - Contato
+          - Fornecido
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Um pedido para quatro passageiros
+snippet:
+  label: Exemplo de instrução
+  text: Crie um formulário curto para solicitar um passeio de balão ao nascer do sol. Peça a data desejada, o número de passageiros e um e-mail de contato. Explique que o piloto vai confirmar o voo após conferir a previsão do tempo.
+---
+A Dawn Flight usa o formulário para receber pedidos de voo. Confira se a data abre um calendário, se o campo de passageiros aceita números e se o e-mail é obrigatório.
+
+Envie um pedido para quatro passageiros. A mensagem deve confirmar o recebimento do pedido. O piloto vai informar o horário do voo depois.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: ai-field-generation
+    reason: Adicione perguntas sobre o voo ao formulário de reserva.
+  - slug: mcp
+    reason: Crie o rascunho em uma conversa com seu assistente de IA.
+---
+::
+
+::feature-platform
+Explique à IA qual decisão a pesquisa vai orientar. Para avaliar os horários de entrega, peça uma nota e o motivo. Confira no OpnForm se as duas pontas da escala têm rótulos claros.
+
+[Testar o gerador de formulários com IA](/pt/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso editar as perguntas sugeridas?
+    answer: Sim. O rascunho abre no editor. Você pode ajustar os textos, adicionar opções e mudar o layout antes de publicar.
+  - question: O que devo incluir no pedido à IA?
+    answer: Diga quem vai responder, o que você quer saber e qual decisão precisa tomar. Para reservar um voo, peça as datas de preferência, o número de passageiros e uma forma de contato.
+  - question: Posso adicionar perguntas a um rascunho que já tenho?
+    answer: Sim. Peça à IA só as perguntas que faltam. Compare as sugestões com os campos que já fazem parte do formulário.
+  - question: Que dados devo deixar fora do pedido à IA?
+    answer: Use exemplos fictícios. Para uma reserva, peça um campo de e-mail e outro para o número de passageiros. Cada pessoa vai preencher os próprios dados ao reservar.
+---
+::

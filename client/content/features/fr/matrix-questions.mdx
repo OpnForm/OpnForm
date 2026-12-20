@@ -1,0 +1,98 @@
+---
+title: Questions en grille
+description: Placez les éléments à évaluer en lignes et les choix en colonnes. Comparez par exemple l’accueil, le service et le confort sur une même échelle.
+seo:
+  title: Créer une question en grille pour un sondage
+category: Sondages et quiz
+order: 620
+benefit: Regroupez plusieurs notes dans un tableau.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Dégustation
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Regrouper dans une grille
+  label: Profil du vin
+  before: 3 questions distinctes
+  after: 3 lignes · 1 échelle
+  detail: Arôme · Corps · Finale
+  fallback: Chaque question répète la même échelle.
+---
+
+::feature-setup
+---
+title: Comparer plusieurs critères sur une même grille
+steps:
+  - title: Ajouter la matrice
+    text: Insérez une question matricielle. Annoncez ce que le participant doit noter et indiquez comment choisir une réponse par ligne.
+    panel:
+      kind: input
+      title: Ajouter la matrice
+      icon: i-heroicons-table-cells
+      label: Question
+      value: Évaluer le vin
+      action: Ajouter la grille
+  - title: Nommer les axes
+    text: Placez les arômes, le corps et la longueur en bouche dans les lignes. Utilisez les colonnes pour les niveaux d’intensité.
+    panel:
+      kind: table
+      title: Grille de dégustation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Lignes
+          - Arôme, corps, finale
+        - - Colonnes
+          - De faible à fort
+  - title: Essayer sur un petit écran
+    text: Remplissez la grille depuis un téléphone. Vérifiez que chaque valeur se lit avec le bon critère et que vous retrouvez les notes dans la réponse.
+    panel:
+      kind: summary
+      title: Essayer sur un petit écran
+      icon: i-heroicons-document-text
+      value: Notes de dégustation
+      rows:
+        - - Arôme
+          - Fort
+        - - Corps
+          - Moyen
+---
+::
+
+::feature-example
+---
+title: Trois observations sur la même dégustation
+---
+Hill Vineyards souhaite comparer plusieurs aspects d’un vin. Un commentaire général mélange souvent des appréciations très différentes.
+
+Sur une même grille, un participant peut choisir une forte intensité aromatique et un corps moyen. L’équipe retrouve une réponse distincte pour chaque aspect.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: linear-scale
+    reason: Poser une question chiffrée sur un seul critère.
+  - slug: response-summaries
+    reason: Comparer les choix sur une période donnée.
+---
+::
+
+::feature-platform
+Dans un hôtel, proposez une ligne pour l’accueil, le petit-déjeuner et l’entretien. Ajoutez l’option « Service non utilisé » pour les clients qui ont pris leur petit-déjeuner ailleurs.
+::
+
+::feature-questions
+---
+items:
+  - question: Quand faut-il séparer deux questions ?
+    answer: Séparez les questions si leurs options ont des sens différents. Une fréquence comme « Chaque semaine » et un degré de satisfaction demandent deux échelles.
+  - question: Puis-je utiliser la grille pour évaluer un service ?
+    answer: Oui. Gardez une même échelle de satisfaction et créez une ligne pour la réservation, l’accueil et l’assistance afin de comparer les étapes.
+  - question: Comment recueillir un commentaire sur une note ?
+    answer: Ajoutez un champ de texte à côté de la grille pour les explications. Gardez dans la grille les critères qui partagent les mêmes choix.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Notificações no Discord
+description: Anuncie as inscrições de um torneio em um canal do Discord. Inclua o nome do time e a categoria e mantenha os dados de contato no OpnForm.
+seo:
+  title: Publique respostas de um formulário no Discord
+category: E-mails e alertas
+order: 935
+benefit: Publique novas respostas em um canal do Discord.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Torneio
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Enviar ao Discord
+  label: Inscrições de equipes
+  before: Nova resposta
+  after: "#league-staff"
+  detail: A equipe Comet entrou no torneio de sábado.
+  fallback: A moderação procura as inscrições manualmente.
+---
+
+::feature-setup
+---
+title: Anuncie cada equipe em um canal privado
+steps:
+  - title: Crie um webhook
+    text: Crie um webhook no canal da organização no Discord. Confira quem pode ler o canal.
+    panel:
+      kind: input
+      title: Crie um webhook
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Canal privado
+      value: "#league-staff"
+      action: Criar webhook
+  - title: Escolha os dados
+    text: Confira a URL do webhook do Discord. Insira o nome do time e a chave com o botão @. Desative “Include submission data” e, se aparecer, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Inscrição na liga
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Time
+          - Comet
+        - - Chave
+          - Sábado
+  - title: Inscreva uma equipe de teste
+    text: Inscreva o Comet para sábado com um e-mail fictício. Confira se a equipe de organização vê o time e a chave no canal, sem o e-mail nem o link para editar a resposta.
+    panel:
+      kind: checks
+      title: Inscreva uma equipe de teste
+      icon: i-heroicons-check
+      value: Canal da equipe
+      rows:
+        - - Time
+          - Comet
+        - - Mensagem
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: A lista de equipes do torneio no Discord
+---
+A organização monta a tabela do campeonato em um canal privado do Discord. Precisa do time e da chave. O e-mail do capitão fica na inscrição.
+
+Inscreva o time Comet para sábado. Inclua só o time e a chave na mensagem e desative o envio dos dados completos. Confira se o e-mail ficou fora do canal.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: telegram-notifications
+    reason: Avise pelo Telegram quem estiver fora do local.
+  - slug: submission-limits
+    reason: Feche a chave quando atingir o limite de times.
+---
+::
+
+::feature-platform
+Use um canal privado para as inscrições e publique os anúncios do torneio em separado. Faça um teste com um capitão fictício e confira quais dados aparecem no Discord.
+
+[Conectar Discord](/pt/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso de um bot do Discord?
+    answer: Não. Basta um webhook criado por alguém com permissão no canal.
+  - question: Posso omitir o e-mail do capitão?
+    answer: Sim. Inclua só os dados necessários à moderação e confira uma mensagem antes de abrir as inscrições.
+  - question: Os jogadores se inscrevem no Discord?
+    answer: Eles preenchem o formulário do OpnForm. O Discord recebe o aviso após a inscrição ser aceita.
+  - question: Posso avisar sobre uma única chave?
+    answer: Sim. Crie uma condição para avisar o canal só quando o capitão escolher o torneio de fim de semana.
+---
+::

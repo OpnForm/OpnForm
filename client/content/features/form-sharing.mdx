@@ -1,0 +1,102 @@
+---
+title: Public form links
+description: Publish a registration or survey and send its public URL by email or chat. Test the link as a visitor and close the form when collection ends.
+seo:
+  title: Publish and share an online form with a link
+category: Sharing & Embed
+order: 720
+benefit: Share a form without building a website.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Street dinner
+  icon: i-heroicons-link
+  variant: change
+  toggle: Publish the form
+  label: Street dinner
+  before: Private draft
+  after: Public link ready
+  detail: Neighbors can open the same form from a message.
+  fallback: Only organizers can see the draft.
+---
+
+::feature-setup
+---
+title: Take a street dinner from draft to invitation
+steps:
+  - title: Publish the invitation
+    text: Add a name field and a question about what each guest plans to bring. Make the finished form public.
+    panel:
+      kind: input
+      title: Publish the invitation
+      icon: i-heroicons-link
+      label: Form title
+      value: Street dinner
+      action: Publish
+  - title: Copy the public link
+    text: Open the sharing options and copy the hosted URL. Paste that same address into the group chat and the newsletter.
+    panel:
+      kind: table
+      title: Share settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visibility
+          - Public
+        - - Form link
+          - Copied
+  - title: Open it as a visitor
+    text: Try the invitation in a signed-out browser. Submit one dish and check the response in your dashboard before sending it to the whole street.
+    panel:
+      kind: summary
+      title: Open it as a visitor
+      icon: i-heroicons-document-text
+      value: Test response
+      rows:
+        - - Guest
+          - Ari
+        - - Dish
+          - Salad
+---
+::
+
+::feature-example
+---
+title: One address for a whole street
+---
+Some neighbors use the residents’ chat. Others read the weekly email. Both groups need to say what they are bringing to the street dinner.
+
+Long Table shares one form link in both places. Try it from each invitation. When Ari offers to bring a salad, the organizer can find both the guest and the dish on the same list.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: qr-code-sharing
+    reason: Print a sign for neighbors who missed the online invitation.
+  - slug: form-seo
+    reason: Add a recognizable photo when the invitation appears in a chat.
+---
+::
+
+::feature-platform
+For a neighborhood dinner, share one link in the invitation and the reminder. Change the menu choices on the same form so both messages still lead to the current version.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need a website or a custom domain?
+    answer: No. OpnForm provides a hosted form page. A custom domain is optional if you want to use your own address.
+  - question: Can I change the invitation after sharing?
+    answer: Yes. Publish your edits to the same form. Unless you change or regenerate the address, guests can keep using the original link.
+  - question: Does everyone who receives a link need an account?
+    answer: No. A public form can accept responses from people without an OpnForm account. Check any password or closing rules you added before sharing.
+  - question: Can I stop accepting answers after I share the link?
+    answer: Yes. Close the form when registration ends. You can still review the answers you collected. A deadline or submission limit can close it automatically.
+  - question: Which link should I send to respondents?
+    answer: Copy the public link from Share. Open it in a private window to check the title and access settings. An editor or dashboard address is intended for your team.
+---
+::

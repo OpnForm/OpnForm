@@ -1,0 +1,109 @@
+---
+title: SDK JavaScript
+description: Transmettez la date de la séance au formulaire intégré avec le SDK JavaScript. Affichez une confirmation sur votre site dès l’envoi de la réservation.
+seo:
+  title: Piloter un formulaire intégré avec le SDK JavaScript
+category: Outils de développement
+order: 1210
+benefit: Préremplissez un formulaire intégré et réagissez à l’envoi.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Réservations de spectacle
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Réagir à l’envoi
+  label: Module de réservation
+  before: Formulaire envoyé
+  after: Confirmation affichée
+  detail: La page s’actualise après une réservation réussie.
+  fallback: La page du spectacle reste inchangée.
+---
+
+::feature-setup
+---
+title: Réagir à l’envoi depuis votre site
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Charger le SDK
+    text: Ajoutez le script du SDK sur la page du spectacle. Repérez le formulaire publié et l’emplacement où afficher le panneau de réservation.
+    panel:
+      kind: code
+      title: Charger le SDK
+      icon: i-heroicons-code-bracket
+      label: Zone
+      value: Réservation
+      action: Charger le formulaire
+  - title: Transmettre la séance
+    text: Attendez que le formulaire soit prêt. Renseignez la date avec l’identifiant du champ et écoutez l’événement qui indique que la réservation a été envoyée.
+    panel:
+      kind: table
+      title: Séance et événement
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Séance
+          - Samedi
+        - - Événement
+          - submit
+  - title: Vérifier la confirmation
+    text: Laissez un champ obligatoire vide et essayez d’envoyer le formulaire. Le message reste masqué. Remplissez le champ et renvoyez le formulaire pour afficher une seule confirmation.
+    panel:
+      kind: checks
+      title: Vérifier la confirmation
+      icon: i-heroicons-check
+      value: Réservation test
+      rows:
+        - - Jour
+          - Samedi
+        - - Mises à jour
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Afficher une confirmation après la réservation
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Sur votre site, ajoutez `<p id="booking-confirmation" hidden>Réservation reçue.</p>` à côté du formulaire. Remplacez `show-booking` par le slug de votre formulaire. Exécutez le code une fois le SDK et le formulaire chargés.
+
+Big Top affiche le message après le premier envoi réussi. Avec `once`, l’écoute s’arrête dès que cet événement se produit. Rechargez la page pour tester une autre réservation.
+::
+
+::feature-related
+---
+title: Relier vos outils
+items:
+  - slug: embed-forms
+    reason: Afficher un formulaire sur votre site à partir du code d’intégration.
+  - slug: embedded-form-builder
+    reason: Offrir aussi l’éditeur de formulaires dans votre produit.
+---
+::
+
+::feature-platform
+Le navigateur peut recevoir l’événement `submit` sans identifiant de réponse. Pour associer la réservation à une fiche sur votre serveur, récupérez l’identifiant numérique `submission_id` transmis par le webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: Dois-je écrire du JavaScript pour une intégration classique ?
+    answer: Le code fourni dans les options de partage suffit pour une intégration courante. Utilisez le SDK pour piloter le formulaire depuis la page ou écouter ses événements.
+  - question: Comment transmettre le choix du visiteur au formulaire ?
+    answer: Quand le formulaire est prêt, appelez setField(fieldId, value) sur l’instance obtenue avec opnform.get("show-booking"). Utilisez l’identifiant du champ de votre formulaire. Changez deux fois de date et vérifiez que le dernier choix s’affiche.
+  - question: Quel événement indique que la réponse a été acceptée ?
+    answer: Écoutez submit sur le bon formulaire. L’événement submitStart signale uniquement le début d’une tentative d’envoi.
+  - question: Quand choisir un webhook ou un événement du navigateur ?
+    answer: Utilisez un événement du SDK pour modifier la page visible. Un webhook peut prévenir votre serveur même si la personne ferme l’onglet. Gardez les identifiants d’accès à l’API sur le serveur.
+---
+::

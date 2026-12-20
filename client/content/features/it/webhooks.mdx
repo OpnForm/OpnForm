@@ -1,0 +1,120 @@
+---
+title: Webhook dei moduli
+description: Apri un ticket appena arriva una richiesta. OpnForm invia le risposte in JSON via POST al tuo indirizzo HTTPS e registra la consegna.
+seo:
+  title: Invia le risposte in JSON tramite webhook
+category: Integrazioni
+order: 1020
+benefit: Avvia un’azione nella tua app a ogni invio.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Staffette
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Attiva il webhook
+  label: Iscrizione della squadra
+  before: Salvato su OpnForm
+  after: POST ricevuta
+  detail: L’app della gara riceve l’elenco.
+  fallback: L’elenco resta nel modulo.
+---
+
+::feature-setup
+---
+title: Invia le iscrizioni all’app della gara
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Prepara la ricezione
+    text: Crea un endpoint per le iscrizioni nella tua app. Aggiungi un webhook in OpnForm con il suo URL HTTPS.
+    panel:
+      kind: code
+      title: Prepara la ricezione
+      icon: i-heroicons-arrows-right-left
+      label: Destinazione del webhook
+      value: race.example/rosters
+      action: Aggiungi endpoint
+  - title: Configura l’invio
+    text: Imposta le intestazioni richieste. Se il destinatario verifica le firme, attiva gli invii firmati e salva.
+    panel:
+      kind: table
+      title: Opzioni di invio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Metodo
+          - POST
+        - - Dati
+          - JSON
+  - title: Iscrivi una squadra di prova
+    text: Iscrivi una squadra di prova. Confronta nome e ordine dei corridori nell’evento e nell’app.
+    panel:
+      kind: checks
+      title: Iscrivi una squadra di prova
+      icon: i-heroicons-check
+      value: Squadra di staffetta
+      rows:
+        - - Evento
+          - Consegnato
+        - - Elenco partecipanti
+          - 1 squadra
+---
+::
+
+::feature-example
+---
+title: Una staffetta nel sistema della gara
+snippet:
+  label: Estratto JSON
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Baton League invia il nome della squadra e l’ordine dei corridori al sistema di gara. L’esempio mostra un campo di testo. Sostituisci `team_id` con l’ID del tuo campo.
+
+Leggi il nome in `data.team_id.value`. Salva `form_id` e `submission_id` insieme alla formazione per riconoscere la stessa squadra se il messaggio arriva due volte.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: rest-api
+    reason: Recupera le iscrizioni precedenti con l’API.
+  - slug: n8n
+    reason: Elabora le iscrizioni in un flusso n8n.
+---
+::
+
+::feature-platform
+Per una richiesta di assistenza, scegli il reparto in base al prodotto indicato. Usa l’oggetto come titolo del ticket e la descrizione come primo messaggio. Prova con due prodotti e verifica quale reparto riceve ogni richiesta.
+
+[Configura un webhook](/it/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Devo interrogare spesso l’API?
+    answer: No. Il webhook ti avvisa quando si verifica l’evento. Usa l’API per recuperare lo storico su richiesta.
+  - question: Come evito attività duplicate dopo un nuovo tentativo?
+    answer: Salva form_id e submission_id con l’iscrizione. Verifica la coppia prima di creare una nuova attività.
+  - question: Come verifico la consegna?
+    answer: Guarda nella cronologia degli eventi se il destinatario ha confermato la ricezione. Confronta squadra e ordine dei corridori nell’app.
+  - question: Posso usare webhook firmati?
+    answer: Sì. Crea il webhook in OpnForm o via API. Attiva la firma e verificala nell’app prima di accettare l’iscrizione.
+  - question: Quali campi arrivano al server?
+    answer: Iscrivi una squadra di prova lasciando vuoto un campo facoltativo. Controlla il JSON ricevuto e trova ogni valore tramite l’ID del campo.
+---
+::

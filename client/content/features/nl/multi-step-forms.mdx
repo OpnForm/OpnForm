@@ -1,0 +1,100 @@
+---
+title: Formulieren in meerdere stappen
+description: Verdeel een inschrijving over pagina’s voor contactgegevens, workshopkeuze en controle. Een voortgangsbalk leidt naar één gezamenlijke inzending.
+seo:
+  title: Een formulier in meerdere stappen met een voortgangsbalk
+category: Formulieren maken
+order: 120
+benefit: Leid bezoekers stap voor stap door je formulier.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Kampeerweekend
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Pagina-einde invoegen
+  label: Aanmelding
+  before: Eén lange pagina
+  after: Pagina 1 van 3
+  detail: Groep → Uitrusting → Aankomst
+  fallback: Alle vragen staan op één pagina.
+---
+
+::feature-setup
+---
+title: Deel een lang formulier in per onderwerp
+steps:
+  - title: Groepeer vragen
+    text: Groepeer in de klassieke modus de vragen per onderwerp en kies de volgorde.
+    panel:
+      kind: input
+      title: Groepeer vragen
+      icon: i-heroicons-rectangle-stack
+      label: Eerste sectie
+      value: Jouw groep
+      action: Velden ordenen
+  - title: Voeg pagina-einden in
+    text: Voeg tussen onderwerpen een pagina-einde in. Pas de knoppen en de voortgangsbalk aan.
+    panel:
+      kind: mapping
+      title: Aanmelding
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Pagina 2
+          - Uitrusting
+        - - Pagina 3
+          - Aankomst
+  - title: Doorloop alle pagina’s
+    text: Ga in het voorbeeld vooruit en terug. Laat een verplicht veld leeg en controleer daarna een volledige inschrijving.
+    panel:
+      kind: summary
+      title: Doorloop alle pagina’s
+      icon: i-heroicons-document-text
+      value: Weekendboeking
+      rows:
+        - - Pagina’s
+          - "3"
+        - - Reactie
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Een heel weekend in drie stappen
+---
+Een camping vraagt naar de groepsgrootte, de huur van kampeerspullen en de aankomsttijd. Op een telefoon willen gasten weten hoeveel ze nog moeten invullen.
+
+Night Pines maakt drie pagina’s met een voortgangsbalk. Het gezin kan de huur nog aanpassen en verstuurt aan het einde één aanvraag.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: progress-bar
+    reason: Laat gezinnen zien hoever ze zijn met de aanmelding.
+  - slug: save-and-resume
+    reason: Laat ouders ontbrekende reisgegevens later aanvullen.
+---
+::
+
+::feature-platform
+Vraag bij een sollicitatie op de eerste pagina om contactgegevens en op de tweede om een portfolio. Noem vooraf het bestandsformaat en de maximale grootte, zodat de kandidaat het bestand kan klaarzetten.
+::
+
+::feature-questions
+---
+items:
+  - question: Slaat een paginaovergang een gedeeltelijk antwoord op?
+    answer: Een pagina-einde regelt de indeling. Zet het verzamelen van gedeeltelijke antwoorden apart aan als je abonnement dit biedt.
+  - question: Hoe toon ik één vraag per keer?
+    answer: Kies de focusmodus. Met pagina-einden houd je meerdere vragen bij elkaar.
+  - question: Kan ik vragen groeperen?
+    answer: Ja. Voeg na elke groep een pagina-einde toe en controleer de laatste vraag op elke pagina.
+---
+::

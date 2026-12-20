@@ -1,0 +1,105 @@
+---
+title: Bevestigingsmails
+description: Na een bioscoopreservering krijgt de bezoeker een e-mail met de aanvangstijd, het boekingsnummer en een pdf om bij de ingang te laten zien.
+seo:
+  title: Een bevestigingsmail sturen na het invullen van een formulier
+category: E-mails en meldingen
+order: 905
+benefit: Stuur een ontvangstbewijs of de vervolgstappen.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Filmreserveringen
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Bevestiging mailen
+  label: Na de reservering
+  before: Bericht op het scherm
+  after: Bevestiging verstuurd
+  detail: De filmdatum staat in de inbox van de gast.
+  fallback: De uitleg staat alleen in de browser.
+---
+
+::feature-setup
+---
+title: Bevestig de bioscoopreservering per e-mail
+steps:
+  - title: Vraag het e-mailadres
+    text: Voeg een veld voor het bevestigingsadres toe. Maak het verplicht als iedereen de bevestiging moet krijgen.
+    panel:
+      kind: input
+      title: Vraag het e-mailadres
+      icon: i-heroicons-envelope-open
+      label: Veld
+      value: E-mail van bezoeker
+      action: E-mailveld toevoegen
+  - title: Kies de ontvanger
+    text: Kies bij ‘Send To’ het e-mailveld van de bezoeker. Voeg het tijdstip van de voorstelling en de route toe. Schakel ‘Include submission data’ uit en doe hetzelfde voor ‘Edit Submission Link’ als je die optie ziet.
+    panel:
+      kind: fields
+      title: Levering
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verzenden naar
+          - E-mail van bezoeker
+        - - Onderwerp
+          - Bioscoopreservering
+  - title: Maak een reservering
+    text: Reserveer met je eigen adres een plek voor vrijdag. Controleer de tijd en de ingang van het park in de e-mail. Kijk of de interne notities en de bewerkingslink achterwege zijn gebleven.
+    panel:
+      kind: checks
+      title: Maak een reservering
+      icon: i-heroicons-check
+      value: Proefboeking
+      rows:
+        - - Voorstelling
+          - Vrijdag
+        - - E-mail
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Een herinnering voor de filmavond
+snippet:
+  label: Voorbeeldbericht
+  text: Je plaatsen zijn gereserveerd voor vrijdag om 20.00 uur. Gebruik de ingang van het park aan het meer. Kom 15 minuten eerder en laat dit bericht bij de ingang zien.
+---
+Bezoekers reserveren dagen van tevoren voor de buitenbioscoop. Op vrijdag willen ze de begintijd en de juiste ingang van het park op hun telefoon terugvinden.
+
+Open Air stuurt het bericht naar het adres uit de boeking. Reserveer met je eigen adres. Controleer of je de tijd en route meteen vindt en de interne melding bij het kantoor aankomt.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: email-notifications
+    reason: Geef de kassa apart bericht.
+  - slug: custom-email-design
+    reason: Zet tijdstip en parkingang bovenaan.
+---
+::
+
+::feature-platform
+Zet bij een filmavond de titel en datum in het onderwerp en de locatie in het bericht. Stuur de bezoeker wat nodig is bij de ingang en de medewerkers een aparte melding met interne notities.
+
+[Bevestigingsmails instellen](/nl/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan het team apart bericht krijgen?
+    answer: Ja. Maak een tweede melding voor het team en zet interne instructies alleen daarin.
+  - question: Kan ik een persoonlijke pdf bijvoegen?
+    answer: Kies als die optie beschikbaar is een pdf-sjabloon in de koppeling. Doe een proefboeking en open de bijlage.
+  - question: Hoe voeg ik een samenvatting toe?
+    answer: Voeg met de veldkiezer de datum van de voorstelling en het aantal gasten toe.
+  - question: Waarom kwam de testmail niet aan?
+    answer: Controleer het opgeslagen adres, het ontvangerveld en de verzendvoorwaarden. Kijk of de melding actief is en controleer de spammap.
+---
+::

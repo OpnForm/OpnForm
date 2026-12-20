@@ -1,0 +1,108 @@
+---
+title: CSS personalizado
+description: Ajuste os cantos dos botões, as fontes e o espaçamento. Adicione o CSS no OpnForm para aplicar o estilo também dentro do iframe do site.
+seo:
+  title: Personalize o estilo de um formulário com CSS
+category: Design e marca
+order: 340
+benefit: Vá além das opções de tema.
+availability: OpnForm Cloud · Plano Business
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Prova de calçados
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Aplicar estilos próprios
+  label: Agendamento
+  before: Botões padrão
+  after: Botão do estúdio
+  detail: O botão segue o estilo da coleção.
+  fallback: O formulário usa o botão padrão.
+---
+
+::feature-setup
+---
+title: Personalize o botão com CSS
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Escolha um tema
+    text: Aplique as cores da coleção no tema. Escolha um detalhe a ajustar, como os cantos do botão.
+    panel:
+      kind: input
+      title: Escolha um tema
+      icon: i-heroicons-paint-brush
+      label: Detalhe a ajustar
+      value: Cantos dos botões
+      action: Abrir CSS personalizado
+  - title: Aplique a regra
+    text: Salve a regra no CSS personalizado. Aplique só ao botão e mantenha o foco do teclado visível.
+    panel:
+      kind: fields
+      title: Estilo do botão
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Raio
+          - 12 px
+        - - Borda
+          - Visível
+  - title: Verifique cada estado
+    text: Teste a página publicada no celular e no computador. Use o teclado e verifique o erro de um campo obrigatório vazio.
+    panel:
+      kind: checks
+      title: Verifique cada estado
+      icon: i-heroicons-check
+      value: Agendamento
+      rows:
+        - - Foco
+          - Visível
+        - - Erros
+          - Legível
+---
+::
+
+::feature-example
+---
+title: O mesmo botão em toda a coleção
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Um ateliê de calçados recebe pedidos para experimentar os modelos. A cor combina com o site, mas os outros botões têm cantos arredondados.
+
+Teste um raio de 12 px no botão de envio. Inspecione o botão publicado para conferir o seletor. Pressione Tab e veja se o contorno de foco continua visível.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: form-customization
+    reason: Defina as cores e a tipografia no tema.
+  - slug: custom-code
+    reason: Use um script se também precisar alterar o comportamento.
+---
+::
+
+::feature-platform
+Comece pelo tema do OpnForm e acrescente uma regra de cada vez. Teste o botão de envio com o mouse, o teclado e o celular antes de fazer a próxima mudança.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso de um script para adicionar CSS?
+    answer: Não. Cole os estilos no editor de CSS. Use a área de código para funções adicionais compatíveis.
+  - question: O CSS do site chega ao iframe?
+    answer: O iframe tem um documento próprio. Aplique o tema ou CSS ao formulário e use os estilos do site em volta.
+  - question: Posso exigir respostas com CSS?
+    answer: Use as regras de visibilidade e lógica. O CSS só altera a aparência.
+  - question: Como conferir o estilo no iframe?
+    answer: Publique e abra o link direto e a página do site. Se apenas o site mudou, mova a regra para o CSS personalizado do formulário.
+---
+::

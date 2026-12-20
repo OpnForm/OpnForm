@@ -1,0 +1,127 @@
+---
+title: API REST de OpnForm
+description: Actualiza tu CRM o muestra los archivos en un portal de clientes. La API REST de OpnForm devuelve respuestas, fechas, ID y enlaces a archivos en JSON.
+seo:
+  title: API para crear formularios y consultar respuestas
+category: Herramientas para desarrolladores
+order: 1205
+benefit: Crea formularios y sincroniza respuestas con tu app.
+availability: OpnForm Cloud · API incluida en el plan gratuito
+demo:
+  scene: models
+  mark: cube
+  brand: Block Office
+  event: Fichas de proyecto
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Importar respuestas con la API
+  label: Casa 18 · Solicitud del cliente
+  before: Presupuesto → —
+  after: Presupuesto → 80.000 €
+  detail: La aplicación actualiza el presupuesto del proyecto en cuanto recibe la respuesta del cliente.
+  fallback: Aún hay que introducir el presupuesto a mano.
+---
+
+::feature-setup
+---
+title: De la solicitud del cliente al presupuesto del proyecto
+guide: https://docs.opnform.com/api-reference/submissions/list-submissions
+steps:
+  - title: Crear un formulario
+    text: Envía el ID del espacio de trabajo, el título, el idioma y las preguntas a POST /open/forms. Establece visibility en draft para que el equipo revise el formulario antes de publicarlo.
+    panel:
+      kind: code
+      title: Nuevo proyecto
+      icon: i-heroicons-code-bracket
+      label: Casa 18 · 4 preguntas
+      value: POST /open/forms
+      action: Crear borrador
+  - title: Vincular los campos al proyecto
+    text: Guarda el ID numérico del formulario en el proyecto. Busca la pregunta del presupuesto en properties y guarda el ID del campo. Revisa el borrador, publícalo y envía el enlace al cliente.
+    panel:
+      kind: table
+      title: Solicitud del cliente
+      icon: i-heroicons-clipboard-document-list
+      rows:
+        - - Presupuesto
+          - 80.000 €
+        - - Fecha de inicio
+          - 1 de junio
+  - title: Importar respuestas completas
+    text: Lee cada valor por el ID del campo y guarda el ID de la respuesta en el proyecto. En la siguiente importación, actualiza el mismo registro para evitar duplicados.
+    panel:
+      kind: mapping
+      title: Ficha del proyecto
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Presupuesto
+          - 80.000 €
+        - - Fecha de inicio
+          - 1 de junio
+---
+::
+
+::feature-example
+---
+title: Consultar la última respuesta completa
+snippet:
+  label: cURL
+  code: true
+  text: |-
+    base="https://api.opnform.com/open/forms"
+    curl -fsS \
+      -H "Authorization: Bearer $OPNFORM_TOKEN" \
+      "$base/$FORM_ID/submissions?status=completed&per_page=1"
+  resultLabel: Extracto JSON · ID de campo de ejemplo
+  result: |-
+    {
+      "data": [{
+        "id": 841,
+        "completion_time": 47,
+        "data": {
+          "status": "completed",
+          "budget_id": 80000
+        }
+      }],
+      "meta": { "current_page": 1, "last_page": 2 }
+    }
+---
+En tu servidor, asigna a `OPNFORM_TOKEN` un token con permiso `forms-read` y a `FORM_ID` el ID numérico del formulario. Ejecuta el comando para leer una respuesta completa.
+
+El cliente tardó 47 segundos en enviar la respuesta 841. Block Office obtiene el presupuesto de 80.000 € en `data[0].data.budget_id`. Sustituye `budget_id` por el ID de tu campo. Si aún no hay respuestas completas, `data` estará vacío.
+
+- Envía el correo y el presupuesto al **CRM**. Guarda el ID de la respuesta para actualizar la misma oportunidad en la próxima importación.
+- Muestra los planos en el **portal de clientes** con el nombre de cada archivo y su enlace de descarga temporal.
+- Agrupa las respuestas completas por fecha y campaña en un **panel de control** cuando dispongas de datos de origen.
+::
+
+::feature-related
+---
+title: Recibe las respuestas en cuanto se envíen
+items:
+  - slug: webhooks
+    reason: Avisa a tu aplicación cuando un cliente envíe su solicitud.
+  - slug: javascript-sdk
+    reason: Rellena el nombre del proyecto cuando el cliente abra el formulario en tu portal.
+---
+::
+
+::feature-platform
+Usa el mismo formulario para un panel en tiempo real y una exportación nocturna. Un webhook avisa a tu aplicación de cada respuesta nueva. La API REST te permite recuperar el historial o una respuesta que no llegó.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué datos puedo consultar con la API?
+    answer: GET /open/forms/{slug} devuelve el ID del formulario y, en properties, los identificadores, las etiquetas y los tipos de campo. Usa el ID del formulario para consultar las respuestas con su fecha, estado y tiempo de cumplimentación, si está disponible. Los datos de campaña recogidos aparecen en meta.attribution.
+  - question: ¿Puedo descargar los archivos adjuntos?
+    answer: Cada archivo incluye su nombre en file_name y un enlace temporal de descarga en file_url. Si caduca, vuelve a consultar la respuesta para obtener un enlace nuevo.
+  - question: ¿Cómo importo varias páginas de respuestas?
+    answer: Solicita hasta 100 respuestas por página. En este ejemplo, añade &page=2 a la misma URL. Mantén los parámetros status, per_page y el término de búsqueda hasta llegar a meta.last_page. Usa el ID numérico de cada respuesta para evitar duplicados.
+  - question: ¿Puedo enviar respuestas desde mi propia interfaz?
+    answer: Para un formulario publicado, envía los ID de los campos y sus valores a POST /forms/{slug}/answer. Se aplican las reglas de validación del formulario. Guarda el token de gestión en el servidor.
+  - question: ¿Puede mi aplicación corregir una respuesta?
+    answer: Sí. Con el permiso forms-write, usa PUT /open/forms/{id}/submissions/{submission_id} con el ID numérico de la respuesta. Esta operación sustituye los datos anteriores. Lee primero la respuesta y envía la corrección junto con todos los valores que quieras conservar. Los valores omitidos pueden perderse.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Largeur et disposition des champs
+description: Sur un devis, regroupez largeur et hauteur sur une ligne. Réservez toute la suivante aux précisions du client et vérifiez l’ordre des champs sur mobile.
+seo:
+  title: Placer deux champs côte à côte dans un formulaire
+category: Design et marque
+order: 325
+benefit: Placez les champs courts côte à côte.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Cerfs-volants sur mesure
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Placer les mesures côte à côte
+  label: Dimensions
+  before: Champs superposés
+  after: Largeur / Hauteur
+  detail: Les remarques occupent toute la ligne suivante.
+  fallback: La largeur et la hauteur occupent deux lignes.
+---
+
+::feature-setup
+---
+title: Présenter deux mesures sur la même ligne
+steps:
+  - title: Choisir les champs
+    text: Placez la largeur et la hauteur l’une à la suite de l’autre. Précisez l’unité de mesure dans chaque libellé.
+    panel:
+      kind: input
+      title: Choisir les champs
+      icon: i-heroicons-view-columns
+      label: Premier champ
+      value: Largeur du cerf-volant
+      action: Modifier la disposition
+  - title: Répartir la largeur
+    text: Donnez la moitié de la ligne à chaque mesure. Laissez toute la ligne suivante aux remarques de fabrication.
+    panel:
+      kind: fields
+      title: Mise en page des champs
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Largeur
+          - 50 %
+        - - Hauteur
+          - 50 %
+  - title: Vérifier sur téléphone
+    text: Réduisez la largeur de l’écran. Contrôlez l’ordre de lecture, la place des unités et les messages d’erreur sous les deux champs.
+    panel:
+      kind: checks
+      title: Vérifier sur téléphone
+      icon: i-heroicons-check
+      value: Aperçu
+      rows:
+        - - Mesures
+          - Côte à côte
+        - - Notes
+          - Ligne entière
+---
+::
+
+::feature-example
+---
+title: Deux dimensions pour un cerf-volant
+---
+Wind Works fabrique des cerfs-volants sur commande. Un client doit pouvoir comparer la largeur et la hauteur à son croquis avant de valider.
+
+Les deux mesures sont côte à côte sur ordinateur. Une zone plus large accueille les détails de couleur et de fabrication.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: rich-content-blocks
+    reason: Séparer les mesures des instructions de fabrication.
+  - slug: mobile-friendly-forms
+    reason: Contrôler la saisie sur téléphone.
+---
+::
+
+::feature-platform
+Pour une adresse, donnez une ligne entière à la rue et associez le code postal à la ville. Essayez un nom de commune long avant de retenir la largeur de chaque champ.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je aussi régler la largeur des blocs de contenu ?
+    answer: Ouvrez les options du bloc pour voir les réglages de largeur et d’alignement disponibles pour ce contenu.
+  - question: Quand réserver une ligne entière à un champ ?
+    answer: Les libellés longs, les remarques détaillées et les médias demandent souvent plus de place. Faites un essai avec une réponse aussi longue que les exemples attendus.
+  - question: Que vérifier lorsque l’écran devient étroit ?
+    answer: Essayez la présentation sur téléphone. Réservez toute la largeur aux réponses longues et relisez les libellés dans l’ordre où les champs s’empilent.
+  - question: Comment séparer les parties d’une même page ?
+    answer: Ajoutez un séparateur puis un titre court au début du groupe suivant. Un saut de page fait passer ce groupe à une autre étape.
+  - question: Comment placer deux questions côte à côte ?
+    answer: Réglez deux champs voisins sur la moitié de la largeur. Contrôlez l’affichage sur grand écran puis l’ordre des deux champs sur téléphone.
+---
+::

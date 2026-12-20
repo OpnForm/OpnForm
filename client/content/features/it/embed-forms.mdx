@@ -1,0 +1,114 @@
+---
+title: Moduli incorporati
+description: Inserisci il modulo di prenotazione sotto le date delle visite. Copia il codice da incorporare oppure scegli un pulsante mobile o una pagina intera.
+seo:
+  title: Incorpora un modulo nel tuo sito web
+category: Condivisione e incorporamento
+order: 705
+benefit: Raccogli risposte direttamente sul sito.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Visite alla mostra
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Incorpora il modulo di prenotazione
+  label: Pagina della mostra
+  before: Link a un’altra pagina
+  after: Modulo nella pagina
+  detail: Scegli l’orario sotto i dettagli della mostra.
+  fallback: La prenotazione è su un’altra pagina.
+---
+
+::feature-setup
+---
+title: Incorpora la prenotazione nella pagina della mostra
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Scegli il modulo
+    text: Pubblica la richiesta di visita. Nelle opzioni di condivisione scegli l’inserimento nella pagina per mostrare subito la prima domanda.
+    panel:
+      kind: input
+      title: Scegli il modulo
+      icon: i-heroicons-code-bracket-square
+      label: Modulo
+      value: Visite alla mostra
+      action: Ottieni codice
+  - title: Incolla il codice
+    text: Incolla il codice generato in un blocco HTML sotto gli orari. Pubblica la pagina della mostra.
+    panel:
+      kind: table
+      title: Layout della pagina
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Posizione
+          - Sotto gli orari
+        - - Visualizzazione
+          - Nella pagina
+  - title: Prova tutta la pagina
+    text: Apri il sito sul telefono e sul computer. Verifica l’altezza dell’ultimo passaggio e invia una richiesta dalla pagina.
+    panel:
+      kind: checks
+      title: Prova tutta la pagina
+      icon: i-heroicons-check
+      value: Modulo incorporato
+      rows:
+        - - Telefono
+          - In misura
+        - - Richiesta
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Prenotare la visita accanto alle opere
+snippet:
+  label: Modulo in pagina · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+Una galleria pubblica gli orari della mostra. Chi richiede una visita guidata vuole poterli consultare durante la prenotazione.
+
+Sostituisci entrambe le occorrenze di `gallery-tour` con lo slug del modulo. Incolla il codice sotto gli orari. Lascia l’SDK dopo l’iframe per adattare l’altezza alle nuove domande in modalità classica.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: transparent-embeds
+    reason: Lascia visibile lo sfondo della mostra.
+  - slug: javascript-sdk
+    reason: Collega il modulo al calendario della galleria.
+---
+::
+
+::feature-platform
+Per un modulo di assistenza sotto una guida, passa l’ID dell’articolo in un campo nascosto. Prova due pagine e verifica il riferimento di ciascuna richiesta.
+::
+
+::feature-questions
+---
+items:
+  - question: Funziona con un editor di siti?
+    answer: Sì, se accetta HTML o un blocco compatibile. Alcuni editor rimuovono gli script. Verifica il sito pubblicato.
+  - question: Devo sostituire il codice quando cambio una domanda?
+    answer: Le modifiche pubblicate allo stesso modulo appaiono sul sito. Copia il codice nuovo se cambi modulo o opzioni di incorporamento.
+  - question: Il sito può reagire all’invio?
+    answer: Sì. Usa l’SDK JavaScript per ascoltare l’evento submit e aggiornare la pagina dopo un invio riuscito.
+  - question: Quale opzione scelgo?
+    answer: Usa il modulo nella pagina per affiancare il contenuto, un popup per un’azione facoltativa o una pagina intera per domande lunghe. Prova sul telefono.
+---
+::

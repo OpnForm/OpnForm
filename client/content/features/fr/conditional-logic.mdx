@@ -1,0 +1,100 @@
+---
+title: Logique conditionnelle
+description: Pour réserver une visite, les enseignants doivent préciser l’effectif de leur classe. Les familles passent directement à la date souhaitée.
+seo:
+  title: Logique conditionnelle dans un formulaire avec exemples
+category: Logique et validation
+order: 205
+benefit: Affichez la prochaine question selon la réponse.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Visites de groupe
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Adapter la suite des questions
+  label: Type de visite · École
+  before: Même parcours pour tous
+  after: Combien d’élèves ?
+  detail: Les visiteurs individuels passent directement à la suite.
+  fallback: Tout le monde voit la question sur les groupes scolaires.
+---
+
+::feature-setup
+---
+title: Préparer deux parcours de visite
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Identifier le type de visite
+    text: Proposez un choix unique entre une visite individuelle et une sortie scolaire. Placez la question avant l’effectif du groupe.
+    panel:
+      kind: input
+      title: Identifier le type de visite
+      icon: i-heroicons-arrows-right-left
+      label: Type de visite
+      value: Individuel ou groupe scolaire
+      action: Ajouter une option
+  - title: Afficher le bon champ
+    text: Ouvrez les règles du champ « Nombre d’élèves ». Affichez-le si le visiteur a choisi « Sortie scolaire ». Masquez-le dans les autres cas.
+    panel:
+      kind: mapping
+      title: Afficher le nombre d’élèves
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Si le type de visite est
+          - École
+        - - Action
+          - Afficher le champ
+  - title: Changer de réponse
+    text: Dans l’aperçu, choisissez la sortie scolaire, puis la visite individuelle. Vérifiez que la question disparaît et que vous pouvez continuer sans donner d’effectif.
+    panel:
+      kind: checks
+      title: Changer de réponse
+      icon: i-heroicons-check
+      value: Aperçu
+      rows:
+        - - École
+          - Affichée
+        - - Individuel
+          - Ignorée
+          - true
+---
+::
+
+::feature-example
+---
+title: Une même billetterie pour les familles et les écoles
+---
+L’aquarium Ocean Hall prépare des ateliers pour les classes. L’équipe pédagogique a besoin du nombre d’élèves pour prévoir les groupes.
+
+L’enseignant indique l’effectif après avoir sélectionné la sortie scolaire. Une famille arrive directement au calendrier. Les deux demandes passent par le même formulaire.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: conditional-required-fields
+    reason: Exiger un effectif uniquement pour la sortie scolaire.
+  - slug: conditional-integrations
+    reason: Envoyer les demandes des enseignants à l’équipe pédagogique.
+---
+::
+
+::feature-platform
+Un service après-vente peut demander un numéro de commande pour un retard et une photo pour un article abîmé. Pour une question générale, la personne peut envoyer directement son message.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment afficher un champ si deux conditions sont remplies ?
+    answer: Créez un groupe « ET ». Posez la question du stationnement uniquement aux écoles qui arrivent en car. Testez aussi une école qui arrive à pied et une famille qui arrive en car.
+  - question: Une règle d’affichage filtre-t-elle aussi les notifications ?
+    answer: Les règles de champ modifient ce que voit la personne. Ajoutez une condition à l’intégration pour prévenir l’équipe uniquement à la réception de certaines réponses.
+  - question: Puis-je utiliser la même réponse dans plusieurs règles ?
+    answer: Oui. Choisir « École » peut afficher le nombre d’élèves et rendre les coordonnées d’un enseignant obligatoires. Revenez au choix initial et modifiez-le pour tester la suite du parcours.
+---
+::

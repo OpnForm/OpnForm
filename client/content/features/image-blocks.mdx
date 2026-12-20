@@ -1,0 +1,98 @@
+---
+title: Image blocks
+description: Show a sample photo, seating plan or measurement diagram above a question. People can check the reference while they enter their answer.
+seo:
+  title: Add a reference image or diagram to a form
+category: Design & Branding
+order: 350
+benefit: Give respondents a visual reference.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Wildlife sightings
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Add a reference image
+  label: Bird identification
+  before: Text only
+  after: Kingfisher example
+  detail: Look for a blue back and an orange breast.
+  fallback: Birdwatchers have only a written description.
+---
+
+::feature-setup
+---
+title: Put a reference beside the question
+steps:
+  - title: Insert an image
+    text: Add an image block near the identification question and choose a clear photo you can publish.
+    panel:
+      kind: input
+      title: Insert an image
+      icon: i-heroicons-photo
+      label: Image
+      value: Kingfisher
+      action: Add image
+  - title: Provide context
+    text: Set the image size and add nearby text explaining the important detail. Keep the question understandable even if the image cannot load.
+    panel:
+      kind: table
+      title: Field guide
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Back
+          - Blue
+        - - Breast
+          - Orange
+  - title: Check the view
+    text: Preview on a phone and confirm that the subject remains visible without covering the choices.
+    panel:
+      kind: summary
+      title: Check the view
+      icon: i-heroicons-document-text
+      value: Bird survey
+      rows:
+        - - Image
+          - Visible
+        - - Caption
+          - Included
+---
+::
+
+::feature-example
+---
+title: A field guide inside the form
+---
+Volunteers report birds in a riverside reserve. New observers recognize the bright colors of a kingfisher more readily than its name.
+
+Place a photo above the question and describe the blue back and orange chest in the caption. Include an “Unsure” option so volunteers can report a sighting without guessing.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: image-choice-questions
+    reason: Let the observer select the bird that matches a reference photo.
+  - slug: camera-upload-forms
+    reason: Accept a photo of the actual sighting for review.
+---
+::
+
+::feature-platform
+A tailor can place a measurement diagram next to a chest-size question. Repeat the measurement points in text and put the unit in the label.
+::
+
+::feature-questions
+---
+items:
+  - question: Can visitors add their own photo?
+    answer: Use a file upload with image or camera options for a respondent’s photo. An image block displays a picture you provide.
+  - question: What if I need visitors to choose a picture?
+    answer: Use image choices to record a selection. An image block works as a reference and does not create an answer by itself.
+  - question: How can visitors tell what the image shows?
+    answer: Add a short text description beside the picture. For a bird survey, name the species and describe the markings people should look for so the image is useful even on a small screen.
+---
+::

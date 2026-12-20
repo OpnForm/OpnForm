@@ -1,0 +1,102 @@
+---
+title: n8n integration
+description: A print order arrives for 250 posters. Map size and quantity in n8n, transform the answers and send a production task to your team’s queue or internal API.
+seo:
+  title: Start an n8n workflow from a form submission
+category: Integrations
+order: 1030
+benefit: Start an n8n workflow with form data.
+availability: n8n workflow required
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Print jobs
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Connect the workflow
+  label: New print request
+  before: Order received
+  after: Workflow started
+  detail: The job is ready for file review.
+  fallback: The prepress team has to initiate the review.
+---
+
+::feature-setup
+---
+title: Route a print job through n8n
+steps:
+  - title: Add the trigger
+    text: Start a workflow in n8n with the OpnForm trigger. Connect the account and choose the print request form.
+    panel:
+      kind: input
+      title: Add the trigger
+      icon: i-heroicons-share
+      label: OpnForm trigger
+      value: Print requests
+      action: Add trigger
+  - title: Build the next step
+    text: Collect a sample submission. Map the format and the print run to a task in your workflow, then choose the responsible reviewer.
+    panel:
+      kind: fields
+      title: Review task
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - A2
+        - - Copies
+          - "250"
+  - title: Inspect the execution
+    text: Run the workflow and check its execution data as well as the resulting task. Activate it and try a fresh form response.
+    panel:
+      kind: checks
+      title: Inspect the execution
+      icon: i-heroicons-check
+      value: Prepress queue
+      rows:
+        - - Workflow
+          - Completed
+        - - Task
+          - Created
+---
+::
+
+::feature-example
+---
+title: A first check before the press runs
+---
+A designer orders 250 posters in A2. The print shop wants every job checked by someone who knows the format before the order reaches the press.
+
+Use the form submission as the trigger. In n8n, send A2 jobs to the poster reviewer and include the quantity in the task. Check the execution data and the assigned task for the same 250 copies.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: webhooks
+    reason: Send the order straight to an internal HTTP endpoint.
+  - slug: activepieces
+    reason: Set up the review in Activepieces when the print team uses that platform.
+---
+::
+
+::feature-platform
+For a print request, map the paper size and number of copies to a production task. Convert the quantity to a number in n8n before using it to select a queue.
+
+[Connect n8n](/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Where do I transform the answers?
+    answer: Use nodes after the OpnForm trigger in n8n. Check the incoming values with a sample response before configuring calculations or routing.
+  - question: Can an n8n workflow run more than one action?
+    answer: Yes. Connect the next nodes required by your workflow and check each destination when you test the submission.
+  - question: Does using n8n require self-hosting OpnForm?
+    answer: No. The automation service and the form builder are separate. Connect the OpnForm instance that holds the target form using a supported connection.
+  - question: What should I inspect when a node receives an empty value?
+    answer: Compare the trigger output with the expression in the receiving node. Check whether the question was optional, hidden by logic or replaced after the workflow was built.
+---
+::

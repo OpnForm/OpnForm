@@ -1,0 +1,101 @@
+---
+title: Signature fields
+description: Let someone sign with a finger or mouse. Keep the drawing with the person’s name, the item reference and the statement they saw before signing.
+seo:
+  title: Collect a drawn signature on an online form
+category: Form Fields
+order: 515
+benefit: Collect a handwritten signature with a response.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Equipment loan
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Show a signature pad
+  label: Loan acknowledgment
+  before: Name only
+  after: Signed by Alex
+  detail: Equipment · Harness 14
+  fallback: The checkout only records a name.
+---
+
+::feature-setup
+---
+title: Ask for a signature beside the terms
+steps:
+  - title: Explain the handover
+    text: Add a content block with the loan terms and identify the item the visitor is acknowledging.
+    panel:
+      kind: input
+      title: Explain the handover
+      icon: i-heroicons-pencil-square
+      label: Equipment
+      value: Harness 14
+      action: Add terms
+  - title: Insert the signature
+    text: Place a signature field below the statement. Decide whether it must be completed for the form to go through.
+    panel:
+      kind: table
+      title: Loan form
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Input
+          - Signature
+        - - Required
+          - Yes
+  - title: Sign on the device
+    text: Draw a sample signature with a finger or mouse. Open the resulting submission and check it alongside the item reference.
+    panel:
+      kind: checks
+      title: Sign on the device
+      icon: i-heroicons-check
+      value: Handover
+      rows:
+        - - Harness
+          - "14"
+        - - Signature
+          - Received
+---
+::
+
+::feature-example
+---
+title: A signed record at the climbing wall
+---
+A climbing instructor lends out harness 14. At the end of the session, a name on a paper list says little about which harness went to whom.
+
+Show the loan terms and the number 14 above the signature field. Alex signs on the tablet. Before handing over the harness, the instructor opens the response and checks both details.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: consent-forms
+    reason: Add a separate acknowledgement of the loan conditions.
+  - slug: pdf-generation
+    reason: Place the equipment details and available signature image in a PDF.
+---
+::
+
+::feature-platform
+For an equipment return, put a condition checklist above the signature. A team member can open one response to see which item came back, its condition and the signature.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a visitor sign on a phone?
+    answer: Yes. Leave enough room around the signature area and try the form on the device your visitors will use.
+  - question: Does it verify the signer’s identity?
+    answer: The field records a drawing with the answers. If your process requires identity checks or a certified signing service, arrange those separately.
+  - question: Can I put the signature on a PDF?
+    answer: Yes. Map a supported signature field into a PDF template and check its appearance on the generated page.
+  - question: Where should the signature go?
+    answer: Place it immediately after the statement. Show the item or job reference above the signature so a person using a phone can see what they are signing.
+---
+::

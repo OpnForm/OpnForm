@@ -1,0 +1,98 @@
+---
+title: IP-Adressen erfassen
+description: Erfasse die IP-Adresse bei einer Supportanfrage. Vergleiche bei Verbindungsproblemen Uhrzeit, Standort und angegebenes Netzwerk.
+seo:
+  title: IP-Adresse mit einer Formularantwort speichern
+category: Antworten
+order: 880
+benefit: Speichere die IP-Adresse zu jeder Antwort.
+availability: OpnForm Cloud · Business-Tarif
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Netzprobleme
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: IP-Adressen erfassen
+  label: Störungsmeldung
+  before: Keine IP gespeichert
+  after: 192.0.2.14
+  detail: Die Adresse steht bei der Störungsmeldung.
+  fallback: Nur der angegebene Raum ist bekannt.
+---
+
+::feature-setup
+---
+title: Eine Störungsmeldung um die IP-Adresse ergänzen
+steps:
+  - title: Zweck festlegen
+    text: Lege fest, welche Störung du untersuchst. Erkläre zu Beginn, was erfasst wird und wer darauf zugreift.
+    panel:
+      kind: input
+      title: Zweck festlegen
+      icon: i-heroicons-globe-alt
+      label: Art des Problems
+      value: Campus-WLAN
+      action: Frage hinzufügen
+  - title: Erfassung aktivieren
+    text: Aktiviere die IP-Erfassung in den Versandeinstellungen. Prüfe den Hinweis vor der Veröffentlichung.
+    panel:
+      kind: table
+      title: Antwortdaten
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Raumnummer
+          - Erfragt
+        - - IP-Adresse
+          - Aufgezeichnet
+  - title: Beispieleintrag prüfen
+    text: Sende einen Test. Prüfe mit dem Support die gespeicherte Adresse und die Aufbewahrungsfrist.
+    panel:
+      kind: summary
+      title: Beispieleintrag prüfen
+      icon: i-heroicons-document-text
+      value: Meldung prüfen
+      rows:
+        - - Zimmer
+          - B12
+        - - IP-Adresse
+          - Vorhanden
+---
+::
+
+::feature-example
+---
+title: Welches Netz auf dem Campus ist betroffen?
+---
+Studierende melden WLAN-Probleme in Raum B12. Manche nutzen das Gastnetz, andere das Campusnetz. Der Support will die Meldungen mit Netzwerkprotokollen abgleichen.
+
+Erkläre den Zweck der Erfassung. Vergleiche bei einer Testmeldung Raum, Uhrzeit und Adresse mit dem Protokoll. Da mehrere Personen eine Adresse teilen können, frage auch nach dem verwendeten Netz.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: submission-retention
+    reason: Begrenze die Aufbewahrung der Meldungen.
+  - slug: submission-management
+    reason: Sieh Zimmer und Uhrzeit zur Meldung nach.
+---
+::
+
+::feature-platform
+Ein Student kann eine WLAN-Störung über Mobilfunk melden. Die IP-Adresse gehört zur Verbindung beim Absenden. Frage daher nach dem Namen des betroffenen Netzes, bevor du den Fall zuordnest.
+::
+
+::feature-questions
+---
+items:
+  - question: Identifiziert eine IP-Adresse eine Person?
+    answer: Nein. Mehrere Menschen können ein Netz oder einen Proxy teilen. Die Adresse kann sich ändern. Vergleiche sie mit den Angaben im Bericht.
+  - question: Wie unterscheide ich Meldungen aus demselben Netz?
+    answer: Erzeuge pro Antwort eine eigene Referenz. Behalte beide Meldungen und vergleiche Räume und Zeiten, bevor du sie einem Vorfall zuordnest.
+  - question: Soll ich die Funktion immer aktivieren?
+    answer: Nur bei Bedarf. Erkläre den Zweck und lege fest, wer die Daten sehen darf.
+---
+::

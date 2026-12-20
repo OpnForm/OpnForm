@@ -1,0 +1,104 @@
+---
+title: Formulários pré-preenchidos
+description: Use um único formulário de reserva para vários passeios. Crie um link por passeio para que o nome já apareça ao abrir o formulário.
+seo:
+  title: Preencha campos de formulário por meio de um link
+category: Lógica e validação
+order: 220
+benefit: Preencha antes os dados que você já tem.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Visita a Florença
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Preencher o passeio pelo link
+  label: Nome do passeio
+  before: Escolha um passeio
+  after: Florença · Centro histórico
+  detail: Faltam só a data e os dados de contato.
+  fallback: É preciso escolher o passeio de novo.
+---
+
+::feature-setup
+---
+title: Crie um link para cada passeio
+steps:
+  - title: Escolha o campo
+    text: Escolha o campo do passeio e decida se o valor muda conforme o link.
+    panel:
+      kind: input
+      title: Escolha o campo
+      icon: i-heroicons-pencil-square
+      label: Campo de destino
+      value: Nome do passeio
+      action: Definir valor padrão
+  - title: Gere o link
+    text: Use um valor padrão para todos ou um parâmetro de URL por passeio. Codifique os espaços e sinais.
+    panel:
+      kind: fields
+      title: Página de Florença
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Centro histórico
+        - - Fonte
+          - Link do formulário
+  - title: Abra em outra sessão
+    text: Abra o link em uma nova sessão. Confira o valor no formulário e na resposta salva.
+    panel:
+      kind: summary
+      title: Abra em outra sessão
+      icon: i-heroicons-document-text
+      value: Solicitação de visita
+      rows:
+        - - Cidade
+          - Florença
+        - - Tour
+          - Centro histórico
+---
+::
+
+::feature-example
+---
+title: Um formulário para vários passeios
+snippet:
+  label: Parâmetros de URL de exemplo
+  text: ?tour_id=Old+Town
+  code: true
+---
+Quem clica em “Reservar” na página de Florença já escolheu o passeio pelo centro histórico. O guia pode levar essa escolha ao formulário pelo próprio link.
+
+Adicione os parâmetros ao link do formulário. Troque `tour_id` pelo ID do campo de texto e `Old+Town` pelo nome do passeio codificado para a URL. Confira o valor em uma nova aba.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: hidden-fields
+    reason: Envie a referência da campanha com o nome do passeio.
+  - slug: auto-submit-links
+    reason: Use opções preenchidas para uma enquete simples.
+---
+::
+
+::feature-platform
+Em uma conferência, coloque um link diferente para a pesquisa no último slide de cada palestra. Deixe o título visível para que o público possa corrigir a sessão se ler o código errado.
+::
+
+::feature-questions
+---
+items:
+  - question: É possível mudar um valor preenchido?
+    answer: Sim, se o campo for editável. Confira os dados importantes à parte.
+  - question: O que deixar fora do link?
+    answer: Dados pessoais ou confidenciais. A URL pode ficar no histórico, em registros ou em mensagens encaminhadas.
+  - question: Preciso de um formulário por passeio?
+    answer: Não. Gere um link para cada passeio com o valor correspondente e teste antes de imprimir.
+  - question: Preciso escrever a URL?
+    answer: Abra o preenchimento por URL nas opções de compartilhamento. Informe só os campos iniciais e teste o link gerado em outra sessão.
+---
+::

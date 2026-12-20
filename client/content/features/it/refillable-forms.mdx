@@ -1,0 +1,98 @@
+---
+title: Invia un’altra risposta
+description: Aggiungi un pulsante per ricominciare dopo l’invio. La stessa persona può registrare più spese o osservazioni, ognuna su una riga distinta.
+seo:
+  title: Consenti un altro invio dello stesso modulo
+category: Risposte
+order: 865
+benefit: Consenti più invii di seguito alla stessa persona.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Osservazioni di piante
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Consenti un altro invio
+  label: Pagina finale
+  before: Fatto
+  after: Registra un’altra pianta
+  detail: Si apre una scheda per la prossima pianta.
+  fallback: Il volontario deve riaprire il modulo.
+---
+
+::feature-setup
+---
+title: Registra più osservazioni di seguito
+steps:
+  - title: Prepara una scheda
+    text: Crea una scheda per pianta con nome, luogo e foto facoltativa.
+    panel:
+      kind: input
+      title: Prepara una scheda
+      icon: i-heroicons-arrow-path
+      label: Osservazione
+      value: Una pianta
+      action: Aggiungi campi
+  - title: Aggiungi il pulsante di riavvio
+    text: Scegli la pagina di conferma e attiva la nuova compilazione. Chiama il pulsante «Registra un’altra pianta».
+    panel:
+      kind: table
+      title: Pagina finale
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Riavvia
+          - Attivo
+        - - Etichetta
+          - Registra un’altra pianta
+  - title: Registra due piante
+    text: Invia la prima osservazione e usa il pulsante per la successiva. Controlla che ci siano due righe distinte.
+    panel:
+      kind: checks
+      title: Registra due piante
+      icon: i-heroicons-check
+      value: Osservazioni
+      rows:
+        - - Genziana
+          - Salvato
+        - - Croco
+          - Salvato
+---
+::
+
+::feature-example
+---
+title: Un’osservazione per esemplare
+---
+Una volontaria trova una genziana e un croco in due punti del sentiero. Alpine Survey vuole una posizione e una foto per ogni pianta.
+
+Invia la genziana, tocca “Registra un’altra pianta” e annota il croco. Verifica nella tabella che ogni riga abbia la propria foto e posizione.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scansiona l’etichetta di un esemplare.
+  - slug: editable-submissions
+    reason: Correggi la specie in un’osservazione precedente.
+---
+::
+
+::feature-platform
+Per un rilievo sul campo registra una pianta per risposta. Aggiungi “Registra un’altra pianta” nella pagina finale e verifica che la nuova osservazione abbia una riga e una foto proprie.
+::
+
+::feature-questions
+---
+items:
+  - question: Come distinguo una nuova risposta da una modifica?
+    answer: Ricominciare avvia un altro invio. Il link di modifica torna a una risposta precisa. Dai ai pulsanti nomi che descrivano l’azione.
+  - question: Posso offrire un altro invio dopo un reindirizzamento?
+    answer: Il pulsante per ricominciare si trova nella pagina finale. Usala per consentire un altro invio immediato.
+  - question: E se c’è un limite di risposte?
+    answer: Ogni nuovo invio conta. Prova a ricominciare anche dopo aver raggiunto il limite.
+---
+::

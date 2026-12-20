@@ -1,0 +1,101 @@
+---
+title: Fragen mit Einfachauswahl
+description: Frage nach einer Ticketart, einer Abholstelle oder einem Termin. Nutze Optionsfelder für kurze Listen und ein Dropdown für viele Einträge.
+seo:
+  title: Eine Frage mit Einfachauswahl erstellen
+category: Umfragen und Quizze
+order: 630
+benefit: Lass genau eine Option auswählen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Bahnkarte
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Nur eine Auswahl erlauben
+  label: Wagenklasse
+  before: Mehrfachauswahl möglich
+  after: Standard
+  detail: Wählst du den Standardtarif, wird die erste Klasse abgewählt.
+  fallback: Zwei Wagenklassen sind gleichzeitig wählbar.
+---
+
+::feature-setup
+---
+title: Genau eine Auswahl zulassen
+steps:
+  - title: Auswahlfeld hinzufügen
+    text: Füge eine Frage mit Einfachauswahl zum Bahntarif hinzu.
+    panel:
+      kind: input
+      title: Auswahlfeld hinzufügen
+      icon: i-heroicons-radio
+      label: Frage
+      value: Wähle einen Tarif
+      action: Optionen hinzufügen
+  - title: Darstellung wählen
+    text: Zeige wenige Tarife als Auswahlknöpfe. Nutze bei vielen Tarifen eine Auswahlliste.
+    panel:
+      kind: fields
+      title: Wagenklasse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Option 1
+          - Standard
+        - - Option 2
+          - Erste Klasse
+  - title: Antwort wechseln
+    text: Wähle die erste Klasse und dann Standard. Prüfe, ob nur der letzte Tarif gespeichert wurde.
+    panel:
+      kind: summary
+      title: Antwort wechseln
+      icon: i-heroicons-document-text
+      value: Ticketanfrage
+      rows:
+        - - Tarif
+          - Standard
+        - - Antworten
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eine Wagenklasse pro Fahrkarte
+---
+Der Eisenbahnverein braucht genau eine Wagenklasse pro Person. Im Freitext vermischen sich Tarif und Sitzplatzwünsche.
+
+Wähle die erste Klasse und wechsle dann zu Standard. Prüfe, ob nur Standard gespeichert wurde. Frage den Sitzplatzwunsch separat ab.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: multiple-choice-forms
+    reason: Lass Reisende mehrere Extras wählen.
+  - slug: image-choice-questions
+    reason: Zeige ein Foto zu jeder Sitzplatzart.
+---
+::
+
+::feature-platform
+Zeige die monatliche und die jährliche Mitgliedschaft mit den jeweiligen Preisen. Wechsle zwischen den Optionen und prüfe, ob nur die letzte Auswahl gespeichert wurde.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie verlange ich eine Auswahl?
+    answer: Mache das Feld zur Pflicht und sende ohne Auswahl ab. Das Formular sollte nachfragen.
+  - question: Sind Bilder möglich?
+    answer: Ja. Ergänze jede Option um ein Bild und behalte eindeutige Beschriftungen.
+  - question: Kann ich meine Wahl ändern?
+    answer: Ja. Eine neue Auswahl ersetzt die bisherige.
+  - question: Was, wenn keine Option passt?
+    answer: Ergänze „Sonstiges“ und zeige nur bei dieser Wahl ein kurzes Textfeld. Die übrigen Antworten bleiben vergleichbar.
+---
+::

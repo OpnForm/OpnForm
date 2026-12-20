@@ -1,0 +1,102 @@
+---
+title: Expiring file links
+description: Choose how long newly generated external file links stay usable. Match the window to the time recipients need to open a photo, proof or document.
+seo:
+  title: Set an expiry time for shared upload links
+category: Submissions
+order: 875
+benefit: Limit the lifetime of a download link.
+availability: Workspace administrator settings
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Photo proofs
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Limit file link validity
+  label: Photo attachment
+  before: Link issued
+  after: Expires in 24 hours
+  detail: The saved file remains in the workspace.
+  fallback: A new link uses the existing workspace policy.
+---
+
+::feature-setup
+---
+title: Limit the life of a file download link
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Choose a working window
+    text: Review how long the lab needs to open a link from an email or export. Account for the longest regular handoff between shifts.
+    panel:
+      kind: input
+      title: Choose a working window
+      icon: i-heroicons-clock
+      label: Review window
+      value: One day
+      action: Open settings
+  - title: Set the validity period
+    text: As a workspace administrator, open Security & data and find External file links. Select the appropriate period and save it.
+    panel:
+      kind: table
+      title: File links
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Validity
+          - 24 hours
+        - - Applies to
+          - New links
+  - title: Try a fresh link
+    text: Upload a sample and open its link from a newly generated notification. Check the receiving process during the chosen window and again after expiration.
+    panel:
+      kind: checks
+      title: Try a fresh link
+      icon: i-heroicons-check
+      value: Download check
+      rows:
+        - - During shift
+          - Available
+        - - After expiry
+          - Expired
+          - true
+---
+::
+
+::feature-example
+---
+title: A shorter window for downloading proofs
+---
+A photo lab sends proofs to a reviewer at the start of a shift. The reviewer needs the link for the day, while the lab needs the original files for the print run.
+
+Choose 24 hours and generate a new link. Try it during the shift and again after it expires. Verify that staff can still open the original upload in the workspace.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: file-upload-forms
+    reason: Configure which photos the lab accepts in the first place.
+  - slug: submission-retention
+    reason: Choose a separate deletion schedule for the original proofs.
+---
+::
+
+::feature-platform
+A proof sent late on Friday with a 24-hour link will expire on Saturday. If the client reviews it on Monday afternoon, set a longer window before generating the link.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a new period change links I already sent?
+    answer: No. Existing links keep their original expiration. The new setting applies to links generated after you save it.
+  - question: Does an expired link delete the uploaded image?
+    answer: No. The original stays with the submission until removed separately. A recipient who already downloaded a copy still has it.
+  - question: Which validity periods can I choose?
+    answer: Workspace admins can choose 24 hours, 3 days, 7 days, 14 days or 30 days. New workspaces start with 24 hours.
+  - question: Does changing the window renew a link that has expired?
+    answer: No. Generate a fresh link through the supported sharing flow for a file that is still stored. Check its new expiry before sending it to the intended recipient.
+---
+::

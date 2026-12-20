@@ -1,0 +1,100 @@
+---
+title: Champs de téléphone
+description: Pour organiser un rappel ou une livraison, laissez chacun choisir l’indicatif de son pays. Vérifiez le numéro complet avant de le transmettre à votre équipe.
+seo:
+  title: Collecter des numéros de téléphone avec indicatif pays
+category: Champs de formulaire
+order: 545
+benefit: Conservez l’indicatif du pays avec le numéro.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Enlèvement de colis
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Afficher le choix du pays
+  label: Téléphone de contact
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Royaume-Uni · Londres
+  fallback: Le chauffeur doit retrouver l’indicatif du pays.
+---
+
+::feature-setup
+---
+title: Recueillir un numéro pour le livreur
+steps:
+  - title: Expliquer le rappel
+    text: Ajoutez un champ téléphone et indiquez à quel moment le livreur pourrait appeler la personne.
+    panel:
+      kind: input
+      title: Définir le contact
+      icon: i-heroicons-phone
+      label: Contact
+      value: Téléphone
+      action: Ajouter le champ
+  - title: Vérifier les indicatifs
+    text: Passez en revue les pays proposés. Essayez avec un numéro britannique et l’indicatif +44, puis avec un autre pays desservi.
+    panel:
+      kind: fields
+      title: Indicatif téléphonique
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Pays
+          - Royaume-Uni
+        - - Indicatif
+          - "+44"
+  - title: Relire le numéro complet
+    text: Envoyez une demande de retrait. Ouvrez la réponse et vérifiez que l’équipe voit le numéro et son indicatif.
+    panel:
+      kind: summary
+      title: Vérifier le numéro
+      icon: i-heroicons-document-text
+      value: Enlèvement
+      rows:
+        - - Pays
+          - Royaume-Uni
+        - - Numéro
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Joindre un client le jour du retrait
+---
+Loop Couriers enlève des colis dans plusieurs pays. Les chauffeurs ont besoin du numéro complet, même lorsque celui-ci vient d’un autre pays.
+
+Le client sélectionne son indicatif avant de renseigner la suite du numéro. L’équipe retrouve les coordonnées avec le lieu de retrait.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: input-masks
+    reason: Guider la frappe d’une référence à format fixe.
+  - slug: field-help-text
+    reason: Préciser les horaires possibles pour un appel.
+---
+::
+
+::feature-platform
+Si vous proposez plusieurs modes de contact, demandez un numéro uniquement en cas de rappel. Placez le créneau souhaité à côté pour que le chauffeur dispose des deux informations.
+::
+
+::feature-questions
+---
+items:
+  - question: Peut-on choisir un autre indicatif international ?
+    answer: Proposez les pays que vous desservez et vérifiez la liste dans l’aperçu. Le visiteur sélectionne l’indicatif qui correspond à son numéro.
+  - question: Le champ envoie-t-il un SMS ?
+    answer: Le champ recueille le numéro. Pour envoyer un message, passez par votre service de messagerie connecté.
+  - question: Puis-je proposer un pays pour les réservations locales ?
+    answer: Consultez les options de pays du champ et contrôlez la sélection initiale dans l’aperçu. Laissez le sélecteur accessible aux visiteurs étrangers.
+  - question: Que vérifier avant de transmettre les numéros à un tableur ?
+    answer: Testez deux pays et un numéro commençant par zéro. Formatez la colonne de destination en texte pour préserver les indicatifs et les zéros.
+---
+::

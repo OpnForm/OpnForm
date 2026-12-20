@@ -1,0 +1,101 @@
+---
+title: Resumo das respostas
+description: Qual horário de balsa os passageiros preferem? Conte os votos por saída e compare as notas das pesquisas concluídas antes de definir os horários.
+seo:
+  title: Analise os resultados da pesquisa por pergunta
+category: Análises
+order: 1110
+benefit: Compare os resultados de cada pergunta.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Pesquisa da balsa
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Resumir respostas
+  label: Saída preferida
+  before: 120 respostas
+  after: 72 preferem a manhã
+  detail: A opção preferida fica em destaque.
+  fallback: A equipe conta as respostas linha por linha.
+---
+
+::feature-setup
+---
+title: Compare os votos por horário da balsa
+steps:
+  - title: Escolha a pesquisa
+    text: Abra o resumo e encontre a pergunta sobre partidas. Compare opções da mesma pergunta.
+    panel:
+      kind: input
+      title: Escolha a pesquisa
+      icon: i-heroicons-chart-pie
+      label: Pergunta
+      value: Saída preferida
+      action: Ver resumo
+  - title: Defina o recorte
+    text: Escolha as datas e o status das respostas. Confira a quantidade de registros e possíveis limites da amostra.
+    panel:
+      kind: table
+      title: Filtros de resposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Período
+          - Junho
+        - - Status
+          - Concluído
+  - title: Leia a distribuição
+    text: Veja os totais e abra algumas respostas. Antes de somar, confira se era possível escolher várias partidas.
+    panel:
+      kind: summary
+      title: Leia a distribuição
+      icon: i-heroicons-document-text
+      value: 120 votos
+      rows:
+        - - Manhã
+          - "72"
+        - - Noite
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Qual saída precisa de mais viagens?
+---
+O conselho da ilha pede que cada morador escolha um horário de balsa. Em junho, 72 preferem a manhã e 48 a noite.
+
+A manhã recebe 60% dos 120 votos. Leia os comentários antes de propor um teste. O horário do primeiro ônibus até o cais pode influenciar a hora da partida.
+::
+
+::feature-related
+---
+title: Analise os resultados do formulário
+items:
+  - slug: form-analytics
+    reason: Compare visitas e pesquisas concluídas.
+  - slug: csv-export
+    reason: Baixe os votos para outra contagem.
+---
+::
+
+::feature-platform
+Se 72 de 120 respostas preferem a balsa da manhã, a proporção é de 60%. Confira se as 120 pessoas responderam a essa pergunta antes de usar o total.
+::
+
+::feature-questions
+---
+items:
+  - question: Qual é a diferença entre resumo e análise?
+    answer: O resumo mostra as respostas por pergunta. A análise acompanha visitas e envios ao longo do tempo.
+  - question: Todas as perguntas têm o mesmo gráfico?
+    answer: Não. Números, escolhas e estrelas têm resumos diferentes. Abra uma linha para ler o texto original.
+  - question: Posso excluir as respostas parciais do resumo?
+    answer: Se você as coleta, filtre pelas respostas completas e confira o total incluído.
+  - question: Por que votos e envios não coincidem?
+    answer: Uma pergunta opcional pode ficar vazia. Uma seleção múltipla pode somar vários votos. Confira o tipo de campo e os filtros.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Salvar e continuar depois
+description: Faltou o código da reserva? A pessoa pode fechar o formulário, procurar o código e voltar ao mesmo navegador e dispositivo se o rascunho ainda estiver salvo.
+seo:
+  title: Salve o formulário e continue mais tarde
+category: Respostas
+order: 810
+benefit: Permita continuar no mesmo navegador.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Pedidos de viagem
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Salvar neste dispositivo
+  label: Ao voltar
+  before: Recomeçar
+  after: Rascunho recuperado
+  detail: O destino e as datas continuam preenchidos.
+  fallback: A pessoa precisa recomeçar.
+---
+
+::feature-setup
+---
+title: Permita a retomada de uma solicitação
+steps:
+  - title: Ative o salvamento local
+    text: Ative o salvamento automático nas opções de envio. Publique a alteração antes de compartilhar o link.
+    panel:
+      kind: input
+      title: Ative o salvamento local
+      icon: i-heroicons-bookmark
+      label: Salvar progresso
+      value: Mesmo navegador
+      action: Ativar salvamento
+  - title: Faça uma pausa
+    text: Abra o formulário, informe o destino e as datas e feche a aba sem enviar.
+    panel:
+      kind: table
+      title: Rascunho do pedido
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Destino
+          - Lisboa
+        - - Código do projeto
+          - Ausente
+  - title: Volte ao formulário
+    text: Volte pelo mesmo link e perfil do navegador. Confira os dados, complete o código do projeto e envie.
+    panel:
+      kind: checks
+      title: Volte ao formulário
+      icon: i-heroicons-check
+      value: Solicitação de viagem
+      rows:
+        - - Destino
+          - Restaurado
+        - - Código
+          - Adicionado
+---
+::
+
+::feature-example
+---
+title: Uma solicitação de viagem em duas etapas
+---
+Uma pessoa já sabe as datas da viagem a Lisboa, mas ainda espera que um colega envie o código do projeto.
+
+Digite Lisboa e as datas. Feche a aba e volte ao link no mesmo navegador e dispositivo. Confira as respostas recuperadas, inclua o código e envie uma única solicitação.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: partial-submissions
+    reason: Decida separadamente se a equipe deve ver pedidos incompletos.
+  - slug: multi-step-forms
+    reason: Separe roteiro, despesas e aprovação.
+---
+::
+
+::feature-platform
+Se a pessoa precisa pedir um código de projeto para concluir a viagem, oriente o retorno pelo mesmo aparelho e navegador. Teste um rascunho para ver quais respostas reaparecem.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso começar no celular e terminar no computador?
+    answer: O rascunho fica no navegador. Trocar de aparelho, apagar dados do site ou fechar uma janela anônima pode impedir o acesso.
+  - question: É igual a uma resposta parcial?
+    answer: O rascunho permite voltar no mesmo navegador. As respostas parciais deixam o responsável consultar dados incompletos. As opções são independentes.
+  - question: O que avisar em um aparelho compartilhado?
+    answer: Explique que os dados podem ficar no navegador. Em um terminal coletivo, considere desativar o salvamento automático.
+---
+::

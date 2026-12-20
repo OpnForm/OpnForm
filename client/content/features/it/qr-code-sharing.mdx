@@ -1,0 +1,100 @@
+---
+title: Condivisione con codice QR
+description: Trasforma il link pubblico in un codice QR per cartelli, confezioni o segnaposto. Scansionalo dal telefono prima di mandarlo in stampa.
+seo:
+  title: Crea un codice QR da stampare per il modulo
+category: Condivisione e incorporamento
+order: 715
+benefit: Apri il modulo da un codice sul cartellone.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Domanda per un banco
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: Mostra il codice QR del modulo
+  label: Al mercato
+  before: Digita il link
+  after: Scansiona per candidarti
+  detail: La scansione apre la richiesta sul telefono.
+  fallback: Bisogna digitare l’indirizzo sul cartello.
+---
+
+::feature-setup
+---
+title: Metti la domanda su un cartello
+steps:
+  - title: Pubblica il modulo
+    text: Apri l’indirizzo definitivo senza accedere. Controlla che le iscrizioni siano aperte.
+    panel:
+      kind: input
+      title: Pubblica il modulo
+      icon: i-heroicons-qr-code
+      label: Modulo
+      value: Richiesta di un banco
+      action: Pubblica
+  - title: Scarica il codice QR
+    text: Scarica il codice QR dalle opzioni di condivisione. Lascia un margine e aggiungi un’istruzione e un link leggibile.
+    panel:
+      kind: table
+      title: Biglietto di benvenuto
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Azione
+          - Scansiona per candidarti
+        - - Link
+          - Stampato
+  - title: Scansiona la stampa
+    text: Stampa una prova in scala reale. Scansiona il codice dalla distanza prevista e invia una candidatura sul telefono.
+    panel:
+      kind: checks
+      title: Scansiona la stampa
+      icon: i-heroicons-check
+      value: Cartello del mercato
+      rows:
+        - - Scansione
+          - Aperto
+        - - Domanda
+          - Inviato
+---
+::
+
+::feature-example
+---
+title: Chiedere un banco al mercato
+---
+Gli espositori chiedono come iscriversi al mercato della domenica mentre si montano i banchi. C’è poco tempo per digitare un indirizzo lungo sul telefono.
+
+Metti il QR su un cartello all’ingresso. Aggiungi “Scansiona per candidarti” e un link leggibile. Prova la scansione a distanza di un braccio prima di stampare le altre copie.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: barcode-qr-code-fields
+    reason: Leggi i codici dei prodotti nel modulo.
+  - slug: mobile-friendly-forms
+    reason: Controlla il modulo sul telefono dopo la scansione.
+---
+::
+
+::feature-platform
+Al mercato metti il codice per richiedere un banco al punto informazioni e quello del sondaggio all’uscita. Spiega cosa apre ogni codice e stampa il link sotto.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve a leggere un codice come risposta?
+    answer: No. Apre il modulo. Per acquisire un codice come risposta usa il campo di scansione.
+  - question: Devo ristampare se cambio una domanda?
+    answer: A parità di URL, il codice resta valido. Se cambia l’indirizzo, prova le copie e sostituisci quelle superate.
+  - question: Il QR evita la password?
+    answer: No. Restano validi password, scadenza e limite di risposte.
+  - question: Come provo il QR stampato?
+    answer: Stampa una copia nel formato finale. Prova distanza e luce reali e invia usando la rete mobile.
+---
+::

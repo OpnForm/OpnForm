@@ -1,0 +1,120 @@
+---
+title: Webhooks voor formulieren
+description: Maak bij elk verzoek een ticket aan. OpnForm stuurt de antwoorden als JSON via een POST-verzoek naar je HTTPS-adres en registreert de bezorging.
+seo:
+  title: Formulierreacties als JSON via een webhook versturen
+category: Integraties
+order: 1020
+benefit: Laat je app direct reageren op elke inzending.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Estafetteloop
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Webhook inschakelen
+  label: Teaminschrijving
+  before: In OpnForm opgeslagen
+  after: POST ontvangen
+  detail: De wedstrijdapp ontvangt de teamlijst.
+  fallback: De lijst blijft in het formulier.
+---
+
+::feature-setup
+---
+title: Stuur inschrijvingen naar de wedstrijdapp
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Bereid de ontvangst voor
+    text: Maak in je app een eindpunt voor inschrijvingen. Voeg in OpnForm een webhook met de HTTPS-URL toe.
+    panel:
+      kind: code
+      title: Bereid de ontvangst voor
+      icon: i-heroicons-arrows-right-left
+      label: Doel van de webhook
+      value: race.example/rosters
+      action: Endpoint toevoegen
+  - title: Stel de verzending in
+    text: Stel de benodigde headers in. Zet ondertekening aan als je app de handtekening controleert en sla op.
+    panel:
+      kind: table
+      title: Bezorginstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Methode
+          - POST
+        - - Gegevens
+          - JSON
+  - title: Schrijf een testteam in
+    text: Schrijf een testteam in. Vergelijk teamnaam en startvolgorde in het evenement en in je app.
+    panel:
+      kind: checks
+      title: Schrijf een testteam in
+      icon: i-heroicons-check
+      value: Estafetteteam
+      rows:
+        - - Evenement
+          - Afgeleverd
+        - - Lijst met deelnemers
+          - 1 team
+---
+::
+
+::feature-example
+---
+title: Een estafetteploeg in de wedstrijdapp
+snippet:
+  label: JSON-fragment
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Baton League stuurt de teamnaam en de startvolgorde naar de wedstrijdapp. Het voorbeeld toont één tekstveld. Vervang `team_id` door de veld-ID uit je formulier.
+
+Lees de naam uit `data.team_id.value`. Bewaar `form_id` en `submission_id` bij de opstelling om hetzelfde team te herkennen als de melding opnieuw binnenkomt.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: rest-api
+    reason: Haal eerdere inschrijvingen op via de API.
+  - slug: n8n
+    reason: Verwerk inschrijvingen in een n8n-workflow.
+---
+::
+
+::feature-platform
+Stuur een supportvraag naar het team voor het gekozen product. Gebruik het onderwerp als titel van het ticket en de omschrijving als eerste bericht. Test twee producten en kijk bij welk team de tickets terechtkomen.
+
+[Een webhook instellen](/nl/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Moet ik de API steeds opvragen?
+    answer: Nee. De webhook meldt de gebeurtenis direct. Gebruik de API om eerdere reacties op te halen.
+  - question: Hoe vermijd ik dubbele taken bij een nieuwe poging?
+    answer: Bewaar form_id en submission_id bij de inschrijving. Controleer die combinatie voor je een taak aanmaakt.
+  - question: Hoe controleer ik de ontvangst?
+    answer: Kijk in de geschiedenis of de ontvanger de levering heeft bevestigd. Vergelijk teamnaam en startvolgorde in de wedstrijdapp.
+  - question: Kan ik ondertekende webhooks gebruiken?
+    answer: Ja. Maak de webhook in OpnForm of via de API. Schakel ondertekening in en controleer de handtekening in je app voor je een team toevoegt.
+  - question: Welke velden krijgt mijn server?
+    answer: Schrijf een testteam in en laat een optioneel veld leeg. Bekijk de ontvangen JSON en zoek de waarden via de veld-ID’s.
+---
+::

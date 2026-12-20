@@ -1,0 +1,100 @@
+---
+title: Link di invio automatico
+description: Caffè o tè per la riunione? Crea un link per opzione. Avvisa che aprirlo invia la risposta e verifica se il servizio di posta apre i link in automatico.
+seo:
+  title: Invia un modulo precompilato aprendo un link
+category: Condivisione e incorporamento
+order: 760
+benefit: Registra una risposta all’apertura del link.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Riunione del mattino
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Invia all’apertura del link
+  label: Sondaggio sulla colazione
+  before: Modulo precompilato
+  after: Caffè selezionato
+  detail: Il link invia la scelta all’apertura.
+  fallback: Occorre confermare la risposta.
+---
+
+::feature-setup
+---
+title: Crea un sondaggio con un clic
+steps:
+  - title: Imposta una scelta
+    text: Crea una domanda a scelta singola. Prova con una preferenza innocua, come un link con «Caffè» già selezionato.
+    panel:
+      kind: input
+      title: Imposta una scelta
+      icon: i-heroicons-cursor-arrow-rays
+      label: Bevanda per la colazione
+      value: Caffè
+      action: Precompila risposta
+  - title: Attiva l’invio automatico
+    text: Attiva l’invio automatico nelle opzioni avanzate dell’URL. Avvisa che aprire il link registra la risposta.
+    panel:
+      kind: table
+      title: Opzioni del link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valore iniziale
+          - Caffè
+        - - Invio automatico
+          - Attivato
+  - title: Prova il link finale
+    text: Prova nel canale previsto. Prima di condividere, controlla cosa succede con più aperture e anteprime automatiche.
+    panel:
+      kind: checks
+      title: Prova il link finale
+      icon: i-heroicons-check
+      value: Risposta di prova
+      rows:
+        - - Bevanda
+          - Caffè
+        - - Validazione
+          - Superato
+---
+::
+
+::feature-example
+---
+title: Scegliere la colazione della squadra
+---
+Il team prova un sondaggio per la colazione. Il link “Vota per il caffè” deve inviare la scelta appena viene aperto.
+
+Invialo a te stesso in chat. Controlla se ci sono risposte prima del clic, poi aprilo due volte e conta le righe. Se anteprime o aperture ripetute alterano il risultato, chiedi conferma nel modulo.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: prefilled-forms
+    reason: Lascia verificare la scelta prima dell’invio.
+  - slug: custom-buttons
+    reason: Chiedi conferma con un pulsante per le decisioni importanti.
+---
+::
+
+::feature-platform
+Per un sondaggio informale prepara un link per il caffè e uno per il tè. Provali nell’app di messaggistica. Se l’anteprima automatica può registrare un voto, aggiungi una conferma.
+::
+
+::feature-questions
+---
+items:
+  - question: Un’anteprima del link può creare una risposta involontaria?
+    answer: Un servizio può aprirlo prima del destinatario. Richiedi un clic di invio per una scelta consapevole.
+  - question: I campi obbligatori vengono ignorati?
+    answer: No. Restano le convalide. Prova un link incompleto per vedere cosa manca.
+  - question: Posso inserire dati privati del cliente?
+    answer: Evitalo. L’URL può restare in messaggi, cronologia e registri. L’apertura non dimostra l’identità.
+  - question: Quando conviene un normale link precompilato?
+    answer: Per controllare i dati, dare il consenso o confermare un ordine. La persona può correggere prima di inviare.
+---
+::

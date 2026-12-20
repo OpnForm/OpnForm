@@ -1,0 +1,101 @@
+---
+title: Export submissions to CSV
+description: Download a snapshot of your responses, import it into a spreadsheet and check dates, reference codes and attachments before sharing the file.
+seo:
+  title: Export form responses to CSV for Excel or Google Sheets
+category: Submissions
+order: 860
+benefit: Turn responses into a spreadsheet for your team.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Weekly harvest
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Export as CSV
+  label: Harvest reports
+  before: Submissions table
+  after: harvest.csv
+  detail: Each grower’s delivery appears on its own row.
+  fallback: The spreadsheet has no new harvest data.
+---
+
+::feature-setup
+---
+title: Prepare a weekly harvest spreadsheet
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Check the source
+    text: Open the harvest form and inspect the submissions. Note one grower’s crate count so you can verify the downloaded file.
+    panel:
+      kind: input
+      title: Check the source
+      icon: i-heroicons-arrow-down-tray
+      label: Harvest form
+      value: Weekly deliveries
+      action: Open responses
+  - title: Request the export
+    text: Choose the CSV export action and check its scope. A larger file may take time to prepare. Follow the export status until it is ready.
+    panel:
+      kind: table
+      title: CSV export
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - CSV
+        - - Status
+          - Ready
+  - title: Inspect the file
+    text: Download the CSV and open it in your spreadsheet tool. Compare headers and crate counts with the original answers before using totals.
+    panel:
+      kind: summary
+      title: Inspect the file
+      icon: i-heroicons-document-text
+      value: Delivery check
+      rows:
+        - - Grower
+          - Solis
+        - - Crates
+          - "42"
+---
+::
+
+::feature-example
+---
+title: A packing list before the trucks arrive
+---
+A cooperative asks growers how many crates they will deliver. The packing team has a spreadsheet that calculates how many pallets to prepare.
+
+Export the harvest form and import the CSV into a copy of that spreadsheet. Find Solis, check that 42 is a number and compare the total with the delivery list before booking the truck.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: google-sheets
+    reason: Add future deliveries to a linked spreadsheet as growers submit them.
+  - slug: expiring-file-links
+    reason: Decide how long file links in the download should work.
+---
+::
+
+::feature-platform
+For a weekly harvest report, compare the number of rows with the expected orders. Import product codes as text and quantities as numbers so totals work without changing the codes.
+::
+
+::feature-questions
+---
+items:
+  - question: Does my CSV stay in sync with later responses?
+    answer: No. Export again for an updated snapshot or connect Google Sheets to add future submissions as they arrive.
+  - question: How do I preserve leading zeros in an order number?
+    answer: When importing the CSV, set that column to text in your spreadsheet application. Check one known reference before saving the workbook.
+  - question: Will the file links inside my CSV work indefinitely?
+    answer: No. Uploaded-file links have a validity period set by the workspace. Download needed files within that window.
+  - question: Should I use a CSV download or a Google Sheets connection?
+    answer: Use a CSV for an archive or a one-time report. Connect Google Sheets when each new submission should create a row without another manual download.
+---
+::

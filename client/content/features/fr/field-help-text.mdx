@@ -1,0 +1,103 @@
+---
+title: Exemples et textes d’aide
+description: Montrez un exemple dans le champ vide. Gardez les unités et les consignes sous le champ pour qu’elles restent visibles une fois la saisie commencée.
+seo:
+  title: Ajouter un exemple ou un texte d’aide à un champ
+category: Champs de formulaire
+order: 585
+benefit: Précisez le format attendu près du champ.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Restauration de livres
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Afficher un exemple
+  label: Dimensions du livre
+  before: Aucun exemple
+  after: Ex. 21 × 15 cm
+  detail: Mesurez la couverture, reliure comprise.
+  fallback: Le lecteur doit deviner le format attendu.
+---
+
+::feature-setup
+---
+title: Indiquer comment mesurer une couverture
+steps:
+  - title: Nommer la mesure
+    text: Ajoutez un libellé qui indique la partie du livre à mesurer. Évitez les intitulés vagues comme « Taille ».
+    panel:
+      kind: input
+      title: Nommer la mesure
+      icon: i-heroicons-question-mark-circle
+      label: Question
+      value: Dimensions du livre
+      action: Modifier
+  - title: Distinguer exemple et consigne
+    text: Dans le champ vide, affichez « 21 × 15 cm ». En dessous, précisez que la hauteur vient avant la largeur et que les mesures sont en centimètres.
+    panel:
+      kind: table
+      title: Indiquer les dimensions
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Exemple
+          - 21 × 15 cm
+        - - À mesurer
+          - Couverture
+  - title: Commencer la saisie
+    text: Écrivez les premières dimensions. L’exemple disparaît, mais l’ordre des mesures et l’unité doivent rester visibles.
+    panel:
+      kind: summary
+      title: Commencer la saisie
+      icon: i-heroicons-document-text
+      value: Exemple de réponse
+      rows:
+        - - Taille
+          - 21 × 15
+        - - Unité
+          - cm
+---
+::
+
+::feature-example
+---
+title: Un devis pour la réparation d’un livre
+snippet:
+  label: Aide sous le champ
+  text: Mesurez la couverture du livre fermé, reliure comprise. Indiquez la hauteur puis la largeur en centimètres, par exemple 21 × 15 cm.
+---
+Bound Editions demande les dimensions de la couverture pour estimer la quantité de matière à préparer. Une inversion entre largeur et hauteur change le devis.
+
+Le client voit un exemple avant de commencer. Une fois le premier chiffre saisi, il peut encore relire la consigne sous le champ.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: input-masks
+    reason: Guider la saisie d’un code à longueur fixe.
+  - slug: answer-piping
+    reason: Réutiliser le titre du livre dans la question suivante.
+---
+::
+
+::feature-platform
+Pour recueillir une référence de commande, montrez un code fictif dans le champ vide et expliquez sous le champ où trouver ce code sur la facture.
+::
+
+::feature-questions
+---
+items:
+  - question: Le texte indicatif devient-il une réponse par défaut ?
+    answer: Non. Le texte indicatif apparaît dans un champ vide. Définissez une valeur par défaut si vous voulez fournir une véritable réponse initiale.
+  - question: Le texte d’aide peut-il reprendre une réponse précédente ?
+    answer: Insérez la réponse précédente avec le sélecteur de mentions lorsque l’éditeur le propose. Vérifiez aussi la phrase si cette réponse est vide.
+  - question: Où mettre les consignes utiles pendant la saisie ?
+    answer: Placez-les dans le texte d’aide sous la question. Un exemple à l’intérieur du champ disparaît dès que la personne commence à écrire.
+  - question: Où indiquer le format à respecter en cas d’erreur ?
+    answer: Gardez la règle près du champ. Saisissez une valeur incorrecte pour vérifier que l’unité, le format accepté et un exemple de correction restent visibles.
+---
+::

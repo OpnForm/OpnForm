@@ -1,0 +1,100 @@
+---
+title: Visibilité et état des champs
+description: Affichez le numéro de salle en lecture seule, laissez chacun corriger son nom et masquez la source de réservation. Chaque champ a ses propres réglages.
+seo:
+  title: Afficher ou masquer des champs selon les réponses
+category: Logique et validation
+order: 240
+benefit: Choisissez les champs visibles et modifiables.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Salle de répétition
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Verrouiller le nom de la salle
+  label: Salle réservée
+  before: Nom modifiable
+  after: Studio B · Lecture seule
+  detail: Le nom du contact est requis. La source reste masquée.
+  fallback: Le visiteur peut modifier la salle réservée.
+---
+
+::feature-setup
+---
+title: Distinguer ce qui est visible et ce qui est modifiable
+steps:
+  - title: Choisir la référence
+    text: Repérez le champ qui indique la salle sélectionnée. Affichez-le pour que le groupe puisse vérifier sa réservation.
+    panel:
+      kind: input
+      title: Choisir la salle
+      icon: i-heroicons-eye
+      label: Champ
+      value: Salle réservée
+      action: Modifier les options
+  - title: Régler chaque champ
+    text: Désactivez la modification de la salle et exigez le nom du responsable. Masquez la source de réservation si elle ne sert qu’à votre équipe.
+    panel:
+      kind: table
+      title: Options de réservation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Salle
+          - Verrouillée
+        - - Nom
+          - Obligatoire
+  - title: Essayer comme un visiteur
+    text: Vérifiez que « Studio B » reste visible et ne peut pas être modifié dans le formulaire. Essayez de continuer sans renseigner le nom.
+    panel:
+      kind: checks
+      title: Tester le lien
+      icon: i-heroicons-check
+      value: Répétition
+      rows:
+        - - Salle
+          - Studio B
+        - - Nom
+          - Fourni
+---
+::
+
+::feature-example
+---
+title: Confirmer la bonne salle de répétition
+---
+Rhythm Rooms propose plusieurs studios. Le groupe qui réserve depuis la fiche du studio B veut vérifier le lieu avant de communiquer ses coordonnées.
+
+Le nom du studio reste affiché au-dessus du champ de contact. L’équipe peut aussi conserver séparément la provenance de la demande.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: hidden-fields
+    reason: Enregistrer l’origine de la réservation dans un champ masqué.
+  - slug: conditional-required-fields
+    reason: Rendre une précision obligatoire selon le type de réservation.
+---
+::
+
+::feature-platform
+Pour un atelier, affichez le lieu choisi en lecture seule et masquez le code de campagne. Utilisez ces options pour simplifier la saisie. Elles ne constituent pas un contrôle d’accès aux données.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je contrôler les droits d’accès avec une valeur masquée ?
+    answer: Non. Ces options modifient ce que voit le visiteur. Contrôlez les autorisations et les valeurs importantes séparément sur votre serveur.
+  - question: Comment exiger une réponse dans certains cas seulement ?
+    answer: Créez une condition qui rend le champ obligatoire lorsqu’une réponse précédente justifie la question.
+  - question: Quand désactiver un champ au lieu de le masquer ?
+    answer: Désactivez le champ si le musicien doit voir la salle attribuée sans la modifier. Masquez-le si cette information ne lui sert pas pour réserver.
+  - question: Pourquoi une question obligatoire bloque-t-elle l’envoi ?
+    answer: Vérifiez que le champ n’est pas à la fois vide et inaccessible. Donnez-lui une valeur initiale valide ou exigez une réponse uniquement quand la personne peut la saisir. Testez les parcours concernés.
+---
+::

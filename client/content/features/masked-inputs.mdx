@@ -1,0 +1,100 @@
+---
+title: Masked text inputs
+description: Obscure a reference as someone types at a shared desk. Test the saved answer and any notifications separately, since the display setting only affects entry.
+seo:
+  title: Hide typed characters in a form text field
+category: Form Fields
+order: 565
+benefit: Keep a reference out of view as it’s typed.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Tournament desk
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Mask the input
+  label: Member reference
+  before: ABC-417
+  after: •••••••
+  detail: The field masks the value on screen.
+  fallback: People nearby can read the reference.
+---
+
+::feature-setup
+---
+title: Mask characters during entry
+steps:
+  - title: Choose a text input
+    text: Add the supported password-style input or select an existing text field that offers the secret input setting.
+    panel:
+      kind: input
+      title: Choose a text input
+      icon: i-heroicons-eye-slash
+      label: Field label
+      value: Member reference
+      action: Edit field
+  - title: Enable masking
+    text: Turn on the secret input option and type a sample reference in preview. Check how the characters appear on the device.
+    panel:
+      kind: table
+      title: Reference field
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Secret input
+          - On
+        - - Display
+          - •••••••
+  - title: Review downstream use
+    text: Use a dummy reference and inspect the saved answer, exports and notifications. Limit who receives the value.
+    panel:
+      kind: checks
+      title: Review downstream use
+      icon: i-heroicons-check
+      value: Review
+      rows:
+        - - Screen
+          - Masked
+        - - Delivery
+          - Checked
+---
+::
+
+::feature-example
+---
+title: A reference entered at a shared desk
+---
+People queue close together at the chess club entrance. Someone waiting in line can easily read the reference a member types on the screen.
+
+Try typing ABC-417 and check that the screen shows dots. Separately review who can see the saved value. The club uses a membership reference and never asks for account passwords.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: input-masks
+    reason: Keep reference numbers in the expected format while they are entered.
+  - slug: password-protection
+    reason: Require a password before anyone can open the desk form.
+---
+::
+
+::feature-platform
+At a check-in kiosk, use a fictional membership reference to test the entire flow. Inspect the response view and connected destinations before deciding where that answer belongs.
+::
+
+::feature-questions
+---
+items:
+  - question: Does masking hide an answer in every destination?
+    answer: No. It changes what people see while typing. The value may still be visible to the form owner or in connected services.
+  - question: Can I use this to lock the entire form?
+    answer: Choose password protection on the form itself when you want to ask for a password before showing any questions.
+  - question: How should I test a masked field?
+    answer: Use a made-up value. Check how it appears while typing and then inspect the test submission and any connected destinations before collecting real responses.
+  - question: Do I need a secret input or an input mask?
+    answer: A secret input obscures the characters on screen. An input mask guides their format, such as four digits followed by a hyphen. Choose according to what the person at the keyboard should see.
+---
+::

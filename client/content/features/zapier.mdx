@@ -1,0 +1,100 @@
+---
+title: Zapier integration
+description: Turn an inquiry into a sales task, a CRM record or an onboarding email. Choose OpnForm as the trigger in Zapier and map a sample reply to the action.
+seo:
+  title: Trigger a Zap from a new form submission
+category: Integrations
+order: 1010
+benefit: Start a Zap when a new response arrives.
+availability: Zapier account required
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Wholesale samples
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Turn on the Zap
+  label: Sample request
+  before: Waiting in OpnForm
+  after: Follow-up task added
+  detail: The sales team can schedule a tasting.
+  fallback: Someone needs to create the tasting task manually.
+---
+
+::feature-setup
+---
+title: Create a follow-up task from a tasting request
+steps:
+  - title: Set the trigger
+    text: Create a Zap, connect your OpnForm account and select the new submission trigger for the wholesale sample form.
+    panel:
+      kind: input
+      title: Set the trigger
+      icon: i-heroicons-bolt
+      label: Trigger form
+      value: Wholesale samples
+      action: Test trigger
+  - title: Map a task
+    text: Add a task action in the app your team uses. Map the café name to the task title and put the requested week in the details.
+    panel:
+      kind: mapping
+      title: Task mapping
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Title
+          - Café name
+        - - Notes
+          - Sample week
+  - title: Run the whole Zap
+    text: Use a test request to check the task in its destination. Turn on the Zap and submit a fresh request to confirm the live trigger.
+    panel:
+      kind: summary
+      title: Run the whole Zap
+      icon: i-heroicons-document-text
+      value: Sales queue
+      rows:
+        - - Café
+          - Daybreak
+        - - Task
+          - Created
+---
+::
+
+::feature-example
+---
+title: From coffee samples to a sales call
+---
+A coffee roaster sends tasting kits to cafés. The sales team needs a task for each café so someone remembers to call after the samples arrive.
+
+Submit a request for Daybreak and pick a delivery week. Map the café name to the task title and the week to the notes in Zapier. Open the task in the sales app and check both values.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: google-sheets
+    reason: Keep a shared spreadsheet of the cafés that requested samples.
+  - slug: make
+    reason: Build a multi-step scenario when wholesale leads need different follow-up paths.
+---
+::
+
+::feature-platform
+For wholesale samples, use the café name in the task title and the requested week as a planning detail. Add the original response reference so sales can find the complete inquiry.
+
+[Connect Zapier](/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Where do I choose the action that runs?
+    answer: Choose the action and map its inputs in Zapier. OpnForm supplies the answers for the trigger you select.
+  - question: Why is a form field missing from my Zap?
+    answer: Send a fresh test response that fills in that field. Load the new trigger sample in Zapier, select the answer in the action and repeat the test before publishing.
+  - question: Do I need a separate Zap for each answer?
+    answer: A single Zap can map several answers from a submission into one action. Use additional actions or filtering in Zapier when different responses need different handling.
+---
+::

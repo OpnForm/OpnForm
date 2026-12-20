@@ -1,0 +1,100 @@
+---
+title: Protection par CAPTCHA
+description: Choisissez un service disponible sur votre installation, comme hCaptcha ou reCAPTCHA. Vérifiez le contrôle sur le lien public et sur votre site.
+seo:
+  title: Ajouter un CAPTCHA pour réduire le spam des formulaires
+category: Partage et intégration web
+order: 745
+benefit: Limitez les envois automatiques des robots.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Prise de contact
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: Activer le CAPTCHA
+  label: Formulaire de contact
+  before: Envoi direct
+  after: Vérification requise
+  detail: Le résultat est vérifié avant d’accepter la réponse.
+  fallback: Aucune vérification CAPTCHA n’est demandée.
+---
+
+::feature-setup
+---
+title: Ajouter une vérification au formulaire de contact
+steps:
+  - title: Choisir le service
+    text: Dans les options du formulaire, sélectionnez un service CAPTCHA disponible sur votre installation, par exemple hCaptcha.
+    panel:
+      kind: input
+      title: Choisir le service
+      icon: i-heroicons-shield-check
+      label: Service
+      value: hCaptcha
+      action: Activer le CAPTCHA
+  - title: Vérifier la page publiée
+    text: Ouvrez le lien public puis le formulaire intégré à votre site. Contrôlez que la vérification fonctionne dans les deux cas.
+    panel:
+      kind: table
+      title: Formulaire public
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vérification
+          - Active
+        - - Service
+          - hCaptcha
+  - title: Envoyer un message test
+    text: Remplissez les champs et terminez le contrôle demandé. Retrouvez ensuite le message dans le tableau et dans la boîte de réception prévue.
+    panel:
+      kind: checks
+      title: Envoyer un message test
+      icon: i-heroicons-check
+      value: Test de contact
+      rows:
+        - - Contrôle
+          - Réussi
+        - - Message
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Garder le formulaire de contact accessible
+---
+Letter Lane reçoit des messages automatiques sur sa page de contact. L’équipe souhaite limiter ces envois tout en continuant à recevoir les questions des lecteurs.
+
+Après activation, elle envoie un message depuis un ordinateur puis un téléphone et vérifie que les deux réponses arrivent bien.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: password-protection
+    reason: Réserver le lien aux personnes qui connaissent un mot de passe.
+  - slug: ip-address-tracking
+    reason: Examiner les envois répétés sur un formulaire.
+---
+::
+
+::feature-platform
+Comparez les messages indésirables sur deux périodes de durée similaire. Surveillez aussi le nombre de demandes légitimes et testez à nouveau si les visiteurs signalent une difficulté à envoyer le formulaire.
+::
+
+::feature-questions
+---
+items:
+  - question: Quels services de vérification sont compatibles ?
+    answer: OpnForm prend en charge hCaptcha et reCAPTCHA. Les choix visibles dépendent des services configurés sur votre installation.
+  - question: Un CAPTCHA arrête-t-il tous les messages indésirables ?
+    answer: Non. Il peut réduire les envois automatisés. Surveillez les messages reçus et limitez l’accès si le formulaire est destiné à un groupe précis.
+  - question: Pourquoi un service manque-t-il dans l’éditeur ?
+    answer: Vérifiez que le service est configuré sur l’installation et que le formulaire dispose de cette fonctionnalité.
+  - question: Que vérifier si des visiteurs ne peuvent pas envoyer le formulaire ?
+    answer: Testez le lien public et la version intégrée sur l’appareil concerné. Vérifiez que le contrôle se charge et que l’envoi aboutit après sa validation.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Datei-Uploads
+description: Fordere mit jeder Antwort ein Portfolio, einen Beleg oder mehrere Fotos an. Lege die Anzahl der Dateien fest und nenne die maximale Größe vor dem Upload.
+seo:
+  title: Formular für Datei- und Foto-Uploads erstellen
+category: Formularfelder
+order: 505
+benefit: Ordne Dateien direkt der richtigen Antwort zu.
+availability: OpnForm Cloud · 10 MB pro Datei im kostenlosen Tarif
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Plakatbestellung
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Anhänge zulassen
+  label: Druckdatei
+  before: Kein Anhang
+  after: poster.pdf · 2,4 MB
+  detail: Die Datei bleibt beim Druckauftrag.
+  fallback: Die Druckerei braucht die Datei separat.
+---
+
+::feature-setup
+---
+title: Dateien zusammen mit der Bestellung empfangen
+steps:
+  - title: Uploadfeld hinzufügen
+    text: Füge ein Uploadfeld ein. Beschreibe, welche Vorlage du brauchst und wofür.
+    panel:
+      kind: input
+      title: Uploadfeld hinzufügen
+      icon: i-heroicons-arrow-up-tray
+      label: Feldbezeichnung
+      value: Druckdatei
+      action: Dateifeld hinzufügen
+  - title: Grenzen festlegen
+    text: Erlaube bei Bedarf mehrere Dateien. Wähle je nach Tarif die Formate und nenne die Größenbegrenzung.
+    panel:
+      kind: fields
+      title: Upload-Einstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dateien
+          - Eine
+        - - Format
+          - PDF
+  - title: Dokument hochladen
+    text: Lade eine passende Datei hoch. Lass ein Teammitglied die Antwort öffnen und die Vorlage prüfen.
+    panel:
+      kind: checks
+      title: Dokument hochladen
+      icon: i-heroicons-check
+      value: Plakatbestellung
+      rows:
+        - - Gestaltung
+          - PDF
+        - - Größe
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: Druckdatei und Auftrag gehören zusammen
+---
+Zwei Kunden schicken der Druckerei unterschiedliche Motive unter demselben Namen, plakat.pdf. In der Mailbox lassen sich die Dateien leicht verwechseln.
+
+Press Room fragt die Datei direkt neben Format und Auflage ab. Sende zwei Testaufträge mit gleichnamigen Dateien. Öffne jedes Motiv aus dem zugehörigen Auftrag und prüfe die Zuordnung.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: camera-upload-forms
+    reason: Lass Kunden ein Druckmuster mit dem Handy fotografieren.
+  - slug: expiring-file-links
+    reason: Begrenze die Downloadfrist für die Druckvorlage.
+---
+::
+
+::feature-platform
+Lege für Druckdatei und Korrekturabzug je ein eigenes Uploadfeld an. Selbst wenn beide Dateien „final.pdf“ heißen, weiß die Druckerei, welche in den Druck geht.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie groß darf eine Datei sein?
+    answer: In der OpnForm Cloud gelten pro Datei 10 MB bei Free, 50 MB bei Pro und 1 GB bei Business. Das Formular kann weniger zulassen. Bei Enterprise oder eigenem Hosting prüfe die Einstellungen.
+  - question: Kann ich mehrere Dateien annehmen?
+    answer: Ja. Erlaube mehrere Uploads und erkläre, welche Dokumente zusammengehören.
+  - question: Kann ich die Formate eingrenzen?
+    answer: In der OpnForm Cloud ab Pro. Wähle die erlaubten Typen und teste einen ausgeschlossenen Typ.
+  - question: Warum klappt der Upload nicht?
+    answer: Vergleiche die Größe mit den Grenzen von Feld und Tarif. Prüfe die Endung und teste eine kleine Datei in einem erlaubten Format.
+---
+::

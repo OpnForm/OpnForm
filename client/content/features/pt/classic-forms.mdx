@@ -1,0 +1,100 @@
+---
+title: Formulários clássicos
+description: Reúna a data do evento, o número de convidados e os dados de contato em uma página. Para corrigir uma resposta, basta rolar até o campo.
+seo:
+  title: Mostre várias perguntas na mesma página
+category: Criação de formulários
+order: 155
+benefit: Revise as respostas sem mudar de página.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Aulas de culinária
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Usar o modo clássico
+  label: Perguntas na tela
+  before: Uma pergunta por vez
+  after: Nome · Data · Convidados
+  detail: Confira todos os dados antes de enviar.
+  fallback: Cada resposta ocupa uma etapa.
+---
+
+::feature-setup
+---
+title: Reúna as perguntas em uma página
+steps:
+  - title: Escolha o modo clássico
+    text: Escolha o modo clássico nas opções de design.
+    panel:
+      kind: input
+      title: Escolha o modo clássico
+      icon: i-heroicons-bars-3
+      label: Apresentação
+      value: Clássico
+      action: Aplicar layout
+  - title: Organize os campos
+    text: Agrupe as perguntas relacionadas. Use uma linha ou uma instrução curta ao mudar de assunto.
+    panel:
+      kind: mapping
+      title: Workshop de culinária
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Primeira linha
+          - Contato
+        - - Segunda linha
+          - Data e convidados
+  - title: Teste no celular
+    text: Role até o fim no celular. Tente enviar com um campo obrigatório vazio e veja se o erro indica a pergunta certa.
+    panel:
+      kind: summary
+      title: Teste no celular
+      icon: i-heroicons-document-text
+      value: Visualização da reserva
+      rows:
+        - - Data
+          - 12 de junho
+        - - Convidados
+          - "6"
+---
+::
+
+::feature-example
+---
+title: Uma reserva de aula de culinária em uma tela
+---
+Uma escola de culinária recebe pedidos de aulas particulares. Os clientes querem confirmar a data e o número de participantes antes de enviar o pedido.
+
+No modo clássico, as duas informações aparecem juntas. Se a data estiver errada, o cliente pode corrigi-la na mesma página.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: conversational-forms
+    reason: Teste a reserva com uma pergunta por tela.
+  - slug: field-layout
+    reason: Coloque a data e o número de pessoas na mesma linha em telas largas.
+---
+::
+
+::feature-platform
+Em um pedido de retorno, coloque o telefone e o horário preferido juntos. Indique o fuso horário ao lado do campo para evitar ligações fora de hora.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso dividir o formulário em páginas?
+    answer: Sim. Insira uma quebra entre os grupos de perguntas.
+  - question: Perco campos ao mudar de modo?
+    answer: Não. Mude a apresentação no editor e confira as mesmas perguntas na prévia.
+  - question: Quando inserir uma quebra?
+    answer: Se for difícil comparar duas respostas no celular, agrupe as duas e leve o próximo assunto para outra página.
+  - question: Posso começar a digitar assim que abrir?
+    answer: Ative o foco automático no primeiro campo compatível. Alguns navegadores de celular mantêm o teclado fechado.
+---
+::

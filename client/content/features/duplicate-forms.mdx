@@ -1,0 +1,100 @@
+---
+title: Duplicate forms
+description: Copy a registration for a new season, client or location. Edit the dates and recipients on the copy while last season’s responses stay with the original.
+seo:
+  title: Duplicate a form and start a fresh response list
+category: Form Creation
+order: 150
+benefit: Reuse a form and collect a fresh set of responses.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Summer league
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Duplicate registration
+  label: League forms
+  before: Spring league
+  after: Summer league · Copy
+  detail: The spring results stay with the original.
+  fallback: New players join the existing league list.
+---
+
+::feature-setup
+---
+title: Launch the next edition
+steps:
+  - title: Duplicate the original
+    text: Find the existing form and choose Duplicate form from its menu.
+    panel:
+      kind: input
+      title: Duplicate the original
+      icon: i-heroicons-document-duplicate
+      label: Source
+      value: Spring league
+      action: Duplicate form
+  - title: Update the details
+    text: Name the new form, adjust dates and review its integrations and confirmation messages.
+    panel:
+      kind: fields
+      title: Summer league
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Division
+          - Doubles
+        - - Season
+          - Summer
+  - title: Use the new link
+    text: Publish the copy and submit a sample entry. Verify it appears in the copy’s own submission list.
+    panel:
+      kind: summary
+      title: Use the new link
+      icon: i-heroicons-document-text
+      value: League entries
+      rows:
+        - - Spring
+          - Unchanged
+        - - Summer
+          - 1 test entry
+---
+::
+
+::feature-example
+---
+title: A fresh draw for summer
+---
+A tennis club wants last season’s division and partner questions with a new closing date. The spring draw still needs to be available for reference.
+
+The organizer duplicates the form, changes the title and dates, and shares the new link. Summer entries have their own response table.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: form-version-history
+    reason: Restore a saved version if an edit changes the original registration form.
+  - slug: form-expiration
+    reason: Close summer registration before the tournament draw.
+---
+::
+
+::feature-platform
+Agencies can keep a clean intake form as a starting point. For each client, replace the logo, check the destination of every email and send a test through the new link.
+::
+
+::feature-questions
+---
+items:
+  - question: Are past entries copied too?
+    answer: The duplicate starts a new response collection. Review historical entries on the original form.
+  - question: Can I reuse only the settings?
+    answer: Yes. Open the target form and use the option to copy settings from another form.
+  - question: Should I share the original link with the new league?
+    answer: No. Use the share link from the new form. Existing invitations to the spring league still point to the original.
+  - question: What should I check before sharing a copy?
+    answer: Review the closing date, capacity, notification addresses and connected services. Open the public link in a separate window to confirm the new title and choices.
+---
+::

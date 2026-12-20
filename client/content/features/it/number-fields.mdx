@@ -1,0 +1,98 @@
+---
+title: Campi numerici
+description: Chiedi il numero di ospiti, una misura o una quantità. Imposta limiti, mostra l’unità e usa il valore nei calcoli del modulo.
+seo:
+  title: Imposta un minimo e un massimo in un campo numerico
+category: Campi del modulo
+order: 555
+benefit: Accetta solo valori numerici entro i limiti scelti.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Ordini del raccolto
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Richiedi un numero
+  label: Cassette richieste
+  before: Tre cassette
+  after: "3"
+  detail: 3 cassette × 12 € = 36 €
+  fallback: La quantità è scritta in lettere.
+---
+
+::feature-setup
+---
+title: Chiedi una quantità in cifre
+steps:
+  - title: Indica l’unità
+    text: Aggiungi un campo numerico con l’unità nell’etichetta, ad esempio «Numero di cassette».
+    panel:
+      kind: input
+      title: Indica l’unità
+      icon: i-heroicons-hashtag
+      label: Etichetta del campo
+      value: Numero di cassette
+      action: Aggiungi numero
+  - title: Verifica i limiti
+    text: Imposta l’intervallo consentito. Prova un valore appena sotto il minimo e uno sopra il massimo.
+    panel:
+      kind: fields
+      title: Quantità dell’ordine
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimo
+          - "1"
+        - - Esempio
+          - "3"
+  - title: Usa il numero
+    text: Usa la quantità in una formula o esportala. Confronta il totale con un ordine di prova.
+    panel:
+      kind: summary
+      title: Usa il numero
+      icon: i-heroicons-document-text
+      value: Verifica dell’ordine
+      rows:
+        - - Cassette
+          - "3"
+        - - Totale
+          - €36
+---
+::
+
+::feature-example
+---
+title: Quante cassette preparare per il raccolto?
+---
+Una cooperativa ha bisogno del numero di cassette per ogni ritiro. Nel testo libero arrivano “tre”, “3 cassette” e perfino pesi in chili.
+
+Apple Lane specifica l’unità nell’etichetta e chiede un numero. Inserisci 3 e verifica che a 12 € per cassetta il totale sia 36 €. Controlla la colonna delle quantità prima dell’esportazione.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: form-calculations
+    reason: Moltiplica le cassette per il prezzo corrente.
+  - slug: slider-fields
+    reason: Usa un cursore per un intervallo ristretto.
+---
+::
+
+::feature-platform
+Per l’inventario chiedi il codice come testo e la quantità come numero. Così 0042 conserva gli zeri e puoi sommare le quantità in un foglio di calcolo.
+::
+
+::feature-questions
+---
+items:
+  - question: Campo numerico o cursore?
+    answer: Chiedi un numero per un valore esatto. Usa il cursore per una preferenza indicativa, come la durata di una sessione.
+  - question: Un numero può cambiare un’altra domanda?
+    answer: Sì. Mostra ad esempio le istruzioni di consegna sopra una certa quantità.
+  - question: Come calcolo il totale?
+    answer: Moltiplica la quantità per il prezzo a cassa in una variabile calcolata. Prova con una cassa e poi con più casse.
+---
+::

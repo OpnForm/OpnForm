@@ -1,0 +1,100 @@
+---
+title: Barcode and QR scanning
+description: Use a phone camera to enter a product code, equipment tag or ticket number. Let the person check the scanned value before sending the form.
+seo:
+  title: Barcode and QR code scanner for online forms
+category: Form Fields
+order: 525
+benefit: Record an item number without typing it.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Stock count
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Use the camera
+  label: Product reference
+  before: Manual entry
+  after: PS-04712
+  detail: The scanned value fills the field.
+  fallback: A staff member types the product number.
+---
+
+::feature-setup
+---
+title: Capture an item code from a phone
+steps:
+  - title: Choose the reader
+    text: Insert a barcode or QR reader according to the labels on the items you want to scan.
+    panel:
+      kind: input
+      title: Choose the reader
+      icon: i-heroicons-qr-code
+      label: Stock count
+      value: Barcode reader
+      action: Add field
+  - title: Try the camera
+    text: Open the form on a supported device, grant camera access and aim at a sample label in good light.
+    panel:
+      kind: table
+      title: Reader preview
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Camera
+          - Allowed
+        - - Reference
+          - PS-04712
+  - title: Check the saved code
+    text: Enter the item count, submit and compare the stored value with the printed code. Check any leading zeros.
+    panel:
+      kind: summary
+      title: Check the saved code
+      icon: i-heroicons-document-text
+      value: Inventory
+      rows:
+        - - Reference
+          - PS-04712
+        - - Count
+          - "24"
+---
+::
+
+::feature-example
+---
+title: A quicker stock check in the gallery shop
+---
+A gallery counts postcards and prints from a phone. Two editions look almost identical, but each has its own code.
+
+Scan the label on a stack of 24 cards. Check that the saved record pairs PS-04712 with 24. Compare the first zero with the printed code before continuing the count.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: number-fields
+    reason: Record the number of units counted for that product.
+  - slug: refillable-forms
+    reason: Start a fresh entry for the next shelf without opening another link.
+---
+::
+
+::feature-platform
+On a loan form, scan the label first and ask for the return date second. Compare the saved code with the printed tag, especially when it begins with a zero.
+::
+
+::feature-questions
+---
+items:
+  - question: What if a camera is unavailable?
+    answer: Check browser permissions and offer a separate text input as a fallback for people who cannot scan.
+  - question: Is this the QR code used to share my form?
+    answer: No. The reader captures a code as an answer. A sharing QR code opens the public form.
+  - question: Do I need separate questions for the code and the quantity?
+    answer: Use one field for the scanned identifier and a number field for the count. The two values can then be checked separately in a spreadsheet.
+  - question: Will a scan fill in a product description too?
+    answer: The scanner captures the value encoded in the label. To add a product name or stock count, use that value to look up the item in your own catalog.
+---
+::

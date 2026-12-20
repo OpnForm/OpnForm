@@ -1,0 +1,100 @@
+---
+title: Réponses illimitées
+description: Sur OpnForm Cloud, laissez une boîte à idées ouverte toute l’année. Pour un atelier avec peu de places, limitez les inscriptions sur ce seul formulaire.
+seo:
+  title: Créer un formulaire gratuit avec réponses illimitées
+category: Réponses
+order: 825
+benefit: Collectez des réponses sans quota mensuel.
+availability: Cloud et auto-hébergement · Sous réserve des conditions d’utilisation
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Consultation municipale
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Retirer le plafond
+  label: Boîte à idées
+  before: Limite de 100 réponses
+  after: Collecte toujours ouverte
+  detail: Les habitants peuvent encore proposer une idée.
+  fallback: Le formulaire se ferme à la centième proposition.
+---
+
+::feature-setup
+---
+title: Ouvrir une boîte à idées en continu
+steps:
+  - title: Préparer une question simple
+    text: Demandez ce que les habitants souhaitent améliorer. Ajoutez uniquement les informations qui serviront à orienter chaque suggestion.
+    panel:
+      kind: input
+      title: Préparer une question simple
+      icon: i-heroicons-inbox-stack
+      label: Question
+      value: Que changeriez-vous ?
+      action: Créer un formulaire
+  - title: Vérifier la fermeture
+    text: Contrôlez qu’aucune limite de réponses ni date de fermeture n’est activée sur le formulaire qui doit rester ouvert.
+    panel:
+      kind: table
+      title: Paramètres de réponse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Plafond
+          - Aucun
+        - - Date limite
+          - Aucune
+  - title: Organiser la lecture
+    text: Envoyez une suggestion, puis rouvrez le lien. Définissez qui lira les nouvelles réponses et à quel rythme elles seront examinées.
+    panel:
+      kind: checks
+      title: Organiser la lecture
+      icon: i-heroicons-check
+      value: Boîte à idées
+      rows:
+        - - Idée
+          - Reçue
+        - - Formulaire
+          - Ouvert
+---
+::
+
+::feature-example
+---
+title: Des propositions toute l’année
+---
+Town Hall ouvre une boîte à idées après une première réunion publique. La ville souhaite réutiliser le lien lors des prochaines rencontres.
+
+Une nouvelle suggestion ajoute une ligne. Tant que la collecte reste ouverte, les habitants utilisent le même formulaire au fil des campagnes.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: submission-limits
+    reason: Fixer un plafond pour un événement à places limitées.
+  - slug: submission-retention
+    reason: Choisir la durée de conservation des réponses.
+---
+::
+
+::feature-platform
+Pour distinguer les campagnes dans un même tableau, ajoutez une source au lien de chaque opération. L’équipe pourra comparer les réponses d’une réunion de quartier à celles de la lettre municipale.
+::
+
+::feature-questions
+---
+items:
+  - question: Peut-on quand même arrêter la collecte après un certain nombre de réponses ?
+    answer: Oui. Ajoutez un plafond aux formulaires dont la capacité est fixe. Laissez ce réglage vide pour une boîte à idées ouverte en continu.
+  - question: Les autres limites de mon offre restent-elles applicables ?
+    answer: Oui. Les limites de taille des fichiers, l’accès aux fonctionnalités payantes et les règles d’utilisation du service restent applicables.
+  - question: Comment traiter un grand nombre de propositions ?
+    answer: Filtrez les demandes récentes, regardez la répartition des réponses qui reviennent souvent et exportez un CSV pour une analyse détaillée.
+  - question: Que prévoir en cas de forte participation ?
+    answer: Évaluez la taille des pièces jointes, le nombre de notifications et les capacités des outils connectés. Prévoyez qui lira et traitera les réponses reçues.
+---
+::

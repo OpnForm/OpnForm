@@ -1,0 +1,100 @@
+---
+title: Campos de telefone
+description: Peça um telefone para retorno ou entrega. Deixe a pessoa escolher o código do país e avise quando a equipe vai ligar.
+seo:
+  title: Colete números de telefone com código do país
+category: Campos de formulário
+order: 545
+benefit: Guarde o código do país junto com o número.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Pedido de retirada
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Mostrar seletor de país
+  label: Telefone de contato
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Reino Unido · Londres
+  fallback: O motorista precisa adivinhar o código do país.
+---
+
+::feature-setup
+---
+title: Colete números internacionais
+steps:
+  - title: Adicione o telefone
+    text: Adicione um campo de telefone e explique quando o motorista poderá ligar.
+    panel:
+      kind: input
+      title: Adicione o telefone
+      icon: i-heroicons-phone
+      label: Contato
+      value: Telefone para coleta
+      action: Adicionar campo
+  - title: Confira os países
+    text: Confira as opções de país e teste um código usado pelos clientes.
+    panel:
+      kind: fields
+      title: Código do país
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - País
+          - Reino Unido
+        - - Prefixo
+          - "+44"
+  - title: Confira o número completo
+    text: Envie um teste com o país selecionado e veja o número que a equipe recebe.
+    panel:
+      kind: summary
+      title: Confira o número completo
+      icon: i-heroicons-document-text
+      value: Dados da retirada
+      rows:
+        - - País
+          - Reino Unido
+        - - Número
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Uma retirada combinada do exterior
+---
+A Loop Couriers coleta pacotes em vários países. Sem o código do país, o motorista pode ficar em dúvida sobre qual número discar.
+
+Para o exemplo de Londres, selecione Reino Unido e use o prefixo +44. Confira o número salvo junto com o endereço de coleta antes de enviar o pedido ao motorista.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: input-masks
+    reason: Defina o formato do código de retirada.
+  - slug: field-help-text
+    reason: Indique qual telefone informar para o dia da retirada.
+---
+::
+
+::feature-platform
+Em um pedido de retirada, peça o número apenas se o cliente preferir uma ligação. Coloque o melhor horário ao lado para o motorista saber quando ligar.
+::
+
+::feature-questions
+---
+items:
+  - question: É possível mudar o código do país?
+    answer: Inclua os países atendidos e confira as opções na prévia.
+  - question: O campo envia SMS?
+    answer: Ele coleta o número. Conecte um serviço de mensagens para enviar SMS.
+  - question: Posso sugerir um país nas reservas locais?
+    answer: Confira as opções de país e a seleção inicial. Deixe a troca fácil para quem está viajando.
+  - question: O que conferir ao enviar para uma planilha?
+    answer: Teste números de dois países, um com zero à esquerda. Formate a coluna como texto e confira o código do país.
+---
+::

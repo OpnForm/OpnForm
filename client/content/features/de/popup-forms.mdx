@@ -1,0 +1,113 @@
+---
+title: Popup-Formulare
+description: Mit einem schwebenden Button auf der Produktseite können Besucher eine Probe anfordern und direkt an derselben Stelle weiterlesen.
+seo:
+  title: Popup-Formular per Klick auf einen Button öffnen
+category: Teilen und Einbetten
+order: 710
+benefit: Öffne das Formular über einen schwebenden Button.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Proben anfordern
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Als Pop-up öffnen
+  label: Produktseite
+  before: Seite verlassen
+  after: Formular über der Seite
+  detail: Schließe das Fenster und lies weiter.
+  fallback: Das Formular öffnet sich auf einer neuen Seite.
+---
+
+::feature-setup
+---
+title: Ein Formular auf der Produktseite öffnen
+steps:
+  - title: Formular veröffentlichen
+    text: Veröffentliche ein kurzes Formular im klassischen Modus. Wähle beim Teilen das Popup und teste den Button in der unteren Ecke.
+    panel:
+      kind: input
+      title: Formular veröffentlichen
+      icon: i-heroicons-rectangle-stack
+      label: Formular
+      value: Teeproben
+      action: Pop-up wählen
+  - title: Button gestalten
+    text: Wähle Emoji, Farbe und Seite. Stelle die Breite ein und füge das Skript in einen Codeblock deiner Website ein.
+    panel:
+      kind: mapping
+      title: Schwebender Button
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Position
+          - Unten rechts
+        - - Max. Breite
+          - 420 px
+  - title: Auf dem Handy testen
+    text: Öffne und schließe das Fenster. Öffne es erneut, sende eine Anfrage und lies auf der Produktseite weiter.
+    panel:
+      kind: checks
+      title: Auf dem Handy testen
+      icon: i-heroicons-check
+      value: Produktseite
+      rows:
+        - - Popup-Fenster
+          - Geöffnet
+        - - Anfrage
+          - Gesendet
+---
+::
+
+::feature-example
+---
+title: Eine Teeprobe direkt bei den Geschmacksnoten anfordern
+snippet:
+  label: Schwebender Button · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Ein Teeladen bietet neben der Zubereitung jeder Mischung eine Probe an. Ein langes Formular würde die Anleitung nach unten schieben.
+
+Ersetze den Wert von `formurl` durch den vollständigen öffentlichen Link. Klicke auf der Website auf die Tasse und schließe das Popup. Bleibt dieselbe Sorte sichtbar? Öffne es erneut für eine Testanfrage.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: embed-forms
+    reason: Zeige die Anfrage unter den Verkostungsnotizen an.
+  - slug: javascript-sdk
+    reason: Aktualisiere die Produktseite nach einer erfolgreichen Anfrage.
+---
+::
+
+::feature-platform
+Frage für einen Rückruf zunächst nur nach Name, Telefonnummer und Uhrzeit. Schließe und öffne das Fenster auf dem Handy, bevor du weitere Fragen hinzufügst.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich die Fragen direkt zeigen?
+    answer: Ja. Bette das Formular im Seiteninhalt ein. Ein Popup öffnet sich erst beim Klick.
+  - question: Warum kann ich kein Popup wählen?
+    answer: Das Popup erfordert den klassischen Modus. Für eine Frage pro Bildschirm nutze den Fokusmodus mit direkter Einbettung oder Link.
+  - question: Kann ich zusätzlich einen Link teilen?
+    answer: Ja. Teste beide Wege und prüfe, ob die Antworten im selben Formular ankommen.
+  - question: Was mache ich, wenn es sich nicht öffnet?
+    answer: Prüfe die veröffentlichte Seite außerhalb des Editors. Zeigt sich der Button und stimmt der öffentliche Link in formurl? Fehlt der Button, prüfe, ob Skripte erlaubt sind.
+---
+::

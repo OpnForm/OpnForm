@@ -1,0 +1,100 @@
+---
+title: Campi data e ora
+description: Chiedi l’orario di un appuntamento, una scadenza o due date di noleggio. Limita le date disponibili e mostra il formato previsto.
+seo:
+  title: Aggiungi un selettore di data e ora al modulo
+category: Campi del modulo
+order: 530
+benefit: Semplifica le prenotazioni con un calendario.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Noleggio sci
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Attiva un intervallo di date
+  label: Periodo di noleggio
+  before: 14 febbraio
+  after: Dal 14 al 17 febbraio
+  detail: Ritiro alle 09:00 · Ora locale
+  fallback: Manca la data di restituzione.
+---
+
+::feature-setup
+---
+title: Definisci le date del noleggio
+steps:
+  - title: Scegli il campo data
+    text: Aggiungi un campo data e scegli tra un giorno e un intervallo.
+    panel:
+      kind: input
+      title: Scegli il campo data
+      icon: i-heroicons-calendar-days
+      label: Date di noleggio
+      value: Intervallo di date
+      action: Applica
+  - title: Imposta i limiti
+    text: Imposta il formato e i giorni disponibili. Se chiedi anche l’ora, verifica il fuso orario.
+    panel:
+      kind: table
+      title: Intervallo di noleggio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Date precedenti
+          - Disattivato
+        - - Zona oraria
+          - Parigi
+  - title: Prova un intervallo
+    text: Prova il primo e l’ultimo giorno ammessi. Controlla le date nella tabella delle risposte.
+    panel:
+      kind: summary
+      title: Prova un intervallo
+      icon: i-heroicons-document-text
+      value: Richiesta di noleggio
+      rows:
+        - - Inizio
+          - 14 febbraio
+        - - Fine
+          - 17 febbraio
+---
+::
+
+::feature-example
+---
+title: Ritiro e restituzione degli sci
+---
+Un noleggio di sci deve conoscere il primo e l’ultimo giorno di noleggio e l’ora del ritiro. In un campo libero ogni famiglia scrive le date a modo suo.
+
+Seleziona dal 14 al 17 febbraio sul calendario e indica a parte l’orario di ritiro. Controlla che il personale trovi i tre dati nella richiesta.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: form-expiration
+    reason: Chiudi le prenotazioni prima del primo giorno di noleggio.
+  - slug: form-calculations
+    reason: Stima il prezzo con i dati del noleggio.
+---
+::
+
+::feature-platform
+Per un noleggio usa le etichette “Ritiro” e “Restituzione”. Se è consentita la restituzione in giornata, prova quel caso e uno in cui la restituzione precede il ritiro.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso escludere le date passate?
+    answer: Sì. Imposta i limiti e prova a scegliere ieri.
+  - question: Il calendario prenota un posto?
+    answer: Salva la data o il periodo richiesto. Verifica la disponibilità nel sistema di prenotazione prima di confermare.
+  - question: Come evito una restituzione prima del ritiro?
+    answer: Usa un intervallo per il noleggio. Prova il primo e l’ultimo giorno ammessi e le date fuori dai limiti.
+  - question: E con fusi orari diversi?
+    answer: Indica il fuso accanto al campo e nella conferma. Prova da un altro fuso e confronta l’ora scelta con quella salvata.
+---
+::

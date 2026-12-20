@@ -1,0 +1,114 @@
+---
+title: Embedded forms
+description: Add a booking form below the tour dates on your website. Copy the inline embed code or choose a floating button or full-page form to fit the layout.
+seo:
+  title: Embed a form on your website with a code snippet
+category: Sharing & Embed
+order: 705
+benefit: Let visitors respond without leaving your site.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Exhibition visits
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Embed the booking form
+  label: Exhibition page
+  before: Link to another page
+  after: Form on the page
+  detail: Choose a visit time below the exhibition details.
+  fallback: Visitors have to follow a separate link to book.
+---
+
+::feature-setup
+---
+title: Put a tour request inside an exhibition page
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Choose a form
+    text: Publish the visit request and open its sharing options. Choose an inline embed so readers can see the first question immediately.
+    panel:
+      kind: input
+      title: Choose a form
+      icon: i-heroicons-code-bracket-square
+      label: Form
+      value: Exhibition visits
+      action: Get embed code
+  - title: Place the embed
+    text: Copy the generated snippet into a custom HTML block below the exhibition hours. Save or publish the host page.
+    panel:
+      kind: table
+      title: Page layout
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Position
+          - Below hours
+        - - Display
+          - Inline
+  - title: Test the whole page
+    text: Open the website on a phone and a laptop. Check the height of the last step and send a test request from inside the page.
+    panel:
+      kind: checks
+      title: Test the whole page
+      icon: i-heroicons-check
+      value: Embedded form
+      rows:
+        - - Mobile
+          - Fits
+        - - Request
+          - Received
+---
+::
+
+::feature-example
+---
+title: Book a visit beside the artwork
+snippet:
+  label: Inline form · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+A gallery lists the opening hours of its new exhibition. Visitors need those times in front of them when requesting a guided tour.
+
+Replace both occurrences of `gallery-tour` with your form’s slug. Put the HTML just below the hours. Keep the SDK after the iframe so a Classic form can resize when a follow-up question appears.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: transparent-embeds
+    reason: Let the exhibition page background show through the booking area.
+  - slug: javascript-sdk
+    reason: Connect the form to a gallery schedule that already lives on the page.
+---
+::
+
+::feature-platform
+For a support form below a help article, add a reference to the article as a hidden field. Test two pages and check that each request reaches the team with the right article ID.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I embed a form in a site builder?
+    answer: Yes, if your builder allows a custom HTML block or a compatible embed. Some editors strip scripts, so check the live result after publishing.
+  - question: Do I have to replace the snippet every time I edit a question?
+    answer: Changes published to the same form appear in the existing embed. Copy fresh code when you change the embed options or switch forms.
+  - question: Can my website react when a visitor submits?
+    answer: Yes. Use the JavaScript SDK to listen for a successful submission and update the surrounding page.
+  - question: Which embed should I choose?
+    answer: Use inline when the questions belong next to the page content, a popup for an optional action and a full page for a longer application. Check the result on a phone.
+---
+::

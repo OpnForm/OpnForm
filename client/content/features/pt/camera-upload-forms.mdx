@@ -1,0 +1,101 @@
+---
+title: Fotos direto da câmera
+description: Registre uma entrega ou um item danificado com a câmera do celular. Salve a foto, o local e uma breve descrição na mesma resposta.
+seo:
+  title: Tire e anexe fotos pelo formulário no celular
+category: Campos de formulário
+order: 520
+benefit: Anexe uma foto sem sair do formulário.
+availability: Envio de arquivos gratuito · Requer acesso à câmera
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Problemas na rua
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Permitir tirar foto
+  label: Estado do asfalto
+  before: Descrição do dano
+  after: Foto anexada
+  detail: O relato inclui uma foto feita no local.
+  fallback: A equipe recebe apenas o texto.
+---
+
+::feature-setup
+---
+title: Anexe uma foto pelo celular
+steps:
+  - title: Indique o que fotografar
+    text: Adicione um campo de arquivo. Peça uma foto do dano e de um ponto de referência, tirada de um local seguro.
+    panel:
+      kind: input
+      title: Indique o que fotografar
+      icon: i-heroicons-camera
+      label: Rótulo do campo
+      value: Estado do asfalto
+      action: Adicionar campo de arquivo
+  - title: Ative a câmera
+    text: Ative a câmera e confira os limites de tamanho e formato do plano. Permita também uma descrição em texto.
+    panel:
+      kind: table
+      title: Configurações da câmera
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Câmera
+          - Ativado
+        - - Arquivo
+          - Imagem
+  - title: Envie um teste
+    text: Abra o link no celular. Autorize a câmera, tire uma foto e confira se a imagem chegou com a rua certa.
+    panel:
+      kind: checks
+      title: Envie um teste
+      icon: i-heroicons-check
+      value: Relatório de amostra
+      rows:
+        - - Foto
+          - Anexado
+        - - Rua
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Uma foto do buraco para a equipe de manutenção
+---
+Uma moradora vê um buraco no caminho de casa. O nome da rua indica onde a equipe deve ir e a foto mostra o tamanho do problema.
+
+A Street Care ativa a câmera no campo de arquivo. Em um celular compatível, tire a foto, confira a imagem e informe a rua. Abra o registro para verificar os dois dados.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: file-upload-forms
+    reason: Aceite uma foto já salva no aparelho.
+  - slug: mobile-friendly-forms
+    reason: Teste o envio da ocorrência pelo celular.
+---
+::
+
+::feature-platform
+Para registrar uma encomenda danificada no estoque, peça o código do pacote, uma foto de perto e uma nota sobre a peça que precisa de troca.
+::
+
+::feature-questions
+---
+items:
+  - question: A câmera abre igual em todo celular?
+    answer: Não. Depende do aparelho, do navegador e das permissões. Teste os aparelhos mais usados pelo público.
+  - question: E se a pessoa não puder usar a câmera?
+    answer: Explique quais alternativas aceita. Se a foto for opcional, permita uma descrição por escrito.
+  - question: Posso restringir os formatos?
+    answer: No OpnForm Cloud, a partir do Pro. Confira antes os formatos e tamanhos das fotos dos celulares usados pelo público.
+  - question: Como associar a foto ao serviço certo?
+    answer: Peça o número da ordem em outro campo. Envie dois relatórios de teste com fotos diferentes e confira o número e o anexo de cada um.
+---
+::

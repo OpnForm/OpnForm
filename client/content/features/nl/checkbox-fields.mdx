@@ -1,0 +1,101 @@
+---
+title: Selectievakjes
+description: Laat bezoekers bevestigen dat ze de instructies hebben gelezen of een extra dienst kiezen. Bepaal of ze het vakje verplicht moeten aanvinken.
+seo:
+  title: Selectievakjes aan een formulier toevoegen
+category: Formuliervelden
+order: 570
+benefit: Bied een optie aan die je kunt aanvinken.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Bij de imker
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Bevestiging verplicht maken
+  label: Beschermende kleding
+  before: Geen antwoord
+  after: Ik draag dichte schoenen
+  detail: De aanvraag kan verder.
+  fallback: Bezoekers kunnen de kledingcheck overslaan.
+---
+
+::feature-setup
+---
+title: Vraag om een bevestiging
+steps:
+  - title: Voeg een selectievakje toe
+    text: Zet een selectievakje naast de instructies voor het bezoek aan de bijenstal.
+    panel:
+      kind: input
+      title: Voeg een selectievakje toe
+      icon: i-heroicons-check-circle
+      label: Veldtype
+      value: Vakje
+      action: Veld toevoegen
+  - title: Schrijf de voorwaarde
+    text: Schrijf bijvoorbeeld ‘Ik draag dichte schoenen’. Laat het vakje eerst leeg.
+    panel:
+      kind: table
+      title: Ik draag dichte schoenen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Standaardwaarde
+          - Niet aangevinkt
+        - - Verplicht
+          - Ja
+  - title: Test beide gevallen
+    text: Test het verzenden met en zonder vinkje. Controleer de opgeslagen waarde.
+    panel:
+      kind: checks
+      title: Test beide gevallen
+      icon: i-heroicons-check
+      value: Verzoek om een rondleiding
+      rows:
+        - - Gesloten schoenen
+          - Bevestigd
+        - - Formulier
+          - Verstuurd
+---
+::
+
+::feature-example
+---
+title: Dichte schoenen bij de bijenkasten
+---
+Honey Yard zorgt voor sluiers bij het bezoek aan de bijenkasten. Gasten nemen zelf dichte schoenen mee. In de welkomstmail lezen ze daar snel overheen.
+
+Zet ‘Ik draag dichte schoenen’ naast de datum en maak het vakje verplicht. Probeer eerst te boeken zonder vinkje en daarna met vinkje.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: toggle-switches
+    reason: Bied leenmateriaal aan met een aparte schakelaar.
+  - slug: consent-forms
+    reason: Leg uit wat de bezoeker bevestigt.
+---
+::
+
+::feature-platform
+Maak bij een dagtocht aparte vakjes voor ‘Ik heb de paklijst gelezen’ en ‘Ik wil een jas lenen’. Stel het eerste verplicht en vraag alleen naar de maat als het tweede is aangevinkt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan het vakje optioneel zijn?
+    answer: Ja. Laat de verplichting uit voor voorkeuren zoals een nieuwsbrief.
+  - question: Hoe bied ik losse keuzes aan?
+    answer: Gebruik een lijst met meerdere antwoorden of aparte vakjes om elke keuze afzonderlijk vast te leggen.
+  - question: Kan ik na een vinkje een vraag tonen?
+    answer: Ja. Vraag bij een rondleiding alleen naar de maat als iemand beschermende kleding wil lenen.
+  - question: Hoe herken ik een bewust nee?
+    answer: Vraag om een verplichte keuze tussen ja en nee. Een leeg vakje kan ook over het hoofd zijn gezien.
+---
+::

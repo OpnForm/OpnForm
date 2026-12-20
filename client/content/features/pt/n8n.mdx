@@ -1,0 +1,102 @@
+---
+title: Integração com o n8n
+description: Chegou um pedido de 250 cartazes. No n8n, extraia o formato e a quantidade e crie uma tarefa na gráfica ou envie os dados para sua API interna.
+seo:
+  title: Inicie um fluxo no n8n a partir de um formulário
+category: Integrações
+order: 1030
+benefit: Inicie um fluxo no n8n com os dados recebidos.
+availability: Requer um fluxo de trabalho no n8n
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Pedidos de impressão
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Conectar o fluxo
+  label: Novo pedido
+  before: Pedido recebido
+  after: Fluxo iniciado
+  detail: O arquivo está pronto para revisão.
+  fallback: A equipe precisa iniciar a revisão.
+---
+
+::feature-setup
+---
+title: Encaminhe um pedido de impressão pelo n8n
+steps:
+  - title: Adicione o gatilho
+    text: Inicie um fluxo no n8n com o gatilho do OpnForm. Conecte a conta e escolha o formulário de impressão.
+    panel:
+      kind: input
+      title: Adicione o gatilho
+      icon: i-heroicons-share
+      label: Gatilho OpnForm
+      value: Solicitações de impressão
+      action: Adicionar gatilho
+  - title: Crie a próxima etapa
+    text: Use um teste para passar o formato e a tiragem para uma tarefa. Defina quem deve revisar o pedido.
+    panel:
+      kind: fields
+      title: Tarefa de revisão
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - A2
+        - - Cópias
+          - "250"
+  - title: Confira a execução
+    text: Execute o fluxo e compare os dados com a tarefa. Ative e envie outro pedido.
+    panel:
+      kind: checks
+      title: Confira a execução
+      icon: i-heroicons-check
+      value: Pré-impressão
+      rows:
+        - - Fluxo de trabalho
+          - Concluído
+        - - Tarefa
+          - Criado
+---
+::
+
+::feature-example
+---
+title: Uma conferência antes da impressão
+---
+Uma designer pede 250 cartazes A2. A gráfica quer que alguém com experiência no formato revise o arquivo antes da impressão.
+
+Use a resposta como gatilho. No n8n, encaminhe o formato A2 para a revisão de cartazes e inclua a tiragem na tarefa. Confira se a execução e a tarefa mostram as mesmas 250 cópias.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: webhooks
+    reason: Envie o pedido a um endpoint HTTP interno.
+  - slug: activepieces
+    reason: Monte a revisão no Activepieces se a equipe já usar a plataforma.
+---
+::
+
+::feature-platform
+Em um pedido de impressão, leve o formato do papel e a quantidade de cópias para a tarefa de produção. No n8n, converta a quantidade em número antes de escolher a fila.
+
+[Conectar n8n](/pt/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Onde transformo os dados?
+    answer: Nos nós do n8n após o gatilho do OpnForm. Confira primeiro os dados de um teste.
+  - question: Posso executar várias ações?
+    answer: Sim. Conecte os nós e confira o resultado em cada destino.
+  - question: Preciso hospedar o OpnForm?
+    answer: Não. Use uma conexão compatível com a instalação do OpnForm que contém o formulário.
+  - question: Por que o nó recebe um valor vazio?
+    answer: Compare a saída do gatilho com a expressão do nó. Veja se a pergunta era opcional, estava oculta ou mudou de ID.
+---
+::

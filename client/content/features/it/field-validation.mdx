@@ -1,0 +1,103 @@
+---
+title: Convalida dei campi
+description: Accetta codici come MX-1208 e spiega come correggerli se manca una cifra. Imposta regole di lunghezza, confronto o formato per ogni campo.
+seo:
+  title: Convalida i campi del modulo prima dell’invio
+category: Logica e convalida
+order: 230
+benefit: Indica cosa correggere prima dell’invio.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Ricambi
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Verifica il codice del pezzo
+  label: Codice articolo
+  before: MX-12
+  after: MX-1208
+  detail: Usa due lettere e quattro cifre.
+  fallback: Al codice mancano due cifre.
+---
+
+::feature-setup
+---
+title: Aiuta a correggere un codice
+steps:
+  - title: Scegli una regola
+    text: Apri la convalida del codice articolo e scegli una regola di formato.
+    panel:
+      kind: input
+      title: Scegli una regola
+      icon: i-heroicons-check-badge
+      label: Campo
+      value: Codice articolo
+      action: Aggiungi convalida
+  - title: Mostra un esempio valido
+    text: Definisci lo schema. Mostra MX-1208 come esempio e specifica che servono quattro cifre.
+    panel:
+      kind: fields
+      title: Formato previsto
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prefisso
+          - MX
+        - - Cifre
+          - "4"
+  - title: Prova vari codici
+    text: Prova MX-12, un codice con una lettera in più e MX-1208. Controlla quando compare l’errore.
+    panel:
+      kind: checks
+      title: Prova vari codici
+      icon: i-heroicons-check
+      value: Richiesta ricambi
+      rows:
+        - - MX-12
+          - Rifiutato
+        - - MX-1208
+          - Accettato
+---
+::
+
+::feature-example
+---
+title: Il codice giusto per il catalogo dei ricambi
+snippet:
+  label: Messaggio di errore
+  text: Inserisci MX, un trattino e le quattro cifre dell’etichetta. Ad esempio, MX-1208.
+---
+L’officina identifica il ricambio dal codice sull’etichetta. Se riceve MX-12 deve ricontattare il cliente.
+
+Prova prima MX-12. Il messaggio accanto al campo deve spiegare cosa manca. Inserisci MX-1208 e verifica che sia possibile proseguire.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: input-masks
+    reason: Guida la digitazione con una maschera.
+  - slug: conditional-required-fields
+    reason: Richiedi il numero di serie solo per i ricambi interessati.
+---
+::
+
+::feature-platform
+Per prenotazioni da una a otto persone, prova 0, 1, 8 e 9. Il modulo deve accettare 1 e 8 e chiedere una correzione negli altri due casi.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso convalidare un campo obbligatorio?
+    answer: Sì. L’obbligo richiede un valore. La convalida verifica se rispetta la regola.
+  - question: Che differenza c’è con una maschera?
+    answer: La maschera guida la digitazione. La convalida può anche confrontare due risposte.
+  - question: Posso richiedere il codice solo per alcuni ricambi?
+    answer: Sì. Imposta una condizione e prova entrambi i percorsi con un codice valido e il campo vuoto.
+  - question: Come scrivo un errore utile?
+    answer: Dai un esempio vicino al campo, come «Scrivi MX, un trattino e quattro cifre, ad esempio MX-1208».
+---
+::

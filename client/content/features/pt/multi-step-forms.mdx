@@ -1,0 +1,100 @@
+---
+title: Formulários em várias etapas
+description: Divida a inscrição em páginas de contato, escolha de oficinas e revisão. A barra de progresso orienta o participante até o envio de uma única resposta.
+seo:
+  title: Formulários em várias etapas com barra de progresso
+category: Criação de formulários
+order: 120
+benefit: Guie a inscrição por etapas.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Acampamento
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Inserir quebra de página
+  label: Inscrição
+  before: Uma página longa
+  after: Página 1 de 3
+  detail: Grupo → Equipamento → Chegada
+  fallback: Todas as perguntas estão em uma só página.
+---
+
+::feature-setup
+---
+title: Separe o formulário por assunto
+steps:
+  - title: Agrupe as perguntas
+    text: No modo clássico, agrupe as perguntas por tema e escolha a ordem.
+    panel:
+      kind: input
+      title: Agrupe as perguntas
+      icon: i-heroicons-rectangle-stack
+      label: Primeira seção
+      value: Seu grupo
+      action: Organizar campos
+  - title: Insira quebras de página
+    text: Insira uma quebra de página entre os temas. Ajuste os botões e a barra de progresso.
+    panel:
+      kind: mapping
+      title: Inscrição
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Página 2
+          - Equipamentos
+        - - Página 3
+          - Chegada
+  - title: Percorra as três páginas
+    text: Avance e volte na prévia. Teste com um campo obrigatório vazio e depois confira uma inscrição completa.
+    panel:
+      kind: summary
+      title: Percorra as três páginas
+      icon: i-heroicons-document-text
+      value: Pedido de reserva
+      rows:
+        - - Páginas
+          - "3"
+        - - Resposta
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Um fim de semana em três etapas
+---
+Um camping pergunta quantas pessoas vêm, quais equipamentos querem alugar e quando vão chegar. No celular, os hóspedes querem saber quanto falta.
+
+O Night Pines separa os três assuntos por página e mostra o progresso. A família pode rever os equipamentos antes de enviar um único pedido de reserva.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: progress-bar
+    reason: Mostre às famílias o progresso da inscrição.
+  - slug: save-and-resume
+    reason: Deixe os responsáveis voltarem com os dados da viagem.
+---
+::
+
+::feature-platform
+Em uma candidatura, peça os dados de contato na primeira página e o portfólio na segunda. Informe logo no início o formato e o tamanho de arquivo aceitos para a pessoa se preparar.
+::
+
+::feature-questions
+---
+items:
+  - question: Avançar de página salva uma resposta parcial?
+    answer: A quebra organiza os campos. Ative a coleta de respostas parciais separadamente se o plano incluir essa opção.
+  - question: Como exibir uma pergunta por vez?
+    answer: Use o modo de foco. As quebras de página permitem manter várias perguntas juntas.
+  - question: Posso agrupar perguntas?
+    answer: Sim. Insira uma quebra após cada grupo e confira a última pergunta de cada página.
+---
+::

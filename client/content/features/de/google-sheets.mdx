@@ -1,0 +1,102 @@
+---
+title: Google-Sheets-Integration
+description: Eine neue Pflanzenbestellung? Google Sheets ergänzt eine Zeile mit ID, Uhrzeit und Antworten. Sortiere die Sorten und addiere die Mengen vor der Abholung.
+seo:
+  title: Formularantworten automatisch in Google Sheets speichern
+category: Integrationen
+order: 1005
+benefit: Füge pro Antwort eine Tabellenzeile hinzu.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Jungpflanzen
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Google Sheets verbinden
+  label: Bestellung
+  before: Nur in OpnForm
+  after: Neue Zeile angelegt
+  detail: Basilikum · 12 Pflanzen · Freitag
+  fallback: Das Team überträgt die Bestellung von Hand.
+---
+
+::feature-setup
+---
+title: Pflanzenbestellungen in Google Sheets erfassen
+steps:
+  - title: Konto verbinden
+    text: Füge Google Sheets hinzu und verbinde ein Konto, das die Bestelltabelle erstellen und bearbeiten darf.
+    panel:
+      kind: input
+      title: Konto verbinden
+      icon: i-heroicons-table-cells
+      label: Verbindung
+      value: Gartencenter
+      action: Google verbinden
+  - title: Neue Tabelle öffnen
+    text: Speichere und warte, bis die Tabelle angelegt ist. Öffne sie über die Integration und prüfe die Spaltennamen.
+    panel:
+      kind: mapping
+      title: Bestelltabelle
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Antwort-ID
+          - Spalte A
+        - - Eingang (UTC)
+          - Spalte B
+  - title: Testbestellung senden
+    text: Bestelle zwölf Basilikumpflanzen. Suche die Antwort-ID in der Tabelle, prüfe die Menge und kontrolliere die Freigabe.
+    panel:
+      kind: summary
+      title: Testbestellung senden
+      icon: i-heroicons-document-text
+      value: Neue Bestellung
+      rows:
+        - - Pflanze
+          - Basilikum
+        - - Menge
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Eine Abholliste, die mit jeder Bestellung wächst
+---
+Plant House braucht die Abholliste für Freitag. Das Team möchte wissen, wie viel Basilikum es nach den Bestellungen der Nacht bereitstellen soll.
+
+Bestelle 12 Basilikumpflanzen und danach 3 weitere. Prüfe, ob zwei Zeilen mit unterschiedlichen Antwort-IDs erscheinen. Filtere nach Abholdatum und Sorte. Die Summe sollte 15 Pflanzen ergeben.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: csv-export
+    reason: Lade frühere Bestellungen als CSV-Datei herunter.
+  - slug: conditional-integrations
+    reason: Schicke nur die Bestellungen fürs Gewächshaus an die Tabelle.
+---
+::
+
+::feature-platform
+Frage in der Gärtnerei Sorte und Menge getrennt ab. Addiere in einem zweiten Tabellenblatt die Mengen je Sorte. So siehst du morgens, wie viele Pflanzen zur Abholung bereitstehen müssen.
+
+[Google Sheets verbinden](/de/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert eine Zelle die Antwort in OpnForm?
+    answer: Nein. Die Integration schreibt Daten in Sheets. Korrigiere das Original in OpnForm.
+  - question: Wie übernehme ich frühere Bestellungen?
+    answer: Exportiere sie als CSV-Datei. Vergleiche vor dem Import die IDs, damit du nichts doppelt erfasst.
+  - question: Wer sieht neue Zeilen?
+    answer: Prüfe die Freigabe in Google Sheets. Die Rechte im OpnForm-Arbeitsbereich gelten getrennt davon.
+  - question: Wie teste ich die Verbindung?
+    answer: Öffne die Tabelle über die Integration. Suche die ID und die UTC-Zeit deiner Testbestellung. Prüfe Sorte und Menge in derselben Zeile. Der Abholtermin steht in der Antwort zur Abholung.
+---
+::

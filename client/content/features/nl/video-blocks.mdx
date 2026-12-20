@@ -1,0 +1,100 @@
+---
+title: Videoblokken
+description: Organiseer je een auditie? Zet een video van de choreografie boven de vragen. Kandidaten kunnen de video bekijken zonder het formulier te verlaten.
+seo:
+  title: Een video insluiten in een online formulier
+category: Ontwerp en huisstijl
+order: 355
+benefit: Leg een stap uit met een video.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Audities
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Dansvideo insluiten
+  label: Instructies
+  before: Geschreven instructies
+  after: Choreografie bekijken
+  detail: Het antwoordveld staat onder de video.
+  fallback: De dansers hebben alleen tekst om mee te oefenen.
+---
+
+::feature-setup
+---
+title: Toon een video voor de vraag
+steps:
+  - title: Kies de video
+    text: Kies een video die je mag insluiten en kopieer de link.
+    panel:
+      kind: input
+      title: Kies de video
+      icon: i-heroicons-play-circle
+      label: Clip
+      value: Oefenvideo
+      action: Video toevoegen
+  - title: Plaats de video
+    text: Plaats de video boven de vraag. Voeg geschreven uitleg toe voor wie zonder geluid kijkt.
+    panel:
+      kind: mapping
+      title: Auditie
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Video
+          - Demo
+        - - Volgende veld
+          - Je videolink
+  - title: Test het afspelen
+    text: Open de openbare link op je telefoon. Test het afspelen, de ondertiteling en de volgende vraag.
+    panel:
+      kind: checks
+      title: Test het afspelen
+      icon: i-heroicons-check
+      value: Openbaar voorbeeld
+      rows:
+        - - Afspelen
+          - Beschikbaar
+        - - Vraag
+          - Zichtbaar
+---
+::
+
+::feature-example
+---
+title: De choreografie voor de auditie
+---
+Een dansgezelschap vraagt kandidaten een korte reeks passen in te studeren. Een geschreven uitleg van een draai is op verschillende manieren te lezen.
+
+Zet de repetitievideo boven de vragen en vat de passen kort samen. Bekijk de video zonder geluid voordat je de dansers om een link naar hun eigen uitvoering vraagt.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: url-fields
+    reason: Vraag naar een link naar de auditieopname.
+  - slug: rich-content-blocks
+    reason: Voeg bij de oefening repetitienotities en tijdsaanduidingen toe.
+---
+::
+
+::feature-platform
+Vraag bij een training naar de stap die volgt op de video. Geef ook een korte uitleg in tekst, zodat deelnemers de vraag kunnen beantwoorden als de video niet laadt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik kandidaten om een video vragen?
+    answer: Vraag de link met een URL-veld of kies een bestandsupload als formaat en grootte zijn toegestaan.
+  - question: Waarom zie alleen ik de video?
+    answer: Controleer de deelinstellingen van de videodienst. Een privévideo is soms alleen voor de eigenaar zichtbaar.
+  - question: Hoe leg ik de oefening zonder geluid uit?
+    answer: Schrijf de stappen naast de video en voeg waar mogelijk ondertiteling toe.
+  - question: Hoe test ik de toegang?
+    answer: Open het formulier in een privévenster zonder aanmelding bij de videodienst. Controleer of insluiten en afspelen werken.
+---
+::

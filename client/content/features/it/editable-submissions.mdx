@@ -1,0 +1,100 @@
+---
+title: Risposte modificabili
+description: Invia agli ospiti un link privato per modificare il menu, l’indirizzo o la partecipazione. Le modifiche aggiornano la risposta originale.
+seo:
+  title: Consenti di modificare una risposta dopo l’invio
+category: Risposte
+order: 815
+benefit: Consenti di correggere una risposta già inviata.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Conferma per la cena
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Consenti modifiche tramite link
+  label: Menu scelto
+  before: Menù standard
+  after: Menù vegetariano
+  detail: La prenotazione riporta il nuovo menu.
+  fallback: L’ospite deve contattare chi organizza.
+---
+
+::feature-setup
+---
+title: Consenti di modificare una prenotazione
+steps:
+  - title: Abilita le modifiche
+    text: Attiva la modifica delle risposte. Sulla pagina finale usa un pulsante come «Modifica prenotazione».
+    panel:
+      kind: input
+      title: Abilita le modifiche
+      icon: i-heroicons-pencil-square
+      label: Testo del pulsante
+      value: Modifica la mia conferma
+      action: Attiva la modifica
+  - title: Fornisci il link personale
+    text: Invia una conferma di prova e apri il link di modifica. Per rimandarlo, copia il link di quella risposta dal pannello.
+    panel:
+      kind: fields
+      title: Risposta dell’ospite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Menu
+          - Standard
+        - - Link di modifica
+          - Pronto
+  - title: Cambia una risposta
+    text: Cambia il menu e salva. Verifica che la riga originale sia aggiornata e che l’ospite appaia una volta sola.
+    panel:
+      kind: summary
+      title: Cambia una risposta
+      icon: i-heroicons-document-text
+      value: Conferma aggiornata
+      rows:
+        - - Menu
+          - Vegetariano
+        - - Righe
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un cambio di menu all’ultimo momento
+---
+Un invitato conferma la presenza al matrimonio prima che il menu sia pronto. Una settimana dopo gli sposi devono comunicare le scelte al catering.
+
+L’invitato usa il link privato per passare dal menu standard a quello vegetariano. Aggiorna l’elenco e verifica che la riga originale mostri il nuovo menu con lo stesso ID.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: submission-management
+    reason: Correggi una prenotazione per un ospite.
+  - slug: update-existing-records
+    reason: Aggiorna una riga tramite un riferimento comune.
+---
+::
+
+::feature-platform
+Lascia che gli invitati aggiornino il menu mentre confermano la presenza. Esporta le risposte prima di mandare l’elenco al catering e comunica a parte le modifiche successive.
+::
+
+::feature-questions
+---
+items:
+  - question: Chi può usare il link di modifica?
+    answer: Trattalo come privato. Invialo solo al destinatario, perché chi lo riceve potrebbe modificare la risposta.
+  - question: Può correggere il mio team?
+    answer: Sì. Con i permessi adatti puoi modificare dal pannello senza chiedere all’ospite di tornare.
+  - question: Si aggiorna la lista inviata al catering?
+    answer: No. Il file esportato conserva i dati di allora. Manda una nuova versione dopo le ultime modifiche.
+  - question: Come verifico che non sia nata una seconda voce?
+    answer: Annota l’ID di una risposta di prova. Modificala dal link e aggiorna la tabella. La riga originale deve mostrare la modifica.
+---
+::

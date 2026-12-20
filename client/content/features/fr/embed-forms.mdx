@@ -1,0 +1,114 @@
+---
+title: Formulaires intégrés à un site
+description: Placez un formulaire sous les dates de visite. Collez le code dans la page de votre site ou affichez le formulaire en pop-up ou en pleine page.
+seo:
+  title: Intégrer un formulaire à votre site web
+category: Partage et intégration web
+order: 705
+benefit: Recueillez des réponses directement sur votre site.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Visites de l’exposition
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Intégrer le formulaire
+  label: Page de l’exposition
+  before: Lien vers une autre page
+  after: Formulaire sur place
+  detail: Le visiteur choisit une heure juste sous les informations pratiques.
+  fallback: Le visiteur ouvre une autre page pour réserver.
+---
+
+::feature-setup
+---
+title: Intégrer une réservation sous vos horaires
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Choisir la présentation
+    text: Publiez le formulaire et ouvrez les options d’intégration. Choisissez l’affichage dans la page pour que les questions restent visibles sous les horaires.
+    panel:
+      kind: input
+      title: Choisir le formulaire
+      icon: i-heroicons-code-bracket-square
+      label: Formulaire
+      value: Visites de l’exposition
+      action: Obtenir le code
+  - title: Ajouter le code au site
+    text: Copiez le code fourni dans le bloc HTML de votre page. Placez-le sous les dates d’ouverture et publiez la modification.
+    panel:
+      kind: table
+      title: Emplacement sur la page
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Position
+          - Sous les horaires
+        - - Affichage
+          - Dans la page
+  - title: Tester le parcours complet
+    text: Ouvrez la page depuis un téléphone. Vérifiez le défilement, provoquez une erreur de saisie, puis envoyez une demande et lisez la confirmation.
+    panel:
+      kind: checks
+      title: Tester la réservation
+      icon: i-heroicons-check
+      value: Formulaire intégré
+      rows:
+        - - Mobile
+          - Adapté
+        - - Demande
+          - Reçue
+---
+::
+
+::feature-example
+---
+title: Réserver une visite de groupe sur la page de l’exposition
+snippet:
+  label: Formulaire intégré · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+North Gallery affiche les dates et les horaires de chaque exposition sur son site. Les enseignants ont besoin de ces informations au moment de proposer une visite.
+
+Remplacez les deux occurrences de `gallery-tour` par le slug de votre formulaire. Collez le HTML sous les horaires. Laissez le script du SDK après l’iframe pour que sa hauteur s’adapte aux nouvelles questions en mode classique.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: transparent-embeds
+    reason: Laisser apparaître le fond du site derrière les champs.
+  - slug: javascript-sdk
+    reason: Mettre à jour la page après une réservation réussie.
+---
+::
+
+::feature-platform
+Pour un formulaire d’assistance sous un article d’aide, transmettez la référence de l’article dans un champ masqué. Essayez sur deux pages et vérifiez que l’équipe reçoit le bon identifiant avec chaque demande.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je l’intégrer avec un éditeur de sites ?
+    answer: Oui, si l’éditeur accepte un bloc HTML ou un composant d’intégration compatible. Certains éditeurs retirent les scripts. Vérifiez la page publiée.
+  - question: Dois-je remplacer le code après chaque modification ?
+    answer: Les modifications publiées sur le même formulaire apparaissent dans l’intégration existante. Recopiez le code si vous changez les options d’intégration ou le formulaire utilisé.
+  - question: Mon site peut-il réagir après l’envoi ?
+    answer: Oui. Le SDK JavaScript permet d’écouter l’envoi réussi et de mettre à jour le reste de la page.
+  - question: Quel type d’intégration choisir ?
+    answer: Choisissez l’affichage dans la page près du contenu concerné, une fenêtre modale pour une action facultative ou une page entière pour un long dossier. Testez le résultat sur téléphone.
+---
+::

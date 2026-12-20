@@ -1,0 +1,100 @@
+---
+title: Texto oculto ao digitar
+description: Oculte uma referência durante a digitação em um aparelho compartilhado. Confira separadamente a resposta salva e as notificações.
+seo:
+  title: Oculte o texto durante a digitação no formulário
+category: Campos de formulário
+order: 565
+benefit: Evite que outras pessoas vejam o que está sendo digitado.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Recepção do torneio
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Ocultar os caracteres
+  label: Número de associado
+  before: ABC-417
+  after: •••••••
+  detail: O valor fica oculto na tela.
+  fallback: Quem está por perto pode ler o código.
+---
+
+::feature-setup
+---
+title: Oculte os caracteres durante a digitação
+steps:
+  - title: Escolha um campo de texto
+    text: Use um campo do tipo senha ou um campo de texto com a opção de ocultar caracteres.
+    panel:
+      kind: input
+      title: Escolha um campo de texto
+      icon: i-heroicons-eye-slash
+      label: Rótulo do campo
+      value: Número de associado
+      action: Editar campo
+  - title: Ative a ocultação
+    text: Ative a opção e digite um código fictício na prévia. Veja como os caracteres aparecem.
+    panel:
+      kind: table
+      title: Campo de referência
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ocultar ao digitar
+          - Ativado
+        - - Exibir
+          - •••••••
+  - title: Confira os dados recebidos
+    text: Confira o valor na resposta, nas exportações e nas notificações. Restrinja quem o recebe.
+    panel:
+      kind: checks
+      title: Confira os dados recebidos
+      icon: i-heroicons-check
+      value: Revisão
+      rows:
+        - - Tela
+          - Mascarado
+        - - Entrega
+          - Verificado
+---
+::
+
+::feature-example
+---
+title: Um código no balcão de atendimento
+---
+Na fila do clube de xadrez, quem está atrás pode ver o código que o associado digita.
+
+Digite ABC-417 e veja se aparecem pontos na tela. Confira separadamente quem pode consultar o valor salvo. O clube usa o código do associado e nunca pede senhas de contas.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: input-masks
+    reason: Defina o formato do código durante a digitação.
+  - slug: password-protection
+    reason: Exija uma senha para abrir o formulário.
+---
+::
+
+::feature-platform
+Em um terminal compartilhado, teste todo o processo com um número de associado fictício. Verifique a resposta salva e os serviços conectados para saber quem pode ler o dado depois do envio.
+::
+
+::feature-questions
+---
+items:
+  - question: A resposta fica oculta em todos os destinos?
+    answer: Não. Os caracteres ficam ocultos ao digitar. O responsável e os serviços conectados podem ver o valor recebido.
+  - question: Posso bloquear o formulário inteiro?
+    answer: Para pedir uma senha antes de mostrar as perguntas, ative a proteção do formulário.
+  - question: Como testar o campo?
+    answer: Use um valor fictício. Confira a digitação, a resposta salva e os serviços conectados.
+  - question: Entrada secreta ou máscara?
+    answer: A entrada secreta oculta os caracteres. A máscara orienta o formato, como quatro dígitos e um hífen.
+---
+::

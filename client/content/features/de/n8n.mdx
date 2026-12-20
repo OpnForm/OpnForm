@@ -1,0 +1,102 @@
+---
+title: n8n-Integration
+description: Eine Bestellung über 250 Plakate geht ein. Übernimm Format und Menge in n8n und erstelle einen Druckauftrag oder sende die Daten an deine interne API.
+seo:
+  title: Einen n8n-Workflow per Formular starten
+category: Integrationen
+order: 1030
+benefit: Starte mit den Formulardaten einen n8n-Workflow.
+availability: n8n-Workflow erforderlich
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Druckaufträge
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Workflow verbinden
+  label: Neuer Auftrag
+  before: Bestellung eingegangen
+  after: Workflow gestartet
+  detail: Die Datei ist bereit zur Prüfung.
+  fallback: Die Druckvorstufe muss die Prüfung starten.
+---
+
+::feature-setup
+---
+title: Druckaufträge mit n8n bearbeiten
+steps:
+  - title: Auslöser hinzufügen
+    text: Starte einen n8n-Workflow mit dem OpnForm-Trigger. Verbinde dein Konto und wähle den Druckauftrag.
+    panel:
+      kind: input
+      title: Auslöser hinzufügen
+      icon: i-heroicons-share
+      label: OpnForm-Auslöser
+      value: Druckaufträge
+      action: Auslöser hinzufügen
+  - title: Nächsten Schritt einrichten
+    text: Übernimm aus einem Test Format und Auflage in eine Aufgabe. Weise die Prüfung einer Person zu.
+    panel:
+      kind: fields
+      title: Prüfauftrag
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - A2
+        - - Auflage
+          - "250"
+  - title: Ausführung prüfen
+    text: Vergleiche nach dem Testlauf die Ausführungsdaten mit der Aufgabe. Aktiviere den Workflow und sende einen weiteren Auftrag.
+    panel:
+      kind: checks
+      title: Ausführung prüfen
+      icon: i-heroicons-check
+      value: Druckvorstufe
+      rows:
+        - - Workflow
+          - Fertig
+        - - Aufgabe
+          - Erstellt
+---
+::
+
+::feature-example
+---
+title: Eine Prüfung vor dem Druck
+---
+Eine Designerin bestellt 250 Plakate im Format A2. Die Druckerei möchte vor dem Druck jeden Auftrag von jemandem mit Erfahrung im jeweiligen Format prüfen lassen.
+
+Starte den Ablauf mit der Formularantwort. Leite A2 in n8n an die Plakatprüfung und übernimm die Auflage in die Aufgabe. Prüfe, ob im Ausführungsprotokoll und in der Aufgabe jeweils 250 stehen.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: webhooks
+    reason: Schicke die Bestellung an einen internen HTTP-Endpunkt.
+  - slug: activepieces
+    reason: Richte die Prüfung bei Bedarf in Activepieces ein.
+---
+::
+
+::feature-platform
+Übernimm bei einem Druckauftrag Papierformat und Auflage in die Produktionsaufgabe. Wandle die Auflage in n8n in eine Zahl um, bevor du den Auftrag einer Warteschlange zuweist.
+
+[n8n verbinden](/de/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Wo verarbeite ich Antworten weiter?
+    answer: In n8n-Knoten nach dem OpnForm-Trigger. Prüfe zuerst die Eingabedaten eines Tests.
+  - question: Kann ich mehrere Aktionen auslösen?
+    answer: Ja. Verbinde die Knoten und prüfe bei einem Test jedes Ziel.
+  - question: Muss ich OpnForm selbst hosten?
+    answer: Nein. Nutze eine unterstützte Verbindung zu der OpnForm-Installation, auf der dein Formular liegt.
+  - question: Warum kommt ein leerer Wert an?
+    answer: Vergleiche die Trigger-Ausgabe mit dem Ausdruck im Knoten. Prüfe, ob die Frage freiwillig oder verborgen war oder die ID gewechselt hat.
+---
+::

@@ -1,0 +1,107 @@
+---
+title: SMTP personnalisé
+description: Indiquez le serveur SMTP, le port et l’adresse d’envoi. Testez une confirmation client et une alerte interne pour vérifier l’expéditeur affiché.
+seo:
+  title: Envoyer les e-mails d’un formulaire avec votre serveur SMTP
+category: E-mails et alertes
+order: 915
+benefit: Envoyez les e-mails du formulaire depuis votre adresse.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Cours de poterie
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Utiliser mon serveur SMTP
+  label: De
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: Votre cours de poterie est réservé !
+---
+
+::feature-setup
+---
+title: Utilisez votre fournisseur de messagerie
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: Ouvrez les paramètres
+    text: Sélectionnez E-mails dans les paramètres de votre espace. Préparez les informations SMTP de votre fournisseur.
+    panel:
+      kind: settings
+      title: Paramètres des e-mails
+      icon: i-heroicons-envelope
+      rows:
+        - - Hôte / Serveur
+          - smtp.kiln.studio
+        - - Port
+          - "587"
+      label: Chiffrement
+      options:
+        - TLS
+        - SSL
+        - Aucun
+  - title: Indiquez l’expéditeur
+    text: Entrez le serveur, le port, le mode de chiffrement, les identifiants et une adresse autorisée par le fournisseur.
+    panel:
+      kind: settings
+      title: Expéditeur
+      icon: i-heroicons-envelope
+      rows:
+        - - Identifiant
+          - Kiln Studio
+        - - Mot de passe
+          - ••••••••
+      label: Adresse d’envoi
+      value: hello@kiln.studio
+  - title: Testez la confirmation
+    text: Enregistrez, remplissez un formulaire avec confirmation activée, puis vérifiez l’expéditeur dans votre boîte de réception.
+    panel:
+      kind: mail
+      title: E-mail de confirmation
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: Votre cours est réservé !
+---
+::
+
+::feature-example
+---
+title: Une confirmation facile à retrouver
+---
+Une élève réserve lundi son cours de poterie du vendredi soir. Le jour venu, une semaine de messages a repoussé la confirmation loin dans sa boîte de réception.
+
+Elle recherche le nom de l’atelier et retrouve immédiatement le message envoyé par hello@kiln.studio.
+::
+
+::feature-related
+---
+title: Du formulaire à la boîte de réception
+items:
+  - slug: custom-domains
+    reason: Utilisez le même domaine pour le lien de réservation et l’adresse d’envoi de l’atelier.
+  - slug: partial-submissions
+    reason: Distinguez les réservations commencées des inscriptions confirmées.
+---
+::
+
+::feature-platform
+Un atelier de poterie peut garder son formulaire sur OpnForm et envoyer les confirmations depuis hello@kiln.studio. Ouvrez un message de test puis cliquez sur « Répondre » pour vérifier l’adresse de destination.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle offre inclut le SMTP personnalisé ?
+    answer: L’envoi via votre propre serveur SMTP est disponible sur OpnForm Cloud à partir de l’offre Pro. Prévoyez les paramètres de connexion fournis par votre service de messagerie.
+  - question: Le réglage s’applique-t-il à tous les espaces ?
+    answer: Chaque espace peut utiliser son propre expéditeur. Les autres espaces conservent leurs paramètres.
+  - question: Faut-il un domaine personnalisé pour le formulaire ?
+    answer: Non. Le fournisseur de messagerie contrôle l’adresse d’envoi. Le domaine du formulaire concerne le lien partagé.
+  - question: Que vérifier avant de publier ?
+    answer: Utilisez une adresse d’envoi autorisée par votre fournisseur de messagerie.
+  - question: Le test SMTP fonctionne. Pourquoi la confirmation n’arrive-t-elle pas ?
+    answer: Vérifiez que le formulaire appartient à l’espace de travail configuré. Contrôlez le champ destinataire et les conditions d’envoi, puis cherchez le message dans le journal de livraison de votre fournisseur.
+---
+::

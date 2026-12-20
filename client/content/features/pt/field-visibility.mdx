@@ -1,0 +1,100 @@
+---
+title: Visibilidade e estado dos campos
+description: Mostre a sala em modo de leitura, permita que as pessoas corrijam o nome e oculte a origem da reserva. Configure cada campo separadamente.
+seo:
+  title: Mostre ou oculte campos conforme as respostas
+category: Lógica e validação
+order: 240
+benefit: Escolha os campos visíveis e editáveis.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Reserva de ensaio
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Bloquear edição da sala
+  label: Sala escolhida
+  before: Sala editável
+  after: Estúdio B · Somente leitura
+  detail: O nome é obrigatório e a origem fica oculta.
+  fallback: É possível trocar a sala reservada.
+---
+
+::feature-setup
+---
+title: Defina quais campos podem ser editados
+steps:
+  - title: Escolha a sala
+    text: Decida o que a pessoa pode ver, alterar ou precisa preencher.
+    panel:
+      kind: input
+      title: Escolha a sala
+      icon: i-heroicons-eye
+      label: Campo
+      value: Sala escolhida
+      action: Editar opções
+  - title: Configure cada campo
+    text: Exija o nome, mostre a sala atribuída em um campo desativado e oculte o código interno.
+    panel:
+      kind: table
+      title: Opções de agendamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sala
+          - Desativado
+        - - Nome
+          - Obrigatório
+  - title: Teste como visitante
+    text: Deixe o nome vazio e tente trocar a sala. Preencha o nome, envie e confira os dados salvos.
+    panel:
+      kind: checks
+      title: Teste como visitante
+      icon: i-heroicons-check
+      value: Ensaio
+      rows:
+        - - Sala
+          - Estúdio B
+        - - Nome
+          - Fornecido
+---
+::
+
+::feature-example
+---
+title: A sala de ensaio reservada fica visível
+---
+Cada sala de ensaio tem seu link. Quem escolhe um horário para o estúdio B precisa ver a sala sem correr o risco de trocá-la por engano.
+
+Deixe o estúdio B visível e bloqueie a edição. Exija um nome de contato e oculte a origem interna. Confira a sala no pedido antes de confirmar a reserva.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: hidden-fields
+    reason: Oculte o código interno do ensaio.
+  - slug: conditional-required-fields
+    reason: Exija detalhes de acesso apenas nas reservas que precisam deles.
+---
+::
+
+::feature-platform
+Na inscrição de uma oficina, mostre o local escolhido em um campo desativado. Oculte o código interno do evento e permita a edição do e-mail de contato.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso controlar o acesso com um valor oculto?
+    answer: Não. Os ajustes controlam a apresentação. Confira permissões e dados importantes no servidor.
+  - question: E se a pergunta só for obrigatória às vezes?
+    answer: Use uma condição baseada na resposta anterior.
+  - question: Quando desativar em vez de ocultar?
+    answer: Desative a sala de ensaio se o músico deve ver o valor sem alterar. Oculte se a informação for desnecessária.
+  - question: Por que não consigo preencher um campo obrigatório?
+    answer: Confira se ele está vazio e oculto ou desativado. Forneça um valor inicial válido ou exija o dado apenas quando puder ser editado.
+---
+::

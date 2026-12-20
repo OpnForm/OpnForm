@@ -1,0 +1,118 @@
+---
+title: Éditeur de formulaires intégré
+description: Vos clients créent leurs formulaires dans votre produit. Les partenaires agréés peuvent intégrer l’éditeur et détecter les modifications et suppressions.
+seo:
+  title: Intégrer un éditeur de formulaires à votre application
+category: Outils de développement
+order: 1220
+benefit: Ouvrez l’éditeur dans votre propre application.
+availability: Partenaires agréés · Contrat signé requis
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Portail des exposants
+  icon: i-heroicons-window
+  variant: code
+  toggle: Intégrer l’éditeur
+  label: Demande de stand
+  before: Éditeur dans un autre onglet
+  after: Éditeur dans le portail
+  detail: L’organisateur connecté peut modifier les questions.
+  fallback: L’organisateur doit ouvrir OpnForm dans un autre onglet.
+---
+
+::feature-setup
+---
+title: Intégrer l’éditeur dans un portail partenaire
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Vérifier l’accès partenaire
+    text: Vérifiez qu’OpnForm a activé l’intégration de l’éditeur dans le cadre de votre contrat partenaire. Choisissez l’écran du portail où l’organisateur modifiera sa fiche.
+    panel:
+      kind: input
+      title: Vérifier le contrat
+      icon: i-heroicons-window
+      label: Éditeur
+      value: Demande de stand
+      action: Ouvrir l’éditeur
+  - title: Configurer le cadre intégré
+    text: Déclarez l’origine autorisée du portail comme indiqué dans le guide. Chargez l’éditeur dans une iframe et traitez les événements de la fenêtre attendue.
+    panel:
+      kind: table
+      title: Éditeur intégré
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vue
+          - Éditeur
+        - - Origine
+          - Portail
+  - title: Contrôler la sauvegarde
+    text: Modifiez une question test et enregistrez. Vérifiez l’événement reçu, puis rouvrez le formulaire depuis le portail pour vous assurer que la modification a été conservée.
+    panel:
+      kind: checks
+      title: Tester la sauvegarde
+      icon: i-heroicons-check
+      value: Demande de stand
+      rows:
+        - - Sauvegarde
+          - Reçue
+        - - Changement
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Un éditeur de demandes de stand par salon
+snippet:
+  label: Sauvegarde · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Expo Desk fournit un portail aux organisateurs de salons. Chaque organisateur doit pouvoir choisir les questions à poser aux exposants avant d’ouvrir les candidatures.
+
+Modifiez la question sur les dimensions et enregistrez. Dans l’événement `formSaved`, retrouvez l’identifiant du formulaire dans `payload.form.id`. Ici, `isNew` vaut false car le formulaire existait déjà. Rouvrez-le depuis le portail pour vérifier le changement.
+::
+
+::feature-related
+---
+title: Relier vos outils
+items:
+  - slug: javascript-sdk
+    reason: Gérer le formulaire des exposants depuis la page hôte.
+  - slug: rest-api
+    reason: Synchroniser les fiches et les réponses avec votre base.
+---
+::
+
+::feature-platform
+Associez l’identifiant du formulaire à celui du salon dans votre application. Créez deux salons tests, modifiez la première fiche et contrôlez que le second salon conserve son propre questionnaire.
+::
+
+::feature-questions
+---
+items:
+  - question: Tous les visiteurs peuvent-ils ouvrir l’éditeur intégré ?
+    answer: Non. Cette intégration est réservée aux partenaires agréés. L’éditeur nécessite aussi une session authentifiée et les droits habituels sur le formulaire. Vérifiez la connexion sur les navigateurs de votre équipe.
+  - question: Comment afficher un formulaire à remplir à la place ?
+    answer: Utilisez le code d’intégration du formulaire public. L’éditeur intégré s’adresse aux personnes qui créent et modifient les questions.
+  - question: Quels événements le portail peut-il recevoir ?
+    answer: Écoutez formSaved, formDeleted et navigateBack. À l’enregistrement, comparez payload.form.id à l’identifiant du formulaire dans le portail avant d’actualiser le titre ou le statut.
+  - question: Que vérifier avant de donner accès à l’éditeur ?
+    answer: Préparez deux salons et deux utilisateurs autorisés. Modifiez une question, rouvrez la fiche depuis le portail et contrôlez que seul le bon formulaire a changé. Vérifiez la connexion et le retour sur chaque navigateur pris en charge.
+---
+::

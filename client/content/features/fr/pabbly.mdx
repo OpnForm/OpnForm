@@ -1,0 +1,102 @@
+---
+title: Intégration Pabbly Connect
+description: Créez une ligne ou une tâche dans un autre outil à chaque envoi. Associez les réponses dans Pabbly Connect et vérifiez le résultat avec une commande d’essai.
+seo:
+  title: Relier un formulaire à un workflow Pabbly Connect
+category: Intégrations
+order: 1045
+benefit: Automatisez la suite d’une commande.
+availability: Compte Pabbly Connect requis
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Tapis sur mesure
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Transmettre à Pabbly Connect
+  label: Suivi des commandes
+  before: Nouvelle demande
+  after: Tableau à jour
+  detail: Les dimensions et le tissage sont prêts pour le devis.
+  fallback: Les dimensions restent à saisir dans le tableau.
+---
+
+::feature-setup
+---
+title: Reporter les dimensions d’une commande
+steps:
+  - title: Sélectionner le déclencheur
+    text: Créez un flux dans Pabbly Connect avec OpnForm comme source. Connectez le compte et sélectionnez les demandes de tapis.
+    panel:
+      kind: input
+      title: Sélectionner le déclencheur
+      icon: i-heroicons-link
+      label: Source
+      value: Demandes de tapis
+      action: Ajouter un déclencheur
+  - title: Récupérer un exemple
+    text: Envoyez une demande avec des dimensions et un type de tissage. Associez les réponses aux colonnes du tableau de commande.
+    panel:
+      kind: fields
+      title: Détails du tapis
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Largeur
+          - 180 cm
+        - - Tissage
+          - Plat
+  - title: Comparer la ligne créée
+    text: Lancez l’action et contrôlez la valeur de chaque colonne. Changez les dimensions sur un nouvel essai pour vérifier la mise à jour des données.
+    panel:
+      kind: summary
+      title: Comparer la ligne créée
+      icon: i-heroicons-document-text
+      value: Suivi du devis
+      rows:
+        - - Largeur
+          - 180 cm
+        - - Tissage
+          - Plat
+---
+::
+
+::feature-example
+---
+title: Un tapis de 180 cm à tissage plat
+---
+Thread House établit ses devis à partir des dimensions et du type de tissage. L’atelier doit distinguer la largeur de la longueur.
+
+Une demande de 180 cm de large apparaît dans la colonne prévue avec la mention « Tissage plat ». L’équipe retrouve les caractéristiques sans les recopier.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: number-fields
+    reason: Limiter les dimensions aux formats que l’atelier peut fabriquer.
+  - slug: albato
+    reason: Conserver aussi le projet sur la fiche du client.
+---
+::
+
+::feature-platform
+Pour repérer une inversion, envoyez une commande de 80 cm sur 180 cm. Réservez une colonne à chaque dimension et faites apparaître l’unité dans le nom des colonnes.
+
+[Connecter Pabbly Connect](/fr/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je transmettre la même réponse à plusieurs applications ?
+    answer: Choisissez les actions supplémentaires proposées par votre compte Pabbly Connect. Contrôlez chaque résultat, car les formats attendus varient selon l’outil.
+  - question: Où changer les colonnes de destination ?
+    answer: Modifiez la correspondance dans l’étape de destination de Pabbly Connect. Après un changement des questions, récupérez une nouvelle réponse exemple.
+  - question: Comment éviter de confondre centimètres et pouces ?
+    answer: Précisez l’unité sur le formulaire et transmettez-la avec la valeur. Si vous convertissez les mesures dans le flux, comparez le résultat à une dimension connue.
+  - question: Comment tester le flux avant les premières commandes ?
+    answer: Envoyez deux commandes de tailles différentes. Vérifiez les mesures, les unités et la référence sur chaque ligne. Laissez aussi une remarque facultative vide pour contrôler la suite du flux.
+---
+::

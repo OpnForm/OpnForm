@@ -1,0 +1,101 @@
+---
+title: Open-Source-Formularbaukasten
+description: Den AGPLv3-Kern von OpnForm findest du auf GitHub. Erstelle eine Umfrage und exportiere die Antworten als CSV, in der Cloud oder auf deinem Server.
+seo:
+  title: Open-Source-Formularbaukasten mit Editor und API
+category: Open Source und Hosting
+order: 405
+benefit: Prüfe den Code und betreibe deine eigene Instanz.
+availability: Open-Source-Kern · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Stadtteilprojekt
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Open-Source-Version starten
+  label: Bürgerumfrage
+  before: Quellcode auf GitHub
+  after: Formular läuft lokal
+  detail: Die Testantwort landet auf deiner Instanz.
+  fallback: Du kannst den Code vor der Installation lesen.
+---
+
+::feature-setup
+---
+title: Die Community Edition von OpnForm testen
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Quellcode ansehen
+    text: Öffne das OpnForm-Repository. Prüfe für deine Umfrage, was die Kernlizenz abdeckt und welche Funktionen zu Enterprise gehören.
+    panel:
+      kind: input
+      title: Quellcode ansehen
+      icon: i-heroicons-code-bracket-square
+      label: Projekt
+      value: OpnForm
+      action: Quellcode ansehen
+  - title: Testinstallation starten
+    text: Folge der Docker-Anleitung in einer Testumgebung. Richte URLs, Datenbank, Speicher und E-Mail ein.
+    panel:
+      kind: table
+      title: Installation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Edition
+          - Community
+        - - Hosting
+          - Dein Server
+  - title: Eine Antwort senden
+    text: Veröffentliche eine kurze Umfrage. Sende eine Antwort mit Anhang, prüfe beide Speicherorte und teste den Export.
+    panel:
+      kind: checks
+      title: Eine Antwort senden
+      icon: i-heroicons-check
+      value: Testumfrage
+      rows:
+        - - Antwort
+          - Gespeichert
+        - - CSV
+          - Exportiert
+---
+::
+
+::feature-example
+---
+title: Eine Bürgerumfrage im Praxistest
+---
+Common Works befragt Anwohner zu einer neuen Fußgängerbrücke. Vor der Wahl des Hostings möchten die Freiwilligen eine Antwort bis zum Export verfolgen.
+
+Sieh dir den Quellcode an, richte Community auf einem Testserver ein und sende einen Kommentar. Suche ihn im Dashboard und in der CSV-Datei. Vergleiche den Betriebsaufwand mit dem Cloud-Angebot.
+::
+
+::feature-related
+---
+title: Hosting für deine Formulare wählen
+items:
+  - slug: self-hosted-form-builder
+    reason: Betreibe die Umfrage auf deinem Server.
+  - slug: s3-file-storage
+    reason: Wähle den Speicherort für die Anhänge.
+---
+::
+
+::feature-platform
+Teste OpnForm anhand eines deiner Formulare mit Beispieldaten. Prüfe eine bedingte Frage, lade eine CSV-Datei herunter und teste eine Integration aus deinem Team. Sieh dir auch den [Quellcode](https://github.com/OpnForm/OpnForm) an.
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich einen eigenen Server?
+    answer: Nein. OpnForm Cloud übernimmt das Hosting. Das öffentliche Repository kannst du weiterhin einsehen.
+  - question: Gehört der gesamte Code zu Community?
+    answer: Der offene Kern steht unter der AGPLv3. Für Enterprise-Funktionen gilt eine eigene Lizenz.
+  - question: Wo melde ich einen Fehler im Kern?
+    answer: Erstelle ein GitHub-Issue mit den nötigen Schritten, einem möglichst kleinen Formular und erfundenen Testdaten.
+  - question: Wie vergleiche ich Community und Cloud?
+    answer: Teste ein typisches Formular in beiden Varianten. Vergleiche Felder, Bearbeiter und Integrationen und rechne die Zeit für Updates und Sicherungen ein.
+---
+::

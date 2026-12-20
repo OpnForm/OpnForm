@@ -1,0 +1,103 @@
+---
+title: Text- und Inhaltsblöcke
+description: Füge eine Packliste, einen Link zur Anleitung oder einen Abgabetermin bei den passenden Fragen ein. Die Hinweise erscheinen nur im Formular.
+seo:
+  title: Überschriften und Hinweise in Formulare einfügen
+category: Design und Branding
+order: 345
+benefit: Hilf beim Ausfüllen mit Hinweisen und Links.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Papierwerkstatt
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Hinweise anzeigen
+  label: Vor der Anreise
+  before: Keine Einführung
+  after: Trockene Mappe mitbringen
+  detail: Transportiere das Papier flach nach Hause.
+  fallback: Die erste Frage erscheint ohne Anleitung.
+---
+
+::feature-setup
+---
+title: Hinweise zwischen Fragen einfügen
+steps:
+  - title: Position auswählen
+    text: Setze einen Textblock direkt vor die Frage, die eine Erklärung braucht.
+    panel:
+      kind: input
+      title: Position auswählen
+      icon: i-heroicons-document-text
+      label: Blocktyp
+      value: Text
+      action: Block einfügen
+  - title: Hinweis schreiben
+    text: Schreibe eine Überschrift und ein bis zwei Sätze. Beginne mit der Handlung und verlinke bei Bedarf eine längere Anleitung.
+    panel:
+      kind: table
+      title: Workshop-Hinweis
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Überschrift
+          - Vor der Anreise
+        - - Erinnerung
+          - Bring eine Mappe mit
+  - title: Ganze Seite lesen
+    text: Lies den Hinweis am Handy. Ist die nächste Frage leicht zu finden?
+    panel:
+      kind: checks
+      title: Ganze Seite lesen
+      icon: i-heroicons-check
+      value: Seitenvorschau
+      rows:
+        - - Anweisungen
+          - Sichtbar
+        - - Eingabe
+          - Unten
+---
+::
+
+::feature-example
+---
+title: Wie die Papierbögen nach Hause kommen
+snippet:
+  label: Hinweis zum Workshop
+  text: Bring eine trockene, feste Mappe für A3-Blätter mit. Dein selbst geschöpftes Papier muss auf dem Heimweg flach liegen.
+---
+Bei einem Papierworkshop wählen Gäste einen Termin und eine Abholzeit. Den Hinweis zum Transport der fertigen Bögen brauchen sie erst bei der Abholung.
+
+Setze die Notiz direkt über die Frage zur Abholzeit. Öffne die Vorschau am Handy und prüfe, ob die Gäste sofort sehen, was sie mitbringen sollen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: video-blocks
+    reason: Zeige den Schutz des Blattes in einem kurzen Video.
+  - slug: html-blocks
+    reason: Bette bei Bedarf eine passende externe Ressource ein.
+---
+::
+
+::feature-platform
+Nenne vor dem Upload die erlaubten Formate und die maximale Dateigröße in einem Textblock. Gehört eine Anleitung nur zu einem Feld, nutze dort den Hilfetext.
+::
+
+::feature-questions
+---
+items:
+  - question: Erzeugt der Text eine Antwortspalte?
+    answer: Nein. Für eine Antwort brauchst du ein Eingabefeld.
+  - question: Kann ein Hinweis von einer Antwort abhängen?
+    answer: Ja. Steuere bei passenden Blöcken die Sichtbarkeit über eine frühere Antwort.
+  - question: Wohin mit einem kurzen Tipp?
+    answer: Nutze für ein einzelnes Feld den Hilfetext. Für einen Abschnitt eignet sich ein Inhaltsblock.
+  - question: Wie erleichtere ich das Lesen langer Formulare?
+    answer: Beginne jedes Thema mit einer Überschrift und einer Anweisung. Verlinke Hintergrundinfos mit einem aussagekräftigen Text.
+---
+::

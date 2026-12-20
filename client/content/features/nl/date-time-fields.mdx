@@ -1,0 +1,100 @@
+---
+title: Datum- en tijdvelden
+description: Vraag om een afspraaktijd, deadline of huurperiode. Beperk de toegestane datums en laat zien in welk formaat de invoer moet staan.
+seo:
+  title: Een datum en tijd kiezen in een formulier
+category: Formuliervelden
+order: 530
+benefit: Maak boeken makkelijker met een kalender.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Skiverhuur
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Datumbereik toestaan
+  label: Huurperiode
+  before: 14 februari
+  after: 14 t/m 17 februari
+  detail: Ophalen om 09.00 uur · Lokale tijd
+  fallback: De retourdatum ontbreekt.
+---
+
+::feature-setup
+---
+title: Stel een huurperiode in
+steps:
+  - title: Kies een datumveld
+    text: Voeg een datumveld toe en kies één dag of een periode.
+    panel:
+      kind: input
+      title: Kies een datumveld
+      icon: i-heroicons-calendar-days
+      label: Huurdata
+      value: Datumbereik
+      action: Toepassen
+  - title: Stel grenzen in
+    text: Stel de datumnotatie en toegestane dagen in. Controleer bij een tijdstip ook de tijdzone.
+    panel:
+      kind: table
+      title: Huurperiode
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Eerdere datums
+          - Uit
+        - - Tijdzone
+          - Parijs
+  - title: Test een periode
+    text: Test de eerste en laatste toegestane dag. Controleer de opgeslagen datums in de tabel.
+    panel:
+      kind: summary
+      title: Test een periode
+      icon: i-heroicons-document-text
+      value: Huurverzoek
+      rows:
+        - - Begin
+          - 14 februari
+        - - Einde
+          - 17 februari
+---
+::
+
+::feature-example
+---
+title: Ski’s ophalen en terugbrengen
+---
+Een skiverhuur wil voor elk gezin de eerste en laatste huurdag en de ophaaltijd weten. In een vrij tekstveld schrijft iedereen de datums anders.
+
+Kies op de kalender 14 tot en met 17 februari en vul de ophaaltijd apart in. Laat de verhuurder de drie gegevens in de aanvraag controleren.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: form-expiration
+    reason: Sluit de reserveringen vóór de eerste verhuurdag.
+  - slug: form-calculations
+    reason: Bereken een prijsindicatie met de huurgegevens.
+---
+::
+
+::feature-platform
+Noem de huurdatums ‘Ophalen’ en ‘Terugbrengen’. Test inleveren op dezelfde dag als dat is toegestaan. Probeer ook een retourdatum die vóór de ophaaldatum ligt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik eerdere datums blokkeren?
+    answer: Ja. Stel de datumgrenzen in en probeer gisteren te kiezen.
+  - question: Reserveert de kalender een plek?
+    answer: Hij legt de gewenste datum of periode vast. Controleer de beschikbaarheid in je boekingssysteem voor je bevestigt.
+  - question: Hoe voorkom ik teruggave vóór het ophalen?
+    answer: Gebruik een datumbereik voor de huur. Test de eerste en laatste toegestane dag en datums buiten de grenzen.
+  - question: Hoe ga ik om met meerdere tijdzones?
+    answer: Noem de tijdzone bij het veld en in de bevestiging. Test vanuit een andere zone en vergelijk de gekozen en opgeslagen tijd.
+---
+::

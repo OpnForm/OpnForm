@@ -1,0 +1,101 @@
+---
+title: Eigen knopteksten
+description: Gebruik ‘Offerte aanvragen’ of ‘Op de wachtlijst’ op de laatste knop. Geef de knop om verder te gaan een andere tekst.
+seo:
+  title: Tekst van de knoppen Volgende en Versturen aanpassen
+category: Ontwerp en huisstijl
+order: 335
+benefit: Laat zien wat de volgende klik doet.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Groepsovertochten
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Knoptekst aanpassen
+  label: Laatste knop
+  before: Verzenden
+  after: Overtocht aanvragen
+  detail: De bemanning krijgt de aanvraag ter bevestiging.
+  fallback: De laatste knop heeft een algemene tekst.
+---
+
+::feature-setup
+---
+title: Maak duidelijk wat de knop doet
+steps:
+  - title: Kies de actie
+    text: Geef de verzendknop bij de verzendinstellingen een concrete tekst zoals ‘Overtocht aanvragen’.
+    panel:
+      kind: input
+      title: Kies de actie
+      icon: i-heroicons-cursor-arrow-rays
+      label: Tekst van de verzendknop
+      value: Overtocht aanvragen
+      action: Label toepassen
+  - title: Geef de knop een naam
+    text: Kies bij één vraag per scherm ook de tekst van de volgende knop. Die moet bij elke vraag passen.
+    panel:
+      kind: fields
+      title: Knopteksten
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Volgende
+          - Verder
+        - - Verzenden
+          - Reis aanvragen
+  - title: Bekijk hem op mobiel
+    text: Test op je telefoon. Passen de teksten en is het verschil tussen doorgaan en verzenden duidelijk?
+    panel:
+      kind: checks
+      title: Bekijk hem op mobiel
+      icon: i-heroicons-check
+      value: Voorbeeld van een boeking
+      rows:
+        - - Volgende
+          - Gaat verder
+        - - Laatste klik
+          - Verstuurt
+---
+::
+
+::feature-example
+---
+title: Een overtocht aanvragen
+---
+De bemanning van de veerboot controleert eerst of er plek is voor een groep. Aan de laatste knop moeten reizigers zien dat ze een aanvraag doen.
+
+Island Line gebruikt ‘Verder’ tussen de vragen en ‘Overtocht aanvragen’ aan het einde. Test beide knoppen. Alleen de laatste mag een aanvraag versturen.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: conversational-forms
+    reason: Stel de vragen over de groepsreis een voor een.
+  - slug: date-time-fields
+    reason: Vraag voor het verzenden naar de datum van de overtocht.
+---
+::
+
+::feature-platform
+Gebruik ‘Datum kiezen’ voor de kalender en ‘Reservering aanvragen’ aan het eind. Noem het in de bevestiging ook een aanvraag als het team nog moet beslissen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik Volgende en Verzenden apart aanpassen?
+    answer: Ja. Volgende gaat in de focusmodus naar de volgende vraag. Verzenden verstuurt het antwoord.
+  - question: Verandert de tekst ook de actie?
+    answer: Nee. Stel de bevestiging of doorverwijzing apart in.
+  - question: Kan ik de knop in een kopie vertalen?
+    answer: Ja. Controleer de tekst samen met de vragen, foutmeldingen en bedankpagina.
+  - question: Wat zet ik op de laatste knop?
+    answer: Gebruik ‘Aanvraag versturen’ als je team die nog moet beoordelen. ‘Boeking bevestigen’ past bij een directe reservering.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: File uploads
+description: Collect a portfolio, a receipt or several photos with each response. Choose how many files to accept and tell people the size limit before they upload.
+seo:
+  title: File upload forms for documents and photos
+category: Form Fields
+order: 505
+benefit: Keep each attachment with the right response.
+availability: OpnForm Cloud · 10 MB per file on Free
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Poster orders
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Accept attachments
+  label: Poster artwork
+  before: No attachment
+  after: poster.pdf · 2.4 MB
+  detail: The file stays with the print request.
+  fallback: The printer needs the artwork separately.
+---
+
+::feature-setup
+---
+title: Attach a file to a request
+steps:
+  - title: Add a file field
+    text: Insert a file upload where the respondent has the document ready. Say what file you need and how it will be used.
+    panel:
+      kind: input
+      title: Add a file field
+      icon: i-heroicons-arrow-up-tray
+      label: Field label
+      value: Poster artwork
+      action: Add upload
+  - title: Set the limits
+    text: Choose whether to allow multiple files and configure the permitted types if your plan includes that control. Explain the size limit.
+    panel:
+      kind: fields
+      title: Upload settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Files
+          - One
+        - - Format
+          - PDF
+  - title: Try a real document
+    text: Submit a sample within the limit. Open the response as a teammate and check that the correct document is available.
+    panel:
+      kind: checks
+      title: Try a real document
+      icon: i-heroicons-check
+      value: Poster order
+      rows:
+        - - Artwork
+          - PDF
+        - - Size
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: An order and its artwork arrive together
+---
+Two customers send a print shop different designs, both named poster.pdf. Finding the right version in an email thread is risky.
+
+Press Room puts a file field beside the print size and quantity. Submit two test orders with different files of the same name. Open each attachment from its order and check the artwork.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: camera-upload-forms
+    reason: Let customers photograph a reference print on their phone.
+  - slug: expiring-file-links
+    reason: Set the window in which the production team can download the artwork.
+---
+::
+
+::feature-platform
+For a print order, ask for artwork and a proof in separate upload fields. The printer can tell which file goes to press even if the customer names both files “final”.
+::
+
+::feature-questions
+---
+items:
+  - question: How large can an upload be?
+    answer: The standard Cloud limits per file are 10 MB on Free, 50 MB on Pro and 1 GB on Business. A form can set a lower limit. Check your workspace settings for Enterprise or self-hosted limits.
+  - question: Can people attach more than one file?
+    answer: Yes. Enable multiple uploads on the field and tell visitors which documents belong together.
+  - question: Can I limit which files are accepted?
+    answer: On OpnForm Cloud, Pro and higher plans let you restrict file types. Choose the formats you accept in the upload settings and test a different file type before launch.
+  - question: Why did a file upload fail?
+    answer: Compare the file size with the limit on the field and the limit on your plan. Check its extension against the permitted types. Try a small file of an accepted type to isolate the cause.
+---
+::

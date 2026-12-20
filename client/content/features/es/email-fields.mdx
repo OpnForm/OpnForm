@@ -1,0 +1,101 @@
+---
+title: Campos de correo electrónico
+description: Comprueba gratis el formato de una dirección de correo. Con Pro, usa ese campo para enviar un recibo o una confirmación a quien rellena el formulario.
+seo:
+  title: Validar una dirección de correo en un formulario
+category: Campos de formulario
+order: 540
+benefit: Detecta direcciones incompletas antes del envío.
+availability: Validación gratuita · Correos al participante con Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Intercambio de plantas
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Comprobar el correo
+  label: Correo de contacto
+  before: sam@
+  after: sam@example.com
+  detail: El formato de la dirección es válido.
+  fallback: Falta el dominio del correo.
+---
+
+::feature-setup
+---
+title: Pide una dirección de contacto
+steps:
+  - title: Añade el campo de correo
+    text: Añade un campo de correo e indica quién debe recibir las instrucciones.
+    panel:
+      kind: input
+      title: Añade el campo de correo
+      icon: i-heroicons-at-symbol
+      label: Etiqueta del campo
+      value: Correo para el aviso
+      action: Añadir campo
+  - title: Indica si es obligatorio
+    text: Hazlo obligatorio si necesitas responder. Explica qué enviarás a esa dirección.
+    panel:
+      kind: table
+      title: Aviso de recogida
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo de campo
+          - Correo
+        - - Obligatorio
+          - Sí
+  - title: Prueba el formato
+    text: Intenta enviar el formulario con sam@ y comprueba el aviso. Corrige la dirección y revisa el valor guardado en las respuestas.
+    panel:
+      kind: checks
+      title: Prueba el formato
+      icon: i-heroicons-check
+      value: Formato del correo
+      rows:
+        - - sam@
+          - Incompleto
+          - true
+        - - sam@example.com
+          - Válido
+---
+::
+
+::feature-example
+---
+title: Un contacto para el intercambio de plantas
+---
+Los socios reservan esquejes en el invernadero. La organización necesita un correo al que enviar las instrucciones de recogida.
+
+Indica la variedad de planta y escribe sam@. Corrige la dirección tras el aviso y envía el formulario. Comprueba que el correo y la variedad aparecen en la misma fila.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: confirmation-emails
+    reason: Envía el lugar del intercambio por correo.
+  - slug: field-validation
+    reason: Revisa los demás datos de la planta antes del envío.
+---
+::
+
+::feature-platform
+El plan gratuito te permite recibir avisos en el correo de tu cuenta. Con Pro, elige el campo de correo del participante en «Send To» para enviarle las instrucciones de recogida.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se comprueba que existe el buzón?
+    answer: Se revisa el formato de la dirección. Eso no confirma que el buzón exista ni que sea de quien responde.
+  - question: ¿Al añadir el campo se envía un correo?
+    answer: No. Para escribir al participante en OpnForm Cloud, añade una notificación de correo con el plan Pro y elige este campo como destinatario.
+  - question: ¿Puedo dejarlo vacío?
+    answer: Sí, si es opcional. Si necesitas confirmar un intercambio de plantas, hazlo obligatorio y explica para qué usarás la dirección.
+  - question: ¿Qué pasa si hay dos correos?
+    answer: Con Pro, elige el campo adecuado en «Send To». Para una reserva de regalo, prueba por separado las direcciones del comprador y del invitado.
+---
+::

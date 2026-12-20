@@ -1,0 +1,98 @@
+---
+title: Enviar otra respuesta
+description: Añade un botón para volver a empezar tras el envío. Una misma persona puede registrar varios gastos u observaciones, cada uno en una fila distinta.
+seo:
+  title: Permitir enviar otra respuesta al mismo formulario
+category: Respuestas
+order: 865
+benefit: Permite varios envíos seguidos por persona.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Registro de plantas
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Permitir otro envío
+  label: Página final
+  before: Todo listo
+  after: Registrar otra planta
+  detail: Se abre una ficha para la siguiente planta.
+  fallback: Hay que abrir el formulario de nuevo.
+---
+
+::feature-setup
+---
+title: Registra varias observaciones seguidas
+steps:
+  - title: Prepara una ficha
+    text: Crea una ficha por planta con nombre, ubicación y foto opcional.
+    panel:
+      kind: input
+      title: Prepara una ficha
+      icon: i-heroicons-arrow-path
+      label: Observación
+      value: Una planta
+      action: Añadir campos
+  - title: Añade el botón de reinicio
+    text: Elige la página de confirmación y activa la opción de volver a rellenar. Llama al botón «Registrar otra planta».
+    panel:
+      kind: table
+      title: Página final
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Reiniciar
+          - Activado
+        - - Etiqueta
+          - Registrar otra planta
+  - title: Anota dos plantas
+    text: Envía la primera observación y usa el botón para la siguiente. Busca dos filas distintas en la tabla.
+    panel:
+      kind: checks
+      title: Anota dos plantas
+      icon: i-heroicons-check
+      value: Observaciones
+      rows:
+        - - Genciana
+          - Guardado
+        - - Azafrán
+          - Guardado
+---
+::
+
+::feature-example
+---
+title: Una observación por ejemplar
+---
+En un paseo, una voluntaria encuentra una genciana y un azafrán en lugares distintos. Alpine Survey necesita una ubicación y una foto por planta.
+
+Envía la genciana, pulsa «Registrar otra planta» y anota el azafrán. Comprueba en la tabla que cada fila tenga su propia foto y ubicación.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: barcode-qr-code-fields
+    reason: Escanea la etiqueta de un ejemplar.
+  - slug: editable-submissions
+    reason: Corrige la especie en una observación anterior.
+---
+::
+
+::feature-platform
+En un estudio de campo, registra una planta por respuesta. Añade «Registrar otra planta» en la página final y comprueba que la siguiente observación tiene su propia fila y su foto.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cómo distingo una respuesta nueva de una edición?
+    answer: Reiniciar abre el formulario para otro envío. El enlace de edición vuelve a una respuesta concreta. Nombra cada botón según su función.
+  - question: ¿Puedo ofrecer otro envío tras una redirección?
+    answer: El botón de reinicio pertenece a la página final. Úsala si quieres que puedan empezar otra vez al terminar.
+  - question: ¿Y si hay un límite de respuestas?
+    answer: Cada envío nuevo cuenta. Prueba a reiniciar cuando ya se haya alcanzado el límite.
+---
+::

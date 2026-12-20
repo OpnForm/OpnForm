@@ -1,0 +1,101 @@
+---
+title: Statistiche del modulo
+description: Calcola il tasso di completamento di due settimane con le visite e le risposte giornaliere. Scopri perché il tasso può calare anche con più iscrizioni.
+seo:
+  title: Monitora visualizzazioni, risposte e tasso di completamento
+category: Statistiche
+order: 1105
+benefit: Scopri quante visite portano a una risposta.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Gara ciclistica
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Confronta visite e invii
+  label: Iscrizioni
+  before: 240 visualizzazioni
+  after: 84 invii
+  detail: Il 35% delle visite ha portato a un’iscrizione.
+  fallback: Le sole visite non indicano le iscrizioni.
+---
+
+::feature-setup
+---
+title: Misura il completamento delle iscrizioni
+steps:
+  - title: Scegli il periodo
+    text: Apri Analytics e seleziona una settimana nel grafico giornaliero. Gli indicatori in alto e la ripartizione per dispositivo coprono l’intera cronologia del modulo.
+    panel:
+      kind: input
+      title: Scegli il periodo
+      icon: i-heroicons-chart-bar
+      label: Periodo di reporting
+      value: Settimana 1
+      action: Applica date
+  - title: Calcola il tasso settimanale
+    text: Somma separatamente le visite e le risposte complete della settimana. Dividi le risposte per le visite e moltiplica per 100. Con 84 iscrizioni e 240 visite il tasso è del 35%.
+    panel:
+      kind: table
+      title: Settimana 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visualizzazioni
+          - "240"
+        - - Risposte
+          - "84"
+  - title: Confronta due settimane
+    text: Seleziona i sette giorni successivi e ripeti il calcolo. Con 96 iscrizioni e 320 visite il tasso scende al 30%.
+    panel:
+      kind: summary
+      title: Confronta due settimane
+      icon: i-heroicons-document-text
+      value: Tasso di completamento
+      rows:
+        - - Settimana 1
+          - 35%
+        - - Settimana 2
+          - 30%
+---
+::
+
+::feature-example
+---
+title: Quanti ciclisti completano l’iscrizione?
+---
+Nella prima settimana Track Union riceve 84 iscrizioni alla gara con 240 visite al modulo. Sono 35 iscrizioni ogni 100 visite.
+
+La settimana successiva il club raccoglie 96 iscrizioni con 320 visite. Ci sono 12 ciclisti in più, ma il tasso scende al 30%. Prima di scegliere la versione del modulo, verifica anche dove è stato condiviso il link.
+::
+
+::feature-related
+---
+title: Analizza i risultati del modulo
+items:
+  - slug: traffic-attribution
+    reason: Risali al link della campagna per ogni iscrizione.
+  - slug: partial-submissions
+    reason: Verifica se si fermano alla domanda sulla licenza.
+---
+::
+
+::feature-platform
+Usa la ripartizione complessiva per dispositivo per decidere dove provare il modulo. Se prevalgono gli smartphone, prova a inserire il numero di licenza su uno schermo piccolo.
+::
+
+::feature-questions
+---
+items:
+  - question: Le visite corrispondono a persone diverse?
+    answer: No. Una persona può aprire il link più volte. Il tasso confronta invii e visite.
+  - question: Dove si fermano i visitatori?
+    answer: Se raccogli risposte parziali, guarda gli ultimi campi compilati. Le statistiche generali riguardano il modulo intero.
+  - question: Posso leggere le singole risposte?
+    answer: Apri le risposte e cerca un riferimento o un altro valore noto. Per esaminare un periodo preciso, esporta le risposte e filtra la colonna della data in un foglio di calcolo.
+  - question: Come valuto una modifica?
+    answer: Annota la data della modifica. Confronta periodi della stessa durata con traffico simile e calcola i tassi dal grafico giornaliero. La percentuale in alto riguarda l’intera cronologia del modulo.
+---
+::

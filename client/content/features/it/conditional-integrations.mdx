@@ -1,0 +1,101 @@
+---
+title: Integrazioni condizionali
+description: Scegli quali risposte attivano un’email, un messaggio o un webhook. Smista le prenotazioni di gruppo e le richieste individuali a team diversi.
+seo:
+  title: Attiva un’email o un webhook in base alla risposta
+category: Integrazioni
+order: 1025
+benefit: Indirizza ogni richiesta al team giusto.
+availability: Richiede un’integrazione collegata
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Richieste di viaggio
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Avvisa solo per i gruppi
+  label: Gruppo di 18 persone
+  before: Tutte le richieste
+  after: Ufficio gruppi avvisato
+  detail: I singoli viaggiatori non attivano l’avviso.
+  fallback: Ogni richiesta genera lo stesso avviso.
+---
+
+::feature-setup
+---
+title: Avvisa lo sportello gruppi solo quando serve
+steps:
+  - title: Chiedi il tipo di viaggio
+    text: Chiedi il tipo di viaggio con opzioni fisse per gruppi e singoli.
+    panel:
+      kind: input
+      title: Chiedi il tipo di viaggio
+      icon: i-heroicons-arrows-pointing-out
+      label: Tipo di viaggio
+      value: Individuale o gruppo
+      action: Aggiungi domanda
+  - title: Imposta una condizione
+    text: Attiva la logica nell’integrazione dei gruppi. Seleziona il tipo di viaggio, la condizione di uguaglianza e Gruppo.
+    panel:
+      kind: mapping
+      title: Invia notifica
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo di viaggio
+          - Uguale a
+        - - Risposta
+          - Gruppo
+  - title: Prova entrambi i percorsi
+    text: Invia una prova per tipo. Cerca entrambe in OpnForm e solo la richiesta di gruppo a destinazione.
+    panel:
+      kind: checks
+      title: Prova entrambi i percorsi
+      icon: i-heroicons-check
+      value: Sportello gruppi
+      rows:
+        - - Gruppo
+          - Inviato
+        - - Individuale
+          - Saltato
+          - true
+---
+::
+
+::feature-example
+---
+title: Un modulo per due biglietterie
+---
+La compagnia ferroviaria ha uno sportello per i gruppi. Un’insegnante che chiede un preventivo per 18 passeggeri ha bisogno di quello sportello. Un singolo viaggiatore usa il servizio ordinario.
+
+Imposta la condizione sulla notifica ai gruppi. Invia una richiesta di gruppo e una individuale. Verifica due risposte in OpnForm e un solo avviso allo sportello gruppi.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: conditional-logic
+    reason: Mostra altre domande solo ai gruppi.
+  - slug: slack-notifications
+    reason: Invia le richieste di gruppo al canale Slack della biglietteria.
+---
+::
+
+::feature-platform
+Nell’assistenza avvisa il personale di turno in caso di interruzione del servizio. Invia le richieste ordinarie alla coda abituale e prova anche una risposta che non debba attivare avvisi.
+::
+
+::feature-questions
+---
+items:
+  - question: Perdo la risposta se la notifica viene saltata?
+    answer: No. La regola controlla la notifica. La risposta accettata resta nella tabella.
+  - question: Posso usare regole diverse per due destinazioni?
+    answer: Sì. Configura ogni integrazione a parte e prova un caso che soddisfi entrambe le regole.
+  - question: Cosa succede senza condizioni?
+    answer: L’integrazione attiva può partire per ogni invio pertinente.
+  - question: Che differenza c’è con la logica dei campi?
+    answer: La logica dei campi controlla le domande visibili. La condizione dell’integrazione decide quale azione eseguire dopo l’invio.
+---
+::

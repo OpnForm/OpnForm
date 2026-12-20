@@ -1,0 +1,101 @@
+---
+title: Caixas de seleção
+description: Use uma caixa de seleção para confirmar a leitura das instruções ou pedir um serviço extra. Escolha se é obrigatório marcar a opção.
+seo:
+  title: Adicione caixas de seleção ao formulário
+category: Campos de formulário
+order: 570
+benefit: Ofereça uma opção para marcar com um clique.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Visita ao apiário
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Exigir confirmação
+  label: Roupa de proteção
+  before: Sem resposta
+  after: Vou usar calçado fechado
+  detail: É possível enviar o pedido de visita.
+  fallback: A confirmação sobre a roupa é opcional.
+---
+
+::feature-setup
+---
+title: Peça uma confirmação explícita
+steps:
+  - title: Inclua uma caixa de seleção
+    text: Adicione uma caixa de seleção junto às instruções da visita ao apiário.
+    panel:
+      kind: input
+      title: Inclua uma caixa de seleção
+      icon: i-heroicons-check-circle
+      label: Tipo de campo
+      value: Caixa de seleção
+      action: Adicionar campo
+  - title: Escreva a condição
+    text: Use uma frase como “Vou usar calçados fechados”. Deixe a caixa desmarcada no início.
+    panel:
+      kind: table
+      title: Vou usar calçado fechado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Padrão
+          - Desmarcada
+        - - Obrigatório
+          - Sim
+  - title: Teste os dois casos
+    text: Teste o envio com e sem a marcação. Confira o que ficou salvo na resposta.
+    panel:
+      kind: checks
+      title: Teste os dois casos
+      icon: i-heroicons-check
+      value: Solicitação de visita
+      rows:
+        - - Sapatos fechados
+          - Confirmado
+        - - Formulário
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Calçados fechados para visitar o apiário
+---
+A Honey Yard fornece véus para a visita às colmeias. Cada pessoa precisa levar sapatos fechados, um detalhe que pode passar despercebido no e-mail de boas-vindas.
+
+Coloque “Vou usar sapatos fechados” ao lado da data e torne a caixa obrigatória. Tente reservar sem marcar e depois marque para testar de novo.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: toggle-switches
+    reason: Ofereça o empréstimo de equipamentos com um botão separado.
+  - slug: consent-forms
+    reason: Explique o que o visitante está aceitando.
+---
+::
+
+::feature-platform
+Em um passeio, separe “Li a lista do que levar” de “Preciso de uma jaqueta emprestada”. Exija a primeira opção e peça o tamanho apenas se a pessoa marcar a segunda.
+::
+
+::feature-questions
+---
+items:
+  - question: Pode ser opcional?
+    answer: Sim. Desative a obrigatoriedade para preferências como receber um boletim.
+  - question: Como oferecer opções independentes?
+    answer: Use uma lista de seleção múltipla ou caixas separadas para registrar cada decisão por conta própria.
+  - question: Posso mostrar outra pergunta ao marcar?
+    answer: Sim. Em um passeio, peça o tamanho só se a pessoa quiser pegar equipamento de proteção emprestado.
+  - question: Como identificar um “não” intencional?
+    answer: Exija uma escolha entre “Sim” e “Não”. Uma caixa desmarcada pode ter passado despercebida.
+---
+::

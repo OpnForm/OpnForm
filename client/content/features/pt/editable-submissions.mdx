@@ -1,0 +1,100 @@
+---
+title: Respostas editáveis
+description: Envie um link privado para cada convidado atualizar o prato, o endereço ou a presença. As alterações ficam na resposta original.
+seo:
+  title: Permita a edição de respostas após o envio
+category: Respostas
+order: 815
+benefit: Permita correções após o envio.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Confirmação de presença
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Permitir edição pelo link
+  label: Prato escolhido
+  before: Menu padrão
+  after: Menu vegetariano
+  detail: A reserva original mostra o novo prato.
+  fallback: O convidado precisa falar com a organização.
+---
+
+::feature-setup
+---
+title: Permita alterar uma reserva enviada
+steps:
+  - title: Ative a edição
+    text: Ative a edição das respostas. Na página final, use um botão como “Alterar minha reserva”.
+    panel:
+      kind: input
+      title: Ative a edição
+      icon: i-heroicons-pencil-square
+      label: Texto do botão
+      value: Alterar minha confirmação
+      action: Habilitar a edição
+  - title: Forneça o link de edição
+    text: Envie uma confirmação de teste e abra o link de edição. Para reenviar, copie no painel o link daquela resposta.
+    panel:
+      kind: fields
+      title: Resposta do convidado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Refeição
+          - Padrão
+        - - Link de edição
+          - Pronto
+  - title: Altere uma resposta
+    text: Troque o prato e salve. Confira se a linha original mudou e se o convidado aparece só uma vez.
+    panel:
+      kind: summary
+      title: Altere uma resposta
+      icon: i-heroicons-document-text
+      value: Confirmação atualizada
+      rows:
+        - - Refeição
+          - Vegetariano
+        - - Linhas
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Uma troca de prato de última hora
+---
+Uma convidada confirma a presença no casamento antes de conhecer o cardápio. Uma semana depois, o casal precisa enviar os pedidos ao bufê.
+
+A convidada usa o link privado para trocar a refeição padrão pela vegetariana. Atualize a lista e confira se a mesma linha mostra o novo prato e mantém o identificador.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: submission-management
+    reason: Corrija uma reserva em nome do convidado.
+  - slug: update-existing-records
+    reason: Atualize uma linha da lista usando uma referência comum.
+---
+::
+
+::feature-platform
+Deixe os convidados atualizarem as escolhas enquanto confirmam presença. Exporte as respostas mais recentes pouco antes de enviar a lista ao buffet e informe as alterações posteriores separadamente.
+::
+
+::feature-questions
+---
+items:
+  - question: Quem pode usar o link de edição?
+    answer: Trate o link como privado. Envie só a quem deve editar, pois quem tiver acesso poderá alterar a resposta.
+  - question: A equipe pode corrigir um dado?
+    answer: Sim. Com a permissão necessária, edite no painel sem pedir que a pessoa volte.
+  - question: A lista enviada ao bufê também muda?
+    answer: Não. O arquivo exportado mantém os dados daquele momento. Envie uma nova versão após os ajustes finais.
+  - question: Como conferir se não foi criada outra entrada?
+    answer: Anote o ID de uma resposta de teste. Edite pelo link e atualize a tabela. A linha original deve mostrar a mudança.
+---
+::

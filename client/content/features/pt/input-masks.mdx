@@ -1,0 +1,106 @@
+---
+title: Máscaras de entrada
+description: Oriente a digitação de um código como 1234-5678. Use um formato pronto ou defina onde entram números, letras e separadores.
+seo:
+  title: Máscaras de entrada para telefones e códigos
+category: Lógica e validação
+order: 245
+benefit: Padronize o formato de números e códigos.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Passe de esqui
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Formatar o número do passe
+  label: Número do passe
+  before: "12345678"
+  after: 1234-5678
+  detail: Os dígitos ficam agrupados como no passe.
+  fallback: Os dígitos ficam todos juntos.
+---
+
+::feature-setup
+---
+title: Defina o formato do passe de esqui
+steps:
+  - title: Escolha um campo de texto
+    text: Abra as opções do campo de texto e procure a máscara de entrada.
+    panel:
+      kind: input
+      title: Escolha um campo de texto
+      icon: i-heroicons-numbered-list
+      label: Campo
+      value: Número do passe
+      action: Adicionar máscara
+  - title: Insira a máscara
+    text: Escolha uma máscara ou digite 9999-9999. Cada 9 aceita um dígito. O hífen separa os dois grupos.
+    panel:
+      kind: fields
+      title: Formato do passe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dígitos
+          - "8"
+        - - Grupos
+          - 4 + 4
+  - title: Confira o valor salvo
+    text: Teste um passe completo, um curto e outro com zero no início. Confira os valores salvos.
+    panel:
+      kind: summary
+      title: Confira o valor salvo
+      icon: i-heroicons-document-text
+      value: Passe de teste
+      rows:
+        - - Exibido
+          - 1234-5678
+        - - Dígitos
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Oito dígitos em dois grupos
+snippet:
+  label: Máscara de entrada
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Exemplo de preenchimento
+---
+Ao renovar um passe de esqui, o cliente copia dois grupos de quatro dígitos. É fácil esquecer o hífen. Alguns códigos começam com zero.
+
+Digite 01234567. Confira se a tela mostra 0123-4567 e veja qual valor foi salvo. A equipe pode procurar o código no cadastro de passes.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: field-validation
+    reason: Valide o número do passe antes de aceitar o pedido.
+  - slug: masked-inputs
+    reason: Oculte o código na tela durante a digitação.
+---
+::
+
+::feature-platform
+Para códigos que começam com zero, use um campo de texto. Teste 0012-0345 e importe a coluna como texto na planilha para manter os zeros.
+::
+
+::feature-questions
+---
+items:
+  - question: A máscara verifica se o código existe?
+    answer: Ela orienta o formato. Consulte o cadastro à parte para confirmar o código.
+  - question: A máscara esconde o que digito?
+    answer: Para ocultar caracteres use a entrada secreta. A máscara de formato orienta a digitação.
+  - question: E se os códigos tiverem tamanhos diferentes?
+    answer: Teste cada formato aceito. Se variarem muito, use texto com validação.
+  - question: Como separar oito dígitos em dois grupos?
+    answer: Use 9999-9999. Cada 9 aceita um dígito. Teste digitando e colando o código.
+---
+::

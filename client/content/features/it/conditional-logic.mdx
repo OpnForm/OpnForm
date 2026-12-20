@@ -1,0 +1,100 @@
+---
+title: Logica condizionale
+description: Chiedi il tipo di visita. Gli insegnanti indicano il numero di alunni, mentre le famiglie passano direttamente alla scelta della data.
+seo:
+  title: Logica condizionale nei moduli con esempi
+category: Logica e convalida
+order: 205
+benefit: Mostra la prossima domanda in base alla risposta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Visite di gruppo
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Applica la logica condizionale
+  label: Tipo di visita · Scuola
+  before: Stesse domande per tutti
+  after: Quanti alunni partecipano?
+  detail: I singoli visitatori saltano la domanda.
+  fallback: Tutti vedono la domanda per le scuole.
+---
+
+::feature-setup
+---
+title: Crea due percorsi nello stesso modulo
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Chiedi il tipo di visita
+    text: Chiedi il tipo di visita. Consenti una sola scelta tra individuale e scolastica.
+    panel:
+      kind: input
+      title: Chiedi il tipo di visita
+      icon: i-heroicons-arrows-right-left
+      label: Tipo di visita
+      value: Individuale o Scuola
+      action: Aggiungi opzione
+  - title: Mostra il campo giusto
+    text: Nella logica del numero di alunni mostra il campo solo per la visita scolastica.
+    panel:
+      kind: mapping
+      title: Mostra numero di alunni
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Se il tipo di visita è
+          - Scuola
+        - - Azione
+          - Mostra campo
+  - title: Prova entrambi i percorsi
+    text: Passa da scuola a visita individuale. Verifica che la domanda scompaia e sia possibile proseguire.
+    panel:
+      kind: checks
+      title: Prova entrambi i percorsi
+      icon: i-heroicons-check
+      value: Anteprima
+      rows:
+        - - Scuola
+          - Visibile
+        - - Individuale
+          - Saltata
+          - true
+---
+::
+
+::feature-example
+---
+title: Una biglietteria per famiglie e scuole
+---
+Un acquario accoglie famiglie e scolaresche. L’insegnante deve indicare il numero di alunni. Per una famiglia la domanda è superflua.
+
+Ocean Hall chiede prima il tipo di visita. Chi sceglie “Scuola” vede le domande sulla classe. Le famiglie passano direttamente alla data.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: conditional-required-fields
+    reason: Rendi obbligatorio il numero di alunni per le scuole.
+  - slug: conditional-integrations
+    reason: Avvisa il gruppo didattico solo quando prenota una scuola.
+---
+::
+
+::feature-platform
+Per una richiesta di assistenza chiedi il numero dell’ordine in caso di problemi di consegna e una foto se l’articolo è danneggiato. Nascondi entrambi i campi per le domande generiche.
+::
+
+::feature-questions
+---
+items:
+  - question: Come verifico due condizioni insieme?
+    answer: Uniscile con AND. Chiedi del parcheggio solo alle scuole in autobus. Prova anche una classe a piedi e una famiglia in autobus.
+  - question: La regola filtra anche gli avvisi?
+    answer: La regola del campo controlla la visibilità. Filtra gli avvisi con una condizione nell’integrazione.
+  - question: Posso usare una risposta in più regole?
+    answer: Sì. Una visita scolastica può mostrare il numero di alunni e richiedere il contatto del docente. Prova anche a cambiare visita.
+---
+::

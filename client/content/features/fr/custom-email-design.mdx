@@ -1,0 +1,106 @@
+---
+title: Personnalisation des e-mails
+description: Choisissez un objet facile à retrouver, indiquez le nom de l’expéditeur et insérez les réponses utiles dans le message. Faites un envoi d’essai.
+seo:
+  title: Personnaliser le modèle et l’objet des e-mails de formulaire
+category: E-mails et alertes
+order: 920
+benefit: Personnalisez les confirmations à votre image.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Envoi d’échantillons
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: Personnaliser le message
+  label: E-mail de confirmation
+  before: Notification générique
+  after: Reçu de Scent Works
+  detail: Un objet précis et la liste des parfums choisis.
+  fallback: L’e-mail reprend la présentation par défaut.
+---
+
+::feature-setup
+---
+title: Préparer un e-mail reconnaissable
+steps:
+  - title: Nommer l’expéditeur
+    text: Choisissez le nom sous lequel le client connaît votre boutique. Ajoutez un objet qui indique l’action effectuée ou la référence du dossier.
+    panel:
+      kind: input
+      title: Nommer l’expéditeur
+      icon: i-heroicons-swatch
+      label: Nom de l’expéditeur
+      value: Scent Works
+      action: Appliquer l’expéditeur
+  - title: Rédiger le message
+    text: Insérez les parfums choisis en tête de l’e-mail et précisez la date d’expédition prévue. Désactivez « Include submission data » et, si l’option apparaît, « Edit Submission Link ».
+    panel:
+      kind: mapping
+      title: Mise en page du message
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titre
+          - Vos échantillons
+        - - Détails
+          - Liste des parfums
+  - title: Lire le résultat
+    text: Envoyez-vous un essai avec trois parfums et une note à part. Sur votre téléphone, vérifiez la liste et la date d’expédition. Ni la note ni le lien de modification ne doivent apparaître.
+    panel:
+      kind: checks
+      title: Lire le résultat
+      icon: i-heroicons-check
+      value: Aperçu de l’e-mail
+      rows:
+        - - Objet
+          - Clair
+        - - Parfums
+          - Listés
+---
+::
+
+::feature-example
+---
+title: Retrouver la liste des échantillons demandés
+snippet:
+  label: Exemple d’e-mail
+  text: |-
+    Vos échantillons Scent Works · Commande 184
+
+    Nous préparons vos parfums Cèdre, Iris et Figue. L’envoi est prévu vendredi. Vous recevrez le lien de suivi par e-mail dès que le colis quittera l’atelier.
+---
+Scent Works propose plusieurs parfums en échantillon. Quelques jours après sa demande, le client veut vérifier lesquels il va recevoir.
+
+L’e-mail indique le nom de la boutique, la référence et les parfums sélectionnés. Une date d’expédition estimée complète le message.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: custom-smtp
+    reason: Utiliser votre serveur d’envoi et votre propre adresse.
+  - slug: confirmation-emails
+    reason: Envoyer la confirmation à l’adresse saisie dans le formulaire.
+---
+::
+
+::feature-platform
+Pour une demande d’échantillons, reprenez la référence dans l’objet et les produits dans le corps du message. Ajoutez une adresse de contact pour modifier la sélection avant expédition.
+::
+
+::feature-questions
+---
+items:
+  - question: Modifier le nom change-t-il aussi l’adresse d’envoi ?
+    answer: Non. Le nom affiché est distinct de l’adresse d’envoi. Pour maîtriser l’envoi depuis votre domaine, consultez la configuration SMTP personnalisée.
+  - question: Peut-on avoir un modèle interne et un autre pour les clients ?
+    answer: Créez deux notifications et personnalisez-les séparément. L’alerte interne peut inclure les consignes de traitement et la confirmation du client son récapitulatif.
+  - question: Comment orienter les réponses vers la bonne équipe ?
+    answer: Renseignez l’adresse de réponse dans les options compatibles. Envoyez un essai à votre propre boîte puis vérifiez le destinataire proposé quand vous cliquez sur « Répondre ».
+  - question: Comment éviter les lignes vides quand une information manque ?
+    answer: Envoyez un essai sans aucune réponse facultative. Relisez le message et retirez les libellés ou les bouts de phrase qui n’ont plus de sens quand une valeur manque.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Links públicos de formulários
+description: Publique uma inscrição ou pesquisa e envie o link por e-mail ou mensagem. Teste como visitante e encerre a coleta no prazo previsto.
+seo:
+  title: Publique e compartilhe um formulário por link
+category: Compartilhamento e incorporação
+order: 720
+benefit: Compartilhe o formulário sem criar um site.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Jantar de vizinhos
+  icon: i-heroicons-link
+  variant: change
+  toggle: Publicar formulário
+  label: Convite
+  before: Rascunho privado
+  after: Link público pronto
+  detail: Os vizinhos abrem o convite pela mensagem.
+  fallback: Só a organização vê o rascunho.
+---
+
+::feature-setup
+---
+title: Convide a vizinhança para um jantar
+steps:
+  - title: Publique o convite
+    text: Peça o nome e o prato que cada vizinho vai levar. Publique o formulário.
+    panel:
+      kind: input
+      title: Publique o convite
+      icon: i-heroicons-link
+      label: Título do formulário
+      value: Convite
+      action: Publicar
+  - title: Copie o link público
+    text: Copie a URL nas opções de compartilhamento. Use o mesmo link no grupo e no boletim.
+    panel:
+      kind: table
+      title: Opções de compartilhamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visibilidade
+          - Público
+        - - Link do formulário
+          - Copiado
+  - title: Abra como visitante
+    text: Abra o convite sem fazer login. Envie um prato de teste e confira a resposta antes de avisar a rua inteira.
+    panel:
+      kind: summary
+      title: Abra como visitante
+      icon: i-heroicons-document-text
+      value: Resposta de teste
+      rows:
+        - - Convidado
+          - Ari
+        - - Prato
+          - Salada
+---
+::
+
+::feature-example
+---
+title: Um link para a rua toda
+---
+Parte dos vizinhos usa o grupo de mensagens e o restante lê o boletim semanal. Todos precisam dizer o que vão levar para o jantar.
+
+A Long Table compartilha o mesmo link nos dois convites. Teste os dois caminhos. Quando Ari se oferece para levar uma salada, o nome e o prato aparecem na mesma lista.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: qr-code-sharing
+    reason: Imprima um cartaz para os vizinhos.
+  - slug: form-seo
+    reason: Adicione uma foto ao convite do grupo.
+---
+::
+
+::feature-platform
+Para um jantar de bairro, use o mesmo link no convite e no lembrete. Atualize o cardápio no próprio formulário para os dois links continuarem válidos.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso de site ou domínio próprio?
+    answer: Não. O OpnForm hospeda a página. O domínio próprio é opcional.
+  - question: Posso editar o convite após o envio?
+    answer: Sim. Publique as alterações no mesmo formulário. O link continua válido se o endereço não for alterado ou gerado novamente.
+  - question: É preciso ter conta para responder?
+    answer: Não para um formulário público. Revise a senha e as regras de encerramento que definiu.
+  - question: Posso fechar depois de compartilhar?
+    answer: Sim. Feche manualmente ou defina um prazo ou limite de respostas. Os registros recebidos continuam disponíveis.
+  - question: Qual link enviar?
+    answer: Copie o link público em Compartilhar. Confira título e acesso em uma janela anônima. O endereço do editor é para a equipe.
+---
+::

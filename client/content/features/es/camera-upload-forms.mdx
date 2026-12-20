@@ -1,0 +1,101 @@
+---
+title: Fotos desde la cámara
+description: Fotografía un artículo dañado o una entrega en el momento. Guarda la foto, el lugar y una breve descripción en la misma respuesta.
+seo:
+  title: Hacer y adjuntar una foto desde un formulario móvil
+category: Campos de formulario
+order: 520
+benefit: Adjunta una foto sin salir del formulario.
+availability: Subida de archivos gratuita · Requiere permiso para usar la cámara
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Avisos de la vía pública
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Permitir tomar una foto
+  label: Estado de la calzada
+  before: Descripción del daño
+  after: Foto adjunta
+  detail: El aviso incluye una foto tomada en el lugar.
+  fallback: El equipo solo recibe el texto.
+---
+
+::feature-setup
+---
+title: Adjunta una foto desde el móvil
+steps:
+  - title: Indica qué fotografiar
+    text: Añade un campo de archivo. Pide una foto del daño y de una referencia cercana, tomada desde un lugar seguro.
+    panel:
+      kind: input
+      title: Indica qué fotografiar
+      icon: i-heroicons-camera
+      label: Etiqueta del campo
+      value: Estado de la calzada
+      action: Añadir campo de archivo
+  - title: Activa la cámara
+    text: Activa la cámara y revisa los límites de tamaño y formato de tu plan. Ofrece también una descripción por escrito.
+    panel:
+      kind: table
+      title: Ajustes de la cámara
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cámara
+          - Activado
+        - - Archivo
+          - Imagen
+  - title: Envía una prueba
+    text: Abre el enlace en el móvil. Permite el acceso, toma una foto y comprueba que llegue con la calle correcta.
+    panel:
+      kind: checks
+      title: Envía una prueba
+      icon: i-heroicons-check
+      value: Informe de muestra
+      rows:
+        - - Foto
+          - Adjunto
+        - - Calle
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Una foto del bache para el equipo de mantenimiento
+---
+Una vecina ve un bache de camino a casa. La calle indica a la cuadrilla adónde acudir. La foto permite ver el tamaño del desperfecto.
+
+Street Care activa la cámara en un campo de archivo. Desde un móvil compatible, haz una foto, revísala y añade la calle. Abre el aviso y comprueba ambos datos.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: file-upload-forms
+    reason: Acepta fotos que el vecino ya tenga guardadas.
+  - slug: mobile-friendly-forms
+    reason: Prueba el aviso desde el móvil.
+---
+::
+
+::feature-platform
+Para registrar un paquete dañado en el almacén, pide la referencia, una foto del daño de cerca y una nota que indique qué pieza hay que cambiar.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Todos los móviles abren la misma cámara?
+    answer: No. Depende del dispositivo, el navegador y los permisos. Prueba los móviles más habituales de tu público.
+  - question: ¿Y si alguien no puede usar la cámara?
+    answer: Explica qué otras formas de envío aceptas. Si la foto es opcional, permite una descripción escrita.
+  - question: ¿Puedo elegir los formatos?
+    answer: En OpnForm Cloud, desde Pro. Antes de limitarlos, comprueba los formatos y tamaños de las fotos de los móviles de tus visitantes.
+  - question: ¿Cómo asocio una foto al trabajo correcto?
+    answer: Pide el número de trabajo en otro campo. Envía dos informes de prueba con fotos distintas y revisa el número y el adjunto de cada uno.
+---
+::

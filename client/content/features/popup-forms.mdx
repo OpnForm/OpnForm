@@ -1,0 +1,113 @@
+---
+title: Popup forms
+description: Add a floating button to your product page. Visitors can open a sample request, send their details and return to the same spot on the page.
+seo:
+  title: Open a popup form from a website button
+category: Sharing & Embed
+order: 710
+benefit: Open a form with a floating button.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Sample requests
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Open as a popup
+  label: Product page
+  before: Leave the page
+  after: Form over the page
+  detail: Visitors can close it and keep reading.
+  fallback: Visitors need to open a separate form page.
+---
+
+::feature-setup
+---
+title: Open a sample request from a product page
+steps:
+  - title: Publish the request
+    text: Publish a short form in Classic mode. In Share, choose Embed as popup and try the button that appears in the bottom corner.
+    panel:
+      kind: input
+      title: Publish the request
+      icon: i-heroicons-rectangle-stack
+      label: Form
+      value: Tea samples
+      action: Choose popup
+  - title: Style the button
+    text: Choose an emoji, a color and a side. Set the popup width and paste the generated script into a code block on your website.
+    panel:
+      kind: mapping
+      title: Floating button
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Position
+          - Bottom right
+        - - Max width
+          - 420 px
+  - title: Try it from a phone
+    text: Open the popup, close it and reopen it to send a sample request. Check that visitors can return to the product page and continue reading.
+    panel:
+      kind: checks
+      title: Try it from a phone
+      icon: i-heroicons-check
+      value: Product page
+      rows:
+        - - Popup
+          - Opened
+        - - Request
+          - Sent
+---
+::
+
+::feature-example
+---
+title: Ask for a tea sample beside the tasting notes
+snippet:
+  label: Popup button · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+A tea shop offers samples beside the brewing notes for each blend. A long form would push the brewing guide down the page.
+
+Replace the value of `formurl` with your full public form link. Click the tea cup on the published page, close the popup and check that the same blend is still in view. Reopen it to try a request.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: embed-forms
+    reason: Place an always-visible sample request below the tasting notes.
+  - slug: javascript-sdk
+    reason: Use a successful submission to update the product page.
+---
+::
+
+::feature-platform
+For a callback button on a service page, keep the popup to a name, number and preferred time. Try closing and reopening it on a phone before adding more questions.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I put the form directly in the page instead?
+    answer: Yes. Choose an inline embed for a permanent place on the page. A popup opens over the content when its trigger is used.
+  - question: Why is the popup option unavailable?
+    answer: The popup requires Classic mode. For one question per screen, keep Focused mode and choose an inline embed or a direct link.
+  - question: Can the same form also be shared by link?
+    answer: Yes. A popup and a direct link can lead to the same published form. Test both entry points and look for the responses in that form’s submissions.
+  - question: What if my popup does not open?
+    answer: Open the published site outside the editor. Check that the floating button appears and that formurl matches the public link. If the button is missing, check that the site builder allows scripts.
+---
+::

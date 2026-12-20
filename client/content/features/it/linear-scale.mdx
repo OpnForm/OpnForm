@@ -1,0 +1,102 @@
+---
+title: Scale lineari
+description: Chiedi un voto da 1 a 10 e spiega i due estremi. Mantieni la stessa domanda e scala per confrontare i risultati di eventi diversi.
+seo:
+  title: Crea una scala lineare da 1 a 10 in un sondaggio
+category: Sondaggi e quiz
+order: 635
+benefit: Misura un’opinione tra due estremi chiari.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Serata al cinema
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Aggiungi etichette alla scala
+  label: Torneresti?
+  before: Numeri senza etichette
+  after: 8 su 10
+  detail: 1 = Improbabile · 10 = Molto probabile
+  fallback: Mancano le etichette agli estremi.
+---
+
+::feature-setup
+---
+title: Definisci gli estremi della scala
+steps:
+  - title: Fai una sola domanda
+    text: Chiedi su una scala quanto è probabile un ritorno al cinema. Chiedi il prezzo a parte.
+    panel:
+      kind: input
+      title: Fai una sola domanda
+      icon: i-heroicons-chart-bar
+      label: Domanda
+      value: Torneresti?
+      action: Aggiungi scala
+  - title: Indica i due estremi
+    text: Scegli l’intervallo e indica gli estremi con «Poco probabile» e «Molto probabile».
+    panel:
+      kind: fields
+      title: Scala di risposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Basso
+          - Poco probabile
+        - - Alto
+          - Molto probabile
+  - title: Controlla una risposta
+    text: Prova valori vicini ai due estremi. Il numero salvato corrisponde all’etichetta?
+    panel:
+      kind: summary
+      title: Controlla una risposta
+      icon: i-heroicons-document-text
+      value: Serata al cinema
+      rows:
+        - - Punteggio
+          - 8 su 10
+        - - Risposta
+          - Salvato
+---
+::
+
+::feature-example
+---
+title: Cosa significa un cinque dopo il film?
+---
+Roof Cinema vuole sapere se gli spettatori tornerebbero dopo una proiezione all’aperto. Un 8 da solo dice poco senza la domanda e gli estremi della scala.
+
+Chiedi “Torneresti?”. Indica “Poco probabile” per 1 e “Molto probabile” per 10. Ripeti gli stessi testi alla prossima proiezione per confrontare le risposte.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: ratings-and-scales
+    reason: Chiedi una valutazione in stelle dopo il film.
+  - slug: matrix-questions
+    reason: Valuta recitazione, suono e storia con la stessa scala.
+---
+::
+
+::feature-platform
+Dopo la proiezione chiedi quanto è probabile che lo spettatore consigli il film. Indica “Molto improbabile” per 1 e “Molto probabile” per 10. Lascia uno spazio facoltativo per il motivo.
+::
+
+::feature-questions
+---
+items:
+  - question: Cosa cambia rispetto alle stelle?
+    answer: La scala mette in evidenza i numeri e gli estremi descritti. Le stelle offrono un voto visivo rapido.
+  - question: Posso confrontare due eventi?
+    answer: Usa la stessa domanda, lo stesso intervallo e le stesse etichette per entrambi.
+  - question: Serve una domanda per ogni punto?
+    answer: No. La scala raccoglie un valore. Per più argomenti usa domande distinte o una matrice.
+  - question: Da 1 a 5 o da 1 a 10?
+    answer: Usa pochi punti per un parere rapido e più punti per cogliere le sfumature. Mantieni intervallo e direzione nei confronti nel tempo.
+---
+::

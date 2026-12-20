@@ -1,0 +1,98 @@
+---
+title: Redirect after submission
+description: Send a new registrant to a route map, a booking calendar or a resource page. The destination opens once OpnForm accepts the response.
+seo:
+  title: Redirect visitors after a successful form submission
+category: Submissions
+order: 835
+benefit: Continue the signup on your website.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Walking weekends
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Redirect on success
+  label: After registration
+  before: Success message
+  after: Trail information
+  detail: Walkers can download the map and packing list.
+  fallback: Walkers stay on the form’s success page.
+---
+
+::feature-setup
+---
+title: Send walkers from signup to the route map
+steps:
+  - title: Choose a redirect
+    text: Open submission settings and select the redirect option for the action after a successful submission.
+    panel:
+      kind: input
+      title: Choose a redirect
+      icon: i-heroicons-arrow-top-right-on-square
+      label: After submission
+      value: Redirect to URL
+      action: Select
+  - title: Enter the trip address
+    text: Paste the full website address including https://. Check that the page is public and the map opens without a club login.
+    panel:
+      kind: fields
+      title: Destination
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Website
+          - Ridge Club
+        - - Page
+          - Trail guide
+  - title: Follow the journey
+    text: Submit a test registration from the same link walkers will use. Check that the response was saved and that the correct route page opens.
+    panel:
+      kind: checks
+      title: Follow the journey
+      icon: i-heroicons-check
+      value: Registration
+      rows:
+        - - Response
+          - Saved
+        - - Map
+          - Opened
+---
+::
+
+::feature-example
+---
+title: A route map at exactly the right time
+---
+Ridge Club keeps its trail map, bus timetable and weather updates on one trip page. Walkers need the link as soon as they register.
+
+Choose the trail guide as the destination and send a signup from a phone. Check that the map opens without a club login and that the registration is in the response table.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: custom-thank-you-pages
+    reason: Keep a message on screen when walkers should read instructions before leaving.
+  - slug: traffic-attribution
+    reason: Compare the routes people used to reach registration.
+---
+::
+
+::feature-platform
+A workshop organizer can send attendees straight to a preparation guide. Keep a link to that guide in the confirmation email too, so people can return after closing the tab.
+::
+
+::feature-questions
+---
+items:
+  - question: How can I test that a redirect fires only after success?
+    answer: Leave a required field blank and submit. The form should show the error. Correct it, submit again and check both the destination and the saved record.
+  - question: Can I show instructions before sending someone away?
+    answer: A success page and an automatic redirect are different choices. Use a success message with a link if visitors need to read instructions first.
+  - question: Can the destination depend on form answers?
+    answer: Use supported references in the redirect settings. Keep personal answers out of URLs and check links with spaces and empty values before sharing the form.
+---
+::

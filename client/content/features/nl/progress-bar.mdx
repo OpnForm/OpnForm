@@ -1,0 +1,102 @@
+---
+title: Voortgangsbalk
+description: Twee van de vier verplichte velden ingevuld? In de klassieke modus staat de balk op de helft. In de focusmodus gaat de balk per pagina vooruit.
+seo:
+  title: Een voortgangsbalk aan je formulier toevoegen
+category: Ontwerp en huisstijl
+order: 330
+benefit: Laat zien hoe ver bezoekers zijn.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Ruimtekamp
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Voortgang tonen
+  label: Voortgang aanmelding
+  before: Geen voortgangsbalk
+  after: 2 van 4 ingevuld
+  detail: Nog twee verplichte velden
+  fallback: Gezinnen moeten zelf inschatten hoeveel er nog komt.
+---
+
+::feature-setup
+---
+title: Test de balk op een inschrijfformulier
+steps:
+  - title: Kies vier verplichte velden
+    text: Kies voor deze test de klassieke weergave. Maak vier vragen verplicht en laat een vijfde optioneel.
+    panel:
+      kind: input
+      title: Verplichte velden
+      icon: i-heroicons-bars-3-bottom-left
+      label: Aanvraag
+      value: 4 verplichte velden
+      action: Velden wijzigen
+  - title: Zet de balk aan
+    text: Zet de balk aan bij de vormgeving en open het voorbeeld.
+    panel:
+      kind: table
+      title: Weergave
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Voortgang
+          - Aan
+        - - Modus
+          - Klassiek
+  - title: Controleer de voortgang
+    text: Vul twee verplichte velden in. De balk hoort nu halverwege te zijn. Beantwoord de optionele vraag en controleer of de balk op dezelfde plek blijft.
+    panel:
+      kind: summary
+      title: Halverwege
+      icon: i-heroicons-document-text
+      value: Aanvraag
+      rows:
+        - - Ingevuld
+          - "2"
+        - - Verplicht
+          - "4"
+---
+::
+
+::feature-example
+---
+title: Halverwege de aanmelding voor het ruimtevaartkamp
+---
+Orbit School vraagt voor het ruimtevaartkamp om een naam, e-mailadres, projectidee en materiaalkeuze. Een berichtje aan de begeleider is optioneel.
+
+In de klassieke weergave is de balk na de naam en het e-mailadres halfvol. Na het projectidee en de materiaalkeuze is hij helemaal vol, ook zonder berichtje.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: multi-step-forms
+    reason: Verdeel de inschrijving in duidelijke stappen.
+  - slug: conversational-forms
+    reason: Toon één vraag over de uitrusting per scherm.
+---
+::
+
+::feature-platform
+Test een sollicitatie met en zonder het optionele portfolio. In beide gevallen hoort de balk vol te zijn zodra alle verplichte velden zijn ingevuld.
+::
+
+::feature-questions
+---
+items:
+  - question: Slaat de balk antwoorden op?
+    answer: Nee. Zet opslaan en later doorgaan apart aan als mensen terug moeten kunnen komen.
+  - question: Wanneer helpt een voortgangsbalk?
+    answer: Bij meerdere pagina’s of één vraag per scherm. Is het laatste veld al zichtbaar, dan volstaat vaak een duidelijke verzendknop.
+  - question: Hoe test ik verschillende routes?
+    answer: Doorloop de kortste en de langste route. Ga terug en wijzig het antwoord dat de route bepaalt.
+  - question: Waarom is de balk meteen vol als ik het formulier open?
+    answer: In de klassieke weergave telt de balk de verplichte velden. Zijn er geen verplichte velden, dan is de balk direct vol. Bij één vraag per scherm tellen afgeronde pagina’s. Ook bij één enkele pagina is de balk meteen vol.
+---
+::

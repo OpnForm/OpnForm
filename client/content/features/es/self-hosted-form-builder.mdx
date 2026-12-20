@@ -1,0 +1,113 @@
+---
+title: Formularios en tu propio servidor
+description: Instala OpnForm en tu infraestructura. Decide dónde guardar las respuestas y los archivos, configura el dominio y prueba la restauración de una copia.
+seo:
+  title: Alojar un creador de formularios con Docker
+category: Código abierto y alojamiento
+order: 410
+benefit: Decide dónde guardar los datos de tus formularios.
+availability: Alojamiento propio · Ediciones Community y Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Préstamo de material
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Alojar en un servidor propio
+  label: Solicitud
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: La solicitud llega a la base de datos del equipo.
+  fallback: OpnForm se encarga del alojamiento y los archivos.
+---
+
+::feature-setup
+---
+title: Publica un formulario en tu servidor
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Elige la dirección
+    text: Apunta un dominio al servidor y configura HTTPS. Decide si el formulario debe estar en internet o en la red interna.
+    panel:
+      kind: input
+      title: Dirección del formulario
+      icon: i-heroicons-globe-alt
+      label: Nombre de dominio
+      value: forms.harbor.example
+      action: Definir dirección
+  - title: Instala OpnForm
+    text: Sigue la guía de Docker con esa dirección. Configura el correo y el almacenamiento local o compatible con S3.
+    panel:
+      kind: table
+      title: Instalación
+      icon: i-heroicons-server-stack
+      rows:
+        - - Base de datos
+          - PostgreSQL
+        - - Archivos
+          - Almacenamiento local
+  - title: Sigue el recorrido de una solicitud
+    text: Envía un formulario con un archivo. Ábrelo en OpnForm y comprueba que la copia de seguridad incluya la base de datos y el archivo.
+    panel:
+      kind: checks
+      title: Solicitud de equipo
+      icon: i-heroicons-clipboard-document-check
+      value: Taller 2
+      rows:
+        - - Solicitud
+          - Guardado
+        - - Foto
+          - Subido
+---
+::
+
+::feature-example
+---
+title: Pedidos de material en la red interna
+snippet:
+  label: Prueba de instalación
+  text: |-
+    □ Abrir el formulario desde el taller.
+    □ Enviar una referencia de prueba y una foto.
+    □ Localizar la solicitud y abrir el archivo.
+    □ Revisar la notificación en el correo.
+    □ Restaurar una copia de prueba y abrir la foto de nuevo.
+---
+El personal de Harbor Systems pide repuestos desde la red del taller y adjunta fotos de las averías. El equipo técnico ya hace copias de un servidor interno.
+
+Instala OpnForm allí y enlaza el formulario desde la intranet. Envía una solicitud desde el taller. Abre la foto en la respuesta y vuelve a abrirla en una copia restaurada de prueba.
+::
+
+::feature-related
+---
+title: Elige dónde alojar tus formularios
+items:
+  - slug: open-source-form-builder
+    reason: Revisa el código que procesa las solicitudes de material.
+  - slug: white-label-instance
+    reason: Adapta la solicitud al portal de la empresa.
+---
+::
+
+::feature-platform
+Para prestar material dentro de la empresa, publica la solicitud en la red interna. Ábrela desde el taller y comprueba que el almacén puede ver la foto adjunta.
+
+[Comparar las opciones de alojamiento propio](/es/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo alojar OpnForm gratis?
+    answer: Sí. Community incluye el editor, los formularios públicos, las respuestas y la exportación para dos usuarios por instalación. Quienes rellenan formularios no cuentan.
+  - question: ¿Dónde se guardan los archivos?
+    answer: En el servidor o en un servicio compatible con S3. Los formularios y las respuestas se guardan en la base de datos.
+  - question: ¿Puedo limitar el acceso a la red interna?
+    answer: Sí. Aloja la instalación en un servidor accesible solo desde esa red y prueba el enlace con un equipo conectado.
+  - question: ¿Quién se ocupa del mantenimiento?
+    answer: Tu equipo gestiona las actualizaciones, las copias y la disponibilidad. En OpnForm Cloud se encarga OpnForm.
+  - question: ¿Qué guardo antes de actualizar?
+    answer: La base de datos, los archivos y la configuración. Restaura una copia de prueba y abre un archivo adjunto.
+---
+::

@@ -1,0 +1,106 @@
+---
+title: Input masks
+description: Guide people as they type a pass number like 1234-5678. Choose a preset or define where digits, letters and separators belong.
+seo:
+  title: Input masks for phone numbers and reference codes
+category: Logic & Validation
+order: 245
+benefit: Keep numbers and codes in a consistent format.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Lift pass service
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Apply a pass mask
+  label: Pass number
+  before: "12345678"
+  after: 1234-5678
+  detail: Digits fall into the expected groups.
+  fallback: The pass number is one long string of digits.
+---
+
+::feature-setup
+---
+title: Guide a fixed-format answer
+steps:
+  - title: Choose the input
+    text: Open the options for a text field and locate the input mask settings.
+    panel:
+      kind: input
+      title: Choose the input
+      icon: i-heroicons-numbered-list
+      label: Field
+      value: Pass number
+      action: Add mask
+  - title: Pick the pattern
+    text: Choose a preset or enter 9999-9999 as a custom pattern. Each 9 accepts one digit. The hyphen separates the two groups on the pass.
+    panel:
+      kind: fields
+      title: Pass format
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Digits
+          - "8"
+        - - Groups
+          - 4 + 4
+  - title: Test a real example
+    text: Try a complete code, a short one and a code starting with zero. Inspect the value saved with each valid entry.
+    panel:
+      kind: summary
+      title: Test a real example
+      icon: i-heroicons-document-text
+      value: Sample pass
+      rows:
+        - - Displayed
+          - 1234-5678
+        - - Digits
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Eight digits in the right places
+snippet:
+  label: Mask pattern
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Example input
+---
+Skiers renewing a pass copy two groups of four digits. Some add spaces, others leave out the hyphen and a few passes start with zero.
+
+Try entering 01234567. Check for 0123-4567 on screen and inspect the saved value. The service team can then look up the reference in its pass register.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: field-validation
+    reason: Check the entered pass number before accepting the request.
+  - slug: masked-inputs
+    reason: Hide a private reference from people standing nearby.
+---
+::
+
+::feature-platform
+Use a text field for product codes with leading zeros. Test a code like 0012-0345, then open the export as text so a spreadsheet keeps those zeros.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a mask check whether a code exists?
+    answer: It helps people enter the expected format. A separate lookup is needed to confirm that the reference belongs to a real record.
+  - question: Does a mask conceal the answer?
+    answer: A format mask guides typing. To obscure the characters as someone enters a value, use the secret input option.
+  - question: What happens when a reference has a different length?
+    answer: Test each accepted format. If legitimate references vary too much for one pattern, use a text field with suitable validation instead.
+  - question: What pattern should I use for eight digits in two groups?
+    answer: Enter 9999-9999 as the custom mask. Each 9 represents one digit. The hyphen separates the groups. Try pasting a real code as well as typing one.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Champs d’adresse e-mail
+description: Vérifiez gratuitement le format d’une adresse e-mail. Avec l’offre Pro, utilisez cette adresse pour envoyer un reçu ou une confirmation au participant.
+seo:
+  title: Valider une adresse e-mail dans un formulaire
+category: Champs de formulaire
+order: 540
+benefit: Repérez les adresses incomplètes avant l’envoi.
+availability: Validation gratuite · E-mail au participant avec Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Échange de plantes
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Vérifier le format
+  label: Adresse de contact
+  before: sam@
+  after: sam@example.com
+  detail: L’adresse respecte le format attendu.
+  fallback: Il manque un nom de domaine après le signe @.
+---
+
+::feature-setup
+---
+title: Recueillir une adresse de contact
+steps:
+  - title: Ajouter un champ e-mail
+    text: Demandez l’adresse à laquelle le visiteur souhaite recevoir le lieu et l’heure du retrait.
+    panel:
+      kind: input
+      title: Ajouter un e-mail
+      icon: i-heroicons-at-symbol
+      label: Libellé
+      value: E-mail de contact
+      action: Ajouter le champ
+  - title: Préciser l’usage
+    text: Rendez le champ obligatoire si l’adresse est nécessaire à la suite de la réservation. Dites ce que vous allez envoyer.
+    panel:
+      kind: table
+      title: Confirmation de retrait
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Type
+          - E-mail
+        - - Obligatoire
+          - Oui
+  - title: Tester le format
+    text: Saisissez sam@ et tentez l’envoi pour voir l’avertissement. Corrigez l’adresse et vérifiez la valeur enregistrée dans les réponses.
+    panel:
+      kind: checks
+      title: Tester le format
+      icon: i-heroicons-check
+      value: Format de l’adresse
+      rows:
+        - - sam@
+          - Incomplet
+          - true
+        - - sam@example.com
+          - Valide
+---
+::
+
+::feature-example
+---
+title: Où récupérer les boutures ?
+---
+Leaf House organise un échange de plantes. Les participants laissent une adresse e-mail pour recevoir les instructions de retrait.
+
+Indiquez la variété de plante et saisissez sam@. Corrigez l’adresse après l’avertissement, puis envoyez le formulaire. Vérifiez que l’adresse et la variété figurent sur la même ligne.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: confirmation-emails
+    reason: Insérer la date et le lieu dans l’e-mail de confirmation.
+  - slug: field-validation
+    reason: Préciser le format attendu et les erreurs à corriger.
+---
+::
+
+::feature-platform
+Avec l’offre gratuite, vous pouvez recevoir une alerte à l’adresse de votre compte. Avec Pro, sélectionnez le champ e-mail du participant dans « Send To » pour lui envoyer les consignes de retrait.
+::
+
+::feature-questions
+---
+items:
+  - question: Le contrôle garantit-il que la boîte mail existe ?
+    answer: Il vérifie le format de l’adresse. Il ne garantit ni l’existence de la boîte ni la réception du message.
+  - question: Ajouter un champ e-mail envoie-t-il un message ?
+    answer: Non. Sur OpnForm Cloud, l’envoi au participant nécessite l’offre Pro. Ajoutez une notification par e-mail et sélectionnez ce champ comme destinataire.
+  - question: Que se passe-t-il si le champ reste vide ?
+    answer: Un champ facultatif accepte une réponse vide. Rendez-le obligatoire si l’équipe doit confirmer le rendez-vous par e-mail.
+  - question: Comment choisir le destinataire avec deux adresses e-mail ?
+    answer: Avec Pro, choisissez le bon champ dans « Send To ». Pour une réservation cadeau, testez séparément les adresses de l’acheteur et du bénéficiaire avant l’envoi des consignes.
+---
+::

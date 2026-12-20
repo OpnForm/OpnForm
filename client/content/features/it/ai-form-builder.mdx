@@ -1,0 +1,106 @@
+---
+title: Crea moduli con l’IA
+description: Chiedi all’IA una richiesta di prenotazione con data, numero di persone ed email. Verifica le domande e i tipi di campo prima di condividere il modulo.
+seo:
+  title: Crea un modulo con l’IA a partire da una descrizione
+category: Creazione di moduli
+order: 110
+benefit: Trasforma una breve richiesta in un modulo modificabile.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Voli in mongolfiera
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Genera domande
+  label: Richiesta di volo
+  before: Breve descrizione
+  after: 3 domande proposte
+  detail: Data · Passeggeri · Contatto
+  fallback: Scrivi le domande una alla volta.
+---
+
+::feature-setup
+---
+title: Crea un modulo di prenotazione con l’IA
+steps:
+  - title: Descrivi il pubblico
+    text: Spiega all’IA chi richiede il volo, cosa serve al pilota e perché l’orario va confermato in seguito.
+    panel:
+      kind: input
+      title: Descrivi il pubblico
+      icon: i-heroicons-sparkles
+      label: Istruzione
+      value: Volo in mongolfiera all’alba
+      action: Genera modulo
+  - title: Controlla i campi
+    text: Verifica che il campo della data apra un calendario, che il numero di passeggeri sia numerico e che l’email sia obbligatoria.
+    panel:
+      kind: mapping
+      title: Dati del volo
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Data del volo
+          - Data
+        - - Numero di partecipanti
+          - Numero
+  - title: Prova la prenotazione
+    text: Aggiungi le condizioni di prenotazione. Invia una richiesta di prova e controlla i dati che riceve il tuo team.
+    panel:
+      kind: checks
+      title: Prova la prenotazione
+      icon: i-heroicons-check
+      value: Richiesta di volo
+      rows:
+        - - Passeggeri
+          - "4"
+        - - Contatto
+          - Fornito
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Una richiesta per quattro passeggeri
+snippet:
+  label: Esempio di richiesta
+  text: Crea un breve modulo per richiedere un volo in mongolfiera all’alba. Chiedi la data desiderata, il numero di passeggeri e un indirizzo email. Spiega che il pilota confermerà il volo dopo aver controllato il meteo.
+---
+Dawn Flight raccoglie le richieste di volo. Verifica che il campo della data apra un calendario, che quello dei passeggeri accetti numeri e che l’email sia obbligatoria.
+
+Invia una richiesta per quattro passeggeri. Il messaggio deve confermare la ricezione della richiesta. Sarà il pilota a comunicare l’orario del volo.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: ai-field-generation
+    reason: Aggiungi domande sul volo al modulo di prenotazione.
+  - slug: mcp
+    reason: Prepara la bozza conversando con il tuo assistente IA.
+---
+::
+
+::feature-platform
+Spiega all’IA quale decisione devi prendere. Per valutare gli orari di consegna, chiedi un voto e il motivo. Controlla in OpnForm che il significato dei due estremi della scala sia chiaro.
+
+[Prova il generatore di moduli con l’IA](/it/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso modificare le domande proposte?
+    answer: Sì. La bozza si apre nell’editor. Puoi cambiare i testi, aggiungere opzioni e modificare la disposizione dei campi.
+  - question: Quali dettagli servono nella richiesta all’IA?
+    answer: Indica chi risponderà, cosa vuoi sapere e quale decisione devi prendere. Per un volo chiedi le date preferite, il numero di passeggeri e un recapito.
+  - question: Posso aggiungere domande a una bozza esistente?
+    answer: Sì. Chiedi all’IA solo le domande che mancano e confrontale con i campi che vuoi conservare.
+  - question: Quali dati è meglio evitare nella richiesta all’IA?
+    answer: Usa esempi inventati. Per una prenotazione bastano un campo per l’email e uno per il numero di passeggeri. I clienti inseriranno i loro dati al momento della prenotazione.
+---
+::

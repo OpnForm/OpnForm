@@ -1,0 +1,100 @@
+---
+title: Formularios con fondo transparente
+description: Deja que se vea el fondo de tu web detrás del formulario. Comprueba el contraste de los textos, los campos y los mensajes de error.
+seo:
+  title: Insertar un formulario con fondo transparente
+category: Compartir e insertar
+order: 735
+benefit: Integra el formulario en el diseño de tu web.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Solicitud de mesa
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Usar fondo transparente
+  label: Formulario insertado
+  before: Rectángulo blanco
+  after: Fondo de la página visible
+  detail: El fondo continúa detrás del formulario.
+  fallback: Un bloque blanco separa el formulario de la web.
+---
+
+::feature-setup
+---
+title: Conserva el fondo de tu web
+steps:
+  - title: Abre el diseño
+    text: Abre las opciones de diseño en el editor. Localiza el fondo de tu web que quieras mostrar detrás de los campos.
+    panel:
+      kind: input
+      title: Diseño del formulario
+      icon: i-heroicons-square-2-stack
+      label: Posicionamiento
+      value: Página de la terraza
+      action: Abrir diseño
+  - title: Activa la transparencia
+    text: Activa el fondo transparente y publica. Este ajuste se aplica al formulario insertado.
+    panel:
+      kind: table
+      title: Fondo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formulario
+          - Transparente
+        - - Página
+          - Crema
+  - title: Prueba en tu web
+    text: Abre la web con el formulario. Deja un campo obligatorio vacío y revisa el contraste de etiquetas, botón y mensaje de error.
+    panel:
+      kind: checks
+      title: Prueba en tu web
+      icon: i-heroicons-check
+      value: Solicitud de mesa
+      rows:
+        - - Etiquetas
+          - Legible
+        - - Fondo
+          - Coincide
+---
+::
+
+::feature-example
+---
+title: Un formulario a juego con la terraza
+---
+La página de reservas de Terra Roof tiene un fondo crema. Un recuadro blanco separa el formulario del resto de la página.
+
+Activa el fondo transparente. Escribe un nombre largo y deja un campo obligatorio vacío. Revisa que se lean las etiquetas y el error sobre el fondo real de la web.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: embed-forms
+    reason: Coloca el formulario junto al menú.
+  - slug: popup-forms
+    reason: Abre la reserva en una ventana si falta espacio.
+---
+::
+
+::feature-platform
+Un festival puede usar el mismo formulario de voluntariado en cada sede. Prueba los fondos más claros y oscuros antes de elegir el color del texto.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cambia el fondo de mi web?
+    answer: No. El formulario deja ver el fondo de la página. Elige el color en los estilos de tu web.
+  - question: ¿También desaparece la marca?
+    answer: La marca se controla aparte en los ajustes de diseño.
+  - question: ¿Cómo se lee el texto sobre una foto?
+    answer: Elige una zona con pocos detalles o añade un panel liso. Revisa las etiquetas, los ejemplos y los errores.
+  - question: ¿Por qué sigue habiendo una zona blanca?
+    answer: Comprueba el contenedor. La sección de tu web puede aplicar su propio fondo detrás del formulario transparente.
+---
+::

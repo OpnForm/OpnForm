@@ -1,0 +1,100 @@
+---
+title: Moduli in white label
+description: Usa il tuo marchio su un’installazione Enterprise nel tuo server. Controlla separatamente logo, badge, dominio ed email di conferma.
+seo:
+  title: Moduli in white label sul tuo server
+category: Open source e hosting
+order: 415
+benefit: Il tuo marchio sulla tua istanza di OpnForm.
+availability: Hosting autonomo · Licenza Enterprise
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Nuovi clienti
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Applica il marchio dello spazio
+  label: Primo contatto
+  before: Marchio predefinito
+  after: Marchio di Brand House
+  detail: Il modulo usa il logo e i colori dello studio.
+  fallback: I visitatori vedono lo stile standard.
+---
+
+::feature-setup
+---
+title: Personalizza il modulo dell’agenzia
+steps:
+  - title: Scegli il modulo
+    text: Nella tua installazione Enterprise apri il primo modulo che i clienti vedono, ad esempio la richiesta di progetto.
+    panel:
+      kind: input
+      title: Scegli il modulo
+      icon: i-heroicons-building-storefront
+      label: Moduli per i clienti
+      value: Richiesta di progetto
+      action: Modifica design
+  - title: Applica il marchio
+    text: Applica il logo e il tema dello studio. Se disponibile, attiva la rimozione del marchio.
+    panel:
+      kind: table
+      title: Modulo dello studio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Brand House
+        - - Marchio
+          - Nascosto
+  - title: Controlla il risultato
+    text: Prova il link e il modulo incorporato. Invia una richiesta e controlla separatamente conferma ed email.
+    panel:
+      kind: checks
+      title: Controlla il risultato
+      icon: i-heroicons-check
+      value: Anteprima pubblica
+      rows:
+        - - Autonomo
+          - Verificati
+        - - Incorporato
+          - Verificati
+---
+::
+
+::feature-example
+---
+title: Dal sito dello studio all’email del cliente
+---
+Brand House ospita i moduli per i clienti su un’installazione Enterprise. Il blu dello studio deve restare riconoscibile dal sito fino alla pagina di ringraziamento.
+
+Aggiungi il logo, scegli i colori e nascondi il marchio predefinito. Confronta il link diretto con il modulo incorporato. Fai un invio di prova per controllare anche il mittente e l’aspetto dell’email.
+::
+
+::feature-related
+---
+title: Scegli dove ospitare i moduli
+items:
+  - slug: self-hosted-form-builder
+    reason: Ospita le richieste sulla tua infrastruttura.
+  - slug: branding-removal
+    reason: Rimuovi il badge dai moduli compatibili.
+---
+::
+
+::feature-platform
+Inizia da un solo modulo. Invia una richiesta dalla pagina pubblica, apri la conferma sul telefono e confronta mittente e logo con il sito del cliente.
+
+[Confronta le edizioni per server propri](/it/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Scompaiono tutti i loghi del pannello?
+    answer: Le opzioni valgono per schermate specifiche. Controlla ogni pagina pubblica e messaggio che vede il cliente.
+  - question: E per personalizzare un solo modulo?
+    answer: Verifica prima logo, dominio e rimozione del marchio su Cloud. Valuta Enterprise se gestisci anche il server.
+  - question: Cambia anche l’aspetto delle email?
+    answer: No. Verifica mittente e modello nell’integrazione email con un invio di prova.
+---
+::

@@ -1,0 +1,108 @@
+---
+title: Eigenes CSS
+description: Passe Ecken, Schriften und Abstände im Formular an. Hinterlege das CSS in OpnForm, damit es auch im iFrame deiner Website gilt.
+seo:
+  title: Formulardesign mit eigenem CSS anpassen
+category: Design und Branding
+order: 340
+benefit: Mehr Gestaltungsspielraum als im Designmenü.
+availability: OpnForm Cloud · Business-Tarif
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Schuhanprobe
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Eigene Stile anwenden
+  label: Terminwunsch
+  before: Standardschaltflächen
+  after: Button im Studiodesign
+  detail: Der Button passt zur Schuhkollektion.
+  fallback: Das Formular zeigt den Standardbutton.
+---
+
+::feature-setup
+---
+title: Den Button mit CSS anpassen
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Design auswählen
+    text: Stelle die Farben der Kollektion im Design ein. Wähle ein Detail wie die Rundung der Schaltfläche.
+    panel:
+      kind: input
+      title: Design auswählen
+      icon: i-heroicons-paint-brush
+      label: Anpassung
+      value: Ecken der Buttons
+      action: Eigenes CSS öffnen
+  - title: CSS-Regel anwenden
+    text: Speichere die Regel im eigenen CSS. Begrenze sie auf die Schaltfläche und erhalte die sichtbare Fokusmarkierung.
+    panel:
+      kind: fields
+      title: Button-Stil
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Radius
+          - 12 px
+        - - Rahmen
+          - Sichtbar
+  - title: Alle Zustände prüfen
+    text: Öffne das Formular am Handy und am Rechner. Nutze die Tastatur und prüfe den Fehler bei einem leeren Pflichtfeld.
+    panel:
+      kind: checks
+      title: Alle Zustände prüfen
+      icon: i-heroicons-check
+      value: Terminwunsch
+      rows:
+        - - Fokus
+          - Sichtbar
+        - - Fehler
+          - Gut lesbar
+---
+::
+
+::feature-example
+---
+title: Ein Button für die ganze Kollektion
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Ein Schuhatelier nimmt Anfragen zur Anprobe auf den Produktseiten an. Die Farbe stimmt, aber die übrigen Schaltflächen haben abgerundete Ecken.
+
+Probiere einen Eckenradius von 12 px aus. Prüfe am veröffentlichten Formular, ob der Selektor die richtige Schaltfläche trifft. Drücke die Tabulatortaste und achte auf den sichtbaren Fokus.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: form-customization
+    reason: Lege Farben und Schrift im Designbereich fest.
+  - slug: custom-code
+    reason: Ergänze bei Bedarf ein Skript für zusätzliche Funktionen.
+---
+::
+
+::feature-platform
+Beginne mit dem OpnForm-Design und füge die CSS-Regeln einzeln hinzu. Prüfe den Absende-Button mit der Maus, mit der Tastatur und auf dem Smartphone, bevor du weitermachst.
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich für CSS ein Skript?
+    answer: Nein. Gib die Stile direkt im CSS-Editor ein. Nutze den Codebereich für zusätzliche unterstützte Funktionen.
+  - question: Gelten die Stile meiner Website im iframe?
+    answer: Der iframe hat ein eigenes Dokument. Gestalte das Formular dort mit Theme oder CSS und den Rahmen auf deiner Website.
+  - question: Kann ich mit CSS Antworten verlangen?
+    answer: Nutze Sichtbarkeit und Logik für Pflichtfelder. CSS verändert nur die Darstellung.
+  - question: Wie prüfe ich den Stil im iframe?
+    answer: Veröffentliche die Änderung und öffne Direktlink und Website. Ändert sich nur die Website, setze die Regel ins eigene CSS des Formulars.
+---
+::

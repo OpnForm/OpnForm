@@ -1,0 +1,102 @@
+---
+title: Gestión de respuestas
+description: Busca un pedido por referencia, muestra solo las columnas que usa el equipo y corrige un dato sin pedir al cliente que vuelva a rellenar el formulario.
+seo:
+  title: Buscar y editar las respuestas de un formulario
+category: Respuestas
+order: 845
+benefit: Organiza y corrige respuestas en una tabla.
+availability: OpnForm Cloud · Acciones avanzadas según el plan
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Préstamo de películas
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Buscar por cine
+  label: Solicitudes de préstamo
+  before: 128 respuestas
+  after: 6 de Palace Cinema
+  detail: Revisa la fecha de recogida de las seis solicitudes del cine.
+  fallback: Aparecen las solicitudes de todos los cines.
+---
+
+::feature-setup
+---
+title: Prepara los préstamos del fin de semana
+steps:
+  - title: Abre la tabla
+    text: Abre las respuestas del formulario de préstamo. Busca por cine o título de película.
+    panel:
+      kind: input
+      title: Abre la tabla
+      icon: i-heroicons-table-cells
+      label: Buscar respuestas
+      value: Palace Cinema
+      action: Buscar
+  - title: Elige las columnas
+    text: Deja a la vista el cine, la película y la fecha de recogida. Revisa esa columna para localizar las del sábado. Si la tabla es ancha, usa la pantalla completa.
+    panel:
+      kind: table
+      title: Vista de la tabla
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cine
+          - Palace Cinema
+        - - Columnas
+          - 3 seleccionadas
+  - title: Revisa una solicitud
+    text: Abre la fila y comprueba las notas antes de preparar la bobina.
+    panel:
+      kind: summary
+      title: Revisa una solicitud
+      icon: i-heroicons-document-text
+      value: Solicitud de préstamo
+      rows:
+        - - Cine
+          - Palace
+        - - Recogida
+          - Sábado
+---
+::
+
+::feature-example
+---
+title: ¿Qué películas deben salir del archivo?
+---
+Una filmoteca recibe 128 solicitudes de préstamo. Para preparar las recogidas del fin de semana solo hacen falta la sala, la película y la fecha.
+
+Busca Palace Cinema para ver sus seis solicitudes entre las 128 recibidas. Revisa las fechas de recogida y abre las filas del sábado para leer las instrucciones. Para filtrar todo el archivo por fechas, exporta las respuestas a una hoja de cálculo.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: team-collaboration
+    reason: Comparte las solicitudes con el turno siguiente.
+  - slug: csv-export
+    reason: Exporta la lista de entregas del fin de semana.
+---
+::
+
+::feature-platform
+En un puesto de préstamos, muestra juntos el número de artículo, la fecha de recogida y el nombre de la persona. Busca la referencia del resguardo y abre la solicitud original.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se pierden respuestas al ocultar una columna?
+    answer: No. Solo cambia la vista. Abre la respuesta para consultar todos los campos.
+  - question: ¿Puedo compartir una entrada?
+    answer: Copia su enlace y comprueba los permisos necesarios. Compártelo solo con las personas que deban verla.
+  - question: ¿Cómo trabajo en una pantalla pequeña?
+    answer: Usa la pantalla completa y oculta las columnas que consultas poco. Conserva una referencia corta para abrir los detalles.
+  - question: ¿Puedo corregir una respuesta?
+    answer: Sí, con permiso de edición. Abre la entrada, elige Editar, corrige el dato y guarda.
+  - question: ¿Cómo evito corregir otra entrada?
+    answer: Busca una referencia única y compara un segundo dato como la fecha. Revisa el valor guardado en la tabla.
+---
+::

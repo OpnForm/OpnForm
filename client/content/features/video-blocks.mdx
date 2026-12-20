@@ -1,0 +1,100 @@
+---
+title: Video blocks
+description: Planning an audition? Add a clip of the routine above the application. Applicants can watch it and answer your questions without leaving the form.
+seo:
+  title: Embed a video next to a form question
+category: Design & Branding
+order: 355
+benefit: Show a video before the next question.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Audition intake
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Embed the routine
+  label: Audition instructions
+  before: Text instructions
+  after: Watch the routine
+  detail: The response field follows the video.
+  fallback: Dancers need to reconstruct the steps from text.
+---
+
+::feature-setup
+---
+title: Add a clip before the task
+steps:
+  - title: Select the video
+    text: Choose a clip that permits embedding and copy the supported video address.
+    panel:
+      kind: input
+      title: Select the video
+      icon: i-heroicons-play-circle
+      label: Clip
+      value: Rehearsal demo
+      action: Add video
+  - title: Position it
+    text: Place the video above the relevant question. Add written instructions or a transcript so people can follow without sound.
+    panel:
+      kind: mapping
+      title: Audition
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Video
+          - Demo
+        - - Next field
+          - Your clip URL
+  - title: Check playback
+    text: Open the public form as a visitor. Test playback, captions and the next question on a phone.
+    panel:
+      kind: checks
+      title: Check playback
+      icon: i-heroicons-check
+      value: Public preview
+      rows:
+        - - Playback
+          - Available
+        - - Question
+          - Visible
+---
+::
+
+::feature-example
+---
+title: A movement that is hard to describe
+---
+A dance company asks applicants to learn a short sequence. Written directions leave room for several interpretations of the same turn.
+
+Place the rehearsal clip above the application questions and summarize the steps in writing. Try watching it on mute before asking dancers for a link to their own performance.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: url-fields
+    reason: Ask applicants for a link to their audition recording.
+  - slug: rich-content-blocks
+    reason: Place rehearsal notes and timing cues next to the routine.
+---
+::
+
+::feature-platform
+For a training check, ask which step comes after the one shown in the clip. Put the key instructions in text so a visitor can still answer if the video cannot play.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I collect a video from an applicant?
+    answer: Use a URL field for a link to their clip, or a file upload when its size and type fit your form settings.
+  - question: Why can I see the video but my visitors cannot?
+    answer: Check the hosting provider’s permissions. A private clip may play for its owner while remaining unavailable to a signed-out visitor.
+  - question: How do I make the routine usable without audio?
+    answer: Include a short written description beside the video and use captions on the hosted clip where available.
+  - question: How do I test video access before sharing?
+    answer: Open the public form in a private window where you are signed out of the video service. Check that playback works and the provider allows the video to be embedded.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Identificador único por respuesta
+description: Genera un número correlativo o un UUID con cada envío. Inclúyelo en el correo de confirmación para localizar el pedido o la solicitud de asistencia.
+seo:
+  title: Generar una referencia única para cada respuesta
+category: Respuestas
+order: 855
+benefit: Asigna una referencia a cada solicitud.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Taller de bicicletas
+  icon: i-heroicons-identification
+  variant: field
+  toggle: Generar un ID
+  label: N.º de reparación
+  before: Sin referencia
+  after: Reparación n.º 1042
+  detail: Usa el número cuando la bicicleta esté lista.
+  fallback: Hay que buscar por nombre y descripción.
+---
+
+::feature-setup
+---
+title: Asigna una referencia a cada solicitud
+steps:
+  - title: Elige el campo de destino
+    text: Añade un campo oculto con un nombre que reconozcas en la tabla, por ejemplo «Número de reparación».
+    panel:
+      kind: input
+      title: Elige el campo de destino
+      icon: i-heroicons-identification
+      label: Campo
+      value: N.º de reparación
+      action: Añadir campo oculto
+  - title: Define el tipo de ID
+    text: Activa la generación de ID. Elige un número consecutivo para una cola o un UUID para una referencia menos predecible.
+    panel:
+      kind: table
+      title: Generación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo
+          - Consecutivo
+        - - Campo
+          - Oculto
+  - title: Compara dos solicitudes
+    text: Inserta el campo de referencia en el correo de confirmación. Envía dos solicitudes de prueba y compara los números recibidos con las filas de la tabla.
+    panel:
+      kind: summary
+      title: Compara dos solicitudes
+      icon: i-heroicons-document-text
+      value: Taller de bicicletas
+      rows:
+        - - Primera entrada
+          - "1041"
+        - - Segunda entrada
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Dos bicicletas iguales en el taller
+---
+Dos clientes con el mismo nombre traen bicicletas azules para revisar los frenos. Los dos pasarán el sábado.
+
+Wheel House incluye el número generado en la orden y en el correo de recogida. Cuando alguien indica 1042, el mecánico abre esa orden y deja la bicicleta 1041 en su sitio.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: confirmation-emails
+    reason: Envía el número de reparación por correo.
+  - slug: pdf-generation
+    reason: Imprime el ID en la hoja que acompaña a la bicicleta.
+---
+::
+
+::feature-platform
+En un taller, utiliza la misma referencia en el resguardo y en el correo de confirmación. Cuando alguien llame, busca ese número para abrir la reparación correcta.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿UUID o número secuencial?
+    answer: Una secuencia facilita dictar la referencia por teléfono. Usa UUID si tu sistema espera ese formato.
+  - question: ¿Sirve el ID para editar?
+    answer: No. Activa la edición y comparte el enlace específico con la persona indicada.
+  - question: ¿Debo pedir al cliente que escriba la referencia?
+    answer: No. El servidor genera la referencia al guardar la respuesta. Envíala por correo electrónico para que el cliente pueda indicarla más adelante.
+  - question: ¿Dónde uso la referencia?
+    answer: Incluye el campo oculto en la confirmación y déjalo visible en la tabla. Envía dos veces y coteja cada correo con su fila.
+---
+::

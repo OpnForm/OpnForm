@@ -1,0 +1,106 @@
+---
+title: Personalizzazione delle email
+description: Scrivi un oggetto facile da ritrovare, indica il mittente e inserisci le risposte utili nel messaggio. Controlla il risultato con un invio di prova.
+seo:
+  title: Personalizza modelli e oggetti delle email del modulo
+category: Email e avvisi
+order: 920
+benefit: Adatta le conferme allo stile del tuo marchio.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Invio di campioni
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: Personalizza l’email
+  label: Richiesta di campioni
+  before: Avviso generico
+  after: Ricevuta di Scent Works
+  detail: Un oggetto chiaro e l’elenco dei campioni.
+  fallback: L’email usa il modello standard.
+---
+
+::feature-setup
+---
+title: Personalizza l’email per la richiesta di campioni
+steps:
+  - title: Indica il mittente
+    text: Apri la notifica del modulo per i campioni. Scegli un mittente riconoscibile e un oggetto che identifichi la richiesta.
+    panel:
+      kind: input
+      title: Indica il mittente
+      icon: i-heroicons-swatch
+      label: Nome del mittente
+      value: Scent Works
+      action: Applica mittente
+  - title: Scrivi il messaggio
+    text: Inserisci le fragranze scelte all’inizio dell’email e aggiungi la data di spedizione prevista. Disattiva «Include submission data» e, se presente, «Edit Submission Link».
+    panel:
+      kind: mapping
+      title: Layout del messaggio
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titolo
+          - I tuoi campioni
+        - - Dettagli
+          - Elenco dei profumi
+  - title: Controlla la posta
+    text: Invia una prova al tuo indirizzo con tre fragranze e una nota separata. Controlla l’elenco e la data sul telefono. La nota e il link di modifica devono restare esclusi.
+    panel:
+      kind: checks
+      title: Controlla la posta
+      icon: i-heroicons-check
+      value: Anteprima email
+      rows:
+        - - Oggetto
+          - Chiaro
+        - - Campioni
+          - Elencati
+---
+::
+
+::feature-example
+---
+title: Le fragranze scelte e la data di spedizione
+snippet:
+  label: Email di esempio
+  text: |-
+    I tuoi campioni Scent Works · Ordine 184
+
+    Stiamo preparando Cedro, Iris e Fico. Prevediamo di spedirli venerdì. Ti invieremo il link per seguire la spedizione appena il pacco lascerà il laboratorio.
+---
+Chi ordina campioni di profumo vuole controllare le fragranze e la data di spedizione. Sul telefono è difficile trovarle tra tutte le risposte.
+
+Scent Works mette il riferimento nell’oggetto e le tre fragranze nella prima frase. Prova a lasciare vuota la nota facoltativa e controlla che la data di spedizione resti chiara.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: custom-smtp
+    reason: Usa il servizio email dello studio.
+  - slug: confirmation-emails
+    reason: Invia il riepilogo a chi ha chiesto i campioni.
+---
+::
+
+::feature-platform
+Metti il riferimento dell’ordine nell’oggetto e i campioni scelti all’inizio del messaggio. Aggiungi la data prevista di spedizione e un indirizzo per le modifiche.
+::
+
+::feature-questions
+---
+items:
+  - question: Il nome del mittente cambia l’indirizzo?
+    answer: No. Il nome visualizzato è indipendente dall’indirizzo. Per usare il tuo account verifica le opzioni SMTP.
+  - question: Posso usare modelli diversi per clienti e personale?
+    answer: Sì. Crea due notifiche. Invia le istruzioni di preparazione al personale e un riepilogo al cliente.
+  - question: Le risposte possono arrivare al gruppo giusto?
+    answer: Se disponibile, imposta Reply-To e controlla l’indirizzo rispondendo a una prova.
+  - question: Come evito spazi vuoti se manca una risposta?
+    answer: Prova con i campi facoltativi vuoti. Usa righe separate o frasi che abbiano senso anche senza il valore.
+---
+::

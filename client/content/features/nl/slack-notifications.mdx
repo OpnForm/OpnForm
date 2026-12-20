@@ -1,0 +1,107 @@
+---
+title: Slack-meldingen
+description: Stuur bestellingen, dringende meldingen of nieuwe contacten naar Slack. Voeg de antwoorden toe waarmee het team kan bepalen wie er actie onderneemt.
+seo:
+  title: Formulierreacties naar een Slack-kanaal sturen
+category: E-mails en meldingen
+order: 925
+benefit: Breng je team direct op de hoogte via Slack.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Catering
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Keuken informeren
+  label: Nieuwe aanvraag
+  before: Nog te beoordelen
+  after: "#catering"
+  detail: Donderdag lunch voor 24 personen.
+  fallback: De keuken zoekt het aantal op in het dashboard.
+---
+
+::feature-setup
+---
+title: Stuur groepsbestellingen naar Slack
+steps:
+  - title: Kies het kanaal
+    text: Maak een inkomende webhook voor het Slack-kanaal van de keuken. Vraag zo nodig de beheerder om hulp.
+    panel:
+      kind: input
+      title: Kies het kanaal
+      icon: i-heroicons-chat-bubble-left-right
+      label: Slack-kanaal
+      value: "#catering"
+      action: Webhook maken
+  - title: Schrijf de melding
+    text: Plak de webhook-URL in de Slack-integratie. Voeg met de @-knop de datum en het aantal gasten toe. Schakel ‘Include submission data’ uit en doe hetzelfde voor ‘Edit Submission Link’ als je die optie ziet.
+    panel:
+      kind: fields
+      title: Inhoud van de boodschap
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Datum
+          - Donderdag
+        - - Gasten
+          - "24"
+  - title: Controleer het kanaal
+    text: Test een aanvraag voor 24 gasten op donderdag met verzonnen contactgegevens. Controleer of de keuken de datum en het aantal ziet zonder de contactgegevens of een link om de inzending te bewerken.
+    panel:
+      kind: summary
+      title: Controleer het kanaal
+      icon: i-heroicons-document-text
+      value: Keukenmelding
+      rows:
+        - - Kanaal
+          - Catering
+        - - Gasten
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Hoeveel lunchgasten komen er?
+snippet:
+  label: "Voorbeeld voor #catering"
+  text: |-
+    Lunch op donderdag · 24 gasten
+    Kunnen we de groep om 12.00 uur ontvangen? Controleer of de keuken dat aankan en reageer hier voordat we bevestigen.
+---
+Een groep van 24 wil donderdag komen lunchen. Voordat het kantoor toezegt, moet de chef weten of de keuken om twaalf uur zoveel maaltijden kan serveren.
+
+Voeg de dag en het aantal gasten uit het formulier toe aan het Slack-bericht. Laat de volledige inzending weg. Test ook met 12 gasten en controleer het nieuwe aantal in het cateringkanaal.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: conditional-integrations
+    reason: Geef de chef alleen een melding bij grote groepen.
+  - slug: discord-notifications
+    reason: Stuur een soortgelijk bericht naar Discord.
+---
+::
+
+::feature-platform
+Zet bij een cateringaanvraag de datum en het aantal gasten op de eerste regel. Bewaar de volledige bestelling in OpnForm en waarschuw de keuken pas bij de afgesproken groepsgrootte.
+
+[Slack koppelen](/nl/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: Wat bepaalt het kanaal?
+    answer: De inkomende Slack-webhook wijst naar een kanaal. Koppel die van de keuken aan je formulier.
+  - question: Kan ik alleen grote groepen melden?
+    answer: Ja. Filter op het aantal gasten en test een boeking onder en boven de grens.
+  - question: Wie leest het bericht?
+    answer: Iedereen met toegang tot het kanaal. Controleer de leden en deel alleen wat ze nodig hebben.
+  - question: Hoe test ik de melding?
+    answer: Gebruik een herkenbaar nummer. Controleer kanaal, bericht en toegang tot de link. Test ook een boeking die geen melding mag geven.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Prise de photo depuis le formulaire
+description: Un colis endommagé ? Prenez une photo au moment du constat. Elle reste associée à la référence de la livraison dans la même réponse.
+seo:
+  title: Prendre et joindre une photo depuis un formulaire mobile
+category: Champs de formulaire
+order: 520
+benefit: Joignez une photo sans quitter le formulaire.
+availability: Dépôt de fichiers gratuit · Accès à l’appareil photo requis
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Signalement de voirie
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Prendre une photo
+  label: État de la chaussée
+  before: Description du problème
+  after: Photo jointe
+  detail: Le signalement inclut une photo prise sur place.
+  fallback: L’équipe dispose uniquement de la description écrite.
+---
+
+::feature-setup
+---
+title: Joindre une photo prise sur place
+steps:
+  - title: Expliquer le cadrage
+    text: Ajoutez un champ de dépôt. Pour un problème de voirie, demandez de montrer la dégradation et un repère qui aide à la situer.
+    panel:
+      kind: input
+      title: Expliquer le cadrage
+      icon: i-heroicons-camera
+      label: Libellé
+      value: État de la chaussée
+      action: Ajouter le champ
+  - title: Proposer la caméra
+    text: Activez la prise de vue et vérifiez les formats et la taille autorisés. Prévoyez une solution pour les personnes qui préfèrent joindre une photo existante.
+    panel:
+      kind: table
+      title: Paramètres de la photo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Appareil photo
+          - Activé
+        - - Fichier
+          - Image
+  - title: Essayer sur téléphone
+    text: Ouvrez le lien publié, autorisez la caméra et prenez une photo. Après l’envoi, comparez le cliché reçu avec la rue indiquée.
+    panel:
+      kind: checks
+      title: Essayer sur téléphone
+      icon: i-heroicons-check
+      value: Signalement test
+      rows:
+        - - Photo
+          - Jointe
+        - - Rue
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Signaler une chaussée abîmée
+---
+Sur Oak Lane, un habitant constate un trou près d’un passage piéton. L’équipe Street Care doit comprendre où intervenir et quelle surface est touchée.
+
+L’habitant joint une photo prise depuis le trottoir et situe le passage piéton. Le service peut préparer son intervention à partir de la fiche reçue.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: file-upload-forms
+    reason: Autoriser plusieurs fichiers dans une même réponse.
+  - slug: mobile-friendly-forms
+    reason: Tester le parcours sur un petit écran.
+---
+::
+
+::feature-platform
+À la réception d’un colis abîmé, demandez une référence, un gros plan du dommage et une vue d’ensemble du carton. Vérifiez que le formulaire accepte bien le nombre de photos demandé.
+::
+
+::feature-questions
+---
+items:
+  - question: Tous les téléphones ouvrent-ils le même écran de prise de vue ?
+    answer: Non. Le téléphone, le navigateur et les permissions déterminent les commandes disponibles. Essayez les appareils utilisés sur le terrain.
+  - question: Que faire si la caméra est indisponible ?
+    answer: Précisez quelles autres pièces vous acceptez. Si la photo est utile mais facultative, laissez la personne envoyer une description seule.
+  - question: Puis-je restreindre le format des photos ?
+    answer: Sur OpnForm Cloud, vous pouvez sélectionner les types acceptés à partir de l’offre Pro. Vérifiez le format et la taille des photos produites par les téléphones de vos visiteurs avant de limiter les envois.
+  - question: Comment associer chaque photo au bon chantier ?
+    answer: Demandez la référence du chantier dans un champ séparé. Envoyez deux fiches avec des photos différentes puis vérifiez que chaque référence ouvre la bonne photo.
+---
+::

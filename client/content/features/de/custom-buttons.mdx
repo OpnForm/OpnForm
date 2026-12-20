@@ -1,0 +1,101 @@
+---
+title: Eigene Schaltflächentexte
+description: Beschrifte die letzte Schaltfläche mit „Angebot anfordern“ oder „Auf die Warteliste“. Wähle für den Seitenwechsel eine eigene Beschriftung.
+seo:
+  title: Texte der Weiter- und Absenden-Buttons ändern
+category: Design und Branding
+order: 335
+benefit: Zeige, was beim nächsten Klick passiert.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Gruppenüberfahrten
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Schaltfläche beschriften
+  label: Letzter Button
+  before: Absenden
+  after: Überfahrt anfragen
+  detail: Die Crew erhält die Anfrage zur Bestätigung.
+  fallback: Der letzte Button ist allgemein beschriftet.
+---
+
+::feature-setup
+---
+title: Die letzte Schaltfläche verständlich beschriften
+steps:
+  - title: Aktion bestimmen
+    text: Gib der Sendetaste in den Versandeinstellungen eine klare Aufschrift wie „Überfahrt anfragen“.
+    panel:
+      kind: input
+      title: Aktion bestimmen
+      icon: i-heroicons-cursor-arrow-rays
+      label: Text der Senden-Schaltfläche
+      value: Überfahrt anfragen
+      action: Text übernehmen
+  - title: Text festlegen
+    text: Wähle im Fokusmodus auch den Text zum Weitergehen. Er muss zu jeder Frage passen.
+    panel:
+      kind: fields
+      title: Schaltflächentexte
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nächster Schritt
+          - Weiter
+        - - Absenden
+          - Fahrt anfragen
+  - title: Mobilansicht prüfen
+    text: Teste die Buchung am Handy. Sind die Beschriftungen vollständig und die letzte Aktion eindeutig?
+    panel:
+      kind: checks
+      title: Mobilansicht prüfen
+      icon: i-heroicons-check
+      value: Buchungsübersicht
+      rows:
+        - - Nächster Schritt
+          - Geht weiter
+        - - Letzter Klick
+          - Sendet
+---
+::
+
+::feature-example
+---
+title: Eine Überfahrt anfragen
+---
+Die Crew einer Fähre prüft zuerst, ob eine Gruppe an Bord passt. Am letzten Schritt sollen die Gäste erkennen, dass sie eine Anfrage senden.
+
+Island Line nutzt „Weiter“ zwischen den Fragen und „Überfahrt anfragen“ am Ende. Teste beide Schaltflächen. Erst die letzte sollte eine Anfrage auslösen.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: conversational-forms
+    reason: Stelle die Fragen zur Gruppenfahrt einzeln.
+  - slug: date-time-fields
+    reason: Frage vor dem Absenden nach dem Reisedatum.
+---
+::
+
+::feature-platform
+Verwende vor dem Kalender „Datum wählen“ und am Ende „Buchung anfragen“. Wenn das Team erst zustimmen muss, sprich auch in der Bestätigung von einer Anfrage.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich „Weiter“ und „Absenden“ getrennt ändern?
+    answer: Ja. Weiter führt im Fokusmodus zur nächsten Frage. Absenden übermittelt die Antwort.
+  - question: Ändert die Beschriftung die Aktion?
+    answer: Nein. Richte Abschlussmeldung oder Weiterleitung separat ein.
+  - question: Kann ich die Schaltfläche in einer Kopie übersetzen?
+    answer: Ja. Prüfe die Übersetzung zusammen mit den Fragen, den Fehlermeldungen und der Dankeseite.
+  - question: Was schreibe ich auf die letzte Schaltfläche?
+    answer: Nutze „Anfrage senden“, wenn dein Team erst prüft. „Platz bestätigen“ passt bei einer sofortigen Buchung.
+---
+::
