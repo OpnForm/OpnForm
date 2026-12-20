@@ -109,6 +109,7 @@
         :form="field"
         label="Upload Image"
         :required="false"
+        @update:model-value="measureImageBlock"
       />
     </div>
     
@@ -174,6 +175,20 @@ const props = defineProps({
 
 const workingFormStore = useWorkingFormStore()
 const isFocused = computed(() => props.form?.presentation_style === 'focused')
+
+// Measure only on selection. Opening an existing form must not dirty its fields.
+function measureImageBlock(url) {
+  const field = props.field
+  delete field.image_block_size
+  if (!url) return
+
+  const image = new Image()
+  image.onload = () => {
+    if (field.image_block !== url || !image.naturalWidth || !image.naturalHeight) return
+    field.image_block_size = { width: image.naturalWidth, height: image.naturalHeight }
+  }
+  image.src = url
+}
 
 watch(() => props.field?.width, (val) => {
   if (val === undefined || val === null) {
