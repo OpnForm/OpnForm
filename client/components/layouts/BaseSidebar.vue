@@ -16,7 +16,7 @@
         <!-- Header Content Slot -->
         <slot name="header" :isMobileMenuOpen="isMobileMenuOpen" />
         
-        <div class="grow" v-if="hasMobileHeaderContent">
+        <div class="grow min-w-0" v-if="hasMobileHeaderContent">
           <slot name="mobile-header" :isMobileMenuOpen="isMobileMenuOpen" />
         </div>
 
@@ -40,7 +40,7 @@
       v-else
       class="sm:hidden p-1 border-b border-neutral-200 h-[49px] flex items-center justify-start gap-2"
     >
-      <div class="grow">
+      <div class="grow min-w-0">
         <slot name="mobile-header" :isMobileMenuOpen="isMobileMenuOpen" />
       </div>
       <UButton
