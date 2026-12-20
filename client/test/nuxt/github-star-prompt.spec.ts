@@ -54,6 +54,12 @@ describe('first form GitHub invitation', () => {
     expect(mountPrompt('other-form').text()).toBe('')
   })
 
+  it('respects disabled community links on branded instances', () => {
+    useState('featureFlags').value = { self_hosted: true, branding: { hide_community: true } }
+    useGithubStarPrompt().queuePrompt({ form: { slug: 'first-form' }, users_first_form: true })
+    expect(mountPrompt().text()).toBe('')
+  })
+
   it('does not open on the hosted service', () => {
     useState('featureFlags').value = { self_hosted: false }
     useGithubStarPrompt().queuePrompt({ form: { slug: 'first-form' }, users_first_form: true })

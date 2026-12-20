@@ -27,7 +27,7 @@ final class NativeMethodTypesRule implements Rule
         $errors = [];
 
         if ($declaration->returnType === null && !in_array($declaration->name->toLowerString(), ['__construct', '__destruct'], true)) {
-            $errors[] = RuleErrorBuilder::message("Declare a native return type for $method.")
+            $errors[] = RuleErrorBuilder::message("Declare a native return type for {$method}.")
                 ->identifier('opnform.returnType')
                 ->build();
         }
@@ -37,7 +37,7 @@ final class NativeMethodTypesRule implements Rule
             foreach ($declaration->params as $index => $param) {
                 if ($param->type === null) {
                     $name = $node->getMethodReflection()->getParameters()[$index]->getName();
-                    $errors[] = RuleErrorBuilder::message("Declare a native type for \$$name in $method.")
+                    $errors[] = RuleErrorBuilder::message("Declare a native type for \${$name} in {$method}.")
                         ->identifier('opnform.privateParameterType')
                         ->line($param->getStartLine())
                         ->build();

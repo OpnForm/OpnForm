@@ -195,7 +195,7 @@ class IdTokenVerifier
             if (!empty($openIdConfig['jwks_uri'])) {
                 return 'openid_config';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Ignore
         }
 
@@ -222,9 +222,6 @@ class IdTokenVerifier
         });
     }
 
-    /**
-     * Base64 URL decode.
-     */
     protected function base64UrlDecode(string $data): string
     {
         return base64_decode(str_pad(

@@ -153,7 +153,7 @@ describe('OAuth Context Management', function (): void {
         ]);
 
         $stateToken = $response->json('state');
-        $key = "oauth-context:state:" . $stateToken;
+        $key = 'oauth-context:state:' . $stateToken;
 
         expect(Cache::has($key))->toBeTrue();
 

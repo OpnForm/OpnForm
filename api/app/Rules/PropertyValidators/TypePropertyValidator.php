@@ -134,10 +134,10 @@ class TypePropertyValidator implements PropertyValidatorInterface
                 if (!$this->isInteger($value)) {
                     return "The {$field} field must be an integer.";
                 }
-                if (isset($config['min']) && (int)$value < $config['min']) {
+                if (isset($config['min']) && (int) $value < $config['min']) {
                     return "The {$field} field must be at least {$config['min']}.";
                 }
-                if (isset($config['max']) && (int)$value > $config['max']) {
+                if (isset($config['max']) && (int) $value > $config['max']) {
                     return "The {$field} field must not be greater than {$config['max']}.";
                 }
                 break;
@@ -146,10 +146,10 @@ class TypePropertyValidator implements PropertyValidatorInterface
                 if (!is_numeric($value)) {
                     return "The {$field} field must be a number.";
                 }
-                if (isset($config['min']) && (float)$value < $config['min']) {
+                if (isset($config['min']) && (float) $value < $config['min']) {
                     return "The {$field} field must be at least {$config['min']}.";
                 }
-                if (isset($config['max']) && (float)$value > $config['max']) {
+                if (isset($config['max']) && (float) $value > $config['max']) {
                     return "The {$field} field must not be greater than {$config['max']}.";
                 }
                 break;

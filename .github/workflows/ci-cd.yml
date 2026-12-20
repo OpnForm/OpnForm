@@ -62,7 +62,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.37'
+          php-version: '8.3.38'
           extensions: dom, curl, mbstring, pdo, sqlite, pdo_sqlite, pdo_pgsql, pdo_mysql, bcmath, gd, zip, pcntl, intl
           tools: composer:v2
           coverage: none
@@ -109,7 +109,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24.22.1"
+          node-version: "24.24.0"
           cache: npm
           cache-dependency-path: client/package-lock.json
 
@@ -251,7 +251,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.37'
+          php-version: '8.3.38'
           extensions: dom, curl, mbstring, pdo, sqlite, pdo_sqlite, pdo_pgsql, pdo_mysql, bcmath, gd, zip, pcntl, intl
           tools: composer:v2
           coverage: none
@@ -321,7 +321,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.37'
+          php-version: '8.3.38'
           extensions: dom, curl, mbstring, pdo_pgsql, pdo_mysql, bcmath, gd, zip, intl
           tools: composer:v2
           coverage: none
@@ -368,14 +368,14 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.37'
+          php-version: '8.3.38'
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_pgsql, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
           coverage: none
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24.22.1"
+          node-version: "24.24.0"
           cache: npm
           cache-dependency-path: client/package-lock.json
 
@@ -554,13 +554,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.37'
+          php-version: '8.3.38'
           extensions: dom, curl, mbstring, pdo_pgsql, bcmath, gd, zip, intl
           tools: composer:v2
           coverage: none
       - uses: actions/setup-node@v7
         with:
-          node-version: "24.22.1"
+          node-version: "24.24.0"
       - name: Locate Composer package cache
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
@@ -598,7 +598,7 @@ jobs:
             -e NUXT_PUBLIC_API_BASE=http://127.0.0.1:8089 \
             -e NUXT_PRIVATE_API_BASE=http://127.0.0.1:8089 \
             -e NUXT_PUBLIC_APP_URL=http://127.0.0.1:3100 opnform-client-qa
-          docker exec opnform-client-qa node -e 'if(process.platform!=="linux"||process.version!=="v24.22.1")process.exit(1);console.log(JSON.stringify({platform:process.platform,node:process.version}))' | tee client-image-runtime.json
+          docker exec opnform-client-qa node -e 'if(process.platform!=="linux"||process.version!=="v24.24.0")process.exit(1);console.log(JSON.stringify({platform:process.platform,node:process.version}))' | tee client-image-runtime.json
           docker cp client/scripts/check-built-css.mjs opnform-client-qa:/tmp/check-built-css.mjs
           docker exec opnform-client-qa node /tmp/check-built-css.mjs /app/public
           node scripts/check-linux-client-health.mjs

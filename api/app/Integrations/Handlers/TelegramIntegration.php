@@ -84,30 +84,30 @@ class TelegramIntegration extends AbstractIntegrationHandler
             foreach ($formattedData as $field) {
                 $fieldName = ucfirst($field['name']);
                 $fieldValue = is_array($field['value']) ? implode(', ', $field['value']) : $field['value'];
-                $messageParts[] = "*" . $this->escapeMarkdownV2($fieldName) . "*: " . $this->escapeMarkdownV2($fieldValue ?? '');
+                $messageParts[] = '*' . $this->escapeMarkdownV2($fieldName) . '*: ' . $this->escapeMarkdownV2($fieldValue ?? '');
             }
         }
 
         if (Arr::get($settings, 'views_submissions_count', true)) {
             $messageParts[] = "\n📊 *Form Statistics:*";
-            $messageParts[] = "👀 *Views*: " . (string) $this->form->views_count;
-            $messageParts[] = "🖊️ *Submissions*: " . (string) $this->form->submissions_count;
+            $messageParts[] = '👀 *Views*: ' . (string) $this->form->views_count;
+            $messageParts[] = '🖊️ *Submissions*: ' . (string) $this->form->submissions_count;
         }
 
         $links = [];
         if (Arr::get($settings, 'link_open_form', true)) {
             $url = $this->escapeMarkdownV2($this->form->share_url);
-            $links[] = "[🔗 Open Form](" . $url . ")";
+            $links[] = '[🔗 Open Form](' . $url . ')';
         }
         if (Arr::get($settings, 'link_edit_form', true)) {
             $url = $this->escapeMarkdownV2(front_url('forms/' . $this->form->slug . '/show'));
-            $links[] = "[✍️ Edit Form](" . $url . ")";
+            $links[] = '[✍️ Edit Form](' . $url . ')';
         }
         if (Arr::get($settings, 'link_edit_submission', true) && $this->form->editable_submissions) {
             $editUrl = SubmissionUrlService::buildEditUrl($this->form, $this->submissionData['submission_id']);
             $buttonText = $this->escapeMarkdownV2($this->form->editable_submissions_button_text);
             $url = $this->escapeMarkdownV2($editUrl);
-            $links[] = "[✍️ " . $buttonText . "](" . $url . ")";
+            $links[] = '[✍️ ' . $buttonText . '](' . $url . ')';
         }
         if (count($links) > 0) {
             $messageParts[] = "\n" . implode("\n", $links);
@@ -115,13 +115,11 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
         $finalMessageText = implode("\n", $messageParts);
 
-        $payload = [
+        return [
             'chat_id' => $this->getChatId(),
             'text' => $finalMessageText,
             'parse_mode' => 'MarkdownV2'
         ];
-
-        return $payload;
     }
 
     /**

@@ -58,7 +58,7 @@ class SpreadsheetManager
                 url: $this->integration->data->url ?? '',
                 spreadsheet_id: $this->integration->data->spreadsheet_id ?? '',
                 columns: array_map(
-                    fn ($column): array => (array)$column,
+                    fn ($column): array => (array) $column,
                     $this->integration->data->columns ?? []
                 )
             );
@@ -134,7 +134,7 @@ class SpreadsheetManager
 
                 $column = Arr::only($property, ['id', 'name']);
 
-                if (!is_null($key)) {
+                if ($key !== null) {
                     $this->data->columns[$key] = $column;
                 } else {
                     $this->data->columns[] = $column;
@@ -301,7 +301,7 @@ class SpreadsheetManager
                 $firstColumn = $this->getColumnLetter($index + 1);
                 $lastColumn = $pending === null ? $this->getColumnLetter($width) : $firstColumn;
                 $grid = $this->sheetsRequest('spreadsheets.get', fn (): Spreadsheet => $this->boundedDriver($deadline)->spreadsheets->get($id, [
-                    'ranges' => [$this->sheetRange("$firstColumn:$lastColumn", $title)],
+                    'ranges' => [$this->sheetRange("{$firstColumn}:{$lastColumn}", $title)],
                     'fields' => 'sheets(properties(sheetId),data(startColumn,rowData(values(userEnteredValue,effectiveValue,dataValidation))))',
                 ]));
                 $checkedSheet = $grid->getSheets()[0] ?? null;
@@ -468,8 +468,12 @@ class SpreadsheetManager
     private function matchesColumn(?Sheets\DeveloperMetadataLocation $location, int $sheetId, int $index): bool
     {
         $range = $location?->getDimensionRange();
+        // The Google client leaves an omitted zero sheet ID null despite its int annotation.
+        $rangeSheetId = $range?->getSheetId() ?? 0;
 
-        return $range?->getSheetId() === $sheetId && $range->getStartIndex() === $index;
+        return $range?->getDimension() === 'COLUMNS'
+            && $rangeSheetId === $sheetId
+            && $range->getStartIndex() === $index;
     }
 
     private function timestampLayoutIndex(array $columns): ?int
@@ -590,14 +594,13 @@ class SpreadsheetManager
         return $this->sheetRange("A1:{$endColumn}1", $this->sheetTitle);
     }
 
-
     protected function getColumnLetter(int $columnIndex): string
     {
         $columnLetter = '';
         while ($columnIndex > 0) {
             $columnIndex--;
             $columnLetter = chr(65 + ($columnIndex % 26)) . $columnLetter;
-            $columnIndex = (int)($columnIndex / 26);
+            $columnIndex = (int) ($columnIndex / 26);
         }
         return $columnLetter;
     }

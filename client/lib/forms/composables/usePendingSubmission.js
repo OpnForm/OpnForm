@@ -89,12 +89,16 @@ export function usePendingSubmission(formConfig, formDataRef) {
     return enabled.value || (config.value?.enable_partial_submissions ?? false)
   })
 
-  // Internal function to save data to localStorage
+  // These are one-off reads and writes. A queued watcher could otherwise write
+  // an old value back after a different tab has replaced the draft.
+  const storedData = key => useStorage(key, undefined, undefined, { flush: 'sync', listenToStorageChanges: false })
+
   const saveData = (value, key = formPendingSubmissionKey.value) => {
     if (import.meta.server || !canUsePendingStorage.value || !key) return
     try {
-      useStorage(key).value =
-        value === null ? null : JSON.stringify(value)
+      const serialized = value === null ? null : JSON.stringify(value)
+      storedData(key).value = serialized
+      return serialized
     } catch (e) {
       console.error("Error saving pending submission to localStorage:", e)
     }
@@ -104,7 +108,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
   const retrieveData = (defaultValue = {}, key = formPendingSubmissionKey.value) => {
     if (import.meta.server || !canUsePendingStorage.value || !key) return defaultValue
     try {
-      const storageValue = useStorage(key).value
+      const storageValue = storedData(key).value
       return storageValue ? JSON.parse(storageValue) : defaultValue
     } catch (e) {
       console.error("Error reading pending submission from localStorage:", e)
@@ -120,7 +124,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
 
   const saveTabDraft = (draft) => {
     const key = tabDraftKey.value
-    if (import.meta.server || !key) return
+    if (import.meta.server || !key) return false
 
     try {
       if (draft) {
@@ -128,8 +132,9 @@ export function usePendingSubmission(formConfig, formDataRef) {
       } else {
         window.sessionStorage.removeItem(key)
       }
+      return true
     } catch {
-      // Shared autosave is still available when there is no other payment owner.
+      return false
     }
   }
 
@@ -143,6 +148,38 @@ export function usePendingSubmission(formConfig, formDataRef) {
     } catch {
       return null
     }
+  }
+
+  // The winning tab can clear the shared slot even after this tab gets its 409.
+  // Keep the losing tab's answers and original hash together until retry or reset.
+  let completedDraft = null
+  const hasCompletedDraft = () => completedDraft?.key === tabDraftKey.value
+  const ownsSharedDraft = (shared) => completedDraft.fallback
+    ? JSON.stringify(shared) === completedDraft.fallback
+    : completedDraft.hash && shared?.submission_hash === completedDraft.hash
+
+  const saveCompletedDraft = (hash) => {
+    if (!enabled.value) return
+    const draft = { ...formDataRef.value, submission_hash: hash }
+    if (saveTabDraft(draft)) return
+
+    // If session storage is unavailable, never replace a different shared draft.
+    const shared = retrieveData()
+    const empty = !shared?.submission_hash && Object.keys(shared ?? {}).every(key => key === 'submission_hash')
+    if (!empty && !ownsSharedDraft(shared)) return
+    const snapshot = saveData(draft)
+    if (snapshot && storedData(formPendingSubmissionKey.value).value === snapshot) {
+      completedDraft.fallback = snapshot
+      saveTabDraft(null)
+    }
+  }
+
+  const preserveCompletedDraft = (hash) => {
+    if (hasPaymentBlock.value) return false
+    completedDraft = { key: tabDraftKey.value, hash }
+    rememberSubmissionHash(hash)
+    saveCompletedDraft(hash)
+    return true
   }
 
   const savePaymentDraft = (draft, checkout = null) => {
@@ -180,6 +217,8 @@ export function usePendingSubmission(formConfig, formDataRef) {
           savePaymentDraft(draft, session.checkout)
         } else if (hasPaymentBlock.value) {
           savePaymentDraft(mergeStoredMetadata(formDataRef.value))
+        } else if (hasCompletedDraft()) {
+          saveCompletedDraft(getKnownSubmissionHash())
         } else {
           saveData(mergeStoredMetadata(formDataRef.value))
         }
@@ -206,6 +245,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
     const session = getPaymentSession()
 
     if (sharedIntent && sharedIntent !== session?.checkout.intent) return
+    if (hasCompletedDraft() && !ownsSharedDraft(sharedDraft)) return
 
     if (session && !sharedIntent) {
       const ownsPartialDraft = !enabled.value && session.submissionHash
@@ -297,8 +337,14 @@ export function usePendingSubmission(formConfig, formDataRef) {
     const session = getPaymentSession()
     if (session?.draft && enabled.value) return session.draft
 
-    const tabDraft = !session && enabled.value && hasPaymentBlock.value ? getTabDraft() : null
-    if (tabDraft) return tabDraft
+    const tabDraft = !session && enabled.value ? getTabDraft() : null
+    if (tabDraft) {
+      if (!hasPaymentBlock.value) {
+        completedDraft = { key: tabDraftKey.value, hash: tabDraft.submission_hash }
+        rememberSubmissionHash(tabDraft.submission_hash)
+      }
+      return tabDraft
+    }
 
     const draft = retrieveData(defaultValue)
     if (session && enabled.value && (
@@ -371,13 +417,17 @@ export function usePendingSubmission(formConfig, formDataRef) {
       return
     }
 
+    if (hasCompletedDraft()) {
+      saveCompletedDraft(hash)
+      return
+    }
     saveData({ ...retrieveData(), submission_hash: hash })
   }
 
   const getSubmissionHash = () => {
     const session = getPaymentSession()
     if (session) return session.submissionHash
-    return hasPaymentBlock.value ? getKnownSubmissionHash() : (retrieveData()?.submission_hash ?? null)
+    return hasPaymentBlock.value || hasCompletedDraft() ? getKnownSubmissionHash() : (retrieveData()?.submission_hash ?? null)
   }
 
   const setTimer = (value) => {
@@ -398,7 +448,8 @@ export function usePendingSubmission(formConfig, formDataRef) {
     remove()
     removeTimer()
     setPaymentRetry(null)
-    saveTabDraft(null)
+    if (hasPaymentBlock.value || hasCompletedDraft()) saveTabDraft(null)
+    completedDraft = null
     rememberSubmissionHash(null)
   }
 
@@ -407,6 +458,7 @@ export function usePendingSubmission(formConfig, formDataRef) {
     enabled,
     pauseAutosave,
     resumeAutosave,
+    preserveCompletedDraft,
     get,                  // Method to retrieve stored data
     remove,               // Method to clear stored data
     setSubmissionHash,    // Method to specifically set the submission hash

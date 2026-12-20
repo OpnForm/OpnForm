@@ -103,7 +103,7 @@ it('can not submit form with past dates', function (): void {
 
     $submissionData = [];
     $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData): array {
-        if (in_array($property['type'], ['date'])) {
+        if ($property['type'] == 'date') {
             $property['disable_past_dates'] = true;
             $submissionData[$property['id']] = now()->subDays(4)->format('Y-m-d');
         }
@@ -128,7 +128,7 @@ it('can not submit form with future dates', function (): void {
 
     $submissionData = [];
     $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData): array {
-        if (in_array($property['type'], ['date'])) {
+        if ($property['type'] == 'date') {
             $property['disable_future_dates'] = true;
             $submissionData[$property['id']] = now()->addDays(4)->format('Y-m-d');
         }
@@ -145,7 +145,6 @@ it('can not submit form with future dates', function (): void {
             'message' => 'The Date must be a date before tomorrow.',
         ]);
 });
-
 
 it('can submit form with passed custom validation condition', function (): void {
     $user = $this->actingAsUser();
@@ -174,7 +173,7 @@ it('can submit form with passed custom validation condition', function (): void 
     $submissionData = [];
     $validationMessage = 'Number too low';
     $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $targetField): array {
-        if (in_array($property['name'], ['Name'])) {
+        if ($property['name'] == 'Name') {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 100;
         }
@@ -219,7 +218,7 @@ it('can not submit form with failed custom validation condition', function (): v
     $submissionData = [];
     $validationMessage = 'Can only use test@gmail.com';
     $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, &$targetField): array {
-        if (in_array($property['name'], ['Name'])) {
+        if ($property['name'] == 'Name') {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$targetField['id']] = 'fail@gmail.com';
         }
@@ -236,7 +235,6 @@ it('can not submit form with failed custom validation condition', function (): v
             'message' => $validationMessage,
         ]);
 });
-
 
 it('can validate form answer with precognition', function (): void {
     $user = $this->actingAsUser();
@@ -284,9 +282,8 @@ it('can validate form answer with precognition', function (): void {
 
     $response->assertSuccessfulPrecognition();
 
-
     // Select only next fields for precognition validation
-    $validateOnlyFields = $validateOnlyFields = [
+    $validateOnlyFields = [
         $properties[3]['id'],
         $properties[4]['id'],
         $properties[5]['id']
@@ -302,7 +299,6 @@ it('can validate form answer with precognition', function (): void {
     $this->assertEquals(sizeof($errors), 1);
     $response->assertStatus(422);
 });
-
 
 it('executes custom validation before required field validation', function (): void {
     $user = $this->actingAsUser();
@@ -333,7 +329,7 @@ it('executes custom validation before required field validation', function (): v
     $submissionData = [];
     $validationMessage = 'Must use company email';
     $form->properties = collect($form->properties)->map(function ($property) use (&$submissionData, &$condition, &$validationMessage, $emailField): array {
-        if (in_array($property['name'], ['Name'])) {
+        if ($property['name'] == 'Name') {
             $property['required'] = true;
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
             $submissionData[$emailField['id']] = 'test@other.com';

@@ -479,7 +479,6 @@ describe('SMTP settings redaction', function (): void {
     });
 });
 
-
 describe('Workspace member authorization', function (): void {
     it('prevents a readonly member from deleting a workspace they were invited to', function (): void {
         $admin = $this->createProUser();

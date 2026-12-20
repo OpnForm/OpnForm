@@ -8,8 +8,6 @@ use App\Integrations\OAuth\Drivers\Contracts\WidgetOAuthDriver;
 use Illuminate\Http\Request;
 
 /**
- * OAuthUserDataService
- *
  * Extracts and normalizes user data from OAuth providers.
  * Handles:
  * - Redirect-based OAuth flows (authorization code grant)
@@ -85,10 +83,10 @@ class OAuthUserDataService
         }
 
         // Set defaults for optional fields
-        $userData['avatar'] = $userData['avatar'] ?? null;
-        $userData['scopes'] = $userData['scopes'] ?? [];
-        $userData['access_token'] = $userData['access_token'] ?? null;
-        $userData['refresh_token'] = $userData['refresh_token'] ?? null;
+        $userData['avatar'] ??= null;
+        $userData['scopes'] ??= [];
+        $userData['access_token'] ??= null;
+        $userData['refresh_token'] ??= null;
 
         return $userData;
     }

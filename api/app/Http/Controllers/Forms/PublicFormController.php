@@ -101,8 +101,6 @@ class PublicFormController extends Controller
 
     /**
      * Handle partial form submissions
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     private function handlePartialSubmissions(array $submissionData, Form $form): JsonResponse
     {
@@ -234,7 +232,10 @@ class PublicFormController extends Controller
                 return $submission;
             }
 
-            abort(409, 'This response was already received.');
+            abort($this->error([
+                'code' => 'draft_completed',
+                'message' => 'This response was already received.',
+            ], 409));
         }
 
         return null;

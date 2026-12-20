@@ -199,7 +199,7 @@ it('verifies real SNS signatures and rejects tampering without certificate netwo
     $body = snsEmailEnvelope(emailFeedback($this));
     $canonical = '';
     foreach (['Message', 'MessageId', 'Timestamp', 'TopicArn', 'Type'] as $field) {
-        $canonical .= "$field\n{$body[$field]}\n";
+        $canonical .= "{$field}\n{$body[$field]}\n";
     }
     openssl_sign($canonical, $signature, $key, OPENSSL_ALGO_SHA1);
     $body['Signature'] = base64_encode($signature);
@@ -243,7 +243,6 @@ it('records real Laravel SES transport acceptance and a MessageSending veto with
     expect($calls)->toBe(1);
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.array_key_last($this->recipients).'.status'))->toBe('blocked');
 });
-
 
 it('distinguishes an explicit SES rejection from an uncertain transport failure without leaking raw diagnostics', function (): void {
     $aws = new \Aws\Exception\AwsException('private provider text', new \Aws\Command('SendRawEmail'), ['code' => 'MessageRejected']);
@@ -357,14 +356,12 @@ it('asks SNS to retry a temporary signing certificate download failure', functio
     $this->postJson('/aws/sns/ses/integration-events', snsEmailEnvelope(emailFeedback($this)))->assertStatus(503);
 });
 
-
 it('shows a known interruption immediately without erasing completed recipient evidence', function (): void {
     $this->tracker->recipient($this->id, $this->recipientId, ['status' => 'accepted']);
     $this->tracker->outcome($this->id, 'unknown', 'Processing interrupted.');
     expect($this->event->fresh()->status)->toBe('unknown');
     expect(data_get($this->event->fresh()->data, 'email.recipients.'.$this->recipientId.'.status'))->toBe('accepted');
 });
-
 
 it('rejects malformed optional SNS envelope fields before any certificate request', function (): void {
     $payload = snsEmailEnvelope(emailFeedback($this));

@@ -113,7 +113,7 @@ add rule inet {firewall_table} forward_guard iifname "{bridge}" oifname != "{bri
                 'DB_DATABASE': 'opnform_fixture', 'DB_USERNAME': 'postgres', 'DB_PASSWORD': 'fictional-local-only',
                 'QUEUE_CONNECTION': 'redis', 'REDIS_HOST': queue, 'REDIS_QUEUE': 'custom-fixture', 'REDIS_QUEUE_RETRY_AFTER': '3700',
                 'REDIS_CACHE_HOST': cache, 'REDIS_STATE_HOST':state,'REDIS_AUTH_HOST':state,'REDIS_DB':'0','REDIS_CACHE_DB':'1','REDIS_AUTH_DB':'2','REDIS_STATE_DB':'3','REDIS_PREFIX':'opnform_fixture:', 'OPNFORM_STATE_MODE':'redis-fresh', 'CACHE_DRIVER': 'redis',
-                'MAIL_MAILER': 'log', 'FILESYSTEM_DRIVER': 'local', 'WORKER_COUNT': '1',
+                'MAIL_MAILER': 'log', 'FILESYSTEM_DRIVER': 'local', 'WORKER_COUNT': '1', 'SUBMISSION_WORKER_COUNT': '1',
                 'OPNFORM_ANONYMOUS_TELEMETRY_DISABLED': 'true', 'SESSION_DRIVER': 'redis','SESSION_STORE':'auth','SESSION_CONNECTION':'auth',
             }
             mount = ('--mount', f'type=bind,src={fixture},dst=/fixtures')
@@ -146,7 +146,7 @@ add rule inet {firewall_table} forward_guard iifname "{bridge}" oifname != "{bri
             hash_script='$m=json_decode(stream_get_contents(STDIN),true);foreach($m as $f=>$h){if(!is_file($f)||hash_file("sha256",$f)!==$h){fwrite(STDERR,"Runtime hash mismatch: ".$f);exit(1);}}echo count($m);'
             matched=int(docker('exec','-i',probe,'php','-r',hash_script,input=json.dumps(manifest)).stdout)
             assert docker('exec',probe,'cat','/app-revision').stdout==source_proof['source_revision_marker']
-            assert docker('exec',probe,'php','-r',"echo PHP_VERSION.'|'.ini_get('session.upload_progress.enabled');").stdout.strip()=='8.3.37|0'
+            assert docker('exec',probe,'php','-r',"echo PHP_VERSION.'|'.ini_get('session.upload_progress.enabled');").stdout.strip()=='8.3.38|0'
             assert 'session.upload_progress.enabled => Off' in docker('exec',probe,'php-fpm','-i').stdout
             record('actual backend image matches '+str(matched)+' frozen runtime source hashes and revision')
             image_checks.append({'runtime_source_hashes_matched':matched,'image':docker('inspect','-f','{{.Image}}',probe).stdout.strip()})
@@ -263,7 +263,11 @@ $job=Illuminate\\Queue\\CallQueuedClosure::create(function () {
             jobs = app('jobs', 'jobs')
             wait_for(lambda: (fixture / 'retry-finished').exists(), 'third worker attempt')
             assert (fixture / 'retry-count').read_text() == '3'
-            assert '--tries=3' in docker('exec', jobs, 'pgrep', '-af', 'artisan queue:work redis').stdout
+            workers = docker('exec', jobs, 'pgrep', '-af', 'artisan queue:work redis').stdout
+            assert workers.count('--tries=3') == 2
+            assert '--queue=custom-fixture,form-view-country ' in workers
+            assert '--queue=submissions ' in workers
+            docker('exec', jobs, 'role-health.sh')
             record('worker consumes the configured custom queue and retries a synthetic job through success')
             docker('exec', api, 'php', '/fixtures/queue.php')
             wait_for(lambda: (fixture / 'job-started').exists(), 'queued synthetic job')

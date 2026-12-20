@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Service\Branding\InstanceBranding;
 use App\Support\PublicSiteLocale;
 use Illuminate\Auth\Notifications\ResetPassword as Notification;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -26,9 +27,14 @@ class ResetPassword extends Notification
         $locale = $this->locale;
         $path = PublicSiteLocale::path('/password/reset/'.$this->token, $locale);
 
-        return (new MailMessage())
-            ->subject(trans('passwords.reset_mail_subject', [], $locale))
-            ->line(trans('passwords.reset_mail_intro', [], $locale))
+        $mail = app(InstanceBranding::class)->brandNotification(new MailMessage());
+        $subject = trans('passwords.reset_mail_subject', [], $locale);
+        $intro = trans('passwords.reset_mail_intro', [], $locale);
+        $name = $mail->from[1] ?? 'OpnForm';
+
+        return $mail
+            ->subject(str_replace('OpnForm', $name, $subject))
+            ->line(str_replace('OpnForm', $name, $intro))
             ->action(trans('passwords.reset_mail_action', [], $locale), front_url($path).'?email='.urlencode($notifiable->email))
             ->line(trans('passwords.reset_mail_outro', [], $locale));
     }

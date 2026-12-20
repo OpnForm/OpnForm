@@ -23,6 +23,7 @@ use App\Http\Controllers\Settings\OAuthProviderController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TokenController;
+use App\Http\Controllers\Settings\InstanceBrandingController;
 use App\Http\Controllers\Settings\McpSettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\Forms\TemplateController;
@@ -127,6 +128,11 @@ Route::group(['middleware' => 'auth.multi'], function (): void {
 
         Route::prefix('/providers')->name('providers.')->group(function (): void {
             Route::delete('/{provider}', [OAuthProviderController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('/branding')->middleware('self-hosted')->group(function (): void {
+            Route::get('/', [InstanceBrandingController::class, 'show']);
+            Route::put('/', [InstanceBrandingController::class, 'update']);
         });
 
         Route::prefix('/license')->name('license.')->middleware(['self-hosted'])->group(function (): void {

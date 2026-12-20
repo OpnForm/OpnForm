@@ -12,7 +12,7 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "~8.3.37 || ~8.4.28 || ^8.5.13",
+        "php": "~8.3.38 || ~8.4.29 || ^8.5.14",
         "ext-json": "*",
         "aws/aws-php-sns-message-validator": "^1.10",
         "aws/aws-sdk-php": "*",
@@ -28,7 +28,7 @@
         "laravel/framework": "^12.74.0",
         "laravel/horizon": "*",
         "laravel/mcp": "^1.1.1",
-        "laravel/passport": "^12.4",
+        "laravel/passport": "^13.13",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
@@ -70,7 +70,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {
-          "php": "8.3.37",
+          "php": "8.3.38",
           "ext-pcntl": "8.0",
           "ext-posix": "8.0"
         },

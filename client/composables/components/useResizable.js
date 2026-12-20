@@ -1,5 +1,5 @@
 import { ref, computed, readonly, onBeforeUnmount } from 'vue'
-import { useLocalStorage, useEventListener, breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+import { useStorage, useEventListener, breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 
 /**
  * Composable for making elements resizable with mouse drag
@@ -25,9 +25,9 @@ export function useResizable(options = {}) {
   const breakpoints = useBreakpoints(breakpointsTailwind)
   const isResizableBreakpoint = computed(() => breakpoints.greater(breakpoint).value)
 
-  // Persisted width using VueUse
-  const width = storageKey 
-    ? useLocalStorage(storageKey, defaultWidth)
+  // Let useStorage resolve localStorage inside its guarded lookup.
+  const width = storageKey
+    ? useStorage(storageKey, defaultWidth)
     : ref(defaultWidth)
 
   // Resize state

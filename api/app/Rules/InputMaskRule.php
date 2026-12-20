@@ -7,24 +7,22 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 readonly class InputMaskRule implements ValidationRule
 {
-    private string $mask;
-
-    public function __construct(string $mask)
-    {
-        $this->mask = $mask;
+    public function __construct(
+        private string $mask,
+    ) {
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (!$this->validateMaskPattern($this->mask)) {
-            $fail("Invalid mask pattern.");
+            $fail('Invalid mask pattern.');
             return;
         }
 
         if ($value && !$this->validateValueAgainstMask($value, $this->mask)) {
             // Escape the mask pattern to prevent XSS in error messages
             $safeMask = htmlspecialchars($this->mask, ENT_QUOTES, 'UTF-8');
-            $fail("Does not match the required format: " . $safeMask);
+            $fail('Does not match the required format: ' . $safeMask);
         }
     }
 

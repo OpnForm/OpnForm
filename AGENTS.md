@@ -37,6 +37,8 @@ Instructions for AI coding agents working in this repository.
 - Run targeted checks for changed areas first.
 - If frontend code changed, run `npm run lint` (in `client/`) and relevant tests.
 - If backend code changed, run relevant `php artisan test --filter=...` and broaden only if needed.
+- When introducing an objective coding convention, add an automated check in the same PR. Prefer existing Pint, PHPStan or AST checks and explain any gap before adding tooling. Leave subjective cleanup to review.
+- From `api/`, run `php tests/Lint/check.php` to check scoped Pint rules and AST conventions. Use `vendor/bin/pint --config=tests/Lint/pint/style.json` to fix PHP style violations.
 - Report what was run and what could not be run.
 
 ## Codex Worktrees
@@ -91,7 +93,7 @@ OpnForm is a no-code form builder with two main services: a **Laravel 12 API** (
 
 ```bash
 # Docker must be running first (see Docker gotcha below)
-cd /workspace && docker compose -f docker-compose.dev.yml up -d
+cd /workspace && docker compose -f docker-compose.dev.yml up -d --build
 ```
 
 Wait ~60s for the client container to finish `npm install` + Nuxt build on first start. The app is then available at `http://localhost:3000` (client) and `http://localhost` (API via Nginx).
@@ -108,12 +110,4 @@ sleep 3
 sudo chmod 666 /var/run/docker.sock
 ```
 
-### Stale Docker API image
-
-The published `jhumanj/opnform-api:dev` image may lag behind the repo's `composer.json`. If the API container fails with missing class errors (e.g. `TwoFactorServiceProvider not found`), run:
-
-```bash
-docker exec opnform-api sh -c "curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer"
-docker exec opnform-api composer install --no-interaction --optimize-autoloader
-docker restart opnform-api
-```
+Development Compose builds the API and the Node.js toolchain from the checked-out Dockerfiles. Rebuild after a runtime update.

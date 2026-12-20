@@ -51,7 +51,7 @@ printf '%s\n' \
 
 chmod +x "$fake_node" "$fake_npm"
 
-FAKE_NODE_VERSION=24.22.1
+FAKE_NODE_VERSION=24.24.0
 FAKE_NPM_COUNT_FILE="$install_count_file"
 FAKE_CLIENT_DIR="$ROOT_DIR/client"
 CODEX_NODE_BIN="$fake_node"
@@ -78,7 +78,7 @@ ensure_node_dependencies
 [ ! -e "$CODEX_CLIENT_NUXT_DIR/restart-sentinel" ]
 [ ! -e "$CODEX_CLIENT_VITE_CACHE_DIR/restart-sentinel" ]
 
-FAKE_NODE_VERSION=22.22.3
+FAKE_NODE_VERSION=22.24.0
 export FAKE_NODE_VERSION
 ensure_node_dependencies
 [ "$(cat "$install_count_file")" = "3" ]
@@ -105,5 +105,15 @@ ensure_node_dependencies
 
 [ "$(cat "$install_count_file")" = "5" ]
 [ ! -e "$CODEX_CLIENT_INSTALL_LOCK" ]
+
+mkdir -p "$ROOT_DIR/client/scripts"
+patch_file="$ROOT_DIR/client/scripts/patch-v-calendar.mjs"
+echo "// first patch" >"$patch_file"
+ensure_node_dependencies
+[ "$(cat "$install_count_file")" = "6" ]
+echo "// updated patch" >"$patch_file"
+ensure_node_dependencies
+ensure_node_dependencies
+[ "$(cat "$install_count_file")" = "7" ]
 
 echo "Codex client lifecycle tests passed."

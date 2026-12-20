@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Forms\FormSubmission;
+use App\Service\Storage\FileUploadPathService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,6 +43,28 @@ it('can submit form partially and complete it later using submission identifier'
     $submission = FormSubmission::first();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data)->toHaveKey(array_key_first($completeData));
+});
+
+it('distinguishes a completed draft from an explicit edit or a new answer', function (): void {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $url = route('forms.answer', $form->slug);
+    $answer = $this->generateFormSubmissionData($form);
+    $hash = $this->postJson($url, $answer + ['is_partial' => true])
+        ->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $answer + ['submission_hash' => $hash])->assertSuccessful();
+
+    $this->postJson($url, $answer + ['submission_hash' => $hash])
+        ->assertConflict()
+        ->assertJsonPath('code', 'draft_completed');
+    $this->postJson($url, $answer + ['submission_id' => $hash])->assertSuccessful();
+    expect($form->submissions()->count())->toBe(1);
+
+    $this->postJson($url, $answer)->assertSuccessful();
+    expect($form->submissions()->count())->toBe(2);
 });
 
 it('can update partial submission multiple times', function (): void {
@@ -376,11 +399,13 @@ it('allows partial submissions on enterprise tier forms', function (): void {
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
 });
 
-it('cannot revert a completed submission back to partial', function (): void {
+it('ignores a late autosave without moving uploads or reopening the completed draft', function (bool $editable, bool $matchByEmail): void {
+    Storage::fake();
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
-        'enable_partial_submissions' => true
+        'enable_partial_submissions' => true,
+        'editable_submissions' => $editable,
     ]);
 
     $targetField = collect($form->properties)->where('name', 'Name')->first();
@@ -406,21 +431,38 @@ it('cannot revert a completed submission back to partial', function (): void {
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
 
-    // Step 3: Try to send another partial submission with the same hash
+    // The first autosave can arrive without a hash and still match the completed response.
     $latePartialData = $this->generateFormSubmissionData($form, [$targetField['id'] => 'Late partial update']);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    $file = 'late_' . $uuid . '.pdf';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'late upload');
+    $latePartialData[collect($form->properties)->firstWhere('type', 'files')['id']] = [$file];
     $latePartialData['is_partial'] = true;
-    $latePartialData['submission_hash'] = $submissionHash;
+    if ($matchByEmail) {
+        $email = collect($form->properties)->firstWhere('type', 'email')['id'];
+        $form->update(['database_fields_update' => [$email]]);
+        $latePartialData[$email] = $completeData[$email];
+    } else {
+        $latePartialData['submission_hash'] = $submissionHash;
+    }
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
         ->assertSuccessful()
         ->assertJsonPath('submission_hash', $submissionHash);
+
+    Storage::assertExists(FileUploadPathService::getTmpFileUploadPath($uuid));
+    Storage::assertMissing(FileUploadPathService::getFileUploadPath($form->id, $file));
 
     // Verify the completed submission was not overwritten
     expect($form->submissions()->count())->toBe(1);
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
-});
+})->with([
+    'draft hash' => [false, false],
+    'draft hash with edits enabled' => [true, false],
+    'email match without a hash' => [false, true],
+]);
 
 it('validates required fields when is_partial sent to form without partial submissions', function (): void {
     $user = $this->actingAsBusinessUser();

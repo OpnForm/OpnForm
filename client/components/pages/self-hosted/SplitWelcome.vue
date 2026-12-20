@@ -13,17 +13,18 @@
         <p class="instance-note"><UIcon name="i-heroicons-information-circle" /><span>Looking for a form? Use the link shared with you.</span></p>
       </div>
       <footer class="instance-footer">
-        <p>Hosted independently · Powered by <a :href="cloudUrl" target="_blank" rel="noopener noreferrer">OpnForm</a></p>
-        <div v-if="privacyPolicyUrl || termsUrl" class="instance-legal">
+        <p v-if="!branding.hide_attribution">Hosted independently · Powered by <a :href="cloudUrl" target="_blank" rel="noopener noreferrer">OpnForm</a></p>
+        <div v-if="privacyPolicyUrl || termsUrl || branding.support_url" class="instance-legal">
+          <a v-if="branding.support_url" :href="branding.support_url">Support</a>
           <a v-if="privacyPolicyUrl" :href="privacyPolicyUrl">Privacy policy</a>
           <a v-if="termsUrl" :href="termsUrl">Terms</a>
         </div>
       </footer>
     </section>
 
-    <section class="studio" aria-labelledby="studio-title">
+    <section v-if="!branding.hide_promotions" class="studio" aria-labelledby="studio-title">
       <img src="/img/self-hosted/studio-background.webp" alt="" class="studio-background" width="1122" height="1402" decoding="async" />
-      <a :href="cloudUrl" target="_blank" rel="noopener noreferrer" class="studio-brand">
+      <a v-if="!branding.hide_attribution" :href="cloudUrl" target="_blank" rel="noopener noreferrer" class="studio-brand">
         <img src="/img/logo.svg" alt="" />
         <span>OpnForm</span>
       </a>
@@ -56,7 +57,7 @@
           />
         </div>
       </div>
-      <div class="studio-bottom">
+      <div v-if="!branding.hide_attribution" class="studio-bottom">
         <a :href="cloudUrl" target="_blank" rel="noopener noreferrer" class="studio-discover">
           Build your own forms with OpnForm <UIcon name="i-heroicons-arrow-up-right" />
         </a>
@@ -70,7 +71,8 @@
 const { publicPath } = usePublicSite()
 
 const instanceHost = useRequestURL().host
-const { name, logoUrl, privacyPolicyUrl, termsUrl } = useSelfHostedPresentation()
+const { privacyPolicyUrl, termsUrl } = useSelfHostedPresentation()
+const { branding, instanceName: name, instanceLogoUrl: logoUrl } = useInstanceBranding()
 const cloudUrl = 'https://opnform.com?utm_source=self_hosted&utm_medium=instance&utm_campaign=welcome_split'
 </script>
 
@@ -185,6 +187,7 @@ const cloudUrl = 'https://opnform.com?utm_source=self_hosted&utm_medium=instance
   min-width: 0;
   padding: clamp(32px, 6svh, 72px) clamp(32px, 5.5vw, 88px) clamp(28px, 5svh, 62px) clamp(40px, 8.07vw, 120px);
 }
+.instance:only-child { grid-column: 1 / -1; align-items: center; padding-inline: 24px; }
 .instance-access { width: 100%; max-width: 480px; margin-block: auto; }
 .instance-address { display: flex; align-items: center; gap: 20px; font-size: clamp(16px, 1.28vw, 19px); font-weight: 500; color: #788296; }
 .instance-symbol { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 14px; background: #f1f2f6; color: #111827; }

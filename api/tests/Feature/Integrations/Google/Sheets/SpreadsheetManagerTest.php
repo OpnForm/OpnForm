@@ -101,7 +101,6 @@ test('update columns', function (): void {
             )
         ]);
 
-
     $google = new Google($integration);
     $manager = new SpreadsheetManager($google, $integration);
 
@@ -161,7 +160,6 @@ test('build row', function (): void {
                 ]
             )
         ]);
-
 
     $google = new Google($integration);
     $manager = new SpreadsheetManager($google, $integration);
@@ -677,6 +675,51 @@ test('finds the original worksheet by ID when its old title is reused', function
     assertSame("'New title'!A1:B1", sheetPayload($requests, 1)['data'][0]['range']);
     expect(urldecode($requests[2]['request']->getUri()->getPath()))->toContain("'New title'!A1:B1");
 });
+
+test('checks the timestamp marker in column I before appending', function (int $sheetId, ?array $range, bool $valid): void {
+    [, $integration] = submittedSheetFixture($this, $this->createUser());
+    $columns = [['id' => 'name', 'name' => 'Name']];
+    foreach (range(1, 7) as $i) {
+        $columns[] = ['id' => "field-{$i}", 'name' => "Field {$i}"];
+    }
+    $columns[] = ['id' => null, 'kind' => 'submitted_at', 'name' => 'Submitted at (UTC)', 'sheet_id' => $sheetId];
+    $integration->updateQuietly(['data' => new SpreadsheetData('', 'sp_test', $columns)]);
+
+    $marker = [
+        'metadataKey' => 'opnform_submission_timestamp',
+        'metadataValue' => $integration->id . ':8',
+        'location' => $range === null ? ['sheetId' => $sheetId] : ['dimensionRange' => $range],
+    ];
+    $sheet = [
+        'properties' => ['sheetId' => $sheetId, 'title' => 'Responses'],
+        'data' => [['columnMetadata' => [['developerMetadata' => [$marker]]]]],
+    ];
+    $requests = [];
+    $manager = new SpreadsheetManager(mockSheetsClient([
+        sheetResponse(['sheets' => [$sheet]]), sheetResponse(), sheetResponse(),
+    ], $requests), $integration);
+
+    $submit = fn (): SpreadsheetManager => $manager->submit(['name' => 'New'], '2026-12-09T08:30:00Z');
+    if (!$valid) {
+        expect($submit)->toThrow(SpreadsheetSyncException::class, 'The Google Sheets submission date column has been moved.');
+        assertCount(1, $requests);
+        return;
+    }
+
+    $submit();
+    assertCount(3, $requests);
+    assertSame($sheetId, sheetPayload($requests, 0)['dataFilters'][0]['gridRange']['sheetId']);
+    expect(urldecode($requests[2]['request']->getUri()->getPath()))->toEndWith("'Responses'!A1:I1:append");
+    assertSame([['New', '', '', '', '', '', '', '', 46365.35416666667]], sheetPayload($requests, 2)['values']);
+})->with([
+    'omitted zero' => [0, ['dimension' => 'COLUMNS', 'startIndex' => 8, 'endIndex' => 9], true],
+    'explicit zero' => [0, ['sheetId' => 0, 'dimension' => 'COLUMNS', 'startIndex' => 8, 'endIndex' => 9], true],
+    'different tab' => [0, ['sheetId' => 5, 'dimension' => 'COLUMNS', 'startIndex' => 8, 'endIndex' => 9], false],
+    'missing nonzero ID' => [5, ['dimension' => 'COLUMNS', 'startIndex' => 8, 'endIndex' => 9], false],
+    'moved to J' => [0, ['sheetId' => 0, 'dimension' => 'COLUMNS', 'startIndex' => 9, 'endIndex' => 10], false],
+    'sheet metadata' => [0, null, false],
+    'row metadata' => [0, ['sheetId' => 0, 'dimension' => 'ROWS', 'startIndex' => 8, 'endIndex' => 9], false],
+]);
 
 test('fails before writing if a user moves or removes the timestamp column', function (?int $markerColumn, string $message): void {
     [, $integration] = submittedSheetFixture($this, $this->createUser());

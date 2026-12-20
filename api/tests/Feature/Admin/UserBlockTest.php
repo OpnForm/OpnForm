@@ -67,7 +67,6 @@ it('can unblock a user', function (): void {
     $user->refresh();
     expect($user->is_blocked)->toBeTrue();
 
-
     $this->actingAs($moderator)
         ->postJson('/moderator/unblock-user', [
             'user_id' => $user->id,

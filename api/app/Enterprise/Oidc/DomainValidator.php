@@ -8,8 +8,6 @@ use Pdp\Rules;
 class DomainValidator
 {
     /**
-     * Validate domain for a user.
-     *
      * Checks that:
      * 1. Domain is not a blocked email provider
      * 2. Domain matches the user's email domain (exact or root domain)
@@ -40,7 +38,7 @@ class DomainValidator
             $registrable = $resolved->registrableDomain()->toString();
             // An unknown suffix or a suffix by itself must never join unrelated domains.
             return $resolved->suffix()->isKnown() && $registrable !== '' ? $registrable : $domain;
-        } catch (\Pdp\CannotProcessHost $exception) {
+        } catch (\Pdp\CannotProcessHost) {
             return $domain;
         }
     }

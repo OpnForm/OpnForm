@@ -117,14 +117,25 @@ onMounted(() => {
     if (!targetWorkspace || initialized.value) return
 
     const baseForm = initForm({ workspace_id: targetWorkspace.id, no_branding: hasFeature('branding.removal') }, true)
-    const importedFormData = localStorage.getItem('importedFormData')
+    let importedFormData = null
+    try {
+      importedFormData = localStorage.getItem('importedFormData')
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error
+    }
     const initialState = resolveCreateFormState(baseForm.data(), {
       importedFormData,
       templateStructure: template?.structure,
     })
 
     setFormAsClean(initialState.formData)
-    if (importedFormData) localStorage.removeItem('importedFormData')
+    if (importedFormData) {
+      try {
+        localStorage.removeItem('importedFormData')
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error
+      }
+    }
     initialized.value = true
     showInitialFormModal.value = initialState.showInitialModal
   }, { immediate: true })

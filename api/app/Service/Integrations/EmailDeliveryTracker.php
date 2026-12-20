@@ -3,6 +3,7 @@
 namespace App\Service\Integrations;
 
 use App\Models\Integration\FormIntegrationsEvent;
+use App\Service\Integrations\Email\EmailSizeException;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,8 +39,35 @@ class EmailDeliveryTracker
         ]);
     }
 
+    public function startImageFallback(string $id, string $recipient): bool
+    {
+        $reserved = false;
+        $this->update($id, function (&$data) use ($recipient, &$reserved): void {
+            $current = $data['email']['recipients'][$recipient] ?? [];
+            if (($current['status'] ?? null) !== 'sending' || isset($current['feedback']) || isset($current['image_fallback'])) {
+                return;
+            }
+
+            $data['email']['recipients'][$recipient]['image_fallback'] = 'MessageTooLarge';
+            $reserved = true;
+        });
+
+        return $reserved;
+    }
+
     public function failure(string $id, string $recipient, \Throwable $exception): void
     {
+        $localLimit = $exception instanceof EmailSizeException;
+        if ($localLimit || EmailSizeException::isProviderRejection($exception)) {
+            $this->recipient($id, $recipient, [
+                'status' => $localLimit ? 'blocked' : 'rejected',
+                'reason_code' => $localLimit ? $exception->reasonCode : 'MessageTooLarge',
+                'reason' => $localLimit ? $exception->getMessage()
+                    : 'The email exceeds the provider’s size limit. Reduce the email content or the size of any attached PDFs.',
+            ]);
+            return;
+        }
+
         $code = null;
         for ($cause = $exception; $cause; $cause = $cause->getPrevious()) {
             if ($cause instanceof \Aws\Exception\AwsException) {
@@ -70,7 +98,7 @@ class EmailDeliveryTracker
     public function prepare(string $id, array $addresses): array
     {
         $recipients = [];
-        foreach (array_unique(array_filter(array_map('trim', $addresses), fn ($address): bool => $address !== '')) as $address) {
+        foreach (array_unique(array_filter(array_map(trim(...), $addresses), fn ($address): bool => $address !== '')) as $address) {
             $valid = (bool) filter_var($address, FILTER_VALIDATE_EMAIL);
             $recipients[(string) Str::uuid()] = [
                 'address' => $address,
@@ -138,18 +166,18 @@ class EmailDeliveryTracker
             'mail.headers.*.name' => 'required|string|max:256',
             'mail.headers.*.value' => 'present|string|max:10000',
             $type => 'required|array',
-            "$type.timestamp" => 'sometimes|string|max:128',
+            "{$type}.timestamp" => 'sometimes|string|max:128',
         ];
         $list = match ($type) {
             'delivery' => 'recipients', 'bounce' => 'bouncedRecipients', 'complaint' => 'complainedRecipients',
         };
-        $rules["$type.$list"] = 'required|array|max:1000';
-        $rules["$type.$list.*"] = $type === 'delivery' ? 'required|string|max:320' : 'required|array';
+        $rules["{$type}.{$list}"] = 'required|array|max:1000';
+        $rules["{$type}.{$list}.*"] = $type === 'delivery' ? 'required|string|max:320' : 'required|array';
         if ($type !== 'delivery') {
-            $rules["$type.$list.*.emailAddress"] = 'required|string|max:320';
+            $rules["{$type}.{$list}.*.emailAddress"] = 'required|string|max:320';
         }
         foreach (['bounceType', 'bounceSubType', 'complaintFeedbackType'] as $field) {
-            $rules["$type.$field"] = 'sometimes|string|max:128';
+            $rules["{$type}.{$field}"] = 'sometimes|string|max:128';
         }
         if (\Illuminate\Support\Facades\Validator::make($payload, $rules)->fails()) {
             return false;
@@ -246,7 +274,7 @@ class EmailDeliveryTracker
                         // Alert delivery must never interrupt the actual recipient sends or SNS acknowledgement.
                         \Illuminate\Support\Facades\Log::error('Integration failure alert could not be queued', [
                             'tracking_id' => $event->tracking_id,
-                            'exception_type' => get_class($exception),
+                            'exception_type' => $exception::class,
                         ]);
                     }
                 });

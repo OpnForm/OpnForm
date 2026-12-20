@@ -342,7 +342,13 @@ client_dependencies_fingerprint() {
   fi
 
   lock_hash=$(hash_stdin <"$lock_file")
-  printf 'version=1\nnode=%s\nlock=%s\n' "$CODEX_NODE_VERSION" "$lock_hash" | hash_stdin
+  {
+    printf 'version=2\nnode=%s\nlock=%s\n' "$CODEX_NODE_VERSION" "$lock_hash"
+    for input in "$ROOT_DIR/client/package.json" "$ROOT_DIR"/client/scripts/patch-*.mjs; do
+      [ -f "$input" ] || continue
+      printf '%s=%s\n' "${input##*/}" "$(hash_stdin <"$input")"
+    done
+  } | hash_stdin
 }
 
 acquire_client_install_lock() {
@@ -409,9 +415,9 @@ node_version_is_supported() {
   esac
 
   case "$major" in
-    22) [ "$minor" -gt 22 ] || { [ "$minor" -eq 22 ] && [ "$patch" -ge 3 ]; } ;;
-    24) [ "$minor" -ge 15 ] ;;
-    *) [ "$major" -ge 26 ] ;;
+    22|24) [ "$minor" -ge 24 ] ;;
+    26) [ "$minor" -gt 15 ] || { [ "$minor" -eq 15 ] && [ "$patch" -ge 1 ]; } ;;
+    *) [ "$major" -gt 26 ] ;;
   esac
 }
 
@@ -448,7 +454,7 @@ select_node_runtime() {
       return 0
     fi
 
-    echo "CODEX_NODE_BIN must point to a supported Node ^22.22.3, ^24.15.0, or >=26 runtime with npm." >&2
+    echo "CODEX_NODE_BIN must point to a supported Node ^22.24.0, ^24.24.0, or >=26.15.1 runtime with npm." >&2
     exit 1
   fi
 
@@ -464,7 +470,7 @@ select_node_runtime() {
     fi
   done
 
-  echo "A supported Node runtime (^22.22.3, ^24.15.0, or >=26) with its matching npm is required." >&2
+  echo "A supported Node runtime (^22.24.0, ^24.24.0, or >=26.15.1) with its matching npm is required." >&2
   exit 1
 }
 

@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM node:24.22.1-bookworm-slim AS build
+FROM --platform=$BUILDPLATFORM node:24.24.0-bookworm-slim AS build
 WORKDIR /app
 # better-sqlite3 13 builds its native addon during npm ci.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
 COPY client/package.json client/package-lock.json ./
-COPY client/scripts/patch-node-pre-gyp.mjs ./scripts/
+COPY client/scripts/patch-node-pre-gyp.mjs client/scripts/patch-v-calendar.mjs ./scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 # Only the image revision may provide this route or its compressed variants.
 COPY --exclude=public/release.json --exclude=public/release.json.gz --exclude=public/release.json.br client/ ./
@@ -21,7 +21,7 @@ RUN --network=none npm run build
 # The host-native JS build may only emit architecture-independent runtime files.
 RUN test -z "$(find /app/.output -type f -name '*.node' -print -quit)"
 
-FROM node:24.22.1-bookworm-slim AS production
+FROM node:24.24.0-bookworm-slim AS production
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.output/ ./

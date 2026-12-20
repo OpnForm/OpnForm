@@ -21,8 +21,6 @@ class LoginController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(private readonly OidcLinkService $oidcLinkService)
     {
@@ -31,8 +29,6 @@ class LoginController extends Controller
 
     /**
      * Attempt to log the user into the application.
-     *
-     * @return bool
      */
     protected function attemptLogin(Request $request): bool
     {
@@ -100,8 +96,6 @@ class LoginController extends Controller
 
     /**
      * Get the needed authorization credentials from the request.
-     *
-     * @return array
      */
     protected function credentials(Request $request): array
     {
@@ -114,26 +108,22 @@ class LoginController extends Controller
     /**
      * Send the response after the user was authenticated.
      * Override to use centralized logic that handles 2FA and blocked user checks.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     protected function sendLoginResponse(Request $request): JsonResponse
     {
         $this->clearLoginAttempts($request);
 
-        $user = $this->guard()->user();
+        /** @var \Tymon\JWTAuth\JWTGuard $guard */
+        $guard = $this->guard();
 
-        // traitSendLoginResponse() automatically handles 2FA check and blocked user check
-        return $this->traitSendLoginResponse($user, [
+        return $this->traitSendLoginResponse($guard->user(), [
             'method' => 'password',
             'remember' => $request->remember ?? false,
-        ]);
+        ], attemptGuard: $guard);
     }
 
     /**
      * Get the failed login response instance.
-     *
-     * @return never
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -168,8 +158,6 @@ class LoginController extends Controller
 
     /**
      * Log the user out of the application.
-     *
-     * @return JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {

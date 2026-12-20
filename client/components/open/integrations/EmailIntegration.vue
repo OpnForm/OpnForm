@@ -209,7 +209,7 @@
       name="data.embed_uploaded_images"
       class="mt-4"
       label="Display uploaded images inline"
-      help="Show GIF, JPEG, and PNG uploads up to 6 MB directly in the email. Other images remain secure links. Embedded images remain available in the recipient's email."
+      help="Show previews of JPEG, PNG, and GIF uploads when space allows. Each file links to the original. Previews stay in the recipient’s email after links expire."
     />
     <toggle-switch-input
       v-if="form.editable_submissions"

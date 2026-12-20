@@ -1,51 +1,41 @@
 <template>
-  <div class="flex-1">
-    <!-- START HERO -->
+  <div class="min-w-0 flex-1 wrap-anywhere">
     <section
-      class="bg-gradient-to-b relative from-white to-neutral-100 py-12 sm:py-16 lg:py-20 xl:py-24"
+      class="relative bg-linear-to-b from-white to-blue-50/60 py-9 sm:to-neutral-100 sm:py-16 lg:py-20 xl:py-24"
     >
-      <div class="absolute inset-0">
-        <img
-          class="w-full h-full object-cover object-top"
-          src="/img/pages/ai_form_builder/background-pattern.svg"
-          alt=""
-        >
-      </div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 hidden bg-[url('/img/pages/ai_form_builder/background-pattern.svg')] bg-cover bg-top sm:block"
+      />
 
-      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
-        <div class="max-w-4xl mx-auto text-center">
-          <h1
-            class="text-4xl sm:text-5xl lg:text-6xl font-semibold text-neutral-900 tracking-tight"
-          >
+      <div class="px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto relative">
+        <SiteHero>
+          <template #title>
             {{ publicCopy('sayGoodbyeToTediousFormBuildingWith') }}
-            <span
-              class="bg-clip-text text-transparent bg-gradient-to-r lg:block from-blue-600 to-blue-400"
-            >{{ publicCopy('aiPoweredFeature') }}</span>
-          </h1>
-          <p
-            class="mt-4 sm:mt-5 text-base leading-7 sm:text-xl sm:leading-9 font-medium text-neutral-500"
-          >
-            {{ publicCopy('easilyGenerateAFullyWorkingFormIn') }}
-          </p>
-
-          <div class="mt-8 flex justify-center">
-            <UButton
-              class="mr-1"
-              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
+            <span class="bg-linear-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent lg:block">
+              {{ publicCopy('aiPoweredFeature') }}
+            </span>
+          </template>
+          <template #description>{{ publicCopy('easilyGenerateAFullyWorkingFormIn') }}</template>
+          <template #actions>
+            <SiteButton
+              :to="createFormPath"
               trailing-icon="i-heroicons-arrow-right"
               :label="publicCopy('getStartedForFree')"
             />
-          </div>
-        </div>
+          </template>
+        </SiteHero>
 
-        <div class="max-w-6xl mx-auto mt-12 sm:mt-16">
-          <div
-                          class="-m-2 rounded-xl bg-blue-900/5 p-2 backdrop-blur-xs ring ring-inset ring-blue-900/10 lg:-m-4 lg:rounded-2xl lg:p-4"
-          >
+        <div class="max-w-6xl mx-auto mt-7 sm:mt-16">
+          <div class="rounded-xl bg-blue-900/5 p-1.5 ring ring-inset ring-blue-900/10 backdrop-blur-xs sm:-m-2 sm:p-2 lg:-m-4 lg:rounded-2xl lg:p-4">
             <video
-                              class="rounded-sm ring ring-neutral-200 shadow-xl shadow-blue-600/10 ring-blue-900/10"
+              ref="demoVideo"
+              class="aspect-video w-full rounded-lg shadow-xl shadow-blue-600/10 ring ring-blue-900/10"
+              poster="/img/pages/ai_form_builder/demo.svg"
+              preload="none"
+              :aria-label="publicCopy('freeAiFormBuilder')"
               controls
-              autoplay
+              playsinline
               loop
               muted
             >
@@ -59,540 +49,96 @@
           </div>
         </div>
 
-        <div
-          class="grid lg:grid-cols-3 grid-cols-1 sm:max-w-lg lg:max-w-5xl sm:mx-auto gap-8 sm:gap-10 mt-12 sm:mt-16"
-        >
-          <div class="flex items-start gap-4">
-            <img
-              class="w-12 h-12 shrink-0"
-              src="/img/pages/ai_form_builder/icon-fast.svg"
-              alt=""
-            >
-
+        <div class="mx-auto mt-7 grid max-w-lg gap-5 sm:mt-16 sm:gap-10 lg:max-w-5xl lg:grid-cols-3">
+          <div v-for="benefit in benefits" :key="benefit.icon" class="flex items-start gap-4">
+            <img class="size-10 shrink-0 sm:size-12" :src="benefit.icon" alt="">
             <div>
-              <p class="text-md font-semibold text-neutral-900">
-                {{ publicCopy('fasterThanEver') }}
-              </p>
-              <p class="text-base font-medium text-neutral-500 mt-2">
-                {{ publicCopy('saveTimeAndEffortByGeneratingA') }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <img
-              class="w-12 h-12 shrink-0"
-              src="/img/pages/ai_form_builder/icon-customization.svg"
-              alt=""
-            >
-
-            <div>
-              <p class="text-md font-semibold text-neutral-900">
-                {{ publicCopy('customizations') }}
-              </p>
-              <p class="text-base font-medium text-neutral-500 mt-2">
-                {{ publicCopy('customizeYourFormToYourExactSpecifications') }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <img
-              class="w-12 h-12 shrink-0"
-              src="/img/pages/ai_form_builder/icon-browser.svg"
-              alt=""
-            >
-
-            <div>
-              <p class="text-md font-semibold text-neutral-900">
-                {{ publicCopy('noCodingKnowledgeRequired') }}
-              </p>
-              <p class="text-base font-medium text-neutral-500 mt-2">
-                {{ publicCopy('noCodingKnowledgeRequiredAndItS') }}
-              </p>
+              <p class="font-semibold text-neutral-950">{{ benefit.title }}</p>
+              <p class="mt-2 text-[15px] leading-6 text-neutral-600 sm:text-base sm:leading-7">{{ benefit.description }}</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="px-5">
+    <div class="px-4 sm:px-8 lg:px-12">
       <ChatgptPluginPromo />
     </div>
-    <!-- END HERO -->
 
-    <!-- START HOW IT WORKS -->
-    <section class="bg-white py-12 sm:py-16 lg:py-20 xl:py-24">
-      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto">
-          <h2 class="text-sm font-semibold text-blue-600">
-            {{ publicCopy('howDoesItWork') }}
-          </h2>
-          <p
-            class="text-3xl mt-4 sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight"
-          >
-            {{ publicCopy('saveHoursInJustAFewClicks') }}
-          </p>
-          <p
-            class="text-neutral-500 text-base leading-7 sm:text-lg sm:leading-8 font-medium mt-4"
-          >
-            {{ publicCopy('buildingFormsHasNeverBeenEasier') }}
-          </p>
-        </div>
-
-        <div
-          class="space-y-16 text-center lg:text-left sm:max-w-md sm:mx-auto lg:max-w-none lg:space-y-20 xl:space-y-24 mt-8 sm:mt-12 lg:mt-16"
-        >
-          <div
-            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 lg:gap-12"
-          >
-            <img
-              class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs"
-              src="/img/pages/ai_form_builder/step-1.svg"
-              alt="" />
-
-            <div
-              class="w-16 h-16 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
-            >
-              1
-            </div>
-
-            <div class="lg:flex-1 lg:shrink-0">
-              <img
-                class="w-auto h-16 hidden lg:block"
-                src="/img/pages/ai_form_builder/icon-create.svg"
-                alt=""
-              >
-
-              <h3
-                class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
-              >
-                {{ publicCopy('buildingFormsMadeEasy') }}
-              </h3>
-              <p
-                class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
-              >
-                {{ publicCopy('opnformSEasyToUseOnlineForm') }}
-              </p>
-            </div>
-          </div>
-
-          <div
-            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 lg:gap-12"
-          >
-            <img
-                              class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs lg:order-3"
-              src="/img/pages/ai_form_builder/step-2.svg"
-              alt="" />
-            <div
-              class="w-16 h-16 lg:order-2 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
-            >
-              2
-            </div>
-
-            <div class="lg:flex-1 lg:shrink-0 lg:order-1">
-              <img
-                class="w-auto h-16 hidden lg:block"
-                src="/img/pages/ai_form_builder/icon-customization.svg"
-                alt=""
-              >
-
-              <h3
-                class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
-              >
-                {{ publicCopy('customizedFormsWorkWonders') }}
-              </h3>
-              <p
-                class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
-              >
-                {{ publicCopy('didYouKnowThatGoodLookingForms') }}
-              </p>
-            </div>
-          </div>
-
-          <div
-            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 lg:gap-12"
-          >
-            <img
-              class="w-full lg:flex-1 bg-neutral-300 lg:shrink-0 rounded-2xl ring ring-neutral-200 shadow-xs"
-              src="/img/pages/ai_form_builder/step-3.svg"
-              alt="" />
-            <div
-              class="w-16 h-16 rounded-full bg-blue-50 border-2 border-blue-200 hidden xl:inline-flex items-center justify-center text-blue-600 text-2xl font-semibold leading-none"
-            >
-              3
-            </div>
-
-            <div class="lg:flex-1 lg:shrink-0">
-              <img
-                class="w-auto h-16 hidden lg:block"
-                src="/img/pages/ai_form_builder/icon-share.svg"
-                alt=""
-              >
-
-              <h3
-                class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-900 lg:mt-8"
-              >
-                {{ publicCopy('shareYourFormsAnywhere') }}
-              </h3>
-              <p
-                class="text-base font-medium leading-7 sm:text-lg sm:leading-8 text-neutral-500 mt-4"
-              >
-                {{ publicCopy('youCanShareYourFormsAnywhereUsing') }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- END HOW IT WORKS -->
-
-    <!-- START EXAMPLES -->
-    <!--    <section class="bg-neutral-50 py-12 sm:py-16 lg:py-20 xl:py-24">-->
-    <!--        <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">-->
-    <!--          <div class="text-center max-w-3xl mx-auto">-->
-    <!--            <h2 class="text-sm font-semibold text-blue-600">-->
-    <!--              Examples-->
-    <!--            </h2>-->
-    <!--            <p-->
-    <!--              class="text-3xl mt-4 sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight">-->
-    <!--              What our user has created-->
-    <!--            </p>-->
-    <!--            <p class="text-neutral-500 text-base leading-7 sm:text-lg sm:leading-8 font-medium mt-4">-->
-    <!--              Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis-->
-    <!--              enim velit-->
-    <!--              mollit.-->
-    <!--            </p>-->
-    <!--          </div>-->
-
-    <!--          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8 sm:mt-12 lg:mt-16">-->
-    <!--            <div-->
-    <!--              class="bg-white overflow-hidden rounded-2xl ring-1 ring-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-150">-->
-    <!--              <img class="w-full" src="/img/pages/ai_form_builder/examples-placeholder.png" alt=""/>
--->
-    <!--              <div class="px-4 py-5 sm:p-6">-->
-    <!--                <h3 class="text-lg font-semibold text-neutral-900">-->
-    <!--                  Example 1-->
-    <!--                </h3>-->
-    <!--                <p class="text-base font-medium text-neutral-500 mt-2 line-clamp-2">-->
-    <!--                  Nulla Lorem mollit cupidatat irure. Laborum magna nulla duis ullamco cillum dolor-->
-    <!--                </p>-->
-    <!--              </div>-->
-    <!--            </div>-->
-
-    <!--            <div-->
-    <!--              class="bg-white overflow-hidden rounded-2xl ring-1 ring-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-150">-->
-    <!--              <img class="w-full" src="/img/pages/ai_form_builder/examples-placeholder.png" alt=""/>
--->
-    <!--              <div class="px-4 py-5 sm:p-6">-->
-    <!--                <h3 class="text-lg font-semibold text-neutral-900">-->
-    <!--                  Example 2-->
-    <!--                </h3>-->
-    <!--                <p class="text-base font-medium text-neutral-500 mt-2 line-clamp-2">-->
-    <!--                  Nulla Lorem mollit cupidatat irure. Laborum magna nulla duis ullamco cillum dolor-->
-    <!--                </p>-->
-    <!--              </div>-->
-    <!--            </div>-->
-
-    <!--            <div-->
-    <!--              class="bg-white overflow-hidden rounded-2xl ring-1 ring-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-150">-->
-    <!--              <img class="w-full" src="/img/pages/ai_form_builder/examples-placeholder.png" alt=""/>
--->
-    <!--              <div class="px-4 py-5 sm:p-6">-->
-    <!--                <h3 class="text-lg font-semibold text-neutral-900">-->
-    <!--                  Example 3-->
-    <!--                </h3>-->
-    <!--                <p class="text-base font-medium text-neutral-500 mt-2 line-clamp-2">-->
-    <!--                  Nulla Lorem mollit cupidatat irure. Laborum magna nulla duis ullamco cillum dolor-->
-    <!--                </p>-->
-    <!--              </div>-->
-    <!--            </div>-->
-
-    <!--            <div-->
-    <!--              class="bg-white overflow-hidden rounded-2xl ring-1 ring-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-150">-->
-    <!--              <img class="w-full" src="/img/pages/ai_form_builder/examples-placeholder.png" alt=""/>
--->
-    <!--              <div class="px-4 py-5 sm:p-6">-->
-    <!--                <h3 class="text-lg font-semibold text-neutral-900">-->
-    <!--                  Example 4-->
-    <!--                </h3>-->
-    <!--                <p class="text-base font-medium text-neutral-500 mt-2 line-clamp-2">-->
-    <!--                  Nulla Lorem mollit cupidatat irure. Laborum magna nulla duis ullamco cillum dolor-->
-    <!--                </p>-->
-    <!--              </div>-->
-    <!--            </div>-->
-    <!--          </div>-->
-
-    <!--&lt;!&ndash;          <hr class="mt-12 border-neutral-200 sm:mt-16">&ndash;&gt;-->
-
-    <!--&lt;!&ndash;          <div class="max-w-2xl mx-auto mt-12 text-center sm:mt-16">&ndash;&gt;-->
-    <!--&lt;!&ndash;            <h4 class="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">&ndash;&gt;-->
-    <!--&lt;!&ndash;              Ready to level-up?&ndash;&gt;-->
-    <!--&lt;!&ndash;            </h4>&ndash;&gt;-->
-    <!--&lt;!&ndash;            <p class="mt-4 text-base leading-7 sm:text-xl sm:leading-9 font-medium text-neutral-500">&ndash;&gt;-->
-    <!--&lt;!&ndash;              Save time and effortlessly create forms with OpnForm&ndash;&gt;-->
-    <!--&lt;!&ndash;            </p>&ndash;&gt;-->
-
-    <!--&lt;!&ndash;            <div class="mt-8 flex justify-center">&ndash;&gt;-->
-    <!--&lt;!&ndash;              <UButton v-if="!authenticated" class="mr-1" :to="{ name: 'forms-create-guest' }" :arrow="true">&ndash;&gt;-->
-    <!--&lt;!&ndash;                Get started for free&ndash;&gt;-->
-    <!--&lt;!&ndash;              </UButton>&ndash;&gt;-->
-    <!--&lt;!&ndash;              <UButton v-else class="mr-1" :to="{ name: 'forms-create' }" :arrow="true">&ndash;&gt;-->
-    <!--&lt;!&ndash;                Get started for free&ndash;&gt;-->
-    <!--&lt;!&ndash;              </UButton>&ndash;&gt;-->
-    <!--&lt;!&ndash;            </div>&ndash;&gt;-->
-
-    <!--&lt;!&ndash;            <ul&ndash;&gt;-->
-    <!--&lt;!&ndash;              class="flex mt-8 sm:mt-12 text-sm font-medium text-neutral-900 items-center justify-center flex-wrap gap-x-6 gap-y-4">&ndash;&gt;-->
-    <!--&lt;!&ndash;              <li class="flex items-center gap-2">&ndash;&gt;-->
-    <!--&lt;!&ndash;                <svg aria-hidden="true" class="h-5 w-5 text-neutral-400 shrink-0" xmlns="http://www.w3.org/2000/svg"&ndash;&gt;-->
-    <!--&lt;!&ndash;                  viewBox="0 0 20 20" fill="currentColor">&ndash;&gt;-->
-    <!--&lt;!&ndash;                  <path fill-rule="evenodd"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    clip-rule="evenodd" />&ndash;&gt;-->
-    <!--&lt;!&ndash;                </svg>&ndash;&gt;-->
-    <!--&lt;!&ndash;                No design skills required&ndash;&gt;-->
-    <!--&lt;!&ndash;              </li>&ndash;&gt;-->
-
-    <!--&lt;!&ndash;              <li class="flex items-center gap-2">&ndash;&gt;-->
-    <!--&lt;!&ndash;                <svg aria-hidden="true" class="h-5 w-5 text-neutral-400 shrink-0" xmlns="http://www.w3.org/2000/svg"&ndash;&gt;-->
-    <!--&lt;!&ndash;                  viewBox="0 0 20 20" fill="currentColor">&ndash;&gt;-->
-    <!--&lt;!&ndash;                  <path fill-rule="evenodd"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    clip-rule="evenodd" />&ndash;&gt;-->
-    <!--&lt;!&ndash;                </svg>&ndash;&gt;-->
-    <!--&lt;!&ndash;                Setup in minutes&ndash;&gt;-->
-    <!--&lt;!&ndash;              </li>&ndash;&gt;-->
-
-    <!--&lt;!&ndash;              <li class="flex items-center gap-2">&ndash;&gt;-->
-    <!--&lt;!&ndash;                <svg aria-hidden="true" class="h-5 w-5 text-neutral-400 shrink-0" xmlns="http://www.w3.org/2000/svg"&ndash;&gt;-->
-    <!--&lt;!&ndash;                  viewBox="0 0 20 20" fill="currentColor">&ndash;&gt;-->
-    <!--&lt;!&ndash;                  <path fill-rule="evenodd"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"&ndash;&gt;-->
-    <!--&lt;!&ndash;                    clip-rule="evenodd" />&ndash;&gt;-->
-    <!--&lt;!&ndash;                </svg>&ndash;&gt;-->
-    <!--&lt;!&ndash;                It's free&ndash;&gt;-->
-    <!--&lt;!&ndash;              </li>&ndash;&gt;-->
-    <!--&lt;!&ndash;            </ul>&ndash;&gt;-->
-    <!--&lt;!&ndash;          </div>&ndash;&gt;-->
-    <!--        </div>-->
-    <!--    </section>-->
-    <!-- END EXAMPLES -->
-
-    <!-- START TESTIMONIALS -->
-    <!--    <section class="bg-white py-12 sm:py-16 lg:py-20 xl:py-24">-->
-    <!--      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">-->
-    <!--        <div class="text-center max-w-3xl mx-auto">-->
-    <!--          <h2 class="text-sm font-semibold text-blue-600">-->
-    <!--            Customer Testimonials-->
-    <!--          </h2>-->
-    <!--          <p-->
-    <!--            class="text-3xl mt-4 sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight">-->
-    <!--            See what people are saying-->
-    <!--          </p>-->
-    <!--          <p class="text-neutral-500 text-base leading-7 sm:text-lg sm:leading-8 font-medium mt-4">-->
-    <!--            These are the stories of our customers who have joined us with great pleasure when using this crazy-->
-    <!--            feature.-->
-    <!--          </p>-->
-    <!--        </div>-->
-    <!--      </div>-->
-    <!--    </section>-->
-    <!-- END TESTIMONIALS -->
-
-    <!-- START FAQS -->
-    <!--    <section class="bg-white py-12 sm:py-16 lg:py-20 xl:py-24 border-t border-neutral-200">-->
-    <!--      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">-->
-    <!--        <div class="text-center max-w-3xl mx-auto">-->
-    <!--          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight">-->
-    <!--            Frequently Asked Questions-->
-    <!--          </h2>-->
-    <!--          <p class="text-neutral-500 text-base leading-7 sm:text-lg sm:leading-8 font-medium mt-4">-->
-    <!--            We've compiled a list of the most common questions we get asked.-->
-    <!--          </p>-->
-    <!--        </div>-->
-
-    <!--        <div class="mt-12 sm:mt-16 lg:mt-20">-->
-    <!--          <dl class="gap-y-12 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-16 lg:gap-x-10">-->
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                What's the best thing about Switzerland?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                I don't know, but the flag is a big plus. Lorem ipsum dolor sit amet consectetur adipisicing elit.-->
-    <!--                Quas cupiditate-->
-    <!--                laboriosam fugiat.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                How do you make holy water?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                You boil the hell out of it. Lorem ipsum dolor sit amet consectetur adipisicing elit. Magnam aut-->
-    <!--                tempora vitae odio-->
-    <!--                inventore fuga aliquam nostrum quod porro. Delectus quia facere id sequi expedita natus.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                What do you call someone with no body and no nose?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                Nobody knows. Lorem ipsum dolor sit amet consectetur adipisicing elit. Culpa, voluptas ipsa quia-->
-    <!--                excepturi, quibusdam-->
-    <!--                natus exercitationem sapiente tempore labore voluptatem.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                Why do you never see elephants hiding in trees?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                Because they're so good at it. Lorem ipsum dolor sit amet consectetur adipisicing elit. Quas-->
-    <!--                cupiditate laboriosam-->
-    <!--                fugiat.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                Why can't you hear a pterodactyl go to the bathroom?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                Because the pee is silent. Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ipsam, quas-->
-    <!--                voluptatibus ex culpa-->
-    <!--                ipsum, aspernatur blanditiis fugiat ullam magnam suscipit deserunt illum natus facilis atque vero-->
-    <!--                consequatur! Quisquam,-->
-    <!--                debitis error.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-
-    <!--            <div>-->
-    <!--              <dt class="sm:text-lg text-base leading-7 font-medium sm:leading-8 text-neutral-900">-->
-    <!--                Why did the invisible man turn down the job offer?-->
-    <!--              </dt>-->
-    <!--              <dd class="mt-2 text-base font-medium leading-7 text-neutral-500">-->
-    <!--                He couldn't see himself doing it. Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eveniet-->
-    <!--                perspiciatis-->
-    <!--                officiis corrupti tenetur. Temporibus ut voluptatibus, perferendis sed unde rerum deserunt eius.-->
-    <!--              </dd>-->
-    <!--            </div>-->
-    <!--          </dl>-->
-    <!--        </div>-->
-    <!--      </div>-->
-    <!--    </section>-->
-    <!-- END FAQS -->
-
-    <!-- START CTA -->
-    <section
-      class="bg-gradient-to-b from-neutral-100 to-white py-12 sm:py-16 lg:pt-20 xl:pt-24"
+    <SiteSection
+      :eyebrow="publicCopy('howDoesItWork')"
+      :description="publicCopy('buildingFormsHasNeverBeenEasier')"
     >
-      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="flex items-center justify-center gap-8">
+      <template #title>{{ publicCopy('saveHoursInJustAFewClicks') }}</template>
+
+      <ol class="mx-auto max-w-md space-y-9 text-center sm:space-y-16 lg:max-w-none lg:space-y-20 lg:text-left">
+        <li
+          v-for="(step, index) in steps"
+          :key="step.title"
+          class="flex flex-col gap-4 sm:gap-8 lg:flex-row lg:items-center lg:gap-12"
+          :class="{ 'lg:flex-row-reverse': index % 2 }"
+        >
           <img
-            class="w-auto h-12"
-            src="/img/pages/ai_form_builder/icon-email-input.svg"
+            class="w-full min-w-0 rounded-2xl bg-neutral-100 shadow-xs ring ring-neutral-200 lg:flex-1"
+            :src="step.image"
+            width="528"
+            height="396"
             alt=""
+            loading="lazy"
+            decoding="async"
           >
-
-          <img
-            class="w-auto h-12"
-            src="/img/pages/ai_form_builder/icon-radio-buttons.svg"
-            alt=""
-          >
-
-          <img
-            class="w-auto h-12"
-            src="/img/pages/ai_form_builder/icon-textarea.svg"
-            alt=""
-          >
-        </div>
-
-        <div class="text-center max-w-3xl mx-auto mt-8 sm:mt-12">
-          <h2
-            class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-neutral-900 tracking-tight lg:leading-tight"
-          >
-            {{ publicCopy('createBeautifulFormsAndShareThemAnywhere') }}
-          </h2>
-          <p
-            class="mt-4 sm:mt-5 text-base leading-7 sm:text-xl sm:leading-9 font-medium text-neutral-500"
-          >
-            {{ publicCopy('aiFormBuilderStartCopy') }}
-            <span class="text-blue-600">{{ publicCopy('aiFormBuilderStartFree') }}</span>
-          </p>
-
-          <div class="mt-8 flex justify-center">
-            <UButton
-              class="mr-1"
-              :to="publicPath({ name: authenticated ? 'forms-create' : 'forms-create-guest' })"
-              trailing-icon="i-heroicons-arrow-right"
-              :label="publicCopy('getStartedForFree')"
-            />
+          <span
+            aria-hidden="true"
+            class="hidden size-16 place-items-center rounded-full border-2 border-blue-200 bg-blue-50 text-2xl font-semibold text-blue-600 xl:grid"
+          >{{ index + 1 }}</span>
+          <div class="min-w-0 lg:flex-1">
+            <img class="hidden h-16 w-auto lg:block" width="49" height="48" :src="step.icon" alt="" loading="lazy">
+            <h3 class="text-2xl font-semibold tracking-tight text-balance text-neutral-950 sm:text-3xl lg:mt-8 lg:text-4xl">
+              {{ step.title }}
+            </h3>
+            <p class="mt-2 text-base leading-6 text-pretty text-neutral-600 sm:mt-4 sm:text-lg sm:leading-8">
+              {{ step.description }}
+            </p>
           </div>
+        </li>
+      </ol>
+    </SiteSection>
 
-          <ul
-            class="flex mt-8 sm:mt-12 text-sm font-medium text-neutral-900 items-center justify-center flex-wrap gap-x-6 gap-y-4"
+    <section class="bg-linear-to-b from-neutral-100 to-white px-4 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <div class="mx-auto max-w-3xl text-center">
+        <div class="mb-8 flex justify-center gap-8 sm:mb-12">
+          <img
+            v-for="icon in ['email-input', 'radio-buttons', 'textarea']"
+            :key="icon"
+            width="48" height="48"
+            :src="'/img/pages/ai_form_builder/icon-' + icon + '.svg'"
+            loading="lazy"
+            alt=""
           >
-            <li class="flex items-center gap-2">
-              <svg
-                aria-hidden="true"
-                class="h-5 w-5 text-neutral-400 shrink-0"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              {{ publicCopy('noDesignSkillsRequired') }}
-            </li>
-
-            <li class="flex items-center gap-2">
-              <svg
-                aria-hidden="true"
-                class="h-5 w-5 text-neutral-400 shrink-0"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              {{ publicCopy('setupInMinutes') }}
-            </li>
-
-            <li class="flex items-center gap-2">
-              <svg
-                aria-hidden="true"
-                class="h-5 w-5 text-neutral-400 shrink-0"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              {{ publicCopy('freePlanAvailable') }}
-            </li>
-          </ul>
         </div>
+        <SiteSectionTitle>
+          {{ publicCopy('createBeautifulFormsAndShareThemAnywhere') }}
+        </SiteSectionTitle>
+        <p class="mt-4 text-base leading-7 text-pretty text-neutral-600 sm:text-xl sm:leading-8">
+          {{ publicCopy('aiFormBuilderStartCopy') }}
+          <span class="text-blue-600">{{ publicCopy('aiFormBuilderStartFree') }}</span>
+        </p>
+        <SiteButton
+          class="mt-8"
+          :to="createFormPath"
+          trailing-icon="i-heroicons-arrow-right"
+          :label="publicCopy('getStartedForFree')"
+        />
+        <ul class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 text-sm font-medium text-neutral-900 sm:mt-12">
+          <li v-for="item in ['noDesignSkillsRequired', 'setupInMinutes', 'freePlanAvailable']" :key="item" class="flex items-center gap-2">
+            <UIcon name="i-heroicons-check-20-solid" class="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
+            {{ publicCopy(item) }}
+          </li>
+        </ul>
       </div>
     </section>
-    <!-- END CTA -->
 
-    <open-form-footer class="dark:border-t border-t" />
+    <OpenFormFooter />
   </div>
 </template>
 
@@ -613,24 +159,52 @@ defineRouteRules({
 })
 
 const { isAuthenticated: authenticated } = useIsAuthenticated()
+const createFormPath = computed(() => publicPath({ name: authenticated.value ? 'forms-create' : 'forms-create-guest' }))
+const demoVideo = useTemplateRef('demoVideo')
+
+const benefits = [
+  {
+    icon: '/img/pages/ai_form_builder/icon-fast.svg',
+    title: publicCopy('fasterThanEver'),
+    description: publicCopy('saveTimeAndEffortByGeneratingA'),
+  },
+  {
+    icon: '/img/pages/ai_form_builder/icon-customization.svg',
+    title: publicCopy('customizations'),
+    description: publicCopy('customizeYourFormToYourExactSpecifications'),
+  },
+  {
+    icon: '/img/pages/ai_form_builder/icon-browser.svg',
+    title: publicCopy('noCodingKnowledgeRequired'),
+    description: publicCopy('noCodingKnowledgeRequiredAndItS'),
+  },
+]
+
+const steps = [
+  {
+    image: '/img/pages/ai_form_builder/step-1.svg',
+    icon: '/img/pages/ai_form_builder/icon-create.svg',
+    title: publicCopy('buildingFormsMadeEasy'),
+    description: publicCopy('opnformSEasyToUseOnlineForm'),
+  },
+  {
+    image: '/img/pages/ai_form_builder/step-2.svg',
+    icon: '/img/pages/ai_form_builder/icon-customization.svg',
+    title: publicCopy('customizedFormsWorkWonders'),
+    description: publicCopy('didYouKnowThatGoodLookingForms'),
+  },
+  {
+    image: '/img/pages/ai_form_builder/step-3.svg',
+    icon: '/img/pages/ai_form_builder/icon-share.svg',
+    title: publicCopy('shareYourFormsAnywhere'),
+    description: publicCopy('youCanShareYourFormsAnywhereUsing'),
+  },
+]
+
+onMounted(() => {
+  if (!window.matchMedia('(min-width: 640px) and (prefers-reduced-motion: no-preference)').matches) return
+  demoVideo.value?.play().catch(() => {
+    // Keep the poster and native controls available if the browser blocks playback.
+  })
+})
 </script>
-
-<style lang="scss" scoped>
-.customer-logo-container {
-  max-width: 130px;
-  width: 100%;
-}
-
-.ticks {
-  color: #2563eb;
-}
-
-@media (width >= 48rem) {
-  #macbook-video {
-    position: absolute;
-    max-width: 84.8% !important;
-    right: 0px;
-    top: 6.8%;
-  }
-}
-</style>

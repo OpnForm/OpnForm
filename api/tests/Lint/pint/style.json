@@ -1,0 +1,31 @@
+{
+  "preset": "empty",
+  "rules": {
+    "single_quote": true,
+    "explicit_string_variable": true,
+    "is_null": true,
+    "yoda_style": {
+      "equal": null,
+      "identical": false,
+      "less_and_greater": null
+    },
+    "no_unneeded_control_parentheses": {
+      "statements": [
+        "return"
+      ]
+    },
+    "cast_spaces": true,
+    "no_extra_blank_lines": true,
+    "no_blank_lines_after_phpdoc": true,
+    "method_chaining_indentation": true
+  },
+  "notPath": [
+    "Service/Forms/Analytics/BrowserDetection.php"
+  ],
+  "in": [
+    "app",
+    "database",
+    "routes",
+    "tests"
+  ]
+}

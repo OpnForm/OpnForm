@@ -88,7 +88,6 @@ it('does not eager load workspace users for signed submission file downloads', f
     expect($queries->contains(fn (string $sql): bool => str_contains($sql, 'user_workspace')))->toBeFalse();
 });
 
-
 it('keeps signed attachment requests separate from the general API quota', function (): void {
     $this->withMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
     $router = app('router');

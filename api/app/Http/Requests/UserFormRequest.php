@@ -20,8 +20,6 @@ use App\Service\Forms\FormValidationIssueMapper;
 
 /**
  * Abstract class to validate create/update forms
- *
- * Class UserFormRequest
  */
 abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 {
@@ -41,7 +39,6 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
     /**
      * Handle a failed validation attempt.
      *
-     * @return never
      * @throws \Illuminate\Validation\ValidationException
      */
     protected function failedValidation(Validator $validator): never
@@ -78,8 +75,6 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -220,8 +215,6 @@ abstract class UserFormRequest extends \Illuminate\Foundation\Http\FormRequest
 
     /**
      * Get the validation messages that apply to the request.
-     *
-     * @return array
      */
     public function messages(): array
     {

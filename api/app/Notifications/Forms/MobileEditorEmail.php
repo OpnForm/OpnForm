@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Forms;
 
+use App\Service\Branding\InstanceBranding;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,17 +12,15 @@ class MobileEditorEmail extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    protected $slug;
-
     /**
      * Create a new notification instance.
      *
      * @param string $slug
      * @return void
      */
-    public function __construct($slug)
-    {
-        $this->slug = $slug;
+    public function __construct(
+        protected $slug,
+    ) {
     }
 
     /**
@@ -43,7 +42,7 @@ class MobileEditorEmail extends Notification implements ShouldQueue
      */
     public function toMail($notifiable): MailMessage
     {
-        return (new MailMessage())
+        return app(InstanceBranding::class)->brandNotification(new MailMessage())
             ->subject('Continue editing your form on desktop')
             ->line('We noticed you\'re editing a form on smaller screen.')
             ->line('For the best form building experience, we recommend using a desktop computer.')

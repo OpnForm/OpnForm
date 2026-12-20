@@ -11,34 +11,29 @@ use App\Service\Billing\Feature;
 use App\Service\Forms\FormSubmissionFormatter;
 use App\Service\Forms\SubmissionUrlService;
 use App\Service\Formulas\ComputedVariableEvaluator;
+use App\Service\Integrations\Email\ImagePreviewCache;
+use App\Service\Integrations\Email\InlineImages;
+use App\Service\Integrations\Email\MessageSize;
 use App\Service\Pdf\PdfCacheService;
 use App\Service\Pdf\PdfGeneratorService;
-use App\Service\Storage\FileUploadPathService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Mime\Part\DataPart;
 
 class FormEmailNotification extends Notification
 {
     private const int MAX_PDF_ATTACHMENTS = 3;
     private const int MAX_TOTAL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
-    private const int MAX_INLINE_IMAGE_BYTES = 6 * 1024 * 1024;
-    private const array INLINE_IMAGE_MIME_TYPES = [
-        'image/gif',
-        'image/jpeg',
-        'image/png',
-    ];
 
     public FormSubmitted $event;
     public ?string $emailTransport = null;
     public ?array $emailTracking = null;
     private ?array $computedValues = null;
-    private array $inlineImages = [];
-    private int $inlineImageBytes = 0;
+    private ?InlineImages $images = null;
+    private ?MailMessage $preparedMail = null;
     private int $pdfAttachmentBytes = 0;
 
     /**
@@ -46,9 +41,34 @@ class FormEmailNotification extends Notification
      *
      * @return void
      */
-    public function __construct(FormSubmitted $event, private $integrationData)
+    public function __construct(FormSubmitted $event, private readonly mixed $integrationData)
     {
         $this->event = $event;
+        if (($integrationData->include_submission_data ?? false) && ($integrationData->embed_uploaded_images ?? false)) {
+            $this->images = new InlineImages(new ImagePreviewCache($event->form->id));
+        }
+    }
+
+    public function forRecipient(string $eventId, string $recipientId): self
+    {
+        $notification = clone $this;
+        $notification->emailTracking = ['event' => $eventId, 'recipient' => $recipientId];
+        // Share the preview cache, never another recipient's fallback.
+        $notification->images = $this->images ? clone $this->images : null;
+        return $notification;
+    }
+
+    public function withoutPreviews(): ?self
+    {
+        $mail = $this->images?->fallback();
+        if (!$mail) {
+            return null;
+        }
+
+        $retry = clone $this;
+        $retry->images = null;
+        $retry->preparedMail = $mail;
+        return $retry;
     }
 
     /**
@@ -56,12 +76,10 @@ class FormEmailNotification extends Notification
      */
     private function getComputedValues(): array
     {
-        if ($this->computedValues === null) {
-            $this->computedValues = ComputedVariableEvaluator::evaluateForSubmission(
-                $this->event->form,
-                $this->event->data
-            );
-        }
+        $this->computedValues ??= ComputedVariableEvaluator::evaluateForSubmission(
+            $this->event->form,
+            $this->event->data
+        );
         return $this->computedValues;
     }
 
@@ -115,13 +133,21 @@ class FormEmailNotification extends Notification
      */
     public function toMail($notifiable): MailMessage
     {
+        $mailer = $this->getMailer();
+        $this->emailTransport = config("mail.mailers.{$mailer}.transport", $mailer);
+        if ($this->preparedMail) {
+            return $this->preparedMail;
+        }
+
+        $event = $this->event;
+        $tracking = $this->emailTracking;
         $mail = (new MailMessage())
-            ->mailer($mailer = $this->getMailer())
-            ->withSymfonyMessage(function ($message) use ($mailer): void {
-                $this->emailTransport = config("mail.mailers.$mailer.transport", $mailer);
-                if ($this->emailTracking) {
-                    $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $this->emailTracking['event']);
-                    $message->getHeaders()->addTextHeader('X-Form-Email-Recipient-ID', $this->emailTracking['recipient']);
+            ->mailer($mailer)
+            ->withSymfonyMessage(static function (Email $message) use ($event, $tracking): void {
+                self::addCustomHeaders($message, $event);
+                if ($tracking) {
+                    $message->getHeaders()->addTextHeader('X-Form-Email-Event-ID', $tracking['event']);
+                    $message->getHeaders()->addTextHeader('X-Form-Email-Recipient-ID', $tracking['recipient']);
                 }
             })
             ->replyTo($this->getReplyToEmail($this->event->form->creator->email))
@@ -130,13 +156,16 @@ class FormEmailNotification extends Notification
 
         // Explicitly selected PDF attachments take priority over optional inline images.
         $this->attachPdfTemplatesIfRequested($mail);
+        if ($this->emailTransport === 'ses' && $this->pdfAttachmentBytes > 0) {
+            $pdfBytes = $this->pdfAttachmentBytes;
+            $mail->withSymfonyMessage(static function (Email $message) use ($pdfBytes): void {
+                MessageSize::checkSesAttachments($message, $pdfBytes);
+            });
+        }
 
-        return $mail
-            ->withSymfonyMessage(function (Email $message): void {
-                $this->addCustomHeaders($message);
-                $this->addInlineImages($message);
-            })
-            ->markdown('mail.form.email-notification', $this->getMailData());
+        $mail->markdown('mail.form.email-notification', $this->getMailData());
+
+        return $this->images?->embed($mail, $this->pdfAttachmentBytes) ?? $mail;
     }
 
     /**
@@ -284,10 +313,10 @@ class FormEmailNotification extends Notification
         return $parser->parseAsText();
     }
 
-    private function addCustomHeaders(Email $message): void
+    private static function addCustomHeaders(Email $message, FormSubmitted $event): void
     {
-        $formId = $this->event->form->id;
-        $submissionId = $this->event->data['submission_id'] ?? 'unknown';
+        $formId = $event->form->id;
+        $submissionId = $event->data['submission_id'] ?? 'unknown';
         $hashedSubmissionId = md5($submissionId);
         $domain = Str::after(config('app.url'), '://');
 
@@ -313,7 +342,7 @@ class FormEmailNotification extends Notification
     {
         $form = $this->event->form;
         $hasAdvancedEmailCustomization = $form->workspace?->hasFeature(Feature::EMAIL_ADVANCED) ?? false;
-        $fields = $this->prepareInlineImages($this->formatSubmissionData());
+        $fields = $this->formatSubmissionData();
 
         $emailAppearance = $hasAdvancedEmailCustomization ? [
             'logoUrl' => $this->integrationData->logo_url ?? null,
@@ -332,108 +361,6 @@ class FormEmailNotification extends Notification
             'submission_id' => $this->getEncodedSubmissionId(),
             'emailAppearance' => $emailAppearance,
         ];
-    }
-
-    private function prepareInlineImages(array $fields): array
-    {
-        $this->inlineImages = [];
-        $this->inlineImageBytes = 0;
-
-        if (
-            !($this->integrationData->include_submission_data ?? false)
-            || !($this->integrationData->embed_uploaded_images ?? false)
-        ) {
-            return $fields;
-        }
-
-        foreach ($fields as &$field) {
-            if (empty($field['email_data']) || !is_array($field['email_data'])) {
-                continue;
-            }
-
-            foreach ($field['email_data'] as &$file) {
-                $inlineImage = $this->prepareInlineImage($file);
-                if ($inlineImage) {
-                    $file['inline_cid'] = $inlineImage['cid'];
-                }
-            }
-            unset($file);
-        }
-        unset($field);
-
-        return $fields;
-    }
-
-    private function prepareInlineImage(array $file): ?array
-    {
-        if (!($file['is_image'] ?? false) || empty($file['file_name'])) {
-            return null;
-        }
-
-        try {
-            $path = FileUploadPathService::getFileUploadPath(
-                $this->event->form->id,
-                $file['file_name']
-            );
-
-            if (!Storage::exists($path)) {
-                return null;
-            }
-
-            $cid = hash('sha256', $this->event->form->id . '|' . $file['file_name']) . '@opnform';
-            if (isset($this->inlineImages[$cid])) {
-                return $this->inlineImages[$cid];
-            }
-
-            $size = Storage::size($path);
-            if (
-                $size <= 0
-                || $size > self::MAX_INLINE_IMAGE_BYTES
-                || ($this->pdfAttachmentBytes + $this->inlineImageBytes + $size) > self::MAX_TOTAL_ATTACHMENT_BYTES
-            ) {
-                return null;
-            }
-
-            $contents = Storage::get($path);
-            $actualSize = strlen($contents);
-            if (
-                $actualSize <= 0
-                || $actualSize > self::MAX_INLINE_IMAGE_BYTES
-                || ($this->pdfAttachmentBytes + $this->inlineImageBytes + $actualSize) > self::MAX_TOTAL_ATTACHMENT_BYTES
-            ) {
-                return null;
-            }
-
-            $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
-            if (!is_string($mimeType) || !in_array(strtolower($mimeType), self::INLINE_IMAGE_MIME_TYPES, true)) {
-                return null;
-            }
-
-            $this->inlineImages[$cid] = [
-                'cid' => $cid,
-                'contents' => $contents,
-                'file_name' => $file['label'] ?? $file['file_name'],
-                'mime_type' => strtolower($mimeType),
-            ];
-            $this->inlineImageBytes += $actualSize;
-
-            return $this->inlineImages[$cid];
-        } catch (\Throwable $exception) {
-            report($exception);
-
-            return null;
-        }
-    }
-
-    private function addInlineImages(Email $message): void
-    {
-        foreach ($this->inlineImages as $image) {
-            $message->addPart(
-                (new DataPart($image['contents'], $image['file_name'], $image['mime_type']))
-                    ->asInline()
-                    ->setContentId($image['cid'])
-            );
-        }
     }
 
     private function getEmailContent(): string
@@ -531,6 +458,6 @@ class FormEmailNotification extends Notification
 
     public static function validateEmail($email): bool
     {
-        return (bool)filter_var($email, FILTER_VALIDATE_EMAIL);
+        return (bool) filter_var($email, FILTER_VALIDATE_EMAIL);
     }
 }

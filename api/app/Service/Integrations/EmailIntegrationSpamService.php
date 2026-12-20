@@ -105,7 +105,7 @@ class EmailIntegrationSpamService
         }
 
         // Random check for other users
-        return (rand(1, 100) <= config('spam.random_check_percentage', 0));
+        return random_int(1, 100) <= config('spam.random_check_percentage', 0);
     }
 
     private function hasOpenAiApiKey(Form $form, FormIntegration $integration): bool
@@ -161,8 +161,8 @@ class EmailIntegrationSpamService
         foreach (array_reverse($history) as $block) {
             // Check if this block was manually unblocked
             if (
-                !is_null($block['unblocked_by']) &&
-                !is_null($block['unblocked_at']) &&
+                $block['unblocked_by'] !== null &&
+                $block['unblocked_at'] !== null &&
                 \Carbon\Carbon::parse($block['unblocked_at'])->isAfter($recentDate)
             ) {
                 return true;

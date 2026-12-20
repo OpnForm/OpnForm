@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col min-h-full border-t">
-    <section class="py-12 sm:py-16 bg-neutral-50 border-b border-neutral-200">
+    <section class="py-8 sm:py-16 bg-neutral-50 border-b border-neutral-200">
       <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div class="text-center max-w-xl mx-auto">
           <h1
@@ -8,7 +8,7 @@
           >
             Form Templates
           </h1>
-          <p class="text-neutral-600 mt-4 text-lg font-normal">
+          <p class="text-neutral-600 mt-3 text-base sm:text-lg font-normal">
             Our collection of beautiful templates to create your own forms!
           </p>
         </div>
@@ -16,12 +16,12 @@
     </section>
 
     <templates-list
-      class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12"
+      class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8"
       :templates="templates"
       :loading="loading"
     />
 
-    <open-form-footer class="mt-8 border-t" />
+    <OpenFormFooter />
   </div>
 </template>
 
@@ -36,5 +36,5 @@ useOpnSeoMeta({
     "Our collection of beautiful templates to create your own forms!",
 })
 
-const { data: templates, isLoading: loading } = useTemplates().list()
+const { data: templates, isPending: loading } = useTemplates().catalog()
 </script>

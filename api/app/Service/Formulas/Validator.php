@@ -214,7 +214,7 @@ readonly class Validator
                 (new Lexer($formula))->tokenize(),
                 fn (Token $token): bool => $token->type === Token::FIELD_REF
             )));
-        } catch (FormulaException $exception) {
+        } catch (FormulaException) {
             return [];
         }
     }

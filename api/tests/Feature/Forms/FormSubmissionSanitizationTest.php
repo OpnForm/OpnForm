@@ -23,7 +23,7 @@ describe('Form submission sanitization', function (): void {
         $form->save();
 
         $xss = "<img src=x onerror=alert('xss')>Hello";
-        $rtXss = "<p onclick=alert(1)><script>alert(1)</script><a href=javascript:alert(1)>bad</a><strong>ok</strong></p>";
+        $rtXss = '<p onclick=alert(1)><script>alert(1)</script><a href=javascript:alert(1)>bad</a><strong>ok</strong></p>';
 
         $payload = [
             $nameField['id'] => $xss,

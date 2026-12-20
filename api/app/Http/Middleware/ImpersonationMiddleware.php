@@ -80,7 +80,6 @@ class ImpersonationMiddleware
      * Handle an incoming request.
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @return Response
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -90,7 +89,7 @@ class ImpersonationMiddleware
             if (! $payload?->get('impersonating')) {
                 return $next($request);
             }
-        } catch (JWTException $e) {
+        } catch (JWTException) {
             return $next($request);
         }
 
@@ -104,7 +103,8 @@ class ImpersonationMiddleware
                 'impersonated_account' => Auth::id(),
                 'url' => $request->url(),
             ], 403);
-        } elseif (in_array($routeName, self::LOG_ROUTES)) {
+        }
+        if (in_array($routeName, self::LOG_ROUTES)) {
             Log::warning(self::ADMIN_LOG_PREFIX . 'Impersonator action', [
                 'route' => $routeName,
                 'url' => $request->url(),

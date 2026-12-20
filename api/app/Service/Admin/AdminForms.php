@@ -13,11 +13,11 @@ class AdminForms
     {
         $deletedForms = $user->forms()->with('creator')->onlyTrashed()->get()->map(function ($form): array {
             return  [
-                "id" => $form->id,
-                "slug" => $form->slug,
-                "title" => $form->title,
-                "created_by" => $form->creator->email,
-                "deleted_at" => $form->deleted_at->format('Y-m-d'),
+                'id' => $form->id,
+                'slug' => $form->slug,
+                'title' => $form->title,
+                'created_by' => $form->creator->email,
+                'deleted_at' => $form->deleted_at->format('Y-m-d'),
             ];
         });
         return $this->success(['forms' =>  $deletedForms]);

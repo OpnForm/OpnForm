@@ -32,7 +32,6 @@ use Illuminate\Console\Command;
  * --full-month : Use the full month of the start date
  * --vat        : Company VAT number (required, must start with FR)
  */
-
 class GenerateDesXmlExport extends Command
 {
     /**
@@ -124,7 +123,7 @@ class GenerateDesXmlExport extends Command
         $filename = "DES_{$period}.xml";
         file_put_contents(storage_path("app/{$filename}"), $xml->asXML());
 
-        $this->info("XML file generated: " . storage_path("app/{$filename}"));
+        $this->info('XML file generated: ' . storage_path("app/{$filename}"));
 
         return Command::SUCCESS;
     }
@@ -141,18 +140,14 @@ class GenerateDesXmlExport extends Command
         $invoicesByMonth = [];
         foreach ($invoices as $invoice) {
             $month = Carbon::createFromTimestamp($invoice['created_at'])->format('Y-m');
-            if (!isset($invoicesByMonth[$month])) {
-                $invoicesByMonth[$month] = [];
-            }
+            $invoicesByMonth[$month] ??= [];
 
             $key = $invoice['vat_number']; // Use full VAT number as key since it includes country code
-            if (!isset($invoicesByMonth[$month][$key])) {
-                $invoicesByMonth[$month][$key] = [
-                    'country_code' => $invoice['country_code'],
-                    'vat_number' => $invoice['vat_number'],
-                    'amount_eur' => 0,
-                ];
-            }
+            $invoicesByMonth[$month][$key] ??= [
+                'country_code' => $invoice['country_code'],
+                'vat_number' => $invoice['vat_number'],
+                'amount_eur' => 0,
+            ];
             $invoicesByMonth[$month][$key]['amount_eur'] += $invoice['amount_eur'];
         }
 

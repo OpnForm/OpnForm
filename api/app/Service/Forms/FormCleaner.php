@@ -25,7 +25,7 @@ class FormCleaner
     private array $data;
 
     // For remove keys those have empty value
-    private array $customKeys = ['seo_meta'];
+    private array $customKeys = ['seo_meta', 'analytics'];
 
     private array $cleaningMessages = [
         // For form
@@ -225,10 +225,8 @@ class FormCleaner
         $formVal = (($formVal === 0 || $formVal === '0') ? false : $formVal);
         $formVal = (($formVal === 1 || $formVal === '1') ? true : $formVal);
 
-        if (!is_null($formVal) && $formVal !== $defaultValue) {
-            if (!isset($this->cleanings['form'])) {
-                $this->cleanings['form'] = [];
-            }
+        if ($formVal !== null && $formVal !== $defaultValue) {
+            $this->cleanings['form'] ??= [];
             $this->cleanings['form'][] = $feature;
 
             if (!$simulation) {
@@ -266,6 +264,11 @@ class FormCleaner
      */
     private function commonCleaning(array $data, ?Form $storedForm = null): array
     {
+        // A null setting disables analytics. An omitted setting must survive a partial update.
+        if (array_key_exists('analytics', $data) && $data['analytics'] === null) {
+            $data['analytics'] = [];
+        }
+
         $storedCodeBlocks = [];
         if (!$this->allowCustomCode) {
             if (isset($data['custom_code'])) {

@@ -60,7 +60,7 @@ test('SSR configuration uses the real Nitro cache across requests', { timeout: 6
     server = createServer(listener)
     const origin = await listen(server)
     const read = (name, options = {}) => ofetch(`/api/${name}`, { baseURL: origin, retry: 0, ...options })
-    globalThis.defineNuxtPlugin = (plugin) => plugin
+    globalThis.defineNuxtPlugin = (plugin) => plugin.setup ?? plugin
     globalThis.useState = (key, init) => {
       if (!states.has(key)) states.set(key, { value: init() })
       return states.get(key)
@@ -87,6 +87,22 @@ test('SSR configuration uses the real Nitro cache across requests', { timeout: 6
       for (const { path, data } of endpoints) upstream.set(path, { status: 200, data })
     })
 
+    await t.test('cold reads recover together when the configuration server restarts', async () => {
+      const port = backend.address().port
+      await close(backend)
+      const pending = endpoints.map(({ name }) => read(name))
+      const recovery = new Promise((resolve) => {
+        setTimeout(() => backend.listen(port, '127.0.0.1', resolve), 500)
+      })
+      const results = await Promise.allSettled(pending)
+      await recovery
+      for (const [index, { name, data, path }] of endpoints.entries()) {
+        assert.deepEqual(results[index], { status: 'fulfilled', value: data })
+        assert.deepEqual(await read(name), data)
+        assert.equal(calls.filter(call => call.path === path).length, 1)
+      }
+    })
+
     await t.test('feature-flags: setup completion is visible on the next SSR request without restarting', async () => {
       const path = '/content/feature-flags'
       const pending = { self_hosted: true, setup_required: true }
@@ -108,6 +124,15 @@ test('SSR configuration uses the real Nitro cache across requests', { timeout: 6
       assert.equal(calls.length, 3)
       for (let i = 0; i < 5; i++) assert.deepEqual(await render(), complete)
       assert.equal(calls.length, 3, 'completed installations still reuse the shared cache')
+    })
+
+    await t.test('feature-flags: signed-out pages see instance branding changes immediately', async () => {
+      for (const name of [null, 'Acme', null]) {
+        upstream.set('/content/feature-flags', {
+          status: 200, data: { self_hosted: true, branding: { name } }
+        })
+        assert.equal((await read('feature-flags')).branding.name, name)
+      }
     })
 
     await t.test('feature-flags: HTTP clients cannot cache the setup redirect flag', async () => {

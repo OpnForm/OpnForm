@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * OAuthFlowOrchestrator
- *
  * Orchestrates the OAuth authentication and integration flows.
  * Handles:
  * - OAuth redirect initiation with state token generation
@@ -53,7 +51,7 @@ class OAuthFlowOrchestrator
     {
         try {
             $providerService = OAuthProviderService::from($provider);
-        } catch (\ValueError $e) {
+        } catch (\ValueError) {
             abort(400, "Invalid OAuth provider: {$provider}");
         }
         $intent = $params['intent'];
@@ -109,13 +107,13 @@ class OAuthFlowOrchestrator
     {
         try {
             $providerService = OAuthProviderService::from($provider);
-        } catch (\ValueError $e) {
+        } catch (\ValueError) {
             return response()->json(['error' => "Invalid OAuth provider: {$provider}"], 400);
         }
 
         // Get context using state token from OAuth callback
         $stateToken = $params['state'] ?? null;
-        $context = $this->contextService->getContext($stateToken);
+        $context = is_string($stateToken) ? $this->contextService->getContext($stateToken) : null;
 
         if (!$context || ($context['provider'] ?? null) !== $provider
             || ($context['user_id'] ?? null) !== Auth::id()) {
@@ -128,6 +126,18 @@ class OAuthFlowOrchestrator
         }
 
         try {
+            // A declined or incomplete redirect also ends this single-use attempt.
+            if ($providerService === OAuthProviderService::Google) {
+                if (($params['error'] ?? null) === 'access_denied') {
+                    return response()->json(['error' => 'oauth_access_denied'], 400);
+                }
+
+                $code = $params['code'] ?? null;
+                if (array_key_exists('error', $params) || !is_string($code) || trim($code) === '') {
+                    return response()->json(['error' => 'oauth_incomplete'], 400);
+                }
+            }
+
             $userData = $this->userDataService->extractFromRedirect($providerService);
             return $this->handleIntent(
                 $context['intent'],
@@ -150,7 +160,7 @@ class OAuthFlowOrchestrator
     {
         try {
             $providerService = OAuthProviderService::from($service);
-        } catch (\ValueError $e) {
+        } catch (\ValueError) {
             return response()->json(['error' => "Invalid OAuth provider: {$service}"], 400);
         }
         $intent = $request->input('intent');
@@ -271,9 +281,6 @@ class OAuthFlowOrchestrator
         ]);
     }
 
-    /**
-     * Validate intent requirements
-     */
     private function validateIntentRequirements(string $intent, OAuthProviderService $providerService): void
     {
         if (in_array($intent, [self::INTENT_INTEGRATION, self::INTENT_FORMS_IMPORT], true) && !Auth::check()) {

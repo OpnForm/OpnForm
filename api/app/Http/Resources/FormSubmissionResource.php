@@ -13,6 +13,7 @@ use App\Service\Forms\SubmissionUrlService;
  */
 class FormSubmissionResource extends JsonResource
 {
+    public bool $preserveKeys = true;
     public bool $publiclyAccessed = false;
 
     /**
@@ -36,7 +37,7 @@ class FormSubmissionResource extends JsonResource
         ];
 
         $attribution = ($this->meta ?? [])['attribution'] ?? null;
-        if (is_array($attribution) && !empty($attribution)) {
+        if (is_array($attribution) && $attribution !== []) {
             $privateData['meta'] = ['attribution' => $attribution];
         }
 
@@ -64,7 +65,7 @@ class FormSubmissionResource extends JsonResource
             $extraData['ip_address'] = $this->meta['ip_address'] ?? null;
         }
 
-        $this->data = array_merge($this->data, $extraData);
+        $this->data = array_replace($this->data, $extraData);
     }
 
     /**
@@ -78,7 +79,7 @@ class FormSubmissionResource extends JsonResource
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;
             $type = $field['type'] ?? null;
-            if (!$fieldId || !array_key_exists($fieldId, $data)) {
+            if ($fieldId === null || $fieldId === '' || !array_key_exists($fieldId, $data)) {
                 continue;
             }
 
@@ -88,7 +89,7 @@ class FormSubmissionResource extends JsonResource
             if (in_array($type, ['files', 'signature'], true) && !empty($value)) {
                 $fileItems = is_array($value) ? $value : [$value];
                 $mapped = collect($fileItems)
-                    ->filter(fn ($file): bool => !is_null($file) && $file !== '')
+                    ->filter(fn ($file): bool => $file !== null && $file !== '')
                     ->map(function ($file): array {
                         $file = (string) $file;
                         if (FilenameUrlEncoder::isEncoded($file)) {

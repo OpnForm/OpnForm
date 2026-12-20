@@ -2,29 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Laravel\Mcp\Server\Http\Controllers\OAuthRegisterController;
-use Laravel\Passport\Client;
 
 class McpOAuthRegisterController extends OAuthRegisterController
 {
-    protected function grantMcpScope(mixed $client): void
+    public function __invoke(Request $request): JsonResponse
     {
-        // MCP 1.x refreshes the model here. Preserve the Passport 13 response
-        // attributes supplied by our Passport 12 repository bridge.
-        $redirectUris = $client instanceof Client ? $client->getAttribute('redirect_uris') : null;
-        $grantTypes = $client instanceof Client ? $client->getAttribute('grant_types') : null;
+        $response = parent::__invoke($request);
 
-        parent::grantMcpScope($client);
-
-        if ($client instanceof Client) {
-            $client->setAttribute('redirect_uris', $redirectUris);
-            $client->setAttribute('grant_types', $grantTypes);
+        // Passport infers extra grants from the legacy schema. Only advertise the flows enabled for MCP.
+        if ($response->isSuccessful()) {
+            $response->setData([...$response->getData(true), 'grant_types' => ['authorization_code', 'refresh_token']]);
         }
+
+        return $response;
     }
 
     protected function isValidRedirectUri(string $value): bool
     {
-        // Passport 12 persists multiple redirects as a comma-delimited string.
+        // The existing OAuth schema persists multiple redirects as a comma-delimited string.
         // A literal comma inside one URI would become an unvalidated redirect
         // when Passport reads the client back from storage.
         return strlen($value) <= 2048
