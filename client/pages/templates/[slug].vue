@@ -158,7 +158,7 @@
               v-html="template.description"
             />
 
-            <template v-if="template.questions?.length > 0">
+            <template v-if="templateFaqs.length">
               <hr class="mt-12 border-neutral-200">
               <div>
                 <div class="text-center">
@@ -173,16 +173,16 @@
                 </div>
                 <dl class="mt-6 space-y-6 sm:mt-12 sm:space-y-10">
                   <div
-                    v-for="(ques, ques_key) in template.questions"
-                    :key="ques_key"
+                    v-for="(faq, index) in templateFaqs"
+                    :key="index"
                     class="space-y-4"
                   >
                     <dt class="font-semibold text-neutral-900 dark:text-neutral-100">
-                      {{ ques.question }}
+                      {{ faq.question }}
                     </dt>
                     <dd
                       class="mt-2 leading-6 text-neutral-600 dark:text-neutral-400"
-                      v-html="ques.answer"
+                      v-html="faq.answerHtml"
                     />
                   </div>
                 </dl>
@@ -294,7 +294,7 @@ import FormTemplateModal from "~/components/open/forms/components/templates/Form
 import TemplateTags from "~/components/pages/templates/TemplateTags.vue"
 import SingleTemplate from "~/components/pages/templates/SingleTemplate.vue"
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
-import { cleanQuotes } from "~/lib/utils"
+import { cleanQuotes, escapeHtml } from "~/lib/utils"
 import OpenCompleteForm from "~/components/open/forms/OpenCompleteForm.vue"
 import Breadcrumb from "~/components/app/Breadcrumb.vue"
 import TrackClick from "~/components/global/TrackClick.vue"
@@ -387,6 +387,23 @@ useOpnSeoMeta(
   })),
 )
 
+const templateFaqs = computed(() => {
+  const source = template.value?.questions
+  // Only the current array format passes through the API's HTML sanitizer.
+  const richText = Array.isArray(source)
+  const items = richText ? source : source?.questions ?? source?.questions_and_answers
+  if (!Array.isArray(items)) return []
+
+  return items
+    .filter(item => typeof item?.question === "string" && item.question.trim()
+      && typeof item.answer === "string" && item.answer.trim())
+    .map(({ question, answer }) => ({
+      question,
+      answer,
+      answerHtml: richText ? answer : escapeHtml(answer),
+    }))
+})
+
 const templateSchema = computed(() => {
   if (!template.value || selfHosted) return null
 
@@ -407,7 +424,7 @@ const templateSchema = computed(() => {
       { name: "Templates", path: "/templates" },
       { name: template.value.name, path: route.path },
     ]),
-    buildFaqSchema(template.value.questions || []),
+    buildFaqSchema(templateFaqs.value),
     buildItemListSchema(
       relatedTemplates.value.map((relatedTemplate) => ({
         name: relatedTemplate.name,
