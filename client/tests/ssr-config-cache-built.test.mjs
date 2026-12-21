@@ -232,14 +232,22 @@ for (const selfHosted of [true, false]) {
   const mode = selfHosted ? 'Self-hosted' : 'Cloud'
   test(`${mode} template categories and details render with the expected structured data`, { timeout: 30000 }, async (t) => {
     const flags = { self_hosted: selfHosted, setup_required: false }
-    const template = {
-      slug: 'signup', name: 'Signup', short_description: 'Collect registrations',
-      structure: { title: 'Signup', properties: [] }
-    }
+    const faq = { question: 'Who can sign up?', answer: '<strong>Anyone</strong>' }
+    const templates = new Map([
+      ['/templates/signup', [faq]],
+      ['/templates/wrapped', { questions: [faq] }],
+      ['/templates/legacy', { questions_and_answers: [faq] }],
+      ['/templates/empty', { questions: [null, { question: 'Incomplete' }] }]
+    ])
     const backend = createServer((req, res) => {
       res.setHeader('content-type', 'application/json')
       if (req.url === '/content/feature-flags') return res.end(JSON.stringify(flags))
-      if (req.url === '/templates/signup') return res.end(JSON.stringify(template))
+      if (templates.has(req.url)) {
+        return res.end(JSON.stringify({
+          slug: req.url.split('/').pop(), name: 'Signup', short_description: 'Collect registrations',
+          structure: { title: 'Signup', properties: [] }, questions: templates.get(req.url)
+        }))
+      }
       res.end(JSON.stringify({ tiers: {}, data: [] }))
     })
     t.after(() => close(backend))
@@ -247,7 +255,7 @@ for (const selfHosted of [true, false]) {
     for (const [path, type] of [
       ['/templates/types/lead_generation_forms', 'CollectionPage'],
       ['/templates/industries/charity_forms', 'CollectionPage'],
-      ['/templates/signup', 'CreativeWork']
+      ...Array.from(templates.keys(), path => [path, 'CreativeWork'])
     ]) {
       await t.test(path, async () => {
         const response = await fetch(origin + path, { redirect: 'manual' })
@@ -255,6 +263,16 @@ for (const selfHosted of [true, false]) {
         assert.equal(response.status, 200)
         assert.doesNotMatch(html, /We could not find this (type|industry|template)/)
         assert.equal(html.includes(`"@type":"${type}"`), !selfHosted)
+        if (type !== 'CreativeWork') return
+
+        const hasFaq = path !== '/templates/empty'
+        assert.equal(html.includes('Frequently asked questions'), hasFaq)
+        assert.equal(html.includes('"@type":"FAQPage"'), hasFaq && !selfHosted)
+        if (!hasFaq) return
+
+        assert.match(html, /<dt[^>]*>Who can sign up\?<\/dt>/)
+        const answer = path === '/templates/signup' ? '<strong>Anyone</strong>' : '&lt;strong&gt;Anyone&lt;/strong&gt;'
+        assert.ok(html.includes(`>${answer}</dd>`))
       })
     }
   })
