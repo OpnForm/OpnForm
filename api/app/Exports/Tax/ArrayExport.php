@@ -15,15 +15,15 @@ class ArrayExport implements FromArray, WithHeadings, WithStrictNullComparison
 
     public function __construct(public array $data)
     {
-        $this->headingsList = [];
+        $headings = [];
 
         foreach ($this->data as $row) {
             foreach (array_keys($row) as $key) {
-                if (!in_array($key, $this->headingsList, true)) {
-                    $this->headingsList[] = $key;
-                }
+                $headings[$key] = true;
             }
         }
+
+        $this->headingsList = array_keys($headings);
     }
 
     public function array(): array
