@@ -138,7 +138,7 @@
               </TrackClick>
             </div>
             <div class="flex items-center justify-center">
-              <div v-if="!useFeatureFlag('self_hosted')" class="text-left mx-auto text-neutral-500 text-xs mt-4">
+              <div v-if="!selfHosted" class="text-left mx-auto text-neutral-500 text-xs mt-4">
                 ✓ Core features 100% free<br>
                 ✓ No credit card required<br>
                 ✓ No submissions limit on Free plan
@@ -301,6 +301,7 @@ import TrackClick from "~/components/global/TrackClick.vue"
 import { handleDarkMode, useDarkMode } from "~/lib/forms/public-page.js"
 
 const route = useRoute()
+const selfHosted = useFeatureFlag('self_hosted')
 const { detail, catalog } = useTemplates()
 
 const { data: template, suspense: templateSuspense } = detail(route.params.slug)
@@ -344,7 +345,7 @@ const canEditTemplate = computed(
 )
 
 const createFormWithTemplateUrl = computed(() => {
-  if (!user.value && !useFeatureFlag('self_hosted')) {
+  if (!user.value && !selfHosted) {
     return {
       path: "/register",
       query: {
@@ -387,7 +388,7 @@ useOpnSeoMeta(
 )
 
 const templateSchema = computed(() => {
-  if (!template.value || useFeatureFlag('self_hosted')) return null
+  if (!template.value || selfHosted) return null
 
   return buildSchemaGraph([
     buildWebPageSchema({

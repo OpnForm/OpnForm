@@ -43,6 +43,7 @@ const props = defineProps({
 })
 
 const route = useRoute()
+const selfHosted = useFeatureFlag('self_hosted')
 const metadata = useTemplateMeta()
 const category = computed(() => metadata[props.group].get(route.params.slug))
 const { data, isPending: loading } = useTemplates().catalog()
@@ -66,7 +67,7 @@ useHead({
 })
 
 useJsonLd('template-category-schema', computed(() => {
-  if (!category.value || useFeatureFlag('self_hosted')) return null
+  if (!category.value || selfHosted) return null
 
   const path = route.path
   return buildSchemaGraph([
