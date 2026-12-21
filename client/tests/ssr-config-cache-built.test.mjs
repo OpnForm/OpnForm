@@ -227,3 +227,35 @@ test('template HTML follows license changes on self-hosted and remains cached on
   assert.match(cloudHtml, /"@type":"CollectionPage"/)
   assert.match(cloud.headers.get('cache-control'), /s-maxage=3600/)
 })
+
+for (const selfHosted of [true, false]) {
+  const mode = selfHosted ? 'Self-hosted' : 'Cloud'
+  test(`${mode} template categories and details render with the expected structured data`, { timeout: 30000 }, async (t) => {
+    const flags = { self_hosted: selfHosted, setup_required: false }
+    const template = {
+      slug: 'signup', name: 'Signup', short_description: 'Collect registrations',
+      structure: { title: 'Signup', properties: [] }
+    }
+    const backend = createServer((req, res) => {
+      res.setHeader('content-type', 'application/json')
+      if (req.url === '/content/feature-flags') return res.end(JSON.stringify(flags))
+      if (req.url === '/templates/signup') return res.end(JSON.stringify(template))
+      res.end(JSON.stringify({ tiers: {}, data: [] }))
+    })
+    t.after(() => close(backend))
+    const origin = await startClient(t, await listen(backend))
+    for (const [path, type] of [
+      ['/templates/types/lead_generation_forms', 'CollectionPage'],
+      ['/templates/industries/charity_forms', 'CollectionPage'],
+      ['/templates/signup', 'CreativeWork']
+    ]) {
+      await t.test(path, async () => {
+        const response = await fetch(origin + path, { redirect: 'manual' })
+        const html = await response.text()
+        assert.equal(response.status, 200)
+        assert.doesNotMatch(html, /We could not find this (type|industry|template)/)
+        assert.equal(html.includes(`"@type":"${type}"`), !selfHosted)
+      })
+    }
+  })
+}
