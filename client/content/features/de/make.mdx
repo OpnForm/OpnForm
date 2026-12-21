@@ -1,0 +1,102 @@
+---
+title: Make-Integration
+description: Leite Antworten in Make auf verschiedene Wege. Nutze Menge oder Anfrageart, um Aufgaben mit den passenden Angaben für das zuständige Team zu erstellen.
+seo:
+  title: Antworten über ein Make-Szenario weiterleiten
+category: Integrationen
+order: 1015
+benefit: Löse mit einem Formular mehrere Aktionen aus.
+availability: Make-Konto erforderlich
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Fahrradverleih
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Szenario aktivieren
+  label: Gruppenanfrage
+  before: Anfrage eingegangen
+  after: Aufgabe im Verleih erstellt
+  detail: Gruppenbuchungen folgen einer eigenen Route.
+  fallback: Der Verleih muss die Anfrage weiterleiten.
+---
+
+::feature-setup
+---
+title: Mietanfragen in einem Make-Szenario aufteilen
+steps:
+  - title: Formular verbinden
+    text: Füge OpnForm bei Bedarf über den Integrationslink zu Make hinzu. Starte ein Szenario mit einer neuen Mietanfrage.
+    panel:
+      kind: input
+      title: Formular verbinden
+      icon: i-heroicons-arrows-pointing-out
+      label: Auslöser
+      value: Fahrradverleih
+      action: Modul hinzufügen
+  - title: Routen einrichten
+    text: Übernimm aus einem Test die Radanzahl. Erstelle getrennte Routen für große Gruppen und normale Anfragen.
+    panel:
+      kind: mapping
+      title: Gruppengröße
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - 1 bis 5
+          - Schalter
+        - - 6 oder mehr
+          - Gruppen
+  - title: Beide Wege testen
+    text: Frage fünf und sechs Räder an. Prüfe vor dem Aktivieren, welches Team jeweils die Anfrage erhält.
+    panel:
+      kind: checks
+      title: Beide Wege testen
+      icon: i-heroicons-check
+      value: Routenprüfung
+      rows:
+        - - 5 Fahrräder
+          - Schalter
+        - - 6 Fahrräder
+          - Gruppen
+---
+::
+
+::feature-example
+---
+title: Zwei Wege für einen Fahrradverleih
+---
+Bei City Cycles übernimmt der Schalter Anfragen bis fünf Räder. Ab sechs prüft das Gruppenteam den Bestand und plant die Abholung.
+
+Gib beiden Routen in Make eigene Filter. Frage einmal fünf und einmal sechs Räder an. Jedes Team sollte eine Aufgabe bekommen. Zwei Aufgaben zum selben Auftrag deuten auf überlappende Filter hin.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: conditional-integrations
+    reason: Filtere, welche Antworten die Integration starten.
+  - slug: zapier
+    reason: Schicke Anfragen an deine Apps in Zapier.
+---
+::
+
+::feature-platform
+Lass den Verleih ein bis fünf Räder selbst bearbeiten. Leite Anfragen ab sechs Rädern an die Gruppenbetreuung weiter. Teste fünf und sechs Räder und prüfe, ob pro Anfrage genau eine Aufgabe entsteht.
+
+[Make verbinden](/de/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Wo lege ich die Regeln fest?
+    answer: Verteile Aufgaben in Make auf mehrere Routen. Eine Bedingung in OpnForm entscheidet, ob die Anfrage überhaupt an Make geht.
+  - question: Kann ich mit einem Webhook beginnen?
+    answer: Ja. Trage die Webhook-URL im Formular ein und sende einen Test, um die Felder zu erkennen.
+  - question: Sind mehrere Aktionen möglich?
+    answer: Ja. Ordne die Daten pro Modul zu und prüfe die Ergebnisse, besonders wenn ein Schritt die ID des vorherigen benötigt.
+  - question: Was passiert bei zwei passenden Routen?
+    answer: Prüfe die Filter. Für eine eindeutige Zuordnung sollten fünf Räder nur zur regulären Anfrage und sechs nur zur Gruppenanfrage führen.
+---
+::

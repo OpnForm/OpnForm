@@ -1,0 +1,100 @@
+---
+title: Champs masqués
+description: Conservez le numéro d’une borne, une campagne ou un lieu avec chaque réponse. Définissez une valeur par défaut ou transmettez-la dans le lien du formulaire.
+seo:
+  title: Transmettre une référence dans un champ masqué
+category: Logique et validation
+order: 225
+benefit: Identifiez la provenance de chaque réponse.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Bagage perdu
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Préremplir un champ masqué
+  label: Terminal d’arrivée
+  before: Demander au passager
+  after: Terminal 2 enregistré
+  detail: Le passager décrit uniquement son bagage.
+  fallback: Le passager doit aussi indiquer le terminal.
+---
+
+::feature-setup
+---
+title: Retrouver l’origine d’une réponse
+steps:
+  - title: Créer le champ de contexte
+    text: Ajoutez un champ pour le terminal d’arrivée. Masquez-le afin que les voyageurs voient uniquement les questions sur le bagage.
+    panel:
+      kind: input
+      title: Créer le champ de contexte
+      icon: i-heroicons-eye-slash
+      label: Nom du champ
+      value: Terminal d’arrivée
+      action: Masquer le champ
+  - title: Préparer une valeur par lien
+    text: Préremplissez le champ avec le numéro du terminal. Créez un lien différent pour chaque comptoir en conservant le même formulaire.
+    panel:
+      kind: fields
+      title: Lien vers le terminal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Champ
+          - Terminal
+        - - Valeur
+          - "2"
+  - title: Vérifier la réponse reçue
+    text: Depuis le lien du terminal 2, déclarez une valise bleue. Dans le tableau, vérifiez que le numéro et la description figurent sur la même ligne.
+    panel:
+      kind: summary
+      title: Vérifier la réponse reçue
+      icon: i-heroicons-document-text
+      value: Bagage perdu
+      rows:
+        - - Description
+          - Sac bleu
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Un bagage perdu au terminal 2
+---
+Flight Desk met un QR code à chaque comptoir. Un voyageur qui signale une valise perdue ne connaît pas forcément le nom exact du terminal.
+
+Le lien du comptoir transmet le numéro 2. Le personnel retrouve cette indication à côté de la description du bagage et peut contacter la bonne équipe.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: prefilled-forms
+    reason: Donner une valeur différente à chaque lien de partage.
+  - slug: field-visibility
+    reason: Afficher une référence en lecture seule quand elle doit rester visible.
+---
+::
+
+::feature-platform
+Pour comparer plusieurs magasins, imprimez un QR code par boutique avec un identifiant différent. Gardez les mêmes questions partout. Une valeur fournie dans le lien reste modifiable et ne prouve pas l’identité du visiteur.
+::
+
+::feature-questions
+---
+items:
+  - question: Peut-on mettre une information confidentielle dans un champ masqué ?
+    answer: Non. Le masquage agit sur l’affichage. Une valeur transmise au navigateur ou placée dans une URL peut être lue ou modifiée. Gardez les décisions d’accès sur votre serveur.
+  - question: Que se passe-t-il si le champ n’a aucune valeur ?
+    answer: Le masquage ne fournit aucune valeur. Définissez une valeur par défaut ou préremplissez le champ, puis vérifiez la fiche reçue après un essai.
+  - question: Puis-je reprendre cette valeur dans une notification ?
+    answer: Consultez les champs disponibles dans l’intégration e-mail et envoyez une notification test. Vérifiez que les informations destinées à l’équipe restent absentes des messages aux participants.
+  - question: Quand choisir un champ masqué ou un paramètre de campagne ?
+    answer: Utilisez le suivi intégré pour les paramètres reconnus comme utm_source. Choisissez un champ masqué pour une référence métier, par exemple un numéro de guichet à conserver avec les réponses.
+---
+::

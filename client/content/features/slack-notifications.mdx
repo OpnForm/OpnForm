@@ -1,0 +1,107 @@
+---
+title: Slack notifications
+description: Route catering requests, urgent tickets or new leads to Slack. Include the few answers that help a teammate decide what to do next.
+seo:
+  title: Send form notifications to Slack with a webhook
+category: Emails & Alerts
+order: 925
+benefit: Bring new requests into the right Slack channel.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Catering requests
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Notify the kitchen
+  label: Catering request
+  before: Waiting for review
+  after: "#catering"
+  detail: Lunch for 24 on Thursday.
+  fallback: The kitchen needs to open the dashboard to see the head count.
+---
+
+::feature-setup
+---
+title: Route a catering request to Slack
+steps:
+  - title: Pick the channel
+    text: Create an incoming webhook for the kitchen’s Slack channel. Ask a workspace admin to set it up if your account cannot manage integrations.
+    panel:
+      kind: input
+      title: Pick the channel
+      icon: i-heroicons-chat-bubble-left-right
+      label: Slack channel
+      value: "#catering"
+      action: Create webhook
+  - title: Write the notification
+    text: Paste the webhook URL into the Slack integration. Click the @ button to insert the date and guest count. Turn off “Include submission data” and, if shown, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Message content
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Date
+          - Thursday
+        - - Guests
+          - "24"
+  - title: Check the channel
+    text: Send a Thursday request for 24 guests using fictional contact details. The kitchen channel should show the date and guest count without the contact details or a link to edit the submission.
+    panel:
+      kind: summary
+      title: Check the channel
+      icon: i-heroicons-document-text
+      value: Kitchen alert
+      rows:
+        - - Channel
+          - Catering
+        - - Guests
+          - "24"
+---
+::
+
+::feature-example
+---
+title: A head count before the lunch rush
+snippet:
+  label: "Example for #catering"
+  text: |-
+    Thursday lunch · 24 guests
+    Can we serve the group at noon? Please check kitchen capacity and reply in this thread before we confirm.
+---
+A Thursday lunch request comes in for 24 guests. Before the office replies, the chef needs to check whether the kitchen can handle that many meals at noon.
+
+In the Slack message, insert the day and head count from the form. Leave the full response out. Send a test for 12 guests too and check that the number changes in the catering channel.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: conditional-integrations
+    reason: Send the chef an alert only for large group bookings.
+  - slug: discord-notifications
+    reason: Post the same kind of update to a Discord channel for another crew.
+---
+::
+
+::feature-platform
+For a catering alert, put the date and guest count in the first line. Keep the full order in OpnForm and notify the kitchen only when the booking meets its size threshold.
+
+[Connect Slack](/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: What decides which channel receives the notification?
+    answer: The Slack incoming webhook points to a specific destination. Choose the correct webhook when you connect the form.
+  - question: Can we alert the kitchen only for large bookings?
+    answer: Yes. Set a condition on the Slack integration using a numeric guest count and test requests on either side of the threshold.
+  - question: Who can see the details in Slack?
+    answer: People with access to the destination channel can see the posted content. Send only the fields needed for the decision and review the channel membership.
+  - question: How do I check that the alert reaches the intended team?
+    answer: Send a sample with an unmistakable reference. Verify the channel, message and access to any linked response. Repeat with an answer that should skip the alert.
+---
+::

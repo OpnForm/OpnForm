@@ -1,0 +1,100 @@
+---
+title: HTML-blokken en iframes
+description: Plaats een routekaart of een andere ondersteunde widget bij de vraag. Publiceer het formulier op je bij OpnForm geregistreerde domein.
+seo:
+  title: Een kaart of HTML-blok aan een formulier toevoegen
+category: Ontwerp en huisstijl
+order: 360
+benefit: Toon inhoud van een andere site in je formulier.
+availability: OpnForm Cloud · Pro met een geregistreerd eigen domein
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: Stadswandelingen
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Routekaart tonen
+  label: Verzamelpunt
+  before: Straat en huisnummer
+  after: Ingesloten kaart
+  detail: Bekijk het vertrekpunt voor je kiest.
+  fallback: Alleen het adres is zichtbaar.
+---
+
+::feature-setup
+---
+title: Sluit een kaart in het formulier in
+steps:
+  - title: Kies een kaart
+    text: Koppel in OpnForm Cloud een geregistreerd eigen domein. Controleer bij zelfhosting of de beheerder eigen code heeft ingeschakeld.
+    panel:
+      kind: code
+      title: Kies een kaart
+      icon: i-heroicons-code-bracket
+      label: Blok
+      value: Code of HTML
+      action: Blok toevoegen
+  - title: Plak de HTML-code
+    text: Plak de insluitcode van de aanbieder. Pas de breedte aan en geef ook een alternatief in tekst.
+    panel:
+      kind: table
+      title: Routekaart
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bron
+          - Kaartleverancier
+        - - Breedte
+          - Volledig
+  - title: Open de openbare link
+    text: Test in een andere browser op telefoon en computer. Lukt boeken ook zonder de kaart?
+    panel:
+      kind: checks
+      title: Open de openbare link
+      icon: i-heroicons-check
+      value: Verzamelpunt
+      rows:
+        - - Kaart
+          - Zichtbaar
+        - - Adres
+          - Opgenomen
+---
+::
+
+::feature-example
+---
+title: De kaart naast de vertrektijd
+---
+Een stadswandeling heeft twee vertrekpunten aan weerszijden van een rivier. Bezoekers die voor het eerst in de stad zijn, kennen de namen vaak nog niet.
+
+Waypoint Tours plaatst een kaart boven de vertrekopties. Zet beide adressen er ook als tekst bij. Controleer of bezoekers de juiste oever kunnen kiezen als de kaart niet laadt.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: embed-forms
+    reason: Sluit het hele formulier in op de gemeentelijke website.
+  - slug: custom-code
+    reason: Voeg zo nodig een gecontroleerd script toe.
+---
+::
+
+::feature-platform
+Markeer voor een rondleiding het vertrekpunt op een kaart en zet het adres eronder. Sla de gekozen vertrektijd op in een veld van OpnForm.
+::
+
+::feature-questions
+---
+items:
+  - question: Zet ik zo OpnForm op mijn website?
+    answer: Gebruik daarvoor de opties voor delen en insluiten. Hier plaats je webinhoud in het formulier.
+  - question: Slaat een iframe antwoorden in OpnForm op?
+    answer: De ingesloten inhoud werkt apart. Gebruik OpnForm-velden voor gegevens die bij de reactie horen.
+  - question: Wat als de pagina niet laadt?
+    answer: De bron kan insluiten blokkeren. Voeg uitleg of een directe link toe en test het gepubliceerde formulier.
+  - question: Hoe maak ik een kaart geschikt voor mobiel?
+    answer: Gebruik de insluitlink van de aanbieder en pas het kader aan de beschikbare breedte aan. Geef ook een directe link naar de kaart.
+---
+::

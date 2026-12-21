@@ -145,6 +145,29 @@ test('cold SSR renders with fallback configuration during persistent connection 
   assert.ok(html.includes('featureFlags') && html.includes('planCatalog'))
 })
 
+test('self-hosted robots and sitemap use the public host and omit Cloud marketing pages', { timeout: 30000 }, async (t) => {
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    if (req.url === '/sitemap-urls') return res.end('["/templates/survey"]')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? { self_hosted: true } : { tiers: {} }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend), { NUXT_PUBLIC_APP_URL: '/' })
+  const headers = { 'x-forwarded-host': 'forms.example.test', 'x-forwarded-proto': 'https' }
+  const get = async path => {
+    const response = await fetch(origin + path, { headers })
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  assert.match(await get('/robots.txt'), /^Sitemap: https:\/\/forms\.example\.test\/sitemap\.xml$/m)
+  const sitemap = await get('/sitemap.xml')
+  assert.ok(sitemap.includes('<loc>https://forms.example.test/templates/survey</loc>'))
+  assert.doesNotMatch(sitemap, /<loc>[^<]*\/features[/<]/)
+  const home = await get('/')
+  assert.match(home, /href="\/login"/)
+  assert.doesNotMatch(home, /https:\/\/opnform\.com\/#software/)
+})
+
 test('login branding follows the self-hosted instance and never overrides Cloud', { timeout: 30000 }, async (t) => {
   const flags = {
     self_hosted: true, setup_required: false, services: {}, billing: { enabled: false },
@@ -188,7 +211,9 @@ test('template HTML follows license changes on self-hosted and remains cached on
   const origin = await startClient(t, await listen(backend))
   const templates = () => fetch(origin + '/templates')
   const branded = await templates()
-  assert.match(await branded.text(), /<title>Form Templates - Acme Forms<\/title>/)
+  const brandedHtml = await branded.text()
+  assert.match(brandedHtml, /<title>Form Templates - Acme Forms<\/title>/)
+  assert.doesNotMatch(brandedHtml, /"@type":"CollectionPage"/)
   flags.branding.name = null
   const unlicensed = await templates()
   assert.match(await unlicensed.text(), /<title>Form Templates - OpnForm<\/title>/)
@@ -197,6 +222,8 @@ test('template HTML follows license changes on self-hosted and remains cached on
   flags.self_hosted = false
   delete flags.branding
   const cloud = await templates()
-  assert.match(await cloud.text(), /<title>Form Templates - OpnForm<\/title>/)
+  const cloudHtml = await cloud.text()
+  assert.match(cloudHtml, /<title>Free Online Form Templates - OpnForm<\/title>/)
+  assert.match(cloudHtml, /"@type":"CollectionPage"/)
   assert.match(cloud.headers.get('cache-control'), /s-maxage=3600/)
 })

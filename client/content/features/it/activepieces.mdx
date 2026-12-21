@@ -1,0 +1,102 @@
+---
+title: Integrazione con Activepieces
+description: Associa le risposte a un flusso Activepieces. Crea un’attività di imballaggio, avvisa un collega o aggiungi un cliente alla tua applicazione.
+seo:
+  title: Avvia un flusso Activepieces a ogni risposta
+category: Integrazioni
+order: 1035
+benefit: Avvia un flusso a partire da una risposta.
+availability: Richiede un account Activepieces
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Ordini di giocattoli
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Collega Activepieces
+  label: Trenino su misura
+  before: Ordine inviato
+  after: Attività di imballaggio creata
+  detail: Il laboratorio vede i colori del treno.
+  fallback: Arriva l’ordine senza un’attività.
+---
+
+::feature-setup
+---
+title: Prepara un elenco di imballaggio in Activepieces
+steps:
+  - title: Crea un flusso
+    text: Scegli una risposta OpnForm come avvio in Activepieces. Collega l’account e seleziona il modulo dei trenini.
+    panel:
+      kind: input
+      title: Crea un flusso
+      icon: i-heroicons-puzzle-piece
+      label: Modulo
+      value: Treni su misura
+      action: Aggiungi trigger
+  - title: Associa i pezzi
+    text: Usa un ordine di prova per trasferire colore della locomotiva e numero di vagoni nell’attività di imballaggio.
+    panel:
+      kind: fields
+      title: Ordine da preparare
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Locomotiva
+          - Arancione
+        - - Vagoni
+          - "3"
+  - title: Pubblica e verifica
+    text: Controlla i pezzi elencati. Pubblica il flusso e invia un altro ordine dal modulo attivo.
+    panel:
+      kind: checks
+      title: Pubblica e verifica
+      icon: i-heroicons-check
+      value: Ordini del laboratorio
+      rows:
+        - - Attività
+          - Creato
+        - - Parti
+          - Verificati
+---
+::
+
+::feature-example
+---
+title: I pezzi di un trenino su misura
+---
+Un cliente ordina un treno di legno con una locomotiva arancione e tre vagoni. Chi prepara il pacco deve sapere quali pezzi prendere.
+
+Usa Activepieces per creare un’attività con le risposte. Controlla la locomotiva arancione e i tre vagoni. Invia un ordine con un altro colore e controlla che la nuova attività riporti quello scelto.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: webhooks
+    reason: Collega l’ordine al sistema di magazzino.
+  - slug: conditional-integrations
+    reason: Usa il flusso speciale solo per treni personalizzati.
+---
+::
+
+::feature-platform
+Per un trenino, riporta nell’elenco dei pezzi il colore della locomotiva e il numero di vagoni. Prova due ordini con colori diversi e confronta le attività.
+
+[Collega Activepieces](/it/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Dove viene creata l’attività di imballaggio?
+    answer: Nell’app scelta in Activepieces. Il trigger riceve l’ordine e l’azione crea l’attività.
+  - question: E se il colore è facoltativo?
+    answer: Prova un ordine senza colore. Imposta un valore predefinito o invia l’ordine al controllo.
+  - question: Perché manca l’attività?
+    answer: Verifica che il flusso sia attivo e che la prova includa i dati obbligatori per la destinazione.
+  - question: Come individuo il problema?
+    answer: Apri il primo passaggio. Se vedi colore e numero di vagoni, verifica i campi associati nell’azione finale.
+---
+::

@@ -1,0 +1,103 @@
+---
+title: Limite de respostas
+description: Sua oficina de pintura tem quatro vagas? Limite o formulário a quatro respostas e escreva a mensagem que vai aparecer quando a turma estiver completa.
+seo:
+  title: Limite o número de respostas do formulário
+category: Compartilhamento e incorporação
+order: 755
+benefit: Encerre as inscrições ao atingir o limite.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Aulas de pintura
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Limitar respostas
+  label: Número de vagas
+  before: Sem limite
+  after: 4 de 4 respostas
+  detail: Os próximos visitantes veem o aviso de encerramento.
+  fallback: A quinta inscrição ainda é aceita.
+---
+
+::feature-setup
+---
+title: Limite a oficina a quatro inscrições
+steps:
+  - title: Defina o máximo
+    text: Peça uma inscrição por aluno. Assim, quatro envios representam quatro pedidos.
+    panel:
+      kind: input
+      title: Defina o máximo
+      icon: i-heroicons-users
+      label: Inscrições
+      value: "4"
+      action: Definir limite
+  - title: Explique o encerramento
+    text: Defina o limite em quatro e escreva um aviso com a data da próxima oficina.
+    panel:
+      kind: table
+      title: Configurações do workshop
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limite
+          - 4 respostas
+        - - Mensagem
+          - Próxima aula
+  - title: Tente mais uma inscrição
+    text: Em uma cópia de teste, envie quatro inscrições. Abra o link novamente e veja o que aparece para o quinto aluno.
+    panel:
+      kind: checks
+      title: Tente mais uma inscrição
+      icon: i-heroicons-check
+      value: Inscrição na aula
+      rows:
+        - - Quarta inscrição
+          - Aceito
+        - - Próximo visitante
+          - Encerrado
+          - true
+---
+::
+
+::feature-example
+---
+title: Quatro cavaletes no ateliê
+---
+A Color Room tem quatro cavaletes. Cada aluno se inscreve sozinho, então a professora pode usar o número de respostas para contar as vagas.
+
+Limite um formulário de teste a quatro respostas. Envie a quarta inscrição e abra o link como novo visitante. A página deve mostrar a data da próxima aula.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: unlimited-submissions
+    reason: Deixe uma lista de interesse sem limite.
+  - slug: custom-thank-you-pages
+    reason: Informe quando o aluno receberá uma resposta.
+---
+::
+
+::feature-platform
+Em uma turma com quatro vagas, aceite quatro respostas se cada pessoa reservar uma vaga. Para grupos, some os participantes de cada resposta para saber quantas vagas foram ocupadas.
+::
+
+::feature-questions
+---
+items:
+  - question: Uma reserva em grupo conta várias vagas?
+    answer: Não. Uma família que pede três vagas em um envio conta como uma resposta. Controle as quantidades à parte.
+  - question: Posso aumentar o limite após o encerramento?
+    answer: Sim. Se conseguir mais cavaletes, aumente o limite e confira se outra regra impede a abertura.
+  - question: É um limite mensal da conta?
+    answer: Não. Vale para um formulário. Os outros continuam recebendo respostas.
+  - question: Como testar o limite?
+    answer: Use uma cópia com limite de duas respostas. Envie duas vezes e abra de novo para conferir a mensagem de encerramento sem misturar testes e inscrições.
+---
+::

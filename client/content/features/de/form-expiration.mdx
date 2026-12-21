@@ -1,0 +1,101 @@
+---
+title: Formular automatisch schließen
+description: Lege Datum und Uhrzeit für den Anmeldeschluss fest. Nach Ablauf der Frist kannst du unter demselben Link den nächsten Termin ankündigen.
+seo:
+  title: Formular zu einem festen Termin automatisch schließen
+category: Teilen und Einbetten
+order: 750
+benefit: Beende die Anmeldung zum geplanten Termin.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Bahnreise
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Enddatum festlegen
+  label: Nach Freitag, 17 Uhr
+  before: Anmeldung offen
+  after: Anmeldung geschlossen
+  detail: Die endgültige Passagierliste liegt vor.
+  fallback: Die Liste bleibt nach dem Stichtag offen.
+---
+
+::feature-setup
+---
+title: Die Anmeldung am Freitag schließen
+steps:
+  - title: Frist festlegen
+    text: Wähle Datum und Uhrzeit der Schließung. Prüfe vor der Ankündigung die Zeitzone für die Fahrt.
+    panel:
+      kind: input
+      title: Frist festlegen
+      icon: i-heroicons-clock
+      label: Anmeldeschluss
+      value: Freitag · 17:00 Uhr
+      action: Frist festlegen
+  - title: Hinweis schreiben
+    text: Erkläre, dass die Liste geschlossen ist und wo Interessierte nach der nächsten Fahrt fragen können. Speichere den Hinweis.
+    panel:
+      kind: fields
+      title: Nach dem Termin
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Status
+          - Geschlossen
+        - - Nachricht
+          - Nächste Reise
+  - title: Zeitpunkt prüfen
+    text: Setze die Frist in einer Kopie auf wenige Minuten. Öffne den Link davor und danach und prüfe die Meldung.
+    panel:
+      kind: checks
+      title: Zeitpunkt prüfen
+      icon: i-heroicons-check
+      value: Freitagstest
+      rows:
+        - - 16:59
+          - Offen
+        - - 17:01
+          - Geschlossen
+          - true
+---
+::
+
+::feature-example
+---
+title: Eine Passagierliste für Freitag
+---
+Ein Eisenbahnverein muss am Freitagabend die Fahrgastliste abgeben. Zum Anmeldeschluss um 17 Uhr ist der Organisator schon am Bahnhof.
+
+Teste die Frist mit einer Kopie. Um 16:59 Uhr sollten Anmeldungen noch möglich sein. Um 17:01 Uhr sollte ein Hinweis zur nächsten Fahrt erscheinen.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: submission-limits
+    reason: Schließe früher, wenn die Höchstzahl erreicht ist.
+  - slug: form-sharing
+    reason: Schicke den Reisenden den Link vor der Frist.
+---
+::
+
+::feature-platform
+Nenne bei einem Stipendium auch in der Einladung die Frist mit Zeitzone. Zeige nach Ablauf den Termin der nächsten Bewerbungsrunde an.
+::
+
+::feature-questions
+---
+items:
+  - question: Was passiert mit früheren Antworten?
+    answer: Sie bleiben gemäß deinen Aufbewahrungsregeln in der Übersicht. Nach dem Ende kommen keine neuen hinzu.
+  - question: Kann ich die Anmeldung wieder öffnen?
+    answer: Ja. Ändere oder entferne das Datum und prüfe weitere Grenzen, bevor du den Link erneut teilst.
+  - question: Verschwindet der Link?
+    answer: Er zeigt die Abschlussmeldung. Nenne dort die Frist und die nächste Anmeldemöglichkeit.
+  - question: Frist oder Antwortlimit?
+    answer: Die Frist endet zu einer bestimmten Zeit, das Limit nach einer bestimmten Anzahl Antworten. Nutze das Limit, wenn jede Antwort einen Platz belegt.
+---
+::

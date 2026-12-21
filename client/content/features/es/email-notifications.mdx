@@ -1,0 +1,102 @@
+---
+title: Avisos por correo electrónico
+description: Envía las solicitudes al buzón del equipo. Incluye fechas o referencias en el asunto y, si tu plan lo permite, usa el correo del visitante para responder.
+seo:
+  title: Recibir un aviso por correo con cada respuesta
+category: Correos y avisos
+order: 910
+benefit: Avisa al equipo al recibir una solicitud.
+availability: Avisos básicos gratuitos · Opciones avanzadas con Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Solicitudes de estancia
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Avisar a recepción
+  label: Nueva solicitud
+  before: Solo en el panel
+  after: Enviado a recepción
+  detail: La fecha de llegada aparece en el asunto.
+  fallback: Recepción revisa las solicitudes en el panel.
+---
+
+::feature-setup
+---
+title: Envía las solicitudes a recepción
+steps:
+  - title: Añade una notificación
+    text: Añade un aviso por correo en Integraciones. Usa un buzón compartido si el plan permite destinatarios adicionales.
+    panel:
+      kind: input
+      title: Añade una notificación
+      icon: i-heroicons-envelope
+      label: Destinatario
+      value: desk@example.com
+      action: Añadir correo
+  - title: Personaliza el asunto
+    text: Inserta la fecha de llegada en el asunto. Si está disponible, elige el correo del huésped como dirección de respuesta.
+    panel:
+      kind: fields
+      title: Ajustes de correo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Asunto
+          - Fechas de estancia
+        - - Responder a
+          - Correo electrónico del huésped
+  - title: Lee un correo de prueba
+    text: Envía una consulta de prueba. En recepción, comprueba las fechas y la dirección que aparece al pulsar Responder.
+    panel:
+      kind: checks
+      title: Lee un correo de prueba
+      icon: i-heroicons-check
+      value: Correo de recepción
+      rows:
+        - - Fechas
+          - Correcto
+        - - Responder a
+          - Invitado
+---
+::
+
+::feature-example
+---
+title: Una bandeja compartida en recepción
+---
+La recepción de Riviera Rooms responde a consultas entre llegadas. El equipo quiere ver las fechas en el asunto y contestar desde el buzón compartido.
+
+Envía una consulta con una dirección tuya. En recepción, pulsa Responder y revisa el destino antes de enviar. El aviso debe llegar a recepción y la respuesta debe dirigirse al huésped.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: confirmation-emails
+    reason: Confirma al huésped sus datos de llegada por separado.
+  - slug: custom-email-design
+    reason: Pon las fechas y la habitación al principio del correo.
+---
+::
+
+::feature-platform
+Un hotel puede enviar las consultas individuales a recepción y las de grupos grandes a eventos. Prueba los dos casos y revisa el asunto y el destinatario en ambas bandejas.
+
+[Configurar avisos por correo](/es/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo avisar a otra persona?
+    answer: En Free puedes enviarte avisos a la dirección de tu cuenta. Para otros destinatarios o direcciones dinámicas necesitas las opciones de pago correspondientes.
+  - question: ¿Cómo envío otro mensaje al huésped?
+    answer: Añade una confirmación para el huésped. Deja las instrucciones del personal en el aviso interno.
+  - question: ¿Puedo adjuntar un informe?
+    answer: Sí. Crea una plantilla PDF y elígela como adjunto si la opción está disponible. Prueba con una reserva.
+  - question: ¿Por qué las respuestas llegan a mi buzón?
+    answer: En Reply-To elige el correo del huésped. Conserva el remitente de tu dominio y comprueba el destino al pulsar Responder.
+---
+::

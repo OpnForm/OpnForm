@@ -1,0 +1,98 @@
+---
+title: Campos numéricos
+description: Peça o número de convidados, uma medida ou a quantidade do pedido. Defina limites, mostre a unidade e use o valor nos cálculos.
+seo:
+  title: Defina valores mínimos e máximos em um campo numérico
+category: Campos de formulário
+order: 555
+benefit: Use as quantidades informadas nos cálculos.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Pedidos da colheita
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Pedir um número
+  label: Caixas pedidas
+  before: Três caixas
+  after: "3"
+  detail: 3 caixas × € 12 = € 36
+  fallback: A quantidade chega por extenso.
+---
+
+::feature-setup
+---
+title: Peça uma quantidade em números
+steps:
+  - title: Indique a unidade
+    text: Adicione um campo numérico com a unidade no rótulo, como “Número de caixas”.
+    panel:
+      kind: input
+      title: Indique a unidade
+      icon: i-heroicons-hashtag
+      label: Rótulo do campo
+      value: Número de caixas
+      action: Adicionar número
+  - title: Confira os limites
+    text: Defina o intervalo aceito. Teste uma unidade abaixo do mínimo e outra acima do máximo.
+    panel:
+      kind: fields
+      title: Quantidade do pedido
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mínimo
+          - "1"
+        - - Exemplo
+          - "3"
+  - title: Use a quantidade
+    text: Use a quantidade em uma fórmula ou exporte para a planilha. Compare o total com um pedido de teste.
+    panel:
+      kind: summary
+      title: Use a quantidade
+      icon: i-heroicons-document-text
+      value: Verificação de pedido
+      rows:
+        - - Caixas
+          - "3"
+        - - Total
+          - €36
+---
+::
+
+::feature-example
+---
+title: Quantas caixas preparar para a colheita?
+---
+Uma cooperativa precisa do número de caixas de cada retirada. Em texto livre, recebe “três”, “3 caixas” e até o peso em quilos.
+
+A Apple Lane informa a unidade no rótulo e pede um número. Digite 3 e confira o total de € 36 a € 12 por caixa. Veja a coluna de quantidades antes de exportar a lista.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: form-calculations
+    reason: Multiplique as caixas pelo preço atual.
+  - slug: slider-fields
+    reason: Use um controle deslizante para um intervalo pequeno.
+---
+::
+
+::feature-platform
+Em um inventário, peça o código como texto e o estoque como número. Assim, 0042 mantém os dois zeros e você pode somar as quantidades na planilha.
+::
+
+::feature-questions
+---
+items:
+  - question: Quando usar um número em vez de um controle deslizante?
+    answer: Peça um número para valores exatos. Use o controle para uma preferência aproximada, como a duração de uma sessão.
+  - question: O número pode mudar outra pergunta?
+    answer: Sim. Mostre, por exemplo, as instruções de entrega a partir de certa quantidade.
+  - question: Como calcular o total?
+    answer: Multiplique a quantidade pelo preço da caixa em uma variável calculada. Teste com uma caixa e depois com várias.
+---
+::

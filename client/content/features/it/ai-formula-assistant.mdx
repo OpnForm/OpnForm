@@ -1,0 +1,104 @@
+---
+title: Assistente IA per le formule
+description: Chiedi all’IA di moltiplicare i campi quantità e prezzo unitario. Verifica che tre ripiani da 18 € diano 54 €, poi cambia la quantità.
+seo:
+  title: Crea formule per i tuoi moduli con l’IA
+category: Logica e convalida
+order: 250
+benefit: Trasforma una regola di prezzo in una formula modificabile.
+availability: Richiede l’accesso all’IA
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Preventivo ripiani
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Suggerisci una formula
+  label: 3 ripiani da 18 € l’uno
+  before: Totale assente
+  after: 54 €
+  detail: Quantità per prezzo unitario dà il totale.
+  fallback: Manca la formula del preventivo.
+---
+
+::feature-setup
+---
+title: Calcola il totale di un ordine con l’IA
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Dai un nome ai campi
+    text: Crea due campi numerici, Quantità e Prezzo unitario. Apri una variabile calcolata e usa gli stessi nomi nella richiesta.
+    panel:
+      kind: code
+      title: Dai un nome ai campi
+      icon: i-heroicons-calculator
+      label: Calcolo
+      value: Quantità × prezzo unitario
+      action: Suggerisci formula
+  - title: Controlla la formula
+    text: Controlla i campi scelti dall’IA. La formula deve moltiplicare la quantità per il prezzo in euro.
+    panel:
+      kind: fields
+      title: Input per la formula
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantità
+          - "3"
+        - - Prezzo unitario
+          - 18 €
+  - title: Verifica il risultato
+    text: Prova con tre unità, poi con una e infine senza indicare la quantità. Confronta il risultato con il calcolo manuale.
+    panel:
+      kind: summary
+      title: Verifica il risultato
+      icon: i-heroicons-document-text
+      value: Totale ordine
+      rows:
+        - - 1 mensola
+          - 18 €
+        - - 3 mensole
+          - 54 €
+---
+::
+
+::feature-example
+---
+title: Tre ripiani da 18 € ciascuno
+snippet:
+  label: Esempio di richiesta
+  text: Moltiplica la quantità per il prezzo unitario in euro. Restituisci un numero per poter usare il totale in un altro calcolo.
+---
+Oak Works prova la formula con tre mensole da 18 € ciascuna. Il totale deve essere 54 €. Cambia solo la quantità e portala a uno. Il totale dovrebbe scendere a 18 €.
+
+Se il totale resta a 54 €, controlla i riferimenti. La formula deve moltiplicare il valore dei due campi. Evita di scrivere il prezzo di prova nella formula.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: form-calculations
+    reason: Usa la formula verificata in un preventivo.
+  - slug: lead-scoring-and-quizzes
+    reason: Calcola allo stesso modo i punti di un quiz.
+---
+::
+
+::feature-platform
+Per uno sconto precisa se si applica a partire da dieci articoli o solo oltre i dieci. Calcola il totale per nove, dieci e undici pezzi prima di accettare la formula.
+::
+
+::feature-questions
+---
+items:
+  - question: L’IA conosce i miei prezzi speciali?
+    answer: Solo se li descrivi. Indica soglie e sconti e confronta la formula con i tuoi esempi.
+  - question: Posso modificare la formula?
+    answer: Sì. Cambia riferimenti o operatori nella variabile calcolata e verifica il risultato.
+  - question: Come tratto un campo vuoto?
+    answer: Scegli se lasciare il risultato vuoto, usare un valore predefinito o richiedere il dato. Prova prima di inviare il preventivo.
+  - question: Come chiedo una formula precisa?
+    answer: Indica nomi esatti, unità e un risultato atteso. Se salvi centesimi, specifica se vuoi il totale in euro.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Casillas de verificación
+description: Usa una casilla para confirmar la lectura de las instrucciones o pedir un servicio extra. Elige si es obligatorio marcarla para continuar.
+seo:
+  title: Añadir casillas de verificación a un formulario
+category: Campos de formulario
+order: 570
+benefit: Ofrece una opción que se marca con un clic.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Visita al colmenar
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Exigir confirmación
+  label: Ropa de protección
+  before: Sin respuesta
+  after: Llevaré calzado cerrado
+  detail: Se puede solicitar la visita.
+  fallback: Se puede omitir la confirmación de la vestimenta.
+---
+
+::feature-setup
+---
+title: Pide una confirmación expresa
+steps:
+  - title: Añade una casilla
+    text: Añade una casilla junto a las instrucciones de la visita al colmenar.
+    panel:
+      kind: input
+      title: Añade una casilla
+      icon: i-heroicons-check-circle
+      label: Tipo de campo
+      value: Casilla de verificación
+      action: Añadir campo
+  - title: Escribe la condición
+    text: Escribe una frase como «Llevaré calzado cerrado». Deja la casilla sin marcar al principio.
+    panel:
+      kind: table
+      title: Llevaré calzado cerrado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valor predeterminado
+          - Sin marcar
+        - - Obligatorio
+          - Sí
+  - title: Prueba las dos opciones
+    text: Prueba el envío con la casilla vacía y marcada. Comprueba qué respuesta queda guardada.
+    panel:
+      kind: checks
+      title: Prueba las dos opciones
+      icon: i-heroicons-check
+      value: Solicitud de visita
+      rows:
+        - - Zapatos cerrados
+          - Confirmado
+        - - Formulario
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Calzado cerrado para visitar las colmenas
+---
+Honey Yard presta velos para visitar las colmenas. El calzado cerrado corre a cargo de cada visitante y es fácil pasar por alto ese detalle en el correo.
+
+Añade «Llevaré calzado cerrado» junto a la fecha y marca la casilla como obligatoria. Intenta reservar primero sin marcarla y luego con la casilla marcada.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: toggle-switches
+    reason: Ofrece el préstamo de equipo con un interruptor aparte.
+  - slug: consent-forms
+    reason: Explica a qué se compromete el visitante.
+---
+::
+
+::feature-platform
+En una excursión, separa «He leído la lista de material» de «Necesito una chaqueta prestada». Exige la primera casilla y pregunta la talla solo a quien marque la segunda.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puede ser opcional?
+    answer: Sí. Desactiva la opción de campo obligatorio para preferencias como recibir un boletín.
+  - question: ¿Cómo ofrezco varias opciones independientes?
+    answer: Usa una lista de selección múltiple o casillas separadas si necesitas registrar cada decisión por su cuenta.
+  - question: ¿Puedo mostrar una pregunta al marcarla?
+    answer: Sí. En una visita, pregunta la talla solo si se pide equipo de protección prestado.
+  - question: ¿Cómo distingo un «no» de una casilla sin leer?
+    answer: Haz una pregunta obligatoria con dos opciones, «Sí» y «No». Una casilla sin marcar puede haber pasado desapercibida.
+---
+::

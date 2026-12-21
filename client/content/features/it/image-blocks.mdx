@@ -1,0 +1,98 @@
+---
+title: Blocchi immagine
+description: Inserisci una foto di esempio, una pianta dei posti o uno schema delle misure sopra la domanda. L’immagine resta visibile durante la compilazione.
+seo:
+  title: Inserisci un’immagine tra le domande di un modulo
+category: Design e identità visiva
+order: 350
+benefit: Offri un riferimento visivo per rispondere.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Avvistamenti
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Aggiungi un’immagine di riferimento
+  label: Identificare l’uccello
+  before: Solo testo
+  after: Foto di un martin pescatore
+  detail: Cerca il dorso blu e il petto arancione.
+  fallback: C’è solo una descrizione scritta.
+---
+
+::feature-setup
+---
+title: Mostra una foto accanto alla domanda
+steps:
+  - title: Inserisci un’immagine
+    text: Aggiungi un blocco immagine accanto alla domanda. Scegli una foto nitida che puoi pubblicare.
+    panel:
+      kind: input
+      title: Inserisci un’immagine
+      icon: i-heroicons-photo
+      label: Immagine
+      value: Martin pescatore
+      action: Aggiungi immagine
+  - title: Spiega cosa osservare
+    text: Regola la dimensione e descrivi il dettaglio che identifica l’uccello. La domanda deve risultare chiara anche senza foto.
+    panel:
+      kind: table
+      title: Guida da campo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dorso
+          - Blu
+        - - Petto
+          - Arancione
+  - title: Controlla l’anteprima
+    text: Verifica sul telefono che si vedano sia l’uccello sia le opzioni.
+    panel:
+      kind: summary
+      title: Controlla l’anteprima
+      icon: i-heroicons-document-text
+      value: Osservazione uccelli
+      rows:
+        - - Immagine
+          - Visibile
+        - - Didascalia
+          - Incluso
+---
+::
+
+::feature-example
+---
+title: Una guida agli uccelli nel modulo
+---
+I volontari di una riserva sul fiume segnalano gli uccelli avvistati. Chi è alle prime armi riconosce i colori del martin pescatore prima del nome.
+
+Metti una foto sopra la domanda. Nella didascalia descrivi il dorso blu e il petto arancione. Aggiungi “Non so” per consentire la segnalazione anche in caso di dubbio.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: image-choice-questions
+    reason: Lascia che chi osserva scelga la foto corrispondente.
+  - slug: camera-upload-forms
+    reason: Chiedi una foto dell’avvistamento.
+---
+::
+
+::feature-platform
+In un ordine di sartoria affianca un disegno alla circonferenza del torace. Spiega anche dove posizionare il metro e indica l’unità nell’etichetta.
+::
+
+::feature-questions
+---
+items:
+  - question: I visitatori possono inviare foto?
+    answer: Per raccogliere foto usa il campo di caricamento con opzioni per immagini o fotocamera. Il blocco mostra una tua foto.
+  - question: Come faccio scegliere una foto?
+    answer: Usa le opzioni con immagini per registrare la scelta. Il blocco serve da riferimento.
+  - question: Come spiego cosa si vede?
+    answer: Aggiungi una frase accanto alla foto. In un censimento di uccelli indica la specie e i segni da cercare anche su uno schermo piccolo.
+---
+::

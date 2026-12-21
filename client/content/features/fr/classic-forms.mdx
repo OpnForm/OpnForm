@@ -1,0 +1,100 @@
+---
+title: Formulaires classiques
+description: Affichez la date, le nombre d’invités et les coordonnées sur une même page. Chacun peut remonter à la question précédente pour corriger sa réponse.
+seo:
+  title: Afficher plusieurs questions sur une même page
+category: Création de formulaires
+order: 155
+benefit: Parcourez les questions sans changer d’écran.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Atelier de cuisine
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Regrouper sur une page
+  label: Questions à l’écran
+  before: Une question à la fois
+  after: Nom · Date · Participants
+  detail: Les trois réponses sont visibles avant la validation.
+  fallback: Chaque question occupe une étape.
+---
+
+::feature-setup
+---
+title: Présenter la réservation sur une seule page
+steps:
+  - title: Choisir le mode classique
+    text: Sélectionnez le mode classique dans les options de présentation. Gardez les questions sur la même page.
+    panel:
+      kind: input
+      title: Choisir le mode classique
+      icon: i-heroicons-bars-3
+      label: Présentation
+      value: Classique
+      action: Appliquer la mise en page
+  - title: Placer les champs liés ensemble
+    text: Regroupez le nom et les coordonnées, puis la date et le nombre de convives. Ajoutez une courte précision si le nombre de places est limité.
+    panel:
+      kind: mapping
+      title: Atelier de cuisine
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Première ligne
+          - Contact
+        - - Deuxième ligne
+          - Date et participants
+  - title: Corriger une réponse sur téléphone
+    text: Choisissez le 12 juin pour six personnes. Remontez jusqu’à la date, changez-la et vérifiez que le nombre de convives est resté le même.
+    panel:
+      kind: summary
+      title: Corriger une réponse sur téléphone
+      icon: i-heroicons-document-text
+      value: Aperçu de réservation
+      rows:
+        - - Date
+          - 12 juin
+        - - Participants
+          - "6"
+---
+::
+
+::feature-example
+---
+title: Vérifier les détails d’un atelier de cuisine
+---
+Les clients de Table School réservent souvent pour plusieurs personnes. Ils veulent vérifier que tout le groupe est disponible le jour choisi.
+
+Sur une page, l’organisateur peut revoir la date et la taille du groupe ensemble. S’il doit changer de jour, il revient directement au calendrier.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: conversational-forms
+    reason: Essayer un parcours avec une question par écran.
+  - slug: field-layout
+    reason: Aligner deux champs courts sur la même ligne.
+---
+::
+
+::feature-platform
+Pour une demande de rappel, placez le numéro et l’horaire souhaité côte à côte. Mentionnez votre fuseau horaire près du créneau pour éviter un appel au mauvais moment.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je découper un formulaire classique en plusieurs pages ?
+    answer: Oui. Insérez un saut de page au début de chaque nouveau groupe de questions.
+  - question: Faut-il refaire les champs pour changer de présentation ?
+    answer: Non. Modifiez la présentation dans l’éditeur puis consultez l’aperçu. Les questions restent en place.
+  - question: Où placer les sauts de page ?
+    answer: Testez le formulaire sur téléphone. Si une personne doit faire défiler des questions sans rapport pour comparer deux choix, rapprochez ces choix et commencez une nouvelle page au sujet suivant.
+  - question: Comment placer le curseur dans le premier champ dès l’ouverture ?
+    answer: Activez la mise au point automatique sur le premier champ compatible. C’est pratique à un comptoir d’accueil sur ordinateur. Sur téléphone, le navigateur peut garder le clavier fermé.
+---
+::

@@ -1,0 +1,103 @@
+---
+title: Page de remerciement personnalisée
+description: Confirmez la réception d’une demande, indiquez un délai de réponse et ajoutez une référence ou un lien vers un guide sur l’écran de confirmation.
+seo:
+  title: Personnaliser la page de remerciement d’un formulaire
+category: Réponses
+order: 830
+benefit: Expliquez la prochaine étape dès l’envoi.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Réservation du dîner
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Préciser la suite
+  label: Après l’envoi
+  before: Merci
+  after: Consultez vos e-mails
+  detail: Le restaurant confirmera la disponibilité avant 17 h.
+  fallback: Le message ne précise pas si la table est confirmée.
+---
+
+::feature-setup
+---
+title: Expliquer la suite après une demande
+steps:
+  - title: Choisir l’écran final
+    text: Dans les réglages après l’envoi, choisissez la page de confirmation. Indiquez d’abord ce que l’équipe vient de recevoir.
+    panel:
+      kind: input
+      title: Choisir l’écran final
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: Après l’envoi
+      value: Message de confirmation
+      action: Sélectionner
+  - title: Donner un délai
+    text: Précisez quand et comment la personne recevra votre réponse. Si la réservation reste à confirmer, dites-le avant d’afficher les informations pratiques.
+    panel:
+      kind: table
+      title: Message de confirmation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Demande
+          - Reçue
+        - - Réponse avant
+          - 17 h
+  - title: Lire le message en situation
+    text: Envoyez une demande depuis un téléphone. Vérifiez que le délai et la prochaine action sont visibles dès l’ouverture du message.
+    panel:
+      kind: checks
+      title: Lire le message en situation
+      icon: i-heroicons-check
+      value: Écran du client
+      rows:
+        - - Message
+          - Visible
+        - - Suite
+          - Claire
+---
+::
+
+::feature-example
+---
+title: Une demande reçue, une table à confirmer
+snippet:
+  label: Exemple de message
+  text: Nous avons reçu votre demande. Nous vérifions les places disponibles et vous répondons par e-mail avant 17 h aujourd’hui. Votre table sera réservée à réception de notre confirmation.
+---
+Maison Bleue vérifie les disponibilités de la terrasse avant de confirmer un dîner. Le client veut savoir quand il recevra une réponse.
+
+L’écran final indique que la demande a été transmise et que le restaurant répondra avant 17 h. Le client sait quel e-mail attendre.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: confetti
+    reason: Fêter la réussite d’un défi après l’envoi.
+  - slug: form-redirects
+    reason: Ouvrir directement une autre page après la confirmation.
+---
+::
+
+::feature-platform
+Pour une candidature, affichez le nom du poste et le numéro de dossier. Précisez le délai de réponse et l’adresse à utiliser pour envoyer un CV corrigé. Faites un essai avec deux offres différentes.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment reprendre une réponse dans le message ?
+    answer: Lorsque le sélecteur de mentions est disponible, insérez par exemple le prénom de l’invité. Essayez aussi sans prénom si le champ est facultatif.
+  - question: Le message de confirmation envoie-t-il aussi un e-mail ?
+    answer: Non. Le message s’affiche dans le navigateur. Ajoutez un e-mail de confirmation si les invités doivent garder une copie.
+  - question: Puis-je proposer un document à télécharger après l’envoi ?
+    answer: Oui. Créez un modèle PDF puis activez le téléchargement sur la page de confirmation et choisissez le modèle à utiliser.
+  - question: Quand afficher un message ou rediriger vers une autre page ?
+    answer: Affichez un message si la personne doit lire un délai ou un numéro de dossier. Redirigez-la quand l’étape suivante se trouve sur une autre page, comme un guide de départ.
+---
+::

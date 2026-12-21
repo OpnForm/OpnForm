@@ -1,0 +1,106 @@
+---
+title: Invoermaskers
+description: Help bezoekers een pasnummer zoals 1234-5678 in te voeren. Kies een bestaand formaat of bepaal waar cijfers, letters en scheidingstekens komen.
+seo:
+  title: Invoermaskers voor telefoonnummers en codes
+category: Logica en validatie
+order: 245
+benefit: Geef nummers en codes een vaste indeling.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Skipas
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Pasnummer opmaken
+  label: Pasnummer
+  before: "12345678"
+  after: 1234-5678
+  detail: De cijfers staan in groepjes zoals op de pas.
+  fallback: Alle cijfers staan achter elkaar.
+---
+
+::feature-setup
+---
+title: Bepaal de indeling van een skipasnummer
+steps:
+  - title: Kies een tekstveld
+    text: Open de opties van het tekstveld en zoek het invoermasker.
+    panel:
+      kind: input
+      title: Kies een tekstveld
+      icon: i-heroicons-numbered-list
+      label: Veld
+      value: Pasnummer
+      action: Masker toevoegen
+  - title: Voer het masker in
+    text: Kies een standaardmasker of vul 9999-9999 in. Elke 9 staat voor één cijfer. Het streepje scheidt de twee groepen.
+    panel:
+      kind: fields
+      title: Pasindeling
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cijfers
+          - "8"
+        - - Groepen
+          - 4 + 4
+  - title: Controleer de opgeslagen waarde
+    text: Test een volledig nummer, een te kort nummer en een nummer dat met nul begint. Controleer de bewaarde waarden.
+    panel:
+      kind: summary
+      title: Controleer de opgeslagen waarde
+      icon: i-heroicons-document-text
+      value: Voorbeeldpas
+      rows:
+        - - Getoond
+          - 1234-5678
+        - - Cijfers
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Acht cijfers in twee groepen
+snippet:
+  label: Invoermasker
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Voorbeeldinvoer
+---
+Bij het verlengen van een skipas neemt de klant twee groepjes van vier cijfers over. Het streepje wordt vaak vergeten en sommige nummers beginnen met een nul.
+
+Typ 01234567. Controleer of je 0123-4567 ziet en kijk welke waarde is opgeslagen. Het team kan daarmee de pas opzoeken in het eigen register.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: field-validation
+    reason: Valideer het pasnummer vóór verzending.
+  - slug: masked-inputs
+    reason: Verberg de code tijdens het typen voor omstanders.
+---
+::
+
+::feature-platform
+Gebruik voor productcodes met voorloopnullen een tekstveld. Test 0012-0345 en importeer de kolom als tekst in je spreadsheet, zodat de nullen behouden blijven.
+::
+
+::feature-questions
+---
+items:
+  - question: Controleert het masker of de code bestaat?
+    answer: Het helpt met de opmaak. Controleer de code apart in je administratie.
+  - question: Verbergt het masker wat ik typ?
+    answer: Kies voor verborgen invoer als je tekens wilt afschermen. Een invoermasker helpt met de opmaak.
+  - question: Wat als codes van lengte verschillen?
+    answer: Test elk geldig formaat. Gebruik bij grote verschillen een tekstveld met validatie.
+  - question: Hoe verdeel ik acht cijfers in twee groepen?
+    answer: Gebruik 9999-9999. Elke 9 staat voor één cijfer. Test zowel typen als plakken.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Lingua e scrittura da destra a sinistra
+description: Scegli la lingua dei messaggi e attiva la scrittura da destra a sinistra per arabo o ebraico. Scrivi le domande e le opzioni nella lingua desiderata.
+seo:
+  title: Cambia la lingua e il senso di scrittura del modulo
+category: Creazione di moduli
+order: 135
+benefit: Adatta le etichette e il senso di lettura.
+availability: Lingua e direzione del testo · Font personalizzati nei piani a pagamento
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Visite al mercato
+  icon: i-heroicons-language
+  variant: change
+  toggle: Scrivi da destra a sinistra
+  label: Visita in arabo
+  before: Da sinistra a destra
+  after: من اليمين إلى اليسار
+  detail: Verifica testo, carattere e direzione di lettura.
+  fallback: Il testo va da sinistra a destra.
+---
+
+::feature-setup
+---
+title: Prepara il modulo in un’altra lingua
+steps:
+  - title: Scegli la lingua
+    text: Nelle impostazioni di personalizzazione scegli la lingua dei messaggi dell’interfaccia.
+    panel:
+      kind: input
+      title: Scegli la lingua
+      icon: i-heroicons-language
+      label: Lingua del modulo
+      value: Arabo
+      action: Applica lingua
+  - title: Traduci le domande
+    text: Traduci domande, opzioni, suggerimenti e conferma. Scegli un carattere che supporti l’alfabeto.
+    panel:
+      kind: table
+      title: Tipografia
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Scrittura
+          - Arabo
+        - - Direzione
+          - RTL
+  - title: Verifica la direzione del testo
+    text: Per l’arabo attiva la scrittura da destra a sinistra. Verifica date, numeri e pulsanti sul telefono.
+    panel:
+      kind: checks
+      title: Verifica la direzione del testo
+      icon: i-heroicons-check
+      value: Modulo di prenotazione
+      rows:
+        - - Etichette
+          - Arabo
+        - - Layout
+          - RTL
+---
+::
+
+::feature-example
+---
+title: Una visita guidata in arabo
+---
+Una guida offre visite in arabo e in inglese. Chi si iscrive in arabo deve poter leggere nella stessa lingua anche i messaggi dell’interfaccia.
+
+La guida imposta l’arabo, inserisce le domande tradotte e attiva la lettura da destra a sinistra. Una collega controlla il carattere e i pulsanti sul telefono.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: duplicate-forms
+    reason: Crea una copia per un’altra lingua.
+  - slug: custom-buttons
+    reason: Traduci il pulsante di prenotazione nella lingua della visita.
+---
+::
+
+::feature-platform
+Per un evento bilingue duplica il modulo e traduci domande, messaggio finale ed email. Pubblica entrambi i link sul sito dell’evento e indica ciascuna lingua con il suo nome originale.
+::
+
+::feature-questions
+---
+items:
+  - question: La scelta della lingua traduce le domande?
+    answer: No. Cambia i testi dell’interfaccia. Traduci domande, opzioni e istruzioni.
+  - question: Come offro due lingue?
+    answer: Duplica il modulo, traduci la copia e collega ogni versione alla pagina corrispondente.
+  - question: Cosa controllo nella scrittura da destra a sinistra?
+    answer: Controlla etichette, opzioni, pulsanti ed errori. Prova numeri e un’email scritta da sinistra a destra.
+  - question: Quali testi devo rivedere?
+    answer: Domande, aiuti, opzioni, pulsanti personalizzati ed email. Lascia vuoto un campo obbligatorio per verificare l’avviso di sistema.
+---
+::

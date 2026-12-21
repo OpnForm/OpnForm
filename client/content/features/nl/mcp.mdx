@@ -1,0 +1,106 @@
+---
+title: MCP-server van OpnForm
+description: Beschrijf je formulier aan een geschikte AI-assistent en bekijk het privévoorbeeld. Koppel je account om formulieren te bewerken en reacties te lezen.
+seo:
+  title: Formulieren maken en beheren met de MCP-server van OpnForm
+category: Ontwikkelaarstools
+order: 1215
+benefit: Maak formulieren vanuit je AI-assistent.
+availability: Compatibele MCP-client vereist
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Werkplaatsassistent
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: OpnForm koppelen
+  label: Ploegwissel
+  before: Checklist
+  after: Privéconcept klaar
+  detail: Controleer het concept voor je het deelt.
+  fallback: De controlelijst is nog een tekstdocument.
+---
+
+::feature-setup
+---
+title: Maak een overdrachtsformulier met MCP
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Koppel je assistent
+    text: Open in de instellingen van OpnForm het onderdeel voor MCP en AI-agenten. Volg de instructies voor je assistent en controleer welke hulpmiddelen die mag gebruiken.
+    panel:
+      kind: code
+      title: Koppel je assistent
+      icon: i-heroicons-command-line
+      label: MCP-server
+      value: OpnForm
+      action: Koppelen
+  - title: Vraag om een concept
+    text: Vraag om een privéconcept met de dienst, de status van elke machine en een optionele notitie. Vraag om een voorbeeld voordat het formulier online gaat.
+    panel:
+      kind: table
+      title: Overdracht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dienst
+          - Verplicht
+        - - Notities
+          - Optioneel
+  - title: Controleer het in OpnForm
+    text: Bekijk de vragen en de verplichte velden in het voorbeeld. Sla het concept op in de juiste werkruimte en bepaal wanneer je het publiceert.
+    panel:
+      kind: checks
+      title: Controleer het in OpnForm
+      icon: i-heroicons-check
+      value: Formuliercontrole
+      rows:
+        - - Vragen
+          - Gecontroleerd
+        - - Status
+          - Concept
+---
+::
+
+::feature-example
+---
+title: Een checklist voor de volgende ploeg
+snippet:
+  label: Voorbeeldprompt
+  text: Maak een overdrachtsformulier voor een ploegendienst. Vraag welke dienst net is afgelopen, of elke machine klaar is voor gebruik en wat de volgende ploeg moet weten. Maak de laatste opmerking optioneel. Laat me voor publicatie een voorbeeld zien.
+---
+Orbit Lab geeft de AI-assistent een overdrachtslijst en vraagt om een privéconcept. Eén machine is klaar en een andere heeft onderhoud nodig. Ziet de volgende ploeg om welke machines het gaat?
+
+Geeft het concept alle machines dezelfde status, vraag dan om een keuze per machine. Markeer er één als klaar en de andere voor onderhoud. Laat de opmerking leeg en bekijk het voorbeeld voordat je publiceert.
+::
+
+::feature-related
+---
+title: Je tools koppelen
+items:
+  - slug: ai-form-builder
+    reason: Maak het concept direct in OpnForm.
+  - slug: rest-api
+    reason: Maak vaste overdrachtsformulieren vanuit je eigen app.
+---
+::
+
+::feature-platform
+Vraag de assistent bij een ploegwissel om een verplichte materiaalcontrole en een apart veld voor optionele notities. Test het formulier op de telefoon in de werkplaats voordat je het deelt.
+
+[Lees hoe je MCP instelt](/nl/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik MCP gebruiken zonder het formulier te publiceren?
+    answer: Ja. Bekijk het concept eerst privé en beslis later wanneer je de openbare link deelt.
+  - question: Kan ik MCP gebruiken als ik OpnForm zelf host?
+    answer: Ja. Stel de server in volgens de handleiding voor zelfhosting en test de verbinding met de assistent.
+  - question: Heeft de gekoppelde assistent toegang tot alle werkruimtes?
+    answer: Nee. Je eigen toegang tot de werkruimte en de verleende rechten bepalen wat er mag. Controleer wat je toestaat.
+  - question: Wat is het verschil tussen MCP en de AI-generator in OpnForm?
+    answer: Met de ingebouwde generator maak je een concept in OpnForm. Via MCP kun je met een geschikte assistent overleggen, wijzigingen vragen en met de juiste rechten ook opgeslagen formulieren bewerken.
+---
+::

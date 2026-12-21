@@ -1,0 +1,100 @@
+---
+title: Links de envio automático
+description: Café ou chá na reunião? Crie um link por opção. Avise que abrir o link envia a resposta e confira se o serviço de e-mail abre os links automaticamente.
+seo:
+  title: Envie um formulário pré-preenchido ao abrir um link
+category: Compartilhamento e incorporação
+order: 760
+benefit: Registre uma resposta ao abrir o link.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Encontro de manhã
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Enviar ao abrir o link
+  label: Enquete do café da manhã
+  before: Formulário preenchido
+  after: Café escolhido
+  detail: Abrir o link envia a opção escolhida.
+  fallback: É preciso confirmar a resposta.
+---
+
+::feature-setup
+---
+title: Crie uma enquete de um clique
+steps:
+  - title: Prepare uma opção
+    text: Crie uma pergunta de escolha única. Teste primeiro com uma preferência simples, como um link com “Café” já marcado.
+    panel:
+      kind: input
+      title: Prepare uma opção
+      icon: i-heroicons-cursor-arrow-rays
+      label: Bebida para o café da manhã
+      value: Café
+      action: Preencher resposta
+  - title: Ative o envio automático
+    text: Ative o envio automático nas opções avançadas da URL. Avise que abrir o link registra a resposta.
+    panel:
+      kind: table
+      title: Opções de link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valor inicial
+          - Café
+        - - Envio automático
+          - Ativado
+  - title: Teste o link final
+    text: Teste no canal que pretende usar. Confira o efeito de aberturas repetidas e prévias automáticas antes de compartilhar.
+    panel:
+      kind: checks
+      title: Teste o link final
+      icon: i-heroicons-check
+      value: Resposta de teste
+      rows:
+        - - Bebida
+          - Café
+        - - Validação
+          - Concluído
+---
+::
+
+::feature-example
+---
+title: A escolha do café da manhã da equipe
+---
+A equipe testa uma enquete de café da manhã. O link “Votar em café” deve enviar a escolha assim que for aberto.
+
+Envie o link para você pelo chat. Veja se já há resposta antes do clique. Abra duas vezes e conte as linhas. Se prévias ou acessos repetidos alterarem a contagem, peça a confirmação no formulário.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: prefilled-forms
+    reason: Deixe a pessoa revisar a escolha antes de enviar.
+  - slug: custom-buttons
+    reason: Peça confirmação por botão nas decisões importantes.
+---
+::
+
+::feature-platform
+Para uma enquete informal, crie um link para café e outro para chá. Teste os dois no aplicativo de mensagens. Se a prévia automática puder registrar um voto, peça uma confirmação.
+::
+
+::feature-questions
+---
+items:
+  - question: Uma prévia do link pode gerar uma resposta indesejada?
+    answer: Um serviço pode abrir o link antes da pessoa. Exija um clique de envio para decisões intencionais.
+  - question: Os campos obrigatórios são ignorados?
+    answer: Não. A validação continua valendo. Teste um link incompleto para ver o que falta.
+  - question: Posso incluir dados privados do cliente?
+    answer: Evite. A URL pode ficar em mensagens, histórico e registros. A abertura não comprova identidade.
+  - question: Quando usar um link preenchido sem envio automático?
+    answer: Quando a pessoa precisa revisar dados, autorizar algo ou confirmar um pedido. Assim pode corrigir antes de enviar.
+---
+::

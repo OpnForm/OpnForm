@@ -1,0 +1,109 @@
+---
+title: JavaScript-SDK
+description: Geef met de JavaScript-SDK de voorstellingsdatum door aan het ingesloten formulier. Toon op je site een bevestiging zodra de bezoeker de boeking verstuurt.
+seo:
+  title: Een ingesloten formulier aansturen met de JavaScript-SDK
+category: Ontwikkelaarstools
+order: 1210
+benefit: Vul velden vooraf in en reageer op verzending.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Theaterboekingen
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Reageren op verzending
+  label: Boekingswidget
+  before: Boeking verstuurd
+  after: Bevestiging zichtbaar
+  detail: De pagina wordt bijgewerkt na de boeking.
+  fallback: De pagina van de voorstelling blijft gelijk.
+---
+
+::feature-setup
+---
+title: Zet de gekozen voorstelling in het boekingsformulier
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Laad de SDK
+    text: Voeg de installatiecode van de SDK toe aan je site. Kies het openbare formulier en de plek op de pagina.
+    panel:
+      kind: code
+      title: Laad de SDK
+      icon: i-heroicons-code-bracket
+      label: Doel
+      value: Boekingspaneel
+      action: Formulier laden
+  - title: Vul de voorstelling in
+    text: Wacht tot het formulier klaar is. Vul het veld via de ID in en luister naar het submit-event.
+    panel:
+      kind: table
+      title: Insluitinstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Voorstelling
+          - Zaterdag
+        - - Gebeurtenis
+          - Reactie
+  - title: Test de bevestiging
+    text: Laat een verplicht veld leeg en probeer het formulier te versturen. De melding blijft verborgen. Vul het veld in en verstuur het formulier opnieuw. Je ziet één bevestiging.
+    panel:
+      kind: checks
+      title: Test de bevestiging
+      icon: i-heroicons-check
+      value: Proefboeking
+      rows:
+        - - Datum
+          - Zaterdag
+        - - Updates
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Bevestiging na het verzenden
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Zet `<p id="booking-confirmation" hidden>Boeking ontvangen.</p>` naast het formulier op je site. Vervang `show-booking` door de slug van je formulier en voer de code uit zodra de SDK en het formulier geladen zijn.
+
+Big Top toont het bericht zodra de eerste boeking is verstuurd. Met `once` reageert de code maar één keer. Laad de pagina opnieuw om een andere boeking te testen.
+::
+
+::feature-related
+---
+title: Je tools koppelen
+items:
+  - slug: embed-forms
+    reason: Begin met een ingesloten formulier op de voorstellingspagina.
+  - slug: embedded-form-builder
+    reason: Bied goedgekeurde partners de editor in hun portaal aan.
+---
+::
+
+::feature-platform
+De browser kan het `submit`-event ontvangen zonder ID van de reactie. Gebruik de numerieke `submission_id` uit de webhook om de boeking te koppelen aan een record op je server.
+::
+
+::feature-questions
+---
+items:
+  - question: Moet ik programmeren om een formulier in te sluiten?
+    answer: Voor een eenvoudige insluiting volstaat de deelcode. Gebruik de SDK om het formulier vanuit de site te bedienen.
+  - question: Hoe geef ik een keuze door aan het formulier?
+    answer: Roep zodra het formulier klaar is setField(fieldId, value) aan op de instantie van opnform.get("show-booking"). Gebruik je veld-ID. Wijzig de datum twee keer en controleer de laatste keuze.
+  - question: Welk event bevestigt de verzending?
+    answer: Luister op het juiste formulier naar submit. submitStart meldt alleen dat de poging is begonnen.
+  - question: Wanneer gebruik ik een webhook?
+    answer: Werk de pagina bij via de SDK. Een webhook bereikt je server ook als het tabblad sluit. Bewaar de API-gegevens op de server.
+---
+::

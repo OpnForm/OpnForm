@@ -1,0 +1,104 @@
+---
+title: Generación de preguntas con IA
+description: Para organizar una jornada de voluntariado, pide a la IA preguntas sobre turnos, transporte y material. Añade las que necesites al formulario actual.
+seo:
+  title: Añade preguntas con IA a un formulario existente
+category: Creación de formularios
+order: 145
+benefit: Añade preguntas sin empezar desde cero.
+availability: Requiere acceso a la IA
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Salida al río
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Proponer preguntas con IA
+  label: Voluntariado
+  before: Solo datos de contacto
+  after: 3 preguntas nuevas
+  detail: Horarios, transporte y material.
+  fallback: Solo se piden datos de contacto.
+---
+
+::feature-setup
+---
+title: Añade preguntas a una inscripción de voluntarios
+steps:
+  - title: Indica qué datos faltan
+    text: En el formulario existente, pide tres preguntas para una salida al río al amanecer. Indica qué datos de contacto ya tienes.
+    panel:
+      kind: input
+      title: Indica qué datos faltan
+      icon: i-heroicons-sparkles
+      label: Preguntas para añadir
+      value: Horarios, transporte y material
+      action: Generar campos
+  - title: Ajusta las opciones
+    text: Ofrece dos horas de inicio y una opción para pedir transporte. Deja el material como pregunta opcional.
+    panel:
+      kind: mapping
+      title: Preguntas nuevas
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - ¿Necesitas transporte?
+          - Opción
+        - - Hora de inicio
+          - 6:00 o 7:00
+  - title: Prueba la inscripción
+    text: Envía una inscripción sin material. Comprueba que se conserva el correo y que nadie tiene que indicarlo dos veces.
+    panel:
+      kind: checks
+      title: Prueba la inscripción
+      icon: i-heroicons-check
+      value: Voluntariado
+      rows:
+        - - Contacto
+          - Conservado
+        - - Campos nuevos
+          - Revisados
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Tres preguntas para la próxima salida
+snippet:
+  label: Ejemplo de instrucción
+  text: Añade tres preguntas para nuestro estudio del río. Pide a los voluntarios que elijan entre salir a las 6 o a las 7 de la mañana, indiquen si necesitan transporte y, si quieren, detallen el equipo que pueden llevar. Ya tenemos su correo.
+---
+River Watch conserva la inscripción original. Para la próxima salida al río, la coordinadora quiere repartir a los voluntarios entre dos turnos.
+
+Mantén las salidas de las 6 y las 7 como opciones fijas. Deja el equipo como dato opcional para que también pueda apuntarse quien viene por primera vez.
+::
+
+::feature-related
+---
+title: Sigue creando tu formulario
+items:
+  - slug: ai-form-builder
+    reason: Genera el formulario entero si empiezas desde cero.
+  - slug: field-validation
+    reason: Valida el formato de las nuevas respuestas.
+---
+::
+
+::feature-platform
+Si ya preguntas por el pedido, pide a la IA dos preguntas sobre la entrega. Con una opción cerrada podrás comparar los resultados y con un comentario opcional sabrás por qué eligieron esa respuesta.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Tengo que volver a generar todo el formulario?
+    answer: No. Añade preguntas al formulario que ya tienes. Si partes de cero, usa el generador de formularios.
+  - question: ¿Puedo cambiar los tipos de campo sugeridos?
+    answer: Sí. En el editor puedes modificar o sustituir los campos y decidir por separado cuáles son obligatorios.
+  - question: ¿Cómo pido las nuevas preguntas?
+    answer: Indica quién responderá, qué información falta y cuántas preguntas quieres. Incluye las opciones que te interesan y los campos que ya tienes.
+  - question: ¿Cómo evito pedir dos veces el mismo dato?
+    answer: Enumera en la instrucción los datos que ya pides. Antes de publicar, compara las nuevas etiquetas con las anteriores y elimina las repetidas.
+---
+::

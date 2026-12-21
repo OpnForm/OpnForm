@@ -1,0 +1,103 @@
+---
+title: Custom thank you pages
+description: Confirm what you received and tell visitors what happens next. Add a reference, a response time or a link to a guide on the success screen.
+seo:
+  title: Customize the thank-you page after a form submission
+category: Submissions
+order: 830
+benefit: Tell guests what happens after they submit.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Dinner requests
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Write a success message
+  label: After sending
+  before: Thank you
+  after: Check your email
+  detail: We’ll let you know by 5 pm if a table is available.
+  fallback: Guests see a standard thank-you message.
+---
+
+::feature-setup
+---
+title: Set expectations after a dinner request
+steps:
+  - title: Choose a success page
+    text: In submission settings, choose the action that displays a success page after the form is submitted.
+    panel:
+      kind: input
+      title: Choose a success page
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: After submission
+      value: Show success page
+      action: Select
+  - title: Write the next step
+    text: Thank guests for their request. Tell them that the table still needs confirmation and when to look for an email.
+    panel:
+      kind: table
+      title: Success message
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Request
+          - Received
+        - - Reply by
+          - 5 pm
+  - title: Read it as a guest
+    text: Submit the public form. Check the first line on a phone and make sure it does not promise a confirmed reservation.
+    panel:
+      kind: checks
+      title: Read it as a guest
+      icon: i-heroicons-check
+      value: Guest view
+      rows:
+        - - Message
+          - Visible
+        - - Next step
+          - Clear
+---
+::
+
+::feature-example
+---
+title: A clear expectation before dinner
+snippet:
+  label: Example message
+  text: We’ve received your request. We’ll check the seating plan and email you by 5 pm today. Your table is reserved once you receive our confirmation.
+---
+A bistro checks its seating plan before accepting a request. A guest who sees only “Thank you” might arrive expecting a table.
+
+Read the message below as a guest. Can you tell what the restaurant received, when to check your email and which message confirms your table?
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: confetti
+    reason: Add a small celebration after a special event booking.
+  - slug: form-redirects
+    reason: Take the guest to the restaurant’s directions page after a request.
+---
+::
+
+::feature-platform
+After a job application, show the role and a reference number on the thank-you page. Tell applicants when to expect a reply and where to send a corrected résumé. Test the message with two different roles.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I include details from the submission?
+    answer: Use the mention picker where available to insert an answer, such as a guest’s first name. Try an empty optional answer too.
+  - question: Does a success message also send an email?
+    answer: No. The message appears in the browser. Add an email confirmation if guests also need a copy in their inbox.
+  - question: Can the success page offer a document download?
+    answer: Yes. After setting up a PDF template, enable the download option on the success page and choose the document visitors should receive.
+  - question: Should I show a message or redirect to another page?
+    answer: Choose a message when people need to read instructions or keep a reference. Use a redirect when the next step already lives on your website, such as a scheduling page.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Campi email
+description: Controlla gratis il formato di un indirizzo email. Con Pro puoi inviare una ricevuta o una conferma di prenotazione a chi compila il modulo.
+seo:
+  title: Convalida un indirizzo email in un modulo
+category: Campi del modulo
+order: 540
+benefit: Rileva gli indirizzi incompleti prima dell’invio.
+availability: Verifica gratuita · Email al partecipante con Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Scambio di piante
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Controlla il formato dell’email
+  label: Email di contatto
+  before: sam@
+  after: sam@example.com
+  detail: Il formato dell’indirizzo è valido.
+  fallback: Manca il dominio dell’email.
+---
+
+::feature-setup
+---
+title: Chiedi un indirizzo di contatto
+steps:
+  - title: Aggiungi il campo email
+    text: Aggiungi un campo email e indica chi deve ricevere le istruzioni.
+    panel:
+      kind: input
+      title: Aggiungi il campo email
+      icon: i-heroicons-at-symbol
+      label: Etichetta del campo
+      value: Email per il ritiro
+      action: Aggiungi campo
+  - title: Scegli se renderlo obbligatorio
+    text: Rendilo obbligatorio se è necessario rispondere. Spiega cosa invierai.
+    panel:
+      kind: table
+      title: Avviso di ritiro
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo di campo
+          - Email
+        - - Obbligatorio
+          - Sì
+  - title: Prova il formato
+    text: Prova a inviare il modulo con sam@ e leggi l’avviso. Correggi l’indirizzo e controlla il valore salvato nelle risposte.
+    panel:
+      kind: checks
+      title: Prova il formato
+      icon: i-heroicons-check
+      value: Formato email
+      rows:
+        - - sam@
+          - Incompleto
+          - true
+        - - sam@example.com
+          - Valido
+---
+::
+
+::feature-example
+---
+title: Un contatto per lo scambio di piante
+---
+I soci prenotano talee durante un incontro in serra. Per inviare le istruzioni sul ritiro serve un indirizzo email raggiungibile.
+
+Indica la varietà della pianta e digita sam@. Dopo l’avviso, correggi l’indirizzo e invia il modulo. Verifica che email e varietà compaiano sulla stessa riga.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: confirmation-emails
+    reason: Invia il luogo dello scambio via email.
+  - slug: field-validation
+    reason: Controlla gli altri dati della pianta prima dell’invio.
+---
+::
+
+::feature-platform
+Con il piano gratuito puoi ricevere avvisi all’indirizzo del tuo account. Con Pro seleziona il campo email del partecipante in «Send To» per inviargli le indicazioni per il ritiro.
+::
+
+::feature-questions
+---
+items:
+  - question: La convalida verifica se la casella esiste?
+    answer: Controlla il formato. Questo non conferma l’esistenza della casella o l’identità del titolare.
+  - question: Aggiungere il campo invia un’email?
+    answer: No. Per scrivere al partecipante su OpnForm Cloud serve Pro. Aggiungi una notifica email e scegli questo campo come destinatario.
+  - question: Il campo può restare vuoto?
+    answer: Sì, se è facoltativo. Se devi confermare uno scambio di piante, rendilo obbligatorio e spiega come userai l’indirizzo.
+  - question: E se ci sono due indirizzi?
+    answer: Con Pro scegli il campo giusto in «Send To». Per una prenotazione regalo, prova separatamente gli indirizzi di chi acquista e di chi riceve il regalo.
+---
+::

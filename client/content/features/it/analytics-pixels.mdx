@@ -1,0 +1,99 @@
+---
+title: Pixel di monitoraggio
+description: Inserisci l’ID di misurazione, del contenitore o del pixel nel modulo. Invia una risposta di prova e controlla l’evento nell’account corretto.
+seo:
+  title: Collega un modulo a GA4, GTM o Meta Pixel
+category: Statistiche
+order: 1120
+benefit: Monitora gli invii nei tuoi strumenti di analisi.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Lancio di manifesti
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Collega il servizio di analisi
+  label: Modulo della campagna
+  before: Nessun servizio
+  after: Google Analytics 4
+  detail: Controlla la campagna nello strumento di analisi.
+  fallback: È disponibile solo il rapporto di OpnForm.
+---
+
+::feature-setup
+---
+title: Misura le visite di una campagna di manifesti
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Scegli un fornitore
+    text: Apri le opzioni di analisi nell’editor. Scegli il fornitore e trova nell’account l’ID di monitoraggio o del contenitore.
+    panel:
+      kind: input
+      title: Scegli un fornitore
+      icon: i-heroicons-signal
+      label: Fornitore di analisi
+      value: Google Analytics 4
+      action: Scegli servizio
+  - title: Collega la proprietà
+    text: Salva l’ID della proprietà corretta. Verifica l’avviso sul monitoraggio prima di pubblicare.
+    panel:
+      kind: fields
+      title: Impostazioni di tracciamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Proprietà
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Verifica una visita
+    text: Invia una prova dal modulo pubblico. Negli strumenti del fornitore controlla che l’evento arrivi alla proprietà prevista.
+    panel:
+      kind: checks
+      title: Verifica una visita
+      icon: i-heroicons-check
+      value: Verifica della campagna
+      rows:
+        - - Proprietà
+          - Corretto
+        - - Attività
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Dal manifesto alla richiesta
+---
+Una tipografia promuove un’edizione limitata. Il team controlla le visite del sito in Google Analytics 4 e vuole trovare il modulo nella stessa proprietà.
+
+Sostituisci G-EXAMPLE con l’ID di misurazione della tipografia. Annota l’ora, apri il modulo pubblico e cerca la visita nella proprietà. Verifica quali eventi arrivano all’invio prima di usarli per contare gli ordini.
+::
+
+::feature-related
+---
+title: Analizza i risultati del modulo
+items:
+  - slug: form-analytics
+    reason: Confronta i dati del fornitore con quelli di OpnForm.
+  - slug: traffic-attribution
+    reason: Individua le fonti della campagna.
+---
+::
+
+::feature-platform
+Se il modulo è integrato in una pagina già monitorata, prova una visita e un invio. Verifica quali eventi generano la pagina e il modulo prima di contare le conversioni.
+::
+
+::feature-questions
+---
+items:
+  - question: Quali servizi sono disponibili?
+    answer: Puoi scegliere Google Analytics 4, Google Tag Manager o Meta Pixel nell’editor.
+  - question: Perché i totali sono diversi?
+    answer: Confronta lo stesso periodo e lo stesso evento. Anche le preferenze dei visitatori e i limiti del browser incidono sul conteggio.
+  - question: Perché un evento appare due volte?
+    answer: Verifica se sito, modulo o gestore dei tag caricano più volte lo stesso ID. Segui un singolo invio di prova.
+---
+::

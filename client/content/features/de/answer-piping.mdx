@@ -1,0 +1,100 @@
+---
+title: Antworten übernehmen
+description: Frage einmal nach dem Vornamen und füge ihn in die nächste Frage ein. Übernimm Antworten und berechnete Beträge in die Bestätigungs-E-Mail.
+seo:
+  title: Antworten in die nächste Frage einfügen
+category: Logik und Validierung
+order: 215
+benefit: Sprich Personen im Formular direkt an.
+availability: Verfügbarkeit je nach Ziel
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Segelkurse
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Vornamen einsetzen
+  label: Folgefrage
+  before: Warst du schon mal segeln?
+  after: Jo, warst du schon mal segeln?
+  detail: Der Name stammt aus der vorigen Antwort.
+  fallback: Der Name fehlt in der Folgefrage.
+---
+
+::feature-setup
+---
+title: Den Vornamen in der nächsten Frage verwenden
+steps:
+  - title: Vornamen erfragen
+    text: Lege ein kurzes Feld für den Vornamen des Kindes an. Frage den Namen der buchenden Person getrennt ab.
+    panel:
+      kind: input
+      title: Vornamen erfragen
+      icon: i-heroicons-at-symbol
+      label: Frage
+      value: Vorname des Schülers
+      action: Feld hinzufügen
+  - title: Antwort einfügen
+    text: Öffne in der nächsten Frage die Feldauswahl und füge den Vornamen des Kindes ein.
+    panel:
+      kind: mapping
+      title: Frage nach Erfahrung
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Einfügen
+          - Vorname
+        - - Position
+          - Nach „Ist“
+  - title: Zwei Namen testen
+    text: Teste einen kurzen und einen langen Namen. Lies bei einem freiwilligen Feld die Frage auch ohne Namen.
+    panel:
+      kind: summary
+      title: Zwei Namen testen
+      icon: i-heroicons-document-text
+      value: Vorschau
+      rows:
+        - - Schüler
+          - Jo
+        - - Frage
+          - Ist Jo gesegelt?
+---
+::
+
+::feature-example
+---
+title: Eine Frage für den richtigen Schüler
+---
+Eine Mutter bucht einen Segelkurs für ihre Tochter. Bei der Frage nach der Erfahrung ist unklar, ob die Mutter oder die Schülerin gemeint ist.
+
+Wind School setzt den Namen der Schülerin in die nächsten Fragen ein. „Ist Jo schon einmal gesegelt?“ lässt sich jetzt eindeutig beantworten.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: prefilled-forms
+    reason: Gib die Kursart schon im Buchungslink vor.
+  - slug: custom-thank-you-pages
+    reason: Nutze den Namen des Kindes in der Bestätigung.
+---
+::
+
+::feature-platform
+Frage bei einer Reparatur zuerst nach dem Produkt. Gibt ein Kunde „Toaster“ ein, kannst du den Namen in der nächsten Frage verwenden, etwa „Welches Problem tritt beim Toaster auf?“
+::
+
+::feature-questions
+---
+items:
+  - question: Ist das dasselbe wie Vorbefüllen?
+    answer: Nein. Ein Verweis zeigt die Antwort im Text. Beim Vorbefüllen bekommt ein Feld einen Startwert.
+  - question: Kann ich eine Berechnung einsetzen?
+    answer: Ja, wenn die berechnete Variable in der Auswahl steht. Prüfe die Anzeige mit verschiedenen Werten.
+  - question: Was passiert bei einer freiwilligen Frage?
+    answer: Lies den Satz ohne den Wert. Formuliere ihn um oder mache die erste Angabe zur Pflicht.
+  - question: Wie prüfe ich die Namen?
+    answer: Teste in getrennten Sitzungen zwei Namen. Lies jeweils die Folgefrage und beide Bestätigungen.
+---
+::

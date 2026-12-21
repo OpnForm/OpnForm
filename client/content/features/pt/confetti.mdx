@@ -1,0 +1,100 @@
+---
+title: Confetes após o envio
+description: Comemore o fim de um desafio ou quiz com confetes. Deixe uma mensagem que confirme o recebimento da resposta mesmo depois da animação.
+seo:
+  title: Mostre confetes após o envio do formulário
+category: Respostas
+order: 840
+benefit: Dê um toque de festa à confirmação.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Pesquisa na chegada
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Mostrar confete
+  label: Após o envio
+  before: Mensagem de agradecimento
+  after: Agradecimento e confete
+  detail: Você cruzou a linha de chegada!
+  fallback: A pesquisa termina com uma mensagem simples.
+---
+
+::feature-setup
+---
+title: Comemore o envio do formulário
+steps:
+  - title: Escreva a mensagem
+    text: Na página final, confirme o que o corredor concluiu e indique o próximo passo.
+    panel:
+      kind: input
+      title: Escreva a mensagem
+      icon: i-heroicons-sparkles
+      label: Mensagem
+      value: Você conseguiu!
+      action: Salvar mensagem
+  - title: Ative os confetes
+    text: Ative os confetes após o envio. A mensagem deve funcionar sem a animação.
+    panel:
+      kind: table
+      title: Tela final
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Confetes
+          - Ativado
+        - - Próximo passo
+          - Fotos do evento
+  - title: Envie um teste
+    text: Envie um teste no celular. Confira se a comemoração e o texto ficam visíveis.
+    panel:
+      kind: checks
+      title: Envie um teste
+      icon: i-heroicons-check
+      value: Teste final
+      rows:
+        - - Resposta
+          - Recebido
+        - - Mensagem
+          - Exibido
+---
+::
+
+::feature-example
+---
+title: Mais uma chegada depois da corrida
+---
+Depois da corrida, os atletas respondem a uma pesquisa e querem ver as fotos da chegada. O clube também quer comemorar a conquista.
+
+Inclua o link das fotos na mensagem final e ative os confetes. Envie a pesquisa pelo celular. Quando a animação terminar, o link deve continuar fácil de encontrar.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: custom-thank-you-pages
+    reason: Informe quando os tempos e as fotos serão publicados.
+  - slug: refillable-forms
+    reason: Deixe o voluntário registrar outra equipe.
+---
+::
+
+::feature-platform
+Um clube de corrida pode comemorar o desafio concluído e dar o link da próxima prova. Confira no celular se a mensagem permanece legível depois da animação.
+::
+
+::feature-questions
+---
+items:
+  - question: Dá para ver os confetes com redirecionamento imediato?
+    answer: O redirecionamento pode tirar a pessoa da tela final. Use uma mensagem na página e teste todo o caminho.
+  - question: Precisa clicar em algo?
+    answer: O efeito aparece após o envio bem-sucedido. Deixe as instruções na mensagem.
+  - question: Vale usar sempre?
+    answer: Combina com a conclusão de um desafio. Para suporte ou assuntos delicados, prefira uma confirmação discreta.
+  - question: Onde colocar as informações essenciais?
+    answer: Na mensagem de agradecimento. Inclua confirmação, referência e próximo passo para quem não vir o efeito.
+---
+::

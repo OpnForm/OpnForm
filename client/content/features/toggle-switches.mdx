@@ -1,0 +1,101 @@
+---
+title: Toggle switches
+description: A customer wants gift wrapping. When they turn on the switch, show a field for a personal note. Keep that field out of the way on other orders.
+seo:
+  title: Use toggle switches for yes or no form answers
+category: Form Fields
+order: 580
+benefit: Let people switch an option on or off.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Summer orders
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Show as a switch
+  label: Include spoons
+  before: Checkbox
+  after: Yes, please
+  detail: The order includes spoons for everyone.
+  fallback: The extra is offered as a checkbox.
+---
+
+::feature-setup
+---
+title: Turn a preference into a switch
+steps:
+  - title: Start with a checkbox
+    text: Add a checkbox and use a short affirmative label that describes the on state.
+    panel:
+      kind: input
+      title: Start with a checkbox
+      icon: i-heroicons-adjustments-horizontal
+      label: Option
+      value: Include spoons
+      action: Add field
+  - title: Change the display
+    text: Choose the switch presentation and check the initial state in preview.
+    panel:
+      kind: table
+      title: Presentation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Style
+          - Switch
+        - - Default
+          - Off
+  - title: Check both answers
+    text: Submit once with the switch on and once with it off. Compare the values before adding any logic.
+    panel:
+      kind: checks
+      title: Check both answers
+      icon: i-heroicons-check
+      value: Test order
+      rows:
+        - - Spoons
+          - Yes
+        - - Tubs
+          - "2"
+---
+::
+
+::feature-example
+---
+title: An optional extra for each order
+---
+The ice cream counter packs spoons on request. For an order of two tubs, staff need one clear answer before sealing the bag.
+
+Label the switch “Include spoons” and leave it off. Place two test orders and switch it on for one of them. Compare the saved answers beside the tub counts.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: checkbox-fields
+    reason: Use a checkbox when customers need to acknowledge a statement.
+  - slug: conditional-logic
+    reason: Ask a follow-up question only when the extra is selected.
+---
+::
+
+::feature-platform
+For catering orders, a switch can ask whether utensils are needed. Show the quantity field only when it is on, then try changing it back before submitting.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a switch allow more than two answers?
+    answer: No. A switch is a binary control. Choose a radio or dropdown question if visitors need a third option.
+  - question: Can I ask a follow-up when it is on?
+    answer: Yes. Add a condition to the next field, such as a question about how many spoons to pack.
+  - question: When is a checkbox easier to understand?
+    answer: Use a checkbox for an explicit statement such as “I agree to the pickup terms.” A switch works well for an optional setting such as adding toppings to an order.
+  - question: What if I need a confirmed yes or no?
+    answer: Use a required single-choice field with two labeled options. A switch is useful for a preference with a clear starting state, such as an optional extra.
+---
+::

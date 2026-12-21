@@ -1,0 +1,103 @@
+---
+title: Text and content blocks
+description: Put a packing list before registration, link to a guide or explain a deadline beside the relevant section. Instructions stay out of the response table.
+seo:
+  title: Add instructions, headings and links between questions
+category: Design & Branding
+order: 345
+benefit: Give instructions exactly where people need them.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Paper workshop
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Show instructions
+  label: Before you arrive
+  before: No introduction
+  after: Bring a dry folder
+  detail: Your handmade sheets need a flat ride home.
+  fallback: The first question opens without instructions.
+---
+
+::feature-setup
+---
+title: Place instructions between questions
+steps:
+  - title: Pick a position
+    text: Insert a text or content block just before the question that needs an explanation.
+    panel:
+      kind: input
+      title: Pick a position
+      icon: i-heroicons-document-text
+      label: Block type
+      value: Text
+      action: Insert block
+  - title: Write a short note
+    text: Use a heading and one or two sentences. Put the key action first and link to longer material only if needed.
+    panel:
+      kind: table
+      title: Workshop note
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Heading
+          - Before you arrive
+        - - Reminder
+          - Bring a folder
+  - title: Read the full page
+    text: Preview the note between the existing fields and check that the next question is easy to find on a phone.
+    panel:
+      kind: checks
+      title: Read the full page
+      icon: i-heroicons-check
+      value: Page preview
+      rows:
+        - - Instructions
+          - Visible
+        - - Input
+          - Below
+---
+::
+
+::feature-example
+---
+title: A note between two questions
+snippet:
+  label: Workshop note
+  text: Bring a dry, rigid folder large enough for an A3 sheet. Your handmade paper needs to stay flat on the way home.
+---
+A paper workshop asks guests to choose a date and a pickup time. Visitors only need packing instructions once they know when the sheets will be ready.
+
+Place the note above the pickup question. Preview the page on a phone. Guests should see what to bring and only have to answer the question about collection.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: video-blocks
+    reason: Demonstrate how to protect the sheet with a short video.
+  - slug: html-blocks
+    reason: Include a supported embedded resource when plain text is not enough.
+---
+::
+
+::feature-platform
+Before a file upload, list the permitted formats and the size limit in a short text block. Use a field hint for details that apply to just one input.
+::
+
+::feature-questions
+---
+items:
+  - question: Will this create a response column?
+    answer: A static text block displays your content. It does not collect an answer. Use an input field if you need a response.
+  - question: Can a note depend on an answer?
+    answer: Use display logic on supported blocks to show relevant guidance only when an earlier choice makes it useful.
+  - question: Where should I put a short hint for one input?
+    answer: Use the field’s help text for a single hint. A content block is useful when a whole section needs an introduction.
+  - question: How can I make a long form easier to scan?
+    answer: Add a heading where the topic changes. Put the one instruction needed for the next group immediately below it. Keep general background behind a descriptive link.
+---
+::

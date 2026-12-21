@@ -1,0 +1,100 @@
+---
+title: Verborgen velden
+description: Bewaar een balienummer, campagne of locatie bij het antwoord. Geef een verborgen veld een standaardwaarde of vul het via de link.
+seo:
+  title: Een referentie meegeven via een verborgen veld
+category: Logica en validatie
+order: 225
+benefit: Zie waar elke reactie vandaan komt.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Verloren bagage
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Verborgen veld vooraf invullen
+  label: Aankomstterminal
+  before: Reiziger vragen
+  after: Terminal 2 opgeslagen
+  detail: De reiziger beschrijft alleen de verloren koffer.
+  fallback: De reiziger moet de terminal invullen.
+---
+
+::feature-setup
+---
+title: Leg de terminal automatisch vast
+steps:
+  - title: Maak een verborgen veld
+    text: Voeg een tekstveld met de naam Terminal toe en verberg het.
+    panel:
+      kind: input
+      title: Maak een verborgen veld
+      icon: i-heroicons-eye-slash
+      label: Veldnaam
+      value: Aankomstterminal
+      action: Verberg veld
+  - title: Geef elke link een waarde
+    text: Geef de terminal mee in de link van elke bagagehal. Gebruik een standaardwaarde als die overal gelijk is.
+    panel:
+      kind: fields
+      title: Link per terminal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Veld
+          - Terminal
+        - - Waarde
+          - "2"
+  - title: Controleer de reactie
+    text: Controleer of de vraag verborgen blijft. Verstuur een proefmelding en zoek de terminal in de tabel.
+    panel:
+      kind: summary
+      title: Controleer de reactie
+      icon: i-heroicons-document-text
+      value: Bagagemelding
+      rows:
+        - - Bagage
+          - Blauwe koffer
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Een verloren koffer bij terminal 2
+---
+Op de luchthaven ligt bij elke bagageband een eigen hulpkaart. Reizigers kunnen hun koffer beschrijven zonder het nummer van de terminal op te zoeken.
+
+Flight Desk geeft de terminal via de link op de kaart door aan een verborgen veld. Scan twee kaarten en vergelijk de meldingen. Het team kan de locatie bij de reiziger navragen.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: prefilled-forms
+    reason: Gebruik voor elke aankomsthal een eigen link.
+  - slug: field-visibility
+    reason: Toon de locatie alleen-lezen als reizigers die moeten controleren.
+---
+::
+
+::feature-platform
+Druk voor elk filiaal een QR-code met een eigen locatiecode af. Stel overal dezelfde vragen en groepeer de geëxporteerde reacties per filiaal.
+::
+
+::feature-questions
+---
+items:
+  - question: Is dit geschikt voor vertrouwelijke gegevens?
+    answer: Nee. Verbergen gaat over weergave. Waarden in een browser of URL zijn te lezen en te wijzigen.
+  - question: Wat gebeurt er zonder beginwaarde?
+    answer: Het veld blijft leeg. Stel een standaardwaarde in of geef de waarde mee via de link en controleer een reactie.
+  - question: Kan het veld in een melding?
+    answer: Bekijk de veldkiezer van de e-mail en test het resultaat. Houd interne codes uit berichten aan de klant.
+  - question: Verborgen veld of campagneparameter?
+    answer: Gebruik bronregistratie voor parameters zoals utm_source. Bewaar eigen gegevens zoals het balienummer in een verborgen veld.
+---
+::

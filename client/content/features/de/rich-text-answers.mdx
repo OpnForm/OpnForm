@@ -1,0 +1,100 @@
+---
+title: Formatierte Antworten
+description: Lass Bewerber einen Vorschlag direkt im Formular schreiben und mit Überschriften, Hervorhebungen und Listen gliedern.
+seo:
+  title: Formatierte Antworten in Formularen zulassen
+category: Formularfelder
+order: 560
+benefit: Mache längere Antworten leichter lesbar.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Folgenvorschlag
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Textformatierung erlauben
+  label: Gliederung
+  before: Nur Text
+  after: Überschriften und Listen
+  detail: Einstieg · Interview · Hörerfragen
+  fallback: Die ganze Idee steht in einem Textblock.
+---
+
+::feature-setup
+---
+title: Einen Vorschlag mit Abschnitten erfassen
+steps:
+  - title: Formatierung aktivieren
+    text: Füge ein Feld für formatierten Text für den Episodenvorschlag ein.
+    panel:
+      kind: input
+      title: Formatierung aktivieren
+      icon: i-heroicons-document-text
+      label: Feldtyp
+      value: Formatierter Text
+      action: Feld hinzufügen
+  - title: Aufbau erklären
+    text: Nenne die gewünschten Abschnitte, etwa Einstieg, Gäste und Themen.
+    panel:
+      kind: table
+      title: Gliederung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Einleitung
+          - Ein Satz
+        - - Themen
+          - Liste
+  - title: Ergebnis lesen
+    text: Sende einen Entwurf mit einer kurzen Liste. Prüfe die Formatierung in der Antwortansicht.
+    panel:
+      kind: summary
+      title: Ergebnis lesen
+      icon: i-heroicons-document-text
+      value: Redaktionsprüfung
+      rows:
+        - - Gast
+          - Genannt
+        - - Themen
+          - 3 Punkte
+---
+::
+
+::feature-example
+---
+title: Eine Folgenidee für die Redaktion
+---
+Ein Podcast sammelt Vorschläge für neue Folgen. Die Redaktion möchte den Gast, drei Themen und die Abschlussfrage schnell finden.
+
+Bitte um einen Einstiegssatz, eine Liste mit drei Themen und die letzte Frage in einer eigenen Zeile. Prüfe den Ablauf direkt in der Antwort.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: text-fields
+    reason: Nutze ein einfaches Textfeld für den Arbeitstitel.
+  - slug: file-upload-forms
+    reason: Frage zusätzlich nach einer Hörprobe.
+---
+::
+
+::feature-platform
+Bitte bei einem Förderantrag um eine Kurzbeschreibung und eine Liste der Meilensteine. Erfasse die Fördersumme in einem Zahlenfeld, um die Anträge vergleichen zu können.
+::
+
+::feature-questions
+---
+items:
+  - question: Ist das dasselbe wie ein Textblock?
+    answer: Der Block zeigt deine Hinweise. Das Feld bietet Besuchern einen Editor für die Antwort.
+  - question: Sollte ich den Export prüfen?
+    answer: Ja. Teste eine Antwort in der Zieltabelle oder E-Mail. Das Format kann sich ändern.
+  - question: Wann reicht einfacher Text?
+    answer: Für Namen oder Titel zum Sortieren oder Kopieren. Im Vorschlag selbst helfen Absätze und Listen.
+  - question: Was braucht eigene Felder?
+    answer: Werte zum Filtern, Rechnen oder Steuern von Regeln, etwa Datum, Kategorie und Preis.
+---
+::

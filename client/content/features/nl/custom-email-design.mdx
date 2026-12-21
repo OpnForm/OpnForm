@@ -1,0 +1,106 @@
+---
+title: Eigen e-mailopmaak
+description: Kies een herkenbaar onderwerp, vul de naam van de afzender in en voeg relevante antwoorden toe aan het bericht. Controleer het met een testinzending.
+seo:
+  title: E-mailsjablonen en onderwerpregels aanpassen
+category: E-mails en meldingen
+order: 920
+benefit: Geef je bevestigingsmails je eigen huisstijl.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Proefpakketjes
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: E-mail in huisstijl sturen
+  label: Aanvraag
+  before: Standaardbericht
+  after: Bewijs van Scent Works
+  detail: Een duidelijk onderwerp en de lijst met geuren.
+  fallback: De klant ziet de standaardopmaak.
+---
+
+::feature-setup
+---
+title: Pas de e-mail voor proefmonsters aan
+steps:
+  - title: Noem de afzender
+    text: Open de e-mailmelding van het aanvraagformulier. Kies een herkenbare afzender en een onderwerp dat de bestelling beschrijft.
+    panel:
+      kind: input
+      title: Noem de afzender
+      icon: i-heroicons-swatch
+      label: Naam van de afzender
+      value: Scent Works
+      action: Afzender instellen
+  - title: Schrijf het bericht
+    text: Zet de gekozen geuren bovenaan de e-mail en vermeld de verwachte verzenddatum. Schakel ‘Include submission data’ uit en doe hetzelfde voor ‘Edit Submission Link’ als je die optie ziet.
+    panel:
+      kind: mapping
+      title: Formaat van het bericht
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Kop
+          - Je geurmonsters
+        - - Details
+          - Lijst met geuren
+  - title: Controleer de inbox
+    text: Stuur jezelf een test met drie geuren en een aparte opmerking. Controleer de lijst en de verzenddatum op je telefoon. De opmerking en de bewerkingslink horen niet in de e-mail.
+    panel:
+      kind: checks
+      title: Controleer de inbox
+      icon: i-heroicons-check
+      value: Voorbeeld in de inbox
+      rows:
+        - - Onderwerp
+          - Duidelijk
+        - - Geurmonsters
+          - Vermeld
+---
+::
+
+::feature-example
+---
+title: De gekozen geuren en de verzenddatum
+snippet:
+  label: Voorbeeldmail
+  text: |-
+    Je geurmonsters van Scent Works · Bestelling 184
+
+    We maken Ceder, Iris en Vijg voor je klaar. We verwachten het pakket vrijdag te versturen. Als het ons atelier verlaat, mailen we je de volglink.
+---
+Wie geurmonsters bestelt, wil de geuren en verzenddatum controleren. Op een telefoon verdwijnen die snel tussen alle antwoorden.
+
+Scent Works zet het bestelnummer in het onderwerp en de drie geuren in de eerste zin. Laat de optionele opmerking leeg bij de test en kijk of de verzenddatum nog duidelijk is.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: custom-smtp
+    reason: Gebruik de maildienst van de studio.
+  - slug: confirmation-emails
+    reason: Stuur het overzicht naar de aanvrager.
+---
+::
+
+::feature-platform
+Zet het bestelnummer in het onderwerp en de gekozen monsters bovenaan het bericht. Voeg de verwachte verzenddatum en een contactadres voor wijzigingen toe.
+::
+
+::feature-questions
+---
+items:
+  - question: Wijzigt de afzendernaam het adres?
+    answer: Nee. De naam staat los van het adres. Bekijk de SMTP-opties om via je eigen account te versturen.
+  - question: Kan ik aparte opmaak voor klanten en team gebruiken?
+    answer: Ja. Maak twee meldingen. Stuur de inpakinstructies naar je team en een kort overzicht naar de klant.
+  - question: Kan het juiste team de antwoorden krijgen?
+    answer: Stel waar mogelijk Reply-To in en controleer het adres bij het beantwoorden van een testbericht.
+  - question: Hoe voorkom ik gaten bij lege antwoorden?
+    answer: Laat optionele velden bij een test leeg. Zet die gegevens op eigen regels of schrijf zinnen die ook zonder de waarde kloppen.
+---
+::

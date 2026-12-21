@@ -1,0 +1,100 @@
+---
+title: Colaboração em equipe
+description: Convide uma pessoa para revisar os pedidos e outra para editar as perguntas. Separe os projetos dos clientes por espaço de trabalho.
+seo:
+  title: Crie formulários em equipe e gerencie permissões
+category: Criação de formulários
+order: 160
+benefit: Divida o trabalho com sua equipe.
+availability: OpnForm Cloud · Convites no Pro, funções no Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Equipe do estúdio
+  icon: i-heroicons-users
+  variant: change
+  toggle: Convidar alguém da equipe
+  label: Espaço de trabalho
+  before: Apenas o criador
+  after: Convite enviado
+  detail: A equipe confere os pedidos em conjunto.
+  fallback: Só os membros atuais veem os pedidos.
+---
+
+::feature-setup
+---
+title: Compartilhe solicitações com a equipe
+steps:
+  - title: Escolha o espaço de trabalho
+    text: Escolha o espaço de trabalho do cliente. Separe equipes que precisam de acessos diferentes.
+    panel:
+      kind: input
+      title: Escolha o espaço de trabalho
+      icon: i-heroicons-users
+      label: Espaço de trabalho
+      value: Paper Union
+      action: Visualizar membros
+  - title: Envie um convite
+    text: Convide a pessoa responsável por e-mail. Em planos com funções, use acesso de leitura para quem só consulta respostas.
+    panel:
+      kind: table
+      title: Convite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Membro
+          - Sam
+        - - Status
+          - Pendente
+  - title: Confira o acesso
+    text: Peça que abra uma solicitação de teste. Combine quem responde ao cliente e quem pode editar as perguntas.
+    panel:
+      kind: checks
+      title: Confira o acesso
+      icon: i-heroicons-check
+      value: Verificação da equipe
+      rows:
+        - - Membro
+          - Adicionado
+        - - Solicitação
+          - Visível
+---
+::
+
+::feature-example
+---
+title: Uma caixa de entrada para os projetos do estúdio
+---
+Na Paper Union, uma designer escreve as perguntas e um coordenador analisa os pedidos. Os dois precisam das últimas respostas para a reunião com o cliente.
+
+O estúdio convida o coordenador para o espaço do cliente com permissão de leitura. Ele prepara a reunião enquanto a designer ajusta as perguntas.
+::
+
+::feature-related
+---
+title: Acompanhe cada solicitação
+items:
+  - slug: submission-management
+    reason: Confira as solicitações de design na tabela.
+  - slug: email-notifications
+    reason: Avise o designer responsável quando chegar um pedido.
+---
+::
+
+::feature-platform
+Para um processo seletivo, reúna as candidaturas em um espaço de trabalho próprio. Dê acesso de leitura a quem avalia os currículos e deixe a edição das perguntas e dos avisos com a equipe responsável.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso limitar as alterações de um colega?
+    answer: Sim. Business e Enterprise oferecem acesso de leitura para consultar respostas sem editar perguntas.
+  - question: O convite vale para todos os espaços?
+    answer: Convide a pessoa para o espaço necessário. Confira os membros de cada espaço separadamente.
+  - question: Uso etiquetas ou espaços diferentes?
+    answer: Use etiquetas quando a equipe for a mesma. Separe os espaços se cada cliente precisar acessar formulários e respostas diferentes.
+  - question: Qual função dar a quem revisa?
+    answer: Se a pessoa só consulta respostas, escolha leitura. Reserve a edição para quem cuida das perguntas e configurações.
+---
+::

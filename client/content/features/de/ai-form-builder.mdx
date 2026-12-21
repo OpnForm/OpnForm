@@ -1,0 +1,106 @@
+---
+title: Formulare mit KI erstellen
+description: Bitte die KI um eine Buchungsanfrage mit Datum, Gruppengröße und E-Mail-Adresse. Prüfe Fragen und Feldtypen, bevor du das Formular teilst.
+seo:
+  title: Aus einer Beschreibung mit KI ein Formular erstellen
+category: Formularerstellung
+order: 110
+benefit: Aus einer kurzen Beschreibung wird ein Entwurf.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Ballonfahrten
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Fragen erstellen
+  label: Anfrage zur Ballonfahrt
+  before: Kurze Beschreibung
+  after: 3 Vorschläge
+  detail: Datum · Gästezahl · Kontakt
+  fallback: Du schreibst jede Frage einzeln.
+---
+
+::feature-setup
+---
+title: Mit KI ein Buchungsformular erstellen
+steps:
+  - title: Zielgruppe beschreiben
+    text: Beschreibe der KI, wer die Ballonfahrt anfragt und welche Angaben der Pilot braucht. Erkläre, warum die Uhrzeit offenbleibt.
+    panel:
+      kind: input
+      title: Zielgruppe beschreiben
+      icon: i-heroicons-sparkles
+      label: Auftrag
+      value: Ballonfahrt bei Sonnenaufgang
+      action: Formular erstellen
+  - title: Felder prüfen
+    text: Prüfe, ob sich für das Datum ein Kalender öffnet, die Personenzahl eine Zahl erwartet und die E-Mail-Adresse Pflicht ist.
+    panel:
+      kind: mapping
+      title: Fluganfrage
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Flugdatum
+          - Datum
+        - - Gruppengröße
+          - Anzahl
+  - title: Buchung testen
+    text: Ergänze deine Buchungsbedingungen. Schicke eine Testanfrage ab und prüfe, welche Angaben beim Team ankommen.
+    panel:
+      kind: checks
+      title: Buchung testen
+      icon: i-heroicons-check
+      value: Fluganfrage
+      rows:
+        - - Passagiere
+          - "4"
+        - - Kontakt
+          - Bereitgestellt
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Eine Anfrage für vier Personen
+snippet:
+  label: Beispielprompt
+  text: Erstelle ein kurzes Anfrageformular für eine Ballonfahrt bei Sonnenaufgang. Frage nach Wunschtermin, Personenzahl und E-Mail-Adresse. Erkläre, dass der Pilot die Fahrt nach Prüfung der Wetterlage bestätigt.
+---
+Dawn Flight nimmt Anfragen für Ballonfahrten an. Prüfe, ob sich für den Termin ein Kalender öffnet, ob die Personenzahl ein Zahlenfeld ist und ob die E-Mail-Adresse erforderlich ist.
+
+Sende eine Anfrage für vier Personen. Die Nachricht soll den Eingang der Anfrage bestätigen. Die genaue Uhrzeit teilt der Pilot später mit.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: ai-field-generation
+    reason: Ergänze die Buchung um Fragen zum Flug.
+  - slug: mcp
+    reason: Entwirf das Formular im Gespräch mit deinem KI-Assistenten.
+---
+::
+
+::feature-platform
+Beschreibe der KI, welche Entscheidung du mit der Umfrage treffen willst. Lass etwa die Lieferzeiten bewerten und nach dem Grund fragen. Prüfe in OpnForm, ob die beiden Enden der Skala eindeutig beschriftet sind.
+
+[KI-Formularassistenten ausprobieren](/de/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich die vorgeschlagenen Fragen bearbeiten?
+    answer: Ja. Der Entwurf öffnet sich im Editor. Dort kannst du Fragen umbenennen, Optionen hinzufügen und das Layout ändern.
+  - question: Was gehört in den Prompt?
+    answer: Beschreibe, wer das Formular ausfüllt, was du erfahren möchtest und wofür du die Angaben brauchst. Frage bei einer Ballonfahrt nach Wunschtermin, Personenzahl und Kontaktdaten.
+  - question: Kann ich einen bestehenden Entwurf mit KI ergänzen?
+    answer: Ja. Lass die KI nur die fehlenden Fragen ergänzen. Vergleiche die Vorschläge mit den Feldern, die du behalten möchtest.
+  - question: Welche Daten sollte ich im Prompt weglassen?
+    answer: Verwende erfundene Beispiele. Bitte bei einer Buchung um Felder für die E-Mail-Adresse und die Personenzahl. Die Gäste geben ihre eigenen Daten erst bei der Buchung an.
+---
+::

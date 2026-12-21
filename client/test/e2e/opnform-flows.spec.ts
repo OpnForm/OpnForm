@@ -768,6 +768,132 @@ test("mobile comparisons keep both products visible and announce the selected vo
   await expect(page.locator("output")).toHaveText("250")
 })
 
+test("mobile open-source comparison switches products without moving the first column", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/fr/open-source-form-builder")
+  await waitForHydration(page)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos formulaires en open source.")
+  const hero = page.locator("main > section").first()
+  await expect(hero.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/OpnForm/OpnForm")
+  await expect(page.locator("#product-showcase a[href='/fr/features/no-code-form-builder']")).toBeVisible()
+  await expect(page.locator("main picture img[src$='/paris.svg']")).toHaveCount(1)
+  await expect(page.locator("main a[href='/fr/forms/create/guest']").first()).toBeVisible()
+  await page.locator("main a[href='#data-residency']").click()
+  const hosting = page.locator("#data-residency")
+  await expect(hosting).toBeInViewport()
+  await expect(hosting).toContainText("Scaleway")
+  await expect(hosting.locator("a[href='/fr/self-hosted-form-builder']")).toBeVisible()
+  await expect.poll(() => hosting.locator("picture img").evaluate((el: HTMLImageElement) => el.currentSrc)).toContain("paris.svg#pulse")
+
+  const comparison = page.locator("#compare-builders")
+  const table = comparison.getByRole("table")
+  const selector = comparison.getByRole("combobox", { name: /Comparer avec/ })
+  const licenses = table.getByRole("row").nth(1).getByRole("cell")
+  await expect(licenses.first()).toHaveAccessibleName("OpnForm AGPLv3")
+  await expect(licenses.last()).toHaveAccessibleName("Formbricks AGPLv3")
+  await selector.focus()
+  await selector.selectOption({ label: "LimeSurvey" })
+  await expect(selector).toBeFocused()
+  await expect(table.getByRole("columnheader")).toHaveCount(2)
+  await expect(licenses).toHaveCount(2)
+  await expect(licenses.first()).toHaveAccessibleName("OpnForm AGPLv3")
+  await expect(licenses.last()).toHaveAccessibleName("LimeSurvey GPLv2+")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(selector).toBeHidden()
+  await expect(comparison.getByRole("button", { name: /LimeSurvey/ })).toHaveAttribute("aria-pressed", "true")
+  await expect(licenses.last()).toHaveAccessibleName("GPLv2+")
+  await comparison.getByRole("button", { name: /HeyForm/ }).click()
+  await expect(table.getByRole("columnheader", { name: "HeyForm" })).toBeVisible()
+  await expect(licenses.last()).toHaveAccessibleName("AGPLv3")
+})
+
+test("signed-in visitors hydrate both public builder pages and get the workspace creation links", async ({ page }) => {
+  await loginUi(page)
+  const hydrationErrors: string[] = []
+  page.on("console", message => {
+    if (/hydration.*mismatch/i.test(message.text())) hydrationErrors.push(message.text())
+  })
+
+  await page.goto("/fr/open-source-form-builder")
+  await waitForHydration(page)
+  await expect(page.locator("main > section a[href='/forms/create']")).toHaveCount(2)
+  await page.goto("/fr/self-hosted-form-builder")
+  await waitForHydration(page)
+  await expect(page.getByRole("button", { name: "Copier", exact: true })).toBeVisible()
+  expect(hydrationErrors).toEqual([])
+})
+
+test("the self-hosting hero copies only the Docker commands and handles a blocked clipboard", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto("/fr/self-hosted-form-builder")
+  await waitForHydration(page)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos formulaires. Vos serveurs.")
+  const hero = page.locator("main > section").first()
+  const commands = [
+    "git clone https://github.com/OpnForm/OpnForm.git",
+    "cd OpnForm",
+    "chmod +x scripts/docker-setup.sh",
+    "./scripts/docker-setup.sh",
+  ]
+  await expect(hero.locator("code")).toHaveText(commands)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => { throw new Error("Permission denied") },
+      },
+    })
+  })
+  const copy = hero.getByRole("button", { name: "Copier" })
+  await copy.click()
+  const manual = hero.getByRole("textbox", { name: /manuellement/ })
+  await expect(manual).toHaveValue(commands.join("\n"))
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async value => { document.body.dataset.copied = value }
+  })
+  await copy.click()
+  await expect(page.locator("body")).toHaveAttribute("data-copied", commands.join("\n"))
+  await expect(hero.getByRole("button", { name: "Copié" })).toBeVisible()
+  await expect(manual).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test("self-hosting compares editions and links to the localized license on mobile", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/fr/self-hosted-form-builder")
+  await waitForHydration(page)
+  await page.getByRole("link", { name: "Comparer les éditions" }).click()
+  const comparison = page.locator("#compare-editions")
+  await expect(comparison).toBeInViewport()
+  const table = comparison.getByRole("table")
+  const selector = comparison.getByRole("combobox")
+  await expect(selector.locator("option:checked")).toHaveText("Enterprise")
+  const identity = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "SSO", exact: true }) })
+  await expect(identity.getByRole("cell").last()).toHaveAccessibleName(/Enterprise .*SAML/)
+  await selector.selectOption({ label: "Cloud" })
+  await expect(identity.getByRole("cell").last()).toHaveAccessibleName("Cloud Selon l’offre Cloud")
+  await expect(page.locator("#editions a[href='/fr/self-hosted-form-builder/license']")).toBeVisible()
+  const plan = page.locator("#editions article").first()
+  const features = plan.getByRole("button", { name: /fonctionnalités incluses/ })
+  await expect(plan.getByRole("list")).toHaveCount(0)
+  await features.click()
+  await expect(features).toHaveAttribute("aria-expanded", "true")
+  await expect(plan.getByRole("list")).toBeVisible()
+  await features.click()
+  await expect(features).toHaveAttribute("aria-expanded", "false")
+  const map = page.locator("#data-residency picture img")
+  await map.scrollIntoViewIfNeeded()
+  await expect.poll(() => map.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/paris\.svg$/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(features).toBeVisible()
+  await features.click()
+  await expect(plan.getByRole("list")).toBeVisible()
+})
+
 test("signed-in pricing opens the selected plan and billing period", async ({ page }) => {
   await loginUi(page)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -987,7 +1113,7 @@ test("pricing opens support from both the license card and FAQ", async ({ page }
     const open = (window as Window & { recordChatOpen: () => void }).recordChatOpen
     Object.assign(window, { Crisp: { chat: { show: () => {}, open } } })
   })
-  await expect(page.getByRole("link", { name: "Acheter une licence", exact: true })).toHaveAttribute("href", "/fr/self-hosted/license")
+  await expect(page.getByRole("link", { name: "Acheter une licence", exact: true })).toHaveAttribute("href", "/fr/self-hosted-form-builder/license")
   await page.getByRole("button", { name: "Facturation et achats", exact: true }).click()
   await expect.poll(() => opened).toBe(1)
   await page.getByRole("button", { name: "Contactez-nous", exact: true }).click()
@@ -1012,7 +1138,7 @@ test("the localized white-label example compares brands on all three screens", a
   await expect(example).toContainText("Rejoignez Design Studio sur Atelier Forms")
   await choose("OpnForm")
   await expect(example).toContainText("Rejoignez Design Studio sur OpnForm")
-  await expect(demo.getByRole("link", { name: /licence Enterprise/ })).toHaveAttribute("href", "/fr/self-hosted/license")
+  await expect(demo.getByRole("link", { name: /licence Enterprise/ })).toHaveAttribute("href", "/fr/self-hosted-form-builder/license")
 })
 
 test("pricing distinguishes form branding from the self-hosted white-label app", async ({ page }) => {
@@ -1040,7 +1166,8 @@ test("a self-hosted license shows the selected price and submits the matching pe
     await pending
     await route.fulfill({ status: 422, json: { errors: { billingEmail: ["Vérifiez votre adresse e-mail."] } } })
   })
-  await page.goto("/fr/self-hosted/license")
+  await page.goto("/fr/self-hosted/license?ref=pricing")
+  await expect(page).toHaveURL(/\/fr\/self-hosted-form-builder\/license\?ref=pricing$/)
   await waitForHydration(page)
   const checkout = page.locator("#license")
   const submit = checkout.getByRole("button", { name: "Continuer vers Stripe" })

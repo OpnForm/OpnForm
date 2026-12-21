@@ -1,0 +1,103 @@
+---
+title: Submission limits
+description: Only four places in your painting class? Cap the form at four submissions and write the message visitors will see when registration closes.
+seo:
+  title: Limit the number of responses a form accepts
+category: Sharing & Embed
+order: 755
+benefit: Stop accepting entries when the list is full.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Painting classes
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Limit submissions
+  label: Class capacity
+  before: No response limit
+  after: 4 of 4 entries
+  detail: New visitors see the closed message.
+  fallback: Applications can keep arriving after the fourth place.
+---
+
+::feature-setup
+---
+title: Set a limit of four workshop applications
+steps:
+  - title: Count the entries
+    text: Decide what one response represents. Ask for one application per student so that four responses represent four requests.
+    panel:
+      kind: input
+      title: Count the entries
+      icon: i-heroicons-users
+      label: Applications
+      value: "4"
+      action: Set limit
+  - title: Explain the cutoff
+    text: Enable the submission limit and set it to four. Add a message with the next workshop date for visitors who arrive after the cutoff.
+    panel:
+      kind: table
+      title: Workshop settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limit
+          - 4 responses
+        - - Message
+          - Next class
+  - title: Try one more entry
+    text: Use a test form with a small limit. Reach the limit, then open a fresh copy of the public link to check what the next student sees.
+    panel:
+      kind: checks
+      title: Try one more entry
+      icon: i-heroicons-check
+      value: Class registration
+      rows:
+        - - Fourth entry
+          - Accepted
+        - - Next visitor
+          - Closed
+          - true
+---
+::
+
+::feature-example
+---
+title: Four easels in the studio
+---
+Color Room has four easels for a painting class. Each student signs up separately, so the teacher can use the number of responses to manage the places.
+
+Set the limit to four on a test form. Send the fourth entry, then open the form as a new visitor. The next person should see the date of the next class.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: unlimited-submissions
+    reason: Leave the cap empty for an ongoing interest list.
+  - slug: custom-thank-you-pages
+    reason: Explain when students will hear back after a successful application.
+---
+::
+
+::feature-platform
+A four-seat class can accept four submissions if each person books one seat. For group bookings, a response count alone cannot tell you how many seats are taken.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a group booking count as several places?
+    answer: No. A limit counts submissions. A parent requesting three places in one answer still sends one response. Use a separate process to manage quantities.
+  - question: Can I raise the limit after registration closes?
+    answer: Yes. If you add more easels, increase the response limit and check that no closing date or other restriction still blocks the form.
+  - question: Is this a monthly limit on my account?
+    answer: No. You choose the limit for an individual form. Other forms can keep receiving responses.
+  - question: How do I test a limit before launch?
+    answer: Use a copy with a limit of two. Submit twice, then open the form again to check the closed message. Keep the test entries separate from the live guest list.
+---
+::

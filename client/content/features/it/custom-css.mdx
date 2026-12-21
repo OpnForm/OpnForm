@@ -1,0 +1,108 @@
+---
+title: CSS personalizzato
+description: Modifica gli angoli dei pulsanti, i caratteri e gli spazi. Inserisci il CSS in OpnForm per applicarlo anche all’interno dell’iframe del sito.
+seo:
+  title: Personalizza lo stile di un modulo con i CSS
+category: Design e identità visiva
+order: 340
+benefit: Vai oltre le impostazioni del tema.
+availability: OpnForm Cloud · Piano Business
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Prova scarpe
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Applica lo stile personalizzato
+  label: Appuntamento
+  before: Pulsanti standard
+  after: Pulsante dello studio
+  detail: Il pulsante riprende lo stile della collezione.
+  fallback: Il modulo usa il pulsante predefinito.
+---
+
+::feature-setup
+---
+title: Personalizza il pulsante con CSS
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Scegli il tema
+    text: Applica i colori della collezione nel tema. Scegli un dettaglio come gli angoli del pulsante.
+    panel:
+      kind: input
+      title: Scegli il tema
+      icon: i-heroicons-paint-brush
+      label: Dettaglio da modificare
+      value: Angoli dei pulsanti
+      action: Apri CSS personalizzato
+  - title: Applica la regola
+    text: Salva la regola nel CSS personalizzato. Limitala al pulsante e mantieni visibile il focus della tastiera.
+    panel:
+      kind: fields
+      title: Stile del pulsante
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Raggio
+          - 12 px
+        - - Bordo
+          - Visibile
+  - title: Controlla ogni stato
+    text: Apri la pagina pubblicata su telefono e computer. Usa la tastiera e controlla l’errore di un campo obbligatorio vuoto.
+    panel:
+      kind: checks
+      title: Controlla ogni stato
+      icon: i-heroicons-check
+      value: Appuntamento
+      rows:
+        - - Focus
+          - Visibile
+        - - Errori
+          - Leggibile
+---
+::
+
+::feature-example
+---
+title: Lo stesso pulsante per tutta la collezione
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Un laboratorio di calzature permette di prenotare una prova dalla pagina del prodotto. Il colore è quello del sito, ma gli altri pulsanti hanno gli angoli arrotondati.
+
+Prova un raggio di 12 px sul pulsante di invio. Ispeziona il pulsante pubblicato e verifica il selettore. Premi Tab per controllare che il contorno del focus resti visibile.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: form-customization
+    reason: Definisci colori e caratteri nel tema.
+  - slug: custom-code
+    reason: Se serve, aggiungi uno script per modificare il comportamento.
+---
+::
+
+::feature-platform
+Parti dal tema di OpnForm e aggiungi una regola per volta. Prova il pulsante di invio con il mouse, con la tastiera e sul telefono prima della modifica successiva.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve uno script per aggiungere CSS?
+    answer: No. Incolla gli stili nell’editor CSS. Usa la sezione del codice per funzioni aggiuntive compatibili.
+  - question: Gli stili del sito valgono nell’iframe?
+    answer: L’iframe ha un documento proprio. Applica tema o CSS al modulo e gli stili del sito alla cornice esterna.
+  - question: Posso rendere obbligatoria una domanda con il CSS?
+    answer: Usa visibilità e logica per le domande obbligatorie. Il CSS modifica solo l’aspetto.
+  - question: Come verifico lo stile nell’iframe?
+    answer: Pubblica e apri il link diretto e la pagina del sito. Se cambia solo il sito, sposta la regola nel CSS personalizzato del modulo.
+---
+::

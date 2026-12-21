@@ -1,0 +1,102 @@
+---
+title: Avaliações por estrelas
+description: Peça uma nota após uma refeição, ligação ou aula. Se a nota for baixa, mostre uma pergunta para entender o que aconteceu.
+seo:
+  title: Adicione avaliações por estrelas à pesquisa
+category: Pesquisas e questionários
+order: 615
+benefit: Receba uma avaliação com um clique.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Avaliação do jantar
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Avaliar com estrelas
+  label: Como foi o jantar?
+  before: Escrever comentário
+  after: 4 de 5 estrelas
+  detail: 4 de 5 · Comentário opcional
+  fallback: A nota precisa ser escrita.
+---
+
+::feature-setup
+---
+title: Peça uma avaliação depois da visita
+steps:
+  - title: Diga o que avaliar
+    text: Adicione uma avaliação. Diga se a pergunta trata da comida ou do atendimento.
+    panel:
+      kind: input
+      title: Diga o que avaliar
+      icon: i-heroicons-star
+      label: Pergunta
+      value: Como foi o jantar?
+      action: Adicionar avaliação
+  - title: Defina a escala
+    text: Escolha o número de estrelas e indique qual ponta representa a melhor experiência.
+    panel:
+      kind: fields
+      title: Classificação em estrelas
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mais baixo
+          - 1 estrela
+        - - Mais alto
+          - 5 estrelas
+  - title: Peça o motivo
+    text: Inclua um comentário após a nota. Teste no celular e compare as estrelas com o valor salvo.
+    panel:
+      kind: summary
+      title: Peça o motivo
+      icon: i-heroicons-document-text
+      value: Feedback dos clientes
+      rows:
+        - - Avaliação
+          - 4 de 5
+        - - Comentário
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Um toque depois do jantar
+---
+O restaurante faz uma pergunta ao trazer a conta. A maioria dos clientes tem tempo para tocar em uma estrela. Alguns querem explicar a nota.
+
+Ofereça cinco estrelas e um comentário opcional. Envie quatro estrelas com uma nota sobre a espera e depois outra avaliação sem texto. Confira se as duas chegaram.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: text-fields
+    reason: Dê espaço para explicar a nota.
+  - slug: response-summaries
+    reason: Veja quantas pessoas escolheram cada nota.
+---
+::
+
+::feature-platform
+Depois de uma ligação ao suporte, pergunte se a resposta resolveu o problema. Com uma ou duas estrelas, mostre uma pergunta sobre o que ainda falta resolver.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso perguntar sobre uma nota baixa?
+    answer: Sim. Mostre um campo de comentário quando a nota ficar abaixo do limite escolhido.
+  - question: Como comparar partes da visita?
+    answer: Use notas separadas ou uma matriz com a mesma escala para atendimento, comida e ambiente.
+  - question: O que significa uma estrela?
+    answer: Defina as pontas, como uma estrela para “Muito insatisfeito” e cinco para “Muito satisfeito”. Mantenha o sentido em todas as perguntas.
+  - question: O que quatro estrelas revelam?
+    answer: Mostram a posição na escala. Deixe um comentário opcional para descobrir o que faltou para chegar a cinco.
+---
+::

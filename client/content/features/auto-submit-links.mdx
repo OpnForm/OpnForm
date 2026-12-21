@@ -1,0 +1,100 @@
+---
+title: Auto-submit links
+description: Coffee or tea? Create one link per choice. Explain that opening it submits a response and check if your email service opens links automatically.
+seo:
+  title: Auto-submit a prefilled form from a shared link
+category: Sharing & Embed
+order: 760
+benefit: Record a preset response when a link opens.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Morning meetup
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Submit prefilled values
+  label: Breakfast poll
+  before: Prefilled form
+  after: Coffee selected
+  detail: Opening the link sends the prepared choice.
+  fallback: The visitor needs to confirm the prepared answer.
+---
+
+::feature-setup
+---
+title: Prepare a one-click preference poll
+steps:
+  - title: Set a simple choice
+    text: Create a single-choice field and prepare a share link with one answer already filled in. Use a harmless test preference first.
+    panel:
+      kind: input
+      title: Set a simple choice
+      icon: i-heroicons-cursor-arrow-rays
+      label: Breakfast drink
+      value: Coffee
+      action: Prefill answer
+  - title: Enable automatic sending
+    text: In advanced URL options, enable automatic submission. Label the invitation so readers know that opening the link records a response.
+    panel:
+      kind: table
+      title: Link options
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prefill
+          - Coffee
+        - - Auto-submit
+          - On
+  - title: Test the final link
+    text: Open the link from the channel you plan to use. Check the resulting entry, repeat visits and any automated previews before deciding whether to share it.
+    panel:
+      kind: checks
+      title: Test the final link
+      icon: i-heroicons-check
+      value: Test response
+      rows:
+        - - Drink
+          - Coffee
+        - - Validation
+          - Passed
+---
+::
+
+::feature-example
+---
+title: A quick choice for a team breakfast
+---
+The office is trying a quick breakfast poll. A link labeled “Vote for coffee” should submit that answer as soon as someone opens it.
+
+Send it to yourself in the team chat. Look for an entry before you click, then open the link twice and count the rows. If previews or repeat visits affect the tally, ask people to confirm their choice on the form.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: prefilled-forms
+    reason: Let people review their choice before submitting it.
+  - slug: custom-buttons
+    reason: Label an explicit confirmation button for more important decisions.
+---
+::
+
+::feature-platform
+For an informal breakfast poll, prepare one link for coffee and one for tea. Try each in the actual messaging app first. Use a confirmation step if automated link previews could affect the result.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a link preview create an unwanted response?
+    answer: An automated visitor may open a link before its recipient does. Use an explicit submit button when the response must reflect a deliberate choice.
+  - question: Will missing required answers be ignored?
+    answer: No. The submitted values still have to pass form validation. Test a link with an incomplete answer to see what the visitor needs to finish.
+  - question: Can I put private customer details into an auto-submit link?
+    answer: Avoid it. A URL may appear in messages, browser history and logs. Keep the preset values suitable for sharing and never use a link opening as proof of identity.
+  - question: When is a standard prefilled link a better choice?
+    answer: Use one when a person must review the details, give permission or confirm an order. They can correct the displayed answer before pressing submit.
+---
+::

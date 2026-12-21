@@ -1,0 +1,100 @@
+---
+title: Onbeperkt reacties
+description: Houd je digitale ideeënbus in OpnForm Cloud het hele jaar open zonder maandlimiet. Voor een cursus kun je wel een maximum instellen.
+seo:
+  title: Gratis formulieren maken zonder limiet op het aantal reacties
+category: Reacties
+order: 825
+benefit: Verzamel reacties zonder maandelijkse limiet.
+availability: Cloud en eigen hosting · Gebruiksvoorwaarden van toepassing
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Buurtinspraak
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Limiet leeg laten
+  label: Ideeën
+  before: Maximaal 100 reacties
+  after: Meer reacties welkom
+  detail: Bewoners kunnen ook na de bijeenkomst ideeën delen.
+  fallback: Het formulier sluit na 100 ideeën.
+---
+
+::feature-setup
+---
+title: Houd een ideeënbus open
+steps:
+  - title: Maak het formulier
+    text: Vraag om een idee voor het plein en bied een optioneel veld voor uitleg. Controleer eventuele limieten voor bijlagen.
+    panel:
+      kind: input
+      title: Maak het formulier
+      icon: i-heroicons-inbox-stack
+      label: Vraag
+      value: Wat zou je veranderen?
+      action: Formulier maken
+  - title: Controleer de limieten
+    text: Laat het maximum leeg en verwijder onnodige sluitingsdatums. Publiceer het formulier.
+    panel:
+      kind: table
+      title: Antwoordinstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limiet
+          - Geen
+        - - Deadline
+          - Geen
+  - title: Plan de beoordeling
+    text: Stuur een idee en zoek het op het dashboard. Spreek af wie ideeën bekijkt en wanneer je ze exporteert of verwijdert.
+    panel:
+      kind: checks
+      title: Plan de beoordeling
+      icon: i-heroicons-check
+      value: Ideeënbus
+      rows:
+        - - Idee
+          - Ontvangen
+        - - Formulier
+          - Nog open
+---
+::
+
+::feature-example
+---
+title: Blijf ideeën verzamelen na de vergadering
+---
+De gemeente vraagt bewoners om ideeën voor het plein. Een buurtvereniging kan de link dagen na de bijeenkomst nog delen. Hoeveel mensen reageren is moeilijk te voorspellen.
+
+Laat de limiet en einddatum leeg. Verdeel het lezen van nieuwe ideeën over het team. Moet de inspraak op een bepaalde dag eindigen, stel dan alleen de einddatum in.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: submission-limits
+    reason: Beperk het aantal aanmeldingen bij een evenement.
+  - slug: submission-retention
+    reason: Kies hoelang je suggesties bewaart.
+---
+::
+
+::feature-platform
+Laat een buurtenquête tijdens meerdere campagnes openstaan. Voeg een bronveld of campagnecode toe om reacties via de folder en de nieuwsbrief te vergelijken.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik toch na een bepaald aantal sluiten?
+    answer: Ja. Stel een limiet in voor een beperkt aantal plaatsen. Laat die leeg voor doorlopende feedback.
+  - question: Vervallen de andere grenzen van mijn abonnement?
+    answer: Nee. Bestandsgrootte, toegang tot betaalde functies en gebruiksvoorwaarden blijven gelden.
+  - question: Hoe bekijk ik veel suggesties?
+    answer: Filter op actuele verzoeken, zoek terugkerende antwoorden in samenvattingen en exporteer een CSV voor eigen analyses.
+  - question: Wat bereid ik voor bij veel reacties?
+    answer: Controleer bijlagen, aantallen meldingen en limieten van gekoppelde diensten. Bepaal wie de reacties leest en hoe vaak je exporteert.
+---
+::

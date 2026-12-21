@@ -1,0 +1,107 @@
+---
+title: SEO y vista previa en redes sociales
+description: Escribe el título y la descripción, añade una imagen de vista previa y un icono. Decide si los buscadores pueden indexar la página del formulario.
+seo:
+  title: Personalizar el título SEO y la vista previa del formulario
+category: Compartir e insertar
+order: 730
+benefit: Elige el título y la imagen del enlace compartido.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Abonos de temporada
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Editar la vista previa del enlace
+  label: Vista previa del enlace
+  before: Formulario sin título
+  after: City United · Abonos
+  detail: Una foto del estadio y la fecha límite.
+  fallback: El chat muestra el título predeterminado.
+---
+
+::feature-setup
+---
+title: Prepara la vista previa del abono
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Pon un título
+    text: En los ajustes SEO, escribe un título que identifique al club y los abonos aunque el enlace aparezca solo.
+    panel:
+      kind: input
+      title: Pon un título
+      icon: i-heroicons-magnifying-glass
+      label: Título de la página
+      value: City United · Abonos
+      action: Guardar título
+  - title: Añade una imagen
+    text: Añade una foto horizontal del estadio y una descripción con el plazo. Elige el favicon para las pestañas.
+    panel:
+      kind: fields
+      title: Vista para redes
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Miniatura
+          - Estadio
+        - - Resumen
+          - Antes del 15 de mayo
+  - title: Comparte el enlace de prueba
+    text: Guarda y pega el enlace en un borrador de mensaje. Revisa la vista previa y, por separado, la opción de indexación.
+    panel:
+      kind: checks
+      title: Comparte el enlace de prueba
+      icon: i-heroicons-check
+      value: Vista previa
+      rows:
+        - - Foto
+          - Visible
+        - - Título
+          - Correcto
+---
+::
+
+::feature-example
+---
+title: Un enlace reconocible en el chat del club
+snippet:
+  label: Título y descripción
+  text: |-
+    City United · Abonos
+
+    Solicita tu abono antes del 15 de mayo. Elige grada e indica cuántas plazas necesitas. Confirmaremos la disponibilidad por correo.
+---
+City United comparte la solicitud de abonos en varios chats. La afición necesita reconocer al club y ver cuándo cierra el plazo.
+
+Incluye el club y «Abonos» en el título. Menciona el plazo de mayo en la descripción, añade una foto del estadio y pega el enlace en un mensaje de prueba para revisar la vista previa.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: form-sharing
+    reason: Comparte el enlace público de los abonos.
+  - slug: custom-form-urls
+    reason: Usa una URL fácil de leer en tu propia instalación.
+---
+::
+
+::feature-platform
+Para un taller, indica la actividad y la ciudad en el título. Reserva la descripción para el público y la fecha. Envíate el enlace para ver qué texto cabe en la vista previa.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Todos los servicios muestran la misma vista previa?
+    answer: No. Cada servicio elige los datos, el recorte de la imagen y cuándo renovar su copia.
+  - question: ¿Puedo excluir el formulario de los buscadores?
+    answer: Solicítalo en los ajustes de indexación. Un enlace público sigue dando acceso. Restringe el acceso si el contenido es privado.
+  - question: ¿El título de la página puede ser distinto?
+    answer: Sí. Usa un título descriptivo en los ajustes SEO y uno corto sobre las preguntas.
+  - question: ¿Por qué sigue apareciendo la imagen anterior?
+    answer: Revisa primero la página publicada. Si el servicio conserva una vista antigua, usa su herramienta de actualización cuando esté disponible.
+---
+::

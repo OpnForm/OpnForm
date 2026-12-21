@@ -1,0 +1,107 @@
+---
+title: Form SEO and social previews
+description: Write a search title and description for a public form. Choose a preview image and favicon, then decide whether search engines should index the page.
+seo:
+  title: Customize a form’s SEO title and social link preview
+category: Sharing & Embed
+order: 730
+benefit: Choose how your form appears in a shared link.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Season passes
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Customize the link preview
+  label: Invitation preview
+  before: Untitled form
+  after: City United · Season passes
+  detail: A stadium photo and the sign-up deadline.
+  fallback: The chat shows the default title.
+---
+
+::feature-setup
+---
+title: Give a season pass form a recognizable preview
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Name the page
+    text: Open the form’s SEO settings. Write a title that names the club and the event, even when the link appears on its own.
+    panel:
+      kind: input
+      title: Name the page
+      icon: i-heroicons-magnifying-glass
+      label: Page title
+      value: City United · Season passes
+      action: Save title
+  - title: Add a preview image
+    text: Use a wide stadium photo and add a short description with the application deadline. Set the favicon separately for browser tabs.
+    panel:
+      kind: fields
+      title: Social preview
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Thumbnail
+          - Stadium
+        - - Summary
+          - Apply by May 15
+  - title: Share a test link
+    text: Save the form and paste its public link into a draft message. Check the preview there and confirm the search indexing setting separately.
+    panel:
+      kind: checks
+      title: Share a test link
+      icon: i-heroicons-check
+      value: Preview check
+      rows:
+        - - Photo
+          - Visible
+        - - Title
+          - Correct
+---
+::
+
+::feature-example
+---
+title: A recognizable link in the supporters’ chat
+snippet:
+  label: Title and description
+  text: |-
+    City United · Season passes
+
+    Apply by May 15 for a season pass. Choose a stand and tell us how many seats you need. We’ll confirm availability by email.
+---
+City United shares a season pass form in several group chats. Supporters need to recognize the club and see when applications close before opening the link.
+
+Use the club name and “Season passes” in the page title. Put the May deadline in the summary, add a stadium photo and paste the link into a test message to check the preview.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: form-sharing
+    reason: Publish the season pass form and share its hosted link.
+  - slug: custom-form-urls
+    reason: Choose a readable address for a self-hosted supporter form.
+---
+::
+
+::feature-platform
+For a local workshop, put the activity and city in the title. Use the description to tell people who can attend and when the class starts. Send the link to yourself to see which words fit in the preview.
+::
+
+::feature-questions
+---
+items:
+  - question: Will every service show the same preview?
+    answer: No. Each service decides which metadata to show, how to crop an image and when to refresh its cached preview.
+  - question: Can I keep a form out of search results?
+    answer: Use the indexing control to ask search engines to leave it out. Anyone with the link can still open a public form. Use access controls for private content.
+  - question: Can I use a different page title from the form heading?
+    answer: Yes. Set a descriptive title in the SEO settings while keeping the on-page heading short for the people filling out the form.
+  - question: Why is the previous image still appearing in a message?
+    answer: Some services keep an older preview. Check the published page first, then refresh the link with the service’s preview tool if it provides one. The final display depends on the service.
+---
+::

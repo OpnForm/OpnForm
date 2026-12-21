@@ -1,0 +1,99 @@
+---
+title: Partial submissions
+description: See which answers arrived before someone left your form. Compare unfinished applications with completed ones to find questions worth simplifying.
+seo:
+  title: Capture partial submissions and investigate form abandonment
+category: Submissions
+order: 805
+benefit: Keep answers when someone leaves a form early.
+availability: OpnForm Cloud · Business plan
+demo:
+  scene: tide
+  brand: Tide School
+  event: Surf camp
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Collect partial submissions
+  label: Partial
+  before: No answers saved
+  after: 2 answers saved
+  detail: Sam · Beginner course · —
+  fallback: Left before answering
+---
+
+::feature-setup
+---
+title: From unfinished answers to a better form
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Turn on collection
+    text: Enable Collect partial submissions in Advanced Submission Options for the form.
+    panel:
+      kind: toggle
+      title: Submission options
+      icon: i-heroicons-document-text
+      label: Collect partial submissions
+      note: Save answers before someone finishes the form.
+  - title: Review early answers
+    text: Look at partial responses alongside completed ones. Check which fields people filled in before leaving.
+    panel:
+      kind: table
+      title: Partial response
+      icon: i-heroicons-document-text
+      rows:
+        - - Name
+          - Sam
+        - - Course
+          - Beginner course
+        - - Equipment
+          - No answer
+          - true
+  - title: Test a shorter version
+    text: If many people leave at the same question, try making it optional or explaining why you need it.
+    panel:
+      kind: edit
+      title: Edit question
+      icon: i-heroicons-pencil-square
+      label: Required
+      value: Do you need a board?
+      note: Board rental is included.
+---
+::
+
+::feature-example
+---
+title: The question that stopped a booking
+---
+Sam starts a surf camp booking, chooses the beginner course and leaves before answering the equipment question. Two answers are visible in the partial entry.
+
+If the same gap keeps appearing, check which visitors actually saw that question. Explain whether a board is included, then compare the next set of bookings. Keep unfinished requests out of the class list.
+::
+
+::feature-related
+---
+title: Complete the booking experience
+items:
+  - slug: custom-domains
+    reason: Use a recognizable address for the booking link so students know whose form they’re opening.
+  - slug: custom-smtp
+    reason: Send a confirmation from the school’s address when a student completes the booking.
+---
+::
+
+::feature-platform
+If many applicants stop before a portfolio upload, try listing the accepted formats and size limit at the start. Compare the next group of applications with the previous one before changing anything else.
+::
+
+::feature-questions
+---
+items:
+  - question: Which plan includes partial submissions?
+    answer: On OpnForm Cloud, partial submissions are available from the Business plan.
+  - question: Is a partial response a completed form?
+    answer: No. It contains answers saved before submission. Review it separately from completed responses.
+  - question: Can respondents resume later?
+    answer: Saving progress for respondents is a separate setting. Partial submissions let the form owner review incomplete answers.
+  - question: How can I tell where people abandon a form?
+    answer: Look for a repeated gap in partial entries and check whether that question was actually shown. Optional questions and conditional paths can also leave blanks. Treat the pattern as a clue to test.
+---
+::

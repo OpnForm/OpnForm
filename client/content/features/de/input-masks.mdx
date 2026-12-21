@@ -1,0 +1,106 @@
+---
+title: Eingabemasken
+description: Gib das Format einer Ausweisnummer wie 1234-5678 vor. Wähle eine Vorlage oder lege die Position der Ziffern, Buchstaben und Trennzeichen fest.
+seo:
+  title: Eingabemasken für Telefonnummern und Codes
+category: Logik und Validierung
+order: 245
+benefit: Ein einheitliches Format für Nummern und Codes.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Skipass
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Kartennummer formatieren
+  label: Skipassnummer
+  before: "12345678"
+  after: 1234-5678
+  detail: Die Ziffern sind wie auf dem Skipass gruppiert.
+  fallback: Alle Ziffern stehen hintereinander.
+---
+
+::feature-setup
+---
+title: Das Format der Skipassnummer festlegen
+steps:
+  - title: Textfeld wählen
+    text: Öffne die Optionen des Textfeldes und gehe zur Eingabemaske.
+    panel:
+      kind: input
+      title: Textfeld wählen
+      icon: i-heroicons-numbered-list
+      label: Feld
+      value: Skipassnummer
+      action: Maske hinzufügen
+  - title: Maske eingeben
+    text: Wähle eine Vorlage oder gib 9999-9999 ein. Jede 9 steht für eine Ziffer. Der Bindestrich trennt beide Gruppen.
+    panel:
+      kind: fields
+      title: Passformat
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ziffern
+          - "8"
+        - - Gruppen
+          - 4 + 4
+  - title: Gespeicherten Wert prüfen
+    text: Teste eine vollständige Nummer, eine zu kurze und eine mit führender Null. Prüfe die gespeicherten Werte.
+    panel:
+      kind: summary
+      title: Gespeicherten Wert prüfen
+      icon: i-heroicons-document-text
+      value: Testpass
+      rows:
+        - - Angezeigt
+          - 1234-5678
+        - - Ziffern
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Acht Ziffern in zwei Gruppen
+snippet:
+  label: Eingabemaske
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Beispieleingabe
+---
+Für die Verlängerung eines Skipasses werden zwei Gruppen mit je vier Ziffern abgetippt. Manche lassen den Bindestrich weg. Einige Nummern beginnen mit einer Null.
+
+Gib 01234567 ein. Prüfe, ob 0123-4567 auf dem Bildschirm steht, und sieh dir den gespeicherten Wert an. Damit kann das Team den Pass im eigenen Verzeichnis suchen.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: field-validation
+    reason: Prüfe die Passnummer vor dem Absenden.
+  - slug: masked-inputs
+    reason: Verdecke die Eingabe vor Blicken anderer Personen.
+---
+::
+
+::feature-platform
+Nutze für Produktcodes mit führenden Nullen ein Textfeld. Probiere 0012-0345 aus und importiere die Spalte als Text in deine Tabelle, damit die Nullen erhalten bleiben.
+::
+
+::feature-questions
+---
+items:
+  - question: Prüft die Maske, ob es die Nummer gibt?
+    answer: Sie führt durch das Format. Prüfe die Nummer zusätzlich in deinem Register.
+  - question: Verdeckt die Maske die Zeichen?
+    answer: Für verdeckte Zeichen nutze die geheime Eingabe. Eine Formatmaske hilft beim Tippen.
+  - question: Was ist mit unterschiedlich langen Nummern?
+    answer: Teste alle gültigen Formate. Nutze bei großen Unterschieden ein Textfeld mit einer passenden Validierung.
+  - question: Wie gruppiere ich acht Ziffern?
+    answer: Nutze 9999-9999. Jede 9 steht für eine Ziffer. Teste Tippen und Einfügen.
+---
+::

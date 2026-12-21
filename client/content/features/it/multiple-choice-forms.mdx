@@ -1,0 +1,101 @@
+---
+title: Domande a risposta multipla
+description: Consenti ai volontari di scegliere più attività o agli ospiti due laboratori. Imposta un minimo o un massimo e indica quante opzioni selezionare.
+seo:
+  title: Consenti più risposte alla stessa domanda
+category: Sondaggi e quiz
+order: 625
+benefit: Accetta più opzioni per la stessa domanda.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Iscrizione equipaggio
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Consenti più risposte
+  label: Ruoli a bordo
+  before: Timone
+  after: Timone ed equipaggio
+  detail: 2 ruoli scelti su 3
+  fallback: Si può scegliere un solo ruolo.
+---
+
+::feature-setup
+---
+title: Consenti di scegliere più ruoli
+steps:
+  - title: Crea la domanda
+    text: Aggiungi una domanda a scelta multipla con i ruoli a bordo.
+    panel:
+      kind: input
+      title: Crea la domanda
+      icon: i-heroicons-list-bullet
+      label: Domanda
+      value: Ruoli a bordo
+      action: Aggiungi opzioni
+  - title: Limita le scelte
+    text: Se serve, fissa il numero minimo e massimo di ruoli da scegliere.
+    panel:
+      kind: fields
+      title: Iscrizione equipaggio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimo
+          - 1 ruolo
+        - - Massimo
+          - 3 ruoli
+  - title: Prova una combinazione
+    text: Seleziona due ruoli e verifica la risposta. Prova anche senza scelte e oltre il limite.
+    panel:
+      kind: summary
+      title: Prova una combinazione
+      icon: i-heroicons-document-text
+      value: Ruoli preferiti
+      rows:
+        - - Timone
+          - Selezionato
+        - - Equipaggio
+          - Selezionato
+---
+::
+
+::feature-example
+---
+title: Più ruoli per ogni membro della squadra
+---
+In una regata alcune persone possono stare al timone o far parte dell’equipaggio. Una sola scelta limita le possibilità in caso di assenza.
+
+Consenti da uno a tre ruoli. Seleziona “Timone” ed “Equipaggio” e verifica che compaiano entrambi nella stessa iscrizione.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: single-choice-questions
+    reason: Chiedi a ogni membro una sola partenza preferita.
+  - slug: randomize-answer-options
+    reason: Varia l’ordine dei ruoli.
+---
+::
+
+::feature-platform
+Se una conferenza offre sei laboratori e chiede due preferenze, prova a sceglierne uno, due e tre. Verifica che si possa proseguire solo con due opzioni.
+::
+
+::feature-questions
+---
+items:
+  - question: E se si può scegliere un solo ruolo?
+    answer: Usa una domanda a scelta singola per rendere chiaro il limite.
+  - question: Posso variare l’ordine?
+    answer: Attiva l’ordine casuale nei campi compatibili se la prima posizione può influire sulla scelta.
+  - question: E se i ruoli sono tanti?
+    answer: Prova un menu a discesa. Se le opzioni sono poche, lasciale visibili per confrontarle.
+  - question: Posso vedere l’ordine di preferenza?
+    answer: La selezione mostra i ruoli scelti. Per conoscere la priorità, chiedi la prima preferenza con una domanda a scelta singola.
+---
+::

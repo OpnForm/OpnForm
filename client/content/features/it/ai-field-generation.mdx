@@ -1,0 +1,104 @@
+---
+title: Aggiungi domande con l’IA
+description: Stai organizzando una giornata di volontariato? Chiedi all’IA di suggerire domande su turni, trasporti e attrezzature. Inserisci quelle utili nel modulo.
+seo:
+  title: Aggiungi domande con l’IA a un modulo esistente
+category: Creazione di moduli
+order: 145
+benefit: Aggiungi domande senza ricominciare da zero.
+availability: Richiede l’accesso all’IA
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Uscita sul fiume
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Suggerisci domande con l’IA
+  label: Volontari
+  before: Solo recapiti
+  after: 3 nuove domande
+  detail: Orari, trasporto e attrezzatura.
+  fallback: Il modulo chiede solo i recapiti.
+---
+
+::feature-setup
+---
+title: Aggiungi domande all’iscrizione dei volontari
+steps:
+  - title: Indica i dati mancanti
+    text: Apri il modulo esistente e chiedi tre domande per un’indagine sul fiume all’alba. Indica quali recapiti raccogli già.
+    panel:
+      kind: input
+      title: Indica i dati mancanti
+      icon: i-heroicons-sparkles
+      label: Domande da aggiungere
+      value: Orari, trasporto e attrezzature
+      action: Genera campi
+  - title: Modifica le opzioni
+    text: Offri due orari di partenza e chiedi chi ha bisogno di un passaggio. Lascia facoltativa la domanda sull’attrezzatura.
+    panel:
+      kind: mapping
+      title: Nuove domande
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Serve un passaggio?
+          - Scelta
+        - - Orario di inizio
+          - 6 o 7
+  - title: Prova l’iscrizione
+    text: Prova a iscriverti senza attrezzatura. Controlla che l’email venga salvata e che sia richiesta una volta sola.
+    panel:
+      kind: checks
+      title: Prova l’iscrizione
+      icon: i-heroicons-check
+      value: Volontariato
+      rows:
+        - - Contatto
+          - Mantenuto
+        - - Nuovi campi
+          - Verificati
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Tre domande per la prossima uscita
+snippet:
+  label: Esempio di richiesta
+  text: Aggiungi tre domande per il nostro studio sul fiume. Chiedi ai volontari di scegliere la partenza alle 6 o alle 7 del mattino, di indicare se hanno bisogno di un passaggio e, se vogliono, di elencare le attrezzature che possono portare. Abbiamo già la loro email.
+---
+River Watch conserva il modulo di iscrizione. Per la prossima uscita sul fiume la coordinatrice vuole dividere i volontari in due gruppi.
+
+Offri due partenze, alle 6 e alle 7. Lascia facoltativa la domanda sull’attrezzatura, così anche chi partecipa per la prima volta può iscriversi senza portare materiale.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: ai-form-builder
+    reason: Parti da una bozza completa se non hai ancora un modulo.
+  - slug: field-validation
+    reason: Verifica il formato delle nuove risposte.
+---
+::
+
+::feature-platform
+Per un sondaggio clienti chiedi all’IA due domande sulla consegna. Usa una scelta predefinita per confrontare i risultati e un commento facoltativo per capirne il motivo.
+::
+
+::feature-questions
+---
+items:
+  - question: Devo generare di nuovo tutto il modulo?
+    answer: No. Aggiungi domande al modulo che hai già. Per partire da zero usa il generatore di moduli.
+  - question: Posso cambiare i tipi di campo proposti?
+    answer: Sì. Puoi modificare o sostituire i campi nell’editor. Verifica a parte quali vuoi rendere obbligatori.
+  - question: Come descrivo le nuove domande all’IA?
+    answer: Descrivi chi risponderà, quali dati mancano e quante domande vuoi aggiungere. Indica le opzioni importanti e i campi già presenti.
+  - question: Come evito di chiedere due volte lo stesso dato?
+    answer: Elenca nella richiesta i dati che raccogli già. Prima di pubblicare confronta le nuove domande con quelle esistenti ed elimina i doppioni.
+---
+::

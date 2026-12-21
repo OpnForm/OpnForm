@@ -1,0 +1,108 @@
+---
+title: Custom CSS
+description: Adjust button corners, typography and spacing inside a form. Apply the rule in OpnForm so it also reaches the form inside your website’s iframe.
+seo:
+  title: Custom CSS for forms and embedded form styles
+category: Design & Branding
+order: 340
+benefit: Fine-tune a form beyond the theme settings.
+availability: OpnForm Cloud · Business plan
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Shoe fittings
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Apply custom styles
+  label: Fitting form
+  before: Default buttons
+  after: Studio button style
+  detail: The action matches the shoe collection page.
+  fallback: The fitting form uses the theme’s standard button.
+---
+
+::feature-setup
+---
+title: Give a fitting form the studio’s style
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Start with the theme
+    text: Use the design settings to match the collection colors. Decide which detail still needs a custom rule, such as the corners of a button.
+    panel:
+      kind: input
+      title: Start with the theme
+      icon: i-heroicons-paint-brush
+      label: Detail to adjust
+      value: Button corners
+      action: Open Custom CSS
+  - title: Style the button
+    text: Add the relevant rule in Custom CSS and save. Keep the change limited to the intended control and preserve the visible focus state.
+    panel:
+      kind: fields
+      title: Button style
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Radius
+          - 12 px
+        - - Outline
+          - Visible
+  - title: Check every state
+    text: Open the published form at phone and desktop sizes. Navigate by keyboard, submit an empty required answer and check the error remains easy to read.
+    panel:
+      kind: checks
+      title: Check every state
+      icon: i-heroicons-check
+      value: Fitting form
+      rows:
+        - - Focus
+          - Visible
+        - - Errors
+          - Readable
+---
+::
+
+::feature-example
+---
+title: The same button style across a collection
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+A shoe studio embeds a fitting request on its product pages. The color matches, but the site’s other buttons all have rounded corners.
+
+Try a 12 px radius on the submit button. Inspect the published form to check that the selector matches the button, then press Tab to check that the focus outline is still visible.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: form-customization
+    reason: Set the collection colors and base typography before writing extra styles.
+  - slug: custom-code
+    reason: Add a script only if the fitting requires behavior beyond visual changes.
+---
+::
+
+::feature-platform
+For a branded application, start with the built-in theme. Add one rule at a time and check the submit button with a mouse, a keyboard and a phone before changing the next control.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need to use a script to add CSS?
+    answer: No. The CSS editor accepts styles directly. Use the separate custom code area only when you need supported behavior beyond presentation.
+  - question: Will my website’s styles reach a form in an iframe?
+    answer: A form inside an iframe has its own document. Apply the theme or CSS to the form itself and use the website’s styles around the embed.
+  - question: Can I hide or require questions with CSS?
+    answer: Use the field visibility and logic settings to control what visitors need to answer. CSS changes appearance and does not change validation.
+  - question: How can I check that a style applies inside my embed?
+    answer: Publish the change and open both the direct link and the page that contains the iframe. If only the surrounding page changed, move the rule into the form’s Custom CSS settings.
+---
+::

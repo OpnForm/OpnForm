@@ -1,0 +1,101 @@
+---
+title: Interrupteurs
+description: Un client souhaite un emballage cadeau ? Quand il active l’option, proposez un champ pour son message. Gardez ce champ masqué pour les autres commandes.
+seo:
+  title: Proposer un choix oui ou non avec un interrupteur
+category: Champs de formulaire
+order: 580
+benefit: Activez ou désactivez une option en un geste.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Commande de glaces
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Afficher un interrupteur
+  label: Ajouter des cuillères
+  before: Case à cocher
+  after: Oui, s’il vous plaît
+  detail: La commande inclut des cuillères.
+  fallback: L’option apparaît sous forme de case à cocher.
+---
+
+::feature-setup
+---
+title: Proposer une option à activer
+steps:
+  - title: Créer une case à cocher
+    text: Ajoutez une option « Joindre des cuillères » à la commande. Indiquez clairement ce que signifie l’état activé.
+    panel:
+      kind: input
+      title: Créer une case à cocher
+      icon: i-heroicons-adjustments-horizontal
+      label: Option
+      value: Inclure des cuillères
+      action: Ajouter un champ
+  - title: Choisir l’interrupteur
+    text: Dans les options d’affichage de la case, choisissez le style interrupteur. Laissez-le désactivé au départ.
+    panel:
+      kind: table
+      title: Présentation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Style
+          - Interrupteur
+        - - Valeur par défaut
+          - Désactivé
+  - title: Comparer deux commandes
+    text: Commandez deux bacs avec des cuillères, puis recommencez sans. Vérifiez la différence entre les réponses reçues.
+    panel:
+      kind: checks
+      title: Comparer deux commandes
+      icon: i-heroicons-check
+      value: Commande test
+      rows:
+        - - Cuillères
+          - Oui
+        - - Coupes
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Faut-il prévoir des cuillères ?
+---
+Sorbet Club livre des bacs pour des fêtes. Certains organisateurs ont déjà des couverts sur place.
+
+Le client active l’option pour ses deux bacs. La personne qui prépare le colis sait qu’elle doit ajouter des cuillères.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: checkbox-fields
+    reason: Utiliser une case classique pour confirmer une consigne.
+  - slug: conditional-logic
+    reason: Afficher une question supplémentaire quand l’option est active.
+---
+::
+
+::feature-platform
+Pour une commande traiteur, demandez le nombre de couverts uniquement lorsque l’option est activée. Si le client change d’avis, vérifiez que ce nombre n’est plus obligatoire.
+::
+
+::feature-questions
+---
+items:
+  - question: Un interrupteur accepte-t-il plus de deux états ?
+    answer: Non. Un interrupteur propose deux états. Pour une troisième possibilité, utilisez des boutons radio ou une liste déroulante.
+  - question: Puis-je poser une question lorsque l’option est activée ?
+    answer: Oui. Ajoutez une condition à la question suivante pour demander, par exemple, le nombre de cuillères à prévoir.
+  - question: Quand une case à cocher est-elle plus claire ?
+    answer: Une case convient à une affirmation comme « J’accepte les conditions de retrait ». Un interrupteur convient à une option que la personne active ou désactive.
+  - question: Comment exiger un oui ou un non explicite ?
+    answer: Utilisez une question obligatoire à choix unique avec deux options nommées. Un interrupteur convient à une préférence qui peut garder sa valeur initiale.
+---
+::

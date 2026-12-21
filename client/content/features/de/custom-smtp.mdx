@@ -1,0 +1,107 @@
+---
+title: Eigener SMTP-Server
+description: Trage SMTP-Server, Port und Absenderadresse deines Anbieters ein. Prüfe den Absender mit einer Bestätigung und einer internen Nachricht.
+seo:
+  title: Formular-E-Mails über eigenen SMTP-Server senden
+category: E-Mails und Benachrichtigungen
+order: 915
+benefit: Sende Formular-E-Mails von deiner Adresse.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Töpferabend
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Eigenen SMTP-Server verwenden
+  label: Von
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: Dein Töpferkurs ist gebucht!
+---
+
+::feature-setup
+---
+title: Formularmails über den eigenen Anbieter senden
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: E-Mail-Einstellungen öffnen
+    text: Öffne in den Arbeitsbereichseinstellungen den Bereich E-Mails. Halte die SMTP-Daten des Anbieters bereit.
+    panel:
+      kind: settings
+      title: E-Mail-Einstellungen
+      icon: i-heroicons-envelope
+      rows:
+        - - SMTP-Server
+          - smtp.kiln.studio
+        - - Port
+          - "587"
+      label: Verschlüsselung
+      options:
+        - TLS
+        - SSL
+        - Keine
+  - title: Absender hinzufügen
+    text: Trage Server, Port, Verschlüsselung, Zugangsdaten und eine zugelassene Absenderadresse ein.
+    panel:
+      kind: settings
+      title: Details zum Absender
+      icon: i-heroicons-envelope
+      rows:
+        - - Benutzername
+          - Kiln Studio
+        - - Passwort
+          - ••••••••
+      label: Absenderadresse
+      value: hello@kiln.studio
+  - title: Bestätigung prüfen
+    text: Speichere und teste ein Formular mit E-Mail-Bestätigung. Prüfe den Absender in deinem Posteingang.
+    panel:
+      kind: mail
+      title: Bestätigungsmail
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: Dein Töpferkurs ist gebucht!
+---
+::
+
+::feature-example
+---
+title: Die Buchung am Freitag leicht wiederfinden
+---
+Eine Schülerin bucht am Montag einen Töpferkurs. Am Freitag sucht sie die Bestätigung zwischen den Mails der ganzen Woche. An den Namen Kiln Studio erinnert sie sich.
+
+Kiln Studio versendet über den eigenen Anbieter mit der freigegebenen Adresse hello@kiln.studio. Sende eine Probe mit deiner eigenen Absenderadresse. Suche danach im Postfach und prüfe die Kursdetails.
+::
+
+::feature-related
+---
+title: Vom Formular ins Postfach
+items:
+  - slug: custom-domains
+    reason: Nutze dieselbe Domain für den Buchungslink.
+  - slug: partial-submissions
+    reason: Unterscheide angefangene und fertige Buchungen.
+---
+::
+
+::feature-platform
+Das Studio kann sein Formular bei OpnForm lassen und Bestätigungen über hello@kiln.studio verschicken. Buche zur Probe, kontrolliere den Absender und antworte auf die Nachricht. Wo kommt sie an?
+::
+
+::feature-questions
+---
+items:
+  - question: Welcher Tarif enthält eigenes SMTP?
+    answer: In OpnForm Cloud steht eigenes SMTP ab Pro zur Verfügung.
+  - question: Gilt die Änderung für alle Arbeitsbereiche?
+    answer: Nein. Jeder Arbeitsbereich kann einen eigenen Absender haben. Andere Einstellungen bleiben erhalten.
+  - question: Brauche ich eine eigene Formulardomain?
+    answer: Nein. Der Mailanbieter gibt den Absender frei. Die Formulardomain bestimmt die öffentliche Adresse.
+  - question: Was prüfe ich vor der Veröffentlichung?
+    answer: Nutze eine vom Anbieter freigegebene Adresse und prüfe sie in einer zugestellten Bestätigung.
+  - question: Der SMTP-Test klappt. Warum fehlt die Bestätigung?
+    answer: Kontrolliere Arbeitsbereich, Empfänger und Versandbedingungen. Suche die Nachricht im Zustellprotokoll des Anbieters.
+---
+::

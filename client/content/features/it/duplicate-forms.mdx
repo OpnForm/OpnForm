@@ -1,0 +1,100 @@
+---
+title: Duplica moduli
+description: Duplica il modulo di iscrizione della scorsa stagione. Cambia le date e i destinatari nella copia. Le vecchie risposte restano nell’originale.
+seo:
+  title: Duplica un modulo senza copiare le risposte
+category: Creazione di moduli
+order: 150
+benefit: Conserva le domande e riparti con un elenco vuoto.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Campionato estivo
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Duplica l’iscrizione
+  label: Moduli del campionato
+  before: Lega di primavera
+  after: Lega estiva · Copia
+  detail: I risultati primaverili restano nell’originale.
+  fallback: I nuovi giocatori finiscono nella lista precedente.
+---
+
+::feature-setup
+---
+title: Apri le iscrizioni per la prossima stagione
+steps:
+  - title: Duplica l’originale
+    text: Apri il menu del modulo primaverile e scegli Duplica.
+    panel:
+      kind: input
+      title: Duplica l’originale
+      icon: i-heroicons-document-duplicate
+      label: Fonte
+      value: Lega di primavera
+      action: Duplica modulo
+  - title: Aggiorna i dati
+    text: Dai un nome alla copia. Aggiorna le date e controlla le integrazioni e le conferme.
+    panel:
+      kind: fields
+      title: Campionato estivo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Divisione
+          - Doppio
+        - - Stagione
+          - Estate
+  - title: Usa il nuovo link
+    text: Pubblica la copia e invia un’iscrizione. Verifica che compaia nell’elenco estivo.
+    panel:
+      kind: summary
+      title: Usa il nuovo link
+      icon: i-heroicons-document-text
+      value: Iscrizioni
+      rows:
+        - - Primavera
+          - Inalterato
+        - - Estate
+          - 1 iscrizione di prova
+---
+::
+
+::feature-example
+---
+title: Due campionati con elenchi separati
+---
+Un circolo di tennis vuole riutilizzare le domande sulla categoria e sul compagno di doppio. Deve però conservare il tabellone primaverile.
+
+L’organizzatrice duplica il modulo, aggiorna titolo e date e condivide il nuovo link. Le iscrizioni estive finiscono in una tabella separata.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: form-version-history
+    reason: Ripristina una versione precedente se hai modificato l’originale per errore.
+  - slug: form-expiration
+    reason: Chiudi le iscrizioni prima del sorteggio.
+---
+::
+
+::feature-platform
+Conserva un modulo vuoto per il primo contatto con l’agenzia. Per ogni cliente cambia il logo, controlla i destinatari delle email e invia una prova dal nuovo link.
+::
+
+::feature-questions
+---
+items:
+  - question: Vengono copiate le vecchie iscrizioni?
+    answer: No. La copia parte con un elenco nuovo. Lo storico resta nell’originale.
+  - question: Posso copiare solo le impostazioni?
+    answer: Sì. Apri il modulo di destinazione e scegli di copiare le impostazioni da un altro modulo.
+  - question: Condivido lo stesso link?
+    answer: Usa quello della copia. Gli inviti di primavera aprono ancora il modulo originale.
+  - question: Cosa controllo prima di condividere?
+    answer: Scadenza, posti, destinatari e integrazioni. Apri il link in un’altra finestra e controlla titolo e opzioni.
+---
+::

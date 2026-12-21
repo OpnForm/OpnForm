@@ -1,0 +1,101 @@
+---
+title: Generatore di moduli open source
+description: Il nucleo di OpnForm è su GitHub con licenza AGPLv3. Crea un sondaggio ed esporta le risposte in CSV su OpnForm Cloud o sul tuo server.
+seo:
+  title: Crea moduli con un editor visuale open source e API
+category: Open source e hosting
+order: 405
+benefit: Esamina il codice e avvia la tua istanza.
+availability: Nucleo open source · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Progetto di quartiere
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Avvia la versione open source
+  label: Sondaggio locale
+  before: Codice su GitHub
+  after: Modulo attivo in locale
+  detail: La risposta di prova arriva sulla tua istanza.
+  fallback: Puoi leggere il codice prima di installarlo.
+---
+
+::feature-setup
+---
+title: Prova l’edizione Community di OpnForm
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Esamina il codice
+    text: Apri il repository di OpnForm. Verifica quali funzioni del sondaggio rientrano nella licenza di base e quali appartengono a Enterprise.
+    panel:
+      kind: input
+      title: Esamina il codice
+      icon: i-heroicons-code-bracket-square
+      label: Progetto
+      value: OpnForm
+      action: Vedi sorgente
+  - title: Avvia un’installazione di prova
+    text: Segui la guida Docker in un ambiente di prova. Configura URL, database, archiviazione ed email.
+    panel:
+      kind: table
+      title: Installazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Edizione
+          - Community
+        - - Hosting
+          - Il tuo server
+  - title: Invia una risposta
+    text: Pubblica un breve sondaggio. Invia una risposta con allegato, controlla dove sono salvati e prova l’esportazione.
+    panel:
+      kind: checks
+      title: Invia una risposta
+      icon: i-heroicons-check
+      value: Sondaggio di prova
+      rows:
+        - - Risposta
+          - Salvato
+        - - CSV
+          - Esportato
+---
+::
+
+::feature-example
+---
+title: Un sondaggio di quartiere prima di scegliere dove ospitarlo
+---
+Common Works raccoglie i pareri dei residenti su una passerella. Prima di scegliere dove ospitare il sondaggio, i volontari vogliono seguire una risposta fino all’esportazione.
+
+Esamina il codice, installa Community su un server di prova e invia un commento. Cercalo nella dashboard e nel CSV. Confronta il lavoro richiesto dal server con l’offerta gestita.
+::
+
+::feature-related
+---
+title: Scegli dove ospitare i moduli
+items:
+  - slug: self-hosted-form-builder
+    reason: Pubblica il sondaggio sul tuo server.
+  - slug: s3-file-storage
+    reason: Scegli dove salvare gli allegati.
+---
+::
+
+::feature-platform
+Per valutare OpnForm, ricrea uno dei tuoi moduli con dati di prova. Verifica una domanda condizionale, scarica un CSV e prova l’integrazione del tuo team. Puoi anche consultare il [codice sorgente](https://github.com/OpnForm/OpnForm).
+::
+
+::feature-questions
+---
+items:
+  - question: Devo gestire un server?
+    answer: No. OpnForm Cloud gestisce l’hosting. Puoi comunque consultare il repository pubblico.
+  - question: Tutto il codice fa parte di Community?
+    answer: Il nucleo open source è distribuito con licenza AGPLv3. Le funzioni Enterprise hanno una licenza distinta.
+  - question: Dove segnalo un errore nel nucleo?
+    answer: Apri una segnalazione su GitHub con i passaggi per riprodurlo, un modulo minimo e dati fittizi.
+  - question: Come confronto Community e Cloud?
+    answer: Prova lo stesso modulo nelle due versioni. Confronta campi, utenti che modificano i moduli e integrazioni. Considera il tempo per aggiornamenti e backup.
+---
+::

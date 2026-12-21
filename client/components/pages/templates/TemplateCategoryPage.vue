@@ -64,4 +64,29 @@ useHead({
     return title + ' - OpnForm'
   },
 })
+
+useJsonLd('template-category-schema', computed(() => {
+  if (!category.value || useFeatureFlag('self_hosted')) return null
+
+  const path = route.path
+  return buildSchemaGraph([
+    buildCollectionPageSchema({
+      name: category.value.meta_title,
+      description: category.value.meta_description,
+      path,
+    }),
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Templates', path: '/templates' },
+      { name: category.value.name, path },
+    ]),
+    buildItemListSchema(
+      templates.value.map(template => ({
+        name: template.name,
+        path: `/templates/${template.slug}`,
+      })),
+      { path, name: `${category.value.name} templates` },
+    ),
+  ])
+}))
 </script>

@@ -1,0 +1,101 @@
+---
+title: Handtekeningvelden
+description: Laat iemand met de vinger of muis tekenen. Bewaar de handtekening samen met de naam, het artikelnummer en de verklaring in één reactie.
+seo:
+  title: Een handtekeningveld aan een online formulier toevoegen
+category: Formuliervelden
+order: 515
+benefit: Voeg een handgeschreven handtekening toe aan de reactie.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Uitleen
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Handtekeningveld tonen
+  label: Ontvangstbewijs
+  before: Alleen naam
+  after: Getekend door Alex
+  detail: Materiaal · Klimgordel 14
+  fallback: Bij uitgifte wordt alleen de naam bewaard.
+---
+
+::feature-setup
+---
+title: Vraag een handtekening onder de voorwaarden
+steps:
+  - title: Leg de uitleen uit
+    text: Zet de leenvoorwaarden en de naam van het apparaat in een tekstblok.
+    panel:
+      kind: input
+      title: Leg de uitleen uit
+      icon: i-heroicons-pencil-square
+      label: Uitrusting
+      value: Klimgordel 14
+      action: Voorwaarden invoegen
+  - title: Voeg het veld toe
+    text: Plaats daaronder een handtekeningveld. Bepaal of ondertekenen verplicht is.
+    panel:
+      kind: table
+      title: Uitleenformulier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Invoer
+          - Handtekening
+        - - Verplicht
+          - Ja
+  - title: Onderteken op het scherm
+    text: Zet met je vinger of muis een proefhandtekening. Bekijk die in de reactie naast het apparaatnummer.
+    panel:
+      kind: checks
+      title: Onderteken op het scherm
+      icon: i-heroicons-check
+      value: Overdracht
+      rows:
+        - - Klimgordel
+          - "14"
+        - - Handtekening
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Materiaal lenen bij de klimhal
+---
+Een kliminstructeur leent gordel 14 uit. Na de les is op een papieren namenlijst lastig te zien wie welke gordel heeft gekregen.
+
+Zet de uitleenvoorwaarden en het nummer 14 boven het handtekeningveld. Alex tekent op de tablet. De instructeur controleert het nummer en de handtekening voordat hij de gordel meegeeft.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: consent-forms
+    reason: Voeg een apart vakje voor de leenvoorwaarden toe.
+  - slug: pdf-generation
+    reason: Neem de apparaatgegevens en de handtekening op in een pdf.
+---
+::
+
+::feature-platform
+Zet bij teruggave een lijst met controlepunten boven de handtekening. Het team ziet in één reactie welk artikel terugkwam, in welke staat en met welke handtekening.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan iemand op een telefoon tekenen?
+    answer: Ja. Laat ruimte rond het veld en test op het apparaat van je bezoekers.
+  - question: Wordt de identiteit gecontroleerd?
+    answer: Het veld bewaart een tekening bij de antwoorden. Regel een identiteitscontrole of gecertificeerde ondertekening apart als die nodig is.
+  - question: Kan de handtekening in een pdf?
+    answer: Ja. Koppel een geschikt handtekeningveld aan het sjabloon en bekijk de gemaakte pdf.
+  - question: Waar plaats ik de handtekening?
+    answer: Direct onder de verklaring. Toon erboven het opdrachtnummer zodat op een telefoon duidelijk is waarvoor iemand tekent.
+---
+::

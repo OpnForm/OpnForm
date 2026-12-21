@@ -1,0 +1,98 @@
+---
+title: Envois successifs
+description: Ajoutez un bouton pour recommencer après un envoi. Une personne peut ainsi enregistrer plusieurs dépenses ou observations, chacune sur sa propre ligne.
+seo:
+  title: Proposer d’envoyer une autre réponse au même formulaire
+category: Réponses
+order: 865
+benefit: Laissez une personne envoyer plusieurs fiches de suite.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Relevés botaniques
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Proposer une autre saisie
+  label: Après l’envoi
+  before: Relevé terminé
+  after: Ajouter une plante
+  detail: Un formulaire vierge s’ouvre pour l’espèce suivante.
+  fallback: Le relevé se termine sur la confirmation.
+---
+
+::feature-setup
+---
+title: Enregistrer une observation à la fois
+steps:
+  - title: Préparer une fiche
+    text: Prévoyez les champs nécessaires pour une seule plante, par exemple l’espèce, le lieu et la date de l’observation.
+    panel:
+      kind: input
+      title: Préparer une fiche
+      icon: i-heroicons-arrow-path
+      label: Observation
+      value: Une plante
+      action: Ajouter des champs
+  - title: Ajouter le bouton de reprise
+    text: Sur l’écran final, proposez de remplir une nouvelle fiche. Choisissez un libellé précis comme « Ajouter une plante ».
+    panel:
+      kind: table
+      title: Page de confirmation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nouvelle saisie
+          - Activée
+        - - Bouton
+          - Ajouter une plante
+  - title: Saisir deux observations
+    text: Envoyez une gentiane, utilisez le bouton, puis enregistrez un crocus. Vérifiez que les deux plantes figurent sur des lignes distinctes.
+    panel:
+      kind: checks
+      title: Saisir deux relevés
+      icon: i-heroicons-check
+      value: Carnet de terrain
+      rows:
+        - - Gentiane
+          - Enregistrée
+        - - Crocus
+          - Enregistré
+---
+::
+
+::feature-example
+---
+title: Une promenade, plusieurs espèces
+---
+Alpine Survey recense les fleurs de montagne. Une même personne peut observer dix plantes sur un seul trajet.
+
+Après chaque relevé, le bouton ouvre une fiche vierge. L’équipe compte les observations par espèce et retrouve le lieu associé à chacune.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scanner l’étiquette d’un échantillon avant le relevé.
+  - slug: editable-submissions
+    reason: Corriger une observation déjà envoyée.
+---
+::
+
+::feature-platform
+Pour une tournée de frais, utilisez « Ajouter une dépense ». Après deux envois, vérifiez que le montant et le justificatif de la première dépense ne sont pas repris sur la suivante.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence entre recommencer et modifier une réponse ?
+    answer: Recommencer ouvre une nouvelle fiche vierge. Le lien de modification revient à une réponse déjà enregistrée. Donnez à chaque bouton un texte explicite.
+  - question: Puis-je proposer une nouvelle saisie après une redirection ?
+    answer: Le bouton de nouvelle saisie se trouve sur la page de confirmation. Choisissez cette page si la personne doit pouvoir enchaîner les envois.
+  - question: Chaque nouvelle fiche compte-t-elle dans le plafond de réponses ?
+    answer: Oui. Essayez de commencer une nouvelle fiche une fois le plafond atteint pour vérifier le message de fermeture.
+---
+::

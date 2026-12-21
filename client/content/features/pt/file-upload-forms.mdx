@@ -1,0 +1,101 @@
+---
+title: Envio de arquivos
+description: Peça um portfólio, um recibo ou várias fotos junto com a resposta. Defina o número de arquivos e informe o tamanho máximo antes do envio.
+seo:
+  title: Crie um formulário para envio de arquivos e fotos
+category: Campos de formulário
+order: 505
+benefit: Encontre os anexos na resposta correspondente.
+availability: OpnForm Cloud · 10 MB por arquivo no plano gratuito
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Pedidos de cartazes
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Aceitar anexos
+  label: Arte para impressão
+  before: Sem anexo
+  after: poster.pdf · 2,4 MB
+  detail: O arquivo fica junto do pedido.
+  fallback: A gráfica precisa receber a arte à parte.
+---
+
+::feature-setup
+---
+title: Receba o arquivo junto com o pedido
+steps:
+  - title: Adicione o campo de arquivo
+    text: Adicione um campo de arquivo. Informe qual arte você precisa receber e para que será usada.
+    panel:
+      kind: input
+      title: Adicione o campo de arquivo
+      icon: i-heroicons-arrow-up-tray
+      label: Rótulo do campo
+      value: Arte para impressão
+      action: Adicionar campo de arquivo
+  - title: Defina os limites
+    text: Decida se aceita vários arquivos. Se o plano permitir, selecione os formatos e informe o tamanho máximo.
+    panel:
+      kind: fields
+      title: Opções de envio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Arquivos
+          - Um
+        - - Formato
+          - PDF
+  - title: Teste um documento
+    text: Envie um arquivo válido. Peça a alguém da equipe que abra a resposta e confira a arte.
+    panel:
+      kind: checks
+      title: Teste um documento
+      icon: i-heroicons-check
+      value: Pedido de pôster
+      rows:
+        - - Design
+          - PDF
+        - - Tamanho
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: O cartaz e o pedido chegam juntos
+---
+Dois clientes mandam artes diferentes com o mesmo nome, cartaz.pdf. Procurar os arquivos na caixa de entrada pode levar à impressão da arte errada.
+
+A Press Room pede o arquivo junto com o tamanho e a tiragem. Teste dois pedidos com arquivos diferentes de mesmo nome e abra cada anexo a partir do próprio pedido.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: camera-upload-forms
+    reason: Permita que o cliente fotografe uma impressão no celular.
+  - slug: expiring-file-links
+    reason: Limite o prazo de download da arte.
+---
+::
+
+::feature-platform
+Em um pedido de impressão, separe o envio da arte final e da prova em dois campos. Mesmo que o cliente chame os dois arquivos de “final.pdf”, a gráfica saberá qual imprimir.
+::
+
+::feature-questions
+---
+items:
+  - question: Qual o tamanho máximo de um arquivo?
+    answer: No OpnForm Cloud, 10 MB no Free, 50 MB no Pro e 1 GB no Business por arquivo. O formulário pode aceitar menos. No Enterprise ou em servidor próprio, confira a configuração.
+  - question: Posso receber vários arquivos?
+    answer: Sim. Ative o envio múltiplo e indique quais documentos devem vir juntos.
+  - question: Posso limitar os formatos?
+    answer: No OpnForm Cloud, a partir do Pro. Selecione os tipos aceitos e teste um tipo excluído.
+  - question: Por que o envio falhou?
+    answer: Compare o tamanho com os limites do campo e do plano. Confira a extensão e teste um arquivo pequeno de um tipo aceito.
+---
+::

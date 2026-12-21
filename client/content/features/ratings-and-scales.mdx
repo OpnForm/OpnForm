@@ -1,0 +1,102 @@
+---
+title: Star ratings
+description: Collect a quick rating after a meal, support call or class. Ask what went wrong when someone chooses a low score and what worked for a high one.
+seo:
+  title: Star rating surveys with a follow-up question
+category: Surveys & Quizzes
+order: 615
+benefit: Let people rate an experience in a single click.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Dinner feedback
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Display star ratings
+  label: How was dinner?
+  before: Write a comment
+  after: 4 out of 5 stars
+  detail: 4 out of 5 · Optional comment below
+  fallback: Diners need to write out their rating.
+---
+
+::feature-setup
+---
+title: Ask for a rating in context
+steps:
+  - title: Name the experience
+    text: Add a rating field and say exactly what the guest is rating, such as dinner or service.
+    panel:
+      kind: input
+      title: Name the experience
+      icon: i-heroicons-star
+      label: Question
+      value: How was dinner?
+      action: Add rating
+  - title: Define the range
+    text: Choose the number of stars and make it clear which end represents the best experience.
+    panel:
+      kind: fields
+      title: Star rating
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Lowest
+          - 1 star
+        - - Highest
+          - 5 stars
+  - title: Add space for a reason
+    text: Place a text field after the score and try the form on a phone. Check that the response shows the intended score.
+    panel:
+      kind: summary
+      title: Add space for a reason
+      icon: i-heroicons-document-text
+      value: Guest feedback
+      rows:
+        - - Rating
+          - 4 of 5
+        - - Comment
+          - Received
+---
+::
+
+::feature-example
+---
+title: One tap after dinner
+---
+A restaurant asks one question when it brings the bill. Most guests can spare a tap, while a few want to explain their choice.
+
+Start with a five-star rating and an optional comment. Submit four stars with a note about the wait, then try another rating without a comment. Check that both replies reach the team.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: text-fields
+    reason: Give diners space to explain what earned those stars.
+  - slug: response-summaries
+    reason: Review the distribution of ratings for the dinner service.
+---
+::
+
+::feature-platform
+After a support call, ask about the answer rather than the whole company. Pair one or two stars with a question about what is still unresolved.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I show a follow-up for a low score?
+    answer: Yes. Use conditional logic on a text field to ask what went wrong when a score falls below your chosen threshold.
+  - question: How do I compare several parts of a visit?
+    answer: Use separate ratings or a matrix with the same scale for service, food and atmosphere.
+  - question: What should one star mean?
+    answer: Define both ends above the rating. For a service survey, one star might mean “Very dissatisfied” and five “Very satisfied”. Keep those meanings the same for every question.
+  - question: What does a four-star answer tell me?
+    answer: It tells you where the person placed the experience on your scale. Add an optional comment about one thing to improve so the team has something concrete to work on.
+---
+::

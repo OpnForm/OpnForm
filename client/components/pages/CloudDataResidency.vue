@@ -1,13 +1,14 @@
 <template>
   <div class="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
     <div class="mx-auto max-w-lg">
-      <p class="text-base font-medium text-blue-600">
-        {{ publicCopy('securityCompliance') }}
+      <p class="flex items-center gap-2 text-base font-medium text-blue-600">
+        <Icon v-if="eyebrow" name="i-heroicons-map-pin" class="size-5 shrink-0" aria-hidden="true" />
+        {{ eyebrow || publicCopy('securityCompliance') }}
       </p>
-      <SiteSectionTitle class="my-3 sm:my-4">
+      <SiteSectionTitle class="my-3 sm:my-4" :compact="compact">
         {{ title }}
       </SiteSectionTitle>
-      <p class="text-base leading-6 sm:text-lg sm:leading-7 text-neutral-600">
+      <p class="text-base leading-6 sm:leading-7 text-neutral-600" :class="{ 'sm:text-lg': !compact }">
         {{ description }}
       </p>
       <ul class="mt-5 space-y-3 text-sm sm:mt-6 sm:text-base font-medium text-pretty text-neutral-800">
@@ -20,9 +21,10 @@
           {{ publicCopy('enterpriseFileEncryption') }}
         </li>
       </ul>
+      <slot />
     </div>
 
-    <div class="relative -mx-2 sm:mx-auto sm:w-full sm:max-w-140" aria-hidden="true">
+    <div class="relative sm:mx-auto sm:w-full sm:max-w-140" :class="{ '-mx-2': !compact }" aria-hidden="true">
       <picture>
         <source
           media="(prefers-reduced-motion: no-preference)"
@@ -50,6 +52,8 @@
 
 <script setup>
 defineProps({
+  compact: Boolean,
+  eyebrow: { type: String, default: '' },
   title: { type: String, required: true },
   description: { type: String, required: true },
 })

@@ -1,0 +1,100 @@
+---
+title: Duplicar formularios
+description: Copia la inscripción de la temporada anterior. Cambia las fechas y los destinatarios en la copia. Las respuestas anteriores se quedan en el original.
+seo:
+  title: Duplicar un formulario sin copiar las respuestas
+category: Creación de formularios
+order: 150
+benefit: Conserva las preguntas y empieza una lista nueva.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Liga de verano
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Duplicar la inscripción
+  label: Formularios de la liga
+  before: Liga de primavera
+  after: Liga de verano · Copia
+  detail: Los resultados de primavera siguen en el original.
+  fallback: Los nuevos jugadores se suman a la lista anterior.
+---
+
+::feature-setup
+---
+title: Abre las inscripciones de la próxima temporada
+steps:
+  - title: Duplica el original
+    text: Busca la inscripción de primavera y elige Duplicar en el menú del formulario.
+    panel:
+      kind: input
+      title: Duplica el original
+      icon: i-heroicons-document-duplicate
+      label: Fuente
+      value: Liga de primavera
+      action: Duplicar formulario
+  - title: Actualiza los datos
+    text: Ponle nombre a la copia. Actualiza las fechas y revisa las integraciones y el mensaje final.
+    panel:
+      kind: fields
+      title: Liga de verano
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - División
+          - Dobles
+        - - Temporada
+          - Verano
+  - title: Usa el enlace nuevo
+    text: Publica el nuevo enlace. Envía una inscripción y comprueba que aparezca en la lista de verano.
+    panel:
+      kind: summary
+      title: Usa el enlace nuevo
+      icon: i-heroicons-document-text
+      value: Inscripciones de liga
+      rows:
+        - - Primavera
+          - Sin cambios
+        - - Verano
+          - 1 inscripción de prueba
+---
+::
+
+::feature-example
+---
+title: Dos ligas con listas independientes
+---
+Un club de tenis va a abrir el torneo de verano. Las preguntas sobre categoría y pareja sirven para las dos temporadas, pero hay que conservar el cuadro de primavera.
+
+La organizadora duplica la inscripción, actualiza el título y las fechas y comparte el nuevo enlace. Las respuestas de verano llegan a otra tabla.
+::
+
+::feature-related
+---
+title: Sigue creando tu formulario
+items:
+  - slug: form-version-history
+    reason: Recupera una versión anterior si cambiaste el original por error.
+  - slug: form-expiration
+    reason: Cierra las inscripciones antes del sorteo.
+---
+::
+
+::feature-platform
+Conserva una copia en blanco de la ficha inicial de tu agencia. Para cada cliente, cambia el logo, verifica el destino de los correos y envía una prueba desde el enlace nuevo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se copian las inscripciones antiguas?
+    answer: No. La copia empieza con una lista nueva. El historial sigue en el original.
+  - question: ¿Puedo copiar solo la configuración?
+    answer: Sí. Abre el formulario de destino y elige copiar los ajustes de otro formulario.
+  - question: ¿Comparto el mismo enlace?
+    answer: Usa el de la copia. Las invitaciones de primavera siguen abriendo el formulario anterior.
+  - question: ¿Qué reviso antes de compartir?
+    answer: Fecha de cierre, aforo, destinatarios e integraciones. Abre el enlace en otra ventana y lee el título y las opciones.
+---
+::

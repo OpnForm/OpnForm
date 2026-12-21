@@ -1,0 +1,101 @@
+---
+title: Dateispeicher auf S3
+description: Speichere Fotos und Dokumente in einem eigenen S3-kompatiblen Bucket. Die Antworten bleiben in deiner Datenbank. Teste einen Download.
+seo:
+  title: Formulardateien in S3-kompatiblem Speicher ablegen
+category: Open Source und Hosting
+order: 420
+benefit: Verwalte hochgeladene Dateien im eigenen S3-Bucket.
+availability: Selbst gehostet · Speicherkonfiguration
+demo:
+  scene: hangar
+  mark: cube
+  brand: Cargo Hub
+  event: Bauprüfung
+  icon: i-heroicons-cloud-arrow-up
+  variant: code
+  toggle: Objektspeicher nutzen
+  label: Foto vom Ortstermin
+  before: Lokales Dateisystem
+  after: S3-Bucket
+  detail: Das Team öffnet das Foto über die Antwort.
+  fallback: Die Fotos liegen auf dem Anwendungsserver.
+---
+
+::feature-setup
+---
+title: Inspektionsfotos in einem Bucket speichern
+guide: https://docs.opnform.com/configuration/aws-s3
+steps:
+  - title: Speicher vorbereiten
+    text: Wähle einen Test-Bucket. Lege Rechte und erlaubte Ursprünge fest. Die Zugangsdaten bleiben auf dem Server.
+    panel:
+      kind: code
+      title: Speicher vorbereiten
+      icon: i-heroicons-cloud-arrow-up
+      label: Speichermodul
+      value: Kompatibel mit S3
+      action: Bucket prüfen
+  - title: Instanz konfigurieren
+    text: Richte nach der Speicheranleitung Dateisystem, Bucket, Region und Endpunkt ein. Übernimm die Werte für Uploads und Downloads.
+    panel:
+      kind: fields
+      title: Instanzspeicher
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Festplatte
+          - S3
+        - - Bucket
+          - Prüfungen
+  - title: Testfoto prüfen
+    text: Lade ein Testfoto hoch. Suche es im Bucket und öffne es mit einem berechtigten Konto. Prüfe auch das Verhalten beim Löschen.
+    panel:
+      kind: checks
+      title: Testfoto prüfen
+      icon: i-heroicons-check
+      value: Prüfung
+      rows:
+        - - Datei
+          - Gespeichert
+        - - Vorschau
+          - Geöffnet
+---
+::
+
+::feature-example
+---
+title: Fotos außerhalb des App-Servers
+---
+Cargo Hub speichert zu jeder Geräteprüfung ein Foto. Die Bilder sollen auch nach einem Wechsel des Anwendungsservers verfügbar bleiben.
+
+Verbinde eine Testinstallation mit einem S3-kompatiblen Bucket. Lade ein Foto hoch, suche es im Bucket und öffne es im Dashboard. Beziehe den Bucket in den Wiederherstellungstest ein.
+::
+
+::feature-related
+---
+title: Hosting für deine Formulare wählen
+items:
+  - slug: file-upload-forms
+    reason: Lege Dateitypen und Größen für Fotos fest.
+  - slug: expiring-file-links
+    reason: Begrenze die Gültigkeit externer Links.
+---
+::
+
+::feature-platform
+Ein Prüfteam kann Fotos getrennt von den OpnForm-Servern speichern. Sichere auch den Bucket und prüfe, ob sich das Foto aus einer wiederhergestellten Antwort öffnen lässt.
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich S3 für eigenes Hosting?
+    answer: Nein. Wähle lokalen oder S3-kompatiblen Speicher. Plane auch die Wiederherstellung ein.
+  - question: Gilt das für einen Arbeitsbereich?
+    answer: Nein. Das Dateisystem gilt für die gesamte Installation. Eigene Regeln pro Arbeitsbereich gibt es in Enterprise.
+  - question: Brauche ich für S3 Enterprise?
+    answer: Community unterstützt S3 für die ganze Installation. Prüfe Enterprise bei unterschiedlichen Speicheranforderungen pro Arbeitsbereich.
+  - question: Wie teste ich den Bucket?
+    answer: Lade eine erkennbare Datei hoch, suche sie im Bucket und lade sie über die Antwort wieder herunter. So testest du Schreiben und Lesen.
+---
+::

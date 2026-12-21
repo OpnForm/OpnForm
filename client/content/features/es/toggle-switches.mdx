@@ -1,0 +1,101 @@
+---
+title: Interruptores
+description: ¿El cliente quiere envolver el pedido para regalo? Al activar la opción, aparece un campo para la dedicatoria. En los demás pedidos queda oculto.
+seo:
+  title: Añadir un interruptor de sí o no al formulario
+category: Campos de formulario
+order: 580
+benefit: Activa o desactiva una opción con un toque.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Pedidos de verano
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Mostrar como interruptor
+  label: Incluir cucharas
+  before: Casilla
+  after: Sí, por favor
+  detail: El pedido incluye cucharas para todos.
+  fallback: La opción aparece como una casilla.
+---
+
+::feature-setup
+---
+title: Ofrece una opción con un interruptor
+steps:
+  - title: Añade una casilla
+    text: Añade una casilla con una etiqueta afirmativa como «Incluir cucharas».
+    panel:
+      kind: input
+      title: Añade una casilla
+      icon: i-heroicons-adjustments-horizontal
+      label: Opción
+      value: Incluir cucharas
+      action: Añadir campo
+  - title: Cambia la presentación
+    text: Elige la presentación de interruptor y comprueba su posición inicial en la vista previa.
+    panel:
+      kind: table
+      title: Presentación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Estilo
+          - Interruptor
+        - - Valor predeterminado
+          - Desactivado
+  - title: Prueba ambos estados
+    text: Envía un pedido con cucharas y otro sin ellas. Compara los valores antes de añadir reglas.
+    panel:
+      kind: checks
+      title: Prueba ambos estados
+      icon: i-heroicons-check
+      value: Pedido de prueba
+      rows:
+        - - Cucharas
+          - Sí
+        - - Tarrinas
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Un extra para cada pedido
+---
+La heladería incluye cucharas a petición del cliente. Para un pedido de dos tarrinas, el equipo necesita saberlo antes de cerrar la bolsa.
+
+Deja «Incluir cucharas» desactivado. Haz dos pedidos de prueba y actívalo solo en uno. Compara los valores guardados junto al número de tarrinas.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: checkbox-fields
+    reason: Usa una casilla para confirmar una declaración.
+  - slug: conditional-logic
+    reason: Haz una pregunta adicional solo si se elige el extra.
+---
+::
+
+::feature-platform
+Para un pedido de catering, pregunta si hacen falta cubiertos. Muestra la cantidad solo al activar la opción. Prueba también a desactivarla antes de enviar el pedido.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Admite más de dos respuestas?
+    answer: No. Usa botones de opción o un desplegable si necesitas una tercera.
+  - question: ¿Puedo mostrar un campo al activarlo?
+    answer: Sí. Añade una condición a la siguiente pregunta, por ejemplo cuántas cucharas incluir.
+  - question: ¿Cuándo conviene una casilla?
+    answer: Para aceptar expresamente las condiciones de recogida. Un interruptor funciona bien para un extra opcional, como añadir ingredientes.
+  - question: ¿Y si necesito un sí o un no explícito?
+    answer: Haz obligatoria una pregunta con dos opciones. Deja el interruptor para preferencias con un estado inicial claro.
+---
+::

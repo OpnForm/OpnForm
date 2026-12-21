@@ -1,0 +1,101 @@
+---
+title: Checkbox fields
+description: Ask someone to acknowledge instructions or request an extra service. Choose whether the box must be checked before the form can be sent.
+seo:
+  title: Checkbox fields for required and optional answers
+category: Form Fields
+order: 570
+benefit: Get a clear yes with one click.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Apiary tour
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Require acknowledgment
+  label: Protective clothing
+  before: Not answered
+  after: I’ll wear closed shoes
+  detail: The visit request can go ahead.
+  fallback: Visitors can skip the clothing check.
+---
+
+::feature-setup
+---
+title: Make one acknowledgment explicit
+steps:
+  - title: Add a checkbox
+    text: Insert a checkbox field next to the instructions it relates to.
+    panel:
+      kind: input
+      title: Add a checkbox
+      icon: i-heroicons-check-circle
+      label: Field type
+      value: Checkbox
+      action: Add field
+  - title: Write the statement
+    text: Use one short sentence that makes sense when the box is checked. Leave it unchecked initially.
+    panel:
+      kind: table
+      title: I’ll wear closed shoes
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Default
+          - Unchecked
+        - - Required
+          - Yes
+  - title: Test both states
+    text: Try submitting with the box empty and then checked. Confirm the saved value in Submissions.
+    panel:
+      kind: checks
+      title: Test both states
+      icon: i-heroicons-check
+      value: Tour request
+      rows:
+        - - Closed shoes
+          - Confirmed
+        - - Form
+          - Submitted
+---
+::
+
+::feature-example
+---
+title: A small detail at the hive
+---
+Honey Yard provides veils for a tour of the hives. Visitors still need to bring closed shoes, a detail that often gets lost in the welcome email.
+
+Put “I’ll wear closed shoes” next to the booking date and make it required. Leave the box empty on the first attempt, then try again with a check mark.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: toggle-switches
+    reason: Offer a separate switch for an optional equipment loan.
+  - slug: consent-forms
+    reason: Explain exactly what visitors are agreeing to before they tick a box.
+---
+::
+
+::feature-platform
+For a day trip, separate “I have read the packing list” from “I need to borrow a jacket”. Require the first and show a size question only when the second is checked.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a checkbox be optional?
+    answer: Yes. Leave Required off for an optional preference, such as receiving a newsletter.
+  - question: How do I offer several independent options?
+    answer: Use a multiple-choice field for a list of selections, or separate checkboxes for decisions you need to record independently.
+  - question: Can I show a follow-up when the box is ticked?
+    answer: Yes. Add a display rule to the follow-up field. For a tour, you could ask about clothing size only when the visitor requests a loan of protective gear.
+  - question: How can I distinguish a deliberate no from an unanswered box?
+    answer: Use a required single-choice question with Yes and No when you need an explicit answer either way. An optional checkbox can stay empty even if a visitor never read it.
+---
+::

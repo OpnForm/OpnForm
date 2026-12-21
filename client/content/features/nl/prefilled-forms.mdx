@@ -1,0 +1,104 @@
+---
+title: Vooraf ingevulde formulieren
+description: Gebruik één boekingsformulier voor meerdere rondleidingen. Maak per rondleiding een link die bij het openen de juiste naam invult.
+seo:
+  title: Formuliervelden vooraf invullen via een link
+category: Logica en validatie
+order: 220
+benefit: Vul bekende gegevens vooraf in.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Rondleiding in Florence
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Rondleiding vooraf invullen
+  label: Naam van de route
+  before: Kies een rondleiding
+  after: Florence · Oude stad
+  detail: Alleen de datum en contactgegevens ontbreken.
+  fallback: De bezoeker moet de route opnieuw kiezen.
+---
+
+::feature-setup
+---
+title: Maak voor elke rondleiding een link
+steps:
+  - title: Kies het veld
+    text: Kies het veld voor de rondleiding. Moet de waarde per link verschillen?
+    panel:
+      kind: input
+      title: Kies het veld
+      icon: i-heroicons-pencil-square
+      label: Doelveld
+      value: Naam van de route
+      action: Standaardwaarde kiezen
+  - title: Maak de link
+    text: Kies een vaste standaardwaarde of een URL-parameter per rondleiding. Codeer spaties en leestekens in de URL.
+    panel:
+      kind: fields
+      title: Pagina over Florence
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Oude stad
+        - - Bron
+          - Formulierlink
+  - title: Open een nieuwe sessie
+    text: Open de link in een nieuwe sessie. Controleer de waarde in het formulier en de opgeslagen reactie.
+    panel:
+      kind: summary
+      title: Open een nieuwe sessie
+      icon: i-heroicons-document-text
+      value: Bezoekaanvraag
+      rows:
+        - - Stad
+          - Florence
+        - - Tour
+          - Oude stad
+---
+::
+
+::feature-example
+---
+title: Eén formulier voor meerdere routes
+snippet:
+  label: Voorbeeld van URL-parameters
+  text: ?tour_id=Old+Town
+  code: true
+---
+Wie op de pagina over Florence op ‘Boeken’ klikt, heeft de wandeling door de oude stad al gekozen. De gids laat de link die keuze doorgeven aan het formulier.
+
+Voeg de parameters toe aan de formulierlink. Vervang `tour_id` door de ID van het tekstveld en `Old+Town` door de naam van de rondleiding in URL-codering. Open de link in een nieuw tabblad om het resultaat te controleren.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: hidden-fields
+    reason: Geef een campagnecode mee met de naam van de rondleiding.
+  - slug: auto-submit-links
+    reason: Gebruik vooraf gekozen antwoorden voor een korte peiling.
+---
+::
+
+::feature-platform
+Zet op de laatste dia van elke lezing een eigen link naar de enquête. Laat de ingevulde titel zichtbaar en bewerkbaar voor wie per ongeluk de verkeerde code heeft gescand.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan iemand een vooraf ingevuld antwoord wijzigen?
+    answer: Ja, bij een bewerkbaar veld. Controleer belangrijke gegevens apart.
+  - question: Wat laat ik uit de link?
+    answer: Persoonlijke of vertrouwelijke gegevens. De URL kan in de geschiedenis, logboeken of doorgestuurde berichten staan.
+  - question: Heb ik voor elke rondleiding een formulier nodig?
+    answer: Nee. Maak per rondleiding een link met de juiste beginwaarde en test die vóór het drukken.
+  - question: Moet ik de URL zelf schrijven?
+    answer: Open vooraf invullen via URL bij de deelopties. Vul alleen de gewenste velden in en test de gemaakte link in een nieuwe sessie.
+---
+::

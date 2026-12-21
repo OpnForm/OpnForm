@@ -1,0 +1,100 @@
+---
+title: Choix en images
+description: Faites choisir un modèle de chaise, un emballage ou une affiche à partir de photos. Ajoutez un libellé à chaque image pour distinguer les options.
+seo:
+  title: Proposer un choix d’images dans un formulaire
+category: Sondages et quiz
+order: 610
+benefit: Aidez vos clients à comparer plusieurs styles.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Visite du showroom
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Ajouter les photos
+  label: Fauteuil préféré
+  before: Noms seuls
+  after: Modèle Lounge
+  detail: Chaque modèle associe un nom et une photo.
+  fallback: Le client doit reconnaître les modèles par leur nom.
+---
+
+::feature-setup
+---
+title: Faire choisir un modèle en photo
+steps:
+  - title: Nommer chaque option
+    text: Ajoutez une question de choix et donnez à chaque modèle un nom court qui restera compréhensible dans le tableau des réponses.
+    panel:
+      kind: input
+      title: Nommer chaque option
+      icon: i-heroicons-photo
+      label: Question
+      value: Fauteuil préféré
+      action: Ajouter des choix
+  - title: Associer les photos
+    text: Ajoutez l’image correspondante à chaque option. Utilisez si possible le même cadrage et le même éclairage pour tous les produits.
+    panel:
+      kind: mapping
+      title: Options d’images
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Lounge
+          - Photo 1
+        - - Club
+          - Photo 2
+  - title: Essayer sur téléphone
+    text: Choisissez un fauteuil en touchant sa photo. Vérifiez que le libellé du bon modèle se retrouve dans la réponse.
+    panel:
+      kind: checks
+      title: Essayer sur téléphone
+      icon: i-heroicons-check
+      value: Sélection
+      rows:
+        - - Image
+          - Lounge
+        - - Réponse
+          - Lounge
+---
+::
+
+::feature-example
+---
+title: Un fauteuil à présenter au showroom
+---
+Les clients de Seat Studio reconnaissent plus facilement la silhouette d’un fauteuil que son nom dans le catalogue.
+
+Le visiteur choisit la photo du modèle Lounge. Le conseiller reçoit le nom du fauteuil et sait quel modèle préparer pour la visite.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: single-choice-questions
+    reason: Limiter la sélection à un seul modèle.
+  - slug: randomize-answer-options
+    reason: Faire varier la position des modèles pendant un vote.
+---
+::
+
+::feature-platform
+Pour comparer des emballages, photographiez toutes les variantes à la même échelle sur un fond commun. Ajoutez un code court au libellé pour retrouver chaque version dans l’export.
+::
+
+::feature-questions
+---
+items:
+  - question: Une personne peut-elle sélectionner plusieurs images ?
+    answer: Oui. Créez une question à choix multiples si plusieurs images peuvent convenir. Pour retenir un seul modèle, utilisez un choix unique.
+  - question: Faut-il aussi donner un nom à chaque option ?
+    answer: Oui. Un libellé précis différencie les photos proches et indique clairement à votre équipe quel modèle a été choisi.
+  - question: Et si je veux simplement montrer une image de référence ?
+    answer: Utilisez un bloc image pour présenter un exemple. Une question à choix illustrés sert à enregistrer une sélection.
+  - question: Comment distinguer les options sur un petit écran ?
+    answer: Testez la taille d’affichage la plus petite. Centrez le détail qui distingue les deux modèles et ajoutez un nom explicite à chaque image.
+---
+::

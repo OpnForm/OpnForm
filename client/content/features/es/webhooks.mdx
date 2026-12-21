@@ -1,0 +1,120 @@
+---
+title: Webhooks de formularios
+description: Abre un ticket al recibir una consulta. OpnForm envía las respuestas en JSON por POST a tu URL HTTPS y registra la entrega.
+seo:
+  title: Enviar respuestas en JSON mediante un webhook
+category: Integraciones
+order: 1020
+benefit: Activa tu aplicación con cada nueva respuesta.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Equipos de relevos
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Activar el webhook
+  label: Inscripción del equipo
+  before: Guardado en OpnForm
+  after: POST recibido
+  detail: La aplicación de la carrera recibe la lista.
+  fallback: La lista sigue en el formulario.
+---
+
+::feature-setup
+---
+title: Envía las inscripciones a tu aplicación de carreras
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Prepara la recepción
+    text: Prepara una ruta para las inscripciones en tu aplicación. Añade un webhook en OpnForm con la URL HTTPS de esa ruta.
+    panel:
+      kind: code
+      title: Prepara la recepción
+      icon: i-heroicons-arrows-right-left
+      label: Destino del webhook
+      value: race.example/rosters
+      action: Añadir endpoint
+  - title: Configura el envío
+    text: Configura las cabeceras que necesita el receptor. Si comprueba las firmas, activa los envíos firmados y guarda.
+    panel:
+      kind: table
+      title: Ajustes de envío
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Método
+          - POST
+        - - Datos
+          - JSON
+  - title: Inscribe un equipo de prueba
+    text: Inscribe un equipo de prueba. Compara el nombre y el orden de los corredores en el evento y en tu aplicación.
+    panel:
+      kind: checks
+      title: Inscribe un equipo de prueba
+      icon: i-heroicons-check
+      value: Equipo de relevos
+      rows:
+        - - Evento
+          - Entregado
+        - - Lista de participantes
+          - 1 equipo
+---
+::
+
+::feature-example
+---
+title: Un equipo de relevos en el sistema de la carrera
+snippet:
+  label: Extracto JSON
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Baton League envía el nombre del equipo y el orden de los corredores a su aplicación. El ejemplo muestra un campo de texto. Sustituye `team_id` por el ID de tu campo.
+
+Lee el nombre en `data.team_id.value`. Guarda `form_id` y `submission_id` con la lista de corredores para identificar al mismo equipo si la entrega se repite.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: rest-api
+    reason: Recupera inscripciones anteriores con la API.
+  - slug: n8n
+    reason: Procesa los equipos en un flujo de n8n.
+---
+::
+
+::feature-platform
+En un formulario de soporte, elige el equipo según el producto indicado. Usa el asunto como título del ticket y la descripción como primer mensaje. Prueba con dos productos y comprueba qué equipo recibe cada solicitud.
+
+[Configurar un webhook](/es/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Tengo que consultar la API cada minuto?
+    answer: No. El webhook te avisa cuando ocurre el evento. Usa la API para consultar el historial bajo demanda.
+  - question: ¿Cómo evito duplicados en un reintento?
+    answer: Guarda form_id y submission_id con la inscripción. Comprueba esa pareja antes de crear otra tarea.
+  - question: ¿Cómo compruebo que llegó la inscripción?
+    answer: Consulta el historial de eventos. Si el receptor confirmó la entrega, compara el equipo y el orden de los corredores en la aplicación.
+  - question: ¿Puedo usar webhooks firmados?
+    answer: Sí. Crea el webhook en OpnForm o con la API. Activa la firma y verifícala en tu aplicación antes de aceptar la inscripción.
+  - question: ¿Qué campos recibe mi servidor?
+    answer: Envía un equipo de prueba con un campo opcional vacío. Examina el JSON recibido y localiza cada valor por el ID del campo.
+---
+::

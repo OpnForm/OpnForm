@@ -1,0 +1,105 @@
+---
+title: Correos de confirmación
+description: Al reservar una sesión de cine, el espectador recibe un correo de confirmación con la hora, su referencia y un PDF que puede presentar en la entrada.
+seo:
+  title: Enviar un correo de confirmación al recibir una respuesta
+category: Correos y avisos
+order: 905
+benefit: Envía un justificante o los próximos pasos.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Reservas de cine
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Enviar un correo al asistente
+  label: Tras la reserva
+  before: Mensaje en pantalla
+  after: Confirmación enviada
+  detail: La fecha de la proyección llega por correo.
+  fallback: Los detalles solo aparecen en el navegador.
+---
+
+::feature-setup
+---
+title: Confirma la reserva de cine por correo
+steps:
+  - title: Pide el correo
+    text: Añade un campo «Correo de confirmación». Márcalo como obligatorio si todos deben recibir la reserva.
+    panel:
+      kind: input
+      title: Pide el correo
+      icon: i-heroicons-envelope-open
+      label: Campo
+      value: Correo del asistente
+      action: Añadir campo de correo
+  - title: Selecciona al destinatario
+    text: En «Send To», elige el campo de correo del asistente. Añade la hora de la proyección y cómo llegar. Desactiva «Include submission data» y, si aparece, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Entrega
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Enviar a
+          - Correo del asistente
+        - - Asunto
+          - Reserva de cine
+  - title: Haz una reserva
+    text: Reserva una entrada para el viernes con tu dirección. Revisa la hora y la entrada al parque en el correo. Comprueba que no incluya notas del equipo ni el enlace de edición.
+    panel:
+      kind: checks
+      title: Haz una reserva
+      icon: i-heroicons-check
+      value: Reserva de prueba
+      rows:
+        - - Proyección
+          - Viernes
+        - - Correo
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: Un recordatorio para el día de la proyección
+snippet:
+  label: Ejemplo de mensaje
+  text: Tus plazas están reservadas para el viernes a las 20:00. Usa la entrada del parque junto al lago. Llega 15 minutos antes y muestra este mensaje en la puerta.
+---
+Las entradas del cine al aire libre se reservan con días de antelación. El viernes, el público necesita encontrar en el móvil la hora y la entrada del parque.
+
+Open Air envía el mensaje al correo de la reserva. Reserva con tu dirección. Comprueba que la hora y el acceso sean fáciles de localizar y que la alerta interna llegue a la oficina.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: email-notifications
+    reason: Envía un aviso aparte a taquilla.
+  - slug: custom-email-design
+    reason: Destaca la hora de la sesión y la entrada del parque.
+---
+::
+
+::feature-platform
+Para una proyección, pon la película y la fecha en el asunto y el lugar en el mensaje. Envía al asistente lo que necesita en la entrada y deja las notas del equipo en otro aviso.
+
+[Configurar correos de confirmación](/es/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puede recibir un aviso aparte el equipo?
+    answer: Sí. Configura un segundo aviso para el personal. Reserva las instrucciones internas para ese mensaje.
+  - question: ¿Puedo adjuntar un PDF personalizado?
+    answer: Si tienes esa opción, elige una plantilla PDF en la integración. Haz una reserva de prueba y abre el archivo.
+  - question: ¿Cómo incluyo un resumen?
+    answer: Inserta con el selector de campos la fecha de la sesión y el número de asistentes.
+  - question: ¿Por qué no recibí la prueba?
+    answer: Revisa el correo guardado, el campo del destinatario y las condiciones de envío. Confirma que el aviso esté activo y mira en spam.
+---
+::

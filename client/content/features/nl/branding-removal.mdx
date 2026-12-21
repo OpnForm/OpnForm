@@ -1,0 +1,100 @@
+---
+title: OpnForm-logo verwijderen
+description: Verberg de OpnForm-badge op het formulier van een klant. Voeg het eigen logo toe en controleer de openbare link en het formulier op de website.
+seo:
+  title: Het OpnForm-logo van je formulieren verwijderen
+category: Ontwerp en huisstijl
+order: 315
+benefit: Geef je eigen merk alle ruimte.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Gastvoorkeuren
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: OpnForm-logo verbergen
+  label: Voettekst
+  before: OpnForm-logo
+  after: Logo verborgen
+  detail: Het hotellogo blijft bovenaan staan.
+  fallback: Het logo staat onder het formulier.
+---
+
+::feature-setup
+---
+title: Verwijder het OpnForm-logo
+steps:
+  - title: Open de vormgeving
+    text: Open de vormgeving van het formulier en zoek de merkinstellingen.
+    panel:
+      kind: input
+      title: Open de vormgeving
+      icon: i-heroicons-eye-slash
+      label: Formulier
+      value: Gastvoorkeuren
+      action: Ontwerp bewerken
+  - title: Verberg het logo
+    text: Kies de optie om de OpnForm-vermelding te verwijderen. Controleer het hotellogo en de omslagfoto.
+    panel:
+      kind: table
+      title: Branding
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Hotel-logo
+          - Aan
+        - - OpnForm-logo
+          - Uit
+  - title: Bekijk de openbare link
+    text: Sla op en open de link in een apart venster. Bekijk ook de ingesloten versie op je site.
+    panel:
+      kind: checks
+      title: Bekijk de openbare link
+      icon: i-heroicons-check
+      value: Publiek formulier
+      rows:
+        - - Hotel-logo
+          - Zichtbaar
+        - - Logo
+          - Verborgen
+---
+::
+
+::feature-example
+---
+title: De huisstijl van het hotel bij elke stap
+---
+De boekingsmail van Dune House bevat een link naar de ontbijt- en kamervoorkeuren. Gasten willen het hotel ook na die klik herkennen.
+
+Voeg het hotellogo toe en verberg het OpnForm-logo. Bekijk het gepubliceerde formulier in een privévenster en controleer de onderkant voordat je de welkomstmail aanpast.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: custom-domains
+    reason: Vraag voorkeuren op via het domein van het hotel.
+  - slug: logos-and-covers
+    reason: Zet het logo en een foto van het hotel boven de vragen.
+---
+::
+
+::feature-platform
+Doorloop voor de overdracht aan een klant alle stappen van uitnodiging tot bevestiging. Het formulieradres, het OpnForm-logo en de afzender van de e-mail stel je apart in.
+::
+
+::feature-questions
+---
+items:
+  - question: Verandert de link als ik de vermelding verberg?
+    answer: Nee. Koppel een eigen domein om het adres te wijzigen.
+  - question: Kan ik de hele installatie aanpassen?
+    answer: Deze instelling geldt per formulier. Een whitelabellicentie geeft opties voor de hele installatie.
+  - question: Kan ik mijn eigen logo tonen?
+    answer: Ja. Upload het bij de vormgeving. Bekijk de bovenkant en de verzendknop als bezoeker.
+  - question: Vanaf welk abonnement kan ik de vermelding verbergen?
+    answer: Bij OpnForm Cloud vanaf Pro. Controleer de voettekst in een privévenster.
+---
+::

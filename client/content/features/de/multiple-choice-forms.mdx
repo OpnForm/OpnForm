@@ -1,0 +1,101 @@
+---
+title: Fragen mit Mehrfachauswahl
+description: Lass Freiwillige mehrere Aufgaben oder Gäste zwei Workshops wählen. Lege eine Mindest- oder Höchstzahl fest und zeige sie vor der Auswahl an.
+seo:
+  title: Mehrere Antworten auf eine Frage zulassen
+category: Umfragen und Quizze
+order: 625
+benefit: Erlaube mehrere Antworten pro Frage.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Crew-Anmeldung
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Mehrfachauswahl erlauben
+  label: Aufgaben an Bord
+  before: Steuer
+  after: Steuer und Crew
+  detail: 2 von 3 Aufgaben gewählt
+  fallback: Nur eine Aufgabe ist wählbar.
+---
+
+::feature-setup
+---
+title: Mehrere Aufgaben zur Auswahl anbieten
+steps:
+  - title: Frage anlegen
+    text: Lege eine Frage mit Mehrfachauswahl für die Aufgaben an Bord an.
+    panel:
+      kind: input
+      title: Frage anlegen
+      icon: i-heroicons-list-bullet
+      label: Frage
+      value: Aufgaben an Bord
+      action: Optionen hinzufügen
+  - title: Anzahl begrenzen
+    text: Setze bei Bedarf eine Mindest- und Höchstzahl für die Auswahl.
+    panel:
+      kind: fields
+      title: Crew-Anmeldung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 1 Rolle
+        - - Maximum
+          - 3 Rollen
+  - title: Kombination testen
+    text: Wähle zwei Aufgaben und prüfe die Antwort. Teste auch eine leere Auswahl und eine über dem Maximum.
+    panel:
+      kind: summary
+      title: Kombination testen
+      icon: i-heroicons-document-text
+      value: Gewünschte Rollen
+      rows:
+        - - Steuer
+          - Ausgewählt
+        - - Crew
+          - Ausgewählt
+---
+::
+
+::feature-example
+---
+title: Mehrere Rollen für ein Teammitglied
+---
+Bei einer Regatta können manche sowohl ans Steuer als auch in die Crew. Wer nur eine Rolle angeben kann, fehlt später als mögliche Vertretung.
+
+Erlaube eine bis drei Rollen. Wähle „Steuer“ und „Crew“. Prüfe, ob der Verein beide Angaben in einer einzigen Anmeldung sieht.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: single-choice-questions
+    reason: Frage jede Person nach einem Abfahrtstermin.
+  - slug: randomize-answer-options
+    reason: Mische die Reihenfolge der Aufgaben.
+---
+::
+
+::feature-platform
+Biete bei einer Konferenz sechs Workshops an und bitte um zwei Wünsche. Wähle in der Vorschau einen, zwei und drei Workshops. Nur mit zwei sollte es weitergehen.
+::
+
+::feature-questions
+---
+items:
+  - question: Was, wenn nur eine Rolle möglich ist?
+    answer: Nutze eine Einzelauswahl, damit die Einschränkung klar ist.
+  - question: Kann ich die Reihenfolge wechseln?
+    answer: Aktiviere bei passenden Feldern die zufällige Reihenfolge, wenn der erste Platz die Wahl beeinflussen könnte.
+  - question: Was hilft bei vielen Rollen?
+    answer: Probiere bei langen Listen ein Dropdown. Wenige Optionen bleiben zum Vergleichen besser sichtbar.
+  - question: Sehe ich die Rangfolge?
+    answer: Du siehst die gewählten Rollen. Frage für eine Priorität mit einer Einzelauswahl nach der ersten Wahl.
+---
+::

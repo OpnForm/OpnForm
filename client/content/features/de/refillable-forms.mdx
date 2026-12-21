@@ -1,0 +1,98 @@
+---
+title: Weitere Antwort senden
+description: Zeige nach dem Absenden eine Schaltfläche für den nächsten Eintrag. So erfasst eine Person mehrere Ausgaben oder Beobachtungen in getrennten Zeilen.
+seo:
+  title: Weitere Antworten mit demselben Formular senden
+category: Antworten
+order: 865
+benefit: Erlaube mehrere Einträge direkt hintereinander.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Pflanzenfunde
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Weitere Antwort erlauben
+  label: Abschlussseite
+  before: Fertig
+  after: Weitere Pflanze erfassen
+  detail: Ein leeres Formular für den nächsten Fund.
+  fallback: Der Helfer muss den Link erneut öffnen.
+---
+
+::feature-setup
+---
+title: Mehrere Beobachtungen nacheinander erfassen
+steps:
+  - title: Eintrag vorbereiten
+    text: Erfasse pro Pflanze Name, Ort und optional ein Foto.
+    panel:
+      kind: input
+      title: Eintrag vorbereiten
+      icon: i-heroicons-arrow-path
+      label: Beobachtung
+      value: Eine Pflanze
+      action: Felder hinzufügen
+  - title: Neustart-Button einfügen
+    text: Wähle die Bestätigungsseite und erlaube erneutes Ausfüllen. Nenne die Taste „Weitere Pflanze erfassen“.
+    panel:
+      kind: table
+      title: Abschlussseite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Neustart
+          - Aktiviert
+        - - Beschriftung
+          - Weitere Pflanze erfassen
+  - title: Zwei Pflanzen erfassen
+    text: Sende die erste Sichtung und nutze die Taste für die zweite. Prüfe, ob zwei Zeilen vorhanden sind.
+    panel:
+      kind: checks
+      title: Zwei Pflanzen erfassen
+      icon: i-heroicons-check
+      value: Beobachtungen
+      rows:
+        - - Enzian
+          - Gespeichert
+        - - Krokus
+          - Gespeichert
+---
+::
+
+::feature-example
+---
+title: Ein Eintrag pro Exemplar
+---
+Bei einem Spaziergang entdeckt eine Freiwillige einen Enzian und einen Krokus an verschiedenen Orten. Alpine Survey braucht je Pflanze einen Standort und ein Foto.
+
+Sende den Enzian, tippe auf „Weitere Pflanze erfassen“ und melde den Krokus. Prüfe, ob jede der beiden Zeilen ein eigenes Foto und einen eigenen Standort enthält.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scanne das Etikett eines Exemplars.
+  - slug: editable-submissions
+    reason: Korrigiere die Art in einer früheren Meldung.
+---
+::
+
+::feature-platform
+Erfasse bei einer Exkursion eine Pflanze pro Antwort. Setze „Weitere Pflanze erfassen“ auf die Abschlussseite und prüfe, ob die nächste Beobachtung eine eigene Zeile mit Foto erhält.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie unterscheide ich einen neuen Eintrag von einer Änderung?
+    answer: Ein Neustart beginnt eine neue Antwort. Der Bearbeitungslink führt zu einem bestimmten Eintrag. Beschrifte die Buttons entsprechend.
+  - question: Ist ein Neustart nach einer Weiterleitung möglich?
+    answer: Der Button gehört zur Abschlussseite. Nutze sie, damit Besucher sofort wieder beginnen können.
+  - question: Was passiert bei einem Antwortlimit?
+    answer: Jede neue Antwort zählt. Probiere den Neustart auch nach Erreichen des Limits.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Bearbeitbare Antworten
+description: Gib Gästen einen privaten Link, um Menü, Adresse oder Zusage zu ändern. Die Änderungen werden in der ursprünglichen Antwort gespeichert.
+seo:
+  title: Antworten nach dem Absenden bearbeiten lassen
+category: Antworten
+order: 815
+benefit: Lass Antworten nach dem Absenden ändern.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Abendessen
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Änderungen per Link erlauben
+  label: Menüwahl
+  before: Standardmenü
+  after: Vegetarisches Menü
+  detail: In der Anmeldung steht das neue Menü.
+  fallback: Der Gast muss das Team kontaktieren.
+---
+
+::feature-setup
+---
+title: Gästen eine Änderung der Zusage ermöglichen
+steps:
+  - title: Bearbeitung zulassen
+    text: Erlaube das Bearbeiten von Antworten. Nenne die Taste auf der Bestätigungsseite etwa „Buchung ändern“.
+    panel:
+      kind: input
+      title: Bearbeitung zulassen
+      icon: i-heroicons-pencil-square
+      label: Schaltflächentext
+      value: Zusage ändern
+      action: Bearbeitung aktivieren
+  - title: Bearbeitungslink teilen
+    text: Sende eine Zusage und öffne ihren Bearbeitungslink. Kopiere zum erneuten Versand den Link genau dieser Antwort.
+    panel:
+      kind: fields
+      title: Antwort des Gastes
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Menü
+          - Standard
+        - - Bearbeitungslink
+          - Fertig
+  - title: Antwort ändern
+    text: Ändere das Menü und speichere. Prüfe, ob die ursprüngliche Zeile geändert wurde und der Gast nur einmal erscheint.
+    panel:
+      kind: summary
+      title: Antwort ändern
+      icon: i-heroicons-document-text
+      value: Geänderte Zusage
+      rows:
+        - - Menü
+          - Vegetarisch
+        - - Zeilen
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eine kurzfristige Menüänderung
+---
+Ein Hochzeitsgast sagt zu, bevor das Menü feststeht. Eine Woche später braucht das Paar die Essenswünsche für den Caterer.
+
+Über den privaten Änderungslink wechselt der Gast von Standard zu vegetarisch. Aktualisiere die Liste. In der ursprünglichen Zeile sollte das neue Menü mit derselben ID stehen.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: submission-management
+    reason: Korrigiere eine Zusage für einen Gast.
+  - slug: update-existing-records
+    reason: Aktualisiere eine Zeile über eine gemeinsame Kennung.
+---
+::
+
+::feature-platform
+Lass die Gäste ihre Menüwahl ändern, solange sie ihre Teilnahme planen. Exportiere die aktuellen Antworten unmittelbar vor der Übergabe ans Catering. Melde spätere Änderungen getrennt.
+::
+
+::feature-questions
+---
+items:
+  - question: Wer darf den Bearbeitungslink nutzen?
+    answer: Behandle ihn vertraulich. Gib ihn nur der vorgesehenen Person, denn wer den Link hat, kann die Antwort möglicherweise ändern.
+  - question: Kann mein Team etwas korrigieren?
+    answer: Ja. Mit den nötigen Rechten geht das in der Übersicht, ohne den Gast erneut zu fragen.
+  - question: Ändert sich die Datei beim Catering mit?
+    answer: Nein. Ein Export bleibt auf dem damaligen Stand. Schicke nach den letzten Änderungen eine neue Liste.
+  - question: Wie schließe ich einen doppelten Eintrag aus?
+    answer: Notiere die ID einer Testantwort. Ändere sie über den Link und aktualisiere die Tabelle. Die ursprüngliche Zeile sollte die Änderung zeigen.
+---
+::

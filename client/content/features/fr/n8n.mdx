@@ -1,0 +1,102 @@
+---
+title: Intégration n8n
+description: Une commande de 250 affiches arrive. Dans n8n, récupérez le format et la quantité, puis envoyez une tâche à l’atelier ou transmettez les données à votre API.
+seo:
+  title: Déclencher un workflow n8n à partir d’un formulaire
+category: Intégrations
+order: 1030
+benefit: Lancez un workflow n8n avec les données reçues.
+availability: Workflow n8n requis
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Travaux d’impression
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Lancer le flux n8n
+  label: Commande d’affiches
+  before: Commande reçue
+  after: Flux lancé
+  detail: Le fichier arrive dans la liste des contrôles avant impression.
+  fallback: La tâche de contrôle reste à créer.
+---
+
+::feature-setup
+---
+title: Transmettre un tirage à l’atelier
+steps:
+  - title: Ajouter le déclencheur
+    text: Dans n8n, commencez un flux avec le déclencheur OpnForm. Connectez votre compte et choisissez le formulaire des demandes d’impression.
+    panel:
+      kind: input
+      title: Ajouter le déclencheur
+      icon: i-heroicons-share
+      label: Déclencheur OpnForm
+      value: Demandes d’impression
+      action: Ajouter un déclencheur
+  - title: Préparer la tâche
+    text: Récupérez une réponse d’essai. Associez le format du papier et le nombre d’exemplaires aux champs de la tâche de production.
+    panel:
+      kind: fields
+      title: Tâche d’impression
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - A2
+        - - Exemplaires
+          - "250"
+  - title: Lire le résultat
+    text: Lancez le flux. Consultez les données de l’exécution dans n8n et ouvrez la tâche créée pour vérifier le format et la quantité.
+    panel:
+      kind: checks
+      title: Lire le résultat
+      icon: i-heroicons-check
+      value: Prépresse
+      rows:
+        - - Flux
+          - Terminé
+        - - Tâche
+          - Créée
+---
+::
+
+::feature-example
+---
+title: Une commande de 250 affiches A2
+---
+Press Club transforme les demandes d’impression en tâches pour le prépresse. L’équipe a besoin du tirage et du format dès l’ouverture de la tâche.
+
+n8n lit les valeurs A2 et 250, puis les transmet à l’outil de production. L’opérateur peut vérifier la commande avant de préparer le papier.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: webhooks
+    reason: Transmettre la réponse directement à une adresse HTTPS.
+  - slug: activepieces
+    reason: Construire une liste de préparation dans Activepieces.
+---
+::
+
+::feature-platform
+Si le logiciel de production attend un nombre, convertissez la quantité avant de créer la tâche. Faites un essai avec 250 et un autre avec une quantité manquante pour vérifier le traitement de l’erreur.
+
+[Connecter n8n](/fr/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Où transformer les réponses ?
+    answer: Ajoutez des nœuds après le déclencheur OpnForm. Vérifiez les valeurs reçues sur une réponse test avant de configurer les calculs ou le routage.
+  - question: Un flux n8n peut-il exécuter plusieurs actions ?
+    answer: Oui. Ajoutez les nœuds nécessaires et contrôlez chaque destination avec la même réponse test.
+  - question: Dois-je héberger OpnForm moi-même pour utiliser n8n ?
+    answer: Non. Les deux services sont indépendants. Utilisez une connexion compatible avec l’instance OpnForm qui héberge votre formulaire.
+  - question: Pourquoi un nœud reçoit-il une valeur vide ?
+    answer: Comparez la sortie du déclencheur à l’expression du nœud concerné. Vérifiez si la question est facultative, masquée par une condition ou remplacée depuis la création du flux.
+---
+::

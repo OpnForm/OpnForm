@@ -1,0 +1,100 @@
+---
+title: Mobile-friendly forms
+description: Design a short form for customers scanning a QR code. Use a date picker, a phone field and one column so the booking works on a small screen.
+seo:
+  title: Mobile-friendly forms for signups and bookings
+category: Form Creation
+order: 140
+benefit: Make it easy to finish a form on a phone.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Event requests
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Use a narrow layout
+  label: Event request
+  before: Crowded fields
+  after: One field per row
+  detail: The date and guest count fit the screen.
+  fallback: Visitors need to navigate several small controls at once.
+---
+
+::feature-setup
+---
+title: Design a short request for a small screen
+steps:
+  - title: Start with the first tap
+    text: Ask for the event date before longer details. Use a date question, a numeric guest count and a phone field suited to the answers people need to enter.
+    panel:
+      kind: input
+      title: Start with the first tap
+      icon: i-heroicons-device-phone-mobile
+      label: First question
+      value: Event date
+      action: Add date
+  - title: Keep the layout simple
+    text: Place inputs on their own rows and check label length. Preview the page with a narrow width, including any artwork or long choice lists.
+    panel:
+      kind: table
+      title: Mobile layout
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fields
+          - Full width
+        - - Labels
+          - Short
+  - title: Complete it on a phone
+    text: Open the public link on a real phone. Enter the count, correct an invalid number and check that the final button is easy to reach with the keyboard open.
+    panel:
+      kind: checks
+      title: Complete it on a phone
+      icon: i-heroicons-check
+      value: Phone check
+      rows:
+        - - Fields
+          - Fit
+        - - Request
+          - Sent
+---
+::
+
+::feature-example
+---
+title: A quick inquiry at the beach
+---
+An ice cream van advertises private bookings on its menu board. Customers scan the link while they are standing in line, usually with only one hand free.
+
+Beach Scoops keeps the first question short, places each field on its own row and uses the right input type for a phone number. The team tries the full request on a small screen.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: phone-number-fields
+    reason: Offer a suitable input for the number the team should call.
+  - slug: field-layout
+    reason: Set the width of the date and head count fields.
+---
+::
+
+::feature-platform
+For a repair request, let customers attach a photo from their phone. Test a real photo over a mobile connection and tell people the upload limit before they choose a file.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need a separate mobile version?
+    answer: No. Use the same published form and check how its layout responds to different widths. Test inside the host page too when you use an embed.
+  - question: Can I show one question at a time?
+    answer: Yes. Focused mode presents a question at a time. Try it alongside a short classic form and choose the flow that fits your questions.
+  - question: How should I test a mobile embed?
+    answer: Use the page where the form will actually appear. Check scrolling, keyboard behavior and the final button with the site header and any sticky elements visible.
+  - question: What should I test with the keyboard open?
+    answer: Tap the last field, make a deliberate mistake and correct it. Confirm the error stays visible and you can reach the submit button inside your site.
+---
+::

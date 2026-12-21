@@ -1,0 +1,98 @@
+---
+title: Nog een reactie indienen
+description: Toon na het versturen een knop om opnieuw te beginnen. Eén persoon kan meerdere uitgaven of waarnemingen invoeren, elk op een eigen rij.
+seo:
+  title: Nog een reactie via hetzelfde formulier laten versturen
+category: Reacties
+order: 865
+benefit: Laat iemand direct nog een reactie invullen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Planten tellen
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Nieuwe invoer toestaan
+  label: Bedankpagina
+  before: Klaar
+  after: Nog een plant vastleggen
+  detail: Een leeg formulier voor de volgende plant.
+  fallback: De vrijwilliger moet de link opnieuw openen.
+---
+
+::feature-setup
+---
+title: Leg meerdere waarnemingen na elkaar vast
+steps:
+  - title: Bereid één invoer voor
+    text: Vraag per plant de naam, vindplaats en eventueel een foto.
+    panel:
+      kind: input
+      title: Bereid één invoer voor
+      icon: i-heroicons-arrow-path
+      label: Waarneming
+      value: Eén plant
+      action: Velden toevoegen
+  - title: Voeg een herstartknop toe
+    text: Kies de bedankpagina en sta opnieuw invullen toe. Noem de knop ‘Nog een plant melden’.
+    panel:
+      kind: table
+      title: Bedankpagina
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Herstart
+          - Aan
+        - - Label
+          - Nog een plant vastleggen
+  - title: Noteer twee planten
+    text: Verstuur de eerste waarneming en gebruik de knop voor de volgende. Controleer of de tabel twee rijen bevat.
+    panel:
+      kind: checks
+      title: Noteer twee planten
+      icon: i-heroicons-check
+      value: Waarnemingen
+      rows:
+        - - Gentiaan
+          - Bewaard
+        - - Krokus
+          - Bewaard
+---
+::
+
+::feature-example
+---
+title: Eén waarneming per exemplaar
+---
+Een vrijwilliger ziet op verschillende plekken een gentiaan en een krokus. Alpine Survey wil per plant een locatie en een foto.
+
+Verstuur de gentiaan, tik op ‘Nog een plant vastleggen’ en meld de krokus. Controleer in de tabel of elke rij een eigen foto en locatie heeft.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scan het etiket van een exemplaar.
+  - slug: editable-submissions
+    reason: Verbeter de soort in een eerdere melding.
+---
+::
+
+::feature-platform
+Leg bij veldwerk één plant per reactie vast. Zet ‘Nog een plant vastleggen’ op de bedankpagina. Controleer of de volgende waarneming een eigen rij en foto krijgt.
+::
+
+::feature-questions
+---
+items:
+  - question: Hoe onderscheid ik een nieuwe inzending van een wijziging?
+    answer: Opnieuw beginnen opent een nieuwe reactie. Een bewerklink gaat naar een bestaande reactie. Geef de knoppen passende namen.
+  - question: Kan ik na doorsturen nog een inzending aanbieden?
+    answer: De knop om opnieuw te beginnen staat op de bedankpagina. Gebruik die pagina om meteen nog een reactie mogelijk te maken.
+  - question: Wat als er een antwoordlimiet is?
+    answer: Elke nieuwe inzending telt mee. Test de knop ook nadat de limiet is bereikt.
+---
+::

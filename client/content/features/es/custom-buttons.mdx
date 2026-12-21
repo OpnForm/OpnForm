@@ -1,0 +1,101 @@
+---
+title: Texto de los botones
+description: Usa «Pedir presupuesto» o «Unirme a la lista de espera» en el botón final. Elige otro texto para avanzar de página sin enviar el formulario.
+seo:
+  title: Personalizar los botones Siguiente y Enviar
+category: Diseño y marca
+order: 335
+benefit: Indica qué pasará al hacer clic.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Travesías en grupo
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Cambiar el texto del botón
+  label: Botón final
+  before: Enviar
+  after: Solicitar travesía
+  detail: La tripulación recibe la solicitud para confirmarla.
+  fallback: El botón lleva un texto genérico.
+---
+
+::feature-setup
+---
+title: Explica qué pasará al pulsar el botón
+steps:
+  - title: Identifica la acción
+    text: En los ajustes de envío, pon al botón un texto concreto como «Solicitar una travesía».
+    panel:
+      kind: input
+      title: Identifica la acción
+      icon: i-heroicons-cursor-arrow-rays
+      label: Texto del botón de envío
+      value: Solicitar travesía
+      action: Aplicar texto
+  - title: Escribe el texto
+    text: En el modo de una pregunta por pantalla, elige también un texto para avanzar que funcione en todas las preguntas.
+    panel:
+      kind: fields
+      title: Texto de los botones
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Siguiente
+          - Continuar
+        - - Enviar
+          - Solicitar viaje
+  - title: Léelo en el móvil
+    text: Prueba el recorrido en el móvil. Comprueba que se lea cada botón y que se distinga avanzar de enviar.
+    panel:
+      kind: checks
+      title: Léelo en el móvil
+      icon: i-heroicons-check
+      value: Vista previa de la reserva
+      rows:
+        - - Siguiente
+          - Avanza
+        - - Último clic
+          - Envía
+---
+::
+
+::feature-example
+---
+title: Solicitar una travesía antes de recibir el billete
+---
+La tripulación del ferry comprueba las plazas antes de aceptar un grupo. El último botón debe indicar que se va a enviar una solicitud.
+
+Island Line usa «Continuar» entre preguntas y «Solicitar travesía» al final. Prueba los dos. Solo el último debe enviar la petición.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: conversational-forms
+    reason: Pregunta por el viaje en grupo paso a paso.
+  - slug: date-time-fields
+    reason: Pide la fecha de la travesía antes del envío.
+---
+::
+
+::feature-platform
+Usa «Elegir fecha» antes del calendario y «Solicitar reserva» al final. Si la reserva requiere aprobación, mantén la palabra «solicitud» en el mensaje de confirmación.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo cambiar los botones de avance y envío por separado?
+    answer: Sí. El primero pasa a la siguiente pregunta en modo enfocado. El último envía la respuesta.
+  - question: ¿El texto cambia lo que ocurre al pulsar?
+    answer: No. Configura por separado el mensaje final o la redirección.
+  - question: ¿Puedo traducir el botón en una copia?
+    answer: Sí. Edita el texto y revísalo con las preguntas, los errores y la página de agradecimiento.
+  - question: ¿Qué escribo en el último botón?
+    answer: Usa «Enviar solicitud» si alguien tiene que revisarla. Reserva «Confirmar plaza» para una reserva que queda confirmada en ese momento.
+---
+::

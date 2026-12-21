@@ -1,0 +1,103 @@
+---
+title: Tekst- en inhoudsblokken
+description: Zet een paklijst, een link naar een handleiding of een deadline bij de juiste vragen. De instructies blijven buiten de tabel met antwoorden.
+seo:
+  title: Koppen en instructies toevoegen aan een formulier
+category: Ontwerp en huisstijl
+order: 345
+benefit: Help mensen op weg met uitleg en links.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Papierworkshop
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Instructies tonen
+  label: Voor je komt
+  before: Geen inleiding
+  after: Neem een droge map mee
+  detail: Neem de vellen papier plat mee naar huis.
+  fallback: De eerste vraag verschijnt zonder uitleg.
+---
+
+::feature-setup
+---
+title: Zet uitleg tussen de vragen
+steps:
+  - title: Kies een plek
+    text: Zet een tekstblok vlak voor de vraag die uitleg nodig heeft.
+    panel:
+      kind: input
+      title: Kies een plek
+      icon: i-heroicons-document-text
+      label: Bloktype
+      value: Tekst
+      action: Blok invoegen
+  - title: Schrijf een korte instructie
+    text: Schrijf een kop en een of twee zinnen. Begin met de handeling en link zo nodig naar meer uitleg.
+    panel:
+      kind: table
+      title: Workshopnotitie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Kop
+          - Voor je komt
+        - - Herinnering
+          - Neem een map mee
+  - title: Lees de hele pagina
+    text: Lees de tekst op je telefoon. Is de volgende vraag makkelijk te vinden?
+    panel:
+      kind: checks
+      title: Lees de hele pagina
+      icon: i-heroicons-check
+      value: Paginavoorbeeld
+      rows:
+        - - Instructies
+          - Zichtbaar
+        - - Invoer
+          - Onder
+---
+::
+
+::feature-example
+---
+title: De vellen papier meenemen na de workshop
+snippet:
+  label: Instructie voor de workshop
+  text: Neem een droge, stevige map voor A3-papier mee. Het papier dat je zelf maakt, moet op de terugweg plat blijven.
+---
+Bij een papierworkshop kiezen deelnemers een datum en een afhaaltijd. Het advies over het vervoer van de vellen is vooral nuttig bij het afspreken van de afhaaltijd.
+
+Zet de toelichting boven de vraag over het ophalen. Controleer op je telefoon of duidelijk is wat deelnemers moeten meenemen en waar ze de tijd kiezen.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: video-blocks
+    reason: Laat in een korte video zien hoe je het blad beschermt.
+  - slug: html-blocks
+    reason: Sluit zo nodig een geschikte externe bron in.
+---
+::
+
+::feature-platform
+Noem voor het uploaden in een tekstblok de toegestane bestandstypen en maximale grootte. Gebruik voor uitleg bij één veld de hulptekst van dat veld.
+::
+
+::feature-questions
+---
+items:
+  - question: Levert de tekst een antwoordkolom op?
+    answer: Nee. Voeg een invoerveld toe voor een antwoord.
+  - question: Kan een toelichting afhangen van een antwoord?
+    answer: Ja. Laat een geschikt blok verschijnen op basis van een eerder antwoord.
+  - question: Waar zet ik een korte tip?
+    answer: Gebruik de hulptekst voor één veld en een blok voor een hele sectie.
+  - question: Hoe maak ik een lang formulier overzichtelijk?
+    answer: Begin elk onderwerp met een kop en één instructie. Geef extra uitleg een beschrijvende link.
+---
+::

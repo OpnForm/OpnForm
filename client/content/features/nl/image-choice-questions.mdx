@@ -1,0 +1,100 @@
+---
+title: Kiezen uit afbeeldingen
+description: Laat bezoekers een stoel, verpakking of poster kiezen aan de hand van foto’s. Geef elk beeld een naam en bepaal hoeveel keuzes zijn toegestaan.
+seo:
+  title: Afbeeldingen als antwoordopties gebruiken in een formulier
+category: Enquêtes en quizzen
+order: 610
+benefit: Vergelijk ontwerpen met één blik op de foto’s.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Showroom
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Afbeeldingen tonen
+  label: Favoriete stoel
+  before: Alleen namen
+  after: Fauteuil gekozen
+  detail: Elk model heeft een foto en een naam.
+  fallback: Klanten moeten de modelnamen kennen.
+---
+
+::feature-setup
+---
+title: Laat klanten op foto’s een stoel kiezen
+steps:
+  - title: Geef de opties een naam
+    text: Sta één keuze toe voor een stoel of meerdere voor een selectie. Geef elk model een eigen naam.
+    panel:
+      kind: input
+      title: Geef de opties een naam
+      icon: i-heroicons-photo
+      label: Vraag
+      value: Favoriete stoel
+      action: Opties toevoegen
+  - title: Voeg foto’s toe
+    text: Kies afbeeldingen bij de opties. Voeg per stoel een foto toe en laat ruimte voor de naam.
+    panel:
+      kind: mapping
+      title: Afbeeldingskeuze
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Fauteuil
+          - Foto 1
+        - - Schommelstoel
+          - Foto 2
+  - title: Test op je telefoon
+    text: Kies een stoel via de foto. Controleer de naam in de reactie en de uitsnede op je telefoon.
+    panel:
+      kind: checks
+      title: Test op je telefoon
+      icon: i-heroicons-check
+      value: Selectie
+      rows:
+        - - Afbeelding
+          - Fauteuil
+        - - Antwoord
+          - Fauteuil
+---
+::
+
+::feature-example
+---
+title: Een stoel kiezen zonder de modelnaam
+---
+Klanten herkennen de ronde fauteuil uit de showroom, maar weten de modelnaam vaak niet meer. De adviseur wil weten welke stofstalen er klaar moeten liggen.
+
+Seat Studio zet de modelnaam bij elke foto. Kies de fauteuil op je telefoon en controleer of de adviseur de juiste naam in de reactie ziet.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: single-choice-questions
+    reason: Vraag om één favoriete stoel voor het advies.
+  - slug: randomize-answer-options
+    reason: Wissel de volgorde van de modellen bij een stemming.
+---
+::
+
+::feature-platform
+Fotografeer bij een verpakkingstest elk ontwerp tegen dezelfde achtergrond en op dezelfde schaal. Zet in elk label een korte code om de resultaten aan het juiste ontwerp te koppelen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kunnen mensen meerdere afbeeldingen kiezen?
+    answer: Ja. Sta meerdere antwoorden toe of gebruik een enkele keuze voor één favoriet.
+  - question: Houd ik de labels erbij?
+    answer: Ja. Tekst maakt het verschil tussen vergelijkbare foto’s duidelijk en helpt je team het antwoord te lezen.
+  - question: Hoe laat ik alleen een voorbeeld zien?
+    answer: Gebruik een afbeeldingsblok. Kies beeldopties als de foto zelf het antwoord is.
+  - question: Hoe houd ik de opties duidelijk op mobiel?
+    answer: Test het kleinste formaat. Zet het verschil in het midden en kies een label dat ook los duidelijk is, zoals ‘Eiken lijst’.
+---
+::

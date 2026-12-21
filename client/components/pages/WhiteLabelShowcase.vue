@@ -115,7 +115,7 @@
 
       <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:-mt-4 lg:justify-start lg:self-start">
         <SiteButton
-          :to="publicPath({ name: 'self-hosted-license' })"
+          :to="publicPath({ name: 'self-hosted-form-builder-license' })"
           :label="publicCopy('brandDemoCta')"
           trailing-icon="i-heroicons-arrow-right-20-solid"
         />

@@ -1,0 +1,102 @@
+---
+title: Integração com o Google Sheets
+description: Chegou um pedido de mudas? O Google Sheets adiciona uma linha com ID, horário e respostas. Agrupe as variedades e some as quantidades antes da retirada.
+seo:
+  title: Envie respostas ao Google Sheets automaticamente
+category: Integrações
+order: 1005
+benefit: Adicione uma linha por resposta à planilha.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Pedidos de mudas
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Conectar o Google Sheets
+  label: Pedido de mudas
+  before: Só no OpnForm
+  after: Nova linha adicionada
+  detail: Manjericão · 12 mudas · Retirada na sexta
+  fallback: É preciso copiar o pedido para a planilha.
+---
+
+::feature-setup
+---
+title: Registre pedidos de mudas no Google Sheets
+steps:
+  - title: Conecte a conta
+    text: Adicione o Google Sheets e conecte uma conta com permissão para criar e gerenciar a planilha de pedidos.
+    panel:
+      kind: input
+      title: Conecte a conta
+      icon: i-heroicons-table-cells
+      label: Conexão
+      value: Centro de jardinagem
+      action: Conectar Google
+  - title: Abra a nova planilha
+    text: Salve e aguarde a criação da planilha. Abra pela integração e confira os cabeçalhos.
+    panel:
+      kind: mapping
+      title: Planilha de pedidos
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - ID da resposta
+          - Coluna A
+        - - Envio (UTC)
+          - Coluna B
+  - title: Envie um pedido de teste
+    text: Peça doze mudas de manjericão. Procure o ID da resposta na planilha, confira a quantidade e revise os acessos.
+    panel:
+      kind: summary
+      title: Envie um pedido de teste
+      icon: i-heroicons-document-text
+      value: Novo pedido
+      rows:
+        - - Planta
+          - Manjericão
+        - - Quantidade
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Uma lista de retirada que cresce a cada pedido
+---
+A Plant House prepara as retiradas de sexta. A equipe quer saber quanto manjericão separar depois dos pedidos da noite.
+
+Envie um pedido de 12 mudas de manjericão e outro de 3. Confira se há duas linhas com IDs de resposta diferentes. Filtre por data de retirada e variedade. A soma deve ser de 15 mudas.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: csv-export
+    reason: Baixe os pedidos anteriores em CSV.
+  - slug: conditional-integrations
+    reason: Envie à planilha só os pedidos da estufa.
+---
+::
+
+::feature-platform
+Em um viveiro, separe a variedade e a quantidade em dois campos. Some as unidades de cada variedade em outra aba do Google Sheets e prepare as retiradas do dia.
+
+[Conectar Google Sheets](/pt/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Alterar uma célula muda a resposta original?
+    answer: Não. A integração acrescenta dados ao Sheets. Corrija a resposta original no OpnForm.
+  - question: Como recuperar pedidos anteriores?
+    answer: Exporte em CSV. Compare os IDs antes de importar o arquivo para evitar pedidos duplicados.
+  - question: Quem vê as novas linhas?
+    answer: Confira o compartilhamento no Google Sheets. O acesso ao espaço do OpnForm é gerenciado à parte.
+  - question: Como testar a conexão?
+    answer: Abra a planilha pela integração. Procure o ID e o horário UTC do teste. Confira a variedade e a quantidade na mesma linha. A data de retirada vem da pergunta correspondente.
+---
+::

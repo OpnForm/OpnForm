@@ -1,0 +1,114 @@
+---
+title: Formularios insertados en una web
+description: Inserta un formulario de reserva bajo las fechas de visita de tu web. Copia el código de inserción o usa un botón flotante o una página completa.
+seo:
+  title: Insertar un formulario en tu página web
+category: Compartir e insertar
+order: 705
+benefit: Recoge respuestas sin salir de tu web.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Visitas a la exposición
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Integrar el formulario de reserva
+  label: Página de la muestra
+  before: Enlace a otra página
+  after: Formulario en la página
+  detail: Elige un horario debajo de la exposición.
+  fallback: La reserva se abre en otro enlace.
+---
+
+::feature-setup
+---
+title: Inserta una reserva en la página de una exposición
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Elige el formulario
+    text: Publica la solicitud de visita. En Compartir, elige la inserción en la página para mostrar la primera pregunta.
+    panel:
+      kind: input
+      title: Elige el formulario
+      icon: i-heroicons-code-bracket-square
+      label: Formulario
+      value: Visitas a la exposición
+      action: Obtener código
+  - title: Coloca el código
+    text: Pega el código generado en un bloque HTML debajo de los horarios. Publica la página de la exposición.
+    panel:
+      kind: table
+      title: Diseño de la página
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Posición
+          - Bajo el horario
+        - - Visualización
+          - En la página
+  - title: Prueba toda la página
+    text: Abre la web en móvil y ordenador. Comprueba la altura del último paso y envía una solicitud desde la página.
+    panel:
+      kind: checks
+      title: Prueba toda la página
+      icon: i-heroicons-check
+      value: Formulario integrado
+      rows:
+        - - Móvil
+          - Cabe
+        - - Solicitud
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: Reservar la visita junto a las obras
+snippet:
+  label: Formulario en línea · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+Una galería publica el horario de una exposición. El público lo necesita a la vista para pedir una visita guiada.
+
+Sustituye `gallery-tour` en los dos sitios por el slug del formulario. Pega el HTML bajo el horario. Deja el SDK después del iframe para ajustar la altura en modo clásico cuando aparezca otra pregunta.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: transparent-embeds
+    reason: Deja visible el fondo de la exposición.
+  - slug: javascript-sdk
+    reason: Conecta el formulario con el horario de la galería.
+---
+::
+
+::feature-platform
+En un formulario de soporte bajo un artículo de ayuda, pasa el ID del artículo en un campo oculto. Prueba dos páginas y verifica el ID de cada consulta.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo insertarlo en un creador de sitios?
+    answer: Sí, si admite HTML personalizado o un bloque compatible. Algunos editores quitan scripts. Comprueba el sitio publicado.
+  - question: ¿Tengo que sustituir el código al cambiar una pregunta?
+    answer: Los cambios publicados en el mismo formulario se reflejan en la web. Copia el código de nuevo si cambias los ajustes de inserción o de formulario.
+  - question: ¿Puede reaccionar la página después del envío?
+    answer: Sí. Usa el SDK de JavaScript y escucha el evento submit para actualizar la página tras un envío correcto.
+  - question: ¿Qué opción elijo?
+    answer: Inserta el formulario junto al contenido, usa una ventana emergente para algo opcional o una página completa para una solicitud larga. Pruébalo en el móvil.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Ausgeblendete Felder
+description: Speichere Standort, Kampagne oder Standnummer mit der Antwort. Gib dem verborgenen Feld einen Standardwert oder übergib den Wert im Link.
+seo:
+  title: Referenzen in verborgenen Formularfeldern übergeben
+category: Logik und Validierung
+order: 225
+benefit: Erkenne die Herkunft jeder Antwort.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Verlorenes Gepäck
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Verstecktes Feld vorausfüllen
+  label: Ankunftsterminal
+  before: Fluggast fragen
+  after: Terminal 2 gespeichert
+  detail: Der Fluggast beschreibt nur noch das Gepäck.
+  fallback: Der Fluggast muss das Terminal angeben.
+---
+
+::feature-setup
+---
+title: Das Terminal automatisch erfassen
+steps:
+  - title: Verstecktes Feld anlegen
+    text: Füge ein Textfeld namens Terminal hinzu und blende es aus.
+    panel:
+      kind: input
+      title: Verstecktes Feld anlegen
+      icon: i-heroicons-eye-slash
+      label: Feldname
+      value: Ankunftsterminal
+      action: Feld ausblenden
+  - title: Wert pro Link festlegen
+    text: Hinterlege das Terminal im Link der jeweiligen Gepäckhalle. Bleibt es immer gleich, nutze einen Standardwert.
+    panel:
+      kind: fields
+      title: Terminal-Link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Feld
+          - Terminal
+        - - Wert
+          - "2"
+  - title: Antwort prüfen
+    text: Prüfe, ob die Frage verborgen bleibt. Sende eine Testmeldung und suche das Terminal in der Tabelle.
+    panel:
+      kind: summary
+      title: Antwort prüfen
+      icon: i-heroicons-document-text
+      value: Gepäckmeldung
+      rows:
+        - - Gepäckstück
+          - Blauer Koffer
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Gepäck am Terminal 2 verloren
+---
+Am Flughafen liegt in jeder Gepäckhalle eine eigene Karte für Verlustmeldungen aus. Reisende beschreiben den Koffer, ohne die Nummer des Terminals nachzuschlagen.
+
+Flight Desk übergibt die Nummer per Link an ein ausgeblendetes Feld. Scanne zwei Karten und vergleiche die Meldungen. Bei Bedarf fragt das Team nach dem genauen Ort.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: prefilled-forms
+    reason: Nutze für jede Ankunftshalle einen eigenen Link.
+  - slug: field-visibility
+    reason: Zeige den Ort schreibgeschützt an, wenn Reisende ihn prüfen sollen.
+---
+::
+
+::feature-platform
+Drucke für jede Filiale einen QR-Code mit einem eigenen Standortwert. Stelle überall dieselben Fragen und gruppiere die exportierten Antworten nach Filiale.
+::
+
+::feature-questions
+---
+items:
+  - question: Eignet sich das für vertrauliche Daten?
+    answer: Nein. Ausblenden betrifft die Darstellung. Werte im Browser oder in der URL lassen sich lesen und ändern.
+  - question: Was passiert ohne Wert?
+    answer: Das Feld bleibt leer. Setze einen Standardwert oder übergib ihn im Link und prüfe eine Antwort.
+  - question: Kann der Wert in eine Nachricht?
+    answer: Prüfe die Feldauswahl der E-Mail und sende einen Test. Lass interne Kennungen aus der Kundenmail weg.
+  - question: Verstecktes Feld oder Kampagnenparameter?
+    answer: Nutze die Herkunftserfassung für Angaben wie utm_source. Speichere eigene Werte wie die Schalternummer in einem verborgenen Feld.
+---
+::

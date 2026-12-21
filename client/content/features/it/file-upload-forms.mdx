@@ -1,0 +1,101 @@
+---
+title: Caricamento di file
+description: Chiedi un portfolio, una ricevuta o più foto insieme alla risposta. Scegli quanti file accettare e indica la dimensione massima prima del caricamento.
+seo:
+  title: Crea un modulo per caricare file e foto
+category: Campi del modulo
+order: 505
+benefit: Ritrova gli allegati accanto alle risposte.
+availability: OpnForm Cloud · 10 MB per file nel piano gratuito
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Ordini di manifesti
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Accetta allegati
+  label: File di stampa
+  before: Nessun allegato
+  after: poster.pdf · 2,4 MB
+  detail: Il file resta insieme all’ordine.
+  fallback: La tipografia riceve il file a parte.
+---
+
+::feature-setup
+---
+title: Ricevi un file insieme all’ordine
+steps:
+  - title: Aggiungi il campo file
+    text: Aggiungi un campo per i file. Specifica quale originale occorre e come verrà usato.
+    panel:
+      kind: input
+      title: Aggiungi il campo file
+      icon: i-heroicons-arrow-up-tray
+      label: Etichetta del campo
+      value: File di stampa
+      action: Aggiungi campo file
+  - title: Imposta i limiti
+    text: Decidi se accettare più file. Se il piano lo consente, seleziona i formati e indica il limite di dimensione.
+    panel:
+      kind: fields
+      title: Opzioni di caricamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - File
+          - Uno
+        - - Formato
+          - PDF
+  - title: Prova con un documento
+    text: Invia un file valido. Chiedi a un collega di aprire la risposta e controllare l’originale.
+    panel:
+      kind: checks
+      title: Prova con un documento
+      icon: i-heroicons-check
+      value: Ordine di stampa
+      rows:
+        - - Grafica
+          - PDF
+        - - Dimensione
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: Locandina e ordine arrivano insieme
+---
+Due clienti della tipografia inviano grafiche diverse con lo stesso nome, manifesto.pdf. Nella posta è facile confondere i due file.
+
+Press Room chiede il file accanto al formato e alla tiratura. Prova due ordini con file diversi ma con lo stesso nome. Apri gli allegati dai rispettivi ordini e verifica la grafica.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: camera-upload-forms
+    reason: Consenti al cliente di fotografare una stampa con il telefono.
+  - slug: expiring-file-links
+    reason: Limita il periodo per scaricare l’originale.
+---
+::
+
+::feature-platform
+Per una stampa, crea un campo per il file definitivo e uno per la prova. Anche se il cliente chiama entrambi “finale.pdf”, la tipografia sa quale mandare in stampa.
+::
+
+::feature-questions
+---
+items:
+  - question: Quanto può pesare un file?
+    answer: Su OpnForm Cloud il limite per file è di 10 MB con Free, 50 MB con Pro e 1 GB con Business. Il modulo può accettare meno. Con Enterprise o su un tuo server controlla le impostazioni.
+  - question: Posso ricevere più file?
+    answer: Sì. Attiva il caricamento multiplo e indica quali documenti allegare insieme.
+  - question: Posso limitare i formati?
+    answer: Su OpnForm Cloud dal piano Pro. Scegli i tipi ammessi e prova un formato escluso.
+  - question: Perché il caricamento è fallito?
+    answer: Confronta le dimensioni con i limiti del campo e del piano. Controlla l’estensione e prova un file piccolo di un tipo ammesso.
+---
+::

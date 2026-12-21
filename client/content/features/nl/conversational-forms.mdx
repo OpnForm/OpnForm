@@ -1,0 +1,101 @@
+---
+title: Eén vraag tegelijk
+description: Toon één vraag per scherm voor een enquête, keuzehulp of boeking. Laat eerdere antwoorden bepalen welke vraag iemand daarna krijgt.
+seo:
+  title: Een gespreksformulier met één vraag per scherm
+category: Formulieren maken
+order: 125
+benefit: Leid bezoekers stap voor stap door je vragen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Kajakverhuur
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Eén vraag tegelijk tonen
+  label: Reservering
+  before: Alle velden tegelijk
+  after: 1 · Kies een route
+  detail: Hoeveel mensen gaan mee peddelen?
+  fallback: Alle vragen zijn tegelijk zichtbaar.
+---
+
+::feature-setup
+---
+title: Toon één vraag per scherm
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Kies de focusmodus
+    text: Kies bij de weergave voor de modus met één vraag per keer.
+    panel:
+      kind: input
+      title: Kies de focusmodus
+      icon: i-heroicons-rectangle-group
+      label: Weergave
+      value: Eén voor één
+      action: Indeling toepassen
+  - title: Lees elke vraag apart
+    text: Lees elke vraag zonder het vorige scherm. Voeg uitleg toe als een keuze extra context vraagt.
+    panel:
+      kind: table
+      title: Vraag 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opdracht
+          - Kies een route
+        - - Antwoord
+          - Rondje door de baai
+  - title: Test de volgorde
+    text: Probeer de knoppen op je telefoon. Ga terug en wijzig het eerste antwoord.
+    panel:
+      kind: summary
+      title: Test de volgorde
+      icon: i-heroicons-document-text
+      value: Volgende vraag
+      rows:
+        - - Groepsgrootte
+          - 2 peddelaars
+        - - Voortgang
+          - Stap 2
+---
+::
+
+::feature-example
+---
+title: Een kajak reserveren bij de steiger
+---
+Tijdens het boeken van een kajak wisselen bezoekers op hun telefoon tussen de kaart en het formulier. In een lange lijst zien ze de vraag over ervaring snel over het hoofd.
+
+Paddle Bay vraagt eerst naar de route, dan naar de groepsgrootte en de ervaring met kajakken. Elke vraag verschijnt op een eigen scherm.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: classic-forms
+    reason: Toon de hele boeking op één pagina.
+  - slug: progress-bar
+    reason: Laat zien hoever de deelnemer is met invullen.
+---
+::
+
+::feature-platform
+Begin een keuzehulp met de vraag ‘Gebruik je dit binnen of buiten?’. Toon in OpnForm de vraag over regenbestendigheid alleen aan mensen die ‘Buiten’ kiezen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik meerdere velden tegelijk tonen?
+    answer: Groepeer vragen met pagina-einden in de klassieke modus.
+  - question: Werkt voorwaardelijke logica?
+    answer: Ja. Stel regels in bij de velden en test de routes in de focusmodus.
+  - question: Moet ik vragen opnieuw maken?
+    answer: Nee. Wijzig de weergave in de editor. Controleer de volgorde en overgeslagen vragen.
+  - question: Wanneer is de klassieke modus handig?
+    answer: Toon vertrek en terugkeer samen als mensen de datums moeten vergelijken. Losse beslissingen kun je een voor een vragen.
+---
+::

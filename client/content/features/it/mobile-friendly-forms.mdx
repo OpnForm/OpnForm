@@ -1,0 +1,100 @@
+---
+title: Moduli per dispositivi mobili
+description: Chi scansiona un codice QR può prenotare dal telefono. Disponi i campi in una colonna e usa un calendario e un campo per il numero di telefono.
+seo:
+  title: Crea e prova moduli adatti agli smartphone
+category: Creazione di moduli
+order: 140
+benefit: Semplifica la compilazione da smartphone.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Eventi privati
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Adatta allo smartphone
+  label: Richiesta di prenotazione
+  before: Campi troppo vicini
+  after: Un campo per riga
+  detail: Data e numero di ospiti entrano nello schermo.
+  fallback: I campi sono troppo vicini.
+---
+
+::feature-setup
+---
+title: Adatta una richiesta allo smartphone
+steps:
+  - title: Parti dalla prima domanda
+    text: Inizia con un campo data. Usa un campo numerico per gli ospiti e uno di tipo telefono per il recapito.
+    panel:
+      kind: input
+      title: Parti dalla prima domanda
+      icon: i-heroicons-device-phone-mobile
+      label: Prima domanda
+      value: Data dell’evento
+      action: Aggiungi data
+  - title: Semplifica il layout
+    text: Metti ogni campo su una riga. Verifica etichette, immagini e liste lunghe su uno schermo stretto.
+    panel:
+      kind: table
+      title: Vista mobile
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campi
+          - Larghezza intera
+        - - Etichette
+          - Breve
+  - title: Prova sul telefono
+    text: Apri il link sul telefono. Correggi un numero e verifica di raggiungere il pulsante di invio con la tastiera aperta.
+    panel:
+      kind: checks
+      title: Prova sul telefono
+      icon: i-heroicons-check
+      value: Prova su telefono
+      rows:
+        - - Campi
+          - Leggibili
+        - - Richiesta
+          - Inviato
+---
+::
+
+::feature-example
+---
+title: Una richiesta dalla spiaggia
+---
+Un furgone dei gelati pubblicizza le prenotazioni per feste sul menù. Chi aspetta in fila scansiona il codice e spesso ha una sola mano libera.
+
+Beach Scoops apre con una domanda breve, mette un campo per riga e usa il tastierino telefonico per il numero. Il gruppo prova l’intera richiesta su uno schermo piccolo.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: phone-number-fields
+    reason: Chiedi il telefono con il prefisso internazionale.
+  - slug: field-layout
+    reason: Regola la larghezza dei campi data e numero di ospiti.
+---
+::
+
+::feature-platform
+Per una riparazione consenti al cliente di allegare una foto dal telefono. Indica la dimensione massima prima della scelta e prova il caricamento di una foto con la rete mobile.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve una versione per telefono?
+    answer: No. Verifica lo stesso link a larghezze diverse. Prova anche il modulo incorporato nel sito.
+  - question: Posso mostrare una domanda per schermata?
+    answer: Sì. Confronta questa modalità con un modulo classico breve.
+  - question: Come provo il modulo incorporato?
+    answer: Apri la pagina pubblicata con intestazione e barre fisse visibili. Controlla scorrimento, tastiera e pulsante di invio.
+  - question: Cosa controllo con la tastiera aperta?
+    answer: Inserisci un valore errato nell’ultimo campo. Prova a leggere l’errore, correggere il valore e raggiungere il pulsante di invio.
+---
+::

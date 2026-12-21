@@ -1,0 +1,101 @@
+---
+title: Periodo di conservazione delle risposte
+description: Decidi quando eliminare risposte e allegati. Il periodo di conservazione decorre dall’ultima modifica di ciascuna risposta.
+seo:
+  title: Imposta la durata di conservazione di risposte e file
+category: Risposte
+order: 870
+benefit: Programma la cancellazione delle vecchie risposte.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Visite
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Attiva eliminazione automatica
+  label: Registro dei visitatori
+  before: Nessuna eliminazione
+  after: 30 giorni dopo la modifica
+  detail: Risposte e file vecchi sono eliminati alla scadenza.
+  fallback: I dati restano fino alla rimozione manuale.
+---
+
+::feature-setup
+---
+title: Limita la conservazione dei dati delle visite
+steps:
+  - title: Esamina i dati esistenti
+    text: Controlla l’età delle risposte e le esigenze della reception. Una scadenza più breve può eliminare dati già presenti.
+    panel:
+      kind: input
+      title: Esamina i dati esistenti
+      icon: i-heroicons-calendar-days
+      label: Periodo di conservazione
+      value: 30 giorni
+      action: Verifica risposte
+  - title: Imposta la durata
+    text: Attiva l’eliminazione automatica. Scegli valore e unità e leggi l’avviso prima di salvare. Il periodo parte dall’ultima modifica.
+    panel:
+      kind: table
+      title: Eliminazione automatica
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Periodo
+          - 30 giorni
+        - - In base a
+          - Ultimo aggiornamento
+  - title: Controlla la regola
+    text: Prova la pulizia con dati di test eliminabili. Verifica a parte email, esportazioni e integrazioni.
+    panel:
+      kind: checks
+      title: Controlla la regola
+      icon: i-heroicons-check
+      value: Verifica scadenze
+      rows:
+        - - Recente
+          - Mantenuto
+        - - Scaduta
+          - Eliminata
+          - true
+---
+::
+
+::feature-example
+---
+title: Un elenco di visitatori con una scadenza
+---
+La reception usa le richieste di visita per poco tempo. Prima di attivare la regola di 30 giorni controlla quali risposte superano già il limite.
+
+Controlla l’ultima modifica, comprese le correzioni del personale, e verifica cosa succederà agli allegati. Le copie in email e fogli di calcolo restano dove sono state inviate e vanno gestite a parte.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: expiring-file-links
+    reason: Limita la durata dei link senza cancellare il file originale.
+  - slug: csv-export
+    reason: Individua gli elenchi esportati da gestire separatamente.
+---
+::
+
+::feature-platform
+Per un periodo di 30 giorni prova una visita invariata e una modificata in seguito. Confronta le date dell’ultimo aggiornamento prima di applicare la regola ai dati reali.
+::
+
+::feature-questions
+---
+items:
+  - question: Cosa succede dopo una modifica?
+    answer: Il periodo decorre dall’ultimo aggiornamento. Una risposta modificata può restare più a lungo di una dello stesso giorno.
+  - question: Posso recuperare le risposte eliminate automaticamente?
+    answer: No. La pulizia rimuove definitivamente le risposte interessate e i file allegati. Verifica i dati prima di ridurre il periodo.
+  - question: Una scadenza più breve vale per i dati esistenti?
+    answer: Sì. La prossima pulizia può rimuovere i dati che superano il nuovo limite. Controllali prima di salvare.
+  - question: Vengono eliminate anche le copie esterne?
+    answer: Rivedi a parte fogli di calcolo, esportazioni, allegati e servizi collegati. La pulizia riguarda solo i dati gestiti dal modulo.
+---
+::

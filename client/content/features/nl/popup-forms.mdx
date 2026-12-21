@@ -1,0 +1,113 @@
+---
+title: Pop-upformulieren
+description: Zet een zwevende knop op de productpagina. Bezoekers vragen een proefpakket aan en lezen daarna op dezelfde plek verder.
+seo:
+  title: Een pop-upformulier openen met een knop op je site
+category: Delen en insluiten
+order: 710
+benefit: Open een formulier met een zwevende knop.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Proefjes aanvragen
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Openen als pop-up
+  label: Productpagina
+  before: Pagina verlaten
+  after: Formulier boven de pagina
+  detail: Sluit het venster en lees verder.
+  fallback: Het formulier staat op een aparte pagina.
+---
+
+::feature-setup
+---
+title: Open een aanvraag op de productpagina
+steps:
+  - title: Publiceer het formulier
+    text: Publiceer een kort formulier in de klassieke modus. Kies bij het delen de pop-up en test de knop in de benedenhoek.
+    panel:
+      kind: input
+      title: Publiceer het formulier
+      icon: i-heroicons-rectangle-stack
+      label: Formulier
+      value: Proefzakjes thee
+      action: Pop-up kiezen
+  - title: Knop aanpassen
+    text: Kies de emoji, kleur en kant. Stel de breedte in en plak het script in een codeblok op je website.
+    panel:
+      kind: mapping
+      title: Zwevende knop
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Positie
+          - Rechtsonder
+        - - Max. breedte
+          - 420 px
+  - title: Test op je telefoon
+    text: Open en sluit het venster. Open het opnieuw, doe een proefaanvraag en lees verder op de productpagina.
+    panel:
+      kind: checks
+      title: Test op je telefoon
+      icon: i-heroicons-check
+      value: Productpagina
+      rows:
+        - - Pop-up
+          - Geopend
+        - - Verzoek
+          - Verzonden
+---
+::
+
+::feature-example
+---
+title: Een theeproefje aanvragen bij de proefnotities
+snippet:
+  label: Zwevende knop · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Een theewinkel biedt proefzakjes aan naast de zetinstructies van elke melange. Een lang formulier zou de instructies naar beneden duwen.
+
+Vervang de waarde van `formurl` door de volledige openbare link. Klik op de gepubliceerde site op het kopje en sluit de pop-up. Controleer of dezelfde thee in beeld blijft en open de pop-up opnieuw voor een test.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: embed-forms
+    reason: Zet de aanvraag onder de proefnotities.
+  - slug: javascript-sdk
+    reason: Werk de productpagina bij na een geslaagde aanvraag.
+---
+::
+
+::feature-platform
+Vraag bij een terugbelknop alleen om naam, nummer en beltijd. Sluit het venster op je telefoon en open het opnieuw voordat je meer vragen toevoegt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik de vragen meteen tonen?
+    answer: Ja. Plaats het formulier direct in de pagina. Een pop-up opent na een klik.
+  - question: Waarom kan ik geen pop-up kiezen?
+    answer: De knop vereist de klassieke modus. Gebruik voor één vraag per scherm de focusmodus met een link of het formulier in de pagina.
+  - question: Kan ik daarnaast een link delen?
+    answer: Ja. Probeer beide routes en controleer of de reacties bij hetzelfde formulier staan.
+  - question: Wat als de pop-up niet opent?
+    answer: Test de gepubliceerde site buiten de editor. Controleer de knop en de openbare link in formurl. Ontbreekt de knop, kijk dan of de website scripts toestaat.
+---
+::

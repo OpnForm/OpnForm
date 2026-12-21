@@ -1,0 +1,100 @@
+---
+title: Idioma e escrita da direita para a esquerda
+description: Escolha o idioma das mensagens e ative a escrita da direita para a esquerda para árabe ou hebraico. Você escreve as perguntas e as opções.
+seo:
+  title: Altere o idioma e a direção do texto no formulário
+category: Criação de formulários
+order: 135
+benefit: Adapte os rótulos e a direção de leitura.
+availability: Idioma e direção do texto · Fontes personalizadas nos planos pagos
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Visitas ao mercado
+  icon: i-heroicons-language
+  variant: change
+  toggle: Escrever da direita para a esquerda
+  label: Visita em árabe
+  before: Da esquerda para a direita
+  after: من اليمين إلى اليسار
+  detail: Confira os textos, a fonte e a direção da escrita.
+  fallback: A leitura vai da esquerda para a direita.
+---
+
+::feature-setup
+---
+title: Prepare o formulário em outro idioma
+steps:
+  - title: Escolha o idioma
+    text: Na personalização do formulário, escolha o idioma das mensagens da interface.
+    panel:
+      kind: input
+      title: Escolha o idioma
+      icon: i-heroicons-language
+      label: Idioma do formulário
+      value: Árabe
+      action: Aplicar idioma
+  - title: Traduza as perguntas
+    text: Traduza perguntas, opções, dicas e confirmação. Escolha uma fonte que inclua os caracteres necessários.
+    panel:
+      kind: table
+      title: Tipografia
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Escrita
+          - Árabe
+        - - Direção
+          - RTL
+  - title: Confira a direção da escrita
+    text: Para árabe, ative a escrita da direita para a esquerda. Confira datas, números e botões pelo celular.
+    panel:
+      kind: checks
+      title: Confira a direção da escrita
+      icon: i-heroicons-check
+      value: Formulário de reserva
+      rows:
+        - - Etiquetas
+          - Árabe
+        - - Layout
+          - RTL
+---
+::
+
+::feature-example
+---
+title: Uma visita guiada em árabe
+---
+Um guia oferece passeios em árabe e inglês. Na versão em árabe, os viajantes precisam entender tanto as perguntas quanto as mensagens da interface.
+
+O guia escolhe árabe para a interface, insere as perguntas traduzidas e ativa a leitura da direita para a esquerda. Uma colega testa a fonte e os botões no celular.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: duplicate-forms
+    reason: Duplique o formulário para preparar outro idioma.
+  - slug: custom-buttons
+    reason: Traduza o botão de reserva para o idioma da visita.
+---
+::
+
+::feature-platform
+Para um evento bilíngue, duplique o formulário e traduza as perguntas, a mensagem final e os e-mails. Publique os dois links no site do evento e escreva o nome de cada idioma na própria língua.
+::
+
+::feature-questions
+---
+items:
+  - question: Escolher o idioma traduz as perguntas?
+    answer: Não. A opção muda os textos da interface. Traduza as perguntas, opções e instruções.
+  - question: Como oferecer dois idiomas?
+    answer: Duplique o formulário, traduza a cópia e use o link de cada versão na página correspondente.
+  - question: O que conferir na escrita da direita para a esquerda?
+    answer: Confira rótulos, opções, botões e erros. Teste números e um endereço de e-mail escrito da esquerda para a direita.
+  - question: Quais textos preciso revisar?
+    answer: Perguntas, dicas, opções, botões personalizados e e-mails. Deixe um campo obrigatório vazio para ver o aviso do sistema.
+---
+::

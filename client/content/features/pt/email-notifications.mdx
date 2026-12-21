@@ -1,0 +1,102 @@
+---
+title: Notificações por e-mail
+description: Envie pedidos para a caixa de entrada da equipe. Inclua datas ou referências no assunto e, se o plano permitir, use o e-mail do visitante para responder.
+seo:
+  title: Receba um aviso por e-mail a cada nova resposta
+category: E-mails e alertas
+order: 910
+benefit: Avise a equipe quando chegar uma solicitação.
+availability: Alertas básicos gratuitos · E-mails avançados no Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Pedidos de hospedagem
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Avisar a recepção
+  label: Novo pedido
+  before: Só no painel
+  after: Enviado à recepção
+  detail: A data de chegada aparece no assunto.
+  fallback: A recepção confere os pedidos no painel.
+---
+
+::feature-setup
+---
+title: Envie os pedidos à recepção
+steps:
+  - title: Adicione uma notificação
+    text: Em Integrações, adicione uma notificação por e-mail. Use uma caixa compartilhada se o plano permitir destinatários extras.
+    panel:
+      kind: input
+      title: Adicione uma notificação
+      icon: i-heroicons-envelope
+      label: Destinatário
+      value: desk@example.com
+      action: Adicionar e-mail
+  - title: Personalize o assunto
+    text: Insira a chegada no assunto. Se disponível, use o e-mail do hóspede como endereço de resposta.
+    panel:
+      kind: fields
+      title: Configurações de e-mail
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Assunto
+          - Datas da estadia
+        - - Responder a
+          - E-mail do hóspede
+  - title: Leia um e-mail de teste
+    text: Envie uma consulta de teste. Na recepção, confira as datas e o endereço que aparece ao clicar em Responder.
+    panel:
+      kind: checks
+      title: Leia um e-mail de teste
+      icon: i-heroicons-check
+      value: E-mail da recepção
+      rows:
+        - - Datas
+          - Correto
+        - - Responder a
+          - Convidado
+---
+::
+
+::feature-example
+---
+title: Uma caixa de entrada para a recepção
+---
+A recepção da Riviera Rooms responde a dúvidas entre as chegadas. A equipe quer ver as datas no assunto e responder ao hóspede pela caixa compartilhada.
+
+Envie uma consulta com um endereço seu. Na recepção, clique em Responder e confira o destino antes de enviar. A notificação deve chegar à recepção e a resposta deve ir para o hóspede.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: confirmation-emails
+    reason: Confirme os dados da chegada ao hóspede em outro e-mail.
+  - slug: custom-email-design
+    reason: Destaque as datas e o quarto no começo da mensagem.
+---
+::
+
+::feature-platform
+Um hotel pode enviar pedidos individuais à recepção e os de grupos grandes à equipe de eventos. Teste os dois casos e confira o assunto e o destinatário nas duas caixas de entrada.
+
+[Configurar alertas por e-mail](/pt/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso avisar um colega?
+    answer: No Free, você recebe avisos no e-mail da sua conta. Outros destinatários e endereços dinâmicos exigem as opções pagas correspondentes.
+  - question: Como enviar outra mensagem ao hóspede?
+    answer: Crie uma confirmação para o hóspede. Mantenha as orientações internas no aviso da equipe.
+  - question: Posso anexar um relatório?
+    answer: Sim. Crie um modelo de PDF e selecione como anexo se a opção estiver disponível. Teste uma reserva.
+  - question: Por que as respostas voltam para mim?
+    answer: Em Reply-To, escolha o campo de e-mail do hóspede. Mantenha seu domínio como remetente e confira o destino ao responder.
+---
+::

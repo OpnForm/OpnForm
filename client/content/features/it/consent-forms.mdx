@@ -1,0 +1,101 @@
+---
+title: Caselle di consenso
+description: Chiedi un consenso per ogni utilizzo. Una persona può accettare la foto in una galleria privata e rifiutarne la pubblicazione sul sito.
+seo:
+  title: Aggiungi una casella di consenso al modulo
+category: Campi del modulo
+order: 575
+benefit: Lascia scegliere cosa autorizzare.
+availability: Caselle di controllo gratuite · Altre opzioni in base al piano
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Sessione di ritratti
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Chiedi il consenso a parte
+  label: Consenso per il portfolio
+  before: Nessuna scelta registrata
+  after: Consenso dato
+  detail: Il consenso è separato dalla prenotazione.
+  fallback: Manca una scelta per l’uso della foto.
+---
+
+::feature-setup
+---
+title: Separa il consenso dalla prenotazione
+steps:
+  - title: Spiega l’uso della foto
+    text: Indica accanto alla casella dove potrebbe apparire il ritratto. Scegli un’etichetta chiara anche da sola.
+    panel:
+      kind: input
+      title: Spiega l’uso della foto
+      icon: i-heroicons-check-badge
+      label: Consenso
+      value: Mostra nel portfolio
+      action: Aggiungi casella
+  - title: Lascia libera la scelta
+    text: Lascia la casella facoltativa e vuota. Chiedi a parte l’eventuale consenso alle comunicazioni pubblicitarie.
+    panel:
+      kind: table
+      title: Uso nel portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valore predefinito
+          - Non selezionata
+        - - Obbligatorio
+          - No
+  - title: Prova entrambe le risposte
+    text: Invia una prenotazione con e una senza consenso. Verifica che entrambe riescano e che il gruppo sappia distinguerle.
+    panel:
+      kind: checks
+      title: Prova entrambe le risposte
+      icon: i-heroicons-check
+      value: Test dello studio
+      rows:
+        - - Selezionato
+          - Registrato
+        - - Non selezionato
+          - Prenotato
+---
+::
+
+::feature-example
+---
+title: Una foto con pubblicazione facoltativa
+---
+Una fotografa pubblica alcuni ritratti nel proprio portfolio. Chi vuole mantenere private le foto deve comunque poter prenotare la sessione.
+
+Daylight Studio lascia vuota la casella per la pubblicazione. Prova a prenotare con e senza spunta. La fotografa deve ricevere entrambe le richieste e poter distinguere le due scelte.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: checkbox-fields
+    reason: Chiedi separatamente il permesso per ogni uso della foto.
+  - slug: signature-forms
+    reason: Aggiungi una firma quando serve.
+---
+::
+
+::feature-platform
+Un fotografo può offrire a tutti un download privato e chiedere a parte il permesso di pubblicare. Lascia la casella vuota e verifica che la prenotazione riesca in entrambi i casi.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso rendere obbligatoria una casella?
+    answer: Sì. Se serve conferma prima dell’invio, attiva l’obbligo e prova a inviare senza spunta.
+  - question: Posso chiedere il permesso per due usi di una foto?
+    answer: Fai due domande chiare. Il cliente sceglie per ciascun uso e il team può controllare entrambe le risposte.
+  - question: Dove metto una spiegazione lunga?
+    answer: Aggiungi un blocco o un link ai dettagli sopra la casella. Mantieni breve la scelta.
+  - question: Come verifico che la scelta sia facoltativa?
+    answer: Invia con e senza spunta. Confronta i dati e controlla che l’azione facoltativa avvenga solo nel primo caso.
+---
+::

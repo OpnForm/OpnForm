@@ -1,0 +1,101 @@
+---
+title: Actualizar registros existentes
+description: Usa un código de barco o un número de pedido para actualizar una fila. Envía el registro completo cada vez. Un identificador nuevo crea otra fila.
+seo:
+  title: Actualizar un registro usando un campo del formulario
+category: Respuestas
+order: 850
+benefit: Actualiza la fila con la misma referencia.
+availability: OpnForm Cloud · Plan Business
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Tripulación
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Usar el ID del barco
+  label: Barco R08
+  before: Dos listas de tripulación
+  after: Una lista actualizada
+  detail: El nuevo número de tripulantes sustituye al anterior.
+  fallback: Cada envío crea otra fila.
+---
+
+::feature-setup
+---
+title: Actualiza la tripulación de cada barco
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Elige una clave estable
+    text: Asigna a cada barco un identificador distinto y marca ese campo como obligatorio.
+    panel:
+      kind: input
+      title: Elige una clave estable
+      icon: i-heroicons-arrows-right-left
+      label: Campo de referencia
+      value: ID del barco
+      action: Exigir respuesta
+  - title: Configura la actualización
+    text: Elige actualizar un registro existente y selecciona el ID del barco como clave. En cada envío incluye todos los valores que quieras conservar.
+    panel:
+      kind: mapping
+      title: Reglas de actualización
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Coincidencia
+          - ID del barco
+        - - ID del barco
+          - R08
+  - title: Envía otra lista
+    text: Envía dos veces el mismo ID con distinta tripulación. Comprueba que quede una fila y que un ID nuevo cree otra.
+    panel:
+      kind: summary
+      title: Envía otra lista
+      icon: i-heroicons-document-text
+      value: Barco R08
+      rows:
+        - - Tripulantes
+          - "8"
+        - - Registros
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una fila por barco en la regata
+---
+River Eight inscribe al barco R08 con seis remeros y la nota «Llevar remos de repuesto». Antes de la regata se suman dos remeros.
+
+El entrenador vuelve a enviar R08 con ocho remeros y la misma nota sobre los remos. Comprueba que haya una sola fila para R08 y que contenga ambos datos.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: editable-submissions
+    reason: Deja que el entrenador modifique una ficha con su enlace.
+  - slug: unique-submission-ids
+    reason: Da una referencia a cada parte registrado.
+---
+::
+
+::feature-platform
+Para controlar equipos, usa el número de inventario. Si una bomba cambia de edificio, envía la nueva ubicación junto con la fecha de revisión y las notas de mantenimiento.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Y si hay varias coincidencias?
+    answer: Puede actualizarse la primera. Elige un valor estable y único y elimina los duplicados antes de activar la regla.
+  - question: ¿Buscar por un campo controla el acceso?
+    answer: No. Solo selecciona una entrada. Limita la edición del equipo y usa un enlace privado para que una persona cambie su respuesta.
+  - question: ¿Y si no hay coincidencia?
+    answer: Se crea una entrada. Revisa posibles errores en el campo que usas para buscar.
+  - question: ¿Qué pasa con los campos vacíos?
+    answer: Un campo vacío u omitido puede borrar el valor anterior aunque desactives la opción de borrar campos vacíos. Envía todos los valores que quieras conservar y prueba primero con un registro de ejemplo.
+---
+::

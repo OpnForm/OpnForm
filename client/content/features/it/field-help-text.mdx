@@ -1,0 +1,103 @@
+---
+title: Segnaposto e testi di aiuto
+description: Mostra un esempio nel campo vuoto. Lascia unità e istruzioni sotto il campo per mantenerle visibili durante la compilazione.
+seo:
+  title: Aggiungi esempi e testi di aiuto ai campi del modulo
+category: Campi del modulo
+order: 585
+benefit: Indica il formato richiesto accanto al campo.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Riparazione libri
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Mostra un esempio
+  label: Dimensioni del libro
+  before: Nessun esempio
+  after: Es. 21 × 15 cm
+  detail: Misura la copertina, dorso incluso.
+  fallback: Manca un esempio delle misure.
+---
+
+::feature-setup
+---
+title: Abbina un esempio al testo di aiuto
+steps:
+  - title: Dai un nome al campo
+    text: Usa un’etichetta visibile come «Dimensioni del libro». Deve restare chiara mentre si scrive.
+    panel:
+      kind: input
+      title: Dai un nome al campo
+      icon: i-heroicons-question-mark-circle
+      label: Domanda
+      value: Dimensioni del libro
+      action: Modifica campo
+  - title: Inserisci le due indicazioni
+    text: Metti «21 × 15 cm» come esempio nel campo. Spiega l’ordine delle misure nel testo di aiuto.
+    panel:
+      kind: table
+      title: Dimensioni del libro
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Esempio
+          - 21 × 15 cm
+        - - Misura
+          - Copertina
+  - title: Prova a scrivere
+    text: Inizia a scrivere. L’esempio deve scomparire e le istruzioni restare visibili.
+    panel:
+      kind: summary
+      title: Prova a scrivere
+      icon: i-heroicons-document-text
+      value: Risposta di esempio
+      rows:
+        - - Dimensione
+          - 21 × 15
+        - - Unità
+          - cm
+---
+::
+
+::feature-example
+---
+title: Le misure per la rilegatura
+snippet:
+  label: Suggerimento per il campo
+  text: Misura la copertina del libro chiuso, compreso il dorso. Indica altezza e larghezza in centimetri, ad esempio 21 × 15 cm.
+---
+Un rilegatore ha bisogno delle misure di una copertina rovinata. Alcuni clienti misurano le pagine e altri dimenticano l’unità di misura.
+
+Inizia a digitare le dimensioni. L’esempio dentro il campo scompare, ma il suggerimento resta visibile per verificare l’ordine delle misure e l’unità.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: input-masks
+    reason: Usa una maschera per il numero di riparazione.
+  - slug: answer-piping
+    reason: Riprendi il titolo del libro nelle istruzioni successive.
+---
+::
+
+::feature-platform
+Per la riparazione di un libro usa “21 × 15 cm” come esempio. Lascia “Prima l’altezza, poi la larghezza in centimetri” sotto il campo anche durante la digitazione.
+::
+
+::feature-questions
+---
+items:
+  - question: Il segnaposto è una risposta iniziale?
+    answer: No. Compare nel campo vuoto. Per precompilare usa un valore predefinito.
+  - question: Posso citare una risposta precedente?
+    answer: Sì, quando l’editor propone il selettore delle risposte. Leggi la frase anche senza il dato.
+  - question: Dove metto le istruzioni da seguire mentre si scrive?
+    answer: Sotto la domanda. Il segnaposto sparisce appena si scrive e serve per esempi brevi.
+  - question: Come aiuto a correggere gli errori?
+    answer: Tieni la regola accanto al campo. Prova un valore non valido e rileggi insieme unità, formato e messaggio.
+---
+::

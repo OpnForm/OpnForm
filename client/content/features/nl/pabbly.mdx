@@ -1,0 +1,102 @@
+---
+title: Pabbly Connect-integratie
+description: Maak bij elke inzending een rij of taak in een andere app. Koppel de antwoorden in Pabbly Connect en controleer het resultaat met een testbestelling.
+seo:
+  title: Een formulier koppelen aan Pabbly Connect
+category: Integraties
+order: 1045
+benefit: Verwerk nieuwe bestellingen automatisch.
+availability: Pabbly Connect-account vereist
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Vloerkleden
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Workflow inschakelen
+  label: Kleed op maat
+  before: Nieuwe aanvraag
+  after: Bestellijst bijgewerkt
+  detail: De maten en weefwijze staan klaar voor de offerte.
+  fallback: De studio neemt de maten met de hand over.
+---
+
+::feature-setup
+---
+title: Zet een aanvraag in het besteloverzicht
+steps:
+  - title: Kies de trigger
+    text: Maak in Pabbly Connect een workflow met OpnForm als bron. Koppel het account en kies het formulier voor vloerkleden.
+    panel:
+      kind: input
+      title: Kies de trigger
+      icon: i-heroicons-link
+      label: Bron
+      value: Tapijtaanvragen
+      action: Trigger toevoegen
+  - title: Haal een voorbeeld op
+    text: Stuur de maten en weefwijze. Geef elk antwoord een eigen kolom en zet de eenheid in de kolomkop.
+    panel:
+      kind: fields
+      title: Details over het tapijt
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Breedte
+          - 180 cm
+        - - Weefwijze
+          - Plat
+  - title: Controleer de bestelling
+    text: Vergelijk de nieuwe rij met de aanvraag. Test een andere breedte voor je de workflow aanzet.
+    panel:
+      kind: summary
+      title: Controleer de bestelling
+      icon: i-heroicons-document-text
+      value: Bestelregel
+      rows:
+        - - Breedte
+          - 180 cm
+        - - Weefwijze
+          - Plat
+---
+::
+
+::feature-example
+---
+title: De afmetingen voor een vloerkleed op maat
+---
+Een weverij krijgt een aanvraag voor een platgeweven kleed van 180 cm breed. De medewerker die de wolvoorraad controleert, gebruikt een gedeeld werkblad.
+
+Koppel de breedte en weefwijze in Pabbly Connect aan aparte kolommen. Verstuur een proefaanvraag en open de nieuwe rij. De breedte hoort 180 te zijn en de kolomkop moet de eenheid in centimeters aangeven.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: number-fields
+    reason: Vraag de maten in dezelfde eenheid.
+  - slug: albato
+    reason: Gebruik Albato als het atelier daar al contacten beheert.
+---
+::
+
+::feature-platform
+Zet de breedte en lengte van het kleed in aparte kolommen en vermeld de eenheid. Met een test van 80 × 120 cm valt het meteen op als de velden zijn omgedraaid.
+
+[Pabbly Connect koppelen](/nl/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik naar meerdere apps sturen?
+    answer: Voeg de beschikbare acties in Pabbly Connect toe. Controleer het formaat in elke doelapp.
+  - question: Waar wijzig ik de kolommen?
+    answer: Bij de doelstap in Pabbly Connect. Haal na formulierwijzigingen een nieuw testvoorbeeld op.
+  - question: Hoe houd ik centimeters en inches uit elkaar?
+    answer: Vermeld de eenheid en stuur die mee met het getal. Controleer een omrekening met een bekende breedte.
+  - question: Hoe test ik de workflow?
+    answer: Stuur twee bestellingen met verschillende maten. Vergelijk per rij de referentie en eenheid en laat één keer de optionele opmerking leeg.
+---
+::

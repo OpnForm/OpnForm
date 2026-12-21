@@ -1,0 +1,113 @@
+---
+title: Formulários em pop-up
+description: Adicione um botão flutuante à página do produto. Os visitantes podem pedir uma amostra e continuar a leitura no mesmo lugar.
+seo:
+  title: Abra um formulário pop-up com um botão do site
+category: Compartilhamento e incorporação
+order: 710
+benefit: Abra um formulário com um botão flutuante.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Pedido de amostras
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Abrir como pop-up
+  label: Página do produto
+  before: Sair da página
+  after: Formulário sobre a página
+  detail: Feche a janela e continue lendo.
+  fallback: O formulário abre em outra página.
+---
+
+::feature-setup
+---
+title: Abra um pedido na página do produto
+steps:
+  - title: Publique o formulário
+    text: Publique um formulário curto no modo clássico. Ao compartilhar, escolha a opção de pop-up e teste o botão no canto inferior.
+    panel:
+      kind: input
+      title: Publique o formulário
+      icon: i-heroicons-rectangle-stack
+      label: Formulário
+      value: Amostras de chá
+      action: Escolher pop-up
+  - title: Personalize o botão
+    text: Escolha emoji, cor e lado. Ajuste a largura da janela e cole o script gerado em um bloco de código do site.
+    panel:
+      kind: mapping
+      title: Botão flutuante
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Posição
+          - Embaixo à direita
+        - - Largura máxima
+          - 420 px
+  - title: Teste no celular
+    text: Abra e feche a janela. Abra novamente, envie um teste e confira se consegue continuar lendo a página.
+    panel:
+      kind: checks
+      title: Teste no celular
+      icon: i-heroicons-check
+      value: Página do produto
+      rows:
+        - - Pop-up
+          - Aberto
+        - - Solicitação
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Uma amostra de chá ao lado das notas de degustação
+snippet:
+  label: Botão flutuante · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Uma loja de chás oferece amostras ao lado do preparo de cada mistura. Um formulário longo empurraria as instruções para baixo.
+
+Troque o valor de `formurl` pelo link público completo. No site publicado, clique na xícara e feche a janela. Confira se o mesmo chá continua visível. Abra de novo para testar o pedido.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: embed-forms
+    reason: Mostre o pedido abaixo das notas de degustação.
+  - slug: javascript-sdk
+    reason: Atualize a página do produto após receber o pedido.
+---
+::
+
+::feature-platform
+Para um pedido de retorno, peça só nome, telefone e horário. Teste o fechamento e a reabertura da janela no celular antes de incluir outras perguntas.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso deixar as perguntas visíveis na página?
+    answer: Sim. Incorpore o formulário direto no conteúdo. O pop-up abre com um clique.
+  - question: Por que o pop-up está indisponível?
+    answer: O botão exige o modo clássico. Para uma pergunta por tela, mantenha o modo focado e use a incorporação direta ou um link.
+  - question: Posso compartilhar por link também?
+    answer: Sim. Teste os dois caminhos e confira se as respostas chegam ao mesmo formulário.
+  - question: E se o pop-up não abrir?
+    answer: Teste o site fora do editor. Confira se o botão aparece e se formurl contém o link público. Se faltar o botão, veja se o site aceita scripts.
+---
+::

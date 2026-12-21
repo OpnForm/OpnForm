@@ -1,0 +1,100 @@
+---
+title: Blocs vidéo
+description: Vous organisez une audition ? Placez une vidéo de la chorégraphie avant les questions. Les candidats peuvent la regarder sans quitter le formulaire.
+seo:
+  title: Intégrer une vidéo dans un formulaire en ligne
+category: Design et marque
+order: 355
+benefit: Montrez un geste ou une consigne en vidéo.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Audition de danse
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Intégrer la chorégraphie
+  label: Consignes
+  before: Consignes écrites
+  after: Voir la démonstration
+  detail: Le champ de réponse se trouve sous la vidéo.
+  fallback: Les danseurs doivent imaginer les mouvements à partir du texte.
+---
+
+::feature-setup
+---
+title: Montrer un exercice avant une audition
+steps:
+  - title: Choisir la vidéo
+    text: Sélectionnez un court extrait et vérifiez qu’il est accessible au public visé. Ajoutez-le au formulaire avec le bloc vidéo.
+    panel:
+      kind: input
+      title: Choisir la vidéo
+      icon: i-heroicons-play-circle
+      label: Extrait
+      value: Répétition
+      action: Ajouter une vidéo
+  - title: Placer la question
+    text: Indiquez le passage à reproduire. Placez juste en dessous le champ qui recevra le lien vers la vidéo du candidat.
+    panel:
+      kind: mapping
+      title: Audition
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Vidéo
+          - Démonstration
+        - - Champ suivant
+          - Lien vers votre vidéo
+  - title: Tester la lecture
+    text: Ouvrez le formulaire sans être connecté au service vidéo. Lancez l’extrait sur téléphone, puis revenez au champ de réponse.
+    panel:
+      kind: checks
+      title: Tester la lecture
+      icon: i-heroicons-check
+      value: Aperçu public
+      rows:
+        - - Lecture
+          - Disponible
+        - - Question
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Le même enchaînement pour chaque candidat
+---
+Motion House organise une audition à distance. Le jury souhaite voir comment les candidats interprètent le même enchaînement.
+
+La vidéo de référence précède la question. Après l’avoir regardée, le candidat colle le lien de son propre enregistrement et vérifie que le jury pourra l’ouvrir.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: url-fields
+    reason: Recueillir le lien vers la vidéo du candidat.
+  - slug: rich-content-blocks
+    reason: Ajouter une consigne ou la transcription de l’exercice.
+---
+::
+
+::feature-platform
+Pour un contrôle de formation, demandez quel geste vient après celui montré dans l’extrait. Indiquez aussi les consignes essentielles en texte pour pouvoir les relire facilement.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je recevoir la vidéo d’un candidat ?
+    answer: Prévoyez un champ URL pour le lien de la vidéo ou un dépôt de fichier si le format et la taille sont acceptés par votre formulaire.
+  - question: Pourquoi la vidéo fonctionne-t-elle pour moi et pas pour mes visiteurs ?
+    answer: Vérifiez les droits de lecture du service vidéo. Le propriétaire peut voir une vidéo privée alors qu’une personne déconnectée n’y a pas accès.
+  - question: Comment présenter la chorégraphie sans le son ?
+    answer: Décrivez les mouvements dans un texte court près de la vidéo et activez les sous-titres du lecteur lorsqu’ils sont disponibles.
+  - question: Comment vérifier l’accès à la vidéo avant de diffuser le lien ?
+    answer: Ouvrez le formulaire public dans une fenêtre privée, sans vous connecter au service vidéo. Vérifiez que le fournisseur autorise l’intégration et que la lecture démarre.
+---
+::

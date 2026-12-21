@@ -1,0 +1,120 @@
+---
+title: Webhooks de formulários
+description: Abra um chamado assim que o cliente enviar o formulário. O OpnForm envia as respostas em JSON por POST para sua URL HTTPS e registra a entrega.
+seo:
+  title: Envie respostas em JSON por webhook
+category: Integrações
+order: 1020
+benefit: Acione seu aplicativo a cada nova resposta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Revezamento
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Ativar webhook
+  label: Inscrição da equipe
+  before: Salvo no OpnForm
+  after: POST recebido
+  detail: O aplicativo da corrida recebe a lista.
+  fallback: A lista fica no formulário.
+---
+
+::feature-setup
+---
+title: Envie inscrições ao aplicativo da corrida
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Prepare o recebimento
+    text: Crie uma rota na sua aplicação para receber inscrições. Adicione um webhook no OpnForm com a URL HTTPS da rota.
+    panel:
+      kind: code
+      title: Prepare o recebimento
+      icon: i-heroicons-arrows-right-left
+      label: Destino do webhook
+      value: race.example/rosters
+      action: Adicionar endpoint
+  - title: Configure o envio
+    text: Defina os cabeçalhos necessários. Se o destino verificar assinaturas, ative os envios assinados e salve.
+    panel:
+      kind: table
+      title: Opções de envio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Método
+          - POST
+        - - Dados
+          - JSON
+  - title: Inscreva uma equipe de teste
+    text: Inscreva uma equipe de teste. Compare o nome e a ordem dos corredores no evento e na aplicação.
+    panel:
+      kind: checks
+      title: Inscreva uma equipe de teste
+      icon: i-heroicons-check
+      value: Equipe de revezamento
+      rows:
+        - - Evento
+          - Entregue
+        - - Lista de participantes
+          - 1 equipe
+---
+::
+
+::feature-example
+---
+title: Uma equipe de revezamento no sistema da prova
+snippet:
+  label: Trecho do JSON
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+A Baton League envia o nome da equipe e a ordem dos corredores ao aplicativo da prova. O trecho mostra um campo de texto. Substitua `team_id` pelo ID do campo.
+
+Leia o nome em `data.team_id.value`. Guarde `form_id` e `submission_id` com a lista de corredores para identificar a mesma equipe se o envio se repetir.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: rest-api
+    reason: Recupere inscrições anteriores pela API.
+  - slug: n8n
+    reason: Processe as inscrições em um fluxo do n8n.
+---
+::
+
+::feature-platform
+No formulário de suporte, use o produto selecionado para escolher a equipe. Use o assunto como título do chamado e a descrição como primeira mensagem. Teste dois produtos e confira qual equipe recebeu cada chamado.
+
+[Configurar um webhook](/pt/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso consultar a API a cada minuto?
+    answer: Não. O webhook avisa quando o evento ocorre. Use a API para consultar o histórico sob demanda.
+  - question: Como evitar tarefas duplicadas em uma nova tentativa?
+    answer: Salve form_id e submission_id com a inscrição. Confira essa combinação antes de criar outra tarefa.
+  - question: Como verificar se a inscrição chegou?
+    answer: Veja no histórico de eventos se o destino confirmou a entrega. Confira a equipe e a ordem dos corredores no aplicativo.
+  - question: Posso usar webhooks assinados?
+    answer: Sim. Crie o webhook no OpnForm ou pela API. Ative a assinatura e verifique no aplicativo antes de aceitar a inscrição.
+  - question: Quais campos chegam ao servidor?
+    answer: Envie uma equipe de teste com um campo opcional vazio. Examine o JSON recebido e localize os valores pelo ID de cada campo.
+---
+::

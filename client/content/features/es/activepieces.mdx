@@ -1,0 +1,102 @@
+---
+title: Integración con Activepieces
+description: Asocia las respuestas a un flujo de Activepieces. Crea una tarea de preparación de pedidos, avisa a un compañero o añade un cliente a tu aplicación.
+seo:
+  title: Iniciar un flujo de Activepieces con una respuesta
+category: Integraciones
+order: 1035
+benefit: Inicia un flujo con una respuesta.
+availability: Requiere una cuenta de Activepieces
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Pedidos de juguetes
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Conectar Activepieces
+  label: Tren personalizado
+  before: Pedido enviado
+  after: Tarea de embalaje creada
+  detail: El taller ve los colores del tren.
+  fallback: El taller recibe el pedido sin ninguna tarea.
+---
+
+::feature-setup
+---
+title: Prepara una lista de embalaje en Activepieces
+steps:
+  - title: Crea un flujo
+    text: En Activepieces, selecciona OpnForm para iniciar el flujo con una respuesta. Conecta tu cuenta y elige el pedido de trenes.
+    panel:
+      kind: input
+      title: Crea un flujo
+      icon: i-heroicons-puzzle-piece
+      label: Formulario
+      value: Trenes a medida
+      action: Añadir disparador
+  - title: Asocia las piezas
+    text: Usa un pedido de prueba para pasar el color de la locomotora y el número de vagones a la tarea de preparación.
+    panel:
+      kind: fields
+      title: Tarea de preparación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Locomotora
+          - Naranja
+        - - Vagones
+          - "3"
+  - title: Publica y comprueba
+    text: Comprueba las piezas de la tarea. Publica el flujo y envía otro pedido desde el enlace real.
+    panel:
+      kind: checks
+      title: Publica y comprueba
+      icon: i-heroicons-check
+      value: Trabajo del taller
+      rows:
+        - - Tarea
+          - Creado
+        - - Piezas
+          - Coinciden
+---
+::
+
+::feature-example
+---
+title: Qué incluir en un pedido de juguetes
+---
+Un cliente pide un tren de madera con una locomotora naranja y tres vagones. El taller necesita saber qué piezas sacar de la estantería.
+
+Usa Activepieces para crear una tarea de preparación con las respuestas. Comprueba la locomotora naranja y los tres vagones. Envía otro pedido con un color distinto y revisa que cambie en la nueva tarea.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: webhooks
+    reason: Conecta el pedido con tu sistema de inventario.
+  - slug: conditional-integrations
+    reason: Reserva el flujo especial para los trenes a medida.
+---
+::
+
+::feature-platform
+En un pedido de trenes de juguete, prepara la lista de embalaje con el color de la locomotora y el número de vagones. Haz dos pedidos de colores distintos y compara las tareas.
+
+[Conectar Activepieces](/es/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Dónde se crea la tarea de preparación?
+    answer: En la aplicación que elijas en Activepieces. El disparador recibe el pedido y la acción crea la tarea.
+  - question: ¿Y si el color es opcional?
+    answer: Prueba un pedido sin color. Define un valor predeterminado o envía ese pedido a revisión.
+  - question: ¿Por qué no se crea la tarea?
+    answer: Comprueba que el flujo esté activo y que el ejemplo incluya los datos obligatorios del destino.
+  - question: ¿Cómo localizo el fallo?
+    answer: Abre el primer paso. Si están el color y los vagones, comprueba los campos asignados en la acción final.
+---
+::

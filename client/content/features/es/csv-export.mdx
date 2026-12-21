@@ -1,0 +1,101 @@
+---
+title: Exportar respuestas a CSV
+description: Descarga las respuestas en CSV e impórtalas en una hoja de cálculo. Revisa las fechas, las referencias y los enlaces a archivos antes de compartirla.
+seo:
+  title: Exportar respuestas a CSV para Excel o Google Sheets
+category: Respuestas
+order: 860
+benefit: Abre las respuestas en Excel o Google Sheets.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Cosecha semanal
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Exportar a CSV
+  label: Informes de cosecha
+  before: Tabla de respuestas
+  after: harvest.csv
+  detail: Una fila por entrega y productor.
+  fallback: La hoja aún no tiene datos nuevos.
+---
+
+::feature-setup
+---
+title: Prepara la hoja semanal de cosecha
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Comprueba el origen
+    text: Abre las respuestas de la cosecha. Anota el número de cajas de un productor para comprobarlo después.
+    panel:
+      kind: input
+      title: Comprueba el origen
+      icon: i-heroicons-arrow-down-tray
+      label: Formulario de cosecha
+      value: Entregas semanales
+      action: Abrir respuestas
+  - title: Descarga el CSV
+    text: Elige la exportación CSV y revisa qué incluye. Sigue el estado mientras se prepara el archivo.
+    panel:
+      kind: table
+      title: Exportación a CSV
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - CSV
+        - - Estado
+          - Listo
+  - title: Revisa el archivo
+    text: Abre el CSV en la hoja de cálculo y compara los encabezados y las cantidades con las respuestas originales.
+    panel:
+      kind: summary
+      title: Revisa el archivo
+      icon: i-heroicons-document-text
+      value: Verificación de entregas
+      rows:
+        - - Agricultor
+          - Solis
+        - - Cajas
+          - "42"
+---
+::
+
+::feature-example
+---
+title: Una lista de carga antes de que lleguen los camiones
+---
+Una cooperativa pregunta a cada productor cuántas cajas entregará. El almacén usa una hoja de cálculo para preparar los palés.
+
+Exporta el formulario de cosecha e importa el CSV en una copia de la hoja. Busca Solis, comprueba que 42 sea un número y compara el total con la lista de entregas antes de pedir el camión.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: google-sheets
+    reason: Añade las próximas entregas directamente a Google Sheets.
+  - slug: expiring-file-links
+    reason: Elige cuánto duran los enlaces a archivos del CSV.
+---
+::
+
+::feature-platform
+En el informe semanal de cosecha, compara las filas con los pedidos previstos. Importa los códigos de producto como texto y las cantidades como números para sumar sin alterar las referencias.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se actualiza el CSV con nuevas respuestas?
+    answer: No. Exporta otra vez o conecta Google Sheets para añadir las próximas respuestas al llegar.
+  - question: ¿Cómo conservo los ceros iniciales?
+    answer: Al importar el CSV, define la columna como texto. Comprueba una referencia conocida antes de guardar.
+  - question: ¿Los enlaces a archivos funcionan siempre?
+    answer: No. El espacio de trabajo fija su vigencia. Descarga los archivos necesarios antes de que caduquen.
+  - question: ¿CSV o Google Sheets?
+    answer: Elige CSV para un archivo o informe puntual. Conecta Google Sheets si quieres una fila por envío sin más descargas.
+---
+::

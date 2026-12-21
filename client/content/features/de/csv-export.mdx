@@ -1,0 +1,101 @@
+---
+title: Antworten als CSV exportieren
+description: Lade die Antworten als CSV herunter und öffne sie in einer Tabelle. Prüfe Datum, Referenznummern und Dateilinks vor der Weitergabe.
+seo:
+  title: Antworten als CSV für Excel oder Google Sheets exportieren
+category: Antworten
+order: 860
+benefit: Öffne Antworten in Excel oder Google Sheets.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Wochenernte
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Als CSV exportieren
+  label: Ernteberichte
+  before: Antworttabelle
+  after: harvest.csv
+  detail: Jede Lieferung hat eine eigene Zeile.
+  fallback: Die neuen Erntedaten fehlen noch.
+---
+
+::feature-setup
+---
+title: Die Wochenernte als Tabelle exportieren
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Quelle prüfen
+    text: Öffne die Erntemeldungen. Notiere zum Abgleich die Kistenzahl eines Betriebs.
+    panel:
+      kind: input
+      title: Quelle prüfen
+      icon: i-heroicons-arrow-down-tray
+      label: Ernteformular
+      value: Wöchentliche Lieferungen
+      action: Antworten öffnen
+  - title: CSV herunterladen
+    text: Wähle den CSV-Export und prüfe den Umfang. Verfolge den Status, bis die Datei bereitsteht.
+    panel:
+      kind: table
+      title: CSV-Export
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - CSV
+        - - Status
+          - Fertig
+  - title: Datei prüfen
+    text: Öffne die CSV-Datei in der Tabellenkalkulation. Vergleiche Überschriften und Mengen mit den Angaben im Formular.
+    panel:
+      kind: summary
+      title: Datei prüfen
+      icon: i-heroicons-document-text
+      value: Lieferüberprüfung
+      rows:
+        - - Landwirt
+          - Solis
+        - - Kisten
+          - "42"
+---
+::
+
+::feature-example
+---
+title: Eine Packliste für die Abholung
+---
+Eine Genossenschaft fragt die Kistenzahl pro Betrieb ab. Das Lager berechnet in einer Tabelle, wie viele Paletten nötig sind.
+
+Exportiere die Erntemeldungen und importiere die CSV-Datei in eine Kopie der Tabelle. Suche Solis, prüfe, ob 42 als Zahl erkannt wird, und vergleiche die Summe vor der Lkw-Buchung mit der Lieferliste.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: google-sheets
+    reason: Übernimm künftige Lieferungen direkt in Google Sheets.
+  - slug: expiring-file-links
+    reason: Bestimme die Gültigkeit der Dateilinks im Export.
+---
+::
+
+::feature-platform
+Vergleiche im Erntebericht die Zahl der Zeilen mit den erwarteten Bestellungen. Importiere Artikelnummern als Text und Mengen als Zahlen. So lassen sich die Mengen addieren und die Codes bleiben erhalten.
+::
+
+::feature-questions
+---
+items:
+  - question: Enthält die CSV später eingehende Antworten?
+    answer: Nein. Exportiere erneut oder verbinde Google Sheets für kommende Antworten.
+  - question: Wie bleiben führende Nullen erhalten?
+    answer: Lege die Spalte beim CSV-Import als Text fest. Prüfe vor dem Speichern eine bekannte Referenz.
+  - question: Funktionieren Dateilinks unbegrenzt?
+    answer: Nein. Im Arbeitsbereich ist eine Gültigkeitsdauer eingestellt. Lade benötigte Dateien rechtzeitig herunter.
+  - question: CSV oder Google Sheets?
+    answer: Nutze CSV für ein Archiv oder einen einmaligen Bericht. Verbinde Google Sheets für eine neue Zeile pro Antwort ohne weitere Downloads.
+---
+::

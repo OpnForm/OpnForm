@@ -1,0 +1,102 @@
+---
+title: Notifications par e-mail
+description: Recevez les demandes dans une boîte d’équipe. Ajoutez une référence dans l’objet et, avec Pro, répondez directement à l’adresse du visiteur.
+seo:
+  title: Recevoir un e-mail à chaque réponse au formulaire
+category: E-mails et alertes
+order: 910
+benefit: Prévenez l’équipe dès qu’une demande arrive.
+availability: Alertes simples gratuites · E-mails avancés avec Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Demandes de séjour
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Prévenir la réception
+  label: Alerte de réservation
+  before: Tableau de bord seul
+  after: Alerte envoyée
+  detail: La date d’arrivée figure dans l’objet de l’e-mail.
+  fallback: La réception doit consulter les nouvelles demandes.
+---
+
+::feature-setup
+---
+title: Prévenir la réception à chaque demande
+steps:
+  - title: Ajouter l’alerte
+    text: Dans les intégrations du formulaire, ajoutez une notification par e-mail. Indiquez la boîte de réception de l’équipe comme destinataire.
+    panel:
+      kind: input
+      title: Ajouter l’alerte
+      icon: i-heroicons-envelope
+      label: Destinataire
+      value: desk@example.com
+      action: Ajouter un e-mail
+  - title: Distinguer les demandes
+    text: Ajoutez les dates du séjour dans l’objet. Si votre offre le permet, utilisez le champ e-mail du client comme adresse de réponse.
+    panel:
+      kind: fields
+      title: Paramètres de l’e-mail
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Objet
+          - Dates du séjour
+        - - Répondre à
+          - E-mail du client
+  - title: Essayer de répondre
+    text: Envoyez une demande fictive. Dans la boîte de l’équipe, ouvrez le message et cliquez sur « Répondre » pour contrôler l’adresse avant tout envoi.
+    panel:
+      kind: checks
+      title: Essayer de répondre
+      icon: i-heroicons-check
+      value: Boîte de l’hôtel
+      rows:
+        - - Dates
+          - Correctes
+        - - Réponse à
+          - Client
+---
+::
+
+::feature-example
+---
+title: Une demande de séjour à traiter dès son arrivée
+---
+Riviera Rooms reçoit des demandes pour plusieurs périodes. Lorsque l’objet ne donne aucun détail, la réception doit ouvrir chaque message pour organiser les réponses.
+
+Les dates du séjour apparaissent dans la liste des e-mails. La réception ouvre la demande, vérifie les disponibilités et retrouve l’adresse du voyageur pour lui répondre.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: confirmation-emails
+    reason: Confirmer au voyageur que sa demande a été reçue.
+  - slug: custom-email-design
+    reason: Afficher les informations utiles dans l’objet et le corps de l’e-mail.
+---
+::
+
+::feature-platform
+Un hôtel peut réserver une alerte aux séjours de groupe et la transmettre au responsable des événements. Testez une demande individuelle puis une demande de groupe pour vérifier qui reçoit chaque message.
+
+[Configurer les alertes par e-mail](/fr/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je prévenir une autre adresse que celle de mon compte ?
+    answer: L’offre gratuite permet une alerte à l’adresse de votre compte. Les autres destinataires et les adresses dynamiques utilisent les options d’e-mail payantes correspondantes.
+  - question: Comment écrire un message différent au client ?
+    answer: Créez une confirmation destinée à la personne qui a répondu. Réservez les notes internes et les consignes à l’alerte de l’équipe.
+  - question: Puis-je joindre un rapport à l’alerte ?
+    answer: Oui. Créez un modèle PDF sur le formulaire et choisissez-le comme pièce jointe lorsque l’option est disponible. Contrôlez le fichier dans l’e-mail reçu.
+  - question: Pourquoi la réponse revient-elle dans ma propre boîte ?
+    answer: Vérifiez l’adresse de réponse. Si votre offre le permet, choisissez le champ e-mail rempli par le client puis testez le bouton « Répondre » dans le message reçu.
+---
+::

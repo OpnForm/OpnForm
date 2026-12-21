@@ -1,0 +1,98 @@
+---
+title: Domande a matrice
+description: Disponi gli aspetti da valutare in righe e le opzioni in colonne. Confronta sapore, aroma e consistenza usando la stessa scala.
+seo:
+  title: Crea una domanda a matrice per un sondaggio
+category: Sondaggi e quiz
+order: 620
+benefit: Raccogli più valutazioni in una tabella.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Note di degustazione
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Raggruppa in una matrice
+  label: Valutazione
+  before: 3 domande separate
+  after: 3 righe · 1 scala
+  detail: Aroma · Corpo · Finale
+  fallback: Ogni domanda ripete la stessa scala.
+---
+
+::feature-setup
+---
+title: Organizza le valutazioni in righe e colonne
+steps:
+  - title: Aggiungi la matrice
+    text: Aggiungi una matrice e scrivi una domanda valida per ogni riga.
+    panel:
+      kind: input
+      title: Aggiungi la matrice
+      icon: i-heroicons-table-cells
+      label: Domanda
+      value: Valuta la degustazione
+      action: Aggiungi matrice
+  - title: Nomina righe e colonne
+    text: Usa le righe per aroma, corpo e finale. Nelle colonne metti una scala comune con etichette brevi.
+    panel:
+      kind: table
+      title: Scheda di degustazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Righe
+          - Aroma, corpo, finale
+        - - Colonne
+          - Da basso ad alto
+  - title: Prova lo schermo più piccolo
+    text: Compila la matrice sul telefono. Verifica che ogni valore sia sulla riga giusta nella risposta.
+    panel:
+      kind: summary
+      title: Prova lo schermo più piccolo
+      icon: i-heroicons-document-text
+      value: Note di degustazione
+      rows:
+        - - Aroma
+          - Alto
+        - - Corpo
+          - Medio
+---
+::
+
+::feature-example
+---
+title: Tre voti per ogni assaggio
+---
+Durante una degustazione i visitatori valutano aroma, corpo e finale di un vino. Ripetere la scala tre volte rende il questionario difficile da leggere.
+
+Metti i tre aspetti nelle righe e la stessa scala nelle colonne. Scegli alto per l’aroma e medio per il corpo. Controlla che i due voti restino distinti.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: linear-scale
+    reason: Aggiungi un voto complessivo alla degustazione.
+  - slug: response-summaries
+    reason: Confronta le valutazioni dei tre attributi.
+---
+::
+
+::feature-platform
+In un sondaggio per un hotel, metti accoglienza, colazione e pulizia sulle righe. Aggiungi “Non ne ho usufruito” per chi ha saltato la colazione.
+::
+
+::feature-questions
+---
+items:
+  - question: Quando separo due scale?
+    answer: Quando le colonne hanno significati diversi. «Ogni settimana» misura la frequenza e non la soddisfazione.
+  - question: Va bene per valutare un servizio?
+    answer: Sì. Metti prenotazione, arrivo e assistenza in righe con la stessa scala di soddisfazione.
+  - question: Dove chiedo spiegazioni?
+    answer: Aggiungi un campo di testo separato. Lascia nella matrice le domande con le stesse colonne.
+---
+::

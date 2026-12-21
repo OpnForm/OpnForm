@@ -1,0 +1,101 @@
+---
+title: Casillas de consentimiento
+description: Pide un permiso por uso. Una persona puede aceptar que su foto aparezca en una galería privada y rechazar que se publique en tu web.
+seo:
+  title: Añadir una casilla de consentimiento a un formulario
+category: Campos de formulario
+order: 575
+benefit: Deja que cada persona elija qué autoriza.
+availability: Casillas gratuitas · Otras opciones según el plan
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Sesión de retrato
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Pedir permiso por separado
+  label: Permiso para el portfolio
+  before: Sin decisión registrada
+  after: Permiso concedido
+  detail: El permiso se pide aparte de la reserva.
+  fallback: Falta una opción para autorizar el uso de la foto.
+---
+
+::feature-setup
+---
+title: Separa el permiso de la reserva
+steps:
+  - title: Explica el uso de la foto
+    text: Junto a la casilla, indica dónde se publicará el retrato. Escribe una etiqueta que se entienda por sí sola.
+    panel:
+      kind: input
+      title: Explica el uso de la foto
+      icon: i-heroicons-check-badge
+      label: Permiso
+      value: Mostrar en el portafolio
+      action: Añadir casilla
+  - title: Deja la opción libre
+    text: Deja esta opción voluntaria y sin marcar. Separa cualquier permiso para enviar publicidad.
+    panel:
+      kind: table
+      title: Uso en el portafolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valor predeterminado
+          - Sin marcar
+        - - Obligatorio
+          - No
+  - title: Prueba ambas respuestas
+    text: Envía una reserva con permiso y otra sin él. Comprueba que se acepten ambas y que el equipo pueda distinguirlas.
+    panel:
+      kind: checks
+      title: Prueba ambas respuestas
+      icon: i-heroicons-check
+      value: Prueba del estudio
+      rows:
+        - - Seleccionado
+          - Registrado
+        - - No seleccionado
+          - Reservado
+---
+::
+
+::feature-example
+---
+title: Un retrato con publicación opcional
+---
+Una fotógrafa publica algunos retratos en su portafolio. Los clientes deben poder reservar una sesión aunque quieran mantener las fotos en privado.
+
+Daylight Studio deja la casilla de publicación sin marcar. Haz dos reservas de prueba, una con la casilla marcada y otra sin marcar. La fotógrafa debe recibir las dos y distinguir la elección.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: checkbox-fields
+    reason: Pregunta por separado por cada uso de la foto.
+  - slug: signature-forms
+    reason: Añade una firma si la sesión lo requiere.
+---
+::
+
+::feature-platform
+Un fotógrafo puede ofrecer una descarga privada a cada persona y solicitar aparte el permiso para publicar. Deja esa opción sin marcar y comprueba que la reserva se completa con ambas respuestas.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo exigir que se marque una casilla?
+    answer: Sí. Si es necesario confirmar algo antes del envío, hazla obligatoria y prueba a enviar sin marcar.
+  - question: ¿Puedo pedir permiso para dos usos de una foto?
+    answer: Haz dos preguntas claras. El cliente puede decidir cada uso por separado y el equipo puede consultar ambas respuestas.
+  - question: ¿Dónde pongo una explicación larga?
+    answer: Añade un bloque o un enlace al detalle sobre la casilla. Mantén breve la decisión.
+  - question: ¿Cómo pruebo que una opción es voluntaria?
+    answer: Envía con y sin marcar. Compara los valores guardados y verifica que la acción opcional solo se ejecute en el primer caso.
+---
+::

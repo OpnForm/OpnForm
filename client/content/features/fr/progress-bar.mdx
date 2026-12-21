@@ -1,0 +1,102 @@
+---
+title: Barre de progression
+description: Deux champs obligatoires remplis sur quatre ? En mode classique, la barre est à mi-chemin. En mode ciblé, elle avance au fil des pages.
+seo:
+  title: Ajouter une barre de progression à un formulaire
+category: Design et marque
+order: 330
+benefit: Montrez aux visiteurs où ils en sont.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Colonie de vacances
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Afficher la progression
+  label: Inscription
+  before: Aucun repère
+  after: 2 réponses sur 4
+  detail: Deux champs obligatoires à remplir
+  fallback: Sans la barre, la famille estime elle-même ce qu’il reste à remplir.
+---
+
+::feature-setup
+---
+title: Tester la barre sur un formulaire d’inscription
+steps:
+  - title: Choisir quatre champs obligatoires
+    text: Pour cet essai, choisissez le mode classique. Rendez quatre questions obligatoires et laissez la cinquième facultative.
+    panel:
+      kind: input
+      title: Champs obligatoires
+      icon: i-heroicons-bars-3-bottom-left
+      label: Candidature
+      value: 4 champs obligatoires
+      action: Modifier les champs
+  - title: Activer la progression
+    text: Dans les réglages de présentation, activez la barre. Passez à la page suivante pour vérifier qu’elle avance avec le formulaire.
+    panel:
+      kind: table
+      title: Affichage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Progression
+          - Visible
+        - - Mode
+          - Classique
+  - title: Vérifier la progression
+    text: Remplissez deux champs obligatoires. La barre doit être à mi-chemin. Répondez à la question facultative et vérifiez que la barre reste au même niveau.
+    panel:
+      kind: summary
+      title: À mi-chemin
+      icon: i-heroicons-document-text
+      value: Inscription
+      rows:
+        - - Renseignés
+          - "2"
+        - - Obligatoires
+          - "4"
+---
+::
+
+::feature-example
+---
+title: À mi-chemin de l’inscription au stage
+---
+Pour son stage d’astronomie, Orbit School demande le nom, l’e-mail, le projet et le matériel souhaité. Un mot pour l’animateur reste facultatif.
+
+En mode classique, la barre arrive à mi-chemin après le nom et l’e-mail. Le projet et le matériel suffisent à la remplir, même si le mot pour l’animateur reste vide.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: multi-step-forms
+    reason: Organiser les questions en plusieurs pages.
+  - slug: conversational-forms
+    reason: Passer à une seule question par écran.
+---
+::
+
+::feature-platform
+Sur une candidature avec un portfolio facultatif, faites un essai avec un fichier et un autre sans. Dans les deux cas, la barre doit se remplir entièrement une fois les champs obligatoires renseignés.
+::
+
+::feature-questions
+---
+items:
+  - question: La barre de progression enregistre-t-elle les réponses ?
+    answer: Non. La barre indique seulement l’avancement. Activez séparément la sauvegarde de la saisie pour permettre une reprise plus tard.
+  - question: Quand est-elle utile ?
+    answer: Elle aide à se situer sur plusieurs pages ou dans une succession de questions. Pour un formulaire court dont la dernière question est déjà visible, un bouton d’envoi clair suffit souvent.
+  - question: Comment contrôler la progression avec plusieurs parcours ?
+    answer: Suivez le parcours le plus court puis le plus long. Revenez en arrière et changez une réponse qui détermine les questions suivantes.
+  - question: Pourquoi la barre est-elle pleine dès l’ouverture ?
+    answer: En mode classique, la barre suit les champs obligatoires. S’il n’y en a aucun, elle apparaît pleine. En mode ciblé, elle suit les pages terminées. Avec une seule page, elle est également pleine.
+---
+::

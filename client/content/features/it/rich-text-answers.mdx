@@ -1,0 +1,100 @@
+---
+title: Risposte con testo formattato
+description: Permetti ai candidati di organizzare una proposta con titoli, grassetto ed elenchi. Possono scriverla direttamente nel modulo.
+seo:
+  title: Consenti risposte con testo formattato nel modulo
+category: Campi del modulo
+order: 560
+benefit: Rendi più leggibili le risposte lunghe.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Proposta di episodio
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Attiva il testo formattato
+  label: Scaletta
+  before: Testo semplice
+  after: Titoli ed elenchi
+  detail: Intro · Intervista · Domande del pubblico
+  fallback: La proposta appare in un unico blocco.
+---
+
+::feature-setup
+---
+title: Chiedi una proposta in sezioni
+steps:
+  - title: Attiva la formattazione
+    text: Aggiungi un campo di testo formattato per la proposta della puntata.
+    panel:
+      kind: input
+      title: Attiva la formattazione
+      icon: i-heroicons-document-text
+      label: Tipo di campo
+      value: Testo formattato
+      action: Aggiungi campo
+  - title: Spiega la struttura
+    text: Indica le sezioni richieste, ad esempio apertura, ospiti e temi.
+    panel:
+      kind: table
+      title: Scaletta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Introduzione
+          - Una frase
+        - - Argomenti
+          - Elenco
+  - title: Rileggi il risultato
+    text: Invia una scaletta con un breve elenco. Controlla la formattazione nella risposta.
+    panel:
+      kind: summary
+      title: Rileggi il risultato
+      icon: i-heroicons-document-text
+      value: Revisione scaletta
+      rows:
+        - - Ospite
+          - Indicato
+        - - Argomenti
+          - 3 elementi
+---
+::
+
+::feature-example
+---
+title: Una proposta di episodio per la redazione
+---
+Un podcast riceve proposte per nuove puntate. Alla produzione servono il nome dell’ospite, tre argomenti e una domanda finale.
+
+Chiedi una frase di apertura, una lista di tre temi e una domanda su una riga a parte. Leggi la scaletta direttamente nella risposta.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: text-fields
+    reason: Usa un campo semplice per il titolo provvisorio.
+  - slug: file-upload-forms
+    reason: Raccogli anche un breve esempio audio.
+---
+::
+
+::feature-platform
+Per una domanda di finanziamento chiedi una sintesi e un elenco delle tappe. Raccogli l’importo in un campo numerico per confrontare le proposte.
+::
+
+::feature-questions
+---
+items:
+  - question: È come un blocco di testo?
+    answer: Il blocco mostra le tue istruzioni. Il campo offre un editor a chi risponde.
+  - question: Devo controllare l’esportazione?
+    answer: Sì. Prova una risposta nell’email o nel foglio di destinazione. La formattazione può cambiare.
+  - question: Quando basta il testo semplice?
+    answer: Per nomi e titoli da ordinare o copiare. Per la proposta usa paragrafi ed elenchi.
+  - question: Cosa tengo in campi separati?
+    answer: Dati da filtrare, sommare o usare nelle regole, come date, categorie e prezzi.
+---
+::

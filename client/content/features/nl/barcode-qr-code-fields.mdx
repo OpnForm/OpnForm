@@ -1,0 +1,100 @@
+---
+title: Barcodes en QR-codes scannen
+description: Scan een productcode, inventarislabel of kaartje met de camera van je telefoon. Controleer de gescande waarde voor het versturen.
+seo:
+  title: Een barcode of QR-code scannen in een formulier
+category: Formuliervelden
+order: 525
+benefit: Leg een artikelnummer vast zonder te typen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Voorraad tellen
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Scannen met de camera
+  label: Productcode
+  before: Handmatige invoer
+  after: PS-04712
+  detail: De scan vult het veld in.
+  fallback: De medewerker typt de code over.
+---
+
+::feature-setup
+---
+title: Scan een artikelcode
+steps:
+  - title: Kies de scanner
+    text: Voeg een barcode- of QR-lezer toe die bij de etiketten past.
+    panel:
+      kind: input
+      title: Kies de scanner
+      icon: i-heroicons-qr-code
+      label: Voorraad tellen
+      value: Barcodescanner
+      action: Veld toevoegen
+  - title: Test de camera
+    text: Open het formulier op een geschikt apparaat. Geef cameratoegang en richt de camera bij goed licht op een etiket.
+    panel:
+      kind: table
+      title: Voorbeeld van de lezer
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Camera
+          - Toegestaan
+        - - Referentie
+          - PS-04712
+  - title: Vergelijk de code
+    text: Vul het aantal in en verstuur. Vergelijk de opgeslagen code met het etiket, inclusief voorloopnullen.
+    panel:
+      kind: summary
+      title: Vergelijk de code
+      icon: i-heroicons-document-text
+      value: Voorraadbeheer
+      rows:
+        - - Referentie
+          - PS-04712
+        - - Aantal
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Voorraad tellen in de galeriewinkel
+---
+Een galerie telt kaarten en prenten met een telefoon. Twee bijna identieke uitgaven hebben verschillende codes.
+
+Scan het etiket van een stapel van 24 kaarten. Controleer of PS-04712 en het aantal 24 bij elkaar staan. Vergelijk ook de nul met de gedrukte code voordat je verder telt.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: number-fields
+    reason: Noteer het aantal stuks per product.
+  - slug: refillable-forms
+    reason: Begin aan de volgende plank met dezelfde link.
+---
+::
+
+::feature-platform
+Scan bij het uitlenen eerst het etiket en vraag daarna naar de retourdatum. Vergelijk de opgeslagen code met het etiket, vooral bij een nul aan het begin.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat als er geen camera is?
+    answer: Controleer de browserrechten en bied een tekstveld voor handmatige invoer aan.
+  - question: Is dit de QR-code om het formulier te delen?
+    answer: Nee. De lezer registreert een code als antwoord. Een deelcode opent het formulier.
+  - question: Heeft het aantal een apart veld nodig?
+    answer: Ja. Bewaar code en aantal apart zodat je ze in twee kolommen kunt controleren.
+  - question: Vult de scanner ook de productnaam in?
+    answer: De scanner leest de waarde van het etiket. Zoek daarmee de naam en de voorraad op in je eigen catalogus.
+---
+::

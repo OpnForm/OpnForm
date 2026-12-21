@@ -1,0 +1,101 @@
+---
+title: Plazo de conservación de respuestas
+description: Decide cuándo borrar respuestas antiguas y archivos adjuntos. El plazo de conservación se cuenta desde la última modificación de cada respuesta.
+seo:
+  title: Definir cuánto tiempo conservar respuestas y archivos
+category: Respuestas
+order: 870
+benefit: Programa la eliminación de respuestas antiguas.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Visitas
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Activar el borrado automático
+  label: Registro de visitantes
+  before: Sin borrado automático
+  after: 30 días tras el último cambio
+  detail: Se eliminan las respuestas antiguas y sus archivos.
+  fallback: Los datos se guardan hasta su borrado manual.
+---
+
+::feature-setup
+---
+title: Decide cuánto tiempo guardar los datos de las visitas
+steps:
+  - title: Revisa los datos existentes
+    text: Revisa la antigüedad de las respuestas y las necesidades de recepción. Un plazo más corto puede borrar datos anteriores.
+    panel:
+      kind: input
+      title: Revisa los datos existentes
+      icon: i-heroicons-calendar-days
+      label: Período de retención
+      value: 30 días
+      action: Revisar respuestas
+  - title: Fija el plazo
+    text: Activa el borrado automático. Elige cantidad y unidad y lee el aviso antes de guardar. El plazo cuenta desde la última actualización.
+    panel:
+      kind: table
+      title: Eliminación automática
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Período
+          - 30 días
+        - - Basado en
+          - Última actualización
+  - title: Comprueba la regla
+    text: Comprueba el borrado con datos de prueba prescindibles. Revisa aparte los correos, las exportaciones y las integraciones.
+    panel:
+      kind: checks
+      title: Comprueba la regla
+      icon: i-heroicons-check
+      value: Comprobación del plazo
+      rows:
+        - - Reciente
+          - Conservado
+        - - Caducada
+          - Eliminada
+          - true
+---
+::
+
+::feature-example
+---
+title: Un registro de visitas con fecha de borrado
+---
+Recepción necesita las solicitudes de visita durante poco tiempo. Antes de activar la regla de 30 días, revisa qué registros ya superan ese plazo.
+
+Comprueba la fecha de la última modificación, incluidos los cambios del equipo. Revisa qué ocurrirá con los adjuntos. Las copias enviadas por correo o a otras hojas se conservan allí y se gestionan aparte.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: expiring-file-links
+    reason: Limita la duración de un enlace sin borrar el archivo original.
+  - slug: csv-export
+    reason: Identifica las listas exportadas que debas gestionar por separado.
+---
+::
+
+::feature-platform
+Si conservas las visitas durante 30 días, prueba un registro intacto y otro modificado más tarde. Compara las fechas de la última actualización antes de aplicar la regla a datos reales.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué pasa si se edita una respuesta?
+    answer: El plazo cuenta desde la última actualización. Una respuesta modificada puede durar más que otra del mismo día.
+  - question: ¿Puedo restaurar respuestas borradas automáticamente?
+    answer: No. La limpieza elimina definitivamente las respuestas afectadas y sus archivos. Revisa los datos existentes antes de acortar el plazo.
+  - question: ¿Un plazo más corto afecta a las entradas anteriores?
+    answer: Sí. La próxima limpieza puede borrar las que ya superen el nuevo plazo. Revísalas antes de guardar.
+  - question: ¿También se eliminan las copias externas?
+    answer: Revisa por separado las hojas de cálculo, exportaciones, adjuntos y servicios conectados. La limpieza solo cubre los datos gestionados por el formulario.
+---
+::

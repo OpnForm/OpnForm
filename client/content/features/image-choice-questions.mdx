@@ -1,0 +1,100 @@
+---
+title: Image choice questions
+description: Let visitors choose a chair style, packaging design or event poster from pictures. Show short labels and decide how many options they can select.
+seo:
+  title: Image choice questions for visual surveys
+category: Surveys & Quizzes
+order: 610
+benefit: Make visual preferences easy to compare.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Showroom choices
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Show image options
+  label: Preferred chair
+  before: Names only
+  after: Lounge chair selected
+  detail: Each design has a photo and a label.
+  fallback: Clients need to remember the product names.
+---
+
+::feature-setup
+---
+title: Create a visual chair selector
+steps:
+  - title: Name the options
+    text: Add a single-choice question for one chair or a multiple-choice question for a shortlist. Write a distinct text name for each design.
+    panel:
+      kind: input
+      title: Name the options
+      icon: i-heroicons-photo
+      label: Question
+      value: Preferred chair
+      action: Add options
+  - title: Attach the photos
+    text: Choose image display in the option editor. Attach one photo per option and choose a size that leaves room for the label.
+    panel:
+      kind: mapping
+      title: Image choices
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Lounge
+          - Photo 1
+        - - Rocker
+          - Photo 2
+  - title: Try it on a phone
+    text: Select a chair by its photo and submit the form. Look for its name in the response and make sure no important detail was lost to cropping.
+    panel:
+      kind: checks
+      title: Try it on a phone
+      icon: i-heroicons-check
+      value: Selection
+      rows:
+        - - Image
+          - Lounge
+        - - Answer
+          - Lounge
+---
+::
+
+::feature-example
+---
+title: A chair is easier to recognize than to name
+---
+Clients recognize the curved lounge chair they tried in the showroom but rarely remember its product name. The consultant needs to know which fabric samples to prepare.
+
+Seat Studio pairs each photo with a short model name. Select the lounge chair on a phone. Check that the consultant receives its name in the response even when the photo is small.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: single-choice-questions
+    reason: Ask for one preferred chair for a consultation.
+  - slug: randomize-answer-options
+    reason: Vary the position of each design when gathering votes.
+---
+::
+
+::feature-platform
+For a packaging test, photograph each option against the same background and at the same scale. Add a short code to the label so results map back to the right design.
+::
+
+::feature-questions
+---
+items:
+  - question: Can someone select more than one image?
+    answer: Yes. Start with a multiple-choice question when several answers are allowed. Use a single choice when you need one preference.
+  - question: Should I keep text labels with the images?
+    answer: Yes. Clear labels distinguish similar images and help visitors and teammates understand which option was chosen.
+  - question: What if I just want to show a reference photo?
+    answer: Use an image block when visitors only need to view an example. Use image choices when choosing a picture is itself the answer.
+  - question: How do I make the choices clear on a phone?
+    answer: Preview the smallest image size. Keep the important difference near the center and use a descriptive label, such as “Oak frame”, that still makes sense without the image.
+---
+::

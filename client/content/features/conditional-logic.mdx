@@ -1,0 +1,100 @@
+---
+title: Conditional logic
+description: Ask visitors why they are booking. Show the class size to teachers, skip it for families and make it required only for school trips.
+seo:
+  title: Conditional form logic and branching with examples
+category: Logic & Validation
+order: 205
+benefit: Show the next question only when it applies.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Group visits
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Use conditional logic
+  label: Visit type · School
+  before: Same questions for all
+  after: How many students?
+  detail: Individual visitors skip the group questions.
+  fallback: Everyone sees the school group question.
+---
+
+::feature-setup
+---
+title: Build two paths through one form
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Ask the deciding question
+    text: Start with a single-choice question so each visitor can choose an individual visit or a school trip.
+    panel:
+      kind: input
+      title: Ask the deciding question
+      icon: i-heroicons-arrows-right-left
+      label: Visit type
+      value: Individual or School
+      action: Add choice
+  - title: Set a display rule
+    text: Select the student count field. In its logic settings, show it when Visit type is School and keep it hidden on the other path.
+    panel:
+      kind: mapping
+      title: Show student count
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - If visit type
+          - School
+        - - Action
+          - Show field
+  - title: Try both paths
+    text: Choose School in preview, then switch to Individual. Confirm the group question disappears and does not block the rest of the form.
+    panel:
+      kind: checks
+      title: Try both paths
+      icon: i-heroicons-check
+      value: Visit preview
+      rows:
+        - - School
+          - Shown
+        - - Individual
+          - Skipped
+          - true
+---
+::
+
+::feature-example
+---
+title: A shorter visit request for everyone
+---
+An aquarium accepts requests from families and school groups. Teachers need to give a class size, but a family should never have to work out what to put in that field.
+
+Ocean Hall asks for the visit type first. Choosing School reveals the group questions. Other visitors go directly to their preferred date.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: conditional-required-fields
+    reason: Require a student count on the school visit path.
+  - slug: conditional-integrations
+    reason: Notify the education team only when a teacher books a class visit.
+---
+::
+
+::feature-platform
+A support form can use the same pattern. Show an order number for a delivery problem and an upload field for a damaged item. A general question needs neither.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I show a field when two conditions are true?
+    answer: Use an AND group to ask about bus parking only for school groups arriving by coach. Try a school arriving on foot and a family arriving by coach to check both exceptions.
+  - question: Will a display rule control notifications?
+    answer: A field rule controls the form experience. Set a separate condition on an integration if only some completed responses should notify a team.
+  - question: Can I use the same answer in several rules?
+    answer: Yes. For example, a school visit can reveal the student count and require a teacher’s contact. Check the full path after changing the deciding answer.
+---
+::

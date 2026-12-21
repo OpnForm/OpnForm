@@ -1,0 +1,116 @@
+---
+title: Notation des prospects et quiz
+description: Attribuez des points aux réponses, calculez le total et associez un résultat à chaque tranche. Testez les scores à la limite entre deux résultats.
+seo:
+  title: Créer un quiz à points ou qualifier des prospects
+category: Sondages et quiz
+order: 605
+benefit: Utilisez un score pour orienter un élève ou un prospect.
+availability: Calculs et logique conditionnelle
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: École de voile
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Calculer le score
+  label: Choix du cours
+  before: 3 réponses
+  after: 8 points · Niveau 2
+  detail: Le cours de niveau intermédiaire est proposé.
+  fallback: Le moniteur doit comparer les réponses lui-même.
+---
+
+::feature-setup
+---
+title: Recommander un cours selon le score
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Définir les niveaux
+    text: Attribuez des points aux réponses. Notez le score à partir duquel un élève peut suivre le cours intermédiaire, par exemple six points.
+    panel:
+      kind: input
+      title: Définir les niveaux
+      icon: i-heroicons-academic-cap
+      label: Niveau intermédiaire
+      value: De 6 à 9 points
+      action: Ajouter une règle
+  - title: Additionner les points
+    text: Créez une variable calculée pour le total. Utilisez des règles d’affichage pour présenter la recommandation qui correspond à chaque tranche.
+    panel:
+      kind: mapping
+      title: Trouver un cours
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Manœuvres
+          - 5 points
+        - - Navigation
+          - 3 points
+  - title: Tester les seuils
+    text: Testez 5, 6, 9 et 10 points. Seuls 6 et 9 doivent donner le niveau 2. Vérifiez qu’un seul cours s’affiche à chaque essai, puis laissez une question sans réponse.
+    panel:
+      kind: summary
+      title: Tester les seuils
+      icon: i-heroicons-document-text
+      value: Résultat du cours
+      rows:
+        - - 5 points
+          - Débutant
+        - - 8 points
+          - Niveau 2
+---
+::
+
+::feature-example
+---
+title: Quel cours de voile proposer ?
+snippet:
+  label: Du score au niveau
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Score → Niveau conseillé
+---
+Un élève de Sail Academy obtient cinq points en manœuvres et trois en navigation. Avec huit points, il entre dans la tranche de six à neuf points du niveau 2.
+
+Dans une seconde variable calculée, remplacez `{score}` par votre total de points. Affichez le cours qui correspond au niveau obtenu. Testez cinq points pour le niveau 1, dix pour le niveau 3 et un total vide pour ne rien proposer.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: form-calculations
+    reason: Calculer le total à partir de plusieurs réponses.
+  - slug: conditional-logic
+    reason: Afficher une recommandation pour chaque tranche de score.
+---
+::
+
+::feature-platform
+Pour des demandes commerciales, attribuez des points à un projet en cours et à un budget compatible. Proposez un rappel au-dessus du seuil et un guide aux autres visiteurs. Vérifiez le score exact où l’orientation change.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je aussi noter les demandes commerciales ?
+    answer: Oui. Utilisez les critères qui déterminent quelles demandes traiter en priorité. Attribuez des points aux réponses puis testez votre classement sur quelques dossiers connus.
+  - question: Comment expliquer le résultat à la personne ?
+    answer: Préparez un bloc de contenu par résultat et affichez-le selon la tranche de points. Précisez le niveau obtenu et l’étape conseillée.
+  - question: Comment départager deux personnes à égalité ?
+    answer: Si vous utilisez seulement le total, elles verront la même recommandation. Si l’expérience en mer doit aussi compter, posez une question complémentaire et ajoutez sa réponse à la règle du résultat.
+  - question: Comment vérifier que chaque score correspond à un résultat ?
+    answer: Pour des points entiers, essayez les tranches 0 à 5, 6 à 9, puis 10 et plus. Testez 5, 6, 9 et 10 et vérifiez qu’un seul résultat apparaît à chaque fois.
+---
+::

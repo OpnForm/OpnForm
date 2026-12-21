@@ -1,0 +1,101 @@
+---
+title: Perguntas com várias respostas
+description: Deixe voluntários escolherem várias tarefas ou convidados selecionarem duas oficinas. Defina o mínimo ou máximo e informe quantas opções marcar.
+seo:
+  title: Permita várias respostas para a mesma pergunta
+category: Pesquisas e questionários
+order: 625
+benefit: Aceite várias opções para a mesma pergunta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Inscrição da tripulação
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Permitir várias respostas
+  label: Funções a bordo
+  before: Leme
+  after: Leme e tripulação
+  detail: 2 de 3 funções escolhidas
+  fallback: Só é possível escolher uma função.
+---
+
+::feature-setup
+---
+title: Permita a escolha de várias funções
+steps:
+  - title: Crie a pergunta
+    text: Adicione uma pergunta de múltipla seleção com as funções da tripulação.
+    panel:
+      kind: input
+      title: Crie a pergunta
+      icon: i-heroicons-list-bullet
+      label: Pergunta
+      value: Funções a bordo
+      action: Adicionar opções
+  - title: Limite as escolhas
+    text: Se cada pessoa precisar escolher uma quantidade definida, ajuste o mínimo e o máximo.
+    panel:
+      kind: fields
+      title: Inscrição da tripulação
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mínimo
+          - 1 função
+        - - Máximo
+          - 3 funções
+  - title: Teste uma combinação
+    text: Marque duas funções e confira a resposta. Teste também sem marcar nada e acima do limite.
+    panel:
+      kind: summary
+      title: Teste uma combinação
+      icon: i-heroicons-document-text
+      value: Funções preferidas
+      rows:
+        - - Leme
+          - Selecionado
+        - - Tripulação
+          - Selecionado
+---
+::
+
+::feature-example
+---
+title: Mais de uma função por pessoa na equipe
+---
+Em uma regata, há quem possa assumir o leme ou fazer parte da tripulação. Uma única escolha esconde opções úteis na hora de montar as equipes.
+
+Aceite de uma a três funções. Marque “Leme” e “Tripulação” e confira se as duas opções aparecem na mesma inscrição.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: single-choice-questions
+    reason: Peça uma única preferência de partida.
+  - slug: randomize-answer-options
+    reason: Alterne a ordem das funções.
+---
+::
+
+::feature-platform
+Se um evento oferece seis oficinas e pede duas preferências, teste uma, duas e três escolhas. Confira se só é possível avançar com duas opções.
+::
+
+::feature-questions
+---
+items:
+  - question: E se só puder escolher uma função?
+    answer: Use uma pergunta de escolha única para deixar o limite claro.
+  - question: Posso variar a ordem?
+    answer: Ative a ordem aleatória nos campos compatíveis se a primeira posição puder influenciar a resposta.
+  - question: E se houver muitas funções?
+    answer: Teste uma lista suspensa. Se houver poucas opções, deixe todas visíveis para comparação.
+  - question: Consigo ver a ordem de preferência?
+    answer: A seleção mostra as funções escolhidas. Para saber a prioridade, peça a primeira opção em outra pergunta de escolha única.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Eigen domeinen
+description: Publiceer je formulieren op forms.example.com en houd je website op example.com. Koppel het subdomein één keer en kies het per formulier.
+seo:
+  title: Formulieren publiceren op je eigen domein
+category: Ontwerp en huisstijl
+order: 305
+benefit: Gebruik je eigen domein voor formulierlinks.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: summit
+  brand: Summit Club
+  event: Fietstocht op zondag
+  icon: i-heroicons-globe-alt
+  variant: domain
+  toggle: Eigen domein gebruiken
+  label: Je e-mailadres
+  before: opnform.com
+  after: ride.summit.club
+  detail: /forms/ride
+---
+
+::feature-setup
+---
+title: Publiceer een formulier op je eigen domein
+guide: https://help.opnform.com/en/article/how-do-i-use-my-own-domain-9m77g7/
+steps:
+  - title: Kies een subdomein
+    text: Voeg bij de domeinen van je werkruimte een adres als ride.summit.club toe.
+    panel:
+      kind: input
+      title: Aangepaste domeinen
+      icon: i-heroicons-globe-alt
+      label: Domein
+      value: ride.summit.club
+      action: + Toevoegen
+      note: summit.club
+  - title: Verifieer het domein
+    text: Maak de getoonde DNS-records bij je provider aan en sla het domein op in OpnForm.
+    panel:
+      kind: checks
+      title: Verifieer het domein
+      icon: i-heroicons-check
+      value: ride.summit.club
+      rows:
+        - - CNAME-record
+          - Verbonden
+        - - TXT-record
+          - Geverifieerd
+  - title: Deel de link
+    text: Kies dit domein voor het formulier. Test de openbare link voordat je die met de club deelt.
+    panel:
+      kind: input
+      title: Formulier delen
+      icon: i-heroicons-arrow-right
+      label: Fietstocht op zondag
+      value: ride.summit.club/forms/ride
+      action: Link kopiëren
+---
+::
+
+::feature-example
+---
+title: Eén link voor de hele wielerclub
+---
+De wielerclub heeft al een website op summit.club. Leden willen in de groepsapp de inschrijflink voor de zondagsrit herkennen.
+
+Koppel ride.summit.club aan OpnForm en kies dat adres voor het formulier. Open de link op je telefoon en controleer ook of de clubsite nog op summit.club staat.
+::
+
+::feature-related
+---
+title: Van aanmelding tot bevestiging
+items:
+  - slug: partial-submissions
+    reason: Bekijk of fietsers afhaken vóór de routekeuze.
+  - slug: custom-smtp
+    reason: Stuur de bevestiging vanaf hetzelfde clubdomein.
+---
+::
+
+::feature-platform
+Een studio kan onder hetzelfde domein projectaanvragen en feedback verzamelen. Kopieer de volledige link van elk formulier en controleer welke pagina de klant te zien krijgt.
+::
+
+::feature-questions
+---
+items:
+  - question: Vanaf welk abonnement kan ik een eigen domein gebruiken?
+    answer: Bij OpnForm Cloud geldt per werkruimte standaard één domein met Pro en tien met Business. Controleer je limiet als je een andere licentie hebt.
+  - question: Kan ik mijn website houden?
+    answer: Ja. Gebruik voor de formulieren een subdomein. Je website houdt het huidige adres.
+  - question: Verdwijnt de vermelding van OpnForm ook?
+    answer: Het domein wijzigt de link. Je kunt de vermelding verbergen in de vormgeving van het formulier.
+  - question: Waarom is mijn adres nog niet bevestigd?
+    answer: Vergelijk de host en de waarde in OpnForm met de DNS-records. Sommige aanbieders voegen het hoofddomein zelf toe. Wacht tot de gegevens zijn bijgewerkt en probeer het opnieuw.
+---
+::

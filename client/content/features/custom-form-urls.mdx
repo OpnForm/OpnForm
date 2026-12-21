@@ -1,0 +1,98 @@
+---
+title: Custom form URLs
+description: Replace a generated path with a short address such as /forms/book-fair. Choose it before you print a poster or share the link with partners.
+seo:
+  title: Set a custom URL slug for a self-hosted form
+category: Sharing & Embed
+order: 725
+benefit: Choose an address people can read and remember.
+availability: Self-hosted · Custom form slug
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Book fair
+  icon: i-heroicons-link
+  variant: change
+  toggle: Customize the form path
+  label: Exhibitor link
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: A short address fits on a printed invitation.
+  fallback: The printed invitation uses an automatically generated path.
+---
+
+::feature-setup
+---
+title: Choose a short application link
+steps:
+  - title: Choose a readable slug
+    text: On your self-hosted installation, open Custom Form URL in the SEO settings. Keep the slug short and use lowercase letters, numbers and hyphens.
+    panel:
+      kind: code
+      title: Choose a readable slug
+      icon: i-heroicons-link
+      label: Form URL
+      value: book-fair
+      action: Check availability
+  - title: Save the address
+    text: Choose an available path and save the form. Open the share panel to copy the complete URL with the correct domain.
+    panel:
+      kind: table
+      title: Link preview
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Path
+          - book-fair
+        - - Status
+          - Available
+  - title: Test before printing
+    text: Open the new address in a signed-out browser. If you have replaced an old URL, check every QR code, embed and saved invitation that used it.
+    panel:
+      kind: checks
+      title: Test before printing
+      icon: i-heroicons-check
+      value: Exhibitor link
+      rows:
+        - - Address
+          - Opens
+        - - Form
+          - Correct
+---
+::
+
+::feature-example
+---
+title: A readable link on an exhibitor leaflet
+---
+A book fair prints its exhibitor guide before registration opens. Exhibitors may need to type the application address on a phone.
+
+On the self-hosted site, choose book-fair if it is available. Type the full address ending in /forms/book-fair on a phone and scan the matching QR code. Print the guide after both open the same form.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: custom-domains
+    reason: Pair a short application path with a recognizable host name.
+  - slug: qr-code-sharing
+    reason: Add a scannable version for exhibitors who use a phone.
+---
+::
+
+::feature-platform
+An annual event can include the year in its form path. Keep a general link on the event website and point it to the correct registration form each season.
+::
+
+::feature-questions
+---
+items:
+  - question: Is a custom URL the same as a custom domain?
+    answer: The domain is the host, such as forms.example.com. The slug is the last part of the address, such as book-fair. Choose the domain for your brand and the slug for the event.
+  - question: What happens to printed links when I change a slug?
+    answer: Printed material still points to the old address. Test existing links and replace references that no longer lead to the intended form.
+  - question: What if the path is already taken?
+    answer: Choose a more specific slug, such as the event and year. The form URL must be available before you can save it.
+---
+::

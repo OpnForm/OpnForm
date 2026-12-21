@@ -1,0 +1,102 @@
+---
+title: Bedingte Pflichtfelder
+description: Mache die Adresse nur bei Lieferung zum Pflichtfeld. Wer die Bestellung vor Ort abholt, kann das Formular auch ohne Adresse absenden.
+seo:
+  title: Felder abhängig von einer Antwort zur Pflicht machen
+category: Logik und Validierung
+order: 235
+benefit: Verlange nur Angaben, die zum Auftrag passen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Lieferoptionen
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Wegbeschreibung verlangen
+  label: Zufahrt mit Tor
+  before: Hinweise freiwillig
+  after: Hinweise erforderlich
+  detail: Ohne Tor ist die Angabe freiwillig.
+  fallback: Trotz Tor fehlen Hinweise zur Zufahrt.
+---
+
+::feature-setup
+---
+title: Hinweise für eine verschlossene Zufahrt abfragen
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Zufahrt abfragen
+    text: Frage, ob die Zufahrt durch ein Tor führt. Biete „Mit Tor“ und „Frei“ an und füge ein Textfeld für die Lieferhinweise hinzu.
+    panel:
+      kind: input
+      title: Zufahrt abfragen
+      icon: i-heroicons-exclamation-circle
+      label: Zufahrt
+      value: Mit Tor oder frei
+      action: Option hinzufügen
+  - title: Pflichtfeld festlegen
+    text: Öffne die Bedingungen für die Lieferhinweise. Mache das Feld nur bei „Mit Tor“ zum Pflichtfeld. Sonst bleibt es optional.
+    panel:
+      kind: mapping
+      title: Lieferregel
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Zufahrt
+          - Mit Tor
+        - - Hinweise
+          - Pflichtfeld
+  - title: Ohne Hinweise testen
+    text: Wähle „Mit Tor“ und versuche, ohne Hinweis fortzufahren. Wechsle zu „Frei“ und prüfe, ob du das Formular mit leerem Feld absenden kannst.
+    panel:
+      kind: checks
+      title: Ohne Hinweise testen
+      icon: i-heroicons-check
+      value: Ohne Hinweise
+      rows:
+        - - Mit Tor
+          - Pflichtfeld
+          - true
+        - - Frei
+          - Optional
+---
+::
+
+::feature-example
+---
+title: Wann die Adresse allein nicht reicht
+---
+Ein Paketdienst braucht bei einem Tor einen Hinweis zur Zufahrt. Bei einem frei zugänglichen Haus hätte der Empfänger dafür keine sinnvolle Antwort.
+
+Quick Parcel verlangt die Lieferhinweise nur bei „Mit Tor“. Wer „Frei“ wählt, kann das Feld leer lassen.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: conditional-logic
+    reason: Zeige das Hinweisfeld nur bei Zufahrten mit Tor.
+  - slug: field-validation
+    reason: Prüfe das Format der eingegebenen Nummer.
+---
+::
+
+::feature-platform
+Mach den Link zum Portfolio nur bei Bewerbungen für eine Designstelle zur Pflicht. Wähle anschließend eine andere Stelle und prüfe, ob du das Feld leer lassen kannst.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich die Frage bei Bedarf ausblenden?
+    answer: Ja. Kombiniere Sichtbarkeitsregel und Pflicht. Teste, ob die ausgeblendete Frage das Absenden zulässt.
+  - question: Wird auch der Inhalt geprüft?
+    answer: Die Pflicht verlangt eine Eingabe. Ergänze für das Format eine Validierungsregel.
+  - question: Was passiert bei einer neuen Auswahl?
+    answer: Die Regel nutzt die aktuellen Antworten. Gehe in der Vorschau zurück und ändere die Zufahrt.
+  - question: Wie teste ich beide Wege?
+    answer: Wähle ein Tor ohne Hinweis. Gib den Code ein, damit der Fehler verschwindet. Lösche ihn und wähle den offenen Eingang. Jetzt sollte das Absenden klappen.
+---
+::

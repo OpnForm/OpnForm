@@ -1,0 +1,101 @@
+---
+title: Single-choice questions
+description: Ask for one ticket type, pickup point or preferred date. Use radio buttons for a short visible list or a dropdown when there are many options.
+seo:
+  title: Single-choice questions with radio buttons or dropdowns
+category: Surveys & Quizzes
+order: 630
+benefit: Offer alternatives and accept one answer.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Rail pass
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Allow one selection
+  label: Fare class
+  before: Several choices possible
+  after: Standard
+  detail: Choosing First replaces Standard.
+  fallback: Travelers can choose conflicting fare classes.
+---
+
+::feature-setup
+---
+title: Make alternatives easy to compare
+steps:
+  - title: Insert a choice field
+    text: Add a single-choice field and phrase the question so only one answer is needed.
+    panel:
+      kind: input
+      title: Insert a choice field
+      icon: i-heroicons-radio
+      label: Question
+      value: Choose a fare
+      action: Add options
+  - title: Pick a display
+    text: Show a few options as radio buttons or use a dropdown to save space with a long list.
+    panel:
+      kind: fields
+      title: Fare class
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Option 1
+          - Standard
+        - - Option 2
+          - First
+  - title: Switch the answer
+    text: Select one fare in preview and change to another. Check that the response contains only the final selection.
+    panel:
+      kind: summary
+      title: Switch the answer
+      icon: i-heroicons-document-text
+      value: Ticket request
+      rows:
+        - - Fare
+          - Standard
+        - - Answers
+          - "1"
+---
+::
+
+::feature-example
+---
+title: A ticket with one fare class
+---
+A railway club needs exactly one fare class per traveler. A free-text answer often mixes a fare with a seat preference.
+
+Select First, then switch to Standard. The first choice should clear. Check that only Standard is saved and keep seat requests in a separate field.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: multiple-choice-forms
+    reason: Let travelers choose several extras with the same pass.
+  - slug: image-choice-questions
+    reason: Add a picture of each seating option to the fare question.
+---
+::
+
+::feature-platform
+For a membership form, display monthly and annual plans side by side with their prices. Selecting one replaces the other, so each submission records a single plan.
+::
+
+::feature-questions
+---
+items:
+  - question: How do I make a choice mandatory?
+    answer: Enable Required and test leaving the question unanswered. The form should ask for a selection before submission.
+  - question: Can the options have pictures?
+    answer: Add option images when the choice is easier to recognize visually. Keep a distinct label for each choice.
+  - question: Can visitors change their selection before submitting?
+    answer: Yes. Selecting another option replaces the previous selection in a single-choice field.
+  - question: What if none of the options fit?
+    answer: Add an “Other” choice and show a short text question only when it is selected. That keeps the standard answers comparable while leaving room for exceptions.
+---
+::

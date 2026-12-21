@@ -1,0 +1,100 @@
+---
+title: Formulários para celular
+description: Permita que os clientes leiam um QR code e façam uma reserva pelo celular. Use uma coluna, um calendário e um campo de telefone.
+seo:
+  title: Crie e teste formulários para celular
+category: Criação de formulários
+order: 140
+benefit: Facilite o preenchimento pelo celular.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Eventos privados
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Ajustar ao celular
+  label: Pedido de reserva
+  before: Campos apertados
+  after: Um campo por linha
+  detail: A data e o número de convidados cabem na tela.
+  fallback: Os campos estão muito próximos.
+---
+
+::feature-setup
+---
+title: Adapte uma solicitação ao celular
+steps:
+  - title: Comece pela primeira pergunta
+    text: Comece com a data do evento. Use um campo numérico para os convidados e outro de telefone para o contato.
+    panel:
+      kind: input
+      title: Comece pela primeira pergunta
+      icon: i-heroicons-device-phone-mobile
+      label: Primeira pergunta
+      value: Data do evento
+      action: Adicionar data
+  - title: Simplifique o layout
+    text: Coloque cada campo em uma linha. Confira os rótulos, as fotos e as listas longas na tela estreita.
+    panel:
+      kind: table
+      title: Layout móvel
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campos
+          - Largura total
+        - - Etiquetas
+          - Curto
+  - title: Teste no celular
+    text: Abra o link no celular. Corrija um número e confira se consegue chegar ao botão de envio com o teclado aberto.
+    panel:
+      kind: checks
+      title: Teste no celular
+      icon: i-heroicons-check
+      value: Teste no celular
+      rows:
+        - - Campos
+          - Cabem
+        - - Solicitação
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Uma consulta direto da praia
+---
+Um carrinho de sorvete anuncia reservas para festas no cardápio. Os clientes leem o código enquanto esperam na fila, muitas vezes com uma só mão livre.
+
+A Beach Scoops começa com uma pergunta curta, coloca um campo por linha e usa um campo de telefone para o contato. A equipe testa o pedido inteiro em uma tela pequena.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: phone-number-fields
+    reason: Peça o telefone com o código do país.
+  - slug: field-layout
+    reason: Ajuste a largura dos campos de data e número de convidados.
+---
+::
+
+::feature-platform
+Em um pedido de conserto, deixe o cliente anexar uma foto pelo celular. Informe o tamanho máximo antes da escolha do arquivo e teste o envio de uma foto usando dados móveis.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso de uma versão para celular?
+    answer: Não. Teste o mesmo link em várias larguras e também dentro do site se usar a incorporação.
+  - question: Posso exibir uma pergunta por tela?
+    answer: Sim. Compare o modo de foco com um formulário clássico curto.
+  - question: Como testar o formulário incorporado?
+    answer: Abra a página publicada com o cabeçalho e as barras fixas visíveis. Confira a rolagem, o teclado e o botão de envio.
+  - question: O que conferir com o teclado aberto?
+    answer: Digite um valor errado no último campo. Veja se consegue ler o erro, corrigir o valor e chegar ao botão de envio.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Konfetti nach dem Absenden
+description: Feiere den Abschluss eines Quiz mit Konfetti. Ergänze eine gut sichtbare Nachricht, die auch nach der Animation den Eingang der Antwort bestätigt.
+seo:
+  title: Konfetti nach dem Absenden eines Formulars anzeigen
+category: Antworten
+order: 840
+benefit: Ein Farbtupfer auf der Dankesseite.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Umfrage im Ziel
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Konfetti anzeigen
+  label: Nach dem Absenden
+  before: Dankesnachricht
+  after: Dank und Konfetti
+  detail: Du bist im Ziel!
+  fallback: Die Umfrage endet mit einer Nachricht.
+---
+
+::feature-setup
+---
+title: Das Absenden mit Konfetti feiern
+steps:
+  - title: Nachricht schreiben
+    text: Schreibe auf die Bestätigungsseite, was der Laufende geschafft hat und was als Nächstes folgt.
+    panel:
+      kind: input
+      title: Nachricht schreiben
+      icon: i-heroicons-sparkles
+      label: Nachricht
+      value: Du hast es geschafft!
+      action: Nachricht speichern
+  - title: Konfetti aktivieren
+    text: Aktiviere Konfetti für erfolgreiche Einträge. Die Nachricht soll auch ohne Animation verständlich sein.
+    panel:
+      kind: table
+      title: Abschlussseite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Konfetti
+          - An
+        - - Nächster Schritt
+          - Veranstaltungsfotos
+  - title: Testantwort senden
+    text: Sende einen Test am Handy. Sind Animation und Text gut zu sehen?
+    panel:
+      kind: checks
+      title: Testantwort senden
+      icon: i-heroicons-check
+      value: Abschlusstest
+      rows:
+        - - Antwort
+          - Empfangen
+        - - Nachricht
+          - Angezeigt
+---
+::
+
+::feature-example
+---
+title: Eine zweite Ziellinie nach dem Lauf
+---
+Nach dem Lauf beantworten die Teilnehmer eine kurze Umfrage und suchen die Zielfotos. Der Verein möchte den Zieleinlauf feiern.
+
+Setze den Fotolink in die Abschlussnachricht und aktiviere Konfetti. Sende die Umfrage am Handy. Der Link sollte nach der Animation gut zu finden sein.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: custom-thank-you-pages
+    reason: Nenne den Termin für Zeiten und Fotos.
+  - slug: refillable-forms
+    reason: Lass Helfer ein weiteres Team erfassen.
+---
+::
+
+::feature-platform
+Feiere mit dem Laufverein eine geschaffte Herausforderung und verlinke den nächsten Lauf. Prüfe am Handy, ob die Abschlussnachricht nach dem Konfetti gut lesbar bleibt.
+::
+
+::feature-questions
+---
+items:
+  - question: Ist das Konfetti bei sofortiger Weiterleitung sichtbar?
+    answer: Die Weiterleitung kann die Abschlussseite überspringen. Nutze eine Meldung auf der Seite und teste den ganzen Ablauf.
+  - question: Muss man etwas anklicken?
+    answer: Der Effekt startet nach dem Absenden. Schreibe Anweisungen in die Meldung.
+  - question: Passt Konfetti immer?
+    answer: Bei einem erreichten Ziel kann es passen. Für Support oder sensible Meldungen wähle eine schlichte Bestätigung.
+  - question: Wohin mit wichtigen Angaben?
+    answer: In die Dankesmeldung. Nenne Bestätigung, Referenz und nächsten Schritt für alle, die den Effekt nicht sehen.
+---
+::

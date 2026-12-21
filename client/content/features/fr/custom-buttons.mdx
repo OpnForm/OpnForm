@@ -1,0 +1,101 @@
+---
+title: Texte des boutons
+description: Utilisez « Demander un devis » ou « Rejoindre la liste d’attente ». Distinguez le bouton qui ouvre la page suivante de celui qui envoie la réponse.
+seo:
+  title: Personnaliser les boutons Suivant et Envoyer
+category: Design et marque
+order: 335
+benefit: Annoncez ce qui se passe au prochain clic.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: ferry
+  mark: tide
+  brand: Island Line
+  event: Traversée en groupe
+  icon: i-heroicons-cursor-arrow-rays
+  variant: field
+  control: button
+  toggle: Préciser l’action
+  label: Bouton final
+  before: Envoyer
+  after: Demander une traversée
+  detail: L’équipe reçoit une demande à confirmer.
+  fallback: Le bouton donne peu d’indications sur la suite.
+---
+
+::feature-setup
+---
+title: Distinguer le passage à la suite de l’envoi
+steps:
+  - title: Nommer la dernière action
+    text: Remplacez « Envoyer » par un verbe qui décrit la demande, par exemple « Demander une traversée ».
+    panel:
+      kind: input
+      title: Préciser l’action
+      icon: i-heroicons-cursor-arrow-rays
+      label: Dernier bouton
+      value: Demander une traversée
+      action: Appliquer
+  - title: Nommer les étapes
+    text: Utilisez « Continuer » pour passer à la suite. Réservez le libellé de la demande au dernier bouton.
+    panel:
+      kind: fields
+      title: Libellés des boutons
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Suivant
+          - Continuer
+        - - Envoyer
+          - Demander une traversée
+  - title: Tester sur téléphone
+    text: Vérifiez que les libellés tiennent sur l’écran. Appuyez sur chaque bouton pour contrôler le passage à l’étape suivante puis l’envoi final.
+    panel:
+      kind: checks
+      title: Tester sur téléphone
+      icon: i-heroicons-check
+      value: Aperçu
+      rows:
+        - - Suivant
+          - Continuer
+        - - Dernier clic
+          - Envoyer
+---
+::
+
+::feature-example
+---
+title: Quand la demande arrive-t-elle à l’équipage ?
+---
+Island Line organise des traversées de groupe. Les passagers choisissent un trajet et une date, puis attendent la confirmation du bateau.
+
+« Continuer » permet de revoir les informations. « Demander une traversée » envoie la demande à l’équipage. Le passager sait qu’il doit encore attendre une réponse.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: conversational-forms
+    reason: Afficher les choix un par un.
+  - slug: date-time-fields
+    reason: Recueillir la date souhaitée avant l’envoi.
+---
+::
+
+::feature-platform
+Pour une réservation, essayez « Choisir une date » avant le calendrier, puis « Demander une réservation » sur la dernière page. Choisissez le verbe selon ce qui est réellement confirmé après le clic.
+::
+
+::feature-questions
+---
+items:
+  - question: Les boutons Suivant et Envoyer ont-ils des libellés distincts ?
+    answer: Oui. Dans un formulaire conversationnel, le premier passe à la question suivante. Le second envoie la réponse complète.
+  - question: Le texte du bouton modifie-t-il son action ?
+    answer: Non. Le texte décrit l’action. Configurez séparément la page de confirmation ou la redirection pour définir la suite.
+  - question: Puis-je traduire le bouton sur une copie du formulaire ?
+    answer: Oui. Modifiez le texte sur la version traduite et relisez le résultat avec les questions, les messages d’erreur et la page de confirmation.
+  - question: Quel texte choisir pour le dernier bouton ?
+    answer: Décrivez le résultat réel du clic. Écrivez « Envoyer ma demande » si l’équipe doit encore l’examiner. Réservez « Confirmer ma place » à une réservation effectivement validée.
+---
+::

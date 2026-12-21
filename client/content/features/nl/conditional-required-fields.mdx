@@ -1,0 +1,102 @@
+---
+title: Voorwaardelijk verplichte velden
+description: Maak het adres alleen verplicht bij bezorging. Klanten die hun bestelling ophalen, kunnen het adresveld leeg laten.
+seo:
+  title: Een veld verplicht maken op basis van een antwoord
+category: Logica en validatie
+order: 235
+benefit: Laat mensen overbodige velden overslaan.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Bezorgopties
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Instructies verplicht maken
+  label: Ingang met hek
+  before: Instructies optioneel
+  after: Instructies verplicht
+  detail: Zonder hek mag de uitleg leeg blijven.
+  fallback: Ook bij een hek kan de uitleg leeg blijven.
+---
+
+::feature-setup
+---
+title: Vraag om uitleg bij een gesloten hek
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Vraag naar de toegang
+    text: Vraag of er een hek bij het bezorgadres staat. Bied twee duidelijke opties en voeg een apart tekstveld toe voor de bezorginstructies.
+    panel:
+      kind: input
+      title: Vraag naar de toegang
+      icon: i-heroicons-exclamation-circle
+      label: Toegang
+      value: Met hek of vrije toegang
+      action: Optie toevoegen
+  - title: Stel de voorwaarde in
+    text: Maak de instructies verplicht zodra iemand ‘Met hek’ kiest. Laat het veld bij een vrije toegang optioneel.
+    panel:
+      kind: mapping
+      title: Leveringsregel
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Toegang
+          - Met hek
+        - - Instructies
+          - Verplicht
+  - title: Test zonder instructies
+    text: Kies ‘Met hek’ en probeer verder te gaan zonder instructies. Kies daarna ‘Vrije toegang’. Controleer of je het formulier nu wel zonder instructies kunt versturen.
+    panel:
+      kind: checks
+      title: Test zonder instructies
+      icon: i-heroicons-check
+      value: Zonder instructies
+      rows:
+        - - Met hek
+          - Verplicht
+          - true
+        - - Vrije toegang
+          - Optioneel
+---
+::
+
+::feature-example
+---
+title: Is het adres genoeg voor de bezorger?
+---
+Een bezorger wil weten hoe hij een afgesloten terrein opkomt. Bij een vrije toegang valt er vaak niets uit te leggen.
+
+Quick Parcel verplicht de instructies alleen bij ‘Met hek’. Wie ‘Vrije toegang’ kiest, hoeft geen ‘Niet van toepassing’ in te vullen.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: conditional-logic
+    reason: Toon het instructieveld alleen bij een hek.
+  - slug: field-validation
+    reason: Controleer het formaat van de opgegeven code.
+---
+::
+
+::feature-platform
+Maak een portfoliolink alleen verplicht voor ontwerpfuncties. Kies daarna een andere functie en controleer of je verder kunt met een leeg veld.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik de vraag verbergen als die niet nodig is?
+    answer: Ja. Combineer de zichtbaarheid en de verplichting. Controleer of een verborgen vraag de verzending niet blokkeert.
+  - question: Wordt de inhoud ook gecontroleerd?
+    answer: Een verplicht veld vraagt om een waarde. Voeg voor het formaat een validatieregel toe.
+  - question: Wat als iemand een andere keuze maakt?
+    answer: De regel gebruikt de huidige antwoorden. Ga terug en wijzig het soort ingang.
+  - question: Hoe test ik beide routes?
+    answer: Kies een hek zonder instructies. Vul de code in om de fout op te lossen. Wis de code en kies de open ingang. Verzenden hoort nu te lukken.
+---
+::

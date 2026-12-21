@@ -1,0 +1,100 @@
+---
+title: Intégration sur fond transparent
+description: Laissez apparaître la couleur ou l’illustration de votre site derrière le formulaire. Testez le contraste des libellés, des champs et des erreurs sur ce fond.
+seo:
+  title: Intégrer un formulaire sur fond transparent
+category: Partage et intégration web
+order: 735
+benefit: Intégrez le formulaire au décor de votre page.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Réservation de table
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Rendre le fond transparent
+  label: Formulaire intégré
+  before: Rectangle blanc
+  after: Fond de page visible
+  detail: La réservation reprend le fond crème de la terrasse.
+  fallback: Un fond blanc délimite la zone du formulaire.
+---
+
+::feature-setup
+---
+title: Conserver le fond de votre page
+steps:
+  - title: Ouvrir les réglages de design
+    text: Dans l’éditeur de formulaire, ouvrez les réglages de design. Sur le site, repérez le fond qui doit apparaître derrière les champs.
+    panel:
+      kind: input
+      title: Design du formulaire
+      icon: i-heroicons-square-2-stack
+      label: Page
+      value: La terrasse
+      action: Ouvrir le design
+  - title: Rendre le fond transparent
+    text: Activez l’option de fond transparent et publiez le formulaire. Ce réglage s’applique au formulaire intégré.
+    panel:
+      kind: table
+      title: Arrière-plan
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formulaire
+          - Transparent
+        - - Page
+          - Crème
+  - title: Contrôler les contrastes
+    text: Ouvrez la page du site où le formulaire est intégré. Laissez un champ obligatoire vide et vérifiez le contraste des libellés, du bouton et du message d’erreur.
+    panel:
+      kind: checks
+      title: Vérifier le contraste
+      icon: i-heroicons-check
+      value: Réservation
+      rows:
+        - - Libellés
+          - Lisibles
+        - - Fond
+          - Assorti
+---
+::
+
+::feature-example
+---
+title: Une réservation dans le menu du restaurant
+---
+Terra Roof présente sa carte sur un fond crème. La demande de table se trouve juste après le menu de la terrasse.
+
+Avec un fond transparent, la couleur du menu reste visible. Le restaurant vérifie que les dates, les champs et le bouton ressortent toujours suffisamment.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: embed-forms
+    reason: Choisir la place du formulaire dans la page.
+  - slug: popup-forms
+    reason: Ouvrir la réservation dans une fenêtre dédiée.
+---
+::
+
+::feature-platform
+Un festival peut réutiliser le même formulaire de bénévolat sur les pages de plusieurs salles. Essayez-le sur le fond le plus clair et sur le plus sombre avant de choisir la couleur du texte.
+::
+
+::feature-questions
+---
+items:
+  - question: Ce réglage change-t-il l’arrière-plan de mon site ?
+    answer: Non. Le formulaire laisse apparaître l’arrière-plan qui existe déjà sur la page. Pour le changer, modifiez le style du site.
+  - question: La transparence masque-t-elle la mention OpnForm ?
+    answer: La mention se règle séparément dans les options de marque du formulaire.
+  - question: Comment garder un texte lisible sur téléphone ?
+    answer: Placez le formulaire sur une zone calme ou ajoutez un aplat derrière les champs. Vérifiez le contraste du texte, des libellés et des messages d’erreur.
+  - question: Pourquoi reste-t-il une zone blanche autour du formulaire ?
+    answer: Examinez le réglage de l’intégration puis la section du site qui la contient. Un bloc ou un conteneur peut encore avoir son propre fond blanc.
+---
+::

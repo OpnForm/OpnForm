@@ -1,0 +1,104 @@
+---
+title: Vorausgefüllte Formulare
+description: Nutze ein Buchungsformular für mehrere Touren. Erstelle für jede Tour einen Link, der beim Öffnen den richtigen Namen einträgt.
+seo:
+  title: Formularfelder per Link vorausfüllen
+category: Logik und Validierung
+order: 220
+benefit: Fülle bekannte Angaben im Voraus aus.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Florenz-Tour
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Tour vorausfüllen
+  label: Name der Führung
+  before: Tour auswählen
+  after: Florenz · Altstadt
+  detail: Es fehlen nur Datum und Kontaktdaten.
+  fallback: Die Tour muss erneut gewählt werden.
+---
+
+::feature-setup
+---
+title: Einen Link pro Führung vorbereiten
+steps:
+  - title: Feld auswählen
+    text: Wähle das Feld für die Tour. Soll es je nach Link einen anderen Wert enthalten?
+    panel:
+      kind: input
+      title: Feld auswählen
+      icon: i-heroicons-pencil-square
+      label: Zielfeld
+      value: Name der Führung
+      action: Standardwert festlegen
+  - title: Link erstellen
+    text: Nutze für alle denselben Standardwert oder pro Link einen URL-Parameter. Kodiere Leerzeichen und Sonderzeichen.
+    panel:
+      kind: fields
+      title: Florenz-Seite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Altstadt
+        - - Quelle
+          - Formular-Link
+  - title: Neue Sitzung öffnen
+    text: Öffne den Link in einer neuen Sitzung. Prüfe den Wert im Formular und in der gespeicherten Antwort.
+    panel:
+      kind: summary
+      title: Neue Sitzung öffnen
+      icon: i-heroicons-document-text
+      value: Besuchsanfrage
+      rows:
+        - - Stadt
+          - Florenz
+        - - Tour
+          - Altstadt
+---
+::
+
+::feature-example
+---
+title: Ein Formular für mehrere Stadtführungen
+snippet:
+  label: Beispiel für URL-Parameter
+  text: ?tour_id=Old+Town
+  code: true
+---
+Wer auf der Website des Stadtführers die Altstadtführung in Florenz aufruft und auf „Buchen“ klickt, hat die Tour schon gewählt. Der Link übernimmt die Auswahl ins Formular.
+
+Hänge diese Parameter an den Formularlink an. Ersetze `tour_id` durch die ID deines Textfelds und `Old+Town` durch den URL-kodierten Namen der Tour. Öffne den Link zur Kontrolle in einem neuen Tab.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: hidden-fields
+    reason: Gib zusammen mit der Tour eine Kampagnenkennung weiter.
+  - slug: auto-submit-links
+    reason: Nutze eine vorgegebene Auswahl für eine kurze Abstimmung.
+---
+::
+
+::feature-platform
+Zeige auf der letzten Folie jedes Vortrags einen eigenen Link zur Umfrage. Lass den vorausgefüllten Vortragstitel sichtbar und änderbar, falls jemand den falschen Code scannt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann man vorgegebene Werte ändern?
+    answer: Ja, bei bearbeitbaren Feldern. Prüfe wichtige Angaben unabhängig davon.
+  - question: Was gehört nicht in den Link?
+    answer: Persönliche und vertrauliche Daten. Die URL kann im Verlauf, in Protokollen oder in weitergeleiteten Nachrichten stehen.
+  - question: Brauche ich pro Tour ein Formular?
+    answer: Nein. Erstelle für jede Tour einen eigenen Link mit Startwert und teste ihn vor dem Druck.
+  - question: Muss ich die URL selbst schreiben?
+    answer: Öffne beim Teilen die Vorbelegung per URL. Fülle nur die gewünschten Felder aus und teste den erzeugten Link in einer neuen Sitzung.
+---
+::

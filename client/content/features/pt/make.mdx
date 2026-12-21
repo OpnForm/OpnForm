@@ -1,0 +1,102 @@
+---
+title: Integração com o Make
+description: Crie rotas no Make para um mesmo formulário. Use a quantidade ou o tipo de solicitação para criar tarefas com os dados certos para cada equipe.
+seo:
+  title: Encaminhe respostas com um cenário do Make
+category: Integrações
+order: 1015
+benefit: Acione várias ações com um formulário.
+availability: Requer uma conta Make
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Aluguel de bicicletas
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Ativar cenário
+  label: Pedido de grupo
+  before: Pedido recebido
+  after: Tarefa de locação criada
+  detail: Os pedidos de grupos seguem outra rota.
+  fallback: A loja ainda precisa encaminhar o pedido.
+---
+
+::feature-setup
+---
+title: Distribua pedidos de aluguel com um cenário no Make
+steps:
+  - title: Conecte o formulário
+    text: Adicione o OpnForm ao Make pelo link de integração se necessário. Crie um cenário acionado por um pedido de aluguel.
+    panel:
+      kind: input
+      title: Conecte o formulário
+      icon: i-heroicons-arrows-pointing-out
+      label: Gatilho
+      value: Aluguel de bicicletas
+      action: Adicionar módulo
+  - title: Configure as rotas
+    text: Capture um teste e associe a quantidade de bicicletas. Separe os grupos grandes dos pedidos comuns.
+    panel:
+      kind: mapping
+      title: Tamanho do grupo
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - De 1 a 5
+          - Balcão
+        - - 6 ou mais
+          - Grupos
+  - title: Teste cada rota
+    text: Envie pedidos de cinco e seis bicicletas. Confira a equipe que recebe cada um antes de ativar o cenário.
+    panel:
+      kind: checks
+      title: Teste cada rota
+      icon: i-heroicons-check
+      value: Verificação da rota
+      rows:
+        - - 5 bicicletas
+          - Balcão
+        - - 6 bicicletas
+          - Grupos
+---
+::
+
+::feature-example
+---
+title: Duas rotas para uma locadora de bicicletas
+---
+A City Cycles atende até cinco bicicletas no balcão. A partir de seis, a equipe de grupos verifica a frota e organiza a retirada.
+
+Configure um filtro por rota no Make. Envie um pedido de cinco bicicletas e outro de seis. Cada equipe deve receber uma tarefa. Se o mesmo pedido chegar às duas, confira se os filtros se sobrepõem.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: conditional-integrations
+    reason: Filtre as respostas que iniciam a integração.
+  - slug: zapier
+    reason: Conecte as reservas aos seus aplicativos do Zapier.
+---
+::
+
+::feature-platform
+Deixe a loja cuidar de uma a cinco bicicletas e encaminhe os pedidos de seis ou mais para o responsável por grupos. Teste cinco e seis bicicletas e confira se cada pedido cria uma única tarefa.
+
+[Conectar Make](/pt/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Onde defino as rotas?
+    answer: Use o Make para distribuir ações. Uma condição no OpnForm decide se o pedido deve chegar ao Make.
+  - question: Posso começar com um webhook?
+    answer: Sim. Cadastre a URL do webhook no formulário e envie um teste para identificar os campos.
+  - question: Posso executar várias ações?
+    answer: Sim. Associe os dados em cada módulo e confira os resultados, sobretudo quando uma etapa precisa do ID da anterior.
+  - question: E se duas rotas aceitarem o pedido?
+    answer: Confira os filtros. Para evitar sobreposição, teste se cinco bicicletas seguem só a rota comum e seis só a de grupos.
+---
+::

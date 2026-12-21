@@ -1,0 +1,101 @@
+---
+title: Toestemmingsvakjes
+description: Vraag per toepassing toestemming. Iemand kan een foto in een besloten galerij toestaan en publicatie op je website weigeren.
+seo:
+  title: Een selectievakje voor toestemming toevoegen
+category: Formuliervelden
+order: 575
+benefit: Laat mensen zelf kiezen waarvoor ze toestemming geven.
+availability: Gratis selectievakjes · Andere opties verschillen per abonnement
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Portretfoto’s
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Apart toestemming vragen
+  label: Toestemming portfolio
+  before: Geen keuze vastgelegd
+  after: Toestemming gegeven
+  detail: Toestemming staat los van de boeking.
+  fallback: Er is geen aparte keuze voor fotogebruik.
+---
+
+::feature-setup
+---
+title: Vraag apart om toestemming
+steps:
+  - title: Leg uit waar de foto voor is
+    text: Zet bij het vakje waar het portret kan verschijnen. Kies een tekst die ook los duidelijk is.
+    panel:
+      kind: input
+      title: Leg uit waar de foto voor is
+      icon: i-heroicons-check-badge
+      label: Toestemming
+      value: Tonen in portfolio
+      action: Vakje toevoegen
+  - title: Laat de keuze vrij
+    text: Laat de keuze vrijwillig en standaard uit. Vraag apart toestemming voor reclame.
+    panel:
+      kind: table
+      title: Gebruik in portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Standaardwaarde
+          - Niet aangevinkt
+        - - Verplicht
+          - Nee
+  - title: Test beide antwoorden
+    text: Boek een keer met en een keer zonder toestemming. Controleer of beide lukken en het team het verschil kan zien.
+    panel:
+      kind: checks
+      title: Test beide antwoorden
+      icon: i-heroicons-check
+      value: Studiotest
+      rows:
+        - - Geselecteerd
+          - Geregistreerd
+        - - Niet geselecteerd
+          - Gereserveerd
+---
+::
+
+::feature-example
+---
+title: Een portret boeken en zelf kiezen over publicatie
+---
+Een fotograaf toont een selectie portretten in een openbaar portfolio. Klanten die hun foto’s liever privé houden, moeten ook kunnen boeken.
+
+Daylight Studio laat het vakje voor publicatie leeg. Probeer een boeking met en zonder vinkje. Controleer of beide boekingen binnenkomen en de fotograaf kan zien wat elke klant koos.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: checkbox-fields
+    reason: Vraag voor elk gebruik van de foto apart toestemming.
+  - slug: signature-forms
+    reason: Voeg zo nodig een handtekening toe.
+---
+::
+
+::feature-platform
+Bied als fotograaf iedereen een privédownload aan en vraag apart om toestemming voor publicatie. Laat het vakje leeg en controleer of boeken in beide gevallen lukt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik een vinkje verplicht maken?
+    answer: Ja. Maak een noodzakelijke bevestiging verplicht en probeer zonder vinkje te versturen.
+  - question: Kan ik toestemming vragen voor twee toepassingen van een foto?
+    answer: Stel twee duidelijke vragen. De klant kan per gebruik kiezen en je team ziet beide antwoorden.
+  - question: Waar zet ik een langere uitleg?
+    answer: Zet een blok of link naar de details boven het vakje. Houd de keuze zelf kort.
+  - question: Hoe test ik of een keuze echt vrij is?
+    answer: Verstuur met en zonder vinkje. Vergelijk de antwoorden en controleer of de extra actie alleen bij het vinkje plaatsvindt.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Riutilizza le risposte
+description: Chiedi il nome una sola volta e inseriscilo nella domanda successiva. Riutilizza la risposta o un totale calcolato nell’email di conferma.
+seo:
+  title: Riutilizza una risposta nella domanda successiva
+category: Logica e convalida
+order: 215
+benefit: Personalizza il modulo durante la compilazione.
+availability: Disponibilità in base alla destinazione
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Corsi di vela
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Inserisci il nome
+  label: Domanda successiva
+  before: Hai già fatto vela?
+  after: Jo, hai già fatto vela?
+  detail: Il nome viene dalla risposta precedente.
+  fallback: Nella domanda manca il nome dell’allievo.
+---
+
+::feature-setup
+---
+title: Usa il nome dell’allievo in un’altra domanda
+steps:
+  - title: Chiedi il nome
+    text: Chiedi il nome dell’allievo in un campo breve, separato da quello di chi prenota.
+    panel:
+      kind: input
+      title: Chiedi il nome
+      icon: i-heroicons-at-symbol
+      label: Domanda
+      value: Nome dello studente
+      action: Aggiungi campo
+  - title: Inserisci la risposta
+    text: Nella domanda successiva apri il selettore delle menzioni e inserisci il nome dell’allievo.
+    panel:
+      kind: mapping
+      title: Domanda sull’esperienza
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Inserisci
+          - Nome
+        - - Posizione
+          - A inizio frase
+  - title: Prova con due nomi
+    text: Prova un nome breve e uno lungo. Se il campo è facoltativo, leggi la frase anche senza nome.
+    panel:
+      kind: summary
+      title: Prova con due nomi
+      icon: i-heroicons-document-text
+      value: Anteprima
+      rows:
+        - - Studente
+          - Jo
+        - - Domanda
+          - Jo ha già fatto vela?
+---
+::
+
+::feature-example
+---
+title: Una domanda per ogni allievo
+---
+Una madre prenota un corso di vela per la figlia. Alla domanda sull’esperienza non sa se deve rispondere per sé o per l’allieva.
+
+Wind School riprende il nome dell’allieva nelle domande successive. “Jo è già andata in barca a vela?” chiarisce subito a chi si riferisce la domanda.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: prefilled-forms
+    reason: Indica il tipo di lezione nel link di prenotazione.
+  - slug: custom-thank-you-pages
+    reason: Includi il nome dell’allievo nella conferma.
+---
+::
+
+::feature-platform
+Per una riparazione chiedi prima il nome del prodotto. Se il cliente scrive “tostapane”, riprendi la risposta nella domanda “Che problema ha il tostapane?”.
+::
+
+::feature-questions
+---
+items:
+  - question: È come precompilare un campo?
+    answer: No. Una menzione mostra la risposta nel testo. La precompilazione dà un valore iniziale a un campo.
+  - question: Posso inserire un calcolo?
+    answer: Sì, se il selettore offre la variabile calcolata. Provala con valori diversi.
+  - question: E se la prima domanda è facoltativa?
+    answer: Leggi la frase senza il dato. Se non ha senso, riscrivila o rendi obbligatoria la risposta iniziale.
+  - question: Come controllo il nome visualizzato?
+    answer: Prova due nomi in sessioni diverse. Verifica la domanda successiva e le due conferme.
+---
+::

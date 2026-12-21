@@ -1,0 +1,100 @@
+---
+title: Formularios para móviles
+description: Deja que tus clientes escaneen un código QR y reserven desde el móvil. Usa una sola columna, un calendario y un campo de teléfono.
+seo:
+  title: Crear y probar formularios para móviles
+category: Creación de formularios
+order: 140
+benefit: Facilita las respuestas desde el móvil.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Eventos privados
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Adaptar al móvil
+  label: Solicitud de reserva
+  before: Campos apretados
+  after: Un campo por fila
+  detail: La fecha y el número de invitados caben en la pantalla.
+  fallback: Los campos quedan muy juntos.
+---
+
+::feature-setup
+---
+title: Adapta una solicitud al móvil
+steps:
+  - title: Empieza por la primera pregunta
+    text: Empieza con un selector de fecha. Usa un campo numérico para los invitados y otro de teléfono para el contacto.
+    panel:
+      kind: input
+      title: Empieza por la primera pregunta
+      icon: i-heroicons-device-phone-mobile
+      label: Primera pregunta
+      value: Fecha del evento
+      action: Añadir fecha
+  - title: Simplifica el diseño
+    text: Pon cada campo en una fila. Revisa las etiquetas, las fotos y las listas largas en una pantalla estrecha.
+    panel:
+      kind: table
+      title: Diseño móvil
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campos
+          - Ancho completo
+        - - Etiquetas
+          - Corto
+  - title: Prueba en el móvil
+    text: Abre el enlace en un móvil. Corrige un número y comprueba que llegas al botón de envío con el teclado abierto.
+    panel:
+      kind: checks
+      title: Prueba en el móvil
+      icon: i-heroicons-check
+      value: Prueba en móvil
+      rows:
+        - - Campos
+          - Caben
+        - - Solicitud
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Una consulta desde la playa
+---
+Un camión de helados anuncia reservas para fiestas en su cartel. La gente escanea el código mientras espera en la cola, a menudo con una sola mano libre.
+
+Beach Scoops abre con una pregunta corta, deja un campo por fila y usa el teclado de teléfono para el número. El equipo prueba el recorrido entero en una pantalla pequeña.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: phone-number-fields
+    reason: Pide el teléfono con su prefijo internacional.
+  - slug: field-layout
+    reason: Ajusta el ancho de la fecha y del número de invitados.
+---
+::
+
+::feature-platform
+Si recibes solicitudes de reparación, deja que el cliente adjunte una foto desde el móvil. Indica el tamaño máximo antes de elegir el archivo y prueba una foto real con datos móviles.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Necesito otra versión para móvil?
+    answer: No. Usa el mismo enlace y revisa varios anchos. Prueba también la versión integrada en tu web.
+  - question: ¿Puedo mostrar una pregunta por pantalla?
+    answer: Sí. Prueba el modo enfocado y compara el recorrido con un formulario clásico corto.
+  - question: ¿Cómo pruebo el formulario integrado?
+    answer: Abre la página publicada. Desplázate y revisa el teclado y el botón de envío con la cabecera y las barras fijas visibles.
+  - question: ¿Qué reviso con el teclado abierto?
+    answer: Escribe un dato incorrecto en el último campo. Comprueba que ves el error, puedes corregirlo y llegas al botón de envío.
+---
+::

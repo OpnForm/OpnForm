@@ -1,0 +1,100 @@
+---
+title: Formulaires adaptés au mobile
+description: Après avoir scanné un QR code, vos clients peuvent réserver sur leur téléphone. Sur une seule colonne, proposez un calendrier et un champ de téléphone adapté.
+seo:
+  title: Créer et tester un formulaire adapté au mobile
+category: Création de formulaires
+order: 140
+benefit: Facilitez la saisie sur téléphone.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Événements
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Adapter à l’écran du téléphone
+  label: Demande de réservation
+  before: Champs trop serrés
+  after: Un champ par ligne
+  detail: La date et l’effectif tiennent dans la largeur de l’écran.
+  fallback: Les champs sont trop proches pour être faciles à toucher.
+---
+
+::feature-setup
+---
+title: Réserver depuis un téléphone
+steps:
+  - title: Faciliter la première réponse
+    text: Commencez par un calendrier pour la date de l’événement. Utilisez ensuite un champ numérique pour les invités et un champ de téléphone pour le rappel.
+    panel:
+      kind: input
+      title: Faciliter la première réponse
+      icon: i-heroicons-device-phone-mobile
+      label: Première question
+      value: Date de l’événement
+      action: Ajouter la date
+  - title: Garder une seule colonne
+    text: Laissez aux champs toute la largeur de l’écran. Raccourcissez les libellés et placez les consignes à proximité des questions.
+    panel:
+      kind: table
+      title: Mise en page pour mobile
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Champs
+          - Pleine largeur
+        - - Libellés
+          - Courts
+  - title: Essayer sur place
+    text: Scannez le QR code avec votre téléphone. Vérifiez que le clavier ne masque pas les erreurs et que vous pouvez atteindre le bouton d’envoi.
+    panel:
+      kind: checks
+      title: Essayer sur place
+      icon: i-heroicons-check
+      value: Test sur téléphone
+      rows:
+        - - Champs
+          - Adaptés
+        - - Demande
+          - Envoyée
+---
+::
+
+::feature-example
+---
+title: Une demande de devis au comptoir
+---
+Beach Scoops propose un stand de glaces pour les événements. Un client intéressé peut scanner le code au comptoir pendant que sa commande se prépare.
+
+Il indique la date, le nombre d’invités et ses coordonnées. L’équipe a suffisamment d’informations pour le rappeler et vérifier ses disponibilités.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: phone-number-fields
+    reason: Faire choisir l’indicatif du numéro de rappel.
+  - slug: field-layout
+    reason: Vérifier l’ordre des champs sur un petit écran.
+---
+::
+
+::feature-platform
+Pour une réparation, prévoyez un dépôt de photo depuis le téléphone. Essayez avec un vrai cliché en utilisant le réseau mobile. Vérifiez que la taille autorisée est indiquée avant l’envoi.
+::
+
+::feature-questions
+---
+items:
+  - question: Faut-il créer un autre formulaire pour les téléphones ?
+    answer: Non. Ouvrez le même lien à plusieurs largeurs d’écran. Si le formulaire est intégré, testez-le aussi sur la page qui l’héberge.
+  - question: Puis-je afficher une seule question à la fois ?
+    answer: Oui. Essayez le mode conversationnel et comparez-le à une courte page classique sur votre téléphone.
+  - question: Comment tester un formulaire intégré sur mobile ?
+    answer: Ouvrez la page où vos visiteurs verront le formulaire. Vérifiez le défilement, le clavier et le dernier bouton avec l’en-tête du site et les éléments fixes visibles.
+  - question: Que vérifier lorsque le clavier est ouvert ?
+    answer: Touchez le dernier champ, saisissez une valeur incorrecte puis corrigez-la. Vérifiez que l’erreur reste lisible et que vous pouvez atteindre le bouton d’envoi.
+---
+::

@@ -1,0 +1,113 @@
+---
+title: Formulaires en fenêtre pop-up
+description: Ajoutez un bouton flottant à une fiche produit. Les visiteurs peuvent demander un échantillon puis reprendre leur lecture au même endroit.
+seo:
+  title: Ouvrir un formulaire pop-up avec un bouton du site
+category: Partage et intégration web
+order: 710
+benefit: Ouvrez un formulaire avec un bouton flottant.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: tea
+  mark: sun
+  brand: Tea House
+  event: Échantillons de thé
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Ouvrir en fenêtre modale
+  label: Fiche produit
+  before: Quitter la page
+  after: Formulaire en surimpression
+  detail: Le visiteur ferme la fenêtre pour reprendre sa lecture.
+  fallback: Le formulaire remplace la fiche produit.
+---
+
+::feature-setup
+---
+title: Ouvrir une demande depuis un bouton
+steps:
+  - title: Publier le formulaire
+    text: Publiez un formulaire court en mode classique. Dans les options de partage, choisissez l’intégration en pop-up et essayez le bouton en bas de page.
+    panel:
+      kind: input
+      title: Publier le formulaire
+      icon: i-heroicons-rectangle-stack
+      label: Formulaire
+      value: Échantillons de thé
+      action: Choisir le pop-up
+  - title: Personnaliser le bouton
+    text: Choisissez l’emoji, la couleur et le côté du bouton. Réglez la largeur de la fenêtre puis collez le script fourni dans un bloc de code du site.
+    panel:
+      kind: mapping
+      title: Bouton flottant
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Position
+          - En bas à droite
+        - - Largeur maxi
+          - 420 px
+  - title: Essayer sur téléphone
+    text: Ouvrez la fenêtre, fermez-la puis recommencez. Envoyez une demande et vérifiez que le bouton et le clavier laissent les champs accessibles.
+    panel:
+      kind: checks
+      title: Essayer sur téléphone
+      icon: i-heroicons-check
+      value: Fiche produit
+      rows:
+        - - Pop-up
+          - Ouvert
+        - - Demande
+          - Envoyée
+---
+::
+
+::feature-example
+---
+title: Un échantillon depuis la fiche du thé
+snippet:
+  label: Bouton flottant · HTML
+  text: |-
+    <script async src="https://opnform.com/widgets/embed-min.js"
+      data-nf='{
+        "formurl": "https://opnform.com/forms/tea-samples",
+        "emoji": "🍵",
+        "position": "right",
+        "bgcolor": "#24584B",
+        "width": "420"
+      }'
+    ></script>
+  code: true
+---
+Tea House propose de goûter certains thés avant de commander. Le client s’intéresse déjà à une référence quand il clique sur le bouton.
+
+Remplacez la valeur de `formurl` par le lien public de votre formulaire. Sur le site publié, cliquez sur la tasse puis fermez la fenêtre. La même fiche doit rester à l’écran. Rouvrez la fenêtre pour envoyer une demande.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: embed-forms
+    reason: Afficher directement le formulaire dans la page produit.
+  - slug: javascript-sdk
+    reason: Actualiser la page produit après une demande réussie.
+---
+::
+
+::feature-platform
+Pour un bouton « Être rappelé », demandez le nom, le téléphone et l’horaire souhaité. Testez la fermeture et la réouverture de la fenêtre sur la page où le bouton sera réellement utilisé.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je afficher le formulaire directement dans la page ?
+    answer: Oui. L’intégration dans la page laisse le formulaire visible en permanence. Une fenêtre modale s’ouvre au-dessus du contenu quand le visiteur déclenche l’action.
+  - question: Pourquoi l’option pop-up n’est-elle pas disponible ?
+    answer: Le bouton flottant demande le mode classique. Pour conserver une question par écran, gardez le mode ciblé et utilisez une intégration dans la page ou un lien direct.
+  - question: Le même formulaire peut-il aussi être partagé par lien ?
+    answer: Oui. Faites un essai depuis le lien direct puis depuis la fenêtre et retrouvez les deux envois dans le même tableau de réponses.
+  - question: Pourquoi la fenêtre ne s’ouvre-t-elle pas ?
+    answer: Ouvrez le site publié en dehors de l’éditeur. Vérifiez que le bouton apparaît et que formurl contient le lien public. Si le bouton manque, vérifiez que le site autorise les scripts.
+---
+::

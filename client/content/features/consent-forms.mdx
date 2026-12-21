@@ -1,0 +1,101 @@
+---
+title: Consent checkboxes
+description: Ask for a specific permission in plain language. Record separate choices for a private gallery, a printed brochure or a public photo on your site.
+seo:
+  title: Add separate consent checkboxes to an online form
+category: Form Fields
+order: 575
+benefit: Let people decide how you can use their photos.
+availability: Checkboxes on Free · Other options vary by plan
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Portrait sessions
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Offer a separate choice
+  label: Portfolio permission
+  before: No choice recorded
+  after: Permission given
+  detail: The booking and the portfolio choice are separate.
+  fallback: The booking contains no separate portfolio permission.
+---
+
+::feature-setup
+---
+title: Separate an optional permission from a booking
+steps:
+  - title: Explain the choice
+    text: Describe exactly where the portrait might appear. Place the explanation next to a single checkbox and write a label that makes sense on its own.
+    panel:
+      kind: input
+      title: Explain the choice
+      icon: i-heroicons-check-badge
+      label: Permission
+      value: Show in portfolio
+      action: Add checkbox
+  - title: Keep it optional
+    text: Leave the box unchecked initially and optional for this booking. Keep any unrelated marketing preference in a different question.
+    panel:
+      kind: table
+      title: Portfolio use
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Default
+          - Unchecked
+        - - Required
+          - No
+  - title: Compare two bookings
+    text: Submit one booking with the box checked and one without. Confirm that both can finish and that your team knows how to interpret the saved answers.
+    panel:
+      kind: checks
+      title: Compare two bookings
+      icon: i-heroicons-check
+      value: Studio check
+      rows:
+        - - Selected
+          - Recorded
+        - - Not selected
+          - Booked
+---
+::
+
+::feature-example
+---
+title: Book a portrait without agreeing to publicity
+---
+A photographer offers portrait sessions and sometimes shares selected work in a public portfolio. Clients should be able to book a session while keeping their photos private.
+
+Daylight Studio leaves the portfolio checkbox empty. Send two test bookings, one with the box checked and one without. Both should arrive, with the choice visible to the photographer.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: checkbox-fields
+    reason: Keep each optional use of a portrait in a separate question.
+  - slug: signature-forms
+    reason: Collect a drawn signature alongside the session details when needed.
+---
+::
+
+::feature-platform
+A photographer can offer a private download to every participant and ask separately about public display. Keep the public option unchecked so people can complete the booking either way.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a checkbox be required?
+    answer: Yes. For an acknowledgement that must be completed before the form can be sent, enable the requirement and try submitting without selecting it.
+  - question: Can I ask about two different uses of a photo?
+    answer: Use two clearly labeled questions. The client can express a different choice for each use and your team can review both answers.
+  - question: Can I show visitors a longer explanation?
+    answer: Place an instruction block or a link to the full details above the checkbox. Keep the choice itself short enough to understand at a glance.
+  - question: How do I test that an optional choice is really optional?
+    answer: Submit once with the box empty and once with it checked. Open both entries, compare the recorded values and confirm that the optional step ran only for the selected entry.
+---
+::

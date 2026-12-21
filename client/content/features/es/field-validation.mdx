@@ -1,0 +1,103 @@
+---
+title: Validación de campos
+description: Acepta referencias como MX-1208. Si falta un dígito, indica cómo corregirlo. Define reglas de longitud, comparación o formato para cada campo.
+seo:
+  title: Validar los datos del formulario antes de enviarlo
+category: Lógica y validación
+order: 230
+benefit: Indica qué hay que corregir antes del envío.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Repuestos
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Validar la referencia
+  label: Referencia de la pieza
+  before: MX-12
+  after: MX-1208
+  detail: Usa dos letras y cuatro cifras.
+  fallback: Faltan dos cifras en el código.
+---
+
+::feature-setup
+---
+title: Ayuda a corregir una referencia
+steps:
+  - title: Elige una regla
+    text: Abre la validación del campo de referencia y elige una regla de formato.
+    panel:
+      kind: input
+      title: Elige una regla
+      icon: i-heroicons-check-badge
+      label: Campo
+      value: Referencia de la pieza
+      action: Añadir validación
+  - title: Da un ejemplo válido
+    text: Define el patrón. Muestra MX-1208 como ejemplo y explica que se necesitan cuatro cifras.
+    panel:
+      kind: fields
+      title: Formato esperado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prefijo
+          - MX
+        - - Dígitos
+          - "4"
+  - title: Prueba varios códigos
+    text: Prueba MX-12, una referencia con una letra de más y MX-1208. Revisa cuándo aparece el error.
+    panel:
+      kind: checks
+      title: Prueba varios códigos
+      icon: i-heroicons-check
+      value: Pedido de piezas
+      rows:
+        - - MX-12
+          - Rechazado
+        - - MX-1208
+          - Aceptado
+---
+::
+
+::feature-example
+---
+title: El código que necesita el taller
+snippet:
+  label: Mensaje de error
+  text: Escribe MX, un guion y los cuatro dígitos de la etiqueta. Por ejemplo, MX-1208.
+---
+Un taller identifica cada repuesto por el código de la etiqueta. Si recibe MX-12, tiene que volver a preguntar al comprador.
+
+Prueba con MX-12. El mensaje debe indicar junto al campo qué falta. Escribe MX-1208 y comprueba que puedes continuar.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: input-masks
+    reason: Guía la escritura con una máscara.
+  - slug: conditional-required-fields
+    reason: Exige el número de serie solo para las piezas que lo necesitan.
+---
+::
+
+::feature-platform
+Para una reserva de una a ocho personas, prueba con 0, 1, 8 y 9. El formulario debe aceptar 1 y 8 y pedir una corrección en los otros dos casos.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo validar un campo obligatorio?
+    answer: Sí. La obligación comprueba que haya un dato. La validación comprueba si cumple la regla.
+  - question: ¿Qué diferencia hay con una máscara?
+    answer: Una máscara guía al escribir. La validación también permite comparar con otra respuesta.
+  - question: ¿Puedo exigir el código solo para algunas piezas?
+    answer: Sí. Añade una condición y prueba con un código válido y otro vacío en ambos recorridos.
+  - question: ¿Cómo redacto un error útil?
+    answer: Incluye un ejemplo junto al campo. «Escribe MX, un guion y cuatro cifras, como MX-1208» indica qué corregir.
+---
+::

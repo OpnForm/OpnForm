@@ -1,0 +1,102 @@
+---
+title: Manage submissions
+description: Find an order by reference, narrow the table to the columns your team uses and correct an answer without asking for a second submission.
+seo:
+  title: Search, review and edit form submissions
+category: Submissions
+order: 845
+benefit: Search, filter and correct form responses.
+availability: OpnForm Cloud · Advanced actions vary by plan
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Film loans
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Search by cinema
+  label: Film loan requests
+  before: 128 responses
+  after: 6 for Palace Cinema
+  detail: Check the pickup date on each of the cinema’s six requests.
+  fallback: Requests from every cinema appear together.
+---
+
+::feature-setup
+---
+title: Build a review list for the weekend
+steps:
+  - title: Open the right table
+    text: Select the loan form and open Submissions. Search for a cinema or a film title to find a particular request.
+    panel:
+      kind: input
+      title: Open the right table
+      icon: i-heroicons-table-cells
+      label: Search submissions
+      value: Palace Cinema
+      action: Search
+  - title: Choose useful columns
+    text: Show the cinema, film and pickup date. Read the pickup column to spot Saturday’s loans. Switch to full screen if the table is wide.
+    panel:
+      kind: table
+      title: Table view
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cinema
+          - Palace Cinema
+        - - Columns
+          - 3 selected
+  - title: Inspect one request
+    text: Open a row to read the full details. Check the notes against the selected film before preparing the reel for collection.
+    panel:
+      kind: summary
+      title: Inspect one request
+      icon: i-heroicons-document-text
+      value: Loan request
+      rows:
+        - - Cinema
+          - Palace
+        - - Pickup
+          - Saturday
+---
+::
+
+::feature-example
+---
+title: Which reels need to leave the archive?
+---
+A film archive has 128 loan requests. The projectionist preparing Saturday’s pickups only needs the venue, film and requested date for this weekend.
+
+Search for Palace Cinema to narrow the 128 requests to six. Check the pickup column and open Saturday’s rows for handling notes. To filter the whole archive by date range, export the responses to a spreadsheet.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: team-collaboration
+    reason: Let a colleague on the next shift review the same loan requests.
+  - slug: csv-export
+    reason: Export the list for the team preparing the weekend deliveries.
+---
+::
+
+::feature-platform
+A lending desk can keep the item number, pickup date and borrower visible together. Search for the reference on the return slip, then open the full entry to check the original request.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I hide a column without losing the answers?
+    answer: Yes. Choosing which columns to show changes your table view. Open an individual submission to review the rest of its answers.
+  - question: Can I share a specific entry with a colleague?
+    answer: Use the link action for that submission and check what access the recipient needs. Keep links to individual responses within the group that should see them.
+  - question: Can I make the table easier to read on a laptop?
+    answer: Use full screen and hide columns you rarely need. Keep a short identifier visible so you can open a response for the full details.
+  - question: Can I correct a response for someone?
+    answer: Yes, if you have editing access. Open the submission, choose Edit, change the answer and save. This updates the existing record.
+  - question: How do I avoid editing the wrong record?
+    answer: Search for a unique reference first, then compare a second detail such as the date or item. Open the response, correct the field and verify the saved value in the table.
+---
+::

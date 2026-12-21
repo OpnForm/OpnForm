@@ -1,0 +1,104 @@
+---
+title: Vragen toevoegen met AI
+description: Laat AI drie vragen voorstellen over de beschikbaarheid, het vervoer en de uitrusting van vrijwilligers. Kies welke suggesties je overneemt.
+seo:
+  title: Vragen met AI toevoegen aan een bestaand formulier
+category: Formulieren maken
+order: 145
+benefit: Voeg vragen toe aan je bestaande formulier.
+availability: Toegang tot AI vereist
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Rivieronderzoek
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Vragen voorstellen met AI
+  label: Vrijwilligers
+  before: Alleen contactgegevens
+  after: 3 nieuwe vragen
+  detail: Starttijden, vervoer en materiaal.
+  fallback: Het formulier vraagt alleen om contactgegevens.
+---
+
+::feature-setup
+---
+title: Vul het aanmeldformulier voor vrijwilligers aan
+steps:
+  - title: Benoem wat je nog wilt weten
+    text: Open het bestaande formulier. Vraag om drie vragen over een rivieronderzoek bij zonsopkomst. Vermeld welke contactgegevens je al verzamelt.
+    panel:
+      kind: input
+      title: Benoem wat je nog wilt weten
+      icon: i-heroicons-sparkles
+      label: Vragen toevoegen
+      value: Tijden, vervoer en uitrusting
+      action: Velden maken
+  - title: Pas de opties aan
+    text: Bied twee begintijden aan en vraag wie vervoer nodig heeft. Maak de vraag over de uitrusting optioneel.
+    panel:
+      kind: mapping
+      title: Nieuwe vragen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Lift nodig?
+          - Keuze
+        - - Starttijd
+          - 6 of 7 uur
+  - title: Test de aanmelding
+    text: Stuur een aanmelding zonder uitrusting in. Controleer of het e-mailadres bewaard blijft en maar één keer wordt gevraagd.
+    panel:
+      kind: checks
+      title: Test de aanmelding
+      icon: i-heroicons-check
+      value: Aanmelding
+      rows:
+        - - Contact
+          - Behouden
+        - - Nieuwe velden
+          - Gecontroleerd
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Drie vragen voor het volgende onderzoek
+snippet:
+  label: Voorbeeldprompt
+  text: Voeg drie vragen toe voor ons rivieronderzoek. Laat vrijwilligers kiezen of ze om 6 of 7 uur ’s ochtends starten. Vraag of ze vervoer nodig hebben en laat ze eventueel aangeven welke spullen ze kunnen meenemen. We hebben hun e-mailadres al.
+---
+River Watch behoudt het bestaande inschrijfformulier. Voor het volgende veldonderzoek aan de rivier wil de coördinator de vrijwilligers over twee vertrektijden verdelen.
+
+Geef 6 en 7 uur als vaste opties. Maak de vraag over materiaal optioneel, zodat nieuwe vrijwilligers zich ook zonder eigen spullen kunnen aanmelden.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: ai-form-builder
+    reason: Maak een compleet concept als je nog geen formulier hebt.
+  - slug: field-validation
+    reason: Controleer het formaat van de nieuwe antwoorden.
+---
+::
+
+::feature-platform
+Vraag de AI om twee extra vragen over de bezorging. Met vaste antwoordopties kun je de uitkomsten vergelijken. Een optionele toelichting vertelt je waarom iemand dat antwoord koos.
+::
+
+::feature-questions
+---
+items:
+  - question: Moet ik het hele formulier opnieuw maken?
+    answer: Nee. Je voegt vragen toe aan je bestaande formulier. Begin je helemaal opnieuw, gebruik dan de formuliergenerator.
+  - question: Kan ik de voorgestelde veldtypen aanpassen?
+    answer: Ja. Je kunt de velden in de editor aanpassen of vervangen. Controleer per veld of het verplicht moet zijn.
+  - question: Hoe beschrijf ik de nieuwe vragen?
+    answer: Vermeld wie de vragen invult, welke informatie ontbreekt en hoeveel vragen je wilt toevoegen. Geef ook aan welke opties belangrijk zijn en welke velden je al hebt.
+  - question: Hoe voorkom ik dubbele vragen?
+    answer: Noem de gegevens die je al vraagt. Vergelijk voor publicatie de nieuwe vragen met de bestaande en verwijder dubbele vragen.
+---
+::

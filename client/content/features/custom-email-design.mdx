@@ -1,0 +1,106 @@
+---
+title: Custom email design
+description: Write a subject people can find again, add the sender name and insert selected answers into the message. Preview it with a real test submission.
+seo:
+  title: Customize form email templates and subject lines
+category: Emails & Alerts
+order: 920
+benefit: Match confirmation emails to your brand.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Sample deliveries
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: Use a branded email
+  label: Sample request
+  before: Generic notification
+  after: Scent Works receipt
+  detail: A clear subject and sample list greet the reader.
+  fallback: The customer receives the standard layout.
+---
+
+::feature-setup
+---
+title: Design a message around the sample request
+steps:
+  - title: Name the sender
+    text: Open the email notification integration for the sample form. Choose a recognizable sender name and a subject that describes what was requested.
+    panel:
+      kind: input
+      title: Name the sender
+      icon: i-heroicons-swatch
+      label: Sender name
+      value: Scent Works
+      action: Apply sender
+  - title: Write the message
+    text: Insert the selected scents at the top of the email and add the expected dispatch date. Turn off “Include submission data” and, if shown, “Edit Submission Link”.
+    panel:
+      kind: mapping
+      title: Message layout
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Heading
+          - Your samples
+        - - Details
+          - Scent list
+  - title: Review the inbox
+    text: Send yourself a test with three scents and a separate note. On your phone, check the list and dispatch date. The note and edit link should be absent.
+    panel:
+      kind: checks
+      title: Review the inbox
+      icon: i-heroicons-check
+      value: Inbox preview
+      rows:
+        - - Subject
+          - Clear
+        - - Samples
+          - Listed
+---
+::
+
+::feature-example
+---
+title: A receipt that feels like the sample kit
+snippet:
+  label: Sample dispatch email
+  text: |-
+    Your Scent Works samples · Order 184
+
+    We’re preparing Cedar, Iris and Fig for you. We expect to ship on Friday and will email you the tracking link when your parcel leaves the studio.
+---
+Someone ordering fragrance samples wants to verify the scents and know when the parcel will leave. Scrolling through every form answer on a phone makes both details hard to find.
+
+Scent Works puts the order reference in the subject and the three scents in the first sentence. Send a test with an optional note left blank and check that the shipping estimate still reads naturally.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: custom-smtp
+    reason: Send the sample receipt through the studio’s mail service.
+  - slug: confirmation-emails
+    reason: Deliver the message to the customer who requested the samples.
+---
+::
+
+::feature-platform
+For a sample request, put the reference in the subject and the selected items in the body. Add the expected dispatch window and a contact address for changes.
+::
+
+::feature-questions
+---
+items:
+  - question: Does the sender name change the email address?
+    answer: No. A display name is separate from the sending address. For control over delivery from your own account, review the custom SMTP options.
+  - question: Can I use different designs for staff and customers?
+    answer: Set up separate notifications and customize each message. A staff alert can include operational details while the customer receives a shorter receipt.
+  - question: Can customers reply to the right team?
+    answer: Set the reply-to address in the supported email options. Send a sample to your own inbox and check the address your email client uses when you reply.
+  - question: How do I avoid gaps when an optional answer is missing?
+    answer: Make a test submission with every optional answer blank. Place optional details on separate lines or rewrite the sentence so it still reads naturally when a value is absent.
+---
+::

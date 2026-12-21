@@ -1,0 +1,98 @@
+---
+title: Domínios personalizados
+description: Publique formulários em forms.example.com e mantenha seu site em example.com. Conecte o subdomínio uma vez e escolha quais formulários vão usá-lo.
+seo:
+  title: Publique formulários no seu próprio domínio
+category: Design e marca
+order: 305
+benefit: Use seu próprio domínio nos links dos formulários.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: summit
+  brand: Summit Club
+  event: Pedal de domingo
+  icon: i-heroicons-globe-alt
+  variant: domain
+  toggle: Usar domínio próprio
+  label: Seu e-mail
+  before: opnform.com
+  after: ride.summit.club
+  detail: /forms/ride
+---
+
+::feature-setup
+---
+title: Publique um formulário no seu domínio
+guide: https://help.opnform.com/en/article/how-do-i-use-my-own-domain-9m77g7/
+steps:
+  - title: Escolha um subdomínio
+    text: Nos ajustes de domínio do espaço de trabalho, adicione um endereço como ride.summit.club.
+    panel:
+      kind: input
+      title: Domínios personalizados
+      icon: i-heroicons-globe-alt
+      label: Domínio
+      value: ride.summit.club
+      action: + Adicionar
+      note: summit.club
+  - title: Verifique o domínio
+    text: Crie os registros DNS indicados no seu provedor e salve o domínio no OpnForm.
+    panel:
+      kind: checks
+      title: Verifique o domínio
+      icon: i-heroicons-check
+      value: ride.summit.club
+      rows:
+        - - Registro CNAME
+          - Conectado
+        - - Registro TXT
+          - Verificado
+  - title: Compartilhe o link
+    text: Selecione o domínio no formulário. Teste o link público antes de enviar ao clube.
+    panel:
+      kind: input
+      title: Compartilhar formulário
+      icon: i-heroicons-arrow-right
+      label: Pedal de domingo
+      value: ride.summit.club/forms/ride
+      action: Copiar link
+---
+::
+
+::feature-example
+---
+title: Um link para todo o clube de ciclismo
+---
+O clube de ciclismo já tem um site em summit.club. No grupo de mensagens, os ciclistas querem reconhecer o link da inscrição para o passeio de domingo.
+
+Conecte ride.summit.club ao OpnForm e escolha esse endereço para a inscrição. Abra o link no celular e confirme que o site do clube continua em summit.club.
+::
+
+::feature-related
+---
+title: Da inscrição à confirmação
+items:
+  - slug: partial-submissions
+    reason: Veja se os ciclistas saem antes de escolher o trajeto.
+  - slug: custom-smtp
+    reason: Envie a confirmação pelo mesmo domínio do clube.
+---
+::
+
+::feature-platform
+Um estúdio pode usar o mesmo domínio para os pedidos de projeto e a pesquisa final. Copie o link completo de cada formulário e confira o título que o cliente verá.
+::
+
+::feature-questions
+---
+items:
+  - question: Qual plano inclui domínios próprios?
+    answer: No OpnForm Cloud, o limite padrão por espaço é um domínio no Pro e dez no Business. Confira o limite se tiver outra licença.
+  - question: Posso manter meu site?
+    answer: Sim. Use um subdomínio para os formulários e mantenha o endereço do site.
+  - question: Isso também oculta a marca do OpnForm?
+    answer: O domínio altera o link. Oculte a marca nas configurações de design do formulário.
+  - question: Por que o domínio continua sem verificação?
+    answer: Compare o host e o valor indicados no OpnForm com os registros DNS. Alguns serviços acrescentam o domínio principal ao nome. Aguarde a atualização e tente de novo.
+---
+::

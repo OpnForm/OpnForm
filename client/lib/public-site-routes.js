@@ -6,7 +6,8 @@ export const publicSiteLocales = publicLocales
 
 const publicSitePaths = new Set([
   '/', '/pricing', '/enterprise', '/industry', '/ai-form-builder', '/mcp',
-  '/integrations', '/integrations/:slug', '/self-hosted/license',
+  '/features', '/features/:slug', '/integrations', '/integrations/:slug', '/self-hosted/license',
+  '/open-source-form-builder', '/self-hosted-form-builder', '/self-hosted-form-builder/license',
   '/form-builder-for-chatgpt', '/privacy-policy', '/terms-conditions', '/report-abuse',
 ])
 const englishOnlyPaths = new Set(['/privacy-policy', '/terms-conditions'])
@@ -55,6 +56,7 @@ export function localizedPublicPath(path, code) {
 function getRoutePattern(path) {
   const original = unlocalizedPublicPath(path).split(/[?#]/, 1)[0].replace(/\/$/, '') || '/'
   return original
+    .replace(/^\/features\/[^/]+$/, '/features/:slug')
     .replace(/^\/integrations\/[^/]+$/, '/integrations/:slug')
     .replace(/^\/password\/reset\/[^/]+$/, '/password/reset/:token')
 }
@@ -74,8 +76,12 @@ export function getPublicPageLocales(path) {
   return publicSiteLocales.filter(locale => {
     if (isEntry || coreSitePaths.has(pattern)) return true
     if (locale.coverage !== 'full') return false
-    if (locale.code === defaultPublicLocale || pattern !== '/integrations/:slug' || original === pattern) return true
-    return translatedIntegrationSlugs.has(original.split('/').at(-1))
+    if (locale.code === defaultPublicLocale) return true
+    if (pattern === '/features' || pattern === '/features/:slug') {
+      const slugs = translatedRouteSlugs.features[locale.code] ?? []
+      return original === pattern ? slugs.length > 0 : slugs.includes(original.split('/').at(-1))
+    }
+    return pattern !== '/integrations/:slug' || original === pattern || translatedIntegrationSlugs.has(original.split('/').at(-1))
   })
 }
 
@@ -92,6 +98,10 @@ export function getPublicFallbackRedirect(path) {
 
 export function hasPublicSiteTranslation(path, code) {
   return getPublicPageLocales(path).some(locale => locale.code === code)
+}
+
+export function getFeatureCollection(code) {
+  return code === defaultPublicLocale ? 'features' : `features_${code}`
 }
 
 export function getIntegrationCollection(code) {

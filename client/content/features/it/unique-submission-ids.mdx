@@ -1,0 +1,100 @@
+---
+title: Identificativo univoco per risposta
+description: Genera un numero progressivo o un UUID a ogni invio. Inseriscilo nell’e-mail di conferma per ritrovare l’ordine o la richiesta di assistenza.
+seo:
+  title: Genera un riferimento univoco per ogni risposta
+category: Risposte
+order: 855
+benefit: Assegna un riferimento a ogni richiesta.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Officina biciclette
+  icon: i-heroicons-identification
+  variant: field
+  toggle: Genera un ID
+  label: Codice riparazione
+  before: Senza riferimento
+  after: Riparazione n. 1042
+  detail: Usa il codice quando la bici è pronta.
+  fallback: L’officina cerca per nome e descrizione.
+---
+
+::feature-setup
+---
+title: Assegna un riferimento a ogni richiesta
+steps:
+  - title: Scegli la destinazione
+    text: Crea un campo nascosto con un nome chiaro nella tabella, ad esempio «Numero di riparazione».
+    panel:
+      kind: input
+      title: Scegli la destinazione
+      icon: i-heroicons-identification
+      label: Campo
+      value: Numero di intervento
+      action: Aggiungi campo nascosto
+  - title: Definisci il tipo di ID
+    text: Attiva la generazione dell’ID. Scegli un numero progressivo per una coda o un UUID per un codice meno prevedibile.
+    panel:
+      kind: table
+      title: Generazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo
+          - Progressivo
+        - - Campo
+          - Nascosto
+  - title: Controlla due richieste
+    text: Inserisci il campo di riferimento nell’e-mail di conferma. Invia due richieste di prova e confronta i numeri ricevuti con le righe della tabella.
+    panel:
+      kind: summary
+      title: Controlla due richieste
+      icon: i-heroicons-document-text
+      value: Officina bici
+      rows:
+        - - Prima richiesta
+          - "1041"
+        - - Seconda richiesta
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Due bici simili in officina
+---
+Due clienti con lo stesso nome portano due bici blu per la revisione dei freni. Entrambi passeranno sabato.
+
+Wheel House inserisce il numero generato nella scheda e nell’email di ritiro. Quando il cliente indica 1042, il meccanico apre quella scheda e lascia la bici 1041 sulla rastrelliera.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: confirmation-emails
+    reason: Invia il numero di riparazione via email.
+  - slug: pdf-generation
+    reason: Stampa l’ID sulla scheda della bicicletta.
+---
+::
+
+::feature-platform
+In officina usa lo stesso numero sulla ricevuta di ritiro e nell’e-mail di conferma. Quando il cliente chiama, cerca quel numero per aprire la riparazione giusta.
+::
+
+::feature-questions
+---
+items:
+  - question: UUID o numero progressivo?
+    answer: Un progressivo è facile da leggere al telefono. Usa un UUID se il sistema richiede quel formato.
+  - question: L’ID consente la modifica?
+    answer: No. Attiva le modifiche e invia il link dedicato al destinatario.
+  - question: Il cliente deve digitare il riferimento?
+    answer: No. Il server genera il numero quando salva la risposta. Invialo via e-mail al cliente perché possa comunicarlo in seguito.
+  - question: Dove uso il riferimento?
+    answer: Includi il campo nascosto nella conferma e mostralo nella tabella. Invia due volte e confronta ogni email con la riga giusta.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Eigene Domains
+description: Veröffentliche Formulare unter forms.example.com und behalte deine Website auf example.com. Verbinde die Subdomain einmal und wähle sie je Formular aus.
+seo:
+  title: Formulare unter eigener Domain veröffentlichen
+category: Design und Branding
+order: 305
+benefit: Nutze deine eigene Domain für Formularlinks.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: summit
+  brand: Summit Club
+  event: Sonntagstour
+  icon: i-heroicons-globe-alt
+  variant: domain
+  toggle: Eigene Domain verwenden
+  label: Deine E-Mail-Adresse
+  before: opnform.com
+  after: ride.summit.club
+  detail: /forms/ride
+---
+
+::feature-setup
+---
+title: Ein Formular unter deiner Domain veröffentlichen
+guide: https://help.opnform.com/en/article/how-do-i-use-my-own-domain-9m77g7/
+steps:
+  - title: Subdomain wählen
+    text: Trage in den Domaineinstellungen deines Arbeitsbereichs eine Adresse wie ride.summit.club ein.
+    panel:
+      kind: input
+      title: Benutzerdefinierte Domains
+      icon: i-heroicons-globe-alt
+      label: Domain
+      value: ride.summit.club
+      action: + Hinzufügen
+      note: summit.club
+  - title: Domain bestätigen
+    text: Lege die angezeigten DNS-Einträge beim Anbieter an und speichere die Domain in OpnForm.
+    panel:
+      kind: checks
+      title: Domain bestätigen
+      icon: i-heroicons-check
+      value: ride.summit.club
+      rows:
+        - - CNAME-Eintrag
+          - Verbunden
+        - - TXT-Eintrag
+          - Verifiziert
+  - title: Link teilen
+    text: Wähle die Domain im Formular und teste den öffentlichen Link, bevor du ihn teilst.
+    panel:
+      kind: input
+      title: Formular teilen
+      icon: i-heroicons-arrow-right
+      label: Sonntagstour
+      value: ride.summit.club/forms/ride
+      action: Link kopieren
+---
+::
+
+::feature-example
+---
+title: Ein Link für den ganzen Radclub
+---
+Die Website des Radvereins liegt auf summit.club. Im Gruppenchat sollen die Mitglieder den Anmeldelink für die Sonntagsrunde sofort erkennen.
+
+Verbinde ride.summit.club mit OpnForm und wähle die Adresse für die Anmeldung aus. Teste den Link am Handy und prüfe, ob die Vereinsseite weiter unter summit.club erreichbar ist.
+::
+
+::feature-related
+---
+title: Von der Anmeldung zur Bestätigung
+items:
+  - slug: partial-submissions
+    reason: Sieh nach, ob Fahrer vor der Routenauswahl abbrechen.
+  - slug: custom-smtp
+    reason: Versende die Bestätigung über dieselbe Vereinsdomain.
+---
+::
+
+::feature-platform
+Ein Studio kann Projektanfragen und Feedback unter derselben Domain sammeln. Kopiere für jedes Formular den vollständigen Link und prüfe, welche Seite der Kunde öffnet.
+::
+
+::feature-questions
+---
+items:
+  - question: Welcher Tarif umfasst eigene Domains?
+    answer: Die OpnForm Cloud bietet standardmäßig eine eigene Domain pro Arbeitsbereich bei Pro und zehn bei Business. Prüfe bei einer Sonderlizenz dein eigenes Limit.
+  - question: Kann meine Website bleiben?
+    answer: Ja. Nutze eine Subdomain für die Formulare. Die Adresse deiner Website bleibt bestehen.
+  - question: Verschwindet auch das OpnForm-Logo?
+    answer: Die Domain ändert den Link. Den Hinweis kannst du im Formulardesign ausblenden.
+  - question: Warum ist die Adresse noch nicht bestätigt?
+    answer: Vergleiche Host und Wert bei deinem DNS-Anbieter mit den Angaben in OpnForm. Manche Anbieter hängen die Hauptdomain selbst an. Warte die Aktualisierung ab und wiederhole die Prüfung.
+---
+::

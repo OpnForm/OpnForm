@@ -1,0 +1,98 @@
+---
+title: Formulieren maken zonder code
+description: Vrijwilligers nodig? Laat mensen een dienst kiezen, vraag om hun e-mailadres en deel de link. In de tabel zie je wie zich heeft aangemeld.
+seo:
+  title: Online formulieren maken zonder te programmeren
+category: Formulieren maken
+order: 105
+benefit: Publiceer je eerste formulier zonder code.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Oogstdag
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Vraag toevoegen
+  label: Vrijwilligers
+  before: Contactformulier
+  after: Welke dienst past bij jou?
+  detail: Ochtend · Middag
+  fallback: Vrijwilligers beschrijven in het veld Message wanneer ze kunnen helpen.
+---
+
+::feature-setup
+---
+title: Open de inschrijving zonder te programmeren
+steps:
+  - title: Pas een contactformulier aan
+    text: Kies ‘Klassiek’ en daarna ‘Contactformulier’. Geef het formulier de titel ‘Oogstdag’ en nodig vrijwilligers uit in de inleiding.
+    panel:
+      kind: input
+      title: Contactformulier
+      icon: i-heroicons-pencil-square
+      label: Formuliertitel
+      value: Oogstdag
+      action: Formulier maken
+  - title: Bied twee diensten aan
+    text: Behoud de velden Name en Email. Maak Email verplicht, verwijder Message en voeg een vraag toe waarbij je één optie kiest uit Ochtend en Middag.
+    panel:
+      kind: fields
+      title: Welke dienst past bij jou?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Optie 1
+          - Ochtend
+        - - Optie 2
+          - Middag
+  - title: Test de aanmelding
+    text: Bekijk het voorbeeld, publiceer het formulier en doe een proefaanmelding. Controleer de antwoorden voordat je de link deelt.
+    panel:
+      kind: summary
+      title: Test de aanmelding
+      icon: i-heroicons-document-text
+      value: Antwoord van de vrijwilliger
+      rows:
+        - - Naam
+          - Ari
+        - - Dienst
+          - Ochtend
+---
+::
+
+::feature-example
+---
+title: Hoeveel vrijwilligers komen er in de ochtend?
+---
+Voor de oogst wil de ploeg in de boomgaard weten hoeveel vrijwilligers er ’s ochtends en ’s middags komen.
+
+De organisator vraagt naar de dienst, de naam en de contactgegevens. Ze test het formulier op haar telefoon en deelt de link met de buurt.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: form-templates
+    reason: Pas een inschrijfsjabloon aan het oogstrooster aan.
+  - slug: form-import
+    reason: Importeer het vorige oogstformulier en werk het bij in OpnForm.
+---
+::
+
+::feature-platform
+Geef vrijwilligers voor het rooster de keuze uit ‘Ochtend’ en ‘Middag’. Exporteer de reacties uit OpnForm en tel de mensen per dienst. Antwoorden als ‘voor de lunch’ hoef je dan niet meer in te delen.
+::
+
+::feature-questions
+---
+items:
+  - question: Waar komen de reacties binnen?
+    answer: Open de reactietabel. Geef de organisator een e-mailmelding of deel de aanmeldingen via Google Sheets.
+  - question: Kan ik na publicatie nog iets wijzigen?
+    answer: Ja. Sla op en test de openbare link opnieuw, vooral na wijzigingen in regels of verplichte velden.
+  - question: Hoe test ik voor ik de link deel?
+    answer: Bekijk het voorbeeld en verstuur een proefaanmelding via de gepubliceerde link.
+---
+::

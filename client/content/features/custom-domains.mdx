@@ -1,0 +1,98 @@
+---
+title: Custom domains
+description: Send clients to forms.example.com while your website stays at example.com. Connect the subdomain once, then choose it for each form you share.
+seo:
+  title: Use a custom domain for your forms
+category: Design & Branding
+order: 305
+benefit: Publish forms on your own domain.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: summit
+  brand: Summit Club
+  event: Sunday ride
+  icon: i-heroicons-globe-alt
+  variant: domain
+  toggle: Use a custom domain
+  label: Your email
+  before: opnform.com
+  after: ride.summit.club
+  detail: /forms/ride
+---
+
+::feature-setup
+---
+title: Connect your domain in three steps
+guide: https://help.opnform.com/en/article/how-do-i-use-my-own-domain-9m77g7/
+steps:
+  - title: Choose a subdomain
+    text: Add an address like ride.summit.club in your workspace domain settings.
+    panel:
+      kind: input
+      title: Custom domains
+      icon: i-heroicons-globe-alt
+      label: Domain
+      value: ride.summit.club
+      action: + Add
+      note: summit.club
+  - title: Verify ownership
+    text: Add the requested DNS records with your provider, then save the domain in OpnForm.
+    panel:
+      kind: checks
+      title: Verify ownership
+      icon: i-heroicons-check
+      value: ride.summit.club
+      rows:
+        - - CNAME record
+          - Connected
+        - - TXT record
+          - Verified
+  - title: Share your form
+    text: Select the domain for your form and test the public link before sending it to clients.
+    panel:
+      kind: input
+      title: Share form
+      icon: i-heroicons-arrow-right
+      label: Sunday ride
+      value: ride.summit.club/forms/ride
+      action: Copy link
+---
+::
+
+::feature-example
+---
+title: One link for the whole cycling club
+---
+The cycling club already runs its website at summit.club. Members need to recognize the Sunday ride link in a busy group chat.
+
+Connect ride.summit.club to OpnForm and choose it for the registration form. Open the link from a phone. Check that the club website still opens at summit.club.
+::
+
+::feature-related
+---
+title: From sign-up to confirmation
+items:
+  - slug: partial-submissions
+    reason: Check whether riders start the registration but leave before selecting a route.
+  - slug: custom-smtp
+    reason: Send the ride confirmation from the same club domain members saw on the sign-up form.
+---
+::
+
+::feature-platform
+A studio can share a project brief and a feedback survey under the same familiar domain. Copy the full link for each form so clients land on the right questions.
+::
+
+::feature-questions
+---
+items:
+  - question: Which plan includes custom domains?
+    answer: On OpnForm Cloud the standard limit per workspace is one custom domain on Pro and ten on Business. Check your workspace if you have a separate license.
+  - question: Can I keep my existing website?
+    answer: Yes. Use a separate subdomain for your forms and keep your main website at its current address.
+  - question: Does this hide the OpnForm badge?
+    answer: The domain changes the link. You can hide the badge separately in your form’s design settings.
+  - question: Why does my new address still show as unverified?
+    answer: Compare the host and value shown in OpnForm with the records at your DNS provider. Some providers add the parent domain automatically. Allow time for the records to update, then retry verification.
+---
+::

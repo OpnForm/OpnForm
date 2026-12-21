@@ -1,0 +1,100 @@
+---
+title: Respuestas con formato
+description: Deja que los participantes organicen una propuesta con títulos, negrita y listas. Pueden redactarla directamente en el formulario.
+seo:
+  title: Permitir respuestas con formato en un formulario
+category: Campos de formulario
+order: 560
+benefit: Facilita la lectura de respuestas extensas.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Propuesta de episodio
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Permitir texto con formato
+  label: Esquema
+  before: Texto sin formato
+  after: Títulos y listas
+  detail: Inicio · Entrevista · Preguntas del público
+  fallback: Toda la propuesta aparece en un bloque.
+---
+
+::feature-setup
+---
+title: Pide una propuesta con secciones
+steps:
+  - title: Activa el texto con formato
+    text: Añade un campo de texto enriquecido para la propuesta del episodio.
+    panel:
+      kind: input
+      title: Activa el texto con formato
+      icon: i-heroicons-document-text
+      label: Tipo de campo
+      value: Texto enriquecido
+      action: Añadir campo
+  - title: Explica la estructura
+    text: Indica las secciones que esperas, por ejemplo introducción, invitados y temas.
+    panel:
+      kind: table
+      title: Esquema
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Introducción
+          - Una frase
+        - - Temas
+          - Lista
+  - title: Lee el resultado
+    text: Envía un guion con una lista breve. Comprueba el formato en la vista de respuestas.
+    panel:
+      kind: summary
+      title: Lee el resultado
+      icon: i-heroicons-document-text
+      value: Revisión del guion
+      rows:
+        - - Invitado
+          - Identificado
+        - - Temas
+          - 3 elementos
+---
+::
+
+::feature-example
+---
+title: Una idea de episodio fácil de evaluar
+---
+Un pódcast recibe propuestas de episodios. El productor necesita localizar el nombre del invitado, tres temas y una pregunta final.
+
+Pide una frase de apertura, una lista de tres temas y la pregunta en una línea aparte. Revisa el esquema en la propia respuesta.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: text-fields
+    reason: Usa texto simple para el título provisional.
+  - slug: file-upload-forms
+    reason: Recoge también una muestra de audio.
+---
+::
+
+::feature-platform
+Para solicitar una subvención, pide un resumen y una lista de hitos. Reserva un campo numérico para el importe y así podrás comparar las propuestas.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Es igual que un bloque de texto?
+    answer: El bloque muestra tus instrucciones. El campo da un editor a quien responde.
+  - question: ¿Tengo que revisar la exportación?
+    answer: Sí. Prueba una respuesta en el correo o la hoja de cálculo de destino. El formato puede cambiar.
+  - question: ¿Cuándo conviene texto simple?
+    answer: Para nombres o títulos que vas a ordenar o copiar. Usa texto enriquecido para la propuesta, con párrafos y listas.
+  - question: ¿Qué dejo en campos separados?
+    answer: Los datos que quieras filtrar, sumar o usar en reglas, como fechas, categorías y precios.
+---
+::

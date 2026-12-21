@@ -1,0 +1,100 @@
+---
+title: Liens d’envoi automatique
+description: Café ou thé pour la réunion ? Préparez un lien par choix. Expliquez qu’un clic vaut réponse et vérifiez si la messagerie ouvre les liens automatiquement.
+seo:
+  title: Envoyer un formulaire prérempli en cliquant sur un lien
+category: Partage et intégration web
+order: 760
+benefit: Enregistrez une réponse prédéfinie dès le clic.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Rencontre du matin
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Envoyer le choix à l’ouverture
+  label: Boisson du petit-déjeuner
+  before: Formulaire prérempli
+  after: Café sélectionné
+  detail: Ouvrir le lien envoie la réponse prévue.
+  fallback: Il reste à confirmer le choix prérempli.
+---
+
+::feature-setup
+---
+title: Enregistrer une préférence en un clic
+steps:
+  - title: Préparer le choix
+    text: Créez une question à choix unique et un lien qui préremplit « Café ». Utilisez une préférence simple qui ne pose pas de problème en cas de clic involontaire.
+    panel:
+      kind: input
+      title: Préparer le choix
+      icon: i-heroicons-cursor-arrow-rays
+      label: Boisson
+      value: Café
+      action: Préremplir
+  - title: Activer l’envoi à l’ouverture
+    text: Dans les options avancées du lien, activez l’envoi automatique. Indiquez dans l’invitation que l’ouverture enregistre le choix.
+    panel:
+      kind: table
+      title: Options de lien
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valeur
+          - Café
+        - - Envoi automatique
+          - Activé
+  - title: Tester le canal réel
+    text: Envoyez-vous le lien avec la messagerie prévue. Contrôlez les ouvertures automatiques, les clics répétés et les réponses qui arrivent dans le tableau.
+    panel:
+      kind: checks
+      title: Tester le canal réel
+      icon: i-heroicons-check
+      value: Réponse test
+      rows:
+        - - Boisson
+          - Café
+        - - Validation
+          - Réussie
+---
+::
+
+::feature-example
+---
+title: Café ou thé pour la prochaine rencontre ?
+---
+Breakfast Club veut estimer les quantités avant une réunion. La question ne porte que sur la boisson du matin.
+
+Le message propose un lien pour le café et un pour le thé. Chaque libellé indique que le clic enregistre la préférence correspondante.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: prefilled-forms
+    reason: Préparer des liens avec des choix différents.
+  - slug: custom-buttons
+    reason: Nommer le bouton de confirmation quand une vérification est nécessaire.
+---
+::
+
+::feature-platform
+Certaines messageries ouvrent les liens pour créer un aperçu. Si cela produit une réponse ou si le choix engage la personne, gardez une page de vérification avec un bouton d’envoi explicite.
+::
+
+::feature-questions
+---
+items:
+  - question: L’aperçu d’un lien peut-il créer une réponse involontaire ?
+    answer: Oui. Un service de prévisualisation peut ouvrir le lien avant son destinataire. Utilisez un bouton d’envoi explicite si la réponse doit traduire une décision délibérée.
+  - question: Les champs obligatoires restent-ils contrôlés ?
+    answer: Oui. Les valeurs doivent toujours respecter les règles du formulaire. Essayez un lien avec une information obligatoire manquante pour vérifier le comportement.
+  - question: Puis-je ajouter les coordonnées privées d’un client au lien ?
+    answer: Évitez de le faire. Une URL peut être conservée dans des messages, l’historique du navigateur ou des journaux. Réservez ces liens à des valeurs sans caractère confidentiel.
+  - question: Quand préférer un lien prérempli classique ?
+    answer: Quand une personne doit relire des informations, donner une autorisation ou confirmer une commande. Elle pourra corriger les valeurs proposées avant l’envoi.
+---
+::

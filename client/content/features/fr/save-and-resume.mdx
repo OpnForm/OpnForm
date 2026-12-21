@@ -1,0 +1,98 @@
+---
+title: Enregistrer et reprendre plus tard
+description: Une référence ou une date à retrouver ? Les visiteurs peuvent laisser leur demande en cours et la reprendre sur le même appareil, dans le même navigateur.
+seo:
+  title: Enregistrer un formulaire et le reprendre plus tard
+category: Réponses
+order: 810
+benefit: Évitez de tout ressaisir après une interruption.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Demande de déplacement
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Enregistrer la saisie en local
+  label: Retour sur le formulaire
+  before: Recommencer
+  after: Brouillon retrouvé
+  detail: Lisbonne est déjà renseignée. Il manque le code du projet.
+  fallback: La personne doit saisir à nouveau les informations du voyage.
+---
+
+::feature-setup
+---
+title: Mettre une demande en pause
+steps:
+  - title: Activer la sauvegarde locale
+    text: Dans les réglages, activez la sauvegarde des réponses dans le navigateur. Précisez aux visiteurs sur quel appareil ils pourront reprendre.
+    panel:
+      kind: input
+      title: Activer la sauvegarde locale
+      icon: i-heroicons-bookmark
+      label: Reprise de saisie
+      value: Même navigateur
+      action: Activer
+  - title: Interrompre la saisie
+    text: Depuis le lien public, indiquez Lisbonne comme destination. Laissez vide le code du projet et quittez le formulaire.
+    panel:
+      kind: table
+      title: Brouillon de voyage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Destination
+          - Lisbonne
+        - - Code du projet
+          - Manquant
+  - title: Revenir sur le lien
+    text: Rouvrez la même adresse avec le même navigateur et le même appareil. Retrouvez la destination, ajoutez le code manquant, puis envoyez la demande.
+    panel:
+      kind: checks
+      title: Revenir sur le lien
+      icon: i-heroicons-check
+      value: Déplacement
+      rows:
+        - - Destination
+          - Retrouvée
+        - - Code
+          - Ajouté
+---
+::
+
+::feature-example
+---
+title: Une référence à demander au responsable
+---
+Un salarié d’Away Desk prépare un déplacement à Lisbonne. Il connaît les dates du voyage, mais il lui manque le code du projet à facturer.
+
+Il quitte le formulaire le temps d’obtenir le code. En rouvrant le lien depuis le même navigateur, il retrouve les renseignements déjà saisis et peut terminer sa demande.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: partial-submissions
+    reason: Consulter côté équipe les réponses commencées quand la collecte partielle est active.
+  - slug: multi-step-forms
+    reason: Séparer le déplacement et les informations de facturation.
+---
+::
+
+::feature-platform
+Si une référence est souvent difficile à retrouver, indiquez dès le début où la chercher. Précisez que changer d’appareil ou effacer les données du navigateur peut faire perdre la progression locale.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je commencer sur téléphone et finir sur ordinateur ?
+    answer: La progression est conservée dans le navigateur utilisé. Un changement d’appareil, la suppression des données du site ou la fermeture d’une session privée peut empêcher la reprise.
+  - question: Quelle différence entre un brouillon local et une réponse partielle ?
+    answer: La sauvegarde locale permet à la personne de reprendre sa saisie dans ce navigateur. Les réponses partielles permettent à l’équipe de consulter les saisies commencées lorsque cette option est activée.
+  - question: Que prévoir sur un appareil partagé ?
+    answer: Précisez que la saisie peut rester dans le navigateur. Sur une borne ou une tablette en libre accès, envisagez de désactiver la sauvegarde automatique.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Logos et images de couverture
+description: Placez votre logo au-dessus des questions et ajoutez une photo de l’événement ou du lieu. Vérifiez le cadrage sur téléphone avant de diffuser le lien.
+seo:
+  title: Ajouter un logo et une image de couverture à un formulaire
+category: Design et marque
+order: 320
+benefit: Affichez votre identité dès le premier écran.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Répétition publique
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Ajouter une couverture
+  label: En-tête de l’invitation
+  before: Titre seul
+  after: Logo et photo de répétition
+  detail: L’orchestre apparaît au-dessus des questions.
+  fallback: L’invitation commence par le titre de la répétition.
+---
+
+::feature-setup
+---
+title: Présenter une répétition ouverte au public
+steps:
+  - title: Ajouter le logo
+    text: Choisissez une version lisible en petit et vérifiez le contraste sur le fond du formulaire.
+    panel:
+      kind: input
+      title: Ajouter le logo
+      icon: i-heroicons-photo
+      label: Marque
+      value: Allegro
+      action: Ajouter le logo
+  - title: Placer la couverture
+    text: Sélectionnez une photo large de la répétition. Gardez le sujet principal au centre pour laisser de la marge au recadrage.
+    panel:
+      kind: table
+      title: Médias de l’en-tête
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Activé
+        - - Couverture
+          - Répétition
+  - title: Comparer les formats
+    text: Vérifiez sur téléphone et sur ordinateur que le sujet reste visible. Assurez-vous que la première question se trouve facilement.
+    panel:
+      kind: checks
+      title: Comparer les formats
+      icon: i-heroicons-check
+      value: Aperçu de l’invitation
+      rows:
+        - - Logo
+          - Visible
+        - - Couverture
+          - En place
+---
+::
+
+::feature-example
+---
+title: Reconnaître la salle avant de s’inscrire
+---
+Allegro ouvre certaines répétitions aux visiteurs. Plusieurs concerts sont annoncés sur le site au même moment.
+
+Le logo identifie l’ensemble musical et la photo montre la salle de répétition. En dessous, la date et le lieu restent indiqués en toutes lettres.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: form-customization
+    reason: Accorder les couleurs et les boutons à l’affiche.
+  - slug: image-blocks
+    reason: Placer une image de référence près d’une question.
+---
+::
+
+::feature-platform
+Un lieu avec plusieurs entrées peut placer son logo en haut, puis une photo de la bonne porte à côté des consignes d’accès. Ajoutez aussi l’adresse sous forme de texte.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment choisir entre un logo et une couverture ?
+    answer: Le logo identifie l’organisation. La couverture donne le contexte de l’événement ou du projet. Vous pouvez associer les deux en laissant la première question facile à trouver.
+  - question: Puis-je placer une image plus bas dans le formulaire ?
+    answer: Oui. Insérez un bloc image près de la question concernée pour afficher un exemple, un schéma ou une consigne.
+  - question: Où placer le sujet principal de la couverture ?
+    answer: Placez le sujet près du centre et gardez une marge de chaque côté. Comparez le recadrage sur un téléphone étroit et sur un grand écran.
+  - question: Que faire si le titre de la photo est coupé sur téléphone ?
+    answer: Placez le nom de l’événement, la date et les consignes dans le texte du formulaire. Ils resteront lisibles même si la photo est recadrée.
+---
+::

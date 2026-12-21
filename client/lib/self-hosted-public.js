@@ -8,6 +8,7 @@ export const selfHostedMarketingPaths = [
   '/mcp',
   '/form-builder-for-chatgpt',
   '/self-hosted/license',
+  '/open-source-form-builder', '/self-hosted-form-builder', '/self-hosted-form-builder/license',
   '/self-hosted/checkout/success',
   '/self-hosted/checkout/canceled',
 ]
@@ -31,7 +32,7 @@ export function getSelfHostedPublicRedirect(path, config = {}) {
   if (normalizedPath === '/terms-conditions') return httpUrl(config.termsUrl) || '/'
 
   const isMarketingPage = marketingPaths.has(normalizedPath)
-    || /^\/integrations(?:\/|$)/.test(normalizedPath)
+    || /^\/(?:features|integrations)(?:\/|$)/.test(normalizedPath)
     || /^\/opnform-vs-[a-z0-9-]+$/.test(normalizedPath)
 
   const prefix = getPublicLocalePrefix(path)

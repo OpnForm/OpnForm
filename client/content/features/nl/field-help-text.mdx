@@ -1,0 +1,103 @@
+---
+title: Voorbeeldtekst en hulptekst
+description: Toon een voorbeeld in het lege veld. Zet eenheden en instructies eronder zodat ze ook tijdens het typen zichtbaar blijven.
+seo:
+  title: Voorbeelden en hulptekst toevoegen aan een veld
+category: Formuliervelden
+order: 585
+benefit: Laat bij het veld zien welk formaat je verwacht.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Boekreparaties
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Voorbeeld tonen
+  label: Boekmaten
+  before: Geen voorbeeld
+  after: Bijv. 21 × 15 cm
+  detail: Meet de kaft inclusief de rug.
+  fallback: Een voorbeeld van de maten ontbreekt.
+---
+
+::feature-setup
+---
+title: Combineer een voorbeeld met hulptekst
+steps:
+  - title: Geef het veld een naam
+    text: Gebruik een zichtbaar label zoals ‘Afmetingen van het boek’. Dat blijft staan bij het typen.
+    panel:
+      kind: input
+      title: Geef het veld een naam
+      icon: i-heroicons-question-mark-circle
+      label: Vraag
+      value: Boekmaten
+      action: Veld bewerken
+  - title: Voeg beide aanwijzingen toe
+    text: Zet ‘21 × 15 cm’ als voorbeeld in het veld. Leg eronder uit in welke volgorde je de maten vraagt.
+    panel:
+      kind: table
+      title: Boekmaten
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Voorbeeld
+          - 21 × 15 cm
+        - - Meet
+          - Omslag
+  - title: Test de invoer
+    text: Begin te typen. Het voorbeeld verdwijnt en de uitleg blijft staan.
+    panel:
+      kind: summary
+      title: Test de invoer
+      icon: i-heroicons-document-text
+      value: Voorbeeldantwoord
+      rows:
+        - - Grootte
+          - 21 × 15
+        - - Eenheid
+          - cm
+---
+::
+
+::feature-example
+---
+title: De maten voor de boekbinder
+snippet:
+  label: Hulptekst
+  text: Meet de kaft van het gesloten boek, inclusief de rug. Vul hoogte × breedte in centimeters in, bijvoorbeeld 21 × 15 cm.
+---
+Een boekbinder vraagt om de maten van een beschadigde boekband. Sommige klanten meten de bladzijden op en anderen vergeten de eenheid.
+
+Begin de maten in te vullen. Het voorbeeld in het veld verdwijnt, maar de toelichting blijft staan. Zo kan de klant de volgorde en de eenheid nog controleren.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: input-masks
+    reason: Gebruik een invoermasker voor het reparatienummer.
+  - slug: answer-piping
+    reason: Herhaal de boektitel in de volgende instructies.
+---
+::
+
+::feature-platform
+Gebruik voor een boekreparatie ‘21 × 15 cm’ als voorbeeld. Laat ‘Eerst hoogte, dan breedte in centimeters’ onder het veld staan tijdens het typen.
+::
+
+::feature-questions
+---
+items:
+  - question: Is voorbeeldtekst een standaardantwoord?
+    answer: Nee. Die verschijnt in een leeg veld. Gebruik een standaardwaarde om iets vooraf in te vullen.
+  - question: Kan ik een eerder antwoord noemen?
+    answer: Ja, als de editor de antwoordkiezer biedt. Lees de zin ook zonder die waarde.
+  - question: Waar zet ik uitleg die tijdens het typen nodig is?
+    answer: Onder de vraag. De tekst in het veld verdwijnt zodra iemand typt en past bij een kort voorbeeld.
+  - question: Hoe help ik bij het herstellen van een fout?
+    answer: Laat de regel naast het veld staan. Probeer een ongeldige waarde en lees eenheid, opmaak en foutmelding samen.
+---
+::

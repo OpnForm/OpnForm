@@ -1,0 +1,100 @@
+---
+title: Formularios de marca blanca
+description: Publica un formulario con tu marca en una instalación propia de Enterprise. Revisa por separado el logotipo, la insignia, el dominio y los correos.
+seo:
+  title: Formularios de marca blanca en tu propio servidor
+category: Código abierto y alojamiento
+order: 415
+benefit: Usa tu marca en los formularios de tu servidor.
+availability: Alojamiento propio · Licencia Enterprise
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Nuevos clientes
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Aplicar la marca del espacio
+  label: Primer contacto
+  before: Marca predeterminada
+  after: Marca de Brand House
+  detail: El formulario muestra el logo y los colores del estudio.
+  fallback: Los visitantes ven el diseño estándar.
+---
+
+::feature-setup
+---
+title: Personaliza el formulario de tu agencia
+steps:
+  - title: Elige una solicitud
+    text: En tu instalación Enterprise, abre la primera página que suelen ver los clientes, por ejemplo el formulario de contacto.
+    panel:
+      kind: input
+      title: Elige una solicitud
+      icon: i-heroicons-building-storefront
+      label: Formularios para clientes
+      value: Consulta de proyecto
+      action: Editar diseño
+  - title: Aplica tu marca
+    text: Aplica el logotipo y el tema del estudio. Activa la opción de quitar la marca si está disponible.
+    panel:
+      kind: table
+      title: Formulario del estudio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo
+          - Brand House
+        - - Sello
+          - Oculto
+  - title: Revisa el resultado
+    text: Prueba el enlace y la versión integrada. Envía una consulta y revisa por separado la confirmación y los correos.
+    panel:
+      kind: checks
+      title: Revisa el resultado
+      icon: i-heroicons-check
+      value: Vista previa pública
+      rows:
+        - - Independiente
+          - Revisados
+        - - Integrado
+          - Revisados
+---
+::
+
+::feature-example
+---
+title: Del sitio del estudio al correo del cliente
+---
+Brand House aloja sus formularios de contacto en una instalación Enterprise. Quiere mantener el azul del estudio desde la web hasta la página de agradecimiento.
+
+Añade el logotipo, elige los colores y oculta la insignia predeterminada. Compara el enlace directo y el formulario insertado. Envía una prueba para revisar también el remitente y el diseño del correo.
+::
+
+::feature-related
+---
+title: Elige dónde alojar tus formularios
+items:
+  - slug: self-hosted-form-builder
+    reason: Aloja las solicitudes en tu infraestructura.
+  - slug: branding-removal
+    reason: Quita el distintivo en los formularios compatibles.
+---
+::
+
+::feature-platform
+Antes de empezar con otro cliente, envía una consulta desde la página pública. Abre la confirmación en el móvil y compara el remitente y el logo con la web de ese cliente.
+
+[Comparar las ediciones de alojamiento propio](/es/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Desaparecen todos los logotipos del panel?
+    answer: Las opciones cambian según la pantalla. Revisa cada página pública y cada mensaje que reciban tus clientes.
+  - question: ¿Y si solo quiero personalizar un formulario?
+    answer: Mira primero el logotipo, el dominio y la opción de quitar la marca en Cloud. Considera Enterprise si también gestionas el servidor.
+  - question: ¿Cambia el diseño de los correos?
+    answer: No. Revisa el remitente y la plantilla del aviso y envía un correo de prueba.
+---
+::

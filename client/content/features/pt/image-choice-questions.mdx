@@ -1,0 +1,100 @@
+---
+title: Escolha por imagens
+description: Mostre fotos para escolher uma cadeira, embalagem ou cartaz. Dê um nome a cada imagem e defina quantas opções podem ser marcadas.
+seo:
+  title: Use imagens como opções de resposta no formulário
+category: Pesquisas e questionários
+order: 610
+benefit: Facilite a comparação de estilos.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Mostruário
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Mostrar opções com imagens
+  label: Cadeira preferida
+  before: Apenas nomes
+  after: Poltrona selecionada
+  detail: Cada modelo tem foto e nome.
+  fallback: É preciso lembrar os nomes dos modelos.
+---
+
+::feature-setup
+---
+title: Monte uma seleção de cadeiras com fotos
+steps:
+  - title: Nomeie as opções
+    text: Escolha uma resposta para uma cadeira ou várias para uma lista. Dê um nome distinto a cada modelo.
+    panel:
+      kind: input
+      title: Nomeie as opções
+      icon: i-heroicons-photo
+      label: Pergunta
+      value: Cadeira preferida
+      action: Adicionar opções
+  - title: Anexe as fotos
+    text: Ative as imagens nas opções. Inclua uma foto por cadeira e reserve espaço para o nome.
+    panel:
+      kind: mapping
+      title: Opções com fotos
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Poltrona
+          - Foto 1
+        - - Cadeira de balanço
+          - Foto 2
+  - title: Teste no celular
+    text: Escolha a cadeira pela foto. Confira o nome na resposta e o corte da imagem no celular.
+    panel:
+      kind: checks
+      title: Teste no celular
+      icon: i-heroicons-check
+      value: Seleção
+      rows:
+        - - Imagem
+          - Poltrona
+        - - Resposta
+          - Poltrona
+---
+::
+
+::feature-example
+---
+title: Escolher uma cadeira sem saber o modelo
+---
+O cliente reconhece a poltrona curva que experimentou na loja, mas nem sempre lembra o nome do modelo. O consultor precisa saber quais amostras de tecido separar.
+
+A Seat Studio coloca o nome do modelo em cada foto. Escolha a poltrona no celular e confira se o nome aparece na resposta recebida pelo consultor.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: single-choice-questions
+    reason: Peça um modelo favorito para a consulta.
+  - slug: randomize-answer-options
+    reason: Alterne a ordem dos modelos na votação.
+---
+::
+
+::feature-platform
+Para comparar embalagens, fotografe cada opção com o mesmo fundo e na mesma escala. Acrescente um código curto ao nome de cada opção para identificar o desenho nos resultados.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso permitir várias imagens?
+    answer: Sim. Use seleção múltipla para várias respostas ou escolha única para uma preferência.
+  - question: Mantenho os rótulos?
+    answer: Sim. O texto diferencia fotos parecidas e ajuda a equipe a interpretar as respostas.
+  - question: E se eu só quiser mostrar um exemplo?
+    answer: Use um bloco de imagem. Reserve as opções visuais para quando a foto for a resposta.
+  - question: Como diferenciar as fotos no celular?
+    answer: Confira o menor tamanho. Centralize o detalhe e use um rótulo claro por si só, como “Moldura de carvalho”.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Linear scales
+description: Ask for a score from 1 to 10 and define both ends. Use the same wording and range across events so the results stay comparable.
+seo:
+  title: Linear scale survey questions with labeled endpoints
+category: Surveys & Quizzes
+order: 635
+benefit: Measure an opinion between two clear endpoints.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Film night
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Label the scale
+  label: Would you return?
+  before: Unlabeled numbers
+  after: 8 out of 10
+  detail: 1 = Unlikely · 10 = Very likely
+  fallback: The endpoints have no explanation.
+---
+
+::feature-setup
+---
+title: Make the endpoints unambiguous
+steps:
+  - title: Ask one question
+    text: Choose a scale field and write a single question. Split separate ideas such as comfort and price into different prompts.
+    panel:
+      kind: input
+      title: Ask one question
+      icon: i-heroicons-chart-bar
+      label: Question
+      value: Would you return?
+      action: Add scale
+  - title: Anchor both ends
+    text: Set the range and add concise labels so visitors know which end means more likely.
+    panel:
+      kind: fields
+      title: Response scale
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Low
+          - Unlikely
+        - - High
+          - Very likely
+  - title: Review a response
+    text: Pick a value near each end in preview. Confirm the number in the submission agrees with the label you intended.
+    panel:
+      kind: summary
+      title: Review a response
+      icon: i-heroicons-document-text
+      value: Film night
+      rows:
+        - - Score
+          - 8 of 10
+        - - Response
+          - Saved
+---
+::
+
+::feature-example
+---
+title: A number with a shared meaning
+---
+Roof Cinema wants to know how likely guests are to return after each outdoor screening. A bare 8 is hard to interpret without the question and its endpoints.
+
+Ask “Would you return?” and label 1 “Unlikely” and 10 “Very likely”. Keep the question and labels the same next week so you can compare the two screenings.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: ratings-and-scales
+    reason: Use stars for a quick reaction immediately after the film.
+  - slug: matrix-questions
+    reason: Rate the acting, sound and story against one shared scale.
+---
+::
+
+::feature-platform
+After a screening, label 1 “Very unlikely” and 10 “Very likely” for a recommendation question. Follow up with one optional reason to explain the score.
+::
+
+::feature-questions
+---
+items:
+  - question: How is a scale different from a star rating?
+    answer: A scale lets the question focus on numbers and named endpoints. Stars are a compact visual way to give a rating.
+  - question: Can I compare two events?
+    answer: Use the same range, labels and question wording for both events. A changed scale can make the results harder to compare.
+  - question: Does every point need its own question?
+    answer: No. A single scale collects one value. Use separate questions or a matrix when you need scores for several topics.
+  - question: Should I use a 1–5 or a 1–10 scale?
+    answer: Use fewer points for a quick check and more when small differences matter. Keep the range and the direction unchanged if you want to compare results over time.
+---
+::

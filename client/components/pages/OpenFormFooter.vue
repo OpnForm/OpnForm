@@ -7,9 +7,7 @@
         <div
           class="max-w-266 mx-auto grid grid-cols-1 gap-10 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,2.2fr)] lg:gap-14 xl:gap-20"
         >
-          <div
-            class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between lg:flex-col lg:justify-start lg:gap-0"
-          >
+          <div class="flex flex-col gap-6 lg:gap-8">
             <div>
               <NuxtLink
                 :to="publicPath({ name: user ? 'home' : 'index' })"
@@ -20,8 +18,6 @@
                   >OpnForm</span
                 >
               </NuxtLink>
-
-              <PublicLanguageSwitcher class="mt-3 block text-neutral-600" />
 
               <div class="mt-6 flex items-center gap-3 lg:mt-8">
                 <a
@@ -38,13 +34,16 @@
               </div>
             </div>
 
-            <div
-              class="text-sm leading-5 font-medium text-neutral-600 sm:text-right lg:mt-8 lg:text-left"
-            >
-              {{ currYear }} {{ publicCopy('opnformAllRightsReserved') }}
+            <div class="text-sm leading-5 font-medium text-neutral-600">
+              © {{ currYear }} {{ publicCopy('opnformAllRightsReserved') }}
+              <div class="mt-2 flex items-center gap-2">
+                <img src="/img/pages/enterprise/eu.svg" alt="" width="21" height="14" class="rounded-xs" />
+                {{ publicCopy('madeInEurope') }}
+              </div>
               <span v-if="version" class="block mt-1">
                 {{ publicCopy('version') }} {{ version }}
               </span>
+              <PublicLanguageSwitcher class="mt-4 block text-neutral-600" />
             </div>
           </div>
 
@@ -133,7 +132,7 @@ const linkGroups = computed(() => [
     wideOnMobile: true,
     links: [
       { label: publicCopy('pricing'), to: publicPath({ name: "pricing" }) },
-      { label: publicCopy('features'), to: publicPath({ name: "index", hash: "#features" }) },
+      { label: publicCopy('features'), to: publicPath({ name: "features" }) },
       { label: publicCopy('integrations'), to: publicPath({ name: "integrations" }) },
       { label: "ChatGPT", to: publicPath({ name: "form-builder-for-chatgpt" }) },
       { label: publicCopy('enterprise'), to: publicPath({ name: "enterprise" }) },
@@ -161,8 +160,9 @@ const linkGroups = computed(() => [
     title: publicCopy('developers'),
     links: [
       { label: publicCopy('mcpForAiAgents'), to: publicPath({ name: "mcp" }) },
-      { label: publicCopy('openSource'), href: opnformConfig.links.github_url },
-      { label: publicCopy('selfHosting'), href: opnformConfig.links.self_hosting },
+      { label: publicCopy('openSource'), to: publicPath({ name: "open-source-form-builder" }) },
+      { label: publicCopy('selfHostedPlanName'), to: publicPath({ name: "self-hosted-form-builder" }) },
+      { label: publicCopy('viewSelfHostingDocs'), href: opnformConfig.links.self_hosting },
       { label: publicCopy('documentation'), href: opnformConfig.links.tech_docs },
       { label: "GitHub", href: opnformConfig.links.github_url },
     ],

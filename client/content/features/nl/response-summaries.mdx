@@ -1,0 +1,101 @@
+---
+title: Reactieoverzicht
+description: Welke veerboot heeft de voorkeur? Tel de stemmen per afvaart en vergelijk de beoordelingen uit volledig ingevulde enquêtes.
+seo:
+  title: Enquêteresultaten per vraag analyseren
+category: Statistieken
+order: 1110
+benefit: Vergelijk de resultaten per vraag.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Veerbootenquête
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Reacties samenvatten
+  label: Favoriete afvaart
+  before: 120 reacties
+  after: 72 kiezen de ochtend
+  detail: De populairste optie valt direct op.
+  fallback: De gemeente telt de stemmen per rij.
+---
+
+::feature-setup
+---
+title: Vergelijk de stemmen over de veerdienst
+steps:
+  - title: Kies de enquête
+    text: Open het overzicht en zoek de vraag over de vertrektijd. Vergelijk opties van dezelfde vraag.
+    panel:
+      kind: input
+      title: Kies de enquête
+      icon: i-heroicons-chart-pie
+      label: Vraag
+      value: Favoriete afvaart
+      action: Overzicht bekijken
+  - title: Bepaal de selectie
+    text: Kies de datums en de status. Controleer het aantal reacties en een eventuele steekproeflimiet.
+    panel:
+      kind: table
+      title: Filter op antwoorden
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Periode
+          - Juni
+        - - Status
+          - Voltooid
+  - title: Bekijk de verdeling
+    text: Bekijk ook losse antwoorden. Ga voor het optellen na of je meer vertrektijden mocht kiezen.
+    panel:
+      kind: summary
+      title: Bekijk de verdeling
+      icon: i-heroicons-document-text
+      value: 120 stemmen
+      rows:
+        - - Ochtend
+          - "72"
+        - - Avond
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Welke veerboot moet vaker varen?
+---
+De eilandraad vraagt bewoners één afvaart te kiezen. In juni kiezen 72 mensen de ochtend en 48 de avond.
+
+De ochtend krijgt 60% van de 120 stemmen. Lees de opmerkingen voordat je een proef voorstelt. De aankomsttijd van de eerste bus bij de kade kan bepalen hoe laat de veerboot het beste vertrekt.
+::
+
+::feature-related
+---
+title: Formulierresultaten analyseren
+items:
+  - slug: form-analytics
+    reason: Vergelijk bezoeken met ingevulde enquêtes.
+  - slug: csv-export
+    reason: Download de stemmen om zelf te tellen.
+---
+::
+
+::feature-platform
+Als 72 van de 120 mensen de ochtendboot kiezen, is dat 60%. Controleer eerst of alle 120 mensen die specifieke vraag hebben beantwoord.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat is het verschil tussen overzicht en analyse?
+    answer: Het overzicht toont antwoorden per vraag. De analyse volgt bezoeken en inzendingen door de tijd.
+  - question: Heeft elke vraag dezelfde grafiek?
+    answer: Nee. Getallen, keuzes en sterren krijgen een ander overzicht. Open een rij voor de oorspronkelijke tekst.
+  - question: Kan ik gedeeltelijke reacties buiten beschouwing laten?
+    answer: Als je ze verzamelt, filter dan op volledige inzendingen en controleer het aantal.
+  - question: Waarom verschillen de aantallen stemmen en inzendingen?
+    answer: Een optionele vraag kan leeg blijven en een meerkeuzevraag kan meerdere stemmen opleveren. Controleer het veldtype en de filters.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Importa moduli
+description: Importa le domande da Google Forms, Typeform, Tally o Fillout. Verifica i campi in OpnForm ed esporta a parte le risposte precedenti.
+seo:
+  title: Importa moduli da Google Forms, Typeform, Tally o Fillout
+category: Creazione di moduli
+order: 130
+benefit: Cambia strumento senza riscrivere ogni domanda.
+availability: Piattaforme di moduli supportate
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Corsa cittadina
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Importa il modulo
+  label: Iscrizione
+  before: Modulo esterno
+  after: Bozza modificabile
+  detail: Nome · Distanza · Taglia maglietta
+  fallback: L’iscrizione è ancora sull’altra piattaforma.
+---
+
+::feature-setup
+---
+title: Trasferisci un modulo su OpnForm
+steps:
+  - title: Scegli l’origine
+    text: Per Google Forms collega Google e usa il link di modifica. Per Typeform, Tally o Fillout incolla il link pubblico.
+    panel:
+      kind: input
+      title: Scegli l’origine
+      icon: i-heroicons-arrow-down-on-square
+      label: Importa da
+      value: Google Forms
+      action: Avvia importazione
+  - title: Controlla la bozza
+    text: Controlla l’ordine, le scelte e gli avvisi di conversione. Ricrea nell’editor ciò che manca.
+    panel:
+      kind: mapping
+      title: Campi importati
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Distanza
+          - Scelta singola
+        - - Taglia maglia
+          - Seleziona
+  - title: Prova il nuovo link
+    text: Invia una prova e verifica le notifiche prima di sostituire il link o il modulo incorporato.
+    panel:
+      kind: summary
+      title: Prova il nuovo link
+      icon: i-heroicons-document-text
+      value: Iscrizione alla gara
+      rows:
+        - - Distanza
+          - 10 km
+        - - Taglia maglia
+          - M
+---
+::
+
+::feature-example
+---
+title: Le iscrizioni alla corsa cambiano piattaforma
+---
+Un’associazione sportiva ha già un modulo di iscrizione in un altro servizio. Per la prossima corsa deve aggiornare il percorso e le distanze.
+
+Il gruppo importa i campi compatibili, controlla le opzioni e prova a iscriversi. Poi sostituisce il vecchio link sul sito dell’associazione.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: no-code-form-builder
+    reason: Aggiungi una domanda sulla gara dopo l’importazione.
+  - slug: conditional-logic
+    reason: Mostra le domande adatte alla distanza scelta.
+---
+::
+
+::feature-platform
+Quando trasferisci un sondaggio clienti, invia gli stessi tre casi di prova in entrambe le versioni. Confronta le domande successive e controlla che il file esportato contenga le colonne necessarie al rapporto.
+::
+
+::feature-questions
+---
+items:
+  - question: Vengono importate le risposte precedenti?
+    answer: L’importazione ricrea il modulo. Esporta a parte lo storico dal servizio precedente.
+  - question: Tutte le impostazioni restano uguali?
+    answer: Confronta campi, percorsi e integrazioni con l’originale. Le opzioni variano tra piattaforme.
+  - question: Come evito di perdere risposte nel passaggio?
+    answer: Scegli una data, aggiorna link e moduli incorporati e controlla se arrivano ancora risposte al vecchio servizio. Conserva lo storico con le date.
+---
+::

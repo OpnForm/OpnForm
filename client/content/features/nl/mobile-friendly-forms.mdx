@@ -1,0 +1,100 @@
+---
+title: Mobielvriendelijke formulieren
+description: Laat klanten een QR-code scannen en op hun telefoon boeken. Gebruik één kolom, een datumkiezer en een veld voor het telefoonnummer.
+seo:
+  title: Mobielvriendelijke formulieren maken en testen
+category: Formulieren maken
+order: 140
+benefit: Maak invullen op een telefoon eenvoudig.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Privéfeesten
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Aanpassen voor mobiel
+  label: Boekingsaanvraag
+  before: Velden te dicht bij elkaar
+  after: Eén veld per rij
+  detail: Datum en aantal gasten passen op het scherm.
+  fallback: De kleine velden staan dicht op elkaar.
+---
+
+::feature-setup
+---
+title: Maak een aanvraagformulier voor mobiel
+steps:
+  - title: Bekijk de eerste vraag
+    text: Begin met een datumveld. Vraag het aantal gasten in een getalveld en het telefoonnummer in een telefoonveld.
+    panel:
+      kind: input
+      title: Bekijk de eerste vraag
+      icon: i-heroicons-device-phone-mobile
+      label: Eerste vraag
+      value: Datum van het evenement
+      action: Voeg datum toe
+  - title: Houd de indeling eenvoudig
+    text: Geef elk veld een eigen rij. Bekijk de labels, foto’s en lange lijsten op een smal scherm.
+    panel:
+      kind: table
+      title: Mobiele weergave
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Velden
+          - Volledige breedte
+        - - Labels
+          - Kort
+  - title: Test op je telefoon
+    text: Open de link op je telefoon. Verbeter een getal en kijk of je de verzendknop met het toetsenbord open kunt bereiken.
+    panel:
+      kind: checks
+      title: Test op je telefoon
+      icon: i-heroicons-check
+      value: Mobiele test
+      rows:
+        - - Velden
+          - Passen
+        - - Verzoek
+          - Verzonden
+---
+::
+
+::feature-example
+---
+title: Een aanvraag vanaf het strand
+---
+Een ijskar biedt op het menubord ook boekingen voor feesten aan. Klanten scannen de code in de rij en hebben vaak maar één hand vrij.
+
+Beach Scoops begint met een korte vraag, zet elk veld op een eigen regel en gebruikt een telefoonveld voor het nummer. Het team test de hele aanvraag op een klein scherm.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: phone-number-fields
+    reason: Vraag het telefoonnummer inclusief landnummer.
+  - slug: field-layout
+    reason: Pas de breedte van de datum en het aantal gasten aan.
+---
+::
+
+::feature-platform
+Laat een klant bij een reparatieverzoek een telefoonfoto toevoegen. Vermeld vooraf de maximale bestandsgrootte en probeer zelf een foto te uploaden via mobiel internet.
+::
+
+::feature-questions
+---
+items:
+  - question: Heb ik een aparte mobiele versie nodig?
+    answer: Nee. Test dezelfde link op verschillende breedtes. Controleer ook een ingesloten formulier op de site.
+  - question: Kan ik één vraag per scherm tonen?
+    answer: Ja. Vergelijk de focusmodus met een kort klassiek formulier.
+  - question: Hoe test ik een ingesloten formulier?
+    answer: Open de gepubliceerde pagina met de kop en vaste balken in beeld. Test scrollen, toetsenbord en verzendknop.
+  - question: Wat test ik met het toetsenbord open?
+    answer: Maak opzettelijk een fout in het laatste veld. Kijk of je de melding leest, de invoer verbetert en de verzendknop bereikt.
+---
+::

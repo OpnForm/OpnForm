@@ -1,0 +1,100 @@
+---
+title: Team collaboration
+description: Invite a colleague to review new requests, let a designer edit questions or separate client projects into workspaces. Choose access according to each role.
+seo:
+  title: Build forms together and manage access to responses
+category: Form Creation
+order: 160
+benefit: Build forms and review answers as a team.
+availability: OpnForm Cloud · Pro for invitations, Business for roles
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Studio workspace
+  icon: i-heroicons-users
+  variant: change
+  toggle: Invite a teammate
+  label: Studio workspace
+  before: One form owner
+  after: New teammate invited
+  detail: The team can review incoming briefs together.
+  fallback: Only the current members can see the briefs.
+---
+
+::feature-setup
+---
+title: Share incoming briefs with a teammate
+steps:
+  - title: Choose the workspace
+    text: Choose the workspace that holds the client’s project forms. Keep different client teams in separate workspaces when they need different access.
+    panel:
+      kind: input
+      title: Choose the workspace
+      icon: i-heroicons-users
+      label: Workspace
+      value: Paper Union
+      action: View members
+  - title: Send an invitation
+    text: Invite the coordinator by email. On a plan with roles, choose read-only access if they only need to review submissions.
+    panel:
+      kind: table
+      title: Invitation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Member
+          - Sam
+        - - Status
+          - Pending
+  - title: Try the handoff
+    text: After the person joins, have them find the inquiry form and review a test response. Confirm which team member will reply and who may edit questions.
+    panel:
+      kind: checks
+      title: Try the handoff
+      icon: i-heroicons-check
+      value: Team check
+      rows:
+        - - Member
+          - Joined
+        - - Inquiry
+          - Visible
+---
+::
+
+::feature-example
+---
+title: A shared inbox for project briefs
+---
+At Paper Union, a designer writes the questions for new clients and a coordinator reviews the briefs. Both need the latest answers before a project meeting.
+
+The studio invites the coordinator to the client’s workspace with read-only access. The designer can keep refining the questions while the coordinator checks the new briefs.
+::
+
+::feature-related
+---
+title: Follow up on each inquiry
+items:
+  - slug: submission-management
+    reason: Give the coordinator a view of incoming design briefs.
+  - slug: email-notifications
+    reason: Tell the right designer when a new inquiry comes in.
+---
+::
+
+::feature-platform
+For a hiring round, keep applications in a dedicated workspace. A reviewer can read responses while a smaller group looks after questions and notification settings.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I limit what a teammate can change?
+    answer: Yes. On Business and Enterprise, a read-only teammate can review responses while other teammates edit the form.
+  - question: Does an invitation cover every workspace I own?
+    answer: Invite the teammate to the workspace they need. Check the member list in each additional workspace separately.
+  - question: Should I use tags or separate workspaces?
+    answer: Use tags to group a client’s forms when the same team handles every project. Choose separate workspaces when each team needs access to a different set of forms and submissions.
+  - question: Should I give reviewers editing access?
+    answer: Choose a read-only role when someone only needs to review replies. With roles enabled, reserve changes to the form for people responsible for its wording and settings.
+---
+::

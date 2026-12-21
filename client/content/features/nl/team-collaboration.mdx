@@ -1,0 +1,100 @@
+---
+title: Samenwerken in een team
+description: Laat een collega aanvragen beoordelen en een ander de vragen aanpassen. Houd projecten van verschillende klanten in aparte werkruimten.
+seo:
+  title: Samen formulieren bewerken en toegang beheren
+category: Formulieren maken
+order: 160
+benefit: Bepaal wie formulieren mag bewerken.
+availability: OpnForm Cloud · Uitnodigingen met Pro, rollen met Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Studioteam
+  icon: i-heroicons-users
+  variant: change
+  toggle: Collega uitnodigen
+  label: Werkruimte
+  before: Alleen de eigenaar
+  after: Uitnodiging verstuurd
+  detail: Het team bekijkt nieuwe aanvragen samen.
+  fallback: Alleen de huidige leden zien de aanvragen.
+---
+
+::feature-setup
+---
+title: Deel aanvragen met je team
+steps:
+  - title: Kies de werkruimte
+    text: Kies de werkruimte van de klant. Geef teams die andere toegangsrechten nodig hebben een aparte werkruimte.
+    panel:
+      kind: input
+      title: Kies de werkruimte
+      icon: i-heroicons-users
+      label: Werkruimte
+      value: Paper Union
+      action: Bekijk leden
+  - title: Stuur een uitnodiging
+    text: Nodig de coördinator uit per e-mail. Kies bij een abonnement met rollen voor leestoegang als alleen de antwoorden nodig zijn.
+    panel:
+      kind: table
+      title: Uitnodiging
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Lid
+          - Sam
+        - - Status
+          - In behandeling
+  - title: Controleer de toegang
+    text: Laat de coördinator een proefaanvraag openen. Spreek af wie reageert en wie de vragen mag wijzigen.
+    panel:
+      kind: checks
+      title: Controleer de toegang
+      icon: i-heroicons-check
+      value: Teamcheck
+      rows:
+        - - Lid
+          - Toegetreden
+        - - Aanvraag
+          - Zichtbaar
+---
+::
+
+::feature-example
+---
+title: Een gezamenlijke inbox voor de studio
+---
+Bij Paper Union schrijft een ontwerper de vragen en bekijkt een coördinator de aanvragen. Beiden hebben voor het overleg de laatste antwoorden nodig.
+
+De studio geeft de coördinator leesrechten in de werkruimte van de klant. Die kan de aanvragen bekijken terwijl de ontwerper de vragen bijwerkt.
+::
+
+::feature-related
+---
+title: Aanvragen opvolgen
+items:
+  - slug: submission-management
+    reason: Bekijk de ontwerpaanvragen in de tabel.
+  - slug: email-notifications
+    reason: Geef de juiste ontwerper bericht bij een nieuwe aanvraag.
+---
+::
+
+::feature-platform
+Verzamel sollicitaties in een aparte werkruimte. Geef beoordelaars leestoegang en laat de mensen die de procedure beheren de vragen en meldingen aanpassen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik bepalen wat een collega wijzigt?
+    answer: Ja. Met Business en Enterprise kunnen lezers reacties bekijken zonder vragen te bewerken.
+  - question: Geldt een uitnodiging voor al mijn werkruimtes?
+    answer: Nodig iemand uit voor de juiste werkruimte. Controleer de leden van elke werkruimte apart.
+  - question: Gebruik ik labels of losse werkruimtes?
+    answer: Gebruik labels voor projecten van hetzelfde team. Scheid werkruimtes als klanten elk andere formulieren en reacties mogen zien.
+  - question: Welke rol kies ik voor een beoordelaar?
+    answer: Voor het bekijken van reacties volstaat leestoegang. Geef bewerkrechten aan wie vragen en instellingen beheert.
+---
+::

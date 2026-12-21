@@ -1,5 +1,5 @@
 <template>
-  <SelfHostedWelcome v-if="isSelfHosted" />
+  <LazySelfHostedWelcome v-if="isSelfHosted" />
   <main v-else>
     <LanguageSuggestion />
     <section>
@@ -116,6 +116,19 @@
               </div>
             </NuxtLink>
           </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <NuxtLink
+              v-for="link in hostingLinks"
+              :key="link.name"
+              :to="publicPath({ name: link.name })"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-sm font-medium leading-5 text-neutral-600 shadow-sm transition-colors hover:no-underline sm:min-h-8"
+              :class="link.hover"
+            >
+              <UIcon :name="link.icon" class="size-4 shrink-0" :class="link.color" aria-hidden="true" />
+              {{ publicCopy(link.label) }}
+            </NuxtLink>
+          </div>
         </SiteHero>
       </div>
       <div class="relative pt-7 sm:pt-12 pb-9 sm:pb-24 px-4 sm:px-8 lg:px-12">
@@ -156,7 +169,23 @@ import Features from "~/components/pages/welcome/Features.vue"
 import LanguageSuggestion from "~/components/pages/welcome/LanguageSuggestion.vue"
 import { useIsAuthenticated } from "~/composables/useIsAuthenticated.js"
 
-const { publicCopy, publicPath } = usePublicSite()
+const { publicCopy, publicPath, publicLanguage } = usePublicSite()
+const hostingLinks = [
+  {
+    name: 'open-source-form-builder',
+    label: 'openSource',
+    icon: 'i-simple-icons-github',
+    color: 'text-neutral-900',
+    hover: 'hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700',
+  },
+  {
+    name: 'self-hosted-form-builder',
+    label: 'selfHostedPlanName',
+    icon: 'i-heroicons-server-stack',
+    color: 'text-emerald-600',
+    hover: 'hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700',
+  },
+]
 
 definePageMeta({
   layout: "default",
@@ -169,6 +198,17 @@ const { isAuthenticated: authenticated } = useIsAuthenticated()
 const featureFlags = useState('featureFlags', () => ({}))
 const isSelfHosted = computed(() => !!featureFlags.value.self_hosted)
 const { instanceName } = useInstanceBranding()
+
+if (!isSelfHosted.value) {
+  const name = publicCopy('freeOnlineFormBuilderWithUnlimitedResponses')
+  const description = publicCopy('buildBeautifulOnlineFormsWithOpnformCreate')
+  useJsonLd('homepage-schema', buildSchemaGraph([
+    buildOrganizationSchema(),
+    buildWebsiteSchema(),
+    useFormBuilderAppSchema(description),
+    { ...buildWebPageSchema({ name, description, path: publicPath('/') }), inLanguage: publicLanguage.value },
+  ]))
+}
 
 useOpnSeoMeta({
   title: () => isSelfHosted.value ? `${instanceName.value} workspace` : publicCopy('freeOnlineFormBuilderWithUnlimitedResponses'),

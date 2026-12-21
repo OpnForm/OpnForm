@@ -1,0 +1,107 @@
+---
+title: Servidor SMTP propio
+description: Configura el servidor SMTP, el puerto y la dirección de envío de tu proveedor. Prueba una confirmación y un aviso interno para comprobar el remitente.
+seo:
+  title: Enviar correos del formulario con tu servidor SMTP
+category: Correos y avisos
+order: 915
+benefit: Envía correos desde tu propia dirección.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Noche de cerámica
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Usar SMTP propio
+  label: De
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: ¡Tu clase de cerámica está reservada!
+---
+
+::feature-setup
+---
+title: Usa tu proveedor para los correos del formulario
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: Abre los ajustes de correo
+    text: Abre Correos en los ajustes del espacio de trabajo. Ten a mano los datos SMTP del proveedor.
+    panel:
+      kind: settings
+      title: Ajustes de correo
+      icon: i-heroicons-envelope
+      rows:
+        - - Servidor SMTP
+          - smtp.kiln.studio
+        - - Puerto
+          - "587"
+      label: Cifrado
+      options:
+        - TLS
+        - SSL
+        - Ninguno
+  - title: Añade tu remitente
+    text: Indica servidor, puerto, cifrado, credenciales y una dirección de envío autorizada.
+    panel:
+      kind: settings
+      title: Detalles del remitente
+      icon: i-heroicons-envelope
+      rows:
+        - - Nombre de usuario
+          - Kiln Studio
+        - - Contraseña
+          - ••••••••
+      label: Dirección del remitente
+      value: hello@kiln.studio
+  - title: Comprueba la confirmación
+    text: Guarda y envía un formulario con confirmación por correo. Comprueba el remitente en tu buzón.
+    panel:
+      kind: mail
+      title: Correo de confirmación
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: ¡Tu clase de cerámica está reservada!
+---
+::
+
+::feature-example
+---
+title: Una reserva fácil de encontrar el viernes
+---
+Una alumna reserva el lunes una clase de cerámica. El viernes, entre todos los correos de la semana, solo recuerda el nombre de Kiln Studio.
+
+El taller usa su proveedor y una dirección autorizada, hello@kiln.studio. Envía una prueba con tu remitente. Busca el mensaje por remitente y revisa que los datos de la clase sean fáciles de encontrar.
+::
+
+::feature-related
+---
+title: Del formulario a la bandeja de entrada
+items:
+  - slug: custom-domains
+    reason: Usa el mismo dominio en el enlace de reserva.
+  - slug: partial-submissions
+    reason: Distingue las reservas a medias de las completadas.
+---
+::
+
+::feature-platform
+El taller puede mantener su formulario en OpnForm y enviar los correos desde hello@kiln.studio. Haz una reserva de prueba, comprueba el remitente y responde para ver adónde llega el mensaje.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué plan incluye SMTP propio?
+    answer: En OpnForm Cloud está disponible a partir de Pro.
+  - question: ¿Afecta a todos los espacios de trabajo?
+    answer: No. Cada espacio puede tener su propio remitente. Los demás mantienen sus ajustes.
+  - question: ¿Necesito un dominio propio para el formulario?
+    answer: No. El proveedor de correo autoriza el remitente. El dominio del formulario determina el enlace público.
+  - question: ¿Qué reviso antes de publicar?
+    answer: Usa un remitente autorizado por el proveedor y comprueba su dirección en una confirmación real.
+  - question: La prueba SMTP funciona. ¿Por qué no llega el correo?
+    answer: Comprueba el espacio, el destinatario y las condiciones del aviso. Busca el mensaje en el registro de entregas del proveedor.
+---
+::

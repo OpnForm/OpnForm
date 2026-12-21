@@ -1,0 +1,99 @@
+---
+title: Respostas parciais
+description: Veja quais respostas chegaram antes de a pessoa sair do formulário. Compare inscrições incompletas e concluídas para identificar onde simplificar.
+seo:
+  title: Colete respostas parciais e analise o abandono do formulário
+category: Respostas
+order: 805
+benefit: Guarde as respostas de formulários incompletos.
+availability: OpnForm Cloud · Plano Business
+demo:
+  scene: tide
+  brand: Tide School
+  event: Acampamento de surfe
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Salvar respostas parciais
+  label: Parcial
+  before: Nenhuma resposta salva
+  after: 2 respostas salvas
+  detail: Sam · Curso básico · —
+  fallback: Saiu antes de responder.
+---
+
+::feature-setup
+---
+title: Descubra onde as pessoas param
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Ative a coleta
+    text: Ative a coleta de respostas parciais nas opções avançadas de envio.
+    panel:
+      kind: toggle
+      title: Opções de envio
+      icon: i-heroicons-document-text
+      label: Salvar respostas parciais
+      note: Salvar as respostas antes que alguém finalize o formulário.
+  - title: Confira as respostas parciais
+    text: Compare as respostas parciais com as completas. Veja o que os alunos preencheram antes de sair.
+    panel:
+      kind: table
+      title: Resposta parcial
+      icon: i-heroicons-document-text
+      rows:
+        - - Nome
+          - Sam
+        - - Curso
+          - Curso para iniciantes
+        - - Equipamentos
+          - Sem resposta
+          - true
+  - title: Teste uma versão mais curta
+    text: Se muitos pararem na mesma pergunta, explique o motivo ou teste o campo como opcional.
+    panel:
+      kind: edit
+      title: Editar pergunta
+      icon: i-heroicons-pencil-square
+      label: Obrigatório
+      value: Você precisa de uma prancha?
+      note: Aluguel de prancha está incluído.
+---
+::
+
+::feature-example
+---
+title: A pergunta que travava as reservas
+---
+Sam começa a inscrição na escola de surfe, escolhe a turma de iniciantes e sai antes da pergunta sobre o equipamento. Duas respostas aparecem no registro parcial.
+
+Se a lacuna se repetir, confira quem chegou a ver a pergunta. Explique se a prancha está incluída e compare as próximas inscrições. Mantenha os pedidos incompletos fora da lista da turma.
+::
+
+::feature-related
+---
+title: Facilite as reservas
+items:
+  - slug: custom-domains
+    reason: Use um endereço que os alunos reconheçam.
+  - slug: custom-smtp
+    reason: Envie a confirmação pelo e-mail da escola.
+---
+::
+
+::feature-platform
+Se muita gente para no envio do portfólio, informe logo no início os formatos e o tamanho máximo. Compare o próximo grupo de candidaturas com o anterior antes de fazer outra mudança.
+::
+
+::feature-questions
+---
+items:
+  - question: Qual plano inclui respostas parciais?
+    answer: No OpnForm Cloud, a partir do Business.
+  - question: Elas contam como envios completos?
+    answer: Não. São dados salvos antes do envio. Analise em separado.
+  - question: A pessoa pode continuar depois?
+    answer: Salvar o progresso para o visitante é uma opção à parte. As respostas parciais mostram o que ficou incompleto.
+  - question: Como descobrir onde as pessoas param?
+    answer: Procure uma lacuna frequente e confira se a pergunta apareceu. Regras e perguntas opcionais também podem deixar campos vazios.
+---
+::

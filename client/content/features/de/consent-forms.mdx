@@ -1,0 +1,101 @@
+---
+title: Einwilligung per Checkbox
+description: Frage für jeden Zweck einzeln nach. So kann ein Kunde einem Foto in der privaten Galerie zustimmen und die Nutzung auf deiner Website ablehnen.
+seo:
+  title: Einwilligung per Checkbox im Formular abfragen
+category: Formularfelder
+order: 575
+benefit: Jede Erlaubnis ist eine eigene Entscheidung.
+availability: Kostenlose Kontrollkästchen · Weitere Optionen je nach Tarif
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Porträtaufnahmen
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Einwilligung separat abfragen
+  label: Freigabe fürs Portfolio
+  before: Keine Auswahl erfasst
+  after: Einwilligung erteilt
+  detail: Buchung und Freigabe sind getrennt.
+  fallback: Es gibt keine eigene Wahl zur Bildnutzung.
+---
+
+::feature-setup
+---
+title: Die Einwilligung separat abfragen
+steps:
+  - title: Bildnutzung erklären
+    text: Nenne direkt am Kästchen den geplanten Veröffentlichungsort. Die Beschriftung sollte auch allein verständlich sein.
+    panel:
+      kind: input
+      title: Bildnutzung erklären
+      icon: i-heroicons-check-badge
+      label: Einwilligung
+      value: Im Portfolio zeigen
+      action: Kästchen hinzufügen
+  - title: Auswahl freistellen
+    text: Lass die Einwilligung freiwillig und zunächst leer. Frage eine Werbeeinwilligung getrennt ab.
+    panel:
+      kind: table
+      title: Anzeige im Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Standard
+          - Nicht markiert
+        - - Pflichtfeld
+          - Nein
+  - title: Beide Antworten testen
+    text: Buche einmal mit und einmal ohne Einwilligung. Prüfe, ob beides klappt und das Team die Antworten unterscheiden kann.
+    panel:
+      kind: checks
+      title: Beide Antworten testen
+      icon: i-heroicons-check
+      value: Studiotest
+      rows:
+        - - Ausgewählt
+          - Aufgezeichnet
+        - - Nicht ausgewählt
+          - Gebucht
+---
+::
+
+::feature-example
+---
+title: Ein Porträt buchen und die Nutzung selbst bestimmen
+---
+Eine Fotografin zeigt ausgewählte Porträts im öffentlichen Portfolio. Kunden sollen auch einen Termin buchen können, wenn sie ihre Fotos privat halten möchten.
+
+Daylight Studio lässt das Kästchen zur Veröffentlichung leer. Teste eine Buchung mit und eine ohne Häkchen. Beide sollten ankommen und die jeweilige Entscheidung zeigen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: checkbox-fields
+    reason: Frage jede Nutzung des Fotos getrennt ab.
+  - slug: signature-forms
+    reason: Erfasse bei Bedarf auch eine Unterschrift.
+---
+::
+
+::feature-platform
+Biete allen Teilnehmern einen privaten Download an und frage die Veröffentlichung getrennt ab. Lass das Kästchen zunächst leer und teste, ob die Buchung mit beiden Antworten gelingt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich das Häkchen verlangen?
+    answer: Ja. Mache eine nötige Bestätigung zur Pflicht und teste das Absenden ohne Häkchen.
+  - question: Kann ich zwei Verwendungen eines Fotos abfragen?
+    answer: Stelle zwei klare Fragen. So kann der Kunde einzeln entscheiden und dein Team beide Antworten prüfen.
+  - question: Wohin mit einer längeren Erklärung?
+    answer: Setze einen Textblock oder einen Link zu den Details über das Kästchen. Halte die Entscheidung kurz.
+  - question: Wie prüfe ich eine freiwillige Wahl?
+    answer: Sende mit und ohne Häkchen ab. Vergleiche beide Einträge und prüfe, ob die optionale Aktion nur mit Häkchen läuft.
+---
+::

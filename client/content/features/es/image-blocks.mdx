@@ -1,0 +1,98 @@
+---
+title: Bloques de imagen
+description: Coloca una foto de ejemplo, un plano de asientos o un esquema de medidas sobre la pregunta. La referencia queda visible mientras se responde.
+seo:
+  title: Insertar una imagen entre preguntas del formulario
+category: Diseño y marca
+order: 350
+benefit: Añade una referencia visual a tus preguntas.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Avistamientos
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Añadir una imagen de referencia
+  label: Identificar el ave
+  before: Solo texto
+  after: Foto de un martín pescador
+  detail: Busca el dorso azul y el pecho naranja.
+  fallback: Solo hay una descripción escrita.
+---
+
+::feature-setup
+---
+title: Añade una foto de referencia
+steps:
+  - title: Inserta una imagen
+    text: Añade un bloque de imagen junto a la pregunta. Elige una foto nítida que puedas publicar.
+    panel:
+      kind: input
+      title: Inserta una imagen
+      icon: i-heroicons-photo
+      label: Imagen
+      value: Martín pescador
+      action: Añadir imagen
+  - title: Explica en qué fijarse
+    text: Ajusta el tamaño y describe el detalle que identifica al ave. La pregunta debe entenderse aunque la foto no cargue.
+    panel:
+      kind: table
+      title: Guía de campo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dorso
+          - Azul
+        - - Pecho
+          - Naranja
+  - title: Comprueba la vista previa
+    text: Comprueba en el móvil que se vean tanto el ave como las opciones.
+    panel:
+      kind: summary
+      title: Comprueba la vista previa
+      icon: i-heroicons-document-text
+      value: Observación de aves
+      rows:
+        - - Imagen
+          - Visible
+        - - Pie de foto
+          - Incluido
+---
+::
+
+::feature-example
+---
+title: Una guía de aves dentro del formulario
+---
+Los voluntarios de una reserva junto al río reconocen los colores del martín pescador antes que su nombre.
+
+Pon una foto sobre la pregunta. En el pie señala el dorso azul y el pecho naranja. Añade «No estoy seguro» para que puedan avisar del avistamiento sin tener que adivinar.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: image-choice-questions
+    reason: Deja que el observador elija la foto que coincide.
+  - slug: camera-upload-forms
+    reason: Pide una foto del ave que vio.
+---
+::
+
+::feature-platform
+En una ficha de sastrería, añade un dibujo junto al contorno de pecho. Describe también dónde colocar la cinta e indica la unidad en la etiqueta.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Pueden los visitantes añadir sus fotos?
+    answer: Para recibir fotos usa un campo de archivos con opciones de imagen o cámara. El bloque muestra una imagen que eliges tú.
+  - question: ¿Cómo dejo que elijan una foto?
+    answer: Usa opciones con imágenes para registrar la elección. Un bloque de imagen solo sirve de referencia.
+  - question: ¿Cómo explico qué se ve?
+    answer: Añade una frase junto a la imagen. En un censo de aves, indica la especie y las marcas que conviene buscar en una pantalla pequeña.
+---
+::

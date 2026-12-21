@@ -1,0 +1,100 @@
+---
+title: Zapier-Integration
+description: Erstelle aus einer Anfrage eine Aufgabe, einen CRM-Eintrag oder eine Willkommensmail. Wähle OpnForm als Auslöser in Zapier und ordne die Felder zu.
+seo:
+  title: Mit einer Formularantwort einen Zap auslösen
+category: Integrationen
+order: 1010
+benefit: Starte bei jeder neuen Antwort einen Zap.
+availability: Zapier-Konto erforderlich
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Kaffeeproben
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Zap aktivieren
+  label: Probenanfrage
+  before: In OpnForm eingegangen
+  after: Folgeaufgabe erstellt
+  detail: Der Vertrieb kann die Verkostung planen.
+  fallback: Die Aufgabe muss von Hand angelegt werden.
+---
+
+::feature-setup
+---
+title: Aus einer Anfrage eine Aufgabe erstellen
+steps:
+  - title: Auslöser wählen
+    text: Erstelle einen Zap und verbinde OpnForm. Wähle eine neue Anfrage nach Proben als Auslöser.
+    panel:
+      kind: input
+      title: Auslöser wählen
+      icon: i-heroicons-bolt
+      label: Auslösendes Formular
+      value: Kaffeeproben
+      action: Auslöser testen
+  - title: Aufgabe befüllen
+    text: Erstelle als Aktion eine Aufgabe. Nutze das Café als Titel und die gewünschte Woche in der Beschreibung.
+    panel:
+      kind: mapping
+      title: Aufgabenfelder
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titel
+          - Name des Cafés
+        - - Notizen
+          - Lieferwoche
+  - title: Gesamten Zap testen
+    text: Prüfe eine Testaufgabe. Aktiviere den Zap und sende eine weitere Anfrage, um den Auslöser zu testen.
+    panel:
+      kind: summary
+      title: Gesamten Zap testen
+      icon: i-heroicons-document-text
+      value: Vertriebsaufgaben
+      rows:
+        - - Café
+          - Daybreak
+        - - Aufgabe
+          - Erstellt
+---
+::
+
+::feature-example
+---
+title: Von der Kaffeeprobe zum Verkaufsgespräch
+---
+Eine Rösterei verschickt Probierpakete an Cafés. Der Vertrieb möchte pro Café eine Aufgabe für den Rückruf nach der Lieferung.
+
+Sende eine Anfrage für Daybreak mit einer Lieferwoche. Ordne in Zapier den Namen dem Aufgabentitel und die Woche den Notizen zu. Öffne die Aufgabe im Vertriebstool und prüfe beide Angaben.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: google-sheets
+    reason: Führe eine gemeinsame Liste der Cafés.
+  - slug: make
+    reason: Richte mehrere Wege für unterschiedliche Anfragen ein.
+---
+::
+
+::feature-platform
+Setze den Namen des Cafés in den Aufgabentitel und die gewünschte Woche in die Beschreibung. Füge die Nummer der Antwort hinzu, damit der Vertrieb die ganze Anfrage findet.
+
+[Zapier verbinden](/de/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Wo wähle ich die Aktion aus?
+    answer: In Zapier. Lege die Aktion fest und ordne ihr die Antworten aus OpnForm zu.
+  - question: Warum fehlt ein Feld im Zap?
+    answer: Fülle es bei einem neuen Test aus. Lade das Beispiel in Zapier neu, wähle das Feld in der Aktion und teste erneut.
+  - question: Brauche ich pro Feld einen Zap?
+    answer: Nein. Eine Aktion kann mehrere Antworten nutzen. Setze bei unterschiedlichen Abläufen Filter oder weitere Aktionen ein.
+---
+::

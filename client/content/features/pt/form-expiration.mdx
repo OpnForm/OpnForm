@@ -1,0 +1,101 @@
+---
+title: Data de encerramento do formulário
+description: Defina o dia e a hora de encerramento das inscrições. Depois do prazo, use o mesmo link para informar a data da próxima turma.
+seo:
+  title: Encerre um formulário automaticamente na data marcada
+category: Compartilhamento e incorporação
+order: 750
+benefit: Encerre as inscrições na data prevista.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Viagem de trem
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Agendar encerramento
+  label: Após sexta-feira às 17h
+  before: Inscrições abertas
+  after: Inscrições encerradas
+  detail: A lista final de passageiros está pronta.
+  fallback: A lista continua aberta depois do prazo.
+---
+
+::feature-setup
+---
+title: Encerre as inscrições na sexta-feira
+steps:
+  - title: Defina o prazo
+    text: Escolha a data e o horário de encerramento. Confira o fuso da viagem antes de anunciar o prazo.
+    panel:
+      kind: input
+      title: Defina o prazo
+      icon: i-heroicons-clock
+      label: Fim das inscrições
+      value: Sexta-feira · 17:00
+      action: Definir prazo
+  - title: Escreva o aviso
+    text: Explique que a lista está fechada e como consultar a próxima viagem. Salve a mensagem com a data.
+    panel:
+      kind: fields
+      title: Após a data limite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Status
+          - Encerrado
+        - - Mensagem
+          - Próxima viagem
+  - title: Confira o horário
+    text: Em uma cópia, defina o fim para daqui a alguns minutos. Abra o link antes e depois e confira o aviso.
+    panel:
+      kind: checks
+      title: Confira o horário
+      icon: i-heroicons-check
+      value: Teste de sexta
+      rows:
+        - - 16:59
+          - Aberto
+        - - 17:01
+          - Encerrado
+          - true
+---
+::
+
+::feature-example
+---
+title: Uma lista de passageiros para sexta-feira
+---
+O clube ferroviário precisa enviar a lista de passageiros na sexta à noite. Às 17h, quando as inscrições terminam, o responsável já estará na estação.
+
+Teste o prazo em uma cópia. Às 16h59 ainda deve ser possível se inscrever. Às 17h01 a página deve explicar como participar da próxima viagem.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: submission-limits
+    reason: Encerre antes se o limite de inscrições for atingido.
+  - slug: form-sharing
+    reason: Envie o link aos passageiros antes do prazo.
+---
+::
+
+::feature-platform
+Na divulgação de uma bolsa, informe a data de encerramento e o fuso horário. Inclua a data da próxima seleção na mensagem de encerramento.
+::
+
+::feature-questions
+---
+items:
+  - question: O que acontece com as respostas anteriores?
+    answer: Continuam no painel conforme as regras de retenção. O encerramento impede novos envios.
+  - question: Posso reabrir as inscrições?
+    answer: Sim. Altere ou remova a data e confira os outros limites antes de compartilhar de novo.
+  - question: O link desaparece?
+    answer: Ele mostra a mensagem de encerramento. Informe o prazo e onde encontrar a próxima inscrição.
+  - question: Prazo ou limite de respostas?
+    answer: O prazo fecha em um horário. O limite fecha após certo número de respostas. Use o limite quando cada envio ocupar uma vaga.
+---
+::

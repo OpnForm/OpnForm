@@ -1,0 +1,101 @@
+---
+title: Bestaande gegevens bijwerken
+description: Zoek de juiste rij op met de bootcode of het bestelnummer. Stuur steeds alle gegevens mee. Een nieuwe code levert een aparte rij op.
+seo:
+  title: Een bestaand record bijwerken via een formulierveld
+category: Reacties
+order: 850
+benefit: Werk de rij met dezelfde referentie bij.
+availability: OpnForm Cloud · Business-abonnement
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Bemanning
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Boot-ID vergelijken
+  label: Boot R08
+  before: Twee bemanningslijsten
+  after: Eén bijgewerkte lijst
+  detail: Het nieuwe aantal vervangt het vorige.
+  fallback: Elke inzending maakt een extra rij.
+---
+
+::feature-setup
+---
+title: Werk de bemanning van elke boot bij
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Kies een vaste sleutel
+    text: Geef elke boot een eigen nummer en maak het veld verplicht.
+    panel:
+      kind: input
+      title: Kies een vaste sleutel
+      icon: i-heroicons-arrows-right-left
+      label: Vergelijkingsveld
+      value: Bootcode
+      action: Antwoord verplichten
+  - title: Stel bijwerken in
+    text: Kies de optie om een bestaande rij bij te werken en gebruik de bootcode om de rij te vinden. Stuur bij elke wijziging alle waarden mee die je wilt behouden.
+    panel:
+      kind: mapping
+      title: Bijwerkregels
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Vergelijken op
+          - Bootcode
+        - - Bootcode
+          - R08
+  - title: Stuur een nieuwe lijst
+    text: Stuur hetzelfde nummer met twee bemanningsgroottes. Controleer of er één rij blijft en een nieuw nummer een tweede rij oplevert.
+    panel:
+      kind: summary
+      title: Stuur een nieuwe lijst
+      icon: i-heroicons-document-text
+      value: Boot R08
+      rows:
+        - - Bemanningsleden
+          - "8"
+        - - Registraties
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eén rij per wedstrijdboot
+---
+River Eight meldt boot R08 aan met zes roeiers en de opmerking ‘Extra riemen meenemen’. Voor de wedstrijd komen er nog twee roeiers bij.
+
+De coach verstuurt de code R08 opnieuw met acht roeiers en dezelfde opmerking over de riemen. Controleer of er één rij voor R08 is en of beide gegevens erin staan.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: editable-submissions
+    reason: Geef de coach een eigen bewerklink.
+  - slug: unique-submission-ids
+    reason: Geef elke inzending een referentie.
+---
+::
+
+::feature-platform
+Gebruik het inventarisnummer om apparatuur te volgen. Verhuist een pomp naar een ander gebouw, stuur dan de nieuwe locatie samen met de keuringsdatum en de onderhoudsnotities.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat als er meerdere treffers zijn?
+    answer: De eerste kan worden bijgewerkt. Kies een vaste, unieke waarde en ruim dubbele vermeldingen vooraf op.
+  - question: Regelt de vergelijking de toegang?
+    answer: Nee. Die kiest een record. Beperk de bewerkrechten voor het team en geef iemand een privélink om het eigen antwoord te wijzigen.
+  - question: Wat als er geen overeenkomst is?
+    answer: Er komt een nieuw record bij. Controleer het zoekveld op typefouten.
+  - question: Wat gebeurt er met lege velden?
+    answer: Een leeg of weggelaten veld kan de vorige waarde wissen, ook als de optie om lege velden te wissen uitstaat. Stuur alle waarden mee die je wilt behouden. Probeer het eerst met een testrecord.
+---
+::

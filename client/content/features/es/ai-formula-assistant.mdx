@@ -1,0 +1,104 @@
+---
+title: Asistente de fórmulas con IA
+description: Pide a la IA que multiplique la cantidad por el precio unitario usando tus campos. Comprueba que tres estantes a 18 € sumen 54 € y cambia la cantidad.
+seo:
+  title: Crear fórmulas con IA para tus formularios
+category: Lógica y validación
+order: 250
+benefit: Convierte una regla de precios en una fórmula editable.
+availability: Requiere acceso a la IA
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Presupuesto de estantes
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Sugerir una fórmula
+  label: 3 estantes a 18 € cada uno
+  before: Sin total
+  after: 54 €
+  detail: Multiplica la cantidad por el precio unitario.
+  fallback: Falta la fórmula del presupuesto.
+---
+
+::feature-setup
+---
+title: Calcula el total de un pedido con IA
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Nombra los campos
+    text: Crea dos campos numéricos, Cantidad y Precio unitario. Abre una variable calculada y usa esos mismos nombres en la instrucción.
+    panel:
+      kind: code
+      title: Nombra los campos
+      icon: i-heroicons-calculator
+      label: Cálculo
+      value: Cantidad × precio unitario
+      action: Proponer fórmula
+  - title: Revisa la operación
+    text: Revisa los campos que eligió la IA. La fórmula debe multiplicar la cantidad por el precio expresado en euros.
+    panel:
+      kind: fields
+      title: Entradas de la fórmula
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cantidad
+          - "3"
+        - - Precio unitario
+          - 18 €
+  - title: Comprueba el total
+    text: Prueba con tres unidades, luego con una y por último sin cantidad. Compara los resultados con tu cálculo manual.
+    panel:
+      kind: summary
+      title: Comprueba el total
+      icon: i-heroicons-document-text
+      value: Total del pedido
+      rows:
+        - - 1 estante
+          - 18 €
+        - - 3 estantes
+          - 54 €
+---
+::
+
+::feature-example
+---
+title: Tres estantes a 18 € cada uno
+snippet:
+  label: Ejemplo de instrucción
+  text: Multiplica la cantidad por el precio unitario en euros. Devuelve un número para que pueda usar el total en otro cálculo.
+---
+Oak Works prueba la fórmula con tres estantes a 18 € cada uno. El total debe ser de 54 €. Cambia solo la cantidad a uno y comprueba que el importe baje a 18 €.
+
+Si el importe sigue en 54 €, revisa los campos. La fórmula debe multiplicar la cantidad por el precio que figura en el formulario. Evita escribir el precio de prueba en la fórmula.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: form-calculations
+    reason: Usa la fórmula comprobada en un presupuesto.
+  - slug: lead-scoring-and-quizzes
+    reason: Calcula la puntuación de un cuestionario con el mismo método.
+---
+::
+
+::feature-platform
+Si ofreces un descuento, especifica si se aplica a partir de diez artículos o solo al superar esa cantidad. Calcula el total con nueve, diez y once artículos antes de aceptar la fórmula.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Conoce la IA mis tarifas especiales?
+    answer: Solo si las describes. Indica los umbrales y descuentos y compara la fórmula con tus ejemplos.
+  - question: ¿Puedo ajustar la fórmula?
+    answer: Sí. Cambia las referencias u operadores en la variable calculada y revisa el resultado.
+  - question: ¿Qué hago con un campo vacío?
+    answer: Decide si dejas el resultado vacío, aplicas un valor predeterminado o pides el dato. Prueba antes de enviar el presupuesto.
+  - question: ¿Cómo pido una fórmula precisa?
+    answer: Da los nombres exactos de los campos, sus unidades y un resultado esperado. Si guardas céntimos, especifica si quieres euros.
+---
+::

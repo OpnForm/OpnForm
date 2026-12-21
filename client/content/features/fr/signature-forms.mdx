@@ -1,0 +1,101 @@
+---
+title: Champs de signature
+description: Proposez de signer au doigt ou à la souris. Conservez le tracé avec le nom de la personne, sa réponse et les informations du dossier.
+seo:
+  title: Ajouter un champ de signature à un formulaire en ligne
+category: Champs de formulaire
+order: 515
+benefit: Joignez une signature manuscrite à une réponse.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Prêt de matériel
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Ajouter une zone de signature
+  label: Bon de prêt
+  before: Nom uniquement
+  after: Signé par Alex
+  detail: Matériel · Baudrier 14
+  fallback: Seul le nom de l’emprunteur figure sur la fiche.
+---
+
+::feature-setup
+---
+title: Associer une signature au matériel prêté
+steps:
+  - title: Décrire le prêt
+    text: Demandez le nom de la personne et la référence du matériel. Placez les conditions du prêt juste avant la signature.
+    panel:
+      kind: input
+      title: Décrire le prêt
+      icon: i-heroicons-pencil-square
+      label: Matériel
+      value: Baudrier 14
+      action: Ajouter les conditions
+  - title: Ajouter la signature
+    text: Insérez le champ de signature et rendez-le obligatoire si le prêt ne peut pas être enregistré sans ce tracé.
+    panel:
+      kind: table
+      title: Formulaire de prêt
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Champ
+          - Signature
+        - - Obligatoire
+          - Oui
+  - title: Signer sur place
+    text: Remplissez la fiche sur l’appareil utilisé au comptoir. Ouvrez ensuite la réponse et vérifiez que le numéro et le tracé sont lisibles.
+    panel:
+      kind: checks
+      title: Signer sur place
+      icon: i-heroicons-check
+      value: Remise du matériel
+      rows:
+        - - Baudrier
+          - "14"
+        - - Signature
+          - Reçue
+---
+::
+
+::feature-example
+---
+title: Qui a emprunté le baudrier 14 ?
+---
+Crux Gym prête des baudriers à ses adhérents. À la fin de la séance, le personnel doit pouvoir retrouver la bonne fiche à partir du numéro inscrit sur le matériel.
+
+Le responsable indique le numéro 14. L’adhérent relit les conditions et signe sur la tablette. La référence et la signature restent sur la même fiche de prêt.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: consent-forms
+    reason: Recueillir une autorisation distincte pour un usage précis.
+  - slug: pdf-generation
+    reason: Reporter les informations de la fiche dans un PDF.
+---
+::
+
+::feature-platform
+Pour un retour de matériel, placez une liste de contrôle de l’état au-dessus du champ de signature. Vous pourrez relire ensemble les observations, la date et le tracé.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je signer depuis un téléphone ?
+    answer: Oui. Laissez de la place autour de la zone de signature et testez le geste sur le type d’appareil que vos visiteurs utiliseront.
+  - question: Le champ vérifie-t-il l’identité du signataire ?
+    answer: Le champ enregistre un tracé avec les réponses. Si votre procédure exige un contrôle d’identité ou une signature certifiée, prévoyez un mécanisme adapté à cette exigence.
+  - question: Comment faire apparaître la signature sur un PDF ?
+    answer: Associez le champ de signature au modèle PDF compatible et vérifiez sa taille et son emplacement sur le document généré.
+  - question: Où placer la signature dans le formulaire ?
+    answer: Placez-la juste après le texte à confirmer. Affichez également la référence du matériel ou de l’intervention pour que la personne sache à quoi se rapporte sa signature.
+---
+::

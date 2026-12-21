@@ -1,0 +1,113 @@
+---
+title: Créateur de formulaires auto-hébergé
+description: Installez OpnForm sur vos serveurs. Choisissez où stocker les réponses et les fichiers, publiez sur votre domaine et testez la restauration d’une sauvegarde.
+seo:
+  title: Auto-héberger un créateur de formulaires avec Docker
+category: Open source et hébergement
+order: 410
+benefit: Choisissez où conserver vos données.
+availability: Auto-hébergement · Éditions Community et Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Demandes de matériel
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Héberger sur notre serveur
+  label: Adresse du formulaire
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: La demande arrive dans la base de données de l’équipe.
+  fallback: OpnForm gère l’hébergement et le stockage.
+---
+
+::feature-setup
+---
+title: Tester une installation sur votre serveur
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Choisir une adresse
+    text: Faites pointer un domaine vers votre serveur et configurez HTTPS. Définissez qui doit pouvoir atteindre la page, depuis Internet ou depuis le réseau interne.
+    panel:
+      kind: input
+      title: Adresse du formulaire
+      icon: i-heroicons-globe-alt
+      label: Nom d’hôte
+      value: forms.harbor.example
+      action: Définir l’adresse
+  - title: Installer OpnForm
+    text: Suivez le guide Docker avec cette adresse. Configurez la base de données, les e-mails et le stockage local ou compatible S3 pour les pièces jointes.
+    panel:
+      kind: table
+      title: Déploiement
+      icon: i-heroicons-server-stack
+      rows:
+        - - Base de données
+          - PostgreSQL
+        - - Fichiers
+          - Disque local
+  - title: Vérifier une demande complète
+    text: Publiez un formulaire test et joignez une photo. Ouvrez la réponse, puis vérifiez sur une restauration d’essai que la base et la photo sont toutes deux présentes.
+    panel:
+      kind: checks
+      title: Demande d’équipement
+      icon: i-heroicons-clipboard-document-check
+      value: Atelier 2
+      rows:
+        - - Demande
+          - Enregistrée
+        - - Photo
+          - Reçue
+---
+::
+
+::feature-example
+---
+title: Une demande de matériel depuis l’atelier
+snippet:
+  label: Test d’installation
+  text: |-
+    □ Ouvrir le formulaire depuis l’atelier.
+    □ Envoyer une référence d’essai et une photo.
+    □ Retrouver la demande et ouvrir la pièce jointe.
+    □ Vérifier la notification dans la boîte de réception.
+    □ Restaurer une sauvegarde de test et rouvrir la photo.
+---
+Chez Harbor Systems, un technicien de l’atelier 2 signale un outil à remplacer. Il joint une photo et indique le numéro de l’équipement.
+
+L’équipe informatique suit la demande de bout en bout. Elle retrouve la référence dans la base et l’image dans le stockage choisi pour les fichiers.
+::
+
+::feature-related
+---
+title: Héberger et gérer vos formulaires
+items:
+  - slug: open-source-form-builder
+    reason: Consulter le code et comparer les éditions.
+  - slug: white-label-instance
+    reason: Appliquer votre identité visuelle sur une installation Enterprise.
+---
+::
+
+::feature-platform
+Pour un formulaire réservé au réseau de l’entreprise, testez la saisie depuis un poste de l’atelier et la lecture depuis le poste du magasinier. Vérifiez aussi l’arrivée de la notification interne.
+
+[Comparer les options d’auto-hébergement](/fr/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je héberger OpnForm gratuitement ?
+    answer: Oui. Community inclut l’éditeur, les formulaires publics, les réponses et les exports pour deux utilisateurs au maximum sur l’installation. Les personnes qui remplissent simplement un formulaire ne comptent pas dans cette limite.
+  - question: Où sont stockés les fichiers envoyés ?
+    answer: Vous pouvez garder les fichiers sur le serveur ou choisir un stockage compatible S3. La base de données contient la définition des formulaires et les réponses.
+  - question: Peut-on réserver l’accès à notre réseau interne ?
+    answer: Oui. Installez OpnForm sur un serveur accessible uniquement au public concerné. Testez le lien depuis un appareil de ce réseau avant de le diffuser.
+  - question: Qui assure la maintenance ?
+    answer: Votre équipe gère les mises à jour, les sauvegardes et la disponibilité. Avec OpnForm Cloud, OpnForm prend en charge l’hébergement et la maintenance.
+  - question: Que sauvegarder avant une mise à jour ?
+    answer: Conservez ensemble la base, les fichiers reçus et la configuration du déploiement. Testez la restauration sur une installation distincte et ouvrez une réponse avec sa pièce jointe.
+---
+::

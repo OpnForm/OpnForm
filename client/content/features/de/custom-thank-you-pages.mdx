@@ -1,0 +1,103 @@
+---
+title: Eigene Dankesseite
+description: Bestätige den Eingang und erkläre, was als Nächstes passiert. Zeige eine Vorgangsnummer, die Antwortzeit oder einen Link zur Anleitung an.
+seo:
+  title: Eine eigene Dankesseite fürs Formular gestalten
+category: Antworten
+order: 830
+benefit: Erkläre, was nach dem Absenden passiert.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Tischanfrage
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Bestätigung anpassen
+  label: Nach dem Absenden
+  before: Vielen Dank
+  after: Prüfe deine E-Mails
+  detail: Wir melden uns heute bis 17 Uhr.
+  fallback: Die Gäste sehen eine allgemeine Dankesnachricht.
+---
+
+::feature-setup
+---
+title: Den nächsten Schritt nach der Anfrage erklären
+steps:
+  - title: Abschlussseite wählen
+    text: Wähle in den Versandeinstellungen die Bestätigungsseite aus.
+    panel:
+      kind: input
+      title: Abschlussseite wählen
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: Nach dem Absenden
+      value: Abschlussseite zeigen
+      action: Auswählen
+  - title: Hinweis schreiben
+    text: Bedanke dich für die Anfrage. Erkläre, dass die Tischzusage noch aussteht und wann eine E-Mail kommt.
+    panel:
+      kind: table
+      title: Erfolgsmeldung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Anfrage
+          - Empfangen
+        - - Antwort bis
+          - 17 Uhr
+  - title: Als Gast lesen
+    text: Sende eine Anfrage über den öffentlichen Link. Lies am Handy die erste Zeile. Ist klar, dass der Tisch noch nicht zugesagt ist?
+    panel:
+      kind: checks
+      title: Als Gast lesen
+      icon: i-heroicons-check
+      value: Gastansicht
+      rows:
+        - - Nachricht
+          - Sichtbar
+        - - Nächster Schritt
+          - Klar
+---
+::
+
+::feature-example
+---
+title: Wann meldet sich das Restaurant?
+snippet:
+  label: Beispielnachricht
+  text: Deine Anfrage ist eingegangen. Wir prüfen die freien Plätze und melden uns heute bis 17 Uhr per E-Mail. Sobald du unsere Bestätigung hast, ist dein Tisch reserviert.
+---
+Ein Bistro prüft erst den Tischplan. Wer nur „Vielen Dank“ liest, geht vielleicht schon von einem reservierten Tisch aus.
+
+Lies die Nachricht aus Sicht eines Gastes. Ist klar, was angekommen ist, wann du ins Postfach schauen solltest und welche Nachricht den Tisch bestätigt?
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: confetti
+    reason: Feiere eine besondere Anmeldung mit Konfetti.
+  - slug: form-redirects
+    reason: Leite nach der Anfrage zur Anfahrt weiter.
+---
+::
+
+::feature-platform
+Zeige nach einer Bewerbung die Stelle und die Vorgangsnummer an. Erkläre, wann mit einer Antwort zu rechnen ist und wohin ein aktualisierter Lebenslauf geschickt werden kann. Teste die Nachricht mit zwei Stellen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich Antworten anzeigen?
+    answer: Nutze die Auswahl für Verweise, wo verfügbar, etwa für den Vornamen. Prüfe den Text auch ohne Namen.
+  - question: Geht die Meldung auch per E-Mail raus?
+    answer: Nein. Sie erscheint im Browser. Richte zusätzlich eine Bestätigung per E-Mail ein.
+  - question: Kann ich eine Datei anbieten?
+    answer: Ja. Erstelle eine PDF-Vorlage, aktiviere den Download auf der Abschlussseite und wähle das Dokument.
+  - question: Meldung oder Weiterleitung?
+    answer: Nutze eine Meldung für Hinweise oder eine Referenz. Leite weiter, wenn der nächste Schritt auf einer anderen Seite stattfindet, etwa im Kalender.
+---
+::

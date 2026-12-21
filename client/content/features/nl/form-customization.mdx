@@ -1,0 +1,100 @@
+---
+title: Thema’s en kleuren
+description: Zijn de knoppen leesbaar op een donkere achtergrond? Kies een thema en accentkleur en bekijk de tekst en opties in de lichte en donkere modus.
+seo:
+  title: Kleuren en thema van een formulier aanpassen
+category: Ontwerp en huisstijl
+order: 310
+benefit: Stem het formulier af op je huisstijl.
+availability: Gratis thema’s · Extra huisstijlopties bij betaalde abonnementen
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Luisteravond
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Winkelthema toepassen
+  label: Vormgeving
+  before: Standaardstijl
+  after: Donker · Oranje
+  detail: Knoppen en keuzes krijgen de accentkleur.
+  fallback: De uitnodiging gebruikt de standaardkleuren.
+---
+
+::feature-setup
+---
+title: Geef het formulier de stijl van de winkel
+steps:
+  - title: Kies een thema
+    text: Test bij de vormgeving een thema met de echte vragen over het evenement.
+    panel:
+      kind: input
+      title: Kies een thema
+      icon: i-heroicons-swatch
+      label: Thema
+      value: Luisteravond
+      action: Voorbeeld van het thema
+  - title: Pas de kleuren aan
+    text: Kies een accentkleur en een lichte, donkere of automatische weergave. Bekijk knoppen, gekozen opties en de focusrand.
+    panel:
+      kind: fields
+      title: Uitstraling
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modus
+          - Donker
+        - - Accentkleur
+          - Oranje
+  - title: Vergelijk de schermen
+    text: Test op je telefoon en computer. Laat een verplicht veld leeg en kijk of de foutmelding goed leesbaar is.
+    panel:
+      kind: checks
+      title: Vergelijk de schermen
+      icon: i-heroicons-check
+      value: Thema beoordelen
+      rows:
+        - - Knoppen
+          - Zichtbaar
+        - - Fouten
+          - Leesbaar
+---
+::
+
+::feature-example
+---
+title: Van platenhoes tot aanmeldformulier
+---
+Een platenzaak kondigt een luisteravond aan met een donkerblauwe hoes en een oranje label. Wie op de hoes klikt, opent de uitnodiging.
+
+Kies een donker thema met oranje accenten. Selecteer een tijd en laat een verplicht veld leeg. Controleer of zowel de gekozen optie als de foutmelding goed te lezen is.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: logos-and-covers
+    reason: Zet de albumhoes boven de uitnodiging.
+  - slug: multilingual-forms
+    reason: Pas taal en leesrichting aan je publiek aan.
+---
+::
+
+::feature-platform
+Vergelijk bij de kaartverkoop op dezelfde achtergrond een gekozen stoel, een bezette stoel en de betaalknop. Je moet het verschil in één oogopslag kunnen zien.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan het formulier het thema van het apparaat volgen?
+    answer: Kies waar mogelijk het systeemthema en test de lichte en donkere stand.
+  - question: Heb ik CSS nodig voor mijn merkkleur?
+    answer: Nee. Probeer eerst de accentkleur. Met eigen CSS kun je details aanpassen.
+  - question: Hoe test ik de kleuren?
+    answer: Kies een optie, zet de cursor in een veld en lok een foutmelding uit. Controleer of labels en knoppen steeds leesbaar zijn.
+  - question: Blijft mijn logo zichtbaar in de donkere stand?
+    answer: Test beide achtergronden. Gebruik een lichte rand of effen achtergrond als donkere letters wegvallen.
+---
+::

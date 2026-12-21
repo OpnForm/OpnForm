@@ -1,0 +1,100 @@
+---
+title: Temas y colores
+description: ¿Se leen bien los botones sobre un fondo oscuro? Elige un tema y un color de acento y revisa el texto y las opciones en modo claro y oscuro.
+seo:
+  title: Personalizar los colores y el tema de un formulario
+category: Diseño y marca
+order: 310
+benefit: Adapta el formulario al estilo de tu marca.
+availability: Temas gratuitos · Personalización avanzada en planes de pago
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Sesión de escucha
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Aplicar el tema de la tienda
+  label: Diseño del formulario
+  before: Estilo predeterminado
+  after: Oscuro · Mandarina
+  detail: Los botones y las opciones elegidas usan el color de la tienda.
+  fallback: La invitación usa los colores iniciales.
+---
+
+::feature-setup
+---
+title: Aplica la identidad visual de la tienda
+steps:
+  - title: Elige un tema
+    text: En Diseño, prueba un tema con las preguntas reales del evento.
+    panel:
+      kind: input
+      title: Elige un tema
+      icon: i-heroicons-swatch
+      label: Tema
+      value: Sesión de escucha
+      action: Vista previa del tema
+  - title: Ajusta los colores
+    text: Elige un color de acento y un modo claro, oscuro o automático. Revisa botones, opciones marcadas y el foco del teclado.
+    panel:
+      kind: fields
+      title: Apariencia
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modo
+          - Oscuro
+        - - Color de acento
+          - Naranja
+  - title: Compara las pantallas
+    text: Prueba el formulario en móvil y ordenador. Deja un campo obligatorio vacío y comprueba el contraste del error.
+    panel:
+      kind: checks
+      title: Compara las pantallas
+      icon: i-heroicons-check
+      value: Revisión del tema
+      rows:
+        - - Botones
+          - Visible
+        - - Errores
+          - Legible
+---
+::
+
+::feature-example
+---
+title: De la portada del disco al formulario
+---
+Una tienda de discos anuncia una escucha con una portada azul oscuro y una etiqueta naranja. La imagen lleva al formulario de invitación.
+
+Aplica un tema oscuro con un toque de naranja. Elige un turno y deja una pregunta obligatoria vacía. Comprueba el contraste de la opción elegida y del mensaje de error.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: logos-and-covers
+    reason: Añade la portada del disco a la invitación.
+  - slug: multilingual-forms
+    reason: Adapta los textos y la dirección de lectura al público.
+---
+::
+
+::feature-platform
+En una venta de entradas, comprueba cómo se ven sobre el mismo fondo un asiento seleccionado, otro no disponible y el botón de pago. Deben distinguirse de un vistazo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puede el formulario seguir el modo del dispositivo?
+    answer: Elige la apariencia del sistema cuando esté disponible y prueba los modos claro y oscuro.
+  - question: ¿Necesito CSS para usar mi color de marca?
+    answer: No. Empieza por el color de acento. El CSS personalizado permite ajustes más concretos.
+  - question: ¿Cómo pruebo los colores?
+    answer: Selecciona una opción, coloca el cursor en un campo y provoca un error. Comprueba que se lean las etiquetas y los botones en cada estado.
+  - question: ¿Se verá mi logo en modo oscuro?
+    answer: Prueba el logo sobre ambos fondos. Si se pierden las letras oscuras, usa un contorno claro o un fondo sólido.
+---
+::

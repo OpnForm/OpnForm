@@ -1,0 +1,102 @@
+---
+title: Integrazione con n8n
+description: Arriva un ordine di 250 poster. In n8n, estrai formato e quantità, poi crea un’attività per la tipografia o invia i dati alla tua API interna.
+seo:
+  title: Avvia un flusso di lavoro n8n da un modulo
+category: Integrazioni
+order: 1030
+benefit: Avvia un flusso n8n con i dati ricevuti.
+availability: Richiede un flusso di lavoro n8n
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Ordini di stampa
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Collega il flusso
+  label: Nuovo ordine
+  before: Ordine ricevuto
+  after: Flusso avviato
+  detail: Il file è pronto per il controllo.
+  fallback: Il reparto deve avviare il controllo.
+---
+
+::feature-setup
+---
+title: Gestisci un ordine di stampa con n8n
+steps:
+  - title: Aggiungi il trigger
+    text: Avvia un flusso n8n con il trigger di OpnForm. Collega l’account e scegli il modulo di stampa.
+    panel:
+      kind: input
+      title: Aggiungi il trigger
+      icon: i-heroicons-share
+      label: Trigger OpnForm
+      value: Richieste di stampa
+      action: Aggiungi trigger
+  - title: Crea il passaggio successivo
+    text: Usa una prova per trasferire formato e tiratura in un’attività. Assegnala a chi controlla l’ordine.
+    panel:
+      kind: fields
+      title: Attività di revisione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - A2
+        - - Copie
+          - "250"
+  - title: Verifica l’esecuzione
+    text: Esegui il flusso e confronta i dati con l’attività. Attivalo e invia un altro ordine.
+    panel:
+      kind: checks
+      title: Verifica l’esecuzione
+      icon: i-heroicons-check
+      value: Prestampa
+      rows:
+        - - Flusso di lavoro
+          - Completato
+        - - Attività
+          - Creato
+---
+::
+
+::feature-example
+---
+title: Un controllo prima della stampa
+---
+Una grafica ordina 250 manifesti A2. La tipografia vuole far controllare ogni file a chi conosce quel formato prima della stampa.
+
+Avvia il flusso con la risposta. In n8n assegna i lavori A2 al revisore dei manifesti e inserisci la tiratura nell’attività. Verifica che nell’esecuzione e nell’attività figurino 250 copie.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: webhooks
+    reason: Invia l’ordine a un endpoint HTTP interno.
+  - slug: activepieces
+    reason: Imposta il controllo in Activepieces se lo usi già.
+---
+::
+
+::feature-platform
+Per un ordine di stampa, riporta formato della carta e tiratura nell’attività di produzione. Converti la quantità in numero in n8n prima di scegliere la coda.
+
+[Collega n8n](/it/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Dove trasformo le risposte?
+    answer: Nei nodi di n8n dopo il trigger OpnForm. Controlla prima i dati di una prova.
+  - question: Posso eseguire più azioni?
+    answer: Sì. Collega i nodi e verifica il risultato in ogni destinazione.
+  - question: Devo ospitare OpnForm sul mio server?
+    answer: No. Usa un collegamento compatibile con l’installazione di OpnForm che contiene il modulo.
+  - question: Perché un nodo riceve un valore vuoto?
+    answer: Confronta l’uscita del trigger con l’espressione del nodo. Controlla se la domanda era facoltativa, nascosta o ha cambiato ID.
+---
+::

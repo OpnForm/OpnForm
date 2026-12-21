@@ -1,0 +1,102 @@
+---
+title: Ancho y distribución de campos
+description: En un presupuesto, agrupa ancho y alto en una fila. Deja toda la siguiente para los detalles del pedido y comprueba el orden de los campos en el móvil.
+seo:
+  title: Colocar dos campos en la misma fila de un formulario
+category: Diseño y marca
+order: 325
+benefit: Coloca los campos cortos uno junto a otro.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Pedidos de cometas
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Usar dos columnas
+  label: Medidas de la cometa
+  before: Campos en vertical
+  after: Ancho / Alto
+  detail: Deja una fila completa para las notas.
+  fallback: Ancho y alto están en filas distintas.
+---
+
+::feature-setup
+---
+title: Coloca dos campos en la misma fila
+steps:
+  - title: Elige los campos
+    text: Elige dos campos consecutivos, por ejemplo el ancho y la altura.
+    panel:
+      kind: input
+      title: Elige los campos
+      icon: i-heroicons-view-columns
+      label: Primer campo
+      value: Ancho de la cometa
+      action: Editar diseño
+  - title: Ajusta el ancho
+    text: Asigna a cada uno la mitad de la fila si el diseño lo permite. Deja la descripción en otra fila.
+    panel:
+      kind: fields
+      title: Distribución
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ancho
+          - 50%
+        - - Altura
+          - 50%
+  - title: Prueba en el móvil
+    text: Comprueba las etiquetas en el móvil y usa el tabulador para verificar el orden en el ordenador.
+    panel:
+      kind: checks
+      title: Prueba en el móvil
+      icon: i-heroicons-check
+      value: Vista previa
+      rows:
+        - - Medidas
+          - En la misma fila
+        - - Notas
+          - Una fila completa
+---
+::
+
+::feature-example
+---
+title: Ancho y alto de una cometa
+---
+Un fabricante de cometas pide el ancho, la altura y el diseño. Si las dos medidas quedan muy separadas, es fácil confundirlas.
+
+Coloca las dos medidas en una fila en pantallas grandes. Debajo deja todo el ancho para el diseño. En el móvil, revisa que cada cifra se vea junto a su etiqueta.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: rich-content-blocks
+    reason: Presenta el siguiente grupo con un título y una nota.
+  - slug: mobile-friendly-forms
+    reason: Prueba la introducción de medidas en una pantalla pequeña.
+---
+::
+
+::feature-platform
+En una dirección, reserva una fila para la calle. Coloca el código postal junto a la ciudad y prueba un nombre largo con un mensaje de error para ver si caben ambos.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo ajustar también los bloques?
+    answer: Abre las opciones del bloque para ver los ajustes de ancho y alineación admitidos.
+  - question: ¿Cuándo conviene una fila completa?
+    answer: Para preguntas largas, notas detalladas o vídeos. Haz la prueba con una respuesta larga.
+  - question: ¿Qué ocurre en una pantalla estrecha?
+    answer: Mira la vista móvil. Comprueba que cada etiqueta se entienda cuando los campos queden uno debajo de otro.
+  - question: ¿Cómo separo grupos en una página?
+    answer: Añade un separador y un título breve. Un salto de página crea un paso nuevo.
+  - question: ¿Cómo pongo dos preguntas en una fila?
+    answer: Asigna la mitad del ancho a dos campos seguidos. Revisa el resultado en una pantalla grande y el orden en móvil.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Conditional integrations
+description: Choose which replies trigger an email, message or webhook. Route group bookings to one team while keeping individual inquiries in a separate queue.
+seo:
+  title: Conditional email notifications and form integrations
+category: Integrations
+order: 1025
+benefit: Route a submission based on its answers.
+availability: Requires a connected integration
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Travel inquiries
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Notify only for groups
+  label: Request for 18 people
+  before: All inquiries
+  after: Group desk notified
+  detail: Single travelers skip the group alert.
+  fallback: Every inquiry sends the same alert.
+---
+
+::feature-setup
+---
+title: Notify the group desk only when needed
+steps:
+  - title: Ask a routing question
+    text: Add a question that separates a group trip from an individual booking. Use fixed choices so your rule can match a precise answer.
+    panel:
+      kind: input
+      title: Ask a routing question
+      icon: i-heroicons-arrows-pointing-out
+      label: Trip type
+      value: Individual or group
+      action: Add question
+  - title: Set a condition
+    text: Open the group desk integration and enable conditional logic. Choose Trip type, the equality condition and the Group option.
+    panel:
+      kind: mapping
+      title: Send notification
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Trip type
+          - Equals
+        - - Answer
+          - Group
+  - title: Try both paths
+    text: Send one group request and one individual inquiry. Verify both submissions in OpnForm and confirm that only the group request reached the desk.
+    panel:
+      kind: checks
+      title: Try both paths
+      icon: i-heroicons-check
+      value: Group desk
+      rows:
+        - - Group
+          - Sent
+        - - Individual
+          - Skipped
+          - true
+---
+::
+
+::feature-example
+---
+title: One form for two ticket desks
+---
+The rail company has a separate desk for group travel. A teacher requesting a quote for 18 passengers needs that team. An individual traveler can use the regular service.
+
+Add the condition to the group notification. Submit one Group and one Individual request. Look for two entries in OpnForm and a single alert at the group desk.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: conditional-logic
+    reason: Ask follow-up questions only when a visitor selects a group trip.
+  - slug: slack-notifications
+    reason: Post group inquiries to the ticket desk’s Slack channel.
+---
+::
+
+::feature-platform
+For a support form, notify the on-call team when an answer indicates an outage. Keep the ordinary request in the normal queue and test a response that should trigger neither alert.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a skipped notification mean the response was lost?
+    answer: No. The integration condition decides whether that action should run. You can still review the accepted response in the submission table.
+  - question: Can two destinations use different rules?
+    answer: Yes. Configure each integration separately. Test the case where both rules match if you want to avoid overlapping messages.
+  - question: What happens without a condition?
+    answer: An enabled integration can run for every applicable submission. Add a condition when only one group of answers should reach that destination.
+  - question: What is the difference between a field rule and an integration rule?
+    answer: A field rule controls the questions someone sees. An integration condition decides whether an action runs for a submitted answer. Use both when an extra question determines who receives the reply.
+---
+::

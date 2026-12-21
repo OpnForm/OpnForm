@@ -1,0 +1,127 @@
+---
+title: OpnForm REST API
+description: Build a client portal, feed leads into a CRM or refresh a dashboard. Read answers, submission IDs, timestamps and file links as JSON from the OpnForm REST API.
+seo:
+  title: Form builder API to create forms and retrieve submissions
+category: Developer Tools
+order: 1205
+benefit: Create forms and sync answers with your app.
+availability: OpnForm Cloud · API access on the Free plan
+demo:
+  scene: models
+  mark: cube
+  brand: Block Office
+  event: Project briefs
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Import answers via the API
+  label: House 18 · Client brief
+  before: Budget → —
+  after: Budget → €80,000
+  detail: The project budget updates as soon as the app reads the brief.
+  fallback: The project is waiting for someone to enter the budget.
+---
+
+::feature-setup
+---
+title: From a client brief to a project budget
+guide: https://docs.opnform.com/api-reference/submissions/list-submissions
+steps:
+  - title: Create a form
+    text: Send the workspace ID, title, language and questions to POST /open/forms. Set visibility to draft so your team can review the brief before publishing it.
+    panel:
+      kind: code
+      title: New project
+      icon: i-heroicons-code-bracket
+      label: House 18 · 4 questions
+      value: POST /open/forms
+      action: Create draft
+  - title: Match fields to your app
+    text: Save the numeric form ID with the project. Find the budget question in properties and store its field ID. Review the draft, publish the form and send the link to your client.
+    panel:
+      kind: table
+      title: Client brief
+      icon: i-heroicons-clipboard-document-list
+      rows:
+        - - Budget
+          - €80,000
+        - - Start date
+          - June 1
+  - title: Import completed briefs
+    text: Read the answers by field ID and save the record ID alongside the project. On the next import, update that record to avoid a duplicate.
+    panel:
+      kind: mapping
+      title: Project plan
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Budget
+          - €80,000
+        - - Start date
+          - June 1
+---
+::
+
+::feature-example
+---
+title: Read the latest completed response
+snippet:
+  label: cURL
+  code: true
+  text: |-
+    base="https://api.opnform.com/open/forms"
+    curl -fsS \
+      -H "Authorization: Bearer $OPNFORM_TOKEN" \
+      "$base/$FORM_ID/submissions?status=completed&per_page=1"
+  resultLabel: JSON excerpt · sample field ID
+  result: |-
+    {
+      "data": [{
+        "id": 841,
+        "completion_time": 47,
+        "data": {
+          "status": "completed",
+          "budget_id": 80000
+        }
+      }],
+      "meta": { "current_page": 1, "last_page": 2 }
+    }
+---
+On your server, set `OPNFORM_TOKEN` to a token with `forms-read` access and `FORM_ID` to the numeric ID of a form. Run the command to read one completed response.
+
+The client took 47 seconds to complete response 841. Block Office reads the €80,000 budget from `data[0].data.budget_id`. Replace `budget_id` with your field ID. If nobody has finished yet, `data` is empty.
+
+- Send the client’s email and budget to your **CRM**. Save the response ID to update the same deal later.
+- Show plans in a **client portal** using each upload’s file name and temporary download link.
+- Group completed responses by date and campaign in a **dashboard**. Use the recorded source when available.
+::
+
+::feature-related
+---
+title: Get new answers as they arrive
+items:
+  - slug: webhooks
+    reason: Notify the project app as soon as a client sends a brief.
+  - slug: javascript-sdk
+    reason: Prefill the project name when a client opens a brief in your portal.
+---
+::
+
+::feature-platform
+Use one form for a live dashboard and a nightly export. A webhook can notify your app about each new reply. The REST API can fill in earlier records or recover a missed delivery.
+::
+
+::feature-questions
+---
+items:
+  - question: What information can I retrieve from a form?
+    answer: GET /open/forms/{slug} returns the form ID and its properties, including field IDs, labels and types. Use the ID to list submissions. Each record includes answers, its creation date, status and completion time when available. Campaign data appears in meta.attribution when captured.
+  - question: Can I download uploaded files?
+    answer: Each uploaded file includes its name in file_name and a temporary download link in file_url. If a link expires, fetch the submission again for a fresh link.
+  - question: How can I import more than one page of responses?
+    answer: Request up to 100 responses per page. For the next page in this example, add &page=2 to the same URL. Keep status, per_page and any search term unchanged. Continue through meta.last_page and use each response’s numeric ID to avoid duplicates.
+  - question: Can I send answers from my own interface?
+    answer: Send field IDs and values to POST /forms/{slug}/answer for a published form. Its validation rules still apply. Keep your management token on the server.
+  - question: Can my app correct a response?
+    answer: Yes. With forms-write access, use PUT /open/forms/{id}/submissions/{submission_id} with the response’s numeric id. This replaces the answers. Read the current response first, then send the correction and every field value you want to keep. Omitted values can be lost.
+---
+::

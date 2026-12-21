@@ -1,0 +1,100 @@
+---
+title: Rimuovi il marchio OpnForm
+description: Nascondi il marchio OpnForm nel modulo di un cliente. Aggiungi il suo logo e verifica il risultato nel link pubblico e nel modulo sul sito.
+seo:
+  title: Rimuovi il marchio OpnForm dai moduli
+category: Design e identità visiva
+order: 315
+benefit: Metti in primo piano il tuo marchio.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Preferenze degli ospiti
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Nascondi il marchio OpnForm
+  label: Piè di pagina
+  before: Marchio OpnForm
+  after: Marchio nascosto
+  detail: Il logo dell’hotel rimane in alto.
+  fallback: Il marchio compare sotto il modulo.
+---
+
+::feature-setup
+---
+title: Rimuovi il marchio dal modulo
+steps:
+  - title: Apri le impostazioni grafiche
+    text: Apri il pannello di design del modulo e cerca le opzioni del marchio.
+    panel:
+      kind: input
+      title: Apri le impostazioni grafiche
+      icon: i-heroicons-eye-slash
+      label: Modulo
+      value: Preferenze degli ospiti
+      action: Modifica design
+  - title: Nascondi il marchio
+    text: Attiva la rimozione del marchio OpnForm. Verifica il logo e la copertina dell’hotel.
+    panel:
+      kind: table
+      title: Marchio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo dell’hotel
+          - Attivato
+        - - Marchio OpnForm
+          - Disattivato
+  - title: Controlla il link pubblico
+    text: Salva e apri il link in un’altra finestra. Controlla anche il modulo incorporato nel sito.
+    panel:
+      kind: checks
+      title: Controlla il link pubblico
+      icon: i-heroicons-check
+      value: Modulo pubblico
+      rows:
+        - - Logo dell’hotel
+          - Visibile
+        - - Marchio
+          - Nascosto
+---
+::
+
+::feature-example
+---
+title: Lo stile dell’hotel in ogni passaggio
+---
+Nell’email di prenotazione di Dune House c’è un link alle preferenze per la camera e la colazione. Gli ospiti devono riconoscere l’hotel anche dopo il clic.
+
+Aggiungi il logo dell’hotel e nascondi il marchio OpnForm. Apri il modulo pubblicato in una finestra privata e controlla il fondo della pagina prima di aggiornare l’email.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: custom-domains
+    reason: Usa il dominio dell’hotel per chiedere le preferenze.
+  - slug: logos-and-covers
+    reason: Mostra il logo e una foto dell’hotel sopra le domande.
+---
+::
+
+::feature-platform
+Prima di consegnare un modulo al cliente, segui il percorso dall’invito alla conferma. In OpnForm l’indirizzo, il marchio e il mittente dell’email hanno impostazioni distinte.
+::
+
+::feature-questions
+---
+items:
+  - question: Nascondere il marchio cambia il link?
+    answer: No. Collega un dominio personalizzato per cambiare indirizzo.
+  - question: Come personalizzo tutta l’installazione?
+    answer: Questa opzione riguarda il singolo modulo. La licenza white label offre controlli per tutta l’installazione.
+  - question: Posso mostrare il mio logo?
+    answer: Sì. Caricalo nelle opzioni di design. Controlla intestazione e area di invio come visitatore.
+  - question: Quale piano permette di nascondere il marchio?
+    answer: Su OpnForm Cloud puoi farlo dal piano Pro. Controlla il piè di pagina in una finestra privata.
+---
+::

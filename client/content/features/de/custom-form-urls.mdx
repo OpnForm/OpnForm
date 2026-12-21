@@ -1,0 +1,98 @@
+---
+title: Eigene Formular-URLs
+description: Ersetze auf deinem Server den erzeugten Pfad durch eine kurze Adresse wie /forms/book-fair. Lege sie fest, bevor du Plakate druckst oder den Link teilst.
+seo:
+  title: URL für ein selbst gehostetes Formular anpassen
+category: Teilen und Einbetten
+order: 725
+benefit: Wähle eine leicht zu merkende Adresse.
+availability: Selbst gehostet · Eigener URL-Pfad
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Buchmesse
+  icon: i-heroicons-link
+  variant: change
+  toggle: Pfad anpassen
+  label: Link für Aussteller
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: Der kurze Link passt auf die Einladung.
+  fallback: Auf der Einladung steht der erzeugte Pfad.
+---
+
+::feature-setup
+---
+title: Eine kurze Formularadresse anlegen
+steps:
+  - title: Pfad auswählen
+    text: Öffne auf deiner eigenen Installation die Formular-URL in den SEO-Einstellungen. Nutze Kleinbuchstaben, Zahlen und Bindestriche.
+    panel:
+      kind: code
+      title: Pfad auswählen
+      icon: i-heroicons-link
+      label: Formular-URL
+      value: book-fair
+      action: Verfügbarkeit prüfen
+  - title: Adresse speichern
+    text: Wähle einen freien Pfad und speichere. Kopiere die vollständige URL im Bereich zum Teilen.
+    panel:
+      kind: table
+      title: Vorschau des Links
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Pfad
+          - book-fair
+        - - Status
+          - Verfügbar
+  - title: Vor dem Druck testen
+    text: Öffne die Adresse abgemeldet. Prüfe nach einem Wechsel alle alten QR-Codes, Einbettungen und Einladungen.
+    panel:
+      kind: checks
+      title: Vor dem Druck testen
+      icon: i-heroicons-check
+      value: Link für Aussteller
+      rows:
+        - - Adresse
+          - Öffnet
+        - - Formular
+          - Korrekt
+---
+::
+
+::feature-example
+---
+title: Ein lesbarer Link auf dem Faltblatt
+---
+Eine Buchmesse druckt den Leitfaden für Aussteller vor dem Anmeldestart. Manche werden die Adresse am Handy eintippen.
+
+Wähle auf deiner eigenen Installation book-fair, falls der Name frei ist. Tippe die Adresse mit /forms/book-fair ein und scanne den passenden QR-Code. Drucke den Leitfaden, wenn beide Wege zum selben Formular führen.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: custom-domains
+    reason: Verbinde den Veranstaltungsnamen mit einer eigenen Domain.
+  - slug: qr-code-sharing
+    reason: Biete Ausstellern einen QR-Code an.
+---
+::
+
+::feature-platform
+Nimm bei einer jährlichen Veranstaltung das Jahr in die Formularadresse auf. Behalte auf der Webseite einen festen Anmeldelink und ändere jedes Jahr sein Ziel.
+::
+
+::feature-questions
+---
+items:
+  - question: Ist das dasselbe wie eine eigene Domain?
+    answer: Die Domain ist der Host wie forms.example.com. Der Slug ist der letzte Teil wie buchmesse. Nutze die Domain für die Marke und den Slug für die Veranstaltung.
+  - question: Was passiert bei einer Änderung mit gedruckten Links?
+    answer: Sie zeigen weiter auf die alte Adresse. Prüfe und ersetze veraltete Verweise.
+  - question: Was, wenn der Pfad belegt ist?
+    answer: Ergänze etwa das Veranstaltungsjahr. Zum Speichern muss die Adresse frei sein.
+---
+::

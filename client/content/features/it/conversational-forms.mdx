@@ -1,0 +1,101 @@
+---
+title: Una domanda alla volta
+description: Mostra una domanda per schermata in un sondaggio, una guida all’acquisto o una prenotazione. Adatta il percorso alle risposte precedenti.
+seo:
+  title: Moduli conversazionali con una domanda alla volta
+category: Creazione di moduli
+order: 125
+benefit: Guida chi risponde da una domanda all’altra.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Noleggio kayak
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Mostra una domanda alla volta
+  label: Prenotazione
+  before: Tutti i campi insieme
+  after: 1 · Scegli un percorso
+  detail: Quante persone pagaieranno?
+  fallback: Il modulo intero è visibile insieme.
+---
+
+::feature-setup
+---
+title: Mostra una domanda per schermata
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Scegli la modalità singola
+    text: Nelle impostazioni di visualizzazione scegli la modalità con una domanda alla volta.
+    panel:
+      kind: input
+      title: Scegli la modalità singola
+      icon: i-heroicons-rectangle-group
+      label: Visualizzazione
+      value: Una alla volta
+      action: Applica layout
+  - title: Leggi ogni domanda da sola
+    text: Leggi ogni domanda senza guardare la precedente. Aggiungi un suggerimento se una scelta richiede contesto.
+    panel:
+      kind: table
+      title: Domanda 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Istruzione
+          - Scegli un percorso
+        - - Risposta
+          - Giro nella baia
+  - title: Prova la sequenza
+    text: Prova i pulsanti sul telefono. Torna indietro e cambia la prima risposta.
+    panel:
+      kind: summary
+      title: Prova la sequenza
+      icon: i-heroicons-document-text
+      value: Domanda successiva
+      rows:
+        - - Numero di partecipanti
+          - 2 canoisti
+        - - Avanzamento
+          - Passo 2
+---
+::
+
+::feature-example
+---
+title: Prenotare un kayak al molo
+---
+Chi noleggia un kayak consulta la mappa e prenota dal telefono. In una pagina lunga è facile saltare la domanda sull’esperienza.
+
+Paddle Bay chiede prima il percorso, poi il numero di persone e infine l’esperienza del gruppo. Ogni domanda ha una schermata dedicata.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: classic-forms
+    reason: Mostra l’intera prenotazione in una pagina.
+  - slug: progress-bar
+    reason: Indica a che punto è l’iscrizione.
+---
+::
+
+::feature-platform
+Per consigliare un prodotto, chiedi prima se verrà usato in casa o all’aperto. In OpnForm mostra la domanda sulla resistenza alla pioggia solo a chi sceglie l’esterno.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso mostrare più campi insieme?
+    answer: Usa la modalità classica con interruzioni di pagina per raggruppare le domande.
+  - question: Funziona la logica condizionale?
+    answer: Sì. Imposta le regole sui campi e prova i diversi percorsi.
+  - question: Devo ricreare le domande?
+    answer: No. Cambia la presentazione nell’editor. Verifica la sequenza e le domande saltate.
+  - question: Quando conviene la modalità classica?
+    answer: Mostra andata e ritorno insieme per confrontare le date. Le scelte indipendenti funzionano bene una alla volta.
+---
+::

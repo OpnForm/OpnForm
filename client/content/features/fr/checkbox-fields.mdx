@@ -1,0 +1,101 @@
+---
+title: Cases à cocher
+description: Proposez de confirmer la lecture des consignes ou de demander un service supplémentaire. Choisissez si la case doit être cochée pour poursuivre.
+seo:
+  title: Ajouter des cases à cocher à un formulaire
+category: Champs de formulaire
+order: 570
+benefit: Recueillez une confirmation en un clic.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Visite du rucher
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Exiger une confirmation
+  label: Tenue de protection
+  before: Sans réponse
+  after: Je porterai des chaussures fermées
+  detail: La demande peut être envoyée.
+  fallback: Le visiteur peut ignorer la consigne sur la tenue.
+---
+
+::feature-setup
+---
+title: Demander une confirmation avant la visite
+steps:
+  - title: Ajouter une case
+    text: Placez une case à cocher près des consignes de visite. Donnez-lui un libellé qui décrit une seule décision.
+    panel:
+      kind: input
+      title: Ajouter une case
+      icon: i-heroicons-check-circle
+      label: Type de champ
+      value: Case à cocher
+      action: Ajouter un champ
+  - title: Formuler la confirmation
+    text: Écrivez « Je viendrai avec des chaussures fermées ». Laissez la case vide au départ et rendez-la obligatoire si la visite le nécessite.
+    panel:
+      kind: table
+      title: Je porterai des chaussures fermées
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valeur par défaut
+          - Décochée
+        - - Obligatoire
+          - Oui
+  - title: Essayer les deux états
+    text: Tentez de continuer sans cocher la case. Cochez-la ensuite et vérifiez la valeur reçue sur la fiche d’inscription.
+    panel:
+      kind: checks
+      title: Essayer les deux états
+      icon: i-heroicons-check
+      value: Visite
+      rows:
+        - - Tenue
+          - Confirmée
+        - - Formulaire
+          - Envoyé
+---
+::
+
+::feature-example
+---
+title: Préparer une visite du rucher
+---
+Honey Yard demande aux visiteurs d’apporter des chaussures fermées. Le rappel doit être visible avant de réserver une place.
+
+Le visiteur confirme qu’il a prévu la tenue demandée. L’équipe retrouve cette information avec le créneau de visite.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: toggle-switches
+    reason: Présenter un service supplémentaire sous forme d’interrupteur.
+  - slug: consent-forms
+    reason: Séparer les autorisations qui ont des usages différents.
+---
+::
+
+::feature-platform
+Pour une sortie à la journée, séparez « J’ai lu la liste du matériel » et « Je souhaite emprunter une veste ». Seule la première confirmation doit être exigée si la veste reste facultative.
+::
+
+::feature-questions
+---
+items:
+  - question: Une case peut-elle rester facultative ?
+    answer: Oui. Laissez l’obligation désactivée pour une préférence facultative, comme recevoir une newsletter.
+  - question: Comment proposer plusieurs choix indépendants ?
+    answer: Proposez une liste à choix multiples pour plusieurs sélections ou des cases distinctes pour enregistrer séparément chaque décision.
+  - question: Puis-je poser une question si la case est cochée ?
+    answer: Oui. Ajoutez une condition au champ suivant. Pour la visite d’un rucher, demandez la taille seulement si le visiteur souhaite emprunter une veste.
+  - question: Comment distinguer un refus d’une absence de réponse ?
+    answer: Posez une question obligatoire à choix unique avec les options Oui et Non. Une case laissée vide ne distingue pas ces deux situations.
+---
+::

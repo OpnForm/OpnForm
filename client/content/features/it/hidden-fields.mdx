@@ -1,0 +1,100 @@
+---
+title: Campi nascosti
+description: Salva la postazione, la campagna o la sede insieme alla risposta. Assegna un valore predefinito al campo nascosto o passalo tramite il link.
+seo:
+  title: Passa un riferimento in un campo nascosto
+category: Logica e convalida
+order: 225
+benefit: Identifica la provenienza di ogni risposta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Bagagli smarriti
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Precompila un campo nascosto
+  label: Terminal di arrivo
+  before: Chiedi al passeggero
+  after: Terminal 2 registrato
+  detail: Il passeggero descrive solo il bagaglio perso.
+  fallback: Il passeggero deve indicare il terminal.
+---
+
+::feature-setup
+---
+title: Registra il terminal senza chiederlo
+steps:
+  - title: Crea un campo nascosto
+    text: Aggiungi un campo di testo chiamato Terminal e nascondilo.
+    panel:
+      kind: input
+      title: Crea un campo nascosto
+      icon: i-heroicons-eye-slash
+      label: Nome del campo
+      value: Terminal di arrivo
+      action: Nascondi il campo
+  - title: Assegna un valore a ogni link
+    text: Imposta il terminal nel link di ogni sala bagagli. Se è sempre lo stesso, usa un valore predefinito.
+    panel:
+      kind: fields
+      title: Link del terminal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campo
+          - Terminal
+        - - Valore
+          - "2"
+  - title: Controlla la risposta
+    text: Verifica che la domanda resti nascosta. Invia una prova e cerca il terminal nella tabella delle risposte.
+    panel:
+      kind: summary
+      title: Controlla la risposta
+      icon: i-heroicons-document-text
+      value: Segnalazione bagagli
+      rows:
+        - - Bagaglio
+          - Valigia blu
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Una valigia persa al terminal 2
+---
+L’aeroporto stampa una scheda di assistenza per ogni area di ritiro bagagli. Il passeggero può descrivere la valigia senza cercare il numero del terminal.
+
+Flight Desk usa il link di ogni scheda per compilare il terminal in un campo nascosto. Prova due schede e confronta le segnalazioni. Il personale può verificare il luogo con il passeggero.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: prefilled-forms
+    reason: Usa un link per ogni sala arrivi.
+  - slug: field-visibility
+    reason: Mostra il luogo in sola lettura se il passeggero deve verificarlo.
+---
+::
+
+::feature-platform
+Stampa per ogni punto vendita un codice QR con un valore di sede diverso. Fai le stesse domande in tutti i negozi e raggruppa le risposte esportate per sede.
+::
+
+::feature-questions
+---
+items:
+  - question: Va bene per dati riservati?
+    answer: No. Nascondere il campo cambia la presentazione. I valori nel browser o nell’URL si possono leggere e modificare.
+  - question: Cosa accade senza valore iniziale?
+    answer: Il campo resta vuoto. Imposta un valore predefinito o passalo nel link e verifica una risposta.
+  - question: Posso usarlo in un avviso?
+    answer: Controlla il selettore dei campi email e invia una prova. Escludi i codici interni dalle comunicazioni al cliente.
+  - question: Campo nascosto o parametro di campagna?
+    answer: Usa l’attribuzione per parametri come utm_source. Usa un campo nascosto per un dato tuo, come il numero dello sportello.
+---
+::

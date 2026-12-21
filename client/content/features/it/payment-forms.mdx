@@ -1,0 +1,101 @@
+---
+title: Moduli di pagamento con Stripe
+description: Vendi biglietti, incassa la quota di un corso o calcola il prezzo in base alla quantità. Collega Stripe a OpnForm Cloud e verifica il totale.
+seo:
+  title: Accetta pagamenti con Stripe in un modulo
+category: Campi del modulo
+order: 510
+benefit: Incassa un importo fisso o calcolato con Stripe.
+availability: Richiede un account Stripe
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Ingresso in piscina
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Accetta il pagamento
+  label: Due ingressi giornalieri
+  before: Solo richiesta
+  after: 40 € con Stripe
+  detail: 2 ingressi × 20 € · Pagamento
+  fallback: Lo staff incassa dopo l’iscrizione.
+---
+
+::feature-setup
+---
+title: Incassa il prezzo del biglietto con Stripe
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Collega Stripe
+    text: In OpnForm Cloud collega Stripe e verifica quale conto riceverà i pagamenti.
+    panel:
+      kind: input
+      title: Collega Stripe
+      icon: i-heroicons-credit-card
+      label: Fornitore di pagamenti
+      value: Stripe
+      action: Collega
+  - title: Imposta l’importo
+    text: Aggiungi un campo di pagamento. Scegli valuta e prezzo. Se il totale dipende dagli ingressi, prova più quantità.
+    panel:
+      kind: fields
+      title: Biglietti giornalieri
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prezzo unitario
+          - €20
+        - - Quantità
+          - "2"
+  - title: Verifica il pagamento
+    text: Usa l’ambiente di prova di Stripe. Confronta l’importo con la prenotazione e leggi la conferma.
+    panel:
+      kind: summary
+      title: Verifica il pagamento
+      icon: i-heroicons-document-text
+      value: Pagamento di prova
+      rows:
+        - - Valuta
+          - EUR
+        - - Totale
+          - €40
+---
+::
+
+::feature-example
+---
+title: Un ingresso in piscina pagato all’iscrizione
+---
+Una pensione vende ingressi in piscina a 20 € ciascuno. Prima la reception doveva abbinare ogni bonifico a un’email.
+
+Un ospite sceglie due ingressi e vede 40 € al pagamento. Prima di consegnarli, apri la prenotazione e verifica sia la quantità sia lo stato del pagamento su Stripe.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: form-calculations
+    reason: Calcola il totale dal numero di ingressi.
+  - slug: confirmation-emails
+    reason: Invia i dettagli del pass giornaliero via email.
+---
+::
+
+::feature-platform
+Un laboratorio costa 30 € a gruppo per due o quattro persone. Imposta un importo fisso e chiedi a parte il numero di partecipanti per preparare il materiale. Controlla che il totale resti di 30 € in entrambi i casi.
+
+[Configura i pagamenti con Stripe](/it/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: Prezzo fisso o calcolato?
+    answer: Usa un importo fisso per una quota unica. Se dipende dalla quantità, mostra il prezzo unitario e calcola il totale.
+  - question: Serve Stripe?
+    answer: Il campo usa un account Stripe collegato a OpnForm Cloud. Controlla disponibilità e commissioni per il tuo account.
+  - question: Cosa provo prima di incassare?
+    answer: Controlla la valuta. A 20 € a ingresso, due ingressi costano 40 €. Rendi obbligatoria la quantità e prova a lasciarla vuota.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Integrazione con Pabbly Connect
+description: Crea una riga o un’attività in un’altra app a ogni invio. Associa le risposte in Pabbly Connect e controlla il risultato con un ordine di prova.
+seo:
+  title: Collega un modulo a un flusso di Pabbly Connect
+category: Integrazioni
+order: 1045
+benefit: Automatizza la gestione degli ordini.
+availability: Richiede un account Pabbly Connect
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Richieste di tappeti
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Attiva il flusso
+  label: Tappeto su misura
+  before: Nuova richiesta
+  after: Elenco ordini aggiornato
+  detail: Misure e trama sono pronte per il preventivo.
+  fallback: Il laboratorio copia a mano le misure.
+---
+
+::feature-setup
+---
+title: Aggiungi una richiesta al registro degli ordini
+steps:
+  - title: Scegli il trigger
+    text: Crea un flusso in Pabbly Connect con OpnForm come origine. Collega l’account e scegli la richiesta di tappeti.
+    panel:
+      kind: input
+      title: Scegli il trigger
+      icon: i-heroicons-link
+      label: Fonte
+      value: Richieste di tappeti
+      action: Aggiungi trigger
+  - title: Acquisisci un esempio
+    text: Invia misure e tessitura. Associa ogni dato a una colonna e indica l’unità nell’intestazione.
+    panel:
+      kind: fields
+      title: Dettagli per tappeti
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Larghezza
+          - 180 cm
+        - - Trama
+          - Piatta
+  - title: Verifica l’ordine
+    text: Confronta la nuova riga con la richiesta. Prova un’altra larghezza prima di attivare il flusso.
+    panel:
+      kind: summary
+      title: Verifica l’ordine
+      icon: i-heroicons-document-text
+      value: Riga del foglio
+      rows:
+        - - Larghezza
+          - 180 cm
+        - - Trama
+          - Piatta
+---
+::
+
+::feature-example
+---
+title: Le dimensioni per un tappeto su misura
+---
+Una tessitura riceve una richiesta per un tappeto a trama piatta largo 180 cm. Chi verifica le scorte di lana lavora su un foglio condiviso.
+
+In Pabbly Connect assegna larghezza e trama a colonne separate. Invia una prova e apri la nuova riga. Nella larghezza deve comparire 180 e nell’intestazione l’unità in centimetri.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: number-fields
+    reason: Raccogli le misure nella stessa unità.
+  - slug: albato
+    reason: Usa Albato se lo studio gestisce già lì i contatti.
+---
+::
+
+::feature-platform
+Metti larghezza e lunghezza del tappeto in due colonne e indica l’unità. Con una prova da 80 × 120 cm vedi subito se i campi sono invertiti.
+
+[Collega Pabbly Connect](/it/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso inviare l’ordine a più app?
+    answer: Aggiungi le azioni disponibili in Pabbly Connect e controlla i formati in ogni destinazione.
+  - question: Dove cambio le colonne?
+    answer: Nel passaggio di destinazione in Pabbly Connect. Acquisisci una nuova prova dopo aver modificato il modulo.
+  - question: Come distinguo centimetri e pollici?
+    answer: Indica l’unità nel modulo e inviala con la misura. Verifica le conversioni con una larghezza nota.
+  - question: Come provo il flusso?
+    answer: Invia due ordini con misure diverse. Controlla riferimenti e unità in ogni riga e lascia vuota una nota facoltativa.
+---
+::

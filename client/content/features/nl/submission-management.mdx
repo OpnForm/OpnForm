@@ -1,0 +1,102 @@
+---
+title: Reacties beheren
+description: Vind een bestelling op referentie, toon de kolommen die je team gebruikt en corrigeer een gegeven zonder de klant opnieuw te laten invullen.
+seo:
+  title: Reacties op een formulier zoeken en bewerken
+category: Reacties
+order: 845
+benefit: Zoek, filter en verbeter reacties.
+availability: OpnForm Cloud · Extra acties verschillen per abonnement
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Filmuitleen
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Zoek op bioscoop
+  label: Aanvragen
+  before: 128 reacties
+  after: 6 voor Palace Cinema
+  detail: Controleer de ophaaldatum van de zes aanvragen van deze bioscoop.
+  fallback: De tabel toont aanvragen van alle bioscopen.
+---
+
+::feature-setup
+---
+title: Bereid de uitleen voor het weekend voor
+steps:
+  - title: Open de tabel
+    text: Open de reacties op het uitleenformulier en zoek op bioscoop of filmtitel.
+    panel:
+      kind: input
+      title: Open de tabel
+      icon: i-heroicons-table-cells
+      label: Inzendingen zoeken
+      value: Palace Cinema
+      action: Zoeken
+  - title: Kies de kolommen
+    text: Toon de bioscoop, de film en de ophaaldatum. Kijk in de datumkolom welke films op zaterdag worden opgehaald. Gebruik zo nodig het volledige scherm.
+    panel:
+      kind: table
+      title: Tabelweergave
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bioscoop
+          - Palace Cinema
+        - - Kolommen
+          - 3 geselecteerd
+  - title: Bekijk een aanvraag
+    text: Open de rij en controleer de notities voordat je de filmrol klaarzet.
+    panel:
+      kind: summary
+      title: Bekijk een aanvraag
+      icon: i-heroicons-document-text
+      value: Uitleenverzoek
+      rows:
+        - - Bioscoop
+          - Palace
+        - - Ophalen
+          - Zaterdag
+---
+::
+
+::feature-example
+---
+title: Welke filmrollen moeten uit het archief?
+---
+Een filmarchief heeft 128 uitleenverzoeken. Voor de afhaalafspraken van dit weekend wil de operateur alleen de bioscoop, film en datum zien.
+
+Zoek op Palace Cinema om de zes aanvragen van deze bioscoop tussen de 128 aanvragen te vinden. Bekijk de ophaaldatum en open de rijen voor zaterdag om de instructies te lezen. Exporteer alle reacties naar een spreadsheet om op een periode te filteren.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: team-collaboration
+    reason: Deel de aanvragen met de volgende dienst.
+  - slug: csv-export
+    reason: Exporteer de bezorglijst voor het weekend.
+---
+::
+
+::feature-platform
+Zet bij de uitleen artikelnummer, ophaaldatum en lener naast elkaar. Zoek op het nummer van de bon en open de oorspronkelijke aanvraag.
+::
+
+::feature-questions
+---
+items:
+  - question: Verlies ik antwoorden als ik een kolom verberg?
+    answer: Nee. Alleen de weergave verandert. Open een inzending voor alle antwoorden.
+  - question: Kan ik een afzonderlijke reactie delen?
+    answer: Kopieer de link en controleer de benodigde rechten. Deel die alleen met wie de gegevens mag zien.
+  - question: Wat helpt op een klein scherm?
+    answer: Gebruik het volledige scherm en verberg minder gebruikte kolommen. Houd een kort kenmerk zichtbaar om de details te openen.
+  - question: Kan ik een antwoord herstellen?
+    answer: Ja, met bewerkrechten. Open de inzending, kies Bewerken, verbeter en sla op.
+  - question: Hoe voorkom ik dat ik de verkeerde reactie wijzig?
+    answer: Zoek een uniek kenmerk en vergelijk een tweede gegeven zoals de datum. Bekijk de opgeslagen waarde in de tabel.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Email fields
+description: Check the format of an email address on the free plan. With Pro, use that field to send a booking confirmation or receipt to the respondent.
+seo:
+  title: Email address validation and confirmation emails
+category: Form Fields
+order: 540
+benefit: Catch incomplete email addresses before submission.
+availability: Free format checks · Respondent emails on Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Plant exchange
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Check email format
+  label: Contact address
+  before: sam@
+  after: sam@example.com
+  detail: The address has a valid format.
+  fallback: The address is missing a domain.
+---
+
+::feature-setup
+---
+title: Collect a usable contact address
+steps:
+  - title: Add an email field
+    text: Choose Email and label it for the person who should receive the follow-up.
+    panel:
+      kind: input
+      title: Add an email field
+      icon: i-heroicons-at-symbol
+      label: Field label
+      value: Pickup email
+      action: Add field
+  - title: Set the requirement
+    text: Make the email required when a reply is essential. Explain what you will send to that address.
+    panel:
+      kind: table
+      title: Pickup notice
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Field type
+          - Email
+        - - Required
+          - Yes
+  - title: Test the format
+    text: Try submitting with sam@ and check the warning. Correct the address and check the saved value in Submissions.
+    panel:
+      kind: checks
+      title: Test the format
+      icon: i-heroicons-check
+      value: Address format
+      rows:
+        - - sam@
+          - Incomplete
+          - true
+        - - sam@example.com
+          - Valid
+---
+::
+
+::feature-example
+---
+title: A reliable contact for a plant swap
+---
+Members reserve cuttings at a greenhouse event. The organizer needs a usable address for the pickup instructions.
+
+Try entering sam@ with the plant variety already filled in. Correct the address, submit the form and check that the address and variety appear on the same row.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: confirmation-emails
+    reason: Send the swap location to the address the visitor provides.
+  - slug: field-validation
+    reason: Check the rest of the plant listing before accepting it.
+---
+::
+
+::feature-platform
+On Free, you can get alerts at your own account address. With Pro, select the visitor’s email field in “Send To” to send pickup instructions to each person who registers.
+::
+
+::feature-questions
+---
+items:
+  - question: Does validation prove the inbox exists?
+    answer: It checks the structure of the address. It cannot confirm that a mailbox exists or that the respondent owns it.
+  - question: Will adding this field send an email?
+    answer: No. To email the respondent on OpnForm Cloud, add an email notification on Pro and use this field as the recipient.
+  - question: What happens when someone leaves this field blank?
+    answer: An optional email field can stay empty. Make it required if the team needs a way to confirm a plant exchange, and explain what the address will be used for.
+  - question: What happens if I have two email fields?
+    answer: On Pro, pick the right field in “Send To”. For a gift booking, test the purchaser and guest addresses separately to check who receives the details.
+---
+::

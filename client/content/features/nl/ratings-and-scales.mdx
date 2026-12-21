@@ -1,0 +1,102 @@
+---
+title: Sterrenbeoordelingen
+description: Vraag na een maaltijd, telefoongesprek of les om een beoordeling. Stel bij een lage score een extra vraag om de reden te achterhalen.
+seo:
+  title: Een vraag met sterrenbeoordeling aan een enquête toevoegen
+category: Enquêtes en quizzen
+order: 615
+benefit: Een beoordeling met één klik.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Diner beoordelen
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Sterren tonen
+  label: Hoe was het eten?
+  before: Een reactie schrijven
+  after: 4 van de 5 sterren
+  detail: 4 van 5 · Optionele toelichting
+  fallback: Gasten schrijven hun beoordeling uit.
+---
+
+::feature-setup
+---
+title: Vraag na het bezoek om een beoordeling
+steps:
+  - title: Noem het onderwerp
+    text: Voeg een beoordeling toe en vraag gericht naar het eten of de bediening.
+    panel:
+      kind: input
+      title: Noem het onderwerp
+      icon: i-heroicons-star
+      label: Vraag
+      value: Hoe was het eten?
+      action: Beoordeling toevoegen
+  - title: Kies de schaal
+    text: Kies het aantal sterren en maak duidelijk wat de beste beoordeling is.
+    panel:
+      kind: fields
+      title: Sterbeoordeling
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Laagste
+          - 1 ster
+        - - Hoogste
+          - 5 sterren
+  - title: Vraag naar de reden
+    text: Voeg een toelichting toe. Test op je telefoon en vergelijk de gekozen sterren met de bewaarde score.
+    panel:
+      kind: summary
+      title: Vraag naar de reden
+      icon: i-heroicons-document-text
+      value: Feedback van gasten
+      rows:
+        - - Beoordeling
+          - 4 van 5
+        - - Opmerking
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Met één tik het diner beoordelen
+---
+Een restaurant stelt bij de rekening één vraag. De meeste gasten hebben tijd om een ster aan te tikken. Sommigen willen hun keuze toelichten.
+
+Bied vijf sterren en een optioneel tekstveld aan. Stuur vier sterren met een opmerking over de wachttijd en daarna een score zonder tekst. Controleer of beide reacties binnenkomen.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: text-fields
+    reason: Geef gasten ruimte om hun score uit te leggen.
+  - slug: response-summaries
+    reason: Bekijk hoe vaak elke score is gekozen.
+---
+::
+
+::feature-platform
+Vraag na een gesprek met de klantenservice hoe nuttig het antwoord was. Vraag bij één of twee sterren wat er nog niet is opgelost.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik doorvragen bij een lage score?
+    answer: Ja. Toon een reactieveld als de score onder de gekozen grens valt.
+  - question: Hoe vergelijk ik delen van een bezoek?
+    answer: Gebruik losse beoordelingen of een matrix met dezelfde schaal voor bediening, eten en sfeer.
+  - question: Wat betekent één ster?
+    answer: Benoem de uitersten, bijvoorbeeld één ster voor ‘Zeer ontevreden’ en vijf voor ‘Zeer tevreden’. Houd dat bij elke vraag gelijk.
+  - question: Wat zeggen vier sterren?
+    answer: Ze geven een plaats op de schaal aan. Vraag in een optioneel veld wat er nog ontbrak voor de vijfde ster.
+---
+::

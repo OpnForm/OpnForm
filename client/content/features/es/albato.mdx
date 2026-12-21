@@ -1,0 +1,102 @@
+---
+title: Integración con Albato
+description: Envía consultas a Albato y asigna el nombre, el correo y los datos del proyecto a tu CRM. Comprueba qué ocurre si el contacto ya existe.
+seo:
+  title: Crear contactos en un CRM con formularios y Albato
+category: Integraciones
+order: 1040
+benefit: Crea un contacto a partir de una consulta.
+availability: Requiere una cuenta de Albato
+demo:
+  scene: sofa
+  mark: gallery
+  brand: Room Index
+  event: Asesoría de diseño
+  icon: i-heroicons-squares-plus
+  variant: notification
+  toggle: Activar la automatización
+  label: Solicitud de cita
+  before: Nueva respuesta
+  after: Contacto creado en el CRM
+  detail: La ficha incluye la estancia y el presupuesto.
+  fallback: El asesor debe crear el contacto.
+---
+
+::feature-setup
+---
+title: Envía una consulta de la tienda al CRM
+steps:
+  - title: Crea la automatización
+    text: Elige OpnForm como origen en Albato. Conecta tu cuenta y usa una nueva consulta como disparador.
+    panel:
+      kind: input
+      title: Crea la automatización
+      icon: i-heroicons-squares-plus
+      label: Fuente
+      value: Asesoría de diseño
+      action: Añadir disparador
+  - title: Asocia los campos
+    text: Captura una prueba. Crea un contacto en tu CRM con nombre, correo y preferencias para la habitación.
+    panel:
+      kind: mapping
+      title: Detalles de contacto
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Correo
+          - Contacto
+        - - Habitación
+          - Notas
+  - title: Comprueba el contacto
+    text: Comprueba el contacto y las notas. Antes de activar, decide qué hacer si el correo ya existe.
+    panel:
+      kind: summary
+      title: Comprueba el contacto
+      icon: i-heroicons-document-text
+      value: Ficha del contacto
+      rows:
+        - - Habitación
+          - Salón
+        - - Registros
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Datos para la primera llamada del diseñador
+---
+Una persona pide ayuda para amueblar el salón. Antes de llamar, la asesora quiere ver en el CRM la estancia, el presupuesto y el correo.
+
+En Albato, asigna el correo al contacto y la estancia y el presupuesto a las notas. Envía otra solicitud con el mismo correo de prueba. Comprueba si el CRM actualiza el contacto o crea otro.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: pabbly
+    reason: Usa los mismos campos en Pabbly Connect.
+  - slug: email-fields
+    reason: Pide el correo para concertar una visita.
+---
+::
+
+::feature-platform
+Guarda el correo en la ficha del contacto y las preferencias de la sala en una nota. Envía otra consulta desde la misma dirección para comprobar qué verá el diseñador.
+
+[Conectar Albato](/es/integrations/albato).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Dónde conecto el CRM?
+    answer: En Albato. Autoriza el destino y elige una acción para crear o actualizar un contacto.
+  - question: ¿Puedo probar un contacto existente?
+    answer: Sí. Usa un correo de prueba ya registrado y comprueba si la acción actualiza la ficha o crea otra.
+  - question: ¿Por qué falta un dato?
+    answer: Compara el ejemplo con el tipo de campo en el CRM. Corrige la asignación y prueba con y sin ese dato.
+  - question: ¿Qué campos asigno primero?
+    answer: Los obligatorios y el dato que permite localizar al contacto. Añade después las preferencias opcionales una a una.
+---
+::

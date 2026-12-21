@@ -1,0 +1,102 @@
+---
+title: Discord notifications
+description: Send team applications, event registrations or feedback to a Discord channel. Include the team name and bracket while keeping contact details out of the post.
+seo:
+  title: Post form responses to Discord with a webhook
+category: Emails & Alerts
+order: 935
+benefit: Post new responses in your Discord channel.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Tournament entries
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Send to Discord
+  label: Tournament entries
+  before: New response
+  after: "#league-staff"
+  detail: Team Comet joined the Saturday bracket.
+  fallback: Moderators have to look up new entries themselves.
+---
+
+::feature-setup
+---
+title: Post a new team in a staff channel
+steps:
+  - title: Create a webhook
+    text: Open the intended channel in Discord and create a webhook there. Confirm who can read the channel before choosing the message content.
+    panel:
+      kind: input
+      title: Create a webhook
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Private channel
+      value: "#league-staff"
+      action: Create webhook
+  - title: Choose the details
+    text: In the Discord integration, check the webhook URL and use the @ button to insert the team and bracket. Turn off “Include submission data” and, if shown, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: League entry
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Team
+          - Comet
+        - - Bracket
+          - Saturday
+  - title: Register a test team
+    text: Register Comet for Saturday with a fictional captain’s email. Check that the staff channel shows the team and bracket without the email or a link to edit the submission.
+    panel:
+      kind: checks
+      title: Register a test team
+      icon: i-heroicons-check
+      value: Staff channel
+      rows:
+        - - Team
+          - Comet
+        - - Post
+          - Received
+---
+::
+
+::feature-example
+---
+title: Give organizers a live player list
+---
+Organizers build the weekend tournament draw in a private Discord channel. They need the team name and bracket. The captain’s email belongs in the registration record.
+
+Register Team Comet for Saturday. Include just the team and bracket in the post and disable full submission details. Look in the staff channel to verify the email is absent.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: telegram-notifications
+    reason: Send a mobile alert to the organizer working away from the arcade.
+  - slug: submission-limits
+    reason: Close the bracket when enough teams have registered.
+---
+::
+
+::feature-platform
+Use a private staff channel for applications and a separate form for public announcements. Test the message with a fictional captain before accepting real registrations.
+
+[Connect Discord](/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need to build a Discord bot?
+    answer: No. The notification uses a channel webhook. Someone with permission to manage webhooks in that channel can create it.
+  - question: Can I keep a captain’s email out of the announcement?
+    answer: Configure the notification content to include only the details moderators need. Inspect a test post before you open registrations.
+  - question: Do players fill out the form in Discord?
+    answer: They complete the published OpnForm form. The connection posts an update to Discord after the response is accepted.
+  - question: Can I send only one type of entry to Discord?
+    answer: Set a condition on the notification. For example, post tournament registrations to the staff channel only when the captain chooses the weekend bracket.
+---
+::

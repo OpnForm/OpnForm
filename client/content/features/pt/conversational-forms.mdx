@@ -1,0 +1,101 @@
+---
+title: Uma pergunta por vez
+description: Mostre uma pergunta por tela em pesquisas, pedidos ou reservas. Use as respostas anteriores para escolher a próxima pergunta.
+seo:
+  title: Formulários com uma pergunta por vez
+category: Criação de formulários
+order: 125
+benefit: Guie cada pessoa de uma pergunta à próxima.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Aluguel de caiaque
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Mostrar uma pergunta por vez
+  label: Reserva
+  before: Todos os campos juntos
+  after: 1 · Escolha uma rota
+  detail: Quantas pessoas vão remar?
+  fallback: O formulário inteiro aparece de uma vez.
+---
+
+::feature-setup
+---
+title: Mostre uma pergunta por tela
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Escolha o modo de foco
+    text: Nas opções de apresentação, escolha o modo que mostra uma pergunta por vez.
+    panel:
+      kind: input
+      title: Escolha o modo de foco
+      icon: i-heroicons-rectangle-group
+      label: Apresentação
+      value: Uma por vez
+      action: Aplicar layout
+  - title: Leia cada pergunta isoladamente
+    text: Leia cada pergunta sem consultar a anterior. Inclua uma dica se alguma opção precisar de contexto.
+    panel:
+      kind: table
+      title: Pergunta 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Instrução
+          - Escolha uma rota
+        - - Resposta
+          - Volta pela baía
+  - title: Teste a sequência
+    text: Teste a navegação no celular. Volte e mude a primeira resposta.
+    panel:
+      kind: summary
+      title: Teste a sequência
+      icon: i-heroicons-document-text
+      value: Próxima pergunta
+      rows:
+        - - Tamanho do grupo
+          - 2 remadores
+        - - Progresso
+          - Passo 2
+---
+::
+
+::feature-example
+---
+title: Uma reserva de caiaque no píer
+---
+Ao reservar um caiaque, o cliente alterna entre o mapa e o formulário no celular. Em uma lista longa é fácil pular a pergunta sobre experiência.
+
+A Paddle Bay começa pela rota. Depois pergunta quantas pessoas vão remar e qual é a experiência do grupo. Cada pergunta aparece em uma tela.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: classic-forms
+    reason: Mostre a reserva inteira em uma página.
+  - slug: progress-bar
+    reason: Indique o progresso da inscrição durante o preenchimento.
+---
+::
+
+::feature-platform
+Para recomendar um produto, pergunte primeiro se o uso será em ambiente interno ou externo. No OpnForm, mostre a pergunta sobre resistência à chuva apenas para quem escolher uso externo.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso mostrar vários campos juntos?
+    answer: Agrupe as perguntas no modo clássico com quebras de página.
+  - question: A lógica condicional funciona?
+    answer: Sim. Defina as regras nos campos e teste cada caminho no modo de foco.
+  - question: Preciso refazer as perguntas?
+    answer: Não. Troque a apresentação no editor. Confira a sequência e as perguntas puladas.
+  - question: Quando o modo clássico ajuda?
+    answer: Mostre ida e volta juntas para facilitar a comparação. Perguntas separadas funcionam bem para decisões independentes.
+---
+::

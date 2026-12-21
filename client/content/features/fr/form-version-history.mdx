@@ -1,0 +1,100 @@
+---
+title: Historique des versions
+description: Une modification a supprimé une question ou changé la mise en page ? Retrouvez la bonne version par date, restaurez-la et vérifiez le formulaire public.
+seo:
+  title: Retrouver et restaurer une version de formulaire
+category: Création de formulaires
+order: 165
+benefit: Revenez en arrière même après avoir fermé l’éditeur.
+availability: OpnForm Cloud · Offre Business
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Demande de projet
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Restaurer la version précédente
+  label: Brief client
+  before: Brief abrégé
+  after: Brief complet restauré
+  detail: L’accès au chantier et le budget réapparaissent.
+  fallback: Deux questions manquent dans le formulaire actuel.
+---
+
+::feature-setup
+---
+title: Récupérer une question supprimée
+steps:
+  - title: Ouvrir l’historique
+    text: Retrouvez le formulaire concerné et ouvrez l’historique de ses versions. Repérez la dernière modification connue.
+    panel:
+      kind: input
+      title: Ouvrir l’historique
+      icon: i-heroicons-clock
+      label: Formulaire
+      value: Demande de projet
+      action: Voir l’historique
+  - title: Comparer les versions
+    text: Cherchez la date à laquelle le formulaire demandait encore le budget et les conditions d’accès. Vérifiez les autres questions de cette version.
+    panel:
+      kind: table
+      title: Version antérieure
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Accès au site
+          - Présent
+        - - Budget
+          - Présent
+  - title: Restaurer et tester
+    text: Restaurez la version choisie. Envoyez une réponse d’essai et contrôlez les notifications qui reprennent ces champs.
+    panel:
+      kind: checks
+      title: Restaurer et tester
+      icon: i-heroicons-check
+      value: Brief restauré
+      rows:
+        - - Accès au site
+          - Inclus
+        - - Budget
+          - Inclus
+---
+::
+
+::feature-example
+---
+title: Retrouver les informations d’un chantier
+---
+Line Studio envoie une fiche à chaque nouveau client. En simplifiant le questionnaire, le studio a retiré par erreur la question sur l’accès au chantier.
+
+L’équipe retrouve la dernière version qui demandait à la fois le budget et les conditions d’accès. Elle la restaure et ouvre le lien public avant le prochain envoi.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: team-collaboration
+    reason: Répartir les droits de modification entre collègues.
+  - slug: duplicate-forms
+    reason: Essayer une nouvelle présentation sur une copie.
+---
+::
+
+::feature-platform
+Si une option tarifaire a changé juste avant l’ouverture des ventes, retrouvez les choix précédents dans l’historique. Après restauration, comparez le total d’une commande test à votre grille de prix.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je récupérer une réponse supprimée depuis l’historique ?
+    answer: L’historique conserve la structure et les réglages du formulaire. Pour examiner une réponse individuelle, ouvrez le tableau des réponses.
+  - question: Quand utiliser les commandes Annuler et Rétablir ?
+    answer: Utilisez-les pour vos changements récents tant que l’éditeur est ouvert. L’historique permet de revenir à une version enregistrée lors d’une session antérieure.
+  - question: Que deviennent les e-mails déjà envoyés ?
+    answer: Les messages déjà envoyés et les fichiers exportés restent chez leurs destinataires. Vérifiez aussi l’état de vos services connectés après la restauration.
+  - question: Que vérifier après avoir restauré une version ?
+    answer: Envoyez un essai qui utilise un champ restauré. Contrôlez les conditions, les modèles d’e-mail et les colonnes de feuille de calcul qui en dépendent.
+---
+::

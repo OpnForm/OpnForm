@@ -1,0 +1,103 @@
+---
+title: Límite de respuestas
+description: ¿Tu taller de pintura admite a cuatro personas? Limita el formulario a cuatro respuestas y escribe el mensaje que verán los visitantes cuando se llene.
+seo:
+  title: Limitar el número de respuestas de un formulario
+category: Compartir e insertar
+order: 755
+benefit: Cierra las inscripciones al completar el aforo.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Clases de pintura
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Limitar respuestas
+  label: Plazas disponibles
+  before: Sin límite
+  after: 4 de 4 respuestas
+  detail: Los siguientes visitantes ven el aviso de cierre.
+  fallback: Se aceptan solicitudes después de la cuarta.
+---
+
+::feature-setup
+---
+title: Limita el taller a cuatro inscripciones
+steps:
+  - title: Fija el máximo
+    text: Pide una inscripción por alumno. Así cuatro envíos equivalen a cuatro solicitudes.
+    panel:
+      kind: input
+      title: Fija el máximo
+      icon: i-heroicons-users
+      label: Solicitudes
+      value: "4"
+      action: Fijar límite
+  - title: Explica el cierre
+    text: Fija el límite en cuatro y escribe un aviso con la fecha del siguiente taller.
+    panel:
+      kind: table
+      title: Configuración del taller
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Límite
+          - 4 respuestas
+        - - Mensaje
+          - Próxima clase
+  - title: Prueba una más
+    text: En una copia de prueba, envía cuatro solicitudes. Vuelve a abrir el enlace para ver qué encontrará el quinto alumno.
+    panel:
+      kind: checks
+      title: Prueba una más
+      icon: i-heroicons-check
+      value: Inscripción al taller
+      rows:
+        - - Cuarta inscripción
+          - Aceptado
+        - - Próximo visitante
+          - Cerrado
+          - true
+---
+::
+
+::feature-example
+---
+title: Cuatro caballetes en el estudio
+---
+Color Room dispone de cuatro caballetes. Cada alumno se apunta por separado, así que la profesora puede contar las plazas por inscripción.
+
+Pon un límite de cuatro en una copia. Envía la cuarta respuesta y abre el enlace como nuevo visitante. Debe aparecer la fecha del próximo taller.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: unlimited-submissions
+    reason: Deja sin límite una lista de interesados.
+  - slug: custom-thank-you-pages
+    reason: Indica cuándo confirmarás cada solicitud.
+---
+::
+
+::feature-platform
+Para una clase de cuatro plazas, admite cuatro respuestas si cada persona reserva una plaza. Si aceptas reservas de grupo, suma los asistentes de cada respuesta para saber el aforo ocupado.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Una reserva de grupo cuenta por varias plazas?
+    answer: No. Una familia que pide tres plazas en un envío cuenta como una respuesta. Gestiona las cantidades por separado.
+  - question: ¿Puedo subir el límite después del cierre?
+    answer: Sí. Si consigues más caballetes, sube el límite y revisa que no haya otra regla de cierre.
+  - question: ¿Es un límite mensual de la cuenta?
+    answer: No. Solo afecta a este formulario. Los demás siguen recibiendo respuestas.
+  - question: ¿Cómo pruebo el límite?
+    answer: Crea una copia con límite de dos. Envía dos veces y vuelve a abrirla para leer el mensaje de cierre sin mezclar pruebas con inscripciones.
+---
+::

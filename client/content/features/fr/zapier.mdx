@@ -1,0 +1,100 @@
+---
+title: Intégration Zapier
+description: Dans Zapier, déclenchez une tâche, une fiche CRM ou un e-mail d’accueil à chaque demande. Associez les champs avec une réponse d’essai.
+seo:
+  title: Déclencher un Zap à chaque réponse au formulaire
+category: Intégrations
+order: 1010
+benefit: Lancez un Zap à chaque nouvelle réponse.
+availability: Compte Zapier requis
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Échantillons de café
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Créer une tâche avec Zapier
+  label: Suivi commercial
+  before: En attente dans OpnForm
+  after: Tâche de suivi créée
+  detail: L’équipe peut planifier une dégustation.
+  fallback: La demande attend une prise en charge.
+---
+
+::feature-setup
+---
+title: Créer une tâche commerciale depuis une demande
+steps:
+  - title: Choisir le déclencheur
+    text: Dans Zapier, sélectionnez OpnForm et le formulaire de demande d’échantillons. Récupérez une réponse test pour afficher les champs disponibles.
+    panel:
+      kind: input
+      title: Choisir le déclencheur
+      icon: i-heroicons-bolt
+      label: Formulaire
+      value: Échantillons de café
+      action: Tester le déclencheur
+  - title: Remplir la tâche
+    text: Choisissez l’action de création de tâche dans votre outil. Placez le nom du café dans le titre et la semaine demandée dans les notes.
+    panel:
+      kind: mapping
+      title: Champs de la tâche
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titre
+          - Nom du café
+        - - Notes
+          - Semaine demandée
+  - title: Vérifier le Zap complet
+    text: Testez l’action, activez le Zap et envoyez une nouvelle demande. Ouvrez la tâche créée pour vérifier les champs et le destinataire.
+    panel:
+      kind: summary
+      title: Vérifier le Zap
+      icon: i-heroicons-document-text
+      value: Suivi commercial
+      rows:
+        - - Café
+          - Daybreak
+        - - Tâche
+          - Créée
+---
+::
+
+::feature-example
+---
+title: Un café veut essayer trois références
+---
+Bean Works reçoit des demandes d’échantillons de la part de cafés. L’équipe commerciale prépare les envois en fonction de la semaine souhaitée.
+
+La demande de Daybreak crée une tâche au nom du café. Le commercial retrouve dans les notes les références à préparer et la semaine demandée.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: google-sheets
+    reason: Envoyer les nouvelles demandes dans une feuille partagée.
+  - slug: make
+    reason: Prévoir plusieurs parcours selon les réponses.
+---
+::
+
+::feature-platform
+Si votre action crée un contact dans un CRM, testez deux demandes avec la même adresse e-mail. Regardez si l’outil ajoute une seconde fiche ou complète la première avant de lancer le Zap.
+
+[Connecter Zapier](/fr/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Où choisir l’action à déclencher ?
+    answer: Choisissez l’action et associez ses champs dans Zapier. OpnForm fournit les valeurs de la réponse à l’étape de déclenchement.
+  - question: Pourquoi une question manque-t-elle dans mon Zap ?
+    answer: Envoyez une nouvelle réponse test qui remplit ce champ. Rechargez l’exemple du déclencheur dans Zapier, sélectionnez la valeur dans l’action et refaites l’essai.
+  - question: Faut-il un Zap par question ?
+    answer: Non. Un même Zap peut reprendre plusieurs réponses dans une action. Ajoutez des étapes si les données doivent déclencher d’autres actions.
+---
+::

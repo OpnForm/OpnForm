@@ -1,0 +1,100 @@
+---
+title: Formulaires en marque blanche
+description: Sur une installation Enterprise auto-hébergée, personnalisez le formulaire à vos couleurs. Vérifiez le logo, le badge, le domaine et les e-mails envoyés.
+seo:
+  title: Personnaliser des formulaires auto-hébergés en marque blanche
+category: Open source et hébergement
+order: 415
+benefit: Appliquez votre marque aux formulaires auto-hébergés.
+availability: Auto-hébergement · Licence Enterprise
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Projets clients
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Appliquer la marque du studio
+  label: Identité du studio
+  before: Apparence par défaut
+  after: Identité de Brand House
+  detail: Le formulaire reprend le logo et les couleurs du studio.
+  fallback: Les visiteurs voient l’en-tête standard.
+---
+
+::feature-setup
+---
+title: Présenter un formulaire au nom de votre agence
+steps:
+  - title: Choisir le premier contact
+    text: Sur votre installation Enterprise, ouvrez le formulaire que les prospects découvrent en premier, par exemple une demande de devis.
+    panel:
+      kind: input
+      title: Choisir le premier contact
+      icon: i-heroicons-building-storefront
+      label: Formulaire
+      value: Demande de projet
+      action: Modifier le style
+  - title: Appliquer la marque
+    text: Choisissez le logo et le thème de l’agence. Activez le retrait de la mention OpnForm dans les options de design disponibles.
+    panel:
+      kind: table
+      title: Formulaire du studio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Brand House
+        - - OpnForm
+          - Masqué
+  - title: Suivre le parcours client
+    text: Ouvrez le lien public et la version intégrée. Envoyez un essai et contrôlez séparément la page de confirmation et les e-mails.
+    panel:
+      kind: checks
+      title: Suivre le parcours client
+      icon: i-heroicons-check
+      value: Aperçu public
+      rows:
+        - - Lien direct
+          - Vérifié
+        - - Intégration
+          - Vérifiée
+---
+::
+
+::feature-example
+---
+title: Une demande de devis, deux portes d’entrée
+---
+Brand House intègre le formulaire sur son site et partage aussi le lien direct après un premier échange avec un prospect.
+
+Dans les deux cas, le client retrouve le logo et les couleurs du studio. L’agence vérifie ensuite le nom de l’expéditeur sur le message reçu.
+::
+
+::feature-related
+---
+title: Héberger et gérer vos formulaires
+items:
+  - slug: self-hosted-form-builder
+    reason: Installer et exploiter votre propre instance.
+  - slug: branding-removal
+    reason: Masquer le badge sur un formulaire individuel.
+---
+::
+
+::feature-platform
+Commencez par une seule demande client. Notez le domaine affiché, le logo, la confirmation et l’adresse d’envoi. Vous saurez quels réglages reprendre sur vos autres formulaires.
+
+[Comparer les éditions auto-hébergées](/fr/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: La marque blanche remplace-t-elle tous les logos de l’administration ?
+    answer: Les réglages concernent des emplacements précis. Consultez les options de votre installation et contrôlez chaque écran et chaque message que vos clients reçoivent.
+  - question: Que choisir pour un seul formulaire aux couleurs de mon entreprise ?
+    answer: Vérifiez d’abord les options Cloud de logo, de domaine et de suppression de la mention. Étudiez Enterprise si vous devez également exploiter votre propre installation.
+  - question: Masquer la mention OpnForm change-t-il aussi les e-mails ?
+    answer: Non. Vérifiez le nom d’expéditeur et le modèle dans l’intégration e-mail. Envoyez un message d’essai et ouvrez-le dans la boîte du destinataire.
+---
+::

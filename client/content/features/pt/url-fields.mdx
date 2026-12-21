@@ -1,0 +1,100 @@
+---
+title: Campos de endereço web
+description: Peça um link para um portfólio, perfil ou projeto. O campo de URL aponta endereços incompletos para que a pessoa corrija o link antes de enviar.
+seo:
+  title: Solicite e valide uma URL no formulário
+category: Campos de formulário
+order: 550
+benefit: Confira o formato dos links informados.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Inscrições de artistas
+  icon: i-heroicons-link
+  variant: field
+  toggle: Verificar formato do link
+  label: Portfólio
+  before: Meu portfólio
+  after: https://example.com
+  detail: Um link para o júri.
+  fallback: O júri precisa do endereço completo.
+---
+
+::feature-setup
+---
+title: Peça um link que a equipe consiga abrir
+steps:
+  - title: Escolha o campo de URL
+    text: Adicione um campo de URL e indique qual página do portfólio o júri precisa ver.
+    panel:
+      kind: input
+      title: Escolha o campo de URL
+      icon: i-heroicons-link
+      label: Rótulo do campo
+      value: Link do portfólio
+      action: Adicionar campo
+  - title: Dê um exemplo
+    text: Mostre um endereço completo e explique se o link precisa abrir sem login.
+    panel:
+      kind: table
+      title: Portfólio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - URL completa
+        - - Acesso
+          - Público
+  - title: Teste o endereço
+    text: Teste uma URL malformada. Envie um link completo e abra em outro navegador sem fazer login.
+    panel:
+      kind: checks
+      title: Teste o endereço
+      icon: i-heroicons-check
+      value: Avaliação do portfólio
+      rows:
+        - - Formato
+          - Aceito
+        - - Página
+          - Acessível
+---
+::
+
+::feature-example
+---
+title: Um portfólio sem anexos grandes
+---
+Uma feira de joias pede um link de portfólio por artista. Um endereço válido ainda pode levar o júri a uma página que exige login.
+
+Peça a URL completa. Oriente cada artista a abrir o link em uma janela anônima e verificar se é possível ver a coleção sem solicitar acesso.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: file-upload-forms
+    reason: Aceite um arquivo de quem não tem site.
+  - slug: field-validation
+    reason: Confira os demais dados da inscrição.
+---
+::
+
+::feature-platform
+Em um concurso de design, peça um link para o portfólio e outro para o projeto inscrito. Dê nomes distintos aos campos para o júri abrir o trabalho certo.
+::
+
+::feature-questions
+---
+items:
+  - question: Uma URL válida é pública?
+    answer: Não. O formato pode estar correto e a página ser privada.
+  - question: E se a pessoa não tiver site?
+    answer: Aceite um arquivo ou mostre essa opção apenas quando faltar o link do portfólio.
+  - question: Posso pedir vários links?
+    answer: Use um campo de URL por destino com rótulos como “Portfólio” e “Vídeo do produto”.
+  - question: Como evitar problemas de acesso para o júri?
+    answer: Peça que a pessoa abra o link em uma janela anônima antes do envio. Se precisar entrar em uma conta, deve rever as permissões.
+---
+::

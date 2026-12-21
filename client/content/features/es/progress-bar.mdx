@@ -1,0 +1,102 @@
+---
+title: Barra de progreso
+description: ¿Dos campos obligatorios de cuatro completos? En el modo clásico, la barra está a la mitad. En el modo de enfoque, avanza con las páginas.
+seo:
+  title: Añadir una barra de progreso a un formulario
+category: Diseño y marca
+order: 330
+benefit: Indica cuánto han avanzado los visitantes.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Campamento espacial
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Mostrar el progreso
+  label: Progreso de la solicitud
+  before: Sin indicador
+  after: 2 de 4 respuestas
+  detail: Quedan dos campos obligatorios
+  fallback: Las familias calculan cuánto queda sin una referencia visual.
+---
+
+::feature-setup
+---
+title: Prueba la barra en una inscripción
+steps:
+  - title: Elige cuatro campos obligatorios
+    text: Para esta prueba, elige el modo clásico. Marca cuatro preguntas como obligatorias y deja la quinta como opcional.
+    panel:
+      kind: input
+      title: Campos obligatorios
+      icon: i-heroicons-bars-3-bottom-left
+      label: Solicitud
+      value: 4 campos obligatorios
+      action: Editar campos
+  - title: Activa la barra
+    text: Activa la barra en el panel de diseño y abre la primera pantalla.
+    panel:
+      kind: table
+      title: Visualización
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Progreso
+          - Activado
+        - - Modo
+          - Clásico
+  - title: Comprueba el avance
+    text: Rellena dos campos obligatorios. La barra debería llegar a la mitad. Responde a la pregunta opcional y comprueba que la barra no avance.
+    panel:
+      kind: summary
+      title: A mitad de camino
+      icon: i-heroicons-document-text
+      value: Solicitud
+      rows:
+        - - Completados
+          - "2"
+        - - Obligatorios
+          - "4"
+---
+::
+
+::feature-example
+---
+title: Una inscripción a mitad de camino
+---
+Para su campamento espacial, Orbit School pide un nombre, un correo, una idea de proyecto y el equipo necesario. La nota para el monitor es opcional.
+
+En el modo clásico, la barra llega a la mitad tras el nombre y el correo. Al completar el proyecto y el equipo se llena, aunque la nota quede vacía.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: multi-step-forms
+    reason: Divide la inscripción en etapas claras.
+  - slug: conversational-forms
+    reason: Muestra una pregunta de equipamiento por pantalla.
+---
+::
+
+::feature-platform
+En una candidatura con un portafolio opcional, haz una prueba con archivo y otra sin él. En ambos casos la barra debe llenarse al completar los campos obligatorios.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se guardan mis respuestas con la barra?
+    answer: No. La barra indica el avance. Activa por separado la opción de guardar y continuar.
+  - question: ¿Cuándo merece la pena mostrarla?
+    answer: En formularios con varias páginas o una pregunta por pantalla. Si ya se ve el último campo, suele bastar un botón claro.
+  - question: ¿Cómo pruebo las rutas condicionales?
+    answer: Recorre el camino más corto y el más largo. Vuelve atrás y cambia la respuesta que decide la ruta.
+  - question: ¿Por qué aparece la barra llena al abrir el formulario?
+    answer: En el modo clásico cuentan los campos obligatorios. Si no hay ninguno, la barra ya está llena. En el modo de una pregunta por pantalla cuentan las páginas completadas. Con una sola página, la barra también aparece llena.
+---
+::

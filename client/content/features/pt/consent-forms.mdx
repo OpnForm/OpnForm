@@ -1,0 +1,101 @@
+---
+title: Caixas de consentimento
+description: Peça uma autorização por finalidade. A pessoa pode permitir o uso da foto em uma galeria privada e recusar a publicação no seu site.
+seo:
+  title: Adicione uma caixa de consentimento ao formulário
+category: Campos de formulário
+order: 575
+benefit: Deixe cada pessoa decidir o que autoriza.
+availability: Caixas de seleção gratuitas · Outras opções conforme o plano
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Sessão de retratos
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Pedir permissão separadamente
+  label: Autorização para portfólio
+  before: Sem escolha registrada
+  after: Permissão concedida
+  detail: A autorização é independente da reserva.
+  fallback: Não há uma opção para autorizar o uso da foto.
+---
+
+::feature-setup
+---
+title: Separe a autorização da reserva
+steps:
+  - title: Explique o uso da foto
+    text: Ao lado da caixa, indique onde o retrato poderá aparecer. Use um rótulo claro por si só.
+    panel:
+      kind: input
+      title: Explique o uso da foto
+      icon: i-heroicons-check-badge
+      label: Permissão
+      value: Exibir no portfólio
+      action: Adicionar caixa
+  - title: Deixe a escolha opcional
+    text: Deixe a escolha opcional e desmarcada. Peça autorização para publicidade em outra pergunta.
+    panel:
+      kind: table
+      title: Uso no portfólio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Padrão
+          - Desmarcada
+        - - Obrigatório
+          - Não
+  - title: Teste as duas respostas
+    text: Envie uma reserva com permissão e outra sem. Confira se ambas são aceitas e se a equipe consegue distingui-las.
+    panel:
+      kind: checks
+      title: Teste as duas respostas
+      icon: i-heroicons-check
+      value: Teste do estúdio
+      rows:
+        - - Selecionado
+          - Registrado
+        - - Não selecionado
+          - Reservado
+---
+::
+
+::feature-example
+---
+title: Um retrato com publicação opcional
+---
+Uma fotógrafa publica alguns retratos no portfólio. Os clientes precisam poder agendar uma sessão mesmo quando preferem manter as fotos privadas.
+
+A Daylight Studio deixa a caixa de autorização desmarcada. Teste dois agendamentos, um com a caixa marcada e outro sem. A fotógrafa deve receber os dois e identificar a escolha de cada pessoa.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: checkbox-fields
+    reason: Separe cada finalidade de uso da foto.
+  - slug: signature-forms
+    reason: Inclua uma assinatura quando necessário.
+---
+::
+
+::feature-platform
+Um fotógrafo pode oferecer o download privado a todos e pedir autorização para publicação em separado. Deixe a opção desmarcada e teste se as duas escolhas permitem concluir a reserva.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso exigir que a caixa seja marcada?
+    answer: Sim. Para uma confirmação necessária antes do envio, ative a obrigatoriedade e teste sem marcar.
+  - question: Posso pedir permissão para dois usos de uma foto?
+    answer: Faça duas perguntas claras. O cliente pode decidir cada uso e a equipe pode conferir as duas respostas.
+  - question: Onde incluir uma explicação longa?
+    answer: Use um bloco ou link com os detalhes acima da caixa. Mantenha a escolha curta.
+  - question: Como testar se a escolha é mesmo opcional?
+    answer: Envie com e sem marcar. Compare os valores salvos e confira se a ação opcional só ocorreu no primeiro caso.
+---
+::

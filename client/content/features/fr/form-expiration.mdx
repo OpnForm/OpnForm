@@ -1,0 +1,101 @@
+---
+title: Date de clôture du formulaire
+description: Fixez la date et l’heure de clôture des candidatures. Une fois le délai passé, utilisez le même lien pour indiquer la date de la prochaine session.
+seo:
+  title: Fermer automatiquement un formulaire à une date donnée
+category: Partage et intégration web
+order: 750
+benefit: Fermez les inscriptions à la date prévue.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Excursion en train
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Programmer la fermeture
+  label: Après vendredi à 17 h
+  before: Inscriptions ouvertes
+  after: Inscriptions closes
+  detail: L’équipe peut vérifier la liste finale des voyageurs.
+  fallback: Les voyageurs peuvent encore s’inscrire.
+---
+
+::feature-setup
+---
+title: Fermer les inscriptions vendredi à 17 h
+steps:
+  - title: Choisir la date limite
+    text: Définissez le jour et l’heure de fermeture. Vérifiez le fuseau horaire utilisé et reprenez-le dans votre invitation.
+    panel:
+      kind: input
+      title: Choisir la date limite
+      icon: i-heroicons-clock
+      label: Fermeture
+      value: Vendredi · 17 h
+      action: Fixer l’échéance
+  - title: Rédiger le message de clôture
+    text: Indiquez que la liste est fermée et précisez la date de la prochaine sortie ou le moyen de joindre l’équipe.
+    panel:
+      kind: fields
+      title: Après la date limite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Statut
+          - Fermé
+        - - Message
+          - Prochain départ
+  - title: Contrôler le changement
+    text: Sur une copie de test, programmez une fermeture proche. Ouvrez le lien avant et après l’échéance pour vérifier les deux affichages.
+    panel:
+      kind: checks
+      title: Contrôler le changement
+      icon: i-heroicons-check
+      value: Test du vendredi
+      rows:
+        - - 16 h 59
+          - Ouvert
+        - - 17 h 01
+          - Fermé
+          - true
+---
+::
+
+::feature-example
+---
+title: Finaliser la liste avant le départ du train
+---
+Platform Club doit communiquer au transporteur le nombre de voyageurs le vendredi soir. Le club fixe donc la clôture à 17 h.
+
+À 16 h 59, le lien ouvre encore les inscriptions. À 17 h 01, les nouveaux visiteurs voient les informations sur la prochaine excursion.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: submission-limits
+    reason: Fermer plus tôt si toutes les places sont prises.
+  - slug: form-sharing
+    reason: Diffuser l’adresse publique dans vos invitations.
+---
+::
+
+::feature-platform
+Pour une bourse, écrivez la date, l’heure et le fuseau dans l’appel à candidatures. Après la clôture, indiquez sur la même page où retrouver les résultats ou les dates de la session suivante.
+::
+
+::feature-questions
+---
+items:
+  - question: Que deviennent les réponses déjà reçues ?
+    answer: La fermeture arrête les nouveaux envois. Les anciennes réponses restent dans le tableau de bord selon vos réglages de conservation.
+  - question: Puis-je rouvrir les inscriptions ?
+    answer: Oui. Modifiez ou retirez l’échéance puis vérifiez les autres restrictions, notamment le nombre maximal de réponses.
+  - question: Le lien public disparaît-il après la fermeture ?
+    answer: Les visiteurs peuvent encore ouvrir le lien et lire le message de fermeture. Utilisez-le pour rappeler la date limite et indiquer la prochaine session.
+  - question: Quand choisir une échéance ou un nombre maximal de réponses ?
+    answer: Une échéance ferme le formulaire à une date donnée. Un plafond le ferme après un nombre de réponses. Vérifiez les deux réglages si vous combinez ces contraintes.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Escalas lineares
+description: Peça uma nota de 1 a 10 e explique os dois extremos. Use a mesma pergunta e escala em cada evento para comparar os resultados.
+seo:
+  title: Crie uma escala linear de 1 a 10 na pesquisa
+category: Pesquisas e questionários
+order: 635
+benefit: Meça opiniões entre dois extremos bem definidos.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Noite de cinema
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Nomear os extremos da escala
+  label: Você voltaria?
+  before: Números sem legenda
+  after: 8 de 10
+  detail: 1 = Improvável · 10 = Muito provável
+  fallback: Os extremos não têm rótulos.
+---
+
+::feature-setup
+---
+title: Defina os extremos da escala
+steps:
+  - title: Faça uma pergunta
+    text: Pergunte em uma escala se a pessoa voltaria ao cinema. Trate o preço em outra pergunta.
+    panel:
+      kind: input
+      title: Faça uma pergunta
+      icon: i-heroicons-chart-bar
+      label: Pergunta
+      value: Você voltaria?
+      action: Adicionar escala
+  - title: Nomeie os extremos
+    text: Defina o intervalo e nomeie as pontas de “Pouco provável” a “Muito provável”.
+    panel:
+      kind: fields
+      title: Escala de resposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Baixo
+          - Pouco provável
+        - - Alto
+          - Muito provável
+  - title: Confira uma resposta
+    text: Teste valores perto das duas pontas e confira se o número salvo combina com o rótulo.
+    panel:
+      kind: summary
+      title: Confira uma resposta
+      icon: i-heroicons-document-text
+      value: Noite de cinema
+      rows:
+        - - Pontuação
+          - 8 em 10
+        - - Resposta
+          - Salvo
+---
+::
+
+::feature-example
+---
+title: O que significa uma nota cinco após o filme?
+---
+O Roof Cinema quer saber se o público voltaria depois de cada sessão ao ar livre. Uma nota 8 diz pouco sem a pergunta e os extremos da escala.
+
+Pergunte “Você voltaria?”. Use “Pouco provável” para 1 e “Muito provável” para 10. Mantenha os mesmos textos na sessão seguinte para comparar as respostas.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: ratings-and-scales
+    reason: Peça estrelas na saída do cinema.
+  - slug: matrix-questions
+    reason: Avalie atuação, som e história na mesma escala.
+---
+::
+
+::feature-platform
+Após a sessão, pergunte se a pessoa recomendaria o filme. Use “Muito improvável” para 1 e “Muito provável” para 10. Deixe um espaço opcional para explicar a nota.
+::
+
+::feature-questions
+---
+items:
+  - question: Qual é a diferença para estrelas?
+    answer: A escala destaca os números e os nomes das pontas. As estrelas permitem uma avaliação visual rápida.
+  - question: Posso comparar dois eventos?
+    answer: Use a mesma pergunta, o mesmo intervalo e os mesmos rótulos nos dois.
+  - question: Preciso de uma pergunta por ponto?
+    answer: Não. Uma escala coleta um valor. Para vários assuntos, use perguntas separadas ou uma matriz.
+  - question: De 1 a 5 ou de 1 a 10?
+    answer: Use poucos pontos para uma avaliação rápida e mais para perceber pequenas diferenças. Mantenha intervalo e direção ao comparar períodos.
+---
+::

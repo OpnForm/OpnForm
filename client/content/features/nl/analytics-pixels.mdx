@@ -1,0 +1,99 @@
+---
+title: Trackingpixels
+description: Vul de meet-ID, container-ID of pixel-ID in. Verstuur een testreactie en controleer of de gebeurtenis in het juiste account verschijnt.
+seo:
+  title: Je formulier koppelen aan GA4, GTM of Meta Pixel
+category: Statistieken
+order: 1120
+benefit: Volg formuliergebruik in je analysetools.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Postercampagne
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Analysedienst koppelen
+  label: Campagneformulier
+  before: Geen dienst
+  after: Google Analytics 4
+  detail: Bekijk de campagne in je analyseprogramma.
+  fallback: Alleen het rapport van OpnForm is beschikbaar.
+---
+
+::feature-setup
+---
+title: Meet bezoeken vanuit een postercampagne
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Kies een aanbieder
+    text: Open de analyseopties in de editor. Kies de aanbieder en zoek de tracking- of container-ID in dat account.
+    panel:
+      kind: input
+      title: Kies een aanbieder
+      icon: i-heroicons-signal
+      label: Analyse-aanbieder
+      value: Google Analytics 4
+      action: Aanbieder kiezen
+  - title: Koppel de property
+    text: Sla de ID van de juiste property op. Controleer de informatie over tracking voor publicatie.
+    panel:
+      kind: fields
+      title: Tracking-instellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Property
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Controleer een bezoek
+    text: Stuur via het openbare formulier een test. Controleer met de testtools van de aanbieder waar de gebeurtenis binnenkomt.
+    panel:
+      kind: checks
+      title: Controleer een bezoek
+      icon: i-heroicons-check
+      value: Campagnecontrole
+      rows:
+        - - Property
+          - Correct
+        - - Activiteit
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Van poster naar aanvraag
+---
+Een drukkerij promoot een beperkte oplage. Het team volgt het websitebezoek in Google Analytics 4 en wil het formulier in dezelfde property zien.
+
+Vervang G-EXAMPLE door de metings-ID van de drukkerij. Noteer de tijd, open het openbare formulier en zoek het bezoek in de property. Controleer bij een proefaanvraag welke gebeurtenissen er binnenkomen voordat je er bestellingen mee telt.
+::
+
+::feature-related
+---
+title: Formulierresultaten analyseren
+items:
+  - slug: form-analytics
+    reason: Vergelijk de cijfers van de aanbieder met die van OpnForm.
+  - slug: traffic-attribution
+    reason: Bekijk de verkeersbronnen van de campagne.
+---
+::
+
+::feature-platform
+Staat het formulier op een pagina waar je al bezoek meet? Test één bezoek en één inzending. Kijk welke gebeurtenissen de website en het formulier elk verzenden voordat je conversies telt.
+::
+
+::feature-questions
+---
+items:
+  - question: Welke diensten zijn beschikbaar?
+    answer: Kies in de editor Google Analytics 4, Google Tag Manager of Meta Pixel.
+  - question: Waarom verschillen de aantallen?
+    answer: Vergelijk dezelfde datums en gebeurtenis. Ook de keuzes van bezoekers en browserbeperkingen beïnvloeden de telling.
+  - question: Waarom verschijnt een gebeurtenis dubbel?
+    answer: Controleer of de site, het formulier of de tagmanager dezelfde ID meermaals laadt. Volg één test in de tools van de aanbieder.
+---
+::

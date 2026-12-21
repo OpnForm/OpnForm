@@ -1,0 +1,101 @@
+---
+title: Form closing dates
+description: Set a closing date and time for applications. After the deadline, use the same link to explain that registration has closed and offer a next step.
+seo:
+  title: Close a form automatically at a deadline
+category: Sharing & Embed
+order: 750
+benefit: Close registration automatically at a deadline.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Rail excursion
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Schedule a closing date
+  label: After Friday at 17:00
+  before: Still accepting entries
+  after: Registration closed
+  detail: The final passenger list is ready for review.
+  fallback: The passenger list remains open after the cutoff.
+---
+
+::feature-setup
+---
+title: Schedule a Friday registration deadline
+steps:
+  - title: Pick the cutoff
+    text: Open the form’s closing settings and choose a date and time. Check the time zone used for the trip before you announce the deadline.
+    panel:
+      kind: input
+      title: Pick the cutoff
+      icon: i-heroicons-clock
+      label: Close registration
+      value: Friday · 17:00
+      action: Set deadline
+  - title: Write the closed message
+    text: Tell late visitors why the list is final and how they can ask about the next trip. Save the message with the closing date.
+    panel:
+      kind: fields
+      title: After the deadline
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Status
+          - Closed
+        - - Message
+          - Next trip
+  - title: Verify the cutoff
+    text: On a test form, set a deadline a few minutes away. Open the public link before and after that time and check the closed message.
+    panel:
+      kind: checks
+      title: Verify the cutoff
+      icon: i-heroicons-check
+      value: Friday check
+      rows:
+        - - 16:59
+          - Open
+        - - 17:01
+          - Closed
+          - true
+---
+::
+
+::feature-example
+---
+title: A passenger list due on Friday
+---
+A rail club needs to send a final passenger list on Friday evening. The organizer will be at the station when registration closes at 17:00.
+
+Test the cutoff on a copy of the form. At 16:59 the form should still accept signups. At 17:01 visitors should see how to join the next trip.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: submission-limits
+    reason: Close the list earlier if all the allocated places are taken.
+  - slug: form-sharing
+    reason: Send passengers the registration link before the deadline.
+---
+::
+
+::feature-platform
+For a scholarship round, repeat the deadline and time zone in the invitation. Put the date of the next round in the closed message so late applicants know when to return.
+::
+
+::feature-questions
+---
+items:
+  - question: What happens to earlier submissions?
+    answer: Closing the form stops new entries. The responses already received stay in your dashboard, subject to your normal retention settings.
+  - question: Can I reopen registration?
+    answer: Yes. Change or remove the closing date and check any other restrictions, such as a submission limit, before sharing the link again.
+  - question: Does the public link disappear after closing?
+    answer: Visitors can still follow the link and see the closed message. Use it to explain the deadline and where to find the next registration.
+  - question: What is the difference between a deadline and a response limit?
+    answer: A deadline closes intake at a chosen time. A response limit closes it after a chosen number of entries. Use a limit when available places matter more than the date.
+---
+::

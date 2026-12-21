@@ -1,0 +1,100 @@
+---
+title: Scansione di codici a barre e QR
+description: Usa la fotocamera del telefono per leggere un codice prodotto, un’etichetta o un biglietto. Controlla il valore prima dell’invio.
+seo:
+  title: Scansiona codici a barre o QR in un modulo
+category: Campi del modulo
+order: 525
+benefit: Registra il codice senza digitarlo.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Inventario
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Scansiona con la fotocamera
+  label: Codice prodotto
+  before: Inserimento manuale
+  after: PS-04712
+  detail: Il codice letto compila il campo.
+  fallback: L’addetto digita il codice a mano.
+---
+
+::feature-setup
+---
+title: Scansiona il codice di un articolo
+steps:
+  - title: Scegli il lettore
+    text: Aggiungi un lettore di codici a barre o QR in base alle etichette.
+    panel:
+      kind: input
+      title: Scegli il lettore
+      icon: i-heroicons-qr-code
+      label: Inventario
+      value: Lettore di codici a barre
+      action: Aggiungi campo
+  - title: Prova la fotocamera
+    text: Apri il modulo su un dispositivo compatibile. Autorizza la fotocamera e inquadra un’etichetta ben illuminata.
+    panel:
+      kind: table
+      title: Anteprima del lettore
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fotocamera
+          - Consentito
+        - - Riferimento
+          - PS-04712
+  - title: Verifica il codice
+    text: Inserisci la quantità e invia. Confronta il codice salvato con quello stampato, inclusi gli zeri iniziali.
+    panel:
+      kind: summary
+      title: Verifica il codice
+      icon: i-heroicons-document-text
+      value: Inventario
+      rows:
+        - - Riferimento
+          - PS-04712
+        - - Quantità
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Inventario nel negozio della galleria
+---
+Una galleria conta le cartoline e le stampe con il telefono. Due edizioni quasi identiche hanno codici diversi.
+
+Scansiona l’etichetta di un pacco di 24 cartoline. Controlla che la risposta associ PS-04712 alla quantità 24 e che lo zero del codice sia rimasto al suo posto.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: number-fields
+    reason: Registra le unità contate per prodotto.
+  - slug: refillable-forms
+    reason: Inizia un’altra registrazione senza cambiare link.
+---
+::
+
+::feature-platform
+Per un prestito, scansiona prima l’etichetta e poi chiedi la data di restituzione. Confronta il codice salvato con quello stampato, soprattutto se inizia per zero.
+::
+
+::feature-questions
+---
+items:
+  - question: E se manca la fotocamera?
+    answer: Controlla i permessi del browser e offri un campo di testo per digitare il codice.
+  - question: È il QR per condividere il modulo?
+    answer: No. Il lettore salva il codice come risposta. Il QR di condivisione apre il modulo.
+  - question: Serve un campo per la quantità?
+    answer: Sì. Salva codice e quantità separatamente per verificarli in due colonne del foglio di calcolo.
+  - question: La scansione aggiunge la descrizione?
+    answer: Il lettore acquisisce il valore dell’etichetta. Usalo per cercare nome e disponibilità nel tuo catalogo.
+---
+::

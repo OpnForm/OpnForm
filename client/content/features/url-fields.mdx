@@ -1,0 +1,100 @@
+---
+title: Website URL fields
+description: Request a portfolio, a profile or a project page. A URL field catches incomplete addresses so applicants can correct the link before submitting.
+seo:
+  title: Collect and validate website links in a form
+category: Form Fields
+order: 550
+benefit: Check that a submitted link has a valid format.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Maker applications
+  icon: i-heroicons-link
+  variant: field
+  toggle: Check the link format
+  label: Maker portfolio
+  before: My portfolio
+  after: https://example.com
+  detail: One address for the review team.
+  fallback: The review team needs a full web address.
+---
+
+::feature-setup
+---
+title: Ask for a link reviewers can open
+steps:
+  - title: Choose URL
+    text: Insert a URL field and state which page a reviewer needs to see.
+    panel:
+      kind: input
+      title: Choose URL
+      icon: i-heroicons-link
+      label: Field label
+      value: Portfolio link
+      action: Add field
+  - title: Give an example
+    text: Show a complete example address and explain whether the link should open for a guest.
+    panel:
+      kind: table
+      title: Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - Full URL
+        - - Access
+          - Public
+  - title: Test the address
+    text: Try a malformed address in preview, then submit a complete link and check it in another browser.
+    panel:
+      kind: checks
+      title: Test the address
+      icon: i-heroicons-check
+      value: Portfolio review
+      rows:
+        - - Format
+          - Accepted
+        - - Page
+          - Accessible
+---
+::
+
+::feature-example
+---
+title: A portfolio without a large attachment
+---
+A jewelry fair wants one portfolio link per artist. A link can have the right format and still point to a page that asks the jury to sign in.
+
+Ask for the full web address. Have each artist open it in a private window first. The jury should be able to see the collection without asking for access.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: file-upload-forms
+    reason: Accept a portfolio file from applicants who do not have a website.
+  - slug: field-validation
+    reason: Check other required details before the maker submits an application.
+---
+::
+
+::feature-platform
+A design competition can ask for one portfolio URL and one project URL. Give each its own label so reviewers can open the selected work directly.
+::
+
+::feature-questions
+---
+items:
+  - question: Does a URL check prove the page is public?
+    answer: No. A properly formatted link can still open a private page. Ask respondents to check sharing permissions.
+  - question: What if an applicant has no website?
+    answer: Offer an optional file upload or use logic to ask for a file when the applicant has no portfolio link.
+  - question: Can I collect several separate links?
+    answer: Add a URL question for each destination you want to distinguish, such as a portfolio and a product video. Give each field a clear label.
+  - question: How do I prevent links that reviewers cannot open?
+    answer: Ask applicants to test the page in a private window first. A valid web address can still lead to a sign-in screen or a document restricted to its owner.
+---
+::

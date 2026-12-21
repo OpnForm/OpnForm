@@ -1,0 +1,101 @@
+---
+title: Umschalter
+description: Geschenkverpackung gewünscht? Sobald jemand die Option aktiviert, erscheint ein Feld für eine Grußkarte. Bei anderen Bestellungen bleibt es verborgen.
+seo:
+  title: Ja oder Nein per Schalter im Formular auswählen
+category: Formularfelder
+order: 580
+benefit: Schalte eine Option mit einem Klick ein oder aus.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Sommerbestellungen
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Als Schalter anzeigen
+  label: Löffel beilegen
+  before: Kontrollkästchen
+  after: Ja, bitte
+  detail: Die Bestellung enthält Löffel für alle.
+  fallback: Die Option ist ein Kontrollkästchen.
+---
+
+::feature-setup
+---
+title: Eine Option als Schalter anzeigen
+steps:
+  - title: Kontrollkästchen anlegen
+    text: Erstelle ein Kontrollkästchen mit einer Aufschrift wie „Löffel beilegen“.
+    panel:
+      kind: input
+      title: Kontrollkästchen anlegen
+      icon: i-heroicons-adjustments-horizontal
+      label: Option
+      value: Löffel beilegen
+      action: Feld hinzufügen
+  - title: Darstellung ändern
+    text: Wähle die Anzeige als Schalter. Prüfe die Ausgangsstellung in der Vorschau.
+    panel:
+      kind: table
+      title: Darstellung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Stil
+          - Schalter
+        - - Standard
+          - Aus
+  - title: Beide Zustände prüfen
+    text: Bestelle mit und ohne Löffel. Vergleiche die Werte, bevor du Regeln hinzufügst.
+    panel:
+      kind: checks
+      title: Beide Zustände prüfen
+      icon: i-heroicons-check
+      value: Testbestellung
+      rows:
+        - - Löffel
+          - Ja
+        - - Eisbecher
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Eine Zugabe zur Bestellung
+---
+Die Eisdiele legt nur auf Wunsch Löffel bei. Bei einer Bestellung von zwei Bechern braucht das Team vor dem Verpacken eine klare Antwort.
+
+Lass „Löffel beilegen“ zunächst ausgeschaltet. Sende zwei Testbestellungen und schalte die Option nur bei einer ein. Vergleiche die Angabe neben der Becherzahl.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: checkbox-fields
+    reason: Lass eine Aussage per Häkchen bestätigen.
+  - slug: conditional-logic
+    reason: Zeige eine Folgefrage nur bei gewähltem Extra.
+---
+::
+
+::feature-platform
+Frage bei einer Cateringbestellung, ob Besteck gebraucht wird. Zeige die Menge erst nach dem Einschalten. Teste vor dem Absenden auch, was beim Ausschalten passiert.
+::
+
+::feature-questions
+---
+items:
+  - question: Erlaubt ein Schalter mehr als zwei Antworten?
+    answer: Nein. Nutze für eine dritte Option eine Einzelauswahl oder ein Dropdown.
+  - question: Kann ich beim Einschalten eine Frage zeigen?
+    answer: Ja. Setze eine Bedingung für die nächste Frage, etwa nach der Anzahl der Löffel.
+  - question: Wann ist ein Kästchen klarer?
+    answer: Für Aussagen wie „Ich akzeptiere die Abholbedingungen“. Ein Schalter passt zu Extras wie weiteren Zutaten.
+  - question: Wie erhalte ich ein ausdrückliches Ja oder Nein?
+    answer: Nutze eine Pflichtfrage mit zwei Antworten. Schalter eignen sich für Wünsche mit klarem Ausgangszustand.
+---
+::

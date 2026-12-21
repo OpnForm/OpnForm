@@ -1,0 +1,102 @@
+---
+title: Field widths and layout
+description: A customer can enter width and height on one line and describe a custom order below. Use dividers for sections and check the reading order on mobile.
+seo:
+  title: Two-column form layouts and field widths
+category: Design & Branding
+order: 325
+benefit: Put short, related answers side by side.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Kite orders
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Use half-width fields
+  label: Kite dimensions
+  before: Stacked fields
+  after: Width / Height
+  detail: Keep the notes field on a full row.
+  fallback: Width and height appear on separate lines.
+---
+
+::feature-setup
+---
+title: Arrange fields in a clear reading order
+steps:
+  - title: Pick the pair
+    text: Choose adjacent fields that answer related questions, such as width and height.
+    panel:
+      kind: input
+      title: Pick the pair
+      icon: i-heroicons-view-columns
+      label: First field
+      value: Kite width
+      action: Edit layout
+  - title: Set their widths
+    text: Give both short inputs half the available width where supported. Leave the description on its own row.
+    panel:
+      kind: fields
+      title: Field layout
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Width
+          - 50%
+        - - Height
+          - 50%
+  - title: Check narrow screens
+    text: Preview on a phone and move between fields with the keyboard. Ensure labels remain legible as the layout adapts.
+    panel:
+      kind: checks
+      title: Check narrow screens
+      icon: i-heroicons-check
+      value: Preview
+      rows:
+        - - Measurements
+          - Paired
+        - - Notes
+          - Full row
+---
+::
+
+::feature-example
+---
+title: Two dimensions that belong together
+---
+A kite maker collects width, height and notes on the pattern. With a measurement on each line, customers can lose track of which number goes where.
+
+Set width and height side by side on larger screens. Give the pattern notes a full row underneath. On a phone, check the two labels still sit next to the right measurements.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: rich-content-blocks
+    reason: Introduce the next group of options with a heading and a note.
+  - slug: mobile-friendly-forms
+    reason: Check that dimensions are comfortable to enter on a small screen.
+---
+::
+
+::feature-platform
+On an address form, put the street on its own row. Pair the postal code with the city, then try a long city name and a validation error to see whether both fit.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I adjust content blocks too?
+    answer: Open the block options to see the width and alignment controls available for that type of content.
+  - question: When should I keep a full row?
+    answer: Long labels, detailed notes and rich media usually need more space. Preview the longest realistic answer before sharing.
+  - question: What happens when the screen gets narrow?
+    answer: Preview the form in a phone layout. Use full-width inputs for long answers and check that side-by-side labels still make sense when the fields stack.
+  - question: How can I separate groups of questions on one page?
+    answer: Add a divider between groups and give the next section a short heading. A page break moves the next group to a separate step.
+  - question: How do I put two questions on the same row?
+    answer: Set two adjacent fields to half width and preview the result on a wide screen. Keep their order meaningful when they stack on a phone.
+---
+::

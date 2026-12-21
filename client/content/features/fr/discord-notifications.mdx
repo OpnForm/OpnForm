@@ -1,0 +1,102 @@
+---
+title: Notifications Discord
+description: Annoncez chaque inscription à un tournoi dans le canal Discord de l’équipe. Affichez le nom de l’équipe et sa catégorie en gardant les coordonnées dans OpnForm.
+seo:
+  title: Publier les réponses d’un formulaire sur Discord
+category: E-mails et alertes
+order: 935
+benefit: Publiez les nouvelles réponses dans un canal Discord.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Inscriptions au tournoi
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Prévenir sur Discord
+  label: Canal des organisateurs
+  before: Nouvelle réponse
+  after: "#league-staff"
+  detail: L’équipe Comet rejoint le tournoi du samedi.
+  fallback: Aucune annonce ne paraît dans le canal.
+---
+
+::feature-setup
+---
+title: Annoncer les inscriptions à l’équipe du tournoi
+steps:
+  - title: Préparer un canal privé
+    text: Dans Discord, créez un webhook pour le canal des organisateurs. Ajoutez la connexion Discord au formulaire avec cette adresse.
+    panel:
+      kind: input
+      title: Préparer un canal privé
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Canal privé
+      value: "#league-staff"
+      action: Créer un webhook
+  - title: Limiter le message
+    text: Vérifiez l’URL du webhook Discord. Insérez le nom de l’équipe et sa catégorie avec le bouton @. Désactivez « Include submission data » et, si l’option apparaît, « Edit Submission Link ».
+    panel:
+      kind: fields
+      title: Inscription à la ligue
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Équipe
+          - Comet
+        - - Tableau
+          - Samedi
+  - title: Inscrire une équipe test
+    text: Inscrivez Comet pour samedi avec une adresse e-mail fictive. Dans le canal des organisateurs, vérifiez que le message indique l’équipe et sa catégorie sans l’adresse ni le lien de modification de la réponse.
+    panel:
+      kind: checks
+      title: Inscrire une équipe test
+      icon: i-heroicons-check
+      value: Canal privé
+      rows:
+        - - Équipe
+          - Comet
+        - - Message
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Comet rejoint le tournoi du samedi
+---
+Pixel Hall gère les matchs et les inscriptions dans des espaces différents. Les organisateurs souhaitent être avertis dès qu’une nouvelle équipe rejoint un tableau.
+
+Un message dans le canal privé indique Comet et samedi. Les arbitres peuvent préparer la rencontre sans recevoir les coordonnées des joueurs.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: telegram-notifications
+    reason: Transmettre une demande sur Telegram pour l’équipe terrain.
+  - slug: submission-limits
+    reason: Fermer le formulaire quand le tournoi est complet.
+---
+::
+
+::feature-platform
+Distinguez le canal privé des candidatures du canal destiné aux annonces publiques. Relisez une notification test avec les mêmes droits qu’un membre de l’équipe qui la recevra.
+
+[Connecter Discord](/fr/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Dois-je créer un bot Discord ?
+    answer: Non. La notification utilise un webhook de canal. Une personne autorisée à gérer les webhooks du serveur peut le créer.
+  - question: Comment garder l’adresse du capitaine hors du canal ?
+    answer: Configurez le message avec les seules informations utiles aux organisateurs. Vérifiez le contenu sur une inscription test avant le tournoi.
+  - question: Les joueurs remplissent-ils le formulaire dans Discord ?
+    answer: Ils complètent le formulaire publié dans OpnForm. L’intégration informe le canal Discord une fois la réponse acceptée.
+  - question: Comment envoyer uniquement certaines inscriptions sur Discord ?
+    answer: Ajoutez une condition à la notification. Par exemple, annoncez les inscriptions des équipes du samedi dans le canal de leurs arbitres.
+---
+::

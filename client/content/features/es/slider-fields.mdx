@@ -1,0 +1,102 @@
+---
+title: Controles deslizantes
+description: Ofrece un control deslizante para elegir una duración, un presupuesto o una cantidad. Fija el mínimo, el máximo y el intervalo entre valores.
+seo:
+  title: Elegir un valor con un control deslizante
+category: Encuestas y cuestionarios
+order: 640
+benefit: Permite elegir un número dentro de un intervalo.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Entrenamiento
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Usar un control deslizante
+  label: Tiempo de práctica
+  before: Escribir un número
+  after: 45 minutos
+  detail: Elige una sesión de 15 a 60 minutos.
+  fallback: La duración se escribe a mano.
+---
+
+::feature-setup
+---
+title: Pide una duración con un control deslizante
+steps:
+  - title: Indica la unidad
+    text: Añade un deslizador para la duración. Indica los minutos en la pregunta.
+    panel:
+      kind: input
+      title: Indica la unidad
+      icon: i-heroicons-adjustments-horizontal
+      label: Etiqueta
+      value: Minutos de práctica
+      action: Añadir deslizador
+  - title: Define el intervalo
+    text: Fija los límites en 15 y 60 y el paso en 15. Mueve el control hasta 45.
+    panel:
+      kind: fields
+      title: Tiempo de entrenamiento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mínimo
+          - 15 minutos
+        - - Máximo
+          - 60 minutos
+  - title: Prueba un valor intermedio
+    text: Elige 45 minutos en el móvil y comprueba el valor guardado.
+    panel:
+      kind: summary
+      title: Prueba un valor intermedio
+      icon: i-heroicons-document-text
+      value: Solicitud de entrenamiento
+      rows:
+        - - Minutos
+          - "45"
+        - - Rango
+          - Válido
+---
+::
+
+::feature-example
+---
+title: Cuánto tiempo dedicar al entrenamiento
+---
+El entrenador de vóley playa organiza ejercicios de 15 a 60 minutos. Necesita saber cuánto tiempo tiene cada jugador.
+
+Fija intervalos de 15 minutos. En el móvil, mueve el control hasta 45 y envía el formulario. Busca el valor 45 en la respuesta y deja «minutos» en la etiqueta.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: number-fields
+    reason: Pide una cifra exacta si los intervalos restringen demasiado.
+  - slug: linear-scale
+    reason: Pregunta por la dificultad de la sesión en una escala.
+---
+::
+
+::feature-platform
+Para ofrecer sesiones de 30, 45 y 60 minutos, fija un mínimo de 30, un máximo de 60 y un paso de 15. Comprueba la duración guardada en la respuesta.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cuándo conviene un campo numérico?
+    answer: Si buscas una medida exacta o el intervalo es muy amplio. Usa el deslizador para una preferencia dentro de unos límites.
+  - question: ¿Puedo usarlo en un cálculo?
+    answer: Sí. Usa la respuesta numérica en una fórmula y comprueba el total en ambos extremos.
+  - question: ¿Cómo elijo los valores?
+    answer: Define un mínimo, un máximo y un paso útiles. Usa un campo numérico si no puedes anticipar el intervalo.
+  - question: ¿Cómo evito ofrecer duraciones que no existen?
+    answer: Elige un paso igual al de los turnos. Para duraciones irregulares como 20, 45 y 90 minutos, usa selección única.
+---
+::

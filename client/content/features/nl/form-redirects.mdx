@@ -1,0 +1,98 @@
+---
+title: Doorsturen na verzending
+description: Stuur bezoekers na een geslaagde inschrijving door naar een routekaart, boekingskalender of handleiding op je website.
+seo:
+  title: Na verzending van een formulier doorsturen naar een pagina
+category: Reacties
+order: 835
+benefit: Open na het versturen de volgende pagina.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Wandelweekenden
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Na verzending doorsturen
+  label: Na de inschrijving
+  before: Bevestiging
+  after: Wandelroute
+  detail: Wandelaars kunnen de kaart en paklijst downloaden.
+  fallback: De bedankpagina blijft open.
+---
+
+::feature-setup
+---
+title: Stuur wandelaars naar de routekaart
+steps:
+  - title: Kies doorsturen
+    text: Kies na een geslaagde aanmelding voor doorsturen.
+    panel:
+      kind: input
+      title: Kies doorsturen
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Na verzending
+      value: Doorsturen naar URL
+      action: Selecteer
+  - title: Vul het adres in
+    text: Plak het volledige adres met https:// en kijk of de kaart zonder clubaccount opent.
+    panel:
+      kind: fields
+      title: Bestemming
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Website
+          - Ridge Club
+        - - Pagina
+          - Routegids
+  - title: Test de route
+    text: Test de link voor de wandelaars. Is de aanmelding opgeslagen en verschijnt de juiste route?
+    panel:
+      kind: checks
+      title: Test de route
+      icon: i-heroicons-check
+      value: Aanmelding
+      rows:
+        - - Antwoord
+          - Bewaard
+        - - Kaart
+          - Geopend
+---
+::
+
+::feature-example
+---
+title: De kaart direct na de inschrijving
+---
+Ridge Club zet de routekaart, bustijden en weersverwachting op één pagina. Wandelaars hebben die direct na hun aanmelding nodig.
+
+Kies de routepagina als bestemming en meld je aan op je telefoon. Controleer of de kaart zonder inloggen opent en de aanmelding in de tabel staat.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: custom-thank-you-pages
+    reason: Laat instructies eerst op het scherm staan.
+  - slug: traffic-attribution
+    reason: Vergelijk de kanalen die tot aanmeldingen leiden.
+---
+::
+
+::feature-platform
+Stuur deelnemers na de inschrijving voor een workshop naar de voorbereidingstips. Zet de link ook in de bevestigingsmail, zodat ze de pagina later terugvinden.
+::
+
+::feature-questions
+---
+items:
+  - question: Hoe test ik dat doorsturen alleen na succes gebeurt?
+    answer: Verstuur met een leeg verplicht veld. Er hoort een fout te verschijnen. Vul het veld in, verstuur en controleer de doelpagina en het opgeslagen antwoord.
+  - question: Kan ik eerst uitleg tonen?
+    answer: Gebruik een bedankpagina met een link als mensen eerst instructies moeten lezen.
+  - question: Kan de bestemming van antwoorden afhangen?
+    answer: Gebruik de beschikbare verwijzingen bij doorsturen. Houd persoonsgegevens uit de URL en test lege waarden en spaties.
+---
+::

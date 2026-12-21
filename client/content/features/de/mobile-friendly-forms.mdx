@@ -1,0 +1,100 @@
+---
+title: Mobilfreundliche Formulare
+description: Lass Kunden per QR-Code auf dem Smartphone buchen. Eine Spalte, ein Kalender und ein Telefonfeld erleichtern die Eingabe auf kleinen Bildschirmen.
+seo:
+  title: Formulare für Smartphones erstellen und testen
+category: Formularerstellung
+order: 140
+benefit: Erleichtere das Ausfüllen am Smartphone.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: van
+  mark: sun
+  brand: Beach Scoops
+  event: Private Feiern
+  icon: i-heroicons-device-phone-mobile
+  variant: change
+  toggle: Für Smartphones anpassen
+  label: Buchungsanfrage
+  before: Zu wenig Platz
+  after: Ein Feld pro Zeile
+  detail: Datum und Gästezahl passen auf den Bildschirm.
+  fallback: Die kleinen Felder liegen eng zusammen.
+---
+
+::feature-setup
+---
+title: Ein Formular für Smartphones gestalten
+steps:
+  - title: Erste Frage prüfen
+    text: Beginne mit einem Datumsfeld. Nutze ein Zahlenfeld für die Gästezahl und ein Telefonfeld für den Rückruf.
+    panel:
+      kind: input
+      title: Erste Frage prüfen
+      icon: i-heroicons-device-phone-mobile
+      label: Erste Frage
+      value: Veranstaltungstermin
+      action: Datum hinzufügen
+  - title: Layout vereinfachen
+    text: Gib jedem Feld eine Zeile. Prüfe Beschriftungen, Fotos und lange Listen auf einem schmalen Bildschirm.
+    panel:
+      kind: table
+      title: Mobile Ansicht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Felder
+          - Volle Breite
+        - - Beschriftungen
+          - Kurz
+  - title: Am Smartphone testen
+    text: Öffne den Link am Handy. Korrigiere eine Zahl und prüfe, ob du die Sendetaste bei offener Tastatur erreichst.
+    panel:
+      kind: checks
+      title: Am Smartphone testen
+      icon: i-heroicons-check
+      value: Test am Handy
+      rows:
+        - - Felder
+          - Passen
+        - - Anfrage
+          - Gesendet
+---
+::
+
+::feature-example
+---
+title: Eine Anfrage direkt vom Strand
+---
+Am Eiswagen können Gäste eine private Veranstaltung anfragen. Sie scannen den Code auf der Eiskarte in der Warteschlange und haben oft nur eine Hand frei.
+
+Beach Scoops beginnt mit einer kurzen Frage, lässt jedem Feld eine Zeile und nutzt ein Telefonfeld für die Rückrufnummer. Das Team testet den Ablauf auf einem kleinen Bildschirm.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: phone-number-fields
+    reason: Erfasse die Telefonnummer mit Ländervorwahl.
+  - slug: field-layout
+    reason: Passe die Breite der Felder für Datum und Gästezahl an.
+---
+::
+
+::feature-platform
+Lass Kunden bei einer Reparaturanfrage ein Handyfoto anhängen. Nenne die maximale Dateigröße vor der Auswahl und teste den Upload eines Fotos über das Mobilfunknetz.
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich eine eigene Mobilversion?
+    answer: Nein. Prüfe denselben Link in verschiedenen Breiten. Teste auch die Einbettung auf deiner Website.
+  - question: Kann ich eine Frage pro Bildschirm anzeigen?
+    answer: Ja. Vergleiche den Fokusmodus mit einem kurzen klassischen Formular.
+  - question: Wie teste ich eine mobile Einbettung?
+    answer: Öffne die echte Seite mit Kopfzeile und festen Leisten. Prüfe Scrollen, Tastatur und Sendetaste.
+  - question: Was teste ich bei offener Tastatur?
+    answer: Tippe im letzten Feld absichtlich etwas Falsches. Prüfe, ob du den Fehler siehst, korrigieren kannst und die Sendetaste erreichst.
+---
+::

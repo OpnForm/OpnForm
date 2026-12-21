@@ -1,0 +1,102 @@
+---
+title: Antworten verwalten
+description: Finde Bestellungen per Referenznummer, blende die benötigten Spalten ein und korrigiere eine Angabe, ohne eine neue Antwort anzufordern.
+seo:
+  title: Formularantworten suchen und bearbeiten
+category: Antworten
+order: 845
+benefit: Suche, filtere und korrigiere Antworten.
+availability: OpnForm Cloud · Erweiterte Aktionen je nach Tarif
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Filmverleih
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Nach Kino suchen
+  label: Leihanfragen
+  before: 128 Antworten
+  after: 6 für Palace Cinema
+  detail: Prüfe den Abholtermin für die sechs Anfragen des Kinos.
+  fallback: Die Tabelle zeigt Anfragen aus allen Kinos.
+---
+
+::feature-setup
+---
+title: Den Verleih fürs Wochenende vorbereiten
+steps:
+  - title: Tabelle öffnen
+    text: Öffne die Antworten zum Filmverleih. Suche nach Kino oder Filmtitel.
+    panel:
+      kind: input
+      title: Tabelle öffnen
+      icon: i-heroicons-table-cells
+      label: Antworten suchen
+      value: Palace Cinema
+      action: Suchen
+  - title: Spalten auswählen
+    text: Blende Kino, Film und Abholdatum ein. Lies in der Datumsspalte nach, welche Filme am Samstag abgeholt werden. Nutze bei Bedarf den Vollbildmodus.
+    panel:
+      kind: table
+      title: Tabellenansicht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Kino
+          - Palace Cinema
+        - - Spalten
+          - 3 ausgewählt
+  - title: Anfrage prüfen
+    text: Öffne die Zeile und prüfe die Notizen zum Film, bevor du die Rolle bereitstellst.
+    panel:
+      kind: summary
+      title: Anfrage prüfen
+      icon: i-heroicons-document-text
+      value: Leihanfrage
+      rows:
+        - - Kino
+          - Palace
+        - - Abholung
+          - Samstag
+---
+::
+
+::feature-example
+---
+title: Welche Filmrollen verlassen das Archiv?
+---
+Im Filmarchiv liegen 128 Leihanfragen vor. Für die Abholung am Wochenende braucht das Team nur Kino, Film und Datum.
+
+Suche nach Palace Cinema, um aus 128 Anfragen die sechs dieses Kinos auszuwählen. Prüfe das Abholdatum und öffne die Einträge für Samstag, um die Hinweise zu lesen. Für einen Datumsfilter über alle Anfragen exportierst du die Antworten in ein Tabellenprogramm.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: team-collaboration
+    reason: Teile die Anfragen mit der nächsten Schicht.
+  - slug: csv-export
+    reason: Exportiere die Lieferliste fürs Wochenende.
+---
+::
+
+::feature-platform
+Zeige bei der Ausleihe Artikelnummer, Abholdatum und Namen nebeneinander. Suche bei der Rückgabe nach der Nummer auf dem Beleg und öffne die ursprüngliche Anfrage.
+::
+
+::feature-questions
+---
+items:
+  - question: Verliere ich Daten beim Ausblenden einer Spalte?
+    answer: Nein. Du änderst die Ansicht. Öffne den Eintrag für alle Antworten.
+  - question: Kann ich einen Eintrag teilen?
+    answer: Kopiere den zugehörigen Link und prüfe die nötigen Rechte. Teile ihn nur mit den vorgesehenen Personen.
+  - question: Was hilft auf kleinen Bildschirmen?
+    answer: Nutze das Vollbild und blende selten benötigte Spalten aus. Lass eine kurze Referenz für die Detailansicht sichtbar.
+  - question: Kann ich eine Antwort korrigieren?
+    answer: Ja, mit Bearbeitungsrechten. Öffne den Eintrag, wähle Bearbeiten, korrigiere und speichere.
+  - question: Wie vermeide ich Verwechslungen?
+    answer: Suche nach einer eindeutigen Referenz und vergleiche ein zweites Merkmal wie das Datum. Prüfe danach den gespeicherten Wert in der Tabelle.
+---
+::

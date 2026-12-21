@@ -1,0 +1,109 @@
+---
+title: JavaScript-SDK
+description: Übergib den Vorstellungstermin mit dem JavaScript-SDK an das eingebettete Formular. Zeige nach dem Absenden der Buchung eine Bestätigung auf deiner Website.
+seo:
+  title: Eingebettetes Formular mit dem JavaScript-SDK steuern
+category: Entwicklertools
+order: 1210
+benefit: Fülle Felder vorab aus und reagiere auf Antworten.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Theaterbuchungen
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Auf das Absenden reagieren
+  label: Buchungswidget
+  before: Buchung abgeschickt
+  after: Bestätigung sichtbar
+  detail: Die Seite reagiert auf die Buchung.
+  fallback: Die Seite der Vorstellung bleibt unverändert.
+---
+
+::feature-setup
+---
+title: Die Vorstellung ins Buchungsformular übernehmen
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: SDK einbinden
+    text: Binde das SDK auf der Website ein. Wähle das veröffentlichte Formular und seine Position.
+    panel:
+      kind: code
+      title: SDK einbinden
+      icon: i-heroicons-code-bracket
+      label: Ziel
+      value: Buchungsbereich
+      action: Einbettung starten
+  - title: Vorstellung vorbelegen
+    text: Warte, bis das Formular bereit ist. Befülle das Feld über seine ID und lausche auf das Ereignis submit.
+    panel:
+      kind: table
+      title: Einbettung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vorstellung
+          - Samstag
+        - - Ereignis
+          - Antwort
+  - title: Bestätigung testen
+    text: Lass ein Pflichtfeld leer und versuche, die Buchung abzuschicken. Die Nachricht bleibt verborgen. Fülle das Feld aus und sende das Formular erneut. Die Bestätigung erscheint einmal.
+    panel:
+      kind: checks
+      title: Bestätigung testen
+      icon: i-heroicons-check
+      value: Testbuchung
+      rows:
+        - - Datum
+          - Samstag
+        - - Aktualisierungen
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eine Bestätigung nach dem Absenden
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Füge auf deiner Seite neben dem Formular `<p id="booking-confirmation" hidden>Buchung erhalten.</p>` ein. Ersetze `show-booking` durch den Slug deines Formulars und führe den Code aus, sobald SDK und Formular geladen sind.
+
+Big Top zeigt die Nachricht nach der ersten erfolgreichen Übermittlung an. Mit `once` reagiert der Code nur einmal. Lade die Seite für eine weitere Testbuchung neu.
+::
+
+::feature-related
+---
+title: Tools verbinden
+items:
+  - slug: embed-forms
+    reason: Beginne mit einer einfachen Einbettung auf der Veranstaltungsseite.
+  - slug: embedded-form-builder
+    reason: Biete zugelassenen Partnern den Editor im Portal an.
+---
+::
+
+::feature-platform
+Das Ereignis `submit` kann im Browser ohne Antwort-ID eintreffen. Um eine Buchung auf deinem Server einem Datensatz zuzuordnen, verwende die numerische `submission_id` aus dem Webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: Muss ich für eine Einbettung programmieren?
+    answer: Für die einfache Einbettung reicht der Code aus dem Freigabebereich. Mit dem SDK steuert deine Website das Formular.
+  - question: Wie übergebe ich eine Auswahl an das Formular?
+    answer: Rufe nach dem Laden setField(fieldId, value) auf der Instanz aus opnform.get("show-booking") auf. Nutze deine Feld-ID. Ändere das Datum zweimal und prüfe die letzte Auswahl.
+  - question: Welches Ereignis bestätigt eine erfolgreiche Antwort?
+    answer: Höre auf submit beim betreffenden Formular. submitStart meldet nur den Beginn des Versuchs.
+  - question: Wann brauche ich einen Webhook?
+    answer: Nutze das SDK für Änderungen auf der Seite und einen Webhook für den Server, auch wenn der Tab geschlossen wird. API-Zugangsdaten gehören auf den Server.
+---
+::

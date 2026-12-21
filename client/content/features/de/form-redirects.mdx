@@ -1,0 +1,98 @@
+---
+title: Weiterleitung nach dem Absenden
+description: Leite Besucher nach erfolgreicher Anmeldung zu einer Wegbeschreibung, einem Buchungskalender oder einer Anleitung auf deiner Website weiter.
+seo:
+  title: Nach dem Absenden des Formulars weiterleiten
+category: Antworten
+order: 835
+benefit: Öffne nach dem Absenden die nächste Seite.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Wanderwochenenden
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Nach dem Absenden weiterleiten
+  label: Nach der Anmeldung
+  before: Bestätigung
+  after: Wanderführer
+  detail: Die Wanderer finden Karte und Packliste.
+  fallback: Die Abschlussseite bleibt geöffnet.
+---
+
+::feature-setup
+---
+title: Nach der Anmeldung zur Wanderkarte führen
+steps:
+  - title: Weiterleitung wählen
+    text: Wähle für eine erfolgreiche Anmeldung die Weiterleitung.
+    panel:
+      kind: input
+      title: Weiterleitung wählen
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Nach dem Absenden
+      value: Zu URL weiterleiten
+      action: Auswählen
+  - title: Zieladresse eintragen
+    text: Füge die vollständige Adresse mit https:// ein. Prüfe, ob die Karte ohne Vereinskonto zugänglich ist.
+    panel:
+      kind: fields
+      title: Ziel
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Webseite
+          - Ridge Club
+        - - Seite
+          - Wanderführer
+  - title: Ablauf testen
+    text: Teste den Link für die Wanderer. Wurde die Anmeldung gespeichert und die passende Route geöffnet?
+    panel:
+      kind: checks
+      title: Ablauf testen
+      icon: i-heroicons-check
+      value: Anmeldung
+      rows:
+        - - Antwort
+          - Gespeichert
+        - - Karte
+          - Geöffnet
+---
+::
+
+::feature-example
+---
+title: Die Wegkarte direkt nach der Anmeldung
+---
+Der Ridge Club sammelt Karte, Busfahrplan und Wetterhinweise auf einer Seite. Wanderer brauchen den Link direkt nach der Anmeldung.
+
+Wähle die Tourenseite als Ziel und melde dich per Handy an. Prüfe, ob die Karte ohne Vereinslogin aufgeht und die Anmeldung in der Antworttabelle steht.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: custom-thank-you-pages
+    reason: Lass wichtige Hinweise auf dem Bildschirm stehen.
+  - slug: traffic-attribution
+    reason: Vergleiche, wie die Teilnehmer zur Anmeldung gelangt sind.
+---
+::
+
+::feature-platform
+Leite nach der Workshop-Anmeldung zu einer Anleitung für die Vorbereitung weiter. Füge den Link auch in die Bestätigungsmail ein, damit die Teilnehmer ihn später wiederfinden.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie teste ich eine Weiterleitung nach erfolgreichem Eingang?
+    answer: Sende mit einem leeren Pflichtfeld ab. Es sollte ein Fehler erscheinen. Ergänze die Angabe, sende erneut und prüfe Zielseite und Eintrag.
+  - question: Kann ich vorher etwas erklären?
+    answer: Nutze eine Abschlussmeldung mit Link, wenn Besucher erst Hinweise lesen sollen.
+  - question: Kann die Zieladresse von Antworten abhängen?
+    answer: Nutze die verfügbaren Verweise in der Weiterleitung. Lass persönliche Angaben aus der URL und teste leere Werte und Leerzeichen.
+---
+::

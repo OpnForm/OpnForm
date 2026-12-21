@@ -1,0 +1,98 @@
+---
+title: Champs numériques
+description: Demandez un nombre d’invités, une mesure ou une quantité. Fixez des limites utiles, indiquez l’unité et réutilisez la valeur dans vos calculs.
+seo:
+  title: Définir un minimum et un maximum dans un champ numérique
+category: Champs de formulaire
+order: 555
+benefit: Utilisez les quantités saisies dans vos calculs.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Commandes de pommes
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Demander un nombre
+  label: Nombre de caisses
+  before: Trois caisses
+  after: "3"
+  detail: 3 caisses × 12 € = 36 €
+  fallback: La quantité est indiquée en toutes lettres.
+---
+
+::feature-setup
+---
+title: Compter des caisses et calculer un prix
+steps:
+  - title: Indiquer l’unité
+    text: Ajoutez un champ numérique « Nombre de caisses ». Affichez le prix d’une caisse près de la question.
+    panel:
+      kind: input
+      title: Indiquer l’unité
+      icon: i-heroicons-hashtag
+      label: Libellé
+      value: Nombre de caisses
+      action: Ajouter le champ
+  - title: Définir les limites
+    text: Exigez au moins un article par commande. Si les stocks sont limités, indiquez aussi le maximum par client.
+    panel:
+      kind: fields
+      title: Quantité de la commande
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - "1"
+        - - Exemple
+          - "3"
+  - title: Réutiliser la quantité
+    text: Multipliez la quantité par le prix unitaire. Pour trois caisses à 12 €, le total affiché doit être de 36 €.
+    panel:
+      kind: summary
+      title: Réutiliser la quantité
+      icon: i-heroicons-document-text
+      value: Commande
+      rows:
+        - - Caisses
+          - "3"
+        - - Total
+          - 36 €
+---
+::
+
+::feature-example
+---
+title: Commander des pommes à la caisse
+---
+Apple Lane vend des caisses de pommes à 12 €. L’équipe doit préparer le bon nombre de caisses pour chaque point de retrait.
+
+Le client indique trois caisses. La quantité est enregistrée comme un nombre et le récapitulatif de commande indique 36 €.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: form-calculations
+    reason: Calculer le montant avec les frais de livraison.
+  - slug: slider-fields
+    reason: Choisir un nombre dans un intervalle défini.
+---
+::
+
+::feature-platform
+Pour un inventaire, saisissez la référence dans un champ texte et la quantité disponible dans un champ numérique. La référence 0042 conserve ses deux zéros et vous pouvez additionner les quantités dans un tableur.
+::
+
+::feature-questions
+---
+items:
+  - question: Quand choisir un nombre ou un curseur ?
+    answer: Un champ numérique convient à une valeur précise déjà connue. Un curseur aide à exprimer une préférence dans une plage limitée.
+  - question: Une quantité peut-elle déclencher une autre question ?
+    answer: Oui. Utilisez une condition sur le nombre de caisses pour afficher les instructions de livraison au-delà d’un seuil.
+  - question: Comment calculer le total depuis la quantité ?
+    answer: Créez une variable calculée qui multiplie la quantité par le prix d’une caisse. Comparez le résultat avec une petite commande puis avec une commande plus importante.
+---
+::

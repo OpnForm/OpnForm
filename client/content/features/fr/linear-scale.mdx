@@ -1,0 +1,102 @@
+---
+title: Échelles linéaires
+description: Demandez une note de 1 à 10 et expliquez les deux extrémités de l’échelle. Conservez la même question d’un événement à l’autre pour comparer les résultats.
+seo:
+  title: Créer une question avec une échelle linéaire de 1 à 10
+category: Sondages et quiz
+order: 635
+benefit: Mesurez un avis entre deux repères clairs.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Projection en plein air
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Préciser les bornes
+  label: Envie de revenir ?
+  before: Chiffres seuls
+  after: 8 sur 10
+  detail: 1 = Peu probable · 10 = Très probable
+  fallback: Les spectateurs doivent deviner le sens de la note.
+---
+
+::feature-setup
+---
+title: Poser une question sur une échelle de 1 à 10
+steps:
+  - title: Choisir un seul sujet
+    text: Ajoutez une question sur l’envie de revenir à une autre séance. Gardez les questions sur le film et le lieu pour la suite.
+    panel:
+      kind: input
+      title: Choisir un seul sujet
+      icon: i-heroicons-chart-bar
+      label: Question
+      value: Reviendrez-vous ?
+      action: Ajouter une échelle
+  - title: Décrire les deux extrémités
+    text: Associez 1 à « Très peu probable » et 10 à « Très probable ». Placez les valeurs dans l’ordre attendu.
+    panel:
+      kind: fields
+      title: Échelle de réponse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - "1"
+          - Peu probable
+        - - "10"
+          - Très probable
+  - title: Lire la réponse
+    text: Choisissez 8 dans l’aperçu puis envoyez le formulaire test. Retrouvez la valeur enregistrée et vérifiez le sens de l’échelle.
+    panel:
+      kind: summary
+      title: Lire la réponse
+      icon: i-heroicons-document-text
+      value: Projection
+      rows:
+        - - Note
+          - 8 sur 10
+        - - Réponse
+          - Enregistrée
+---
+::
+
+::feature-example
+---
+title: Le public reviendrait-il au cinéma en plein air ?
+---
+Roof Cinema teste des projections sur un toit. À la fin de chaque soirée, l’équipe veut mesurer l’envie de revenir.
+
+Un spectateur choisit 8 sur 10. En gardant la question et les bornes identiques à chaque projection, l’équipe peut comparer les soirées.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: ratings-and-scales
+    reason: Utiliser une note rapide en étoiles.
+  - slug: matrix-questions
+    reason: Demander plusieurs évaluations sur la même grille.
+---
+::
+
+::feature-platform
+Pour mesurer l’envie de recommander la séance à un ami, placez la question sur une échelle distincte et proposez une raison facultative. Vous pourrez interpréter les écarts entre les notes.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence avec une note en étoiles ?
+    answer: Une échelle permet de nommer les deux extrémités d’une plage numérique. Les étoiles proposent une notation visuelle rapide.
+  - question: Comment comparer deux événements ?
+    answer: Gardez les mêmes bornes, libellés et mots dans la question. Changer d’échelle entre les deux événements rend les notes difficiles à comparer.
+  - question: Faut-il créer une question par graduation ?
+    answer: Non. Une échelle recueille une valeur. Pour comparer plusieurs critères, créez des questions séparées ou une grille.
+  - question: Comment choisir entre une échelle de 1 à 5 et de 1 à 10 ?
+    answer: Utilisez peu de graduations pour un avis rapide. Prévoyez-en davantage si les nuances sont utiles et gardez la même échelle d’une enquête à l’autre.
+---
+::

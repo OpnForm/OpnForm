@@ -1,0 +1,104 @@
+---
+title: Verkeersbronnen
+description: Voeg UTM-parameters toe aan de links in de nieuwsbrief en op de hotelsite. Bekijk de bron en campagne per aanvraag in de reactietabel van OpnForm.
+seo:
+  title: Verkeersbronnen en UTM-campagnes voor een formulier volgen
+category: Statistieken
+order: 1115
+benefit: Zie via welke link iemand zich aanmeldde.
+availability: Gratis UTM-kolommen · Analytics met Pro
+demo:
+  scene: crossing
+  mark: bridge
+  brand: Visit Office
+  event: Stadspas
+  icon: i-heroicons-map
+  variant: report
+  toggle: UTM-bron tonen
+  label: utm_source
+  before: Kolom verborgen
+  after: newsletter
+  detail: Deze aanvraag kwam binnen via de link in de nieuwsbrief.
+  fallback: De kolom voor de bron is standaard verborgen.
+---
+
+::feature-setup
+---
+title: Vergelijk de herkomst van aanvragen
+steps:
+  - title: Label de campagne
+    text: Gebruik vaste parameters voor nieuwsbrief- en partnerlinks. Kijk of de waarden bij doorsturen behouden blijven.
+    panel:
+      kind: input
+      title: Label de campagne
+      icon: i-heroicons-map
+      label: Campagne
+      value: summer_pass
+      action: Links voorbereiden
+  - title: Dien twee testaanvragen in
+    text: Dien één aanvraag in via de nieuwsbrief en een tweede in een aparte sessie via de hotellink. Ga na of de parameters na doorverwijzingen nog in de URL staan.
+    panel:
+      kind: table
+      title: Nieuwsbrieflink
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - utm_source
+          - newsletter
+        - - utm_campaign
+          - summer_pass
+  - title: Vergelijk beide rijen
+    text: Open ‘Columns’ in de reactietabel, klap ‘Attribution & tracking’ uit en klik op ‘Show detected’. De waarden voor utm_source horen te verschillen en die voor utm_campaign moeten gelijk zijn.
+    panel:
+      kind: summary
+      title: Eén campagne
+      icon: i-heroicons-document-text
+      value: summer_pass
+      rows:
+        - - Aanvraag 1
+          - newsletter
+        - - Aanvraag 2
+          - hotel
+---
+::
+
+::feature-example
+---
+title: Een stadspas via meerdere kanalen
+snippet:
+  label: UTM
+  code: true
+  text: ?utm_source=newsletter&utm_medium=email&utm_campaign=summer_pass
+---
+Het toeristenbureau deelt een zomerpas in de nieuwsbrief en via een hotel. Het wil weten via welk kanaal elke aanvraag is binnengekomen.
+
+Zet het voorbeeld achter de openbare formulierlink. Begin bij bestaande parameters met `&` in plaats van `?`. Gebruik voor het hotel `utm_source=hotel` en `utm_medium=referral`. Laat `utm_campaign=summer_pass` in beide links staan.
+::
+
+::feature-related
+---
+title: Formulierresultaten analyseren
+items:
+  - slug: form-analytics
+    reason: Vergelijk bezoeken en aanvragen in dezelfde periode.
+  - slug: analytics-pixels
+    reason: Controleer campagnegebeurtenissen in een externe dienst.
+---
+::
+
+::feature-platform
+Een lezer van de nieuwsbrief kan in Analytics onder Direct vallen. De grafiek gebruikt de verwijzende site die de browser doorgeeft. De reactie kan toch `utm_source=newsletter` tonen omdat die waarde uit de link komt.
+::
+
+::feature-questions
+---
+items:
+  - question: Waarom ontbreekt soms de bron?
+    answer: Sommige mailapps en browsers openen het formulier zonder een verwijzende site door te geven. Het bezoek valt dan onder Direct. Controleer de UTM-kolommen van de reactie om de link te herkennen.
+  - question: Werkt dit bij ingesloten formulieren?
+    answer: De OpnForm-SDK kan ondersteunde parameters van de pagina overnemen. Test op de gepubliceerde site en bekijk de reactie.
+  - question: Kan ik campagnes uit andere periodes vergelijken?
+    answer: Kies even lange periodes en noteer de actieve kanalen. Datum en publiek kunnen de uitkomst beïnvloeden.
+  - question: Hoe test ik UTM-parameters?
+    answer: Maak twee links met dezelfde utm_campaign en een andere utm_source. Test elke link in een nieuwe sessie en vergelijk de opgeslagen gegevens.
+---
+::

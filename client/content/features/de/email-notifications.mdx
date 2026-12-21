@@ -1,0 +1,102 @@
+---
+title: E-Mail-Benachrichtigungen
+description: Sende Anfragen ans Teampostfach. Nenne Termine oder Referenzen im Betreff und nutze, je nach Tarif, die E-Mail des Besuchers als Antwortadresse.
+seo:
+  title: E-Mail-Benachrichtigung für neue Formularantworten
+category: E-Mails und Benachrichtigungen
+order: 910
+benefit: Benachrichtige dein Team bei neuen Anfragen.
+availability: Einfache Benachrichtigungen kostenlos · Erweiterte E-Mails mit Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Übernachtungen
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Empfang benachrichtigen
+  label: Neue Anfrage
+  before: Nur im Dashboard
+  after: An Empfang gesendet
+  detail: Der Betreff nennt den Anreisetag.
+  fallback: Die Rezeption prüft die Anfragen im Dashboard.
+---
+
+::feature-setup
+---
+title: Anfragen an die Rezeption schicken
+steps:
+  - title: Benachrichtigung einrichten
+    text: Füge unter Integrationen eine E-Mail-Benachrichtigung hinzu. Nutze bei erlaubten Zusatzempfängern das gemeinsame Postfach.
+    panel:
+      kind: input
+      title: Benachrichtigung einrichten
+      icon: i-heroicons-envelope
+      label: Empfänger
+      value: desk@example.com
+      action: E-Mail hinzufügen
+  - title: Betreff anpassen
+    text: Setze die Anreise in den Betreff. Wähle, falls möglich, die E-Mail-Adresse des Gastes als Antwortadresse.
+    panel:
+      kind: fields
+      title: E-Mail-Einstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Betreff
+          - Aufenthaltsdaten
+        - - Antwort an
+          - E-Mail-Feld für den Gast
+  - title: Testmail lesen
+    text: Teste eine Anfrage. Prüfe an der Rezeption die Daten und die Adresse, die beim Antworten erscheint.
+    panel:
+      kind: checks
+      title: Testmail lesen
+      icon: i-heroicons-check
+      value: Postfach der Rezeption
+      rows:
+        - - Daten
+          - Korrekt
+        - - Antwort an
+          - Gast
+---
+::
+
+::feature-example
+---
+title: Ein Posteingang für die ganze Rezeption
+---
+Die Rezeption von Riviera Rooms beantwortet zwischen zwei Ankünften Fragen. Das Team möchte die Reisedaten im Betreff sehen und aus dem gemeinsamen Postfach antworten.
+
+Sende eine Anfrage mit einer eigenen Adresse. Klicke im Empfangspostfach auf Antworten und prüfe das Ziel. Die Meldung soll beim Empfang landen und die Antwort an den Gast gehen.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: confirmation-emails
+    reason: Bestätige dem Gast die Anreise separat.
+  - slug: custom-email-design
+    reason: Nenne Reisedaten und Zimmer am Anfang der E-Mail.
+---
+::
+
+::feature-platform
+Leite einzelne Zimmeranfragen an die Rezeption und große Gruppen an das Veranstaltungsteam weiter. Teste beide Fälle und prüfe in beiden Postfächern den Betreff und die Empfänger.
+
+[E-Mail-Benachrichtigungen einrichten](/de/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich Kollegen benachrichtigen?
+    answer: Mit Free erreichst du deine eigene Kontoadresse. Zusätzliche Empfänger und dynamische Adressen benötigen die passenden kostenpflichtigen E-Mail-Optionen.
+  - question: Wie bekommt der Gast eine andere Nachricht?
+    answer: Richte eine eigene Bestätigung für den Gast ein. Lass interne Hinweise in der Teammeldung.
+  - question: Kann ich einen Bericht anhängen?
+    answer: Ja. Erstelle eine PDF-Vorlage und wähle sie als Anhang, sofern verfügbar. Teste eine Buchung.
+  - question: Warum landen Antworten in meinem Postfach?
+    answer: Wähle bei Reply-To das E-Mail-Feld des Gastes. Behalte deine Domain als Absender und prüfe das Ziel beim Antworten.
+---
+::

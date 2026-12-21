@@ -1,0 +1,105 @@
+---
+title: Confirmation emails
+description: A guest books a film screening. Their confirmation email can include the showtime, booking reference and a PDF with the details they need at the door.
+seo:
+  title: Send a confirmation email after a form submission
+category: Emails & Alerts
+order: 905
+benefit: Send a receipt or next steps after submission.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Film reservations
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Email the guest
+  label: After registration
+  before: On-screen message
+  after: Confirmation sent
+  detail: The screening date is in the guest’s inbox.
+  fallback: The guest sees instructions only in the browser.
+---
+
+::feature-setup
+---
+title: Send a screening confirmation to each guest
+steps:
+  - title: Collect the address
+    text: Add an email field and make it required if every guest is expected to receive a confirmation. Give the field an unambiguous label.
+    panel:
+      kind: input
+      title: Collect the address
+      icon: i-heroicons-envelope-open
+      label: Field
+      value: Guest email
+      action: Add email field
+  - title: Choose the recipient
+    text: Set “Send To” to the guest’s email field in the email notification. Add the screening time and directions. Turn off “Include submission data” and, if shown, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Delivery
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Send to
+          - Guest email
+        - - Subject
+          - Film booking
+  - title: Make a reservation
+    text: Book a Friday seat with your own address. Check the time and entrance in the email. Make sure it contains no staff notes or edit link.
+    panel:
+      kind: checks
+      title: Make a reservation
+      icon: i-heroicons-check
+      value: Test booking
+      rows:
+        - - Screening
+          - Friday
+        - - Email
+          - Received
+---
+::
+
+::feature-example
+---
+title: A reminder that travels with the guest
+snippet:
+  label: Example message
+  text: Your seats are reserved for Friday at 8 pm. Use the park entrance by the lake. Please arrive 15 minutes early and show this message at the gate.
+---
+People book the outdoor cinema days in advance. On Friday, they need the start time and the right park entrance on their phone.
+
+Open Air sends the message below to the email address from the booking form. Reserve a seat with your own address. Check that the time and directions are easy to find and the internal alert goes to the office.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: email-notifications
+    reason: Send the box office its own alert when a booking arrives.
+  - slug: custom-email-design
+    reason: Put the screening time and park entrance at the top of the receipt.
+---
+::
+
+::feature-platform
+For a screening, put the film and date in the subject and the venue in the message. Email the guest only the details they need at the door. Keep staff notes in a separate alert.
+
+[Set up email confirmations](/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Can the team get a separate internal alert?
+    answer: Yes. Use a second notification with a staff recipient. Write different content for each audience so guests only receive the details they need.
+  - question: Can I attach a personalized PDF?
+    answer: When the option is available, choose a PDF template in the email integration. Send yourself a test reservation and check the attachment before opening bookings.
+  - question: How do I include a short recap in the email?
+    answer: Use the field picker to add the relevant answers, such as a guest count or screening date. Keep any unrelated internal information out of the message.
+  - question: Why did my test confirmation not arrive?
+    answer: Open the saved response and check the email address. Confirm that the integration is enabled, the correct field supplies the recipient and any sending condition matched. Check the recipient’s spam folder too.
+---
+::

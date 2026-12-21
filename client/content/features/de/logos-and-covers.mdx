@@ -1,0 +1,100 @@
+---
+title: Logos und Titelbilder
+description: Setze ein Logo über die Fragen und zeige auf dem Titelbild den Veranstaltungsort. Prüfe den Bildausschnitt vor dem Teilen auf einem Smartphone.
+seo:
+  title: Logo und Titelbild zum Formular hinzufügen
+category: Design und Branding
+order: 320
+benefit: Zeige deine Marke gleich auf der ersten Seite.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Offene Probe
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Orchesterbild anzeigen
+  label: Kopf der Einladung
+  before: Nur Titel
+  after: Logo und Probenfoto
+  detail: Das Orchester ist über der ersten Frage zu sehen.
+  fallback: Nur der Titel der Probe ist zu sehen.
+---
+
+::feature-setup
+---
+title: Die Einladung mit einem Titelbild gestalten
+steps:
+  - title: Logo auswählen
+    text: Lade ein Logo hoch, das auch klein gut zu erkennen ist.
+    panel:
+      kind: input
+      title: Logo auswählen
+      icon: i-heroicons-photo
+      label: Marke
+      value: Allegro
+      action: Logo hinzufügen
+  - title: Titelbild hinzufügen
+    text: Wähle ein Querformat mit Platz um das Motiv. Prüfe im Fokusmodus die Medienoptionen pro Bildschirm.
+    panel:
+      kind: table
+      title: Kopfbilder
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - An
+        - - Titelbild
+          - Probe
+  - title: Ausschnitt prüfen
+    text: Teste mehrere Bildschirmbreiten. Prüfe Bildausschnitt, Überschrift und erste Frage.
+    panel:
+      kind: checks
+      title: Ausschnitt prüfen
+      icon: i-heroicons-check
+      value: Gästeansicht
+      rows:
+        - - Logo
+          - Sichtbar
+        - - Titelbild
+          - Passt
+---
+::
+
+::feature-example
+---
+title: Eine Einladung vom Orchester
+---
+Ein Orchester lädt über die Newsletter mehrerer Partner zu einer offenen Probe ein. Wer auf den Link klickt, soll das Ensemble sofort wiedererkennen.
+
+Das Orchester ergänzt sein Logo und ein breites Foto von einer Probe. So erkennen die Gäste das Motiv vom Konzertplakat schon bei der ersten Frage wieder.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: form-customization
+    reason: Übernimm die Farben des Orchesterplakats.
+  - slug: image-blocks
+    reason: Ergänze einen Sitzplan für den Konzertsaal.
+---
+::
+
+::feature-platform
+Bei mehreren Eingängen hilft ein Foto der richtigen Tür direkt bei der Frage zur Anreise. Setze das Logo an den Anfang und nenne den Eingang zusätzlich im Text.
+::
+
+::feature-questions
+---
+items:
+  - question: Logo oder Titelbild?
+    answer: Das Logo zeigt den Veranstalter. Das Titelbild gibt einen Eindruck vom Anlass. Nutze beides, wenn die erste Frage leicht zu finden bleibt.
+  - question: Kann ich weiter unten ein Bild einfügen?
+    answer: Ja. Setze einen Bildblock mit einem Beispiel oder einer Skizze direkt an die Frage.
+  - question: Wo sollte das Hauptmotiv stehen?
+    answer: Nahe der Mitte mit Platz zu allen Seiten. Prüfe den Ausschnitt am Handy und auf einem großen Bildschirm.
+  - question: Was hilft bei abgeschnittenem Titel am Handy?
+    answer: Schreibe Name, Datum und Hinweise als Formulartext. Nutze das Titelbild für das Foto.
+---
+::

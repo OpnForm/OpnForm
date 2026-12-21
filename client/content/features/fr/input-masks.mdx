@@ -1,0 +1,106 @@
+---
+title: Masques de saisie
+description: Guidez la saisie d’un numéro de carte comme 1234-5678. Choisissez un modèle ou définissez la place des chiffres, des lettres et des séparateurs.
+seo:
+  title: Définir un masque de saisie pour les numéros et codes
+category: Logique et validation
+order: 245
+benefit: Obtenez des codes au même format à chaque saisie.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Carte d’accès
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Grouper les chiffres
+  label: Numéro de carte
+  before: "12345678"
+  after: 1234-5678
+  detail: Le tiret apparaît pendant la saisie.
+  fallback: Les huit chiffres forment un seul bloc.
+---
+
+::feature-setup
+---
+title: Guider la saisie d’un numéro de forfait
+steps:
+  - title: Utiliser un champ texte
+    text: Ajoutez une question pour le numéro de forfait. Le texte permet de conserver un éventuel zéro au début du code.
+    panel:
+      kind: input
+      title: Utiliser un champ texte
+      icon: i-heroicons-numbered-list
+      label: Champ
+      value: Numéro de carte
+      action: Ajouter un masque
+  - title: Définir le format
+    text: Choisissez un masque ou indiquez deux groupes de quatre chiffres séparés par un tiret. Montrez un exemple à proximité du champ.
+    panel:
+      kind: fields
+      title: Format de la carte
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Chiffres
+          - "8"
+        - - Groupes
+          - 4 + 4
+  - title: Vérifier la valeur enregistrée
+    text: Essayez 1234-5678 au clavier, puis par copier-coller. Comparez la valeur affichée avec celle reçue dans le tableau.
+    panel:
+      kind: summary
+      title: Vérifier la valeur enregistrée
+      icon: i-heroicons-document-text
+      value: Exemple de carte
+      rows:
+        - - Affichage
+          - 1234-5678
+        - - Chiffres
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Huit chiffres à retrouver sur une carte
+snippet:
+  label: Masque de saisie
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Exemple de saisie
+---
+Alpine Pass imprime les numéros de forfait en deux groupes. Au moment d’une demande de remplacement, les skieurs recopient le code depuis leur carte.
+
+Le masque reprend le même découpage. En voyant 1234-5678, la personne peut comparer les deux groupes de chiffres avant d’envoyer sa demande.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: field-validation
+    reason: Contrôler le format avant de valider la réponse.
+  - slug: masked-inputs
+    reason: Cacher les caractères pendant la saisie sur un écran partagé.
+---
+::
+
+::feature-platform
+Pour un code produit comme 0012-0345, ouvrez aussi le fichier exporté. Traitez cette colonne comme du texte dans votre tableur pour conserver les deux zéros initiaux.
+::
+
+::feature-questions
+---
+items:
+  - question: Le masque vérifie-t-il que le code existe ?
+    answer: Le masque guide le format. Il faut une vérification distincte dans vos données pour savoir si la référence correspond à un dossier réel.
+  - question: Le masque cache-t-il les caractères saisis ?
+    answer: Un masque de format guide la frappe. Pour remplacer les caractères par des points à l’écran, utilisez l’option de saisie masquée.
+  - question: Comment accepter des références de longueurs différentes ?
+    answer: Testez chaque format accepté. Si les références varient trop pour un seul masque, utilisez un champ texte et une règle de validation adaptée.
+  - question: Quel masque utiliser pour deux groupes de quatre chiffres ?
+    answer: Saisissez 9999-9999 comme masque personnalisé. Chaque 9 représente un chiffre et le tiret sépare les groupes. Essayez de saisir puis de coller une référence.
+---
+::

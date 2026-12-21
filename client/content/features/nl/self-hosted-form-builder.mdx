@@ -1,0 +1,113 @@
+---
+title: Formulieren op je eigen server
+description: Draai OpnForm op je eigen server. Kies waar je antwoorden en bestanden bewaart, stel je domein in en test of je een back-up kunt terugzetten.
+seo:
+  title: Zelf een formulierbouwer hosten met Docker
+category: Open source en hosting
+order: 410
+benefit: Bepaal zelf waar je formuliergegevens staan.
+availability: Eigen hosting · Community en Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Materiaal lenen
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Op eigen server hosten
+  label: Aanvraag
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: De aanvraag komt in de eigen database.
+  fallback: OpnForm beheert de hosting en de opslag.
+---
+
+::feature-setup
+---
+title: Publiceer een formulier op je eigen server
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Kies een adres
+    text: Koppel een domein aan je server en stel HTTPS in. Kies of het formulier via internet of binnen het eigen netwerk bereikbaar is.
+    panel:
+      kind: input
+      title: Formulieradres
+      icon: i-heroicons-globe-alt
+      label: Hostnaam
+      value: forms.harbor.example
+      action: Adres instellen
+  - title: Installeer OpnForm
+    text: Volg de Docker-handleiding met dat adres. Stel e-mail en lokale of S3-compatibele opslag in.
+    panel:
+      kind: table
+      title: Installatie
+      icon: i-heroicons-server-stack
+      rows:
+        - - Database
+          - PostgreSQL
+        - - Uploads
+          - Lokale opslag
+  - title: Volg één aanvraag
+    text: Stuur een aanvraag met bijlage en open die in OpnForm. Controleer of zowel de database als het bestand in de back-up zit.
+    panel:
+      kind: checks
+      title: Materiaalaanvraag
+      icon: i-heroicons-clipboard-document-check
+      value: Werkplaats 2
+      rows:
+        - - Verzoek
+          - Bewaard
+        - - Foto
+          - Geüpload
+---
+::
+
+::feature-example
+---
+title: Materiaal aanvragen via het bedrijfsnetwerk
+snippet:
+  label: Installatietest
+  text: |-
+    □ Open het formulier in de werkplaats.
+    □ Stuur een testnummer en een foto.
+    □ Zoek de aanvraag op en open de bijlage.
+    □ Controleer de melding in de inbox.
+    □ Herstel een testback-up en open de foto opnieuw.
+---
+Bij Harbor Systems vragen monteurs onderdelen aan via het werkplaatsnetwerk. Ze voegen foto’s van de schade toe. Het team maakt al back-ups van een interne server.
+
+Installeer OpnForm op die server en zet de link op het intranet. Stuur vanuit de werkplaats een proefaanvraag. Open de foto bij de reactie en daarna in een teruggezette testkopie.
+::
+
+::feature-related
+---
+title: Hosting voor je formulieren kiezen
+items:
+  - slug: open-source-form-builder
+    reason: Bekijk de code die aanvragen voor apparatuur verwerkt.
+  - slug: white-label-instance
+    reason: Laat het formulier aansluiten op het bedrijfsportaal.
+---
+::
+
+::feature-platform
+Zet het formulier voor de uitleen van materiaal op het bedrijfsnetwerk. Test het op een apparaat in de werkplaats en kijk of het magazijn de bijgevoegde foto kan openen.
+
+[Vergelijk de opties voor eigen hosting](/nl/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik OpnForm gratis zelf hosten?
+    answer: Ja. Community bevat de editor, openbare formulieren, reacties en exports voor twee gebruikers per installatie. Mensen die alleen invullen tellen niet mee.
+  - question: Waar blijven de uploads?
+    answer: Op je server of in S3-compatibele opslag. Formulieren en reacties staan in de database.
+  - question: Kan ik de toegang tot ons netwerk beperken?
+    answer: Ja. Gebruik een server die alleen vanuit dat netwerk bereikbaar is. Test de link op een aangesloten apparaat.
+  - question: Wie doet het onderhoud?
+    answer: Je team zorgt voor updates, back-ups en beschikbaarheid. Bij OpnForm Cloud doet OpnForm dat.
+  - question: Wat bewaar ik voor een update?
+    answer: De database, uploads en configuratie. Zet een testkopie terug en open een bijlage.
+---
+::

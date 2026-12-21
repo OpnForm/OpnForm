@@ -29,9 +29,15 @@ describe('SSR request cache lifetime', () => {
   })
 })
 
-it.each(['/home', '/forms/a/edit', '/settings', '/admin', '/oauth/callback', '/setup', '/forms/create', '/mcp/private'])('keeps private and authentication routes synchronous: %s', (path) => {
+it.each([
+  '/home', '/forms/a/edit', '/settings', '/admin', '/oauth/callback', '/setup', '/forms/create', '/mcp/private',
+  '/self-hosted-form-builder/license', '/fr/self-hosted-form-builder/license/', '/open-source-form-builder/other',
+])('keeps private and authentication routes synchronous: %s', (path) => {
   expect(isMarketingRoute({ path })).toBe(false)
 })
-it.each(['/', '/pricing', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/ai-form-builder'])('defers private bootstrap on marketing route %s', (path) => {
+it.each([
+  '/', '/pricing', '/integrations', '/integrations/slack', '/opnform-vs-typeform', '/ai-form-builder',
+  '/open-source-form-builder', '/fr/open-source-form-builder/', '/self-hosted-form-builder/', '/de/self-hosted-form-builder',
+])('defers private bootstrap on marketing route %s', (path) => {
   expect(isMarketingRoute({ path })).toBe(true)
 })

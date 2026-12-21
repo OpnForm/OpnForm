@@ -1,0 +1,102 @@
+---
+title: Notificações no Telegram
+description: Envie o ponto de retirada, a quantidade e a referência pelo Telegram. Filtre os alertas que a equipe de campo precisa receber durante o turno.
+seo:
+  title: Receba respostas de um formulário no Telegram
+category: E-mails e alertas
+order: 930
+benefit: Receba cada solicitação pelo Telegram.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Pedidos de material
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Avisar a coordenação
+  label: Pedido de rádios
+  before: No painel
+  after: Enviado ao Telegram
+  detail: A estação norte pediu dois rádios.
+  fallback: O coordenador abre o painel entre as viagens.
+---
+
+::feature-setup
+---
+title: Receba os pedidos de equipamento no Telegram
+steps:
+  - title: Conecte o Telegram
+    text: Adicione uma notificação do Telegram em Integrações. Conecte a conta da coordenação ou use uma conexão existente.
+    panel:
+      kind: input
+      title: Conecte o Telegram
+      icon: i-heroicons-paper-airplane
+      label: Conta do Telegram
+      value: Responsável pelo material
+      action: Conectar conta
+  - title: Escreva a mensagem
+    text: Clique no botão @ da mensagem para inserir o local de retirada, o material e a quantidade. Desative “Include submission data” e, se aparecer, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Pedido de material
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Retirada
+          - Norte
+        - - Rádios
+          - "2"
+  - title: Confira a entrega
+    text: Peça dois rádios para o posto norte com um telefone fictício. Confira se o coordenador recebe o pedido no Telegram sem o número nem o link para editar a resposta.
+    panel:
+      kind: summary
+      title: Confira a entrega
+      icon: i-heroicons-document-text
+      value: Aviso de teste
+      rows:
+        - - Rádios
+          - "2"
+        - - Mensagem
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Empréstimos de material direto da trilha
+---
+O responsável pelo material está na trilha quando pedem dois rádios no posto norte. Um aviso que diz apenas “Nova resposta” obriga a voltar ao depósito.
+
+A Ridge Crew inclui local de retirada, item e quantidade na mensagem do Telegram. Peça o mesmo material para o posto sul e confira se dá para distinguir os pedidos pelo celular.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: conditional-integrations
+    reason: Avise a equipe só em pedidos urgentes.
+  - slug: confirmation-emails
+    reason: Envie instruções de retirada a quem pediu os rádios.
+---
+::
+
+::feature-platform
+“Retirada no ponto norte, dois rádios” já basta para separar o material. Mantenha os contatos e as notas internas no espaço de trabalho.
+
+[Conectar Telegram](/pt/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso manter o painel aberto?
+    answer: Não. Com a conexão ativa, os avisos chegam ao Telegram mesmo com o painel fechado.
+  - question: Como receber apenas pedidos urgentes?
+    answer: Defina uma condição na integração. Os demais pedidos ficam no painel para a conferência de estoque.
+  - question: Onde troco a conta?
+    answer: Escolha a conta do próximo coordenador nos ajustes da conexão com o Telegram. Teste antes da troca de turno.
+  - question: Como distinguir pedidos parecidos?
+    answer: Inclua o código ou o local. Teste o mesmo equipamento com dois pontos de retirada.
+---
+::

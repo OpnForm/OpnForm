@@ -1,0 +1,102 @@
+---
+title: Intégration Google Sheets
+description: Une commande de plants arrive ? Google Sheets ajoute une ligne avec l’ID, l’heure et les réponses. Triez les variétés et additionnez les quantités.
+seo:
+  title: Envoyer automatiquement les réponses vers Google Sheets
+category: Intégrations
+order: 1005
+benefit: Ajoutez une ligne par réponse au tableur.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Commandes de plants
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Ajouter une ligne
+  label: Feuille des commandes
+  before: Réponse dans OpnForm
+  after: Nouvelle ligne ajoutée
+  detail: Basilic · 12 plants · Retrait vendredi
+  fallback: La feuille reste à compléter à la main.
+---
+
+::feature-setup
+---
+title: Créer une ligne par commande
+steps:
+  - title: Connecter le compte Google
+    text: Dans les intégrations du formulaire, ajoutez Google Sheets. Connectez un compte Google qui peut créer une feuille pour l’équipe.
+    panel:
+      kind: input
+      title: Connecter le compte Google
+      icon: i-heroicons-table-cells
+      label: Compte
+      value: Jardinerie
+      action: Connecter Google
+  - title: Ouvrir la feuille créée
+    text: Enregistrez l’intégration et ouvrez la feuille liée. Repérez les colonnes qui correspondent à la variété et à la quantité.
+    panel:
+      kind: mapping
+      title: Feuille de commande
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - ID de réponse
+          - Colonne A
+        - - Envoi (UTC)
+          - Colonne B
+  - title: Vérifier une commande
+    text: Demandez douze plants de basilic. Comparez la nouvelle ligne dans Google Sheets avec la réponse reçue dans OpnForm.
+    panel:
+      kind: summary
+      title: Vérifier une commande
+      icon: i-heroicons-document-text
+      value: Nouvelle commande
+      rows:
+        - - Plante
+          - Basilic
+        - - Quantité
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Combien de plants de basilic préparer ?
+---
+Plant House prend des commandes auprès de plusieurs jardiniers. L’équipe veut connaître le total des plants à préparer pour chaque variété.
+
+Envoyez une commande de 12 plants de basilic pour vendredi, puis une autre de 3. Vérifiez que les deux lignes portent des identifiants distincts. Filtrez sur la date de retrait et le basilic. Le total attendu est de 15 plants.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: csv-export
+    reason: Télécharger ponctuellement une copie des réponses.
+  - slug: conditional-integrations
+    reason: Choisir les réponses à transmettre à une intégration.
+---
+::
+
+::feature-platform
+Réservez un deuxième onglet au suivi des quantités par variété. Gardez une colonne pour le nom de la plante et une autre pour le nombre de plants. Ajoutez une commande d’essai et vérifiez le total.
+
+[Connecter Google Sheets](/fr/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Modifier une cellule change-t-il la réponse dans OpnForm ?
+    answer: Non. L’intégration ajoute les données à Google Sheets. Pour corriger la réponse d’origine, ouvrez la fiche dans OpnForm.
+  - question: Comment récupérer les réponses antérieures à la connexion ?
+    answer: Exportez-les en CSV. Choisissez où importer cet historique et vérifiez la date de début de l’intégration pour éviter de compter deux fois les mêmes demandes.
+  - question: Qui peut consulter les lignes de la feuille ?
+    answer: Vérifiez les droits de partage dans Google Sheets après la création du document. Les droits d’accès à la feuille et ceux de votre espace OpnForm se règlent séparément.
+  - question: Comment vérifier que le formulaire est bien connecté ?
+    answer: Ouvrez la feuille depuis l’intégration. Envoyez une commande d’essai, puis repérez son identifiant et l’heure d’envoi en UTC. Retrouvez la variété et la quantité sur la même ligne. Pour la date de retrait, utilisez la réponse à la question correspondante.
+---
+::

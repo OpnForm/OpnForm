@@ -4,14 +4,7 @@
       <div class="py-9 sm:py-28 px-4 sm:px-8 lg:px-12 relative z-2">
         <SiteHero>
           <template #eyebrow>
-            <a
-              href="#data-residency"
-              class="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-700 max-[375px]:text-xs"
-            >
-              <img src="/img/pages/enterprise/eu.svg" width="21" height="14" alt="" class="rounded-xs" />
-              {{ publicCopy('hostedInFrance') }}
-              <Icon name="i-heroicons-arrow-down" class="size-4" aria-hidden="true" />
-            </a>
+            <SiteHostingBadge />
           </template>
           <template #title>{{ publicCopy('secureFormsForTeamsThatNeedControl') }}</template>
           <template #description>{{ publicCopy('createFormsSurveysAndInternalWorkflowsWithout') }}</template>
@@ -23,8 +16,7 @@
               trailing-icon="i-heroicons-arrow-up-right-20-solid"
             />
             <SiteButton
-              :to="opnformConfig.links.self_hosting"
-              target="_blank"
+              :to="publicPath({ name: 'self-hosted-form-builder' })"
               :label="publicCopy('exploreSelfHosting')"
               variant="outline"
             />
@@ -120,7 +112,7 @@
 
       <div class="mt-7 sm:mt-16 flex justify-center">
         <SiteButton
-          :to="publicPath({ name: 'index', hash: '#features' })"
+          :to="publicPath({ name: 'features' })"
           variant="outline"
           :label="publicCopy('exploreAllFeatures')"
           trailing-icon="i-heroicons-arrow-right-20-solid"
@@ -205,8 +197,7 @@
                 trailing-icon="i-heroicons-arrow-up-right-20-solid"
               />
               <SiteButton
-                :to="opnformConfig.links.self_hosting"
-                target="_blank"
+                :to="publicPath({ name: 'self-hosted-form-builder' })"
                 :label="publicCopy('exploreSelfHosting')"
                 variant="outline"
                 color="neutral"
@@ -434,28 +425,18 @@ const enterpriseFaqs = [
   },
 ]
 
-const enterpriseFaqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: enterpriseFaqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
-  })),
-}
-
-useHead({
-  script: [
-    {
-      key: "enterprise-faq-schema",
-      type: "application/ld+json",
-      textContent: JSON.stringify(enterpriseFaqSchema),
-    },
-  ],
-})
+useJsonLd("enterprise-schema", buildSchemaGraph([
+  buildWebPageSchema({
+    name: publicCopy('secureFormBuilderForTeamsAndEnterprises'),
+    description: publicCopy('buildSecureFormsSurveysAndWorkflowsWith'),
+    path: "/enterprise",
+  }),
+  buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Enterprise", path: "/enterprise" },
+  ]),
+  buildFaqSchema(enterpriseFaqs),
+]))
 
 const finalCtaProofs = [publicCopy('ssoSaml'), publicCopy('hostedInFrance'), publicCopy('selfHostingSupport')]
 </script>

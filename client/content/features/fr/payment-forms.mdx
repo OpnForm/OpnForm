@@ -1,0 +1,101 @@
+---
+title: Formulaires de paiement Stripe
+description: Vendez des billets, encaissez une inscription ou calculez le prix selon la quantité. Connectez Stripe à OpnForm Cloud et vérifiez le total.
+seo:
+  title: Accepter des paiements Stripe dans un formulaire
+category: Champs de formulaire
+order: 510
+benefit: Encaissez un montant fixe ou calculé avec Stripe.
+availability: Compte Stripe requis
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Journée à la piscine
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Encaisser avec Stripe
+  label: Deux entrées à la journée
+  before: Demande seule
+  after: 40 € via Stripe
+  detail: 2 entrées × 20 € · Paiement
+  fallback: L’équipe doit encaisser les entrées après l’inscription.
+---
+
+::feature-setup
+---
+title: Encaisser une réservation de deux entrées
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Connecter Stripe
+    text: Dans OpnForm Cloud, connectez le compte Stripe qui doit recevoir les paiements. Contrôlez le nom du compte avant de poursuivre.
+    panel:
+      kind: input
+      title: Connecter Stripe
+      icon: i-heroicons-credit-card
+      label: Prestataire
+      value: Stripe
+      action: Connecter
+  - title: Régler le prix
+    text: Ajoutez un champ de paiement, choisissez l’euro et indiquez le tarif. Pour plusieurs entrées, calculez le total à partir de la quantité.
+    panel:
+      kind: fields
+      title: Entrées à la journée
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prix unitaire
+          - 20 €
+        - - Quantité
+          - "2"
+  - title: Tester le paiement
+    text: Utilisez le mode de test prévu par Stripe. Comparez le montant affiché à la commande et vérifiez le message reçu à la fin.
+    panel:
+      kind: summary
+      title: Tester le paiement
+      icon: i-heroicons-document-text
+      value: Paiement test
+      rows:
+        - - Devise
+          - EUR
+        - - Total
+          - 40 €
+---
+::
+
+::feature-example
+---
+title: Deux entrées à la piscine pour 40 €
+---
+Casa Azul vend des accès à la journée à 20 € par personne. Le client choisit le nombre de visiteurs au moment de remplir le formulaire.
+
+Pour deux personnes, le montant attendu est de 40 €. L’équipe vérifie la commande et le paiement d’essai avant d’ouvrir les ventes.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: form-calculations
+    reason: Calculer un tarif selon les quantités et les options.
+  - slug: confirmation-emails
+    reason: Envoyer un récapitulatif de réservation par e-mail.
+---
+::
+
+::feature-platform
+Un atelier coûte 30 € par groupe, que vous veniez à deux ou à quatre. Choisissez un montant fixe et demandez l’effectif pour préparer le matériel. Dans les deux cas, vérifiez que le montant reste à 30 € au moment de payer.
+
+[Configurer les paiements Stripe](/fr/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: Quand choisir un prix fixe ou calculé ?
+    answer: Choisissez un prix fixe pour une cotisation unique. Utilisez un calcul lorsque le montant dépend de l’effectif ou des options retenues.
+  - question: Faut-il un compte Stripe ?
+    answer: Ce champ de paiement utilise un compte Stripe connecté à OpnForm Cloud. Vérifiez que Stripe prend en charge votre activité, votre pays et votre devise.
+  - question: Que vérifier avant d’accepter les premiers paiements ?
+    answer: Vérifiez la devise et essayez une entrée, puis deux, puis une quantité vide. À 20 € l’entrée, les deux premiers montants doivent être 20 € et 40 €. Rendez la quantité obligatoire pour éviter une commande vide.
+---
+::

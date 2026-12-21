@@ -1,0 +1,101 @@
+---
+title: Bestanden uploaden
+description: Vraag om een portfolio, bon of meerdere foto’s bij een reactie. Stel het aantal bestanden in en vermeld vooraf hoe groot elk bestand mag zijn.
+seo:
+  title: Een formulier maken voor het uploaden van bestanden en foto’s
+category: Formuliervelden
+order: 505
+benefit: Houd bijlagen en antwoorden bij elkaar.
+availability: OpnForm Cloud · 10 MB per bestand met het gratis abonnement
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Posters bestellen
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Bijlagen toestaan
+  label: Drukbestand
+  before: Geen bijlage
+  after: poster.pdf · 2,4 MB
+  detail: Het bestand blijft bij de drukopdracht.
+  fallback: De drukker heeft het bestand apart nodig.
+---
+
+::feature-setup
+---
+title: Ontvang bij elke bestelling een bestand
+steps:
+  - title: Voeg een uploadveld toe
+    text: Voeg een uploadveld toe. Leg uit welk bestand je nodig hebt en waarvoor.
+    panel:
+      kind: input
+      title: Voeg een uploadveld toe
+      icon: i-heroicons-arrow-up-tray
+      label: Label voor het veld
+      value: Drukbestand
+      action: Bestandsveld toevoegen
+  - title: Stel limieten in
+    text: Kies of je meerdere bestanden toestaat. Selecteer de formaten als je abonnement dit ondersteunt en noem de maximale grootte.
+    panel:
+      kind: fields
+      title: Uploadinstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bestanden
+          - Eén
+        - - Formaat
+          - PDF
+  - title: Test een document
+    text: Upload een geschikt bestand. Laat een collega het antwoord openen en het origineel controleren.
+    panel:
+      kind: checks
+      title: Test een document
+      icon: i-heroicons-check
+      value: Posterbestelling
+      rows:
+        - - Ontwerp
+          - PDF
+        - - Grootte
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: Drukbestand en opdracht komen samen binnen
+---
+Twee klanten sturen verschillende ontwerpen met dezelfde bestandsnaam, poster.pdf. In een volle mailbox zijn die makkelijk te verwisselen.
+
+Press Room vraagt om het bestand naast het formaat en de oplage. Probeer twee bestellingen met verschillende bestanden die hetzelfde heten. Open de bijlage vanuit elke bestelling en controleer het ontwerp.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: camera-upload-forms
+    reason: Laat klanten met hun telefoon een voorbeeldafdruk fotograferen.
+  - slug: expiring-file-links
+    reason: Beperk de tijd om het drukbestand te downloaden.
+---
+::
+
+::feature-platform
+Maak bij een drukopdracht aparte velden voor het drukbestand en de proefdruk. Zelfs als beide ‘definitief.pdf’ heten, weet de drukker welk bestand naar de pers moet.
+::
+
+::feature-questions
+---
+items:
+  - question: Hoe groot mag een bestand zijn?
+    answer: Bij OpnForm Cloud is dat per bestand 10 MB voor Free, 50 MB voor Pro en 1 GB voor Business. Je formulier kan een lagere grens hanteren. Controleer bij Enterprise of eigen hosting de instellingen.
+  - question: Kan ik meerdere bestanden ontvangen?
+    answer: Ja. Sta meerdere uploads toe en leg uit welke documenten bij elkaar horen.
+  - question: Kan ik bestandstypen beperken?
+    answer: Bij OpnForm Cloud vanaf Pro. Kies de toegestane typen en test een uitgesloten type.
+  - question: Waarom mislukt de upload?
+    answer: Vergelijk de grootte met de limieten van veld en abonnement. Controleer de extensie en test een klein bestand van een toegestaan type.
+---
+::

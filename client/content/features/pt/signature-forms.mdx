@@ -1,0 +1,101 @@
+---
+title: Campos de assinatura
+description: Permita que a pessoa assine com o dedo ou o mouse. Guarde a assinatura com o nome, a referência do item e a declaração aceita.
+seo:
+  title: Adicione um campo de assinatura a um formulário online
+category: Campos de formulário
+order: 515
+benefit: Colete uma assinatura à mão com a resposta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: climbing
+  mark: summit
+  brand: Crux Gym
+  event: Empréstimo de material
+  icon: i-heroicons-pencil-square
+  variant: field
+  control: signature
+  toggle: Mostrar campo de assinatura
+  label: Termo de recebimento
+  before: Só o nome
+  after: Assinado por Alex
+  detail: Material · Cadeirinha 14
+  fallback: A retirada registra só o nome.
+---
+
+::feature-setup
+---
+title: Peça uma assinatura abaixo das condições
+steps:
+  - title: Explique o empréstimo
+    text: Explique as condições do empréstimo em um bloco de texto e identifique o equipamento.
+    panel:
+      kind: input
+      title: Explique o empréstimo
+      icon: i-heroicons-pencil-square
+      label: Equipamentos
+      value: Cadeirinha 14
+      action: Adicionar termos
+  - title: Inclua a assinatura
+    text: Coloque o campo de assinatura logo abaixo. Decida se é obrigatório assinar para enviar.
+    panel:
+      kind: table
+      title: Formulário de empréstimo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Entrada
+          - Assinatura
+        - - Obrigatório
+          - Sim
+  - title: Assine na tela
+    text: Faça uma assinatura de teste com o dedo ou o mouse. Confira a assinatura e o código do equipamento na resposta.
+    panel:
+      kind: checks
+      title: Assine na tela
+      icon: i-heroicons-check
+      value: Transferência
+      rows:
+        - - Cadeirinha
+          - "14"
+        - - Assinatura
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Empréstimo de equipamento na academia de escalada
+---
+Uma instrutora de escalada empresta a cadeirinha 14. No fim da aula, uma assinatura em papel nem sempre indica qual equipamento cada pessoa levou.
+
+Mostre as condições e o número 14 acima do campo de assinatura. Alex assina no tablet e a instrutora confere o registro antes de entregar o equipamento.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: consent-forms
+    reason: Adicione uma caixa para aceitar as condições.
+  - slug: pdf-generation
+    reason: Inclua os dados do equipamento e a imagem da assinatura em um PDF.
+---
+::
+
+::feature-platform
+Na devolução de um equipamento, coloque uma lista de verificação acima da assinatura. A equipe vê no mesmo registro o item, o estado em que voltou e a assinatura de recebimento.
+::
+
+::feature-questions
+---
+items:
+  - question: Dá para assinar no celular?
+    answer: Sim. Deixe espaço ao redor do campo e teste no aparelho que o público usa.
+  - question: A identidade é verificada?
+    answer: O campo salva um desenho com as respostas. Se precisar verificar a identidade ou usar assinatura certificada, providencie isso à parte.
+  - question: Posso incluir a assinatura em um PDF?
+    answer: Sim. Vincule o campo de assinatura compatível ao modelo e confira o PDF gerado.
+  - question: Onde colocar a assinatura?
+    answer: Logo abaixo da declaração. Mostre a referência do serviço acima do campo para deixar claro no celular o que está sendo assinado.
+---
+::

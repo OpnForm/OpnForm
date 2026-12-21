@@ -1,0 +1,101 @@
+---
+title: Bewaartermijn voor reacties
+description: Kies wanneer oude reacties en bijlagen worden verwijderd. De bewaartermijn gaat in bij de laatste wijziging van elke inzending.
+seo:
+  title: Een bewaartermijn voor reacties en bestanden instellen
+category: Reacties
+order: 870
+benefit: Verwijder oude reacties na een vaste termijn.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Bezoeken
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Automatisch verwijderen
+  label: Bezoekerslijst
+  before: Geen automatische verwijdering
+  after: 30 dagen na wijziging
+  detail: Oude reacties en bestanden worden op tijd verwijderd.
+  fallback: Gegevens blijven staan tot iemand ze verwijdert.
+---
+
+::feature-setup
+---
+title: Beperk de bewaartijd van bezoekersgegevens
+steps:
+  - title: Bekijk bestaande gegevens
+    text: Bekijk hoe oud de reacties zijn en hoelang de receptie ze nodig heeft. Een kortere termijn kan bestaande gegevens verwijderen.
+    panel:
+      kind: input
+      title: Bekijk bestaande gegevens
+      icon: i-heroicons-calendar-days
+      label: Bewaartermijn
+      value: 30 dagen
+      action: Inzendingen bekijken
+  - title: Stel de termijn in
+    text: Zet automatisch verwijderen aan. Kies de waarde en eenheid en lees de melding voor je opslaat. De laatste wijziging telt.
+    panel:
+      kind: table
+      title: Automatische verwijdering
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Periode
+          - 30 dagen
+        - - Op basis van
+          - Laatste update
+  - title: Controleer de regel
+    text: Test het opruimen met wegwerpgegevens. Controleer e-mails, exports en koppelingen apart.
+    panel:
+      kind: checks
+      title: Controleer de regel
+      icon: i-heroicons-check
+      value: Termijn controleren
+      rows:
+        - - Recent
+          - Behouden
+        - - Verlopen
+          - Verwijderd
+          - true
+---
+::
+
+::feature-example
+---
+title: Een bezoekerslijst met een einddatum
+---
+De receptie gebruikt bezoekersaanvragen maar kort. Voordat het team de termijn van 30 dagen instelt, kijkt het welke gegevens al ouder zijn.
+
+Bekijk de laatste wijziging, ook als die van een medewerker kwam. Controleer wat er met de bijlagen gebeurt. Kopieën in e-mails en spreadsheets blijven daar staan en vragen een aparte controle.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: expiring-file-links
+    reason: Beperk de geldigheid van een link zonder het bestand te wissen.
+  - slug: csv-export
+    reason: Zoek op welke lijsten je apart moet beheren.
+---
+::
+
+::feature-platform
+Test bij een bewaartermijn van 30 dagen een ongewijzigd bezoek en een later aangepast bezoek. Vergelijk de datums van de laatste wijziging voordat je de regel voor echte gegevens toepast.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat als iemand een antwoord wijzigt?
+    answer: De termijn loopt vanaf de laatste wijziging. Een bewerkt antwoord kan langer blijven staan dan een ander van dezelfde dag.
+  - question: Kan ik automatisch verwijderde reacties terughalen?
+    answer: Nee. Bij het opschonen verdwijnen de betrokken reacties en bestanden definitief. Bekijk bestaande gegevens voor je de termijn verkort.
+  - question: Raakt een kortere termijn ook oudere reacties?
+    answer: Ja. De volgende opschoning kan reacties verwijderen die al buiten de nieuwe termijn vallen. Bekijk ze voor je opslaat.
+  - question: Verdwijnen externe kopieën ook?
+    answer: Controleer spreadsheets, exports, bijlagen en gekoppelde diensten apart. De opschoning geldt alleen voor gegevens die het formulier beheert.
+---
+::

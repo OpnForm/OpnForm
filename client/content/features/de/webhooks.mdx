@@ -1,0 +1,120 @@
+---
+title: Webhooks für Formulare
+description: Lege bei einer neuen Anfrage ein Ticket an. OpnForm sendet die Antworten per POST als JSON an deine HTTPS-Adresse und protokolliert die Zustellung.
+seo:
+  title: Formularantworten per Webhook als JSON senden
+category: Integrationen
+order: 1020
+benefit: Löse bei jeder Antwort eine Aktion in deiner App aus.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Staffellauf
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Webhook aktivieren
+  label: Teamanmeldung
+  before: In OpnForm gespeichert
+  after: POST empfangen
+  detail: Die Wettkampfsoftware erhält die Teamliste.
+  fallback: Die Liste bleibt im Formular.
+---
+
+::feature-setup
+---
+title: Anmeldungen an die Wettkampfsoftware senden
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Empfang vorbereiten
+    text: Richte einen Endpunkt für Anmeldungen ein und trage seine HTTPS-URL in einen OpnForm-Webhook ein.
+    panel:
+      kind: code
+      title: Empfang vorbereiten
+      icon: i-heroicons-arrows-right-left
+      label: Webhook-Ziel
+      value: race.example/rosters
+      action: Endpunkt hinzufügen
+  - title: Versand einrichten
+    text: Setze die benötigten Header. Aktiviere signierte Zustellungen, wenn dein Dienst die Signaturen prüft, und speichere.
+    panel:
+      kind: table
+      title: Zustelloptionen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Methode
+          - POST
+        - - Nutzdaten
+          - JSON
+  - title: Testteam anmelden
+    text: Melde ein Testteam an. Vergleiche Teamname und Startreihenfolge im Ereignis mit den Daten deiner App.
+    panel:
+      kind: checks
+      title: Testteam anmelden
+      icon: i-heroicons-check
+      value: Staffelteam
+      rows:
+        - - Event
+          - Zugestellt
+        - - Teilnehmerliste
+          - 1 Team
+---
+::
+
+::feature-example
+---
+title: Eine Staffel in der Wettkampfsoftware
+snippet:
+  label: JSON-Auszug
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Baton League übermittelt Teamnamen und Startreihenfolge an die Wettkampfsoftware. Der Auszug zeigt ein Textfeld. Ersetze `team_id` durch die Feld-ID aus deinem Formular.
+
+Lies den Namen aus `data.team_id.value`. Speichere `form_id` und `submission_id` mit der Startliste. So erkennst du dasselbe Team bei einer erneuten Zustellung.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: rest-api
+    reason: Lade frühere Meldungen über die API nach.
+  - slug: n8n
+    reason: Verarbeite Anmeldungen in einem n8n-Workflow.
+---
+::
+
+::feature-platform
+Leite Supportanfragen je nach gewähltem Produkt an das passende Team weiter. Nutze den Betreff als Tickettitel und die Beschreibung als erste Nachricht. Sende zwei Testanfragen für verschiedene Produkte und prüfe, wo sie ankommen.
+
+[Webhook einrichten](/de/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Muss ich regelmäßig die API abfragen?
+    answer: Nein. Der Webhook meldet das Ereignis direkt. Über die API kannst du frühere Einträge bei Bedarf abrufen.
+  - question: Wie vermeide ich doppelte Aufgaben bei einer Wiederholung?
+    answer: Speichere form_id und submission_id mit der Anmeldung. Prüfe diese Kombination vor dem Anlegen einer Aufgabe.
+  - question: Wie prüfe ich die Zustellung?
+    answer: Sieh im Ereignisverlauf nach, ob der Empfänger den Eingang bestätigt hat. Vergleiche Team und Startreihenfolge in der App.
+  - question: Kann ich signierte Webhooks nutzen?
+    answer: Ja. Erstelle den Webhook in OpnForm oder per API. Aktiviere die Signatur und prüfe sie in deiner App vor der Aufnahme ins Teamverzeichnis.
+  - question: Welche Felder erhält mein Server?
+    answer: Melde ein Testteam an und lass ein freiwilliges Feld leer. Ordne im eingehenden JSON die Werte über die Feld-IDs zu.
+---
+::

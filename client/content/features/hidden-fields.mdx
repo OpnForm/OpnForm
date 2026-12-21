@@ -1,0 +1,100 @@
+---
+title: Hidden fields
+description: Record a kiosk number, campaign or location alongside a response. Give a hidden field a default value or populate it from a shared link.
+seo:
+  title: Hidden form fields for sources and reference codes
+category: Logic & Validation
+order: 225
+benefit: Know where each response came from.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Lost luggage
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Prefill a hidden field
+  label: Arrival terminal
+  before: Ask the passenger
+  after: Terminal 2 saved
+  detail: Only the missing bag details need an answer.
+  fallback: The passenger needs to identify the terminal.
+---
+
+::feature-setup
+---
+title: Record a terminal in the background
+steps:
+  - title: Create a context field
+    text: Add a short text field for the terminal. Give it a name your team will recognize in the submission table and set its visibility to hidden.
+    panel:
+      kind: input
+      title: Create a context field
+      icon: i-heroicons-eye-slash
+      label: Field name
+      value: Arrival terminal
+      action: Hide field
+  - title: Give each link a value
+    text: Set the prefilled terminal in the link for each baggage area. Use a default value instead if every visitor should start with the same one.
+    panel:
+      kind: fields
+      title: Terminal link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Field
+          - Terminal
+        - - Value
+          - "2"
+  - title: Submit as a traveler
+    text: Open the final link and confirm that the terminal question is absent. Send a test description and look for the terminal in the saved response.
+    panel:
+      kind: summary
+      title: Submit as a traveler
+      icon: i-heroicons-document-text
+      value: Luggage report
+      rows:
+        - - Bag
+          - Blue case
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: A report that knows the terminal
+---
+An airport prints a different help card for each baggage hall. Passengers can describe a lost suitcase without looking up their terminal number.
+
+Flight Desk puts the terminal in a hidden field through each card’s link. Scan two cards and compare the saved reports. Staff can confirm the location with the passenger.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: prefilled-forms
+    reason: Pass a different terminal value in each arrival hall link.
+  - slug: field-visibility
+    reason: Show a read-only location instead when passengers should be able to check it.
+---
+::
+
+::feature-platform
+Print one QR code per store, each with a different location value. Use the same feedback questions everywhere, then group responses by store in your export.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I use a hidden field for confidential information?
+    answer: No. Hidden controls the form layout. Values sent to a browser or placed in a URL can be read or changed, so keep private decisions on your server.
+  - question: What if I do not provide a value?
+    answer: Hiding a field does not fill it. Set an appropriate default or prefill the value and check an actual submission.
+  - question: Can a hidden value be used in a notification?
+    answer: Review the email integration’s field options and sample output. Keep internal routing details out of messages sent to respondents.
+  - question: Should I use a hidden field or a tracking parameter?
+    answer: Use built-in attribution for supported campaign tags such as utm_source. Use a hidden text field for your own values, such as a counter number that must appear with the answers.
+---
+::

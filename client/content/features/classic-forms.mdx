@@ -1,0 +1,100 @@
+---
+title: Classic forms
+description: Keep the event date, guest count and contact details together. People can scroll back to correct an answer without stepping through separate screens.
+seo:
+  title: Single-page forms for short applications and bookings
+category: Form Creation
+order: 155
+benefit: Let people review answers as they scroll.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Cooking workshops
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Use classic layout
+  label: Questions on screen
+  before: One at a time
+  after: Name · Date · Guests
+  detail: Review the details together before sending.
+  fallback: Each answer appears on its own step.
+---
+
+::feature-setup
+---
+title: Group a short set of questions
+steps:
+  - title: Select classic mode
+    text: Choose the classic presentation in the form design settings.
+    panel:
+      kind: input
+      title: Select classic mode
+      icon: i-heroicons-bars-3
+      label: Presentation
+      value: Classic
+      action: Apply layout
+  - title: Arrange the fields
+    text: Place related questions together and add a divider or short instruction where the subject changes.
+    panel:
+      kind: mapping
+      title: Cooking workshop
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - First row
+          - Contact
+        - - Second row
+          - Date and guests
+  - title: Review on a phone
+    text: On a phone, check the line breaks and scroll to the end. Leave a required field blank and try to submit. Make sure the error points to the right question.
+    panel:
+      kind: summary
+      title: Review on a phone
+      icon: i-heroicons-document-text
+      value: Booking preview
+      rows:
+        - - Date
+          - 12 June
+        - - Guests
+          - "6"
+---
+::
+
+::feature-example
+---
+title: A whole booking at a glance
+---
+A cooking school receives short requests for private lessons. The organizer wants customers to check the date against the headcount without moving back a screen.
+
+Classic mode puts the essentials together. A customer can spot a wrong date and correct it before sending the request.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: conversational-forms
+    reason: Try the same booking as a series of individual questions.
+  - slug: field-layout
+    reason: Group the date and party size together on wider screens.
+---
+::
+
+::feature-platform
+For a callback request, show the phone number and preferred time together. Add a short note with your time zone beside the time field to reduce missed calls.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I still split the form into pages?
+    answer: Yes. Insert page breaks where visitors should move to a new group of questions.
+  - question: Do I have to rebuild the fields to switch modes?
+    answer: Change the presentation in the editor and preview the result. The questions stay on the form.
+  - question: When should I introduce a page break?
+    answer: Try the form on a phone. If people have to scroll past unrelated questions to check two choices, group those choices together and move the next topic to a new page.
+  - question: Can someone start typing as soon as the form opens?
+    answer: Enable auto-focus to put the cursor in the first eligible field. This works well at a desktop check-in station. Mobile browsers may keep the keyboard closed.
+---
+::

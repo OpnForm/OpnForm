@@ -1,0 +1,101 @@
+---
+title: Aggiorna i dati esistenti
+description: Usa il codice della barca o il numero d’ordine per trovare la riga da aggiornare. Invia la scheda completa. Un nuovo codice crea un’altra riga.
+seo:
+  title: Aggiorna un record tramite un campo del modulo
+category: Risposte
+order: 850
+benefit: Aggiorna la riga con lo stesso riferimento.
+availability: OpnForm Cloud · Piano Business
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Equipaggio
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Usa l’ID della barca
+  label: Barca R08
+  before: Due elenchi di equipaggio
+  after: Un elenco aggiornato
+  detail: Il nuovo numero di persone sostituisce il precedente.
+  fallback: Ogni invio crea una nuova riga.
+---
+
+::feature-setup
+---
+title: Aggiorna l’equipaggio di ogni barca
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Scegli una chiave stabile
+    text: Assegna un ID distinto a ogni barca e rendi il campo obbligatorio.
+    panel:
+      kind: input
+      title: Scegli una chiave stabile
+      icon: i-heroicons-arrows-right-left
+      label: Campo di confronto
+      value: ID della barca
+      action: Richiedi risposta
+  - title: Configura l’aggiornamento
+    text: Scegli di aggiornare un record esistente e usa l’ID della barca come chiave. A ogni invio includi tutti i valori che vuoi conservare.
+    panel:
+      kind: mapping
+      title: Regole di aggiornamento
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Corrispondenza
+          - ID della barca
+        - - ID della barca
+          - R08
+  - title: Invia un secondo elenco
+    text: Invia lo stesso ID con due equipaggi diversi. Controlla che resti una riga e che un nuovo ID ne crei un’altra.
+    panel:
+      kind: summary
+      title: Invia un secondo elenco
+      icon: i-heroicons-document-text
+      value: Barca R08
+      rows:
+        - - Persone a bordo
+          - "8"
+        - - Record
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una riga per barca nella regata
+---
+River Eight iscrive la barca R08 con sei vogatori e la nota «Portare remi di riserva». Prima della regata si aggiungono altri due vogatori.
+
+L’allenatore invia di nuovo il codice R08 con otto vogatori e la stessa nota sui remi. Verifica che ci sia una sola riga per R08 e che contenga entrambi i dati.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: editable-submissions
+    reason: Invia all’allenatore un link di modifica personale.
+  - slug: unique-submission-ids
+    reason: Crea un riferimento per ogni invio.
+---
+::
+
+::feature-platform
+Per le attrezzature usa il numero d’inventario. Se sposti una pompa in un altro edificio, invia la nuova posizione insieme alla data dell’ultima revisione e alle note di manutenzione.
+::
+
+::feature-questions
+---
+items:
+  - question: E se ci sono più corrispondenze?
+    answer: Può essere aggiornata la prima. Scegli un valore stabile e univoco e risolvi i duplicati prima di attivare la regola.
+  - question: Il confronto controlla l’accesso?
+    answer: No. Seleziona un record. Limita le modifiche del team e usa un link privato per chi deve cambiare la propria risposta.
+  - question: E se non c’è corrispondenza?
+    answer: Viene creato un record. Controlla se ci sono errori nel campo usato per il confronto.
+  - question: Cosa succede ai campi vuoti?
+    answer: Un campo vuoto o omesso può cancellare il valore precedente anche se l’opzione per cancellare i campi vuoti è disattivata. Invia tutti i valori da conservare e fai prima una prova con una scheda di esempio.
+---
+::

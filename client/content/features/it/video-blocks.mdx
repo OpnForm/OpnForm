@@ -1,0 +1,100 @@
+---
+title: Blocchi video
+description: Organizzi un’audizione? Inserisci un video della coreografia prima delle domande. I candidati possono guardarlo senza uscire dal modulo.
+seo:
+  title: Incorpora un video in un modulo online
+category: Design e identità visiva
+order: 355
+benefit: Spiega un passaggio con un video.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Provini
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Incorpora la coreografia
+  label: Istruzioni
+  before: Istruzioni scritte
+  after: Guarda la coreografia
+  detail: Il campo di risposta segue il video.
+  fallback: I passi sono descritti solo a parole.
+---
+
+::feature-setup
+---
+title: Mostra il video prima della domanda
+steps:
+  - title: Scegli il video
+    text: Scegli un video che permetta l’incorporamento e copia il link.
+    panel:
+      kind: input
+      title: Scegli il video
+      icon: i-heroicons-play-circle
+      label: Clip
+      value: Video delle prove
+      action: Aggiungi video
+  - title: Inseriscilo nel modulo
+    text: Mettilo sopra la domanda. Aggiungi istruzioni scritte per chi guarda senza audio.
+    panel:
+      kind: mapping
+      title: Audizione
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Video
+          - Dimostrazione
+        - - Campo successivo
+          - URL del tuo video
+  - title: Verifica la riproduzione
+    text: Apri il link pubblico sul telefono. Verifica riproduzione, sottotitoli e domanda successiva.
+    panel:
+      kind: checks
+      title: Verifica la riproduzione
+      icon: i-heroicons-check
+      value: Anteprima pubblica
+      rows:
+        - - Riproduzione
+          - Disponibile
+        - - Domanda
+          - Visibile
+---
+::
+
+::feature-example
+---
+title: Una coreografia per il provino
+---
+Una compagnia di danza richiede una breve sequenza per il provino. Uno stesso giro può essere interpretato in più modi leggendo solo le istruzioni.
+
+Mostra il video delle prove prima delle domande e riassumi i passi per iscritto. Prova il video senza audio prima di chiedere il link all’esibizione di ciascun candidato.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: url-fields
+    reason: Chiedi il link alla registrazione del provino.
+  - slug: rich-content-blocks
+    reason: Aggiungi note di prova e tempi accanto all’esercizio.
+---
+::
+
+::feature-platform
+In un corso chiedi quale passaggio viene dopo quello mostrato nel video. Riassumi le istruzioni per iscritto per chi non riesce a riprodurlo.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso chiedere un video al candidato?
+    answer: Chiedi il link con un campo URL o accetta un file se formato e dimensioni lo consentono.
+  - question: Perché vedo il video solo io?
+    answer: Controlla i permessi sulla piattaforma. Un video privato può essere visibile solo al proprietario.
+  - question: Come spiego la sequenza senza audio?
+    answer: Scrivi i passaggi accanto al video e usa i sottotitoli quando disponibili.
+  - question: Come provo l’accesso?
+    answer: Apri il modulo in una finestra privata senza accedere alla piattaforma. Verifica che il servizio permetta di incorporare e riprodurre il video.
+---
+::

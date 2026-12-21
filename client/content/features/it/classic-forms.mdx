@@ -1,0 +1,100 @@
+---
+title: Moduli classici
+description: Raccogli data, numero di invitati e contatti in una sola pagina. Per correggere una risposta basta scorrere fino al campo interessato.
+seo:
+  title: Mostra più domande nella stessa pagina
+category: Creazione di moduli
+order: 155
+benefit: Rileggi le risposte scorrendo la pagina.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Corsi di cucina
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Usa la modalità classica
+  label: Domande sullo schermo
+  before: Una domanda alla volta
+  after: Nome · Data · Ospiti
+  detail: Controlla tutti i dati prima dell’invio.
+  fallback: Ogni domanda ha un passaggio tutto suo.
+---
+
+::feature-setup
+---
+title: Riunisci le domande in una pagina
+steps:
+  - title: Scegli la modalità classica
+    text: Scegli la modalità classica nelle impostazioni di design.
+    panel:
+      kind: input
+      title: Scegli la modalità classica
+      icon: i-heroicons-bars-3
+      label: Visualizzazione
+      value: Classico
+      action: Applica layout
+  - title: Ordina i campi
+    text: Raggruppa le domande correlate. Quando cambia l’argomento inserisci una linea o un breve suggerimento.
+    panel:
+      kind: mapping
+      title: Workshop di cucina
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Prima riga
+          - Contatto
+        - - Seconda riga
+          - Data e ospiti
+  - title: Controlla sul telefono
+    text: Scorri fino in fondo sul telefono. Lascia vuoto un campo obbligatorio e prova a inviare. L’errore indica la domanda giusta?
+    panel:
+      kind: summary
+      title: Controlla sul telefono
+      icon: i-heroicons-document-text
+      value: Anteprima della prenotazione
+      rows:
+        - - Data
+          - 12 giugno
+        - - Ospiti
+          - "6"
+---
+::
+
+::feature-example
+---
+title: Una lezione di cucina da prenotare in una pagina
+---
+Una scuola di cucina riceve richieste di lezioni private. Prima di inviare la richiesta, i clienti vogliono ricontrollare insieme la data e il numero di persone.
+
+La vista classica mostra entrambi i dati sulla stessa pagina. Chi ha scelto la data sbagliata può correggerla subito.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: conversational-forms
+    reason: Prova la prenotazione con una domanda per schermata.
+  - slug: field-layout
+    reason: Affianca data e numero di ospiti sugli schermi ampi.
+---
+::
+
+::feature-platform
+Per una richiesta di richiamata affianca il numero di telefono e l’orario preferito. Indica il fuso orario accanto al campo per evitare equivoci.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso dividere il modulo in pagine?
+    answer: Sì. Inserisci un’interruzione tra i gruppi di domande.
+  - question: Perdo i campi cambiando modalità?
+    answer: No. Cambia la presentazione nell’editor e controlla le stesse domande nell’anteprima.
+  - question: Quando conviene cambiare pagina?
+    answer: Se sul telefono è difficile confrontare due risposte, avvicinale e sposta il tema successivo su un’altra pagina.
+  - question: Si può scrivere appena si apre il modulo?
+    answer: Attiva il focus automatico sul primo campo compatibile. Sul telefono alcuni browser lasciano chiusa la tastiera.
+---
+::

@@ -61,6 +61,14 @@
             {{ publicCopy('integrations') }}
           </NuxtLink>
           <NuxtLink
+            v-if="!isSelfHosted && pageName !== 'features'"
+            :to="publicPath({ name: 'features' })"
+            :class="navLinkClasses"
+            class="hidden xl:block"
+          >
+            {{ publicCopy('features') }}
+          </NuxtLink>
+          <NuxtLink
             v-if="showAiBuilder"
             :to="publicPath({ name: 'ai-form-builder' })"
             :class="navLinkClasses"
