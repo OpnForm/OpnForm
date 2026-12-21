@@ -39,6 +39,21 @@ it('round trips a real tax spreadsheet without losing identifiers, amounts, or h
     }
 });
 
+it('preserves first-seen tax headings across rows with different keys', function (): void {
+    $export = new ArrayExport([
+        ['Amount' => 0, 2 => false],
+        ['02' => 'identifier', 'Amount' => 25, 'Note' => ''],
+        [2 => true, 'Note' => null],
+    ]);
+
+    expect($export->headings())->toBe(['Amount', 2, '02', 'Note'])
+        ->and($export->array())->toBe([
+            ['Amount' => 0, 2 => false, '02' => null, 'Note' => null],
+            ['Amount' => 25, 2 => null, '02' => 'identifier', 'Note' => ''],
+            ['Amount' => null, 2 => true, '02' => null, 'Note' => null],
+        ]);
+});
+
 it('writes submission CSV with cleaned headings and quoted Unicode values', function (): void {
     $file = (new FormSubmissionExport())->write([
         ['Name (title)' => 'Été, "Tokyo"', 'Count (number)' => 0, 'Optional' => null, 'Empty' => ''],
