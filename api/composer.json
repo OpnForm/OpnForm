@@ -77,6 +77,11 @@
         "allow-plugins": {
           "pestphp/pest-plugin": true,
           "php-http/discovery": true
+        },
+        "audit": {
+          "ignore": {
+            "GHSA-84qc-g7hh-cwgg": "Only the openspout XLSX Writer is used, the advisory is in the ODS and XLSX readers. The fix (5.16.1) needs PHP 8.4."
+          }
         }
       },
       "extra": {
