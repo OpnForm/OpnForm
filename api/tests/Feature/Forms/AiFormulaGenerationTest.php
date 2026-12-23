@@ -507,6 +507,23 @@ describe('AI Formula Generation', function () use ($testFields, $testVariables):
             expect($result['formula'])->toBe('{uuid-subtotal} * 1.1');
         });
 
+        it('ignores null entries in fields and computed variables', function () use ($testFields, $testVariables): void {
+            $prompt = new GenerateFormulaPrompt('add tax', [...$testFields, null], [...$testVariables, null]);
+
+            $mockCompleter = Mockery::mock(GptCompleter::class);
+            $mockCompleter->shouldReceive('setJsonSchema')->andReturnSelf();
+            $mockCompleter->shouldReceive('setSystemMessage')->andReturnSelf();
+            $mockCompleter->shouldReceive('completeChat')->andReturnSelf();
+            $mockCompleter->shouldReceive('getArray')->andReturn([
+                'formula' => '{Subtotal} * {Price}',
+            ]);
+
+            $prompt->setGptCompleter($mockCompleter);
+            $result = $prompt->execute();
+
+            expect($result['formula'])->toBe('{uuid-subtotal} * {uuid-price}');
+        });
+
         it('handles complex nested formulas correctly', function () use ($testFields, $testVariables): void {
             $prompt = new GenerateFormulaPrompt('complex calc', $testFields, $testVariables);
 

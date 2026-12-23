@@ -274,6 +274,25 @@ describe('TypeformImporter', function (): void {
         expect($dropdown['use_focused_selector'])->toBeFalse();
     });
 
+    it('imports a Typeform choice list with a null entry', function (): void {
+        $fixture = typeformFormData();
+        $fixture['fields'] = [[
+            'type' => 'multiple_choice',
+            'title' => 'Colors',
+            'validations' => ['required' => false],
+            'properties' => ['choices' => [['label' => 'Red'], null]],
+        ]];
+
+        Http::fake([
+            '*.typeform.com/*' => Http::response(wrapTypeformHtml($fixture), 200),
+        ]);
+
+        $this->postJson(route('open.forms.import'), [
+            'source' => 'typeform',
+            'import_data' => ['url' => 'https://example.typeform.com/to/abc123'],
+        ])->assertSuccessful();
+    });
+
     it('keeps short Typeform dropdowns as a real dropdown', function (): void {
         $fixture = typeformFormData();
         $fixture['fields'] = [[
@@ -633,6 +652,51 @@ describe('FilloutImporter', function (): void {
         expect($country)->not->toHaveKey('without_dropdown');
     });
 
+    it('imports Fillout options and matrix rows with a null entry', function (): void {
+        $pageProps = [
+            'flow' => ['name' => 'Null Entries Form'],
+            'flowSnapshot' => [
+                'template' => [
+                    'firstStep' => 's1',
+                    'steps' => [
+                        's1' => [
+                            'id' => 's1', 'type' => 'form',
+                            'nextStep' => ['defaultNextStep' => ''],
+                            'template' => ['widgets' => [
+                                [
+                                    'type' => 'Dropdown',
+                                    'position' => ['row' => 0],
+                                    'template' => [
+                                        'label' => 'Country',
+                                        'options' => ['staticOptions' => [['label' => 'France'], null]],
+                                    ],
+                                ],
+                                [
+                                    'type' => 'Matrix',
+                                    'position' => ['row' => 1],
+                                    'template' => [
+                                        'label' => 'Rating',
+                                        'rows' => [['label' => 'Service'], null],
+                                        'columns' => [['label' => 'Good'], null],
+                                    ],
+                                ],
+                            ]],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        Http::fake([
+            'fillout.com/*' => Http::response(wrapFilloutPageProps($pageProps), 200),
+        ]);
+
+        $this->postJson(route('open.forms.import'), [
+            'source' => 'fillout',
+            'import_data' => ['url' => 'https://example.fillout.com/t/nulls'],
+        ])->assertSuccessful();
+    });
+
     it('imports the real Fillout registration form cleanly', function (): void {
         Http::fake([
             'fillout.com/*' => Http::response(filloutRegistrationHtmlFixture(), 200),
@@ -971,6 +1035,38 @@ describe('GoogleFormsImporter', function (): void {
         expect($matrix)->not->toBeNull();
         expect($matrix['rows'])->toBe(['Service', 'Price']);
         expect($matrix['columns'])->toBe(['Good', 'Bad']);
+    });
+
+    it('maps grid columns with a null entry', function (): void {
+        $user = $this->actingAsUser();
+        $provider = OAuthProvider::factory()->create([
+            'user_id' => $user->id,
+            'access_token' => 'test-token',
+        ]);
+
+        $fixture = googleFormsFixture();
+        $fixture['items'][] = [
+            'title' => 'Satisfaction',
+            'questionGroupItem' => [
+                'grid' => ['columns' => ['options' => [['value' => 'Good'], null]]],
+                'questions' => [
+                    ['required' => true, 'rowQuestion' => ['title' => 'Service']],
+                ],
+            ],
+        ];
+
+        Http::fake([
+            'forms.googleapis.com/v1/forms/*' => Http::response($fixture, 200),
+        ]);
+
+        $importer = app(\App\Service\FormImport\Importers\GoogleFormsImporter::class);
+        $result = $importer->import([
+            'url' => 'https://docs.google.com/forms/d/1abc123/edit',
+            'oauth_provider_id' => $provider->id,
+        ]);
+
+        $matrix = collect($result['properties'])->firstWhere('type', 'matrix');
+        expect($matrix['columns'])->toBe(['Good']);
     });
 
     it('throws on expired Google token', function (): void {
