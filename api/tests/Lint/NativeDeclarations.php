@@ -137,7 +137,7 @@ final class NativeDeclarations extends NodeVisitorAbstract
 
     private function checkArrayCallbackParams(Node\Expr\FuncCall $call): void
     {
-        if (!$call->name instanceof Name || !in_array($call->name->toLowerString(), [
+        if ($call->isFirstClassCallable() || !$call->name instanceof Name || !in_array($call->name->toLowerString(), [
             'array_map', 'array_filter', 'array_walk', 'array_reduce', 'usort', 'uasort', 'uksort',
         ], true)) {
             return;
@@ -150,13 +150,66 @@ final class NativeDeclarations extends NodeVisitorAbstract
             $body = $arg->value instanceof Closure ? $arg->value->stmts : [$arg->value->expr];
             foreach ($arg->value->params as $param) {
                 $name = $param->var->name;
-                $readsDim = (new NodeFinder())->findFirst($body, static fn (Node $node): bool => $node instanceof Node\Expr\ArrayDimFetch
-                    && $node->var instanceof Node\Expr\Variable && $node->var->name === $name);
-                if (!$param->type && $readsDim) {
+                if ($param->type || !is_string($name)) {
+                    continue;
+                }
+                $reads = ['unguarded' => 0, 'guarded' => 0];
+                $this->countDimReads($body, $name, false, $reads);
+                if ($reads['unguarded'] > 0 && $reads['guarded'] === 0) {
                     $this->errors[] = "{$this->file}:{$param->getStartLine()} Declare a native type for callback parameter \${$name}, it is read as an array.";
                 }
             }
         }
+    }
+
+    /**
+     * Counts offset reads of $name; a read under ??, isset(), empty() or an is_array() check
+     * accepts non-arrays, so it counts as guarded. Nested functions and classes have their own scope.
+     */
+    private function countDimReads(array $nodes, string $name, bool $guarded, array &$reads): void
+    {
+        foreach ($nodes as $node) {
+            if (is_array($node)) {
+                $this->countDimReads($node, $name, $guarded, $reads);
+
+                continue;
+            }
+            if (!$node instanceof Node || $node instanceof Node\FunctionLike || $node instanceof Node\Stmt\ClassLike) {
+                continue;
+            }
+            if ($node instanceof Node\Expr\ArrayDimFetch && $this->isVariable($node->var, $name)) {
+                $reads[$guarded ? 'guarded' : 'unguarded']++;
+            }
+            if ($node instanceof Node\Expr\FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'is_array'
+                && !$node->isFirstClassCallable() && isset($node->getArgs()[0]) && $this->isVariable($node->getArgs()[0]->value, $name)) {
+                $reads['guarded']++;
+            }
+            if ($node instanceof Node\Expr\BinaryOp\Coalesce) {
+                $this->countDimReads([$node->left], $name, true, $reads);
+                $this->countDimReads([$node->right], $name, $guarded, $reads);
+
+                continue;
+            }
+            if ($node instanceof Node\Expr\AssignOp\Coalesce) {
+                $this->countDimReads([$node->var], $name, true, $reads);
+                $this->countDimReads([$node->expr], $name, $guarded, $reads);
+
+                continue;
+            }
+            if ($node instanceof Node\Expr\Isset_ || $node instanceof Node\Expr\Empty_) {
+                $this->countDimReads($node instanceof Node\Expr\Isset_ ? $node->vars : [$node->expr], $name, true, $reads);
+
+                continue;
+            }
+            foreach ($node->getSubNodeNames() as $subNodeName) {
+                $this->countDimReads([$node->{$subNodeName}], $name, $guarded, $reads);
+            }
+        }
+    }
+
+    private function isVariable(Node $node, string $name): bool
+    {
+        return $node instanceof Node\Expr\Variable && $node->name === $name;
     }
 
     private function isMockFactory(CallLike $call): bool
