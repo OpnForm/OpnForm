@@ -9,8 +9,6 @@ class HandleSubscriptionCreated
 {
     /**
      * Handle the event.
-     *
-     * @return void
      */
     public function handle(SubscriptionCreated $event): void
     {

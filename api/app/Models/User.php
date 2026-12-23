@@ -275,16 +275,12 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     /**
      * @param  string  $token
-     * @return void
      */
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
     }
 
-    /**
-     * @return void
-     */
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail());

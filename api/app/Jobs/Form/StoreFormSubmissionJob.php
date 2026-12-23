@@ -78,7 +78,6 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @param Form $form The form being submitted
      * @param array $submissionData Form data including metadata fields (submission_id, completion_time, etc.)
-     * @return void
      */
     public function __construct(
         public Form $form,
@@ -91,8 +90,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {

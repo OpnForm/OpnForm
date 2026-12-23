@@ -20,8 +20,6 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct(public array $validation, public array $formData, public ?Form $form = null)
     {
