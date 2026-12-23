@@ -174,7 +174,7 @@ class FormResource extends JsonResource
 
     private function hasPaymentBlock(): array
     {
-        return array_filter($this->properties, function ($property): bool {
+        return array_filter($this->properties, function (mixed $property): bool {
             return is_array($property) && ($property['type'] ?? null) === 'payment';
         });
     }

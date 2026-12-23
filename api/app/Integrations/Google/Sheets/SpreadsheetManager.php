@@ -153,7 +153,7 @@ class SpreadsheetManager
         $columns = $this->writableColumns();
 
         $headers = array_map(
-            fn ($column): ?string => ($column['kind'] ?? null) === self::TIMESTAMP_PENDING ? null : $column['name'],
+            fn (array $column): ?string => ($column['kind'] ?? null) === self::TIMESTAMP_PENDING ? null : $column['name'],
             $columns
         );
 

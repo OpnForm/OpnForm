@@ -293,7 +293,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         $columns = $grid['columns']['options'] ?? [];
         $columnLabels = array_map(
-            fn ($col): string => $this->sanitizeText($col['value'] ?? '', 255),
+            fn (array $col): string => $this->sanitizeText($col['value'] ?? '', 255),
             $columns
         );
         $columnLabels = array_filter($columnLabels, fn ($s): bool => $s !== '');
