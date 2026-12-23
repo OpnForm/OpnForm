@@ -472,14 +472,10 @@ it('can regenerate a form url', function (): void {
         ->assertJson(function (AssertableJson $json): AssertableJson {
             return $json->where('type', 'success')
                 ->where('form.slug', function ($value): bool {
-                    if (!is_string($value) || (preg_match(
+                    return is_string($value) && preg_match(
                         '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
                         $value
-                    ) !== 1)) {
-                        return false;
-                    }
-
-                    return true;
+                    ) === 1;
                 })
                 ->etc();
         });

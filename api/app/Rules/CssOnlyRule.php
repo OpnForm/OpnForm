@@ -169,9 +169,6 @@ class CssOnlyRule implements ValidationRule
             return true;
         }
         // Allow only safe image data URLs (exclude SVG)
-        if (preg_match('/^data:\s*image\/(png|gif|jpe?g|webp|avif|bmp)/i', $url)) {
-            return true;
-        }
-        return false;
+        return (bool) preg_match('/^data:\s*image\/(png|gif|jpe?g|webp|avif|bmp)/i', $url);
     }
 }

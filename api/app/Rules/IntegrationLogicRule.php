@@ -89,16 +89,12 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
             return true;
         }
 
-        if (
+        return ! (
             ($type === 'string' && gettype($value) !== 'string') ||
             ($type === 'boolean' && !is_bool($value)) ||
             ($type === 'number' && !is_numeric($value)) ||
             ($type === 'object' && !is_array($value))
-        ) {
-            return false;
-        }
-
-        return true;
+        );
     }
 
     private function checkConditions(mixed $conditions): void

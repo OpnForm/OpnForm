@@ -98,11 +98,7 @@ class PdfSafeImageFetcher
         }
 
         $contentType = strtolower((string) $response->header('Content-Type'));
-        if ($contentType !== '' && !str_starts_with($contentType, 'image/')) {
-            return false;
-        }
-
-        return true;
+        return ! ($contentType !== '' && !str_starts_with($contentType, 'image/'));
     }
 
     private function responseHeadersAreSafeFromPsr(ResponseInterface $response): bool
@@ -113,11 +109,7 @@ class PdfSafeImageFetcher
         }
 
         $contentType = strtolower($response->getHeaderLine('Content-Type'));
-        if ($contentType !== '' && !str_starts_with($contentType, 'image/')) {
-            return false;
-        }
-
-        return true;
+        return ! ($contentType !== '' && !str_starts_with($contentType, 'image/'));
     }
 
     /**

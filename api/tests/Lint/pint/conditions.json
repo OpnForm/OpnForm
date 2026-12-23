@@ -3,7 +3,8 @@
   "rules": {
     "no_useless_else": true,
     "no_superfluous_elseif": true,
-    "return_assignment": true
+    "return_assignment": true,
+    "simplified_if_return": true
   },
   "notPath": [
     "app/Service/Forms/Analytics/BrowserDetection.php"

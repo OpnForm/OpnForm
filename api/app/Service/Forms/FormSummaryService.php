@@ -671,11 +671,7 @@ class FormSummaryService
             return false;
         }
 
-        if (is_string($value) && (trim($value) === '' || $value === 'null')) {
-            return false;
-        }
-
-        return true;
+        return ! (is_string($value) && (trim($value) === '' || $value === 'null'));
     }
 
     private function getInputProperties(Form $form): Collection
