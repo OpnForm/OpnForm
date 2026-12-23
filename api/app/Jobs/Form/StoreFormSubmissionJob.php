@@ -78,7 +78,6 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @param Form $form The form being submitted
      * @param array $submissionData Form data including metadata fields (submission_id, completion_time, etc.)
-     * @return void
      */
     public function __construct(
         public Form $form,
@@ -91,8 +90,6 @@ class StoreFormSubmissionJob implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {
@@ -154,17 +151,11 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
     }
 
-    /**
-     * @return int|null
-     */
     public function getSubmissionId(): ?int
     {
         return $this->submissionId;
     }
 
-    /**
-     * @return int|null
-     */
     private function resolveRecordToUpdate(array $submissionData): ?int
     {
         if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {

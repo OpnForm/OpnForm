@@ -16,8 +16,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can view any models.
-     *
-     * @return bool
      */
     public function viewAny(User $user): bool
     {
@@ -31,8 +29,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can view the model.
-     *
-     * @return bool
      */
     public function view(User $user, Workspace $workspace): bool
     {
@@ -47,8 +43,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can create models.
-     *
-     * @return bool|Response
      */
     public function create(User $user): bool|Response
     {
@@ -72,8 +66,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can update the model.
-     *
-     * @return bool|Response
      */
     public function update(User $user, Workspace $workspace): bool|Response
     {
@@ -90,8 +82,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can delete the model.
-     *
-     * @return bool|Response
      */
     public function delete(User $user, Workspace $workspace): bool|Response
     {
@@ -108,8 +98,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can restore the model.
-     *
-     * @return bool
      */
     public function restore(User $user, Workspace $workspace): bool
     {
@@ -118,8 +106,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user can permanently delete the model.
-     *
-     * @return bool
      */
     public function forceDelete(User $user, Workspace $workspace): bool
     {
@@ -157,8 +143,6 @@ class WorkspacePolicy
 
     /**
      * Determine whether the user is an admin in the workspace.
-     *
-     * @return bool
      */
     public function adminAction(User $user, Workspace $workspace): bool
     {

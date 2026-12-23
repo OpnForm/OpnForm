@@ -16,8 +16,6 @@ class FormCreationConfirmationMail extends OpenFormMail implements ShouldQueue
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(public Form $form)
     {

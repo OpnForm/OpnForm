@@ -20,8 +20,6 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct(public array $validation, public array $formData, public ?Form $form = null)
     {
@@ -32,7 +30,6 @@ class CustomFieldValidationRule implements ValidationRule
      *
      * @param string $attribute
      * @param mixed $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {
@@ -73,8 +70,6 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {

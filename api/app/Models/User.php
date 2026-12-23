@@ -138,8 +138,6 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     /**
      * Get the profile photo URL attribute.
-     *
-     * @return string
      */
     public function getPhotoUrlAttribute(): string
     {
@@ -275,16 +273,12 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     /**
      * @param  string  $token
-     * @return void
      */
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
     }
 
-    /**
-     * @return void
-     */
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail());
@@ -374,17 +368,11 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->hasMany(\App\Enterprise\Oidc\Models\UserIdentity::class, 'user_id');
     }
 
-    /**
-     * @return int|null
-     */
     public function getJWTIdentifier(): ?int
     {
         return $this->getKey();
     }
 
-    /**
-     * @return array
-     */
     public function getJWTCustomClaims(): array
     {
         return [

@@ -1,0 +1,16 @@
+{
+  "preset": "empty",
+  "rules": {
+    "no_superfluous_phpdoc_tags": {
+      "allow_mixed": true
+    },
+    "no_empty_phpdoc": true,
+    "phpdoc_trim": true
+  },
+  "notPath": [
+    "Service/Forms/Analytics/BrowserDetection.php"
+  ],
+  "in": [
+    "app"
+  ]
+}

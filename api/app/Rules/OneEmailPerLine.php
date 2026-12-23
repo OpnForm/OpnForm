@@ -9,8 +9,6 @@ class OneEmailPerLine implements ValidationRule
 {
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -22,7 +20,6 @@ class OneEmailPerLine implements ValidationRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {
@@ -48,8 +45,6 @@ class OneEmailPerLine implements ValidationRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {

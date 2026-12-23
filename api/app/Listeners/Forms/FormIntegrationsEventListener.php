@@ -12,8 +12,6 @@ class FormIntegrationsEventListener implements ShouldQueue
 {
     /**
      * Handle the event.
-     *
-     * @return void
      */
     public function handle(FormIntegrationsEventCreated $event): void
     {

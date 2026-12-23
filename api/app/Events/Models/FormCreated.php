@@ -15,8 +15,6 @@ class FormCreated
 
     /**
      * Create a new event instance.
-     *
-     * @return void
      */
     public function __construct(public Form $form)
     {

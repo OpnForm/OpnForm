@@ -15,8 +15,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can view any models.
-     *
-     * @return bool
      */
     public function viewAny(User $user): bool
     {
@@ -25,8 +23,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can view the model.
-     *
-     * @return bool
      */
     public function view(User $user, OAuthProvider $provider): bool
     {
@@ -35,8 +31,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can create models.
-     *
-     * @return bool
      */
     public function create(User $user): bool
     {
@@ -45,8 +39,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can update the model.
-     *
-     * @return bool
      */
     public function update(User $user, OAuthProvider $provider): bool
     {
@@ -55,8 +47,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can delete the model.
-     *
-     * @return bool|Response
      */
     public function delete(User $user, OAuthProvider $provider): bool|Response
     {
@@ -94,8 +84,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can restore the model.
-     *
-     * @return bool
      */
     public function restore(User $user, OAuthProvider $provider): bool
     {
@@ -104,8 +92,6 @@ class OAuthProviderPolicy
 
     /**
      * Determine whether the user can permanently delete the model.
-     *
-     * @return bool
      */
     public function forceDelete(User $user, OAuthProvider $provider): bool
     {
