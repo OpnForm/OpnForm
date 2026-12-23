@@ -11,7 +11,7 @@ class ArrayExport implements FromArray, WithHeadings, WithStrictNullComparison
 {
     use Exportable;
 
-    private array $headingsList;
+    private readonly array $headingsList;
 
     public function __construct(public array $data)
     {
