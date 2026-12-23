@@ -3,7 +3,8 @@
   "rules": {
     "get_class_to_class_keyword": true,
     "modernize_strpos": true,
-    "pow_to_exponentiation": true
+    "pow_to_exponentiation": true,
+    "long_to_shorthand_operator": true
   },
   "notPath": [
     "app/Service/Forms/Analytics/BrowserDetection.php"
