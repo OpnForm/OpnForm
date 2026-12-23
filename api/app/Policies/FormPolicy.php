@@ -13,8 +13,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can view any models.
-     *
-     * @return bool
      */
     public function viewAny(User $user): bool
     {
@@ -28,8 +26,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can view the model.
-     *
-     * @return bool
      */
     public function view(User $user, Form $form): bool
     {
@@ -38,8 +34,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can create models.
-     *
-     * @return bool
      */
     public function create(User $user, Workspace $workspace): bool
     {
@@ -75,8 +69,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can update the model.
-     *
-     * @return bool
      */
     public function update(User $user, Form $form): bool
     {
@@ -85,8 +77,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can delete the model.
-     *
-     * @return bool
      */
     public function delete(User $user, Form $form): bool
     {
@@ -95,8 +85,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can restore the model.
-     *
-     * @return bool
      */
     public function restore(User $user, Form $form): bool
     {
@@ -107,8 +95,6 @@ class FormPolicy
      * Determine whether the user can manage integrations on the model.
      * For Sanctum tokens, requires the manage-integrations ability.
      * For other auth methods, allows if user has write permission.
-     *
-     * @return bool
      */
     public function manageIntegrations(User $user, Form $form): bool
     {
@@ -127,8 +113,6 @@ class FormPolicy
 
     /**
      * Determine whether the user can permanently delete the model.
-     *
-     * @return bool
      */
     public function forceDelete(User $user, Form $form): bool
     {
@@ -138,8 +122,6 @@ class FormPolicy
     /**
      * Determine whether a user can answer/submit to the form.
      * This method checks if the form is open for public submissions.
-     *
-     * @return bool
      */
     public function answer(?User $user, Form $form): bool
     {

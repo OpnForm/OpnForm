@@ -151,17 +151,11 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
     }
 
-    /**
-     * @return int|null
-     */
     public function getSubmissionId(): ?int
     {
         return $this->submissionId;
     }
 
-    /**
-     * @return int|null
-     */
     private function resolveRecordToUpdate(array $submissionData): ?int
     {
         if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {

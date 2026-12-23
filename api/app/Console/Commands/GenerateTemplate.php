@@ -25,8 +25,6 @@ class GenerateTemplate extends Command
 
     /**
      * Execute the command.
-     *
-     * @return int
      */
     public function handle(): int
     {
