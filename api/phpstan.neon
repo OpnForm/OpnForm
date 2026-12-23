@@ -12,5 +12,6 @@ parameters:
         - app
         - database/factories
         - database/migrations
+        - database/seeders
     level: 5
     parseModelCastsMethod: true
