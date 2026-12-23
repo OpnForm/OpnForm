@@ -8,6 +8,7 @@ use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
+/** @extends Factory<Form> */
 class FormFactory extends Factory
 {
     protected $model = Form::class;
