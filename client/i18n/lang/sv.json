@@ -9,7 +9,7 @@
             "submit": "Skicka",
             "next": "Nästa",
             "previous": "Föregående",
-            "re_fill": "Skicka ett annat svar",
+            "re_fill": "Skicka ett nytt svar",
             "download_pdf": "Ladda ner PDF"
         },
         "powered_by": "Drivs av",
@@ -30,7 +30,7 @@
         },
         "ratingInput": {
             "label": "Betyg",
-            "stars": "Stjärnor: {count}"
+            "stars": "{count} stjärna | {count} stjärnor"
         },
         "richTextInput": {
             "label": "Redigerare för formaterad text",
@@ -38,15 +38,15 @@
             "colorValue": "Färg {color}",
             "defaultColor": "Standardfärg"
         },
-        "password_protected": "Detta formulär är lösenordsskyddat.",
+        "password_protected": "Det här formuläret är lösenordsskyddat.",
         "invalid_password": "Ogiltigt lösenord.",
         "password_required": "Lösenord krävs.",
         "create_form_free": "Skapa ditt formulär gratis med OpnForm",
         "submit": "Skicka",
-        "wrong_form_structure": "Något är fel med formulärets struktur. Om du är formulärets ägare, kontakta oss.",
-        "cannot_access_here": "Detta innehåll kan inte nås här. Klicka på länken nedan för att få åtkomst.",
+        "wrong_form_structure": "Något är fel med strukturen för det här formuläret. Kontakta oss om du är formulärets ägare.",
+        "cannot_access_here": "Det här innehållet kan inte nås här. Klicka på länken nedan för att öppna det.",
         "open_form": "Öppna formulär",
-        "restricted_to_workspace": "Begränsad till medlemmar i Notion Workspace. Logga in för att få åtkomst till detta innehåll.",
+        "restricted_to_workspace": "Begränsat till medlemmar i arbetsytan i Notion. Logga in för att komma åt det här innehållet.",
         "select": {
             "options": "Alternativ",
             "clearSelection": "Rensa val",
@@ -65,46 +65,46 @@
             "uploadFailed": "Filen kunde inte laddas upp.",
             "invalidFileType": "Felaktig filtyp. Endast följande tillåts: {types}",
             "chooseFiles": "Klicka för att välja fil(er) eller dra hit | Klicka för att välja en fil eller dra hit",
-            "sizeLimit": "Storleksgräns: {count}MB per fil",
+            "sizeLimit": "Storleksgräns: {count} MB per fil",
             "uploadingFile": "Laddar upp din fil..."
         },
         "cameraUpload": {
             "takePhoto": "Ta ett foto",
             "switchCamera": "Byt kamera",
             "allowCameraPermission": "Tillåt kameraåtkomst",
-            "allowCameraPermissionDescription": "Du måste tillåta kameraåtkomst innan du kan ta bilder. Gå till webbläsarens inställningar för att aktivera kameraåtkomst på denna sida.",
-            "gotIt": "Jag förstår!",
-            "cameraDeviceError": "Kameraenhetsfel",
+            "allowCameraPermissionDescription": "Du måste tillåta kameraåtkomst innan du kan ta bilder. Gå till webbläsarens inställningar för att aktivera kameraåtkomst på den här sidan.",
+            "gotIt": "Uppfattat!",
+            "cameraDeviceError": "Kamerafel",
             "cameraDeviceErrorDescription": "Ett okänt fel uppstod när webbkameran skulle startas.",
             "goBack": "Gå tillbaka"
         },
         "signatureInput": {
-            "uploadFileInstead": "Ladda upp fil istället",
+            "uploadFileInstead": "Ladda upp fil i stället",
             "clear": "Rensa"
         },
         "barcodeInput": {
-            "clearCode": "Rensa den skannade koden",
+            "clearCode": "Rensa skannad kod",
             "clickToOpenCamera": "Klicka för att öppna kameran"
         },
         "payment": {
             "amount_to_pay": "Belopp att betala",
-            "success": "Betalning lyckades",
-            "name_on_card": "Namn på kort",
-            "billing_email": "Fakturerings-e-postadress",
-            "payment_disclaimer": "Ditt kreditkort kommer att debiteras när du klickar på den här knappen. Betalningar behandlas säkert via Stripe.",
+            "success": "Betalningen lyckades",
+            "name_on_card": "Namn på kortet",
+            "billing_email": "E-postadress för fakturering",
+            "payment_disclaimer": "Ditt kreditkort debiteras när du klickar på den här knappen. Betalningar hanteras säkert via Stripe.",
             "errors": {
                 "missingFormOrProvider": "Formulärslug eller leverantörs-ID saknas.",
-                "failedAccountDetails": "Det gick inte att hämta Stripe-kontouppgifter.",
-                "setupError": "Ett fel uppstod under Stripe-installationen.",
+                "failedAccountDetails": "Det gick inte att hämta kontouppgifter från Stripe.",
+                "setupError": "Ett fel uppstod vid konfigureringen av Stripe.",
                 "systemNotReady": "Betalningssystemet är inte redo. Vänta ett ögonblick och försök igen.",
-                "misconfigured": "Betalningssystemet är felkonfigurerat. Uppdatera och försök igen.",
-                "notFullyReady": "Betalningssystemet är inte helt redo. Uppdatera och försök igen.",
+                "misconfigured": "Betalningssystemet är felkonfigurerat. Ladda om sidan och försök igen.",
+                "notFullyReady": "Betalningssystemet är inte helt redo. Ladda om sidan och försök igen.",
                 "paymentRequired": "Slutför betalningen innan du kan fortsätta.",
                 "nameRequired": "Kortinnehavarens namn krävs.",
-                "emailRequired": "Fakturerings-e-postadress krävs.",
-                "invalidEmail": "Ogiltig fakturerings-e-postadress.",
-                "failedIntent": "Det gick inte att skapa betalningsavsikt.",
-                "processingFailed": "Betalningsbehandlingen misslyckades."
+                "emailRequired": "E-postadress för fakturering krävs.",
+                "invalidEmail": "Ogiltig e-postadress för fakturering.",
+                "failedIntent": "Det gick inte att starta betalningen.",
+                "processingFailed": "Det gick inte att genomföra betalningen."
             }
         },
         "validation_error": "Valideringsfel",
@@ -115,4 +115,4 @@
             "no": "Nej"
         }
     }
-} 
+}
