@@ -30,9 +30,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
 
     public static function getConditionMapping(): array
     {
-        if (self::$conditionMappingData === null) {
-            self::$conditionMappingData = config('opnform.condition_mapping');
-        }
+        self::$conditionMappingData ??= config('opnform.condition_mapping');
 
         return self::$conditionMappingData;
     }

@@ -15,9 +15,7 @@ class ModernPdfParser extends PdfParser
      */
     public function getCrossReference(): CrossReference
     {
-        if ($this->xref === null) {
-            $this->xref = new ModernCrossReference($this, $this->resolveFileHeader());
-        }
+        $this->xref ??= new ModernCrossReference($this, $this->resolveFileHeader());
 
         return $this->xref;
     }
