@@ -419,7 +419,7 @@ class FilloutImporter extends AbstractImporter
     private function mapMatrixAxis(array $items, string $fallback): array
     {
         return array_map(
-            fn (array $item): string => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
+            fn (mixed $item): string => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
             $items
         );
     }
@@ -430,7 +430,7 @@ class FilloutImporter extends AbstractImporter
         $optionsData = $template['options']['staticOptions'] ?? $template['options'] ?? [];
 
         return array_values(array_filter(array_map(
-            fn (array $opt): string => $this->sanitizeText(
+            fn (mixed $opt): string => $this->sanitizeText(
                 $this->unwrapString($opt['label'] ?? null) ?: ($opt['value'] ?? $opt['name'] ?? '')
             ),
             $optionsData
