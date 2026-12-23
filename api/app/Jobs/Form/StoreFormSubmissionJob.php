@@ -537,7 +537,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         if ($value == null || !isset(explode(',', $value)[1])) {
             return null;
         }
-        $fileName = 'sign_' . (string) Str::uuid() . '.png';
+        $fileName = 'sign_' . Str::uuid() . '.png';
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
         if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
             throw new \RuntimeException('File storage failed.');
