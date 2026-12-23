@@ -2,15 +2,12 @@
 
 namespace App\Exports;
 
+use avadim\FastExcelWriter\Excel;
+use avadim\FastExcelWriter\Sheet;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Files\LocalTemporaryFile;
 use Maatwebsite\Excel\Files\TemporaryFileFactory;
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\StringCell;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\XLSX\Options;
-use OpenSpout\Writer\XLSX\Writer;
 use RuntimeException;
 use Throwable;
 
@@ -44,41 +41,59 @@ class FormSubmissionXlsxExport
 
     private function writeWorkbook(string $path, string $scratch, iterable $rows): void
     {
-        $options = new Options();
-        $options->setTempFolder($scratch);
-        $writer = new Writer($options);
-        $writer->openToFile($path);
-
+        $workbook = new Excel(['temp_dir' => $scratch, 'auto_convert_number' => false, 'shared_string' => false]);
         try {
-            $columns = null;
-            foreach ($rows as $row) {
-                if ($columns === null) {
-                    $columns = array_keys($row);
+            $this->writeRows($workbook, $rows);
 
-                    if (count($columns) > 16_384) {
-                        throw ValidationException::withMessages([
-                            'format' => 'This export has more columns than Excel can hold. Choose CSV to export all columns.',
-                        ]);
-                    }
-
-                    $writer->addRow($this->makeRow(FormSubmissionExport::cleanColumnNames($columns)));
-                }
-
-                $values = array_map(fn ($column): mixed => $row[$column] ?? null, $columns);
-                $writer->addRow($this->makeRow($values));
+            // The writer recreates its target. Keep it private until the finished archive is ready.
+            $archive = $scratch.'/export.xlsx';
+            if (!$workbook->save($archive) || !chmod($archive, 0600) || !rename($archive, $path)) {
+                throw new RuntimeException('Unable to write Excel export');
             }
         } finally {
-            $writer->close();
+            // Close buffered sheet data before the private directory is removed.
+            $workbook->getWriter()->removeFiles();
         }
     }
 
-    private function makeRow(array $values): Row
+    private function writeRows(Excel $workbook, iterable $rows): void
     {
-        $cells = [];
-        foreach ($values as $value) {
-            if (!is_string($value) || $value === '') {
-                $cells[] = Cell::fromValue($value);
+        $sheet = $workbook->makeSheet();
+        $columns = null;
+        $rowCount = 0;
 
+        foreach ($rows as $row) {
+            if ($columns === null) {
+                $columns = array_keys($row);
+                if (count($columns) > 16_384) {
+                    throw ValidationException::withMessages([
+                        'format' => 'This export has more columns than Excel can hold. Choose CSV to export all columns.',
+                    ]);
+                }
+            }
+
+            if ($rowCount === 1_048_576) {
+                $sheet = $workbook->makeSheet();
+                $rowCount = 0;
+            }
+            if ($rowCount === 0) {
+                $this->writeRow($sheet, FormSubmissionExport::cleanColumnNames($columns));
+                $rowCount++;
+            }
+
+            $this->writeRow($sheet, array_map(fn ($column): mixed => $row[$column] ?? null, $columns));
+            $rowCount++;
+        }
+    }
+
+    private function writeRow(Sheet $sheet, array $values): void
+    {
+        $styles = [];
+        foreach ($values as $index => $value) {
+            if ($value !== null && !is_scalar($value)) {
+                throw new RuntimeException('Invalid Excel cell value');
+            }
+            if (!is_string($value) || $value === '') {
                 continue;
             }
 
@@ -94,9 +109,14 @@ class FormSubmissionXlsxExport
                 ]);
             }
 
-            $cells[] = new StringCell($value, null);
+            // Escape formulas once. Literal backslashes must bypass the writer's unescaping.
+            if ($value[0] === '=') {
+                $values[$index] = '\\'.$value;
+            } elseif ($value[0] === '\\') {
+                $styles[$index] = ['format' => '@text'];
+            }
         }
 
-        return new Row($cells);
+        $sheet->writeRow($values, cellStyles: $styles);
     }
 }

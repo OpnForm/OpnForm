@@ -11,6 +11,13 @@ const isDevtoolsEnabled =
   process.env.NUXT_DEVTOOLS === '1' && !isE2EMode && process.env.NODE_ENV !== 'production'
 const buildDir = process.env.NUXT_BUILD_DIR
 const viteCacheDir = process.env.NUXT_VITE_CACHE_DIR
+const sentryBundleSizeOptimizations = {
+  excludeDebugStatements: true,
+  excludeTracing: true,
+  excludeReplayShadowDom: true,
+  excludeReplayIframe: true,
+  excludeReplayWorker: true,
+}
 
 export default defineNuxtConfig({
   // Keep the existing app paths while using Nuxt 4 runtime behavior.
@@ -47,6 +54,7 @@ export default defineNuxtConfig({
               config.plugins ??= []
               config.plugins.push(sentryVitePlugin({
                   applicationKey: SENTRY_APPLICATION_KEY,
+                  bundleSizeOptimizations: sentryBundleSizeOptimizations,
                   sourcemaps: { disable: true },
                   release: { inject: false, create: false, finalize: false },
                   telemetry: false,
@@ -183,13 +191,7 @@ export default defineNuxtConfig({
           disable: !process.env.SENTRY_AUTH_TOKEN,
           filesToDeleteAfterUpload: ['./.output/public/**/*.map', './.nuxt/dist/client/**/*.map'],
       },
-      bundleSizeOptimizations: {
-          excludeDebugStatements: true,
-          excludeTracing: true,
-          excludeReplayShadowDom: true,
-          excludeReplayIframe: true,
-          excludeReplayWorker: true,
-      },
+      bundleSizeOptimizations: sentryBundleSizeOptimizations,
   },
 
   sourcemap: { client: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false },
