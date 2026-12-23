@@ -15,5 +15,9 @@ it('only flags unused exception bindings and respects uses after the catch', fun
         function capture(?Exception &$error): void { try {} catch (Exception $error) {} }
         CODE);
 
-    expect($lint->errors())->toBe(['app/Example.php:2 Remove unused catch variable $unused.', 'app/Example.php:7 Remove unused catch variable $inner.']);
+    expect($lint->errors())->toBe([
+        'app/Example.php:2 Remove unused catch variable $unused.',
+        'app/Example.php:5 Use an array literal instead of compact().',
+        'app/Example.php:7 Remove unused catch variable $inner.',
+    ]);
 });

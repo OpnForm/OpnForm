@@ -17,6 +17,7 @@ it('checks ordinary and promoted private properties and unused private arguments
         CODE);
 
     expect($lint->errors())->toBe([
+        'app/Example.php:7 Use an array literal instead of compact().',
         'app/Example.php:3 Declare a native type for private property $untyped.',
         'app/Example.php:5 Declare a native type for private property $promoted.',
         'app/Example.php:6 Remove unused parameter $unused from run().',
