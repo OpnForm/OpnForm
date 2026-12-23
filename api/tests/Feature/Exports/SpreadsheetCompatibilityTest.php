@@ -77,6 +77,7 @@ it('keeps Excel scratch files private and removes them after writing', function 
     try {
         if ($fails) {
             expect(fn (): LocalTemporaryFile => $export->write($rows()))->toThrow(RuntimeException::class, 'Simulated row read failure');
+            gc_collect_cycles();
             expect(glob($directory.'/*.xlsx'))->toBeEmpty();
         } else {
             $file = $export->write($rows());
@@ -87,3 +88,25 @@ it('keeps Excel scratch files private and removes them after writing', function 
         File::deleteDirectory($directory);
     }
 })->with(['success' => false, 'failure' => true]);
+
+it('preserves literal formula prefixes and private permissions in the completed workbook', function (): void {
+    $values = ['=1+1', '\\=1+1', '\\\\=1+1', '00123', '東京', false, 0, 3.75];
+    $file = (new FormSubmissionXlsxExport())->write([array_combine(['=Title', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], $values)]);
+    $spreadsheet = null;
+    try {
+        expect(fileperms($file->getLocalPath()) & 0777)->toBe(0600);
+        $spreadsheet = IOFactory::load($file->getLocalPath());
+        $sheet = $spreadsheet->getActiveSheet();
+        expect($sheet->getCell('A1')->isFormula())->toBeFalse()
+            ->and($sheet->getCell('A2')->isFormula())->toBeFalse()
+            ->and($sheet->toArray(null, false, false)[1])->toBe($values);
+    } finally {
+        $spreadsheet?->disconnectWorksheets();
+        $file->delete();
+    }
+});
+
+it('rejects structured values that the Excel writer could interpret as formulas', function (): void {
+    expect(fn (): LocalTemporaryFile => (new FormSubmissionXlsxExport())->write([['Answer' => ['=1+1', 2]]]))
+        ->toThrow(RuntimeException::class, 'Invalid Excel cell value');
+});
