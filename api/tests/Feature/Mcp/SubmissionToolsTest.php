@@ -26,7 +26,7 @@ function submissionFixture(array $completedValues = ['Alice', 'Bob'], ?User $use
         'completion_time' => 30,
     ]));
 
-    return compact('user', 'workspace', 'form', 'fieldId', 'submissions');
+    return ['user' => $user, 'workspace' => $workspace, 'form' => $form, 'fieldId' => $fieldId, 'submissions' => $submissions];
 }
 
 it('advertises OAuth-protected submission tools and no submission mutation tools', function (): void {

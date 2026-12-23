@@ -214,7 +214,7 @@ describe('POST /licenses/create', function (): void {
 
             public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
             {
-                $this->requests[] = compact('method', 'absUrl', 'headers', 'params', 'hasFile', 'apiMode');
+                $this->requests[] = ['method' => $method, 'absUrl' => $absUrl, 'headers' => $headers, 'params' => $params, 'hasFile' => $hasFile, 'apiMode' => $apiMode];
 
                 return [
                     json_encode([
