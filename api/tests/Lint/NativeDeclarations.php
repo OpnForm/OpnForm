@@ -67,6 +67,9 @@ final class NativeDeclarations extends NodeVisitorAbstract
             $kind = $node instanceof Closure ? 'closure' : 'arrow function';
             $this->errors[] = "{$location} Declare a native return type for this {$kind}.";
         }
+        if ($node instanceof Node\Expr\FuncCall) {
+            $this->checkArrayCallbackParams($node);
+        }
         if ($node instanceof ClassConst && !$node->type) {
             $this->errors[] = "{$location} Declare a native type for class constant {$node->consts[0]->name}.";
         }
@@ -127,6 +130,30 @@ final class NativeDeclarations extends NodeVisitorAbstract
                 }
                 if (!VariableUsage::mayUse($method->stmts, $param->var)) {
                     $this->errors[] = "{$this->file}:{$param->getStartLine()} Remove unused parameter \${$name} from {$method->name}().";
+                }
+            }
+        }
+    }
+
+    private function checkArrayCallbackParams(Node\Expr\FuncCall $call): void
+    {
+        if (!$call->name instanceof Name || !in_array($call->name->toLowerString(), [
+            'array_map', 'array_filter', 'array_walk', 'array_reduce', 'usort', 'uasort', 'uksort',
+        ], true)) {
+            return;
+        }
+
+        foreach ($call->getArgs() as $arg) {
+            if (!$arg->value instanceof Closure && !$arg->value instanceof ArrowFunction) {
+                continue;
+            }
+            $body = $arg->value instanceof Closure ? $arg->value->stmts : [$arg->value->expr];
+            foreach ($arg->value->params as $param) {
+                $name = $param->var->name;
+                $readsDim = (new NodeFinder())->findFirst($body, static fn (Node $node): bool => $node instanceof Node\Expr\ArrayDimFetch
+                    && $node->var instanceof Node\Expr\Variable && $node->var->name === $name);
+                if (!$param->type && $readsDim) {
+                    $this->errors[] = "{$this->file}:{$param->getStartLine()} Declare a native type for callback parameter \${$name}, it is read as an array.";
                 }
             }
         }
