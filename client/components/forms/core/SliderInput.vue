@@ -118,7 +118,7 @@ export default {
     if (this.compVal === undefined || this.compVal === null || isNaN(Number(this.compVal))) {
       const initial = (this.modelValue !== undefined && this.modelValue !== null && !isNaN(Number(this.modelValue)))
         ? Number(this.modelValue)
-        : 0
+        : (Number.isFinite(this.minSlider) ? this.minSlider : 0)
       this.compVal = initial
     }
     this.updateInputWidth()
