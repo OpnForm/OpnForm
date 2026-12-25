@@ -464,6 +464,21 @@ describe('Form Summary Field Values (Load More)', function (): void {
             ->and($page['has_more'])->toBeFalse();
     });
 
+    it('displays decimal answers exactly as in the summary preview', function (): void {
+        $id = collect($this->form->properties)->firstWhere('name', 'Name')['id'];
+        $this->form->submissions()->createQuietly([
+            'status' => FormSubmission::STATUS_PARTIAL,
+            'data' => [$id => 9.999999999999948],
+        ]);
+
+        $service = app(FormSummaryService::class);
+        $preview = $service->generateSummary($this->form, status: 'partial');
+        $field = collect($preview['fields'])->firstWhere('id', $id);
+        $page = $service->getFieldTextValues($this->form, $id, status: 'partial');
+
+        expect($page['values'])->toBe($field['data']['values']);
+    });
+
     it('keeps literal field IDs, JSON types, filtering and fresh edits', function (string $id): void {
         $this->form->properties = [['id' => $id, 'type' => 'text', 'name' => 'Answer']];
         $this->form->submissions()->createQuietly([

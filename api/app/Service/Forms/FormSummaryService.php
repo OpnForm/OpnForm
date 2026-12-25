@@ -617,8 +617,10 @@ class FormSummaryService
                 $query->selectRaw('data -> CAST(? AS text) AS field_value', [$fieldId]);
             }
         } elseif ($driver === 'sqlite') {
-            // Compare literal keys, including dots and quotes. json_each exposes booleans as 0/1.
+            // Match literal keys. json_each exposes booleans as 0/1 and json_quote can round
+            // real numbers before PHP formats them for display in the summary.
             $query->selectRaw("(SELECT CASE type WHEN 'true' THEN 'true' WHEN 'false' THEN 'false'
+                WHEN 'real' THEN printf('%!.17g', value)
                 ELSE json_quote(value) END FROM json_each(data) WHERE CAST(key AS TEXT) = ? LIMIT 1) AS field_value", [$fieldId]);
         } elseif ($driver === 'mysql' || $driver === 'mariadb') {
             $path = '$.' . json_encode($fieldId, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
