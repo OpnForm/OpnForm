@@ -63,39 +63,28 @@ export function conditionsMet(conditions, formData, properties = []) {
     const condition = conditions.value
     if (!condition) return false
 
-    const field = properties.find(property => property.id === condition.property_meta?.id)
-    const resolvedCondition = { ...condition, property_meta: {
-      ...condition.property_meta,
-      ...(field?.type === 'date' ? { with_time: field.with_time === true } : {}),
-    } }
-    if (resolvedCondition.value !== undefined && resolvedCondition.value !== null) {
-      resolvedCondition.value = resolveConditionValue(resolvedCondition.value, formData)
+    const meta = condition.property_meta
+    let resolved = condition
+    if (meta?.type === 'date') {
+      const field = properties instanceof Map
+        ? properties.get(meta.id)
+        : properties.find(property => property.id === meta.id)
+      if (field?.type === 'date') {
+        resolved = { ...condition, property_meta: { ...meta, with_time: field.with_time === true } }
+      }
     }
 
-    return propertyConditionMet(
-      resolvedCondition,
-      formData[condition.property_meta.id],
-    )
+    const value = resolveConditionValue(condition.value, formData)
+    if (value !== condition.value) resolved = { ...resolved, value }
+
+    return propertyConditionMet(resolved, formData[meta.id])
   }
 
-  if (conditions.operatorIdentifier === "and") {
-    let isvalid = true
-    if (!Array.isArray(conditions.children) || conditions.children.length === 0) return false
-    conditions.children.forEach((childrenCondition) => {
-      if (!conditionsMet(childrenCondition, formData, properties)) {
-        isvalid = false
-      }
-    })
-    return isvalid
-  } else if (conditions.operatorIdentifier === "or") {
-    let isvalid = false
-    if (!Array.isArray(conditions.children) || conditions.children.length === 0) return false
-    conditions.children.forEach((childrenCondition) => {
-      if (conditionsMet(childrenCondition, formData, properties)) {
-        isvalid = true
-      }
-    })
-    return isvalid
+  if (conditions.operatorIdentifier === 'and' || conditions.operatorIdentifier === 'or') {
+    const children = conditions.children
+    if (!Array.isArray(children) || children.length === 0) return false
+    const matches = child => conditionsMet(child, formData, properties)
+    return conditions.operatorIdentifier === 'and' ? children.every(matches) : children.some(matches)
   }
 
   throw new Error(
