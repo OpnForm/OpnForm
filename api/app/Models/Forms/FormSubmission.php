@@ -6,6 +6,8 @@ use App\Events\Models\FormSubmissionDeleting;
 use App\Events\Models\FormSubmissionSaved;
 use App\Events\Models\FormSubmissionUpdating;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use RuntimeException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -149,6 +151,30 @@ class FormSubmission extends Model implements VersionableNestedDiff
     public function storedFiles(): HasMany
     {
         return $this->hasMany(FormSubmissionFile::class);
+    }
+
+    /**
+     * A mass delete skips model events. Stage uploads and respect vetoes before deleting the locked rows.
+     *
+     * @param Collection<int, self> $submissions
+     */
+    public static function deleteLockedBatch(Form $form, Collection $submissions): void
+    {
+        foreach ($submissions as $submission) {
+            if ($submission->fireModelEvent('deleting') === false) {
+                throw new RuntimeException("Unable to delete form submission {$submission->id}.");
+            }
+        }
+
+        $deleted = $form->submissions()->whereKey($submissions->modelKeys())->delete();
+        if ($deleted !== $submissions->count()) {
+            throw new RuntimeException('Unable to delete all locked form submissions.');
+        }
+
+        foreach ($submissions as $submission) {
+            $submission->exists = false;
+            $submission->fireModelEvent('deleted', false);
+        }
     }
 
     public function getVersionNestedDiffFields(): array

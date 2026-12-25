@@ -55,6 +55,9 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'share_url'
     ];
 
+    private ?array $fileFieldSources = null;
+    private array $fileFieldIds = [];
+
     public const array DARK_MODE_VALUES = ['auto', 'light', 'dark'];
 
     public const string DEFAULT_COLOR = '#2563EB';
@@ -446,6 +449,29 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /** Include historical fields when collecting uploads for deletion. */
+    public function submissionFileFieldIds(): array
+    {
+        $sources = [$this->attributes['properties'] ?? null, $this->attributes['removed_properties'] ?? null];
+        if ($sources !== $this->fileFieldSources) {
+            $ids = [];
+            foreach (array_merge($this->getAttribute('properties') ?? [], $this->getAttribute('removed_properties') ?? []) as $field) {
+                $type = $field['type'] ?? null;
+                if (in_array($type, ['files', 'signature'], true) || ($type === 'url' && ($field['file_upload'] ?? false))) {
+                    $id = $field['id'] ?? null;
+                    if ($id !== null && $id !== '') {
+                        $ids[$id] = true;
+                    }
+                }
+            }
+
+            $this->fileFieldIds = $ids;
+            $this->fileFieldSources = $sources;
+        }
+
+        return $this->fileFieldIds;
     }
 
     /** @return HasMany<FormSubmission, $this> */

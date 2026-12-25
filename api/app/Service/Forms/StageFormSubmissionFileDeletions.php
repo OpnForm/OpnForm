@@ -44,25 +44,20 @@ readonly class StageFormSubmissionFileDeletions
 
     private function filePaths(FormSubmission $submission): array
     {
-        return collect($submission->storedFiles()->pluck('path'))
-            ->concat(
-                $this->dataSnapshots($submission)
-                    ->flatMap(fn (array $data): array => $this->filePathService->fromData(
-                        $submission->form,
-                        $data
-                    ))
-            )
-            ->unique()
-            ->values()
-            ->all();
+        $paths = $submission->storedFiles->pluck('path');
+        if ($submission->form->submissionFileFieldIds() !== []) {
+            $paths = $paths->concat($this->dataSnapshots($submission)
+                ->flatMap(fn (array $data): array => $this->filePathService->fromData($submission->form, $data)));
+        }
+
+        return $paths->unique()->values()->all();
     }
 
     private function dataSnapshots(FormSubmission $submission): Collection
     {
         return collect([$submission->data])
             ->concat(
-                $submission->versions()
-                    ->get()
+                $submission->versions
                     ->map->getModel()
                     ->pluck('data')
             )

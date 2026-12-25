@@ -18,7 +18,7 @@ use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -220,18 +220,26 @@ class FormSubmissionController extends Controller
 
     public function destroyMulti(Request $request, Form $form, DeleteFormSubmission $deleteSubmission): JsonResponse
     {
-        $request->validate([
-            'submissionIds' => 'required|array',
-            'submissionIds.*' => [
-                'required',
-                'integer',
-                Rule::exists('form_submissions', 'id')->where('form_id', $form->id),
-            ],
-        ]);
-
         $this->authorize('delete', $form);
 
-        $deleteSubmission->executeMany($form, $request->submissionIds);
+        $validated = $request->validate([
+            'submissionIds' => 'required|array',
+            'submissionIds.*' => 'required|integer',
+        ]);
+        $ids = array_map('intval', $validated['submissionIds']);
+        $owned = $form->submissions()->whereKey($ids)->pluck('id')->flip();
+        $errors = [];
+        foreach ($ids as $index => $id) {
+            if (!$owned->has($id)) {
+                $attribute = 'submissionIds.'.$index;
+                $errors[$attribute] = [__('validation.exists', ['attribute' => $attribute])];
+            }
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $deleteSubmission->executeMany($form, $ids);
 
         return $this->success([
             'message' => 'Records successfully removed.',
