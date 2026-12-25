@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\Forms\FormSubmission;
+use App\Service\Forms\FormSummaryService;
+use Illuminate\Database\Eloquent\Casts\Json;
+use Illuminate\Support\Facades\DB;
 
 describe('Form Summary', function (): void {
     beforeEach(function (): void {
@@ -397,6 +400,91 @@ describe('Form Summary Field Values (Load More)', function (): void {
             ->and($response->json('total_count'))->toBe(15)
             ->and($response->json('has_more'))->toBeFalse();
     });
+
+    it('reads only the requested field and breaks timestamp ties consistently with the preview', function (): void {
+        $fieldId = collect($this->form->properties)->firstWhere('name', 'Name')['id'];
+        $now = now();
+        $rows = [];
+        foreach (range(1, 25) as $index) {
+            $rows[] = [
+                'form_id' => $this->form->id,
+                'status' => FormSubmission::STATUS_COMPLETED,
+                'created_at' => $now,
+                'data' => json_encode([$fieldId => "Name {$index}", 'unrelated' => str_repeat('x', 2048)]),
+            ];
+        }
+        DB::table('form_submissions')->insert($rows);
+        $service = app(FormSummaryService::class);
+        $preview = collect($service->generateSummary($this->form)['fields'])->firstWhere('id', $fieldId);
+        expect(array_column($preview['data']['values'], 'value'))->toBe(
+            array_map(fn (int $i): string => "Name {$i}", range(25, 16))
+        );
+
+        $decodes = 0;
+        Json::decodeUsing(function ($value, $assoc) use (&$decodes): mixed {
+            if (str_contains($value, '"unrelated"')) {
+                $decodes++;
+            }
+
+            return json_decode($value, $assoc);
+        });
+        try {
+            $page = $service->getFieldTextValues($this->form, $fieldId, 10);
+            $empty = $service->getFieldTextValues($this->form, $fieldId, 30);
+        } finally {
+            Json::decodeUsing(null);
+        }
+
+        expect($decodes)->toBe(0)
+            ->and(array_column($page['values'], 'value'))->toBe(array_map(fn (int $i): string => "Name {$i}", range(15, 6)))
+            ->and($page['total_count'])->toBe(25)
+            ->and($page['has_more'])->toBeTrue()
+            ->and($empty['values'])->toBe([])
+            ->and($empty['total_count'])->toBe(25)
+            ->and($empty['has_more'])->toBeFalse();
+    });
+
+    it('counts individual files for pagination and signs each page even within one answer', function (): void {
+        $id = collect($this->form->properties)->firstWhere('type', 'files')['id'];
+        $submission = $this->form->submissions()->create([
+            'data' => [$id => array_map(fn (int $i): string => "file-{$i}.png", range(1, 12))],
+        ]);
+        $service = app(FormSummaryService::class);
+        $preview = collect($service->generateSummary($this->form)['fields'])->firstWhere('id', $id);
+        $page = $service->getFieldTextValues($this->form, $id, $preview['data']['next_offset']);
+
+        expect($preview['answered_count'])->toBe(1)
+            ->and($preview['data']['total_count'])->toBe(12)
+            ->and($preview['data']['has_more'])->toBeTrue()
+            ->and($page['total_count'])->toBe(12)
+            ->and($page['displayed_count'])->toBe(2)
+            ->and($page['values'][0]['submission_id'])->toBe($submission->id)
+            ->and($page['values'][0]['value'])->toContain('file-11.png', 'signature=')
+            ->and($page['values'][1]['value'])->toContain('file-12.png', 'signature=')
+            ->and($page['has_more'])->toBeFalse();
+    });
+
+    it('keeps literal field IDs, JSON types, filtering and fresh edits', function (string $id): void {
+        $this->form->properties = [['id' => $id, 'type' => 'text', 'name' => 'Answer']];
+        $this->form->submissions()->createQuietly([
+            'data' => [$id => 'partial'],
+            'status' => FormSubmission::STATUS_PARTIAL,
+        ]);
+        foreach ([null, 'null', ' ', [], ['item' => 'nested'], [0, true, '', null, 'last'], false] as $answer) {
+            $this->form->submissions()->createQuietly(['data' => [$id => $answer]]);
+        }
+        $last = $this->form->submissions()->createQuietly(['data' => [$id => 'false', 'extra' => 'ignored']]);
+        $service = app(FormSummaryService::class);
+        $page = $service->getFieldTextValues($this->form, $id);
+        expect(array_column($page['values'], 'value'))->toBe(['false', 'No', '0', 'Yes', 'last', 'nested'])
+            ->and($page['total_count'])->toBe(6);
+
+        $last->data = [$id => 'edited'];
+        $last->saveQuietly();
+
+        expect($service->getFieldTextValues($this->form, $id)['values'][0]['value'])->toBe('edited')
+            ->and($service->getFieldTextValues($this->form, $id, status: 'partial')['total_count'])->toBe(1);
+    })->with(['0', 'a."quoted"[0]', '01']);
 
     it('returns 404 for non-existent field', function (): void {
         $this->getJson(route('open.workspaces.form.summary.field-values', [

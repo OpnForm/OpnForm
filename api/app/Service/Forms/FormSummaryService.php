@@ -4,6 +4,9 @@ namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
 use App\Models\Forms\FormSubmission;
+use Generator;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -108,6 +111,7 @@ class FormSummaryService
         $this->buildBaseQuery($form, $dateFrom, $dateTo, $status)
             ->select(['id', 'data', 'created_at'])
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->limit(self::MAX_SUBMISSIONS_FOR_SUMMARY)
             ->chunk(1000, function ($submissions) use ($inputProperties, &$accumulators): void {
                 foreach ($submissions as $submission) {
@@ -152,7 +156,7 @@ class FormSummaryService
             'numeric_stats' => ['values' => [], 'answered' => 0],
             'rating' => ['values' => [], 'distribution' => [], 'answered' => 0],
             'boolean' => ['true' => 0, 'false' => 0, 'answered' => 0],
-            'text_list' => ['values' => [], 'answered' => 0],
+            'text_list' => ['values' => [], 'answered' => 0, 'value_count' => 0],
             'date_summary' => ['dates' => [], 'answered' => 0],
             'matrix' => ['rows' => [], 'answered' => 0],
             'payment' => ['total_amount' => 0, 'answered' => 0],
@@ -249,40 +253,21 @@ class FormSummaryService
         $acc[$key]++;
     }
 
-    private function accumulateText(array &$acc, mixed $value, int $submissionId): void
+    private function accumulateText(array &$acc, mixed $value, int $submissionId, int $offset = 0): void
     {
-        // Handle arrays (e.g., file uploads with multiple files)
-        if (is_array($value) && !$this->isAssociativeArray($value)) {
-            foreach ($value as $item) {
-                if (count($acc['values']) >= self::TEXT_LIST_LIMIT) {
-                    break;
-                }
-                $stringValue = $this->extractStringValue($item);
-                if ($stringValue !== null) {
-                    $acc['values'][] = [
-                        'value' => $stringValue,
-                        'submission_id' => $submissionId,
-                    ];
-                }
+        // Offsets count displayed items. A single upload field can span several pages.
+        $items = is_array($value) && array_is_list($value) ? $value : [$value];
+        foreach ($items as $item) {
+            $text = $this->extractStringValue($item);
+            if ($text === null) {
+                continue;
             }
 
-            return;
+            $position = $acc['value_count']++;
+            if ($position >= $offset && count($acc['values']) < self::TEXT_LIST_LIMIT) {
+                $acc['values'][] = ['value' => $text, 'submission_id' => $submissionId];
+            }
         }
-
-        // Convert to string, only keep first N values for preview
-        $stringValue = $this->extractStringValue($value);
-
-        if ($stringValue !== null && count($acc['values']) < self::TEXT_LIST_LIMIT) {
-            $acc['values'][] = [
-                'value' => $stringValue,
-                'submission_id' => $submissionId,
-            ];
-        }
-    }
-
-    private function isAssociativeArray(array $arr): bool
-    {
-        return array_keys($arr) !== range(0, count($arr) - 1);
     }
 
     private function accumulateDate(array &$acc, mixed $value): void
@@ -495,16 +480,16 @@ class FormSummaryService
         ];
     }
 
-    private function formatTextList(array $acc, string $fieldType = '', int $formId = 0): array
+    private function formatTextList(array $acc, string $fieldType, int $formId, int $offset = 0): array
     {
         $values = $this->generateSignedFileUrls($acc['values'], $fieldType, $formId);
 
         return [
             'values' => $values,
             'displayed_count' => count($values),
-            'total_count' => $acc['answered'],
-            'has_more' => $acc['answered'] > self::TEXT_LIST_LIMIT,
-            'next_offset' => self::TEXT_LIST_LIMIT,
+            'total_count' => $acc['value_count'],
+            'has_more' => $acc['value_count'] > $offset + self::TEXT_LIST_LIMIT,
+            'next_offset' => $offset + self::TEXT_LIST_LIMIT,
         ];
     }
 
@@ -599,61 +584,68 @@ class FormSummaryService
             return null;
         }
 
-        $query = $this->buildBaseQuery($form, $dateFrom, $dateTo, $status);
-
-        // Get submissions with this field value
-        $submissions = $query
-            ->select(['id', 'data', 'created_at'])
+        $query = $this->buildBaseQuery($form, $dateFrom, $dateTo, $status)
             ->orderByDesc('created_at')
-            ->get();
+            ->orderByDesc('id')
+            ->toBase()
+            ->select('id');
 
-        // Extract values for this field
-        $allValues = [];
-        foreach ($submissions as $submission) {
-            $data = $submission->getAttribute('data') ?? [];
-            if (!is_array($data)) {
-                continue;
-            }
-
-            $value = $data[$fieldId] ?? null;
+        // Count every matching item for exact totals, retaining only this page in PHP.
+        $acc = ['value_count' => 0, 'values' => []];
+        foreach ($this->fieldValues($query, $fieldId) as $submissionId => $value) {
             if ($this->hasValue($value)) {
-                // Handle arrays (e.g., file uploads with multiple files)
-                if (is_array($value) && !$this->isAssociativeArray($value)) {
-                    foreach ($value as $item) {
-                        $stringValue = $this->extractStringValue($item);
-                        if ($stringValue !== null) {
-                            $allValues[] = [
-                                'value' => $stringValue,
-                                'submission_id' => $submission->id,
-                            ];
-                        }
-                    }
-                } else {
-                    $stringValue = $this->extractStringValue($value);
-                    if ($stringValue !== null) {
-                        $allValues[] = [
-                            'value' => $stringValue,
-                            'submission_id' => $submission->id,
-                        ];
-                    }
-                }
+                $this->accumulateText($acc, $value, $submissionId, $offset);
             }
         }
 
-        $totalCount = count($allValues);
-        $paginatedValues = array_slice($allValues, $offset, self::TEXT_LIST_LIMIT);
+        return $this->formatTextList($acc, $property['type'] ?? '', $form->id, $offset);
+    }
 
-        // Generate signed URLs for file types
-        $fieldType = $property['type'] ?? '';
-        $paginatedValues = $this->generateSignedFileUrls($paginatedValues, $fieldType, $form->id);
+    private function fieldValues(Builder $query, string $fieldId): Generator
+    {
+        $connection = $query->getConnection();
+        $driver = $connection instanceof Connection ? $connection->getDriverName() : null;
+        // Only consecutive numeric keys can be stored in a JSON list. Keep "01" and "-1" literal.
+        $index = filter_var($fieldId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
+        $isIndex = $index !== false && (string) $index === $fieldId;
 
-        return [
-            'values' => $paginatedValues,
-            'displayed_count' => count($paginatedValues),
-            'total_count' => $totalCount,
-            'has_more' => ($offset + self::TEXT_LIST_LIMIT) < $totalCount,
-            'next_offset' => $offset + self::TEXT_LIST_LIMIT,
-        ];
+        if ($driver === 'pgsql') {
+            if ($isIndex) {
+                $query->selectRaw("CASE WHEN jsonb_typeof(data) = 'array' THEN data -> CAST(? AS integer)
+                    ELSE data -> CAST(? AS text) END AS field_value", [$index, $fieldId]);
+            } else {
+                $query->selectRaw('data -> CAST(? AS text) AS field_value', [$fieldId]);
+            }
+        } elseif ($driver === 'sqlite') {
+            // Compare literal keys, including dots and quotes. json_each exposes booleans as 0/1.
+            $query->selectRaw("(SELECT CASE type WHEN 'true' THEN 'true' WHEN 'false' THEN 'false'
+                ELSE json_quote(value) END FROM json_each(data) WHERE CAST(key AS TEXT) = ? LIMIT 1) AS field_value", [$fieldId]);
+        } elseif ($driver === 'mysql' || $driver === 'mariadb') {
+            $path = '$.' . json_encode($fieldId, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($isIndex) {
+                $query->selectRaw(
+                    "JSON_EXTRACT(data, CASE WHEN JSON_TYPE(data) = 'ARRAY' THEN ? ELSE ? END) AS field_value",
+                    ['$[' . $index . ']', $path]
+                );
+            } else {
+                $query->selectRaw('JSON_EXTRACT(data, ?) AS field_value', [$path]);
+            }
+        } else {
+            foreach ($query->addSelect('data')->cursor() as $row) {
+                $data = json_decode($row->data, true);
+                if (is_array($data)) {
+                    yield $row->id => $data[$fieldId] ?? null;
+                }
+            }
+
+            return;
+        }
+
+        foreach ($query->cursor() as $row) {
+            if ($row->field_value !== null) {
+                yield $row->id => json_decode($row->field_value, true);
+            }
+        }
     }
 
     private function getSummaryType(string $fieldType): string
