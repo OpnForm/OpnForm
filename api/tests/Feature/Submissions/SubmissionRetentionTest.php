@@ -14,6 +14,7 @@ use App\Service\Forms\SubmissionRetentionService;
 use App\Service\Storage\FileUploadPathService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -654,4 +655,113 @@ it('rotates retry claims so older pending jobs cannot starve newer ones', functi
         DeletePendingSubmissionFile::class,
         fn (DeletePendingSubmissionFile $job): bool => $job->deletionId === $secondDeletion->id
     );
+});
+
+it('bounds queries and form decoding when deleting a page without uploads', function (): void {
+    $form = createRetentionForm($this, [
+        'properties' => [['type' => 'text', 'id' => 'answer', 'name' => 'Answer']],
+    ]);
+    $ids = [];
+    foreach (range(1, 25) as $index) {
+        $ids[] = $form->submissions()->create(['data' => ['answer' => $index]])->id;
+    }
+
+    $properties = $form->getRawOriginal('properties');
+    $decodes = 0;
+    Json::decodeUsing(function ($value, $assoc) use ($properties, &$decodes): mixed {
+        if ($value === $properties) {
+            $decodes++;
+        }
+
+        return json_decode($value, $assoc);
+    });
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $this->postJson(route('open.forms.submissions.destroy-multi', $form), [
+            'submissionIds' => [...$ids, (string) $ids[0]],
+        ])->assertOk();
+        $queries = DB::getQueryLog();
+    } finally {
+        DB::disableQueryLog();
+        Json::decodeUsing(null);
+    }
+
+    expect(count($queries))->toBeLessThan(20)
+        ->and($decodes)->toBe(1)
+        ->and($form->submissions()->count())->toBe(0);
+});
+
+it('releases historical snapshots between groups of submissions with uploads', function (): void {
+    Queue::fake();
+    $form = createRetentionForm($this);
+    $field = collect($form->properties)->firstWhere('type', 'files')['id'];
+    $ids = [];
+    foreach (range(1, 21) as $index) {
+        $submission = $form->submissions()->createQuietly(['data' => []]);
+        $ids[] = $submission->id;
+        foreach (range(1, 5) as $version) {
+            DB::table('versions')->insert([
+                'versionable_type' => FormSubmission::class,
+                'versionable_id' => (string) $submission->id,
+                'model_data' => serialize(['data' => [$field => ["file-{$index}-{$version}.pdf"]]]),
+            ]);
+        }
+    }
+
+    $live = new WeakMap();
+    $peak = 0;
+    Version::retrieved(function (Version $version) use ($live, &$peak): void {
+        $live[$version] = true;
+        $peak = max($peak, count($live));
+    });
+
+    expect(app(DeleteFormSubmission::class)->executeMany($form, $ids))->toBe(21)
+        ->and($peak)->toBeGreaterThan(0)->toBeLessThanOrEqual(25)
+        ->and(FormSubmissionFileDeletion::count())->toBe(105)
+        ->and(Version::where('versionable_type', FormSubmission::class)->count())->toBe(0);
+});
+
+it('rolls back a deletion batch and pending uploads if a model vetoes deletion', function (): void {
+    Queue::fake();
+    $form = createRetentionForm($this);
+    $upload = collect($form->properties)->firstWhere('type', 'files')['id'];
+    $first = $form->submissions()->create(['data' => [$upload => ['a.pdf']]]);
+    $middle = [];
+    foreach (range(1, 8) as $index) {
+        $middle[] = $form->submissions()->create(['data' => []])->id;
+    }
+    $second = $form->submissions()->create(['data' => [$upload => ['b.pdf']]]);
+    FormSubmission::deleting(fn (FormSubmission $submission): bool => !$submission->is($second));
+
+    expect(fn (): int => app(DeleteFormSubmission::class)->executeMany($form, [$first->id, ...$middle, $second->id]))
+        ->toThrow(RuntimeException::class, 'Unable to delete form submission')
+        ->and($form->submissions()->count())->toBe(10)
+        ->and(FormSubmissionFileDeletion::count())->toBe(0);
+    Queue::assertNotPushed(DeletePendingSubmissionFile::class);
+});
+
+it('uses current and removed file fields for each locked batch and only stages eligible rows', function (): void {
+    Queue::fake();
+    $form = createRetentionForm($this, ['properties' => [['id' => 'doc', 'type' => 'text', 'name' => 'Text']]]);
+    expect($form->submissionFileFieldIds())->toBe([]);
+    $form->removed_properties = [['id' => 'legacy', 'type' => 'files', 'name' => 'Old']];
+    $form->properties = [['id' => 'doc', 'type' => 'url', 'file_upload' => true, 'name' => 'File']];
+    $form->saveQuietly();
+
+    $now = CarbonImmutable::now();
+    $first = createRetentionSubmission($form, $now->subDays(5), ['legacy' => ['old.pdf']]);
+    $second = createRetentionSubmission($form, $now->subDays(4), ['doc' => 'recent.pdf']);
+    $fresh = createRetentionSubmission($form, $now, ['doc' => 'keep.pdf']);
+    $other = $this->createForm(auth()->user(), $form->workspace);
+    $foreign = createRetentionSubmission($other, $now->subDays(4));
+    $ids = [$first->id, $second->id, $fresh->id, $foreign->id, $first->id];
+    expect(app(DeleteFormSubmission::class)->executeMany($form, $ids, $now->subDays(3)))->toBe(2)
+        ->and($form->submissions()->sole()->id)->toBe($fresh->id)
+        ->and($other->submissions()->sole()->id)->toBe($foreign->id)
+        ->and(FormSubmissionFileDeletion::pluck('path')->all())->toEqualCanonicalizing([
+            FileUploadPathService::getFileUploadPath($form->id, 'old.pdf'),
+            FileUploadPathService::getFileUploadPath($form->id, 'recent.pdf'),
+        ]);
 });
