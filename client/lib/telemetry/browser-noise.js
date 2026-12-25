@@ -2,7 +2,7 @@ const crawler = /\b(?:meta-webindexer|REIKAIntelBot|Google-InspectionTool|CCBot|
 const updateRejection = /^Non-Error promise rejection captured with value: Object Not Found Matching Id:\d+, MethodName:update, ParamCount:4$/
 const maxRecentFailures = 100
 
-function failedAsset (exception) {
+export function failedAsset (exception) {
   if (!['Error', 'TypeError', 'NuxtError', 'H3Error'].includes(exception?.type) || typeof exception.value !== 'string') return
 
   // Nuxt may stringify the cause or Sentry may report it as a linked exception.

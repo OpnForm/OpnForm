@@ -68,6 +68,7 @@ import { FormMode } from "~/lib/forms/FormModeStrategy.js"
 import { formsApi } from '~/api'
 import { getDomain, getHost } from '~/lib/utils.js'
 import { getPublicCustomCodeAccess } from '~/lib/forms/public-custom-code.js'
+import { appendCustomCode, customCodeBoundary } from '~/lib/telemetry/custom-code-errors.js'
 import {
   getPublicFormResponseStatus,
   isPublicFormNotFoundError,
@@ -237,12 +238,10 @@ onMounted(() => {
     })
 
     if (import.meta.client) {
-      // Concatenate workspace and form custom code when injecting
       const codeToInject = effectiveCustomCode.value
       if (codeToInject) {
-        const scriptEl = document.createRange().createContextualFragment(codeToInject)
         try {
-          document.head.append(scriptEl)
+          appendCustomCode(codeToInject)
         } catch (e) {
           console.error('Error appending custom code', e)
         }
@@ -370,6 +369,9 @@ const effectiveCustomCss = computed(() => {
 
 // Check if SDK should be loaded for custom code support
 const shouldLoadLocalSdk = computed(() => !!effectiveCustomCode.value)
+if (import.meta.server && shouldLoadLocalSdk.value && useRuntimeConfig().public.SENTRY_DSN_PUBLIC) {
+  useServerHead({ script: [customCodeBoundary] })
+}
 
 useHead({
   htmlAttrs: {

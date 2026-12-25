@@ -2,11 +2,13 @@ import * as Sentry from "@sentry/nuxt";
 import { getActivePinia } from "pinia";
 import { hasChunkReload } from "./lib/chunk-error-recovery.js";
 import { createBrowserNoiseFilter } from "./lib/telemetry/browser-noise.js";
-import { isAnonymousFormMessageCloneError } from "./lib/telemetry/custom-message-event-error.js";
+import { shouldDropCustomCodeError, trackCustomCodeErrors } from "./lib/telemetry/custom-code-errors.js";
 import { SENTRY_APPLICATION_KEY, shouldDropThirdPartyError } from "./lib/telemetry/third-party-errors.js";
 
 const runtimeConfig = useRuntimeConfig()
 const shouldDropBrowserNoise = createBrowserNoiseFilter()
+
+if (runtimeConfig.public.SENTRY_DSN_PUBLIC) trackCustomCodeErrors()
 
 Sentry.init({
   // If set up, you can use your runtime config here
@@ -28,7 +30,7 @@ Sentry.init({
   initialScope: { tags: { nuxt_build: runtimeConfig.app.buildId } },
 
   beforeSend (event, hint) {
-    if (hasChunkReload(hint.originalException) || isAnonymousFormMessageCloneError(event)) {
+    if (hasChunkReload(hint.originalException) || shouldDropCustomCodeError(event, hint.originalException)) {
       return null
     }
     if (shouldDropThirdPartyError(event, [
