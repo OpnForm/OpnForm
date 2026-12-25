@@ -44,7 +44,7 @@
       >
         Custom code is disabled in this view.
       </div>
-      <div v-else v-html="block.content" />
+      <div v-else v-custom-code="block.content" v-html="block.content" />
     </div>
     <div
       v-else-if="block.type === 'nf-divider'"
@@ -140,13 +140,30 @@ import TextBlock from '~/components/forms/core/TextBlock.vue'
 import { shuffleArray } from '~/lib/utils.js'
 import { getFieldOptions } from '~/lib/forms/field-options.js'
 import { loadMentionParser } from '~/lib/forms/mention-parser-loader.js'
+import { trackCustomCodeBlock, trackCustomCodeHandlers } from '~/lib/telemetry/custom-code-errors.js'
+
+const nuxtApp = useNuxtApp()
+const vCustomCode = {
+  getSSRProps ({ value }) {
+    if (!import.meta.server || !nuxtApp.$config.public.SENTRY_DSN_PUBLIC || !/<script\b/i.test(value)) return {}
+    const context = nuxtApp.ssrContext.event.context
+    context.customCodeMarker ??= crypto.randomUUID()
+    return { 'data-opnform-code': context.customCodeMarker }
+  },
+  mounted (element, { value }) {
+    trackCustomCodeBlock(element, value)
+  },
+  updated (element, { value, oldValue }) {
+    // Unlike the initial HTML parser, v-html updates leave script tags inert.
+    if (value !== oldValue) trackCustomCodeHandlers(element)
+  },
+}
 
 const props = defineProps({
   block: { type: Object, required: false, default: null },
   formManager: { type: Object, required: true }
 })
 
-const nuxtApp = useNuxtApp()
 const form = computed(() => props.formManager?.config?.value || {})
 const dataForm = computed(() => props.formManager?.form || {})
 const darkMode = computed(() => props.formManager?.darkMode?.value || false)
