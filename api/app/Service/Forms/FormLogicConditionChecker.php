@@ -12,10 +12,11 @@ class FormLogicConditionChecker
 {
     private ?array $computedValues = null;
 
-    private array $dateFields = [];
-
-    public function __construct(private readonly ?array $conditions, private readonly ?array $formData)
-    {
+    public function __construct(
+        private readonly ?array $conditions,
+        private readonly ?array $formData,
+        private readonly ?Form $form = null
+    ) {
     }
 
     public static function conditionsMet(?array $conditions, array $formData): bool
@@ -34,12 +35,7 @@ class FormLogicConditionChecker
         foreach ($form->computed_variables ?? [] as $variable) {
             unset($formData[$variable['id']]);
         }
-        $checker = new self($conditions, $formData);
-        foreach ($form->properties ?? [] as $property) {
-            if (($property['type'] ?? null) === 'date') {
-                $checker->dateFields[$property['id']] = $property;
-            }
-        }
+        $checker = new self($conditions, $formData, $form);
 
         // If form has computed variables, evaluate them
         if ($form && !empty($form->computed_variables)) {
@@ -816,8 +812,8 @@ class FormLogicConditionChecker
     private function dateConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         if (in_array($propertyCondition['operator'], ['equals', 'before', 'after', 'on_or_before', 'on_or_after'], true)) {
-            $field = $this->dateFields[$propertyCondition['property_meta']['id'] ?? ''] ?? null;
-            $withTime = $field !== null ? (bool) ($field['with_time'] ?? false) : (bool) ($propertyCondition['property_meta']['with_time'] ?? true);
+            $meta = $propertyCondition['property_meta'];
+            $withTime = $this->form?->dateFieldIncludesTime($meta['id'] ?? '') ?? (bool) ($meta['with_time'] ?? true);
             $left = FormDateValue::comparisonValue($value, $withTime);
             $right = FormDateValue::comparisonValue($propertyCondition['value'] ?? null, $withTime);
             if ($left === null || $right === null) {

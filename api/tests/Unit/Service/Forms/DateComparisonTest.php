@@ -25,5 +25,15 @@ it('uses owning form date metadata instead of stale condition metadata', functio
     $form = new \App\Models\Forms\Form();
     $form->properties = [['id' => 'end', 'type' => 'date', 'with_time' => false]];
     $condition = ['value' => ['property_meta' => ['id' => 'end', 'type' => 'date', 'with_time' => true], 'operator' => 'equals', 'value' => '2026-10-30T00:00:00-04:00']];
-    expect(FormLogicConditionChecker::conditionsMetWithForm($condition, ['end' => '2026-10-30T00:00:00+01:00'], $form))->toBeTrue();
+    $data = ['end' => '2026-10-30T00:00:00+01:00'];
+    expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $data, $form))->toBeTrue();
+
+    $form->properties = [['id' => 'end', 'type' => 'date', 'with_time' => true]];
+    expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $data, $form))->toBeFalse();
+
+    $form->setRawAttributes(['properties' => json_encode([['id' => 'end', 'type' => 'date']])], true);
+    expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $data, $form))->toBeTrue();
+
+    $form->properties = [];
+    expect(FormLogicConditionChecker::conditionsMetWithForm($condition, $data, $form))->toBeFalse();
 });
