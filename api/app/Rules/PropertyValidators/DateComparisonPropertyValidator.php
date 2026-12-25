@@ -7,7 +7,7 @@ use App\Service\Forms\FormDateValue;
 /** Validate date operands in both display logic and custom validation. */
 class DateComparisonPropertyValidator implements PropertyValidatorInterface
 {
-    public function validate(array $property, int $index, array $context): array
+    public static function buildReferenceMap(array $context): array
     {
         $references = [];
         foreach ($context['properties'] ?? [] as $reference) {
@@ -20,6 +20,13 @@ class DateComparisonPropertyValidator implements PropertyValidatorInterface
                 $references[$variable['id']] = array_merge($variable, ['type' => 'computed']);
             }
         }
+
+        return $references;
+    }
+
+    public function validate(array $property, int $index, array $context): array
+    {
+        $references = $context['date_references'] ?? self::buildReferenceMap($context);
         $errors = [];
         foreach ([
             'logic.conditions' => $property['logic']['conditions'] ?? null,
