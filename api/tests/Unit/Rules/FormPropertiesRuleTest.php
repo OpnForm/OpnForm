@@ -670,6 +670,38 @@ describe('FormPropertiesRule', function (): void {
     });
 
     describe('logic validation integration', function (): void {
+        it('resolves forward references and refreshes field and variable metadata on each validation', function (): void {
+            $rule = new FormPropertiesRule();
+            $condition = [
+                'identifier' => 'start',
+                'value' => [
+                    'operator' => 'on_or_after',
+                    'property_meta' => ['id' => 'start', 'type' => 'date'],
+                    'value' => '<span mention-field-id="cv_date">Deadline</span>',
+                ],
+            ];
+            $data = [
+                'properties' => [
+                    ['id' => 'first', 'name' => 'First', 'type' => 'text', 'logic' => [
+                        'conditions' => $condition, 'actions' => ['hide-block'],
+                    ]],
+                    ['id' => 'second', 'name' => 'Second', 'type' => 'text', 'validation' => [
+                        'error_conditions' => ['conditions' => $condition],
+                    ]],
+                    ['id' => 'start', 'name' => 'Start', 'type' => 'date'],
+                ],
+                'computed_variables' => [['id' => 'cv_date', 'result_type' => 'text']],
+            ];
+            expect(validator($data, ['properties' => [$rule]])->errors()->toArray())->toBe([]);
+
+            $data['properties'][2]['type'] = 'text';
+            $data['computed_variables'][0]['result_type'] = 'number';
+            $errors = validator($data, ['properties' => [$rule]])->errors();
+            expect($errors->has('properties.0.logic.conditions.value.property_meta.type'))->toBeTrue()
+                ->and($errors->has('properties.0.logic.conditions.value.value'))->toBeTrue()
+                ->and($errors->has('properties.1.validation.error_conditions.conditions.value.value'))->toBeTrue();
+        });
+
         it('validates logic conditions through the rule', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],

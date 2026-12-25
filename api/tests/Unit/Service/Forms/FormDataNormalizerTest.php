@@ -262,6 +262,44 @@ it('repairs certain logic migrations before deciding whether to remove the rule'
         ->and($condition['value'])->not->toHaveKey('value');
 });
 
+it('uses the current fields and computed variables to repair and validate forward references', function (): void {
+    $normalizer = app(FormDataNormalizer::class);
+    $target = fn (string $id, string $reference): array => [
+        'id' => $id,
+        'type' => 'text',
+        'logic' => [
+            'conditions' => [
+                'identifier' => 'stale',
+                'value' => [
+                    'operator' => 'greater_than',
+                    'property_meta' => ['id' => $reference, 'type' => 'text'],
+                    'value' => 0,
+                ],
+            ],
+            'actions' => ['hide-block'],
+        ],
+    ];
+    $data = [
+        'properties' => [
+            $target('first', 'amount'),
+            $target('second', 'cv_total'),
+            ['id' => 'amount', 'name' => 'Amount', 'type' => 'number'],
+        ],
+        'computed_variables' => [
+            ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{amount} + 1', 'result_type' => 'number'],
+        ],
+    ];
+
+    $fields = $normalizer->normalize($data)['properties'];
+    expect($fields[0]['logic']['conditions']['value']['property_meta']['type'])->toBe('number')
+        ->and($fields[1]['logic']['conditions']['value']['property_meta']['type'])->toBe('computed');
+
+    $data['computed_variables'] = [];
+    $fields = $normalizer->normalize($data)['properties'];
+    expect($fields[0])->toHaveKey('logic')
+        ->and($fields[1])->not->toHaveKey('logic');
+});
+
 it('removes only unusable logic actions when valid actions remain', function (): void {
     $normalized = app(FormDataNormalizer::class)->normalize([
         'properties' => [

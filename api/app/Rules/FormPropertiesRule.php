@@ -89,6 +89,10 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
             'workspace' => $this->workspace,
         ];
 
+        // Build both lookups once for this validation, including forward references.
+        $context['logic_references'] = LogicPropertyValidator::buildReferenceMap($context);
+        $context['date_references'] = DateComparisonPropertyValidator::buildReferenceMap($context);
+
         $seenIds = [];
 
         // Single pass through all properties
