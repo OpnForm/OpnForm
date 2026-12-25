@@ -110,6 +110,11 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     protected $attributes = ['color' => self::DEFAULT_COLOR];
 
+    private ?string $dateFieldIndexSource = null;
+
+    /** @var array<string, bool> */
+    private array $dateFieldTimeSettings = [];
+
     protected $fillable = [
         'workspace_id',
         'creator_id',
@@ -396,6 +401,25 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return $this->remember('max_file_size', 15 * 60, function (): int {
             return $this->workspace->max_file_size;
         });
+    }
+
+    /** Returns null when the form has no matching date field. */
+    public function dateFieldIncludesTime(string $fieldId): ?bool
+    {
+        // Compare the current JSON so edits and refreshes invalidate the index without recasting it per condition.
+        $source = $this->attributes['properties'] ?? null;
+        if ($source !== $this->dateFieldIndexSource) {
+            $settings = [];
+            foreach ($this->getAttribute('properties') ?? [] as $field) {
+                if (($field['type'] ?? null) === 'date' && isset($field['id'])) {
+                    $settings[$field['id']] = (bool) ($field['with_time'] ?? false);
+                }
+            }
+            $this->dateFieldTimeSettings = $settings;
+            $this->dateFieldIndexSource = $source;
+        }
+
+        return $this->dateFieldTimeSettings[$fieldId] ?? null;
     }
 
     protected function removedProperties(): Attribute

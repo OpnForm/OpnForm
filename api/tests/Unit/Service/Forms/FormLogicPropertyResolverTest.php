@@ -1,6 +1,45 @@
 <?php
 
+use App\Models\Forms\Form;
 use App\Service\Forms\FormLogicPropertyResolver;
+
+it('bounds property decodes across required and hidden checks', function (string $type, int $expectedDecodes): void {
+    $form = new class () extends Form {
+        public int $propertyDecodes = 0;
+
+        public function fromJson($value, $asObject = false): mixed
+        {
+            if ($value === $this->attributes['properties']) {
+                $this->propertyDecodes++;
+            }
+
+            return parent::fromJson($value, $asObject);
+        }
+    };
+    $source = ['id' => 'source', 'type' => $type];
+    $fields = [];
+    for ($i = 0; $i < 20; $i++) {
+        $fields[] = [
+            'id' => 'field-'.$i, 'type' => 'text', 'required' => true,
+            'logic' => [
+                'conditions' => ['value' => ['property_meta' => $source, 'operator' => 'equals', 'value' => '2026-12-24']],
+                'actions' => ['hide-block'],
+            ],
+        ];
+    }
+    $form->properties = [$source, ...$fields];
+    $data = ['source' => '2026-12-24'];
+
+    foreach ($fields as $field) {
+        expect(FormLogicPropertyResolver::isRequired($field, $data, $form))->toBeFalse();
+        expect(FormLogicPropertyResolver::isHidden($field, $data, $form))->toBeTrue();
+    }
+
+    expect($form->propertyDecodes)->toBe($expectedDecodes);
+})->with([
+    'no date comparison' => ['text', 0],
+    'repeated date comparisons' => ['date', 1],
+]);
 
 it('can validate form logic property resolver', function ($property, $formData, $expectedResult): void {
     $isRequired = FormLogicPropertyResolver::isRequired($property, $formData);

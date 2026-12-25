@@ -4,6 +4,49 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FileUploadPathService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+it('reevaluates conditional prefills and required fields when completing a draft', function (): void {
+    $user = $this->actingAsBusinessUser();
+    $start = (string) Str::uuid();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'computed_variables' => [['id' => 'cv_start', 'name' => 'Start date', 'formula' => '{'.$start.'}']],
+        'properties' => [
+            ['id' => $start, 'name' => 'Start', 'type' => 'date'],
+            ['id' => 'end', 'name' => 'End', 'type' => 'date', 'with_time' => false],
+            [
+                'id' => 'note', 'name' => 'Note', 'type' => 'text', 'required' => true, 'prefill' => 'Same day',
+                'logic' => [
+                    'conditions' => ['value' => [
+                        'property_meta' => ['id' => 'end', 'type' => 'date', 'with_time' => true],
+                        'operator' => 'equals',
+                        'value' => '<span mention-field-id="cv_start">Start date</span>',
+                    ]],
+                    'actions' => ['hide-block'],
+                ],
+            ],
+        ],
+    ]);
+    $url = route('forms.answer', $form->slug);
+    $data = [$start => '2026-12-24T11:00:00Z', 'end' => '2026-12-24T16:00:00Z', 'cv_start' => '2026-12-25'];
+
+    $hash = $this->postJson($url, $data + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $submission = $form->submissions()->sole();
+    expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL)
+        ->and($submission->data['note'])->toBe('Same day');
+
+    $data['submission_hash'] = $hash;
+    $this->postJson($url, $data + ['is_partial' => true, 'note' => 'Provided'])->assertSuccessful();
+    expect($submission->refresh()->data['note'])->toBe('Provided');
+
+    $this->postJson($url, ['end' => '2026-12-25'] + $data)
+        ->assertUnprocessable()->assertJsonValidationErrors('note');
+
+    $this->postJson($url, $data)->assertSuccessful();
+    expect($submission->refresh()->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and($submission->data['note'])->toBe('Same day');
+});
 
 it('can submit form partially and complete it later using submission identifier', function (): void {
     $user = $this->actingAsBusinessUser();

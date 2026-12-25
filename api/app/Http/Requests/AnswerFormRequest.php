@@ -93,7 +93,8 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        $selectionFields = collect($this->form->properties)->filter(function ($pro): bool {
+        $properties = $this->form->properties;
+        $selectionFields = collect($properties)->filter(function ($pro): bool {
             return in_array($pro['type'], ['select', 'multi_select']);
         });
         $data = $this->toArray();
@@ -119,7 +120,7 @@ class AnswerFormRequest extends FormRequest
             }
         }
 
-        foreach ($this->form->properties as $property) {
+        foreach ($properties as $property) {
             $rules = [];
 
             // User custom validation
