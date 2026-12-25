@@ -63,33 +63,45 @@ readonly class DeleteFormSubmission
                 $query->where('updated_at', '<=', $updatedBefore);
             }
 
-            $submissions = $query->orderBy('id')->lockForUpdate()->get();
-            if ($submissions->isEmpty()) {
-                return 0;
-            }
-
-            $submissions->load('storedFiles');
-            // versionable_id is a string even when the submission key is an integer.
-            $versions = Version::query()
-                ->where('versionable_type', FormSubmission::class)
-                ->whereIn('versionable_id', array_map('strval', $submissions->modelKeys()));
-            $history = $form->submissionFileFieldIds() !== []
-                ? (clone $versions)->get()->groupBy('versionable_id')
-                : null;
-
-            foreach ($submissions as $submission) {
-                $submission->setRelation('form', $form);
-                if ($history !== null) {
-                    $submission->setRelation('versions', $history->get($submission->id, new Collection()));
+            // Each submission can bring five full snapshots. Release them in small groups
+            // while keeping the entire batch in one transaction in case a deletion is vetoed.
+            $loadHistory = $form->submissionFileFieldIds() !== [];
+            $deleted = 0;
+            $query->lockForUpdate()->limit(count($ids))->chunkById(
+                $loadHistory ? 5 : count($ids),
+                function (Collection $submissions) use ($form, $loadHistory, &$deleted): void {
+                    $this->deleteLockedSubmissions($form, $submissions, $loadHistory);
+                    $deleted += $submissions->count();
                 }
-            }
+            );
 
-            FormSubmission::deleteLockedBatch($form, $submissions);
-            FormSubmissionFile::whereIn('form_submission_id', $submissions->modelKeys())->delete();
-            $versions->delete();
-
-            return $submissions->count();
+            return $deleted;
         });
+    }
+
+    /** @param Collection<int, FormSubmission> $submissions */
+    private function deleteLockedSubmissions(Form $form, Collection $submissions, bool $loadHistory): void
+    {
+        $submissions->load('storedFiles');
+        // versionable_id is a string even when the submission key is an integer.
+        $versions = Version::query()
+            ->where('versionable_type', FormSubmission::class)
+            ->whereIn('versionable_id', array_map('strval', $submissions->modelKeys()));
+        $history = $loadHistory
+            ? (clone $versions)->get()->groupBy('versionable_id')
+            : null;
+
+        foreach ($submissions as $submission) {
+            $submission->setRelation('form', $form);
+            if ($history !== null) {
+                $submission->setRelation('versions', $history->get($submission->id, new Collection()));
+            }
+        }
+
+        FormSubmission::deleteLockedBatch($form, $submissions);
+        $submissions->each->unsetRelation('versions');
+        FormSubmissionFile::whereIn('form_submission_id', $submissions->modelKeys())->delete();
+        $versions->delete();
     }
 
     private function invalidateCachesSafely(Form $form): void

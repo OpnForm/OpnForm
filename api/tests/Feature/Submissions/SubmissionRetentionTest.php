@@ -693,17 +693,51 @@ it('bounds queries and form decoding when deleting a page without uploads', func
         ->and($form->submissions()->count())->toBe(0);
 });
 
+it('releases historical snapshots between groups of submissions with uploads', function (): void {
+    Queue::fake();
+    $form = createRetentionForm($this);
+    $field = collect($form->properties)->firstWhere('type', 'files')['id'];
+    $ids = [];
+    foreach (range(1, 21) as $index) {
+        $submission = $form->submissions()->createQuietly(['data' => []]);
+        $ids[] = $submission->id;
+        foreach (range(1, 5) as $version) {
+            DB::table('versions')->insert([
+                'versionable_type' => FormSubmission::class,
+                'versionable_id' => (string) $submission->id,
+                'model_data' => serialize(['data' => [$field => ["file-{$index}-{$version}.pdf"]]]),
+            ]);
+        }
+    }
+
+    $live = new WeakMap();
+    $peak = 0;
+    Version::retrieved(function (Version $version) use ($live, &$peak): void {
+        $live[$version] = true;
+        $peak = max($peak, count($live));
+    });
+
+    expect(app(DeleteFormSubmission::class)->executeMany($form, $ids))->toBe(21)
+        ->and($peak)->toBeGreaterThan(0)->toBeLessThanOrEqual(25)
+        ->and(FormSubmissionFileDeletion::count())->toBe(105)
+        ->and(Version::where('versionable_type', FormSubmission::class)->count())->toBe(0);
+});
+
 it('rolls back a deletion batch and pending uploads if a model vetoes deletion', function (): void {
     Queue::fake();
     $form = createRetentionForm($this);
     $upload = collect($form->properties)->firstWhere('type', 'files')['id'];
     $first = $form->submissions()->create(['data' => [$upload => ['a.pdf']]]);
+    $middle = [];
+    foreach (range(1, 8) as $index) {
+        $middle[] = $form->submissions()->create(['data' => []])->id;
+    }
     $second = $form->submissions()->create(['data' => [$upload => ['b.pdf']]]);
     FormSubmission::deleting(fn (FormSubmission $submission): bool => !$submission->is($second));
 
-    expect(fn (): int => app(DeleteFormSubmission::class)->executeMany($form, [$first->id, $second->id]))
+    expect(fn (): int => app(DeleteFormSubmission::class)->executeMany($form, [$first->id, ...$middle, $second->id]))
         ->toThrow(RuntimeException::class, 'Unable to delete form submission')
-        ->and($form->submissions()->count())->toBe(2)
+        ->and($form->submissions()->count())->toBe(10)
         ->and(FormSubmissionFileDeletion::count())->toBe(0);
     Queue::assertNotPushed(DeletePendingSubmissionFile::class);
 });
