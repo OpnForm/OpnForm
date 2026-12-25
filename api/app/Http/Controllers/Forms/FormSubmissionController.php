@@ -38,7 +38,7 @@ class FormSubmissionController extends Controller
         $this->authorize('view', $form);
 
         $filters = request()->validate(['search' => ['nullable', 'string']]);
-        $query = $form->submissions()->with('form')->searchValues($form, $filters['search'] ?? null);
+        $query = $form->submissions()->searchValues($form, $filters['search'] ?? null);
 
         // Handle status filtering for pro forms with partial submissions
         if (request()->has('status') && request()->get('status') !== 'all') {
@@ -56,7 +56,7 @@ class FormSubmissionController extends Controller
         // Use configurable per_page, default to 50 for better performance
         $perPage = min((int) request()->get('per_page', 100), 100);
 
-        return FormSubmissionResource::collection($query->paginate($perPage));
+        return FormSubmissionResource::forPage($form, $query->paginate($perPage));
     }
 
     public function fetch(Form $form, $submission_id): FormSubmissionResource

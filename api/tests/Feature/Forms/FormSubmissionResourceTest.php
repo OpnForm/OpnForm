@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Forms\FormSubmission;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Str;
 
 it('sanitizes rich_text and maps files in FormSubmissionResource', function (): void {
@@ -87,4 +88,47 @@ it('normalizes an encoded legacy file name before exposing its signed URL', func
     $file = $response->json('data')[$filesId][0];
     expect($file['file_name'])->toBe($fileName)
         ->and($file['file_url'])->toContain(\App\Service\Storage\FilenameUrlEncoder::encode($fileName));
+});
+
+it('decodes form fields once per page and transforms each response independently', function (): void {
+    $user = $this->actingAsUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [['id' => 'name', 'type' => 'text', 'name' => 'Name']],
+        'removed_properties' => [
+            ['id' => 'bio', 'type' => 'rich_text', 'name' => 'Biography'],
+            ['id' => 'sig', 'type' => 'signature', 'name' => 'Signature'],
+        ],
+    ]);
+    foreach (['Alice', 'Bob', 'Carol'] as $name) {
+        $form->submissions()->create(['data' => [
+            'name' => $name,
+            'bio' => '<strong>'.$name.'</strong><script>alert(1)</script>',
+            'sig' => $name.'.png',
+        ]]);
+    }
+
+    $properties = $form->getRawOriginal('properties');
+    $decodes = 0;
+    Json::decodeUsing(function ($value, $assoc) use ($properties, &$decodes): mixed {
+        if ($value === $properties) {
+            $decodes++;
+        }
+
+        return json_decode($value, $assoc);
+    });
+
+    try {
+        $response = $this->getJson(route('open.forms.submissions.index', $form))->assertOk();
+    } finally {
+        Json::decodeUsing(null);
+    }
+
+    expect($decodes)->toBe(1);
+    $response->assertJsonPath('meta.total', 3)->assertJsonCount(3, 'data');
+    foreach ($response->json('data') as $row) {
+        $data = $row['data'];
+        expect($data['bio'])->toContain($data['name'])->not->toContain('<script')
+            ->and($data['sig'][0]['file_name'])->toBe($data['name'].'.png')
+            ->and($data['sig'][0]['file_url'])->toContain('signature=');
+    }
 });

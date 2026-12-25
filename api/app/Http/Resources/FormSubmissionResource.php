@@ -2,7 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Forms\Form;
+use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FilenameUrlEncoder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
 use Stevebauman\Purify\Facades\Purify;
@@ -16,6 +20,29 @@ class FormSubmissionResource extends JsonResource
     public bool $preserveKeys = true;
     public bool $publiclyAccessed = false;
 
+    private ?array $fieldsToTransform = null;
+
+    public static function forPage(Form $form, LengthAwarePaginator $page): AnonymousResourceCollection
+    {
+        $fields = self::fieldsToTransform($form);
+        $page->through(function (FormSubmission $submission) use ($form, $fields): self {
+            $resource = new self($submission->setRelation('form', $form));
+            $resource->fieldsToTransform = $fields;
+
+            return $resource;
+        });
+
+        return self::collection($page);
+    }
+
+    private static function fieldsToTransform(Form $form): array
+    {
+        return collect($form->properties)
+            ->concat($form->removed_properties)
+            ->whereInStrict('type', ['files', 'signature', 'rich_text'])
+            ->all();
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -24,10 +51,10 @@ class FormSubmissionResource extends JsonResource
     public function toArray($request): array
     {
         // Single-pass transform: files/signatures → signed URLs, rich_text → purified HTML
-        $this->transformDataByFieldTypes();
+        $data = $this->transformDataByFieldTypes();
 
         if (!$this->publiclyAccessed) {
-            $this->addExtraData();
+            $data = array_replace($data, $this->extraData());
         }
 
         $privateData = [
@@ -42,7 +69,7 @@ class FormSubmissionResource extends JsonResource
         }
 
         return array_merge([
-            'data' => $this->data,
+            'data' => $data,
             'completion_time' => $this->completion_time,
         ], ($this->publiclyAccessed) ? [] : $privateData);
     }
@@ -53,7 +80,7 @@ class FormSubmissionResource extends JsonResource
         return $this;
     }
 
-    private function addExtraData(): void
+    private function extraData(): array
     {
         $extraData = [
             'status' => $this->status,
@@ -65,16 +92,16 @@ class FormSubmissionResource extends JsonResource
             $extraData['ip_address'] = $this->meta['ip_address'] ?? null;
         }
 
-        $this->data = array_replace($this->data, $extraData);
+        return $extraData;
     }
 
     /**
      * Transform data based on field types in a single pass.
      */
-    private function transformDataByFieldTypes(): void
+    private function transformDataByFieldTypes(): array
     {
         $data = $this->data;
-        $formFields = collect($this->form->properties)->concat(collect($this->form->removed_properties));
+        $formFields = $this->fieldsToTransform ?? self::fieldsToTransform($this->form);
 
         foreach ($formFields as $field) {
             $fieldId = $field['id'] ?? null;
@@ -119,6 +146,6 @@ class FormSubmissionResource extends JsonResource
             }
         }
 
-        $this->data = $data;
+        return $data;
     }
 }
