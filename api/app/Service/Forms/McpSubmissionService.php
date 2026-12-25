@@ -40,10 +40,11 @@ readonly class McpSubmissionService
             ->searchValues($form, $search)
             ->orderByDesc('created_at')
             ->paginate($perPage, ['*'], 'page', $page);
+        $fields = FormSubmissionFormatter::keyValueFields($form, includeRemoved: true);
 
         return [
             'submissions' => collect($submissions->items())
-                ->map(fn (FormSubmission $submission): array => $this->serialize($form, $submission))
+                ->map(fn (FormSubmission $submission): array => $this->serialize($form, $submission, $fields))
                 ->all(),
             'pagination' => [
                 'page' => $submissions->currentPage(),
@@ -175,13 +176,13 @@ readonly class McpSubmissionService
     }
 
     /** @return array<string, mixed> */
-    private function serialize(Form $form, FormSubmission $submission): array
+    private function serialize(Form $form, FormSubmission $submission, ?array $fields = null): array
     {
         $responses = (new FormSubmissionFormatter($form, $submission->data ?? []))
             ->showHiddenFields()
             ->showRemovedFields()
             ->useSignedUrlForFiles()
-            ->getCleanKeyValue();
+            ->getCleanKeyValue($fields);
 
         return [
             'id' => $submission->id,

@@ -86,17 +86,20 @@ class FormExportService
         } while ($submissions->count() === $chunkSize);
     }
 
-    public function numericColumns(Form $form, string $format): array
+    public function exportFields(Form $form, array $displayColumns, string $format): array
     {
-        if ($format !== 'xlsx') {
-            return [];
+        $fields = [];
+        foreach (FormSubmissionFormatter::keyValueFields($form, includeRemoved: true) as $field) {
+            $id = $field['id'];
+            if (($displayColumns[$id] ?? false) !== true || isset($fields[$id])) {
+                continue;
+            }
+
+            $field['numeric'] = $format === 'xlsx' && in_array($field['type'], ['number', 'rating', 'scale', 'slider'], true);
+            $fields[$id] = $field;
         }
 
-        return collect(array_merge($form->properties, $form->removed_properties ?? []))
-            ->whereIn('type', ['number', 'rating', 'scale', 'slider'])
-            ->pluck('id')
-            ->flip()
-            ->all();
+        return $fields;
     }
 
     /**
@@ -107,16 +110,16 @@ class FormExportService
         FormSubmission $submission,
         array $displayColumns,
         ?Carbon $fileLinkExpiresAt = null,
-        array $numericColumns = []
+        ?array $fields = null
     ): array {
         $formatter = (new FormSubmissionFormatter($form, $submission->data))
             ->outputStringsOnly()
             ->setEmptyForNoValue()
-            ->showRemovedFields()
             ->showHiddenFields()
             ->useSignedUrlForFiles($fileLinkExpiresAt ?? $this->fileLinkExpiresAt($form));
 
-        $formattedData = $formatter->getCleanKeyValue();
+        $fields ??= $this->exportFields($form, $displayColumns, 'csv');
+        $formattedData = $formatter->getCleanKeyValue($fields);
         $filteredData = ['id' => Hashids::encode($submission->id)];
 
         foreach ($displayColumns as $column => $value) {
@@ -134,10 +137,10 @@ class FormExportService
                     // A form field can also use this ID; preserve its answer below.
                 }
 
-                $key = collect($formattedData)->keys()->first(fn ($key): bool => str_ends_with($key, ' ('.$column.')'));
-                if ($key) {
+                if (isset($fields[$column])) {
+                    $key = $fields[$column]['name'];
                     $value = $formattedData[$key];
-                    $filteredData[$key] = isset($numericColumns[$column]) && is_numeric($value)
+                    $filteredData[$key] = $fields[$column]['numeric'] && is_numeric($value)
                         ? $this->excelNumber($value)
                         : $value;
                 }

@@ -7,7 +7,6 @@ use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\StorageFileNameParser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 
 class FormSubmissionFormatter
@@ -41,7 +40,6 @@ class FormSubmissionFormatter
 
     public function __construct(private readonly Form $form, private readonly array $formData)
     {
-        $this->initIdFormData();
     }
 
     public function createLinks(): static
@@ -99,39 +97,39 @@ class FormSubmissionFormatter
         return implode(' | ', $parts);
     }
 
-    /**
-     * Return a nice "FieldName": "Field Response" array
-     * - If createLink enabled, returns html link for emails and links
-     * Used for CSV exports
-     */
-    public function getCleanKeyValue(): array
+    /** Prepare column labels once for a batch of submissions. */
+    public static function keyValueFields(Form $form, bool $includeRemoved = false): array
+    {
+        $fields = $form->properties;
+        if ($includeRemoved) {
+            foreach ($form->removed_properties as $field) {
+                $fields[] = [...$field, 'removed' => true];
+            }
+        }
+
+        $columns = [];
+        foreach ($fields as $field) {
+            if (str_starts_with($field['type'], 'nf-')) {
+                continue;
+            }
+
+            if ($field['removed'] ?? false) {
+                $field['name'] .= ' (deleted)';
+            }
+            $field['name'] .= ' ('.$field['id'].')';
+            $columns[] = $field;
+        }
+
+        return $columns;
+    }
+
+    public function getCleanKeyValue(?array $fields = null): array
     {
         $data = $this->formData;
-
-        $fields = collect($this->form->properties);
-        $removeFields = collect($this->form->removed_properties)->map(function ($field): array {
-            return [
-                ...$field,
-                'removed' => true,
-            ];
-        });
-        if ($this->showRemovedFields) {
-            $fields = $fields->merge($removeFields);
-        }
-        $fields = $fields->filter(function ($field): bool {
-            return !Str::of($field['type'])->startsWith('nf-');
-        })->values();
+        $fields ??= self::keyValueFields($this->form, $this->showRemovedFields);
 
         $returnArray = [];
         foreach ($fields as $field) {
-
-            if ($field['removed'] ?? false) {
-                $field['name'] = $field['name'] . ' (deleted)';
-            }
-
-            // Add ID to avoid name clashes
-            $field['name'] = $field['name'] . ' (' . Str::of($field['id']) . ')';
-
             // If not present skip
             if (!isset($data[$field['id']])) {
                 if ($this->setEmptyForNoValue) {
@@ -143,7 +141,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData ?? [], $this->form)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form)) {
                     continue;
                 }
             }
@@ -208,7 +206,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData, $this->form)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form)) {
                     continue;
                 }
             }
@@ -393,17 +391,12 @@ class FormSubmissionFormatter
         return e((string) $value);
     }
 
-    private function initIdFormData(): void
+    private function idFormData(): array
     {
-        $formProperties = collect($this->form->properties);
-        foreach ($this->formData as $key => $value) {
-            $property = $formProperties->first(function ($item) use ($key): bool {
-                return $item['id'] == $key;
-            });
-            if ($property) {
-                $this->idFormData[$property['id']] = $value;
-            }
-        }
+        return $this->idFormData ??= array_intersect_key(
+            $this->formData,
+            array_column($this->form->properties, null, 'id')
+        );
     }
 
     private function getFileUrl(int|string|null $formId, string $file): string
