@@ -12,6 +12,7 @@ use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Rules\VerifyStripePayment;
+use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\FormPaymentService;
 use App\Service\Forms\SubmissionAttribution;
@@ -120,17 +121,22 @@ class AnswerFormRequest extends FormRequest
             }
         }
 
+        $checker = new FormLogicConditionChecker($data, $this->form);
+        $validationChecker = null;
         foreach ($properties as $property) {
             $rules = [];
 
             // User custom validation
             if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
-                $rules[] = (new CustomFieldValidationRule($property['validation'], $data, $this->form));
+                // Uniqueness rules also need the trusted form identity.
+                $validationChecker ??= new FormLogicConditionChecker(array_merge($data, [
+                    'form' => ['id' => $this->form->id, 'slug' => $this->form->slug],
+                ]), $this->form);
+                $rules[] = new CustomFieldValidationRule($property['validation'], $validationChecker);
             }
-            if (
-                FormLogicPropertyResolver::isRequired($property, $data, $this->form) &&
-                !FormLogicPropertyResolver::isHidden($property, $data, $this->form)
-            ) {
+
+            $resolver = new FormLogicPropertyResolver($property, $checker);
+            if ($resolver->shouldBeRequired() && !$resolver->shouldBeHidden()) {
                 $rules[] = 'required';
 
                 if ($property['type'] == 'checkbox') {
