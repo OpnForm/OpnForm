@@ -1,5 +1,5 @@
 import { computed, toValue } from 'vue'
-import FormLogicPropertyResolver from '~/lib/forms/FormLogicPropertyResolver.js'
+import { resolveFieldState } from '~/lib/forms/FormLogicPropertyResolver.js'
 
 /**
  * Centralized field state resolver for a form instance.
@@ -10,18 +10,22 @@ import FormLogicPropertyResolver from '~/lib/forms/FormLogicPropertyResolver.js'
  * { hidden, required, disabled, effectiveDisabled, hiddenIndicator }
  */
 export function useFieldState(formDataRef, formRef, strategyRef, computedValuesRef = null) {
+  const currentData = computed(() => ({
+    ...toValue(formDataRef),
+    ...toValue(computedValuesRef)
+  }))
+
+  const fieldsById = computed(() => {
+    const fields = new Map()
+    for (const field of toValue(formRef)?.properties || []) {
+      if (field?.id && !fields.has(field.id)) fields.set(field.id, field)
+    }
+    return fields
+  })
+
   function resolveRawState(field) {
     try {
-      const currentData = {
-        ...(toValue(formDataRef) || {}),
-        ...(toValue(computedValuesRef) || {})
-      }
-      const resolver = new FormLogicPropertyResolver(field, currentData, toValue(formRef)?.properties || [])
-      return {
-        hidden: !!resolver.isHidden(),
-        required: !!resolver.isRequired(),
-        disabled: !!resolver.isDisabled()
-      }
+      return resolveFieldState(field, currentData.value, fieldsById.value)
     } catch {
       return {
         hidden: !!field?.hidden,
