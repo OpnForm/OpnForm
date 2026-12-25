@@ -143,15 +143,15 @@ class FormSubmissionController extends Controller
     {
         $fileLinkExpiresAt = $exportService->fileLinkExpiresAt($form);
         $submissionQuery = $exportService->submissionQuery($form, $submissionIds);
-        $numericColumns = $exportService->numericColumns($form, $format);
-        $rows = function () use ($exportService, $submissionQuery, $form, $displayColumns, $fileLinkExpiresAt, $numericColumns): \Generator {
+        $fields = $exportService->exportFields($form, $displayColumns, $format);
+        $rows = function () use ($exportService, $submissionQuery, $form, $displayColumns, $fileLinkExpiresAt, $fields): \Generator {
             foreach ($exportService->iterateSubmissions($submissionQuery, 500) as $submission) {
                 yield $exportService->formatSubmissionForExport(
                     $form,
                     $submission,
                     $displayColumns,
                     $fileLinkExpiresAt,
-                    $numericColumns
+                    $fields
                 );
             }
         };

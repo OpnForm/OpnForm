@@ -5,9 +5,11 @@ use App\Models\Forms\FormSubmission;
 use App\Models\User;
 use App\Service\Forms\ExternalSubmissionFileLinkPolicy;
 use App\Service\Forms\FormExportService;
+use App\Service\Forms\McpSubmissionService;
 use App\Service\Forms\SubmissionAttribution;
 use App\Service\Storage\FileUploadPathService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -878,3 +880,51 @@ it('preserves a form field whose ID matches the IP metadata column', function (b
         expect($row)->not->toHaveKey('ip_address');
     }
 })->with([true, false]);
+
+it('decodes the form once for all formatted rows plus export validation', function (string $format): void {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'properties' => [
+            ['id' => 'name', 'name' => 'Name', 'type' => 'text', 'hidden' => true],
+            ['id' => 'score', 'name' => 'Score', 'type' => 'number'],
+        ],
+        'removed_properties' => [['id' => 'old', 'name' => 'Old', 'type' => 'text']],
+    ]);
+    foreach (['Alice', 'Bob', 'Carol'] as $name) {
+        $form->submissions()->create(['data' => ['name' => $name, 'old' => $name, 'score' => '13']]);
+    }
+
+    $properties = $form->getRawOriginal('properties');
+    $decodes = 0;
+    Json::decodeUsing(function ($value, $assoc) use ($properties, &$decodes): mixed {
+        if ($value === $properties) {
+            $decodes++;
+        }
+
+        return json_decode($value, $assoc);
+    });
+
+    try {
+        if ($format === 'mcp') {
+            $page = app(McpSubmissionService::class)->list($user, $form->id, null, 'all', null, null, 1, 100);
+            $rows = array_column($page['submissions'], 'responses');
+            expect(array_column($rows, 'Name (name)'))->toEqualCanonicalizing(['Alice', 'Bob', 'Carol'])
+                ->and(array_column($rows, 'Old (deleted) (old)'))->toEqualCanonicalizing(['Alice', 'Bob', 'Carol']);
+        } else {
+            $response = $this->postJson(route('open.forms.submissions.export', $form), [
+                'columns' => ['old' => true, 'score' => true, 'name' => true],
+                'format' => $format,
+            ])->assertSuccessful();
+            if ($format === 'csv') {
+                $rows = parseCsvRows(file_get_contents($response->getFile()->getRealPath()));
+                expect(array_slice($rows[0], 1, 3))->toBe(['Old', 'Score', 'Name'])
+                    ->and(array_column(array_slice($rows, 1), 3))->toEqualCanonicalizing(['Alice', 'Bob', 'Carol']);
+            }
+            unlink($response->getFile()->getRealPath());
+        }
+    } finally {
+        Json::decodeUsing(null);
+    }
+
+    expect($decodes)->toBe($format === 'mcp' ? 1 : 2);
+})->with(['csv', 'xlsx', 'mcp']);
