@@ -12,46 +12,34 @@ class FormLogicConditionChecker
 {
     private ?array $computedValues = null;
 
-    public function __construct(
-        private readonly ?array $conditions,
-        private readonly ?array $formData,
-        private readonly ?Form $form = null
-    ) {
+    /** One checker belongs to one fixed set of answers, such as a validation or prefill pass. */
+    public function __construct(private array $formData, private readonly ?Form $form = null)
+    {
     }
 
     public static function conditionsMet(?array $conditions, array $formData): bool
     {
-        $checker = new self($conditions, $formData);
-
-        return $checker->conditionsAreMet($checker->conditions);
+        return (new self($formData))->matches($conditions);
     }
 
-    /**
-     * Check conditions with computed variable support
-     */
     public static function conditionsMetWithForm(?array $conditions, array $formData, ?Form $form): bool
     {
-        // Submission input must never override a declared computed variable.
-        foreach ($form->computed_variables ?? [] as $variable) {
-            unset($formData[$variable['id']]);
-        }
-        $checker = new self($conditions, $formData, $form);
-
-        // If form has computed variables, evaluate them
-        if ($form && !empty($form->computed_variables)) {
-            $checker->computedValues = ComputedVariableEvaluator::evaluateForSubmission($form, $formData);
-        }
-
-        return $checker->conditionsAreMet($checker->conditions);
+        return (new self($formData, $form))->matches($conditions);
     }
 
-    /**
-     * Set computed variable values
-     */
-    public function setComputedValues(array $values): self
+    public function matches(?array $conditions): bool
     {
-        $this->computedValues = $values;
-        return $this;
+        if ($this->computedValues === null && $this->form) {
+            $variables = $this->form->getAttribute('computed_variables') ?? [];
+
+            // Submission input must never override a declared variable, even in a dependent formula.
+            foreach ($variables as $variable) {
+                unset($this->formData[$variable['id']]);
+            }
+            $this->computedValues = (new ComputedVariableEvaluator($variables, $this->formData))->evaluateAll();
+        }
+
+        return $this->conditionsAreMet($conditions);
     }
 
     /**

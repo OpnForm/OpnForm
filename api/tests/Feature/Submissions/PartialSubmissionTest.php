@@ -2,6 +2,7 @@
 
 use App\Models\Forms\FormSubmission;
 use App\Service\Storage\FileUploadPathService;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -575,3 +576,55 @@ it('stores completed submission when is_partial is string false on partial-enabl
     $submission = FormSubmission::first();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
 });
+
+it('evaluates computed variables once per set of submission inputs', function (bool $partial): void {
+    $user = $this->actingAsBusinessUser();
+    $source = (string) Str::uuid();
+    $properties = [['id' => $source, 'name' => 'Quantity', 'type' => 'number']];
+    for ($i = 0; $i < 12; $i++) {
+        $properties[] = [
+            'id' => 'note_'.$i, 'name' => 'Note '.$i, 'type' => 'text', 'required' => true, 'prefill' => 'Hidden',
+            'logic' => [
+                'conditions' => ['value' => [
+                    'property_meta' => ['id' => 'cv_total', 'type' => 'computed', 'result_type' => 'number'],
+                    'operator' => 'greater_than', 'value' => 10,
+                ]],
+                'actions' => ['hide-block'],
+            ],
+        ];
+    }
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'properties' => $properties,
+        'computed_variables' => [
+            ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{cv_amount} + 1'],
+            ['id' => 'cv_amount', 'name' => 'Amount', 'formula' => '{'.$source.'} * 2'],
+        ],
+    ]);
+
+    $variables = $form->getRawOriginal('computed_variables');
+    $decodes = 0;
+    Json::decodeUsing(function ($value, $assoc) use ($variables, &$decodes): mixed {
+        if ($value === $variables) {
+            $decodes++;
+        }
+
+        return json_decode($value, $assoc);
+    });
+
+    try {
+        $this->postJson(route('forms.answer', $form->slug), [
+            'is_partial' => $partial, $source => 6, 'cv_amount' => 0, 'cv_total' => 0,
+        ])->assertSuccessful();
+    } finally {
+        Json::decodeUsing(null);
+    }
+
+    expect($decodes)->toBe($partial ? 1 : 2);
+    $data = $form->submissions()->sole()->data;
+    expect($data)->toHaveCount(13)->not->toHaveKeys(['cv_amount', 'cv_total'])
+        ->and($data['note_11'])->toBe('Hidden');
+
+    $this->postJson(route('forms.answer', $form->slug), [$source => 1, 'cv_total' => 100])
+        ->assertUnprocessable()->assertJsonValidationErrors(['note_0', 'note_11']);
+})->with([true, false]);

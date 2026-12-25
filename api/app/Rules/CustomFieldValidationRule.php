@@ -2,7 +2,6 @@
 
 namespace App\Rules;
 
-use App\Models\Forms\Form;
 use App\Service\Forms\FormLogicConditionChecker;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -21,7 +20,7 @@ class CustomFieldValidationRule implements ValidationRule
     /**
      * Create a new rule instance.
      */
-    public function __construct(public array $validation, public array $formData, public ?Form $form = null)
+    public function __construct(public array $validation, private readonly FormLogicConditionChecker $checker)
     {
     }
 
@@ -39,22 +38,7 @@ class CustomFieldValidationRule implements ValidationRule
         }
 
         try {
-            // Prepare form data with form context if form is provided
-            $formDataWithContext = $this->formData;
-            if ($this->form) {
-                $formDataWithContext = array_merge($this->formData, [
-                    'form' => [
-                        'id' => $this->form->id,
-                        'slug' => $this->form->slug,
-                    ]
-                ]);
-            }
-
-            return FormLogicConditionChecker::conditionsMetWithForm(
-                $logicConditions,
-                $formDataWithContext,
-                $this->form
-            );
+            return $this->checker->matches($logicConditions);
         } catch (\Throwable) {
             $this->errorOccurred = true;
             return false;

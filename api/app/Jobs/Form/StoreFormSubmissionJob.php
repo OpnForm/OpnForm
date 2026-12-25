@@ -9,6 +9,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Forms\FormPaymentService;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
+use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Forms\SubmissionAttribution;
@@ -358,10 +359,10 @@ class StoreFormSubmissionJob implements ShouldQueue
     {
         $data = $this->submissionData;
         $finalData = [];
-        $properties = collect($this->form->properties);
+        $properties = array_column($this->form->properties, null, 'id');
 
         foreach ($data as $answerKey => $answerValue) {
-            $field = $properties->where('id', $answerKey)->first();
+            $field = $properties[$answerKey] ?? null;
             if (!$field) {
                 continue;
             }
@@ -541,8 +542,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function addHiddenPrefills(array &$formData): void
     {
-        collect($this->form->properties)->filter(function ($property): bool {
-            return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
+        $checker = new FormLogicConditionChecker($this->submissionData, $this->form);
+        collect($this->form->properties)->filter(function ($property) use ($checker): bool {
+            return (new FormLogicPropertyResolver($property, $checker))->shouldBeHidden();
         })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property
             if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && $formData[$property['id']] !== null) {
