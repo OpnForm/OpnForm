@@ -548,6 +548,7 @@ class FormSummaryService
     /**
      * Generate signed URLs for file types (files, signature)
      * Values are objects: {value: string, submission_id: int}
+     * @param mixed[][] $values
      */
     private function generateSignedFileUrls(array $values, string $fieldType, int $formId): array
     {
