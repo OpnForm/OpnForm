@@ -186,6 +186,9 @@ class E2ETestSeeder extends Seeder
         return $fileName;
     }
 
+    /**
+     * @param mixed[][] $fields
+     */
     private function formProperties(array $fields): array
     {
         return array_map(function (array $field): array {
