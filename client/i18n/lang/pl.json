@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Szukaj lub wpisz, aby utworzyć nowy",
             "typeSomethingToAddAnOption": "Wpisz coś, aby dodać opcję",
             "noOptionAvailable": "Brak dostępnych opcji",
-            "create": "Utwórz"
+            "create": "Utwórz",
+            "other": "Inne"
         },
         "fileInput": {
             "cancelUpload": "Anuluj przesyłanie",

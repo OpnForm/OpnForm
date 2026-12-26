@@ -218,9 +218,11 @@ export default {
     finalOptions() {
       return this.options.concat(this.additionalOptions)
     },
+    // Exclusive options are a whole answer, so the counter leaves them out (and hides when one is chosen)
     selectedCount() {
       if (!this.multiple || !Array.isArray(this.selectedValues)) return 0
-      return this.selectedValues.length
+      const exclusive = new Set(this.options.filter(option => option.exclusive).map(option => option[this.emitKey || this.optionKey]))
+      return this.selectedValues.filter(value => !exclusive.has(value)).length
     },
     hasImages() {
       return ['text_and_image', 'image_only'].includes(this.optionDisplayMode)

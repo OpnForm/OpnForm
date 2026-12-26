@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "ਖੋਜੋ ਜਾਂ ਨਵਾਂ ਬਣਾਉਣ ਲਈ ਟਾਈਪ ਕਰੋ",
             "typeSomethingToAddAnOption": "ਇੱਕ ਵਿਕਲਪ ਜੋੜਨ ਲਈ ਕੁਝ ਟਾਈਪ ਕਰੋ",
             "noOptionAvailable": "ਕੋਈ ਵਿਕਲਪ ਉਪਲਬਧ ਨਹੀਂ",
-            "create": "ਬਣਾਓ"
+            "create": "ਬਣਾਓ",
+            "other": "ਹੋਰ"
         },
         "fileInput": {
             "cancelUpload": "ਅੱਪਲੋਡ ਰੱਦ ਕਰੋ",

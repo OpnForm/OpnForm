@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "搜索或输入以创建新",
             "typeSomethingToAddAnOption": "输入一些东西以添加选项",
             "noOptionAvailable": "没有选项可用",
-            "create": "创建"
+            "create": "创建",
+            "other": "其他"
         },
         "fileInput": {
             "cancelUpload": "取消上传",
