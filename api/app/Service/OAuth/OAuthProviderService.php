@@ -9,6 +9,9 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class OAuthProviderService
 {
+    /**
+     * @param array<string, mixed> $userData
+     */
     public function createOrUpdateProvider(
         User $user,
         OAuthProviderServiceEnum $providerService,

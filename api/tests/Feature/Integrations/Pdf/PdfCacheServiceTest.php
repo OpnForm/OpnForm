@@ -12,6 +12,9 @@ beforeEach(function (): void {
     Storage::fake('local');
 });
 
+/**
+ * @param array<string, mixed> $attributes
+ */
 function createCacheTestForm(array $attributes = []): Form
 {
     $user = User::factory()->create();

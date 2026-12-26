@@ -45,6 +45,9 @@ class AgentFormDraftPatcher
         return $definition;
     }
 
+    /**
+     * @param array<string, mixed> $operation
+     */
     private function setFormValues(array $definition, array $operation, int $operationIndex): array
     {
         $values = $operation['values'] ?? null;
@@ -62,6 +65,10 @@ class AgentFormDraftPatcher
         return array_replace($definition, $values);
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     * @param array<string, mixed> $operation
+     */
     private function addBlock(array $definition, array $operation, int $operationIndex): array
     {
         $block = $operation['block'] ?? null;
@@ -83,6 +90,10 @@ class AgentFormDraftPatcher
         return $definition;
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     * @param array<string, mixed> $operation
+     */
     private function updateBlock(array $definition, array $operation, int $operationIndex): array
     {
         $patch = $operation['patch'] ?? null;
@@ -103,6 +114,9 @@ class AgentFormDraftPatcher
         return $definition;
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     private function removeBlock(array $definition, array $operation, int $operationIndex): array
     {
         $properties = $this->properties($definition);
@@ -113,6 +127,10 @@ class AgentFormDraftPatcher
         return $definition;
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     * @param array<string, mixed> $operation
+     */
     private function moveBlock(array $definition, array $operation, int $operationIndex): array
     {
         $properties = $this->properties($definition);
@@ -131,6 +149,9 @@ class AgentFormDraftPatcher
         return $definition;
     }
 
+    /**
+     * @param array<string, mixed> $operation
+     */
     private function resolveBlockIndex(array $properties, array $operation, int $operationIndex): int
     {
         $blockId = $operation['block_id'] ?? null;
@@ -154,6 +175,9 @@ class AgentFormDraftPatcher
         return $index;
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     private function properties(array $definition): array
     {
         return array_values($definition['properties'] ?? []);

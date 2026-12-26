@@ -147,6 +147,9 @@ class FormLogicConditionChecker
         throw new \Exception('Unexcepted operatorIdentifier:' . $conditions['operatorIdentifier']);
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function propertyConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         $type = $propertyCondition['property_meta']['type'] ?? null;
@@ -190,6 +193,7 @@ class FormLogicConditionChecker
     /**
      * Handle conditions for computed variables
      * Computed variables can be numbers, text, or booleans
+     * @param array<string, mixed> $propertyCondition
      */
     private function computedVariableConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
@@ -215,6 +219,9 @@ class FormLogicConditionChecker
         return $this->textConditionMet($propertyCondition, $value);
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkEquals(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value'])) {
@@ -232,6 +239,9 @@ class FormLogicConditionChecker
         return $condition['value'] === $fieldValue;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkContains(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value'])) {
@@ -249,6 +259,9 @@ class FormLogicConditionChecker
         return \Illuminate\Support\Str::contains($fieldValue, $condition['value']);
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkMatrixContains(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value']) || !is_array($condition['value'])) {
@@ -271,6 +284,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkMatrixEquals(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value'])) {
@@ -291,6 +307,9 @@ class FormLogicConditionChecker
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkListContains(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if ($fieldValue === null) {
@@ -310,6 +329,9 @@ class FormLogicConditionChecker
         return in_array($condition['value'], $fieldValue);
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkStartsWith(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value'])) {
@@ -321,6 +343,9 @@ class FormLogicConditionChecker
         return str_starts_with($fieldValue, $condition['value']);
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkEndsWith(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!isset($condition['value'])) {
@@ -343,6 +368,7 @@ class FormLogicConditionChecker
 
     /**
      * Helper function to check if values are valid for numeric comparison
+     * @param array<string, mixed> $condition
      */
     private function areValidNumbers(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
@@ -353,6 +379,9 @@ class FormLogicConditionChecker
             is_numeric($fieldValue);
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkGreaterThan(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$this->areValidNumbers($condition, $fieldValue)) {
@@ -361,6 +390,9 @@ class FormLogicConditionChecker
         return (float) $fieldValue > (float) $condition['value'];
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkGreaterThanEqual(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$this->areValidNumbers($condition, $fieldValue)) {
@@ -369,6 +401,9 @@ class FormLogicConditionChecker
         return (float) $fieldValue >= (float) $condition['value'];
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkLessThan(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$this->areValidNumbers($condition, $fieldValue)) {
@@ -377,6 +412,9 @@ class FormLogicConditionChecker
         return (float) $fieldValue < (float) $condition['value'];
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkLessThanEqual(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$this->areValidNumbers($condition, $fieldValue)) {
@@ -445,6 +483,9 @@ class FormLogicConditionChecker
         return $fieldDate >= now()->toDateString() && $fieldDate <= now()->addYears(1)->toDateString();
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkAtLeastXDaysAgo(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue || !$condition['value']) {
@@ -474,6 +515,9 @@ class FormLogicConditionChecker
         return $fieldDate <= $targetDate;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkAtLeastXDaysFromNow(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue || !$condition['value']) {
@@ -503,6 +547,9 @@ class FormLogicConditionChecker
         return $fieldDate >= $targetDate;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkWithinPastXDays(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue || !$condition['value']) {
@@ -533,6 +580,9 @@ class FormLogicConditionChecker
         return $fieldDate >= $targetDate && $fieldDate <= $today;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkWithinNextXDays(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue || !$condition['value']) {
@@ -563,6 +613,9 @@ class FormLogicConditionChecker
         return $fieldDate >= $today && $fieldDate <= $targetDate;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkLength(array $condition, string|int|float|bool|array|Stringable|null $fieldValue, string $operator = '==='): bool
     {
         if (!$fieldValue || !is_string($fieldValue)) {
@@ -589,6 +642,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $condition
+     */
     private function checkExistsInSubmissions(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue || !isset($condition['property_meta']['id'])) {
@@ -665,6 +721,9 @@ class FormLogicConditionChecker
         return $query->exists();
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function textConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -717,6 +776,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function numberConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -757,6 +819,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function checkboxConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         // Treat null or missing values as false
@@ -777,6 +842,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function selectConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -797,6 +865,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function dateConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         if (in_array($propertyCondition['operator'], ['equals', 'before', 'after', 'on_or_before', 'on_or_after'], true)) {
@@ -848,6 +919,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function multiSelectConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -868,6 +942,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function filesConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -880,6 +957,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function matrixConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {
@@ -900,6 +980,9 @@ class FormLogicConditionChecker
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $propertyCondition
+     */
     private function paymentConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         switch ($propertyCondition['operator']) {

@@ -128,6 +128,7 @@ class ProvisioningService
      * Validate ID token claims.
      *
      * @throws \Exception
+     * @param array<string, mixed> $claims
      */
     protected function validateIdToken(IdentityConnection $connection, array $claims): void
     {
@@ -164,6 +165,7 @@ class ProvisioningService
 
     /**
      * Handle workspace membership based on connection and claims.
+     * @param array<string, mixed> $claims
      */
     protected function handleWorkspaceMembership(
         IdentityConnection $connection,

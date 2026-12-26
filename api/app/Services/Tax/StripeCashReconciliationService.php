@@ -179,6 +179,9 @@ class StripeCashReconciliationService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $invoiceIndex
+     */
     private function resolveInvoiceRow(array $invoiceIndex, ?string $invoiceId, ?string $chargeId, ?string $paymentIntentId): ?array
     {
         if ($invoiceId && isset($invoiceIndex['by_invoice_id'][$invoiceId])) {

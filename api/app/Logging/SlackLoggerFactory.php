@@ -9,6 +9,7 @@ class SlackLoggerFactory
 {
     /**
      * Create a custom Slack logger instance.
+     * @param array<string, mixed> $config
      */
     public function __invoke(array $config): Logger
     {

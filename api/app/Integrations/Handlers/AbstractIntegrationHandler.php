@@ -168,6 +168,9 @@ abstract class AbstractIntegrationHandler
         return $this->event->submittedAt === null || $this->event->submittedAt <= $resumeAfter;
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     protected function recordEvent(array $attributes, ?FormIntegrationsEvent $attempt = null): FormIntegrationsEvent
     {
         if ($this->formIntegration->pausesOnRepeatedFailures() || $this->formIntegration->integration_id === 'telegram') {
@@ -252,6 +255,10 @@ abstract class AbstractIntegrationHandler
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $submissionData
+     * @param array<string, mixed> $submissionMeta
+     */
     public static function formatWebhookData(Form $form, array $submissionData, array $submissionMeta = []): array
     {
         $formatter = (new FormSubmissionFormatter($form, $submissionData))

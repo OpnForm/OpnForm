@@ -104,6 +104,7 @@ class FormExportService
 
     /**
      * Format a single submission for export
+     * @param array<string, mixed> $displayColumns
      */
     public function formatSubmissionForExport(
         Form $form,

@@ -75,6 +75,9 @@ class PdfFormFieldRenderer
         $this->cursorY = self::MARGIN_TOP;
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function addFieldZones(array $field): void
     {
         $type = $field['type'] ?? 'text';
@@ -137,6 +140,9 @@ class PdfFormFieldRenderer
         $this->cursorY += $height;
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function getFieldZoneHeight(string $type, array $field): float
     {
         return match ($type) {
@@ -150,6 +156,9 @@ class PdfFormFieldRenderer
         };
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function estimateFieldHeight(array $field): float
     {
         $type = $field['type'] ?? 'text';
@@ -157,6 +166,9 @@ class PdfFormFieldRenderer
         return self::FIELD_LABEL_HEIGHT + self::FIELD_GAP + $this->getFieldZoneHeight($type, $field) + self::FIELD_SPACING;
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function getSelectOptionCount(array $field): array
     {
         $options = $field['multi_select'] ?? $field['select'] ?? [];

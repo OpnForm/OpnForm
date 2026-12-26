@@ -17,7 +17,7 @@ class FocusedFormOptimizer
     /**
      * Apply focused mode optimizations to form properties.
      *
-     * @param array $formData Form data with 'properties' array
+     * @param array<string, mixed> $formData Form data with 'properties' array
      * @param string $mode The presentation mode ('focused' or 'classic')
      * @return array The optimized form data
      */
@@ -103,7 +103,7 @@ class FocusedFormOptimizer
      * FocusedToggleInput is the default for checkboxes in focused mode.
      * Ensure any explicit disables are removed.
      *
-     * @param array $field The field to optimize (modified by reference)
+     * @param array<string, mixed> $field The field to optimize (modified by reference)
      */
     private static function optimizeCheckboxField(array &$field): void
     {

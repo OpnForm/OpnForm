@@ -7,6 +7,9 @@ class DependencyResolver
     private array $nodes = [];
     private array $dependents = [];
 
+    /**
+     * @param array<string, mixed> $variable
+     */
     public function addVariable(array $variable): void
     {
         $dependencies = Validator::extractFieldReferences($variable['formula'] ?? '');
@@ -197,6 +200,9 @@ class DependencyResolver
         return $resolver;
     }
 
+    /**
+     * @param array<string, mixed> $variable
+     */
     public function wouldCreateCycle(array $variable): bool
     {
         // Create a temporary resolver with the new/updated variable
