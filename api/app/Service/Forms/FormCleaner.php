@@ -25,8 +25,14 @@ class FormCleaner
     private array $data;
 
     // For remove keys those have empty value
+    /**
+     * @var string[]
+     */
     private array $customKeys = ['seo_meta', 'analytics'];
 
+    /**
+     * @var array<string, string>
+     */
     private array $cleaningMessages = [
         // For form
         'no_branding' => 'OpnForm branding is not hidden.',

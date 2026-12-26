@@ -6,6 +6,9 @@ use InvalidArgumentException;
 
 class FormImportRegistry
 {
+    /**
+     * @var array<string, array<string, string>>
+     */
     private array $importers = [
         'typeform' => ['class' => Importers\TypeformImporter::class, 'label' => 'Typeform'],
         'tally' => ['class' => Importers\TallyImporter::class, 'label' => 'Tally'],
