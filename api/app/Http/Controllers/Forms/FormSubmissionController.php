@@ -226,7 +226,7 @@ class FormSubmissionController extends Controller
             'submissionIds' => 'required|array',
             'submissionIds.*' => 'required|integer',
         ]);
-        $ids = array_map('intval', $validated['submissionIds']);
+        $ids = array_map(intval(...), $validated['submissionIds']);
         $owned = $form->submissions()->whereKey($ids)->pluck('id')->flip();
         $errors = [];
         foreach ($ids as $index => $id) {
