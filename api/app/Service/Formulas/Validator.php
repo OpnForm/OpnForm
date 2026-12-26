@@ -63,6 +63,9 @@ readonly class Validator
     private array $availableVariables;
     private ?string $currentVariableId;
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function __construct(array $options = [])
     {
         $this->availableFields = $options['availableFields'] ?? [];
@@ -91,6 +94,9 @@ readonly class Validator
         return $result;
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function validateNode(array $node, ValidationResult $result): void
     {
         switch ($node['type']) {
@@ -110,6 +116,9 @@ readonly class Validator
         }
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function validateFieldReference(array $node, ValidationResult $result): void
     {
         $fieldId = $node['id'];
@@ -134,6 +143,9 @@ readonly class Validator
         }
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function validateFunctionCall(array $node, ValidationResult $result): void
     {
         $funcName = strtoupper($node['name']);

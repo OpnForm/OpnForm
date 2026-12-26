@@ -68,6 +68,9 @@ class FormDataNormalizer
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function migrateObsoleteNonFields(array $data): array
     {
         foreach ($data['properties'] as $property) {
@@ -157,6 +160,9 @@ class FormDataNormalizer
             ->all();
     }
 
+    /**
+     * @param array<string, mixed> $property
+     */
     private function normalizeOptionalPropertySettings(array $property): array
     {
         if (isset($property['width'])

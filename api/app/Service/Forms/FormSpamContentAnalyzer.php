@@ -89,6 +89,9 @@ class FormSpamContentAnalyzer
             ->all();
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function isActiveInputField(array $field): bool
     {
         $type = strtolower((string) ($field['type'] ?? ''));
@@ -99,11 +102,17 @@ class FormSpamContentAnalyzer
             && !$this->isDisabled($field);
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function isHidden(array $field): bool
     {
         return filter_var($field['hidden'] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
+    /**
+     * @param array<string, mixed> $field
+     */
     private function isDisabled(array $field): bool
     {
         return filter_var($field['disabled'] ?? false, FILTER_VALIDATE_BOOLEAN);

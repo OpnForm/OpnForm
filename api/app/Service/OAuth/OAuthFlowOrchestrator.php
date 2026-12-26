@@ -46,6 +46,7 @@ class OAuthFlowOrchestrator
     /**
      * Process OAuth redirect request
      * Stores context with UTM data and generates state token for security
+     * @param array<string, mixed> $params
      */
     public function processRedirect(string $provider, array $params): array
     {
@@ -102,6 +103,7 @@ class OAuthFlowOrchestrator
     /**
      * Process OAuth callback
      * Retrieves context from state token and creates/authenticates user
+     * @param array<string, mixed> $params
      */
     public function processCallback(string $provider, array $params): JsonResponse
     {
@@ -225,6 +227,7 @@ class OAuthFlowOrchestrator
     /**
      * Handle authentication flow (create user + authenticate)
      * OAuthUserService will retrieve UTM data directly from context service
+     * @param array<string, mixed> $userData
      */
     private function handleAuthenticationFlow(
         OAuthProviderService $providerService,

@@ -18,6 +18,9 @@ readonly class RecordWebhookOutcome
     {
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     public function handle(
         FormIntegration $snapshot,
         array $attributes,
@@ -104,6 +107,9 @@ readonly class RecordWebhookOutcome
         $integration->saveQuietly();
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     private function deactivate(FormIntegration $integration, int $code, array &$attributes): void
     {
         $streak = array_intersect_key($integration->failure_streak ?? [], ['version' => true, 'resume_after' => true]);
