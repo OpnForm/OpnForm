@@ -387,7 +387,7 @@ class TypeformImporter extends AbstractImporter
         $choices = $field['properties']['choices'] ?? [];
 
         return array_map(
-            fn ($choice): string => $this->sanitizeText($choice['label'] ?? ''),
+            fn (mixed $choice): string => $this->sanitizeText($choice['label'] ?? ''),
             $choices
         );
     }

@@ -227,7 +227,7 @@ class ComputedVariablesRule implements ValidationRule, ValidatorAwareRule, DataA
         $result = $validator->validate($formula);
 
         if (! $result->valid) {
-            return array_map(fn ($e): string => $e['message'], $result->errors);
+            return array_map(fn (array $e): string => $e['message'], $result->errors);
         }
 
         return [];

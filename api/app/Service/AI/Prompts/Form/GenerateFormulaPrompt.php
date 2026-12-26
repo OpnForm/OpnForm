@@ -204,7 +204,7 @@ class GenerateFormulaPrompt extends Prompt
 
     private function buildValidatorFields(): array
     {
-        return array_map(fn ($f): array => [
+        return array_map(fn (mixed $f): array => [
             'id' => $f['id'] ?? $f['name'] ?? '',
             'name' => $f['name'] ?? '',
             'type' => $f['type'] ?? 'text',
@@ -213,7 +213,7 @@ class GenerateFormulaPrompt extends Prompt
 
     private function buildValidatorVariables(): array
     {
-        return array_map(fn ($v): array => [
+        return array_map(fn (mixed $v): array => [
             'id' => $v['id'] ?? $v['name'] ?? '',
             'name' => $v['name'] ?? '',
         ], $this->computedVariables);

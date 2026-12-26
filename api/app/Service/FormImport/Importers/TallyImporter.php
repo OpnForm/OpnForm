@@ -470,7 +470,7 @@ class TallyImporter extends AbstractImporter
         }
 
         foreach ($index as &$opts) {
-            usort($opts, fn ($a, $b): int => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
+            usort($opts, fn (array $a, array $b): int => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
         }
 
         return $index;

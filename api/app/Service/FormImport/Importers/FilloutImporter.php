@@ -127,7 +127,7 @@ class FilloutImporter extends AbstractImporter
         // the classic stacked layout looks awkward, so we propose a focused
         // presentation and let the user tweak from there.
         $totalGroups = count($questionGroups);
-        $singleFieldGroups = count(array_filter($questionGroups, fn ($g): bool => $g['interactive'] <= 1));
+        $singleFieldGroups = count(array_filter($questionGroups, fn (array $g): bool => $g['interactive'] <= 1));
         $isFocused = $totalGroups >= 2 && $singleFieldGroups >= (int) ceil($totalGroups * 0.66);
 
         $properties = $coverProps;
@@ -264,7 +264,7 @@ class FilloutImporter extends AbstractImporter
         $list = array_values($this->asMap($widgets));
         usort(
             $list,
-            fn ($a, $b): int => ($a['position']['row'] ?? PHP_INT_MAX) <=> ($b['position']['row'] ?? PHP_INT_MAX)
+            fn (array $a, array $b): int => ($a['position']['row'] ?? PHP_INT_MAX) <=> ($b['position']['row'] ?? PHP_INT_MAX)
         );
 
         return $list;
@@ -419,7 +419,7 @@ class FilloutImporter extends AbstractImporter
     private function mapMatrixAxis(array $items, string $fallback): array
     {
         return array_map(
-            fn ($item): string => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
+            fn (mixed $item): string => $this->sanitizeText($this->unwrapString($item['label'] ?? null) ?: ($item['name'] ?? $fallback)),
             $items
         );
     }
@@ -430,7 +430,7 @@ class FilloutImporter extends AbstractImporter
         $optionsData = $template['options']['staticOptions'] ?? $template['options'] ?? [];
 
         return array_values(array_filter(array_map(
-            fn ($opt): string => $this->sanitizeText(
+            fn (mixed $opt): string => $this->sanitizeText(
                 $this->unwrapString($opt['label'] ?? null) ?: ($opt['value'] ?? $opt['name'] ?? '')
             ),
             $optionsData

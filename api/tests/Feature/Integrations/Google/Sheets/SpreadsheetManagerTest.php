@@ -347,7 +347,7 @@ test('sends one row per stored submission and updates a renamed header', functio
             ->and($submission->data)->toMatchArray($answers);
 
         $offset = $index * 3;
-        $paths = array_map(fn ($entry): string => urldecode($entry['request']->getUri()->getPath()), array_slice($requests, $offset, 3));
+        $paths = array_map(fn (array $entry): string => urldecode($entry['request']->getUri()->getPath()), array_slice($requests, $offset, 3));
         expect($paths)->toBe([
             '/v4/spreadsheets/sp_test:getByDataFilter',
             '/v4/spreadsheets/sp_test/values:batchUpdate',
