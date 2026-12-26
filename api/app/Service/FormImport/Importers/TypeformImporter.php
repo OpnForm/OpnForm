@@ -272,7 +272,6 @@ class TypeformImporter extends AbstractImporter
      */
     private function flattenCompositeField(array $field): array
     {
-        $type = $field['type'];
         $subFields = $field['properties']['fields'] ?? [];
         $properties = [];
 
