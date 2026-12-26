@@ -332,6 +332,28 @@ describe('Date Formatting', () => {
     expect(result.date).toBe('15/01/2024')
   })
 
+  it('uses the field\'s own format and the form\'s language', () => {
+    const form = {
+      slug: 'date-form',
+      language: 'fr',
+      properties: [
+        { id: 'dashes', name: 'Dashes', type: 'date', date_format: 'MM-dd-yyyy' },
+        { id: 'long', name: 'Long', type: 'date', date_format: 'EEEE d MMMM yyyy' },
+        { id: 'time', name: 'Time', type: 'date', date_format: 'yyyy-MM-dd', with_time: true, time_format: '24' },
+      ]
+    }
+    const formatter = new FormSubmissionFormatter(form, {
+      dashes: '2024-01-15',
+      long: '2024-01-15',
+      time: '2024-01-15T18:05:00',
+    })
+    const result = formatter.getFormattedData()
+
+    expect(result.dashes).toBe('01-15-2024')
+    expect(result.long).toBe('lundi 15 janvier 2024')
+    expect(result.time).toBe('2024-01-15 18:05')
+  })
+
   it('should format date range', () => {
     const form = createDateForm()
     const formatter = new FormSubmissionFormatter(form, { date: ['2024-01-15', '2024-01-20'] })
