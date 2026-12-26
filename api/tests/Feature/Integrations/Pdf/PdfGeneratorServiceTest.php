@@ -604,6 +604,9 @@ describe('PdfContentRenderer scalar values', function (): void {
         $renderer = new PdfRichTextRenderer();
         $pdf = new class () extends Fpdi {
             public array $cells = [];
+            /**
+             * @var int[]
+             */
             private array $currentColor = [0, 0, 0];
             private string $currentStyle = '';
 
