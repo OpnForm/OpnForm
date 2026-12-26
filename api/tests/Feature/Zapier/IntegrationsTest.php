@@ -10,6 +10,9 @@ use function Pest\Laravel\delete;
 use function Pest\Laravel\post;
 use function PHPUnit\Framework\assertEquals;
 
+/**
+ * @return array<int, string>
+ */
 function zapierIntegrationTokenAbilities(): array
 {
     return ['manage-integrations'];

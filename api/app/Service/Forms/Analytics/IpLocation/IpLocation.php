@@ -82,6 +82,9 @@ final readonly class IpLocation
         return self::fromCountry($data['country_code'] ?? null, $data['country'] ?? null);
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function toArray(): array
     {
         return ['country_code' => $this->countryCode, 'country' => $this->country];

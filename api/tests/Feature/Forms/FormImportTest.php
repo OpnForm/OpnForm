@@ -1158,6 +1158,9 @@ describe('Google Forms controller flow', function (): void {
 // Test fixtures
 // ---------------------------------------------------------------------------
 
+/**
+ * @return array<string, array<string, array<string, array<string, string>[]|bool>|string>[]|string>
+ */
 function typeformFormData(): array
 {
     return [
@@ -1208,6 +1211,9 @@ function typeformCsatHtmlFixture(): string
     return wrapTypeformHtml($form);
 }
 
+/**
+ * @return array<int, array<string, array<string, string>|string>>
+ */
 function tallyBlocks(): array
 {
     return [
@@ -1284,6 +1290,9 @@ function filloutRegistrationHtmlFixture(): string
     return '<html><body><script id="__NEXT_DATA__" type="application/json">' . $json . '</script></body></html>';
 }
 
+/**
+ * @return array<string, array<string, mixed>>
+ */
 function googleFormsFixture(): array
 {
     return [
