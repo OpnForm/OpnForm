@@ -35,6 +35,9 @@ class AgentFormQualityAnalyzer
         'envoyer',
     ];
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     public function analyze(array $definition): array
     {
         $warnings = [];
@@ -178,6 +181,9 @@ class AgentFormQualityAnalyzer
             || preg_match('/(?<!!)\[[^\]\n]+\]\([^)\n]+\)/', $content) === 1;
     }
 
+    /**
+     * @param array<string, mixed> $property
+     */
     private function wouldBenefitFromPlaceholder(array $property): bool
     {
         if (in_array($property['type'] ?? null, ['email', 'phone_number', 'url'], true)) {

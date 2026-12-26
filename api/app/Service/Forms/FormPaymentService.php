@@ -23,6 +23,9 @@ class FormPaymentService
         return collect($form->properties)->firstWhere('type', 'payment');
     }
 
+    /**
+     * @param array<string, mixed> $block
+     */
     public function findProvider(array $block): ?OAuthProvider
     {
         return OAuthProvider::find($block['stripe_account_id'] ?? null);
@@ -35,6 +38,9 @@ class FormPaymentService
             && (bool) $form->workspace?->hasProvider($provider->id);
     }
 
+    /**
+     * @param array<string, mixed> $block
+     */
     public function amountInMinorUnits(array $block, array $submissionData): ?int
     {
         $fields = collect($submissionData)
@@ -189,6 +195,9 @@ class FormPaymentService
         return $intent->status === 'canceled' && $intent->amount_received === 0;
     }
 
+    /**
+     * @param array<string, mixed> $retry
+     */
     private function retrieveCheckout(Form $form, string $account, array $retry): PaymentIntent
     {
         $invalid = ValidationException::withMessages([

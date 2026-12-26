@@ -9,6 +9,9 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
+/**
+ * @param array<string, mixed> $attributes
+ */
 function createPdfZoneForm(array $attributes = []): Form
 {
     $user = User::factory()->create();

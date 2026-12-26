@@ -18,6 +18,7 @@ class TwoFactorAuthService
 
     /**
      * Store pending authentication and return token.
+     * @param array<string, mixed> $context
      */
     public function storePendingAuth(User $user, array $context = []): string
     {

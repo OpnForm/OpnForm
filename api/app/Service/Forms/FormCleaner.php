@@ -25,8 +25,14 @@ class FormCleaner
     private array $data;
 
     // For remove keys those have empty value
+    /**
+     * @var string[]
+     */
     private array $customKeys = ['seo_meta', 'analytics'];
 
+    /**
+     * @var array<string, string>
+     */
     private array $cleaningMessages = [
         // For form
         'no_branding' => 'OpnForm branding is not hidden.',
@@ -101,6 +107,7 @@ class FormCleaner
 
     /**
      * Ingest validated form data from HTTP and internal clients.
+     * @param array<string, mixed> $data
      */
     public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): FormCleaner
     {
@@ -184,6 +191,7 @@ class FormCleaner
 
     /**
      * Clean form data based on the workspace's effective feature access.
+     * @param array<string, mixed> $data
      */
     private function cleanForTier(Workspace $workspace, array $data, bool $simulation = false): array
     {
@@ -237,6 +245,7 @@ class FormCleaner
 
     /**
      * Clean field-level features based on tier.
+     * @param array<string, mixed> $property
      */
     private function cleanFieldForTier(Workspace $workspace, array &$property, PlanAccessService $planAccessService, bool $simulation = false): void
     {
@@ -261,6 +270,7 @@ class FormCleaner
     /**
      * Clean all forms:
      * - Escape html of custom text block
+     * @param array<string, mixed> $data
      */
     private function commonCleaning(array $data, ?Form $storedForm = null): array
     {

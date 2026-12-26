@@ -15,6 +15,9 @@ class PdfRichTextRenderer
         $this->colorParser = $colorParser ?? new PdfColorParser();
     }
 
+    /**
+     * @param array<string, mixed> $zone
+     */
     public function render(
         Fpdi $pdf,
         string $text,

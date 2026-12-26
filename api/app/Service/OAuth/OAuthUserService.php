@@ -32,7 +32,7 @@ readonly class OAuthUserService
     /**
      * Find existing user or create new one from OAuth data
      *
-     * @param array $userData OAuth user data (name, email, provider_user_id, etc.)
+     * @param array<string, mixed> $userData OAuth user data (name, email, provider_user_id, etc.)
      * @param OAuthProviderService $providerService The OAuth provider (Google, GitHub, etc.)
      * @param string|null $inviteToken Workspace invitation token if applicable
      * @return User Created or existing user with new_user flag if newly created

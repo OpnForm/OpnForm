@@ -74,11 +74,17 @@ final readonly class IpLocation
         return isset($countryNames[$code]) ? new self($code, $countryNames[$code]) : null;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function fromArray(array $data): ?self
     {
         return self::fromCountry($data['country_code'] ?? null, $data['country'] ?? null);
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function toArray(): array
     {
         return ['country_code' => $this->countryCode, 'country' => $this->country];

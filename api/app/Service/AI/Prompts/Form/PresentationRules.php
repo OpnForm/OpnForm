@@ -7,6 +7,9 @@ class PresentationRules
     public const string MODE_CLASSIC = 'classic';
     public const string MODE_FOCUSED = 'focused';
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public static function buildContext(array $params = []): array
     {
         $mode = $params['presentation_style'] ?? self::MODE_CLASSIC;

@@ -142,6 +142,7 @@ class PdfGeneratorService
 
     /**
      * Add OpnForm branding footer: "PDF generated with [LOGO] OpnForm".
+     * @param array<string, mixed> $pageSize
      */
     private function addBrandingFooter(Fpdi $pdf, array $pageSize): void
     {
@@ -187,6 +188,8 @@ class PdfGeneratorService
     /**
      * Add content to a zone on the PDF.
      * Supports both field mappings and static text.
+     * @param array<string, mixed> $zone
+     * @param array<string, mixed> $pageSize
      */
     private function addZoneContent(Fpdi $pdf, array $zone, array $submissionData, array $pageSize): void
     {

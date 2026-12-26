@@ -120,6 +120,9 @@ class SlackIntegration extends AbstractIntegrationHandler
         ];
     }
 
+    /**
+     * @param mixed[][] $fields
+     */
     private function escapeFormattedDataForSlack(array $fields): array
     {
         return array_map(function (array $field): array {

@@ -78,6 +78,9 @@ class Parser
         );
     }
 
+    /**
+     * @param string[] $values
+     */
     private function match(string $type, array $values = []): bool
     {
         if ($this->check($type)) {

@@ -92,6 +92,10 @@ class PlanOverrideResolver
         return $payload;
     }
 
+    /**
+     * @param array<string, mixed> $permanentOverrides
+     * @param array<string, mixed> $scopedOverrides
+     */
     private function mergeOverrides(array $permanentOverrides, array $scopedOverrides): array
     {
         $merged = $permanentOverrides;

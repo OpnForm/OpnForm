@@ -192,6 +192,9 @@ class PlanAccessService
         return config("plans.tiers.{$tier}.name", ucfirst($tier));
     }
 
+    /**
+     * @param array<string, mixed> $featureMap
+     */
     private function hasMappedFeature(Workspace $workspace, string $feature, array $featureMap): bool
     {
         if (!pricing_enabled()) {

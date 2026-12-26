@@ -39,6 +39,9 @@ it('configures delegated OAuth through its dedicated provider', function (): voi
     expect(config('jwt.ttl'))->toBe($jwtTtl);
 });
 
+/**
+ * @return array<string, array<string, string[]|string>|int|string>
+ */
 function mcpInitializePayload(): array
 {
     return [

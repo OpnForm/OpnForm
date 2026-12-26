@@ -92,6 +92,9 @@ class FormSubmissionDataFactory
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $property
+     */
     private function generateSelectValue(array $property): string|int|float|bool|array|null
     {
         if (empty($property['options'])) {
@@ -107,6 +110,9 @@ class FormSubmissionDataFactory
         return $option;
     }
 
+    /**
+     * @param array<string, mixed> $property
+     */
     private function generateMultiSelectValues(array $property): array
     {
         if (empty($property['options'])) {

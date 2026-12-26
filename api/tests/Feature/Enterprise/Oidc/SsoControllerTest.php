@@ -26,6 +26,9 @@ if (!function_exists('cacheOidcState')) {
 }
 
 if (!function_exists('oidcVerifierHeaders')) {
+    /**
+     * @return array<string, string>
+     */
     function oidcVerifierHeaders(string $verifier): array
     {
         return [

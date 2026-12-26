@@ -40,6 +40,7 @@ class FormSubmissionProcessor
 
     /**
      * Checks if a field is a generated field (UUID or auto-increment)
+     * @param array<string, mixed> $field
      */
     private function isGeneratedField(array $field): bool
     {

@@ -13,6 +13,9 @@ class DuplicatePdfTemplate
 {
     private const array SPECIAL_FIELDS = ['submission_id', 'submission_date', 'form_name'];
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function duplicate(PdfTemplate $source, Form $target, array $data): PdfTemplate
     {
         $zones = $source->zone_mappings ?? [];

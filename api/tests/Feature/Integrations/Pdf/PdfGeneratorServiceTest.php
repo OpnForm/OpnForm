@@ -20,6 +20,9 @@ beforeEach(function (): void {
     Storage::fake('local');
 });
 
+/**
+ * @param array<string, mixed> $attributes
+ */
 function createTestForm(array $attributes = []): Form
 {
     $user = User::factory()->create();
@@ -601,6 +604,9 @@ describe('PdfContentRenderer scalar values', function (): void {
         $renderer = new PdfRichTextRenderer();
         $pdf = new class () extends Fpdi {
             public array $cells = [];
+            /**
+             * @var int[]
+             */
             private array $currentColor = [0, 0, 0];
             private string $currentStyle = '';
 

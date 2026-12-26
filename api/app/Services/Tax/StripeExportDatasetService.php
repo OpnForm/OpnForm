@@ -128,6 +128,9 @@ class StripeExportDatasetService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
     public function toTaxExportRow(array $row): array
     {
         $grossTotalEur = (float) ($row['gross_total_eur'] ?? $row['total_eur']);
