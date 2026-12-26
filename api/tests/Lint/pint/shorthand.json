@@ -1,0 +1,9 @@
+{
+  "preset": "empty",
+  "rules": {
+    "long_to_shorthand_operator": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}
