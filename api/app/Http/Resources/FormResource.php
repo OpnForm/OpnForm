@@ -38,7 +38,7 @@ class FormResource extends JsonResource
                 'submissions_url' => $this->submissions_url,
                 'database_fields_update' => $this->database_fields_update,
                 'clear_empty_fields_on_update' => $this->clear_empty_fields_on_update,
-                'cleanings' => $this->getCleanigns(),
+                'cleanings' => $this->cleanings,
                 'can_be_indexed' => $this->can_be_indexed,
                 'password' => $this->password,
                 'tags' => $this->tags,
@@ -165,11 +165,6 @@ class FormResource extends JsonResource
             ->wherePivot('user_id', $user->id)
             ->wherePivot('role', \App\Models\User::ROLE_READONLY)
             ->exists();
-    }
-
-    private function getCleanigns(): array
-    {
-        return $this->cleanings;
     }
 
     private function hasPaymentBlock(): array
