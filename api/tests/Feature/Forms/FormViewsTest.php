@@ -155,8 +155,8 @@ it('sets the country on the existing view, and a retry never counts it twice', f
     $view = unknownView($this);
 
     $job = new ResolveFormViewCountry($view->id, '8.8.8.8');
-    app()->call([$job, 'handle']);
-    app()->call([$job, 'handle']);
+    app()->call($job->handle(...));
+    app()->call($job->handle(...));
 
     expect(FormView::count())->toBe(1)
         ->and($view->fresh()->meta)->toMatchArray(['country' => 'United States', 'browser' => 'Firefox', 'source' => 'Direct']);
