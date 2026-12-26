@@ -6,7 +6,7 @@ use App\Rules\CssOnlyRule;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
-class CssOnlyRuleTest extends TestCase
+final class CssOnlyRuleTest extends TestCase
 {
     /** @test */
     public function it_accepts_valid_css(): void
