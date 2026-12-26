@@ -155,7 +155,7 @@ class EmailDeliveryTracker
     {
         $type = strtolower(is_string($payload['notificationType'] ?? $payload['eventType'] ?? null)
             ? ($payload['notificationType'] ?? $payload['eventType']) : '');
-        if (!in_array($type, ['delivery', 'bounce', 'complaint'])) {
+        if (!in_array($type, ['delivery', 'bounce', 'complaint'], true)) {
             return false;
         }
         $rules = [
