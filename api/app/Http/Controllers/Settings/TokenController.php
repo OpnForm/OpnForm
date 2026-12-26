@@ -31,14 +31,14 @@ class TokenController
     {
         $abilities = $request->input('abilities') ?? [];
         $admin = array_intersect($abilities, AccessTokenAbility::adminValues());
-        if ($admin) {
+        if ($admin !== []) {
             abort_unless(!config('app.self_hosted') && $request->user()->moderator && !$request->user()->is_blocked, 403);
             $request->validate(['expires_at' => 'required|date|after:now|before_or_equal:'.now()->addDays(90)->toIso8601String()]);
         }
         $token = Auth::user()->createToken(
             $request->input('name'),
             array_values(array_unique([...AccessTokenAbility::allowed($abilities), ...$admin])),
-            $admin ? \Carbon\Carbon::parse($request->input('expires_at')) : null
+            $admin !== [] ? \Carbon\Carbon::parse($request->input('expires_at')) : null
         );
 
         return response()->json([

@@ -257,7 +257,7 @@ class TypeformImporter extends AbstractImporter
                 array_push($properties, ...$this->flattenCompositeField($field));
             } else {
                 $mapped = $this->mapSingleField($field);
-                if ($mapped) {
+                if ($mapped !== []) {
                     $properties[] = $mapped;
                 }
             }
@@ -282,7 +282,7 @@ class TypeformImporter extends AbstractImporter
                 array_push($properties, ...$this->flattenCompositeField($subField));
             } else {
                 $mapped = $this->mapSingleField($subField);
-                if ($mapped) {
+                if ($mapped !== []) {
                     $properties[] = $mapped;
                 }
             }
