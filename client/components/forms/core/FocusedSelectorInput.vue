@@ -17,7 +17,7 @@
       :aria-invalid="hasError || undefined"
       :aria-required="required || undefined"
       :aria-multiselectable="multiple ? 'true' : 'false'"
-      :tabindex="0"
+      :tabindex="disabled ? -1 : 0"
       @keydown.capture="onKeydown"
     >
       <div
@@ -167,6 +167,8 @@ const animatingOption = ref(null) // Track which option is animating
 // Computed properties
 const optionStyle = computed(() => ({
   '--bg-form-color': props.color,
+  '--form-color': props.color,
+  '--form-focus-color': hasError.value ? 'var(--color-red-500)' : props.color,
   '--text-form-color': props.color
 }))
 

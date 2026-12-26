@@ -67,12 +67,6 @@ export function useFormInput(props, context, options = {}) {
     return props.form || injectedForm?.value || null
   })
 
-  const inputStyle = computed(() => {
-    return {
-      "--tw-ring-color": props.color,
-    }
-  })
-
   const hasValidation = computed(() => {
     return (
       resolvedForm.value !== null &&
@@ -85,6 +79,15 @@ export function useFormInput(props, context, options = {}) {
     if (!hasValidation.value) return false
     const errors = resolvedForm.value.errors
     return errors.has(props.name) || (errors.nestedKeys?.(props.name) ?? []).length > 0
+  })
+
+  const inputStyle = computed(() => {
+    return {
+      "--tw-ring-color": props.color,
+      "--form-color": props.color,
+      "--form-focus-color": hasError.value ? "var(--color-red-500)" : props.color,
+      "--bg-form-color": props.color,
+    }
   })
 
   const descriptionIds = computed(() => [
@@ -213,4 +216,3 @@ export function useFormInput(props, context, options = {}) {
     ui,
   }
 }
-

@@ -6,6 +6,7 @@
 
     <div 
       class="rectangle-outer grid grid-cols-5 gap-2"
+      :style="inputStyle"
       role="radiogroup"
       :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
       :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.select.options')"
@@ -23,7 +24,6 @@
           compVal !== i ? ui.buttonUnselected({ class: props.ui?.slots?.buttonUnselected }) : '',
           compVal !== i ? ui.buttonHover({ class: props.ui?.slots?.buttonHover }) : ''
         ]"
-        class="focus-visible:ring-2 focus-visible:ring-form/100 focus-visible:outline-none"
         :style="compVal === i ? { backgroundColor: color } : undefined"
         role="radio"
         :tabindex="getScaleTabIndex(i)"

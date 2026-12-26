@@ -6,6 +6,7 @@
 
     <div 
       class="stars-outer"
+      :style="inputStyle"
       role="group"
       :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
       :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.ratingInput.label')"
