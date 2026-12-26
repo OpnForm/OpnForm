@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class IpLocationServiceTest extends TestCase
+final class IpLocationServiceTest extends TestCase
 {
     protected function setUp(): void
     {
