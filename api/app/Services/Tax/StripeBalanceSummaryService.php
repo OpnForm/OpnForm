@@ -101,6 +101,9 @@ class StripeBalanceSummaryService
         return $aggregate;
     }
 
+    /**
+     * @return array<string, float>
+     */
     public function emptySummary(): array
     {
         return [

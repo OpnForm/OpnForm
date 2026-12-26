@@ -373,6 +373,7 @@ class IpLocationServiceTest extends TestCase
 
     /**
      * IPinfo Lite's answer for 8.8.8.8, as its docs show it
+     * @return array<string, string>
      */
     private static function ipinfoAnswer(): array
     {
