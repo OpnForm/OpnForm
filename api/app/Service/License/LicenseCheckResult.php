@@ -16,7 +16,7 @@ class LicenseCheckResult
 
     public function isActive(): bool
     {
-        return in_array($this->status, ['active', 'grace']);
+        return in_array($this->status, ['active', 'grace'], true);
     }
 
     public function toArray(): array

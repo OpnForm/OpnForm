@@ -242,7 +242,7 @@ class OidcProvider extends AbstractProvider
 
             return $decoded;
         } catch (Exception $e) {
-            throw new Exception('Failed to decode ID token: ' . $e->getMessage());
+            throw new Exception('Failed to decode ID token: ' . $e->getMessage(), previous: $e);
         }
     }
 

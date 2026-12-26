@@ -71,7 +71,7 @@ trait PadsJson
         }
 
         $tmpJson = $this->padIf($tmpJson, ':');
-        $tmpJson = $tmpJson.$this->missingValue;
+        $tmpJson .= $this->missingValue;
 
         if ($this->lastToken() === '"') {
             $this->popToken();

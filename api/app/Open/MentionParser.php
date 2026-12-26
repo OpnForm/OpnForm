@@ -180,7 +180,7 @@ class MentionParser
         $nodeName = strtolower($node->nodeName);
 
         // Add newline before block elements
-        if (in_array($nodeName, $block_elements)) {
+        if (in_array($nodeName, $block_elements, true)) {
             $text .= "\n";
         }
 
@@ -191,7 +191,7 @@ class MentionParser
         }
 
         // Add newline after block elements
-        if (in_array($nodeName, $block_elements)) {
+        if (in_array($nodeName, $block_elements, true)) {
             $text .= "\n";
         }
     }

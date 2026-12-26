@@ -60,7 +60,7 @@ final class InlineImages
             }
         }
 
-        if (!$parts) {
+        if ($parts === []) {
             return $mail;
         }
 

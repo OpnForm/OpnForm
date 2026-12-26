@@ -84,7 +84,7 @@ class GoogleFormsImporter extends AbstractImporter
                 $response = $this->requestGoogleForm($formId, $oauth->refreshToken()->getAccessTokenString());
             }
         } catch (GoogleAuthenticationException $e) {
-            throw new FormImportException($e->getMessage());
+            throw new FormImportException($e->getMessage(), previous: $e);
         }
 
         if ($response->status() === 401 || $response->status() === 403) {
@@ -112,7 +112,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         $properties = [];
 
-        if ($description != '') {
+        if ($description !== '') {
             $properties[] = $this->mapTextItem(['description' => $description]);
         }
 
