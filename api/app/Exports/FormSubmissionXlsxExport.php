@@ -81,7 +81,7 @@ class FormSubmissionXlsxExport
                 $rowCount++;
             }
 
-            $this->writeRow($sheet, array_map(fn ($column): mixed => $row[$column] ?? null, $columns));
+            $this->writeRow($sheet, array_map(fn (int|string $column): mixed => $row[$column] ?? null, $columns));
             $rowCount++;
         }
     }
