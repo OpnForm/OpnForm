@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "검색하거나 새로 만들려면 입력하세요",
             "typeSomethingToAddAnOption": "옵션을 추가하려면 입력하세요",
             "noOptionAvailable": "사용 가능한 옵션 없음",
-            "create": "만들기"
+            "create": "만들기",
+            "other": "기타"
         },
         "fileInput": {
             "cancelUpload": "업로드 취소",
