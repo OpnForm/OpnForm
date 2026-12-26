@@ -60,6 +60,7 @@ import {
   disableDarkMode,
   handleDarkMode,
   handleTransparentMode,
+  handleEmbeddedMode,
   focusOnFirstFormElement,
   useEmbeddedHeight,
   useDarkMode
@@ -226,6 +227,7 @@ onMounted(() => {
   crisp.hideChat()
   appStore.hideFeatureBaseButton()
   document.body.classList.add('public-page')
+  handleEmbeddedMode()
   if (form.value) {
     handleDarkMode(form.value?.dark_mode)
     handleTransparentMode(form.value?.transparent_background)

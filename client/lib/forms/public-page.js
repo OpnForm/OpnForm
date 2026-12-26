@@ -98,6 +98,19 @@ export function disableDarkMode () {
     .removeEventListener('change', handleDarkModeToggle)
 }
 
+/**
+ * In a frame, let the page be only as tall as the form: the embed's iframe-resizer sizes the
+ * frame to the page, and a page kept at least as tall as the frame could never get shorter.
+ */
+export function handleEmbeddedMode () {
+  if (import.meta.server)
+    return
+  if (!useIsIframe())
+    return
+
+  document.documentElement.classList.add('form-embedded')
+}
+
 export function handleTransparentMode (transparentModeEnabled) {
   if (import.meta.server)
     return
