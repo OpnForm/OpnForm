@@ -109,7 +109,7 @@ class EmailDeliveryTracker
         }
         $this->update($id, function (&$data) use ($recipients): void {
             $data['email']['recipients'] = $recipients;
-            if (!$recipients) {
+            if ($recipients === []) {
                 $data['email']['reason'] = 'No recipient address was resolved. No email was sent.';
                 $data['email']['outcome'] = 'error';
             }
@@ -249,7 +249,7 @@ class EmailDeliveryTracker
             }
             $statuses = array_column($data['email']['recipients'] ?? [], 'status');
             $status = $data['email']['outcome'] ?? 'processing';
-            if ($statuses) {
+            if ($statuses !== []) {
                 $status = match (true) {
                     (bool) array_intersect($statuses, ['invalid', 'blocked', 'not_sent', 'rejected', 'bounced', 'complained']) => 'error',
                     in_array('unknown', $statuses) || (
