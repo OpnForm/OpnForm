@@ -86,7 +86,7 @@ readonly class DeleteFormSubmission
         // versionable_id is a string even when the submission key is an integer.
         $versions = Version::query()
             ->where('versionable_type', FormSubmission::class)
-            ->whereIn('versionable_id', array_map('strval', $submissions->modelKeys()));
+            ->whereIn('versionable_id', array_map(strval(...), $submissions->modelKeys()));
         $history = $loadHistory
             ? (clone $versions)->get()->groupBy('versionable_id')
             : null;

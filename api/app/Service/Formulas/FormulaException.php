@@ -6,14 +6,9 @@ use Exception;
 
 class FormulaException extends Exception
 {
-    protected ?int $position;
-    protected string $errorType;
-
-    public function __construct(string $message, ?int $position = null, string $type = 'error')
+    public function __construct(string $message, protected ?int $position = null, protected string $errorType = 'error')
     {
         parent::__construct($message);
-        $this->position = $position;
-        $this->errorType = $type;
     }
 
     public function getPosition(): ?int

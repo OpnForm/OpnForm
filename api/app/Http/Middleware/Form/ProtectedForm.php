@@ -25,7 +25,7 @@ class ProtectedForm
 
         $form = $request->route('form');
         $userIsFormOwner = Auth::check() && Auth::user()->ownsForm($form);
-        if (! $userIsFormOwner && $this->isProtected($request, $form)) {
+        if (! $userIsFormOwner && static::isProtected($request, $form)) {
             return response([
                 'status' => 'Unauthorized',
                 'message' => 'Form is protected.',

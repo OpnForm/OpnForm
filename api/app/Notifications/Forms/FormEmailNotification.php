@@ -255,7 +255,7 @@ class FormEmailNotification extends Notification
         if (
             config('app.self_hosted')
             && isset($this->integrationData->sender_email)
-            && $this->validateEmail($this->integrationData->sender_email)
+            && static::validateEmail($this->integrationData->sender_email)
         ) {
             return $this->integrationData->sender_email;
         }
@@ -285,7 +285,7 @@ class FormEmailNotification extends Notification
         $replyTo = $this->integrationData->reply_to ?? null;
         if ($replyTo) {
             $parsedReplyTo = $this->parseReplyTo($replyTo);
-            if ($parsedReplyTo && $this->validateEmail($parsedReplyTo)) {
+            if ($parsedReplyTo && static::validateEmail($parsedReplyTo)) {
                 return $parsedReplyTo;
             }
         }

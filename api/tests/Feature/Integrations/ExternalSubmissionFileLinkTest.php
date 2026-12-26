@@ -115,7 +115,6 @@ test('signs file links in Slack, Discord and Telegram payloads', function (strin
     try {
         $handler = new $integrationClass(new FormSubmitted($form, $submissionData), $integration, ['name' => 'Chat']);
         $method = new ReflectionMethod($integrationClass, 'getWebhookData');
-        $method->setAccessible(true);
         $payload = $method->invoke($handler);
     } finally {
         Carbon::setTestNow();

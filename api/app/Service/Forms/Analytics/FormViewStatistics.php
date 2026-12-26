@@ -32,7 +32,7 @@ class FormViewStatistics
     {
         $stats = $this->emptyMetadata();
         foreach (self::FIELDS as $field) {
-            $stats[$field][$row->$field] = (int) $row->count;
+            $stats[$field][$row->{$field}] = (int) $row->count;
         }
 
         return $stats;
