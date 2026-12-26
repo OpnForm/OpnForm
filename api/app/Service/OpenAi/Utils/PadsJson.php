@@ -41,7 +41,7 @@ trait PadsJson
             return $tmpJson;
         }
 
-        return \substr($tmpJson, 0, 0 - \strlen($matches[1])).$literal;
+        return \substr($tmpJson, 0, -\strlen($matches[1])).$literal;
     }
 
     protected function padStack($tmpJson): string
@@ -104,7 +104,7 @@ trait PadsJson
 
     protected function padIf($string, $substr): string
     {
-        if (\substr($string, 0 - \strlen($substr)) !== $substr) {
+        if (\substr($string, -\strlen($substr)) !== $substr) {
             return $string.$substr;
         }
 

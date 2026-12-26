@@ -92,7 +92,7 @@ class CssOnlyRule implements ValidationRule
                     return false;
                 }
                 if ($atRule === '@import') {
-                    $params = strtolower(trim((string) $content->atRuleArgs()));
+                    $params = strtolower(trim($content->atRuleArgs()));
                     if (!$this->isAllowedUrlInParams($params)) {
                         return false;
                     }

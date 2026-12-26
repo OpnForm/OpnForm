@@ -1,0 +1,9 @@
+{
+  "preset": "empty",
+  "rules": {
+    "no_null_property_initialization": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}

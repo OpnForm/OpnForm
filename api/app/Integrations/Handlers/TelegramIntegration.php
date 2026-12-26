@@ -90,8 +90,8 @@ class TelegramIntegration extends AbstractIntegrationHandler
 
         if (Arr::get($settings, 'views_submissions_count', true)) {
             $messageParts[] = "\n📊 *Form Statistics:*";
-            $messageParts[] = '👀 *Views*: ' . (string) $this->form->views_count;
-            $messageParts[] = '🖊️ *Submissions*: ' . (string) $this->form->submissions_count;
+            $messageParts[] = '👀 *Views*: ' . $this->form->views_count;
+            $messageParts[] = '🖊️ *Submissions*: ' . $this->form->submissions_count;
         }
 
         $links = [];
