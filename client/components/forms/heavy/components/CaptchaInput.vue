@@ -13,6 +13,16 @@
         @opened="onCaptchaOpen"
         @closed="onCaptchaClose"
       />
+      <CapWidget
+        v-else-if="provider === 'cap'"
+        :key="`cap-${componentKey}`"
+        ref="captchaRef"
+        :api-endpoint="capApiEndpoint"
+        :theme="darkMode ? 'dark' : 'light'"
+        :language="language"
+        @verify="onCaptchaVerify"
+        @expired="onCaptchaExpired"
+      />
       <HCaptchaV2
         v-else
         :key="`hcaptcha-${componentKey}`"
@@ -34,14 +44,16 @@
 </template>
 
 <script setup>
+import CapWidget from './CapWidget.vue'
 import HCaptchaV2 from './HCaptchaV2.vue'
 import RecaptchaV2 from './RecaptchaV2.vue'
+import { captchaFieldName } from './captchaFieldName.js'
 
 const props = defineProps({
   provider: {
     type: String,
     required: true,
-    validator: (value) => ['recaptcha', 'hcaptcha'].includes(value)
+    validator: (value) => ['recaptcha', 'hcaptcha', 'cap'].includes(value)
   },
   form: {
     type: Object,
@@ -60,19 +72,22 @@ const props = defineProps({
 const config = useRuntimeConfig()
 const reCaptchaSiteKey = config.public.reCaptchaSiteKey
 const hCaptchaSiteKey = config.public.hCaptchaSiteKey
+const capApiEndpoint = config.public.capApiEndpoint
 
 const captchaRef = ref(null)
 const isIframe = ref(false)
 const showCaptcha = ref(true)
 const componentKey = ref(0)
 
-const formFieldName = computed(() => props.provider === 'recaptcha' ? 'g-recaptcha-response' : 'h-captcha-response')
+const formFieldName = computed(() => captchaFieldName(props.provider))
 
 const isSiteKeyAvailable = computed(() => {
   if (props.provider === 'recaptcha') {
     return !!reCaptchaSiteKey
   } else if (props.provider === 'hcaptcha') {
     return !!hCaptchaSiteKey
+  } else if (props.provider === 'cap') {
+    return !!capApiEndpoint
   }
   return false
 })
@@ -81,11 +96,7 @@ const isSiteKeyAvailable = computed(() => {
 watch(() => props.provider, async (newProvider, oldProvider) => {
   if (newProvider !== oldProvider) {
     // Clear old provider's value
-    if (oldProvider === 'recaptcha') {
-      props.form['g-recaptcha-response'] = null
-    } else if (oldProvider === 'hcaptcha') {
-      props.form['h-captcha-response'] = null
-    }
+    props.form[captchaFieldName(oldProvider)] = null
 
     // Force remount by toggling visibility and incrementing key
     showCaptcha.value = false

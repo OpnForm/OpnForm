@@ -40,6 +40,12 @@ return [
         'secret_key' => env('H_CAPTCHA_SECRET_KEY'),
     ],
 
+    'cap' => [
+        // A self-hosted Cap server's endpoint for one site key: https://cap.example.com/<site key>/
+        'api_endpoint' => env('CAP_API_ENDPOINT'),
+        'secret_key' => env('CAP_SECRET_KEY'),
+    ],
+
     're_captcha' => [
         'site_key' => env('RE_CAPTCHA_SITE_KEY'),
         'secret_key' => env('RE_CAPTCHA_SECRET_KEY'),
