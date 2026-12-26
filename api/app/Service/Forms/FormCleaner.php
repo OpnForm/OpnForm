@@ -94,7 +94,7 @@ class FormCleaner
     /**
      * Removes form pro features from data if user isn't pro
      */
-    public function processRequest(UserFormRequest $request): FormCleaner
+    public function processRequest(UserFormRequest $request): self
     {
         return $this->processData($request->validated(), $request->form);
     }
@@ -102,7 +102,7 @@ class FormCleaner
     /**
      * Ingest validated form data from HTTP and internal clients.
      */
-    public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): FormCleaner
+    public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): self
     {
         $domain = array_key_exists('custom_domain', $data) ? $data['custom_domain'] : $form?->custom_domain;
         $this->allowCustomCode = $this->allowsCustomCode($workspace ?? $form?->workspace, $domain);
@@ -140,7 +140,7 @@ class FormCleaner
     /**
      * Create form cleaner instance from existing form
      */
-    public function processForm(Request $request, Form $form): FormCleaner
+    public function processForm(Request $request, Form $form): self
     {
         $data = (new FormResource($form))->toArray($request);
         $data['no_branding'] = (bool) $form->no_branding;
@@ -165,7 +165,7 @@ class FormCleaner
     /**
      * Dry run cleanings
      */
-    public function simulateCleaning(Workspace $workspace): FormCleaner
+    public function simulateCleaning(Workspace $workspace): self
     {
         $this->data = $this->cleanForTier($workspace, $this->data, true);
 
@@ -175,7 +175,7 @@ class FormCleaner
     /**
      * Perform cleanings based on workspace feature access
      */
-    public function performCleaning(Workspace $workspace): FormCleaner
+    public function performCleaning(Workspace $workspace): self
     {
         $this->data = $this->cleanForTier($workspace, $this->data, false);
 

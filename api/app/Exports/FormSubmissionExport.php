@@ -34,7 +34,7 @@ class FormSubmissionExport
                         $this->writeRow($stream, self::cleanColumnNames($columns));
                     }
 
-                    $this->writeRow($stream, array_map(fn ($column): mixed => $row[$column] ?? null, $columns));
+                    $this->writeRow($stream, array_map(fn (int|string $column): mixed => $row[$column] ?? null, $columns));
                 }
             } finally {
                 fclose($stream);
