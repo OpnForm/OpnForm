@@ -112,7 +112,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         $properties = [];
 
-        if ($description != '') {
+        if ($description !== '') {
             $properties[] = $this->mapTextItem(['description' => $description]);
         }
 
