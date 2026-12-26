@@ -262,6 +262,9 @@ class FormSummaryService
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateBoolean(array &$acc, mixed $value): void
     {
         // Handle various truthy/falsy representations
