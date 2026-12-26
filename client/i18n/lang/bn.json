@@ -36,7 +36,9 @@
             "label": "সমৃদ্ধ পাঠ্য সম্পাদক",
             "textColor": "পাঠ্যের রং",
             "colorValue": "রং {color}",
-            "defaultColor": "ডিফল্ট রং"
+            "defaultColor": "ডিফল্ট রং",
+            "highlightColor": "হাইলাইটের রং",
+            "noHighlight": "হাইলাইট নেই"
         },
         "password_protected": "এই ফর্মটি পাসওয়ার্ড দ্বারা সুরক্ষিত।",
         "invalid_password": "অবৈধ পাসওয়ার্ড।",

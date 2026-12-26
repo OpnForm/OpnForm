@@ -36,7 +36,9 @@
       "label": "Editor di testo formattato",
       "textColor": "Colore del testo",
       "colorValue": "Colore {color}",
-      "defaultColor": "Colore predefinito"
+      "defaultColor": "Colore predefinito",
+      "highlightColor": "Colore di evidenziazione",
+      "noHighlight": "Nessuna evidenziazione"
     },
     "password_protected": "Questo modulo è protetto da password.",
     "invalid_password": "Password non valida.",

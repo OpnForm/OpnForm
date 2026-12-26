@@ -329,6 +329,23 @@
             @apply list-disc list-inside;
             margin-left: 10px;
         }
+
+        /* h1 and h2 are sized for the whole page above; the rich text editor also gives h3 to h6. */
+        h3 {
+            @apply text-xl font-semibold;
+        }
+
+        h4 {
+            @apply text-lg font-semibold;
+        }
+
+        h5 {
+            @apply text-base font-semibold;
+        }
+
+        h6 {
+            @apply text-sm font-semibold;
+        }
     }
 
     /* Form input labels - checkbox, toggle switch, etc. */
