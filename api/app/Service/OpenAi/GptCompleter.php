@@ -20,7 +20,7 @@ class GptCompleter
 
     protected array $completionInput;
 
-    protected ?string $systemMessage;
+    protected ?string $systemMessage = null;
 
     protected bool $expectsJson = false;
 
