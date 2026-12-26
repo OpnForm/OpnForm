@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Service\HtmlPurifier;
 
 class HTMLPurifier_URIScheme_notion extends \HTMLPurifier_URIScheme

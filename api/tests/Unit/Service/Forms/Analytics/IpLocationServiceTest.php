@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Service\Forms\Analytics\IpLocationService;
@@ -14,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class IpLocationServiceTest extends TestCase
+final class IpLocationServiceTest extends TestCase
 {
     protected function setUp(): void
     {

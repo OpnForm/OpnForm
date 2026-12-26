@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace setasign\FpdiPdfParser\PdfParser;
 
 use App\Service\Pdf\Modern\ModernPdfParser;

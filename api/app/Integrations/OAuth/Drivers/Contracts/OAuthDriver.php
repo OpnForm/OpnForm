@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Integrations\OAuth\Drivers\Contracts;
 
 use Laravel\Socialite\Contracts\User;
