@@ -16,7 +16,7 @@ class Parser
     {
         $lexer = new Lexer($formula);
         $tokens = $lexer->tokenize();
-        $parser = new Parser($tokens);
+        $parser = new self($tokens);
         return $parser->parseExpression();
     }
 
