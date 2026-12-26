@@ -5,6 +5,9 @@ function opnformPluginPath(string $path = ''): string
     return base_path('../plugins/opnform'.($path === '' ? '' : '/'.$path));
 }
 
+/**
+ * @return array<string, mixed>
+ */
 function readOpnformPluginJson(string $path): array
 {
     return json_decode(
