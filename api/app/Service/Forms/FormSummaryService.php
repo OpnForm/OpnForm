@@ -428,6 +428,7 @@ class FormSummaryService
 
     /**
      * @param array<string, mixed> $property
+     * @param array<string, mixed> $acc
      */
     private function formatData(string $summaryType, array $acc, array $property, int $formId): array
     {
