@@ -96,14 +96,11 @@ class GptCompleter
 
     public function getBool(): bool
     {
-        switch (strtolower($this->result)) {
-            case 'true':
-                return true;
-            case 'false':
-                return false;
-            default:
-                throw new \InvalidArgumentException("Expected a boolean value, got {$this->result}");
-        }
+        return match (strtolower($this->result)) {
+            'true' => true,
+            'false' => false,
+            default => throw new \InvalidArgumentException("Expected a boolean value, got {$this->result}"),
+        };
     }
 
     public function getArray(): array
