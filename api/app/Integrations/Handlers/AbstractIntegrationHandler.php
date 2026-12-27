@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\Log;
 
 abstract class AbstractIntegrationHandler
 {
-    protected $form = null;
-    protected $submissionData = null;
+    protected $form;
+    protected $submissionData;
     protected array $submissionMeta = [];
-    protected $integrationData = null;
-    protected $provider = null;
+    protected $integrationData;
+    protected $provider;
     protected ?array $computedValues = null;
 
     public function __construct(

@@ -34,7 +34,7 @@ class UploadSecurityService
 
     private function inspectContents(string $contents, ?string $originalFileName = null): UploadSecurityInspection
     {
-        $extension = strtolower((string) pathinfo($originalFileName ?? '', PATHINFO_EXTENSION));
+        $extension = strtolower(pathinfo($originalFileName ?? '', PATHINFO_EXTENSION));
         $mimeType = $this->detectMimeType($contents);
 
         if ($this->isBlockedActiveContent($extension, $mimeType)) {

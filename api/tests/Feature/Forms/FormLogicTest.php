@@ -624,7 +624,7 @@ it('cannot submit form with failed exists_in_submissions validation condition', 
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage): array {
         if ($property['name'] == 'Name') {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }
@@ -670,7 +670,7 @@ it('cannot submit form with failed does_not_exist_in_submissions validation cond
 
     $validationMessage = 'Email already exists in previous submissions';
 
-    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage, $targetField): array {
+    $form->properties = collect($form->properties)->map(function ($property) use ($condition, $validationMessage): array {
         if ($property['name'] == 'Name') {
             $property['validation'] = ['error_conditions' => $condition, 'error_message' => $validationMessage];
         }
