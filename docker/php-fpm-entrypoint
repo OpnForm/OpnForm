@@ -102,9 +102,13 @@ prep_storage() {
     mkdir -p "$app_storage_path/framework/views"
     mkdir -p "$app_storage_path/logs"
 
-    # Set permissions for the entire storage directory
-    chown -R www-data:www-data "$app_storage_path"
-    chmod -R 775 "$app_storage_path"
+    # All roles share this volume. Only recurse into Laravel data, never root-level key files.
+    local data_dirs=("$app_storage_path/app" "$app_storage_path/framework" "$app_storage_path/logs")
+    chown www-data:www-data "$app_storage_path"
+    chmod 775 "$app_storage_path"
+    chown -R www-data:www-data "${data_dirs[@]}"
+    chmod -R 775 "${data_dirs[@]}"
+    secure_passport_keys
 
     touch /var/log/opnform.log
     chown www-data /var/log/opnform.log
@@ -131,6 +135,17 @@ initialize_instance() {
     php ./artisan telemetry:initialize-instance
 }
 
+secure_passport_keys() {
+    # Repair older volumes without modifying keys mounted as read-only secrets.
+    local key
+    for key in ./storage/oauth-{private,public}.key; do
+        if [ -f "$key" ] && [ -w "$key" ]; then
+            chmod 600 "$key" || exit 1
+            chown www-data:www-data "$key" || exit 1
+        fi
+    done
+}
+
 initialize_mcp_oauth_keys() {
     if [ -n "${PASSPORT_PRIVATE_KEY:-}" ] && [ -n "${PASSPORT_PUBLIC_KEY:-}" ]; then
         echo "Using Passport keys from the environment"
@@ -153,10 +168,8 @@ initialize_mcp_oauth_keys() {
     fi
 
     echo "Generating Passport keys for MCP OAuth"
-    php ./artisan passport:keys --force
-    chown www-data:www-data ./storage/oauth-private.key ./storage/oauth-public.key
-    chmod 600 ./storage/oauth-private.key
-    chmod 644 ./storage/oauth-public.key
+    (umask 077 && php ./artisan passport:keys) || exit 1
+    secure_passport_keys
 }
 
 optimize_application() {

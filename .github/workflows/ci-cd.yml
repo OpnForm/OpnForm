@@ -26,6 +26,7 @@ on:
       - "scripts/e2e-*.sh"
       - "scripts/setup-env.sh"
       - "scripts/tests/setup-env-test.sh"
+      - "scripts/tests/php-fpm-entrypoint-test.sh"
       - "scripts/tests/mcp-draft-preview.test.mjs"
       - ".github/workflows/**"
   pull_request:
@@ -50,7 +51,9 @@ jobs:
           persist-credentials: false
 
       - name: Test Docker environment setup
-        run: bash scripts/tests/setup-env-test.sh
+        run: |
+          bash scripts/tests/setup-env-test.sh
+          bash scripts/tests/php-fpm-entrypoint-test.sh
 
       - name: Get Composer cache directory
         id: composer-cache

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Mcp\McpOAuthReadiness;
 use Illuminate\Support\Facades\File;
 use Laravel\Passport\Passport;
 
@@ -38,6 +39,29 @@ it('accepts a valid stable Passport key pair from the environment', function ():
         ->expectsOutputToContain('configured and valid')
         ->assertSuccessful();
 });
+
+it('rejects stored keys with permissions refused by Passport', function (string $type, int $mode): void {
+    [$privateKey, $publicKey] = temporaryPassportKeyPair();
+    File::put(Passport::keyPath('oauth-private.key'), $privateKey);
+    File::put(Passport::keyPath('oauth-public.key'), $publicKey);
+    chmod(Passport::keyPath('oauth-private.key'), 0600);
+    chmod(Passport::keyPath('oauth-public.key'), 0660);
+    chmod(Passport::keyPath("oauth-{$type}.key"), $mode);
+
+    $readiness = app(McpOAuthReadiness::class)->inspect();
+    expect($readiness['ready'])->toBeFalse()
+        ->and(array_column($readiness['blockers'], 'code'))->toContain('passport_keys_permissions');
+
+    $this->artisan('mcp:check-oauth-keys')
+        ->expectsOutputToContain("oauth-{$type}.key")
+        ->assertFailed();
+
+    chmod(Passport::keyPath("oauth-{$type}.key"), 0600);
+    $this->artisan('mcp:check-oauth-keys')->assertSuccessful();
+})->with([
+    'public key on first boot' => ['public', 0644],
+    'private key after restart' => ['private', 0775],
+])->skip(PHP_OS_FAMILY === 'Windows');
 
 it('fails when Passport keys are missing', function (): void {
     $this->artisan('mcp:check-oauth-keys --environment-only')

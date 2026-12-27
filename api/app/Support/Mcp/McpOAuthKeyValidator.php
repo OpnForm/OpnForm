@@ -15,8 +15,22 @@ final class McpOAuthKeyValidator
         $publicKey = $this->configuredKey('public');
 
         if ($privateKey === null && $publicKey === null && ! $environmentOnly) {
-            $privateKey = $this->storedKey('private');
-            $publicKey = $this->storedKey('public');
+            $privatePath = Passport::keyPath('oauth-private.key');
+            $publicPath = Passport::keyPath('oauth-public.key');
+
+            if (is_file($privatePath) && is_file($publicPath)) {
+                foreach ([$privatePath, $publicPath] as $path) {
+                    if (! $this->hasValidPermissions($path)) {
+                        return [[
+                            'code' => 'passport_keys_permissions',
+                            'message' => 'Check permissions on '.basename($path).'. Set the PHP user as owner and use mode 600.',
+                        ]];
+                    }
+                }
+
+                $privateKey = file_get_contents($privatePath) ?: null;
+                $publicKey = file_get_contents($publicPath) ?: null;
+            }
         }
 
         if ($privateKey === null || $publicKey === null) {
@@ -61,10 +75,17 @@ final class McpOAuthKeyValidator
         return null;
     }
 
-    private function storedKey(string $type): ?string
+    private function hasValidPermissions(string $path): bool
     {
-        $path = Passport::keyPath("oauth-{$type}.key");
+        if (! is_readable($path)) {
+            return false;
+        }
 
-        return is_file($path) ? file_get_contents($path) ?: null : null;
+        if (! Passport::$validateKeyPermissions || PHP_OS_FAMILY === 'Windows') {
+            return true;
+        }
+
+        // Match League\OAuth2\Server\CryptKey for file-backed Passport keys.
+        return in_array(fileperms($path) & 0777, [0400, 0440, 0600, 0640, 0660], true);
     }
 }
