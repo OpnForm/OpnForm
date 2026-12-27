@@ -543,7 +543,7 @@ class TallyImporter extends AbstractImporter
     {
         return array_values(array_filter(
             array_map(fn ($opt): string => $this->extractOptionText($opt), $optionBlocks),
-            fn ($s): bool => $s !== ''
+            fn (string $s): bool => $s !== ''
         ));
     }
 

@@ -333,7 +333,7 @@ trait TestHelpers
         return $this->actingAsUser($user);
     }
 
-    public function createFormIntegration($integrationId, $formId, $settings = [])
+    public function createFormIntegration($integrationId, $formId, $settings = []): object
     {
         $data = [
             'status' => 'active',
@@ -360,7 +360,7 @@ trait TestHelpers
      * @param bool $asFormSubmissionData If true, formats data as stored in FormSubmission
      * @return array The generated submission data
      */
-    public function generateFormSubmissionData(Form $form, array $data = [], bool $asFormSubmissionData = false)
+    public function generateFormSubmissionData(Form $form, array $data = [], bool $asFormSubmissionData = false): array
     {
         $factory = new FormSubmissionDataFactory($form);
 
