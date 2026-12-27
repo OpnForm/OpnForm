@@ -19,13 +19,18 @@ final class McpOAuthKeyValidator
             $publicPath = Passport::keyPath('oauth-public.key');
 
             if (is_file($privatePath) && is_file($publicPath)) {
+                $invalidKeys = [];
                 foreach ([$privatePath, $publicPath] as $path) {
                     if (! $this->hasValidPermissions($path)) {
-                        return [[
-                            'code' => 'passport_keys_permissions',
-                            'message' => 'Check permissions on '.basename($path).'. Set the PHP user as owner and use mode 600.',
-                        ]];
+                        $invalidKeys[] = basename($path);
                     }
+                }
+
+                if ($invalidKeys !== []) {
+                    return [[
+                        'code' => 'passport_keys_permissions',
+                        'message' => 'Check permissions on '.implode(' and ', $invalidKeys).'. Set the PHP user as owner and use mode 600.',
+                    ]];
                 }
 
                 $privateKey = file_get_contents($privatePath) ?: null;
