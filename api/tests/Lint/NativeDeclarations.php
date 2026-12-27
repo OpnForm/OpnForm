@@ -143,9 +143,16 @@ final class NativeDeclarations extends NodeVisitorAbstract
         }
 
         $position = ['array_map' => 0, 'array_filter' => 1][$call->name->toLowerString()] ?? null;
-        $callback = $position === null ? null : ($call->getArgs()[$position]->value ?? null);
-        if ($callback instanceof String_) {
-            $this->errors[] = "{$this->file}:{$callback->getStartLine()} Use the first-class callable {$callback->value}(...) over a function name string.";
+        if ($position === null) {
+            return;
+        }
+
+        foreach ($call->getArgs() as $index => $arg) {
+            // Named arguments can come in any order, so the position counts only for unnamed ones.
+            $isCallback = $arg->name ? $arg->name->name === 'callback' : $index === $position;
+            if ($isCallback && $arg->value instanceof String_) {
+                $this->errors[] = "{$this->file}:{$arg->value->getStartLine()} Use the first-class callable {$arg->value->value}(...) over a function name string.";
+            }
         }
     }
 
