@@ -1,0 +1,14 @@
+# Plumber runs its built-in default configuration with these changes only.
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        # PHP setup of the lint, test, e2e and Composer audit jobs
+        - shivammathur/setup-php
+    tagMustBeProtected:
+      # No ruleset protects the v* release tags yet. Remove this block once a
+      # tag ruleset targets v* (Settings, Rules).
+      enabled: false
