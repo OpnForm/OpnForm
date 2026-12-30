@@ -4,8 +4,8 @@
       <slot name="label" />
     </template>
 
-    <div 
-      class="stars-outer"
+    <div
+      :class="ui.root({ class: props.ui?.slots?.root })"
       role="group"
       :aria-labelledby="(label || accessibleLabel) && !$slots.label ? groupLabelId : undefined"
       :aria-label="(label || accessibleLabel) && !$slots.label ? undefined : label || accessibleLabel || $t('forms.ratingInput.label')"
@@ -33,7 +33,26 @@
         @mouseleave="hoverRating = -1"
         @keydown="handleKeydown($event, i)"
       >
+        <img
+          v-if="ratingDisplays[i - 1].mode === 'image'"
+          :src="ratingDisplays[i - 1].value"
+          alt=""
+          :class="ui.image({
+            isActive: i <= compVal,
+            isHover: i > compVal && i <= hoverRating,
+            class: props.ui?.slots?.image
+          })"
+        >
+        <span
+          v-else-if="ratingDisplays[i - 1].mode === 'character'"
+          :class="ui.character({
+            isActive: i <= compVal,
+            isHover: i > compVal && i <= hoverRating,
+            class: props.ui?.slots?.character
+          })"
+        >{{ ratingDisplays[i - 1].value }}</span>
         <Icon
+          v-else
           name="heroicons:star-20-solid"
           :class="ui.icon({ class: props.ui?.slots?.icon })"
         />
@@ -61,6 +80,9 @@ export default {
   props: {
     ...inputProps,
     numberOfStars: { type: Number, default: 5 },
+    // string = same for all, array = per rating level (index 0 = rating 1)
+    ratingIcon: { type: [String, Array], default: null },
+    ratingImage: { type: [String, Array], default: null },
   },
 
   setup(props, context) {
@@ -87,6 +109,25 @@ export default {
         return 5
       }
       return this.numberOfStars
+    },
+    ratingDisplays() {
+      return Array.from({ length: this.starsCount }, (_, index) => {
+        if (Array.isArray(this.ratingImage)) {
+          const image = this.ratingImage[index]
+          if (image) return { mode: 'image', value: image }
+        } else if (this.ratingImage) {
+          return { mode: 'image', value: this.ratingImage }
+        }
+
+        if (Array.isArray(this.ratingIcon)) {
+          const icon = this.ratingIcon[index]
+          if (icon) return { mode: 'character', value: icon }
+        } else if (this.ratingIcon) {
+          return { mode: 'character', value: this.ratingIcon }
+        }
+
+        return { mode: 'star', value: null }
+      })
     },
   },
 
