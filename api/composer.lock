@@ -1704,16 +1704,16 @@
         },
         {
             "name": "giggsey/locale",
-            "version": "2.10.0",
+            "version": "2.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/giggsey/Locale.git",
-                "reference": "c13d22635eac0e51d1dcd7f09b99fd7475209a51"
+                "reference": "a1e16c0066d488ff6efe5bd335b1b21527c12a60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/giggsey/Locale/zipball/c13d22635eac0e51d1dcd7f09b99fd7475209a51",
-                "reference": "c13d22635eac0e51d1dcd7f09b99fd7475209a51",
+                "url": "https://api.github.com/repos/giggsey/Locale/zipball/a1e16c0066d488ff6efe5bd335b1b21527c12a60",
+                "reference": "a1e16c0066d488ff6efe5bd335b1b21527c12a60",
                 "shasum": ""
             },
             "require": {
@@ -1756,9 +1756,9 @@
             "description": "Locale functions required by libphonenumber-for-php",
             "support": {
                 "issues": "https://github.com/giggsey/Locale/issues",
-                "source": "https://github.com/giggsey/Locale/tree/2.10.0"
+                "source": "https://github.com/giggsey/Locale/tree/2.11.0"
             },
-            "time": "2026-10-22T19:31:33+00:00"
+            "time": "2026-12-30T14:01:40+00:00"
         },
         {
             "name": "google/apiclient",
@@ -4055,16 +4055,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.12.2",
+            "version": "2.13.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "debac104e997bfb9b4fa1d259ad0017fa71df393"
+                "reference": "7ea1aebc15cdaf5323cdf9986f4567880ee2946a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/debac104e997bfb9b4fa1d259ad0017fa71df393",
-                "reference": "debac104e997bfb9b4fa1d259ad0017fa71df393",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/7ea1aebc15cdaf5323cdf9986f4567880ee2946a",
+                "reference": "7ea1aebc15cdaf5323cdf9986f4567880ee2946a",
                 "shasum": ""
             },
             "require": {
@@ -4101,7 +4101,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.13-dev"
+                    "dev-main": "2.14-dev"
                 }
             },
             "autoload": {
@@ -4154,7 +4154,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-30T00:21:53+00:00"
+            "time": "2026-12-30T21:14:48+00:00"
         },
         {
             "name": "league/config",
