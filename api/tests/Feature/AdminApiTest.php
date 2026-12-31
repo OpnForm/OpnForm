@@ -260,6 +260,7 @@ it('routes explicit actions to their existing admin services', function ($operat
     ['cancel-subscription', 'cancelSubscription', 'admin:billing:cancel', ['subscription_id' => 1, 'cancellation_reason' => 'Requested'], \App\Service\Admin\AdminOperations::class],
     ['refund-payment', 'refundPayment', 'admin:billing:refund', ['invoice_id' => 'in_test', 'refund_reason' => 'Requested', 'expected_amount' => 100, 'expected_currency' => 'usd'], \App\Service\Admin\AdminOperations::class],
     ['update-customer', 'updateCustomer', 'admin:billing:update', ['billing_email' => 'test@example.test', 'billing_name' => 'Name'], \App\Service\Admin\AdminBilling::class],
+    ['update-customer', 'updateCustomer', 'admin:billing:update', ['billing_email' => 'test@sub.'.str_repeat('a', 63).'.test', 'billing_name' => 'Name'], \App\Service\Admin\AdminBilling::class],
     ['restore-form', 'restoreDeletedForm', 'admin:forms:restore', ['slug' => 'form'], \App\Service\Admin\AdminForms::class],
     ['create-template', 'createTemplate', 'admin:templates:create', ['template_prompt' => 'Contact form'], \App\Service\Admin\AdminOperations::class],
 ]);
