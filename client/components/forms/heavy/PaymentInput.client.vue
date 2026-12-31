@@ -1,5 +1,5 @@
 <template>
-  <InputWrapper v-bind="inputWrapperProps">
+  <InputWrapper v-bind="inputWrapperProps" :style="inputStyle">
     <template #label>
       <slot name="label" />
     </template>
@@ -163,7 +163,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits([])
-const { compVal, hasError, inputWrapperProps, ui } = useFormInput(props, { emit }, {
+const { compVal, hasError, inputWrapperProps, inputStyle, ui } = useFormInput(props, { emit }, {
   variants: paymentInputTheme
 })
 

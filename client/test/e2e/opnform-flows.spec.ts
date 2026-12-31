@@ -1479,14 +1479,17 @@ test("editor undo and redo preserve a renamed form through save", async ({ page,
 test("calendar selection and clear preserve the submitted day", async ({ page, request }) => {
   const form = await apiCreateForm(request, {
     title: uniqueTitle("Calendar Compatibility"),
-    payloadOverrides: { properties: [{ id: "appointment", name: "Appointment", type: "date", required: true, date_format: "yyyy-MM-dd" }] },
+    payloadOverrides: {
+      color: "#0D9488",
+      properties: [{ id: "appointment", name: "Appointment", type: "date", required: true, date_format: "yyyy-MM-dd" }],
+    },
   })
   await openPublicForm(page, form.slug)
   const trigger = page.getByRole("button", { name: "Appointment — Select date", exact: true })
   const clear = page.getByRole("button", { name: "Appointment — Clear date", exact: true })
   await trigger.click()
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
-  await expect(trigger).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+  await expect(trigger).toHaveCSS("border-top-color", "rgb(13, 148, 136)")
   const day = page.locator(".vc-day:not(.is-not-in-month)").filter({ has: page.locator(".vc-day-content").filter({ hasText: /^15$/ }) }).first()
   const selectedDay = (await day.getAttribute("class"))?.match(/(?:^|\s)id-(\d{4}-\d{2}-\d{2})(?:\s|$)/)?.[1]
   expect(selectedDay).toBeTruthy()

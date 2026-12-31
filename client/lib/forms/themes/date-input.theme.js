@@ -1,3 +1,5 @@
+import { formControlActive, formControlFocusVisible, formControlTransition } from './focus-ring.theme.js'
+
 /**
  * DateInput tailwind-variants configuration
  */
@@ -6,7 +8,8 @@ export const dateInputTheme = {
     input: [
       'w-full border bg-white dark:bg-notion-dark-light',
       'text-neutral-700 dark:text-neutral-300',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:border-transparent'
+      'focus-visible:outline-none',
+      formControlTransition
     ],
     clearButton: 'hover:bg-neutral-50 dark:hover:bg-neutral-900 ltr:border-l rtl:border-r px-2 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-form/100 focus-visible:ring-inset',
     inner: ''
@@ -17,13 +20,13 @@ export const dateInputTheme = {
         input: [
           'border-neutral-300 dark:border-neutral-600',
           'shadow-xs',
-          'focus-visible:ring-form/100'
+          formControlFocusVisible
         ]
       },
       simple: { 
         input: [
           'border-neutral-300 dark:border-neutral-600',
-          'focus-visible:ring-form/100'
+          formControlFocusVisible
         ]
       },
       notion: {
@@ -31,7 +34,7 @@ export const dateInputTheme = {
           'border-notion-input-border dark:border-notion-input-borderDark',
           'bg-notion-input-background dark:bg-notion-dark-light',
           'text-neutral-900 dark:text-neutral-100',
-          'focus-visible:ring-form/40'
+          formControlFocusVisible
         ]
       },
       minimal: {
@@ -39,7 +42,7 @@ export const dateInputTheme = {
           'border-2 border-transparent',
           'bg-neutral-100 dark:bg-notion-dark-light',
           'text-neutral-700 dark:text-neutral-300',
-          'focus-visible:ring-0 focus-visible:border-form'
+          formControlFocusVisible
         ]
       },
       transparent: {
@@ -50,7 +53,7 @@ export const dateInputTheme = {
           'shadow-[inset_0_-1px_0_0_rgb(212_212_212)] dark:shadow-[inset_0_-1px_0_0_rgb(82_82_82)]',
           '!rounded-none',
           'transition-shadow duration-200',
-          'focus-visible:ring-0 focus-visible:shadow-[inset_0_-2px_0_0_var(--color-form)]'
+          'focus-visible:ring-0 focus-visible:shadow-[inset_0_-2px_0_0_var(--form-focus-color)]'
         ],
         clearButton: 'border-none',
         inner: '!px-0'
@@ -59,7 +62,7 @@ export const dateInputTheme = {
     // Open state styling used when popover is open (even if trigger is not focused)
     isOpen: {
       true: {
-        input: 'ring-2 ring-form/100 outline-none border-transparent dark:border-transparent'
+        input: [formControlActive, 'dark:border-[var(--form-focus-color)]']
       }
     },
     size: {
@@ -90,7 +93,7 @@ export const dateInputTheme = {
     {
       theme: 'transparent',
       isOpen: true,
-      class: { input: 'ring-0 shadow-[inset_0_-2px_0_0_var(--color-form)] outline-none' }
+      class: { input: 'ring-0 shadow-[inset_0_-2px_0_0_var(--form-focus-color)] outline-none' }
     }
   ],
   defaultVariants: {
