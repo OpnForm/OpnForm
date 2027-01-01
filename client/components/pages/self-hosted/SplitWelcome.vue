@@ -9,7 +9,7 @@
         <h1 id="access-title">Your team’s<br />form workspace.</h1>
         <p class="instance-description">Sign in to create forms and manage<br class="desktop-break" /> responses on this instance.</p>
         <UButton :to="publicPath({ name: 'login' })" trailing-icon="i-heroicons-arrow-right" label="Sign in" class="instance-sign-in" />
-        <NuxtLink :to="publicPath({ name: 'templates' })" class="instance-templates">Browse templates</NuxtLink>
+        <NuxtLink v-if="!branding.hide_templates" :to="publicPath({ name: 'templates' })" class="instance-templates">Browse templates</NuxtLink>
         <p class="instance-note"><UIcon name="i-heroicons-information-circle" /><span>Looking for a form? Use the link shared with you.</span></p>
       </div>
       <footer class="instance-footer">

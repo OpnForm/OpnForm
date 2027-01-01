@@ -21,6 +21,7 @@ beforeEach(function (): void {
         'name' => 'Acme Forms',
         'logo_url' => 'https://acme.test/logo.png',
         'hide_docs' => true,
+        'hide_templates' => true,
         'brand_emails' => true,
         'hide_email_promotions' => true,
     ];
@@ -91,10 +92,12 @@ it('updates public branding immediately, keeps email controls private and resets
     $this->putJson('/settings/branding', $this->branding + ['unexpected' => 'ignored'])
         ->assertOk()->assertJsonPath('available', true)->assertJsonPath('settings.brand_emails', true);
     $this->getJson('/content/feature-flags')->assertJsonPath('branding.name', 'Acme Forms')
+        ->assertJsonPath('branding.hide_templates', true)
         ->assertJsonPath('branding.hide_docs', true)->assertJsonMissingPath('branding.brand_emails')
         ->assertJsonMissingPath('branding.unexpected');
     $this->putJson('/settings/branding', [])->assertOk()->assertJsonPath('settings.name', null);
-    $this->getJson('/content/feature-flags')->assertJsonPath('branding.hide_docs', false);
+    $this->getJson('/content/feature-flags')->assertJsonPath('branding.hide_docs', false)
+        ->assertJsonPath('branding.hide_templates', false);
 })->with(['active', 'grace']);
 
 it('keeps only the shared logo and favicon when updating older branding settings', function (): void {

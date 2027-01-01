@@ -100,6 +100,7 @@ const images = [
 const switches = [
   { key: 'hide_attribution', label: 'Hide “Powered by OpnForm”' },
   { key: 'hide_docs', label: 'Hide documentation links' },
+  { key: 'hide_templates', label: 'Hide Templates links for signed-out visitors' },
   { key: 'hide_community', label: 'Hide GitHub, roadmap and community links' },
   { key: 'hide_promotions', label: 'Hide the promotional panel on the welcome page' },
 ]
