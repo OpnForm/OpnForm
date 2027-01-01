@@ -1031,6 +1031,7 @@
     "oauthVerifyingCode": "Verifying your code…",
     "ofTheWebsiteAndIAcceptThem": "for this site.",
     "oidcAccountBlocked": "Your account has been blocked. Please contact support.",
+    "oidcDomainVerificationRequired": "Ask your workspace administrator to verify the SSO domain.",
     "oidcAccountRequiresAdmin": "An account with this email already exists. Please contact your administrator to link your accounts.",
     "oidcAuthenticationIsRequiredPleaseContactYour": "OIDC authentication is required. Please contact your administrator.",
     "oidcBackToSignIn": "Back to sign in",

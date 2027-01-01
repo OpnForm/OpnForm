@@ -1031,6 +1031,7 @@
     "oauthVerifyingCode": "Estamos comprobando tu código…",
     "ofTheWebsiteAndIAcceptThem": "del sitio.",
     "oidcAccountBlocked": "Tu cuenta está bloqueada. Contacta con soporte.",
+    "oidcDomainVerificationRequired": "Pide al administrador de tu espacio de trabajo que verifique el dominio SSO.",
     "oidcAccountRequiresAdmin": "Ya hay una cuenta con ese correo. Contacta con tu administrador para vincular tus cuentas.",
     "oidcAuthenticationIsRequiredPleaseContactYour": "Para iniciar sesión, debes usar OIDC. Contacta con tu administrador.",
     "oidcBackToSignIn": "Volver al inicio de sesión",

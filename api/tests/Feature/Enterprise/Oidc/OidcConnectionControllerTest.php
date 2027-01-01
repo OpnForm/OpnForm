@@ -5,11 +5,16 @@ use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Service\CustomDomainOwnershipService;
 use App\Service\License\LicenseCheckResult;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 
 uses()->group('oidc', 'feature');
+
+beforeEach(function (): void {
+    $this->mock(CustomDomainOwnershipService::class)->shouldReceive('verify')->andReturnFalse();
+});
 
 function activateSsoLicense(): void
 {

@@ -3,6 +3,12 @@
 return [
     'failed' => 'O e-mail ou a senha estão incorretos.',
     'throttle' => 'Muitas tentativas. Tente novamente em :seconds segundos.',
+    'oidc_txt_missing' => 'Registro TXT não encontrado. Confira o host e o valor, aguarde a propagação do DNS e tente novamente.',
+    'oidc_domain_changed' => 'O domínio mudou. Atualize a página e tente novamente.',
+    'oidc_domain_verification_required' => 'Peça ao administrador do seu espaço de trabalho que verifique o domínio de SSO.',
+    'oidc_linked_subject' => 'Um novo método de login por SSO foi adicionado à sua conta',
+    'oidc_linked_intro' => 'Agora você pode acessar sua conta pelo login único (SSO) de :domain.',
+    'oidc_linked_help' => 'Se você não adicionou esse método de login, entre em contato com o suporte imediatamente.',
     'password_disabled' => 'O acesso com senha está desativado. Entre usando OIDC.',
     'blocked' => 'Sua conta está bloqueada. Entre em contato com o suporte.',
     'verification_throttle' => 'Muitas tentativas. Tente novamente em :seconds segundos.',

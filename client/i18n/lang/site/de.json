@@ -1031,6 +1031,7 @@
     "oauthVerifyingCode": "Ihr Code wird überprüft…",
     "ofTheWebsiteAndIAcceptThem": "der Website zu.",
     "oidcAccountBlocked": "Ihr Konto ist gesperrt. Wenden Sie sich an den Support.",
+    "oidcDomainVerificationRequired": "Bitten Sie den Administrator Ihres Arbeitsbereichs, die SSO-Domain zu bestätigen.",
     "oidcAccountRequiresAdmin": "Diese E-Mail-Adresse wird bereits verwendet. Wenden Sie sich zum Verknüpfen an Ihren Administrator.",
     "oidcAuthenticationIsRequiredPleaseContactYour": "OIDC-Authentifizierung ist erforderlich. Bitte wenden Sie sich an Ihren Administrator.",
     "oidcBackToSignIn": "Zurück zur Anmeldung",

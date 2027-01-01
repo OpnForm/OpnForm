@@ -35,6 +35,7 @@ class IdentityConnection extends Model
         'name',
         'slug',
         'domain',
+        'domain_verified_at',
         'type',
         'issuer',
         'client_id',
@@ -55,6 +56,7 @@ class IdentityConnection extends Model
             'scopes' => 'array',
             'options' => 'array',
             'enabled' => 'boolean',
+            'domain_verified_at' => 'datetime',
             'client_secret' => 'encrypted',
         ];
     }
@@ -82,6 +84,14 @@ class IdentityConnection extends Model
     public function scopeEnabled($query): Builder
     {
         return $query->where('enabled', true);
+    }
+
+    /** @param Builder<IdentityConnection> $query */
+    public function scopeRoutableOidc(Builder $query): Builder
+    {
+        return $query->enabled()
+            ->where('type', self::TYPE_OIDC)
+            ->whereNotNull('domain_verified_at');
     }
 
     public function scopeForWorkspace($query, ?int $workspaceId): Builder

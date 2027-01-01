@@ -235,6 +235,8 @@ Route::group(['middleware' => 'auth.multi'], function (): void {
                     Route::get('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'index'])->name('index');
                     Route::post('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'store'])->name('store');
                     Route::get('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'show'])->name('show');
+                    Route::get('/{connection}/domain-verification', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'domainVerification'])->name('domain-verification');
+                    Route::post('/{connection}/verify-domain', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'verifyDomain'])->name('verify-domain');
                     Route::patch('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'update'])->name('update');
                     Route::delete('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'destroy'])->name('destroy');
                 });

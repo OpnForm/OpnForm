@@ -193,6 +193,28 @@ describe('OIDC link flow', () => {
         wrapper.unmount()
     })
 
+    it('explains domain verification without offering to link an account', async () => {
+        setupGlobals()
+        const { oidcApi } = await import('~/api')
+        vi.mocked(oidcApi.callback).mockRejectedValueOnce({
+            response: { _data: { error: 'oidc_domain_verification_required' } },
+        })
+        const wrapper = mount(OidcCallbackPage, {
+            global: {
+                stubs: {
+                    TwoFactorVerificationModal: true,
+                    Loader: true,
+                    UAlert: { template: '<div>{{ description }}</div>', props: ['description'] },
+                    UButton: { template: '<button>{{ label }}</button>', props: ['label'] },
+                },
+            },
+        })
+        await flushPromises()
+        expect(wrapper.text()).toContain('Ask your workspace administrator to verify the SSO domain')
+        expect(wrapper.text()).not.toContain('Link existing account')
+        wrapper.unmount()
+    })
+
     it('shows link CTA when callback returns link required error', async () => {
         vi.useFakeTimers()
         const apiModule = await import('~/api') as { oidcApi: any }
@@ -506,8 +528,7 @@ describe('OIDC link flow', () => {
         expect(completeLinkIfNeededSpy).toHaveBeenCalled()
     })
 
-    it('shows password sign-in for a valid account-linking request even when OIDC is forced', async () => {
-        linkTokenValue.value = 'link-token-123'
+    function mountForcedLogin() {
         setupGlobals({}, {
             featureFlags: {
                 'oidc.available': true,
@@ -515,7 +536,7 @@ describe('OIDC link flow', () => {
             },
         })
 
-        const wrapper = mount(LoginForm, {
+        return mount(LoginForm, {
             global: {
                 stubs: {
                     ForgotPasswordModal: true,
@@ -543,7 +564,35 @@ describe('OIDC link flow', () => {
                 },
             },
         })
+    }
 
+    it('follows the latest login options when cached flags still require OIDC', async () => {
+        const wrapper = mountForcedLogin()
+        const vm = wrapper.vm as any
+        vm.form.email = 'user@company.com'
+        vm.form.post = vi.fn()
+            .mockResolvedValueOnce({ action: 'fallback' })
+            .mockResolvedValueOnce({ action: 'blocked' })
+
+        expect(wrapper.find('input[name="password"]').exists()).toBe(false)
+        vm.login()
+        await flushPromises()
+
+        expect(vm.form.post).toHaveBeenCalledWith('/auth/oidc/options', expect.anything())
+        expect(wrapper.find('input[name="password"]').exists()).toBe(true)
+
+        // The domain was verified again while this tab remained open.
+        vm.form.password = 'previous input'
+        vm.form.email = 'user@other.com'
+        vm.checkOidcOptions()
+        await flushPromises()
+        expect(wrapper.find('input[name="password"]').exists()).toBe(false)
+        expect(vm.form.password).toBe('')
+    })
+
+    it('shows password sign-in for a valid account-linking request even when OIDC is forced', async () => {
+        linkTokenValue.value = 'link-token-123'
+        const wrapper = mountForcedLogin()
         const vm = wrapper.vm as any
         vm.form.email = 'existing@example.com'
         vm.form.password = 'Abcd@1234'
