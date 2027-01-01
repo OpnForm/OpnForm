@@ -29,6 +29,8 @@ class CorePropertyValidator implements PropertyValidatorInterface
             $errors['id'] = "The form block number {$position} id must be a string.";
         } elseif (Str::length($property['id']) > 255) {
             $errors['id'] = "The form block number {$position} id must not exceed 255 characters.";
+        } elseif ($property['id'] === '__NUXT_DATA__') {
+            $errors['id'] = "The form block number {$position} id is reserved and cannot be used.";
         }
 
         if (! isset($property['name']) || $property['name'] === '') {
