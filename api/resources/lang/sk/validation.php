@@ -47,6 +47,7 @@ return [
     'image' => ':attribute musí byť obrázok.',
     'in' => 'Vybraný :attribute je neplatný.',
     'in_array' => ':attribute neexistuje v :other.',
+    'indisposable' => 'Jednorazové e-mailové adresy nie sú povolené.',
     'integer' => ':attribute musí byť celé číslo.',
     'ip' => ':attribute musí byť platná IP adresa.',
     'ipv4' => ':attribute musí byť platná IPv4 adresa.',

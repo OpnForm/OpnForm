@@ -47,6 +47,7 @@ return [
     'image' => ':attributeには、画像を指定してください。',
     'in' => '選択された:attributeは、有効ではありません。',
     'in_array' => ':attributeが:otherに存在しません。',
+    'indisposable' => '使い捨てのメールアドレスは使用できません。',
     'integer' => ':attributeには、整数を指定してください。',
     'ip' => ':attributeには、有効なIPアドレスを指定してください。',
     'ipv4' => ':attributeはIPv4アドレスを指定してください。',

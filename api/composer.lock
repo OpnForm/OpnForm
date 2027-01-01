@@ -7020,27 +7020,27 @@
         },
         {
             "name": "propaganistas/laravel-disposable-email",
-            "version": "2.5.6",
+            "version": "3.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Propaganistas/Laravel-Disposable-Email.git",
-                "reference": "de28b206591d3f782aac57ce9a8a2669c3d84c96"
+                "reference": "f5d80d3e7a902826478042e26b6876bd6f8763ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Propaganistas/Laravel-Disposable-Email/zipball/de28b206591d3f782aac57ce9a8a2669c3d84c96",
-                "reference": "de28b206591d3f782aac57ce9a8a2669c3d84c96",
+                "url": "https://api.github.com/repos/Propaganistas/Laravel-Disposable-Email/zipball/f5d80d3e7a902826478042e26b6876bd6f8763ff",
+                "reference": "f5d80d3e7a902826478042e26b6876bd6f8763ff",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "illuminate/cache": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/config": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/console": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/validation": "^10.0|^11.0|^12.0|^13.0",
-                "php": "^8.1",
+                "illuminate/cache": "^12.0|^13.0",
+                "illuminate/config": "^12.0|^13.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "illuminate/validation": "^12.0|^13.0",
+                "php": "^8.2",
                 "symfony/polyfill-intl-idn": "^1.0"
             },
             "require-dev": {
@@ -7085,7 +7085,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Propaganistas/Laravel-Disposable-Email/issues",
-                "source": "https://github.com/Propaganistas/Laravel-Disposable-Email/tree/2.5.6"
+                "source": "https://github.com/Propaganistas/Laravel-Disposable-Email/tree/3.0.3"
             },
             "funding": [
                 {
@@ -7093,7 +7093,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-06T18:51:48+00:00"
+            "time": "2027-01-01T04:32:23+00:00"
         },
         {
             "name": "psr/cache",

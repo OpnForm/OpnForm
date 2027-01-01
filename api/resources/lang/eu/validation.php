@@ -47,6 +47,7 @@ return [
     'image' => ':attribute irudi bat izan behar da.',
     'in' => 'Hautatutako :attribute baliogabea da.',
     'in_array' => ':attribute eremua ez da existitzen :other-en.',
+    'indisposable' => 'Ez dira onartzen behin erabiltzeko helbide elektronikoak.',
     'integer' => ':attribute zenbaki osoa izan behar da.',
     'ip' => ':attribute baliozko IP helbidea izan behar da.',
     'ipv4' => ':attribute baliozko IPv4 helbidea izan behar da.',

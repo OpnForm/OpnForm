@@ -52,6 +52,7 @@ return [
     'image' => ':attribute bir resim olmalıdır.',
     'in' => 'Seçilen :attribute geçersiz.',
     'in_array' => ':attribute alanı :other içinde mevcut değil.',
+    'indisposable' => 'Geçici e-posta adreslerine izin verilmez.',
     'integer' => ':attribute bir tamsayı olmalıdır.',
     'ip' => ':attribute geçerli bir IP adresi olmalıdır.',
     'ipv4' => ':attribute geçerli bir IPv4 adresi olmalıdır.',

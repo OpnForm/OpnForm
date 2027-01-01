@@ -47,6 +47,7 @@ return [
     'image' => 'El camp :attribute ha de ser una imatge.',
     'in' => 'El camp :attribute seleccionat no és vàlid.',
     'in_array' => 'El camp :attribute no existeix a :other.',
+    'indisposable' => 'No es permeten adreces electròniques temporals.',
     'integer' => 'El camp :attribute ha de ser un nombre enter.',
     'ip' => 'El camp :attribute ha de ser una adreça IP vàlida.',
     'ipv4' => 'El camp :attribute ha de ser una adreça IPv4 vàlida.',

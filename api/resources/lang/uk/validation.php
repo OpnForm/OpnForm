@@ -54,6 +54,7 @@ return [
     'image' => ':attribute має бути зображенням.',
     'in' => 'Обраний :attribute недійсний.',
     'in_array' => 'Поле :attribute не існує у :other.',
+    'indisposable' => 'Одноразові адреси електронної пошти не дозволені.',
     'integer' => ':attribute має бути цілим числом.',
     'ip' => ':attribute має бути дійсною IP-адресою.',
     'ipv4' => ':attribute має бути дійсною IPv4-адресою.',
