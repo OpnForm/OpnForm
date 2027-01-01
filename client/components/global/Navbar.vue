@@ -32,10 +32,10 @@
             </template>
           </WorkspaceDropdown>
         </div>
-        <NuxtLink v-if="isSelfHosted" :to="publicPath({ name: 'templates' })" :class="navLinkClasses" class="ml-auto !w-auto">
+        <NuxtLink v-if="showTemplates" :to="publicPath({ name: 'templates' })" :class="navLinkClasses" class="ml-auto !w-auto">
           {{ publicCopy('templates') }}
         </NuxtLink>
-        <div class="hidden md:flex items-center gap-x-1 lg:gap-x-2" :class="{ 'ml-auto': !isSelfHosted }">
+        <div class="hidden md:flex items-center gap-x-1 lg:gap-x-2" :class="{ 'ml-auto': !showTemplates }">
           <NuxtLink
             v-if="user"
             :to="{ name: 'home' }"
@@ -204,6 +204,7 @@ const { workspaceIsPaid } = useBillingUpsell()
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()
 const pageName = computed(() => getRouteBaseName(route))
+const showTemplates = computed(() => isSelfHosted.value && (!!user.value || !branding.value.hide_templates))
 const showPricing = computed(() =>
   !isSelfHosted.value && pageName.value !== 'pricing' && !!useFeatureFlag('billing.enabled'),
 )

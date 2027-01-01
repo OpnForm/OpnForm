@@ -16,6 +16,7 @@ final readonly class InstanceBranding
         'support_url' => null,
         'hide_attribution' => false,
         'hide_docs' => false,
+        'hide_templates' => false,
         'hide_community' => false,
         'hide_promotions' => false,
         'brand_emails' => false,
