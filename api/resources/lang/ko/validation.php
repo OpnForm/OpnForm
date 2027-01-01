@@ -47,6 +47,7 @@ return [
     'image' => ':attribute은(는) 이미지여야 합니다.',
     'in' => '선택된 :attribute이(가) 유효하지 않습니다.',
     'in_array' => ':attribute 필드가 :other에 존재하지 않습니다.',
+    'indisposable' => '일회용 이메일 주소는 사용할 수 없습니다.',
     'integer' => ':attribute은(는) 정수여야 합니다.',
     'ip' => ':attribute은(는) 유효한 IP 주소여야 합니다.',
     'ipv4' => ':attribute은(는) 유효한 IPv4 주소여야 합니다.',

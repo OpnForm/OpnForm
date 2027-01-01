@@ -47,6 +47,7 @@ return [
     'image' => ':attribute phải là hình ảnh.',
     'in' => ':attribute đã chọn không hợp lệ.',
     'in_array' => ':attribute không tồn tại trong :other.',
+    'indisposable' => 'Không được phép sử dụng địa chỉ email dùng một lần.',
     'integer' => ':attribute phải là số nguyên.',
     'ip' => ':attribute phải là một địa chỉ IP hợp lệ.',
     'ipv4' => ':attribute phải là một địa chỉ IPv4 hợp lệ.',
