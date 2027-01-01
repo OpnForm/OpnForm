@@ -47,6 +47,7 @@ return [
     'image' => ':attribute måste vara en bild.',
     'in' => 'Det valda värdet för :attribute är ogiltigt.',
     'in_array' => 'Fältet :attribute finns inte i :other.',
+    'indisposable' => 'Tillfälliga e-postadresser är inte tillåtna.',
     'integer' => ':attribute måste vara ett heltal.',
     'ip' => ':attribute måste vara en giltig IP-adress.',
     'ipv4' => ':attribute måste vara en giltig IPv4-adress.',

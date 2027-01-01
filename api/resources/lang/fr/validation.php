@@ -47,6 +47,7 @@ return [
     'image' => 'Le champ :attribute doit être une image.',
     'in' => 'Le champ :attribute est invalide.',
     'in_array' => 'Le champ :attribute n\'existe pas dans :other.',
+    'indisposable' => 'Les adresses e-mail jetables ne sont pas autorisées.',
     'integer' => 'Le champ :attribute doit être un entier.',
     'ip' => 'Le champ :attribute doit être une adresse IP valide.',
     'ipv4' => 'Le champ :attribute doit être une adresse IPv4 valide.',

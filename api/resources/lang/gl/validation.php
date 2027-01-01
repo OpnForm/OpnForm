@@ -47,6 +47,7 @@ return [
     'image' => 'O campo :attribute debe ser unha imaxe.',
     'in' => 'O campo :attribute seleccionado non é válido.',
     'in_array' => 'O campo :attribute non existe en :other.',
+    'indisposable' => 'Non se permiten enderezos de correo electrónico desbotables.',
     'integer' => 'O campo :attribute debe ser un número enteiro.',
     'ip' => 'O campo :attribute debe ser un enderezo IP válido.',
     'ipv4' => 'O campo :attribute debe ser un enderezo IPv4 válido.',

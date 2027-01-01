@@ -52,6 +52,7 @@ return [
     'image' => ':attribute एक प्रतिमा असावी.',
     'in' => 'निवडलेले :attribute अवैध आहे.',
     'in_array' => ':attribute फील्ड :other मध्ये अस्तित्वात नाही.',
+    'indisposable' => 'तात्पुरते ईमेल पत्ते वापरण्याची परवानगी नाही.',
     'integer' => ':attribute एक पूर्णांक असावा.',
     'ip' => ':attribute एक वैध IP पत्ता असावा.',
     'ipv4' => ':attribute एक वैध IPv4 पत्ता असावा.',
