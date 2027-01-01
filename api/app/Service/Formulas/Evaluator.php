@@ -74,19 +74,20 @@ class Evaluator
 
     private function add(mixed $left, mixed $right): mixed
     {
+        $leftNum = $this->toNumber($left);
+        $rightNum = $this->toNumber($right);
+
+        // Form answers arrive as strings, so "100" + "20" must add like it does in the browser
+        if ($leftNum !== null && $rightNum !== null) {
+            return $leftNum + $rightNum;
+        }
+
         // String concatenation with +
         if (is_string($left) || is_string($right)) {
             return ($left ?? '') . ($right ?? '');
         }
 
-        $leftNum = $this->toNumber($left);
-        $rightNum = $this->toNumber($right);
-
-        if ($leftNum === null || $rightNum === null) {
-            return null;
-        }
-
-        return $leftNum + $rightNum;
+        return null;
     }
 
     private function subtract(mixed $left, mixed $right): ?float
