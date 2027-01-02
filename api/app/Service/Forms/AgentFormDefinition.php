@@ -507,6 +507,9 @@ readonly class AgentFormDefinition
         ];
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     private function migrate(array $definition): array
     {
         $version = $definition['schema_version'] ?? self::SCHEMA_VERSION;

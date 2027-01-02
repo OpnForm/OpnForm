@@ -114,6 +114,9 @@ class FormIntegration extends Model
         return $this->belongsTo(OAuthProvider::class, 'oauth_id');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function getAllIntegrations(): array
     {
         return json_decode(file_get_contents(resource_path('data/forms/integrations.json')), true);

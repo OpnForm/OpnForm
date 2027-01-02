@@ -110,6 +110,9 @@ class DiscordIntegration extends AbstractIntegrationHandler
         ];
     }
 
+    /**
+     * @param mixed[][] $fields
+     */
     private function escapeFormattedDataForDiscord(array $fields): array
     {
         return array_map(function (array $field): array {

@@ -285,6 +285,9 @@ class LicenseKeyService
         });
     }
 
+    /**
+     * @return array<string, bool|string|null>
+     */
     private function invalidResponse(string $status): array
     {
         return [

@@ -291,6 +291,10 @@ function timestampWorksheet(
     ]]);
 }
 
+/**
+ * @param array<int, mixed> $requests
+ * @return array<string, mixed>
+ */
 function sheetPayload(array $requests, int $index): array
 {
     return json_decode((string) $requests[$index]['request']->getBody(), true);

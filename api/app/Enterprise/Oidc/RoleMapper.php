@@ -16,6 +16,7 @@ class RoleMapper
     /**
      * Legacy "owner" never granted workspace admin rights. Preserve effective
      * access for old configurations and clients without promoting anyone.
+     * @param array<string, mixed> $options
      */
     public static function normalizeOptions(array $options): array
     {

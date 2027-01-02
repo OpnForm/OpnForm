@@ -162,6 +162,9 @@ class StripePricingProvisioner
         ];
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     protected function resolveProduct(array $definition, bool $dryRun): array
     {
         $envProductId = $definition['env_values']['product_id'];
@@ -207,6 +210,9 @@ class StripePricingProvisioner
         ];
     }
 
+    /**
+     * @param array<string, mixed> $definition
+     */
     protected function resolvePrice(?string $productId, array $definition, string $interval, string $currency, bool $dryRun): array
     {
         $envKey = $interval === 'monthly' ? 'monthly' : 'yearly';

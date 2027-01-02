@@ -30,6 +30,9 @@ class Evaluator
         }
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     public function evaluateNode(array $node): mixed
     {
         return match ($node['type']) {
@@ -44,12 +47,18 @@ class Evaluator
         };
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function evaluateField(array $node): mixed
     {
         $fieldId = $node['id'];
         return $this->context[$fieldId] ?? null;
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function evaluateBinary(array $node): mixed
     {
         $left = $this->evaluateNode($node['left']);
@@ -126,6 +135,9 @@ class Evaluator
         return $leftNum / $rightNum;
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function evaluateUnary(array $node): mixed
     {
         $operand = $this->evaluateNode($node['operand']);
@@ -138,6 +150,9 @@ class Evaluator
         };
     }
 
+    /**
+     * @param array<string, mixed> $node
+     */
     private function evaluateFunction(array $node): mixed
     {
         $this->depth++;

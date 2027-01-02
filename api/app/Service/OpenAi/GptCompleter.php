@@ -106,6 +106,9 @@ class GptCompleter
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getArray(): array
     {
         $exception = null;

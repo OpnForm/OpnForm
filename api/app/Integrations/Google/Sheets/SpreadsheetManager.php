@@ -218,6 +218,9 @@ class SpreadsheetManager
             ->toArray();
     }
 
+    /**
+     * @param array<string, mixed> $submissionData
+     */
     public function submit(array $submissionData, ?string $submittedAt = null, ?float $columnCheckDeadline = null): static
     {
         $this->sheetTitle = null;

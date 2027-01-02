@@ -315,6 +315,9 @@ describe('LogicPropertyValidator condition validation', function (): void {
 });
 
 describe('LogicPropertyValidator reference integrity', function (): void {
+    /**
+     * @return array<string, mixed>
+     */
     function propertyWithReference(string $referenceId, string $referenceType = 'text'): array
     {
         return [

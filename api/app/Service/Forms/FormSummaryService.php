@@ -147,6 +147,9 @@ class FormSummaryService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $property
+     */
     private function initializeAccumulator(array $property): array
     {
         $summaryType = $this->getSummaryType($property['type'] ?? '');
@@ -164,6 +167,10 @@ class FormSummaryService
         };
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     * @param array<string, mixed> $property
+     */
     private function accumulateValue(array &$acc, mixed $value, array $property, int $submissionId): void
     {
         $summaryType = $this->getSummaryType($property['type'] ?? '');
@@ -195,6 +202,9 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateDistribution(array &$acc, mixed $value): void
     {
         // Handle multi_select (array) and single select (string)
@@ -214,6 +224,9 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateNumeric(array &$acc, mixed $value): void
     {
         // Handle string numbers, arrays with first value, etc.
@@ -224,6 +237,10 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     * @param array<string, mixed> $property
+     */
     private function accumulateRating(array &$acc, mixed $value, array $property): bool
     {
         $numericValue = $this->extractNumericValue($value);
@@ -245,6 +262,9 @@ class FormSummaryService
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateBoolean(array &$acc, mixed $value): void
     {
         // Handle various truthy/falsy representations
@@ -253,6 +273,9 @@ class FormSummaryService
         $acc[$key]++;
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateText(array &$acc, mixed $value, int $submissionId, int $offset = 0): void
     {
         // Offsets count displayed items. A single upload field can span several pages.
@@ -270,6 +293,9 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateDate(array &$acc, mixed $value): void
     {
         $dateValue = $this->extractStringValue($value);
@@ -279,6 +305,9 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulateMatrix(array &$acc, mixed $value): void
     {
         // Matrix values are typically objects/arrays with row -> column mapping
@@ -294,6 +323,9 @@ class FormSummaryService
         }
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function accumulatePayment(array &$acc, mixed $value): void
     {
         if (is_array($value) && isset($value['amount'])) {
@@ -378,6 +410,10 @@ class FormSummaryService
         return null;
     }
 
+    /**
+     * @param array<string, mixed> $property
+     * @param array<string, mixed> $acc
+     */
     private function finalizeField(array $property, array $acc, int $total, int $formId): array
     {
         $summaryType = $this->getSummaryType($property['type'] ?? '');
@@ -393,6 +429,10 @@ class FormSummaryService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $property
+     * @param array<string, mixed> $acc
+     */
     private function formatData(string $summaryType, array $acc, array $property, int $formId): array
     {
         $fieldType = $property['type'] ?? '';
@@ -410,6 +450,9 @@ class FormSummaryService
         };
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatDistribution(array $acc): array
     {
         $total = array_sum($acc['counts']);
@@ -429,6 +472,9 @@ class FormSummaryService
         return ['distribution' => $distribution];
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatNumericStats(array $acc): array
     {
         if (empty($acc['values'])) {
@@ -443,6 +489,10 @@ class FormSummaryService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     * @param array<string, mixed> $property
+     */
     private function formatRating(array $acc, array $property): array
     {
         $maxRating = $property['rating_max_value'] ?? 5;
@@ -460,6 +510,9 @@ class FormSummaryService
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatBoolean(array $acc): array
     {
         $total = $acc['true'] + $acc['false'];
@@ -480,6 +533,9 @@ class FormSummaryService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatTextList(array $acc, string $fieldType, int $formId, int $offset = 0): array
     {
         $values = $this->generateSignedFileUrls($acc['values'], $fieldType, $formId);
@@ -496,6 +552,7 @@ class FormSummaryService
     /**
      * Generate signed URLs for file types (files, signature)
      * Values are objects: {value: string, submission_id: int}
+     * @param mixed[][] $values
      */
     private function generateSignedFileUrls(array $values, string $fieldType, int $formId): array
     {
@@ -518,6 +575,9 @@ class FormSummaryService
         }, $values);
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatDateSummary(array $acc): array
     {
         if (empty($acc['dates'])) {
@@ -533,6 +593,9 @@ class FormSummaryService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatMatrix(array $acc): array
     {
         $rowsData = [];
@@ -555,6 +618,9 @@ class FormSummaryService
         return ['rows' => $rowsData];
     }
 
+    /**
+     * @param array<string, mixed> $acc
+     */
     private function formatPayment(array $acc): array
     {
         return [
