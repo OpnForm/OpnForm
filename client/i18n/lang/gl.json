@@ -36,7 +36,9 @@
             "label": "Editor de texto enriquecido",
             "textColor": "Cor do texto",
             "colorValue": "Cor {color}",
-            "defaultColor": "Cor predeterminada"
+            "defaultColor": "Cor predeterminada",
+            "highlightColor": "Cor de resaltado",
+            "noHighlight": "Sen resaltado"
         },
         "password_protected": "Este formulario está protexido por contrasinal.",
         "invalid_password": "Contrasinal non válido.",

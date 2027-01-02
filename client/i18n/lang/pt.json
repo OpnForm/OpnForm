@@ -36,7 +36,9 @@
             "label": "Editor de texto formatado",
             "textColor": "Cor do texto",
             "colorValue": "Cor {color}",
-            "defaultColor": "Cor padrão"
+            "defaultColor": "Cor padrão",
+            "highlightColor": "Cor de destaque",
+            "noHighlight": "Sem destaque"
         },
         "password_protected": "Este formulário está protegido por senha.",
         "invalid_password": "Senha inválida.",

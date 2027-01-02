@@ -36,7 +36,9 @@
             "label": "రిచ్ టెక్స్ట్ ఎడిటర్",
             "textColor": "టెక్స్ట్ రంగు",
             "colorValue": "రంగు {color}",
-            "defaultColor": "డిఫాల్ట్ రంగు"
+            "defaultColor": "డిఫాల్ట్ రంగు",
+            "highlightColor": "హైలైట్ రంగు",
+            "noHighlight": "హైలైట్ లేదు"
         },
         "password_protected": "ఈ ఫారమ్ పాస్‌వర్డ్‌తో రక్షించబడింది.",
         "invalid_password": "చెల్లని పాస్‌వర్డ్.",

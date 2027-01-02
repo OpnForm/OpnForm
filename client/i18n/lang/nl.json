@@ -36,7 +36,9 @@
             "label": "Teksteditor met opmaak",
             "textColor": "Tekstkleur",
             "colorValue": "Kleur {color}",
-            "defaultColor": "Standaardkleur"
+            "defaultColor": "Standaardkleur",
+            "highlightColor": "Markeerkleur",
+            "noHighlight": "Geen markering"
         },
         "password_protected": "Dit formulier is beveiligd met een wachtwoord.",
         "invalid_password": "Ongeldig wachtwoord.",

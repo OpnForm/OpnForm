@@ -36,7 +36,9 @@
             "label": "Testu aberastuko editorea",
             "textColor": "Testuaren kolorea",
             "colorValue": "Kolorea {color}",
-            "defaultColor": "Kolore lehenetsia"
+            "defaultColor": "Kolore lehenetsia",
+            "highlightColor": "Nabarmentze-kolorea",
+            "noHighlight": "Nabarmentzerik ez"
         },
         "password_protected": "Inprimaki hau pasahitz bidez babestuta dago.",
         "invalid_password": "Pasahitz okerra.",

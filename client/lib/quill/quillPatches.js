@@ -4,6 +4,10 @@ import QuillResize from 'quill-resize-module'
 import 'quill-resize-module/dist/resize.css'
   
 Quill.register('modules/resize', QuillResize)
+
+// Alignment as an inline style (text-align), not Quill's ql-align-* classes, which nothing styles
+// outside the editor and the API's HTML cleaner removes.
+Quill.register(Quill.import('attributors/style/align'), true)
   
 // Self-executing function to patch Quill's prototype
 ;(function installQuillFixes() {

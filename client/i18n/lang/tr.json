@@ -36,7 +36,9 @@
             "label": "Zengin metin düzenleyici",
             "textColor": "Metin rengi",
             "colorValue": "Renk {color}",
-            "defaultColor": "Varsayılan renk"
+            "defaultColor": "Varsayılan renk",
+            "highlightColor": "Vurgu rengi",
+            "noHighlight": "Vurgu yok"
         },
         "password_protected": "Bu form şifre korumalıdır.",
         "invalid_password": "Geçersiz şifre.",

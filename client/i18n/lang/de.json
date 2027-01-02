@@ -36,7 +36,9 @@
             "label": "Rich-Text-Editor",
             "textColor": "Textfarbe",
             "colorValue": "Farbe {color}",
-            "defaultColor": "Standardfarbe"
+            "defaultColor": "Standardfarbe",
+            "highlightColor": "Hervorhebungsfarbe",
+            "noHighlight": "Keine Hervorhebung"
         },
         "password_protected": "Dieses Formular ist passwortgeschützt.",
         "invalid_password": "Ungültiges Passwort.",

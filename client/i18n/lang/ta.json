@@ -36,7 +36,9 @@
             "label": "வடிவமைக்கப்பட்ட உரைத் தொகுப்பி",
             "textColor": "உரையின் நிறம்",
             "colorValue": "நிறம் {color}",
-            "defaultColor": "இயல்புநிலை நிறம்"
+            "defaultColor": "இயல்புநிலை நிறம்",
+            "highlightColor": "தனிப்படுத்தல் நிறம்",
+            "noHighlight": "தனிப்படுத்தல் இல்லை"
         },
         "password_protected": "இந்தப் படிவம் கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது.",
         "invalid_password": "தவறான கடவுச்சொல்.",

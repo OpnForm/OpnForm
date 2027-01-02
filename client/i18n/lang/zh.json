@@ -36,7 +36,9 @@
             "label": "富文本编辑器",
             "textColor": "文字颜色",
             "colorValue": "颜色 {color}",
-            "defaultColor": "默认颜色"
+            "defaultColor": "默认颜色",
+            "highlightColor": "高亮颜色",
+            "noHighlight": "无高亮"
         },
         "password_protected": "此表单受密码保护。",
         "invalid_password": "无效密码。",
