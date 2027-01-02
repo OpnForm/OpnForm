@@ -85,6 +85,7 @@ class FormSubmissionResource extends JsonResource
         $extraData = [
             'status' => $this->status,
             'created_at' => $this->created_at->toDateTimeString(),
+            'completed_at' => $this->completed_at?->toDateTimeString(),
             'id' => $this->id,
             'submission_id' => SubmissionUrlService::getSubmissionIdentifier($this->resource)
         ];
