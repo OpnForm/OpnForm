@@ -22,7 +22,7 @@
     {
         "name": "American Samoa",
         "code": "AS",
-        "dial_code": "+1684"
+        "dial_code": "+1"
     },
     {
         "name": "Andorra",
@@ -37,7 +37,7 @@
     {
         "name": "Anguilla",
         "code": "AI",
-        "dial_code": "+1264"
+        "dial_code": "+1"
     },
     {
         "name": "Antarctica",
@@ -47,7 +47,7 @@
     {
         "name": "Antigua and Barbuda",
         "code": "AG",
-        "dial_code": "+1268"
+        "dial_code": "+1"
     },
     {
         "name": "Argentina",
@@ -63,6 +63,11 @@
         "name": "Aruba",
         "code": "AW",
         "dial_code": "+297"
+    },
+    {
+        "name": "Ascension Island",
+        "code": "AC",
+        "dial_code": "+247"
     },
     {
         "name": "Australia",
@@ -82,7 +87,7 @@
     {
         "name": "Bahamas",
         "code": "BS",
-        "dial_code": "+1242"
+        "dial_code": "+1"
     },
     {
         "name": "Bahrain",
@@ -97,7 +102,7 @@
     {
         "name": "Barbados",
         "code": "BB",
-        "dial_code": "+1246"
+        "dial_code": "+1"
     },
     {
         "name": "Belarus",
@@ -122,7 +127,7 @@
     {
         "name": "Bermuda",
         "code": "BM",
-        "dial_code": "+1441"
+        "dial_code": "+1"
     },
     {
         "name": "Bhutan",
@@ -133,6 +138,11 @@
         "name": "Bolivia, Plurinational State of bolivia",
         "code": "BO",
         "dial_code": "+591"
+    },
+    {
+        "name": "Bonaire, Sint Eustatius and Saba",
+        "code": "BQ",
+        "dial_code": "+599"
     },
     {
         "name": "Bosnia and Herzegovina",
@@ -202,7 +212,7 @@
     {
         "name": "Cayman Islands",
         "code": "KY",
-        "dial_code": "+345"
+        "dial_code": "+1"
     },
     {
         "name": "Central African Republic",
@@ -280,6 +290,11 @@
         "dial_code": "+53"
     },
     {
+        "name": "Curaçao",
+        "code": "CW",
+        "dial_code": "+599"
+    },
+    {
         "name": "Cyprus",
         "code": "CY",
         "dial_code": "+357"
@@ -302,12 +317,12 @@
     {
         "name": "Dominica",
         "code": "DM",
-        "dial_code": "+1767"
+        "dial_code": "+1"
     },
     {
         "name": "Dominican Republic",
         "code": "DO",
-        "dial_code": "+1849"
+        "dial_code": "+1"
     },
     {
         "name": "Ecuador",
@@ -427,7 +442,7 @@
     {
         "name": "Grenada",
         "code": "GD",
-        "dial_code": "+1473"
+        "dial_code": "+1"
     },
     {
         "name": "Guadeloupe",
@@ -437,7 +452,7 @@
     {
         "name": "Guam",
         "code": "GU",
-        "dial_code": "+1671"
+        "dial_code": "+1"
     },
     {
         "name": "Guatemala",
@@ -477,7 +492,7 @@
     {
         "name": "Holy See (Vatican City State)",
         "code": "VA",
-        "dial_code": "+379"
+        "dial_code": "+39"
     },
     {
         "name": "Honduras",
@@ -542,7 +557,7 @@
     {
         "name": "Jamaica",
         "code": "JM",
-        "dial_code": "+1876"
+        "dial_code": "+1"
     },
     {
         "name": "Japan",
@@ -742,7 +757,7 @@
     {
         "name": "Montserrat",
         "code": "MS",
-        "dial_code": "+1664"
+        "dial_code": "+1"
     },
     {
         "name": "Morocco",
@@ -778,11 +793,6 @@
         "name": "Netherlands",
         "code": "NL",
         "dial_code": "+31"
-    },
-    {
-        "name": "Netherlands Antilles",
-        "code": "AN",
-        "dial_code": "+599"
     },
     {
         "name": "New Caledonia",
@@ -822,7 +832,7 @@
     {
         "name": "Northern Mariana Islands",
         "code": "MP",
-        "dial_code": "+1670"
+        "dial_code": "+1"
     },
     {
         "name": "Norway",
@@ -892,7 +902,7 @@
     {
         "name": "Puerto Rico",
         "code": "PR",
-        "dial_code": "+1939"
+        "dial_code": "+1"
     },
     {
         "name": "Qatar",
@@ -932,12 +942,12 @@
     {
         "name": "Saint Kitts and Nevis",
         "code": "KN",
-        "dial_code": "+1869"
+        "dial_code": "+1"
     },
     {
         "name": "Saint Lucia",
         "code": "LC",
-        "dial_code": "+1758"
+        "dial_code": "+1"
     },
     {
         "name": "Saint Martin",
@@ -952,7 +962,7 @@
     {
         "name": "Saint Vincent and the Grenadines",
         "code": "VC",
-        "dial_code": "+1784"
+        "dial_code": "+1"
     },
     {
         "name": "Samoa",
@@ -998,6 +1008,11 @@
         "name": "Singapore",
         "code": "SG",
         "dial_code": "+65"
+    },
+    {
+        "name": "Sint Maarten (Dutch part)",
+        "code": "SX",
+        "dial_code": "+1"
     },
     {
         "name": "Slovakia",
@@ -1122,7 +1137,12 @@
     {
         "name": "Trinidad and Tobago",
         "code": "TT",
-        "dial_code": "+1868"
+        "dial_code": "+1"
+    },
+    {
+        "name": "Tristan da Cunha",
+        "code": "TA",
+        "dial_code": "+290"
     },
     {
         "name": "Tunisia",
@@ -1142,7 +1162,7 @@
     {
         "name": "Turks and Caicos Islands",
         "code": "TC",
-        "dial_code": "+1649"
+        "dial_code": "+1"
     },
     {
         "name": "Tuvalu",
@@ -1202,17 +1222,22 @@
     {
         "name": "Virgin Islands, British",
         "code": "VG",
-        "dial_code": "+1284"
+        "dial_code": "+1"
     },
     {
         "name": "Virgin Islands, U.S.",
         "code": "VI",
-        "dial_code": "+1340"
+        "dial_code": "+1"
     },
     {
         "name": "Wallis and Futuna",
         "code": "WF",
         "dial_code": "+681"
+    },
+    {
+        "name": "Western Sahara",
+        "code": "EH",
+        "dial_code": "+212"
     },
     {
         "name": "Yemen",
