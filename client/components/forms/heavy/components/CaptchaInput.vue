@@ -132,12 +132,19 @@ const onCaptchaExpired = () => {
   }
 }
 
-// Handle iframe resizing
-const resizeIframe = (height) => {
+// In a frame, iframe-resizer (window.parentIFrame) sizes the frame to the form. While a
+// challenge is open, the frame must be at least tall enough to show it; a taller form keeps
+// its height, and without a minimum the frame is measured from the form again.
+const CHALLENGE_MIN_HEIGHT = 500
+const resizeIframe = (minHeight = 0) => {
   if (!isIframe.value) return
-  
+
   try {
-    window.parentIFrame?.size(height)
+    if (minHeight > document.documentElement.scrollHeight) {
+      window.parentIFrame?.size(minHeight)
+    } else {
+      window.parentIFrame?.size()
+    }
   } catch {
     // Silently handle error
   }
@@ -145,7 +152,7 @@ const resizeIframe = (height) => {
 
 // Handle captcha open/close for iframe resizing
 const onCaptchaOpen = () => {
-  resizeIframe(500)
+  resizeIframe(CHALLENGE_MIN_HEIGHT)
   // Ensure the captcha is visible by scrolling to it
   if (import.meta.client) {
     nextTick(() => {
@@ -158,7 +165,7 @@ const onCaptchaOpen = () => {
 }
 
 const onCaptchaClose = () => {
-  resizeIframe(0)
+  resizeIframe()
 }
 
 // Method to reset captcha - can be called from parent
