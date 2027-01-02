@@ -1,0 +1,100 @@
+---
+title: Text fields
+description: Ask for a name on one line and a description in a larger box. Use a length rule when a reply needs to fit on a label, badge or printed page.
+seo:
+  title: Short and long text fields for online forms
+category: Form Fields
+order: 535
+benefit: Collect short answers or longer notes.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adoption inquiry
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Allow a longer answer
+  label: About your home
+  before: One short line
+  after: Multiple lines
+  detail: A quiet home with a fenced garden.
+  fallback: There is only room for a brief note.
+---
+
+::feature-setup
+---
+title: Match the space to the question
+steps:
+  - title: Insert a text field
+    text: Choose a text field and use a precise prompt that tells applicants what to write.
+    panel:
+      kind: input
+      title: Insert a text field
+      icon: i-heroicons-bars-3-bottom-left
+      label: Question
+      value: Tell us about your home
+      action: Add field
+  - title: Pick the format
+    text: Keep a name on one line. Enable multiline text for an answer that may need a paragraph.
+    panel:
+      kind: fields
+      title: Answer format
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Name
+          - Single line
+        - - Home
+          - Multiline
+  - title: Read a realistic reply
+    text: Enter a short sentence on a phone and check the response in your submission table.
+    panel:
+      kind: summary
+      title: Read a realistic reply
+      icon: i-heroicons-document-text
+      value: Adoption inquiry
+      rows:
+        - - Name
+          - Sam
+        - - Home
+          - Garden
+---
+::
+
+::feature-example
+---
+title: A little context for the shelter
+---
+An animal shelter needs a name for the application list and a description of the home for the adoption team.
+
+New Paws keeps the name on one line. A second field gives Sam room to describe a fenced garden, other pets and a typical day. Check that the whole description appears in the response.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: rich-text-answers
+    reason: Let prospective adopters use paragraphs and lists for their daily routine.
+  - slug: field-help-text
+    reason: Show a short example of the details the shelter needs.
+---
+::
+
+::feature-platform
+For an adoption request, use a short field for the pet’s name and a longer one for the applicant’s daily routine. The team can scan names quickly and open the detailed answers later.
+::
+
+::feature-questions
+---
+items:
+  - question: Should I use text for an email address?
+    answer: Choose an email field if you need email validation or want to send an automatic confirmation.
+  - question: Can respondents add formatting?
+    answer: A plain text field collects words and line breaks. Choose rich text if the response needs emphasis or lists.
+  - question: Should I use a short or a long text field?
+    answer: Use a short field for a name or a brief label. A longer box gives prospective adopters room to describe a pet’s future home in their own words.
+  - question: Should I collect a reference number as text?
+    answer: Yes, when the characters identify something instead of measuring it. A text field can keep a leading zero, a hyphen or a letter in a membership code.
+---
+::

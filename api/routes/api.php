@@ -23,6 +23,7 @@ use App\Http\Controllers\Settings\OAuthProviderController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TokenController;
+use App\Http\Controllers\Settings\InstanceBrandingController;
 use App\Http\Controllers\Settings\McpSettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\Forms\TemplateController;
@@ -129,6 +130,11 @@ Route::group(['middleware' => 'auth.multi'], function (): void {
             Route::delete('/{provider}', [OAuthProviderController::class, 'destroy'])->name('destroy');
         });
 
+        Route::prefix('/branding')->middleware('self-hosted')->group(function (): void {
+            Route::get('/', [InstanceBrandingController::class, 'show']);
+            Route::put('/', [InstanceBrandingController::class, 'update']);
+        });
+
         Route::prefix('/license')->name('license.')->middleware(['self-hosted'])->group(function (): void {
             Route::get('/status', [\App\Http\Controllers\Settings\LicenseController::class, 'status'])->name('status');
             Route::post('/activate', [\App\Http\Controllers\Settings\LicenseController::class, 'activate'])->name('activate');
@@ -229,6 +235,8 @@ Route::group(['middleware' => 'auth.multi'], function (): void {
                     Route::get('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'index'])->name('index');
                     Route::post('/', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'store'])->name('store');
                     Route::get('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'show'])->name('show');
+                    Route::get('/{connection}/domain-verification', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'domainVerification'])->name('domain-verification');
+                    Route::post('/{connection}/verify-domain', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'verifyDomain'])->name('verify-domain');
                     Route::patch('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'update'])->name('update');
                     Route::delete('/{connection}', [\App\Http\Controllers\Settings\OidcConnectionController::class, 'destroy'])->name('destroy');
                 });

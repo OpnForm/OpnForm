@@ -1,0 +1,102 @@
+---
+title: Gestão de respostas
+description: Busque um pedido pela referência, mostre as colunas que a equipe usa e corrija um dado sem pedir ao cliente para preencher tudo de novo.
+seo:
+  title: Localize e edite as respostas de um formulário
+category: Respostas
+order: 845
+benefit: Organize e corrija as respostas em uma tabela.
+availability: OpnForm Cloud · Ações avançadas conforme o plano
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Empréstimo de filmes
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Buscar por cinema
+  label: Solicitações
+  before: 128 respostas
+  after: 6 do Palace Cinema
+  detail: Confira a data de retirada dos seis pedidos do cinema.
+  fallback: A tabela reúne pedidos de todos os cinemas.
+---
+
+::feature-setup
+---
+title: Prepare os empréstimos do fim de semana
+steps:
+  - title: Abra a tabela
+    text: Abra as respostas do formulário de empréstimo. Pesquise pelo cinema ou pelo título do filme.
+    panel:
+      kind: input
+      title: Abra a tabela
+      icon: i-heroicons-table-cells
+      label: Buscar respostas
+      value: Palace Cinema
+      action: Pesquisar
+  - title: Escolha as colunas
+    text: Deixe visíveis o cinema, o filme e a data de retirada. Confira essa coluna para identificar os pedidos de sábado. Use a tela cheia se precisar de mais espaço.
+    panel:
+      kind: table
+      title: Visualização da tabela
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cinema
+          - Palace Cinema
+        - - Colunas
+          - 3 selecionadas
+  - title: Confira uma solicitação
+    text: Abra a linha e confira as notas antes de preparar o rolo.
+    panel:
+      kind: summary
+      title: Confira uma solicitação
+      icon: i-heroicons-document-text
+      value: Pedido de empréstimo
+      rows:
+        - - Cinema
+          - Palace
+        - - Retirada
+          - Sábado
+---
+::
+
+::feature-example
+---
+title: Quais filmes vão sair do arquivo?
+---
+Uma cinemateca tem 128 pedidos de empréstimo. Para preparar as retiradas do fim de semana, a equipe só precisa do cinema, do filme e da data.
+
+Busque Palace Cinema para encontrar os seis pedidos desse cinema entre os 128 recebidos. Confira a data de retirada e abra os registros de sábado para ler as instruções. Para filtrar a lista inteira por período, exporte as respostas para uma planilha.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: team-collaboration
+    reason: Compartilhe os pedidos com o próximo turno.
+  - slug: csv-export
+    reason: Exporte a lista de entregas do fim de semana.
+---
+::
+
+::feature-platform
+Na lista de empréstimos, mostre o código do item, a data de retirada e o nome da pessoa. Busque a referência do comprovante para abrir o pedido original.
+::
+
+::feature-questions
+---
+items:
+  - question: Perco dados ao ocultar uma coluna?
+    answer: Não. Apenas a visualização muda. Abra o registro para consultar todas as respostas.
+  - question: Posso compartilhar um registro?
+    answer: Copie o link e confira as permissões necessárias. Compartilhe apenas com quem deve ver os dados.
+  - question: Como trabalhar em uma tela pequena?
+    answer: Use a tela cheia e oculte colunas pouco usadas. Mantenha uma referência curta para abrir os detalhes.
+  - question: Posso corrigir uma resposta?
+    answer: Sim, com permissão de edição. Abra o registro, selecione Editar, corrija e salve.
+  - question: Como evitar corrigir o registro errado?
+    answer: Busque uma referência única e compare outro dado, como a data. Confira o valor salvo na tabela.
+---
+::

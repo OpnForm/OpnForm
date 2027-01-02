@@ -1,0 +1,98 @@
+---
+title: Bildblöcke
+description: Zeige ein Beispielfoto, einen Sitzplan oder eine Maßskizze direkt über der Frage. So bleibt die Vorlage beim Ausfüllen im Blick.
+seo:
+  title: Bilder zwischen Formularfragen einfügen
+category: Design und Branding
+order: 350
+benefit: Gib den Befragten ein Bild als Orientierung.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Vogelbeobachtung
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Beispielbild einfügen
+  label: Vogelart bestimmen
+  before: Nur Text
+  after: Foto eines Eisvogels
+  detail: Achte auf den blauen Rücken und die orange Brust.
+  fallback: Es gibt nur eine Beschreibung in Textform.
+---
+
+::feature-setup
+---
+title: Ein Beispielbild zur Frage zeigen
+steps:
+  - title: Bild einfügen
+    text: Füge bei der Frage einen Bildblock ein. Wähle ein scharfes Foto, das du veröffentlichen darfst.
+    panel:
+      kind: input
+      title: Bild einfügen
+      icon: i-heroicons-photo
+      label: Bild
+      value: Eisvogel
+      action: Bild hinzufügen
+  - title: Merkmale beschreiben
+    text: Passe die Größe an und beschreibe das Erkennungsmerkmal. Die Frage muss auch ohne Bild verständlich sein.
+    panel:
+      kind: table
+      title: Bestimmungshilfe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Rücken
+          - Blau
+        - - Brust
+          - Orange
+  - title: Vorschau prüfen
+    text: Prüfe am Handy, ob Vogel und Antwortmöglichkeiten gut zu sehen sind.
+    panel:
+      kind: summary
+      title: Vorschau prüfen
+      icon: i-heroicons-document-text
+      value: Vogelbeobachtung
+      rows:
+        - - Bild
+          - Sichtbar
+        - - Bildunterschrift
+          - Enthalten
+---
+::
+
+::feature-example
+---
+title: Ein Vogelführer direkt im Formular
+---
+Freiwillige melden Vogelbeobachtungen in einem Schutzgebiet am Fluss. Wer neu ist, erkennt das Gefieder des Eisvogels oft besser als seinen Namen.
+
+Zeige über der Frage ein Foto. Beschreibe den blauen Rücken und die orange Brust in der Bildunterschrift. Mit „Unsicher“ können Besucher ihre Beobachtung melden, ohne zu raten.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: image-choice-questions
+    reason: Lass Beobachter das passende Foto auswählen.
+  - slug: camera-upload-forms
+    reason: Nimm ein Foto der tatsächlichen Sichtung entgegen.
+---
+::
+
+::feature-platform
+Zeige in einem Bestellformular für Maßkleidung neben dem Brustumfang eine Skizze. Beschreibe auch, wo das Maßband anliegt, und nenne die Einheit im Feldnamen.
+::
+
+::feature-questions
+---
+items:
+  - question: Können Besucher eigene Fotos hinzufügen?
+    answer: Nutze dafür den Dateiupload mit Bild- oder Kameraoption. Der Bildblock zeigt dein eigenes Bild.
+  - question: Wie lasse ich Besucher ein Bild auswählen?
+    answer: Mit Bildoptionen speicherst du die Auswahl. Ein Bildblock dient nur als Vorlage.
+  - question: Wie mache ich das Motiv verständlich?
+    answer: Schreibe einen Satz neben das Bild. Nenne bei einer Vogelzählung die Art und die Merkmale, die auch am Handy erkennbar sein sollen.
+---
+::

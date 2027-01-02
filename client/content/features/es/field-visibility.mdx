@@ -1,0 +1,100 @@
+---
+title: Visibilidad y estado de los campos
+description: Muestra la sala en modo de solo lectura, deja que cada asistente corrija su nombre y oculta el origen de la reserva. Configura cada campo por separado.
+seo:
+  title: Mostrar u ocultar campos según las respuestas
+category: Lógica y validación
+order: 240
+benefit: Elige qué campos se pueden ver y editar.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Reserva de ensayo
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Bloquear la sala elegida
+  label: Sala elegida
+  before: Sala editable
+  after: Estudio B · Solo lectura
+  detail: El nombre es obligatorio y el origen queda oculto.
+  fallback: Se puede cambiar la sala reservada.
+---
+
+::feature-setup
+---
+title: Decide qué puede editar cada persona
+steps:
+  - title: Elige la sala
+    text: Decide qué debe ver, editar o rellenar la persona que reserva.
+    panel:
+      kind: input
+      title: Elige la sala
+      icon: i-heroicons-eye
+      label: Campo
+      value: Sala elegida
+      action: Editar opciones
+  - title: Configura cada campo
+    text: Marca el nombre como obligatorio, deja la sala asignada visible pero desactivada y oculta la referencia interna.
+    panel:
+      kind: table
+      title: Opciones de reserva
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sala
+          - Desactivado
+        - - Nombre
+          - Obligatorio
+  - title: Prueba como visitante
+    text: Deja el nombre vacío e intenta cambiar la sala. Corrige el nombre, envía y revisa los datos guardados.
+    panel:
+      kind: checks
+      title: Prueba como visitante
+      icon: i-heroicons-check
+      value: Ensayo
+      rows:
+        - - Sala
+          - Estudio B
+        - - Nombre
+          - Proporcionado
+---
+::
+
+::feature-example
+---
+title: La sala reservada queda a la vista
+---
+Cada sala de ensayo tiene un enlace. Al elegir la hora para el estudio B, el grupo necesita ver la sala sin cambiarla por accidente.
+
+Muestra la sala sin permitir que se edite. Pide un nombre de contacto y oculta el origen interno. Comprueba el estudio en la solicitud antes de confirmar la reserva.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: hidden-fields
+    reason: Oculta la referencia interna del ensayo.
+  - slug: conditional-required-fields
+    reason: Exige datos de acceso solo en ciertas reservas.
+---
+::
+
+::feature-platform
+En la inscripción a un taller, muestra el lugar elegido en un campo desactivado. Oculta el código interno del evento y permite cambiar el correo de contacto.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo decidir el acceso con un valor oculto?
+    answer: No. Estos ajustes controlan la presentación. Comprueba los permisos y los datos importantes en tu servidor.
+  - question: ¿Y si la pregunta solo es obligatoria a veces?
+    answer: Usa una condición basada en la respuesta anterior.
+  - question: ¿Cuándo desactivo un campo en vez de ocultarlo?
+    answer: Desactiva la sala asignada si el músico debe verla sin poder cambiarla. Ocúltala si no la necesita.
+  - question: ¿Por qué no se puede completar un campo obligatorio?
+    answer: Comprueba si está vacío y oculto o desactivado. Dale un valor válido o exige el dato solo cuando pueda editarse.
+---
+::

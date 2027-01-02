@@ -47,6 +47,7 @@ return [
     'image' => ':attribute muss ein Bild sein.',
     'in' => 'Der gewählte Wert für :attribute ist ungültig.',
     'in_array' => 'Der gewählte Wert für :attribute kommt nicht in :other vor.',
+    'indisposable' => 'Wegwerf-E-Mail-Adressen sind nicht erlaubt.',
     'integer' => ':attribute muss eine ganze Zahl sein.',
     'ip' => ':attribute muss eine gültige IP-Adresse sein.',
     'ipv4' => ':attribute muss eine gültige IPv4-Adresse sein.',

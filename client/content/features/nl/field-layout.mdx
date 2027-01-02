@@ -1,0 +1,102 @@
+---
+title: Veldbreedte en indeling
+description: Breedte en hoogte passen op één regel. Geef de toelichting bij de bestelling een hele regel en controleer de volgorde van de velden op een telefoon.
+seo:
+  title: Twee velden naast elkaar zetten in een formulier
+category: Ontwerp en huisstijl
+order: 325
+benefit: Zet korte velden naast elkaar.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Vliegers bestellen
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Twee kolommen gebruiken
+  label: Afmetingen van de vlieger
+  before: Velden onder elkaar
+  after: Breedte / Hoogte
+  detail: Geef de notities een hele rij.
+  fallback: Breedte en hoogte staan onder elkaar.
+---
+
+::feature-setup
+---
+title: Zet twee velden naast elkaar
+steps:
+  - title: Kies de velden
+    text: Kies twee opeenvolgende velden, zoals breedte en hoogte.
+    panel:
+      kind: input
+      title: Kies de velden
+      icon: i-heroicons-view-columns
+      label: Eerste veld
+      value: Breedte van de vlieger
+      action: Indeling bewerken
+  - title: Stel de breedte in
+    text: Geef beide waar mogelijk een halve rij. Laat de beschrijving op een eigen rij staan.
+    panel:
+      kind: fields
+      title: Veldindeling
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Breedte
+          - 50%
+        - - Hoogte
+          - 50%
+  - title: Controleer op mobiel
+    text: Bekijk de labels op je telefoon en controleer de volgorde op de computer met de tabtoets.
+    panel:
+      kind: checks
+      title: Controleer op mobiel
+      icon: i-heroicons-check
+      value: Voorbeeld
+      rows:
+        - - Afmetingen
+          - Naast elkaar
+        - - Notities
+          - Volledige rij
+---
+::
+
+::feature-example
+---
+title: De breedte en hoogte van een vlieger
+---
+Een vliegerbouwer vraagt naar de breedte, de hoogte en het ontwerp. Als de maten ver uit elkaar staan, worden de getallen snel verwisseld.
+
+Zet de twee maten naast elkaar op brede schermen. Geef het patroon een hele regel eronder en controleer op je telefoon of elk getal bij het juiste label staat.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: rich-content-blocks
+    reason: Leid de volgende groep in met een kop en korte uitleg.
+  - slug: mobile-friendly-forms
+    reason: Test of de maten op een klein scherm makkelijk in te voeren zijn.
+---
+::
+
+::feature-platform
+Geef de straat een eigen rij en zet postcode en woonplaats naast elkaar. Test een lange plaatsnaam met een foutmelding en kijk of beide leesbaar blijven.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik inhoudsblokken ook aanpassen?
+    answer: Open de blokopties om de beschikbare breedtes en uitlijning te zien.
+  - question: Wanneer gebruik ik de hele rij?
+    answer: Bij lange vragen, uitgebreide toelichtingen en video’s. Probeer een lang antwoord.
+  - question: Wat gebeurt er op een smal scherm?
+    answer: Controleer op je telefoon of de labels duidelijk blijven wanneer de velden onder elkaar staan.
+  - question: Hoe scheid ik groepen op één pagina?
+    answer: Gebruik een scheidingslijn en een korte kop. Een pagina-einde begint een nieuwe stap.
+  - question: Hoe zet ik twee vragen naast elkaar?
+    answer: Geef twee opeenvolgende velden elk de halve breedte. Bekijk de rij op een breed scherm en de volgorde op een telefoon.
+---
+::

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enterprise\Oidc\ConnectionManager;
 use App\Enterprise\Oidc\Exceptions\OidcAccountLinkRequiredException;
+use App\Enterprise\Oidc\Exceptions\OidcDomainVerificationRequiredException;
 use App\Enterprise\Oidc\IdTokenVerifier;
 use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\OidcLinkService;
@@ -83,7 +84,6 @@ class SsoController extends Controller
                 'slug' => $slug,
                 'error' => $e->getMessage(),
             ]);
-
 
             return response()->json([
                 'error' => 'Failed to initiate OIDC authentication',
@@ -215,7 +215,13 @@ class SsoController extends Controller
                 'new_user' => $isNewUser,
                 'redirect_url' => $request->cookie('intended_url') ?? '/home',
             ]);
+        } catch (OidcDomainVerificationRequiredException) {
+            return $this->domainVerificationRequired(403);
         } catch (OidcAccountLinkRequiredException $e) {
+            if (! IdentityConnection::whereKey($e->getConnectionId())->whereNotNull('domain_verified_at')->exists()) {
+                return $this->domainVerificationRequired(409);
+            }
+
             $linkToken = $this->oidcLinkService->createLinkToken(
                 connectionId: $e->getConnectionId(),
                 subject: $e->getSubject(),
@@ -247,6 +253,14 @@ class SsoController extends Controller
         }
     }
 
+    private function domainVerificationRequired(int $status): JsonResponse
+    {
+        return response()->json([
+            'error' => 'oidc_domain_verification_required',
+            'message' => trans('auth.oidc_domain_verification_required'),
+        ], $status);
+    }
+
     /**
      * Get OIDC connection options for an email address.
      * Used by login form to determine if OIDC is available and should redirect.
@@ -266,15 +280,12 @@ class SsoController extends Controller
             ]);
         }
 
-        // Find enabled OIDC connection matching domain
-        // Domain is stored directly on the connection record
-        $connection = IdentityConnection::enabled()
-            ->where('type', IdentityConnection::TYPE_OIDC)
+        $connection = IdentityConnection::routableOidc()
             ->where('domain', $domain)
             ->first();
 
         if (!$connection) {
-            $forced = config('oidc.force_login', false);
+            $forced = config('oidc.force_login', false) && IdentityConnection::routableOidc()->exists();
             return response()->json([
                 'action' => $forced ? 'blocked' : 'fallback',
             ]);

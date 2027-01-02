@@ -322,11 +322,11 @@ class FormDataNormalizer
 
     private function normalizeRecoverableLogic(array $properties, array $computedVariables): array
     {
-        $references = $this->buildReferenceMap($properties, $computedVariables);
         $context = [
             'properties' => $properties,
             'computed_variables' => $computedVariables,
         ];
+        $context['logic_references'] = LogicPropertyValidator::buildReferenceMap($context);
         $validator = new LogicPropertyValidator();
 
         foreach ($properties as $index => &$property) {
@@ -352,7 +352,7 @@ class FormDataNormalizer
                 $this->repairConditionReferences(
                     $property['logic']['conditions'],
                     $property['id'] ?? null,
-                    $references,
+                    $context['logic_references'],
                 );
             }
 
@@ -418,26 +418,6 @@ class FormDataNormalizer
         if (in_array($condition['value']['operator'], ['is_checked', 'is_not_checked'], true)) {
             unset($condition['value']['value']);
         }
-    }
-
-    /** @return array<string, array{type: string}> */
-    private function buildReferenceMap(array $properties, array $computedVariables): array
-    {
-        $references = [];
-
-        foreach ($properties as $property) {
-            if (is_array($property) && is_string($property['id'] ?? null) && is_string($property['type'] ?? null)) {
-                $references[$property['id']] = ['type' => $property['type']];
-            }
-        }
-
-        foreach ($computedVariables as $variable) {
-            if (is_array($variable) && is_string($variable['id'] ?? null)) {
-                $references[$variable['id']] = ['type' => 'computed'];
-            }
-        }
-
-        return $references;
     }
 
     private function normalizeComputedVariables(array $variables, array $properties): array

@@ -1,0 +1,103 @@
+---
+title: Limite du nombre de réponses
+description: Quatre places dans votre atelier de peinture ? Fixez la limite à quatre réponses et rédigez le message qui apparaîtra une fois le cours complet.
+seo:
+  title: Limiter le nombre de réponses à un formulaire
+category: Partage et intégration web
+order: 755
+benefit: Fermez les inscriptions dès que la liste est pleine.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Cours de peinture
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Limiter les réponses
+  label: Capacité de l’atelier
+  before: Sans limite
+  after: 4 inscriptions sur 4
+  detail: Les visiteurs suivants voient le message de fermeture.
+  fallback: Le formulaire continue d’accepter les inscriptions.
+---
+
+::feature-setup
+---
+title: Fermer les inscriptions à la quatrième réponse
+steps:
+  - title: Compter les inscriptions
+    text: Fixez la limite à quatre réponses pour un cours de quatre places, à condition que chaque personne remplisse sa propre fiche.
+    panel:
+      kind: input
+      title: Compter les inscriptions
+      icon: i-heroicons-users
+      label: Inscriptions
+      value: "4"
+      action: Fixer une limite
+  - title: Prévenir les visiteurs
+    text: Rédigez le message qui apparaîtra une fois le cours complet. Indiquez la date du prochain atelier ou un lien vers la liste d’attente.
+    panel:
+      kind: table
+      title: Paramètres de l’atelier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Plafond
+          - 4 réponses
+        - - Message
+          - Prochain cours
+  - title: Essayer une cinquième fois
+    text: Sur une copie, envoyez quatre réponses. Vérifiez la présence de la dernière dans le tableau puis ouvrez le lien comme un nouveau visiteur.
+    panel:
+      kind: checks
+      title: Essayer une cinquième fois
+      icon: i-heroicons-check
+      value: Atelier de peinture
+      rows:
+        - - 4ᵉ envoi
+          - Accepté
+        - - 5ᵉ envoi
+          - Fermé
+          - true
+---
+::
+
+::feature-example
+---
+title: Quatre chevalets et quatre inscriptions
+---
+Color Room dispose de quatre postes de peinture. Pour ce cours, chaque participant réserve une seule place et donne ses coordonnées.
+
+À la quatrième inscription, le cours est complet. Les visiteurs suivants voient la date de la prochaine session. L’équipe vérifie la liste avant de confirmer les places.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: unlimited-submissions
+    reason: Recueillir des avis sans fixer de limite au formulaire.
+  - slug: custom-thank-you-pages
+    reason: Donner les consignes aux personnes déjà inscrites.
+---
+::
+
+::feature-platform
+La limite compte les réponses. Si une seule fiche permet d’inscrire trois personnes, quatre réponses peuvent représenter plus de quatre places. Choisissez le mode de réservation en conséquence.
+::
+
+::feature-questions
+---
+items:
+  - question: Une inscription de groupe compte-t-elle pour plusieurs places ?
+    answer: Non. Le plafond compte les réponses. Un parent qui demande trois places en un seul envoi utilise une réponse. Demandez une inscription par personne si chaque réponse doit correspondre à une place.
+  - question: Puis-je augmenter le plafond après l’ouverture ?
+    answer: Oui. Si vous ajoutez des chevalets, augmentez la limite puis contrôlez qu’une date de fermeture ou une autre restriction ne bloque pas la reprise.
+  - question: S’agit-il d’un quota mensuel pour mon compte ?
+    answer: Non. Vous choisissez le plafond de ce formulaire. Les autres peuvent continuer à recevoir des réponses.
+  - question: Comment tester la fermeture avant le lancement ?
+    answer: Sur une copie, fixez la limite à deux. Envoyez deux réponses puis rouvrez le lien pour lire le message de fermeture. Vérifiez le plafond du vrai formulaire avant de le partager.
+---
+::

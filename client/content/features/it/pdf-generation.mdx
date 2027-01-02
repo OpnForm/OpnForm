@@ -1,0 +1,103 @@
+---
+title: Generazione di PDF
+description: Crea un verbale di sopralluogo, un certificato o un riepilogo d’ordine. Associa le risposte ai campi del modello PDF e scarica il documento.
+seo:
+  title: Genera un PDF dalle risposte a un modulo
+category: Risposte
+order: 820
+benefit: Trasforma una risposta in un PDF da scaricare.
+availability: Modelli PDF · Opzioni di invio in base al piano
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Sopralluoghi
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Applica il modello PDF
+  label: Rapporto di visita
+  before: Risposte inviate
+  after: Rapporto di visita.pdf
+  detail: Il PDF include il progetto e le note.
+  fallback: Le note vanno ancora copiate nel documento.
+---
+
+::feature-setup
+---
+title: Trasforma un sopralluogo in un rapporto PDF
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Crea un modello
+    text: Nell’editor PDF carica un rapporto vuoto o crea una pagina. Dai un nome al modello.
+    panel:
+      kind: input
+      title: Crea un modello
+      icon: i-heroicons-document-text
+      label: Nome del modello
+      value: Verbale di sopralluogo
+      action: Crea modello
+  - title: Inserisci le risposte
+    text: Posiziona le aree per progetto, data e note. Collegale ai campi e lascia più righe per le osservazioni.
+    panel:
+      kind: mapping
+      title: Layout del documento
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Intestazione
+          - Progetto
+        - - Corpo
+          - Note della visita
+  - title: Controlla il documento
+    text: Genera un PDF con note lunghe. Controlla ogni pagina prima di abilitare il download o l’allegato email.
+    panel:
+      kind: checks
+      title: Controlla il documento
+      icon: i-heroicons-check
+      value: Anteprima del verbale
+      rows:
+        - - Progetto
+          - Visualizzato
+        - - Note
+          - In una pagina
+---
+::
+
+::feature-example
+---
+title: Un rapporto di cantiere per il cliente
+---
+Durante il sopralluogo un architetto annota sul telefono progetto, data e osservazioni. Lo studio usa lo stesso formato per ogni cliente.
+
+North Studio inserisce il progetto nell’intestazione del PDF e le note nel corpo. Genera un rapporto con una nota lunga e una risposta facoltativa vuota. Controlla le interruzioni di pagina prima dell’invio.
+::
+
+::feature-related
+---
+title: Usa il documento generato
+items:
+  - slug: signature-forms
+    reason: Raccogli la firma del cliente al sopralluogo.
+  - slug: custom-email-design
+    reason: Personalizza l’email che accompagna il rapporto.
+---
+::
+
+::feature-platform
+Per un rapporto di ispezione inserisci nel PDF sede, data, osservazioni e firma. Prova l’indirizzo più lungo che prevedi e controlla lo spazio rimasto per la firma.
+::
+
+::feature-questions
+---
+items:
+  - question: Devo partire da un PDF?
+    answer: No. Inizia da zero o carica un PDF per conservare il formato che il team usa già.
+  - question: E se cambio una domanda?
+    answer: Controlla le aree collegate, soprattutto se elimini o sostituisci un campo. Genera una prova e verifica i valori.
+  - question: Come do una copia a chi risponde?
+    answer: Scegli il modello per il pulsante di download sulla pagina finale o allegalo a una notifica email compatibile. Controlla il documento come destinatario.
+  - question: Posso scaricare una singola risposta?
+    answer: Sì. Apri la risposta, scegli il modello e scarica il PDF compilato.
+  - question: Come evito che si tagli il testo?
+    answer: Prova un nome lungo, un commento su più righe e un campo facoltativo vuoto. Adatta lo spazio e genera di nuovo il documento.
+---
+::

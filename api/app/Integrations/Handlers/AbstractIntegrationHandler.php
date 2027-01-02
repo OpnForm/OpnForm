@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\Log;
 
 abstract class AbstractIntegrationHandler
 {
-    protected $form = null;
-    protected $submissionData = null;
+    protected $form;
+    protected $submissionData;
     protected array $submissionMeta = [];
-    protected $integrationData = null;
-    protected $provider = null;
+    protected $integrationData;
+    protected $provider;
     protected ?array $computedValues = null;
 
     public function __construct(
@@ -45,12 +45,10 @@ abstract class AbstractIntegrationHandler
      */
     protected function getComputedValues(): array
     {
-        if ($this->computedValues === null) {
-            $this->computedValues = ComputedVariableEvaluator::evaluateForSubmission(
-                $this->form,
-                $this->submissionData
-            );
-        }
+        $this->computedValues ??= ComputedVariableEvaluator::evaluateForSubmission(
+            $this->form,
+            $this->submissionData
+        );
         return $this->computedValues;
     }
 
@@ -146,7 +144,7 @@ abstract class AbstractIntegrationHandler
             Log::error('Could not record integration outcome', [
                 'form_id' => $this->form->id,
                 'integration_id' => $this->formIntegration->id,
-                'exception_type' => get_class($exception),
+                'exception_type' => $exception::class,
             ]);
 
             // A recoverable history write failure must not prevent the other integrations from running.
@@ -291,7 +289,7 @@ abstract class AbstractIntegrationHandler
         }
 
         $attribution = $submissionMeta['attribution'] ?? null;
-        if (is_array($attribution) && !empty($attribution)) {
+        if (is_array($attribution) && $attribution !== []) {
             $data['meta'] = ['attribution' => $attribution];
         }
 

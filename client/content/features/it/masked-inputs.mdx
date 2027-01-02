@@ -1,0 +1,100 @@
+---
+title: Testo nascosto durante la digitazione
+description: Nascondi un codice mentre viene digitato su un dispositivo condiviso. Verifica a parte cosa appare nelle risposte salvate e nelle notifiche.
+seo:
+  title: Nascondi il testo durante la compilazione del modulo
+category: Campi del modulo
+order: 565
+benefit: Evita che chi è vicino legga il valore digitato.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Banco del torneo
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Nascondi i caratteri
+  label: Numero di tessera
+  before: ABC-417
+  after: •••••••
+  detail: Il valore è nascosto sullo schermo.
+  fallback: Chi è vicino può leggere il codice.
+---
+
+::feature-setup
+---
+title: Nascondi i caratteri durante la digitazione
+steps:
+  - title: Scegli un campo di testo
+    text: Usa un campo di tipo password o un campo di testo che consenta di nascondere i caratteri.
+    panel:
+      kind: input
+      title: Scegli un campo di testo
+      icon: i-heroicons-eye-slash
+      label: Etichetta del campo
+      value: Numero di tessera
+      action: Modifica campo
+  - title: Nascondi i caratteri
+    text: Attiva l’opzione e digita un codice fittizio nell’anteprima. Controlla cosa appare sullo schermo.
+    panel:
+      kind: table
+      title: Campo di riferimento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nascondi digitazione
+          - Attivato
+        - - Visualizzazione
+          - •••••••
+  - title: Controlla i dati ricevuti
+    text: Cerca il valore nella risposta, nelle esportazioni e nelle notifiche. Limita i destinatari.
+    panel:
+      kind: checks
+      title: Controlla i dati ricevuti
+      icon: i-heroicons-check
+      value: Verifica
+      rows:
+        - - Schermo
+          - Mascherato
+        - - Consegna
+          - Controllato
+---
+::
+
+::feature-example
+---
+title: Un codice allo sportello condiviso
+---
+All’ingresso del circolo di scacchi le persone sono in fila una dietro l’altra. Chi aspetta può vedere il codice digitato dal socio davanti.
+
+Digita ABC-417 e verifica che sullo schermo appaiano dei punti. Controlla a parte chi può vedere il valore salvato. Il circolo chiede il codice socio e non richiede mai password.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: input-masks
+    reason: Imposta il formato del codice durante la digitazione.
+  - slug: password-protection
+    reason: Richiedi una password per aprire il modulo.
+---
+::
+
+::feature-platform
+Su un terminale condiviso prova l’intero percorso con un numero di tessera fittizio. Verifica nella risposta salvata e nei servizi collegati chi può leggere il numero dopo l’invio.
+::
+
+::feature-questions
+---
+items:
+  - question: La risposta resta nascosta ovunque?
+    answer: No. I caratteri sono nascosti durante la digitazione. Il proprietario e i servizi collegati possono vedere il valore.
+  - question: Posso bloccare tutto il modulo?
+    answer: Attiva la protezione del modulo per chiedere una password prima delle domande.
+  - question: Come provo il campo?
+    answer: Usa un valore inventato. Controlla la digitazione, la risposta salvata e i servizi collegati.
+  - question: Campo segreto o maschera?
+    answer: Il campo segreto nasconde i caratteri. La maschera guida il formato, per esempio quattro cifre e un trattino.
+---
+::

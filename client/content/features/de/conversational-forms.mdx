@@ -1,0 +1,101 @@
+---
+title: Eine Frage nach der anderen
+description: Zeige bei einer Umfrage, Produktsuche oder Buchung jeweils eine Frage pro Bildschirm. Welche Frage folgt, hängt von den bisherigen Antworten ab.
+seo:
+  title: Dialogformulare mit einer Frage pro Seite
+category: Formularerstellung
+order: 125
+benefit: Führe die Besucher Frage für Frage zum Ziel.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Kajakverleih
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Eine Frage pro Seite anzeigen
+  label: Buchung
+  before: Alle Felder auf einmal
+  after: 1 · Wähle eine Route
+  detail: Wie viele Personen paddeln mit?
+  fallback: Alle Fragen sind auf einmal zu sehen.
+---
+
+::feature-setup
+---
+title: Eine Frage pro Bildschirm anzeigen
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Fokusmodus wählen
+    text: Wähle in den Darstellungseinstellungen den Fokusmodus.
+    panel:
+      kind: input
+      title: Fokusmodus wählen
+      icon: i-heroicons-rectangle-group
+      label: Darstellung
+      value: Fokusmodus
+      action: Layout anwenden
+  - title: Fragen einzeln lesen
+    text: Lies jede Frage ohne den vorherigen Bildschirm. Ergänze einen Hinweis, wenn eine Antwortoption Erklärung braucht.
+    panel:
+      kind: table
+      title: Frage 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Auftrag
+          - Wähle eine Route
+        - - Antwort
+          - Runde durch die Bucht
+  - title: Ablauf testen
+    text: Teste die Schaltflächen auf dem Handy. Gehe zurück und ändere die erste Antwort.
+    panel:
+      kind: summary
+      title: Ablauf testen
+      icon: i-heroicons-document-text
+      value: Nächste Frage
+      rows:
+        - - Gruppengröße
+          - 2 Paddler
+        - - Fortschritt
+          - Schritt 2
+---
+::
+
+::feature-example
+---
+title: Ein Kajak direkt am Steg buchen
+---
+Beim Buchen eines Kajaks wechseln Gäste am Handy zwischen Karte und Formular. In einer langen Liste übersehen sie leicht die Frage nach ihrer Erfahrung.
+
+Paddle Bay fragt zuerst nach der Route, dann nach der Gruppe und der Paddelerfahrung. Jede Frage bekommt einen eigenen Bildschirm.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: classic-forms
+    reason: Zeige die gesamte Buchung auf einer Seite.
+  - slug: progress-bar
+    reason: Zeige beim Ausfüllen den Fortschritt an.
+---
+::
+
+::feature-platform
+Frag bei der Produktberatung zuerst, ob der Artikel drinnen oder draußen genutzt wird. Lass OpnForm nur bei der Wahl „Draußen“ nach dem Regenschutz fragen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich mehrere Felder zusammen zeigen?
+    answer: Gruppiere im klassischen Modus die Fragen mit Seitenumbrüchen.
+  - question: Funktioniert bedingte Logik?
+    answer: Ja. Lege Regeln an den Feldern fest und teste die verschiedenen Wege im Fokusmodus.
+  - question: Muss ich die Fragen neu erstellen?
+    answer: Nein. Wechsle im Editor die Darstellung. Prüfe die Reihenfolge und übersprungene Fragen.
+  - question: Wann hilft der klassische Modus?
+    answer: Zeige Hin- und Rückreise zum Vergleich zusammen. Unabhängige Entscheidungen lassen sich gut einzeln abfragen.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Formulare ohne Code erstellen
+description: Du suchst Helfer für ein Fest? Biete Schichten zur Auswahl an, frage nach der E-Mail-Adresse und teile den Link. Die Anmeldungen stehen in der Antworttabelle.
+seo:
+  title: Online-Formulare ohne Programmieren erstellen
+category: Formularerstellung
+order: 105
+benefit: Vom Entwurf zum Formular ganz ohne Code.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Erntetag
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Frage hinzufügen
+  label: Helfer gesucht
+  before: Kontaktformular
+  after: Welche Schicht passt dir?
+  detail: Vormittag · Nachmittag
+  fallback: Helfer tragen ihre Verfügbarkeit als Freitext in das Feld Message ein.
+---
+
+::feature-setup
+---
+title: Anmeldungen ohne Code sammeln
+steps:
+  - title: Kontaktformular anpassen
+    text: Wähle „Klassisch“ und dann „Kontaktformular“. Gib dem Formular den Titel „Erntetag“ und lade im Einleitungstext zum Mithelfen ein.
+    panel:
+      kind: input
+      title: Kontaktformular
+      icon: i-heroicons-pencil-square
+      label: Formulartitel
+      value: Erntetag
+      action: Formular erstellen
+  - title: Zwei Schichten anbieten
+    text: Behalte Name und Email. Mach Email zum Pflichtfeld, entferne Message und füge eine Frage mit Einfachauswahl hinzu. Biete Vormittag und Nachmittag an.
+    panel:
+      kind: fields
+      title: Welche Schicht passt dir?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Option 1
+          - Vormittag
+        - - Option 2
+          - Nachmittag
+  - title: Testanmeldung senden
+    text: Prüfe die Vorschau, veröffentliche das Formular und sende eine Testanmeldung. Sieh dir die Antwort vor dem Teilen an.
+    panel:
+      kind: summary
+      title: Testanmeldung senden
+      icon: i-heroicons-document-text
+      value: Antwort des Freiwilligen
+      rows:
+        - - Name
+          - Ari
+        - - Schicht
+          - Vormittag
+---
+::
+
+::feature-example
+---
+title: Wie viele Helfer kommen am Vormittag?
+---
+Für die Ernte braucht das Team im Obstgarten eine einfache Übersicht. Wie viele Helfer kommen am Vormittag, wie viele am Nachmittag?
+
+Die Organisatorin fragt nach Schicht, Name und Kontaktdaten. Sie testet die Anmeldung auf dem Smartphone und gibt den Link in der Nachbarschaft weiter.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: form-templates
+    reason: Passe eine Veranstaltungsvorlage an die Erntezeiten an.
+  - slug: form-import
+    reason: Übernimm ein vorhandenes Anmeldeformular und überarbeite es in OpnForm.
+---
+::
+
+::feature-platform
+Gib für den Schichtplan „Vormittag“ und „Nachmittag“ zur Auswahl. Exportiere die Antworten aus OpnForm. So zählst du die Helfer pro Schicht direkt, ohne Angaben wie „vor dem Essen“ zuordnen zu müssen.
+::
+
+::feature-questions
+---
+items:
+  - question: Wo finde ich die Antworten?
+    answer: Öffne die Antworttabelle. Benachrichtige die Leitung per E-Mail oder teile die Anmeldeliste über Google Sheets.
+  - question: Kann ich nach der Veröffentlichung etwas ändern?
+    answer: Ja. Speichere und teste den öffentlichen Link erneut, vor allem nach Änderungen an Pflichtfeldern oder Regeln.
+  - question: Wie teste ich das Formular vor dem Teilen?
+    answer: Lies die Vorschau und sende eine Anmeldung über den veröffentlichten Link.
+---
+::

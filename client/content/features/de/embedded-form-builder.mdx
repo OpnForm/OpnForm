@@ -1,0 +1,118 @@
+---
+title: Eingebetteter Formulareditor
+description: Lass Kunden Formulare in deinem Produkt erstellen. Zugelassene Partner können den Editor einbetten und auf Speichern und Löschen reagieren.
+seo:
+  title: Formulareditor in deine Anwendung einbetten
+category: Entwicklertools
+order: 1220
+benefit: Öffne den Formulareditor in deiner App.
+availability: Zugelassene Partner · Unterzeichneter Vertrag erforderlich
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Ausstellerportal
+  icon: i-heroicons-window
+  variant: code
+  toggle: Editor einbetten
+  label: Formulareditor
+  before: Editor in eigenem Tab
+  after: Editor im Portal
+  detail: Veranstalter bearbeiten die Anfrage im Portal.
+  fallback: OpnForm öffnet sich in einem weiteren Tab.
+---
+
+::feature-setup
+---
+title: Den Editor in ein Partnerportal einbetten
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Zugriff prüfen
+    text: Prüfe, ob OpnForm den Editor gemäß der unterzeichneten Partnervereinbarung freigeschaltet hat. Teste den Zugang der Veranstalter.
+    panel:
+      kind: input
+      title: Zugriff prüfen
+      icon: i-heroicons-window
+      label: Editor
+      value: Standanfrage
+      action: Editor öffnen
+  - title: Iframe einrichten
+    text: Lege laut Anleitung den erlaubten Ursprung des Portals fest. Nutze ein iframe und akzeptiere Nachrichten nur vom erwarteten Ursprung und Fenster.
+    panel:
+      kind: table
+      title: Portaleinstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ansicht
+          - Editor
+        - - Ursprung
+          - Portal
+  - title: Änderung speichern
+    text: Ändere eine Frage und speichere. Prüfe das Ereignis im Portal und öffne das Formular erneut.
+    panel:
+      kind: checks
+      title: Änderung speichern
+      icon: i-heroicons-check
+      value: Standanfrage
+      rows:
+        - - Speicherereignis
+          - Empfangen
+        - - Änderung
+          - Sichtbar
+---
+::
+
+::feature-example
+---
+title: Standanfragen direkt im Messeportal
+snippet:
+  label: Speichern · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Ein Veranstalter ändert die Standgrößen und braucht dazu den Hallenplan. Der zugelassene Partner möchte im Portal Plan und Editor nebeneinander anzeigen.
+
+Ändere die Frage zur Standgröße und speichere sie. Im Ereignis `formSaved` steht die Formular-ID in `payload.form.id`. Der Wert von `isNew` ist false, weil das Formular bereits existierte. Öffne es erneut über das Portal und prüfe die Änderung.
+::
+
+::feature-related
+---
+title: Tools verbinden
+items:
+  - slug: javascript-sdk
+    reason: Bette nach dem Speichern die öffentliche Standanfrage ein.
+  - slug: rest-api
+    reason: Lege über den Portalserver ein Formular pro Messe an.
+---
+::
+
+::feature-platform
+Speichere die Formular-ID jeweils zur passenden Messe. Erstelle zwei Testveranstaltungen, ändere die erste Anmeldung und prüfe, ob die zweite unverändert bleibt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann jeder Besucher den Editor öffnen?
+    answer: Nein. Er ist zugelassenen Partnern vorbehalten. Bearbeiter müssen angemeldet sein und die passenden Formularrechte haben.
+  - question: Wie zeige ich das Formular zum Ausfüllen?
+    answer: Bette das öffentliche Formular ein. Mit dem Editor erstellt und ändert dein Team Fragen.
+  - question: Welche Ereignisse kann das Portal verarbeiten?
+    answer: Achte auf formSaved, formDeleted und navigateBack. Prüfe beim Speichern payload.form.id, bevor du Titel oder Status im Portal änderst.
+  - question: Wie teste ich den Editor vor dem Start?
+    answer: Nutze zwei Veranstaltungen und zwei berechtigte Konten. Speichere eine Änderung und öffne beide Formulare erneut. Prüfe Anmeldung und Zurück-Taste pro Browser.
+---
+::

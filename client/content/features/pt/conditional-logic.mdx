@@ -1,0 +1,100 @@
+---
+title: Lógica condicional
+description: Pergunte o tipo de visita. Exija o número de alunos nas reservas escolares e deixe as famílias ir direto para a escolha da data.
+seo:
+  title: Lógica condicional em formulários com exemplos
+category: Lógica e validação
+order: 205
+benefit: Mostre a próxima pergunta conforme a resposta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Visitas em grupo
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Usar lógica condicional
+  label: Tipo de visita · Escola
+  before: Mesmas perguntas para todos
+  after: Quantos alunos vão participar?
+  detail: Visitantes individuais pulam essa pergunta.
+  fallback: Todos veem a pergunta para escolas.
+---
+
+::feature-setup
+---
+title: Crie dois caminhos no formulário
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Pergunte o tipo de visita
+    text: Pergunte o tipo de visita. Ofereça uma escolha entre individual e escolar.
+    panel:
+      kind: input
+      title: Pergunte o tipo de visita
+      icon: i-heroicons-arrows-right-left
+      label: Tipo de visita
+      value: Individual ou Escola
+      action: Adicionar opção
+  - title: Mostre o campo certo
+    text: Na lógica do campo de número de alunos, mostre a pergunta apenas para visitas escolares.
+    panel:
+      kind: mapping
+      title: Exibir número de alunos
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Se o tipo de visita for
+          - Escola
+        - - Ação
+          - Mostrar campo
+  - title: Teste os dois caminhos
+    text: Escolha a visita escolar e mude para individual. Confira se a pergunta some e você consegue avançar.
+    panel:
+      kind: checks
+      title: Teste os dois caminhos
+      icon: i-heroicons-check
+      value: Prévia
+      rows:
+        - - Escola
+          - Visível
+        - - Individual
+          - Ignorada
+          - true
+---
+::
+
+::feature-example
+---
+title: Uma bilheteria para famílias e escolas
+---
+Um aquário recebe famílias e turmas escolares. O professor precisa informar o número de alunos. Para as famílias, essa pergunta não faz sentido.
+
+O Ocean Hall pergunta primeiro o tipo de visita. Quem escolhe “Escola” vê as perguntas da turma. As famílias vão direto para a escolha da data.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: conditional-required-fields
+    reason: Exija o número de alunos nas visitas escolares.
+  - slug: conditional-integrations
+    reason: Avise a equipe educativa só quando uma escola fizer a reserva.
+---
+::
+
+::feature-platform
+Em um formulário de suporte, peça o número do pedido para problemas de entrega e uma foto se o produto chegou danificado. Oculte os dois campos nas dúvidas gerais.
+::
+
+::feature-questions
+---
+items:
+  - question: Como exigir duas condições ao mesmo tempo?
+    answer: Agrupe com AND. Pergunte sobre estacionamento só a escolas que venham de ônibus. Teste uma escola a pé e uma família de ônibus.
+  - question: A regra também filtra os avisos?
+    answer: A regra do campo controla a exibição. Defina uma condição na integração para filtrar os avisos.
+  - question: Posso usar a mesma resposta em várias regras?
+    answer: Sim. Uma visita escolar pode mostrar a quantidade de alunos e exigir o contato do professor. Teste a troca de visita.
+---
+::

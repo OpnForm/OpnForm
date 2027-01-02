@@ -1,0 +1,110 @@
+---
+title: Calcoli nel modulo
+description: Moltiplica quantità e prezzo, aggiungi la spedizione o calcola i punti di un quiz. Mostra il totale nel modulo, nella conferma o in un PDF.
+seo:
+  title: Calcola prezzi e totali in un modulo
+category: Logica e convalida
+order: 210
+benefit: Calcola un totale o un punteggio in tempo reale.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Magliette della squadra
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Calcola il totale
+  label: 6 magliette × 15 €
+  before: Solo prezzo unitario
+  after: Totale 90 €
+  detail: Il totale cambia con la quantità.
+  fallback: Il cliente deve fare il calcolo.
+---
+
+::feature-setup
+---
+title: Calcola il totale durante l’ordine
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Chiedi la quantità
+    text: Aggiungi un campo numerico per le magliette. Decidi se può restare vuoto.
+    panel:
+      kind: input
+      title: Chiedi la quantità
+      icon: i-heroicons-calculator
+      label: Quantità dell’ordine
+      value: Numero di magliette
+      action: Aggiungi numero
+  - title: Definisci la formula
+    text: Nell’editor delle formule moltiplica la quantità per 15 e assegna un nome al risultato.
+    panel:
+      kind: fields
+      title: Totale dell’ordine
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantità
+          - "6"
+        - - Prezzo
+          - €15
+  - title: Mostra il risultato
+    text: Mostra il totale. Verifica che sei magliette costino 90 € e due 30 €.
+    panel:
+      kind: summary
+      title: Mostra il risultato
+      icon: i-heroicons-document-text
+      value: Preventivo
+      rows:
+        - - Articoli
+          - "6"
+        - - Totale
+          - €90
+---
+::
+
+::feature-example
+---
+title: Un ordine con sconto facoltativo
+snippet:
+  label: Totale in euro
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Quantità · Sconto · Totale
+---
+Cotton Club vende le magliette a 15 € l’una. Nell’editor sostituisci `{quantity}` e `{discount}` con i campi numerici. Lo sconto in euro vale sull’intero ordine.
+
+Senza sconto, sei magliette costano 90 € e cinque 75 €. IFBLANK usa zero quando lo sconto è vuoto. Togli 5 € dall’ordine di cinque e verifica il totale di 70 €.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: ai-formula-assistant
+    reason: Descrivi il prezzo all’IA per ottenere la formula.
+  - slug: payment-forms
+    reason: Usa il totale verificato per incassare il pagamento.
+---
+::
+
+::feature-platform
+Una tipografia può calcolare il prezzo in base a quantità, costo unitario e spesa fissa di avviamento. Con 20 manifesti da 3 € e 10 € di avviamento, il totale deve essere 70 €.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso usare il risultato in un PDF?
+    answer: Sì. Inserisci la variabile calcolata in un modello compatibile e prova un ordine.
+  - question: Il prezzo mostrato viene addebitato?
+    answer: La formula mostra un importo. Per incassare, configura un campo di pagamento e controlla il totale e gli sconti autorizzati.
+  - question: Come provo il calcolo?
+    answer: Confronta il risultato con il calcolo manuale per una maglietta e un ordine grande. Prova anche la quantità vuota.
+  - question: E se manca un numero?
+    answer: Usa IFBLANK per considerare zero uno sconto vuoto. Se manca la quantità, chiedila prima di calcolare il prezzo finale.
+---
+::

@@ -2,7 +2,6 @@
 
 namespace App\Rules;
 
-use App\Models\Forms\Form;
 use App\Service\Forms\FormLogicConditionChecker;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -20,10 +19,8 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
-    public function __construct(public array $validation, public array $formData, public ?Form $form = null)
+    public function __construct(public array $validation, private readonly FormLogicConditionChecker $checker)
     {
     }
 
@@ -32,7 +29,6 @@ class CustomFieldValidationRule implements ValidationRule
      *
      * @param string $attribute
      * @param mixed $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {
@@ -42,23 +38,8 @@ class CustomFieldValidationRule implements ValidationRule
         }
 
         try {
-            // Prepare form data with form context if form is provided
-            $formDataWithContext = $this->formData;
-            if ($this->form) {
-                $formDataWithContext = array_merge($this->formData, [
-                    'form' => [
-                        'id' => $this->form->id,
-                        'slug' => $this->form->slug,
-                    ]
-                ]);
-            }
-
-            return FormLogicConditionChecker::conditionsMetWithForm(
-                $logicConditions,
-                $formDataWithContext,
-                $this->form
-            );
-        } catch (\Throwable $e) {
+            return $this->checker->matches($logicConditions);
+        } catch (\Throwable) {
             $this->errorOccurred = true;
             return false;
         }
@@ -73,14 +54,12 @@ class CustomFieldValidationRule implements ValidationRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {
         if ($this->errorOccurred) {
             return 'An validation logic error occurred';
         }
-        return isset($this->validation['error_message']) ? $this->validation['error_message'] : 'Invalid input';
+        return $this->validation['error_message'] ?? 'Invalid input';
     }
 }

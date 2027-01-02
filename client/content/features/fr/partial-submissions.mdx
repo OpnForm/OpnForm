@@ -1,0 +1,99 @@
+---
+title: Réponses partielles
+description: Repérez les questions qui freinent vos candidats. Comparez les réponses laissées en cours de route aux dossiers envoyés pour savoir quoi simplifier.
+seo:
+  title: Collecter les réponses partielles d’un formulaire
+category: Réponses
+order: 805
+benefit: Conservez les réponses même si le formulaire reste inachevé.
+availability: OpnForm Cloud · Offre Business
+demo:
+  scene: tide
+  brand: Tide School
+  event: Stage de surf
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Collecter les réponses partielles
+  label: Partielle
+  before: Aucune réponse
+  after: 2 réponses enregistrées
+  detail: Sam · Cours débutant · —
+  fallback: Départ avant la réponse
+---
+
+::feature-setup
+---
+title: Repérez les questions qui freinent vos visiteurs
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Activez la collecte
+    text: Dans les options avancées du formulaire, activez la collecte des réponses partielles.
+    panel:
+      kind: toggle
+      title: Options des réponses
+      icon: i-heroicons-document-text
+      label: Réponses partielles
+      note: Enregistrer les réponses avant l’envoi du formulaire.
+  - title: Examinez les réponses
+    text: Comparez les réponses partielles aux formulaires envoyés. Identifiez les champs remplis avant le départ.
+    panel:
+      kind: table
+      title: Réponse partielle
+      icon: i-heroicons-document-text
+      rows:
+        - - Nom
+          - Sam
+        - - Cours
+          - Débutant
+        - - Matériel
+          - Sans réponse
+          - true
+  - title: Testez une variante
+    text: Si beaucoup de personnes s’arrêtent à la même question, rendez-la facultative ou expliquez son utilité.
+    panel:
+      kind: edit
+      title: Modifier la question
+      icon: i-heroicons-pencil-square
+      label: Obligatoire
+      value: Besoin d’une planche ?
+      note: La location est incluse.
+---
+::
+
+::feature-example
+---
+title: La question qui bloque les réservations
+---
+Sam commence à réserver un stage de surf, choisit le cours débutant puis ferme le formulaire. Où se situe le problème ?
+
+L’école peut consulter les premières réponses. Si la question du matériel reste souvent vide, elle peut préciser ce que comprend le stage.
+::
+
+::feature-related
+---
+title: Facilitez la réservation
+items:
+  - slug: custom-domains
+    reason: Choisissez une adresse reconnaissable pour que les élèves sachent qui leur envoie le lien.
+  - slug: custom-smtp
+    reason: Après la réservation, envoyez une confirmation depuis l’adresse de l’école.
+---
+::
+
+::feature-platform
+Si plusieurs candidats quittent le formulaire avant de joindre leur portfolio, annoncez les formats acceptés et la taille maximale dès le début. Comparez le taux de dossiers complets lors de la prochaine vague de candidatures.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle offre inclut les réponses partielles ?
+    answer: Cette fonctionnalité est disponible dès l’offre Business d’OpnForm Cloud.
+  - question: Une réponse partielle compte-t-elle comme un envoi ?
+    answer: Elle contient les informations enregistrées avant l’envoi. Examinez-la séparément des réponses complètes.
+  - question: Peut-on reprendre le formulaire plus tard ?
+    answer: La reprise est un réglage distinct destiné aux répondants. Les réponses partielles permettent à l’auteur de consulter les saisies incomplètes.
+  - question: Comment repérer une question qui fait hésiter les participants ?
+    answer: Cherchez un champ souvent laissé vide dans les réponses partielles et vérifiez que les participants l’ont bien vu. Une question facultative ou masquée par une condition peut aussi rester vide. Testez une nouvelle formulation avant de conclure.
+---
+::

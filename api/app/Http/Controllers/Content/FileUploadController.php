@@ -15,8 +15,6 @@ class FileUploadController extends Controller
 {
     /**
      * Upload file to local temp
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function upload(Request $request, UploadSecurityService $uploadSecurityService): JsonResponse
     {

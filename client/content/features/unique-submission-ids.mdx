@@ -1,0 +1,100 @@
+---
+title: Submission IDs
+description: Assign a sequential number or UUID to each submission. Include it in the confirmation email so your team can find the order or support request.
+seo:
+  title: Generate a unique reference number for each response
+category: Submissions
+order: 855
+benefit: Give each new request a reference number.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Bike servicing
+  icon: i-heroicons-identification
+  variant: field
+  toggle: Generate an ID
+  label: Repair reference
+  before: No reference
+  after: "Service #1042"
+  detail: Use the reference when the bike is ready.
+  fallback: The shop needs a name and a description to find the bike.
+---
+
+::feature-setup
+---
+title: Give submissions a reference
+steps:
+  - title: Add the destination
+    text: Create a hidden field to hold a generated value and give it a clear name for the response table.
+    panel:
+      kind: input
+      title: Add the destination
+      icon: i-heroicons-identification
+      label: Field
+      value: Service reference
+      action: Add hidden field
+  - title: Choose the ID type
+    text: Enable ID generation. Choose an incrementing number for a simple queue or a UUID for a less predictable reference.
+    panel:
+      kind: table
+      title: Generation
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Type
+          - Increment
+        - - Field
+          - Hidden
+  - title: Check two requests
+    text: Insert the reference field into the confirmation email. Submit two test requests and match the numbers in the emails to the rows in the table.
+    panel:
+      kind: summary
+      title: Check two requests
+      icon: i-heroicons-document-text
+      value: Bike service
+      rows:
+        - - First entry
+          - "1041"
+        - - Second entry
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Two similar bikes at the counter
+---
+Two customers with the same first name bring blue city bikes in for brake work. Both plan to pick up their bikes on Saturday.
+
+Wheel House puts the generated number on the work order and in the pickup email. When a customer quotes 1042, the mechanic can open that order and leave 1041 on the rack.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: confirmation-emails
+    reason: Include the repair reference in the customer’s email.
+  - slug: pdf-generation
+    reason: Print the identifier on a service sheet that follows the bike.
+---
+::
+
+::feature-platform
+A repair shop can print the same job reference on the pickup slip and in the confirmation email. When a customer calls, staff can search for the reference instead of comparing similar names.
+::
+
+::feature-questions
+---
+items:
+  - question: Should I use a UUID or a number?
+    answer: A sequence is convenient for staff reading a job number over the phone. A UUID is useful when your systems expect that identifier format.
+  - question: Does the ID allow someone to edit an entry?
+    answer: No. To offer editing, enable editable submissions and share the dedicated edit link with the intended respondent.
+  - question: Should I make customers enter the reference?
+    answer: No. OpnForm generates the reference on the server when it saves the response. Send the reference by email so the customer can quote it later.
+  - question: Where can I use the generated reference?
+    answer: Include the hidden field in a confirmation email and keep it visible in your response table. Submit twice to check that each message contains the reference for the correct row.
+---
+::

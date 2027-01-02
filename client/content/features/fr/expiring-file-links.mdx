@@ -1,0 +1,102 @@
+---
+title: Liens de fichiers à durée limitée
+description: Fixez la durée de validité des nouveaux liens de téléchargement externes. Laissez au destinataire le temps de récupérer les justificatifs ou photos.
+seo:
+  title: Définir une date d’expiration pour les liens de fichiers
+category: Réponses
+order: 875
+benefit: Limitez la durée d’accès aux fichiers partagés.
+availability: Réglages de l’administrateur de l’espace de travail
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Épreuves photo
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Limiter la validité du lien
+  label: Lien de la photo
+  before: Lien généré
+  after: Expire dans 24 h
+  detail: Le fichier reste dans l’espace de travail.
+  fallback: Le lien utilise la durée définie par défaut.
+---
+
+::feature-setup
+---
+title: Laisser une journée pour télécharger un fichier
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Déterminer la durée utile
+    text: Évaluez le temps entre l’envoi d’un lien et l’ouverture du fichier. Prenez en compte les changements d’équipe, les week-ends et le destinataire du message.
+    panel:
+      kind: input
+      title: Déterminer la durée utile
+      icon: i-heroicons-clock
+      label: Délai utile
+      value: Une journée
+      action: Ouvrir les réglages
+  - title: Régler la validité
+    text: Avec un compte administrateur, ouvrez la section sécurité et données de l’espace de travail. Réglez la durée des liens de fichiers externes et enregistrez.
+    panel:
+      kind: table
+      title: Liens de fichiers
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Durée
+          - 24 heures
+        - - Portée
+          - Nouveaux liens
+  - title: Tester un nouveau lien
+    text: Envoyez un fichier d’essai, puis ouvrez le lien reçu dans la nouvelle notification. Testez-le une fois pendant la période autorisée et une seconde fois après son expiration.
+    panel:
+      kind: checks
+      title: Tester un nouveau lien
+      icon: i-heroicons-check
+      value: Accès au fichier
+      rows:
+        - - Pendant 24 h
+          - Ouvert
+        - - À l’échéance
+          - Expiré
+          - true
+---
+::
+
+::feature-example
+---
+title: Une journée pour vérifier les épreuves
+---
+Picture Lab envoie des épreuves à un atelier qui les traite dans la journée. L’équipe teste une durée de 24 heures pour les nouveaux liens externes.
+
+Le destinataire ouvre la photo pendant son service. Après l’échéance, le lien testé ne donne plus accès au fichier. La fiche de la commande reste gérée séparément.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: file-upload-forms
+    reason: Définir les fichiers que le client peut transmettre.
+  - slug: submission-retention
+    reason: Fixer séparément la durée de conservation des pièces jointes.
+---
+::
+
+::feature-platform
+Un lien de 24 heures envoyé vendredi en fin de journée expirera samedi. Si le client ouvre ses épreuves lundi après-midi, choisissez une durée plus longue avant de générer le lien.
+::
+
+::feature-questions
+---
+items:
+  - question: La nouvelle durée change-t-elle les liens déjà envoyés ?
+    answer: Non. Chaque lien existant garde sa date d’expiration. Le nouveau réglage s’applique aux liens générés après l’enregistrement.
+  - question: L’expiration du lien supprime-t-elle aussi la photo ?
+    answer: Non. Le fichier d’origine reste associé à la réponse jusqu’à sa suppression. Une personne qui a déjà téléchargé une copie la conserve.
+  - question: Quelles durées sont disponibles ?
+    answer: Les administrateurs peuvent choisir 24 heures, 3 jours, 7 jours, 14 jours ou 30 jours. La durée initiale d’un nouvel espace est de 24 heures.
+  - question: Une nouvelle durée réactive-t-elle un lien expiré ?
+    answer: Non. Si le fichier est toujours disponible, générez un nouveau lien de partage et vérifiez son échéance avant de l’envoyer au destinataire.
+---
+::

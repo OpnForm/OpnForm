@@ -1,0 +1,100 @@
+---
+title: Editable submissions
+description: Give guests a private edit link to update a meal choice, address or RSVP. Changes go to the original response so the guest list stays current.
+seo:
+  title: Let respondents edit a form after submission
+category: Submissions
+order: 815
+benefit: Let people update an answer after submitting.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Dinner RSVPs
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Allow edits by link
+  label: Meal preference
+  before: Standard menu
+  after: Vegetarian menu
+  detail: The original RSVP now shows the new meal.
+  fallback: The guest needs to contact the organizer.
+---
+
+::feature-setup
+---
+title: Let a guest revise an RSVP
+steps:
+  - title: Allow edits
+    text: Turn on editable submissions in submission settings. If you use the success page, give the edit action a clear button label.
+    panel:
+      kind: input
+      title: Allow edits
+      icon: i-heroicons-pencil-square
+      label: Edit button text
+      value: Change my RSVP
+      action: Enable editing
+  - title: Provide the edit link
+    text: Submit a test RSVP and open its edit link. When you need to resend a link, copy the one for that specific response in the dashboard.
+    panel:
+      kind: fields
+      title: Guest response
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Meal
+          - Standard
+        - - Edit link
+          - Ready
+  - title: Change one answer
+    text: Follow the link, change the meal and save. Check the original response in the dashboard and count the rows for the guest.
+    panel:
+      kind: summary
+      title: Change one answer
+      icon: i-heroicons-document-text
+      value: Updated RSVP
+      rows:
+        - - Meal
+          - Vegetarian
+        - - Rows
+          - "1"
+---
+::
+
+::feature-example
+---
+title: A last-minute change to dinner
+---
+A wedding guest confirms attendance before the menu is final. A week later, the couple needs everyone’s meal choice for the caterer.
+
+The guest uses the private edit link to change Standard to Vegetarian. Refresh the guest list and check the original row. It should show the new meal with the same record ID.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: submission-management
+    reason: Find the guest’s RSVP and correct a detail on their behalf.
+  - slug: update-existing-records
+    reason: Match a new response to a row when staff maintain a roster by reference.
+---
+::
+
+::feature-platform
+For an event, allow edits while guests confirm their plans. Before sending the final list to catering, export the latest responses and flag any later corrections separately.
+::
+
+::feature-questions
+---
+items:
+  - question: Who can use an edit link?
+    answer: Treat the unique link as private. Give it only to the intended respondent because a person with access to it may be able to change the answers.
+  - question: Can my team make a correction for a guest?
+    answer: Yes. A workspace member with the right permissions can edit a response in the dashboard without asking the guest to reopen the form.
+  - question: Will changing an RSVP also update a file I already sent to the caterer?
+    answer: No. A previously exported file is a snapshot. Send an updated list after the final edits.
+  - question: How can I check that an edit did not create a second entry?
+    answer: Submit a sample RSVP and note its record ID. Follow the edit link, change one answer and refresh the response table. The original row should show the revised choice.
+---
+::

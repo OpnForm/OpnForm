@@ -1,0 +1,106 @@
+---
+title: Servidor MCP do OpnForm
+description: Descreva um formulário a um assistente de IA compatível e revise a prévia privada. Conecte sua conta para editar formulários ou consultar respostas.
+seo:
+  title: Crie e gerencie formulários com o servidor MCP do OpnForm
+category: Ferramentas para desenvolvedores
+order: 1215
+benefit: Crie formulários no seu assistente de IA.
+availability: Requer um cliente MCP compatível
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Assistente de operações
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: Conectar o OpnForm
+  label: Troca de turno
+  before: Lista de tarefas
+  after: Rascunho privado pronto
+  detail: Confira o rascunho antes de compartilhar.
+  fallback: A lista do turno ainda é um documento.
+---
+
+::feature-setup
+---
+title: Crie um formulário de troca de turno com MCP
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Conecte seu assistente
+    text: Nos ajustes do OpnForm, abra a seção de MCP e agentes de IA. Siga as instruções para seu assistente e confira quais ferramentas ele poderá usar.
+    panel:
+      kind: code
+      title: Conecte seu assistente
+      icon: i-heroicons-command-line
+      label: Servidor MCP
+      value: OpnForm
+      action: Conectar
+  - title: Peça um rascunho
+    text: Peça um rascunho privado com o turno, o estado de cada máquina e uma observação opcional. Solicite uma prévia antes da publicação.
+    panel:
+      kind: table
+      title: Transferência
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Turno
+          - Obrigatório
+        - - Anotações
+          - Opcional
+  - title: Revise no OpnForm
+    text: Confira as perguntas e os campos obrigatórios na prévia. Salve o rascunho no espaço de trabalho correto e publique quando estiver pronto.
+    panel:
+      kind: checks
+      title: Revise no OpnForm
+      icon: i-heroicons-check
+      value: Revisão do formulário
+      rows:
+        - - Perguntas
+          - Verificado
+        - - Status
+          - Rascunho
+---
+::
+
+::feature-example
+---
+title: Uma lista para o próximo turno
+snippet:
+  label: Exemplo de instrução
+  text: Prepare um formulário de passagem de turno. Pergunte qual turno terminou, se cada máquina está pronta e o que a próxima equipe precisa saber. Deixe a última observação opcional. Mostre uma prévia antes de publicar.
+---
+A Orbit Lab envia ao assistente de IA uma lista de troca de turno e pede um rascunho privado. Uma máquina está pronta e a outra precisa de manutenção. A próxima equipe consegue distinguir as duas?
+
+Se o rascunho tiver um único estado para todas, peça uma opção por máquina. Marque uma como pronta e outra em manutenção. Deixe a nota em branco e veja a prévia antes de publicar.
+::
+
+::feature-related
+---
+title: Conecte suas ferramentas
+items:
+  - slug: ai-form-builder
+    reason: Crie o rascunho direto no OpnForm.
+  - slug: rest-api
+    reason: Gere formulários de turno de formato fixo pelo seu sistema.
+---
+::
+
+::feature-platform
+Na troca de turno, peça ao assistente que separe a verificação obrigatória do equipamento das observações opcionais. Teste no celular da oficina antes de compartilhar o formulário.
+
+[Ver o guia de conexão MCP](/pt/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso usar o MCP sem publicar o formulário?
+    answer: Sim. Revise o rascunho em particular e decida depois quando compartilhar o link público.
+  - question: Posso usar o MCP se hospedo o OpnForm no meu servidor?
+    answer: Sim. Configure o servidor conforme o guia de hospedagem própria e teste a conexão do assistente.
+  - question: O assistente conectado tem acesso a todos os espaços de trabalho?
+    answer: Não. As ações dependem das permissões da conexão e do seu acesso ao espaço escolhido. Confira o que está autorizando.
+  - question: Qual é a diferença entre o MCP e o gerador de IA do OpnForm?
+    answer: O gerador cria um rascunho no próprio OpnForm. Com o MCP, você conversa com um assistente compatível, pede ajustes e usa as ferramentas autorizadas para trabalhar com formulários salvos.
+---
+::

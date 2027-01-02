@@ -1,0 +1,100 @@
+---
+title: Barcodes und QR-Codes scannen
+description: Lies Produktcodes, Inventarnummern oder Tickets mit der Handykamera ein. Der erkannte Wert lässt sich vor dem Absenden prüfen.
+seo:
+  title: Barcodes und QR-Codes direkt im Formular scannen
+category: Formularfelder
+order: 525
+benefit: Erfasse Artikelnummern ohne Abtippen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Inventur
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Mit Kamera scannen
+  label: Artikelnummer
+  before: Manuelle Eingabe
+  after: PS-04712
+  detail: Der Scan füllt das Feld aus.
+  fallback: Das Team tippt die Artikelnummer ein.
+---
+
+::feature-setup
+---
+title: Einen Artikelcode scannen
+steps:
+  - title: Scanner auswählen
+    text: Füge je nach Etikett einen Barcode- oder QR-Leser hinzu.
+    panel:
+      kind: input
+      title: Scanner auswählen
+      icon: i-heroicons-qr-code
+      label: Inventur
+      value: Barcodescanner
+      action: Feld hinzufügen
+  - title: Kamera testen
+    text: Öffne das Formular auf einem geeigneten Gerät. Gib die Kamera frei und richte sie bei gutem Licht auf ein Etikett.
+    panel:
+      kind: table
+      title: Leser-Vorschau
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Kamera
+          - Erlaubt
+        - - Referenz
+          - PS-04712
+  - title: Code vergleichen
+    text: Trage die Stückzahl ein und sende das Formular. Vergleiche den gespeicherten Code samt führenden Nullen mit dem Etikett.
+    panel:
+      kind: summary
+      title: Code vergleichen
+      icon: i-heroicons-document-text
+      value: Inventar
+      rows:
+        - - Referenz
+          - PS-04712
+        - - Anzahl
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Inventur im Galerieladen
+---
+Eine Galerie zählt Postkarten und Drucke mit dem Smartphone. Zwei fast identische Auflagen haben unterschiedliche Artikelnummern.
+
+Scanne das Etikett eines Stapels mit 24 Karten. Prüfe, ob PS-04712 und die Menge 24 zusammen gespeichert wurden. Vergleiche auch die Null mit dem gedruckten Code.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: number-fields
+    reason: Halte die Menge pro Artikel fest.
+  - slug: refillable-forms
+    reason: Starte den nächsten Eintrag über denselben Link.
+---
+::
+
+::feature-platform
+Scanne bei der Ausleihe zuerst das Etikett und erfasse dann das Rückgabedatum. Vergleiche den gespeicherten Code mit dem Aufdruck, besonders bei führenden Nullen.
+::
+
+::feature-questions
+---
+items:
+  - question: Was geht ohne Kamera?
+    answer: Prüfe die Browserrechte und biete ein Textfeld für die manuelle Eingabe an.
+  - question: Ist das der QR-Code zum Teilen?
+    answer: Nein. Der Leser erfasst den Code als Antwort. Ein QR-Code zum Teilen öffnet das Formular.
+  - question: Braucht die Menge ein eigenes Feld?
+    answer: Ja. Speichere Code und Anzahl getrennt. So kannst du beide Spalten in der Tabelle einzeln prüfen.
+  - question: Liefert der Scan auch die Artikelbeschreibung?
+    answer: Der Leser erfasst den Wert auf dem Etikett. Suche damit Namen und Bestand im eigenen Katalog.
+---
+::

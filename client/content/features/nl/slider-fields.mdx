@@ -1,0 +1,102 @@
+---
+title: Schuifregelaars
+description: Laat mensen met een schuifregelaar een duur, budget of aantal kiezen. Stel het minimum, het maximum en de stapgrootte in.
+seo:
+  title: Een waarde kiezen met een schuifregelaar in een formulier
+category: Enquêtes en quizzen
+order: 640
+benefit: Een getal kiezen met één schuifbeweging.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Training
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Schuifregelaar gebruiken
+  label: Trainingsduur
+  before: Een getal invoeren
+  after: 45 minuten
+  detail: Kies een sessie van 15 tot 60 minuten.
+  fallback: Deelnemers typen het aantal minuten in.
+---
+
+::feature-setup
+---
+title: Vraag naar een tijdsduur met een schuifregelaar
+steps:
+  - title: Kies een eenheid
+    text: Voeg een schuifregelaar voor de duur toe. Noem minuten in de vraag.
+    panel:
+      kind: input
+      title: Kies een eenheid
+      icon: i-heroicons-adjustments-horizontal
+      label: Label
+      value: Trainingstijd in minuten
+      action: Schuifregelaar toevoegen
+  - title: Stel het bereik in
+    text: Stel de grenzen in op 15 en 60 met stappen van 15. Schuif naar 45.
+    panel:
+      kind: fields
+      title: Trainingstijd
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 15 minuten
+        - - Maximum
+          - 60 minuten
+  - title: Test een tussenwaarde
+    text: Kies op je telefoon 45 minuten en controleer de opgeslagen waarde.
+    panel:
+      kind: summary
+      title: Test een tussenwaarde
+      icon: i-heroicons-document-text
+      value: Trainingsaanvraag
+      rows:
+        - - Minuten
+          - "45"
+        - - Bereik
+          - Geldig
+---
+::
+
+::feature-example
+---
+title: Hoeveel tijd is er voor de training?
+---
+Een beachvolleybaltrainer plant oefeningen van 15 tot 60 minuten. De trainer wil weten hoelang elke speler kan blijven.
+
+Stel stappen van 15 minuten in. Schuif op je telefoon naar 45 en verstuur het formulier. Controleer of je 45 in de reactie ziet en laat ‘minuten’ in de vraag staan.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: number-fields
+    reason: Vraag om een exact getal als vaste stappen te groot zijn.
+  - slug: linear-scale
+    reason: Laat de deelnemer de moeilijkheid op een schaal beoordelen.
+---
+::
+
+::feature-platform
+Stel voor sessies van 30, 45 en 60 minuten het minimum in op 30, het maximum op 60 en de stap op 15. Controleer de opgeslagen duur in de reactie.
+::
+
+::feature-questions
+---
+items:
+  - question: Wanneer is een getalveld beter?
+    answer: Bij exacte maten of een heel groot bereik. Een schuifregelaar past bij een voorkeur tussen twee grenzen.
+  - question: Kan ik ermee rekenen?
+    answer: Ja. Gebruik het antwoord in een formule en test beide uiteinden.
+  - question: Hoe stel ik de waarden in?
+    answer: Kies minimum, maximum en stapgrootte. Gebruik een getalveld bij een onvoorspelbaar bereik.
+  - question: Hoe voorkom ik tijden die ik niet aanbied?
+    answer: Stem de stap af op je aanbod. Gebruik bij ongelijke tijden zoals 20, 45 en 90 minuten een lijst met één keuze.
+---
+::

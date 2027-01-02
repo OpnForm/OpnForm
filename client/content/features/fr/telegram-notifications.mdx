@@ -1,0 +1,102 @@
+---
+title: Notifications Telegram
+description: Envoyez le lieu de retrait, la quantité et la référence sur Telegram. Sélectionnez les demandes à signaler à l’équipe sur le terrain.
+seo:
+  title: Recevoir les réponses d’un formulaire sur Telegram
+category: E-mails et alertes
+order: 930
+benefit: Recevez chaque demande sur Telegram.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Demandes de matériel
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Alerter sur Telegram
+  label: Retrait au poste nord
+  before: Dans le tableau de bord
+  after: Message envoyé
+  detail: Le poste nord demande deux radios.
+  fallback: Le responsable doit ouvrir la liste des demandes.
+---
+
+::feature-setup
+---
+title: Prévenir le responsable du matériel
+steps:
+  - title: Connecter Telegram
+    text: Dans les intégrations du formulaire, ajoutez la notification Telegram. Connectez le compte prévu pour la réception des demandes.
+    panel:
+      kind: input
+      title: Connecter Telegram
+      icon: i-heroicons-paper-airplane
+      label: Compte Telegram
+      value: Responsable du matériel
+      action: Connecter
+  - title: Sélectionner les détails
+    text: Dans le message, cliquez sur le bouton @ pour insérer le lieu de retrait, le matériel et la quantité. Désactivez « Include submission data » et, si l’option apparaît, « Edit Submission Link ».
+    panel:
+      kind: fields
+      title: Demande d’équipement
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Retrait
+          - Nord
+        - - Radios
+          - "2"
+  - title: Vérifier la réception
+    text: Demandez deux radios au poste nord avec un numéro fictif. Vérifiez que le coordinateur reçoit la demande sur Telegram, sans le numéro ni le lien de modification de la réponse.
+    panel:
+      kind: summary
+      title: Vérifier la réception
+      icon: i-heroicons-document-text
+      value: Notification test
+      rows:
+        - - Radios
+          - "2"
+        - - Message
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Deux radios au point de retrait nord
+---
+Ridge Crew répartit le matériel entre plusieurs points de départ. Le responsable se déplace pendant son service et consulte les demandes sur téléphone.
+
+La notification indique « Retrait nord · 2 radios ». Le responsable peut préparer le matériel avant d’ouvrir la fiche pour vérifier les autres détails.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: conditional-integrations
+    reason: Déclencher une notification selon le point de retrait.
+  - slug: confirmation-emails
+    reason: Envoyer les consignes au demandeur par e-mail.
+---
+::
+
+::feature-platform
+Pour un événement avec plusieurs équipes, réservez les alertes aux demandes du secteur concerné. Testez une demande au nord et une autre au sud avant la prise de service.
+
+[Connecter Telegram](/fr/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Dois-je garder le tableau de bord ouvert ?
+    answer: Non. Une fois la connexion active, les messages arrivent à la destination Telegram choisie, même lorsque le tableau de bord est fermé.
+  - question: Comment éviter les alertes pour les demandes courantes ?
+    answer: Ajoutez une condition à l’intégration pour les demandes qui exigent une intervention immédiate. Gardez les autres dans le tableau des réponses.
+  - question: Où changer le compte Telegram connecté ?
+    answer: Ouvrez les paramètres de connexion de l’intégration puis choisissez ou connectez le compte voulu. Envoyez une demande test pour vérifier sa réception.
+  - question: Comment distinguer deux demandes semblables ?
+    answer: Ajoutez au message une référence ou le lieu de retrait. Vérifiez avec deux demandes du même matériel pour des points de retrait différents.
+---
+::

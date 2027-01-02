@@ -1,0 +1,102 @@
+---
+title: Notes par étoiles
+description: Demandez une note après un repas, un appel ou un cours. Si elle est basse, affichez une question pour comprendre ce qui s’est passé.
+seo:
+  title: Ajouter une note par étoiles à un questionnaire
+category: Sondages et quiz
+order: 615
+benefit: Recueillez une note en un seul clic.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Avis sur le repas
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Afficher les étoiles
+  label: Comment était le repas ?
+  before: Commentaire libre
+  after: 4 étoiles sur 5
+  detail: Un commentaire peut compléter la note.
+  fallback: Le client doit indiquer sa note par écrit.
+---
+
+::feature-setup
+---
+title: Demander un avis après le dîner
+steps:
+  - title: Préciser le moment évalué
+    text: Nommez ce que le client va noter. Séparez le repas, le service et l’accueil si vous souhaitez comprendre chaque aspect.
+    panel:
+      kind: input
+      title: Préciser le moment évalué
+      icon: i-heroicons-star
+      label: Question
+      value: Comment était le repas ?
+      action: Ajouter une note
+  - title: Choisir une échelle
+    text: Fixez la note maximale, par exemple cinq étoiles. Indiquez à quel niveau correspond la meilleure appréciation.
+    panel:
+      kind: fields
+      title: Note en étoiles
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 1 étoile
+        - - Maximum
+          - 5 étoiles
+  - title: Demander une précision
+    text: Ajoutez une question libre après la note. Testez une note haute et une note basse pour contrôler les questions affichées.
+    panel:
+      kind: summary
+      title: Demander une précision
+      icon: i-heroicons-document-text
+      value: Avis sur le repas
+      rows:
+        - - Note
+          - 4 sur 5
+        - - Commentaire
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Qu’est-ce qui a manqué au dîner ?
+---
+Les convives de Juniper Kitchen donnent quatre étoiles à leur repas. La note seule ne dit pas ce qui aurait amélioré la soirée.
+
+Un commentaire précise que le plat était apprécié, mais que l’attente était longue. L’équipe peut alors examiner le déroulement du service.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: text-fields
+    reason: Ajouter un commentaire court ou détaillé.
+  - slug: response-summaries
+    reason: Comparer la répartition des notes.
+---
+::
+
+::feature-platform
+Après un appel au support, demandez si la réponse a résolu le problème. Pour une ou deux étoiles, affichez une question sur ce qui reste à régler.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment demander une précision après une mauvaise note ?
+    answer: Ajoutez une condition au champ de commentaire pour l’afficher quand la note passe sous le seuil choisi.
+  - question: Comment comparer plusieurs aspects d’une visite ?
+    answer: Proposez des notes séparées ou une grille avec la même échelle pour le service, le repas et l’ambiance.
+  - question: Que signifie une étoile ?
+    answer: Expliquez les deux extrémités avant la question. Pour noter un service, une étoile peut signifier « Très insatisfait » et cinq « Très satisfait ». Gardez le même sens à chaque question.
+  - question: Que peut-on déduire d’une note de quatre étoiles ?
+    answer: Elle indique la position choisie sur votre échelle. Pour savoir ce qui manque à la cinquième étoile, laissez au client la possibilité de préciser son avis.
+---
+::

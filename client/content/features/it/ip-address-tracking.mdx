@@ -1,0 +1,98 @@
+---
+title: Registrazione degli indirizzi IP
+description: Registra l’indirizzo IP in una richiesta di assistenza. Confrontalo con orario, luogo e rete indicata per esaminare un problema di connessione.
+seo:
+  title: Registra l’indirizzo IP con la risposta al modulo
+category: Risposte
+order: 880
+benefit: Salva l’indirizzo IP con ogni risposta.
+availability: OpnForm Cloud · Piano Business
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Problemi di rete
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: Registra indirizzi IP
+  label: Segnalazione
+  before: Nessun IP salvato
+  after: 192.0.2.14
+  detail: L’indirizzo compare nella segnalazione.
+  fallback: Si vede solo la stanza indicata.
+---
+
+::feature-setup
+---
+title: Aggiungi l’IP alla segnalazione di rete
+steps:
+  - title: Definisci lo scopo
+    text: Definisci il problema da esaminare. Spiega all’inizio cosa raccogli e chi può consultarlo.
+    panel:
+      kind: input
+      title: Definisci lo scopo
+      icon: i-heroicons-globe-alt
+      label: Tipo di problema
+      value: Wi-Fi del campus
+      action: Aggiungi domanda
+  - title: Attiva la raccolta
+    text: Attiva la registrazione dell’IP nelle impostazioni di invio. Verifica l’avviso prima di pubblicare.
+    panel:
+      kind: table
+      title: Dati della risposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Numero dell’aula
+          - Richiesto
+        - - Indirizzo IP
+          - Registrato
+  - title: Verifica una risposta
+    text: Invia una prova. Controlla con l’assistenza l’indirizzo salvato e il periodo di conservazione.
+    panel:
+      kind: summary
+      title: Verifica una risposta
+      icon: i-heroicons-document-text
+      value: Verifica segnalazione
+      rows:
+        - - Camera
+          - B12
+        - - Indirizzo IP
+          - Presente
+---
+::
+
+::feature-example
+---
+title: Quale rete del campus ha problemi?
+---
+Gli studenti segnalano problemi di Wi-Fi nell’aula B12. Alcuni usano la rete ospiti, altri quella del campus. L’assistenza confronta le segnalazioni con i log di rete.
+
+Spiega lo scopo della raccolta. Confronta aula, ora e IP di una segnalazione di prova con il log. Più persone possono condividere un indirizzo, quindi chiedi anche quale rete hanno usato.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: submission-retention
+    reason: Limita la conservazione delle segnalazioni.
+  - slug: submission-management
+    reason: Consulta camera e orario insieme alla segnalazione.
+---
+::
+
+::feature-platform
+Uno studente può segnalare un guasto al Wi-Fi tramite rete mobile. L’IP corrisponde alla connessione usata per l’invio. Chiedi il nome della rete interessata prima di assegnare il caso.
+::
+
+::feature-questions
+---
+items:
+  - question: Un IP identifica una persona?
+    answer: No. Più persone possono condividere una rete o un proxy e l’indirizzo può cambiare. Confrontalo con i dati della segnalazione.
+  - question: Come distinguo due segnalazioni dalla stessa rete?
+    answer: Genera un riferimento univoco per risposta. Conserva entrambe le segnalazioni e confronta aule e orari prima di riunirle nello stesso incidente.
+  - question: Lo attivo in ogni sondaggio?
+    answer: Solo se serve. Spiega lo scopo e stabilisci chi può vedere i dati.
+---
+::

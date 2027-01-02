@@ -1,0 +1,102 @@
+---
+title: Integração com o Activepieces
+description: Associe as respostas a um fluxo do Activepieces. Crie uma tarefa de separação, avise um colega ou adicione um cliente ao aplicativo da equipe.
+seo:
+  title: Inicie um fluxo no Activepieces a cada resposta
+category: Integrações
+order: 1035
+benefit: Inicie um fluxo a partir de uma resposta.
+availability: Requer uma conta Activepieces
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Pedidos de brinquedos
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Conectar o Activepieces
+  label: Trem personalizado
+  before: Pedido enviado
+  after: Tarefa de embalagem criada
+  detail: A oficina vê as cores do trem.
+  fallback: A oficina recebe o pedido sem uma tarefa.
+---
+
+::feature-setup
+---
+title: Crie uma lista de embalagem no Activepieces
+steps:
+  - title: Inicie um fluxo
+    text: Escolha uma resposta do OpnForm como gatilho no Activepieces. Conecte a conta e selecione o formulário de trens.
+    panel:
+      kind: input
+      title: Inicie um fluxo
+      icon: i-heroicons-puzzle-piece
+      label: Formulário
+      value: Trens personalizados
+      action: Adicionar gatilho
+  - title: Associe as peças
+    text: Use um teste para passar a cor da locomotiva e o número de vagões para a tarefa de embalagem.
+    panel:
+      kind: fields
+      title: Tarefa de separação
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Locomotiva
+          - Laranja
+        - - Vagões
+          - "3"
+  - title: Publique e confira
+    text: Confira as peças da tarefa. Publique o fluxo e envie outro pedido pelo formulário real.
+    panel:
+      kind: checks
+      title: Publique e confira
+      icon: i-heroicons-check
+      value: Fila da oficina
+      rows:
+        - - Tarefa
+          - Criado
+        - - Peças
+          - Conferidas
+---
+::
+
+::feature-example
+---
+title: O que incluir no pedido de brinquedos
+---
+Um cliente pede um trem de madeira com uma locomotiva laranja e três vagões. A oficina precisa saber quais peças separar.
+
+Use o Activepieces para criar uma tarefa com as respostas. Confira a locomotiva laranja e os três vagões. Envie outro pedido com uma cor diferente e verifique se a nova tarefa mostra a cor escolhida.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: webhooks
+    reason: Conecte o pedido ao sistema de estoque.
+  - slug: conditional-integrations
+    reason: Use o fluxo especial só para trens personalizados.
+---
+::
+
+::feature-platform
+Em um pedido de trenzinho, inclua a cor da locomotiva e o número de vagões na lista de embalagem. Faça dois pedidos de cores diferentes e compare as tarefas.
+
+[Conectar Activepieces](/pt/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Onde é criada a tarefa de embalagem?
+    answer: No aplicativo que você escolher no Activepieces. O gatilho recebe o pedido e a ação cria a tarefa.
+  - question: E se a cor for opcional?
+    answer: Teste um pedido sem cor. Use um valor padrão ou encaminhe o pedido para revisão.
+  - question: Por que a tarefa não foi criada?
+    answer: Confira se o fluxo está ativo e se o exemplo inclui os campos exigidos no destino.
+  - question: Como localizar a falha?
+    answer: Abra a primeira etapa. Se a cor e a quantidade de vagões chegaram, confira os campos associados na ação final.
+---
+::

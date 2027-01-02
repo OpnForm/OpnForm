@@ -14,8 +14,6 @@ class NotifyFormSubmission implements ShouldQueue
 
     /**
      * Sends notification to pre-defined emails on form submissions
-     *
-     * @return void
      */
     public function handle(FormSubmitted $event): void
     {

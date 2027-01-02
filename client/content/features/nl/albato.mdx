@@ -1,0 +1,102 @@
+---
+title: Albato-integratie
+description: Stuur aanvragen naar Albato en koppel naam, e-mail en projectgegevens aan je CRM. Controleer wat er gebeurt met een bestaand contact.
+seo:
+  title: Met formulieren en Albato contacten aanmaken in je CRM
+category: Integraties
+order: 1040
+benefit: Maak van een aanvraag een contact.
+availability: Albato-account vereist
+demo:
+  scene: sofa
+  mark: gallery
+  brand: Room Index
+  event: Interieuradvies
+  icon: i-heroicons-squares-plus
+  variant: notification
+  toggle: Automatisering aanzetten
+  label: Afspraak aanvragen
+  before: Nieuwe reactie
+  after: CRM-contact aangemaakt
+  detail: Ruimte en budget staan bij het contact.
+  fallback: De adviseur moet het contact aanmaken.
+---
+
+::feature-setup
+---
+title: Stuur een vraag uit de showroom naar het CRM
+steps:
+  - title: Maak de automatisering
+    text: Kies OpnForm als bron in Albato. Koppel je account en gebruik een nieuwe adviesaanvraag als trigger.
+    panel:
+      kind: input
+      title: Maak de automatisering
+      icon: i-heroicons-squares-plus
+      label: Bron
+      value: Interieuradvies
+      action: Trigger toevoegen
+  - title: Koppel de velden
+    text: Maak met een test een CRM-contact aan met naam, e-mail en wensen voor de kamer.
+    panel:
+      kind: mapping
+      title: Contactgegevens
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - E-mail
+          - Contact
+        - - Ruimte
+          - Notities
+  - title: Controleer het contact
+    text: Controleer het contact en de notities. Bepaal voor het activeren wat er bij een bekend e-mailadres gebeurt.
+    panel:
+      kind: summary
+      title: Controleer het contact
+      icon: i-heroicons-document-text
+      value: Contactcontrole
+      rows:
+        - - Ruimte
+          - Woonkamer
+        - - Registraties
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Informatie voor het eerste gesprek
+---
+Een bezoeker van de showroom wil hulp met de woonkamer. Vóór het terugbellen wil de adviseur de kamer, het budget en het e-mailadres in het CRM zien.
+
+Koppel in Albato het adres aan het contact en zet de kamer en het budget in de notities. Stuur een tweede aanvraag met hetzelfde testadres. Kijk of de CRM-actie het contact bijwerkt of er een tweede aanmaakt.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: pabbly
+    reason: Gebruik dezelfde velden in Pabbly Connect.
+  - slug: email-fields
+    reason: Vraag een e-mailadres voor een afspraak.
+---
+::
+
+::feature-platform
+Bewaar het e-mailadres bij het contact en de woonwensen in een notitie. Doe met hetzelfde adres een tweede aanvraag en bekijk wat de ontwerper te zien krijgt.
+
+[Albato koppelen](/nl/integrations/albato).
+::
+
+::feature-questions
+---
+items:
+  - question: Waar koppel ik het CRM?
+    answer: Geef in Albato toegang en kies een actie om een contact aan te maken of bij te werken.
+  - question: Kan ik een bestaand contact testen?
+    answer: Ja. Gebruik een bekend testadres en kijk of de actie het contact bijwerkt of er een tweede aanmaakt.
+  - question: Waarom blijft een veld leeg?
+    answer: Vergelijk het voorbeeld met het veldtype in het CRM. Pas de koppeling aan en test met en zonder waarde.
+  - question: Welke velden koppel ik eerst?
+    answer: Begin met de verplichte velden en de waarde waarmee je het contact opzoekt. Voeg daarna de voorkeuren stuk voor stuk toe.
+---
+::

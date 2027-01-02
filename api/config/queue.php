@@ -15,6 +15,8 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'sync'),
 
+    'submission_queue' => env('SUBMISSION_QUEUE'),
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections

@@ -1,0 +1,101 @@
+---
+title: Integraciones condicionales
+description: Decide qué respuestas activan un correo, mensaje o webhook. Envía las reservas de grupo a un equipo y gestiona las consultas individuales por separado.
+seo:
+  title: Activar un correo o un webhook según la respuesta
+category: Integraciones
+order: 1025
+benefit: Elige el destino en función de la respuesta.
+availability: Requiere una integración conectada
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Consultas de viaje
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Avisar solo si es un grupo
+  label: Grupo de 18 personas
+  before: Todas las solicitudes
+  after: Aviso al equipo de grupos
+  detail: Los viajeros individuales no activan el aviso.
+  fallback: Todas las consultas generan el mismo aviso.
+---
+
+::feature-setup
+---
+title: Avisa al equipo de grupos solo cuando haga falta
+steps:
+  - title: Pregunta por el viaje
+    text: Pregunta por el tipo de viaje con opciones fijas para grupo e individual.
+    panel:
+      kind: input
+      title: Pregunta por el viaje
+      icon: i-heroicons-arrows-pointing-out
+      label: Tipo de viaje
+      value: Individual o grupo
+      action: Añadir pregunta
+  - title: Define una condición
+    text: Activa la lógica en la integración de grupos. Elige «Tipo de viaje», la condición de igualdad y «Grupo».
+    panel:
+      kind: mapping
+      title: Enviar aviso
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo de viaje
+          - Es igual a
+        - - Respuesta
+          - Grupo
+  - title: Prueba ambas opciones
+    text: Envía una prueba de cada tipo. Busca las dos en OpnForm y solo la de grupo en el destino.
+    panel:
+      kind: checks
+      title: Prueba ambas opciones
+      icon: i-heroicons-check
+      value: Servicio de grupos
+      rows:
+        - - Grupo
+          - Enviado
+        - - Individual
+          - Saltado
+          - true
+---
+::
+
+::feature-example
+---
+title: Un formulario para dos taquillas
+---
+La compañía ferroviaria tiene un departamento de grupos. Una profesora que pide precio para 18 pasajeros necesita su ayuda. Un viajero individual puede usar el servicio habitual.
+
+Añade la condición al aviso de grupos. Envía una solicitud de grupo y otra individual. Comprueba que haya dos respuestas en OpnForm y una sola alerta en el departamento.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: conditional-logic
+    reason: Muestra más preguntas si se elige grupo.
+  - slug: slack-notifications
+    reason: Envía las consultas de grupo al canal de Slack de taquilla.
+---
+::
+
+::feature-platform
+En soporte, avisa al equipo de guardia si la respuesta indica una interrupción del servicio. Envía las consultas normales a su cola y prueba también una respuesta que no deba generar ningún aviso.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se pierde la respuesta si no llega el aviso?
+    answer: No. La regla decide si se envía el aviso. La respuesta aceptada sigue en la tabla.
+  - question: ¿Pueden dos destinos tener reglas distintas?
+    answer: Sí. Configura cada integración por separado y prueba un caso que cumpla ambas reglas.
+  - question: ¿Y si no añado ninguna condición?
+    answer: La integración activa puede ejecutarse con cada envío que le corresponda.
+  - question: ¿En qué se diferencia de la lógica de campos?
+    answer: La lógica de campos elige qué preguntas ve la persona. La condición de la integración decide qué acción ejecutar después del envío.
+---
+::

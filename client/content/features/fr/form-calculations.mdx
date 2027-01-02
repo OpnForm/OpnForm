@@ -1,0 +1,110 @@
+---
+title: Calculs dans un formulaire
+description: Multipliez une quantité par un prix, ajoutez des frais de livraison ou calculez le score d’un quiz. Réutilisez le résultat dans un e-mail ou un PDF.
+seo:
+  title: Calculer un prix ou un total dans un formulaire
+category: Logique et validation
+order: 210
+benefit: Affichez un total ou un score pendant la saisie.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Tee-shirts de l’équipe
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Calculer le total
+  label: 6 tee-shirts × 15 €
+  before: Prix unitaire uniquement
+  after: 90 € au total
+  detail: Le prix évolue avec la quantité.
+  fallback: L’acheteur doit calculer le total.
+---
+
+::feature-setup
+---
+title: Calculer le montant d’une commande
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Demander une quantité
+    text: Ajoutez un champ numérique pour le nombre de tee-shirts. Fixez la quantité minimale à un si chaque commande doit contenir au moins un article.
+    panel:
+      kind: input
+      title: Demander une quantité
+      icon: i-heroicons-calculator
+      label: Quantité
+      value: Nombre de tee-shirts
+      action: Ajouter un nombre
+  - title: Créer le calcul
+    text: Dans une variable calculée, insérez le champ de quantité et multipliez sa valeur par le prix unitaire de 15 €. Donnez un nom au total.
+    panel:
+      kind: fields
+      title: Montant total de la commande
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantité
+          - "6"
+        - - Prix
+          - 15 €
+  - title: Afficher le montant
+    text: Affichez le résultat dans le formulaire. Sans remise, six tee-shirts à 15 € doivent donner 90 €. Passez à deux et vérifiez que le montant descend à 30 €.
+    panel:
+      kind: summary
+      title: Afficher le montant
+      icon: i-heroicons-document-text
+      value: Montant estimé
+      rows:
+        - - Articles
+          - "6"
+        - - Total
+          - 90 €
+---
+::
+
+::feature-example
+---
+title: Un devis avec ou sans remise
+snippet:
+  label: Total de la commande en euros
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Quantité · Remise · Total
+---
+Cotton Club vend le tee-shirt 15 € et accorde parfois une remise sur la commande. Dans l’éditeur de formule, remplacez `{quantity}` et `{discount}` par vos champs numériques. Indiquez la remise en euros.
+
+Sans remise, six tee-shirts coûtent 90 € et cinq coûtent 75 €. IFBLANK remplace une remise vide par zéro. Pour cinq tee-shirts, entrez 5 € de remise et vérifiez que le devis passe à 70 €.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: ai-formula-assistant
+    reason: Décrire une règle de tarif et obtenir une première formule.
+  - slug: payment-forms
+    reason: Encaisser le montant calculé avec Stripe.
+---
+::
+
+::feature-platform
+Un imprimeur peut ajouter des frais fixes au prix des affiches. Pour 20 affiches à 3 € et 10 € de préparation, le devis doit afficher 70 €. Vérifiez que les frais ne sont ajoutés qu’une fois.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je reprendre un résultat dans un PDF ?
+    answer: Oui. Insérez la variable calculée dans un modèle PDF compatible et vérifiez le rendu avec une commande test.
+  - question: Le montant affiché est-il débité automatiquement ?
+    answer: La formule affiche une estimation. Pour encaisser le paiement, configurez le champ de paiement et vérifiez le montant débité. Pour une vente réelle, utilisez une remise validée par votre équipe.
+  - question: Comment tester ma formule avant d’ouvrir les commandes ?
+    answer: Essayez avec un tee-shirt, une grande quantité et un champ vide. Calculez séparément les montants attendus et comparez-les à l’aperçu.
+  - question: Que faire si une valeur manque dans le calcul ?
+    answer: Pour une remise facultative, la fonction IFBLANK peut remplacer une valeur vide par zéro. Pour une quantité manquante, demandez au client de la saisir avant d’utiliser le total.
+---
+::

@@ -27,7 +27,7 @@
       variant="subtle"
       title="Instance-wide email sending is configured separately"
       description="Use MAIL_* environment variables to configure the default sender for your whole self-hosted instance. These workspace settings override that sender for this workspace and require a self-hosted Enterprise license."
-      :actions="[{
+      :actions="branding.hide_docs ? [] : [{
         label: 'Email setup docs',
         icon: 'i-heroicons-arrow-top-right-on-square',
         color: 'info',
@@ -142,6 +142,7 @@ const { current: workspace } = useCurrentWorkspace()
 
 const { openSubscriptionModal } = useAppModals()
 const crisp = useCrisp()
+const { branding } = useInstanceBranding()
 const { hasFeature } = usePlanFeatures()
 const canAccessSmtp = computed(() => hasFeature('custom_smtp'))
 const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))

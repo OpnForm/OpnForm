@@ -1,0 +1,102 @@
+---
+title: Activepieces-integratie
+description: Koppel antwoorden aan een Activepieces-workflow. Maak een inpaktaak aan, geef een collega een seintje of voeg een klant toe aan je applicatie.
+seo:
+  title: Een Activepieces-flow starten bij een nieuwe reactie
+category: Integraties
+order: 1035
+benefit: Start een flow met een nieuwe reactie.
+availability: Activepieces-account vereist
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Speelgoed bestellen
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Activepieces koppelen
+  label: Trein op maat
+  before: Bestelling geplaatst
+  after: Inpaktaak aangemaakt
+  detail: De werkplaats ziet de kleuren van de trein.
+  fallback: De bestelling komt binnen zonder taak.
+---
+
+::feature-setup
+---
+title: Maak een paklijst in Activepieces
+steps:
+  - title: Start een flow
+    text: Kies in Activepieces een nieuwe OpnForm-reactie als trigger. Koppel je account en kies het bestelformulier voor treinen.
+    panel:
+      kind: input
+      title: Start een flow
+      icon: i-heroicons-puzzle-piece
+      label: Formulier
+      value: Treinen op maat
+      action: Trigger toevoegen
+  - title: Koppel de onderdelen
+    text: Neem de kleur van de locomotief en het aantal wagons uit een testbestelling over in een inpaktaak.
+    panel:
+      kind: fields
+      title: Inpaktaak
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Locomotief
+          - Oranje
+        - - Wagons
+          - "3"
+  - title: Publiceer en test
+    text: Controleer de onderdelen. Publiceer de flow en stuur een nieuwe bestelling via het echte formulier.
+    panel:
+      kind: checks
+      title: Publiceer en test
+      icon: i-heroicons-check
+      value: Werkplaats
+      rows:
+        - - Taak
+          - Aangemaakt
+        - - Onderdelen
+          - Gecontroleerd
+---
+::
+
+::feature-example
+---
+title: Een speelgoedtrein op bestelling inpakken
+---
+Een klant bestelt een houten trein met een oranje locomotief en drie wagons. De inpakker wil weten welke onderdelen uit het rek moeten komen.
+
+Maak in Activepieces een inpaktaak met de antwoorden. Controleer de oranje locomotief en de drie wagons. Bestel daarna een andere kleur en kijk of de tweede taak de nieuwe keuze toont.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: webhooks
+    reason: Koppel de bestelling aan je voorraadsysteem.
+  - slug: conditional-integrations
+    reason: Gebruik de speciale inpakroute alleen voor maatwerk.
+---
+::
+
+::feature-platform
+Zet voor een speelgoedtrein de kleur van de locomotief en het aantal wagons op de paklijst. Probeer twee bestellingen met verschillende kleuren en vergelijk de taken.
+
+[Activepieces koppelen](/nl/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Waar komt de inpaktaak terecht?
+    answer: In de app die je in Activepieces kiest. De trigger ontvangt de bestelling en de actie maakt de taak.
+  - question: Wat als de kleur optioneel is?
+    answer: Test een bestelling zonder kleur. Gebruik een standaardwaarde of stuur de bestelling door voor controle.
+  - question: Waarom ontbreekt de taak?
+    answer: Controleer of de flow actief is en de test alle verplichte velden van de doelapp bevat.
+  - question: Hoe vind ik de fout?
+    answer: Open de eerste stap. Kloppen kleur en aantal wagons, controleer dan de veldkoppeling in de laatste actie.
+---
+::

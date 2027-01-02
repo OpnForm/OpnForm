@@ -49,7 +49,10 @@ const { publicCopy, publicLocale } = usePublicSite()
 const { rememberLanguage } = usePublicLanguagePreference()
 const isSelfHosted = useFeatureFlag('self_hosted')
 const currentLanguage = computed(() => getPublicLocale(publicLocale.value))
+// URL fragments only reach the browser. Add them after hydration so links keep the section on reload.
+const mounted = useMounted()
+const switchPath = computed(() => mounted.value ? route.fullPath : route.fullPath.split('#')[0])
 const alternatives = computed(() => getPublicPageLocales(route.path)
   .filter(item => item.code !== publicLocale.value)
-  .map(item => ({ ...item, target: localizedPublicPath(route.fullPath, item.code) })))
+  .map(item => ({ ...item, target: localizedPublicPath(switchPath.value, item.code) })))
 </script>

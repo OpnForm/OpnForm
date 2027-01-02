@@ -1,0 +1,100 @@
+---
+title: HTML and iframe blocks
+description: Place a route map or another supported widget beside the question it helps answer. Embed the content on a form served from your registered domain.
+seo:
+  title: Embed HTML and iframes inside an online form
+category: Design & Branding
+order: 360
+benefit: Bring content from another site into your form.
+availability: OpnForm Cloud · Pro with a registered custom domain
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: City walks
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Show the route map
+  label: Meeting point
+  before: Street address
+  after: Embedded route map
+  detail: Walkers can see the meeting point before choosing.
+  fallback: Walkers see only the street address.
+---
+
+::feature-setup
+---
+title: Place a widget inside your form
+steps:
+  - title: Choose a source
+    text: Assign a registered custom domain on OpnForm Cloud. On a self-hosted installation, check that the administrator has enabled custom code. Get the embed markup from the provider.
+    panel:
+      kind: code
+      title: Choose a source
+      icon: i-heroicons-code-bracket
+      label: Block
+      value: Code or HTML
+      action: Add block
+  - title: Insert the markup
+    text: Place the supported snippet in the block and set a width that fits the surrounding questions. Include a text alternative.
+    panel:
+      kind: table
+      title: Route map
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Source
+          - Map provider
+        - - Width
+          - Full
+  - title: Open the public form
+    text: Test the widget in a separate browser at desktop and mobile widths. Confirm people can still complete the form without it.
+    panel:
+      kind: checks
+      title: Open the public form
+      icon: i-heroicons-check
+      value: Meeting point
+      rows:
+        - - Map
+          - Visible
+        - - Address
+          - Included
+---
+::
+
+::feature-example
+---
+title: A map beside the departure choice
+---
+A walking tour has two meeting points on opposite sides of a river. The names alone are unfamiliar to first-time visitors.
+
+Waypoint Tours puts an embedded map above the departure choices. Leave both street addresses in plain text and check that a visitor can still find the right bank if the map fails to load.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: embed-forms
+    reason: Place the entire walking tour form on the city website.
+  - slug: custom-code
+    reason: Extend a form page with a reviewed script when a content block is not enough.
+---
+::
+
+::feature-platform
+For a walking tour, show the meeting point on a map and repeat the street address in plain text. Collect the chosen departure time in an OpnForm field.
+::
+
+::feature-questions
+---
+items:
+  - question: Is this how I put an OpnForm on a website?
+    answer: The direction is reversed. Use the form’s Share and Embed options to place OpnForm on your own site.
+  - question: Can an iframe collect answers for my form?
+    answer: An embedded widget is separate from the surrounding form. Use OpnForm fields for information that needs to appear in the submission.
+  - question: What if an embedded page does not load?
+    answer: The source website may prevent embedding. Include useful text or a direct link as a fallback and check the published form on your target devices.
+  - question: How do I make an embedded map work on a phone?
+    answer: Choose the map provider’s embed URL, let the frame fit its container and check the form at a narrow width. Offer a normal map link as a fallback.
+---
+::

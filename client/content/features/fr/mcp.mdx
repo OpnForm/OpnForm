@@ -1,0 +1,106 @@
+---
+title: Serveur MCP d’OpnForm
+description: Décrivez un formulaire à un assistant IA et ajustez l’aperçu privé. Connectez votre compte pour modifier vos formulaires et consulter les réponses.
+seo:
+  title: Créer et gérer des formulaires avec le serveur MCP d’OpnForm
+category: Outils de développement
+order: 1215
+benefit: Créez des formulaires depuis votre assistant IA.
+availability: Client MCP compatible requis
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Assistant IA
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: Connecter OpnForm
+  label: Consignes de relève
+  before: Consignes écrites
+  after: Brouillon privé prêt
+  detail: Relisez le formulaire avant de le partager.
+  fallback: La liste de contrôle reste à convertir en questions.
+---
+
+::feature-setup
+---
+title: Préparer un formulaire depuis un assistant IA
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Relier l’assistant
+    text: Ouvrez les réglages MCP et agents IA. Suivez les instructions de connexion pour votre assistant et regardez quelles actions sont disponibles avec votre compte.
+    panel:
+      kind: code
+      title: Relier l’assistant
+      icon: i-heroicons-command-line
+      label: Serveur MCP
+      value: OpnForm
+      action: Connecter
+  - title: Décrire la relève
+    text: Demandez un brouillon privé avec l’équipe sortante, l’état de chaque machine et une note facultative. Demandez à voir un aperçu avant toute publication.
+    panel:
+      kind: table
+      title: Consignes de relève
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Équipe
+          - Obligatoire
+        - - Notes
+          - Facultatives
+  - title: Relire dans OpnForm
+    text: Ouvrez l’aperçu. Vérifiez le type des questions, les champs obligatoires et l’espace de travail avant d’enregistrer le formulaire.
+    panel:
+      kind: checks
+      title: Relire dans OpnForm
+      icon: i-heroicons-check
+      value: Aperçu
+      rows:
+        - - Questions
+          - Vérifiées
+        - - Statut
+          - Brouillon
+---
+::
+
+::feature-example
+---
+title: Passer les consignes à l’équipe suivante
+snippet:
+  label: Exemple de consigne
+  text: Prépare un formulaire de relève. Demande quelle équipe vient de terminer son service, si chaque machine est prête et ce que l’équipe suivante doit savoir. Laisse la dernière note facultative. Montre-moi un aperçu avant de publier.
+---
+Orbit Lab veut remplacer une liste de contrôle papier. L’opérateur donne la liste à son assistant et demande un formulaire que l’équipe pourra remplir en fin de service.
+
+Essayez de déclarer une machine prête et l’autre à l’arrêt. Si le brouillon propose un seul état pour toutes les machines, demandez à votre assistant de créer une question distincte pour chacune.
+::
+
+::feature-related
+---
+title: Relier vos outils
+items:
+  - slug: ai-form-builder
+    reason: Commencer un brouillon avec l’IA directement dans OpnForm.
+  - slug: rest-api
+    reason: Créer et mettre à jour des formulaires depuis votre application.
+---
+::
+
+::feature-platform
+Pour une fiche de relève, rendez le contrôle du matériel obligatoire et gardez les notes libres facultatives. Faites un essai sur le téléphone utilisé en atelier avant de diffuser le lien aux équipes.
+
+[Consulter le guide de connexion MCP](/fr/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je utiliser MCP sans publier le formulaire ?
+    answer: Oui. Examinez d’abord le brouillon. L’aperçu privé et le lien public que vous partagerez avec les participants sont distincts.
+  - question: MCP fonctionne-t-il sur une installation auto-hébergée ?
+    answer: Oui, avec la configuration serveur adaptée. Suivez les instructions pour votre installation et vérifiez la connexion de l’assistant avant toute modification.
+  - question: L’assistant a-t-il accès à tous mes formulaires ?
+    answer: Les actions dépendent des autorisations accordées à la connexion et de vos propres droits sur l’espace concerné. Relisez les accès demandés au moment de connecter l’assistant.
+  - question: Quelle différence avec le générateur IA intégré à OpnForm ?
+    answer: Le générateur démarre un formulaire directement dans OpnForm. Avec MCP, vous pouvez poursuivre le travail depuis un assistant compatible, affiner le brouillon par la conversation et utiliser les actions autorisées sur des formulaires existants.
+---
+::

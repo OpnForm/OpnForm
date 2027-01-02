@@ -1,0 +1,113 @@
+---
+title: Self-hosted form builder
+description: Run OpnForm on your own infrastructure. Choose where to store responses and uploads, publish a form on your domain and test a restore before launch.
+seo:
+  title: Self-host an online form builder with Docker
+category: Open Source & Hosting
+order: 410
+benefit: Control where your form data lives.
+availability: Self-hosted · Community and Enterprise editions
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Equipment requests
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Host the form on our server
+  label: Request form
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: The request goes to the team’s own database.
+  fallback: OpnForm manages the hosting and storage.
+---
+
+::feature-setup
+---
+title: Run your first form on your own server
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Choose a form address
+    text: Point a domain at your server and set up HTTPS. Decide whether visitors will open your forms from the public web or through your internal network.
+    panel:
+      kind: input
+      title: Form address
+      icon: i-heroicons-globe-alt
+      label: Hostname
+      value: forms.harbor.example
+      action: Set address
+  - title: Deploy OpnForm
+    text: Follow the Docker setup guide with that address. Configure email delivery and choose local or S3-compatible storage for attachments.
+    panel:
+      kind: table
+      title: Deployment
+      icon: i-heroicons-server-stack
+      rows:
+        - - Database
+          - PostgreSQL
+        - - Uploads
+          - Local storage
+  - title: Trace one request
+    text: Publish a test form with a file upload. Submit a sample request, open it in OpnForm and check that your backups include both the database and the file.
+    panel:
+      kind: checks
+      title: Equipment request
+      icon: i-heroicons-clipboard-document-check
+      value: Workshop 2
+      rows:
+        - - Request
+          - Saved
+        - - Photo
+          - Uploaded
+---
+::
+
+::feature-example
+---
+title: Workshop requests on the company network
+snippet:
+  label: Pilot checklist
+  text: |-
+    □ Open the form on a workshop device.
+    □ Send a sample part number and a photo.
+    □ Find the request in OpnForm and open the file.
+    □ Check the notification mailbox.
+    □ Restore a test backup and open the photo again.
+---
+Harbor Systems wants mechanics to order spare parts from the workshop network and attach a photo of each damaged item. Its operations team already backs up an internal server.
+
+Run OpnForm on that server and link the form from the workshop homepage. Submit a test request from the shop floor. Open the attachment from the saved record and again from a restored test copy.
+::
+
+::feature-related
+---
+title: Choose how to run your forms
+items:
+  - slug: open-source-form-builder
+    reason: Inspect the code that processes equipment requests on your server.
+  - slug: white-label-instance
+    reason: Match the request form to the rest of your company portal.
+---
+::
+
+::feature-platform
+For an internal equipment desk, keep the request form on the company network. Test access from a workshop device and check that staff can retrieve an attached photo from the saved request.
+
+[Compare self-hosting options](/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Can I self-host OpnForm for free?
+    answer: Yes. Community includes the form builder, public forms, submissions and exports for up to two users across the installation. People who simply submit a form do not count toward that limit.
+  - question: Where do uploaded files go?
+    answer: You can keep uploads on the server or configure S3-compatible storage. The database holds your form definitions and submission records.
+  - question: Can we make a form available only on our network?
+    answer: Yes. Run the installation on a host that only your intended audience can reach. Test the form from a device on that network before sharing the link.
+  - question: Who maintains the installation?
+    answer: Your team manages updates, backups and availability. Choose OpnForm Cloud if you want OpnForm to handle hosting and maintenance.
+  - question: What should I back up before an upgrade?
+    answer: Keep the database, uploaded files and deployment configuration together in your recovery plan. Restore a test copy and open a real sample attachment before relying on the backup.
+---
+::

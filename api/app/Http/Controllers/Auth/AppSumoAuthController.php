@@ -31,7 +31,7 @@ class AppSumoAuthController extends Controller
         }
 
         // otherwise start login flow by passing the encrypted license key id
-        if (is_null($license->user_id)) {
+        if ($license->user_id === null) {
             return redirect(front_url('/register?appsumo_license='.encrypt($license->id)));
         }
 
@@ -84,7 +84,7 @@ class AppSumoAuthController extends Controller
         }
 
         // Attach license if not already attached
-        if (is_null($license->user_id)) {
+        if ($license->user_id === null) {
             $license->user_id = Auth::id();
             $license->save();
 
@@ -108,7 +108,7 @@ class AppSumoAuthController extends Controller
         $licenseId = decrypt($licenseHash);
         $license = License::find($licenseId);
 
-        if ($license && is_null($license->user_id)) {
+        if ($license && $license->user_id === null) {
             $license->user_id = $user->id;
             $license->save();
 

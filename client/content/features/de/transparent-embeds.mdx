@@ -1,0 +1,100 @@
+---
+title: Transparente Einbettungen
+description: Lass Farbe oder Bild deiner Website hinter dem Formular sichtbar. Prüfe auf diesem Hintergrund die Lesbarkeit von Text, Feldern und Fehlermeldungen.
+seo:
+  title: Formular mit transparentem Hintergrund einbetten
+category: Teilen und Einbetten
+order: 735
+benefit: Bette das Formular im Stil deiner Seite ein.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Tischanfragen
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Hintergrund transparent machen
+  label: Eingebettetes Formular
+  before: Weißes Rechteck
+  after: Seitenhintergrund sichtbar
+  detail: Der Seitenhintergrund bleibt sichtbar.
+  fallback: Ein weißer Block hebt das Formular ab.
+---
+
+::feature-setup
+---
+title: Den Hintergrund der Webseite beibehalten
+steps:
+  - title: Formulardesign öffnen
+    text: Öffne im Formulareditor die Designoptionen. Wähle auf der Website den Bereich aus, dessen Hintergrund durchscheinen soll.
+    panel:
+      kind: input
+      title: Formulardesign
+      icon: i-heroicons-square-2-stack
+      label: Platzierung
+      value: Terrassenseite
+      action: Design öffnen
+  - title: Transparenz wählen
+    text: Aktiviere den transparenten Hintergrund und veröffentliche das Formular. Die Einstellung gilt für die Einbettung.
+    panel:
+      kind: table
+      title: Hintergrund
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formular
+          - Transparent
+        - - Seite
+          - Cremefarben
+  - title: Auf der Webseite prüfen
+    text: Öffne die Website mit dem Formular. Lass ein Pflichtfeld leer und prüfe den Kontrast von Beschriftungen, Button und Fehlermeldung.
+    panel:
+      kind: checks
+      title: Auf der Webseite prüfen
+      icon: i-heroicons-check
+      value: Tischanfrage
+      rows:
+        - - Beschriftungen
+          - Gut lesbar
+        - - Hintergrund
+          - Passt
+---
+::
+
+::feature-example
+---
+title: Ein Formular im Stil der Terrasse
+---
+Die Buchungsseite von Terra Roof hat einen cremefarbenen Hintergrund. Um das eingebettete Formular liegt ein weißes Rechteck.
+
+Wähle für die Einbettung einen transparenten Hintergrund. Gib einen langen Namen ein und lass ein Pflichtfeld leer. Prüfe Beschriftungen und Fehlermeldung direkt auf der Terrassenseite.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: embed-forms
+    reason: Setze die Buchung neben die Speisekarte.
+  - slug: popup-forms
+    reason: Öffne bei wenig Platz ein Buchungsfenster.
+---
+::
+
+::feature-platform
+Ein Festival kann dasselbe Helferformular auf den Seiten aller Bühnen nutzen. Teste den hellsten und dunkelsten Hintergrund vor der Wahl der Textfarbe.
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert das meinen Seitenhintergrund?
+    answer: Nein. Der Hintergrund deiner Website scheint durch. Die Farbe bestimmst du auf der Website.
+  - question: Verschwindet auch der Markenhinweis?
+    answer: Das stellst du getrennt im Formulardesign ein.
+  - question: Wie bleibt Text über einem Foto lesbar?
+    answer: Nutze einen ruhigen Bildbereich oder eine einfarbige Fläche. Prüfe Beschriftungen, Platzhalter und Fehlermeldungen.
+  - question: Warum bleibt ein weißer Bereich?
+    answer: Prüfe den umgebenden Abschnitt deiner Website. Er kann einen eigenen Hintergrund hinter dem transparenten Formular haben.
+---
+::

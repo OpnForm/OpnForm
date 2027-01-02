@@ -1,0 +1,108 @@
+---
+title: CSS personnalisé
+description: Ajustez l’arrondi des boutons, les polices et les espacements dans OpnForm. Vos styles s’appliquent aussi au formulaire intégré dans une iframe.
+seo:
+  title: Personnaliser le style d’un formulaire en CSS
+category: Design et marque
+order: 340
+benefit: Allez plus loin que les réglages du thème.
+availability: OpnForm Cloud · Offre Business
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Essayage de chaussures
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Appliquer le CSS du studio
+  label: Formulaire d’essayage
+  before: Boutons par défaut
+  after: Boutons arrondis
+  detail: Le bouton reprend les arrondis du site de la collection.
+  fallback: Le formulaire utilise les boutons du thème.
+---
+
+::feature-setup
+---
+title: Arrondir les angles du bouton d’envoi
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Partir du thème
+    text: Réglez les couleurs et la typographie dans les options de design. Repérez le dernier détail à ajuster, ici les coins du bouton.
+    panel:
+      kind: input
+      title: Partir du thème
+      icon: i-heroicons-paint-brush
+      label: Détails à ajuster
+      value: Coins des boutons
+      action: Ouvrir le CSS personnalisé
+  - title: Ajouter la règle
+    text: Collez la règle dans le CSS personnalisé du formulaire, puis enregistrez. Limitez le sélecteur au bouton voulu et gardez le contour de sélection au clavier.
+    panel:
+      kind: fields
+      title: Style du bouton
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Rayon
+          - 12 px
+        - - Bordure
+          - Visible
+  - title: Contrôler les états
+    text: Ouvrez le lien publié et la version intégrée. Parcourez les champs au clavier et déclenchez une erreur pour vérifier que tout reste lisible.
+    panel:
+      kind: checks
+      title: Contrôler les états
+      icon: i-heroicons-check
+      value: Test du formulaire
+      rows:
+        - - Focus
+          - Visible
+        - - Erreurs
+          - Lisibles
+---
+::
+
+::feature-example
+---
+title: Un bouton assorti à la boutique
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Les boutons du site de Pace Design ont un rayon de 12 pixels. Cette règle applique le même arrondi au bouton d’envoi du formulaire d’essayage.
+
+Essayez 4 puis 12 pixels. Vérifiez le bouton dans l’aperçu et dans la page de la boutique pour voir si le style s’applique au bon élément.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: form-customization
+    reason: Choisir d’abord le thème et la couleur des boutons.
+  - slug: custom-code
+    reason: Charger un script sur un formulaire relié à votre domaine.
+---
+::
+
+::feature-platform
+Une page web et le formulaire chargé dans son iframe ont des styles séparés. Si le thème est déjà prêt, ajoutez une seule règle à la fois dans OpnForm et comparez le rendu sur les deux supports.
+::
+
+::feature-questions
+---
+items:
+  - question: Faut-il ajouter un script pour utiliser du CSS ?
+    answer: Non. L’éditeur CSS accepte directement les règles de style. Utilisez la zone de code personnalisé pour les comportements qui dépassent la mise en forme.
+  - question: Le CSS de mon site s’applique-t-il au formulaire dans une iframe ?
+    answer: Le formulaire intégré a son propre document. Réglez son thème ou son CSS dans OpnForm et utilisez les styles de votre site autour de l’intégration.
+  - question: Puis-je rendre un champ obligatoire ou le masquer en CSS ?
+    answer: Utilisez les options de visibilité et les règles conditionnelles pour gérer les questions à compléter. Le CSS agit sur l’apparence et ne change pas la validation.
+  - question: Comment vérifier le style dans le formulaire intégré ?
+    answer: Enregistrez puis ouvrez le lien direct et la page contenant l’iframe. Si seule la page autour du formulaire a changé, déplacez la règle dans le CSS personnalisé du formulaire.
+---
+::

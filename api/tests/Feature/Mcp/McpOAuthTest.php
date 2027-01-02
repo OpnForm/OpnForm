@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use App\Service\OAuth\McpOAuthSessionService;
-use App\Service\OAuth\McpPassportClientRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Passport\ClientRepository;
@@ -27,7 +26,8 @@ beforeEach(function (): void {
 it('configures delegated OAuth through its dedicated provider', function (): void {
     $jwtTtl = config('jwt.ttl');
 
-    expect(app(ClientRepository::class))->toBeInstanceOf(McpPassportClientRepository::class)
+    expect(app(ClientRepository::class))->toBeInstanceOf(ClientRepository::class)
+        ->and(Passport::client()->getIncrementing())->toBeTrue()
         ->and(route('passport.token'))->toEndWith('/oauth/token')
         ->and(route('passport.authorizations.authorize'))->toEndWith('/oauth/authorize')
         ->and(config('auth.guards.oauth.driver'))->toBe('passport')
@@ -231,6 +231,7 @@ it('dynamically registers public PKCE clients only for allowed redirects', funct
         'client_name' => 'ChatGPT',
         'redirect_uris' => ['https://chatgpt.com/connector/oauth/local-test'],
     ])->assertCreated()
+        ->assertJsonPath('grant_types', ['authorization_code', 'refresh_token'])
         ->assertJsonPath('token_endpoint_auth_method', 'none')
         ->assertJsonPath('scope', 'mcp:use')
         ->assertJsonPath('redirect_uris.0', 'https://chatgpt.com/connector/oauth/local-test');

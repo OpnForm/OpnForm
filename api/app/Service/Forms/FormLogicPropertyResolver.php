@@ -6,27 +6,20 @@ use App\Models\Forms\Form;
 
 class FormLogicPropertyResolver
 {
-    private $property = [];
+    private ?bool $conditionsMet = null;
 
-    private $formData = [];
-
-    private $logic = false;
-
-    public function __construct(private readonly array $prop, private readonly array $values, private readonly ?Form $form = null)
+    public function __construct(private readonly array $property, private readonly FormLogicConditionChecker $checker)
     {
-        $this->property = $prop;
-        $this->formData = $values;
-        $this->logic = isset($this->property['logic']) ? $this->property['logic'] : false;
     }
 
     public static function isRequired(array $property, array $values, ?Form $form = null): bool
     {
-        return (new self($property, $values, $form))->shouldBeRequired();
+        return (new self($property, new FormLogicConditionChecker($values, $form)))->shouldBeRequired();
     }
 
     public static function isHidden(array $property, array $values, ?Form $form = null): bool
     {
-        return (new self($property, $values, $form))->shouldBeHidden();
+        return (new self($property, new FormLogicConditionChecker($values, $form)))->shouldBeHidden();
     }
 
     /**
@@ -74,12 +67,13 @@ class FormLogicPropertyResolver
         $hidden = [];
         for ($round = 0; $round <= count($fields); $round++) {
             $visibleValues = array_diff_key($values, array_flip($hidden));
+            $checker = new FormLogicConditionChecker($visibleValues, $form);
             $next = [];
             foreach ($fields as $field) {
-                $fieldValues = array_key_exists($field['id'], $values)
-                    ? $visibleValues + [$field['id'] => $values[$field['id']]]
-                    : $visibleValues;
-                if (self::isHidden($field, $fieldValues, $form)) {
+                $fieldChecker = in_array($field['id'], $hidden, true) && array_key_exists($field['id'], $values)
+                    ? new FormLogicConditionChecker($visibleValues + [$field['id'] => $values[$field['id']]], $form)
+                    : $checker;
+                if ((new self($field, $fieldChecker))->shouldBeHidden()) {
                     $next[] = $field['id'];
                 }
             }
@@ -94,15 +88,7 @@ class FormLogicPropertyResolver
 
     private function evaluateConditions(): bool
     {
-        if ($this->form) {
-            return FormLogicConditionChecker::conditionsMetWithForm(
-                $this->logic['conditions'],
-                $this->formData,
-                $this->form
-            );
-        }
-
-        return FormLogicConditionChecker::conditionsMet($this->logic['conditions'], $this->formData);
+        return $this->conditionsMet ??= $this->checker->matches($this->property['logic']['conditions']);
     }
 
     public function shouldBeRequired(): bool
@@ -110,42 +96,36 @@ class FormLogicPropertyResolver
         // Default required to false if not set
         $isRequired = $this->property['required'] ?? false;
 
-        if (! $this->logic) {
+        if (empty($this->property['logic'])) {
             return $isRequired;
         }
 
-        $conditionsMet = $this->evaluateConditions();
-
-        // If conditions are met and we have actions
-        if ($conditionsMet && !empty($this->logic['actions'])) {
-            // If field is required but should be made optional
-            if ($isRequired && (in_array('make-it-optional', $this->logic['actions']) || in_array('hide-block', $this->logic['actions']))) {
-                return false;
-            }
-            // If field is not required but should be required
-            if (!$isRequired && in_array('require-answer', $this->logic['actions'])) {
-                return true;
-            }
+        if (!$this->evaluateConditions()) {
+            return $isRequired;
         }
 
-        return $isRequired;
+        $actions = $this->property['logic']['actions'] ?? [];
+        if ($isRequired) {
+            return !in_array('make-it-optional', $actions) && !in_array('hide-block', $actions);
+        }
+
+        return in_array('require-answer', $actions);
     }
 
     public function shouldBeHidden(): bool
     {
-        $this->property['hidden'] = $this->property['hidden'] ?? false;
+        $hidden = $this->property['hidden'] ?? false;
 
-        if (! $this->logic) {
-            return $this->property['hidden'];
+        if (empty($this->property['logic'])) {
+            return $hidden;
         }
 
-        $conditionsMet = $this->evaluateConditions();
-        if ($conditionsMet && $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('show-block', $this->logic['actions'])) {
-            return false;
-        } elseif ($conditionsMet && ! $this->property['hidden'] && count($this->logic['actions']) > 0 && in_array('hide-block', $this->logic['actions'])) {
-            return true;
-        } else {
-            return $this->property['hidden'];
+        if (!$this->evaluateConditions()) {
+            return $hidden;
         }
+
+        $actions = $this->property['logic']['actions'] ?? [];
+
+        return $hidden ? !in_array('show-block', $actions) : in_array('hide-block', $actions);
     }
 }

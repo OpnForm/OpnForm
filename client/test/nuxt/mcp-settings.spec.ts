@@ -93,6 +93,23 @@ describe('MCP self-hosted settings', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    useState('featureFlags').value = {}
+  })
+
+  it('only hides the guide and replaces the instance name for branded installations', async () => {
+    mocks.status.mockResolvedValue(readySettings)
+    const flags = useState('featureFlags')
+    const branding = { name: 'Acme', hide_docs: true }
+    flags.value = { self_hosted: true, branding }
+    const wrapper = mountSettings()
+    await flushPromises()
+    expect(wrapper.text()).toContain('this Acme instance')
+    expect(wrapper.text()).not.toContain('Setup guide')
+    flags.value = { self_hosted: false, branding }
+    await flushPromises()
+    expect(wrapper.text()).toContain('Setup guide')
+    expect(wrapper.text()).not.toContain('Acme')
+    wrapper.unmount()
   })
 
   it('shows the generated connection details and enables MCP', async () => {

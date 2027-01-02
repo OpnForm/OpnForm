@@ -38,6 +38,72 @@
       "expected": "HelloWorld"
     },
     {
+      "name": "+ adds two numeric strings",
+      "formula": "{a} + {b}",
+      "context": { "a": "100", "b": "20" },
+      "expected": 120
+    },
+    {
+      "name": "+ adds a number and a numeric string",
+      "formula": "{a} + {b}",
+      "context": { "a": 5, "b": "3" },
+      "expected": 8
+    },
+    {
+      "name": "+ adds decimal strings",
+      "formula": "{a} + {b}",
+      "context": { "a": "19.5", "b": "0.75" },
+      "expected": 20.25
+    },
+    {
+      "name": "+ adds numeric strings with spaces, exponents and leading zeros",
+      "formula": "{a} + {b} + {c}",
+      "context": { "a": " 5 ", "b": "1e3", "c": "01" },
+      "expected": 1006
+    },
+    {
+      "name": "+ counts a boolean as a number next to a numeric string",
+      "formula": "{a} + {b}",
+      "context": { "a": true, "b": "2" },
+      "expected": 3
+    },
+    {
+      "name": "+ joins when only one side is numeric",
+      "formula": "{a} + {b}",
+      "context": { "a": "1,000", "b": "20" },
+      "expected": "1,00020"
+    },
+    {
+      "name": "+ joins an empty string and a numeric string",
+      "formula": "{a} + {b}",
+      "context": { "a": "", "b": "20" },
+      "expected": "20"
+    },
+    {
+      "name": "+ joins a blank string and a numeric string",
+      "formula": "{a} + {b}",
+      "context": { "a": " ", "b": "20" },
+      "expected": " 20"
+    },
+    {
+      "name": "+ joins a missing field and a numeric string",
+      "formula": "{missing} + {b}",
+      "context": { "b": "20" },
+      "expected": "20"
+    },
+    {
+      "name": "+ treats INF and NaN as text",
+      "formula": "{a} + {b}",
+      "context": { "a": "INF", "b": "NaN" },
+      "expected": "INFNaN"
+    },
+    {
+      "name": "CONCAT joins numeric strings",
+      "formula": "CONCAT({a}, {b})",
+      "context": { "a": "01", "b": "23" },
+      "expected": "0123"
+    },
+    {
       "name": "CONCAT function",
       "formula": "CONCAT({first}, \" \", {last})",
       "context": { "first": "Hello", "last": "World" },

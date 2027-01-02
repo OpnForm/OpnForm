@@ -1,0 +1,100 @@
+---
+title: Temas e cores
+description: Os botões ficam legíveis em um fundo escuro? Escolha um tema e uma cor de destaque e confira o texto e as opções nos modos claro e escuro.
+seo:
+  title: Personalize as cores e o tema do formulário
+category: Design e marca
+order: 310
+benefit: Use as cores e o estilo da sua marca.
+availability: Temas gratuitos · Personalização avançada nos planos pagos
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Sessão de audição
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Aplicar o tema da loja
+  label: Aparência do formulário
+  before: Estilo padrão
+  after: Escuro · Tangerina
+  detail: Botões e respostas selecionadas usam a cor de destaque.
+  fallback: O convite usa a paleta padrão.
+---
+
+::feature-setup
+---
+title: Use a identidade visual da loja
+steps:
+  - title: Escolha o tema
+    text: No painel de design, teste um tema com as perguntas reais do evento.
+    panel:
+      kind: input
+      title: Escolha o tema
+      icon: i-heroicons-swatch
+      label: Tema
+      value: Sessão de audição
+      action: Visualização do tema
+  - title: Ajuste as cores
+    text: Escolha a cor de destaque e o modo claro, escuro ou automático. Confira os botões, as opções marcadas e o foco do teclado.
+    panel:
+      kind: fields
+      title: Aparência
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modo
+          - Escuro
+        - - Destaque
+          - Laranja
+  - title: Compare as telas
+    text: Teste no celular e no computador. Deixe um campo obrigatório vazio e confira o contraste do erro.
+    panel:
+      kind: checks
+      title: Compare as telas
+      icon: i-heroicons-check
+      value: Revisão do tema
+      rows:
+        - - Botões
+          - Visível
+        - - Erros
+          - Legível
+---
+::
+
+::feature-example
+---
+title: Da capa do disco ao formulário
+---
+Uma loja de discos divulga uma audição com uma capa azul-escura e um selo laranja. A imagem leva ao formulário de inscrição.
+
+Use um tema escuro com detalhes em laranja. Escolha um horário e deixe uma pergunta obrigatória em branco. Veja se a opção escolhida e o erro ficam legíveis.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: logos-and-covers
+    reason: Coloque a capa do disco no convite.
+  - slug: multilingual-forms
+    reason: Adapte os textos e a direção de leitura ao público.
+---
+::
+
+::feature-platform
+Na venda de ingressos, compare um assento escolhido, outro indisponível e o botão de pagamento sobre o mesmo fundo. Os três devem ser fáceis de distinguir.
+::
+
+::feature-questions
+---
+items:
+  - question: O formulário pode seguir o modo do aparelho?
+    answer: Escolha a aparência do sistema quando disponível e teste os modos claro e escuro.
+  - question: Preciso de CSS para usar a cor da marca?
+    answer: Não. Comece pela cor de destaque. Use CSS personalizado para detalhes específicos.
+  - question: Como testar as cores?
+    answer: Selecione uma opção, coloque o foco em um campo e provoque um erro. Confira os rótulos e os textos dos botões em cada estado.
+  - question: Meu logotipo aparece no modo escuro?
+    answer: Confira nos dois fundos. Se as letras escuras sumirem, use um contorno claro ou um fundo sólido.
+---
+::

@@ -1,4 +1,4 @@
-import FormLogicPropertyResolver from './FormLogicPropertyResolver.js'
+import { resolveFieldState } from './FormLogicPropertyResolver.js'
 
 const has = (values, id) => Object.prototype.hasOwnProperty.call(values, id)
 
@@ -39,6 +39,11 @@ export function fieldsHiddenByLogic(properties, values, withComputedValues = dat
     && !carriesHiddenValue(field)
   )
 
+  const fieldsById = new Map()
+  for (const field of properties || []) {
+    if (field?.id && !fieldsById.has(field.id)) fieldsById.set(field.id, field)
+  }
+
   let hidden = []
   for (let round = 0; round <= fields.length; round++) {
     const visibleValues = without(values, hidden)
@@ -47,7 +52,7 @@ export function fieldsHiddenByLogic(properties, values, withComputedValues = dat
       const data = hidden.includes(field.id) && has(values, field.id)
         ? withComputedValues({ ...visibleValues, [field.id]: values[field.id] })
         : visibleData
-      return new FormLogicPropertyResolver(field, data, properties).isHidden()
+      return resolveFieldState(field, data, fieldsById).hidden
     }).map(field => field.id)
     if (next.length === hidden.length && next.every((id, index) => id === hidden[index])) break
     hidden = next

@@ -1,0 +1,102 @@
+---
+title: Intégration Activepieces
+description: Associez les champs du formulaire aux étapes d’un flux Activepieces. Créez une tâche de préparation, prévenez un collègue ou ajoutez un client dans votre outil.
+seo:
+  title: Lancer un flux Activepieces à chaque réponse
+category: Intégrations
+order: 1035
+benefit: Lancez un flux à partir d’une réponse.
+availability: Compte Activepieces requis
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Trains miniatures
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Lancer Activepieces
+  label: Préparation des pièces
+  before: Commande reçue
+  after: Tâche de préparation créée
+  detail: L’atelier retrouve la couleur et le nombre de wagons.
+  fallback: Les pièces restent à reporter sur la liste de préparation.
+---
+
+::feature-setup
+---
+title: Créer une liste de pièces à préparer
+steps:
+  - title: Commencer un flux
+    text: Choisissez le connecteur OpnForm dans Activepieces. Ajoutez le déclencheur de nouvelle réponse, connectez le compte et sélectionnez le formulaire.
+    panel:
+      kind: input
+      title: Commencer un flux
+      icon: i-heroicons-puzzle-piece
+      label: Formulaire
+      value: Trains personnalisés
+      action: Ajouter un déclencheur
+  - title: Associer les réponses
+    text: À partir d’une commande test, insérez la couleur de la locomotive et le nombre de wagons dans la tâche de préparation.
+    panel:
+      kind: fields
+      title: Liste des pièces
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Locomotive
+          - Orange
+        - - Wagons
+          - "3"
+  - title: Publier et vérifier
+    text: Testez l’action et contrôlez les pièces indiquées. Publiez le flux puis passez une commande différente pour vérifier que les valeurs changent.
+    panel:
+      kind: checks
+      title: Publier et vérifier
+      icon: i-heroicons-check
+      value: Atelier
+      rows:
+        - - Tâche
+          - Créée
+        - - Pièces
+          - Vérifiées
+---
+::
+
+::feature-example
+---
+title: Une locomotive orange et trois wagons
+---
+Little Rail vend des trains à composer. Deux coffrets du même prix peuvent demander des pièces différentes.
+
+La commande indique la couleur et le nombre de wagons. Activepieces crée une tâche où le préparateur retrouve les deux informations ensemble.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: webhooks
+    reason: Recevoir le contenu de la commande dans votre propre application.
+  - slug: conditional-integrations
+    reason: Distinguer les commandes sur mesure des coffrets déjà prêts.
+---
+::
+
+::feature-platform
+Pour une commande personnalisée, essayez deux couleurs et deux quantités. Si toutes les tâches contiennent encore « orange » et « trois », vérifiez que vous avez inséré les champs dynamiques de la réponse test.
+
+[Connecter Activepieces](/fr/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Où la liste de préparation est-elle créée ?
+    answer: Choisissez l’application de destination et l’action dans Activepieces. Le déclencheur fournit les données de commande et l’action crée la tâche.
+  - question: Que faire si le choix de la couleur est facultatif ?
+    answer: Faites un essai sans couleur. Dans Activepieces, choisissez une valeur par défaut ou orientez cette commande vers une personne qui vérifiera le choix.
+  - question: Pourquoi une commande ne crée-t-elle aucune tâche ?
+    answer: Vérifiez que le flux est actif. Examinez la réponse reçue au déclenchement et les champs obligatoires de l’action de destination.
+  - question: Comment distinguer un problème de déclenchement d’une erreur dans l’action ?
+    answer: Ouvrez les données capturées à la première étape. Si les réponses attendues y figurent, comparez les entrées obligatoires de l’action suivante avec les champs que vous avez associés.
+---
+::

@@ -109,7 +109,7 @@ class StripeExportDatasetService
                     if ($onInvoiceProcessed) {
                         $onInvoiceProcessed($stats, $row);
                     }
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
                     $stats['missing_data_invoices_count']++;
                 }
             }
@@ -642,11 +642,7 @@ class StripeExportDatasetService
             return $invoice->payment_intent;
         }
 
-        if (isset($invoice->payment_intent->id)) {
-            return $invoice->payment_intent->id;
-        }
-
-        return null;
+        return $invoice->payment_intent->id ?? null;
     }
 
     private function getCustomerTaxIds(Invoice $invoice): array

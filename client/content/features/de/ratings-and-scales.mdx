@@ -1,0 +1,102 @@
+---
+title: Sternebewertungen
+description: Bitte nach einem Essen, einem Anruf oder einem Kurs um eine Bewertung. Frage bei einer niedrigen Punktzahl nach dem Grund.
+seo:
+  title: Sternebewertungen in einer Umfrage erfassen
+category: Umfragen und Quizze
+order: 615
+benefit: Frage Bewertungen mit einem Klick ab.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Abendessen
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Sternebewertung anzeigen
+  label: Wie war das Essen?
+  before: Kommentar schreiben
+  after: 4 von 5 Sternen
+  detail: 4 von 5 · Freiwilliger Kommentar
+  fallback: Gäste müssen die Bewertung ausschreiben.
+---
+
+::feature-setup
+---
+title: Um eine Bewertung nach dem Besuch bitten
+steps:
+  - title: Anlass nennen
+    text: Füge eine Bewertung hinzu. Frage gezielt nach dem Essen oder dem Service.
+    panel:
+      kind: input
+      title: Anlass nennen
+      icon: i-heroicons-star
+      label: Frage
+      value: Wie war das Essen?
+      action: Bewertung hinzufügen
+  - title: Skala festlegen
+    text: Wähle die Anzahl der Sterne und mache deutlich, wie die beste Bewertung aussieht.
+    panel:
+      kind: fields
+      title: Sternebewertung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Niedrigster Wert
+          - 1 Stern
+        - - Höchster Wert
+          - 5 Sterne
+  - title: Nach dem Grund fragen
+    text: Ergänze ein Kommentarfeld. Teste am Handy und vergleiche die Sterne mit dem gespeicherten Wert.
+    panel:
+      kind: summary
+      title: Nach dem Grund fragen
+      icon: i-heroicons-document-text
+      value: Feedback von Gästen
+      rows:
+        - - Bewertung
+          - 4 von 5
+        - - Kommentar
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Ein Fingertipp nach dem Essen
+---
+Ein Restaurant stellt beim Bezahlen eine kurze Frage. Die meisten Gäste tippen auf einen Stern, manche möchten ihre Bewertung erklären.
+
+Zeige fünf Sterne und ein freiwilliges Textfeld. Sende vier Sterne mit einem Hinweis zur Wartezeit und eine zweite Bewertung ohne Text. Prüfe, ob beide ankommen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: text-fields
+    reason: Lass Gäste ihre Bewertung begründen.
+  - slug: response-summaries
+    reason: Prüfe, wie oft jede Bewertung vorkommt.
+---
+::
+
+::feature-platform
+Frage nach einem Supportgespräch, wie hilfreich die Antwort war. Lass bei einem oder zwei Sternen eine Nachfrage erscheinen, was noch ungeklärt ist.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich bei niedriger Bewertung nachfragen?
+    answer: Ja. Zeige ein Kommentarfeld, wenn die Bewertung unter deinen Grenzwert fällt.
+  - question: Wie vergleiche ich Teile eines Besuchs?
+    answer: Nutze einzelne Bewertungen oder eine Matrix mit derselben Skala für Service, Essen und Atmosphäre.
+  - question: Was bedeutet ein Stern?
+    answer: Erkläre die Endpunkte, etwa ein Stern für „Sehr unzufrieden“ und fünf für „Sehr zufrieden“. Bleibe bei allen Fragen dabei.
+  - question: Was sagen vier Sterne aus?
+    answer: Sie zeigen die Einstufung auf der Skala. Frage in einem freiwilligen Kommentar, was zum fünften Stern gefehlt hat.
+---
+::

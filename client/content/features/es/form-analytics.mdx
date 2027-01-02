@@ -1,0 +1,101 @@
+---
+title: Estadísticas del formulario
+description: Calcula la tasa de finalización de dos semanas con las visitas y respuestas diarias. Descubre cómo pueden aumentar las inscripciones y bajar la tasa.
+seo:
+  title: Medir visitas, respuestas y tasa de finalización
+category: Analítica
+order: 1105
+benefit: Mide cuántas visitas terminan en una respuesta.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Carrera ciclista
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Comparar visitas y envíos
+  label: Inscripciones
+  before: 240 visitas
+  after: 84 envíos
+  detail: El 35 % de las visitas terminó en inscripción.
+  fallback: Las visitas por sí solas no indican las inscripciones.
+---
+
+::feature-setup
+---
+title: Mide cuántas visitas terminan en inscripción
+steps:
+  - title: Elige el periodo
+    text: Abre Analytics y selecciona una semana en el gráfico diario. Los indicadores superiores y el desglose por dispositivo abarcan todo el historial del formulario.
+    panel:
+      kind: input
+      title: Elige el periodo
+      icon: i-heroicons-chart-bar
+      label: Período de informe
+      value: Semana 1
+      action: Aplicar fechas
+  - title: Calcula la tasa semanal
+    text: Suma las visitas y las respuestas completas de la semana por separado. Divide las respuestas entre las visitas y multiplica por 100. Con 84 inscripciones y 240 visitas, la tasa es del 35 %.
+    panel:
+      kind: table
+      title: Semana 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vistas
+          - "240"
+        - - Respuestas
+          - "84"
+  - title: Compara dos semanas
+    text: Selecciona los siete días siguientes y repite el cálculo. Con 96 inscripciones y 320 visitas, la tasa baja al 30 %.
+    panel:
+      kind: summary
+      title: Compara dos semanas
+      icon: i-heroicons-document-text
+      value: Tasa de finalización
+      rows:
+        - - Semana 1
+          - 35 %
+        - - Semana 2
+          - 30 %
+---
+::
+
+::feature-example
+---
+title: ¿Cuántos ciclistas completan la inscripción?
+---
+En la primera semana, Track Union recibe 84 inscripciones para la carrera con 240 visitas al formulario. Son 35 inscripciones por cada 100 visitas.
+
+La semana siguiente, el club recibe 96 inscripciones con 320 visitas. Hay 12 ciclistas más, pero la tasa baja al 30 %. Antes de elegir una versión del formulario, comprueba dónde se compartió el enlace.
+::
+
+::feature-related
+---
+title: Analiza los resultados del formulario
+items:
+  - slug: traffic-attribution
+    reason: Identifica el enlace de campaña asociado a cada inscripción.
+  - slug: partial-submissions
+    reason: Revisa si abandonan en la pregunta de la licencia.
+---
+::
+
+::feature-platform
+El desglose global por dispositivo te ayuda a decidir dónde probar el formulario. Si predomina el móvil, prueba a introducir el número de licencia en una pantalla pequeña.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Las vistas son personas distintas?
+    answer: No. Una misma persona puede abrir el enlace varias veces. La tasa compara envíos con vistas.
+  - question: ¿Dónde se detienen los visitantes?
+    answer: Si recoges respuestas parciales, revisa los últimos campos que se rellenaron. Las estadísticas generales son del formulario completo.
+  - question: ¿Puedo consultar las respuestas de un periodo?
+    answer: Abre las respuestas y busca una referencia u otro valor conocido. Para revisar un período concreto, exporta las respuestas y filtra la columna de fecha en una hoja de cálculo.
+  - question: ¿Cómo sé si mejoró el formulario?
+    answer: Anota la fecha del cambio. Compara dos periodos de igual duración con tráfico similar y calcula cada tasa a partir del gráfico diario. El porcentaje de la parte superior es global.
+---
+::

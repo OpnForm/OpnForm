@@ -43,8 +43,6 @@ class ResetPasswordController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -55,7 +53,6 @@ class ResetPasswordController extends Controller
      * Get the response for a successful password reset.
      *
      * @param  string  $response
-     * @return array
      */
     protected function sendResetResponse(Request $request, $response): array
     {
@@ -66,7 +63,6 @@ class ResetPasswordController extends Controller
      * Get the response for a failed password reset.
      *
      * @param  string  $response
-     * @return JsonResponse
      */
     protected function sendResetFailedResponse(Request $request, $response): JsonResponse
     {

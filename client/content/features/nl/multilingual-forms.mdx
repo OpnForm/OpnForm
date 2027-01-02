@@ -1,0 +1,100 @@
+---
+title: Taal en schrijfrichting
+description: Kies de taal van de meldingen en gebruik voor Arabisch of Hebreeuws de schrijfrichting van rechts naar links. Je schrijft zelf de vragen en opties.
+seo:
+  title: Taal en schrijfrichting van je formulier instellen
+category: Formulieren maken
+order: 135
+benefit: Pas de labels en de leesrichting aan.
+availability: Taal en schrijfrichting · Eigen lettertypen bij betaalde abonnementen
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Marktrondleidingen
+  icon: i-heroicons-language
+  variant: change
+  toggle: Van rechts naar links schrijven
+  label: Rondleiding in het Arabisch
+  before: Van links naar rechts
+  after: من اليمين إلى اليسار
+  detail: Controleer tekst, lettertype en leesrichting.
+  fallback: De tekst loopt van links naar rechts.
+---
+
+::feature-setup
+---
+title: Maak een versie in een andere taal
+steps:
+  - title: Kies de taal
+    text: Kies bij de formulierinstellingen de taal van de standaardmeldingen.
+    panel:
+      kind: input
+      title: Kies de taal
+      icon: i-heroicons-language
+      label: Taal van het formulier
+      value: Arabisch
+      action: Taal toepassen
+  - title: Vertaal de vragen
+    text: Vertaal vragen, keuzes, uitleg en bevestiging. Kies een lettertype dat alle tekens bevat.
+    panel:
+      kind: table
+      title: Typografie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Schrift
+          - Arabisch
+        - - Richting
+          - RTL
+  - title: Controleer de leesrichting
+    text: Stel voor Arabisch de schrijfrichting van rechts naar links in. Bekijk datums, getallen en knoppen op een telefoon.
+    panel:
+      kind: checks
+      title: Controleer de leesrichting
+      icon: i-heroicons-check
+      value: Boekingsformulier
+      rows:
+        - - Labels
+          - Arabisch
+        - - Lay-out
+          - RTL
+---
+::
+
+::feature-example
+---
+title: Een rondleiding boeken in het Arabisch
+---
+Een gids geeft rondleidingen in het Arabisch en Engels. Wie in het Arabisch boekt, wil ook de meldingen en knoppen in die taal zien.
+
+De gids kiest Arabisch als formuliertaal, vult de vertaalde vragen in en zet de leesrichting op rechts naar links. Een collega test het lettertype en de navigatie op de telefoon.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: duplicate-forms
+    reason: Maak een kopie voor een volgende taal.
+  - slug: custom-buttons
+    reason: Pas de boekingsknop aan de taal van de rondleiding aan.
+---
+::
+
+::feature-platform
+Kopieer voor een tweetalig evenement het formulier en vertaal de vragen, de bedanktekst en de e-mails. Zet beide links op de website en schrijf elke taal in de eigen taal.
+::
+
+::feature-questions
+---
+items:
+  - question: Vertaalt de taalkeuze mijn vragen?
+    answer: Nee. Je wijzigt de taal van de interface. Vertaal vragen, keuzes en uitleg zelf.
+  - question: Hoe bied ik twee talen aan?
+    answer: Maak een kopie, vertaal die en zet elke link op de bijpassende pagina van je site.
+  - question: Wat controleer ik bij tekst van rechts naar links?
+    answer: Bekijk de uitlijning van labels, keuzes, knoppen en fouten. Test cijfers en een e-mailadres dat van links naar rechts loopt.
+  - question: Welke teksten moet ik nalopen?
+    answer: Vragen, uitleg, keuzes, eigen knopteksten en e-mails. Laat een verplicht veld leeg om een standaardmelding te zien.
+---
+::

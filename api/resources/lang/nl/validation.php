@@ -59,6 +59,7 @@ return [
     'image' => 'Het :attribute moet een afbeelding zijn.',
     'in' => 'Het geselecteerde :attribute is ongeldig.',
     'in_array' => 'Het :attribute veld bestaat niet in :other.',
+    'indisposable' => 'Tijdelijke e-mailadressen zijn niet toegestaan.',
     'integer' => 'Het :attribute moet een geheel getal zijn.',
     'ip' => 'Het :attribute moet een geldig IP-adres zijn.',
     'ipv4' => 'Het :attribute moet een geldig IPv4-adres zijn.',

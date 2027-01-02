@@ -1,0 +1,100 @@
+---
+title: Verdeckte Texteingabe
+description: Verdecke eine Kennung beim Tippen an einem gemeinsam genutzten Gerät. Prüfe getrennt, was in der gespeicherten Antwort und in Mitteilungen sichtbar ist.
+seo:
+  title: Eingetippten Text in einem Formular verdecken
+category: Formularfelder
+order: 565
+benefit: Schütze die Eingabe vor neugierigen Blicken.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Turnieranmeldung
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Eingabe verdecken
+  label: Mitgliedsnummer
+  before: ABC-417
+  after: •••••••
+  detail: Die Eingabe ist am Bildschirm verdeckt.
+  fallback: Umstehende können die Nummer lesen.
+---
+
+::feature-setup
+---
+title: Zeichen bei der Eingabe verdecken
+steps:
+  - title: Textfeld auswählen
+    text: Wähle ein Passwortfeld oder ein Textfeld mit verdeckter Eingabe.
+    panel:
+      kind: input
+      title: Textfeld auswählen
+      icon: i-heroicons-eye-slash
+      label: Feldbezeichnung
+      value: Mitgliedsnummer
+      action: Feld bearbeiten
+  - title: Eingabe verdecken
+    text: Aktiviere die verdeckte Eingabe. Tippe in der Vorschau eine erfundene Nummer und prüfe die Anzeige.
+    panel:
+      kind: table
+      title: Referenzfeld
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Eingabe verdecken
+          - An
+        - - Anzeige
+          - •••••••
+  - title: Gespeicherte Daten prüfen
+    text: Suche den Testwert in Antwort, Export und Benachrichtigungen. Begrenze den Empfängerkreis.
+    panel:
+      kind: checks
+      title: Gespeicherte Daten prüfen
+      icon: i-heroicons-check
+      value: Prüfung
+      rows:
+        - - Bildschirm
+          - Maskiert
+        - - Lieferung
+          - Überprüft
+---
+::
+
+::feature-example
+---
+title: Anmeldung am gemeinsamen Terminal
+---
+Am Eingang des Schachvereins stehen die Mitglieder dicht hintereinander. Beim Eintippen der Mitgliedsnummer kann leicht jemand mitlesen.
+
+Gib ABC-417 ein und prüfe, ob Punkte erscheinen. Kontrolliere separat, wer den gespeicherten Wert sehen darf. Der Verein fragt nur die Mitgliedsnummer ab und verlangt keine Kontopasswörter.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: input-masks
+    reason: Gib das Format der Nummer beim Tippen vor.
+  - slug: password-protection
+    reason: Schütze den Zugang zum Formular mit einem Passwort.
+---
+::
+
+::feature-platform
+Teste die Anmeldung am gemeinsamen Terminal mit einer erfundenen Mitgliedsnummer. Prüfe in der gespeicherten Antwort und in allen verbundenen Diensten, wer die Nummer anschließend lesen kann.
+::
+
+::feature-questions
+---
+items:
+  - question: Bleibt die Antwort überall verdeckt?
+    answer: Nein. Die Zeichen sind beim Tippen verdeckt. Besitzer und verbundene Dienste können den Wert sehen.
+  - question: Kann ich damit das ganze Formular sperren?
+    answer: Nutze den Passwortschutz des Formulars für eine Abfrage vor der ersten Frage.
+  - question: Wie teste ich das Feld?
+    answer: Gib einen erfundenen Wert ein. Prüfe die Eingabe, die gespeicherte Antwort und alle verbundenen Dienste.
+  - question: Verdeckte Eingabe oder Eingabemaske?
+    answer: Die verdeckte Eingabe verbirgt Zeichen. Die Maske hilft beim Format, etwa vier Ziffern und ein Bindestrich.
+---
+::

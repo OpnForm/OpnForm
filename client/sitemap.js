@@ -27,7 +27,9 @@ export default {
     '/templates/my-templates',
     '/setup',
     '/self-hosted/checkout/**',
-    ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
+    '/self-hosted/license',
+    '/self-hosted-form-builder/license',
+    ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', '/features', '/features/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
   ],
   sources: ['/api/sitemap-template-urls'],
   // The template source has its own cache. The sitemap uses the current installation mode.
@@ -44,6 +46,7 @@ export default {
       ...getTemplateTypesUrls(),
       ...getCloudMarketingUrls(),
       ...getIntegrationsPages(),
+      ...getFeaturePages(),
     ]
   }
 }
@@ -63,11 +66,28 @@ function getCloudMarketingUrls () {
       priority: 0.8
     },
     {
-      url: '/self-hosted/license',
+      url: '/open-source-form-builder',
       changefreq: 'monthly',
-      priority: 0.7
+      priority: 0.9
+    },
+    {
+      url: '/self-hosted-form-builder',
+      changefreq: 'monthly',
+      priority: 0.9
     }
   ]
+}
+
+function getFeaturePages () {
+  if (isSelfHostedBuild) return []
+
+  return readdirSync(join(process.cwd(), 'content/features'))
+    .filter(file => file.endsWith('.mdx'))
+    .map(file => ({
+      url: `/features/${file.slice(0, -4)}`,
+      changefreq: 'monthly',
+      priority: 0.8
+    }))
 }
 
 function getMarkdownFrontmatter (filePath) {

@@ -10,8 +10,6 @@ use App\Service\WorkspaceInviteService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
- * OAuthUserService
- *
  * Handles OAuth user creation and lookup.
  * Responsibilities:
  * - Finding existing users by email and OAuth provider

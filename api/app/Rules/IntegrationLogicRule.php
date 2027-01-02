@@ -9,9 +9,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class IntegrationLogicRule implements DataAwareRule, ValidationRule
 {
-    private $isConditionCorrect = true;
+    private bool $isConditionCorrect = true;
 
-    private $conditionErrors = [];
+    private array $conditionErrors = [];
 
     private function checkBaseCondition(array $condition): void
     {
@@ -146,7 +146,6 @@ class IntegrationLogicRule implements DataAwareRule, ValidationRule
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
     public function passes($attribute, $value): bool
     {

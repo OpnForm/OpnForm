@@ -16,7 +16,7 @@
         <!-- Header Content Slot -->
         <slot name="header" :isMobileMenuOpen="isMobileMenuOpen" />
         
-        <div class="grow" v-if="hasMobileHeaderContent">
+        <div class="grow min-w-0" v-if="hasMobileHeaderContent">
           <slot name="mobile-header" :isMobileMenuOpen="isMobileMenuOpen" />
         </div>
 
@@ -40,7 +40,7 @@
       v-else
       class="sm:hidden p-1 border-b border-neutral-200 h-[49px] flex items-center justify-start gap-2"
     >
-      <div class="grow">
+      <div class="grow min-w-0">
         <slot name="mobile-header" :isMobileMenuOpen="isMobileMenuOpen" />
       </div>
       <UButton
@@ -68,8 +68,8 @@
       :class="{ 'hidden': !isMobileMenuOpen, 'sm:block': true }"
     >
       <slot name="footer" :isMobileMenuOpen="isMobileMenuOpen">
-        <p class="text-xs text-neutral-400 text-center">
-          <span class="font-bold"><NuxtLink class="text-neutral-400" :to="{ name: 'home' }">OpnForm</NuxtLink></span>
+        <p v-if="!branding.hide_attribution || branding.name" class="truncate text-xs text-neutral-400 text-center">
+          <span class="font-bold"><NuxtLink class="text-neutral-400" :to="{ name: 'home' }">{{ appName }}</NuxtLink></span>
           <span class="text-neutral-500" v-if="version"> v{{ version }}</span>
         </p>
       </slot>
@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+const { appName, branding } = useInstanceBranding()
 const slots = useSlots()
 
 const isMobileMenuOpen = ref(false)

@@ -1,0 +1,100 @@
+---
+title: Blocos de vídeo
+description: Vai organizar uma audição? Insira um vídeo da coreografia antes das perguntas. Os candidatos podem assistir sem sair do formulário.
+seo:
+  title: Incorpore um vídeo em um formulário online
+category: Design e marca
+order: 355
+benefit: Mostre como fazer em um vídeo.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Audições
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Incorporar a coreografia
+  label: Instruções
+  before: Instruções em texto
+  after: Assistir à coreografia
+  detail: O campo de resposta vem depois do vídeo.
+  fallback: Os passos estão descritos apenas em texto.
+---
+
+::feature-setup
+---
+title: Mostre um vídeo antes da pergunta
+steps:
+  - title: Escolha o vídeo
+    text: Escolha um vídeo que permita incorporação e copie o link.
+    panel:
+      kind: input
+      title: Escolha o vídeo
+      icon: i-heroicons-play-circle
+      label: Trecho
+      value: Vídeo de ensaio
+      action: Adicionar vídeo
+  - title: Defina a posição
+    text: Coloque o vídeo antes da pergunta. Adicione instruções escritas para quem assistir sem som.
+    panel:
+      kind: mapping
+      title: Audição
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Vídeo
+          - Demonstração
+        - - Próxima pergunta
+          - Link do seu vídeo
+  - title: Teste a reprodução
+    text: Abra o link público no celular. Teste a reprodução, as legendas e a pergunta seguinte.
+    panel:
+      kind: checks
+      title: Teste a reprodução
+      icon: i-heroicons-check
+      value: Prévia pública
+      rows:
+        - - Reprodução
+          - Disponível
+        - - Pergunta
+          - Visível
+---
+::
+
+::feature-example
+---
+title: Uma coreografia para a audição
+---
+Uma companhia de dança pede uma sequência curta na seleção. Uma descrição por escrito pode dar margem a várias interpretações do mesmo giro.
+
+Coloque o vídeo do ensaio acima das perguntas e resuma os passos por escrito. Teste o vídeo sem som antes de pedir o link da apresentação de cada candidato.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: url-fields
+    reason: Peça um link para a gravação da audição.
+  - slug: rich-content-blocks
+    reason: Inclua notas de ensaio e marcações de tempo junto ao exercício.
+---
+::
+
+::feature-platform
+Em um treinamento, pergunte qual é a etapa seguinte à do vídeo. Resuma as instruções por escrito para que todos possam responder mesmo se o vídeo não carregar.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso pedir um vídeo na inscrição?
+    answer: Peça o link em um campo de URL ou aceite um arquivo se o formato e o tamanho forem permitidos.
+  - question: Por que só eu vejo o vídeo?
+    answer: Confira as permissões no serviço de vídeo. Um vídeo privado pode ficar visível apenas para o dono.
+  - question: Como ensinar a sequência sem som?
+    answer: Descreva os passos junto ao vídeo e use legendas, se disponíveis.
+  - question: Como testar o acesso?
+    answer: Abra o formulário em uma janela anônima sem entrar no serviço de vídeo. Confira se o serviço permite incorporar e reproduzir o vídeo.
+---
+::

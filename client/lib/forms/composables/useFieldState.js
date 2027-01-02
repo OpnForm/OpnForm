@@ -1,5 +1,5 @@
 import { computed, toValue } from 'vue'
-import FormLogicPropertyResolver from '~/lib/forms/FormLogicPropertyResolver.js'
+import { resolveFieldState } from '~/lib/forms/FormLogicPropertyResolver.js'
 import { fieldsHiddenByLogic } from '~/lib/forms/hidden-by-logic.js'
 import { evaluateComputedVariables } from '~/composables/components/useParseMention.js'
 
@@ -38,15 +38,19 @@ export function useFieldState(formDataRef, formRef, strategyRef) {
     }
   })
 
+  const fieldsById = computed(() => {
+    const fields = new Map()
+    for (const field of toValue(formRef)?.properties || []) {
+      if (field?.id && !fields.has(field.id)) fields.set(field.id, field)
+    }
+    return fields
+  })
+
   function resolveRawState(field) {
     try {
       const { data, hiddenByLogic } = answers.value
-      const resolver = new FormLogicPropertyResolver(field, data, toValue(formRef)?.properties || [])
-      return {
-        hidden: hiddenByLogic.has(field.id) || !!resolver.isHidden(),
-        required: !!resolver.isRequired(),
-        disabled: !!resolver.isDisabled()
-      }
+      const state = resolveFieldState(field, data, fieldsById.value)
+      return { ...state, hidden: hiddenByLogic.has(field.id) || state.hidden }
     } catch {
       return {
         hidden: !!field?.hidden,

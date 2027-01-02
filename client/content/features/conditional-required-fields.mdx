@@ -1,0 +1,102 @@
+---
+title: Conditionally required fields
+description: Require a delivery address when a customer chooses shipping. Keep pickup orders moving even when the address is blank.
+seo:
+  title: Make form fields required based on an earlier answer
+category: Logic & Validation
+order: 235
+benefit: Let people skip details that don’t apply.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Delivery options
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Require instructions
+  label: Gated entrance
+  before: Instructions optional
+  after: Instructions required
+  detail: Open entrances can skip the question.
+  fallback: A gated address can be sent without directions.
+---
+
+::feature-setup
+---
+title: Ask for directions at gated entrances
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Add the deciding choice
+    text: Ask whether the destination has an entrance gate. Use explicit choices and add a separate text field for the delivery instructions.
+    panel:
+      kind: input
+      title: Add the deciding choice
+      icon: i-heroicons-exclamation-circle
+      label: Entrance
+      value: Gated or open
+      action: Add choice
+  - title: Apply the requirement
+    text: Open the instructions field’s logic settings. Use a require-answer action when the entrance is gated and leave the default optional for other addresses.
+    panel:
+      kind: mapping
+      title: Delivery rule
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - If entrance
+          - Gated
+        - - Instructions
+          - Required
+  - title: Check empty answers
+    text: Select Gated and try to continue without instructions. Choose Open and confirm that the same blank field no longer prevents submission.
+    panel:
+      kind: checks
+      title: Check empty answers
+      icon: i-heroicons-check
+      value: Empty instructions
+      rows:
+        - - Gated
+          - Required
+          - true
+        - - Open
+          - Optional
+---
+::
+
+::feature-example
+---
+title: Directions only when the courier needs them
+---
+A delivery form asks whether a building has a gated entrance. A required access note for every address would force people with an open door to invent an answer.
+
+Quick Parcel makes instructions mandatory only when a customer selects a gated entrance. Everyone else can move on without typing “not applicable”.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: conditional-logic
+    reason: Show the instructions field only for addresses with a gate.
+  - slug: field-validation
+    reason: Check that the supplied reference follows the expected format.
+---
+::
+
+::feature-platform
+An application can ask for a portfolio link only when a candidate chooses a design role. Test the switch back to another role with the link left blank.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I hide the field when the answer is irrelevant?
+    answer: Yes. Use a visibility rule alongside the requirement. Check that the hidden field cannot block the visitor on the other path.
+  - question: Does making a field required validate its content?
+    answer: A requirement checks that an answer is present. Add a suitable validation rule if the value also needs a particular format.
+  - question: What happens if someone changes the deciding answer?
+    answer: The rule is evaluated against the current answers. Go back in preview, switch from Gated to Open and check the requirement again before publishing.
+  - question: How should I test a conditional requirement?
+    answer: Try a gated entrance with no instructions, then add a gate code to clear the error. Remove the code and switch to Open. You should now be able to submit without it.
+---
+::

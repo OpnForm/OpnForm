@@ -10,14 +10,13 @@ class ValidHCaptcha implements ImplicitRule
 {
     public const string H_CAPTCHA_VERIFY_URL = 'https://hcaptcha.com/siteverify';
 
-    private $error = 'validation.invalid_captcha';
+    private string $error = 'validation.invalid_captcha';
 
     /**
      * Determine if the validation rule passes.
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool|null
      */
     public function passes($attribute, $value): ?bool
     {
@@ -41,8 +40,6 @@ class ValidHCaptcha implements ImplicitRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {

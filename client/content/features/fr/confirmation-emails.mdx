@@ -1,0 +1,105 @@
+---
+title: E-mails de confirmation
+description: Après une réservation au cinéma, l’e-mail de confirmation peut rappeler l’horaire et la référence des places et inclure un PDF à présenter à l’entrée.
+seo:
+  title: Envoyer un e-mail de confirmation après un formulaire
+category: E-mails et alertes
+order: 905
+benefit: Envoyez un reçu ou les prochaines étapes.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Réservations de cinéma
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Envoyer la confirmation
+  label: Séance du vendredi
+  before: Message à l’écran
+  after: Confirmation envoyée
+  detail: Le spectateur retrouve la date de la séance dans sa boîte mail.
+  fallback: Les consignes disparaissent à la fermeture de la page.
+---
+
+::feature-setup
+---
+title: Envoyer un récapitulatif au participant
+steps:
+  - title: Demander une adresse
+    text: Ajoutez un champ e-mail. Rendez-le obligatoire si chaque participant doit recevoir les instructions par ce canal.
+    panel:
+      kind: input
+      title: Demander une adresse
+      icon: i-heroicons-envelope-open
+      label: Champ
+      value: E-mail du spectateur
+      action: Ajouter le champ
+  - title: Choisir le destinataire
+    text: Dans « Send To », sélectionnez le champ e-mail du spectateur. Ajoutez l’horaire de la séance et les indications d’accès. Désactivez « Include submission data » et, si l’option apparaît, « Edit Submission Link ».
+    panel:
+      kind: fields
+      title: Destinataire
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Envoyer à
+          - E-mail du spectateur
+        - - Objet
+          - Séance réservée
+  - title: Effectuer une réservation
+    text: Réservez une place pour vendredi avec votre adresse. Vérifiez l’heure et l’entrée du parc dans l’e-mail reçu. Les notes de l’équipe et le lien de modification doivent rester absents.
+    panel:
+      kind: checks
+      title: Réserver une séance
+      icon: i-heroicons-check
+      value: Réservation test
+      rows:
+        - - Séance
+          - Vendredi
+        - - E-mail
+          - Reçu
+---
+::
+
+::feature-example
+---
+title: Un message à retrouver à l’entrée du cinéma
+snippet:
+  label: Exemple de message
+  text: Vos places sont réservées pour vendredi à 20 h. Empruntez l’entrée du parc côté lac. Merci d’arriver 15 minutes en avance et de présenter ce message à l’entrée.
+---
+Open Air organise des séances en plein air. Une fois la page de réservation fermée, les spectateurs ont encore besoin de l’heure et de l’entrée à utiliser.
+
+Adaptez ce message en insérant les informations de la séance choisie. Vérifiez sur téléphone que le lieu et l’heure sont lisibles sans ouvrir de pièce jointe.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: email-notifications
+    reason: Avertir aussi la billetterie à chaque inscription.
+  - slug: custom-email-design
+    reason: Adapter l’objet, le nom d’expéditeur et la présentation du message.
+---
+::
+
+::feature-platform
+Pour une séance du vendredi, mettez le film et la date dans l’objet et les consignes d’accès dans le corps du message. Prévoyez une alerte séparée pour l’équipe qui prépare la salle.
+
+[Configurer les e-mails de confirmation](/fr/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: L’équipe peut-elle recevoir une alerte séparée ?
+    answer: Oui. Créez une deuxième notification pour l’équipe et adaptez le texte à chacun des destinataires.
+  - question: Puis-je joindre un PDF personnalisé ?
+    answer: Lorsque cette option est disponible, sélectionnez un modèle PDF dans l’intégration e-mail. Envoyez-vous une confirmation pour vérifier le document joint.
+  - question: Comment résumer la réservation dans le message ?
+    answer: Utilisez le sélecteur de champs pour ajouter les réponses utiles, comme le nombre de personnes et la date de la séance. Gardez les consignes d’accès près du début du message.
+  - question: Pourquoi ma confirmation test n’est-elle pas arrivée ?
+    answer: Vérifiez l’adresse sur la fiche reçue puis le champ choisi comme destinataire. Contrôlez les conditions d’envoi et le dossier des courriers indésirables.
+---
+::

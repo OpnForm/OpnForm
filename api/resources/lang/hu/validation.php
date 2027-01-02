@@ -47,6 +47,7 @@ return [
     'image' => 'A(z) :attribute mezőnek képnek kell lennie.',
     'in' => 'A kiválasztott :attribute érvénytelen.',
     'in_array' => 'A(z) :attribute mező nem létezik ebben: :other.',
+    'indisposable' => 'Eldobható e-mail-címek használata nem engedélyezett.',
     'integer' => 'A(z) :attribute mezőnek egész számnak kell lennie.',
     'ip' => 'A(z) :attribute mezőnek érvényes IP-címnek kell lennie.',
     'ipv4' => 'A(z) :attribute mezőnek érvényes IPv4-címnek kell lennie.',

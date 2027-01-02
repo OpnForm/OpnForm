@@ -1,0 +1,102 @@
+---
+title: Champs obligatoires sous condition
+description: Exigez une adresse si le client choisit la livraison. Pour un retrait sur place, il peut terminer sa commande sans renseigner cette adresse.
+seo:
+  title: Rendre un champ obligatoire selon une réponse
+category: Logique et validation
+order: 235
+benefit: Évitez de bloquer l’envoi pour un détail inutile.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Livraison
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Exiger des consignes d’accès
+  label: Portail fermé
+  before: Consignes facultatives
+  after: Consignes obligatoires
+  detail: Si l’entrée est libre, la personne peut ignorer cette question.
+  fallback: L’adresse peut être envoyée sans consignes malgré le portail.
+---
+
+::feature-setup
+---
+title: Demander les consignes pour un accès fermé
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Définir les deux situations
+    text: Proposez « Entrée libre » et « Portail fermé » dans un champ à choix unique. Ajoutez une zone de texte pour les consignes.
+    panel:
+      kind: input
+      title: Définir les deux situations
+      icon: i-heroicons-exclamation-circle
+      label: Accès
+      value: Libre ou fermé
+      action: Ajouter un choix
+  - title: Rendre la réponse obligatoire
+    text: Sur le champ des consignes, créez une règle qui exige une réponse lorsque le client choisit le portail fermé.
+    panel:
+      kind: mapping
+      title: Règle de livraison
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Si le portail est…
+          - Fermé
+        - - Consignes
+          - Obligatoires
+  - title: Essayer sans consignes
+    text: Laissez le texte vide et testez chaque accès. Seule l’option « Portail fermé » doit empêcher l’envoi.
+    panel:
+      kind: checks
+      title: Essayer sans consignes
+      icon: i-heroicons-check
+      value: Sans consignes
+      rows:
+        - - Portail fermé
+          - Envoi bloqué
+          - true
+        - - Accès libre
+          - Envoi accepté
+---
+::
+
+::feature-example
+---
+title: Une adresse suffit-elle pour livrer ?
+---
+Quick Parcel sait livrer dans la cour d’un immeuble ouvert. Quand un portail bloque l’accès, le chauffeur a aussi besoin de savoir qui appeler.
+
+Le client qui choisit « Portail fermé » doit préciser comment entrer. Les autres peuvent passer à la suite sans inventer de consigne.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: conditional-logic
+    reason: Masquer la question quand le livreur n’en a pas besoin.
+  - slug: field-validation
+    reason: Définir le format d’une réponse lorsqu’elle est fournie.
+---
+::
+
+::feature-platform
+Pour un recrutement, exigez un lien vers un portfolio uniquement pour les métiers du design. Faites un essai en changeant de poste après avoir vidé le champ pour vérifier que l’obligation disparaît.
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je masquer la question quand elle est inutile ?
+    answer: Oui. Ajoutez une condition de visibilité à la règle qui impose la réponse. Vérifiez qu’un champ masqué et vide ne bloque pas l’autre parcours.
+  - question: Un champ obligatoire vérifie-t-il le format de la réponse ?
+    answer: L’obligation vérifie qu’une réponse est présente. Ajoutez une règle de validation pour contrôler aussi son format.
+  - question: Que se passe-t-il si la personne change son choix ?
+    answer: La règle est réévaluée avec les réponses actuelles. Dans l’aperçu, passez de « Portail fermé » à « Entrée libre » et vérifiez que les consignes redeviennent facultatives.
+  - question: Comment tester une obligation conditionnelle ?
+    answer: Essayez d’envoyer sans consigne pour un accès avec portail. Ajoutez un code pour lever l’erreur, puis effacez-le et choisissez un accès libre. L’envoi doit alors fonctionner.
+---
+::

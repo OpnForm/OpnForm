@@ -19,7 +19,8 @@
   {
     label: string,
     icon?: string,
-    to?: object,
+    to?: object | string,
+    href?: string,
     active?: boolean,
     kbd?: string[],
     onClick?: function,
@@ -112,12 +113,12 @@ const emit = defineEmits(['item-click'])
 const shortcuts = computed(() => {
   const shortcutMap = {}
   
-  props.items.forEach(item => {
+  props.items.forEach((item, index) => {
     if (item.kbd && item.kbd.length > 0) {
-      // Handle single key shortcuts (like 'n') and combinations
-      const shortcut = item.kbd.join('').toLowerCase()
+      const shortcut = item.kbd.join('_').toLowerCase()
       shortcutMap[shortcut] = {
-        handler: () => handleClick(item)
+        // Activate the rendered control so UButton and TrackClick handle shortcuts too.
+        handler: () => listRef.value?.children[index]?.querySelector('a, button')?.click()
       }
     }
   })
@@ -153,21 +154,9 @@ function getButtonProps(item) {
 }
 
 function handleClick(item) {
-  // Call the item's onClick handler if it exists
   if (typeof item.onClick === 'function') {
     item.onClick()
   }
-  // Handle navigation for items with 'to' property
-  else if (item.to) {
-    // Use navigateTo for internal navigation
-    navigateTo(item.to)
-  }
-  // Handle external links
-  else if (item.href) {
-    window.open(item.href, item.target || '_self')
-  }
-  
-  // Emit the click event for parent components
   emit('item-click', item)
 }
 </script>

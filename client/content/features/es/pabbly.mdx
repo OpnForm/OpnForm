@@ -1,0 +1,102 @@
+---
+title: Integración con Pabbly Connect
+description: Crea una fila o una tarea en otra aplicación con cada envío. Asocia las respuestas en Pabbly Connect y verifica el resultado con un pedido de prueba.
+seo:
+  title: Conectar un formulario a un flujo de Pabbly Connect
+category: Integraciones
+order: 1045
+benefit: Automatiza la gestión de nuevos pedidos.
+availability: Requiere una cuenta de Pabbly Connect
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Pedidos de alfombras
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Activar el flujo
+  label: Alfombra a medida
+  before: Nueva solicitud
+  after: Hoja de pedidos actualizada
+  detail: Las medidas y el tejido están listos para el presupuesto.
+  fallback: El estudio copia las medidas a mano.
+---
+
+::feature-setup
+---
+title: Añade una solicitud al registro de pedidos
+steps:
+  - title: Elige el disparador
+    text: Crea un flujo en Pabbly Connect con OpnForm como origen. Conecta tu cuenta y elige el formulario de alfombras.
+    panel:
+      kind: input
+      title: Elige el disparador
+      icon: i-heroicons-link
+      label: Fuente
+      value: Pedidos de alfombras
+      action: Añadir disparador
+  - title: Captura un ejemplo
+    text: Envía medidas y tipo de tejido. Asigna cada dato a una columna y pon la unidad en el encabezado.
+    panel:
+      kind: fields
+      title: Detalles de la alfombra
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ancho
+          - 180 cm
+        - - Tejido
+          - Plano
+  - title: Comprueba el pedido
+    text: Compara la fila creada con la solicitud. Prueba otro ancho antes de activar el flujo.
+    panel:
+      kind: summary
+      title: Comprueba el pedido
+      icon: i-heroicons-document-text
+      value: Fila del pedido
+      rows:
+        - - Ancho
+          - 180 cm
+        - - Tejido
+          - Plano
+---
+::
+
+::feature-example
+---
+title: Medidas para una alfombra a medida
+---
+Un taller recibe una solicitud para una alfombra de tejido plano de 180 cm de ancho. La persona que comprueba la lana trabaja en una hoja compartida.
+
+En Pabbly Connect, asigna el ancho y el tejido a columnas distintas. Haz una prueba y abre la fila nueva. La columna de ancho debe contener 180 y el encabezado debe indicar centímetros.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: number-fields
+    reason: Recoge las medidas en una unidad común.
+  - slug: albato
+    reason: Usa Albato si el taller ya gestiona allí sus contactos.
+---
+::
+
+::feature-platform
+Separa el ancho y el largo de la alfombra en dos columnas e indica la unidad. Prueba con una alfombra de 80 × 120 cm para detectar si se han invertido los campos.
+
+[Conectar Pabbly Connect](/es/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo enviar el pedido a varias aplicaciones?
+    answer: Añade las acciones disponibles en tu cuenta de Pabbly Connect. Comprueba los formatos en cada destino.
+  - question: ¿Dónde cambio las columnas?
+    answer: En el paso de destino de Pabbly Connect. Captura otra prueba tras editar el formulario.
+  - question: ¿Cómo distingo centímetros y pulgadas?
+    answer: Indica la unidad en el formulario y envíala junto a la medida. Comprueba las conversiones con un ancho conocido.
+  - question: ¿Cómo pruebo el flujo?
+    answer: Envía dos pedidos de medidas distintas. Compara referencias y unidades en cada fila y deja una nota opcional vacía.
+---
+::

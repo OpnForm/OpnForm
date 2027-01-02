@@ -64,7 +64,7 @@ class TypeformImporter extends AbstractImporter
             'settings' => [
                 'navigation_arrows' => true,
             ],
-        ], fn ($v): bool => $v !== '' && $v !== []);
+        ], fn (string|array $v): bool => $v !== '' && $v !== []);
     }
 
     public function allowedDomains(): array
@@ -272,7 +272,6 @@ class TypeformImporter extends AbstractImporter
      */
     private function flattenCompositeField(array $field): array
     {
-        $type = $field['type'];
         $subFields = $field['properties']['fields'] ?? [];
         $properties = [];
 
@@ -367,7 +366,7 @@ class TypeformImporter extends AbstractImporter
             case 'checkbox':
                 $property['type'] = 'checkbox';
                 $choices = $this->extractChoices($field);
-                if (!empty($choices)) {
+                if ($choices !== []) {
                     $property['name'] = $this->sanitizeText($choices[0], 255);
                 }
                 break;
@@ -387,14 +386,14 @@ class TypeformImporter extends AbstractImporter
         $choices = $field['properties']['choices'] ?? [];
 
         return array_map(
-            fn ($choice): string => $this->sanitizeText($choice['label'] ?? ''),
+            fn (mixed $choice): string => $this->sanitizeText($choice['label'] ?? ''),
             $choices
         );
     }
 
     private function addSelectOptions(array $property, array $choices): array
     {
-        if (!empty($choices)) {
+        if ($choices !== []) {
             $property[$property['type']]['options'] = array_map(
                 fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $choices

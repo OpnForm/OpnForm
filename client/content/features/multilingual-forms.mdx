@@ -1,0 +1,100 @@
+---
+title: Form language and RTL
+description: Choose the language of built-in messages and switch to right-to-left layout for Arabic or Hebrew. You control the wording of your questions and choices.
+seo:
+  title: Form languages, translated controls and RTL layouts
+category: Form Creation
+order: 135
+benefit: Adapt labels and reading direction to your audience.
+availability: Form language and RTL · Custom fonts on paid plans
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Market tours
+  icon: i-heroicons-language
+  variant: change
+  toggle: Use right-to-left layout
+  label: Arabic tour form
+  before: Left to right
+  after: من اليمين إلى اليسار
+  detail: Review the labels, font and direction together.
+  fallback: The form runs left to right.
+---
+
+::feature-setup
+---
+title: Prepare a form for another language
+steps:
+  - title: Select the language
+    text: Open the form customization settings and choose a supported language for built-in interface messages.
+    panel:
+      kind: input
+      title: Select the language
+      icon: i-heroicons-language
+      label: Form language
+      value: Arabic
+      action: Apply language
+  - title: Translate the content
+    text: Write your titles, choices, help and confirmation in the target language. Choose a font that includes the required characters.
+    panel:
+      kind: table
+      title: Typography
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Script
+          - Arabic
+        - - Direction
+          - RTL
+  - title: Review both directions
+    text: Enable RTL for right-to-left text. Test dates, numbers and navigation alongside the questions on a phone.
+    panel:
+      kind: checks
+      title: Review both directions
+      icon: i-heroicons-check
+      value: Booking form
+      rows:
+        - - Labels
+          - Arabic
+        - - Layout
+          - RTL
+---
+::
+
+::feature-example
+---
+title: A booking form that reads naturally
+---
+A local guide offers tours in Arabic and English. Arabic visitors need familiar interface messages as well as questions written in their language.
+
+The guide sets the Arabic form language, enters the translated questions and enables right-to-left layout. A colleague checks the font and navigation on a phone.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: duplicate-forms
+    reason: Make a second copy for another language and translate the questions.
+  - slug: custom-buttons
+    reason: Adapt the final booking action to the language of the tour.
+---
+::
+
+::feature-platform
+For a bilingual event, duplicate the form and translate its questions, thank-you message and emails. Put both links on the event site and label each in its own language.
+::
+
+::feature-questions
+---
+items:
+  - question: Does language selection translate my questions?
+    answer: No. It applies the supported interface translations. Supply your own translated field labels, options and instructions.
+  - question: How can I offer two languages?
+    answer: Duplicate the form, localize the second copy and link to each version from the relevant page on your site.
+  - question: What should I check in a right-to-left form?
+    answer: Review the alignment of labels, selection controls, navigation buttons and validation messages. Try an answer containing numbers or a left-to-right email address.
+  - question: Which text do I need to translate myself?
+    answer: Review question labels, help text, answer options, custom button text and email templates. Trigger a required-field error to check the built-in messages too.
+---
+::

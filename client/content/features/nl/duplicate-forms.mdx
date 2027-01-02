@@ -1,0 +1,100 @@
+---
+title: Formulieren kopiëren
+description: Kopieer het inschrijfformulier van vorig seizoen. Pas de datums en ontvangers in de kopie aan. Eerdere reacties blijven bij het origineel.
+seo:
+  title: Een formulier kopiëren zonder eerdere reacties
+category: Formulieren maken
+order: 150
+benefit: Gebruik dezelfde vragen met een lege reactielijst.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Zomercompetitie
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Aanmelding kopiëren
+  label: Competitieformulieren
+  before: Voorjaarscompetitie
+  after: Zomercompetitie · Kopie
+  detail: De voorjaarsresultaten blijven in het origineel.
+  fallback: Nieuwe spelers komen op de oude lijst.
+---
+
+::feature-setup
+---
+title: Open de inschrijving voor het nieuwe seizoen
+steps:
+  - title: Kopieer het origineel
+    text: Open het menu van de voorjaarsinschrijving en kies Dupliceren.
+    panel:
+      kind: input
+      title: Kopieer het origineel
+      icon: i-heroicons-document-duplicate
+      label: Bron
+      value: Voorjaarscompetitie
+      action: Kopieer formulier
+  - title: Werk de gegevens bij
+    text: Geef de kopie een naam. Pas de datums aan en controleer de koppelingen en bevestigingen.
+    panel:
+      kind: fields
+      title: Zomercompetitie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Divisie
+          - Dubbelspel
+        - - Seizoen
+          - Zomer
+  - title: Gebruik de nieuwe link
+    text: Publiceer de kopie en doe een proefaanmelding. Controleer of die op de zomerlijst staat.
+    panel:
+      kind: summary
+      title: Gebruik de nieuwe link
+      icon: i-heroicons-document-text
+      value: Inschrijvingen
+      rows:
+        - - Lente
+          - Onveranderd
+        - - Zomer
+          - 1 proefinschrijving
+---
+::
+
+::feature-example
+---
+title: Een aparte lijst voor elk seizoen
+---
+Een tennisclub wil de vragen over de klasse en de dubbelpartner opnieuw gebruiken. Het speelschema van het voorjaar moet beschikbaar blijven.
+
+De organisator kopieert het formulier, wijzigt de titel en de datums en deelt de nieuwe link. De inschrijvingen voor de zomer komen in een eigen tabel.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: form-version-history
+    reason: Herstel een eerdere versie als je per ongeluk het origineel wijzigt.
+  - slug: form-expiration
+    reason: Sluit de inschrijving voor de loting.
+---
+::
+
+::feature-platform
+Bewaar voor je bureau een leeg intakeformulier. Vervang voor elke klant het logo, controleer de ontvangers van de e-mails en stuur een test via de nieuwe link.
+::
+
+::feature-questions
+---
+items:
+  - question: Komen oude aanmeldingen mee?
+    answer: Nee. De kopie begint met een nieuwe lijst. Eerdere reacties blijven bij het origineel.
+  - question: Kan ik alleen de instellingen kopiëren?
+    answer: Ja. Open het doelformulier en kies de optie om instellingen van een ander formulier te kopiëren.
+  - question: Deel ik dezelfde link?
+    answer: Deel die van de kopie. De voorjaarsuitnodigingen openen nog het originele formulier.
+  - question: Wat controleer ik voor het delen?
+    answer: Deadline, aantal plaatsen, ontvangers en koppelingen. Open de link in een apart venster en bekijk de titel en keuzes.
+---
+::
