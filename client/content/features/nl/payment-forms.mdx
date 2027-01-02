@@ -1,0 +1,101 @@
+---
+title: Betaalformulieren met Stripe
+description: Verkoop dagkaarten, ontvang inschrijfgeld of bereken het bedrag aan de hand van de hoeveelheid. Koppel Stripe aan OpnForm Cloud en controleer het totaal.
+seo:
+  title: Stripe-betalingen ontvangen via een formulier
+category: Formuliervelden
+order: 510
+benefit: Ontvang een vast of berekend bedrag via Stripe.
+availability: Stripe-account vereist
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Zwembad
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Betaling ontvangen
+  label: Twee dagkaarten
+  before: Alleen aanvraag
+  after: € 40 via Stripe
+  detail: 2 kaarten × € 20 · Betaling
+  fallback: De betaling volgt na de inschrijving.
+---
+
+::feature-setup
+---
+title: Laat bezoekers een kaartje betalen met Stripe
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Koppel Stripe
+    text: Koppel Stripe in OpnForm Cloud. Controleer op welke rekening de betalingen binnenkomen.
+    panel:
+      kind: input
+      title: Koppel Stripe
+      icon: i-heroicons-credit-card
+      label: Betalingsprovider
+      value: Stripe
+      action: Koppelen
+  - title: Stel het bedrag in
+    text: Voeg een betaalveld toe en kies valuta en prijs. Test het totaal voor verschillende aantallen passen.
+    panel:
+      kind: fields
+      title: Dagpassen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prijs per stuk
+          - €20
+        - - Hoeveelheid
+          - "2"
+  - title: Controleer de betaling
+    text: Gebruik de testomgeving van Stripe. Vergelijk het bedrag met de boeking en lees de bevestiging.
+    panel:
+      kind: summary
+      title: Controleer de betaling
+      icon: i-heroicons-document-text
+      value: Proefbetaling
+      rows:
+        - - Valuta
+          - EUR
+        - - Totaal
+          - €40
+---
+::
+
+::feature-example
+---
+title: Een dagkaart voor het zwembad meteen afrekenen
+---
+Een pension verkoopt zwembadpassen voor € 20 per stuk. De receptie moest elke overschrijving bij een aanvraag in de e-mail zoeken.
+
+Een gast kiest twee passen en ziet bij het afrekenen € 40. Open de boeking en controleer het aantal en de betaalstatus bij Stripe voordat je de passen meegeeft.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: form-calculations
+    reason: Bereken het totaal op basis van het aantal passen.
+  - slug: confirmation-emails
+    reason: Mail de zwemmer de details van de dagpas.
+---
+::
+
+::feature-platform
+Een workshop kost € 30 per groep, of er nu twee of vier mensen komen. Stel een vast bedrag in en vraag de groepsgrootte apart voor de docent. Controleer of in beide gevallen € 30 bij het afrekenen staat.
+
+[Betalingen met Stripe instellen](/nl/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: Een vast of berekend bedrag?
+    answer: Gebruik een vast bedrag voor een eenmalige bijdrage. Hangt de prijs van het aantal af, toon dan de stukprijs en bereken het totaal.
+  - question: Heb ik Stripe nodig?
+    answer: Het veld gebruikt een Stripe-account dat aan OpnForm Cloud is gekoppeld. Controleer beschikbaarheid en kosten voor je account.
+  - question: Wat test ik voor de eerste betaling?
+    answer: Controleer de valuta. Bij € 20 per kaart kosten twee kaarten € 40. Maak het aantal verplicht en probeer het leeg te laten.
+---
+::

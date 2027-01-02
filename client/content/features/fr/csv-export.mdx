@@ -1,0 +1,101 @@
+---
+title: Export des réponses en CSV
+description: Exportez vos réponses en CSV et ouvrez-les dans votre tableur. Vérifiez les dates, les références et les liens de fichiers avant le partage.
+seo:
+  title: Exporter les réponses en CSV pour Excel ou Google Sheets
+category: Réponses
+order: 860
+benefit: Ouvrez vos réponses dans Excel ou Google Sheets.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Récolte de la semaine
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Exporter en CSV
+  label: Livraisons annoncées
+  before: Tableau des réponses
+  after: harvest.csv
+  detail: Chaque livraison occupe une ligne dans le fichier.
+  fallback: Les quantités sont dans le tableau en ligne.
+---
+
+::feature-setup
+---
+title: Préparer un fichier pour les livraisons
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Choisir la source
+    text: Ouvrez le formulaire des récoltes et vérifiez les réponses attendues pour la semaine. Repérez les colonnes qui identifient les producteurs.
+    panel:
+      kind: input
+      title: Choisir la source
+      icon: i-heroicons-arrow-down-tray
+      label: Formulaire de récolte
+      value: Livraisons hebdomadaires
+      action: Ouvrir les réponses
+  - title: Télécharger le CSV
+    text: Lancez l’export depuis les réponses. Récupérez le fichier et ouvrez-le avec la fonction d’import de votre tableur.
+    panel:
+      kind: table
+      title: Exportation CSV
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - CSV
+        - - Statut
+          - Prêt
+  - title: Comparer quelques lignes
+    text: Vérifiez les dates, les accents et les quantités. Retrouver les 42 caisses de Solis permet de contrôler une ligne de bout en bout.
+    panel:
+      kind: summary
+      title: Comparer quelques lignes
+      icon: i-heroicons-document-text
+      value: Livraisons
+      rows:
+        - - Producteur
+          - Solis
+        - - Caisses
+          - "42"
+---
+::
+
+::feature-example
+---
+title: Le relevé des récoltes de la semaine
+---
+Grove Co-op rassemble les livraisons de plusieurs producteurs. Le responsable prépare ensuite une tournée à partir des quantités annoncées.
+
+Il importe le CSV, retrouve la livraison de Solis et compare les caisses annoncées au planning de collecte. La feuille peut ensuite être triée par tournée.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: google-sheets
+    reason: Ajouter directement les prochaines réponses à Google Sheets.
+  - slug: expiring-file-links
+    reason: Contrôler la durée des liens de fichiers dans les exports.
+---
+::
+
+::feature-platform
+Avant de partager le relevé, comparez le nombre de lignes aux commandes attendues. Importez les références produit comme du texte pour conserver les zéros au début des codes.
+::
+
+::feature-questions
+---
+items:
+  - question: Le CSV reste-t-il à jour après le téléchargement ?
+    answer: Non. Refaites un export pour inclure les dernières réponses ou connectez Google Sheets pour ajouter les nouvelles lignes à leur arrivée.
+  - question: Comment conserver les zéros au début d’un numéro de commande ?
+    answer: Choisissez le type texte pour cette colonne lors de l’import dans votre tableur. Vérifiez une référence connue avant d’enregistrer le fichier.
+  - question: Les liens vers les fichiers restent-ils valides dans le CSV ?
+    answer: Les liens ont une durée de validité définie par l’espace de travail. Téléchargez les pièces nécessaires avant cette échéance.
+  - question: Quand choisir un CSV ou une connexion Google Sheets ?
+    answer: Le CSV convient à une archive ou à un rapport ponctuel. Connectez Google Sheets si vous souhaitez une nouvelle ligne par réponse sans téléchargement manuel.
+---
+::

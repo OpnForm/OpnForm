@@ -1,0 +1,106 @@
+---
+title: Servidor MCP de OpnForm
+description: Describe un formulario a un asistente de IA compatible y revisa la vista previa privada. Conecta tu cuenta para editar formularios o consultar respuestas.
+seo:
+  title: Crear y gestionar formularios con el servidor MCP de OpnForm
+category: Herramientas para desarrolladores
+order: 1215
+benefit: Crea formularios desde tu asistente de IA.
+availability: Requiere un cliente MCP compatible
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Asistente de operaciones
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: Conectar OpnForm
+  label: Cambio de turno
+  before: Lista de tareas
+  after: Borrador privado listo
+  detail: Revisa el borrador antes de compartirlo.
+  fallback: La lista del turno sigue en un documento.
+---
+
+::feature-setup
+---
+title: Crea un formulario de relevo con MCP
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Conecta tu asistente
+    text: En los ajustes de OpnForm, abre la sección de MCP y agentes de IA. Sigue las instrucciones para tu asistente y revisa a qué herramientas tendrá acceso.
+    panel:
+      kind: code
+      title: Conecta tu asistente
+      icon: i-heroicons-command-line
+      label: Servidor MCP
+      value: OpnForm
+      action: Conectar
+  - title: Pide un borrador
+    text: Pide un borrador privado con el turno, el estado de cada máquina y una nota opcional. Indica que quieres revisarlo antes de publicar.
+    panel:
+      kind: table
+      title: Entrega
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Turno
+          - Obligatorio
+        - - Notas
+          - Opcional
+  - title: Revísalo en OpnForm
+    text: Abre la vista previa y comprueba los campos obligatorios. Guarda el borrador en el espacio de trabajo correcto y publícalo cuando esté listo.
+    panel:
+      kind: checks
+      title: Revísalo en OpnForm
+      icon: i-heroicons-check
+      value: Revisión del formulario
+      rows:
+        - - Preguntas
+          - Verificado
+        - - Estado
+          - Borrador
+---
+::
+
+::feature-example
+---
+title: Una lista para el siguiente turno
+snippet:
+  label: Ejemplo de instrucción
+  text: Prepara un formulario de cambio de turno. Pregunta qué turno ha terminado, si cada máquina está lista y qué debe saber el siguiente equipo. Deja la última nota como opcional. Muéstrame una vista previa antes de publicar.
+---
+Orbit Lab pasa una lista de relevo a su asistente de IA y pide un borrador privado. Una máquina está lista y otra necesita mantenimiento. ¿Puede el siguiente turno distinguirlas?
+
+Si el borrador da el mismo estado a todas, pide una opción por máquina. Marca una como lista y otra en mantenimiento. Deja la nota vacía y revisa la vista previa antes de publicar.
+::
+
+::feature-related
+---
+title: Conecta tus herramientas
+items:
+  - slug: ai-form-builder
+    reason: Genera el borrador directamente en OpnForm.
+  - slug: rest-api
+    reason: Crea formularios de turno con tu aplicación cuando el formato sea fijo.
+---
+::
+
+::feature-platform
+Para el cambio de turno, pide al asistente que separe la revisión obligatoria del equipo de las notas opcionales. Haz una prueba en el móvil del taller antes de compartir el formulario.
+
+[Consultar la guía de conexión MCP](/es/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo usar MCP sin publicar el formulario?
+    answer: Sí. Puedes revisar un borrador en privado y decidir después cuándo compartir el enlace público.
+  - question: ¿Funciona MCP si alojo OpnForm en mi servidor?
+    answer: Sí. Configura el servidor según la guía de alojamiento propio y prueba la conexión del asistente.
+  - question: ¿Conectar un asistente le da acceso a todos los espacios de trabajo?
+    answer: No. Las acciones dependen de los permisos de la conexión y de tu acceso al espacio elegido. Revisa qué autorizas.
+  - question: ¿En qué se diferencia MCP del generador de IA de OpnForm?
+    answer: En OpnForm, el generador crea el borrador directamente en el editor. Con MCP trabajas desde un asistente compatible, pides cambios en la conversación y puedes usar las herramientas autorizadas para tus formularios guardados.
+---
+::

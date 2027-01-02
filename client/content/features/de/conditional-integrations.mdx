@@ -1,0 +1,101 @@
+---
+title: Bedingte Integrationen
+description: Lege fest, wann eine E-Mail, Nachricht oder ein Webhook ausgelöst wird. Schicke Gruppenbuchungen und Einzelanfragen an unterschiedliche Teams.
+seo:
+  title: E-Mails und Webhooks je nach Antwort auslösen
+category: Integrationen
+order: 1025
+benefit: Bestimme den Empfänger anhand der Antwort.
+availability: Verbundene Integration erforderlich
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Reiseanfragen
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Nur bei Gruppen informieren
+  label: Gruppe mit 18 Personen
+  before: Alle Anfragen
+  after: Gruppenbüro informiert
+  detail: Einzelreisende lösen keine Gruppenmeldung aus.
+  fallback: Alle Anfragen lösen dieselbe Meldung aus.
+---
+
+::feature-setup
+---
+title: Das Gruppenbüro gezielt benachrichtigen
+steps:
+  - title: Reiseart abfragen
+    text: Frage mit festen Optionen nach Gruppen- oder Einzelreise.
+    panel:
+      kind: input
+      title: Reiseart abfragen
+      icon: i-heroicons-arrows-pointing-out
+      label: Art der Reise
+      value: Einzel- oder Gruppenreise
+      action: Frage hinzufügen
+  - title: Bedingung festlegen
+    text: Aktiviere die Logik der Gruppenintegration. Wähle Reiseart, die Bedingung „ist gleich“ und Gruppe.
+    panel:
+      kind: mapping
+      title: Meldung senden
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Art der Reise
+          - Ist gleich
+        - - Antwort
+          - Gruppe
+  - title: Beide Wege testen
+    text: Teste beide Arten. In OpnForm sollten zwei Anfragen stehen und bei der Gruppenstelle nur eine.
+    panel:
+      kind: checks
+      title: Beide Wege testen
+      icon: i-heroicons-check
+      value: Gruppenschalter
+      rows:
+        - - Gruppe
+          - Gesendet
+        - - Individuell
+          - Übersprungen
+          - true
+---
+::
+
+::feature-example
+---
+title: Ein Formular für zwei Fahrkartenschalter
+---
+Die Bahn hat einen eigenen Schalter für Gruppenreisen. Eine Lehrerin mit 18 Reisenden braucht dort ein Angebot. Einzelreisende nutzen den regulären Service.
+
+Lege die Bedingung für die Gruppenmeldung fest. Sende eine Gruppenanfrage und eine Einzelanfrage. In OpnForm sollten zwei Einträge stehen, beim Gruppenteam nur eine Meldung.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: conditional-logic
+    reason: Stelle weitere Fragen nur bei Gruppenreisen.
+  - slug: slack-notifications
+    reason: Melde Gruppenanfragen im Slack-Kanal der Kasse.
+---
+::
+
+::feature-platform
+Benachrichtige bei einem Ausfall den Bereitschaftsdienst. Leite gewöhnliche Anfragen in die normale Warteschlange und teste auch eine Antwort, die keine der beiden Meldungen auslösen soll.
+::
+
+::feature-questions
+---
+items:
+  - question: Geht eine Antwort ohne Meldung verloren?
+    answer: Nein. Die Regel steuert die Meldung. Die angenommene Antwort steht weiterhin in der Tabelle.
+  - question: Kann jedes Ziel eine andere Regel haben?
+    answer: Ja. Konfiguriere jede Integration einzeln. Teste auch einen Fall, der beide Regeln erfüllt.
+  - question: Was passiert ohne Bedingung?
+    answer: Eine aktive Integration kann bei jeder passenden Antwort ausgeführt werden.
+  - question: Was ist der Unterschied zur Feldlogik?
+    answer: Feldlogik steuert die sichtbaren Fragen. Die Bedingung einer Integration bestimmt, welche Aktion nach dem Absenden läuft.
+---
+::

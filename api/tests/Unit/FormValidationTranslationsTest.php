@@ -19,7 +19,7 @@ function formValidationTranslator(string $locale): Translator
 
 it('keeps validation keys, placeholders and encoding intact in every supported form language', function (string $locale): void {
     $english = Arr::dot(require __DIR__ . '/../../resources/lang/en/validation.php');
-    $translated = Arr::dot(require __DIR__ . "/../../resources/lang/$locale/validation.php");
+    $translated = Arr::dot(require __DIR__ . "/../../resources/lang/{$locale}/validation.php");
 
     // Password catalogs use different Laravel generations (scalar vs. nested keys).
     foreach ($english as $key => $message) {
@@ -29,7 +29,7 @@ it('keeps validation keys, placeholders and encoding intact in every supported f
         expect($translated)->toHaveKey($key);
         preg_match_all('/:[a-z_]+/', $message, $expected);
         preg_match_all('/:[a-z_]+/', $translated[$key], $actual);
-        expect(array_diff($expected[0], $actual[0]))->toBe([], "$locale: $key placeholders");
+        expect(array_diff($expected[0], $actual[0]))->toBe([], "{$locale}: {$key} placeholders");
     }
     foreach ($translated as $message) {
         if (is_string($message)) {
@@ -66,10 +66,10 @@ it('renders date range, rating and selection failures through the real request m
             $validator = $factory->make($data, $rules, $request->messages());
             expect($validator->fails())->toBeTrue();
             $message = $validator->errors()->first($field);
-            expect($message)->toBe($translator->get("validation.$key", ['min' => 2, 'max' => 3], $locale, false));
+            expect($message)->toBe($translator->get("validation.{$key}", ['min' => 2, 'max' => 3], $locale, false));
             expect($message)->not->toContain(':min', ':max', 'validation.');
             if ($locale !== 'en') {
-                expect($message)->not->toBe(formValidationTranslator('en')->get("validation.$key", ['min' => 2, 'max' => 3]));
+                expect($message)->not->toBe(formValidationTranslator('en')->get("validation.{$key}", ['min' => 2, 'max' => 3]));
             }
         }
     } finally {
@@ -79,7 +79,7 @@ it('renders date range, rating and selection failures through the real request m
 
 it('keeps the Arabic field name and allowed file types in file validation errors', function (string $rule): void {
     $factory = new Factory(formValidationTranslator('ar'));
-    $validator = $factory->make(['upload' => 'invalid'], ['upload' => "$rule:pdf"], [], ['upload' => 'المرفق']);
+    $validator = $factory->make(['upload' => 'invalid'], ['upload' => "{$rule}:pdf"], [], ['upload' => 'المرفق']);
 
     expect($validator->fails())->toBeTrue();
     expect($validator->errors()->first('upload'))->toContain('المرفق', 'pdf')->not->toContain(':attribute', ':values');

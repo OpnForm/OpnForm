@@ -1,0 +1,100 @@
+---
+title: Quitar la marca de OpnForm
+description: Oculta la insignia de OpnForm en el formulario de un cliente. Añade su logotipo y revisa el resultado en el enlace público y en la web.
+seo:
+  title: Quitar la marca de OpnForm de tus formularios
+category: Diseño y marca
+order: 315
+benefit: Da protagonismo a tu marca en el formulario.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Preferencias del huésped
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Ocultar la insignia de OpnForm
+  label: Pie del formulario
+  before: Insignia de OpnForm
+  after: Insignia oculta
+  detail: El logo del hotel sigue en la cabecera.
+  fallback: La insignia aparece debajo del formulario.
+---
+
+::feature-setup
+---
+title: Quita la insignia del formulario
+steps:
+  - title: Abre los ajustes de diseño
+    text: Abre el diseño del formulario y localiza las opciones de marca.
+    panel:
+      kind: input
+      title: Abre los ajustes de diseño
+      icon: i-heroicons-eye-slash
+      label: Formulario
+      value: Preferencias del huésped
+      action: Editar diseño
+  - title: Oculta la insignia
+    text: Activa la opción de quitar la marca de OpnForm. Revisa la portada y el logotipo del hotel.
+    panel:
+      kind: table
+      title: Marca
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo del hotel
+          - Activado
+        - - Insignia de OpnForm
+          - Desactivado
+  - title: Revisa el enlace público
+    text: Guarda y abre el enlace en otra ventana. Comprueba también el formulario integrado en tu web.
+    panel:
+      kind: checks
+      title: Revisa el enlace público
+      icon: i-heroicons-check
+      value: Formulario público
+      rows:
+        - - Logotipo del hotel
+          - Visible
+        - - Sello
+          - Oculto
+---
+::
+
+::feature-example
+---
+title: La marca del hotel en cada paso
+---
+El correo de reserva de Dune House enlaza a un formulario sobre el desayuno y la habitación. El huésped debe reconocer al hotel al abrirlo.
+
+Añade el logotipo del hotel y oculta la insignia de OpnForm. Abre la página publicada en una ventana privada y revisa el pie antes de actualizar el correo de bienvenida.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: custom-domains
+    reason: Usa el dominio del hotel para pedir las preferencias.
+  - slug: logos-and-covers
+    reason: Muestra el logotipo y una foto del hotel antes de las preguntas.
+---
+::
+
+::feature-platform
+Antes de entregar un formulario a un cliente, haz el recorrido desde la invitación hasta la confirmación. En OpnForm se configuran por separado la dirección, la insignia y el remitente del correo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cambia el enlace al ocultar la marca?
+    answer: No. Conecta un dominio propio para cambiar la dirección del formulario.
+  - question: ¿Y si quiero cambiar la marca de toda la instalación?
+    answer: Este ajuste afecta a un formulario. La licencia de marca blanca ofrece controles para toda la instalación.
+  - question: ¿Puedo añadir mi logo?
+    answer: Sí. Súbelo en los ajustes de diseño. Revisa la cabecera y la zona de envío como visitante.
+  - question: ¿En qué plan puedo ocultar la marca?
+    answer: En OpnForm Cloud, desde Pro. Abre el formulario en una ventana privada para comprobar el pie.
+---
+::

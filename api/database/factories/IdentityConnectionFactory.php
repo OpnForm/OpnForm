@@ -46,6 +46,11 @@ class IdentityConnectionFactory extends Factory
         ]);
     }
 
+    public function withVerifiedDomain(): static
+    {
+        return $this->state(['domain_verified_at' => now()]);
+    }
+
     /**
      * Indicate that the connection is disabled.
      */

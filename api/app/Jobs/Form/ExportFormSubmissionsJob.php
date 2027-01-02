@@ -54,15 +54,15 @@ class ExportFormSubmissionsJob implements ShouldQueue
         $chunkSize = 500;
         $processedCount = 0;
         $fileLinkExpiresAt = $exportService->fileLinkExpiresAt($this->form);
-        $numericColumns = $exportService->numericColumns($this->form, $this->format);
-        $rows = function () use ($submissionQuery, $chunkSize, $totalSubmissions, $exportService, $fileLinkExpiresAt, $numericColumns, &$processedCount): \Generator {
+        $fields = $exportService->exportFields($this->form, $this->columns, $this->format);
+        $rows = function () use ($submissionQuery, $chunkSize, $totalSubmissions, $exportService, $fileLinkExpiresAt, $fields, &$processedCount): \Generator {
             foreach ($exportService->iterateSubmissions($submissionQuery, $chunkSize) as $submission) {
                 yield $exportService->formatSubmissionForExport(
                     $this->form,
                     $submission,
                     $this->columns,
                     $fileLinkExpiresAt,
-                    $numericColumns
+                    $fields
                 );
 
                 $processedCount++;

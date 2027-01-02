@@ -1,0 +1,120 @@
+---
+title: Form webhooks
+description: Open a support ticket as soon as someone submits a form. OpnForm sends the answers as a JSON POST to your HTTPS endpoint and records the delivery.
+seo:
+  title: Send form submissions as JSON with webhooks
+category: Integrations
+order: 1020
+benefit: Trigger an action in your app on every submission.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: relay
+  mark: lab
+  brand: Baton League
+  event: Relay teams
+  icon: i-heroicons-arrows-right-left
+  variant: code
+  toggle: Enable the webhook
+  label: Team registration
+  before: Saved in OpnForm
+  after: POST received
+  detail: The race app receives the team roster.
+  fallback: No roster is sent to the race application.
+---
+
+::feature-setup
+---
+title: Deliver a team roster to your race app
+guide: https://docs.opnform.com/api-reference/integrations/create-webhook-integration
+steps:
+  - title: Prepare the receiver
+    text: Create an endpoint in your application for incoming registrations. In OpnForm, add a webhook and enter the receiver’s HTTPS URL.
+    panel:
+      kind: code
+      title: Prepare the receiver
+      icon: i-heroicons-arrows-right-left
+      label: Webhook destination
+      value: race.example/rosters
+      action: Add endpoint
+  - title: Set up delivery
+    text: Configure any headers required by the receiver and enable signed deliveries if your app verifies them. Save the integration.
+    panel:
+      kind: table
+      title: Delivery settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Method
+          - POST
+        - - Payload
+          - JSON
+  - title: Send a test roster
+    text: Send a sample roster. Inspect the event and compare the team name and running order with the data stored in your application.
+    panel:
+      kind: checks
+      title: Send a test roster
+      icon: i-heroicons-check
+      value: Relay team
+      rows:
+        - - Event
+          - Delivered
+        - - Roster
+          - 1 team
+---
+::
+
+::feature-example
+---
+title: From registration to lane assignments
+snippet:
+  label: JSON excerpt
+  text: |-
+    {
+      "form_id": 52,
+      "submission_id": 841,
+      "data": {
+        "team_id": {
+          "name": "Team",
+          "type": "text",
+          "value": "North Star"
+        }
+      }
+    }
+  code: true
+---
+Baton League sends a team name and running order to its race app. This shortened example shows one text field. Replace `team_id` with the field ID from your form.
+
+Read the team name from `data.team_id.value`. Save `form_id` and `submission_id` with the roster so a repeat delivery can update the same team.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: rest-api
+    reason: Fetch existing rosters when the race app needs to rebuild a list.
+  - slug: n8n
+    reason: Route team registrations through an n8n workflow before processing them.
+---
+::
+
+::feature-platform
+For a support form, use the answer to “Which product?” to choose a queue in your help desk. Make the subject the ticket title and the description the first message. Send two test requests for different products and check where they land.
+
+[Configure a webhook](/integrations/webhook).
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need to poll the submissions API?
+    answer: No. The configured webhook pushes data to your receiver when the event occurs. The API is useful when your application needs to fetch records on demand.
+  - question: How do I avoid duplicate jobs after a retry?
+    answer: Keep a record of the submission or event identifier your application has processed. Check that identifier before creating the same job a second time.
+  - question: How do I check that a roster reached the race app?
+    answer: Open the integration’s event history to check whether the receiver reported success. Then compare the team name and running order in the race app.
+  - question: Can my app set up signed webhooks?
+    answer: Yes. Create the webhook in OpnForm or through the API. Configure signing so your application can verify incoming requests before it adds a team to the roster.
+  - question: How do I check which fields my endpoint receives?
+    answer: Send a test entry with a known team name, running order and an empty optional answer. Inspect the JSON at your receiver and match each value to the destination before enabling the live workflow.
+---
+::

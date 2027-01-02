@@ -1,0 +1,100 @@
+---
+title: Phone number fields
+description: Collect an international number for a callback or delivery. Let people choose their country code and show when your team will call.
+seo:
+  title: Collect international phone numbers with country codes
+category: Form Fields
+order: 545
+benefit: Keep the country code with the contact number.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Pickup request
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Show country selector
+  label: Pickup contact
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: United Kingdom · London
+  fallback: The driver has to guess the country code.
+---
+
+::feature-setup
+---
+title: Collect a number across borders
+steps:
+  - title: Insert the phone field
+    text: Add a phone question and explain when a team member might call.
+    panel:
+      kind: input
+      title: Insert the phone field
+      icon: i-heroicons-phone
+      label: Contact
+      value: Pickup phone
+      action: Add field
+  - title: Check country options
+    text: Review the available country settings and test a country code your visitors use.
+    panel:
+      kind: fields
+      title: Dialing code
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Country
+          - UK
+        - - Prefix
+          - "+44"
+  - title: Review the full number
+    text: Submit a sample with the country selected and check what dispatch will see in the response.
+    panel:
+      kind: summary
+      title: Review the full number
+      icon: i-heroicons-document-text
+      value: Pickup details
+      rows:
+        - - Country
+          - UK
+        - - Number
+          - Received
+---
+::
+
+::feature-example
+---
+title: A pickup arranged from abroad
+---
+Loop Couriers collects packages across borders. A phone number copied without its country code can leave a driver guessing which number to dial.
+
+For the London example, select the United Kingdom and use the +44 prefix. Check the saved number alongside the pickup address before sending the job to a driver.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: input-masks
+    reason: Use a fixed pattern when the pickup also needs a reference number.
+  - slug: field-help-text
+    reason: Explain which phone number will be easiest to reach on pickup day.
+---
+::
+
+::feature-platform
+For a pickup request, ask for a callback number only when the customer chooses phone contact. Display the preferred call time beside it so the driver sees both details.
+::
+
+::feature-questions
+---
+items:
+  - question: Can someone use a different country code?
+    answer: Offer the countries you serve and preview the selector. A respondent can choose from the available options.
+  - question: Does the field send a text message?
+    answer: The phone field collects a number. Arrange any message delivery through your own connected service.
+  - question: Can I suggest a country for local bookings?
+    answer: Check the country options on the phone field and preview its initial selection. Keep the control easy to change if customers are traveling.
+  - question: What should I check before sending numbers to a spreadsheet?
+    answer: Try numbers from two countries, including one with a leading zero. Format the destination as text and confirm the dialing code survives the transfer.
+---
+::

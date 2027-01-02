@@ -42,7 +42,7 @@ class FormSubmissionExportRequest extends FormRequest
                 function ($attribute, $value, $fail) use ($validColumns): void {
                     $submittedColumns = array_keys($value);
                     $invalidColumns = array_diff($submittedColumns, $validColumns);
-                    if (! empty($invalidColumns)) {
+                    if ($invalidColumns !== []) {
                         $fail('The columns contain invalid values: '.implode(', ', $invalidColumns));
                     }
                 },

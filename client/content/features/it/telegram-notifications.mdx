@@ -1,0 +1,102 @@
+---
+title: Notifiche Telegram
+description: Invia punto di ritiro, quantità e riferimento su Telegram. Filtra gli avvisi che servono alla squadra sul campo durante il turno.
+seo:
+  title: Ricevi le risposte di un modulo su Telegram
+category: Email e avvisi
+order: 930
+benefit: Ricevi ogni richiesta su Telegram.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Prestito attrezzature
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Avvisa il coordinatore
+  label: Richiesta di radio
+  before: Nella dashboard
+  after: Inviato a Telegram
+  detail: La stazione nord chiede due radio.
+  fallback: Il coordinatore apre il pannello tra i viaggi.
+---
+
+::feature-setup
+---
+title: Ricevi le richieste di materiale su Telegram
+steps:
+  - title: Collega Telegram
+    text: Aggiungi una notifica Telegram nelle integrazioni. Collega l’account del coordinatore o scegli una connessione esistente.
+    panel:
+      kind: input
+      title: Collega Telegram
+      icon: i-heroicons-paper-airplane
+      label: Account Telegram
+      value: Responsabile attrezzature
+      action: Collega account
+  - title: Scrivi il messaggio
+    text: Fai clic sul pulsante @ nel messaggio per inserire il punto di ritiro, il materiale e la quantità. Disattiva «Include submission data» e, se presente, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Richiesta attrezzature
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ritiro
+          - Nord
+        - - Radio
+          - "2"
+  - title: Verifica la consegna
+    text: Richiedi due radio per la postazione nord con un numero di telefono fittizio. Verifica che il coordinatore riceva la richiesta su Telegram senza il numero né il link per modificare la risposta.
+    panel:
+      kind: summary
+      title: Verifica la consegna
+      icon: i-heroicons-document-text
+      value: Notifica di prova
+      rows:
+        - - Radio
+          - "2"
+        - - Messaggio
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Gestire i prestiti anche dal sentiero
+---
+Il responsabile delle attrezzature è sul sentiero quando arrivano richieste per due radio alla postazione nord. Un semplice avviso di nuova risposta lo costringe a tornare al deposito.
+
+Ridge Crew include punto di ritiro, articolo e quantità su Telegram. Invia una seconda richiesta per la postazione sud e verifica che si distinguano sul telefono.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: conditional-integrations
+    reason: Avvisa il banco solo per richieste urgenti.
+  - slug: confirmation-emails
+    reason: Invia le istruzioni per il ritiro a chi ha chiesto le radio.
+---
+::
+
+::feature-platform
+“Ritiro a nord, due radio” basta per preparare il materiale. Lascia i recapiti e le note interne nello spazio di lavoro.
+
+[Collega Telegram](/it/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Devo lasciare aperto il pannello?
+    answer: No. Con la connessione attiva, gli avvisi arrivano su Telegram anche a pannello chiuso.
+  - question: Come ricevo solo le urgenze?
+    answer: Imposta una condizione. Le altre richieste restano nel pannello per il controllo delle scorte.
+  - question: Dove cambio account?
+    answer: Nelle impostazioni di connessione scegli l’account Telegram del prossimo coordinatore. Prova prima del cambio turno.
+  - question: Come distinguo due richieste simili?
+    answer: Aggiungi un codice o il luogo. Prova la stessa attrezzatura con due punti di ritiro.
+---
+::

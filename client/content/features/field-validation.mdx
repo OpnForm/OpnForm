@@ -1,0 +1,103 @@
+---
+title: Field validation
+description: Accept a part number like MX-1208, flag a missing digit and explain how to fix it. Set length, comparison or pattern rules to match the field.
+seo:
+  title: Form validation rules with examples and error messages
+category: Logic & Validation
+order: 230
+benefit: Explain what needs fixing before an answer is sent.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Parts request
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Check the part number
+  label: Part reference
+  before: MX-12
+  after: MX-1208
+  detail: Use two letters and four digits.
+  fallback: The part reference is missing two digits.
+---
+
+::feature-setup
+---
+title: Give people a chance to fix an answer
+steps:
+  - title: Choose a rule
+    text: Select a field, open its validation settings and choose a rule that matches the information you need.
+    panel:
+      kind: input
+      title: Choose a rule
+      icon: i-heroicons-check-badge
+      label: Field
+      value: Part reference
+      action: Add validation
+  - title: Describe a valid answer
+    text: Set the pattern or comparison and give a concrete example in the guidance. Use wording someone outside your team will understand.
+    panel:
+      kind: fields
+      title: Expected format
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prefix
+          - MX
+        - - Digits
+          - "4"
+  - title: Check the edge cases
+    text: Try an incomplete value, an answer just outside the rule and a correct example. Check the message on each attempt.
+    panel:
+      kind: checks
+      title: Check the edge cases
+      icon: i-heroicons-check
+      value: Part request
+      rows:
+        - - MX-12
+          - Rejected
+        - - MX-1208
+          - Accepted
+---
+::
+
+::feature-example
+---
+title: A part number that fits the catalog
+snippet:
+  label: Error message
+  text: Enter MX, a hyphen and the four digits on the label. For example, MX-1208.
+---
+A machine shop can identify a part from the code on its label. An incomplete code such as MX-12 usually means another email to the buyer.
+
+Try MX-12 first. The message should show the missing format next to the field. Enter MX-1208 and confirm the buyer can continue.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: input-masks
+    reason: Guide technicians as they type a reference with a predictable format.
+  - slug: conditional-required-fields
+    reason: Require a serial number only for the parts that need one.
+---
+::
+
+::feature-platform
+For a reservation, set a minimum of one guest and a maximum of eight. Try 0, 1, 8 and 9 in preview to check both ends of the range.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a field be required and validated?
+    answer: Yes. Required checks that a value is present. Validation checks whether the value fits the selected rule.
+  - question: How is validation different from a mask?
+    answer: An input mask guides the format as someone types. Validation can check a broader condition, including a comparison with another answer.
+  - question: Can the requirement depend on the selected part?
+    answer: Yes. A conditional rule can require a reference only for certain types of parts. Test a valid reference and an empty answer on both paths.
+  - question: How can I make a validation message useful?
+    answer: Put an example next to the field. For a replacement part, “Enter MX followed by a hyphen and four digits, like MX-1208” tells the customer exactly how to correct the answer.
+---
+::

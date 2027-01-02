@@ -1,0 +1,100 @@
+---
+title: Protezione con CAPTCHA
+description: Scegli un servizio disponibile nella tua installazione, come hCaptcha o reCAPTCHA. Prova il controllo nel link pubblico e nel modulo sul sito.
+seo:
+  title: Riduci lo spam nei moduli con un CAPTCHA
+category: Condivisione e incorporamento
+order: 745
+benefit: Riduci gli invii automatici dei bot.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Richieste
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: Attiva il CAPTCHA
+  label: Contatto
+  before: Invio diretto
+  after: Verifica obbligatoria
+  detail: Il risultato viene verificato prima dell’invio.
+  fallback: Si invia senza verifica.
+---
+
+::feature-setup
+---
+title: Aggiungi una verifica al modulo di contatto
+steps:
+  - title: Scegli il fornitore
+    text: Nelle impostazioni di sicurezza scegli un CAPTCHA disponibile e salva.
+    panel:
+      kind: input
+      title: Scegli il fornitore
+      icon: i-heroicons-shield-check
+      label: Fornitore
+      value: hCaptcha
+      action: Attiva il CAPTCHA
+  - title: Apri il modulo pubblico
+    text: Apri il link pubblico in una nuova sessione. Controlla che la verifica venga caricata.
+    panel:
+      kind: table
+      title: Modulo pubblico
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verifica
+          - Attivo
+        - - Fornitore
+          - hCaptcha
+  - title: Invia una prova
+    text: Completa la verifica e invia un messaggio. Controlla che arrivi e ripeti sul telefono.
+    panel:
+      kind: checks
+      title: Invia una prova
+      icon: i-heroicons-check
+      value: Controllo del lettore
+      rows:
+        - - Sfida
+          - Superato
+        - - Messaggio
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Meno spam nella posta in arrivo
+---
+Una newsletter locale include il link al modulo di contatto in ogni numero. Le domande dei lettori si perdono tra i messaggi automatici.
+
+La redazione attiva hCaptcha e invia un messaggio dal telefono. Verifica che arrivi e offri un altro recapito a chi ha difficoltà con il controllo.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: password-protection
+    reason: Limita il modulo di contatto ai soci con una password.
+  - slug: ip-address-tracking
+    reason: Raccogli l’indirizzo IP solo per un motivo preciso.
+---
+::
+
+::feature-platform
+Confronta lo spam in periodi simili prima e dopo l’attivazione. Controlla anche il numero di richieste reali, soprattutto da telefono.
+::
+
+::feature-questions
+---
+items:
+  - question: Quali servizi supporta OpnForm?
+    answer: hCaptcha e reCAPTCHA. L’elenco dipende dai servizi configurati nell’installazione.
+  - question: Blocca tutto lo spam?
+    answer: No. Può ridurre gli invii automatici. Controlla i messaggi e valuta di limitare l’accesso per un gruppo noto.
+  - question: Perché manca un fornitore?
+    answer: Verifica l’accesso del modulo alla funzione e le impostazioni del fornitore. Su un tuo server chiedi all’amministratore.
+  - question: Cosa controllo se l’invio non riesce?
+    answer: Prova il link e il modulo incorporato sul dispositivo interessato. Controlla dominio, caricamento della verifica ed eventuali blocchi del browser.
+---
+::

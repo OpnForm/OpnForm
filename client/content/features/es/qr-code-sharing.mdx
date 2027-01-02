@@ -1,0 +1,100 @@
+---
+title: Compartir con un código QR
+description: Convierte el enlace público en un código QR para carteles, envases o tarjetas de mesa. Escanéalo con el móvil antes de imprimir la tirada.
+seo:
+  title: Crear un código QR para imprimir y compartir un formulario
+category: Compartir e insertar
+order: 715
+benefit: Da acceso al formulario desde un cartel.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Solicitud de puesto
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: Mostrar el QR del formulario
+  label: En el mercado
+  before: Escribir la dirección
+  after: Escanear para inscribirse
+  detail: Al escanear, se abre la solicitud en el móvil.
+  fallback: Hay que escribir la dirección del cartel.
+---
+
+::feature-setup
+---
+title: Pon la solicitud en un cartel
+steps:
+  - title: Publica el formulario
+    text: Abre la dirección definitiva sin iniciar sesión. Comprueba que se acepten solicitudes.
+    panel:
+      kind: input
+      title: Publica el formulario
+      icon: i-heroicons-qr-code
+      label: Formulario
+      value: Solicitud de puesto
+      action: Publicar
+  - title: Descarga el código QR
+    text: Descarga el código QR desde Compartir. Deja un margen y añade una instrucción y un enlace legible.
+    panel:
+      kind: table
+      title: Tarjeta de bienvenida
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Acción
+          - Escanear para inscribirse
+        - - Enlace
+          - Impreso
+  - title: Escanea la copia impresa
+    text: Imprime una prueba al tamaño final. Escanéala desde donde estarán los puestos y envía una candidatura en el móvil.
+    panel:
+      kind: checks
+      title: Escanea la copia impresa
+      icon: i-heroicons-check
+      value: Cartel del mercado
+      rows:
+        - - Escaneo
+          - Abierto
+        - - Solicitud
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Solicitar un puesto en pleno mercado
+---
+Quienes quieren vender en el mercado del domingo preguntan cómo apuntarse en pleno montaje. Hay poco tiempo para escribir una dirección larga en el móvil.
+
+Coloca el QR en una tarjeta de bienvenida. Añade «Escanea para solicitar un puesto» y un enlace legible. Prueba una copia impresa con el brazo extendido antes de pedir el resto.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: barcode-qr-code-fields
+    reason: Escanea los códigos de productos dentro del formulario.
+  - slug: mobile-friendly-forms
+    reason: Comprueba el formulario en el móvil al escanear el código.
+---
+::
+
+::feature-platform
+En el mercado, coloca el código de solicitud de puestos en información y el de la encuesta a la salida. Explica qué abre cada código e imprime el enlace debajo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Sirve para escanear una respuesta?
+    answer: No. Abre el formulario. Para registrar un código como respuesta usa un campo de lectura de códigos.
+  - question: ¿Debo imprimirlo de nuevo al cambiar una pregunta?
+    answer: Si la URL es la misma, el código sirve. Si cambia, prueba los impresos y sustituye los que ya no funcionen.
+  - question: ¿El QR evita la contraseña?
+    answer: No. Se mantienen la contraseña, la fecha de cierre y el límite de respuestas.
+  - question: ¿Cómo pruebo el QR impreso?
+    answer: Imprime una copia al tamaño final. Prueba la distancia y la luz reales y envía una respuesta usando datos móviles.
+---
+::

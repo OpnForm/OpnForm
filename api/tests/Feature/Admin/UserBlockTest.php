@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Config;
 
-function setupUsers()
+function setupUsers(): array
 {
     Config::set('opnform.moderator_emails', ['example@moderator.com']);
     $moderator = User::factory()->create([
@@ -66,7 +66,6 @@ it('can unblock a user', function (): void {
     $user->blockUser('Initial reason', $moderator->id);
     $user->refresh();
     expect($user->is_blocked)->toBeTrue();
-
 
     $this->actingAs($moderator)
         ->postJson('/moderator/unblock-user', [

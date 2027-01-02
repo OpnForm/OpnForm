@@ -2,10 +2,8 @@
 
 namespace App\Providers;
 
-use App\Service\OAuth\McpPassportClientRepository;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 
 final class OAuthServiceProvider extends ServiceProvider
@@ -14,17 +12,8 @@ final class OAuthServiceProvider extends ServiceProvider
     {
         Passport::ignoreRoutes();
 
-        // Laravel MCP currently resolves Passport's concrete repository from
-        // the container. This adapter keeps dynamic PKCE registration working
-        // with Passport 12 until the project can upgrade to Passport 13.
-        $this->app->singleton(ClientRepository::class, function (): McpPassportClientRepository {
-            $personalAccessClient = config('passport.personal_access_client', []);
-
-            return new McpPassportClientRepository(
-                $personalAccessClient['id'] ?? null,
-                $personalAccessClient['secret'] ?? null
-            );
-        });
+        // Existing OAuth clients use auto-incrementing integer IDs.
+        Passport::$clientUuids = false;
     }
 
     public function boot(): void

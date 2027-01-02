@@ -1,0 +1,100 @@
+---
+title: Identificador único por resposta
+description: Gere um número sequencial ou UUID por envio. Inclua a referência no e-mail de confirmação para localizar o pedido ou chamado de suporte.
+seo:
+  title: Gere uma referência única para cada resposta
+category: Respostas
+order: 855
+benefit: Atribua uma referência a cada solicitação.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Oficina de bicicletas
+  icon: i-heroicons-identification
+  variant: field
+  toggle: Gerar ID
+  label: Nº do conserto
+  before: Sem referência
+  after: Reparo nº 1042
+  detail: Use a referência quando a bicicleta estiver pronta.
+  fallback: A oficina busca por nome e descrição.
+---
+
+::feature-setup
+---
+title: Atribua uma referência a cada solicitação
+steps:
+  - title: Escolha o destino
+    text: Crie um campo oculto com um nome claro na tabela, como “Número do reparo”.
+    panel:
+      kind: input
+      title: Escolha o destino
+      icon: i-heroicons-identification
+      label: Campo
+      value: Nº do serviço
+      action: Adicionar campo oculto
+  - title: Defina o tipo de ID
+    text: Ative a geração de ID. Escolha um número sequencial para uma fila ou um UUID para um código menos previsível.
+    panel:
+      kind: table
+      title: Geração
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo
+          - Sequencial
+        - - Campo
+          - Oculto
+  - title: Compare dois pedidos
+    text: Insira o campo de referência no e-mail de confirmação. Envie duas solicitações de teste e compare os números recebidos com as linhas da tabela.
+    panel:
+      kind: summary
+      title: Compare dois pedidos
+      icon: i-heroicons-document-text
+      value: Oficina de bicicletas
+      rows:
+        - - Primeira entrada
+          - "1041"
+        - - Segunda entrada
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Duas bicicletas parecidas na oficina
+---
+Dois clientes com o mesmo nome trazem bicicletas azuis para revisar os freios. Ambos vão buscar as bicicletas no sábado.
+
+A Wheel House coloca o número gerado na ordem de serviço e no e-mail de retirada. Quando o cliente diz 1042, o mecânico abre essa ordem e deixa a bicicleta 1041 no suporte.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: confirmation-emails
+    reason: Envie o número do reparo por e-mail.
+  - slug: pdf-generation
+    reason: Imprima o ID na ficha da bicicleta.
+---
+::
+
+::feature-platform
+Na oficina, use o mesmo número de serviço no comprovante de retirada e no e-mail de confirmação. Quando o cliente ligar, busque o número para abrir a ordem certa.
+::
+
+::feature-questions
+---
+items:
+  - question: UUID ou número sequencial?
+    answer: Uma sequência facilita ditar a referência por telefone. Use UUID se o sistema esperar esse formato.
+  - question: O ID permite editar?
+    answer: Não. Ative a edição e envie o link específico à pessoa certa.
+  - question: O cliente deve informar a referência?
+    answer: Não. O servidor gera o número ao salvar a resposta. Envie a referência por e-mail para que o cliente possa informá-la mais tarde.
+  - question: Onde usar a referência?
+    answer: Inclua o campo oculto na confirmação e mostre na tabela. Envie duas vezes e compare cada e-mail com a linha certa.
+---
+::

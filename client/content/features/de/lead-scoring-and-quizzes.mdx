@@ -1,0 +1,116 @@
+---
+title: Lead-Scoring und Quizze
+description: Vergib Punkte für Antworten und zeige je nach Summe ein Ergebnis. Empfehle ein Kursniveau oder kennzeichne Anfragen für einen Rückruf.
+seo:
+  title: Quiz mit Punkten und Formulare für Lead-Scoring
+category: Umfragen und Quizze
+order: 605
+benefit: Empfiehl einen Kurs oder priorisiere Anfragen.
+availability: Berechnungen und bedingte Logik
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: Segelkurse
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Punkte berechnen
+  label: Kursempfehlung
+  before: 3 Antworten
+  after: 8 Punkte · Stufe 2
+  detail: Der Kurs für Fortgeschrittene erscheint.
+  fallback: Die Segelschule vergleicht die Antworten von Hand.
+---
+
+::feature-setup
+---
+title: Einen Kurs anhand der Punktzahl empfehlen
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Punkte festlegen
+    text: Verteile Punkte auf die Antworten. In diesem Kurs gehören 6 bis 9 Punkte zu Stufe 2.
+    panel:
+      kind: input
+      title: Punkte festlegen
+      icon: i-heroicons-academic-cap
+      label: Mittelstufe
+      value: 6 bis 9 Punkte
+      action: Regel hinzufügen
+  - title: Ergebnis berechnen
+    text: Addiere die Punkte in einer berechneten Variable. Zeige per Logik den passenden Kurs an.
+    panel:
+      kind: mapping
+      title: Kursempfehlung
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Manöver
+          - 5 Punkte
+        - - Navigation
+          - 3 Punkte
+  - title: Grenzfälle testen
+    text: Teste 5, 6, 9 und 10 Punkte. Es sollte genau eine Empfehlung erscheinen. Lass auch eine Frage offen.
+    panel:
+      kind: summary
+      title: Grenzfälle testen
+      icon: i-heroicons-document-text
+      value: Ergebnis des Kurses
+      rows:
+        - - 5 Punkte
+          - Anfänger
+        - - 8 Punkte
+          - Stufe 2
+---
+::
+
+::feature-example
+---
+title: Welcher Segelkurs passt zur Erfahrung?
+snippet:
+  label: Von Punkten zur Stufe
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Punkte → Kursstufe
+---
+Fünf Punkte für Manöver und drei für Navigation ergeben acht. Die Sail Academy empfiehlt bei sechs bis neun Punkten Stufe 2.
+
+Ersetze in einer zweiten berechneten Variable `{score}` durch die Gesamtpunktzahl und zeige den passenden Kurs. Mit fünf Punkten siehst du Stufe 1, mit zehn Punkten Stufe 3. Ohne Punktzahl bleibt die Empfehlung leer.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: form-calculations
+    reason: Addiere die Punkte aus den Erfahrungsfragen.
+  - slug: conditional-logic
+    reason: Zeige den Kurs zur erreichten Punktzahl.
+---
+::
+
+::feature-platform
+Vergib in einer Vertriebsanfrage Punkte für ein laufendes Projekt und ein passendes Budget. Biete ab einem bestimmten Wert einen Rückruf an, darunter einen Leitfaden. Teste genau den Grenzwert.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich damit Anfragen bewerten?
+    answer: Ja. Vergib Punkte nach deinen Vertriebskriterien und teste Anfragen direkt an der Grenze.
+  - question: Kann ich das Ergebnis erklären?
+    answer: Zeige je Punktebereich einen Textblock mit Begründung und nächstem Schritt.
+  - question: Was passiert bei Gleichstand?
+    answer: Bei gleicher Summe sehen beide denselben Kurs. Soll Erfahrung auf See mitentscheiden, frage danach und ergänze die Regel.
+  - question: Wie vermeide ich Lücken?
+    answer: Teile ganze Punkte in 0–5, 6–9 und ab 10 ein. Prüfe bei 5, 6, 9 und 10 Punkten, ob genau ein Ergebnis erscheint.
+---
+::

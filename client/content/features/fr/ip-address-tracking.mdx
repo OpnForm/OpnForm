@@ -1,0 +1,98 @@
+---
+title: Enregistrement des adresses IP
+description: Associez l’adresse IP à une demande d’assistance. Comparez-la à l’heure, au lieu et au réseau indiqué pour comprendre un problème de connexion.
+seo:
+  title: Enregistrer l’adresse IP avec une réponse de formulaire
+category: Réponses
+order: 880
+benefit: Conservez l’IP utilisée lors de l’envoi.
+availability: OpnForm Cloud · Offre Business
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Wi-Fi du campus
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: Enregistrer l’adresse IP
+  label: Signalement réseau
+  before: Aucune adresse enregistrée
+  after: 192.0.2.14
+  detail: L’adresse apparaît sur la fiche du signalement.
+  fallback: L’équipe dispose du lieu et de la description du problème.
+---
+
+::feature-setup
+---
+title: Recueillir un indice pour un diagnostic réseau
+steps:
+  - title: Préciser le problème
+    text: Définissez l’information recherchée avant d’activer la collecte. Pour le Wi-Fi d’un campus, demandez aussi la salle et le moment du problème.
+    panel:
+      kind: input
+      title: Préciser le problème
+      icon: i-heroicons-globe-alt
+      label: Incident
+      value: Wi-Fi du campus
+      action: Ajouter une question
+  - title: Régler le formulaire
+    text: Activez l’option dans les réglages des réponses du formulaire concerné. Prévenez les participants et vérifiez qui peut consulter ces données et pendant combien de temps.
+    panel:
+      kind: table
+      title: Données de la réponse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Salle
+          - Demandée
+        - - Adresse IP
+          - Enregistrée
+  - title: Envoyer un signalement test
+    text: Depuis le réseau concerné, indiquez la salle B12. Ouvrez la fiche et contrôlez que l’adresse et la salle sont disponibles pour le diagnostic.
+    panel:
+      kind: summary
+      title: Envoyer un signalement test
+      icon: i-heroicons-document-text
+      value: Signalement
+      rows:
+        - - Salle
+          - B12
+        - - Adresse IP
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Des signalements dans la même salle
+---
+Campus IT reçoit plusieurs demandes sur le Wi-Fi en salle B12. L’équipe compare les horaires, le lieu et les adresses enregistrées avant de choisir où intervenir.
+
+Deux messages provenant du même réseau peuvent partager une adresse IP. La salle et la description aident l’équipe à comprendre si les utilisateurs signalent le même incident.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: submission-retention
+    reason: Choisir quand supprimer les anciennes fiches.
+  - slug: submission-management
+    reason: Comparer les signalements dans le tableau des réponses.
+---
+::
+
+::feature-platform
+Un étudiant peut utiliser son forfait mobile pour signaler une panne du Wi-Fi. L’IP enregistrée correspond à la connexion utilisée pour l’envoi. Demandez aussi le nom du réseau en panne pour orienter le signalement.
+::
+
+::feature-questions
+---
+items:
+  - question: Une adresse IP identifie-t-elle une personne ?
+    answer: Non. Plusieurs personnes peuvent utiliser le même réseau ou le même proxy, et l’adresse peut changer. Comparez-la à l’heure et aux informations du signalement.
+  - question: Comment distinguer deux signalements sur le même réseau ?
+    answer: Attribuez une référence unique à chaque réponse. Gardez les deux signalements et comparez les salles et les horaires avant de les regrouper dans le même incident.
+  - question: Faut-il activer la collecte sur chaque sondage ?
+    answer: Réservez-la aux formulaires qui ont besoin de ce contexte. Expliquez son usage aux participants et précisez qui peut consulter cette information.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Antwoorden hergebruiken
+description: Vraag één keer naar de naam en gebruik die in de volgende vraag. Neem het antwoord of een berekend totaal over in de bevestigingsmail.
+seo:
+  title: Een eerder antwoord in de volgende vraag tonen
+category: Logica en validatie
+order: 215
+benefit: Stem vervolgvragen af op wat iemand invult.
+availability: Beschikbaarheid hangt af van de bestemming
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Zeillessen
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Voornaam invoegen
+  label: Vervolgvraag
+  before: Heb je al eens gezeild?
+  after: Jo, heb je al eens gezeild?
+  detail: De naam komt uit het vorige antwoord.
+  fallback: De naam ontbreekt in de vervolgvraag.
+---
+
+::feature-setup
+---
+title: Gebruik de voornaam in een vervolgvraag
+steps:
+  - title: Vraag de voornaam
+    text: Vraag de voornaam van de leerling in een kort veld. Houd die apart van de naam van de boeker.
+    panel:
+      kind: input
+      title: Vraag de voornaam
+      icon: i-heroicons-at-symbol
+      label: Vraag
+      value: Voornaam van de student
+      action: Veld toevoegen
+  - title: Voeg het antwoord in
+    text: Open in de volgende vraag de veldkiezer en voeg de voornaam van de leerling in.
+    panel:
+      kind: mapping
+      title: Vraag over ervaring
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Invoegen
+          - Voornaam
+        - - Positie
+          - Na ‘Heeft’
+  - title: Test twee namen
+    text: Test een korte en een lange naam. Lees bij een optioneel veld de zin ook zonder naam.
+    panel:
+      kind: summary
+      title: Test twee namen
+      icon: i-heroicons-document-text
+      value: Voorbeeld
+      rows:
+        - - Student
+          - Jo
+        - - Vraag
+          - Heeft Jo gezeild?
+---
+::
+
+::feature-example
+---
+title: Een vraag voor de juiste leerling
+---
+Een ouder boekt een zeilles voor een kind. Bij de vraag naar zeilervaring is het onduidelijk over wie het gaat.
+
+Wind School gebruikt de naam van de leerling in de volgende vragen. Met ‘Heeft Jo al eens gezeild?’ weet de ouder meteen wie wordt bedoeld.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: prefilled-forms
+    reason: Geef het soort les al in de boekingslink mee.
+  - slug: custom-thank-you-pages
+    reason: Zet de naam van de leerling in de bevestiging.
+---
+::
+
+::feature-platform
+Vraag bij een reparatie eerst om het product. Vult de klant ‘broodrooster’ in, dan kun je die naam overnemen in de vraag ‘Wat is er mis met je broodrooster?’
+::
+
+::feature-questions
+---
+items:
+  - question: Is dit hetzelfde als vooraf invullen?
+    answer: Nee. Een verwijzing toont het antwoord in een tekst. Vooraf invullen geeft een veld een beginwaarde.
+  - question: Kan ik een berekening invoegen?
+    answer: Ja, als de berekende variabele in de veldkiezer staat. Test met verschillende waarden.
+  - question: Wat als de eerste vraag optioneel is?
+    answer: Lees de zin zonder de waarde. Pas de zin aan of maak de eerste vraag verplicht als de tekst onduidelijk wordt.
+  - question: Hoe controleer ik de getoonde naam?
+    answer: Gebruik twee namen in aparte sessies. Controleer de vervolgvraag en beide bevestigingen.
+---
+::

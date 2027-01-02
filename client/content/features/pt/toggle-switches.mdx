@@ -1,0 +1,101 @@
+---
+title: Botões de alternância
+description: O cliente quer embalagem para presente? Quando ele ativar a opção, mostre um campo para a mensagem. Nos demais pedidos, mantenha o campo oculto.
+seo:
+  title: Adicione um botão de sim ou não ao formulário
+category: Campos de formulário
+order: 580
+benefit: Ative ou desative uma opção com um toque.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Pedidos de verão
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Mostrar como interruptor
+  label: Incluir colheres
+  before: Caixa de seleção
+  after: Sim, por favor
+  detail: O pedido inclui colheres para todos.
+  fallback: A opção aparece como caixa de seleção.
+---
+
+::feature-setup
+---
+title: Ofereça uma opção com um interruptor
+steps:
+  - title: Adicione uma caixa de seleção
+    text: Adicione uma caixa com um rótulo afirmativo, como “Incluir colheres”.
+    panel:
+      kind: input
+      title: Adicione uma caixa de seleção
+      icon: i-heroicons-adjustments-horizontal
+      label: Opção
+      value: Incluir colheres
+      action: Adicionar campo
+  - title: Mude a apresentação
+    text: Escolha a exibição como interruptor e confira o estado inicial na prévia.
+    panel:
+      kind: table
+      title: Apresentação
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Estilo
+          - Interruptor
+        - - Padrão
+          - Desativado
+  - title: Teste as duas posições
+    text: Envie um pedido com colheres e outro sem. Compare os valores antes de adicionar regras.
+    panel:
+      kind: checks
+      title: Teste as duas posições
+      icon: i-heroicons-check
+      value: Pedido de teste
+      rows:
+        - - Colheres
+          - Sim
+        - - Potes
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Um extra em cada pedido
+---
+A sorveteria inclui colheres a pedido do cliente. Antes de fechar a sacola com dois potes, o atendente precisa saber se deve colocar as colheres.
+
+Deixe “Incluir colheres” desligado. Faça dois pedidos de teste e ative a opção só em um deles. Compare as respostas ao lado do número de potes.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: checkbox-fields
+    reason: Use uma caixa para confirmar uma declaração.
+  - slug: conditional-logic
+    reason: Faça uma pergunta extra só quando a opção for ativada.
+---
+::
+
+::feature-platform
+Em um pedido de buffet, pergunte se são necessários talheres. Mostre a quantidade só quando a opção estiver ativa. Teste também o que acontece ao desativá-la antes do envio.
+::
+
+::feature-questions
+---
+items:
+  - question: Aceita mais de duas respostas?
+    answer: Não. Use opções de escolha única ou uma lista suspensa se precisar de uma terceira.
+  - question: Posso mostrar outra pergunta ao ativar?
+    answer: Sim. Adicione uma condição à próxima pergunta, como a quantidade de colheres.
+  - question: Quando usar uma caixa de seleção?
+    answer: Para declarações como “Aceito as condições de retirada”. Um interruptor funciona bem para extras, como adicionar coberturas.
+  - question: E se eu precisar de um sim ou não explícito?
+    answer: Use uma pergunta obrigatória de escolha única com duas opções. Deixe o interruptor para preferências com um estado inicial claro.
+---
+::

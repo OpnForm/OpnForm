@@ -47,7 +47,7 @@ class PdfZoneMappingsRule implements ValidationRule
             $this->validateZone($zone, $index, $validFieldIds, $validComputedVariableIds);
         }
 
-        if (!empty($this->errors)) {
+        if ($this->errors !== []) {
             $fail('Zone mappings validation failed: ' . implode('; ', $this->errors));
         }
     }
@@ -103,11 +103,11 @@ class PdfZoneMappingsRule implements ValidationRule
         if ($hasStaticText) {
             $text = trim(strip_tags((string) ($zone['static_text'] ?? '')));
             if ($text === '') {
-                $this->errors[] = "Static text should not be empty";
+                $this->errors[] = 'Static text should not be empty';
             }
         }
         if ($hasStaticImage && (string) ($zone['static_image'] ?? '') === '') {
-            $this->errors[] = "Static image should not be empty";
+            $this->errors[] = 'Static image should not be empty';
         }
 
         // If field_id is set and we have a form context, validate it exists

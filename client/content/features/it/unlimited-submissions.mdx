@@ -1,0 +1,100 @@
+---
+title: Risposte illimitate
+description: Lascia aperto un modulo per i suggerimenti tutto l’anno su OpnForm Cloud, senza quote mensili di risposte. Per un evento puoi fissare un limite di iscrizioni.
+seo:
+  title: Crea moduli gratuiti con risposte illimitate
+category: Risposte
+order: 825
+benefit: Raccogli risposte senza limiti mensili.
+availability: Cloud e hosting autonomo · Si applicano i termini di utilizzo
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Opinioni del quartiere
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Lascia il limite vuoto
+  label: Suggerimenti
+  before: Limite di 100 risposte
+  after: Altre risposte accettate
+  detail: I residenti possono proporre altre idee.
+  fallback: Il modulo si chiude dopo 100 idee.
+---
+
+::feature-setup
+---
+title: Tieni aperta una cassetta dei suggerimenti
+steps:
+  - title: Crea il modulo
+    text: Chiedi un’idea per la piazza e lascia un campo facoltativo per i dettagli. Verifica eventuali limiti degli allegati.
+    panel:
+      kind: input
+      title: Crea il modulo
+      icon: i-heroicons-inbox-stack
+      label: Domanda
+      value: Cosa cambieresti?
+      action: Crea modulo
+  - title: Verifica i limiti
+    text: Lascia vuoto il limite di risposte e rimuovi le scadenze non necessarie. Pubblica il modulo.
+    panel:
+      kind: table
+      title: Opzioni di risposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limite
+          - Nessuno
+        - - Scadenza
+          - Nessuno
+  - title: Organizza la lettura
+    text: Invia un’idea e cercala nel pannello. Decidi chi valuta le proposte e quando esportarle o eliminarle.
+    panel:
+      kind: checks
+      title: Organizza la lettura
+      icon: i-heroicons-check
+      value: Raccolta proposte
+      rows:
+        - - Idea
+          - Ricevuto
+        - - Modulo
+          - Ancora aperto
+---
+::
+
+::feature-example
+---
+title: Nuove idee anche dopo la riunione
+---
+Il comune raccoglie idee per la piazza. Un’associazione potrebbe condividere il link giorni dopo l’assemblea, quindi è difficile prevedere quante proposte arriveranno.
+
+Lascia vuoti il limite e la scadenza. Assegna i turni per leggere le idee nuove. Se la consultazione deve finire in un giorno preciso, fissa la data a parte senza stimare la partecipazione.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: submission-limits
+    reason: Limita le iscrizioni per un evento con posti contati.
+  - slug: submission-retention
+    reason: Scegli per quanto tempo conservare i suggerimenti.
+---
+::
+
+::feature-platform
+Tieni aperto il sondaggio di quartiere per più campagne. Usa un campo di origine o un codice di campagna per confrontare le risposte dal volantino e dalla newsletter.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso chiudere dopo un certo numero?
+    answer: Sì. Imposta un limite per i posti disponibili. Lascialo vuoto per raccogliere pareri nel tempo.
+  - question: Spariscono gli altri limiti del piano?
+    answer: No. Restano dimensioni dei file, accesso alle funzioni a pagamento e condizioni di utilizzo.
+  - question: Come esamino molti suggerimenti?
+    answer: Filtra le richieste attuali, cerca risposte ricorrenti nei riepiloghi ed esporta un CSV per altre analisi.
+  - question: Cosa preparo se prevedo molti invii?
+    answer: Verifica allegati, volume degli avvisi e limiti dei servizi collegati. Decidi chi leggerà le risposte e ogni quanto esportare.
+---
+::

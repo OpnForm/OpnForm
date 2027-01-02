@@ -1,0 +1,98 @@
+---
+title: Guardar y continuar más tarde
+description: ¿Falta una referencia de reserva? Se puede cerrar el formulario, buscar el dato y volver al mismo navegador y dispositivo mientras se conserve el borrador.
+seo:
+  title: Guardar un formulario y continuar más tarde
+category: Respuestas
+order: 810
+benefit: Permite continuar en el mismo navegador.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Solicitudes de viaje
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Guardar en este dispositivo
+  label: Al volver
+  before: Volver a empezar
+  after: Borrador recuperado
+  detail: El destino y las fechas siguen ahí.
+  fallback: El viajero tiene que volver a empezar.
+---
+
+::feature-setup
+---
+title: Deja que el viajero retome la solicitud
+steps:
+  - title: Activa el guardado local
+    text: Activa el guardado automático en los ajustes de envío. Publica el cambio antes de compartir el enlace.
+    panel:
+      kind: input
+      title: Activa el guardado local
+      icon: i-heroicons-bookmark
+      label: Guardar progreso
+      value: Mismo navegador
+      action: Activar guardado
+  - title: Haz una pausa
+    text: Abre el formulario, indica el destino y las fechas y cierra la pestaña sin enviar.
+    panel:
+      kind: table
+      title: Borrador de viaje
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Destino
+          - Lisboa
+        - - Código del proyecto
+          - Falta
+  - title: Vuelve al formulario
+    text: Vuelve con el mismo enlace y perfil del navegador. Comprueba los datos, añade el código de proyecto y envía.
+    panel:
+      kind: checks
+      title: Vuelve al formulario
+      icon: i-heroicons-check
+      value: Solicitud de viaje
+      rows:
+        - - Destino
+          - Restaurado
+        - - Código
+          - Añadido
+---
+::
+
+::feature-example
+---
+title: Una solicitud de viaje en dos sesiones
+---
+Una persona que viaja a Lisboa ya sabe las fechas, pero necesita que un compañero le pase el código del proyecto.
+
+Introduce Lisboa y las fechas. Cierra la pestaña y vuelve al enlace en el mismo navegador y dispositivo. Revisa los datos recuperados, añade el código y envía la solicitud una vez.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: partial-submissions
+    reason: Decide aparte si el equipo debe ver las solicitudes incompletas.
+  - slug: multi-step-forms
+    reason: Separa itinerario, gastos y autorización.
+---
+::
+
+::feature-platform
+Si el empleado necesita pedir un código de proyecto para viajar, indícale que vuelva desde el mismo dispositivo y navegador. Prueba un borrador para ver qué respuestas se recuperan.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo empezar en el móvil y terminar en el ordenador?
+    answer: El borrador se guarda en el navegador. Cambiar de dispositivo, borrar datos del sitio o cerrar una sesión privada puede impedir que lo recuperes.
+  - question: ¿Es lo mismo que una respuesta parcial?
+    answer: El borrador permite volver en el mismo navegador. Las respuestas parciales dejan al propietario revisar envíos sin terminar. Son ajustes independientes.
+  - question: ¿Qué aviso doy en un dispositivo compartido?
+    answer: Explica que los datos pueden quedar en el navegador. En un terminal compartido, considera desactivar el guardado automático.
+---
+::

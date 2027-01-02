@@ -1,0 +1,101 @@
+---
+title: Vorhandene Einträge aktualisieren
+description: Finde über die Boots-ID oder Bestellnummer die passende Zeile. Sende jedes Mal den vollständigen Datensatz. Eine neue ID erzeugt eine weitere Zeile.
+seo:
+  title: Vorhandene Einträge über ein Formularfeld aktualisieren
+category: Antworten
+order: 850
+benefit: Aktualisiere den Eintrag mit derselben Referenz.
+availability: OpnForm Cloud · Business-Tarif
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Mannschaftsliste
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Boots-ID abgleichen
+  label: Boot R08
+  before: Zwei Crewlisten
+  after: Eine aktualisierte Liste
+  detail: Die neue Crewgröße ersetzt den alten Wert.
+  fallback: Jede Meldung erzeugt eine weitere Zeile.
+---
+
+::feature-setup
+---
+title: Die Mannschaftsliste pro Boot aktualisieren
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Stabilen Schlüssel wählen
+    text: Vergib für jedes Boot eine eigene Kennung und mache das Feld zur Pflicht.
+    panel:
+      kind: input
+      title: Stabilen Schlüssel wählen
+      icon: i-heroicons-arrows-right-left
+      label: Abgleichfeld
+      value: Boots-ID
+      action: Als Pflichtfeld markieren
+  - title: Aktualisierung einrichten
+    text: Wähle die Aktualisierung eines bestehenden Datensatzes und nutze die Boots-ID für den Abgleich. Sende bei jeder Meldung alle Werte mit, die du behalten möchtest.
+    panel:
+      kind: mapping
+      title: Aktualisierungsregeln
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Abgleich
+          - Boots-ID
+        - - Boots-ID
+          - R08
+  - title: Neue Liste senden
+    text: Sende dieselbe ID mit zwei Mannschaftsgrößen. Prüfe, ob eine Zeile bleibt und eine neue ID eine weitere Zeile anlegt.
+    panel:
+      kind: summary
+      title: Neue Liste senden
+      icon: i-heroicons-document-text
+      value: Boot R08
+      rows:
+        - - Crewgröße
+          - "8"
+        - - Datensätze
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eine Zeile pro Regattaboot
+---
+River Eight meldet Boot R08 mit sechs Personen und dem Hinweis „Ersatzruder mitnehmen“ an. Vor der Regatta kommen zwei weitere Personen dazu.
+
+Der Trainer sendet die Boots-ID R08 erneut mit acht Personen und dem Hinweis zu den Ersatzrudern. Prüfe, ob es für R08 nur eine Zeile gibt und beide Angaben darin stehen.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: editable-submissions
+    reason: Gib dem Trainer einen persönlichen Bearbeitungslink.
+  - slug: unique-submission-ids
+    reason: Erzeuge für jeden Eintrag eine Referenz.
+---
+::
+
+::feature-platform
+Nutze für Geräte die Inventarnummer. Zieht eine Pumpe in ein anderes Gebäude um, sende den neuen Standort zusammen mit dem Prüfdatum und den Wartungshinweisen.
+::
+
+::feature-questions
+---
+items:
+  - question: Was passiert bei mehreren Treffern?
+    answer: Der erste Treffer kann aktualisiert werden. Wähle einen stabilen, eindeutigen Wert und bereinige Duplikate vor dem Einsatz.
+  - question: Regelt der Abgleich die Zugriffsrechte?
+    answer: Nein. Er wählt einen Eintrag. Begrenze die Bearbeitung durch Mitarbeiter und nutze für persönliche Änderungen einen privaten Bearbeitungslink.
+  - question: Was passiert ohne Treffer?
+    answer: Ein neuer Eintrag entsteht. Prüfe das Vergleichsfeld auf Tippfehler.
+  - question: Was passiert bei leeren Antworten?
+    answer: Leere oder ausgelassene Felder können frühere Werte löschen, auch wenn die Option zum Leeren von Feldern deaktiviert ist. Sende alle Werte mit, die du behalten möchtest. Probiere es zuerst mit einem Testdatensatz aus.
+---
+::

@@ -1,0 +1,104 @@
+---
+title: AI-assistent voor formules
+description: Vraag AI om de velden voor aantal en prijs per stuk te vermenigvuldigen. Controleer of drie planken van € 18 samen € 54 kosten en wijzig daarna het aantal.
+seo:
+  title: Met AI een formule voor je formulier maken
+category: Logica en validatie
+order: 250
+benefit: Van een prijsregel naar een aanpasbare formule.
+availability: Toegang tot AI vereist
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Offerte voor planken
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Formule voorstellen
+  label: 3 planken van € 18 per stuk
+  before: Geen totaalbedrag
+  after: € 54
+  detail: Aantal maal stukprijs geeft het totaal.
+  fallback: De formule voor de offerte ontbreekt.
+---
+
+::feature-setup
+---
+title: Bereken het orderbedrag met AI
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Benoem de velden
+    text: Voeg twee getalvelden toe voor Aantal en Stukprijs. Open een berekende variabele en gebruik dezelfde namen in je opdracht.
+    panel:
+      kind: code
+      title: Benoem de velden
+      icon: i-heroicons-calculator
+      label: Berekening
+      value: Aantal × stukprijs
+      action: Formule voorstellen
+  - title: Controleer de formule
+    text: Controleer welke velden de AI koos. De formule moet het aantal vermenigvuldigen met de stukprijs in euro’s.
+    panel:
+      kind: fields
+      title: Invoer voor de formule
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Aantal
+          - "3"
+        - - Stukprijs
+          - € 18
+  - title: Reken het bedrag na
+    text: Vul eerst drie in, dan één en laat het aantal daarna leeg. Vergelijk elke uitkomst met je eigen berekening.
+    panel:
+      kind: summary
+      title: Reken het bedrag na
+      icon: i-heroicons-document-text
+      value: Totaalprijs
+      rows:
+        - - 1 plank
+          - € 18
+        - - 3 planken
+          - € 54
+---
+::
+
+::feature-example
+---
+title: Drie planken van € 18 per stuk
+snippet:
+  label: Voorbeeldprompt
+  text: Vermenigvuldig het aantal met de prijs per stuk in euro’s. Geef een getal terug zodat ik het totaal in een andere berekening kan gebruiken.
+---
+Oak Works test de formule met drie planken van € 18 per stuk. Het totaal hoort € 54 te zijn. Verander alleen het aantal in één en controleer of de prijs naar € 18 gaat.
+
+Blijft het totaal op € 54 staan, kijk dan welke velden de formule gebruikt. Laat de formule de twee veldwaarden vermenigvuldigen en haal vaste voorbeeldprijzen eruit.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: form-calculations
+    reason: Gebruik de gecontroleerde formule in een offerte.
+  - slug: lead-scoring-and-quizzes
+    reason: Bereken op dezelfde manier een quizscore.
+---
+::
+
+::feature-platform
+Geef bij een korting aan of die vanaf tien stuks of pas boven de tien geldt. Bereken zelf het totaal voor negen, tien en elf stuks voordat je de formule overneemt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kent de AI mijn speciale tarieven?
+    answer: Alleen als je ze beschrijft. Noem grenzen en kortingen en toets de formule aan je voorbeelden.
+  - question: Kan ik de formule aanpassen?
+    answer: Ja. Wijzig veldverwijzingen of operatoren in de berekende variabele en bekijk de uitkomst.
+  - question: Wat doe ik met een leeg veld?
+    answer: Laat de uitkomst leeg, gebruik een standaardwaarde of vraag de invoer alsnog. Test dit voor je een offerte stuurt.
+  - question: Hoe vraag ik een precieze formule?
+    answer: Noem de exacte veldnamen, eenheden en een verwachte uitkomst. Geef bij prijzen in centen aan of je euro’s wilt zien.
+---
+::

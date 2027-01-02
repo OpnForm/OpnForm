@@ -1,0 +1,100 @@
+---
+title: Campos de teléfono
+description: Pide un teléfono para una llamada o entrega. Deja que cada persona elija el prefijo de su país e indica cuándo la llamará tu equipo.
+seo:
+  title: Recoger números de teléfono con prefijo internacional
+category: Campos de formulario
+order: 545
+benefit: Guarda el prefijo del país junto al número.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: delivery
+  mark: cube
+  brand: Loop Couriers
+  event: Solicitud de recogida
+  icon: i-heroicons-phone
+  variant: field
+  toggle: Mostrar el selector de país
+  label: Teléfono de contacto
+  before: 020 7946 0123
+  after: +44 20 7946 0123
+  detail: Reino Unido · Londres
+  fallback: El conductor debe adivinar el prefijo.
+---
+
+::feature-setup
+---
+title: Recoge números internacionales
+steps:
+  - title: Añade el teléfono
+    text: Añade un campo de teléfono y explica cuándo podría llamar el repartidor.
+    panel:
+      kind: input
+      title: Añade el teléfono
+      icon: i-heroicons-phone
+      label: Contacto
+      value: Teléfono de recogida
+      action: Añadir campo
+  - title: Revisa los países
+    text: Revisa los países disponibles y prueba el prefijo de un cliente habitual.
+    panel:
+      kind: fields
+      title: Prefijo internacional
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - País
+          - Reino Unido
+        - - Prefijo
+          - "+44"
+  - title: Comprueba el número completo
+    text: Envía un ejemplo con el país elegido y comprueba el número que verá el equipo.
+    panel:
+      kind: summary
+      title: Comprueba el número completo
+      icon: i-heroicons-document-text
+      value: Datos de recogida
+      rows:
+        - - País
+          - Reino Unido
+        - - Número
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: Organizar una recogida desde el extranjero
+---
+Loop Couriers recoge paquetes en varios países. Al recibir un teléfono sin prefijo, el conductor tiene que averiguar qué número marcar.
+
+Para el ejemplo de Londres, selecciona Reino Unido y usa el prefijo +44. Comprueba el teléfono junto a la dirección de recogida antes de asignar el envío.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: input-masks
+    reason: Da formato a la referencia de recogida.
+  - slug: field-help-text
+    reason: Indica qué teléfono facilitar para el día de la recogida.
+---
+::
+
+::feature-platform
+En una solicitud de recogida, pide el número solo si el cliente elige una llamada. Añade al lado el horario de contacto para que el conductor sepa cuándo llamar.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se puede cambiar el prefijo?
+    answer: Ofrece los países donde prestas servicio. Comprueba en la vista previa que se pueda elegir entre ellos.
+  - question: ¿El campo envía SMS?
+    answer: Solo recoge el número. Conecta un servicio de mensajería para enviar SMS.
+  - question: ¿Puedo sugerir un país para reservas locales?
+    answer: Revisa las opciones de país y la selección inicial. Deja que quien viaje pueda cambiarla.
+  - question: ¿Qué compruebo al exportar a una hoja?
+    answer: Prueba números de dos países, uno con cero inicial. Usa texto en la columna y revisa que se conserven el cero y el prefijo.
+---
+::

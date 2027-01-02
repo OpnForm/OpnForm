@@ -47,6 +47,7 @@ return [
     'image' => 'Pole :attribute musi być obrazkiem.',
     'in' => 'Zaznaczony element :attribute jest nieprawidłowy.',
     'in_array' => 'Pole :attribute nie znajduje się w :other.',
+    'indisposable' => 'Jednorazowe adresy e-mail nie są dozwolone.',
     'integer' => 'Pole :attribute musi być liczbą całkowitą.',
     'ip' => 'Pole :attribute musi być prawidłowym adresem IP.',
     'ipv4' => 'Pole :attribute musi być prawidłowym adresem IPv4.',

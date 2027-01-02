@@ -1,0 +1,101 @@
+---
+title: Formulários de pagamento com Stripe
+description: Venda ingressos, cobre a inscrição de uma oficina ou calcule o preço por quantidade. Conecte a Stripe ao OpnForm Cloud e confira o total.
+seo:
+  title: Receba pagamentos com Stripe pelo formulário
+category: Campos de formulário
+order: 510
+benefit: Receba um valor fixo ou calculado com Stripe.
+availability: Requer uma conta Stripe
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Ingresso da piscina
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Receber pagamento
+  label: Dois passes diários
+  before: Só a solicitação
+  after: € 40 via Stripe
+  detail: 2 passes × € 20 · Pagamento
+  fallback: A equipe cobra depois da inscrição.
+---
+
+::feature-setup
+---
+title: Cobre o ingresso com Stripe
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Conecte a Stripe
+    text: No OpnForm Cloud, conecte o Stripe e confira qual conta vai receber os pagamentos.
+    panel:
+      kind: input
+      title: Conecte a Stripe
+      icon: i-heroicons-credit-card
+      label: Provedor de pagamento
+      value: Stripe
+      action: Conectar
+  - title: Defina o valor
+    text: Adicione um campo de pagamento. Defina moeda e preço. Se o valor variar com a quantidade de passes, teste vários totais.
+    panel:
+      kind: fields
+      title: Passes diários
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Preço unitário
+          - €20
+        - - Quantidade
+          - "2"
+  - title: Verifique o pagamento
+    text: Faça uma simulação no ambiente de teste do Stripe. Compare o valor com a reserva e confira a confirmação.
+    panel:
+      kind: summary
+      title: Verifique o pagamento
+      icon: i-heroicons-document-text
+      value: Pagamento de teste
+      rows:
+        - - Moeda
+          - EUR
+        - - Total
+          - €40
+---
+::
+
+::feature-example
+---
+title: Passe diário da piscina pago na inscrição
+---
+Uma pousada vende entradas para a piscina por € 20 cada. Antes, a recepção precisava procurar a reserva de cada transferência nos e-mails.
+
+Um hóspede escolhe duas entradas e vê € 40 no pagamento. Antes de liberar o acesso, abra a reserva e confira a quantidade e o status do pagamento na Stripe.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: form-calculations
+    reason: Calcule o total pelo número de passes.
+  - slug: confirmation-emails
+    reason: Envie os dados do passe diário por e-mail.
+---
+::
+
+::feature-platform
+Uma oficina cobra € 30 por grupo, com duas ou quatro pessoas. Defina um valor fixo e peça o número de participantes à parte para preparar o material. Confira se o total continua em € 30 nos dois casos.
+
+[Configurar pagamentos com Stripe](/pt/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: Valor fixo ou calculado?
+    answer: Use um valor fixo para uma taxa única. Se depender da quantidade, mostre o preço unitário e calcule o total.
+  - question: Preciso do Stripe?
+    answer: O campo usa uma conta Stripe conectada ao OpnForm Cloud. Confira a disponibilidade e as tarifas da conta.
+  - question: O que conferir antes de cobrar?
+    answer: Verifique a moeda. A € 20 por entrada, duas custam € 40. Exija a quantidade e teste o campo vazio.
+---
+::

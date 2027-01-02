@@ -1,0 +1,110 @@
+---
+title: Berechnungen im Formular
+description: Multipliziere Menge und Preis, addiere Versandkosten oder zähle Quizpunkte. Zeige das Ergebnis im Formular, in der Bestätigung oder im PDF.
+seo:
+  title: Preise und Summen im Formular berechnen
+category: Logik und Validierung
+order: 210
+benefit: Berechne Preise oder Punkte beim Ausfüllen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Trikots
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Bestellwert berechnen
+  label: 6 Trikots × 15 €
+  before: Nur Stückpreis
+  after: Gesamt 90 €
+  detail: Die Summe passt sich der Menge an.
+  fallback: Der Kunde rechnet den Preis selbst aus.
+---
+
+::feature-setup
+---
+title: Den Bestellwert direkt berechnen
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Menge abfragen
+    text: Lege ein Zahlenfeld für die Shirts an. Entscheide, ob es leer bleiben darf.
+    panel:
+      kind: input
+      title: Menge abfragen
+      icon: i-heroicons-calculator
+      label: Bestellmenge
+      value: Anzahl der T-Shirts
+      action: Zahl hinzufügen
+  - title: Formel festlegen
+    text: Multipliziere im Formeleditor die Stückzahl mit 15 und benenne das Ergebnis.
+    panel:
+      kind: fields
+      title: Bestellsumme
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Menge
+          - "6"
+        - - Preis
+          - €15
+  - title: Ergebnis anzeigen
+    text: Zeige den Betrag an. Sechs Shirts sollten 90 € kosten und zwei 30 €.
+    panel:
+      kind: summary
+      title: Ergebnis anzeigen
+      icon: i-heroicons-document-text
+      value: Kostenvoranschlag
+      rows:
+        - - Artikel
+          - "6"
+        - - Gesamtsumme
+          - €90
+---
+::
+
+::feature-example
+---
+title: Eine Bestellung mit optionalem Rabatt
+snippet:
+  label: Gesamtbetrag in Euro
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Menge · Rabatt · Summe
+---
+Cotton Club nimmt 15 € pro Shirt. Ersetze `{quantity}` und `{discount}` im Formeleditor durch deine Zahlenfelder. Der Rabatt gilt in Euro für die ganze Bestellung.
+
+Ohne Rabatt kosten sechs Shirts 90 € und fünf 75 €. IFBLANK setzt einen leeren Rabatt auf null. Ziehe bei fünf Shirts 5 € ab und prüfe, ob 70 € bleiben.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: ai-formula-assistant
+    reason: Lass die KI deine Preisregel in eine Formel übersetzen.
+  - slug: payment-forms
+    reason: Verwende den geprüften Betrag für die Zahlung.
+---
+::
+
+::feature-platform
+Berechne den Druckpreis aus Stückzahl, Einzelpreis und einer festen Einrichtungspauschale. Bei 20 Plakaten zu je 3 € und 10 € für die Einrichtung muss der Gesamtpreis 70 € betragen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann das Ergebnis ins PDF?
+    answer: Ja. Füge die berechnete Variable in eine passende Vorlage ein und teste eine Bestellung.
+  - question: Wird der angezeigte Preis abgebucht?
+    answer: Die Formel zeigt einen Betrag. Richte zum Kassieren ein Zahlungsfeld ein und prüfe Preis und erlaubte Rabatte.
+  - question: Wie teste ich die Berechnung?
+    answer: Rechne ein Shirt und eine große Bestellung von Hand nach. Teste auch eine leere Menge.
+  - question: Was tue ich bei fehlenden Zahlen?
+    answer: Mit IFBLANK kannst du einen leeren Rabatt auf null setzen. Frage eine fehlende Stückzahl vor der Preisberechnung ab.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Integrazione con Make
+description: Crea diversi percorsi in Make per lo stesso modulo. Usa la quantità o il tipo di richiesta per assegnare l’attività e i dati al team giusto.
+seo:
+  title: Smista le risposte con uno scenario Make
+category: Integrazioni
+order: 1015
+benefit: Avvia più azioni da un solo modulo.
+availability: Richiede un account Make
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Noleggio bici
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Attiva lo scenario
+  label: Richiesta di gruppo
+  before: Richiesta ricevuta
+  after: Attività di noleggio creata
+  detail: I gruppi seguono un percorso dedicato.
+  fallback: Il negozio deve inoltrare la richiesta.
+---
+
+::feature-setup
+---
+title: Smista le richieste di noleggio con uno scenario in Make
+steps:
+  - title: Collega il modulo
+    text: Aggiungi OpnForm a Make tramite il link dell’integrazione se serve. Crea uno scenario avviato da una richiesta di noleggio.
+    panel:
+      kind: input
+      title: Collega il modulo
+      icon: i-heroicons-arrows-pointing-out
+      label: Trigger
+      value: Noleggio biciclette
+      action: Aggiungi modulo
+  - title: Configura i percorsi
+    text: Acquisisci una prova e associa il numero di biciclette. Separa i gruppi numerosi dalle richieste ordinarie.
+    panel:
+      kind: mapping
+      title: Numero di partecipanti
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Da 1 a 5
+          - Banco
+        - - 6 o più
+          - Gruppi
+  - title: Prova ogni percorso
+    text: Chiedi cinque e sei biciclette. Verifica a chi arriva ogni richiesta prima di attivare lo scenario.
+    panel:
+      kind: checks
+      title: Prova ogni percorso
+      icon: i-heroicons-check
+      value: Verifica del percorso
+      rows:
+        - - 5 biciclette
+          - Banco
+        - - 6 biciclette
+          - Gruppi
+---
+::
+
+::feature-example
+---
+title: Due percorsi per un noleggio di biciclette
+---
+City Cycles gestisce fino a cinque bici al banco. Da sei in su il reparto gruppi verifica la disponibilità e prepara il ritiro.
+
+Assegna un filtro a ogni percorso in Make. Chiedi prima cinque bici e poi sei. Ogni reparto deve ricevere una sola attività. Se lo stesso ordine compare due volte, controlla se i filtri si sovrappongono.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: conditional-integrations
+    reason: Filtra le risposte che avviano l’integrazione.
+  - slug: zapier
+    reason: Collega le prenotazioni alle app di Zapier.
+---
+::
+
+::feature-platform
+Lascia al negozio le richieste da una a cinque bici e invia quelle da sei in su al responsabile gruppi. Prova con cinque e sei bici e verifica che ogni richiesta crei una sola attività.
+
+[Collega Make](/it/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Dove imposto le regole?
+    answer: Usa Make per distribuire le azioni su più percorsi. Una condizione in OpnForm decide se inviare la richiesta a Make.
+  - question: Posso iniziare con un webhook?
+    answer: Sì. Inserisci l’URL del webhook nel modulo e invia una prova per individuare i campi.
+  - question: Posso eseguire più azioni?
+    answer: Sì. Associa i dati in ogni modulo e controlla i risultati, soprattutto se un passaggio usa l’ID del precedente.
+  - question: E se due percorsi accettano la richiesta?
+    answer: Controlla i filtri. Se desideri un solo percorso, verifica che cinque biciclette vadano solo al servizio ordinario e sei solo ai gruppi.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Importar formularios
+description: Importa tus preguntas desde Google Forms, Typeform, Tally o Fillout. Revisa los campos en OpnForm y guarda una copia de las respuestas anteriores.
+seo:
+  title: Importar formularios de Google Forms, Typeform, Tally o Fillout
+category: Creación de formularios
+order: 130
+benefit: Cambia de herramienta sin copiar cada pregunta.
+availability: Plataformas de formularios compatibles
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Carrera urbana
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Importar formulario
+  label: Inscripción
+  before: Formulario externo
+  after: Borrador editable
+  detail: Nombre · Distancia · Talla de camiseta
+  fallback: La inscripción sigue en la otra plataforma.
+---
+
+::feature-setup
+---
+title: Pasa un formulario a OpnForm
+steps:
+  - title: Elige el origen
+    text: Para Google Forms, conecta Google y usa el enlace de edición. Para Typeform, Tally o Fillout, pega el enlace público.
+    panel:
+      kind: input
+      title: Elige el origen
+      icon: i-heroicons-arrow-down-on-square
+      label: Importar desde
+      value: Google Forms
+      action: Iniciar importación
+  - title: Revisa el borrador
+    text: Comprueba el orden, las opciones y los avisos de conversión. Vuelve a crear en el editor lo que falte.
+    panel:
+      kind: mapping
+      title: Campos importados
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Distancia
+          - Opción única
+        - - Talla de camiseta
+          - Selecciona
+  - title: Prueba el enlace nuevo
+    text: Envía una prueba y revisa los avisos antes de cambiar el enlace o el formulario integrado.
+    panel:
+      kind: summary
+      title: Prueba el enlace nuevo
+      icon: i-heroicons-document-text
+      value: Inscripción a la carrera
+      rows:
+        - - Distancia
+          - 10 km
+        - - Talla de camiseta
+          - M
+---
+::
+
+::feature-example
+---
+title: La inscripción a la carrera cambia de plataforma
+---
+Un club de atletismo ya tiene las inscripciones del año pasado en otra herramienta. Solo quiere actualizar el recorrido y las distancias.
+
+El equipo importa los campos compatibles, revisa las opciones y hace una inscripción de prueba. Después sustituye el enlace de la web del club.
+::
+
+::feature-related
+---
+title: Sigue creando tu formulario
+items:
+  - slug: no-code-form-builder
+    reason: Añade una pregunta sobre la carrera después de importar.
+  - slug: conditional-logic
+    reason: Muestra las preguntas que correspondan a cada distancia.
+---
+::
+
+::feature-platform
+Para migrar una encuesta de clientes, envía los mismos tres casos de prueba en ambas versiones. Compara las preguntas de seguimiento y comprueba que la exportación conserva las columnas de tu informe.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se importan las respuestas antiguas?
+    answer: La importación recrea el formulario. Exporta aparte el historial desde el proveedor anterior.
+  - question: ¿Se conserva toda la configuración?
+    answer: Compara campos, saltos e integraciones con el original. Las plataformas admiten opciones distintas.
+  - question: ¿Cómo evito perder solicitudes durante el cambio?
+    answer: Fija una fecha, cambia los enlaces e inserciones y revisa el buzón anterior por si llegan respuestas tardías. Guarda la exportación con sus fechas.
+---
+::

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, h, nextTick, reactive } from 'vue'
+import { type Component, defineComponent, h, nextTick, reactive } from 'vue'
 import { DatePicker } from 'v-calendar'
 import DateInput from '../../components/forms/heavy/DateInput.vue'
 import Errors from '../../composables/lib/vForm/Errors'
@@ -20,7 +20,7 @@ const Popover = defineComponent({
   },
 })
 
-function createWrapper(props = {}) {
+function createWrapper(props = {}, popover: Component = Popover) {
   const wrapper = mount(DateInput, {
     props: { name: 'appointment', modelValue: null, ...props },
     global: {
@@ -32,7 +32,7 @@ function createWrapper(props = {}) {
       },
       stubs: {
         InputWrapper: { template: '<div><slot /></div>' },
-        UPopover: Popover,
+        UPopover: popover,
         Icon: true,
       },
       provide: { form: undefined },
@@ -63,6 +63,27 @@ describe('DateInput with the installed calendar and date formatter', () => {
     expect(trigger.element.contains(clear.element)).toBe(false)
     expect(wrapper.get('.vc-prev').text()).toBe('Previous month')
     expect(wrapper.get('.vc-next').text()).toBe('Next month')
+  })
+
+  it('handles a late mouseleave on the selected day after the calendar unmounts', async () => {
+    const wrapper = createWrapper({ modelValue: '2026-10-25T12:30:00' }, {
+      props: ['open'],
+      template: '<div><slot /><slot v-if="open" name="content" /></div>',
+    })
+    const errors: unknown[] = []
+    wrapper.vm.$.appContext.config.errorHandler = error => errors.push(error)
+    const trigger = wrapper.get('button#appointment')
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    const day = wrapper.get('.vc-day.in-month .vc-day-content')
+    await day.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.findComponent(DatePicker).exists()).toBe(false)
+
+    day.element.dispatchEvent(new MouseEvent('mouseleave'))
+
+    expect(errors).toEqual([])
+    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
   })
 
   it('emits an ISO timestamp preserving the selected instant', async () => {

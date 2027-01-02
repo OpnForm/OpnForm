@@ -1,0 +1,108 @@
+---
+title: CSS personalizado
+description: Ajusta los bordes de los botones, las fuentes y el espaciado. Añade las reglas CSS en OpnForm para aplicarlas también dentro del iframe de tu web.
+seo:
+  title: Personalizar el diseño de un formulario con CSS
+category: Diseño y marca
+order: 340
+benefit: Ve más allá de los ajustes del tema.
+availability: OpnForm Cloud · Plan Business
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Prueba de calzado
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Aplicar estilos propios
+  label: Cita para la prueba
+  before: Botones estándar
+  after: Botón del estudio
+  detail: El botón sigue el estilo de la colección.
+  fallback: Se usa el botón del tema original.
+---
+
+::feature-setup
+---
+title: Ajusta el botón del formulario con CSS
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Elige un tema
+    text: Aplica los colores de la colección con el tema. Elige un detalle que falte, como el radio de las esquinas del botón.
+    panel:
+      kind: input
+      title: Elige un tema
+      icon: i-heroicons-paint-brush
+      label: Detalle a ajustar
+      value: Esquinas del botón
+      action: Abrir CSS personalizado
+  - title: Aplica la regla
+    text: Añade la regla al CSS personalizado y guarda. Limítala al botón y conserva el contorno de foco.
+    panel:
+      kind: fields
+      title: Estilo del botón
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Radio
+          - 12 px
+        - - Borde
+          - Visible
+  - title: Revisa cada estado
+    text: Prueba el formulario publicado en móvil y ordenador. Usa el teclado y comprueba el error de un campo vacío.
+    panel:
+      kind: checks
+      title: Revisa cada estado
+      icon: i-heroicons-check
+      value: Cita para la prueba
+      rows:
+        - - Enfoque
+          - Visible
+        - - Errores
+          - Legible
+---
+::
+
+::feature-example
+---
+title: El mismo botón en toda la colección
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Un taller de calzado ofrece citas para probarse zapatos. El color del formulario coincide con la web, pero los demás botones tienen las esquinas redondeadas.
+
+Prueba un radio de 12 px en el botón de envío. Inspecciona el botón publicado para comprobar el selector. Pulsa Tab y asegúrate de que el foco siga visible.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: form-customization
+    reason: Define los colores y la tipografía en el tema.
+  - slug: custom-code
+    reason: Usa un script para cambiar el comportamiento si hace falta.
+---
+::
+
+::feature-platform
+Empieza con el tema de OpnForm y añade una regla cada vez. Prueba el botón de envío con el ratón, el teclado y el móvil antes de pasar al siguiente cambio.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Hace falta un script para añadir CSS?
+    answer: No. Pega los estilos en el editor de CSS. Usa el apartado de código para funciones adicionales compatibles.
+  - question: ¿Se aplican los estilos de mi web dentro del iframe?
+    answer: El iframe tiene su propio documento. Aplica el tema o CSS al formulario y usa los estilos de tu web para el contenedor.
+  - question: ¿Puedo exigir respuestas con CSS?
+    answer: Usa la visibilidad y la lógica para decidir qué mostrar y exigir. El CSS solo afecta al aspecto.
+  - question: ¿Cómo pruebo el estilo dentro del iframe?
+    answer: Publica el cambio y abre el enlace directo y la página con el formulario. Si solo cambia la web, mueve la regla al CSS personalizado del formulario.
+---
+::

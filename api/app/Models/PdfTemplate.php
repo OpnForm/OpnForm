@@ -59,10 +59,9 @@ class PdfTemplate extends Model
         }
 
         // Check if any email integration attaches this template (data key: pdf_template_ids)
-        $isInUse = FormIntegration::where('integration_id', 'email')
+        return FormIntegration::where('integration_id', 'email')
             ->whereJsonContains('data->pdf_template_ids', (int) $this->id)
             ->exists();
-        return $isInUse;
     }
 
     /**

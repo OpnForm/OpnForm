@@ -1,0 +1,101 @@
+---
+title: Open-source form builder
+description: Explore OpnForm’s AGPLv3 core on GitHub, build a survey in the editor and export your results to CSV. Compare the same workflow on your server and in the cloud.
+seo:
+  title: Open-source form builder with a visual editor and API
+category: Open Source & Hosting
+order: 405
+benefit: Inspect the source and run your own instance.
+availability: Open-source core · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Community project
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Run the open-source core
+  label: Community survey
+  before: Source on GitHub
+  after: Local form running
+  detail: A test submission reaches your own instance.
+  fallback: The project is available to read before installation.
+---
+
+::feature-setup
+---
+title: Try the open-source core on a test server
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Review the source
+    text: Open the OpnForm repository and review the core license and the separate Enterprise boundaries. List the features the survey actually needs.
+    panel:
+      kind: input
+      title: Review the source
+      icon: i-heroicons-code-bracket-square
+      label: Project
+      value: OpnForm
+      action: View source
+  - title: Run a test instance
+    text: Follow the Docker guide in a test environment. Set the application URLs, database, storage and email options for that installation.
+    panel:
+      kind: table
+      title: Deployment
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Edition
+          - Community
+        - - Hosting
+          - Your server
+  - title: Send a sample
+    text: Create a short survey, share the test link and submit a response. Check where the entry and uploaded files are stored, then test an export.
+    panel:
+      kind: checks
+      title: Send a sample
+      icon: i-heroicons-check
+      value: Survey check
+      rows:
+        - - Response
+          - Saved
+        - - CSV
+          - Exported
+---
+::
+
+::feature-example
+---
+title: A community project with a technical review
+---
+Common Works is asking residents about a new footbridge. Before choosing where to host the survey, volunteers want to follow a reply from the form to the export.
+
+Read the public code, run Community on a test server and send a sample comment. Find it in the dashboard and in the CSV. Use that test to compare the work of running a server with the managed service.
+::
+
+::feature-related
+---
+title: Choose how to run your forms
+items:
+  - slug: self-hosted-form-builder
+    reason: Publish the survey on your own server and choose where its answers go.
+  - slug: s3-file-storage
+    reason: Choose where survey attachments live on your infrastructure.
+---
+::
+
+::feature-platform
+To evaluate OpnForm for a real project, reproduce one of your forms with sample data. Check a conditional question, download a CSV and test the integration your team uses. Review the [source code](https://github.com/OpnForm/OpnForm) alongside the result.
+::
+
+::feature-questions
+---
+items:
+  - question: Can we use OpnForm without operating a server?
+    answer: Yes. OpnForm Cloud runs the application for you. You can still read the public repository and compare deployment options.
+  - question: Is every feature in the repository part of Community?
+    answer: The core is open source under AGPLv3. Enterprise capabilities are separately licensed. Check the self-hosting comparison when your project requires advanced workspace controls.
+  - question: Where should I report an issue with the open-source core?
+    answer: Use the issue tracker in the OpnForm GitHub repository. Include a small example with sample answers so other contributors can reproduce it.
+  - question: How can I compare Community with the hosted service?
+    answer: Start with a form your team already uses. Check its fields, number of editors and required integrations against each edition. Include the time to update and back up a server in the comparison.
+---
+::

@@ -15,7 +15,6 @@ describe('DomainJoiner', function (): void {
         // Use reflection to access protected method
         $reflection = new ReflectionClass(DomainJoiner::class);
         $method = $reflection->getMethod('extractDomain');
-        $method->setAccessible(true);
 
         expect($method->invoke($joiner, 'user@example.com'))->toBe('example.com');
         expect($method->invoke($joiner, 'test@subdomain.example.com'))->toBe('subdomain.example.com');
@@ -27,7 +26,6 @@ describe('DomainJoiner', function (): void {
 
         $reflection = new ReflectionClass(DomainJoiner::class);
         $method = $reflection->getMethod('extractDomain');
-        $method->setAccessible(true);
 
         expect($method->invoke($joiner, 'invalid-email'))->toBeNull();
         // 'user@' splits to ['user', ''] which has count 2, so returns '' (empty string)

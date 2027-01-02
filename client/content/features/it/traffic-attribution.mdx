@@ -1,0 +1,104 @@
+---
+title: Provenienza del traffico
+description: Aggiungi i parametri UTM ai link della newsletter e dell’hotel. Leggi la fonte e la campagna di ogni richiesta nella tabella delle risposte di OpnForm.
+seo:
+  title: Monitora le sorgenti di traffico e le campagne UTM
+category: Statistiche
+order: 1115
+benefit: Risali al link usato per ogni iscrizione.
+availability: Colonne UTM gratuite · Analytics con Pro
+demo:
+  scene: crossing
+  mark: bridge
+  brand: Visit Office
+  event: Pass turistico
+  icon: i-heroicons-map
+  variant: report
+  toggle: Mostra la fonte UTM
+  label: utm_source
+  before: Colonna nascosta
+  after: newsletter
+  detail: Questa richiesta del pass arriva dal link nella newsletter.
+  fallback: La colonna della fonte è nascosta per impostazione predefinita.
+---
+
+::feature-setup
+---
+title: Confronta le fonti delle richieste
+steps:
+  - title: Identifica la campagna
+    text: Usa parametri coerenti per i link della newsletter e dei partner. Controlla che restino dopo i reindirizzamenti.
+    panel:
+      kind: input
+      title: Identifica la campagna
+      icon: i-heroicons-map
+      label: Campagna
+      value: summer_pass
+      action: Prepara link
+  - title: Invia due richieste di prova
+    text: Invia una richiesta dal link della newsletter e un’altra in una sessione separata dal link dell’hotel. Verifica che i reindirizzamenti mantengano i parametri.
+    panel:
+      kind: table
+      title: Link della newsletter
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - utm_source
+          - newsletter
+        - - utm_campaign
+          - summer_pass
+  - title: Confronta le due righe
+    text: Nella tabella delle risposte apri «Columns», espandi «Attribution & tracking» e fai clic su «Show detected». Il valore di utm_source deve cambiare e quello di utm_campaign deve coincidere.
+    panel:
+      kind: summary
+      title: Una campagna
+      icon: i-heroicons-document-text
+      value: summer_pass
+      rows:
+        - - Richiesta 1
+          - newsletter
+        - - Richiesta 2
+          - hotel
+---
+::
+
+::feature-example
+---
+title: Un pass turistico promosso su più canali
+snippet:
+  label: UTM
+  code: true
+  text: ?utm_source=newsletter&utm_medium=email&utm_campaign=summer_pass
+---
+L’ufficio turistico promuove un pass estivo nella newsletter e tramite un hotel. Vuole capire da quale canale arriva ogni richiesta.
+
+Aggiungi l’esempio al link pubblico. Se ci sono già parametri, inizia con `&` anziché `?`. Per l’hotel usa `utm_source=hotel` e `utm_medium=referral`. Mantieni `utm_campaign=summer_pass` in entrambi i link.
+::
+
+::feature-related
+---
+title: Analizza i risultati del modulo
+items:
+  - slug: form-analytics
+    reason: Confronta visite e richieste nello stesso periodo.
+  - slug: analytics-pixels
+    reason: Verifica gli eventi della campagna in uno strumento esterno.
+---
+::
+
+::feature-platform
+Chi apre la newsletter può comparire come Direct in Analytics. Il grafico usa il sito di provenienza trasmesso dal browser. La risposta può comunque riportare `utm_source=newsletter` perché il valore proviene dal link.
+::
+
+::feature-questions
+---
+items:
+  - question: Perché alcune visite non hanno una fonte?
+    answer: Alcune app di posta e alcuni browser aprono il modulo senza indicare il sito di provenienza. La visita risulta Direct. Per verificare un link con parametri, controlla le colonne UTM della risposta.
+  - question: Funziona nei moduli incorporati?
+    answer: L’SDK di OpnForm può acquisire i parametri supportati dalla pagina. Prova il sito pubblicato e controlla la risposta.
+  - question: Posso confrontare campagne in date diverse?
+    answer: Usa periodi della stessa durata e annota i canali attivi. Date e pubblico possono influire sui totali.
+  - question: Come provo i parametri UTM?
+    answer: Crea due link con lo stesso utm_campaign e valori diversi di utm_source. Provali in sessioni separate e confronta i dati salvati.
+---
+::

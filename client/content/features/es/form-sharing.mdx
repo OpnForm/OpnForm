@@ -1,0 +1,102 @@
+---
+title: Enlaces públicos al formulario
+description: Publica una inscripción o encuesta y envía el enlace por correo o chat. Pruébalo como visitante y cierra el formulario al terminar el plazo.
+seo:
+  title: Publicar y compartir un formulario con un enlace
+category: Compartir e insertar
+order: 720
+benefit: Comparte el formulario sin crear una web.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Cena vecinal
+  icon: i-heroicons-link
+  variant: change
+  toggle: Publicar formulario
+  label: Invitación
+  before: Borrador privado
+  after: Enlace público listo
+  detail: El vecindario abre la invitación desde el mensaje.
+  fallback: Solo la organización ve el borrador.
+---
+
+::feature-setup
+---
+title: Envía una invitación a todo el barrio
+steps:
+  - title: Publica la invitación
+    text: Pide el nombre y el plato que traerá cada vecino. Publica el formulario.
+    panel:
+      kind: input
+      title: Publica la invitación
+      icon: i-heroicons-link
+      label: Título del formulario
+      value: Invitación
+      action: Publicar
+  - title: Copia el enlace público
+    text: Copia la URL de las opciones para compartir. Usa el mismo enlace en el chat y el boletín.
+    panel:
+      kind: table
+      title: Opciones para compartir
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visibilidad
+          - Público
+        - - Enlace del formulario
+          - Copiado
+  - title: Ábrelo como visitante
+    text: Abre el enlace sin iniciar sesión. Envía un plato de prueba y revisa la respuesta antes de avisar al barrio.
+    panel:
+      kind: summary
+      title: Ábrelo como visitante
+      icon: i-heroicons-document-text
+      value: Respuesta de prueba
+      rows:
+        - - Invitado
+          - Ari
+        - - Plato
+          - Ensalada
+---
+::
+
+::feature-example
+---
+title: Un enlace para toda la calle
+---
+Unos vecinos usan el chat del barrio y otros leen el boletín semanal. Los dos grupos necesitan decir qué llevarán a la cena.
+
+Long Table comparte el mismo enlace por ambas vías. Prueba las dos invitaciones. Cuando Ari ofrece una ensalada, la organización ve el nombre y el plato en una sola lista.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: qr-code-sharing
+    reason: Imprime un cartel para llegar a más vecinos.
+  - slug: form-seo
+    reason: Añade una foto reconocible a la invitación.
+---
+::
+
+::feature-platform
+Para una cena vecinal, usa el mismo enlace en la invitación y el recordatorio. Actualiza el menú en ese formulario y ambos mensajes seguirán mostrando la versión vigente.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Necesito web o dominio propio?
+    answer: No. OpnForm aloja la página del formulario. Puedes conectar tu propio dominio si lo prefieres.
+  - question: ¿Puedo cambiar la invitación después de enviarla?
+    answer: Sí. Publica los cambios en el mismo formulario. Si no modificas ni regeneras la dirección, el enlace sigue funcionando.
+  - question: ¿Se necesita cuenta para responder?
+    answer: No en un formulario público. Revisa la contraseña y las reglas de cierre que hayas añadido.
+  - question: ¿Puedo cerrar el formulario después de compartirlo?
+    answer: Sí. Ciérralo manualmente o fija una fecha o un límite de respuestas. Las entradas recibidas siguen disponibles.
+  - question: ¿Qué enlace envío?
+    answer: Copia el enlace público desde Compartir. Ábrelo en una ventana privada para revisar el título y el acceso. El enlace del editor es para tu equipo.
+---
+::

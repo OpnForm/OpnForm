@@ -1,0 +1,101 @@
+---
+title: E-mailvelden
+description: Controleer gratis of een e-mailadres de juiste vorm heeft. Met Pro stuur je een boekingsbevestiging of ontvangstbewijs naar het ingevulde adres.
+seo:
+  title: Een e-mailadres in een formulier controleren
+category: Formuliervelden
+order: 540
+benefit: Herken onvolledige adressen voor verzending.
+availability: Gratis adrescontrole · E-mails aan deelnemers met Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Plantenruil
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: E-mailadres controleren
+  label: Contactadres
+  before: sam@
+  after: sam@example.com
+  detail: Het adres heeft een geldige vorm.
+  fallback: De domeinnaam ontbreekt.
+---
+
+::feature-setup
+---
+title: Vraag een contactadres
+steps:
+  - title: Voeg het e-mailveld toe
+    text: Voeg een e-mailveld toe en geef aan wie de instructies moet ontvangen.
+    panel:
+      kind: input
+      title: Voeg het e-mailveld toe
+      icon: i-heroicons-at-symbol
+      label: Label voor het veld
+      value: E-mail voor afhaling
+      action: Veld toevoegen
+  - title: Kies of het verplicht is
+    text: Maak het veld verplicht als een reactie nodig is. Leg uit wat je gaat sturen.
+    panel:
+      kind: table
+      title: Afhaalbericht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Veldtype
+          - E-mail
+        - - Verplicht
+          - Ja
+  - title: Test de invoer
+    text: Probeer het formulier met sam@ te verzenden en bekijk de melding. Corrigeer het adres en controleer de opgeslagen waarde bij de inzendingen.
+    panel:
+      kind: checks
+      title: Test de invoer
+      icon: i-heroicons-check
+      value: Adresopmaak
+      rows:
+        - - sam@
+          - Onvolledig
+          - true
+        - - sam@example.com
+          - Geldig
+---
+::
+
+::feature-example
+---
+title: Contact leggen voor een plantenruil
+---
+Leden reserveren stekjes tijdens een evenement in de kas. De organisator heeft een bereikbaar e-mailadres nodig om de afhaalinstructies te sturen.
+
+Vul de plantensoort en sam@ in. Verbeter het adres na de melding en verstuur het formulier. Controleer of het adres en de plantensoort in dezelfde rij staan.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: confirmation-emails
+    reason: Mail de locatie van de plantenruil.
+  - slug: field-validation
+    reason: Controleer ook de andere gegevens over de plant.
+---
+::
+
+::feature-platform
+Met het gratis abonnement krijg je meldingen op het adres van je account. Kies met Pro bij ‘Send To’ het e-mailveld van de deelnemer om de afhaalinstructies te versturen.
+::
+
+::feature-questions
+---
+items:
+  - question: Bewijst de controle dat de mailbox bestaat?
+    answer: Het veld controleert de schrijfwijze. Dat zegt niets over het bestaan of de eigenaar van de mailbox.
+  - question: Verstuurt het veld een e-mail?
+    answer: Nee. Voor e-mails aan deelnemers heb je bij OpnForm Cloud Pro nodig. Voeg een e-mailmelding toe en kies dit veld als ontvanger.
+  - question: Mag het veld leeg blijven?
+    answer: Ja, als het optioneel is. Maak het verplicht als je een plantenruil moet bevestigen en leg uit waarvoor je het adres gebruikt.
+  - question: Wat als er twee e-mailadressen zijn?
+    answer: Kies met Pro het juiste veld bij ‘Send To’. Test bij een cadeauboeking de adressen van de koper en de gast afzonderlijk.
+---
+::

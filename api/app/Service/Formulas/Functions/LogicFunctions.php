@@ -17,7 +17,7 @@ class LogicFunctions
         }
         if (is_string($value)) {
             $lower = strtolower($value);
-            if ($lower === 'false' || $lower === 'no' || $lower === '0') {
+            if (in_array($lower, ['false', 'no', '0'], true)) {
                 return false;
             }
             return true;
@@ -37,7 +37,7 @@ class LogicFunctions
 
     public static function AND(...$conditions): bool
     {
-        if (empty($conditions)) {
+        if ($conditions === []) {
             return true;
         }
         foreach ($conditions as $condition) {
@@ -50,7 +50,7 @@ class LogicFunctions
 
     public static function OR(...$conditions): bool
     {
-        if (empty($conditions)) {
+        if ($conditions === []) {
             return false;
         }
         foreach ($conditions as $condition) {

@@ -76,9 +76,18 @@ class RecordMcpUsage
             return 'success';
         }
 
-        return isset($payload['error']) || ($payload['result']['isError'] ?? false) === true
-            ? 'error'
-            : 'success';
+        if (isset($payload['error'])) {
+            return 'error';
+        }
+
+        $result = $payload['result'] ?? [];
+        if (($result['isError'] ?? false) !== true) {
+            return 'success';
+        }
+
+        return ($result['_meta']['opnform/error']['code'] ?? null) === 'plan_required'
+            ? 'plan_required'
+            : 'error';
     }
 
     private function recordSafely(

@@ -171,7 +171,18 @@ For the standard Docker deployment where OpnForm is available at
 <Step title="Enable and Test">
     1. Ensure the connection is **Enabled**
     2. Save the connection
-    3. Test the login flow:
+    3. If you see **Domain verification required**, click **Show TXT record**, add the record at your DNS provider, then click **Verify domain**.
+
+       <Tip>
+           **Self-hosted only** — To skip the DNS TXT check for specific internal
+           domains, set `OIDC_TRUSTED_DOMAINS=corp.internal,acme.local` in
+           `api/.env` and [recreate the affected containers](./environment-variables#updating-environment-variables).
+           List each subdomain separately. For a pending connection, click
+           **Verify domain**. Removing a domain from the list keeps existing
+           verifications in place.
+       </Tip>
+
+    4. Test the login flow:
         -   Navigate to the login page
         -   Enter an email address matching your configured domain
         -   You should be redirected to your IdP for authentication

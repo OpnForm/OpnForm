@@ -1,0 +1,101 @@
+---
+title: S3 storage for uploads
+description: Send photos, documents and other uploads to your own bucket on a self-hosted installation. Keep submission records in your database and test file retrieval.
+seo:
+  title: Store form uploads in S3-compatible storage
+category: Open Source & Hosting
+order: 420
+benefit: Store form attachments in your own bucket.
+availability: Self-hosted · Storage configuration
+demo:
+  scene: hangar
+  mark: cube
+  brand: Cargo Hub
+  event: Inspection uploads
+  icon: i-heroicons-cloud-arrow-up
+  variant: code
+  toggle: Use object storage
+  label: Inspection photo
+  before: Local filesystem
+  after: S3 bucket
+  detail: The team can open the photo from its submission.
+  fallback: Inspection photos use storage on the app server.
+---
+
+::feature-setup
+---
+title: Store an inspection upload in a bucket
+guide: https://docs.opnform.com/configuration/aws-s3
+steps:
+  - title: Prepare storage
+    text: Choose a bucket for the test installation and configure the required permissions and allowed origins for your deployment. Keep storage credentials on the server.
+    panel:
+      kind: code
+      title: Prepare storage
+      icon: i-heroicons-cloud-arrow-up
+      label: Storage driver
+      value: S3 compatible
+      action: Check bucket
+  - title: Set the instance options
+    text: Follow the storage guide to configure the filesystem, bucket, region and endpoint. Apply the configuration to the processes that handle uploads and downloads.
+    panel:
+      kind: fields
+      title: Instance storage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Disk
+          - S3
+        - - Bucket
+          - Inspections
+  - title: Trace a test photo
+    text: Submit a sample image, confirm it reached the bucket and open it through the authorized dashboard. Check the expected cleanup behavior with test data.
+    panel:
+      kind: checks
+      title: Trace a test photo
+      icon: i-heroicons-check
+      value: Inspection
+      rows:
+        - - Upload
+          - Stored
+        - - Preview
+          - Opened
+---
+::
+
+::feature-example
+---
+title: Inspection photos outside the app server
+---
+Cargo Hub attaches a photo to each equipment inspection. The warehouse needs those photos to stay available when it replaces an application server.
+
+Connect a test instance to an S3-compatible bucket. Upload one inspection photo, find it in the bucket and open it through the dashboard. Include the bucket in your recovery test.
+::
+
+::feature-related
+---
+title: Choose how to run your forms
+items:
+  - slug: file-upload-forms
+    reason: Choose the file types and photo sizes the inspection form accepts.
+  - slug: expiring-file-links
+    reason: Control how long external links to the stored photos remain valid.
+---
+::
+
+::feature-platform
+An inspection team can store site photos separately from the servers running OpnForm. Keep the bucket in the backup plan and test that a restored response still opens its photo.
+::
+
+::feature-questions
+---
+items:
+  - question: Is S3 required for self-hosting?
+    answer: No. You can use local storage or an S3-compatible service. Choose a setup that fits how you deploy, back up and restore your installation.
+  - question: Is this the same as a workspace-specific storage policy?
+    answer: No. These settings choose the instance-wide filesystem. Enterprise external storage controls for particular workspaces are a separate feature.
+  - question: Do I need Enterprise to configure instance storage?
+    answer: Instance-wide S3-compatible storage is available with Community. Check the Enterprise options if different workspaces require separate storage controls.
+  - question: How can I confirm the bucket is working?
+    answer: Submit a file with a name you recognize. Check that it reached the intended bucket, then download it from the form’s response view. That tests both writing and reading.
+---
+::

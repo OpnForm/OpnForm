@@ -1,0 +1,101 @@
+---
+title: Stockage des fichiers sur S3
+description: En auto-hébergement, envoyez les photos et documents vers votre stockage compatible S3. Les réponses restent dans votre base de données.
+seo:
+  title: Stocker les fichiers d’un formulaire sur un service compatible S3
+category: Open source et hébergement
+order: 420
+benefit: Stockez les pièces jointes dans votre bucket S3.
+availability: Auto-hébergement · Configuration du stockage
+demo:
+  scene: hangar
+  mark: cube
+  brand: Cargo Hub
+  event: Photos d’inspection
+  icon: i-heroicons-cloud-arrow-up
+  variant: code
+  toggle: Activer le stockage objet
+  label: Destination du fichier
+  before: Disque local
+  after: Bucket S3
+  detail: L’équipe ouvre la photo depuis la fiche d’inspection.
+  fallback: Les photos occupent le disque du serveur de l’application.
+---
+
+::feature-setup
+---
+title: Suivre une photo jusqu’au stockage S3
+guide: https://docs.opnform.com/configuration/aws-s3
+steps:
+  - title: Préparer le stockage
+    text: Choisissez un bucket de test. Configurez les droits et les origines autorisées pour votre installation. Conservez les identifiants de stockage sur le serveur.
+    panel:
+      kind: code
+      title: Préparer le stockage
+      icon: i-heroicons-cloud-arrow-up
+      label: Stockage
+      value: Compatible S3
+      action: Vérifier le stockage
+  - title: Configurer l’installation
+    text: Suivez le guide pour définir le disque, la région, le bucket et l’adresse du service. Appliquez ces réglages aux processus qui traitent les fichiers.
+    panel:
+      kind: fields
+      title: Stockage de l’instance
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Disque
+          - S3
+        - - Bucket
+          - Inspections
+  - title: Retrouver la photo
+    text: Envoyez une image test. Vérifiez sa présence dans le bucket et son ouverture depuis le tableau de bord avec un compte autorisé.
+    panel:
+      kind: checks
+      title: Retrouver la photo
+      icon: i-heroicons-check
+      value: Inspection
+      rows:
+        - - Photo
+          - Enregistrée
+        - - Aperçu
+          - Ouvert
+---
+::
+
+::feature-example
+---
+title: Des photos pour chaque inspection
+---
+Cargo Hub joint une photo à chaque contrôle de livraison. L’équipe veut conserver les images dans son propre espace de stockage et les relier aux bons dossiers.
+
+Lors d’un essai, le contrôleur joint un cliché à la fiche. Le responsable vérifie qu’il peut l’ouvrir depuis la réponse sans avoir à chercher dans le bucket.
+::
+
+::feature-related
+---
+title: Héberger et gérer vos formulaires
+items:
+  - slug: file-upload-forms
+    reason: Demander plusieurs pièces jointes par réponse.
+  - slug: expiring-file-links
+    reason: Limiter la durée des liens de téléchargement externes.
+---
+::
+
+::feature-platform
+Si les photos et la base sont sauvegardées séparément, restaurez une réponse test avec sa pièce jointe. Ouvrez l’image depuis le dossier restauré pour vérifier le lien entre les deux.
+::
+
+::feature-questions
+---
+items:
+  - question: S3 est-il obligatoire pour héberger OpnForm ?
+    answer: Non. Vous pouvez utiliser le disque local ou un service compatible S3. Tenez compte de la façon dont votre équipe déploie, sauvegarde et restaure le service.
+  - question: Puis-je ainsi définir un stockage par espace de travail ?
+    answer: Les réglages de stockage de l’instance s’appliquent à toute l’installation. Les options Enterprise de stockage externe par espace de travail sont distinctes.
+  - question: Faut-il Enterprise pour configurer S3 sur l’instance ?
+    answer: Community permet de configurer un stockage compatible S3 pour toute l’instance. Consultez les options Enterprise pour des règles différentes selon l’espace.
+  - question: Comment vérifier que le stockage fonctionne ?
+    answer: Envoyez un fichier avec un nom reconnaissable. Vérifiez sa présence dans le bon bucket puis téléchargez-le depuis la réponse. Ce test contrôle à la fois l’écriture et la lecture.
+---
+::

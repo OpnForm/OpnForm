@@ -1,0 +1,100 @@
+---
+title: Links zum direkten Absenden
+description: Kaffee oder Tee beim Treffen? Erstelle einen Link pro Wahl. Erkläre, dass das Öffnen die Antwort sendet, und prüfe die Linkvorschau deines Maildienstes.
+seo:
+  title: Vorausgefülltes Formular per Link absenden
+category: Teilen und Einbetten
+order: 760
+benefit: Speichere eine Antwort beim Öffnen eines Links.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Morgentreffen
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Beim Öffnen absenden
+  label: Frühstücksumfrage
+  before: Vorausgefülltes Formular
+  after: Kaffee ausgewählt
+  detail: Das Öffnen des Links sendet die Auswahl ab.
+  fallback: Die Auswahl muss noch bestätigt werden.
+---
+
+::feature-setup
+---
+title: Eine Umfrage mit einem Klick einrichten
+steps:
+  - title: Option vorgeben
+    text: Lege eine Frage mit Einfachauswahl an. Teste mit einer unverbindlichen Vorliebe wie Kaffee im Link.
+    panel:
+      kind: input
+      title: Option vorgeben
+      icon: i-heroicons-cursor-arrow-rays
+      label: Getränk zum Frühstück
+      value: Kaffee
+      action: Antwort vorgeben
+  - title: Automatisch absenden
+    text: Aktiviere das automatische Absenden in den erweiterten URL-Optionen. Sage deutlich, dass das Öffnen als Antwort zählt.
+    panel:
+      kind: table
+      title: Link-Optionen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vorgabe
+          - Kaffee
+        - - Automatisch absenden
+          - An
+  - title: Fertigen Link testen
+    text: Teste im vorgesehenen Kanal. Prüfe, wie sich erneutes Öffnen und automatische Vorschauen auf die Einträge auswirken.
+    panel:
+      kind: checks
+      title: Fertigen Link testen
+      icon: i-heroicons-check
+      value: Testantwort
+      rows:
+        - - Getränk
+          - Kaffee
+        - - Validierung
+          - Bestanden
+---
+::
+
+::feature-example
+---
+title: Eine kurze Abstimmung zum Teamfrühstück
+---
+Im Team läuft eine kurze Umfrage zum Frühstück. Der Link „Für Kaffee stimmen“ soll die Stimme schon beim Öffnen abgeben.
+
+Schicke dir den Link im Teamchat. Prüfe die Antworten vor dem ersten Klick und zähle sie nach zweimaligem Öffnen. Wenn Vorschauen oder weitere Aufrufe mitzählen, lass die Wahl im Formular bestätigen.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: prefilled-forms
+    reason: Lass die Auswahl vor dem Absenden prüfen.
+  - slug: custom-buttons
+    reason: Fordere bei wichtigen Entscheidungen eine Bestätigung per Taste an.
+---
+::
+
+::feature-platform
+Erstelle für eine kleine Umfrage je einen Link für Kaffee und Tee. Teste beide im verwendeten Messenger. Lass die Wahl bestätigen, wenn schon die automatische Linkvorschau eine Stimme auslösen kann.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann eine Linkvorschau eine Antwort auslösen?
+    answer: Ein Dienst kann den Link vor dem Empfänger öffnen. Verlange für bewusste Entscheidungen einen Klick zum Absenden.
+  - question: Entfallen Pflichtfelder?
+    answer: Nein. Die Validierung gilt weiterhin. Teste mit einem unvollständigen Link, was noch fehlt.
+  - question: Gehören private Kundendaten in den Link?
+    answer: Vermeide das. Die URL kann in Nachrichten, Verlauf und Protokollen stehen. Die Öffnung belegt keine Identität.
+  - question: Wann ist ein normaler vorausgefüllter Link besser?
+    answer: Wenn jemand Daten prüfen, einwilligen oder eine Bestellung bestätigen soll. Vor dem Absenden sind Korrekturen möglich.
+---
+::

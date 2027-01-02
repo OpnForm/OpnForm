@@ -5,8 +5,6 @@ namespace App\Service\OAuth;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * OAuthContextService
- *
  * Manages OAuth flow context and metadata across authentication attempts.
  * Handles storage and retrieval of temporary data needed during OAuth callbacks:
  * - State tokens (for security in redirect-based flows)
@@ -67,7 +65,7 @@ class OAuthContextService
      */
     public function getContext(?string $stateToken = null): ?array
     {
-        $stateToken = $stateToken ?? request()->input('state');
+        $stateToken ??= request()->input('state');
 
         if (!$stateToken) {
             return null;
@@ -111,7 +109,7 @@ class OAuthContextService
      */
     public function clearContext(?string $stateToken = null): void
     {
-        $stateToken = $stateToken ?? request()->input('state');
+        $stateToken ??= request()->input('state');
 
         if ($stateToken) {
             $key = self::REDIRECT_CONTEXT_PREFIX . $stateToken;

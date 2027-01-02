@@ -1,0 +1,102 @@
+---
+title: Feldbreiten und Layout
+description: Breite und Höhe passen in eine Zeile. Gib der Beschreibung des Auftrags die volle Breite und prüfe die Reihenfolge der Felder auf dem Handy.
+seo:
+  title: Zwei Formularfelder nebeneinander anordnen
+category: Design und Branding
+order: 325
+benefit: Ordne kurze Felder nebeneinander an.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Drachenbestellung
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Felder nebeneinanderstellen
+  label: Maße des Drachens
+  before: Felder untereinander
+  after: Breite / Höhe
+  detail: Gib den Notizen eine ganze Zeile.
+  fallback: Breite und Höhe stehen untereinander.
+---
+
+::feature-setup
+---
+title: Zwei Felder nebeneinander anordnen
+steps:
+  - title: Felder auswählen
+    text: Wähle zwei aufeinanderfolgende Felder, etwa Breite und Höhe.
+    panel:
+      kind: input
+      title: Felder auswählen
+      icon: i-heroicons-view-columns
+      label: Erstes Feld
+      value: Breite des Drachens
+      action: Layout bearbeiten
+  - title: Breiten festlegen
+    text: Gib beiden nach Möglichkeit eine halbe Zeile. Lass der Beschreibung eine eigene Zeile.
+    panel:
+      kind: fields
+      title: Feldanordnung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Breite
+          - 50%
+        - - Höhe
+          - 50%
+  - title: Auf dem Handy prüfen
+    text: Lies die Beschriftungen am Handy und prüfe mit der Tabulatortaste die Reihenfolge am Rechner.
+    panel:
+      kind: checks
+      title: Auf dem Handy prüfen
+      icon: i-heroicons-check
+      value: Vorschau
+      rows:
+        - - Maße
+          - Nebeneinander
+        - - Notizen
+          - Ganze Zeile
+---
+::
+
+::feature-example
+---
+title: Breite und Höhe eines Drachens
+---
+Eine Drachenwerkstatt fragt Breite, Höhe und Wünsche zum Muster ab. Stehen die Maße weit auseinander, lassen sich die beiden Zahlen leicht verwechseln.
+
+Auf breiten Bildschirmen stehen Breite und Höhe nebeneinander. Darunter bleibt eine ganze Zeile für die Beschreibung des Musters frei.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: rich-content-blocks
+    reason: Leite die nächste Gruppe mit einer Überschrift und einem Hinweis ein.
+  - slug: mobile-friendly-forms
+    reason: Teste die Eingabe der Maße auf einem kleinen Bildschirm.
+---
+::
+
+::feature-platform
+Gib der Straße eine eigene Zeile und setze Postleitzahl und Ort nebeneinander. Teste einen langen Ortsnamen zusammen mit einer Fehlermeldung. Bleibt beides lesbar?
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich auch Inhaltsblöcke anpassen?
+    answer: Öffne die Blockoptionen für die verfügbaren Breiten und Ausrichtungen.
+  - question: Wann nutze ich die ganze Zeile?
+    answer: Für lange Fragen, ausführliche Notizen oder Videos. Teste eine realistische lange Antwort.
+  - question: Was passiert bei wenig Platz?
+    answer: Prüfe am Handy, ob die Beschriftungen auch dann verständlich sind, wenn die Felder untereinander stehen.
+  - question: Wie trenne ich Gruppen auf einer Seite?
+    answer: Setze eine Trennlinie und eine kurze Überschrift. Ein Seitenumbruch beginnt einen eigenen Schritt.
+  - question: Wie stehen zwei Fragen nebeneinander?
+    answer: Gib zwei aufeinanderfolgenden Feldern jeweils die halbe Breite. Prüfe die Zeile am Bildschirm und die Reihenfolge am Handy.
+---
+::

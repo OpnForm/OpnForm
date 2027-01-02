@@ -18,7 +18,7 @@ use App\Service\Storage\FilenameUrlEncoder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -37,23 +37,8 @@ class FormSubmissionController extends Controller
     {
         $this->authorize('view', $form);
 
-        $query = $form->submissions()->with('form');
-
-        // Handle search parameter - search only in JSON values, not keys
-        if (request()->has('search') && !empty(request()->get('search'))) {
-            $searchTerm = request()->get('search');
-
-            if (config('database.default') === 'mysql') {
-                // MySQL: Use JSON_SEARCH to find values containing the search term
-                $query->whereRaw("JSON_SEARCH(data, 'one', ?) IS NOT NULL", ["%{$searchTerm}%"]);
-            } else {
-                // PostgreSQL: Use jsonb_each_text to search only in values
-                $query->whereRaw("EXISTS (
-                    SELECT 1 FROM jsonb_each_text(data) AS kv(key, value) 
-                    WHERE kv.value ILIKE ?
-                )", ["%{$searchTerm}%"]);
-            }
-        }
+        $filters = request()->validate(['search' => ['nullable', 'string']]);
+        $query = $form->submissions()->searchValues($form, $filters['search'] ?? null);
 
         // Handle status filtering for pro forms with partial submissions
         if (request()->has('status') && request()->get('status') !== 'all') {
@@ -71,7 +56,7 @@ class FormSubmissionController extends Controller
         // Use configurable per_page, default to 50 for better performance
         $perPage = min((int) request()->get('per_page', 100), 100);
 
-        return FormSubmissionResource::collection($query->paginate($perPage));
+        return FormSubmissionResource::forPage($form, $query->paginate($perPage));
     }
 
     public function fetch(Form $form, $submission_id): FormSubmissionResource
@@ -159,15 +144,15 @@ class FormSubmissionController extends Controller
     {
         $fileLinkExpiresAt = $exportService->fileLinkExpiresAt($form);
         $submissionQuery = $exportService->submissionQuery($form, $submissionIds);
-        $numericColumns = $exportService->numericColumns($form, $format);
-        $rows = function () use ($exportService, $submissionQuery, $form, $displayColumns, $fileLinkExpiresAt, $numericColumns): \Generator {
+        $fields = $exportService->exportFields($form, $displayColumns, $format);
+        $rows = function () use ($exportService, $submissionQuery, $form, $displayColumns, $fileLinkExpiresAt, $fields): \Generator {
             foreach ($exportService->iterateSubmissions($submissionQuery, 500) as $submission) {
                 yield $exportService->formatSubmissionForExport(
                     $form,
                     $submission,
                     $displayColumns,
                     $fileLinkExpiresAt,
-                    $numericColumns
+                    $fields
                 );
             }
         };
@@ -236,18 +221,26 @@ class FormSubmissionController extends Controller
 
     public function destroyMulti(Request $request, Form $form, DeleteFormSubmission $deleteSubmission): JsonResponse
     {
-        $request->validate([
-            'submissionIds' => 'required|array',
-            'submissionIds.*' => [
-                'required',
-                'integer',
-                Rule::exists('form_submissions', 'id')->where('form_id', $form->id),
-            ],
-        ]);
-
         $this->authorize('delete', $form);
 
-        $deleteSubmission->executeMany($form, $request->submissionIds);
+        $validated = $request->validate([
+            'submissionIds' => 'required|array',
+            'submissionIds.*' => 'required|integer',
+        ]);
+        $ids = array_map('intval', $validated['submissionIds']);
+        $owned = $form->submissions()->whereKey($ids)->pluck('id')->flip();
+        $errors = [];
+        foreach ($ids as $index => $id) {
+            if (!$owned->has($id)) {
+                $attribute = 'submissionIds.'.$index;
+                $errors[$attribute] = [__('validation.exists', ['attribute' => $attribute])];
+            }
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $deleteSubmission->executeMany($form, $ids);
 
         return $this->success([
             'message' => 'Records successfully removed.',

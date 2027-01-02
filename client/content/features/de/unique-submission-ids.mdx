@@ -1,0 +1,100 @@
+---
+title: Eindeutige Antwort-IDs
+description: Vergib für jede Antwort eine fortlaufende Nummer oder UUID. Mit der Nummer aus der Bestätigungs-E-Mail findet dein Team den richtigen Auftrag.
+seo:
+  title: Eindeutige Referenznummer pro Antwort erstellen
+category: Antworten
+order: 855
+benefit: Gib jeder Anfrage eine Referenznummer.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Fahrradwerkstatt
+  icon: i-heroicons-identification
+  variant: field
+  toggle: ID erzeugen
+  label: Auftragsnummer
+  before: Keine Referenz
+  after: Reparatur Nr. 1042
+  detail: Melde das fertige Rad mit der Auftragsnummer.
+  fallback: Die Werkstatt sucht nach Name und Beschreibung.
+---
+
+::feature-setup
+---
+title: Jede Anfrage mit einer Nummer versehen
+steps:
+  - title: Zielfeld hinzufügen
+    text: Erstelle ein verborgenes Feld mit einem klaren Namen wie „Reparaturnummer“.
+    panel:
+      kind: input
+      title: Zielfeld hinzufügen
+      icon: i-heroicons-identification
+      label: Feld
+      value: Auftragsnummer
+      action: Verdecktes Feld ergänzen
+  - title: ID-Typ wählen
+    text: Aktiviere die ID-Vergabe. Nutze eine fortlaufende Zahl für die Warteschlange oder eine UUID für weniger vorhersehbare Kennungen.
+    panel:
+      kind: table
+      title: Generierung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Typ
+          - Fortlaufend
+        - - Feld
+          - Ausgeblendet
+  - title: Zwei Anfragen prüfen
+    text: Füge das Referenzfeld in die Bestätigungs-E-Mail ein. Sende zwei Testanfragen und vergleiche die Nummern in den E-Mails mit den Zeilen der Tabelle.
+    panel:
+      kind: summary
+      title: Zwei Anfragen prüfen
+      icon: i-heroicons-document-text
+      value: Fahrradwerkstatt
+      rows:
+        - - Erster Eintrag
+          - "1041"
+        - - Zweiter Eintrag
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Zwei ähnliche Räder in der Werkstatt
+---
+Zwei Kunden mit gleichem Vornamen bringen blaue Stadträder zur Bremsenreparatur. Beide kommen am Samstag zur Abholung.
+
+Wheel House übernimmt die Nummer in den Auftrag und die Abholmail. Nennt ein Kunde 1042, öffnet der Mechaniker diesen Auftrag. Rad 1041 bleibt im Ständer.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: confirmation-emails
+    reason: Schicke die Reparaturnummer per E-Mail.
+  - slug: pdf-generation
+    reason: Drucke die Nummer auf das Begleitblatt des Fahrrads.
+---
+::
+
+::feature-platform
+Verwende in der Werkstatt dieselbe Auftragsnummer auf dem Abholschein und in der Bestätigungs-E-Mail. Bei einem Anruf findet das Team damit den richtigen Auftrag, auch bei ähnlichen Namen.
+::
+
+::feature-questions
+---
+items:
+  - question: UUID oder laufende Nummer?
+    answer: Eine laufende Nummer lässt sich am Telefon leichter vorlesen. Nutze eine UUID, wenn dein System dieses Format erwartet.
+  - question: Kann man mit der ID bearbeiten?
+    answer: Nein. Aktiviere die Bearbeitung und teile den dafür vorgesehenen Link mit dem Empfänger.
+  - question: Soll der Kunde die Referenz eingeben?
+    answer: Nein. Der Server erzeugt die Nummer beim Speichern der Antwort. Schicke sie per E-Mail, damit der Kunde sie bei Rückfragen angeben kann.
+  - question: Wo nutze ich die Referenz?
+    answer: Übernimm das verborgene Feld in die Bestätigung und zeige es in der Tabelle. Sende zweimal ab und gleiche jede E-Mail mit der Zeile ab.
+---
+::

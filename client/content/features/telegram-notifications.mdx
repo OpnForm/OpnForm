@@ -1,0 +1,102 @@
+---
+title: Telegram notifications
+description: Send a pickup point, requested quantity and job reference to the connected Telegram destination. Filter the alerts a field team needs during a shift.
+seo:
+  title: Get Telegram alerts for new form responses
+category: Emails & Alerts
+order: 930
+benefit: Get a Telegram message for each new request.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Gear requests
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Notify the coordinator
+  label: Radio request
+  before: In the dashboard
+  after: Sent to Telegram
+  detail: North station requested two radios.
+  fallback: The coordinator checks the dashboard between trips.
+---
+
+::feature-setup
+---
+title: Keep the equipment desk up to date
+steps:
+  - title: Connect Telegram
+    text: Add Telegram Notification in the form’s Integrations tab. Connect the coordinator’s Telegram account or select an existing connection.
+    panel:
+      kind: input
+      title: Connect Telegram
+      icon: i-heroicons-paper-airplane
+      label: Telegram account
+      value: Gear coordinator
+      action: Connect account
+  - title: Set the message
+    text: In the message editor, click the @ button to insert the pickup point, item and quantity. Turn off “Include submission data” and, if shown, “Edit Submission Link”.
+    panel:
+      kind: fields
+      title: Gear request
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Pickup
+          - North
+        - - Radios
+          - "2"
+  - title: Check a delivery
+    text: Request two radios for the north station using a fictional phone number. Check that the coordinator sees the request in Telegram without the number or a link to edit the submission.
+    panel:
+      kind: summary
+      title: Check a delivery
+      icon: i-heroicons-document-text
+      value: Test notification
+      rows:
+        - - Radios
+          - "2"
+        - - Message
+          - Received
+---
+::
+
+::feature-example
+---
+title: An equipment desk that moves around
+---
+The gear coordinator is out on the trail when someone asks for two radios at the north station. A notification that only says “New submission” means a trip back to the desk.
+
+Ridge Crew includes the pickup point, item and count in the Telegram message. Send a second request for the south station and check that the coordinator can tell the two jobs apart on a phone.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: conditional-integrations
+    reason: Alert the equipment desk only when a request needs quick attention.
+  - slug: confirmation-emails
+    reason: Send pickup instructions to the person who requested the radios.
+---
+::
+
+::feature-platform
+A gear coordinator can read “North pickup, two radios” on a phone and act without opening the whole form. Leave contact details and internal notes in the workspace.
+
+[Connect Telegram](/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Do I have to keep the form dashboard open?
+    answer: No. Once the connection is active, notifications arrive in the linked Telegram destination even when the dashboard is closed.
+  - question: How can I avoid routine requests during a shift?
+    answer: Add an integration condition for the requests that need immediate attention. Keep the rest in the dashboard for the next stock check.
+  - question: Where do I change the linked Telegram account?
+    answer: Open the integration’s connection settings and select or connect the intended account. Send a test alert before handing the shift to another coordinator.
+  - question: How can I tell two similar requests apart?
+    answer: Add a reference or location to the message. Submit two examples with the same equipment and different pickup points and check that each alert identifies the right job.
+---
+::

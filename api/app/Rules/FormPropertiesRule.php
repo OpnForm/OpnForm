@@ -89,6 +89,10 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
             'workspace' => $this->workspace,
         ];
 
+        // Build both lookups once for this validation, including forward references.
+        $context['logic_references'] = LogicPropertyValidator::buildReferenceMap($context);
+        $context['date_references'] = DateComparisonPropertyValidator::buildReferenceMap($context);
+
         $seenIds = [];
 
         // Single pass through all properties
@@ -115,9 +119,7 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
                 // Collect errors with proper attribute keys
                 foreach ($propertyErrors as $field => $message) {
                     $errorKey = "properties.{$index}.{$field}";
-                    if (!isset($allErrors[$errorKey])) {
-                        $allErrors[$errorKey] = [];
-                    }
+                    $allErrors[$errorKey] ??= [];
                     $allErrors[$errorKey][] = $message;
                 }
             }
@@ -125,7 +127,7 @@ class FormPropertiesRule implements ValidationRule, ValidatorAwareRule, DataAwar
 
         // Add errors directly to the validator's message bag
         // This ensures proper error format matching Laravel's wildcard validation
-        if ($this->validator && !empty($allErrors)) {
+        if ($this->validator && $allErrors !== []) {
             foreach ($allErrors as $errorKey => $messages) {
                 foreach ($messages as $message) {
                     $this->validator->errors()->add($errorKey, $message);

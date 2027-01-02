@@ -83,7 +83,6 @@ it('keeps bottom zones and subsequent upper zones on their logical template page
     }
 })->with(['single page' => [false], 'source, blank and landscape pages' => [true]]);
 
-
 it('bypasses previously cached PDFs after the pagination change and reuses the corrected PDF', function (): void {
     Storage::fake('local');
     $form = new Form(['computed_variables' => []]);

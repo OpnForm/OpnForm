@@ -1,0 +1,100 @@
+---
+title: Answer piping
+description: Ask for a name once, then insert it in the next question. Use the same answer or a calculated total in a confirmation email.
+seo:
+  title: Answer piping for personalized form questions and emails
+category: Logic & Validation
+order: 215
+benefit: Personalize follow-up questions as people type.
+availability: Availability depends on the destination
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Sailing lessons
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Insert the first name
+  label: Follow-up question
+  before: Sailed before?
+  after: Has Jo sailed before?
+  detail: The name comes from the previous answer.
+  fallback: The follow-up question has no student name.
+---
+
+::feature-setup
+---
+title: Put the student’s name in a later question
+steps:
+  - title: Ask for the name
+    text: Add a short text field for the student’s first name. Distinguish it from the booking contact so the right name appears later.
+    panel:
+      kind: input
+      title: Ask for the name
+      icon: i-heroicons-at-symbol
+      label: Question
+      value: Student’s first name
+      action: Add field
+  - title: Insert a mention
+    text: In a later label that supports mentions, open the picker and insert the first name field into the sentence. Keep the question short.
+    panel:
+      kind: mapping
+      title: Experience question
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Insert
+          - First name
+        - - Position
+          - After “Has”
+  - title: Try two students
+    text: Preview with two different names. Check the sentence for a long name and decide how to handle a missing answer if the field is optional.
+    panel:
+      kind: summary
+      title: Try two students
+      icon: i-heroicons-document-text
+      value: Preview
+      rows:
+        - - Student
+          - Jo
+        - - Question
+          - Has Jo sailed?
+---
+::
+
+::feature-example
+---
+title: A question that remembers the student
+---
+A sailing school lets parents book a lesson for another person. Halfway through the form, a parent can lose track of whose experience the school is asking about.
+
+Wind School inserts the student’s name into the later questions. “Has Jo sailed before?” makes it clear which person the instructor means.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: prefilled-forms
+    reason: Supply a lesson type in the link before the parent starts.
+  - slug: custom-thank-you-pages
+    reason: Personalize the final confirmation with the student’s name.
+---
+::
+
+::feature-platform
+For a repair intake, ask which product needs attention. Insert the product name into the question about symptoms so customers know which item they are describing.
+::
+
+::feature-questions
+---
+items:
+  - question: Is answer piping the same as prefilling?
+    answer: No. Piping displays a value within supported content. Prefilling supplies a starting value for an input that can be included in the submission.
+  - question: Can I insert a calculation instead of a name?
+    answer: Use a computed variable where the mention picker offers it. Test the displayed result with the values a visitor might enter.
+  - question: What happens when the original question is optional?
+    answer: Preview the later text without an answer. Make the source required if the wording depends on it, or use a sentence that is still clear without the inserted value.
+  - question: How can I check that each person sees their own answer?
+    answer: Submit a test with one name, then open a fresh link and enter another. Read the next question and both confirmation emails. Also try leaving the name empty if it is optional.
+---
+::

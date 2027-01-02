@@ -15,9 +15,6 @@ class ConnectionManager
         return new OAuthOidcDriver($connection);
     }
 
-    /**
-     * Get a connection by slug.
-     */
     public function getConnectionBySlug(string $slug): ?IdentityConnection
     {
         return IdentityConnection::where('slug', $slug)

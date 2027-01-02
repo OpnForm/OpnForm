@@ -9,6 +9,7 @@ use App\Models\Forms\FormSubmission;
 use App\Service\Forms\FormPaymentService;
 use App\Service\Billing\Feature;
 use App\Service\Forms\FormAutoIncrementSequence;
+use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\FormSubmissionProcessor;
 use App\Service\Forms\SubmissionAttribution;
@@ -80,26 +81,27 @@ class StoreFormSubmissionJob implements ShouldQueue
      *
      * @param Form $form The form being submitted
      * @param array $submissionData Form data including metadata fields (submission_id, completion_time, etc.)
-     * @return void
      */
     public function __construct(
         public Form $form,
         public array $submissionData,
         private readonly ?array $verifiedPayment = null
     ) {
+        $this->onQueue(config('queue.submission_queue'));
         $this->submittedAt = (float) now()->format('U.u');
     }
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {
         $this->extractMetadata();
-        $finalizingDraft = !$this->isPartial && $this->submissionId !== null && !$this->allowCompletedUpdate;
-        if (!isset($this->verifiedPayment) && !$finalizingDraft) {
+        // An autosave can find a completed response by hash or by matching fields.
+        // Wait for the locked status check before moving its files.
+        $updatingDraft = $this->submissionId !== null && !$this->allowCompletedUpdate;
+        $matchingAutosave = $this->isPartial && !empty($this->form->database_fields_update);
+        if (!isset($this->verifiedPayment) && !$updatingDraft && !$matchingAutosave) {
             $this->prepareFormData();
         }
         if (!$this->storeSubmission()) {
@@ -137,13 +139,13 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
         if (isset($this->submissionData['submission_id']) && $this->submissionData['submission_id']) {
             if (is_numeric($this->submissionData['submission_id'])) {
-                $this->submissionId = (int)$this->submissionData['submission_id'];
+                $this->submissionId = (int) $this->submissionData['submission_id'];
                 $this->isClientProvidedSubmissionId = true;
             }
             unset($this->submissionData['submission_id']);
         }
         if (isset($this->submissionData['is_partial'])) {
-            $this->isPartial = (bool)$this->submissionData['is_partial'];
+            $this->isPartial = (bool) $this->submissionData['is_partial'];
             unset($this->submissionData['is_partial']);
         }
         if (isset($this->submissionData['submitter_ip'])) {
@@ -152,21 +154,11 @@ class StoreFormSubmissionJob implements ShouldQueue
         }
     }
 
-    /**
-     * Get the submission ID
-     *
-     * @return int|null
-     */
     public function getSubmissionId(): ?int
     {
         return $this->submissionId;
     }
 
-    /**
-     * Resolve the record to update
-     *
-     * @return int|null
-     */
     private function resolveRecordToUpdate(array $submissionData): ?int
     {
         if (!$this->form->workspace?->hasFeature(Feature::EDITABLE_SUBMISSIONS) || !isset($this->form->database_fields_update) || $this->submissionId) {
@@ -202,7 +194,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 }
             }
 
-            $query->where("data->$fieldId", $newValue);
+            $query->where("data->{$fieldId}", $newValue);
         }
         $record = $query->first();
 
@@ -339,7 +331,7 @@ class StoreFormSubmissionJob implements ShouldQueue
                 $metaChanged = true;
             }
 
-            if ($isNewSubmission && !empty($this->attribution)) {
+            if ($isNewSubmission && $this->attribution !== []) {
                 $existingMeta['attribution'] = $this->attribution;
                 $metaChanged = true;
             }
@@ -380,10 +372,10 @@ class StoreFormSubmissionJob implements ShouldQueue
     {
         $data = $this->submissionData;
         $finalData = [];
-        $properties = collect($this->form->properties);
+        $properties = array_column($this->form->properties, null, 'id');
 
         foreach ($data as $answerKey => $answerValue) {
-            $field = $properties->where('id', $answerKey)->first();
+            $field = $properties[$answerKey] ?? null;
             if (!$field) {
                 continue;
             }
@@ -394,7 +386,6 @@ class StoreFormSubmissionJob implements ShouldQueue
             if ($shouldSkipEmpty && empty($answerValue) && $answerValue !== 0 && $answerValue !== '0' && $answerValue !== false) {
                 continue;
             }
-
 
             // Sanitize only rich text; plain text fields are stored as-is and rendered safely in UI
             if ($field['type'] === 'rich_text') {
@@ -480,7 +471,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function storeFile(?string $value, ?array $field = null): ?string
     {
-        if (is_null($value) || empty($value)) {
+        if ($value === null || empty($value)) {
             return null;
         }
         // Re-check URLs here because partial submissions may skip request validation.
@@ -551,7 +542,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         if ($value == null || !isset(explode(',', $value)[1])) {
             return null;
         }
-        $fileName = 'sign_' . (string) Str::uuid() . '.png';
+        $fileName = 'sign_' . Str::uuid() . '.png';
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $fileName);
         if (!Storage::put($completeNewFilename, base64_decode(explode(',', $value)[1]))) {
             throw new \RuntimeException('File storage failed.');
@@ -564,11 +555,12 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function addHiddenPrefills(array &$formData): void
     {
-        collect($this->form->properties)->filter(function ($property): bool {
-            return FormLogicPropertyResolver::isHidden($property, $this->submissionData, $this->form);
+        $checker = new FormLogicConditionChecker($this->submissionData, $this->form);
+        collect($this->form->properties)->filter(function ($property) use ($checker): bool {
+            return (new FormLogicPropertyResolver($property, $checker))->shouldBeHidden();
         })->each(function (array $property) use (&$formData): void {
             // If a value is already set, we don't do anything for this property
-            if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && !is_null($formData[$property['id']])) {
+            if (array_key_exists($property['id'], $formData) && $formData[$property['id']] !== '' && $formData[$property['id']] !== [] && $formData[$property['id']] !== null) {
                 return;
             }
 
@@ -589,7 +581,7 @@ class StoreFormSubmissionJob implements ShouldQueue
             if (!isset($property['prefill'])) {
                 return;
             }
-            if (in_array($property['type'], ['files']) || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
+            if ($property['type'] == 'files' || ($property['type'] == 'url' && isset($property['file_upload']) && $property['file_upload'])) {
                 return;
             }
 
@@ -606,9 +598,7 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public function getProcessedData(): array
     {
-        if ($this->formData === null) {
-            $this->formData = $this->getFormData();
-        }
+        $this->formData ??= $this->getFormData();
         $data = $this->formData;
         $data['submission_id'] = $this->submissionId;
         return $data;

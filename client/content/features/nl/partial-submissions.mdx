@@ -1,0 +1,99 @@
+---
+title: Gedeeltelijke reacties
+description: Bekijk welke vragen zijn beantwoord voordat iemand afhaakte. Vergelijk onvolledige en voltooide inzendingen om te zien waar mensen vastlopen.
+seo:
+  title: Gedeeltelijke reacties bewaren en uitval onderzoeken
+category: Reacties
+order: 805
+benefit: Bewaar reacties als iemand voortijdig stopt.
+availability: OpnForm Cloud · Business-abonnement
+demo:
+  scene: tide
+  brand: Tide School
+  event: Surfkamp
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Deelantwoorden opslaan
+  label: Onvolledig
+  before: Niets opgeslagen
+  after: 2 antwoorden opgeslagen
+  detail: Sam · Beginnersles · —
+  fallback: Gestopt voor het antwoord.
+---
+
+::feature-setup
+---
+title: Ontdek waar mensen afhaken
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Zet het verzamelen aan
+    text: Zet bij de geavanceerde verzendopties het verzamelen van gedeeltelijke antwoorden aan.
+    panel:
+      kind: toggle
+      title: Verzendopties
+      icon: i-heroicons-document-text
+      label: Deelantwoorden opslaan
+      note: Sla antwoorden op voordat iemand het formulier invult.
+  - title: Bekijk onvolledige reacties
+    text: Vergelijk begonnen en afgeronde boekingen. Welke vragen hebben leerlingen nog ingevuld?
+    panel:
+      kind: table
+      title: Gedeeltelijk antwoord
+      icon: i-heroicons-document-text
+      rows:
+        - - Naam
+          - Sam
+        - - Cursus
+          - Beginnerscursus
+        - - Uitrusting
+          - Geen antwoord
+          - true
+  - title: Test een kortere versie
+    text: Stoppen veel mensen bij dezelfde vraag? Licht die toe of maak het veld bij wijze van proef optioneel.
+    panel:
+      kind: edit
+      title: Vraag bewerken
+      icon: i-heroicons-pencil-square
+      label: Verplicht
+      value: Heb je een surfplank nodig?
+      note: Huur van een surfplank is inbegrepen.
+---
+::
+
+::feature-example
+---
+title: De vraag die een boeking tegenhield
+---
+Sam begint aan de inschrijving voor surfkamp, kiest de beginnerscursus en stopt bij de vraag over de uitrusting. Er staan twee antwoorden in de gedeeltelijke inzending.
+
+Gebeurt dit vaker, controleer dan wie de vraag heeft gezien. Leg uit of een surfplank inbegrepen is en vergelijk de volgende boekingen. Zet alleen volledige aanmeldingen op de deelnemerslijst.
+::
+
+::feature-related
+---
+title: Boeken makkelijker maken
+items:
+  - slug: custom-domains
+    reason: Gebruik een adres dat leerlingen herkennen.
+  - slug: custom-smtp
+    reason: Mail de bevestiging vanaf het schooladres.
+---
+::
+
+::feature-platform
+Haken veel kandidaten af bij het portfolio? Zet de bestandstypen en maximale grootte bovenaan. Vergelijk de volgende groep sollicitaties met de vorige voordat je meer verandert.
+::
+
+::feature-questions
+---
+items:
+  - question: Vanaf welk abonnement zie ik gedeeltelijke antwoorden?
+    answer: Bij OpnForm Cloud vanaf Business.
+  - question: Tellen ze als voltooide reacties?
+    answer: Nee. Het gaat om gegevens die vóór het versturen zijn opgeslagen. Beoordeel ze apart.
+  - question: Kan iemand later verdergaan?
+    answer: Voortgang bewaren voor bezoekers is een aparte instelling. Met gedeeltelijke antwoorden zie je wat al is ingevuld.
+  - question: Hoe ontdek ik waar mensen afhaken?
+    answer: Zoek terugkerende lege velden en kijk of de vraag zichtbaar was. Regels en optionele vragen kunnen ook lege velden verklaren.
+---
+::

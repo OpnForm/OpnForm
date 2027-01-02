@@ -30,8 +30,6 @@ class ValidUrl implements ValidationRule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
     public function message(): string
     {

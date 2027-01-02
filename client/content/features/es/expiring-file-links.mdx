@@ -1,0 +1,102 @@
+---
+title: Enlaces de archivo con caducidad
+description: Elige cuánto duran los nuevos enlaces externos de descarga. Deja al destinatario tiempo suficiente para abrir y guardar la foto o el documento.
+seo:
+  title: Definir la caducidad de los enlaces de descarga
+category: Respuestas
+order: 875
+benefit: Limita el acceso a los archivos en el tiempo.
+availability: Ajustes del administrador del espacio de trabajo
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Pruebas fotográficas
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Limitar la validez del enlace
+  label: Foto adjunta
+  before: Enlace creado
+  after: Caduca en 24 horas
+  detail: El archivo sigue en el espacio de trabajo.
+  fallback: El enlace usa la vigencia del espacio de trabajo.
+---
+
+::feature-setup
+---
+title: Limita la vigencia del enlace de descarga
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Calcula el tiempo necesario
+    text: Calcula cuánto tarda el laboratorio en abrir un enlace recibido por correo o en una exportación. Incluye los cambios de turno.
+    panel:
+      kind: input
+      title: Calcula el tiempo necesario
+      icon: i-heroicons-clock
+      label: Plazo de revisión
+      value: Un día
+      action: Abrir ajustes
+  - title: Fija la duración
+    text: Como administrador, abre Seguridad y datos y busca los enlaces externos a archivos. Elige un plazo y guarda.
+    panel:
+      kind: table
+      title: Enlaces de archivo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Validez
+          - 24 horas
+        - - Aplica a
+          - Nuevos enlaces
+  - title: Prueba un enlace nuevo
+    text: Sube una muestra y abre el enlace de una notificación nueva. Pruébalo durante el plazo y al vencer.
+    panel:
+      kind: checks
+      title: Prueba un enlace nuevo
+      icon: i-heroicons-check
+      value: Prueba de descarga
+      rows:
+        - - Durante el turno
+          - Disponible
+        - - Tras caducar
+          - Caducada
+          - true
+---
+::
+
+::feature-example
+---
+title: Un día para descargar las pruebas
+---
+Un laboratorio envía pruebas al empezar el turno. El revisor necesita el enlace durante el día y el laboratorio conserva los originales para la impresión.
+
+Elige 24 horas y genera un enlace nuevo. Pruébalo durante el turno y después de que caduque. Comprueba que el equipo pueda seguir abriendo el original en el espacio de trabajo.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: file-upload-forms
+    reason: Elige las fotos que acepta el laboratorio.
+  - slug: submission-retention
+    reason: Fija por separado cuándo borrar los originales.
+---
+::
+
+::feature-platform
+Un enlace de 24 horas enviado el viernes por la tarde caduca el sábado. Si el cliente revisará las pruebas el lunes por la tarde, amplía el plazo antes de generar el enlace.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cambia el plazo de los enlaces ya enviados?
+    answer: No. Conservan su vencimiento. El nuevo plazo se aplica a los enlaces generados después de guardar.
+  - question: ¿Se elimina la imagen cuando caduca el enlace?
+    answer: No. El original sigue en la respuesta hasta que se elimine. Quien ya lo descargó conserva su copia.
+  - question: ¿Qué duraciones puedo elegir?
+    answer: Los administradores pueden elegir 24 horas, 3, 7, 14 o 30 días. Los espacios nuevos empiezan con 24 horas.
+  - question: ¿Un cambio reactiva un enlace caducado?
+    answer: No. Si el archivo sigue guardado, genera un enlace nuevo y comprueba su vencimiento antes de enviarlo.
+---
+::

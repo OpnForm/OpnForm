@@ -1,0 +1,98 @@
+---
+title: Import forms
+description: Bring an existing questionnaire into OpnForm, review converted fields and test its new link. Keep a separate export of responses from the original tool.
+seo:
+  title: Import Google Forms, Typeform, Tally or Fillout forms
+category: Form Creation
+order: 130
+benefit: Move your forms without retyping the questions.
+availability: Supported form providers
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: City run
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Import the form
+  label: Race registration
+  before: External form
+  after: Editable draft
+  detail: Name · Distance · Shirt size
+  fallback: The race form still lives with the original provider.
+---
+
+::feature-setup
+---
+title: Move an existing form in stages
+steps:
+  - title: Choose a source
+    text: Choose your source. For Google Forms, connect Google and use the form’s edit link. For Typeform, Tally or Fillout, paste a public form link.
+    panel:
+      kind: input
+      title: Choose a source
+      icon: i-heroicons-arrow-down-on-square
+      label: Import from
+      value: Google Forms
+      action: Start import
+  - title: Inspect the draft
+    text: Review the field order, choices and any conversion warnings. Rebuild unsupported behavior in the editor.
+    panel:
+      kind: mapping
+      title: Imported fields
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Distance
+          - Single choice
+        - - Shirt size
+          - Select
+  - title: Test the switch
+    text: Submit a sample entry and verify notifications before replacing the old link or embed.
+    panel:
+      kind: summary
+      title: Test the switch
+      icon: i-heroicons-document-text
+      value: Race entry
+      rows:
+        - - Distance
+          - 10 km
+        - - Shirt size
+          - M
+---
+::
+
+::feature-example
+---
+title: A race registration moves home
+---
+A running club already has a registration form in another builder. The team needs to update the distances for this year’s race.
+
+Import the supported fields, pick a distance and choose a shirt size. Verify both values in a test registration before replacing last year’s link on the club website.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: no-code-form-builder
+    reason: Add a new race question after reviewing the import.
+  - slug: conditional-logic
+    reason: Show the right registration details for each race distance.
+---
+::
+
+::feature-platform
+If you are moving a customer survey, send the same three sample answers through both versions. Compare the follow-up questions and the columns you need in your report.
+::
+
+::feature-questions
+---
+items:
+  - question: Does an import transfer historical responses?
+    answer: Treat the import as a way to recreate the form. Export any historical data you need from the previous provider separately.
+  - question: Will every setting look identical?
+    answer: Field types, branching and integrations vary between builders. Check the imported form against your original before you switch.
+  - question: How do I avoid losing replies during a switch?
+    answer: Pick a cutover date, update each embed and link, then check the old inbox for late replies. Keep a copy of the historical export with the dates it covers.
+---
+::

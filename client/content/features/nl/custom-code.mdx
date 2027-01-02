@@ -1,0 +1,99 @@
+---
+title: Aangepaste formuliercode
+description: Laad een widget of script in een formulier op je geregistreerde domein. Gebruik de JavaScript-SDK voor acties op de pagina eromheen.
+seo:
+  title: Eigen JavaScript aan een formulier toevoegen
+category: Delen en insluiten
+order: 765
+benefit: Voeg een script toe aan je gepubliceerde formulier.
+availability: OpnForm Cloud · Pro met een geregistreerd eigen domein
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Aanmelding artiesten
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Eigen code laden
+  label: Aanmeldpagina
+  before: Standaardpagina
+  after: Widget geladen
+  detail: De tijdzone staat naast het formulier.
+  fallback: De artiesten hebben alleen het gedrukte programma.
+---
+
+::feature-setup
+---
+title: Toon de tijdzone bij de aanmelding
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Controleer het domein
+    text: Koppel een geregistreerd eigen domein aan het formulier. Controleer of je werkruimte eigen code per formulier toestaat.
+    panel:
+      kind: input
+      title: Controleer het domein
+      icon: i-heroicons-code-bracket
+      label: Formulierdomein
+      value: apply.pulselive.example
+      action: Domein instellen
+  - title: Voeg de code toe
+    text: Voeg het gecontroleerde script toe bij aangepaste code en sla op. Vermeld het programma ook in tekst.
+    panel:
+      kind: table
+      title: Aangepaste code
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bereik
+          - Dit formulier
+        - - Locatie
+          - Paginaheader
+  - title: Test beide gevallen
+    text: Open de link op je domein. Controleer een bekende lokale tijd en test de aanmelding zonder het script.
+    panel:
+      kind: checks
+      title: Test beide gevallen
+      icon: i-heroicons-check
+      value: Proefaanmelding
+      rows:
+        - - Lokale tijd
+          - Correct
+        - - Versturen
+          - Werkt
+---
+::
+
+::feature-example
+---
+title: Het juiste tijdstip voor een optreden
+---
+Een festival krijgt aanmeldingen uit verschillende landen. Artiesten willen vóór het boeken weten hoe laat een repetitie in hun eigen tijdzone valt.
+
+Pulse Live zet een tijdzonehulp bij het formulier op het eigen domein. Controleer een bekend tijdstip in twee zones. Laat de lokale tijden in de vragen staan voor het geval het script niet laadt.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: custom-css
+    reason: Pas de tijdzonehulp en velden aan de festivalstijl aan.
+  - slug: javascript-sdk
+    reason: Laat de site reageren op een aanmelding.
+---
+::
+
+::feature-platform
+Probeer de hulpwidget op een kopie van het formulier. Controleer of de verzendknop bereikbaar blijft en of je kunt versturen als de widget niet laadt.
+::
+
+::feature-questions
+---
+items:
+  - question: Zet ik de code op de website of in het formulier?
+    answer: Stuur de pagina aan via je site en gebruik formuliercode voor acties in het formulier. Test de link en de ingesloten versie.
+  - question: Is er code nodig voor de stijl van een knop?
+    answer: Probeer eerst het thema en de knopinstellingen. Gebruik waar beschikbaar de CSS-editor voor details.
+  - question: Heb ik in de cloud een eigen domein nodig?
+    answer: Ja. Koppel vanaf Pro een geregistreerd eigen domein aan het formulier. Voor code in de hele werkruimte en eigen hosting gelden andere eisen.
+---
+::

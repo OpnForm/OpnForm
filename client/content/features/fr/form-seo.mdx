@@ -1,0 +1,107 @@
+---
+title: Référencement et aperçu des liens
+description: Rédigez le titre et la description, choisissez l’image d’aperçu et l’icône du formulaire. Indiquez si les moteurs de recherche peuvent indexer la page.
+seo:
+  title: Optimiser le titre SEO et l’aperçu d’un lien de formulaire
+category: Partage et intégration web
+order: 730
+benefit: Choisissez le titre et l’image du lien partagé.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Abonnements
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Personnaliser l’aperçu
+  label: Aperçu du lien
+  before: Formulaire sans titre
+  after: City United · Abonnements
+  detail: La photo du stade et la date limite accompagnent le lien.
+  fallback: Les supporters reçoivent un lien sans contexte.
+---
+
+::feature-setup
+---
+title: Soigner l’aperçu d’un lien partagé
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Donner un titre explicite
+    text: Dans les options SEO, nommez le club, la saison et l’objet de la page. Le titre doit être compréhensible même quand le lien est partagé seul.
+    panel:
+      kind: input
+      title: Choisir le titre
+      icon: i-heroicons-magnifying-glass
+      label: Titre
+      value: City United · Abonnements
+      action: Enregistrer
+  - title: Choisir une image
+    text: Ajoutez une photo large du stade. Indiquez la date limite dans la description et choisissez séparément l’icône de l’onglet.
+    panel:
+      kind: fields
+      title: Aperçu sur les réseaux
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Image
+          - Stade
+        - - Résumé
+          - Avant le 15 mai
+  - title: Contrôler le lien
+    text: Enregistrez et collez l’adresse publique dans un brouillon de message. Vérifiez l’aperçu et le réglage d’indexation par les moteurs de recherche.
+    panel:
+      kind: checks
+      title: Vérifier le lien
+      icon: i-heroicons-check
+      value: Aperçu du lien
+      rows:
+        - - Photo
+          - Visible
+        - - Titre
+          - Correct
+---
+::
+
+::feature-example
+---
+title: Reconnaître la bonne campagne d’abonnements
+snippet:
+  label: Titre et description
+  text: |-
+    City United · Abonnements
+
+    Demandez votre abonnement avant le 15 mai. Choisissez une tribune et indiquez le nombre de places. Le club vous confirmera les disponibilités par e-mail.
+---
+City United ouvre ses abonnements pour la saison suivante. Dans une discussion, les supporters se transmettent souvent le lien sans recopier l’annonce.
+
+Le titre indique la saison, l’image montre le stade et la description donne la date limite. Un ancien message se distingue plus facilement de la campagne en cours.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: form-sharing
+    reason: Partager le lien publié sur plusieurs canaux.
+  - slug: custom-form-urls
+    reason: Choisir le chemin de la page sur votre installation.
+---
+::
+
+::feature-platform
+Pour une inscription à un atelier, faites apparaître l’activité et la ville dans le titre. Précisez le public et la date dans la description. Le service qui affiche le lien peut adapter l’aperçu.
+::
+
+::feature-questions
+---
+items:
+  - question: Tous les services affichent-ils le même aperçu ?
+    answer: Non. Chaque service choisit les informations à afficher, le recadrage de la photo et le moment où mettre son aperçu à jour.
+  - question: Puis-je demander aux moteurs de ne pas indexer le formulaire ?
+    answer: Utilisez le réglage d’indexation. Une personne qui possède le lien peut toujours accéder au formulaire, sauf si vous avez aussi limité son accès.
+  - question: Puis-je choisir un titre différent de celui du formulaire ?
+    answer: Oui. Définissez un titre descriptif dans les options SEO et gardez un intitulé court en haut du formulaire.
+  - question: Pourquoi l’ancienne image apparaît-elle encore ?
+    answer: Des services conservent une copie de l’ancien aperçu. Vérifiez la page publiée puis utilisez l’outil d’actualisation du service de partage, s’il en propose un.
+---
+::

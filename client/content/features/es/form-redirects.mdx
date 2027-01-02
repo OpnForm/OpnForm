@@ -1,0 +1,98 @@
+---
+title: Redirección tras el envío
+description: Después de aceptar la inscripción, OpnForm abre un mapa, un calendario de reservas o una guía en tu web. Elige la página que será útil tras el envío.
+seo:
+  title: Redirigir a otra página tras enviar un formulario
+category: Respuestas
+order: 835
+benefit: Devuelve a los inscritos a tu sitio web.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Rutas de fin de semana
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Redirigir después del envío
+  label: Tras la inscripción
+  before: Mensaje de confirmación
+  after: Guía del sendero
+  detail: Los senderistas descargan el mapa y la lista de material.
+  fallback: La página final sigue abierta.
+---
+
+::feature-setup
+---
+title: Lleva al senderista al mapa de la ruta
+steps:
+  - title: Elige la redirección
+    text: Elige la redirección como acción después del envío correcto.
+    panel:
+      kind: input
+      title: Elige la redirección
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Tras el envío
+      value: Redirigir a URL
+      action: Selecciona
+  - title: Pega la dirección de la ruta
+    text: Pega la dirección completa con https:// y comprueba que el mapa se abra sin cuenta del club.
+    panel:
+      kind: fields
+      title: Destino
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sitio web
+          - Ridge Club
+        - - Página
+          - Guía para senderistas
+  - title: Prueba el recorrido
+    text: Prueba el enlace de los caminantes. Comprueba que se guarde la inscripción y se abra la ruta correcta.
+    panel:
+      kind: checks
+      title: Prueba el recorrido
+      icon: i-heroicons-check
+      value: Inscripción
+      rows:
+        - - Respuesta
+          - Guardado
+        - - Mapa
+          - Abierto
+---
+::
+
+::feature-example
+---
+title: El mapa al terminar la inscripción
+---
+Ridge Club reúne el mapa de la ruta, los horarios del autobús y el parte meteorológico en una página. Los senderistas la necesitan al inscribirse.
+
+Elige la guía como destino y envía una inscripción desde el móvil. Comprueba que se abra el mapa sin iniciar sesión y que la inscripción aparezca en la tabla.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: custom-thank-you-pages
+    reason: Mantén las instrucciones a la vista antes de salir.
+  - slug: traffic-attribution
+    reason: Compara los canales que llevan a la inscripción.
+---
+::
+
+::feature-platform
+Tras la inscripción a un taller, abre la guía de preparación. Incluye también el enlace en el correo de confirmación para quien quiera volver después de cerrar la pestaña.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cómo pruebo que solo redirige tras un envío correcto?
+    answer: Deja vacío un campo obligatorio y envía. Debe aparecer un error. Corrige el dato, envía y revisa la página de destino y la respuesta guardada.
+  - question: ¿Puedo mostrar instrucciones antes de salir?
+    answer: Usa una página final con un enlace si hace falta leer instrucciones antes de continuar.
+  - question: ¿El destino puede depender de una respuesta?
+    answer: Usa las referencias disponibles en la redirección. Evita datos personales en la URL y prueba valores vacíos y con espacios.
+---
+::

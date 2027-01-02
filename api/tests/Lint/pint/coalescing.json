@@ -1,0 +1,10 @@
+{
+  "preset": "empty",
+  "rules": {
+    "assign_null_coalescing_to_coalesce_equal": true,
+    "ternary_to_null_coalescing": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}

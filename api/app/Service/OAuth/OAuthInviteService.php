@@ -8,8 +8,6 @@ use App\Integrations\OAuth\Drivers\Contracts\OAuthDriver;
 use App\Integrations\OAuth\Drivers\Contracts\SupportsEmailRestrictions;
 
 /**
- * OAuthInviteService
- *
  * Manages OAuth authentication with workspace invitations.
  * Responsibilities:
  * - Validating invitation tokens

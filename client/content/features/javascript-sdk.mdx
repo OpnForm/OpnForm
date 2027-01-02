@@ -1,0 +1,109 @@
+---
+title: JavaScript SDK
+description: Pass a show date to an embedded form with the JavaScript SDK. Show a confirmation on your site as soon as the visitor submits a booking.
+seo:
+  title: Control an embedded form with the JavaScript SDK
+category: Developer Tools
+order: 1210
+benefit: Prefill embedded forms and react to submissions.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Show bookings
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Listen for submission
+  label: Booking widget
+  before: Form completed
+  after: Confirmation shown
+  detail: The host page reacts to a successful booking.
+  fallback: The booking page stays as it was.
+---
+
+::feature-setup
+---
+title: Make a booking embed react to a show choice
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Load the SDK
+    text: Use the SDK installation snippet on the host page. Identify the published booking form and the place where it should appear.
+    panel:
+      kind: code
+      title: Load the SDK
+      icon: i-heroicons-code-bracket
+      label: Target
+      value: Booking panel
+      action: Initialize embed
+  - title: Pass the show date
+    text: Wait for the form to be ready and set the relevant field using its identifier. Register a listener for a successful submission.
+    panel:
+      kind: table
+      title: Embed setup
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Show
+          - Saturday
+        - - Listener
+          - Submission
+  - title: Test the confirmation
+    text: Leave a required field blank and try to submit. The message should stay hidden. Fill in the field and submit again to see one confirmation.
+    panel:
+      kind: checks
+      title: Test the confirmation
+      icon: i-heroicons-check
+      value: Test booking
+      rows:
+        - - Date
+          - Saturday
+        - - Updates
+          - "1"
+---
+::
+
+::feature-example
+---
+title: React to a confirmed booking
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Add `<p id="booking-confirmation" hidden>Booking received.</p>` next to the form on your site. Replace `show-booking` with your form’s slug and run the code once the SDK and form have loaded.
+
+Big Top shows the message after the first successful submission. The `once` listener stops listening after that event. Reload the page to try a second booking.
+::
+
+::feature-related
+---
+title: Build your connection
+items:
+  - slug: embed-forms
+    reason: Start with a standard inline form on a show page.
+  - slug: embedded-form-builder
+    reason: Let approved partners bring the form editor itself inside an organizer portal.
+---
+::
+
+::feature-platform
+The browser’s `submit` event can arrive without a response ID. If you need to connect a booking to a record on your server, use the numeric `submission_id` from the webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I need JavaScript for a basic embed?
+    answer: The standard sharing snippet handles a typical embed. Use the SDK when your page needs to control the form or react to its events.
+  - question: Can I prefill a selection from my page?
+    answer: Once the form is ready, call setField(fieldId, value) on the instance from opnform.get("show-booking"). Use the field ID from your form. Change the show date twice and check that the last selection appears.
+  - question: Which event should my page listen for after a successful response?
+    answer: Listen for submit on the relevant form. The submitStart event only tells you an attempt began and does not mean the form accepted the answers.
+  - question: When should I use a webhook instead of a browser event?
+    answer: Use an SDK event for a visible change on the page. Use a webhook to notify your server even when a visitor closes the tab. Keep API credentials on the server.
+---
+::

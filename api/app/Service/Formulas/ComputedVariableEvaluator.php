@@ -12,7 +12,7 @@ class ComputedVariableEvaluator
 
     public function __construct(array $computedVariables, array $fieldValues)
     {
-        $this->computedVariables = $computedVariables;
+        $this->computedVariables = array_column($computedVariables, null, 'id');
         $this->fieldValues = $fieldValues;
     }
 
@@ -21,7 +21,7 @@ class ComputedVariableEvaluator
      */
     public static function evaluateForSubmission(Form $form, array $submissionData): array
     {
-        $computedVariables = $form->computed_variables ?? [];
+        $computedVariables = $form->getAttribute('computed_variables') ?? [];
 
         if (empty($computedVariables)) {
             return [];
@@ -36,7 +36,7 @@ class ComputedVariableEvaluator
      */
     public function evaluateAll(): array
     {
-        if (empty($this->computedVariables)) {
+        if ($this->computedVariables === []) {
             return [];
         }
 
@@ -45,7 +45,7 @@ class ComputedVariableEvaluator
 
         try {
             $order = $resolver->getEvaluationOrder();
-        } catch (FormulaException $e) {
+        } catch (FormulaException) {
             // If there's a cycle, evaluate what we can
             $order = array_column($this->computedVariables, 'id');
         }
@@ -69,7 +69,7 @@ class ComputedVariableEvaluator
         }
 
         // Find the variable
-        $variable = collect($this->computedVariables)->firstWhere('id', $variableId);
+        $variable = $this->computedVariables[$variableId] ?? null;
         if (!$variable) {
             return null;
         }
@@ -109,7 +109,7 @@ class ComputedVariableEvaluator
      */
     public function getVariableWithValue(string $variableId): ?array
     {
-        $variable = collect($this->computedVariables)->firstWhere('id', $variableId);
+        $variable = $this->computedVariables[$variableId] ?? null;
         if (!$variable) {
             return null;
         }

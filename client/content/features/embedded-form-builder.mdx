@@ -1,0 +1,118 @@
+---
+title: Embedded form builder
+description: Let customers create and edit forms in your product. Approved partners can embed the editor in an iframe and react when a form is saved or deleted.
+seo:
+  title: Embed a form builder in your app as an OpnForm partner
+category: Developer Tools
+order: 1220
+benefit: Open the form editor inside your own application.
+availability: Approved partners · Signed agreement required
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Exhibitor portal
+  icon: i-heroicons-window
+  variant: code
+  toggle: Embed the editor
+  label: Exhibitor portal
+  before: Separate editor tab
+  after: Editor inside portal
+  detail: A signed-in organizer can edit a booth request.
+  fallback: Organizers open OpnForm in another tab to make changes.
+---
+
+::feature-setup
+---
+title: Place the editor beside a booth plan
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Choose the editor page
+    text: Confirm that OpnForm has enabled editor embedding under your signed partner agreement. Check the organizer’s editor access while signed in.
+    panel:
+      kind: input
+      title: Choose the editor page
+      icon: i-heroicons-window
+      label: Editor
+      value: Booth request
+      action: Open editor
+  - title: Configure the iframe
+    text: Set the allowed parent origin according to the embed guide. Use the editor in an iframe and handle messages only from the expected origin and window.
+    panel:
+      kind: table
+      title: Portal setup
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - View
+          - Editor
+        - - Origin
+          - Portal
+  - title: Test a save
+    text: Change a sample question and save. Check the event in the portal and reopen the saved form to make sure the right record was updated.
+    panel:
+      kind: checks
+      title: Test a save
+      icon: i-heroicons-check
+      value: Booth request
+      rows:
+        - - Save event
+          - Received
+        - - Change
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Keep the editor beside the booth plan
+snippet:
+  label: Save event · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+An exhibition organizer updates booth sizes while looking at the floor plan. The approved partner running the portal wants to keep both the map and the editor on screen.
+
+Change the booth size question and save. In the `formSaved` event, look for the form ID in `payload.form.id`. Here `isNew` is false because the organizer updated an existing form. Reopen it from the portal to check the change.
+::
+
+::feature-related
+---
+title: Build your connection
+items:
+  - slug: javascript-sdk
+    reason: Embed the visitor-facing booth request after the organizer saves it.
+  - slug: rest-api
+    reason: Create a new exhibition form through the portal’s service.
+---
+::
+
+::feature-platform
+An event platform can offer a booth application editor beside each exhibitor list. Keep the form ID with the event so a save updates the right application when an organizer manages several shows.
+::
+
+::feature-questions
+---
+items:
+  - question: Can any visitor use the embedded editor?
+    answer: No. This feature is for approved partners. The editor also requires an authenticated session and the usual form permissions. Test your sign-in flow in the browsers your team uses.
+  - question: How can I show a form for visitors to fill in?
+    answer: Use the public form embed. The editor embed is intended for teammates who create and change the questions.
+  - question: Which changes can the parent portal react to?
+    answer: Listen for formSaved, formDeleted and navigateBack. On a save, match payload.form.id with the form in your portal before refreshing its title or status.
+  - question: What should I test before rolling the editor out?
+    answer: Use two event records and two authorized users. Save a change, reopen the editor from the portal and verify that the intended form changed. Test sign-in and the back action in each supported browser.
+---
+::

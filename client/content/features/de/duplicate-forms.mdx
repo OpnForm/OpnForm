@@ -1,0 +1,100 @@
+---
+title: Formulare duplizieren
+description: Kopiere die Anmeldung der letzten Saison. Ändere Termine und Empfänger in der Kopie. Die bisherigen Antworten bleiben im Original.
+seo:
+  title: Formular ohne bisherige Antworten kopieren
+category: Formularerstellung
+order: 150
+benefit: Nutze dieselben Fragen für eine neue Runde.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Sommerliga
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Anmeldung duplizieren
+  label: Ligaformulare
+  before: Frühjahrsliga
+  after: Sommerliga · Kopie
+  detail: Die Frühjahrsergebnisse bleiben im Original.
+  fallback: Neue Spieler landen in der bisherigen Liste.
+---
+
+::feature-setup
+---
+title: Die nächste Saison vorbereiten
+steps:
+  - title: Original kopieren
+    text: Öffne das Menü der Frühjahrsanmeldung und wähle die Option zum Duplizieren.
+    panel:
+      kind: input
+      title: Original kopieren
+      icon: i-heroicons-document-duplicate
+      label: Quelle
+      value: Frühjahrsliga
+      action: Formular duplizieren
+  - title: Angaben aktualisieren
+    text: Benenne die Kopie, ändere die Termine und prüfe Integrationen und Bestätigungen.
+    panel:
+      kind: fields
+      title: Sommerliga
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Division
+          - Doppel
+        - - Saison
+          - Sommer
+  - title: Neuen Link verwenden
+    text: Veröffentliche die Kopie und melde dich zur Probe an. Der Eintrag sollte in der Sommerliste stehen.
+    panel:
+      kind: summary
+      title: Neuen Link verwenden
+      icon: i-heroicons-document-text
+      value: Anmeldungen
+      rows:
+        - - Frühling
+          - Unverändert
+        - - Sommer
+          - 1 Testanmeldung
+---
+::
+
+::feature-example
+---
+title: Getrennte Listen für zwei Spielzeiten
+---
+Ein Tennisverein übernimmt die Fragen zu Spielklasse und Doppelpartner in die Sommersaison. Die Auslosung vom Frühjahr soll erhalten bleiben.
+
+Die Organisatorin kopiert die Anmeldung, ändert Titel und Termine und verschickt den neuen Link. Für den Sommer entsteht eine eigene Anmeldeliste.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: form-version-history
+    reason: Stelle bei einer versehentlichen Änderung das Original wieder her.
+  - slug: form-expiration
+    reason: Schließe die Anmeldung vor der Auslosung.
+---
+::
+
+::feature-platform
+Bewahre in deiner Agentur ein leeres Anfrageformular als Vorlage auf. Ersetze in jeder Kopie das Logo, prüfe die Empfänger aller E-Mails und sende eine Testanfrage über den neuen Link.
+::
+
+::feature-questions
+---
+items:
+  - question: Werden alte Antworten kopiert?
+    answer: Nein. Die Kopie beginnt mit einer neuen Liste. Die bisherigen Antworten bleiben im Original.
+  - question: Kann ich nur die Einstellungen übernehmen?
+    answer: Ja. Öffne das Zielformular und wähle die Option zum Kopieren der Einstellungen eines anderen Formulars.
+  - question: Teile ich denselben Link?
+    answer: Teile den Link der Kopie. Die Einladungen vom Frühjahr öffnen weiterhin das Original.
+  - question: Was prüfe ich vor dem Teilen?
+    answer: Frist, Plätze, Empfänger und Integrationen. Prüfe Titel und Optionen über den Link in einem eigenen Fenster.
+---
+::

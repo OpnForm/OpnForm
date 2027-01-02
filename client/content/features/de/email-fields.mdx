@@ -1,0 +1,101 @@
+---
+title: E-Mail-Felder
+description: Prüfe das Format einer E-Mail-Adresse kostenlos. Mit Pro kannst du die Buchungsbestätigung oder den Beleg an die angegebene Adresse senden.
+seo:
+  title: E-Mail-Adressen in Formularen prüfen
+category: Formularfelder
+order: 540
+benefit: Erkenne unvollständige Adressen vor dem Absenden.
+availability: Kostenlose Formatprüfung · E-Mails an Teilnehmer mit Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Pflanzentausch
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: E-Mail-Format prüfen
+  label: Kontaktadresse
+  before: sam@
+  after: sam@example.com
+  detail: Die Adresse hat ein gültiges Format.
+  fallback: Bei der Adresse fehlt die Domain.
+---
+
+::feature-setup
+---
+title: Kontaktadresse erfassen
+steps:
+  - title: E-Mail-Feld anlegen
+    text: Füge ein E-Mail-Feld hinzu. Benenne, wessen Adresse für die Hinweise gebraucht wird.
+    panel:
+      kind: input
+      title: E-Mail-Feld anlegen
+      icon: i-heroicons-at-symbol
+      label: Feldbezeichnung
+      value: E-Mail zur Abholung
+      action: Feld hinzufügen
+  - title: Pflichtangabe festlegen
+    text: Mache das Feld bei nötiger Rückmeldung zur Pflicht. Erkläre, was du an die Adresse schickst.
+    panel:
+      kind: table
+      title: Abholnachricht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Feldtyp
+          - E-Mail
+        - - Pflichtfeld
+          - Ja
+  - title: Format testen
+    text: Versuche, das Formular mit sam@ abzusenden. Korrigiere die Adresse nach dem Hinweis und prüfe den gespeicherten Wert in den Antworten.
+    panel:
+      kind: checks
+      title: Format testen
+      icon: i-heroicons-check
+      value: Adressformat
+      rows:
+        - - sam@
+          - Unvollständig
+          - true
+        - - sam@example.com
+          - Gültig
+---
+::
+
+::feature-example
+---
+title: Kontakt für die Pflanzentauschbörse
+---
+Bei einem Treffen im Gewächshaus reservieren Mitglieder Stecklinge. Für die Abholhinweise braucht das Team eine erreichbare Mailadresse.
+
+Gib die Pflanzensorte und sam@ ein. Korrigiere die Adresse nach dem Hinweis und sende das Formular ab. Prüfe, ob Adresse und Sorte in derselben Zeile stehen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: confirmation-emails
+    reason: Sende den Treffpunkt für den Tausch per E-Mail.
+  - slug: field-validation
+    reason: Prüfe auch die anderen Angaben zur Pflanze.
+---
+::
+
+::feature-platform
+Im kostenlosen Tarif erhältst du Hinweise an die Adresse deines Kontos. Mit Pro wählst du unter „Send To“ das E-Mail-Feld der Teilnehmer aus, um ihnen die Abholhinweise zu schicken.
+::
+
+::feature-questions
+---
+items:
+  - question: Wird geprüft, ob das Postfach existiert?
+    answer: Geprüft wird das Format. Daraus geht weder hervor, ob das Postfach existiert, noch wem es gehört.
+  - question: Löst das Feld eine E-Mail aus?
+    answer: Nein. In der OpnForm Cloud brauchst du Pro für E-Mails an Teilnehmer. Richte eine E-Mail-Benachrichtigung ein und wähle dieses Feld als Empfänger.
+  - question: Darf das Feld leer bleiben?
+    answer: Ja, wenn es freiwillig ist. Brauchst du die Adresse zur Bestätigung eines Pflanzentauschs, mache das Feld zur Pflicht und erkläre den Zweck.
+  - question: Was passiert bei zwei Adressen?
+    answer: Wähle mit Pro unter „Send To“ das passende Feld. Teste bei einer Geschenkbuchung die Adressen von Käufer und Gast getrennt.
+---
+::

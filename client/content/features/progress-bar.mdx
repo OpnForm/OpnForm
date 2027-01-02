@@ -1,0 +1,102 @@
+---
+title: Form progress bar
+description: Two of four required fields filled in? The bar is halfway across in classic mode. In focused mode it advances as people move through the pages.
+seo:
+  title: Show a progress bar on multi-step forms
+category: Design & Branding
+order: 330
+benefit: Show visitors how far they have come.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Space camp
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Show progress
+  label: Application progress
+  before: No progress shown
+  after: 2 of 4 answered
+  detail: Two required fields left
+  fallback: No visual cue as families fill in the form.
+---
+
+::feature-setup
+---
+title: Test a progress bar on a registration form
+steps:
+  - title: Choose four required fields
+    text: Choose classic mode for this test. Mark four questions as required and leave a fifth question optional.
+    panel:
+      kind: input
+      title: Required fields
+      icon: i-heroicons-bars-3-bottom-left
+      label: Application
+      value: 4 required fields
+      action: Edit fields
+  - title: Enable the bar
+    text: Turn on the progress display in the form design settings and preview the first screen.
+    panel:
+      kind: table
+      title: Display
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Progress
+          - On
+        - - Mode
+          - Classic
+  - title: Check halfway
+    text: Fill in two required fields and check that the bar is halfway across. Answer the optional question. The bar should stay in the same place.
+    panel:
+      kind: summary
+      title: Halfway
+      icon: i-heroicons-document-text
+      value: Application
+      rows:
+        - - Answered
+          - "2"
+        - - Required
+          - "4"
+---
+::
+
+::feature-example
+---
+title: Halfway through a space camp signup
+---
+Orbit School needs a name, an email, a project idea and an equipment choice for space camp. Students can also leave a note for the instructor.
+
+In classic mode, the bar reaches halfway after the name and email. Complete the other two required fields and the bar fills up, even if the note stays blank.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: multi-step-forms
+    reason: Divide the camp application into a few clear stages.
+  - slug: conversational-forms
+    reason: Guide one answer at a time through the equipment questions.
+---
+::
+
+::feature-platform
+For a job application with an optional portfolio, try a submission with a file and one without. Both applicants should see the bar fill up when they finish the required questions.
+::
+
+::feature-questions
+---
+items:
+  - question: Does the bar save my answers?
+    answer: No. Progress is a visual indicator. Enable save and resume separately when people should be able to return later.
+  - question: When does a progress bar add value?
+    answer: Use one when people move between several pages or focused questions. For a short form where the last field is already visible, a clear submit label is usually enough.
+  - question: How can I check progress when answers change the route?
+    answer: Test the shortest and longest paths through the form. Pay attention to what happens when visitors go back and change a deciding answer.
+  - question: Why is the bar already full when I open the form?
+    answer: In classic mode, the bar tracks required fields. With none, it starts full. If each question has its own screen in focused mode, the bar tracks completed pages instead. A single page shows a full bar.
+---
+::

@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class WorkspaceResource extends JsonResource
 {
-    public static $wrap = null;
+    public static $wrap;
 
     /**
      * When true, only expose minimal public fields (for guests/non-members).
@@ -32,7 +32,6 @@ class WorkspaceResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array
      */
     public function toArray($request): array
     {

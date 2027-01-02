@@ -18,7 +18,7 @@ class FormImportRegistry
         $entry = $this->importers[$source] ?? null;
 
         if (!$entry) {
-            throw new InvalidArgumentException("Unknown import source: " . $this->label($source));
+            throw new InvalidArgumentException('Unknown import source: ' . $this->label($source));
         }
 
         return app($entry['class']);

@@ -1,0 +1,100 @@
+---
+title: Loghi e immagini di copertina
+description: Inserisci il logo sopra le domande e scegli una foto di copertina per presentare l’evento o la sede. Controlla il ritaglio sul telefono.
+seo:
+  title: Aggiungi un logo e una copertina al modulo
+category: Design e identità visiva
+order: 320
+benefit: Fai riconoscere il marchio dalla prima schermata.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Prove aperte
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Mostra la copertina dell’orchestra
+  label: Intestazione dell’invito
+  before: Solo il titolo
+  after: Logo e foto delle prove
+  detail: L’orchestra appare sopra la prima domanda.
+  fallback: Si vede solo il titolo della prova.
+---
+
+::feature-setup
+---
+title: Personalizza l’intestazione dell’invito
+steps:
+  - title: Scegli il logo
+    text: Carica un logo riconoscibile anche in piccolo.
+    panel:
+      kind: input
+      title: Scegli il logo
+      icon: i-heroicons-photo
+      label: Marchio
+      value: Allegro
+      action: Aggiungi logo
+  - title: Aggiungi la copertina
+    text: Scegli una foto orizzontale con spazio intorno al soggetto. Se mostri una domanda per schermata, verifica i media di ognuna.
+    panel:
+      kind: table
+      title: Immagini di testata
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Attivato
+        - - Copertina
+          - Prova
+  - title: Controlla il ritaglio
+    text: Prova diverse larghezze e controlla ritaglio, titolo e prima domanda.
+    panel:
+      kind: checks
+      title: Controlla il ritaglio
+      icon: i-heroicons-check
+      value: Vista ospite
+      rows:
+        - - Logo
+          - Visibile
+        - - Copertina
+          - In misura
+---
+::
+
+::feature-example
+---
+title: Un invito dell’orchestra
+---
+Un’orchestra invita il pubblico a una prova aperta tramite le newsletter dei partner. Chi apre il link deve riconoscere il gruppo.
+
+Aggiungi il logo dell’orchestra e una foto orizzontale delle prove. Sul telefono controlla che i musicisti restino visibili e che la prima domanda sia facile da trovare.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: form-customization
+    reason: Usa i colori del manifesto dell’orchestra.
+  - slug: image-blocks
+    reason: Aggiungi una pianta della sala con i posti.
+---
+::
+
+::feature-platform
+Se la sede ha più ingressi, metti il logo in alto e la foto della porta giusta vicino alla domanda sull’arrivo. Scrivi anche il nome dell’ingresso.
+::
+
+::feature-questions
+---
+items:
+  - question: Logo o copertina?
+    answer: Il logo identifica chi organizza. La copertina presenta l’evento. Usa entrambi se la prima domanda resta facile da trovare.
+  - question: Posso mettere una foto più in basso?
+    answer: Sì. Inserisci un blocco immagine accanto alla domanda per mostrare un esempio o uno schema.
+  - question: Dove metto il soggetto della copertina?
+    answer: Vicino al centro con spazio sui bordi. Prova il ritaglio sul telefono e su uno schermo largo.
+  - question: E se il titolo si taglia sul telefono?
+    answer: Scrivi nome, data e istruzioni nel testo del modulo. Lascia la foto in copertina.
+---
+::

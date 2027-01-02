@@ -1,0 +1,98 @@
+---
+title: Blocs d’image
+description: Ajoutez une photo, un plan de salle ou un schéma de mesure au-dessus de la question. Chacun peut le consulter pendant qu’il répond.
+seo:
+  title: Insérer une image entre deux questions du formulaire
+category: Design et marque
+order: 350
+benefit: Donnez un repère visuel avant la réponse.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Observation des oiseaux
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Ajouter une photo de référence
+  label: Reconnaître l’espèce
+  before: Texte seul
+  after: Martin-pêcheur
+  detail: Repérez le dos bleu et la poitrine orange.
+  fallback: Les observateurs disposent uniquement d’une description.
+---
+
+::feature-setup
+---
+title: Donner un repère visuel avant de répondre
+steps:
+  - title: Ajouter une image
+    text: Insérez une photo qui montre les détails utiles au-dessus de la question. Vérifiez sa netteté à la taille prévue.
+    panel:
+      kind: input
+      title: Ajouter une image
+      icon: i-heroicons-photo
+      label: Image
+      value: Martin-pêcheur
+      action: Ajouter une image
+  - title: Expliquer quoi regarder
+    text: Ajoutez une courte légende. Pour un martin-pêcheur, précisez la couleur du dos et celle du poitrail.
+    panel:
+      kind: table
+      title: Guide de terrain
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dos
+          - Bleu
+        - - Poitrine
+          - Orange
+  - title: Contrôler le rendu
+    text: Ouvrez le formulaire sur téléphone. L’image et la légende doivent rester lisibles pendant que le participant choisit sa réponse.
+    panel:
+      kind: summary
+      title: Contrôler le rendu
+      icon: i-heroicons-document-text
+      value: Observation
+      rows:
+        - - Image
+          - Visible
+        - - Légende
+          - Incluse
+---
+::
+
+::feature-example
+---
+title: Reconnaître un martin-pêcheur au bord de l’eau
+---
+Les bénévoles de River Watch recensent les oiseaux. Certains observent un martin-pêcheur pour la première fois.
+
+La photo montre le dos bleu et le poitrail orange. Les bénévoles peuvent comparer ces indices à leur observation avant de remplir la fiche.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: image-choice-questions
+    reason: Transformer plusieurs images en réponses à sélectionner.
+  - slug: camera-upload-forms
+    reason: Permettre au participant de joindre sa propre photo.
+---
+::
+
+::feature-platform
+Un tailleur peut illustrer la prise du tour de poitrine à côté de la question. Précisez aussi en texte où placer le mètre et dans quelle unité répondre.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment demander une photo au visiteur ?
+    answer: Ajoutez un champ de dépôt de fichier qui accepte les images ou la prise de vue. Le bloc image sert à montrer une photo que vous fournissez.
+  - question: Et si le visiteur doit choisir une photo ?
+    answer: Utilisez une question à choix illustrés pour enregistrer la sélection. Un bloc image sert de référence et ne recueille aucune réponse.
+  - question: Comment rendre l’image compréhensible sur petit écran ?
+    answer: Ajoutez une courte description près de la photo. Pour une observation d’oiseau, indiquez l’espèce et les marques à repérer, par exemple le dos bleu et la poitrine orange.
+---
+::

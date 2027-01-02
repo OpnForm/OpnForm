@@ -58,8 +58,6 @@ class Version extends BaseVersion
     /**
      * Diff the attributes of this version model against another version.
      * If no version is provided, it will be diffed against the current version.
-     *
-     * @return array
      */
     public function diff(?BaseVersion $againstVersion = null): array
     {
@@ -80,7 +78,7 @@ class Version extends BaseVersion
 
                 if (is_array($targetValue) && is_array($modelValue)) {
                     $nestedDiff = $this->arrayRecursiveAssocDiff($targetValue, $modelValue);
-                    if (!empty($nestedDiff)) {
+                    if ($nestedDiff !== []) {
                         $diffArray[$field] = $nestedDiff;
                     } else {
                         unset($diffArray[$field]);
@@ -125,7 +123,7 @@ class Version extends BaseVersion
 
             if (is_array($valueA) && is_array($valueB)) {
                 $child = $this->arrayRecursiveAssocDiff($valueA, $valueB);
-                if (!empty($child)) {
+                if ($child !== []) {
                     $diff[$key] = $child;
                 }
             } else {

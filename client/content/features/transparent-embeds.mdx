@@ -1,0 +1,100 @@
+---
+title: Transparent embeds
+description: Let the color or artwork of your web page show behind an embedded form. Keep labels, fields and error messages readable against the actual background.
+seo:
+  title: Use a transparent background for embedded forms
+category: Sharing & Embed
+order: 735
+benefit: Blend a form into the design of your site.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Table requests
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Use a transparent background
+  label: Embedded form
+  before: White rectangle
+  after: Page background visible
+  detail: The terrace page and booking area share a color.
+  fallback: A white block separates the form from the page.
+---
+
+::feature-setup
+---
+title: Blend a form into its host page
+steps:
+  - title: Open the form design
+    text: In the form editor, open the design options. On your website, identify the background that should show behind the fields.
+    panel:
+      kind: input
+      title: Form design
+      icon: i-heroicons-square-2-stack
+      label: Placement
+      value: Terrace page
+      action: Open design
+  - title: Select transparency
+    text: Turn on Transparent Background and publish the form. This setting applies when the form is embedded.
+    panel:
+      kind: table
+      title: Background
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Form
+          - Transparent
+        - - Page
+          - Cream
+  - title: Preview on your site
+    text: Open the website containing the form. Leave one required field empty and check the labels, button and error text against the page background.
+    panel:
+      kind: checks
+      title: Preview on your site
+      icon: i-heroicons-check
+      value: Table request
+      rows:
+        - - Labels
+          - Readable
+        - - Background
+          - Matches
+---
+::
+
+::feature-example
+---
+title: A form that belongs on the terrace page
+---
+Terra Roof uses a cream background for its terrace booking page. A white rectangle around the embedded form breaks up the page.
+
+Choose a transparent background for the embed. Try a long guest name and leave a required field blank. Check that the labels and error message are readable against the actual terrace page.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: embed-forms
+    reason: Choose where the booking form appears on the restaurant site.
+  - slug: popup-forms
+    reason: Open the request from a button when the terrace menu needs more space.
+---
+::
+
+::feature-platform
+A conference site can reuse the same volunteer form on each venue page. Try it on the lightest and darkest backgrounds before choosing the text color.
+::
+
+::feature-questions
+---
+items:
+  - question: Will this change my website’s background?
+    answer: No. The form allows the surrounding page background to show through. Change the website’s styles to choose that color.
+  - question: Does transparency hide the badge?
+    answer: Badge visibility is controlled separately in the form’s branding settings.
+  - question: How do I keep the text readable on a photo background?
+    answer: Place the form over a calmer part of the page or add a solid panel behind it. Check the contrast of labels, placeholder text and validation messages.
+  - question: Why do I still see a white area around the form?
+    answer: Check the container on your website as well as the embed setting. A section, wrapper or page builder can add its own background behind a transparent frame.
+---
+::

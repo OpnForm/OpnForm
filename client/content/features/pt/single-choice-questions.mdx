@@ -1,0 +1,101 @@
+---
+title: Perguntas de escolha única
+description: Peça um tipo de ingresso, um local de retirada ou uma data. Use botões de opção para listas curtas e um menu suspenso para listas longas.
+seo:
+  title: Crie uma pergunta de escolha única no formulário
+category: Pesquisas e questionários
+order: 630
+benefit: Limite a resposta a uma opção.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Passagem de trem
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Permitir só uma opção
+  label: Classe
+  before: Várias opções possíveis
+  after: Padrão
+  detail: Ao escolher a tarifa padrão, você desmarca a primeira classe.
+  fallback: É possível escolher duas classes ao mesmo tempo.
+---
+
+::feature-setup
+---
+title: Limite a resposta a uma opção
+steps:
+  - title: Adicione o campo de escolha
+    text: Adicione uma pergunta de escolha única para a tarifa do trem.
+    panel:
+      kind: input
+      title: Adicione o campo de escolha
+      icon: i-heroicons-radio
+      label: Pergunta
+      value: Escolha uma tarifa
+      action: Adicionar opções
+  - title: Defina a apresentação
+    text: Use botões de opção para poucas tarifas ou uma lista suspensa se houver muitas.
+    panel:
+      kind: fields
+      title: Classe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opção 1
+          - Padrão
+        - - Opção 2
+          - Primeira classe
+  - title: Troque a resposta
+    text: Escolha a primeira classe e mude para a tarifa padrão. Confira se a resposta guarda só a última opção.
+    panel:
+      kind: summary
+      title: Troque a resposta
+      icon: i-heroicons-document-text
+      value: Solicitação de passagem
+      rows:
+        - - Tarifa
+          - Padrão
+        - - Respostas
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Uma classe por passagem de trem
+---
+O clube ferroviário precisa de uma classe por passageiro. Em texto livre, a tarifa se mistura com a preferência de assento.
+
+Escolha a primeira classe e depois a padrão. Confira se só a classe padrão ficou registrada. Peça a preferência de assento em outro campo.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: multiple-choice-forms
+    reason: Permita a escolha de vários extras na viagem.
+  - slug: image-choice-questions
+    reason: Mostre uma foto de cada tipo de assento.
+---
+::
+
+::feature-platform
+Na inscrição do clube, mostre os planos mensal e anual com os preços. Troque de plano e confira se a resposta inclui apenas a última escolha.
+::
+
+::feature-questions
+---
+items:
+  - question: Como exigir uma resposta?
+    answer: Ative a obrigatoriedade e tente enviar sem escolher. O formulário deve pedir uma seleção.
+  - question: Posso adicionar imagens?
+    answer: Sim. Adicione uma imagem por opção e mantenha rótulos distintos.
+  - question: A pessoa pode mudar de ideia?
+    answer: Sim. A nova opção substitui a anterior.
+  - question: E se nenhuma servir?
+    answer: Adicione “Outra” e mostre um campo curto de texto só quando a pessoa escolher essa opção. Assim as demais respostas continuam comparáveis.
+---
+::

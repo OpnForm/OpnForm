@@ -1,0 +1,104 @@
+---
+title: Formularios prerrellenados
+description: Usa el mismo formulario de reserva para varias visitas. Crea un enlace por visita para que su nombre ya aparezca al abrir el formulario.
+seo:
+  title: Rellenar campos de un formulario mediante un enlace
+category: Lógica y validación
+order: 220
+benefit: Rellena de antemano los datos que ya conoces.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Visita a Florencia
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Rellenar la visita de antemano
+  label: Nombre del recorrido
+  before: Elige una visita
+  after: Florencia · Casco antiguo
+  detail: Solo faltan la fecha y los datos de contacto.
+  fallback: Hay que volver a elegir el recorrido.
+---
+
+::feature-setup
+---
+title: Crea un enlace por recorrido
+steps:
+  - title: Elige el campo
+    text: Elige el campo de la visita y decide si cambia según el enlace.
+    panel:
+      kind: input
+      title: Elige el campo
+      icon: i-heroicons-pencil-square
+      label: Campo de destino
+      value: Nombre del recorrido
+      action: Fijar valor inicial
+  - title: Genera el enlace
+    text: Usa un valor predeterminado para todos o un parámetro de la URL para cada visita. Codifica espacios y signos.
+    panel:
+      kind: fields
+      title: Página de Florencia
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Casco antiguo
+        - - Fuente
+          - Enlace del formulario
+  - title: Ábrelo en otra sesión
+    text: Abre el enlace en una sesión nueva. Comprueba el valor en el formulario y en la respuesta guardada.
+    panel:
+      kind: summary
+      title: Ábrelo en otra sesión
+      icon: i-heroicons-document-text
+      value: Solicitud de visita
+      rows:
+        - - Ciudad
+          - Florencia
+        - - Tour
+          - Casco antiguo
+---
+::
+
+::feature-example
+---
+title: Varias visitas, un solo formulario
+snippet:
+  label: Parámetros de URL de ejemplo
+  text: ?tour_id=Old+Town
+  code: true
+---
+En la web del guía, quien pulsa «Reservar» en la página de Florencia ya ha elegido la visita al casco antiguo. El enlace puede llevar esa elección al formulario.
+
+Añade estos parámetros al enlace del formulario. Sustituye `tour_id` por el ID de tu campo de texto y `Old+Town` por el nombre de la visita codificado para la URL. Abre el enlace en otra pestaña para comprobar el resultado.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: hidden-fields
+    reason: Envía la referencia de la campaña con el nombre de la visita.
+  - slug: auto-submit-links
+    reason: Usa respuestas preparadas para una encuesta sencilla.
+---
+::
+
+::feature-platform
+En una conferencia, coloca un enlace distinto a la encuesta en la última diapositiva de cada charla. Deja visible el nombre de la sesión para que los asistentes puedan corregirlo si escanean otro código.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se puede cambiar un valor prerrellenado?
+    answer: Sí, si el campo es editable. Verifica los datos importantes por separado.
+  - question: ¿Qué dejo fuera del enlace?
+    answer: Evita datos personales o confidenciales. La URL puede quedar en el historial, registros o mensajes reenviados.
+  - question: ¿Necesito un formulario por visita?
+    answer: No. Prepara un enlace para cada visita con el valor correspondiente y prueba todos antes de imprimirlos.
+  - question: ¿Tengo que escribir la URL?
+    answer: En Compartir, abre el prerrelleno por URL. Rellena solo los campos iniciales, copia el enlace generado y pruébalo en otra sesión.
+---
+::

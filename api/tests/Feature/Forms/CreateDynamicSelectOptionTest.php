@@ -1,7 +1,5 @@
 <?php
 
-
-
 it('can submit form with dyanamic select option', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

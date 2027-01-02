@@ -1,0 +1,102 @@
+---
+title: Barra de progresso
+description: Dois campos obrigatórios de quatro já preenchidos? No modo clássico, a barra está na metade. No modo focado, ela avança a cada página.
+seo:
+  title: Adicione uma barra de progresso ao formulário
+category: Design e marca
+order: 330
+benefit: Mostre quanto já foi preenchido.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Acampamento espacial
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Mostrar progresso
+  label: Progresso da inscrição
+  before: Sem indicador
+  after: 2 de 4 respostas
+  detail: Faltam dois campos obrigatórios
+  fallback: A família precisa estimar quanto falta.
+---
+
+::feature-setup
+---
+title: Teste a barra em uma inscrição
+steps:
+  - title: Escolha quatro campos obrigatórios
+    text: Para o teste, use o modo clássico. Marque quatro perguntas como obrigatórias e deixe a quinta opcional.
+    panel:
+      kind: input
+      title: Campos obrigatórios
+      icon: i-heroicons-bars-3-bottom-left
+      label: Inscrição
+      value: 4 campos obrigatórios
+      action: Editar campos
+  - title: Ative a barra
+    text: Ative a barra no painel de design e abra a prévia.
+    panel:
+      kind: table
+      title: Exibir
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Progresso
+          - Ativado
+        - - Modo
+          - Clássico
+  - title: Confira o progresso
+    text: Preencha dois campos obrigatórios. A barra deve chegar à metade. Responda à pergunta opcional e confira se a barra continua no mesmo lugar.
+    panel:
+      kind: summary
+      title: Na metade
+      icon: i-heroicons-document-text
+      value: Inscrição
+      rows:
+        - - Preenchidos
+          - "2"
+        - - Obrigatórios
+          - "4"
+---
+::
+
+::feature-example
+---
+title: Na metade da inscrição
+---
+Para o acampamento espacial, a Orbit School pede nome, e-mail, ideia de projeto e equipamentos. O recado para o instrutor é opcional.
+
+No modo clássico, a barra chega à metade com nome e e-mail. Depois do projeto e dos equipamentos, ela fica cheia mesmo que o recado fique em branco.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: multi-step-forms
+    reason: Divida a inscrição em etapas claras.
+  - slug: conversational-forms
+    reason: Mostre uma pergunta sobre o equipamento por tela.
+---
+::
+
+::feature-platform
+Teste uma candidatura com e sem o portfólio opcional. Nos dois casos, a barra deve ficar cheia quando todos os campos obrigatórios estiverem preenchidos.
+::
+
+::feature-questions
+---
+items:
+  - question: A barra salva as respostas?
+    answer: Não. Ative a opção de salvar e continuar à parte para permitir o retorno depois.
+  - question: Quando vale a pena mostrar a barra?
+    answer: Com várias páginas ou uma pergunta por tela. Se o último campo já estiver visível, um botão claro costuma bastar.
+  - question: Como testar caminhos condicionais?
+    answer: Percorra o caminho mais curto e o mais longo. Volte e mude a resposta que define o caminho.
+  - question: Por que a barra já aparece cheia ao abrir o formulário?
+    answer: No modo clássico, a barra considera os campos obrigatórios. Sem eles, ela já começa cheia. No modo focado, contam as páginas concluídas. Se houver só uma página, a barra também fica cheia.
+---
+::

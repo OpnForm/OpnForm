@@ -123,12 +123,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
   const payment = useFormPayment(config, form, pendingSubmissionService)
   const submission = useFormSubmission(config, form, submissionAttribution.attribution)
   let formGeneration = 0
+  let completedDraftHash = null
 
   const clearDraft = () => {
     formGeneration++
     pendingSubmissionService.pauseAutosave()
     pendingSubmissionService.clear()
-    partialSubmissionService.clearSubmissionHash()
+    // The pending service already cleared our draft, which may be private to this tab.
+    partialSubmissionService.clearSubmissionHash({ memoryOnly: true })
     payment.clearRetry()
   }
 
@@ -158,6 +160,7 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
    */
   const initialize = async (options = {}) => {
     formGeneration++
+    completedDraftHash = null
     state.isProcessing = true
     state.isSubmitted = false
     state.currentPage = 0
@@ -373,6 +376,14 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
       // instead of upgrading the partial submission.
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
         submissionHash = partialSubmissionService.getSubmissionHash()
+        // Only a second submit in this session may detach the completed draft.
+        if (completedDraftHash && completedDraftHash === (submissionHash || form.submission_hash)
+          && !submitOptions.submissionId && !payment.hasCheckout()) {
+          partialSubmissionService.clearSubmissionHash()
+          if (form.submission_hash) form.update({ submission_hash: null })
+          submissionHash = null
+          completedDraftHash = null
+        }
       }
 
       // Stop partial submission sync during submission if enabled
@@ -439,14 +450,23 @@ export function useFormManager(initialFormConfig, initialMode = FormMode.LIVE, o
 
       payment.resetFailedPayment(error?.data?.payment_retry)
 
-      // Restart partial submission sync if there was an error and it's enabled
       if (!import.meta.server && toValue(config).enable_partial_submissions && strategy.value.submission.enablePartialSubmissions) {
-        if (submissionHash && !partialSubmissionService.getSubmissionHash()) {
-          partialSubmissionService.setSubmissionHash(submissionHash)
+        const draftCompleted = error?.status === 409 && error.data?.code === 'draft_completed'
+        const draftHash = submissionHash || form.submission_hash
+        const currentHash = partialSubmissionService.getSubmissionHash()
+        const canRetry = draftCompleted && draftHash && !submitOptions.submissionId && !payment.hasCheckout()
+        const preserved = canRetry && pendingSubmissionService.preserveCompletedDraft(draftHash)
+        if (canRetry && (preserved || !currentHash || currentHash === draftHash)) {
+          // Keep the hash across reloads so auto-submit cannot duplicate the response.
+          completedDraftHash = draftHash
+          if (!preserved && !currentHash) partialSubmissionService.setSubmissionHash(draftHash)
+          error.message = 'This draft was already submitted. Your changes are still here. Submit again to send your changes.'
+        } else {
+          if (submissionHash && !currentHash) partialSubmissionService.setSubmissionHash(submissionHash)
+          partialSubmissionService.startSync()
         }
-        partialSubmissionService.startSync()
       }
-      
+
       // Handle validation or submission errors using validation composable's handler
       validation.onValidationFailure({
         fieldGroups: structure.value.fieldGroups.value,

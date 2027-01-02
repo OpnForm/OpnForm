@@ -1,0 +1,100 @@
+---
+title: Logotipos e imágenes de portada
+description: Coloca un logotipo sobre las preguntas y una portada que identifique el evento o el lugar. Comprueba el recorte de la imagen en el móvil.
+seo:
+  title: Añadir un logotipo y una portada a un formulario
+category: Diseño y marca
+order: 320
+benefit: Haz visible tu marca desde la primera pantalla.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Ensayo abierto
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Mostrar la portada de la orquesta
+  label: Cabecera de la invitación
+  before: Solo el título
+  after: Logo y foto del ensayo
+  detail: La orquesta aparece encima de la primera pregunta.
+  fallback: Solo se ve el título del ensayo.
+---
+
+::feature-setup
+---
+title: Personaliza la cabecera de la invitación
+steps:
+  - title: Elige el logo
+    text: Sube un logotipo que se distinga incluso en pequeño.
+    panel:
+      kind: input
+      title: Elige el logo
+      icon: i-heroicons-photo
+      label: Marca
+      value: Allegro
+      action: Añadir logotipo
+  - title: Añade la portada
+    text: Elige una imagen horizontal con espacio alrededor del motivo. Si muestras una pregunta por pantalla, revisa las opciones de imagen de cada una.
+    panel:
+      kind: table
+      title: Imágenes de cabecera
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo
+          - Activado
+        - - Portada
+          - Ensayo
+  - title: Comprueba el recorte
+    text: Prueba varios anchos. Comprueba el recorte, el título y la primera pregunta.
+    panel:
+      kind: checks
+      title: Comprueba el recorte
+      icon: i-heroicons-check
+      value: Vista del visitante
+      rows:
+        - - Logotipo
+          - Visible
+        - - Portada
+          - Cabe
+---
+::
+
+::feature-example
+---
+title: Una invitación de la orquesta
+---
+Una orquesta invita al público a un ensayo a través de boletines de sus colaboradores. Los lectores deben reconocerla al salir de la web que les ha enviado la invitación.
+
+Coloca el logotipo y una foto horizontal del ensayo. Abre la invitación en el móvil. Comprueba que se vean los músicos y se encuentre la primera pregunta.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: form-customization
+    reason: Usa los colores del cartel de la orquesta.
+  - slug: image-blocks
+    reason: Añade una guía visual de las localidades.
+---
+::
+
+::feature-platform
+Si el recinto tiene varias entradas, pon el logo en la cabecera y una foto de la puerta correcta junto a la pregunta de llegada. Incluye también el nombre de la entrada en el texto.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Pongo un logo o una portada?
+    answer: El logo identifica a tu organización. La portada sitúa el evento. Usa ambos si la primera pregunta sigue a la vista.
+  - question: ¿Puedo añadir una imagen más abajo?
+    answer: Sí. Coloca un bloque de imagen cerca de una pregunta para mostrar un ejemplo o un esquema.
+  - question: ¿Dónde sitúo el motivo principal de la portada?
+    answer: Cerca del centro, con margen en los cuatro bordes. Comprueba el recorte en un móvil y en una pantalla grande.
+  - question: ¿Qué hago si se corta el título en el móvil?
+    answer: Escribe el nombre, la fecha y las instrucciones en el texto del formulario. Reserva la imagen para la foto.
+---
+::

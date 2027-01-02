@@ -1,0 +1,113 @@
+---
+title: Moduli sul tuo server
+description: Installa OpnForm sulla tua infrastruttura. Scegli dove salvare risposte e file, configura il dominio e prova a ripristinare un backup.
+seo:
+  title: Ospita un generatore di moduli con Docker
+category: Open source e hosting
+order: 410
+benefit: Decidi dove conservare i dati dei moduli.
+availability: Hosting autonomo · Edizioni Community ed Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Prestito attrezzature
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Ospita sul tuo server
+  label: Richiesta
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: La richiesta arriva nel database del team.
+  fallback: OpnForm gestisce hosting e archiviazione.
+---
+
+::feature-setup
+---
+title: Pubblica un modulo sul tuo server
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Scegli l’indirizzo
+    text: Punta un dominio al server e configura HTTPS. Decidi se il modulo sarà accessibile da internet o dalla rete interna.
+    panel:
+      kind: input
+      title: Indirizzo del modulo
+      icon: i-heroicons-globe-alt
+      label: Nome host
+      value: forms.harbor.example
+      action: Imposta indirizzo
+  - title: Installa OpnForm
+    text: Segui la guida Docker con quell’indirizzo. Configura email e archiviazione locale o compatibile con S3.
+    panel:
+      kind: table
+      title: Installazione
+      icon: i-heroicons-server-stack
+      rows:
+        - - Database
+          - PostgreSQL
+        - - File caricati
+          - Archivio locale
+  - title: Segui una richiesta
+    text: Invia una richiesta con allegato e aprila in OpnForm. Verifica che il backup includa database e file.
+    panel:
+      kind: checks
+      title: Richiesta materiali
+      icon: i-heroicons-clipboard-document-check
+      value: Officina 2
+      rows:
+        - - Richiesta
+          - Salvato
+        - - Foto
+          - Caricato
+---
+::
+
+::feature-example
+---
+title: Richieste di materiale sulla rete interna
+snippet:
+  label: Prova di installazione
+  text: |-
+    □ Aprire il modulo dall’officina.
+    □ Inviare un codice di prova e una foto.
+    □ Trovare la richiesta e aprire l’allegato.
+    □ Verificare la notifica nella posta in arrivo.
+    □ Ripristinare un backup di prova e riaprire la foto.
+---
+Da Harbor Systems i meccanici ordinano ricambi e allegano le foto dei danni dalla rete dell’officina. Il reparto tecnico esegue già il backup di un server interno.
+
+Installa lì OpnForm e collega il modulo alla intranet. Invia una richiesta dall’officina. Apri la foto nella risposta e poi in una copia di prova ripristinata dal backup.
+::
+
+::feature-related
+---
+title: Scegli dove ospitare i moduli
+items:
+  - slug: open-source-form-builder
+    reason: Esamina il codice che gestisce le richieste di materiale.
+  - slug: white-label-instance
+    reason: Adatta la richiesta al portale aziendale.
+---
+::
+
+::feature-platform
+Per il prestito di attrezzature pubblica il modulo nella rete aziendale. Provalo da un dispositivo in officina e verifica che il magazzino possa aprire la foto allegata.
+
+[Confronta le opzioni di hosting autonomo](/it/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso ospitare OpnForm gratis?
+    answer: Sì. Community include editor, moduli pubblici, risposte ed esportazioni per due utenti per installazione. Chi si limita a compilare i moduli non conta.
+  - question: Dove finiscono i file caricati?
+    answer: Sul server o in uno spazio compatibile con S3. Il database contiene moduli e risposte.
+  - question: Posso limitare l’accesso alla rete interna?
+    answer: Sì. Usa un server raggiungibile solo dalla rete interna e prova il link da un dispositivo connesso.
+  - question: Chi gestisce la manutenzione?
+    answer: Il tuo gruppo cura aggiornamenti, backup e disponibilità. Su OpnForm Cloud se ne occupa OpnForm.
+  - question: Cosa salvo prima di aggiornare?
+    answer: Database, file caricati e configurazione. Ripristina una copia di prova e apri un allegato.
+---
+::

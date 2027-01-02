@@ -1,0 +1,99 @@
+---
+title: Custom form code
+description: Load a widget or run a small script on a published form with a registered custom domain. Use the JavaScript SDK for actions on the surrounding website.
+seo:
+  title: Add custom JavaScript to a published form
+category: Sharing & Embed
+order: 765
+benefit: Add a script or style to a published form.
+availability: OpnForm Cloud · Pro with a registered custom domain
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Artist applications
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Load custom code
+  label: Application page
+  before: Standard page
+  after: Custom widget loaded
+  detail: A stage-time helper appears beside the form.
+  fallback: Artists use the printed schedule alone.
+---
+
+::feature-setup
+---
+title: Add a time-zone helper to an application
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Check the domain
+    text: Assign a registered custom domain to the application form. Confirm that your workspace includes form-level custom code.
+    panel:
+      kind: input
+      title: Check the domain
+      icon: i-heroicons-code-bracket
+      label: Form domain
+      value: apply.pulselive.example
+      action: Set domain
+  - title: Add the helper
+    text: Open Custom Code in the form editor. Add your reviewed snippet to the form page and save it. Keep a plain text schedule in the questions.
+    panel:
+      kind: table
+      title: Custom Code
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Scope
+          - This form
+        - - Location
+          - Page head
+  - title: Check both cases
+    text: Load the published link on your domain. Compare the helper with a known local time and check that the form also works without the extra script.
+    panel:
+      kind: checks
+      title: Check both cases
+      icon: i-heroicons-check
+      value: Application test
+      rows:
+        - - Local time
+          - Correct
+        - - Submit
+          - Works
+---
+::
+
+::feature-example
+---
+title: Extra context for a performance slot
+---
+Artists in several countries apply to a festival. They need to know what a rehearsal slot means in their own time zone before selecting it.
+
+Pulse Live adds a time converter to the form on its own domain. Check a known time in two zones. Keep the venue’s local schedule in the questions so performers can apply if the script fails to load.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: custom-css
+    reason: Match the time helper and the application fields to the festival site.
+  - slug: javascript-sdk
+    reason: Let the host page react when an artist sends a completed application.
+---
+::
+
+::feature-platform
+For an application with a help widget, load it on a test form first. Check that the widget stays clear of the final button and that visitors can still submit if the widget is unavailable.
+::
+
+::feature-questions
+---
+items:
+  - question: Should I add the code to my website or to the form?
+    answer: Put controls for the host page on the website. Use the form’s custom code settings when the behavior belongs inside the form itself. Test both the direct link and any embed.
+  - question: Do I need custom code to restyle a button?
+    answer: Try the theme and button settings first. If you need more specific styling, use the dedicated CSS editor on a supported plan.
+  - question: Do I need a custom domain for form code on Cloud?
+    answer: Yes. Assign a registered custom domain to the form on Pro or higher. Workspace-wide code and self-hosted options have separate requirements.
+---
+::

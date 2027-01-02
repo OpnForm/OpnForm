@@ -1,0 +1,101 @@
+---
+title: Preguntas de selección múltiple
+description: Deja que los voluntarios elijan varias tareas o los invitados dos talleres. Indica el número de opciones permitido y fija un mínimo o un máximo.
+seo:
+  title: Permitir varias respuestas en una pregunta
+category: Encuestas y cuestionarios
+order: 625
+benefit: Admite varias opciones para una misma pregunta.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Inscripción de la tripulación
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Permitir varias respuestas
+  label: Funciones a bordo
+  before: Timón
+  after: Timón y tripulación
+  detail: 2 funciones elegidas de 3
+  fallback: Solo se puede elegir una función.
+---
+
+::feature-setup
+---
+title: Permite elegir varias tareas
+steps:
+  - title: Crea la pregunta
+    text: Añade una pregunta de selección múltiple con los puestos de la tripulación.
+    panel:
+      kind: input
+      title: Crea la pregunta
+      icon: i-heroicons-list-bullet
+      label: Pregunta
+      value: Funciones a bordo
+      action: Añadir opciones
+  - title: Limita las opciones
+    text: Si cada persona debe elegir un número concreto de puestos, configura el mínimo y el máximo.
+    panel:
+      kind: fields
+      title: Inscripción de la tripulación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mínimo
+          - 1 rol
+        - - Máximo
+          - 3 roles
+  - title: Prueba una combinación
+    text: Marca dos puestos y comprueba la respuesta. Prueba también sin marcar nada y al superar el máximo.
+    panel:
+      kind: summary
+      title: Prueba una combinación
+      icon: i-heroicons-document-text
+      value: Preferencias a bordo
+      rows:
+        - - Timón
+          - Seleccionado
+        - - Tripulación
+          - Seleccionado
+---
+::
+
+::feature-example
+---
+title: Un equipo con varias funciones por persona
+---
+En una regata hay personas que pueden llevar el timón o formar parte de la tripulación. Si solo eligen una función, el club pierde alternativas para cubrir una baja.
+
+Permite elegir entre una y tres funciones. Marca «Timón» y «Tripulación» y comprueba que las dos aparezcan en la misma inscripción.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: single-choice-questions
+    reason: Pide una única hora de salida a cada tripulante.
+  - slug: randomize-answer-options
+    reason: Varía el orden de los puestos.
+---
+::
+
+::feature-platform
+Si una conferencia ofrece seis talleres y pide dos preferencias, prueba a elegir uno, dos y tres. Comprueba que solo puedes continuar con dos opciones.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Y si solo se puede elegir un puesto?
+    answer: Usa una pregunta de selección única para que el límite quede claro.
+  - question: ¿Puedo variar el orden?
+    answer: Activa el orden aleatorio en campos compatibles si la primera posición puede influir en la respuesta.
+  - question: ¿Y si hay muchos puestos?
+    answer: Prueba un desplegable para una lista larga. Con pocas opciones, déjalas a la vista para compararlas.
+  - question: ¿Se guarda el orden de preferencia?
+    answer: La selección indica los puestos elegidos. Para saber cuál prefieren, añade una pregunta de selección única sobre su primera opción.
+---
+::

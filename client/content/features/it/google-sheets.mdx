@@ -1,0 +1,102 @@
+---
+title: Integrazione con Google Sheets
+description: Un nuovo ordine di piantine? Google Sheets aggiunge una riga con ID, ora e risposte. Raggruppa le varietà e somma le quantità prima del ritiro.
+seo:
+  title: Invia automaticamente le risposte a Google Sheets
+category: Integrazioni
+order: 1005
+benefit: Aggiungi una riga al foglio per ogni risposta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Ordini di piantine
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Collega Google Sheets
+  label: Ordine di piantine
+  before: Solo in OpnForm
+  after: Nuova riga aggiunta
+  detail: Basilico · 12 piantine · Ritiro venerdì
+  fallback: L’ordine va copiato nel foglio.
+---
+
+::feature-setup
+---
+title: Registra gli ordini di piantine in Google Sheets
+steps:
+  - title: Collega l’account
+    text: Aggiungi Google Sheets e collega un account che possa creare e gestire il foglio degli ordini.
+    panel:
+      kind: input
+      title: Collega l’account
+      icon: i-heroicons-table-cells
+      label: Connessione
+      value: Negozio di giardinaggio
+      action: Collega Google
+  - title: Apri il nuovo foglio
+    text: Salva e attendi la creazione del foglio. Aprilo dall’integrazione e verifica le intestazioni.
+    panel:
+      kind: mapping
+      title: Foglio ordini
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - ID risposta
+          - Colonna A
+        - - Invio (UTC)
+          - Colonna B
+  - title: Invia un ordine di prova
+    text: Ordina dodici piantine di basilico. Cerca l’ID della risposta nel foglio, verifica la quantità e controlla chi ha accesso.
+    panel:
+      kind: summary
+      title: Invia un ordine di prova
+      icon: i-heroicons-document-text
+      value: Nuovo ordine
+      rows:
+        - - Pianta
+          - Basilico
+        - - Quantità
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Un elenco per i ritiri che cresce a ogni ordine
+---
+Plant House prepara i ritiri del venerdì. Il personale vuole sapere quanto basilico mettere da parte dopo gli ordini della notte.
+
+Invia un ordine per 12 piantine di basilico e un altro per 3. Verifica che siano in due righe con ID distinti. Filtra per data di ritiro e varietà. Il totale deve essere di 15 piantine.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: csv-export
+    reason: Scarica gli ordini precedenti in CSV.
+  - slug: conditional-integrations
+    reason: Invia al foglio solo gli ordini della serra.
+---
+::
+
+::feature-platform
+Per un vivaio, chiedi varietà e quantità in due campi distinti. Somma le unità per varietà in una seconda scheda di Google Sheets per preparare i ritiri della giornata.
+
+[Collega Google Sheets](/it/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Cambiare una cella modifica la risposta originale?
+    answer: No. L’integrazione aggiunge dati a Sheets. Correggi l’originale in OpnForm.
+  - question: Come recupero gli ordini precedenti?
+    answer: Esportali in CSV. Confronta gli ID prima di importare il file per evitare doppioni.
+  - question: Chi vede le nuove righe?
+    answer: Controlla la condivisione in Google Sheets. I permessi dello spazio OpnForm sono separati.
+  - question: Come provo il collegamento?
+    answer: Apri il foglio dall’integrazione. Cerca l’ID e l’ora UTC della prova. Controlla varietà e quantità sulla stessa riga. La data di ritiro viene dalla domanda dedicata.
+---
+::

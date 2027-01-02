@@ -1,0 +1,100 @@
+---
+title: Proteção com CAPTCHA
+description: Escolha uma opção disponível na sua instalação, como hCaptcha ou reCAPTCHA. Teste a verificação no link público e no formulário incorporado.
+seo:
+  title: Reduza o spam em formulários com CAPTCHA
+category: Compartilhamento e incorporação
+order: 745
+benefit: Reduza envios automáticos de robôs.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Fale conosco
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: Ativar CAPTCHA
+  label: Contato
+  before: Envio direto
+  after: Verificação obrigatória
+  detail: O resultado é verificado antes de aceitar o envio.
+  fallback: Não há verificação antes do envio.
+---
+
+::feature-setup
+---
+title: Adicione uma verificação ao formulário de contato
+steps:
+  - title: Escolha o provedor
+    text: Nos ajustes de segurança, escolha um CAPTCHA disponível e salve.
+    panel:
+      kind: input
+      title: Escolha o provedor
+      icon: i-heroicons-shield-check
+      label: Provedor
+      value: hCaptcha
+      action: Ativar CAPTCHA
+  - title: Abra o formulário publicado
+    text: Abra o link público em uma sessão nova. Confira se a verificação carrega.
+    panel:
+      kind: table
+      title: Formulário público
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verificação
+          - Ativado
+        - - Provedor
+          - hCaptcha
+  - title: Envie um teste
+    text: Conclua a verificação e envie uma mensagem. Confira o recebimento e repita no celular.
+    panel:
+      kind: checks
+      title: Envie um teste
+      icon: i-heroicons-check
+      value: Verificação do leitor
+      rows:
+        - - Desafio
+          - Concluído
+        - - Mensagem
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Menos spam na caixa de entrada
+---
+Um boletim local inclui o formulário de contato em cada edição. As mensagens automáticas começam a esconder as dúvidas dos leitores.
+
+A equipe ativa o hCaptcha e envia um teste pelo celular. Confira se a mensagem chegou e ofereça outro contato para quem tiver dificuldade com a verificação.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: password-protection
+    reason: Restrinja o contato aos membros com uma senha.
+  - slug: ip-address-tracking
+    reason: Colete o IP apenas se houver um motivo específico.
+---
+::
+
+::feature-platform
+Compare o volume de spam em períodos semelhantes antes e depois de ativar a verificação. Confira também quantos contatos reais chegaram, principalmente pelo celular.
+::
+
+::feature-questions
+---
+items:
+  - question: Quais serviços o OpnForm aceita?
+    answer: hCaptcha e reCAPTCHA. A lista depende dos serviços configurados na instalação.
+  - question: Impede todo o spam?
+    answer: Não. Pode reduzir envios automáticos. Revise as mensagens e considere limitar o acesso se o grupo for conhecido.
+  - question: Por que falta um provedor?
+    answer: Verifique o acesso do formulário ao recurso e a configuração do provedor. Em servidor próprio, consulte o administrador.
+  - question: O que conferir se o envio falhar?
+    answer: Teste o link e o formulário incorporado no aparelho afetado. Confira o domínio, a exibição do desafio e possíveis bloqueios do navegador.
+---
+::
