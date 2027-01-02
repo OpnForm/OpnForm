@@ -63,7 +63,7 @@ class OAuthGoogleOneTapDriver implements WidgetOAuthDriver
         } catch (InvalidWidgetDataException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            throw new InvalidWidgetDataException('Invalid Google One Tap credential: ' . $e->getMessage());
+            throw new InvalidWidgetDataException('Invalid Google One Tap credential: ' . $e->getMessage(), previous: $e);
         }
     }
 

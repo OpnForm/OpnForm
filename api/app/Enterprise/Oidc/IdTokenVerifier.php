@@ -91,7 +91,7 @@ class IdTokenVerifier
                 'error' => $e->getMessage(),
             ]);
 
-            throw new \Exception('ID token signature verification failed: ' . $e->getMessage());
+            throw new \Exception('ID token signature verification failed: ' . $e->getMessage(), previous: $e);
         }
     }
 

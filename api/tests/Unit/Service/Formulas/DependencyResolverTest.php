@@ -87,9 +87,9 @@ describe('Dependency Resolver', function (): void {
             $order = $resolver->getEvaluationOrder();
 
             // cv_subtotal should come before cv_tax and cv_total
-            $subtotalIdx = array_search('cv_subtotal', $order);
-            $taxIdx = array_search('cv_tax', $order);
-            $totalIdx = array_search('cv_total', $order);
+            $subtotalIdx = array_search('cv_subtotal', $order, true);
+            $taxIdx = array_search('cv_tax', $order, true);
+            $totalIdx = array_search('cv_total', $order, true);
 
             expect($subtotalIdx)->toBeLessThan($taxIdx);
             expect($subtotalIdx)->toBeLessThan($totalIdx);
@@ -160,7 +160,7 @@ describe('Dependency Resolver', function (): void {
             $order = $resolver->getEvaluationOrder();
 
             expect($order)->toHaveCount(2);
-            expect(array_search('cv_1', $order))->toBeLessThan(array_search('cv_2', $order));
+            expect(array_search('cv_1', $order, true))->toBeLessThan(array_search('cv_2', $order, true));
         });
     });
 

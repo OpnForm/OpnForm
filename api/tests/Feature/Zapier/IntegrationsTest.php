@@ -369,5 +369,5 @@ test('make up a submission when polling without any submission', function (): vo
     $responseData = $response->json()[0];
 
     $this->assertNotEmpty($responseData['data']);
-    $this->assertTrue(count($responseData['data']) == 2);
+    $this->assertTrue(count($responseData['data']) === 2);
 });
