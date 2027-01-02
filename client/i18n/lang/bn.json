@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "অনুসন্ধান করুন বা নতুন তৈরি করতে টাইপ করুন",
             "typeSomethingToAddAnOption": "একটি অপশন যোগ করতে কিছু টাইপ করুন",
             "noOptionAvailable": "কোন অপশন উপলব্ধ নেই",
-            "create": "তৈরি করুন"
+            "create": "তৈরি করুন",
+            "other": "অন্যান্য"
         },
         "fileInput": {
             "cancelUpload": "আপলোড বাতিল করুন",

@@ -295,6 +295,7 @@
 <script>
 import { tv } from "tailwind-variants"
 import { vSelectTheme } from "~/lib/forms/themes/v-select.theme.js"
+import { applyExclusiveOptions } from "~/lib/forms/exclusive-options.js"
 
 let fuseModulePromise = null
 let virtualizerModulePromise = null
@@ -480,9 +481,14 @@ export default {
       if (!this.multiple || !Array.isArray(this.modelValue)) return 0
       return this.modelValue.length
     },
+    // Exclusive options, such as "None of the above", are chosen alone, so they never reach the limit
+    exclusiveValues () {
+      return new Set((this.data || []).filter(item => item?.exclusive).map(item => item[this.emitKey || this.optionKey]))
+    },
     maxSelectionReached () {
       if (!this.multiple || !this.maxSelection) return false
-      return this.selectedCount >= this.maxSelection
+      const values = Array.isArray(this.modelValue) ? this.modelValue : []
+      return values.filter(value => !this.exclusiveValues.has(value)).length >= this.maxSelection
     },
     disabledOptionsMap () {
       if (!this.multiple || !this.maxSelection || !this.data) return {}
@@ -490,7 +496,7 @@ export default {
       const map = {}
       for (const item of this.data) {
         const isSelected = this.isSelected(item)
-        map[item[this.optionKey]] = !isSelected && this.maxSelectionReached
+        map[item[this.optionKey]] = !isSelected && !item.exclusive && this.maxSelectionReached
       }
       return map
     },
@@ -740,8 +746,9 @@ export default {
           return
         }
 
-        emitValue.push(value)
-        this.$emit('update:modelValue', emitValue)
+        // An exclusive option, such as "None of the above", unticks the other answers, own ones
+        // included, and any other answer unticks the exclusive options
+        this.$emit('update:modelValue', applyExclusiveOptions(this.modelValue, [...emitValue, value], this.exclusiveValues))
       } else {
         // For single select, only change value if it's different or clearable
         if (this.modelValue !== value || this.clearable) {

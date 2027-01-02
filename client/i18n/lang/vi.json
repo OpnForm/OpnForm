@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Tìm kiếm hoặc nhập để tạo mới",
             "typeSomethingToAddAnOption": "Nhập để thêm một tùy chọn",
             "noOptionAvailable": "Không có tùy chọn nào",
-            "create": "Tạo"
+            "create": "Tạo",
+            "other": "Khác"
         },
         "fileInput": {
             "cancelUpload": "Hủy tải lên",

@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Zoek of typ om nieuw aan te maken",
             "typeSomethingToAddAnOption": "Typ iets om een optie toe te voegen",
             "noOptionAvailable": "Geen optie beschikbaar",
-            "create": "Aanmaken"
+            "create": "Aanmaken",
+            "other": "Anders"
         },
         "fileInput": {
             "cancelUpload": "Upload annuleren",

@@ -33,7 +33,8 @@
             "searchOrTypeToCreateNew": "Rechercher ou écrivez quelque chose pour créer une nouvelle option",
             "typeSomethingToAddAnOption": "Écrivez quelque chose pour ajouter une option",
             "noOptionAvailable": "Aucune option disponible",
-            "create": "Créer"
+            "create": "Créer",
+            "other": "Autre"
         },
         "dateInput": {
             "select": "Choisir une date",

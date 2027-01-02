@@ -77,7 +77,7 @@
     </template>
 
     <template 
-      v-if="multiple && (minSelection || maxSelection)"
+      v-if="multiple && (minSelection || maxSelection) && !exclusiveChosen"
       #bottom_after_help
     >
       <small class="text-xs text-neutral-500 dark:text-neutral-400 mt-1 block">
@@ -103,6 +103,7 @@
 import { inputProps, useFormInput } from '../useFormInput.js'
 import { tv } from 'tailwind-variants'
 import { focusedSelectorInputTheme } from '~/lib/forms/themes/focused-selector-input.theme.js'
+import { applyExclusiveOptions } from '~/lib/forms/exclusive-options.js'
 
 /**
  * FocusedSelectorInput.vue
@@ -296,11 +297,14 @@ function selectOption(option, fromKeyboard = false) {
       }
       newValue.splice(selectedIdx, 1)
     } else {
-      // Check max selection constraint
-      if (props.maxSelection && newValue.length >= props.maxSelection) {
+      // Check max selection constraint. Exclusive options, such as "None of the above", are chosen
+      // alone, so they neither count nor are stopped by it
+      const counted = newValue.filter(val => !exclusiveValues.value.has(val)).length
+      if (props.maxSelection && !option.exclusive && counted >= props.maxSelection) {
         return // Don't allow selection if at max
       }
-      newValue.push(optValue)
+      // An exclusive option unticks the other answers, and any other option unticks the exclusive ones
+      newValue = applyExclusiveOptions(compVal.value, [...newValue, optValue], exclusiveValues.value)
     }
     compVal.value = newValue
   } else {
@@ -411,10 +415,14 @@ function focusButton(idx) {
   })
 }
 
+// Exclusive options, such as "None of the above", are chosen alone and count as a whole answer
+const exclusiveValues = computed(() => new Set(props.options.filter(item => item.exclusive).map(getOptionValue)))
+const exclusiveChosen = computed(() => Array.isArray(compVal.value) && compVal.value.some(val => exclusiveValues.value.has(val)))
+
 // Computed for validation display
 const selectedCount = computed(() => {
   if (!props.multiple || !Array.isArray(compVal.value)) return 0
-  return compVal.value.length
+  return compVal.value.filter(val => !exclusiveValues.value.has(val)).length
 })
 
 // Watchers

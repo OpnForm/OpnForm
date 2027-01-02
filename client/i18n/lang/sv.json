@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Sök eller skriv för att skapa nytt",
             "typeSomethingToAddAnOption": "Skriv något för att lägga till ett alternativ",
             "noOptionAvailable": "Inga alternativ tillgängliga",
-            "create": "Skapa"
+            "create": "Skapa",
+            "other": "Annat"
         },
         "fileInput": {
             "cancelUpload": "Avbryt uppladdning",

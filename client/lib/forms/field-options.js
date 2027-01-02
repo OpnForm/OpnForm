@@ -5,5 +5,6 @@ export function getFieldOptions(field) {
     name: option.name,
     value: option.name,
     image: option.image || null,
+    ...(field.type === 'multi_select' && option.exclusive === true ? { exclusive: true } : {}),
   }))
 }
