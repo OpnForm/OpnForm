@@ -1,0 +1,100 @@
+---
+title: Duplicar formulários
+description: Duplique a inscrição da última temporada. Altere as datas e os destinatários na cópia. As respostas anteriores ficam no formulário original.
+seo:
+  title: Duplique um formulário sem copiar as respostas
+category: Criação de formulários
+order: 150
+benefit: Mantenha as perguntas e comece uma lista nova.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: tennis
+  mark: circle
+  brand: Court Club
+  event: Liga de verão
+  icon: i-heroicons-document-duplicate
+  variant: change
+  toggle: Duplicar inscrição
+  label: Formulários da liga
+  before: Liga de primavera
+  after: Liga de verão · Cópia
+  detail: Os resultados da primavera ficam no original.
+  fallback: Novos jogadores entram na lista anterior.
+---
+
+::feature-setup
+---
+title: Abra as inscrições para a nova temporada
+steps:
+  - title: Duplique o original
+    text: Abra o menu da inscrição de primavera e escolha a opção de duplicar.
+    panel:
+      kind: input
+      title: Duplique o original
+      icon: i-heroicons-document-duplicate
+      label: Fonte
+      value: Liga de primavera
+      action: Duplicar formulário
+  - title: Atualize os dados
+    text: Dê um nome à cópia. Atualize as datas e revise as integrações e a mensagem final.
+    panel:
+      kind: fields
+      title: Liga de verão
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Divisão
+          - Duplas
+        - - Temporada
+          - Verão
+  - title: Use o novo link
+    text: Publique a cópia e envie uma inscrição. Confira se ela aparece na lista de verão.
+    panel:
+      kind: summary
+      title: Use o novo link
+      icon: i-heroicons-document-text
+      value: Inscrições
+      rows:
+        - - Primavera
+          - Inalterado
+        - - Verão
+          - 1 inscrição de teste
+---
+::
+
+::feature-example
+---
+title: Duas ligas com listas separadas
+---
+Um clube de tênis quer repetir as perguntas sobre categoria e dupla no torneio de verão. A chave da primavera ainda precisa ficar disponível.
+
+A organizadora duplica o formulário, ajusta o título e as datas e divulga o novo link. As inscrições de verão ficam em outra tabela.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: form-version-history
+    reason: Recupere uma versão anterior se alterar o original por engano.
+  - slug: form-expiration
+    reason: Encerre as inscrições antes do sorteio.
+---
+::
+
+::feature-platform
+Mantenha uma ficha de atendimento em branco para a agência. Para cada cliente, troque o logo, confira os destinatários dos e-mails e envie um teste pelo novo link.
+::
+
+::feature-questions
+---
+items:
+  - question: As inscrições antigas são copiadas?
+    answer: Não. A cópia começa com uma lista nova. O histórico fica no original.
+  - question: Posso copiar só as configurações?
+    answer: Sim. Abra o formulário de destino e escolha copiar as configurações de outro formulário.
+  - question: Compartilho o mesmo link?
+    answer: Use o da cópia. Os convites da primavera ainda abrem o formulário anterior.
+  - question: O que conferir antes de compartilhar?
+    answer: Prazo, vagas, destinatários e integrações. Abra o link em outra janela e confira título e opções.
+---
+::

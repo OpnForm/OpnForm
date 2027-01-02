@@ -1,0 +1,100 @@
+---
+title: Compartilhar por QR code
+description: Crie um QR code com o link público para cartazes, embalagens ou cartões de mesa. Leia o código pelo celular antes de imprimir o lote.
+seo:
+  title: Crie um QR code para imprimir e compartilhar o formulário
+category: Compartilhamento e incorporação
+order: 715
+benefit: Dê acesso ao formulário por um cartaz.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Inscrição de expositores
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: Mostrar QR code do formulário
+  label: Na feira
+  before: Digitar o link
+  after: Ler para se inscrever
+  detail: A leitura abre a inscrição no celular.
+  fallback: É preciso digitar o endereço do cartaz.
+---
+
+::feature-setup
+---
+title: Inclua o formulário em um cartaz
+steps:
+  - title: Publique a inscrição
+    text: Abra o endereço final sem fazer login. Confira se as inscrições estão abertas.
+    panel:
+      kind: input
+      title: Publique a inscrição
+      icon: i-heroicons-qr-code
+      label: Formulário
+      value: Inscrição para a feira
+      action: Publicar
+  - title: Baixe o QR Code
+    text: Baixe o código QR nas opções de compartilhamento. Deixe uma margem e inclua uma instrução e um link legível.
+    panel:
+      kind: table
+      title: Cartão de boas-vindas
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ação
+          - Ler para se inscrever
+        - - Link
+          - Impresso
+  - title: Escaneie o impresso
+    text: Imprima um teste no tamanho final. Leia o código à distância normal e envie uma inscrição no celular.
+    panel:
+      kind: checks
+      title: Escaneie o impresso
+      icon: i-heroicons-check
+      value: Placa da feira
+      rows:
+        - - Leitura
+          - Aberto
+        - - Aplicação
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Um novo expositor se inscreve na feira
+---
+Quem quer vender na feira de domingo pede informações durante a montagem. Quase ninguém tem tempo de digitar um endereço longo no celular.
+
+Coloque o QR Code em um cartão na recepção. Inclua “Leia para se inscrever” e o link por escrito. Teste uma cópia impressa à distância de um braço antes de imprimir as demais.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: barcode-qr-code-fields
+    reason: Leia os códigos dos produtos dentro do formulário.
+  - slug: mobile-friendly-forms
+    reason: Confira o formulário no celular após ler o código.
+---
+::
+
+::feature-platform
+Na feira, coloque o código para inscrição de expositores no balcão de informações e o da pesquisa na saída. Indique a função de cada código e imprima o link abaixo.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve para ler um código como resposta?
+    answer: Não. Ele abre o formulário. Use o campo de leitura de códigos para registrar uma resposta.
+  - question: Preciso reimprimir quando mudo uma pergunta?
+    answer: Com a mesma URL, o código continua válido. Se mudar o endereço, teste os impressos e troque os códigos antigos.
+  - question: O QR Code dispensa a senha?
+    answer: Não. Senha, prazo e limite de respostas continuam valendo.
+  - question: Como testar a impressão?
+    answer: Imprima uma cópia no tamanho final. Teste a distância e a luz reais e envie usando dados móveis.
+---
+::

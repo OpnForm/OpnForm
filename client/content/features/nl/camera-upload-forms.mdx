@@ -1,0 +1,101 @@
+---
+title: Direct foto’s maken
+description: Laat iemand een levering of beschadigd artikel ter plekke fotograferen. Bewaar de foto bij de locatie en een korte beschrijving.
+seo:
+  title: Een foto maken en toevoegen via een mobiel formulier
+category: Formuliervelden
+order: 520
+benefit: Voeg een foto toe zonder het formulier te verlaten.
+availability: Gratis bestanden uploaden · Cameratoegang vereist
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Meldingen op straat
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Camera inschakelen
+  label: Wegdek
+  before: Schade beschrijven
+  after: Foto bijgevoegd
+  detail: De melding bevat een foto van de plek.
+  fallback: De ploeg krijgt alleen de tekst.
+---
+
+::feature-setup
+---
+title: Voeg een foto vanaf een telefoon toe
+steps:
+  - title: Leg uit wat op de foto moet
+    text: Voeg een uploadveld toe. Vraag om een foto van de schade en een herkenningspunt, genomen vanaf een veilige plek.
+    panel:
+      kind: input
+      title: Leg uit wat op de foto moet
+      icon: i-heroicons-camera
+      label: Label voor het veld
+      value: Wegdek
+      action: Bestandsveld toevoegen
+  - title: Zet de camera aan
+    text: Schakel de camera in en controleer de limieten voor bestandsgrootte en soort. Bied ook ruimte voor een beschrijving.
+    panel:
+      kind: table
+      title: Instellingen voor foto’s
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Camera
+          - Aan
+        - - Bestand
+          - Afbeelding
+  - title: Stuur een testfoto
+    text: Open de link op je telefoon. Geef cameratoegang, maak een foto en controleer de foto en straatnaam in de melding.
+    panel:
+      kind: checks
+      title: Stuur een testfoto
+      icon: i-heroicons-check
+      value: Voorbeeldrapport
+      rows:
+        - - Foto
+          - Toegevoegd
+        - - Straat
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Een foto van het wegdek voor de herstelploeg
+---
+Een bewoner ziet op weg naar huis een gat in de weg. De straatnaam vertelt de gemeente waar het zit. Een foto laat zien hoe groot de schade is.
+
+Street Care zet de camera aan bij het uploadveld. Maak op een geschikte telefoon een foto, bekijk die en voeg de straat toe. Controleer beide gegevens in de opgeslagen melding.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: file-upload-forms
+    reason: Accepteer ook een eerder gemaakte foto.
+  - slug: mobile-friendly-forms
+    reason: Test of een melding onderweg lukt.
+---
+::
+
+::feature-platform
+Vraag in het magazijn bij een beschadigd pakket om het pakketnummer, een detailfoto en een korte uitleg welk onderdeel vervangen moet worden.
+::
+
+::feature-questions
+---
+items:
+  - question: Opent elke telefoon hetzelfde camerascherm?
+    answer: Nee. Dat hangt af van apparaat, browser en rechten. Test de meest gebruikte toestellen.
+  - question: Wat als iemand geen camera kan gebruiken?
+    answer: Vermeld welke alternatieven je accepteert. Laat bij een optionele foto ook een beschrijving toe.
+  - question: Kan ik de formaten beperken?
+    answer: Bij OpnForm Cloud vanaf Pro. Controleer eerst het bestandstype en de grootte van veelvoorkomende telefoonfoto’s.
+  - question: Hoe koppel ik de foto aan de juiste klus?
+    answer: Vraag het werkbonnummer in een apart veld. Stuur twee testrapporten met verschillende foto’s en controleer per antwoord het nummer en de bijlage.
+---
+::

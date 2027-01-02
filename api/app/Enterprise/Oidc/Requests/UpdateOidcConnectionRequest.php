@@ -6,6 +6,7 @@ use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\RoleMapper;
 use App\Enterprise\Oidc\Rules\ValidOidcDomain;
 use App\Models\User;
+use App\Service\CustomDomainOwnershipService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,8 @@ class UpdateOidcConnectionRequest extends FormRequest
     {
         $connection = $this->route('connection');
         $connectionId = $connection instanceof IdentityConnection ? $connection->id : null;
-        $workspaceId = $connection instanceof IdentityConnection ? $connection->workspace_id : null;
+        $domain = $this->input('domain');
+        $needsDnsCheck = is_string($domain) && strtolower(trim($domain)) !== strtolower(trim($connection->domain));
 
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
@@ -37,18 +39,10 @@ class UpdateOidcConnectionRequest extends FormRequest
                 'sometimes',
                 'required',
                 'string',
-                'max:255',
                 new ValidOidcDomain(),
-                Rule::unique('identity_connections', 'domain')->ignore($connectionId)->where(function ($query) use ($workspaceId): \Illuminate\Database\Query\Builder {
-                    // Domain must be unique per workspace (or globally if workspace_id is null)
-                    if ($workspaceId) {
-                        return $query->where(function ($q) use ($workspaceId): void {
-                            $q->where('workspace_id', $workspaceId)
-                                ->orWhereNull('workspace_id');
-                        });
-                    }
-                    return $query->whereNull('workspace_id');
-                }),
+                // A case correction changes the routing key but needs no new TXT record.
+                Rule::when($needsDnsCheck, 'max:'.CustomDomainOwnershipService::MAX_DOMAIN_LENGTH),
+                Rule::when($domain !== $connection->domain, Rule::unique('identity_connections', 'domain')->ignore($connectionId)),
             ],
             'issuer' => ['sometimes', 'required', 'url'],
             'client_id' => ['sometimes', 'required', 'string'],
@@ -70,6 +64,12 @@ class UpdateOidcConnectionRequest extends FormRequest
 
     public function prepareForValidation(): void
     {
+        // Editing other settings must not rewrite a legacy routing key.
+        $domain = $this->input('domain');
+        if (is_string($domain) && $domain !== $this->route('connection')->domain) {
+            $this->merge(['domain' => strtolower(trim($domain))]);
+        }
+
         $options = $this->input('options');
         if (is_array($options)) {
             $this->merge(['options' => RoleMapper::normalizeOptions($options)]);

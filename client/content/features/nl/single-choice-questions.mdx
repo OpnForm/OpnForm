@@ -1,0 +1,101 @@
+---
+title: Vragen met één antwoord
+description: Vraag om één kaartsoort, afhaalpunt of datum. Gebruik keuzerondjes voor een korte lijst en een uitklapmenu voor veel opties.
+seo:
+  title: Een vraag maken waarbij één antwoord mogelijk is
+category: Enquêtes en quizzen
+order: 630
+benefit: Laat mensen één optie kiezen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Treinkaartje
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Eén keuze toestaan
+  label: Klasse
+  before: Meerdere keuzes mogelijk
+  after: Standaard
+  detail: Kies je het standaardtarief, dan vervalt de keuze voor de eerste klas.
+  fallback: Je kunt tegelijk twee klassen kiezen.
+---
+
+::feature-setup
+---
+title: Sta één keuze per antwoord toe
+steps:
+  - title: Voeg een keuzeveld toe
+    text: Voeg een vraag met één antwoord toe voor het treintarief.
+    panel:
+      kind: input
+      title: Voeg een keuzeveld toe
+      icon: i-heroicons-radio
+      label: Vraag
+      value: Kies een tarief
+      action: Opties toevoegen
+  - title: Kies de weergave
+    text: Gebruik keuzerondjes voor enkele tarieven of een keuzelijst voor een lange reeks.
+    panel:
+      kind: fields
+      title: Klasse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Optie 1
+          - Standaard
+        - - Optie 2
+          - Eerste klas
+  - title: Wijzig het antwoord
+    text: Kies eerst de eerste klas en dan standaard. Controleer of alleen het laatste tarief is opgeslagen.
+    panel:
+      kind: summary
+      title: Wijzig het antwoord
+      icon: i-heroicons-document-text
+      value: Ticketaanvraag
+      rows:
+        - - Tarief
+          - Standaard
+        - - Antwoorden
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Eén klasse per treinkaartje
+---
+De spoorclub heeft per reiziger één klasse nodig. In een open tekstveld lopen tarief en zitplaatsvoorkeur door elkaar.
+
+Kies eerst de eerste klasse en daarna standaard. Controleer of alleen standaard bewaard blijft. Vraag de zitplaatsvoorkeur apart.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: multiple-choice-forms
+    reason: Laat reizigers meerdere extra’s kiezen.
+  - slug: image-choice-questions
+    reason: Zet een foto bij elk type zitplaats.
+---
+::
+
+::feature-platform
+Toon bij de inschrijving voor een club het maand- en jaarbedrag. Wissel van optie en controleer of alleen de laatste keuze is opgeslagen.
+::
+
+::feature-questions
+---
+items:
+  - question: Hoe verplicht ik een keuze?
+    answer: Maak het veld verplicht en probeer zonder keuze te versturen. Het formulier hoort om een antwoord te vragen.
+  - question: Kan ik afbeeldingen toevoegen?
+    answer: Ja. Geef elke optie een afbeelding en een eigen label.
+  - question: Kan iemand van gedachten veranderen?
+    answer: Ja. Een nieuwe keuze vervangt de vorige.
+  - question: Wat als geen enkele optie past?
+    answer: Voeg ‘Anders’ toe en toon alleen bij die keuze een kort tekstveld. De andere antwoorden blijven vergelijkbaar.
+---
+::

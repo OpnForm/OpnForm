@@ -1,0 +1,103 @@
+---
+title: Página de agradecimento personalizada
+description: Confirme o recebimento e explique os próximos passos. Inclua uma referência, um prazo de retorno ou o link de um guia na tela final.
+seo:
+  title: Personalize a página de agradecimento do formulário
+category: Respostas
+order: 830
+benefit: Explique o que acontece após o envio.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Reserva para o jantar
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Editar mensagem final
+  label: Após o envio
+  before: Agradecemos a resposta
+  after: Confira seu e-mail
+  detail: Informaremos a disponibilidade até as 17h.
+  fallback: O cliente vê um agradecimento padrão.
+---
+
+::feature-setup
+---
+title: Explique quando a reserva será confirmada
+steps:
+  - title: Escolha a página final
+    text: Nas opções de envio, escolha mostrar a página de confirmação.
+    panel:
+      kind: input
+      title: Escolha a página final
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: Após o envio
+      value: Mostrar página final
+      action: Selecionar
+  - title: Escreva o próximo passo
+    text: Agradeça o pedido. Explique que a mesa ainda precisa de confirmação e informe quando o e-mail chegará.
+    panel:
+      kind: table
+      title: Mensagem de sucesso
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Solicitação
+          - Recebido
+        - - Retorno até
+          - 17h
+  - title: Leia como cliente
+    text: Envie um teste pelo link público. Leia a primeira linha no celular e confira se fica claro que a reserva está pendente.
+    panel:
+      kind: checks
+      title: Leia como cliente
+      icon: i-heroicons-check
+      value: Visão do convidado
+      rows:
+        - - Mensagem
+          - Visível
+        - - Próximo passo
+          - Claro
+---
+::
+
+::feature-example
+---
+title: Quando o restaurante vai responder?
+snippet:
+  label: Exemplo de mensagem
+  text: Recebemos sua solicitação. Vamos conferir as mesas disponíveis e responder por e-mail hoje até as 17h. Sua mesa estará reservada quando você receber a confirmação.
+---
+Um bistrô confere as mesas antes de aceitar o pedido. Quem lê apenas “Obrigado” pode achar que a mesa já está reservada.
+
+Leia a mensagem como cliente. Dá para entender o que o restaurante recebeu, quando conferir o e-mail e qual mensagem confirma a reserva?
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: confetti
+    reason: Comemore a inscrição em um evento especial.
+  - slug: form-redirects
+    reason: Mostre como chegar ao restaurante após o pedido.
+---
+::
+
+::feature-platform
+Após uma candidatura, mostre a vaga e o número da inscrição. Informe o prazo de resposta e para onde enviar um currículo corrigido. Teste a mensagem com duas vagas diferentes.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso mostrar dados da resposta?
+    answer: Use o seletor de menções onde disponível para inserir o nome do convidado. Teste também sem nome.
+  - question: A mensagem também chega por e-mail?
+    answer: Não. Ela aparece no navegador. Configure uma confirmação por e-mail para enviar uma cópia.
+  - question: Posso oferecer um arquivo?
+    answer: Sim. Crie um modelo de PDF, ative o download na página final e escolha o documento.
+  - question: Mensagem ou redirecionamento?
+    answer: Use uma mensagem para instruções ou uma referência. Redirecione se o próximo passo estiver em outra página, como uma agenda.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Opslaan en later doorgaan
+description: Boekingsnummer niet bij de hand? Sluit het formulier, zoek het nummer op en ga in dezelfde browser op hetzelfde apparaat verder zolang het concept er nog is.
+seo:
+  title: Een formulier opslaan en later verder invullen
+category: Reacties
+order: 810
+benefit: Laat bezoekers verdergaan in dezelfde browser.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Reisaanvragen
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Voortgang lokaal opslaan
+  label: Bij terugkomst
+  before: Opnieuw beginnen
+  after: Concept hersteld
+  detail: Bestemming en reisdata staan nog ingevuld.
+  fallback: De reiziger moet opnieuw beginnen.
+---
+
+::feature-setup
+---
+title: Laat de reiziger later verdergaan
+steps:
+  - title: Zet lokaal opslaan aan
+    text: Zet automatisch opslaan aan bij de verzendinstellingen en publiceer de wijziging.
+    panel:
+      kind: input
+      title: Zet lokaal opslaan aan
+      icon: i-heroicons-bookmark
+      label: Voortgang opslaan
+      value: Dezelfde browser
+      action: Opslaan aanzetten
+  - title: Onderbreek de aanvraag
+    text: Vul de bestemming en reisdatums in. Sluit het tabblad zonder te verzenden.
+    panel:
+      kind: table
+      title: Conceptaanvraag
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Bestemming
+          - Lissabon
+        - - Projectcode
+          - Ontbreekt
+  - title: Open het formulier opnieuw
+    text: Open dezelfde link in hetzelfde browserprofiel. Controleer de gegevens, vul de projectcode aan en verstuur.
+    panel:
+      kind: checks
+      title: Open het formulier opnieuw
+      icon: i-heroicons-check
+      value: Reisanvraag
+      rows:
+        - - Bestemming
+          - Hersteld
+        - - Code
+          - Toegevoegd
+---
+::
+
+::feature-example
+---
+title: Een reisaanvraag in twee keer
+---
+De reisdata voor Lissabon zijn bekend. De reiziger wacht nog op een projectcode van een collega.
+
+Vul Lissabon en de data in en sluit het tabblad. Open de link opnieuw in dezelfde browser op hetzelfde apparaat. Controleer de bewaarde antwoorden, vul de code aan en dien één aanvraag in.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: partial-submissions
+    reason: Kies apart of het reisteam onvolledige aanvragen mag zien.
+  - slug: multi-step-forms
+    reason: Splits reisplan, kosten en goedkeuring op.
+---
+::
+
+::feature-platform
+Ontbreekt bij de reisaanvraag nog een projectcode? Laat de medewerker terugkomen op hetzelfde apparaat en in hetzelfde browserprofiel. Controleer met een test welke antwoorden terugkomen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik op mijn telefoon beginnen en op een laptop verdergaan?
+    answer: Het concept staat in de browser. Bij een ander apparaat, gewiste sitegegevens of na een privésessie kan het onbereikbaar zijn.
+  - question: Wat is het verschil met een gedeeltelijk antwoord?
+    answer: Een concept helpt de bezoeker in dezelfde browser verder. Met gedeeltelijke antwoorden ziet de eigenaar onvolledige reacties. Je stelt beide apart in.
+  - question: Wat vertel ik over gedeelde apparaten?
+    answer: Leg uit dat gegevens in de browser kunnen blijven staan. Overweeg automatisch bewaren uit te zetten op een gedeelde computer.
+---
+::

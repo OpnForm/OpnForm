@@ -1,0 +1,102 @@
+---
+title: Make-integratie
+description: Stuur reacties in Make via verschillende routes. Maak op basis van het aantal of het type aanvraag een taak met de juiste gegevens voor het juiste team.
+seo:
+  title: Formulierreacties verdelen met een Make-scenario
+category: Integraties
+order: 1015
+benefit: Start meerdere acties vanuit één formulier.
+availability: Make-account vereist
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Fietsverhuur
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Scenario activeren
+  label: Groepsaanvraag
+  before: Aanvraag ontvangen
+  after: Verhuurtaak aangemaakt
+  detail: Groepen krijgen een eigen route.
+  fallback: De verhuurder moet de aanvraag doorsturen.
+---
+
+::feature-setup
+---
+title: Verdeel huuraanvragen met een scenario in Make
+steps:
+  - title: Koppel het formulier
+    text: Voeg OpnForm zo nodig via de integratielink toe aan Make. Start een scenario met een nieuwe huuraanvraag.
+    panel:
+      kind: input
+      title: Koppel het formulier
+      icon: i-heroicons-arrows-pointing-out
+      label: Trigger
+      value: Fietsverhuur
+      action: Module toevoegen
+  - title: Stel de routes in
+    text: Lees het aantal fietsen uit een testaanvraag. Maak aparte routes voor grote groepen en gewone aanvragen.
+    panel:
+      kind: mapping
+      title: Grootte van de groep
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - 1 tot 5
+          - Balie
+        - - 6 of meer
+          - Groepen
+  - title: Test elke route
+    text: Vraag vijf en zes fietsen aan. Controleer welk team elke aanvraag ontvangt voor je het scenario aanzet.
+    panel:
+      kind: checks
+      title: Test elke route
+      icon: i-heroicons-check
+      value: Routecontrole
+      rows:
+        - - 5 fietsen
+          - Balie
+        - - 6 fietsen
+          - Groepen
+---
+::
+
+::feature-example
+---
+title: Twee routes voor een fietsverhuurder
+---
+City Cycles behandelt aanvragen tot vijf fietsen aan de balie. Vanaf zes fietsen controleert de groepsafdeling de voorraad en regelt het ophalen.
+
+Geef beide routes in Make een eigen filter. Vraag eerst vijf fietsen aan en daarna zes. Elk team hoort één taak te krijgen. Krijgen beide teams dezelfde aanvraag, controleer dan of de filters overlappen.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: conditional-integrations
+    reason: Filter welke reacties de koppeling starten.
+  - slug: zapier
+    reason: Koppel boekingen aan je apps in Zapier.
+---
+::
+
+::feature-platform
+Laat de winkel aanvragen voor één tot vijf fietsen afhandelen en stuur groepen vanaf zes fietsen naar de coördinator. Test met vijf en zes fietsen en controleer of elke aanvraag precies één taak oplevert.
+
+[Make koppelen](/nl/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Waar stel ik de regels in?
+    answer: Verdeel acties over routes in Make. Een voorwaarde in OpnForm bepaalt of een aanvraag naar Make gaat.
+  - question: Kan ik met een webhook beginnen?
+    answer: Ja. Vul de webhook-URL in bij het formulier en doe een test om de velden te herkennen.
+  - question: Kan ik meerdere acties uitvoeren?
+    answer: Ja. Koppel de gegevens per module en controleer de resultaten, zeker als een stap de ID van de vorige nodig heeft.
+  - question: Wat als twee routes passen?
+    answer: Controleer de filters. Test bij één gewenste route of vijf fietsen alleen naar de gewone balie gaan en zes alleen naar de groepsbalie.
+---
+::

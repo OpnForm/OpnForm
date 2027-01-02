@@ -1,0 +1,102 @@
+---
+title: Formularvorlagen
+description: Wähle eine Vorlage für Anmeldungen, Bewerbungen oder Umfragen. Übernimm die passenden Fragen, ersetze die Beispiele und teile deine Version.
+seo:
+  title: Formularvorlagen für Anmeldungen und Bewerbungen
+category: Formularerstellung
+order: 115
+benefit: Starte mit einem fertigen Fragenkatalog.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: hike
+  mark: summit
+  brand: Ridge Guides
+  event: Wanderwochenenden
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Vorlage verwenden
+  label: Ausgangspunkt
+  before: Leeres Formular
+  after: Veranstaltungsanmeldung
+  detail: Termin · Gruppe · Treffpunkt
+  fallback: Jede Tour beginnt mit einem leeren Formular.
+---
+
+::feature-setup
+---
+title: Eine Vorlage an deine Veranstaltung anpassen
+steps:
+  - title: Vorlage auswählen
+    text: Suche nach Anlass oder Branche und öffne die Vorschau der Vorlage.
+    panel:
+      kind: input
+      title: Vorlage auswählen
+      icon: i-heroicons-rectangle-stack
+      label: Vorlage
+      value: Veranstaltungsanmeldung
+      action: Vorlage verwenden
+  - title: Fragen anpassen
+    text: Passe Fragen, Optionen und Hinweise an die Wanderung an. Entferne Angaben, die der Guide nicht braucht.
+    panel:
+      kind: fields
+      title: Wochenendausflug
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Datum
+          - Samstag
+        - - Treffpunkt
+          - Nordtor
+  - title: Kopie testen
+    text: Prüfe die Einstellungen und sende eine Testanmeldung. Teile dann den Link deiner Fassung.
+    panel:
+      kind: summary
+      title: Kopie testen
+      icon: i-heroicons-document-text
+      value: Anmeldung für den Ausflug
+      rows:
+        - - Wanderer
+          - "3"
+        - - Status
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Für jede Wanderung eine eigene Anmeldung
+---
+Ridge Guides bietet Tages- und Wochenendtouren an. Die Anreise betrifft alle, die Ausrüstung für die Übernachtung nur die zweite Gruppe.
+
+Der Wanderführer wählt eine Vorlage für die Anmeldung zu einer Veranstaltung. Er passt die Fragen an die jeweilige Tour an.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: duplicate-forms
+    reason: Erstelle eine Kopie für die nächste Wanderung.
+  - slug: form-customization
+    reason: Nutze die Vereinsfarben für die Anmeldung.
+---
+::
+
+::feature-platform
+Bietest du einen Workshop in drei Städten an? Erstelle für jeden Ort eine Kopie der Vorlage. Passe Termine und Treffpunkt an und prüfe die Adresse in jeder Bestätigungsmail.
+
+[Formularvorlagen ansehen](/templates).
+::
+
+::feature-questions
+---
+items:
+  - question: Ändere ich dabei die Vorlage?
+    answer: Nein. Du erhältst ein eigenes Formular, das du unabhängig anpasst.
+  - question: Kann ich ein eigenes Formular wiederverwenden?
+    answer: Ja. Dupliziere es oder schau dir die Vorlagenoptionen im Arbeitsbereich an.
+  - question: Was ist bei einer Funktion außerhalb meines Tarifs zu tun?
+    answer: Prüfe die Verfügbarkeit im Editor. Entferne oder ersetze eine fehlende Funktion oder vergleiche die Tarife.
+  - question: Was passe ich zuerst an?
+    answer: Prüfe Optionen, Termine und Bestätigung. Teste, wer die Benachrichtigung bekommt.
+---
+::

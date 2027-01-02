@@ -1,0 +1,106 @@
+---
+title: Création de formulaires par IA
+description: Pour une demande de réservation, demandez à l’IA de recueillir la date, l’effectif et l’adresse e-mail. Relisez les questions et testez le formulaire.
+seo:
+  title: Créer un formulaire avec l’IA à partir d’une consigne
+category: Création de formulaires
+order: 110
+benefit: Passez de quelques mots à un formulaire modifiable.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Vol en montgolfière
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Générer les questions
+  label: Demande de vol
+  before: Une courte consigne
+  after: 3 questions proposées
+  detail: Date du vol · Passagers · Coordonnées
+  fallback: Vous rédigez les questions une par une.
+---
+
+::feature-setup
+---
+title: Passer d’une consigne à une demande de vol
+steps:
+  - title: Préciser le besoin
+    text: Indiquez qui remplit le formulaire, ce que vous voulez savoir et ce qui se passe après l’envoi. Distinguez une demande de vol d’une réservation ferme.
+    panel:
+      kind: input
+      title: Préciser le besoin
+      icon: i-heroicons-sparkles
+      label: Consigne
+      value: Vol en montgolfière à l’aube
+      action: Générer le formulaire
+  - title: Relire les questions
+    text: Vérifiez que la date ouvre un calendrier et que le champ « Nombre de passagers » attend un nombre entier. Rendez l’adresse e-mail obligatoire pour pouvoir répondre.
+    panel:
+      kind: mapping
+      title: Réservation de vol
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Date du vol
+          - Date
+        - - Taille du groupe
+          - Nombre
+  - title: Tester avec quatre passagers
+    text: Envoyez une demande pour quatre personnes. Vérifiez la date, l’effectif et l’adresse dans le tableau des réponses.
+    panel:
+      kind: checks
+      title: Tester avec quatre passagers
+      icon: i-heroicons-check
+      value: Demande de vol
+      rows:
+        - - Passagers
+          - "4"
+        - - Contact
+          - Fourni
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Essayez avec un vol en montgolfière
+snippet:
+  label: Exemple de consigne
+  text: Crée un formulaire court pour demander un vol en montgolfière au lever du soleil. Demande la date souhaitée, le nombre de passagers et une adresse e-mail. Précise que le pilote confirmera le vol après avoir consulté la météo.
+---
+Voici une consigne à reprendre dans le générateur. Pour votre activité, remplacez le vol par la prestation proposée et la météo par votre condition de confirmation.
+
+Chez Dawn Flight, le pilote valide l’horaire après avoir consulté la météo. Le message final confirme uniquement la réception de la demande. Les passagers savent qu’ils doivent encore attendre son feu vert.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: ai-field-generation
+    reason: Ajouter des questions à un formulaire déjà prêt.
+  - slug: mcp
+    reason: Construire et revoir le formulaire dans une conversation avec votre assistant IA.
+---
+::
+
+::feature-platform
+Pour un sondage, indiquez à l’IA la décision à prendre. Si vous hésitez à reconduire un atelier, demandez une note et la raison de cette note. Vérifiez que les deux extrémités de l’échelle sont explicites.
+
+[Essayer le générateur de formulaires par IA](/fr/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je modifier les questions proposées par l’IA ?
+    answer: Oui. Le brouillon s’ouvre dans l’éditeur. Vous pouvez renommer les champs, ajouter des choix et modifier la mise en page.
+  - question: Que faut-il préciser dans ma consigne ?
+    answer: Précisez qui va répondre, ce que vous cherchez à savoir et ce que vous allez décider. Pour un vol, demandez la date souhaitée, le nombre de passagers et l’adresse e-mail de la personne à contacter.
+  - question: Puis-je compléter un brouillon existant avec l’IA ?
+    answer: Oui. Demandez de nouvelles questions depuis le formulaire en cours. Relisez-les avec celles que vous voulez conserver.
+  - question: Quelles informations éviter dans ma consigne ?
+    answer: Décrivez les données attendues avec des exemples fictifs. Pour une réservation, demandez un champ e-mail et un nombre de passagers. Les vrais passagers saisiront leurs coordonnées plus tard.
+---
+::

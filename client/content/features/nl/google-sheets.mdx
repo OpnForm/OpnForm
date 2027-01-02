@@ -1,0 +1,102 @@
+---
+title: Google Sheets-integratie
+description: Een bestelling voor planten? Google Sheets voegt een rij met ID, tijd en antwoorden toe. Groepeer de soorten en tel de aantallen op voor het afhalen.
+seo:
+  title: Reacties automatisch in Google Sheets opslaan
+category: Integraties
+order: 1005
+benefit: Voeg per reactie een rij aan je werkblad toe.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Planten bestellen
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Google Sheets koppelen
+  label: Bestelling
+  before: Alleen in OpnForm
+  after: Nieuwe rij toegevoegd
+  detail: Basilicum · 12 planten · Vrijdag ophalen
+  fallback: Het team typt de bestelling over.
+---
+
+::feature-setup
+---
+title: Verzamel plantenbestellingen in Google Sheets
+steps:
+  - title: Koppel je account
+    text: Voeg Google Sheets toe en koppel een account dat het bestelblad mag maken en beheren.
+    panel:
+      kind: input
+      title: Koppel je account
+      icon: i-heroicons-table-cells
+      label: Verbinding
+      value: Tuincentrum
+      action: Google koppelen
+  - title: Open het nieuwe blad
+    text: Sla op en wacht tot het blad is aangemaakt. Open het via de koppeling en bekijk de kolomkoppen.
+    panel:
+      kind: mapping
+      title: Besteloverzicht
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Inzendings-ID
+          - Kolom A
+        - - Verstuurd (UTC)
+          - Kolom B
+  - title: Plaats een testbestelling
+    text: Bestel twaalf basilicumplanten. Zoek de inzendings-ID in het blad, controleer het aantal en kijk wie toegang heeft.
+    panel:
+      kind: summary
+      title: Plaats een testbestelling
+      icon: i-heroicons-document-text
+      value: Nieuwe bestelling
+      rows:
+        - - Plant
+          - Basilicum
+        - - Hoeveelheid
+          - "12"
+---
+::
+
+::feature-example
+---
+title: Een afhaallijst die met elke bestelling groeit
+---
+Plant House maakt de afhaallijst voor vrijdag. Het team wil weten hoeveel basilicum het na de nachtelijke bestellingen moet klaarzetten.
+
+Bestel 12 basilicumplantjes en daarna nog 3. Controleer of je twee rijen met verschillende inzendings-ID’s ziet. Filter op afhaaldatum en soort en tel de aantallen op. Er moeten 15 plantjes klaarstaan.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: csv-export
+    reason: Download eerdere bestellingen als CSV-bestand.
+  - slug: conditional-integrations
+    reason: Stuur alleen bestellingen voor de kas naar het blad.
+---
+::
+
+::feature-platform
+Vraag bij de kwekerij in aparte velden naar plantensoort en aantal. Tel de aantallen per soort op in een tweede tabblad van Google Sheets om de planten voor die dag klaar te zetten.
+
+[Google Sheets koppelen](/nl/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Verandert een cel ook de oorspronkelijke reactie?
+    answer: Nee. De koppeling voegt gegevens toe aan Sheets. Verbeter het origineel in OpnForm.
+  - question: Hoe neem ik eerdere bestellingen over?
+    answer: Exporteer ze als CSV-bestand. Vergelijk voor de import de ID’s om dubbele bestellingen te voorkomen.
+  - question: Wie ziet de nieuwe rijen?
+    answer: Controleer de deelinstellingen in Google Sheets. Je beheert de toegang tot de OpnForm-werkruimte apart.
+  - question: Hoe test ik de verbinding?
+    answer: Open het blad via de koppeling. Zoek de ID en het UTC-tijdstip van de proefbestelling en bekijk soort en aantal in die rij. De afhaaldatum komt uit de vraag over afhalen.
+---
+::

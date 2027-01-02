@@ -1,0 +1,9 @@
+{
+  "preset": "empty",
+  "rules": {
+    "lambda_not_used_import": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}

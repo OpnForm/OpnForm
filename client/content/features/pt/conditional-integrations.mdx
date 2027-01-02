@@ -1,0 +1,101 @@
+---
+title: Integrações condicionais
+description: Escolha quais respostas disparam um e-mail, uma mensagem ou um webhook. Encaminhe reservas de grupo e pedidos individuais para equipes diferentes.
+seo:
+  title: Acione um e-mail ou webhook conforme a resposta
+category: Integrações
+order: 1025
+benefit: Direcione cada pedido para a equipe certa.
+availability: Requer uma integração conectada
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Pedidos de viagem
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Avisar só para grupos
+  label: Grupo de 18 pessoas
+  before: Todas as solicitações
+  after: Equipe de grupos avisada
+  detail: Passageiros individuais não acionam o aviso.
+  fallback: Todos os pedidos geram o mesmo aviso.
+---
+
+::feature-setup
+---
+title: Avise a equipe de grupos quando necessário
+steps:
+  - title: Pergunte o tipo de viagem
+    text: Pergunte o tipo de viagem com opções fixas para grupo e individual.
+    panel:
+      kind: input
+      title: Pergunte o tipo de viagem
+      icon: i-heroicons-arrows-pointing-out
+      label: Tipo de viagem
+      value: Individual ou em grupo
+      action: Adicionar pergunta
+  - title: Defina a condição
+    text: Ative a lógica na integração de grupos. Selecione o tipo de viagem, a condição de igualdade e a opção Grupo.
+    panel:
+      kind: mapping
+      title: Enviar aviso
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo de viagem
+          - É igual a
+        - - Resposta
+          - Grupo
+  - title: Teste os dois caminhos
+    text: Envie um teste de cada tipo. Confira os dois no OpnForm e apenas o de grupo no destino.
+    panel:
+      kind: checks
+      title: Teste os dois caminhos
+      icon: i-heroicons-check
+      value: Setor de grupos
+      rows:
+        - - Grupo
+          - Enviado
+        - - Individual
+          - Ignorado
+          - true
+---
+::
+
+::feature-example
+---
+title: Um formulário para duas bilheterias
+---
+A companhia ferroviária tem um setor de grupos. Uma professora que pede uma cotação para 18 passageiros precisa desse setor. Um passageiro sozinho usa o atendimento comum.
+
+Adicione a condição ao aviso de grupos. Envie um pedido de grupo e um individual. Confira se há duas respostas no OpnForm e um único alerta no setor de grupos.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: conditional-logic
+    reason: Faça perguntas extras apenas para grupos.
+  - slug: slack-notifications
+    reason: Envie os pedidos de grupos ao canal da bilheteria no Slack.
+---
+::
+
+::feature-platform
+No suporte, avise o plantão se a resposta indicar indisponibilidade do serviço. Envie os pedidos comuns para a fila normal e teste uma resposta que não deva disparar nenhum dos alertas.
+::
+
+::feature-questions
+---
+items:
+  - question: Perco a resposta se o aviso não for enviado?
+    answer: Não. A regra controla o aviso. A resposta aceita continua na tabela.
+  - question: Posso usar uma regra por destino?
+    answer: Sim. Configure cada integração separadamente e teste um caso que atenda às duas regras.
+  - question: E se não houver condição?
+    answer: Uma integração ativa pode rodar a cada envio aplicável.
+  - question: Qual é a diferença para a lógica dos campos?
+    answer: A lógica dos campos escolhe as perguntas visíveis. A condição da integração decide a ação após o envio.
+---
+::

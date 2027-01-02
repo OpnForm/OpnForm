@@ -221,9 +221,7 @@ class TallyImporter extends AbstractImporter
         $name = $property['name'] ?? '';
         $placeholder = $property['placeholder'] ?? null;
 
-        return $name === ''
-            || $name === 'Untitled'
-            || $name === 'Checkbox'
+        return in_array($name, ['', 'Untitled', 'Checkbox'], true)
             || ($placeholder !== null && $name === $placeholder);
     }
 
@@ -472,7 +470,7 @@ class TallyImporter extends AbstractImporter
         }
 
         foreach ($index as &$opts) {
-            usort($opts, fn ($a, $b): int => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
+            usort($opts, fn (array $a, array $b): int => ($a['payload']['index'] ?? 0) <=> ($b['payload']['index'] ?? 0));
         }
 
         return $index;
@@ -545,7 +543,7 @@ class TallyImporter extends AbstractImporter
     {
         return array_values(array_filter(
             array_map(fn ($opt): string => $this->extractOptionText($opt), $optionBlocks),
-            fn ($s): bool => $s !== ''
+            fn (string $s): bool => $s !== ''
         ));
     }
 

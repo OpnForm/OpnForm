@@ -59,6 +59,7 @@ return [
     'image' => ':attribute mora biti slika.',
     'in' => 'Izabrani :attribute je nevažeći.',
     'in_array' => 'Polje :attribute ne postoji u :other.',
+    'indisposable' => 'Jednokratne adrese e-pošte nisu dozvoljene.',
     'integer' => ':attribute mora biti ceo broj.',
     'ip' => ':attribute mora biti važeća IP adresa.',
     'ipv4' => ':attribute mora biti važeća IPv4 adresa.',

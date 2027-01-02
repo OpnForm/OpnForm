@@ -1,0 +1,106 @@
+---
+title: Diseño de correos
+description: Escribe un asunto fácil de buscar, indica el nombre del remitente e incluye las respuestas útiles en el mensaje. Comprueba el resultado con una prueba.
+seo:
+  title: Personalizar las plantillas y los asuntos de los correos
+category: Correos y avisos
+order: 920
+benefit: Adapta las confirmaciones a tu marca.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Envío de muestras
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: Personalizar el correo
+  label: Pedido de muestras
+  before: Aviso genérico
+  after: Recibo de Scent Works
+  detail: Un asunto claro y la lista de muestras.
+  fallback: El correo usa el diseño estándar.
+---
+
+::feature-setup
+---
+title: Personaliza el correo de un pedido de muestras
+steps:
+  - title: Indica el remitente
+    text: Abre el aviso por correo del formulario de muestras. Elige un remitente reconocible y un asunto que identifique el pedido.
+    panel:
+      kind: input
+      title: Indica el remitente
+      icon: i-heroicons-swatch
+      label: Nombre del remitente
+      value: Scent Works
+      action: Aplicar remitente
+  - title: Redacta el mensaje
+    text: Pon las fragancias elegidas al principio del correo e indica la fecha prevista de envío. Desactiva «Include submission data» y, si aparece, «Edit Submission Link».
+    panel:
+      kind: mapping
+      title: Disposición del mensaje
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Encabezado
+          - Tus muestras
+        - - Detalles
+          - Lista de aromas
+  - title: Comprueba la bandeja
+    text: Envíate una prueba con tres fragancias y una nota aparte. Revisa la lista y la fecha en el móvil. No deben aparecer la nota ni el enlace de edición.
+    panel:
+      kind: checks
+      title: Comprueba la bandeja
+      icon: i-heroicons-check
+      value: Vista del correo
+      rows:
+        - - Asunto
+          - Claro
+        - - Muestras
+          - Enumeradas
+---
+::
+
+::feature-example
+---
+title: Los aromas elegidos y la fecha de envío
+snippet:
+  label: Correo de ejemplo
+  text: |-
+    Tus muestras de Scent Works · Pedido 184
+
+    Estamos preparando Cedro, Iris e Higo. Tenemos previsto enviarlas el viernes. Recibirás el enlace de seguimiento cuando el paquete salga del estudio.
+---
+Quien pide muestras de perfume quiere comprobar los aromas y saber cuándo saldrá el paquete. En el móvil cuesta encontrarlos entre todas las respuestas.
+
+Scent Works pone la referencia en el asunto y los tres aromas en la primera frase. Haz una prueba sin la nota opcional y revisa que se entienda la fecha de envío.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: custom-smtp
+    reason: Usa el servicio de correo del estudio.
+  - slug: confirmation-emails
+    reason: Envía el resumen a quien pidió las muestras.
+---
+::
+
+::feature-platform
+Pon la referencia del pedido en el asunto y las muestras elegidas al principio del mensaje. Añade la fecha de envío prevista y una dirección para cambios.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿El nombre del remitente cambia el correo?
+    answer: No. El nombre es independiente de la dirección. Para enviar desde tu cuenta, consulta las opciones de SMTP propio.
+  - question: ¿Puedo usar diseños distintos para clientes y equipo?
+    answer: Sí. Crea dos avisos. Pon los detalles de preparación en el interno y un resumen del pedido en el del cliente.
+  - question: ¿Pueden responder al equipo adecuado?
+    answer: Si tienes la opción Reply-To, elige la dirección y compruébala al responder a una prueba.
+  - question: ¿Cómo evito huecos si falta una respuesta?
+    answer: Haz una prueba con los campos opcionales vacíos. Pon esos datos en líneas separadas o usa frases que funcionen sin ellos.
+---
+::

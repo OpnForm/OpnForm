@@ -1,0 +1,100 @@
+---
+title: Respuestas editables
+description: Envía un enlace privado para que cada invitado corrija su menú, dirección o asistencia. Los cambios se guardan en la respuesta original.
+seo:
+  title: Permitir cambios en una respuesta después del envío
+category: Respuestas
+order: 815
+benefit: Permite corregir las respuestas tras el envío.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Confirmación de cena
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Permitir cambios por enlace
+  label: Menú elegido
+  before: Menú estándar
+  after: Menú vegetariano
+  detail: La reserva original muestra el nuevo menú.
+  fallback: El invitado debe escribir al organizador.
+---
+
+::feature-setup
+---
+title: Permite cambiar una reserva enviada
+steps:
+  - title: Activa la edición
+    text: Activa la edición de respuestas. Si muestras el botón en la página final, llámalo «Cambiar mi reserva».
+    panel:
+      kind: input
+      title: Activa la edición
+      icon: i-heroicons-pencil-square
+      label: Texto del botón
+      value: Cambiar mi confirmación
+      action: Activar la edición
+  - title: Facilita el enlace de edición
+    text: Envía una prueba y abre su enlace de edición. Para reenviarlo, copia el de esa respuesta concreta en el panel.
+    panel:
+      kind: fields
+      title: Respuesta del invitado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Menú
+          - Estándar
+        - - Enlace de edición
+          - Listo
+  - title: Cambia una respuesta
+    text: Cambia el menú y guarda. Confirma que la fila original se actualice y que el invitado aparezca una sola vez.
+    panel:
+      kind: summary
+      title: Cambia una respuesta
+      icon: i-heroicons-document-text
+      value: Confirmación actualizada
+      rows:
+        - - Menú
+          - Vegetariano
+        - - Filas
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un cambio de menú a última hora
+---
+Una invitada confirma que irá a la boda antes de conocer el menú. Una semana después, la pareja necesita enviar los platos al catering.
+
+La invitada usa su enlace privado para cambiar el menú estándar por el vegetariano. Actualiza la lista y comprueba que la misma fila muestre el nuevo menú y conserve su identificador.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: submission-management
+    reason: Corrige una reserva en nombre de un invitado.
+  - slug: update-existing-records
+    reason: Actualiza la fila de una lista con una referencia común.
+---
+::
+
+::feature-platform
+Deja que los invitados actualicen su menú mientras confirman la asistencia. Exporta las respuestas justo antes de enviarlas al catering y comunica aparte cualquier cambio posterior.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Quién puede usar el enlace de edición?
+    answer: Trátalo como privado. Compártelo solo con quien deba editar la respuesta. Cualquiera que lo reciba podría cambiarla.
+  - question: ¿Puede mi equipo hacer una corrección?
+    answer: Sí. Con los permisos adecuados se puede editar desde el panel sin pedir al invitado que vuelva.
+  - question: ¿Se actualiza la lista que envié al catering?
+    answer: No. El archivo exportado conserva los datos de entonces. Envía otra versión tras los últimos cambios.
+  - question: ¿Cómo compruebo que no se creó otra entrada?
+    answer: Anota el ID de una respuesta de prueba. Cámbiala desde el enlace y actualiza la tabla. La fila original debe mostrar el cambio.
+---
+::

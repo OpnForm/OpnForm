@@ -1,0 +1,101 @@
+---
+title: Créateur de formulaires open source
+description: Retrouvez le cœur d’OpnForm sous AGPLv3 sur GitHub. Créez un sondage et exportez les réponses en CSV sur OpnForm Cloud ou sur votre propre serveur.
+seo:
+  title: Créateur de formulaires open source avec éditeur visuel et API
+category: Open source et hébergement
+order: 405
+benefit: Examinez le code et lancez votre propre instance.
+availability: Cœur open source · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Projet de quartier
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Lancer la version open source
+  label: Consultation locale
+  before: Code sur GitHub
+  after: Formulaire en local
+  detail: Une réponse test arrive sur votre propre instance.
+  fallback: Vous pouvez lire le code avant l’installation.
+---
+
+::feature-setup
+---
+title: Évaluer OpnForm avec un vrai questionnaire
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Examiner le code
+    text: Consultez le dépôt et la licence du cœur open source. Repérez les options de l’édition Enterprise dont votre enquête pourrait avoir besoin.
+    panel:
+      kind: input
+      title: Examiner le code
+      icon: i-heroicons-code-bracket-square
+      label: Projet
+      value: OpnForm
+      action: Consulter le code
+  - title: Lancer une instance d’essai
+    text: Suivez le guide Docker dans un environnement de test. Configurez les adresses de l’application, la base de données, le stockage et l’envoi d’e-mails.
+    panel:
+      kind: table
+      title: Déploiement
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Édition
+          - Community
+        - - Hébergement
+          - Votre serveur
+  - title: Suivre une réponse
+    text: Publiez une courte enquête et envoyez une réponse fictive. Vérifiez où sont enregistrées les données et les pièces jointes. Ouvrez ensuite l’export CSV.
+    panel:
+      kind: checks
+      title: Suivre une réponse
+      icon: i-heroicons-check
+      value: Test du sondage
+      rows:
+        - - Réponse
+          - Enregistrée
+        - - CSV
+          - Exporté
+---
+::
+
+::feature-example
+---
+title: Une enquête de quartier sur une passerelle
+---
+Common Works interroge les habitants sur un projet de passerelle. Avant de lancer la consultation, les bénévoles veulent comprendre où iront les réponses.
+
+Ils testent l’édition Community sur leur serveur. Une personne remplit le questionnaire, une autre retrouve la réponse et vérifie qu’elle peut exploiter le fichier exporté.
+::
+
+::feature-related
+---
+title: Héberger et gérer vos formulaires
+items:
+  - slug: self-hosted-form-builder
+    reason: Préparer le déploiement sur votre infrastructure.
+  - slug: s3-file-storage
+    reason: Choisir où conserver les pièces jointes.
+---
+::
+
+::feature-platform
+Pour évaluer OpnForm, reprenez un de vos formulaires avec des données d’essai. Vérifiez une condition, exportez les réponses au format CSV et testez l’intégration utilisée par l’équipe. Vous pouvez aussi consulter le [code source](https://github.com/OpnForm/OpnForm).
+::
+
+::feature-questions
+---
+items:
+  - question: Puis-je utiliser OpnForm sans administrer de serveur ?
+    answer: Oui. OpnForm Cloud héberge l’application pour vous. Le dépôt public reste consultable pour étudier le code ou comparer les possibilités de déploiement.
+  - question: Toutes les fonctionnalités du dépôt sont-elles incluses dans Community ?
+    answer: Le cœur d’OpnForm est open source sous licence AGPLv3. Les fonctionnalités Enterprise ont une licence distincte. Consultez le comparatif des éditions si vous avez besoin de règles d’accès avancées.
+  - question: Où signaler un problème sur la version open source ?
+    answer: Ouvrez un ticket dans le dépôt GitHub d’OpnForm. Joignez un petit exemple avec des données fictives pour permettre aux contributeurs de reproduire le problème.
+  - question: Comment comparer Community et OpnForm Cloud ?
+    answer: Prenez un formulaire utilisé par l’équipe. Listez ses champs, ses intégrations et le nombre de personnes qui le modifient. Ajoutez à la comparaison le temps nécessaire aux mises à jour et sauvegardes du serveur.
+---
+::

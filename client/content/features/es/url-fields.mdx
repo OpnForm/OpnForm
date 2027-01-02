@@ -1,0 +1,100 @@
+---
+title: Campos de dirección web
+description: Pide un enlace a un portafolio, perfil o proyecto. El campo URL detecta direcciones incompletas para corregirlas antes del envío.
+seo:
+  title: Pedir y validar una URL en un formulario
+category: Campos de formulario
+order: 550
+benefit: Comprueba el formato de los enlaces recibidos.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Candidaturas de artistas
+  icon: i-heroicons-link
+  variant: field
+  toggle: Verificar el formato del enlace
+  label: Portfolio
+  before: Mi portfolio
+  after: https://example.com
+  detail: Un enlace para el jurado.
+  fallback: El jurado necesita la dirección completa.
+---
+
+::feature-setup
+---
+title: Pide un enlace que el equipo pueda abrir
+steps:
+  - title: Elige el campo URL
+    text: Añade un campo de URL e indica qué página del portfolio debe ver el jurado.
+    panel:
+      kind: input
+      title: Elige el campo URL
+      icon: i-heroicons-link
+      label: Etiqueta del campo
+      value: Enlace del portafolio
+      action: Añadir campo
+  - title: Da un ejemplo
+    text: Muestra una dirección completa y explica si el enlace debe abrirse sin iniciar sesión.
+    panel:
+      kind: table
+      title: Portafolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - URL completa
+        - - Acceso
+          - Público
+  - title: Prueba el enlace
+    text: Prueba una URL mal escrita. Envía luego un enlace completo y ábrelo en otro navegador sin iniciar sesión.
+    panel:
+      kind: checks
+      title: Prueba el enlace
+      icon: i-heroicons-check
+      value: Revisión del portafolio
+      rows:
+        - - Formato
+          - Aceptado
+        - - Página
+          - Accesible
+---
+::
+
+::feature-example
+---
+title: Un portfolio sin archivos pesados
+---
+Una feria de joyería pide un enlace por artista. Una dirección válida puede llevar a una página que pide al jurado iniciar sesión.
+
+Solicita la URL completa. Pide al artista que la abra antes en una ventana privada y confirme que se puede ver la colección sin pedir acceso.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: file-upload-forms
+    reason: Acepta un archivo si el artista no tiene web.
+  - slug: field-validation
+    reason: Comprueba los demás datos de la candidatura.
+---
+::
+
+::feature-platform
+En un concurso de diseño, pide un enlace al portfolio y otro al proyecto presentado. Pon un nombre distinto a cada campo para que el jurado llegue directamente a la obra.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Una URL válida es pública?
+    answer: No. El enlace puede tener un formato correcto y llevar a una página restringida.
+  - question: ¿Y si el candidato no tiene web?
+    answer: Ofrece subir un archivo o muestra esa opción solo si no tiene enlace al portfolio.
+  - question: ¿Puedo pedir varios enlaces?
+    answer: Añade un campo URL por destino, con etiquetas claras como «Portfolio» y «Vídeo del producto».
+  - question: ¿Cómo evito que el jurado se quede sin acceso?
+    answer: Pide que abran el enlace en una ventana privada antes de enviarlo. Si se pide iniciar sesión, deben revisar los permisos.
+---
+::

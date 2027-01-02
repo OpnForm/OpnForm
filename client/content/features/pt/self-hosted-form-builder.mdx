@@ -1,0 +1,113 @@
+---
+title: Formulários no seu próprio servidor
+description: Instale o OpnForm na sua infraestrutura. Escolha onde salvar respostas e arquivos, configure o domínio e teste a restauração de um backup.
+seo:
+  title: Hospede um criador de formulários com Docker
+category: Código aberto e hospedagem
+order: 410
+benefit: Defina onde os dados dos formulários ficam.
+availability: Hospedagem própria · Edições Community e Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Empréstimo de material
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Hospedar em servidor próprio
+  label: Solicitação
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: O pedido vai para o banco de dados da equipe.
+  fallback: O OpnForm cuida da hospedagem e do armazenamento.
+---
+
+::feature-setup
+---
+title: Publique um formulário no seu servidor
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Escolha o endereço
+    text: Aponte um domínio para o servidor e configure HTTPS. Decida se o formulário ficará na internet ou na rede interna.
+    panel:
+      kind: input
+      title: Endereço do formulário
+      icon: i-heroicons-globe-alt
+      label: Nome do host
+      value: forms.harbor.example
+      action: Definir endereço
+  - title: Instale o OpnForm
+    text: Siga o guia do Docker com esse endereço. Configure o e-mail e o armazenamento local ou compatível com S3.
+    panel:
+      kind: table
+      title: Instalação
+      icon: i-heroicons-server-stack
+      rows:
+        - - Banco de dados
+          - PostgreSQL
+        - - Arquivos
+          - Armazenamento local
+  - title: Acompanhe uma solicitação
+    text: Envie um pedido com anexo e abra no OpnForm. Confira se o backup inclui o banco de dados e o arquivo.
+    panel:
+      kind: checks
+      title: Pedido de material
+      icon: i-heroicons-clipboard-document-check
+      value: Oficina 2
+      rows:
+        - - Solicitação
+          - Salvo
+        - - Foto
+          - Enviado
+---
+::
+
+::feature-example
+---
+title: Pedidos de material na rede interna
+snippet:
+  label: Teste da instalação
+  text: |-
+    □ Abrir o formulário na oficina.
+    □ Enviar um código de teste e uma foto.
+    □ Localizar o pedido e abrir o arquivo.
+    □ Conferir o aviso na caixa de entrada.
+    □ Restaurar um backup de teste e reabrir a foto.
+---
+Na Harbor Systems, os mecânicos pedem peças e anexam fotos dos danos pela rede da oficina. A equipe de TI já faz backup de um servidor interno.
+
+Instale o OpnForm nesse servidor e coloque o link na intranet. Envie um pedido da oficina. Abra a foto na resposta e depois em uma cópia restaurada para teste.
+::
+
+::feature-related
+---
+title: Escolha onde hospedar seus formulários
+items:
+  - slug: open-source-form-builder
+    reason: Revise o código que processa os pedidos de equipamento.
+  - slug: white-label-instance
+    reason: Adapte o pedido ao portal da empresa.
+---
+::
+
+::feature-platform
+Para empréstimos de equipamentos, publique o formulário na rede interna. Teste o acesso em um dispositivo da oficina e confirme se o almoxarifado consegue abrir a foto anexada.
+
+[Comparar opções de hospedagem própria](/pt/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso hospedar o OpnForm de graça?
+    answer: Sim. A edição Community inclui editor, formulários públicos, respostas e exportações para até dois usuários por instalação. Quem apenas responde não entra na conta.
+  - question: Onde ficam os arquivos enviados?
+    answer: No servidor ou em um serviço compatível com S3. Os formulários e as respostas ficam no banco de dados.
+  - question: Posso restringir o acesso à rede interna?
+    answer: Sim. Use um servidor acessível só por essa rede e teste o link em um aparelho conectado.
+  - question: Quem cuida da manutenção?
+    answer: Sua equipe cuida das atualizações, dos backups e da disponibilidade. No OpnForm Cloud, o OpnForm assume essas tarefas.
+  - question: O que salvar antes de atualizar?
+    answer: O banco, os arquivos enviados e a configuração. Restaure uma cópia de teste e abra um anexo.
+---
+::

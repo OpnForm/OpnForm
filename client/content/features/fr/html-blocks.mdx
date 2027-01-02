@@ -1,0 +1,100 @@
+---
+title: Blocs HTML et iframes
+description: Placez un plan d’accès ou un widget à côté de la question concernée. Publiez le formulaire sur le domaine personnalisé que vous avez enregistré.
+seo:
+  title: Intégrer une carte ou un bloc HTML dans un formulaire
+category: Design et marque
+order: 360
+benefit: Affichez du contenu externe dans votre formulaire.
+availability: OpnForm Cloud · Offre Pro avec un domaine personnalisé enregistré
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: Balades en ville
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Afficher le plan
+  label: Rendez-vous
+  before: Adresse seule
+  after: Plan du parcours intégré
+  detail: Le groupe peut repérer le départ avant de choisir.
+  fallback: Les visiteurs voient uniquement l’adresse.
+---
+
+::feature-setup
+---
+title: Afficher le point de rendez-vous sur une carte
+steps:
+  - title: Choisir un contenu compatible
+    text: Utilisez le code d’intégration proposé par votre service de cartographie. Vérifiez que le formulaire utilise votre domaine enregistré.
+    panel:
+      kind: code
+      title: Choisir un contenu compatible
+      icon: i-heroicons-code-bracket
+      label: Bloc
+      value: Code ou HTML
+      action: Ajouter le bloc
+  - title: Placer la carte
+    text: Ajoutez le bloc de code HTML près des consignes d’arrivée. Ajustez la largeur et indiquez l’adresse en toutes lettres sous la carte.
+    panel:
+      kind: table
+      title: Carte du parcours
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Source
+          - Service de cartes
+        - - Largeur
+          - Entière
+  - title: Tester la page publiée
+    text: Ouvrez le lien sur téléphone. Vérifiez que la carte se charge, que l’adresse reste lisible et que vous pouvez atteindre la première question.
+    panel:
+      kind: checks
+      title: Tester la page publiée
+      icon: i-heroicons-check
+      value: Rendez-vous
+      rows:
+        - - Carte
+          - Visible
+        - - Adresse
+          - Incluse
+---
+::
+
+::feature-example
+---
+title: Trouver le départ d’une visite à pied
+---
+Waypoint Tours propose plusieurs promenades dans le centre-ville. Les participants veulent vérifier le trajet jusqu’au départ avant de choisir un horaire.
+
+La carte affiche le point de rendez-vous au-dessus des créneaux. L’adresse reste disponible si la carte ne se charge pas sur le téléphone.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: embed-forms
+    reason: Faire apparaître le formulaire sur une page de votre site.
+  - slug: custom-code
+    reason: Ajouter un script à votre formulaire publié.
+---
+::
+
+::feature-platform
+Une association peut afficher le plan des stands dans sa fiche d’inscription. Placez ensuite un champ à choix unique pour demander l’emplacement souhaité. C’est cette réponse qui apparaîtra dans le tableau.
+::
+
+::feature-questions
+---
+items:
+  - question: Est-ce ainsi qu’on affiche OpnForm sur son propre site ?
+    answer: Pour afficher OpnForm sur votre site, utilisez les options de partage et d’intégration du formulaire. Le bloc HTML sert à ajouter un contenu externe à l’intérieur du formulaire.
+  - question: Les données saisies dans une iframe font-elles partie de la réponse ?
+    answer: Une iframe affiche un document séparé. Pour enregistrer une information avec la réponse, utilisez un champ OpnForm.
+  - question: Que faire si la page intégrée reste vide ?
+    answer: Le site source peut interdire l’intégration. Ajoutez une explication ou un lien direct de secours et testez le formulaire publié sur les appareils visés.
+  - question: Comment afficher une carte utilisable sur téléphone ?
+    answer: Utilisez le lien d’intégration du service de cartes, adaptez la largeur du cadre à la page et faites un essai sur petit écran. Ajoutez aussi un lien pour ouvrir la carte à part.
+---
+::

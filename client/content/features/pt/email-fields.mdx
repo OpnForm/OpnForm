@@ -1,0 +1,101 @@
+---
+title: Campos de e-mail
+description: Valide o formato de um endereço de e-mail no plano grátis. Com o Pro, use esse campo para enviar um recibo ou uma confirmação a quem preencheu o formulário.
+seo:
+  title: Valide endereços de e-mail em um formulário
+category: Campos de formulário
+order: 540
+benefit: Identifique e-mails incompletos antes do envio.
+availability: Validação grátis · E-mail ao participante no Pro
+demo:
+  scene: greenhouse
+  mark: garden
+  brand: Leaf House
+  event: Troca de plantas
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Verificar formato do e-mail
+  label: E-mail de contato
+  before: sam@
+  after: sam@example.com
+  detail: O formato do e-mail é válido.
+  fallback: Falta o domínio do e-mail.
+---
+
+::feature-setup
+---
+title: Peça um endereço de contato
+steps:
+  - title: Inclua o campo de e-mail
+    text: Adicione um campo de e-mail e indique quem deve receber as instruções.
+    panel:
+      kind: input
+      title: Inclua o campo de e-mail
+      icon: i-heroicons-at-symbol
+      label: Rótulo do campo
+      value: E-mail para retirada
+      action: Adicionar campo
+  - title: Defina se é obrigatório
+    text: Torne o campo obrigatório se precisar responder. Explique o que será enviado.
+    panel:
+      kind: table
+      title: Aviso de retirada
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tipo de campo
+          - E-mail
+        - - Obrigatório
+          - Sim
+  - title: Teste o formato
+    text: Tente enviar o formulário com sam@ e confira o aviso. Corrija o endereço e verifique o valor salvo nas respostas.
+    panel:
+      kind: checks
+      title: Teste o formato
+      icon: i-heroicons-check
+      value: Formato do e-mail
+      rows:
+        - - sam@
+          - Incompleto
+          - true
+        - - sam@example.com
+          - Válido
+---
+::
+
+::feature-example
+---
+title: Um contato para a troca de plantas
+---
+Os participantes reservam mudas em um evento na estufa. A organização precisa de um endereço para enviar as instruções de retirada.
+
+Informe a variedade da planta e digite sam@. Corrija o endereço após o aviso e envie o formulário. Veja se o e-mail e a variedade aparecem na mesma linha.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: confirmation-emails
+    reason: Envie o local da troca por e-mail.
+  - slug: field-validation
+    reason: Valide os demais dados da planta antes do envio.
+---
+::
+
+::feature-platform
+No plano gratuito, você pode receber alertas no endereço da sua conta. No Pro, selecione o campo de e-mail do participante em “Send To” para enviar as instruções de retirada.
+::
+
+::feature-questions
+---
+items:
+  - question: A validação confirma que a caixa existe?
+    answer: Ela verifica o formato. Isso não comprova a existência do e-mail nem quem é o dono.
+  - question: Adicionar o campo envia um e-mail?
+    answer: Não. Para escrever ao participante no OpnForm Cloud, use o plano Pro, adicione uma notificação por e-mail e selecione esse campo como destinatário.
+  - question: O campo pode ficar vazio?
+    answer: Sim, se for opcional. Para confirmar uma troca de plantas, torne o campo obrigatório e explique o uso do endereço.
+  - question: E se houver dois e-mails?
+    answer: No Pro, escolha o campo correto em “Send To”. Para uma reserva de presente, teste separadamente os endereços de quem comprou e de quem ganhou.
+---
+::

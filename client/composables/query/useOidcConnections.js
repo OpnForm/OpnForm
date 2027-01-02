@@ -3,6 +3,13 @@ import { oidcApi } from '~/api/oidc'
 
 export function useOidcConnections(workspaceId) {
   const queryClient = useQueryClient()
+  const { invalidateFlags } = useFeatureFlags()
+  const alert = useAlert()
+
+  // Logout navigates to the sign-in form without reloading the application.
+  const refreshLoginFlags = () => invalidateFlags().catch(() => {
+    alert.warning('SSO settings saved. Reload the page before signing out.')
+  })
 
   // Resolve workspaceId value (handles both refs and plain values)
   const workspaceIdValue = computed(() => {
@@ -59,10 +66,38 @@ export function useOidcConnections(workspaceId) {
           if (!Array.isArray(old)) return old
           return [...old, newConnection]
         })
+        return refreshLoginFlags()
       },
       ...options
     })
   }
+
+  const cacheConnection = (updatedConnection, { workspaceId, connectionId }) => {
+    const queryKey = ['oidc-connections', workspaceId]
+    queryClient.setQueryData([...queryKey, connectionId], updatedConnection)
+    queryClient.setQueryData(queryKey, (old) => {
+      if (!Array.isArray(old)) return old
+      return old.map(conn =>
+        conn.id === connectionId ? { ...conn, ...updatedConnection } : conn
+      )
+    })
+    return refreshLoginFlags()
+  }
+
+  const domainVerification = () => useMutation({
+    mutationFn: ({ workspaceId, connectionId }) => oidcApi.domainVerification(workspaceId, connectionId),
+    onSuccess: ({ domain_verified_at }, { workspaceId }) => {
+      if (domain_verified_at) {
+        queryClient.invalidateQueries({ queryKey: ['oidc-connections', workspaceId] })
+        return refreshLoginFlags()
+      }
+    },
+  })
+
+  const verifyDomain = () => useMutation({
+    mutationFn: ({ workspaceId, connectionId }) => oidcApi.verifyDomain(workspaceId, connectionId),
+    onSuccess: cacheConnection,
+  })
 
   const update = (options = {}) => {
     return useMutation({
@@ -74,16 +109,7 @@ export function useOidcConnections(workspaceId) {
           ? oidcApi.update(workspaceId, connectionId, data)
           : oidcApi.updateGlobal(connectionId, data)
       },
-      onSuccess: (updatedConnection, { workspaceId, connectionId }) => {
-        const queryKey = ['oidc-connections', workspaceId]
-        queryClient.setQueryData([...queryKey, connectionId], updatedConnection)
-        queryClient.setQueryData(queryKey, (old) => {
-          if (!Array.isArray(old)) return old
-          return old.map(conn =>
-            conn.id === connectionId ? { ...conn, ...updatedConnection } : conn
-          )
-        })
-      },
+      onSuccess: cacheConnection,
       ...options
     })
   }
@@ -107,6 +133,7 @@ export function useOidcConnections(workspaceId) {
           if (!Array.isArray(old)) return old
           return old.filter(conn => conn.id !== deletedConnectionId)
         })
+        return refreshLoginFlags()
       },
       ...options
     })
@@ -123,6 +150,8 @@ export function useOidcConnections(workspaceId) {
     
     // Mutations
     create,
+    domainVerification,
+    verifyDomain,
     update,
     remove,
     

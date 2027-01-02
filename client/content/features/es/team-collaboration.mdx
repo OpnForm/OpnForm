@@ -1,0 +1,100 @@
+---
+title: Trabajo en equipo
+description: Invita a un compañero a revisar las solicitudes y a otro a editar las preguntas. Separa los proyectos de cada cliente en espacios de trabajo.
+seo:
+  title: Crear formularios en equipo y gestionar permisos
+category: Creación de formularios
+order: 160
+benefit: Trabaja en equipo con permisos por persona.
+availability: OpnForm Cloud · Invitaciones con Pro, roles con Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Equipo del estudio
+  icon: i-heroicons-users
+  variant: change
+  toggle: Invitar a un compañero
+  label: Espacio de trabajo
+  before: Solo el creador
+  after: Invitación enviada
+  detail: El equipo revisa las solicitudes en un solo lugar.
+  fallback: Solo las ven los miembros actuales.
+---
+
+::feature-setup
+---
+title: Comparte solicitudes con tu equipo
+steps:
+  - title: Elige el espacio de trabajo
+    text: Elige el espacio del cliente. Usa espacios distintos si cada equipo necesita acceso a otros proyectos.
+    panel:
+      kind: input
+      title: Elige el espacio de trabajo
+      icon: i-heroicons-users
+      label: Espacio de trabajo
+      value: Paper Union
+      action: Ver miembros
+  - title: Envía una invitación
+    text: Invita al coordinador por correo. Si tu plan permite asignar roles, dale acceso de lectura para revisar las respuestas.
+    panel:
+      kind: table
+      title: Invitación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Miembro
+          - Sam
+        - - Estado
+          - Pendiente
+  - title: Comprueba el acceso
+    text: Pídele que abra una consulta de prueba. Acordad quién responderá y quién puede editar las preguntas.
+    panel:
+      kind: checks
+      title: Comprueba el acceso
+      icon: i-heroicons-check
+      value: Revisión del equipo
+      rows:
+        - - Miembro
+          - Incorporado
+        - - Consulta
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Una bandeja para los proyectos del estudio
+---
+En Paper Union, una diseñadora redacta las preguntas y un coordinador revisa las solicitudes. Ambos necesitan las respuestas más recientes antes de reunirse con el cliente.
+
+El estudio invita al coordinador al espacio del cliente con permiso de lectura. Puede preparar la reunión mientras la diseñadora ajusta las preguntas.
+::
+
+::feature-related
+---
+title: Haz seguimiento de las solicitudes
+items:
+  - slug: submission-management
+    reason: Revisa las solicitudes de diseño en una tabla.
+  - slug: email-notifications
+    reason: Avisa al diseñador de cada consulta nueva.
+---
+::
+
+::feature-platform
+Para una selección de personal, reúne las candidaturas en un espacio de trabajo específico. Da acceso de lectura al equipo de revisión y reserva la edición de preguntas y avisos para quienes coordinan el proceso.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo limitar los cambios de un compañero?
+    answer: Sí. Business y Enterprise ofrecen un rol de lectura para revisar respuestas sin editar preguntas.
+  - question: ¿La invitación abre todos mis espacios?
+    answer: Invita a la persona al espacio necesario. Revisa los miembros de cada espacio por separado.
+  - question: ¿Uso etiquetas o espacios distintos?
+    answer: Usa etiquetas si el equipo es el mismo. Separa los espacios cuando cada cliente deba acceder a formularios y respuestas distintos.
+  - question: ¿Qué rol doy a quien revisa?
+    answer: Si solo consulta respuestas, elige lectura. Reserva la edición a quien gestiona preguntas y ajustes.
+---
+::

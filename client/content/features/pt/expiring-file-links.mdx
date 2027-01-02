@@ -1,0 +1,102 @@
+---
+title: Links de arquivos com validade
+description: Defina a validade dos novos links externos de download. Dê tempo para que o destinatário consiga abrir e salvar a foto ou o documento.
+seo:
+  title: Defina a validade dos links de download
+category: Respostas
+order: 875
+benefit: Limite o tempo de uso de um link de download.
+availability: Configurações do administrador do espaço de trabalho
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Provas fotográficas
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Limitar validade do link
+  label: Foto anexada
+  before: Link criado
+  after: Expira em 24 horas
+  detail: O arquivo continua no espaço de trabalho.
+  fallback: O link segue o prazo do espaço de trabalho.
+---
+
+::feature-setup
+---
+title: Limite a validade do link de download
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Calcule o tempo necessário
+    text: Confira quanto tempo o laboratório leva para abrir links de e-mails ou exportações. Inclua a troca de turno.
+    panel:
+      kind: input
+      title: Calcule o tempo necessário
+      icon: i-heroicons-clock
+      label: Prazo de revisão
+      value: Um dia
+      action: Abrir configurações
+  - title: Defina a duração
+    text: Como administrador, abra Segurança e dados e procure os links externos de arquivos. Escolha o prazo e salve.
+    panel:
+      kind: table
+      title: Links de arquivos
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Validade
+          - 24 horas
+        - - Aplicável a
+          - Novos links
+  - title: Teste um novo link
+    text: Envie uma amostra. Abra o link de uma notificação nova durante o prazo e depois do vencimento.
+    panel:
+      kind: checks
+      title: Teste um novo link
+      icon: i-heroicons-check
+      value: Teste de download
+      rows:
+        - - Durante o turno
+          - Disponível
+        - - Após o vencimento
+          - Vencida
+          - true
+---
+::
+
+::feature-example
+---
+title: Um dia para baixar as provas
+---
+Um laboratório envia provas no início do turno. A equipe de revisão precisa do link por um dia e o laboratório usa os originais na impressão.
+
+Escolha 24 horas e gere um link novo. Teste durante o turno e após o vencimento. Confira se a equipe ainda consegue abrir o arquivo original no espaço de trabalho.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: file-upload-forms
+    reason: Defina as fotos que o laboratório aceita.
+  - slug: submission-retention
+    reason: Escolha um prazo separado para excluir os originais.
+---
+::
+
+::feature-platform
+Um link de 24 horas enviado na sexta à tarde expira no sábado. Se o cliente só vai ver as provas na segunda à tarde, escolha um prazo maior antes de gerar o link.
+::
+
+::feature-questions
+---
+items:
+  - question: O novo prazo altera links enviados?
+    answer: Não. Eles mantêm a validade original. A mudança vale para links criados após salvar a configuração.
+  - question: A imagem é apagada quando o link expira?
+    answer: Não. O original fica na resposta até ser removido. Quem já baixou mantém a cópia.
+  - question: Quais prazos posso escolher?
+    answer: Administradores podem escolher 24 horas, 3, 7, 14 ou 30 dias. Novos espaços começam com 24 horas.
+  - question: Mudar o prazo reativa um link vencido?
+    answer: Não. Se o arquivo ainda estiver salvo, gere outro link e confira a validade antes de enviar.
+---
+::

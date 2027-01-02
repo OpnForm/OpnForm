@@ -1,8 +1,10 @@
 <?php
 
+use App\Notifications\Forms\FormEmailNotification;
 use App\Open\MentionParser;
 use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Formulas\ComputedVariableEvaluator;
+use Illuminate\Support\Facades\Notification;
 
 uses(\Tests\TestHelpers::class);
 
@@ -195,6 +197,74 @@ describe('Computed Variables Integration', function (): void {
             expect($results['cv_subtotal'])->toBe(200.0);
             expect($results['cv_tax'])->toBe(20.0);
             expect($results['cv_total'])->toBe(220.0);
+        });
+    });
+
+    describe('Submitted number fields', function (): void {
+        // Number fields are text inputs in the browser, so their answers are posted as strings.
+        it('emails the sum of two number fields', function (): void {
+            $user = $this->actingAsUser($this->user);
+            $form = $this->createForm($user, $this->workspace, [
+                'properties' => [
+                    ['id' => 'price', 'name' => 'Price', 'type' => 'number'],
+                    ['id' => 'shipping', 'name' => 'Shipping', 'type' => 'number'],
+                ],
+                'computed_variables' => [
+                    ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{price} + {shipping}'],
+                ],
+            ]);
+            $this->createFormIntegration('email', $form->id, [
+                'send_to' => $user->email,
+                'sender_name' => 'OpnForm',
+                'subject' => 'Total: <span mention mention-field-id="cv_total">Total</span>',
+                'email_content' => 'New form submission',
+            ]);
+            Notification::fake();
+
+            $this->postJson(route('forms.answer', $form->slug), ['price' => '100', 'shipping' => '20'])
+                ->assertSuccessful();
+
+            $subject = null;
+            Notification::assertSentOnDemand(
+                FormEmailNotification::class,
+                function (FormEmailNotification $notification, array $channels, object $notifiable) use (&$subject): bool {
+                    $subject = $notification->toMail($notifiable)->subject;
+
+                    return true;
+                }
+            );
+            expect($subject)->toBe('Total: 120');
+        });
+
+        it('uses the sum of two number fields in field logic', function (): void {
+            $form = $this->createForm($this->user, $this->workspace, [
+                'properties' => [
+                    ['id' => 'adults', 'name' => 'Adults', 'type' => 'number'],
+                    ['id' => 'children', 'name' => 'Children', 'type' => 'number'],
+                    [
+                        'id' => 'group_name', 'name' => 'Group name', 'type' => 'text', 'hidden' => true, 'required' => true,
+                        'logic' => [
+                            'conditions' => ['value' => [
+                                'property_meta' => ['id' => 'cv_people', 'type' => 'computed'],
+                                'operator' => 'greater_than', 'value' => 10,
+                            ]],
+                            'actions' => ['show-block'],
+                        ],
+                    ],
+                ],
+                'computed_variables' => [
+                    ['id' => 'cv_people', 'name' => 'People', 'formula' => '{adults} + {children}'],
+                ],
+            ]);
+
+            // 3 people: the group name stays hidden, so it must not be asked for.
+            $this->postJson(route('forms.answer', $form->slug), ['adults' => '2', 'children' => '1'])
+                ->assertSuccessful();
+
+            // 12 people: the group name is shown and required.
+            $this->postJson(route('forms.answer', $form->slug), ['adults' => '6', 'children' => '6'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['group_name']);
         });
     });
 });

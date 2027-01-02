@@ -36,7 +36,7 @@ class SpreadsheetSyncException extends RuntimeException
         // The SDK exception message contains the full response body. Retain only a known status and diagnostic flag.
         return new self(
             $operation,
-            $status === 401 ? GoogleAuthenticationException::RECONNECT : "Google Sheets request failed ($operation).",
+            $status === 401 ? GoogleAuthenticationException::RECONNECT : "Google Sheets request failed ({$operation}).",
             $status !== null && $status >= 400 && $status <= 599 ? $status : null,
             ($response['error']['status'] ?? null) === 'INVALID_ARGUMENT' ? 'INVALID_ARGUMENT' : null,
             is_string($providerMessage) && preg_match('/\bfield[\s_-]*mask\b/i', $providerMessage) === 1 ? true : null,
@@ -56,6 +56,6 @@ class SpreadsheetSyncException extends RuntimeException
             'status' => $this->httpStatus,
             'google_status' => $this->googleStatus,
             'field_mask_mentioned' => $this->fieldMaskMentioned,
-        ], fn ($value): bool => $value !== null);
+        ], fn (string|int|bool|null $value): bool => $value !== null);
     }
 }

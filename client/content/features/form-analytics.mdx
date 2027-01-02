@@ -1,0 +1,101 @@
+---
+title: Form analytics
+description: Calculate a form’s completion rate for two separate weeks using daily views and submissions. See why a busier week can have a lower rate.
+seo:
+  title: Track form views, submissions and completion rate
+category: Analytics
+order: 1105
+benefit: See how many visits turn into submissions.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Race registration
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Compare views and entries
+  label: Race registration
+  before: 240 views
+  after: 84 submissions
+  detail: 35% of views turned into completed entries.
+  fallback: The visit count alone does not show how many riders registered.
+---
+
+::feature-setup
+---
+title: Measure completion for a race registration
+steps:
+  - title: Choose the period
+    text: Open Analytics for the registration form. Choose the first week on the daily chart. The summary cards and device breakdown cover the whole form.
+    panel:
+      kind: input
+      title: Choose the period
+      icon: i-heroicons-chart-bar
+      label: Reporting period
+      value: Week 1
+      action: Apply dates
+  - title: Calculate the weekly rate
+    text: Add up each series for the week. Divide completed submissions by views and multiply by 100. With 84 entries and 240 views, the rate is 35%.
+    panel:
+      kind: table
+      title: Week 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Views
+          - "240"
+        - - Submissions
+          - "84"
+  - title: Compare two weeks
+    text: Select the next seven days and repeat the calculation. With 96 entries and 320 views, the rate falls to 30%.
+    panel:
+      kind: summary
+      title: Compare two weeks
+      icon: i-heroicons-document-text
+      value: Completion rate
+      rows:
+        - - Week 1
+          - 35%
+        - - Week 2
+          - 30%
+---
+::
+
+::feature-example
+---
+title: Do people finish the entry form?
+---
+Track Union receives 84 race entries from 240 views in the first week. For every 100 views, the club gets 35 registrations.
+
+The next week brings 96 entries from 320 views. That’s 12 more riders, yet only 30 entries per 100 views. Check what changed in the form or where you shared the link before deciding which version worked better.
+::
+
+::feature-related
+---
+title: Look closer at form performance
+items:
+  - slug: traffic-attribution
+    reason: Find the campaign link recorded with each registration.
+  - slug: partial-submissions
+    reason: Check whether unfinished registrations reach the license question.
+---
+::
+
+::feature-platform
+Use the overall device breakdown to decide where to test the registration form. If phones account for most views, try the license question on a small screen.
+::
+
+::feature-questions
+---
+items:
+  - question: Are form views the same as individual people?
+    answer: No. One person can open a form several times. Use views as a measure of activity when interpreting the completion percentage.
+  - question: Can I see which question people stopped at?
+    answer: Overall analytics describe the form. If you collect partial submissions, inspect incomplete responses for clues about where people stopped.
+  - question: Can I see individual answers behind a trend?
+    answer: Open Submissions and search for a reference or another answer you know. To review a date range, export the responses and filter the timestamp column in a spreadsheet.
+  - question: How do I know if a change helped?
+    answer: Note the day of the change and compare two equally long periods with similar traffic. Use the daily chart for each calculation. The percentage at the top covers the whole form.
+---
+::

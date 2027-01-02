@@ -64,13 +64,15 @@ export const useWorkingFormStore = defineStore("working_form", {
       const actions = []
       let message = ''
       if (selfHosted) {
-        // Self-hosted: safety notice + docs
-        message = 'Custom code is disabled for safety on self-hosted. See technical docs to learn more.'
-        actions.push({
-          label: 'View docs',
-          icon: 'i-heroicons-book-open',
-          onclick: () => { if (import.meta.client) window.open('https://docs.opnform.com/deployment/enterprise-features/custom-code', '_blank') }
-        })
+        message = 'Custom code is disabled for safety on self-hosted.'
+        if (!useFeatureFlag('branding.hide_docs')) {
+          message += ' See technical docs to learn more.'
+          actions.push({
+            label: 'View docs',
+            icon: 'i-heroicons-book-open',
+            onclick: () => { if (import.meta.client) window.open('https://docs.opnform.com/deployment/enterprise-features/custom-code', '_blank') }
+          })
+        }
       } else {
         // Cloud requirements and Crisp help
         message = FORM_CUSTOM_CODE_REQUIREMENTS

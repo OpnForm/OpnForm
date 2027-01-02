@@ -1,0 +1,14 @@
+<?php
+
+function checkArrays(array $items, ?array $nullable, mixed $raw, bool $flag): void
+{
+    if ($flag) {
+        $optional = $items;
+    }
+    var_dump(empty($items));
+    var_dump(!empty($items));
+    var_dump(empty($nullable), empty($raw), empty($items['missing']), empty($optional));
+    if (is_array($raw)) {
+        var_dump(empty($raw));
+    }
+}

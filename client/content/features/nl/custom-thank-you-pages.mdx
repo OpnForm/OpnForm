@@ -1,0 +1,103 @@
+---
+title: Eigen bedankpagina
+description: Bevestig de ontvangst en leg uit wat er nu gebeurt. Toon een referentienummer, de verwachte reactietijd of een link naar een handleiding.
+seo:
+  title: Een eigen bedankpagina voor je formulier maken
+category: Reacties
+order: 830
+benefit: Vertel wat er na verzending gebeurt.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: bistro
+  mark: gallery
+  brand: Maison Bleue
+  event: Tafel aanvragen
+  icon: i-heroicons-chat-bubble-bottom-center-text
+  variant: change
+  toggle: Bedanktekst aanpassen
+  label: Na het versturen
+  before: Bedankt
+  after: Bekijk je e-mail
+  detail: Je hoort vandaag voor 17.00 uur of er plek is.
+  fallback: Gasten zien een standaardbedankje.
+---
+
+::feature-setup
+---
+title: Leg uit wanneer de bevestiging komt
+steps:
+  - title: Kies de bedankpagina
+    text: Kies bij de verzendinstellingen voor een bedankpagina.
+    panel:
+      kind: input
+      title: Kies de bedankpagina
+      icon: i-heroicons-chat-bubble-bottom-center-text
+      label: Na verzending
+      value: Bevestiging tonen
+      action: Selecteer
+  - title: Beschrijf de volgende stap
+    text: Bedank de gast voor de aanvraag. Leg uit dat de tafel nog niet vaststaat en wanneer de e-mail komt.
+    panel:
+      kind: table
+      title: Bevestigingsbericht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verzoek
+          - Ontvangen
+        - - Antwoord voor
+          - 17.00 uur
+  - title: Lees als gast
+    text: Doe een proefaanvraag via de openbare link. Lees op je telefoon de eerste regel. Is duidelijk dat de gast nog op bevestiging wacht?
+    panel:
+      kind: checks
+      title: Lees als gast
+      icon: i-heroicons-check
+      value: Weergave voor gasten
+      rows:
+        - - Bericht
+          - Zichtbaar
+        - - Volgende stap
+          - Duidelijk
+---
+::
+
+::feature-example
+---
+title: Wanneer reageert het restaurant?
+snippet:
+  label: Voorbeeldbericht
+  text: We hebben je aanvraag ontvangen. We kijken welke tafels vrij zijn en mailen je vandaag voor 17.00 uur. Je tafel is gereserveerd zodra je de bevestiging hebt ontvangen.
+---
+Een bistro bekijkt eerst de tafelindeling. Een gast die alleen ‘Bedankt’ ziet, kan denken dat de tafel al gereserveerd is.
+
+Lees het bericht als gast. Weet je wat het restaurant heeft ontvangen, wanneer je je mail moet bekijken en welk bericht de reservering bevestigt?
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: confetti
+    reason: Vier een bijzondere aanmelding met confetti.
+  - slug: form-redirects
+    reason: Toon na de aanvraag de route naar het restaurant.
+---
+::
+
+::feature-platform
+Toon na een sollicitatie de functie en het referentienummer. Geef aan wanneer de sollicitant een reactie krijgt en waar een bijgewerkt cv naartoe kan. Test het bericht met twee vacatures.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik gegevens uit het antwoord tonen?
+    answer: Voeg waar mogelijk via de veldkiezer de voornaam van de gast in. Test ook zonder naam.
+  - question: Komt het bericht ook per e-mail?
+    answer: Nee. Het verschijnt in de browser. Stel voor een kopie een bevestigingsmail in.
+  - question: Kan ik een bestand aanbieden?
+    answer: Ja. Maak een pdf-sjabloon, zet de download aan op de bedankpagina en kies het document.
+  - question: Bericht of doorverwijzing?
+    answer: Gebruik een bericht voor uitleg of een kenmerk. Stuur door als de volgende stap op een andere pagina staat, zoals een agenda.
+---
+::

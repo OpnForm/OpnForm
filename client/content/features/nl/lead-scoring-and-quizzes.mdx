@@ -1,0 +1,116 @@
+---
+title: Leadscores en quizzen
+description: Geef punten per antwoord en toon een uitkomst per scorebereik. Adviseer een cursusniveau of bepaal welke aanvragers je terugbelt.
+seo:
+  title: Een quiz met punten maken of leads beoordelen
+category: Enquêtes en quizzen
+order: 605
+benefit: Adviseer een cursus of rangschik potentiële klanten.
+availability: Berekeningen en voorwaardelijke logica
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: Zeilcursussen
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Score berekenen
+  label: Cursusadvies
+  before: 3 antwoorden
+  after: 8 punten · Niveau 2
+  detail: De cursus voor halfgevorderden verschijnt.
+  fallback: De instructeur vergelijkt de antwoorden met de hand.
+---
+
+::feature-setup
+---
+title: Adviseer een cursus op basis van de score
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Ken punten toe
+    text: Geef elke optie punten. Bij deze cursus hoort 6 tot en met 9 punten bij niveau 2.
+    panel:
+      kind: input
+      title: Ken punten toe
+      icon: i-heroicons-academic-cap
+      label: Middenniveau
+      value: 6 tot 9 punten
+      action: Regel toevoegen
+  - title: Bereken de score
+    text: Tel de punten op in een berekende variabele. Toon met logica het bijbehorende niveau.
+    panel:
+      kind: mapping
+      title: Cursusadvies
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Manoeuvres
+          - 5 punten
+        - - Navigatie
+          - 3 punten
+  - title: Test de grenswaarden
+    text: Test 5, 6, 9 en 10 punten. Er hoort steeds één advies te verschijnen. Test ook een lege vraag.
+    panel:
+      kind: summary
+      title: Test de grenswaarden
+      icon: i-heroicons-document-text
+      value: Cursusresultaat
+      rows:
+        - - 5 punten
+          - Beginner
+        - - 8 punten
+          - Niveau 2
+---
+::
+
+::feature-example
+---
+title: Een zeilcursus op het juiste niveau
+snippet:
+  label: Van score naar niveau
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Score → Niveau
+---
+Vijf punten voor manoeuvres en drie voor navigatie maken acht. Sail Academy adviseert niveau 2 bij zes tot en met negen punten.
+
+Vervang in een tweede berekende variabele `{score}` door het puntentotaal en toon de passende cursus. Vijf punten geven niveau 1 en tien niveau 3. Bij een leeg totaal blijft het advies leeg.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: form-calculations
+    reason: Tel de punten van de ervaringsvragen op.
+  - slug: conditional-logic
+    reason: Toon de cursus die bij de score past.
+---
+::
+
+::feature-platform
+Geef bij een verkoopaanvraag punten voor een lopend project en een passend budget. Bied vanaf een bepaalde score een terugbelgesprek aan en daaronder een gids. Test precies de grenswaarde.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik zo ook aanvragen beoordelen?
+    answer: Ja. Geef punten voor je verkoopcriteria en test aanvragen op de grens.
+  - question: Kan ik de uitkomst uitleggen?
+    answer: Toon per bereik een tekstblok met de reden en de volgende stap.
+  - question: Wat gebeurt er bij een gelijke score?
+    answer: Bij dezelfde som zien beiden dezelfde cursus. Telt ervaring op zee mee, vraag ernaar en neem het antwoord op in de regel.
+  - question: Hoe voorkom ik gaten tussen niveaus?
+    answer: Gebruik voor hele punten 0–5, 6–9 en 10 of meer. Test bij 5, 6, 9 en 10 of er steeds één uitkomst is.
+---
+::

@@ -3,6 +3,7 @@ export default {
   locale: "en",
   locales: { en: "EN" },
   githubAuth: null,
+  featureRequestBoardId: '65451351dabdda910ef00521',
   notion: { worker: "https://notion-forms-worker.notionforms.workers.dev/v1" },
   links: {
     help_url: "https://help.opnform.com",

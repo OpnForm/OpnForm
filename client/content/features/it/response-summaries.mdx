@@ -1,0 +1,101 @@
+---
+title: Riepilogo delle risposte
+description: Quale traghetto preferiscono i passeggeri? Conta i voti per partenza, escludi i sondaggi incompleti e confronta i giudizi prima di definire gli orari.
+seo:
+  title: Analizza i risultati di un sondaggio per domanda
+category: Statistiche
+order: 1110
+benefit: Confronta i risultati domanda per domanda.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Sondaggio sul traghetto
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Riepiloga le risposte
+  label: Partenza preferita
+  before: 120 risposte
+  after: 72 preferiscono la mattina
+  detail: L’opzione preferita si vede subito.
+  fallback: Il comune conta le risposte una alla volta.
+---
+
+::feature-setup
+---
+title: Confronta i voti sugli orari del traghetto
+steps:
+  - title: Scegli il sondaggio
+    text: Apri il riepilogo e trova la domanda sulle partenze. Confronta le opzioni della stessa domanda.
+    panel:
+      kind: input
+      title: Scegli il sondaggio
+      icon: i-heroicons-chart-pie
+      label: Domanda
+      value: Partenza preferita
+      action: Vedi riepilogo
+  - title: Definisci l’ambito
+    text: Scegli date e stato delle risposte. Controlla il numero di risposte incluse e gli eventuali limiti del campione.
+    panel:
+      kind: table
+      title: Filtri delle risposte
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Periodo
+          - Giugno
+        - - Stato
+          - Completato
+  - title: Leggi la distribuzione
+    text: Apri alcune risposte. Prima di sommare, verifica se si potevano scegliere più partenze.
+    panel:
+      kind: summary
+      title: Leggi la distribuzione
+      icon: i-heroicons-document-text
+      value: 120 voti
+      rows:
+        - - Mattina
+          - "72"
+        - - Sera
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Quale corsa dovrebbe essere più frequente?
+---
+Il comune chiede di scegliere una sola partenza del traghetto. A giugno 72 residenti preferiscono il mattino e 48 la sera.
+
+Il mattino ottiene il 60% dei 120 voti. Leggi i commenti prima di proporre una prova. L’orario del primo autobus per il molo può incidere sulla scelta della partenza.
+::
+
+::feature-related
+---
+title: Analizza i risultati del modulo
+items:
+  - slug: form-analytics
+    reason: Confronta visite e sondaggi completati.
+  - slug: csv-export
+    reason: Scarica i voti per un altro conteggio.
+---
+::
+
+::feature-platform
+Se 72 risposte su 120 preferiscono il traghetto del mattino, la quota è del 60%. Verifica prima che tutti e 120 abbiano risposto proprio a quella domanda.
+::
+
+::feature-questions
+---
+items:
+  - question: Che differenza c’è tra riepilogo e statistiche?
+    answer: Il riepilogo mostra le risposte per domanda. Le statistiche seguono visite e invii nel tempo.
+  - question: Ogni domanda ha lo stesso grafico?
+    answer: No. Numeri, scelte e stelle hanno riepiloghi diversi. Apri la singola riga per leggere il testo originale.
+  - question: Posso escludere le risposte parziali?
+    answer: Se le raccogli, filtra per risposte complete e verifica il totale incluso.
+  - question: Perché voti e invii non coincidono?
+    answer: Una domanda facoltativa può restare vuota e una scelta multipla può dare più voti. Controlla tipo di campo e filtri.
+---
+::

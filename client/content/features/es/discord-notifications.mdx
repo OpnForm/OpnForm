@@ -1,0 +1,102 @@
+---
+title: Avisos en Discord
+description: Anuncia las inscripciones de un torneo en un canal de Discord. Incluye el nombre del equipo y su categoría y deja los datos de contacto en OpnForm.
+seo:
+  title: Publicar respuestas de un formulario en Discord
+category: Correos y avisos
+order: 935
+benefit: Publica respuestas nuevas en un canal de Discord.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Torneo
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Enviar a Discord
+  label: Inscripciones de equipos
+  before: Nueva respuesta
+  after: "#league-staff"
+  detail: Comet se apunta al torneo del sábado.
+  fallback: Los moderadores buscan las inscripciones a mano.
+---
+
+::feature-setup
+---
+title: Anuncia cada equipo en un canal privado
+steps:
+  - title: Crea un webhook
+    text: Crea un webhook en el canal de organización de Discord. Comprueba quién puede leerlo.
+    panel:
+      kind: input
+      title: Crea un webhook
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Canal privado
+      value: "#league-staff"
+      action: Crear webhook
+  - title: Elige los datos
+    text: Revisa la URL del webhook de Discord. Inserta el equipo y la categoría con el botón @. Desactiva «Include submission data» y, si aparece, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Inscripción a la liga
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Equipo
+          - Comet
+        - - Categoría
+          - Sábado
+  - title: Registra un equipo de prueba
+    text: Inscribe a Comet para el sábado con un correo ficticio. Comprueba que el canal de organización muestra el equipo y la categoría sin el correo ni el enlace para editar la respuesta.
+    panel:
+      kind: checks
+      title: Registra un equipo de prueba
+      icon: i-heroicons-check
+      value: Canal interno
+      rows:
+        - - Equipo
+          - Comet
+        - - Mensaje
+          - Recibido
+---
+::
+
+::feature-example
+---
+title: La lista de equipos del torneo en Discord
+---
+La organización prepara los cruces en un canal privado de Discord. Necesita el equipo y la categoría. El correo del capitán se queda en la inscripción.
+
+Inscribe al equipo Comet para el sábado. Incluye solo equipo y categoría en el mensaje y desactiva el envío de la respuesta completa. Verifica que el canal no muestre el correo.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: telegram-notifications
+    reason: Avisa por Telegram al organizador que está fuera.
+  - slug: submission-limits
+    reason: Cierra la categoría al alcanzar el número de equipos.
+---
+::
+
+::feature-platform
+Reserva un canal privado para las inscripciones. Publica los anuncios del torneo por separado. Haz una prueba con un capitán ficticio para ver qué información aparece en Discord.
+
+[Conectar Discord](/es/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Necesito crear un bot de Discord?
+    answer: No. Basta con un webhook que cree alguien con permisos en el canal.
+  - question: ¿Puedo omitir el correo del capitán?
+    answer: Sí. Incluye solo los datos que necesitan los moderadores y comprueba el mensaje antes de abrir la inscripción.
+  - question: ¿Se inscriben los jugadores en Discord?
+    answer: Rellenan el formulario de OpnForm. Discord recibe el aviso después de aceptarse la respuesta.
+  - question: ¿Puedo publicar una sola categoría?
+    answer: Sí. Añade una condición que avise al canal solo si se elige el torneo del fin de semana.
+---
+::

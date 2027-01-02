@@ -1,0 +1,100 @@
+---
+title: Confetti on submission
+description: Celebrate a completed challenge or quiz with confetti on the success screen. Add a clear message so visitors also know their response was received.
+seo:
+  title: Show confetti after a form is submitted
+category: Submissions
+order: 840
+benefit: Add a burst of color to the thank-you screen.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Finisher survey
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Show confetti
+  label: After submission
+  before: Thank-you message
+  after: Confetti + thank you
+  detail: You made it across the finish line!
+  fallback: The race survey ends with a plain message.
+---
+
+::feature-setup
+---
+title: Celebrate a successful submission
+steps:
+  - title: Write the message
+    text: Explain what the visitor has completed and add the most important next step on the success screen.
+    panel:
+      kind: input
+      title: Write the message
+      icon: i-heroicons-sparkles
+      label: Message
+      value: You made it!
+      action: Save message
+  - title: Switch on confetti
+    text: Enable the confetti option for successful submissions and keep the message easy to read on its own.
+    panel:
+      kind: table
+      title: Success screen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Confetti
+          - On
+        - - Next step
+          - Event photos
+  - title: Finish a test response
+    text: Submit the published form and check that the celebration appears with the message on the device your audience uses.
+    panel:
+      kind: checks
+      title: Finish a test response
+      icon: i-heroicons-check
+      value: Test finish
+      rows:
+        - - Response
+          - Received
+        - - Message
+          - Shown
+---
+::
+
+::feature-example
+---
+title: A finish line after the race
+---
+After a race, runners fill out a short survey and want to know where to find their finish photos. The club wants to celebrate the result too.
+
+Write the link to the photos into the success message, then turn on confetti. Submit the survey on a phone. When the confetti clears, the photo link should still be easy to find.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: custom-thank-you-pages
+    reason: Tell runners when photos and timings will be available.
+  - slug: refillable-forms
+    reason: Give volunteers a way to enter feedback for another team.
+---
+::
+
+::feature-platform
+A running club can celebrate a completed challenge and link to the next event. Keep the finish message readable after the animation ends and test the page on a phone.
+::
+
+::feature-questions
+---
+items:
+  - question: Will visitors see it if I redirect immediately?
+    answer: A redirect can take visitors away from the success screen. Use the on-page message and test the complete flow if the celebration matters.
+  - question: Does a visitor have to interact with it?
+    answer: The effect plays as a visual extra after a successful response. Put essential instructions in the message itself.
+  - question: Should I use confetti on every success page?
+    answer: A celebratory effect fits a finish line or milestone. Choose a quiet confirmation for a routine support request or a sensitive report.
+  - question: Where should the essential information go?
+    answer: Put the confirmation, reference number and next step in the thank-you message. Visitors should still have everything they need if they miss the animation.
+---
+::

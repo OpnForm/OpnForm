@@ -1,0 +1,101 @@
+---
+title: Antwortübersicht
+description: Welche Fähre bevorzugen die Fahrgäste? Zähle die Stimmen pro Abfahrt und vergleiche die Bewertungen aus abgeschlossenen Umfragen.
+seo:
+  title: Umfrageergebnisse nach Fragen auswerten
+category: Statistiken
+order: 1110
+benefit: Vergleiche Ergebnisse für jede Frage.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Fährumfrage
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Antworten auswerten
+  label: Bevorzugte Abfahrt
+  before: 120 Antworten
+  after: 72 für den Vormittag
+  detail: Der Favorit ist sofort erkennbar.
+  fallback: Die Gemeinde zählt Zeile für Zeile.
+---
+
+::feature-setup
+---
+title: Die Stimmen für den Fährplan vergleichen
+steps:
+  - title: Umfrage auswählen
+    text: Öffne die Zusammenfassung und suche die Frage zur Abfahrt. Vergleiche die Optionen derselben Frage.
+    panel:
+      kind: input
+      title: Umfrage auswählen
+      icon: i-heroicons-chart-pie
+      label: Frage
+      value: Bevorzugte Abfahrt
+      action: Übersicht öffnen
+  - title: Umfang eingrenzen
+    text: Wähle Zeitraum und Status. Prüfe die Zahl der Einträge und Hinweise zur Stichprobengröße.
+    panel:
+      kind: table
+      title: Filter für Antworten
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Zeitraum
+          - Juni
+        - - Status
+          - Fertig
+  - title: Verteilung ansehen
+    text: Lies auch einzelne Antworten. Prüfe vor dem Addieren, ob mehrere Abfahrten möglich waren.
+    panel:
+      kind: summary
+      title: Verteilung ansehen
+      icon: i-heroicons-document-text
+      value: 120 Stimmen
+      rows:
+        - - Vormittag
+          - "72"
+        - - Abend
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Welche Fähre soll häufiger fahren?
+---
+Der Inselrat bittet um eine einzige Abfahrtszeit für die Fähre. Im Juni stimmen 72 für morgens und 48 für abends.
+
+Das sind 60 % der 120 Stimmen für den Morgen. Lies vor dem Probebetrieb die Kommentare. Ein Hinweis auf den ersten Bus zum Anleger könnte die passende Abfahrtszeit verändern.
+::
+
+::feature-related
+---
+title: Formularergebnisse auswerten
+items:
+  - slug: form-analytics
+    reason: Vergleiche Aufrufe und ausgefüllte Umfragen.
+  - slug: csv-export
+    reason: Lade die Stimmen zum Nachzählen herunter.
+---
+::
+
+::feature-platform
+Stimmen 72 von 120 Personen für die Morgenfähre, sind das 60 %. Prüfe zuerst, ob wirklich alle 120 diese Frage beantwortet haben.
+::
+
+::feature-questions
+---
+items:
+  - question: Worin unterscheiden sich Übersicht und Analyse?
+    answer: Die Übersicht zeigt die Antworten pro Frage. Die Analyse zeigt Aufrufe und Einsendungen im Zeitverlauf.
+  - question: Sieht jedes Diagramm gleich aus?
+    answer: Nein. Zahlen, Auswahlfragen und Sterne werden unterschiedlich dargestellt. Öffne für den Wortlaut die jeweilige Zeile.
+  - question: Kann ich Teilantworten ausschließen?
+    answer: Wenn du sie erfasst, filtere nach vollständigen Einträgen und prüfe die Anzahl.
+  - question: Warum gibt es mehr ausgewählte Optionen als Antworten?
+    answer: Freiwillige Fragen können leer bleiben. Bei Mehrfachauswahl zählt ein Eintrag mehrfach. Prüfe Feldtyp und Filter.
+---
+::

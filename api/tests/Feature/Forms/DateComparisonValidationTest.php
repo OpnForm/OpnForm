@@ -53,7 +53,8 @@ it('rejects invalid date references when saving through the API', function (): v
 it('enforces a single leaf date validation condition', function (): void {
     $condition = ['value' => ['property_meta' => ['id' => 'end', 'type' => 'date'], 'operator' => 'on_or_after',
         'value' => '<span mention-field-id="start">Start</span>']];
-    $rule = new \App\Rules\CustomFieldValidationRule(['error_conditions' => ['conditions' => $condition]], ['start' => '2026-10-30', 'end' => '2026-10-29']);
+    $checker = new \App\Service\Forms\FormLogicConditionChecker(['start' => '2026-10-30', 'end' => '2026-10-29']);
+    $rule = new \App\Rules\CustomFieldValidationRule(['error_conditions' => ['conditions' => $condition]], $checker);
     expect($rule->passes('end', '2026-10-29'))->toBeFalse();
 });
 

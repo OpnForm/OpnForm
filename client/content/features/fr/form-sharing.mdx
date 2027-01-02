@@ -1,0 +1,102 @@
+---
+title: Liens publics de formulaire
+description: Partagez le lien d’une inscription ou d’un sondage par e-mail ou messagerie. Testez-le comme un visiteur et fermez la collecte à la date prévue.
+seo:
+  title: Publier et partager un formulaire avec un lien public
+category: Partage et intégration web
+order: 720
+benefit: Diffusez un formulaire sans créer de site.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Repas de quartier
+  icon: i-heroicons-link
+  variant: change
+  toggle: Publier le formulaire
+  label: Invitation
+  before: Brouillon privé
+  after: Lien public prêt
+  detail: Les voisins ouvrent le formulaire depuis leur messagerie.
+  fallback: Le formulaire n’est pas encore accessible aux invités.
+---
+
+::feature-setup
+---
+title: Envoyer une invitation accessible à tous
+steps:
+  - title: Publier l’invitation
+    text: Vérifiez le titre, la date et les questions. Publiez le formulaire et choisissez la visibilité adaptée à votre événement.
+    panel:
+      kind: input
+      title: Publier l’invitation
+      icon: i-heroicons-link
+      label: Titre du formulaire
+      value: Dîner de rue
+      action: Publier
+  - title: Copier le lien public
+    text: Dans les options de partage, copiez le lien destiné aux invités. Insérez-le dans votre e-mail ou votre groupe de discussion.
+    panel:
+      kind: table
+      title: Options de partage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visibilité
+          - Publique
+        - - Lien
+          - Copié
+  - title: Faire un essai sans compte
+    text: Ouvrez l’invitation dans une fenêtre privée, indiquez un plat et vérifiez la réponse avant de diffuser le lien au quartier.
+    panel:
+      kind: summary
+      title: Essayer sans compte
+      icon: i-heroicons-document-text
+      value: Réponse test
+      rows:
+        - - Invité
+          - Ari
+        - - Plat
+          - Salade
+---
+::
+
+::feature-example
+---
+title: Qui apporte quoi au dîner de quartier ?
+---
+Long Table prépare un repas de rue. Les voisins répondent depuis une invitation ou un rappel envoyé quelques jours avant l’événement.
+
+Ari ouvre le lien sur son téléphone et propose une salade. Les organisateurs retrouvent son nom et son plat dans la liste commune.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: qr-code-sharing
+    reason: Imprimer une invitation avec un QR code.
+  - slug: form-seo
+    reason: Choisir le titre et l’image visibles au partage.
+---
+::
+
+::feature-platform
+Conservez le même lien pour l’invitation et le rappel. Si les choix de menu changent, vérifiez l’adresse après publication et précisez dans le message si les personnes déjà inscrites doivent intervenir.
+::
+
+::feature-questions
+---
+items:
+  - question: Dois-je posséder un site ou un nom de domaine ?
+    answer: Non. OpnForm fournit une page hébergée. Vous pouvez connecter votre domaine si vous voulez utiliser votre propre adresse.
+  - question: Puis-je corriger l’invitation après avoir envoyé le lien ?
+    answer: Oui. Publiez vos modifications sur le même formulaire. Tant que vous ne changez pas son adresse, les invités peuvent garder le premier lien.
+  - question: Faut-il un compte OpnForm pour répondre ?
+    answer: Non. Un formulaire public accepte les réponses sans compte OpnForm. Vérifiez les restrictions que vous avez activées, comme le mot de passe.
+  - question: Puis-je arrêter les inscriptions après le partage ?
+    answer: Oui. Fermez le formulaire à la fin des inscriptions. Les réponses déjà collectées restent consultables selon vos réglages de conservation.
+  - question: Quel lien envoyer aux participants ?
+    answer: Copiez le lien public depuis le panneau de partage. Ouvrez-le en navigation privée pour vérifier le titre et les conditions d’accès sans être connecté.
+---
+::

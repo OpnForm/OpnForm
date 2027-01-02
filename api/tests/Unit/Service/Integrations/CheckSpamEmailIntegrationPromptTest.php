@@ -41,7 +41,6 @@ it('treats default forms with only hidden, disabled, or display blocks as dummy 
 
     $prompt = new CheckSpamEmailIntegrationPrompt($form, new FormIntegration());
     $method = new ReflectionMethod(CheckSpamEmailIntegrationPrompt::class, 'isDefaultDummyForm');
-    $method->setAccessible(true);
 
     expect($method->invoke($prompt))->toBeTrue();
 });

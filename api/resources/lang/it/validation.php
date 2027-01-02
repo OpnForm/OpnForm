@@ -47,6 +47,7 @@ return [
     'image' => 'Il campo :attribute deve essere un\'immagine.',
     'in' => 'Il valore selezionato per il campo :attribute non è valido.',
     'in_array' => 'Il campo :attribute non esiste in :other.',
+    'indisposable' => 'Gli indirizzi email temporanei non sono consentiti.',
     'integer' => 'Il campo :attribute deve essere un numero intero.',
     'ip' => 'Il campo :attribute deve essere un indirizzo IP valido.',
     'ipv4' => 'Il campo :attribute deve essere un indirizzo IPv4 valido.',

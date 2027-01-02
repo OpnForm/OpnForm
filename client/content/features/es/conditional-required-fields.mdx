@@ -1,0 +1,102 @@
+---
+title: Campos obligatorios según la respuesta
+description: Pide la dirección solo cuando el cliente elija el envío a domicilio. Quien recoja el pedido en tienda puede dejarla en blanco.
+seo:
+  title: Hacer obligatorio un campo según una respuesta
+category: Lógica y validación
+order: 235
+benefit: Evita bloquear un envío por un dato innecesario.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Opciones de entrega
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Exigir indicaciones
+  label: Entrada con verja
+  before: Instrucciones opcionales
+  after: Instrucciones obligatorias
+  detail: Sin verja, se puede omitir la pregunta.
+  fallback: Se puede enviar una dirección con verja sin indicaciones.
+---
+
+::feature-setup
+---
+title: Pide indicaciones si hay una verja
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Pregunta por el acceso
+    text: Pregunta si la entrada tiene reja. Ofrece las opciones «Con reja» y «Abierta» y añade un campo de texto para las instrucciones.
+    panel:
+      kind: input
+      title: Pregunta por el acceso
+      icon: i-heroicons-exclamation-circle
+      label: Entrada
+      value: Con reja o abierta
+      action: Añadir opción
+  - title: Define cuándo son obligatorias
+    text: Configura una regla en el campo de instrucciones. Hazlo obligatorio cuando se elija «Con reja» y déjalo opcional en los demás casos.
+    panel:
+      kind: mapping
+      title: Regla de entrega
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo de entrada
+          - Con reja
+        - - Instrucciones
+          - Obligatorias
+  - title: Prueba sin instrucciones
+    text: Elige «Con reja» e intenta continuar sin instrucciones. Cambia a «Abierta» y comprueba que puedes enviar el formulario con el campo vacío.
+    panel:
+      kind: checks
+      title: Prueba sin instrucciones
+      icon: i-heroicons-check
+      value: Sin instrucciones
+      rows:
+        - - Con reja
+          - Obligatorias
+          - true
+        - - Abierta
+          - Opcionales
+---
+::
+
+::feature-example
+---
+title: ¿Basta la dirección para entregar el paquete?
+---
+Una empresa de reparto necesita saber cómo pasar la reja del edificio. En una entrada abierta, pedir instrucciones obligaría al cliente a inventar una respuesta.
+
+Quick Parcel pide instrucciones solo si el cliente elige «Con reja». Quienes eligen «Abierta» pueden continuar sin escribir «No se aplica».
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: conditional-logic
+    reason: Muestra las instrucciones solo en entregas con reja.
+  - slug: field-validation
+    reason: Valida el formato de la referencia indicada.
+---
+::
+
+::feature-platform
+En una candidatura, exige el enlace al portfolio solo para las vacantes de diseño. Vuelve a elegir otro puesto y comprueba que puedes continuar con el campo vacío.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo ocultar la pregunta si no se necesita?
+    answer: Sí. Combina una regla de visibilidad con la obligación y comprueba que la pregunta oculta no impida enviar.
+  - question: ¿Se valida también el contenido?
+    answer: La obligación exige un dato. Para comprobar el formato, añade una regla de validación.
+  - question: ¿Y si alguien cambia de opción?
+    answer: La condición se evalúa con las respuestas actuales. Vuelve atrás y cambia el tipo de entrada.
+  - question: ¿Cómo pruebo las dos rutas?
+    answer: Elige una entrada con reja sin dar instrucciones. Añade el código para quitar el error. Bórralo y elige una entrada abierta. Ahora puedes enviar.
+---
+::

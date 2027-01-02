@@ -1,0 +1,100 @@
+---
+title: Respuestas ilimitadas
+description: Deja abierto un buzón de sugerencias todo el año en OpnForm Cloud, sin cuota mensual de respuestas. Si un evento tiene plazas limitadas, fija un máximo.
+seo:
+  title: Crea formularios gratis con respuestas ilimitadas
+category: Respuestas
+order: 825
+benefit: Recoge respuestas sin límite mensual.
+availability: Nube y alojamiento propio · Se aplican las condiciones de uso
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Opinión vecinal
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Dejar el límite en blanco
+  label: Sugerencias
+  before: Máximo de 100 envíos
+  after: Se aceptan más respuestas
+  detail: Los vecinos pueden seguir proponiendo ideas.
+  fallback: El formulario se cierra al llegar a 100 ideas.
+---
+
+::feature-setup
+---
+title: Mantén abierto un buzón de sugerencias
+steps:
+  - title: Crea el formulario
+    text: Pregunta por una mejora para la plaza y deja un campo opcional para detalles. Verifica los límites de los archivos si los admites.
+    panel:
+      kind: input
+      title: Crea el formulario
+      icon: i-heroicons-inbox-stack
+      label: Pregunta
+      value: ¿Qué cambiarías?
+      action: Crear formulario
+  - title: Revisa los límites
+    text: Deja el límite de respuestas vacío y quita las fechas de cierre innecesarias. Publica el formulario.
+    panel:
+      kind: table
+      title: Opciones de respuesta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Límite
+          - Ninguno
+        - - Fecha límite
+          - Ninguno
+  - title: Organiza la revisión
+    text: Envía una idea y búscala en el panel. Decide quién revisa las propuestas y cuándo exportarlas o borrarlas.
+    panel:
+      kind: checks
+      title: Organiza la revisión
+      icon: i-heroicons-check
+      value: Buzón de sugerencias
+      rows:
+        - - Idea
+          - Recibido
+        - - Formulario
+          - Todavía abierto
+---
+::
+
+::feature-example
+---
+title: Nuevas ideas después de la reunión
+---
+El ayuntamiento pide ideas para renovar la plaza. Una asociación puede compartir el enlace días después de la reunión y es difícil saber cuántas respuestas llegarán.
+
+Deja vacíos el límite y la fecha de cierre. Asigna turnos para revisar las ideas nuevas. Si la consulta debe terminar un día concreto, fija la fecha por separado sin calcular la participación.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: submission-limits
+    reason: Fija un límite para un evento con aforo.
+  - slug: submission-retention
+    reason: Elige cuánto tiempo conservar las sugerencias.
+---
+::
+
+::feature-platform
+Mantén abierta la encuesta vecinal durante varias campañas. Añade un campo de origen o una etiqueta de campaña para comparar las respuestas al folleto y al boletín.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo cerrar al llegar a una cifra?
+    answer: Sí. Fija un límite para un formulario con aforo. Déjalo vacío si quieres seguir recibiendo opiniones.
+  - question: ¿Desaparecen los demás límites del plan?
+    answer: No. Siguen vigentes los tamaños de archivo, el acceso a funciones de pago y las condiciones de uso.
+  - question: ¿Cómo reviso muchas sugerencias?
+    answer: Filtra los temas actuales, consulta los resúmenes para detectar repeticiones y exporta un CSV si necesitas otro análisis.
+  - question: ¿Qué preparo si espero muchas respuestas?
+    answer: Revisa adjuntos, volumen de avisos y límites de servicios conectados. Decide quién leerá las respuestas y con qué frecuencia exportar.
+---
+::

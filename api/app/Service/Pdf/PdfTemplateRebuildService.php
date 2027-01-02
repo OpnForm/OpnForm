@@ -54,7 +54,7 @@ class PdfTemplateRebuildService
             return $pdf->Output('S');
         } catch (PdfNotSupportedException $e) {
             throw $e;
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             throw new PdfNotSupportedException();
         } finally {
             @unlink($tempFile);

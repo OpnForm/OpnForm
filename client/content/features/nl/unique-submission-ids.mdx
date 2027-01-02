@@ -1,0 +1,100 @@
+---
+title: Uniek nummer per reactie
+description: Maak per inzending een volgnummer of UUID aan. Zet het in de bevestigingsmail zodat je team de bestelling of hulpvraag kan terugvinden.
+seo:
+  title: Een uniek referentienummer per reactie maken
+category: Reacties
+order: 855
+benefit: Geef elke aanvraag een referentienummer.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Fietsenmaker
+  icon: i-heroicons-identification
+  variant: field
+  toggle: ID aanmaken
+  label: Reparatienummer
+  before: Geen referentie
+  after: Reparatie 1042
+  detail: Geef het nummer door als de fiets klaar is.
+  fallback: De werkplaats zoekt op naam en omschrijving.
+---
+
+::feature-setup
+---
+title: Geef elke aanvraag een referentie
+steps:
+  - title: Kies de bestemming
+    text: Maak een verborgen veld met een herkenbare naam zoals ‘Reparatienummer’.
+    panel:
+      kind: input
+      title: Kies de bestemming
+      icon: i-heroicons-identification
+      label: Veld
+      value: Werkbonnummer
+      action: Verborgen veld toevoegen
+  - title: Kies het type ID
+    text: Zet het genereren van ID’s aan. Kies een volgnummer voor een wachtrij of een UUID voor een minder voorspelbare code.
+    panel:
+      kind: table
+      title: Genereren
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Type
+          - Oplopend
+        - - Veld
+          - Verborgen
+  - title: Bekijk twee aanvragen
+    text: Voeg het veld met het kenmerk toe aan de bevestigingsmail. Verstuur twee testaanvragen en vergelijk de nummers in de e-mails met de rijen in de tabel.
+    panel:
+      kind: summary
+      title: Bekijk twee aanvragen
+      icon: i-heroicons-document-text
+      value: Fietswerkplaats
+      rows:
+        - - Eerste aanvraag
+          - "1041"
+        - - Tweede aanvraag
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Twee bijna identieke fietsen bij de fietsenmaker
+---
+Twee klanten met dezelfde voornaam brengen blauwe stadsfietsen voor een remreparatie. Allebei komen ze zaterdag terug.
+
+Wheel House zet het aangemaakte nummer op de werkbon en in de afhaalmail. Noemt een klant 1042, dan opent de monteur die werkbon en blijft fiets 1041 in het rek.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: confirmation-emails
+    reason: Mail het reparatienummer naar de klant.
+  - slug: pdf-generation
+    reason: Druk het nummer af op de werkbon van de fiets.
+---
+::
+
+::feature-platform
+Zet hetzelfde reparatienummer op de afhaalbon en in de bevestigingsmail. Als iemand belt, vindt de werkplaats de juiste opdracht ook bij gelijkende namen.
+::
+
+::feature-questions
+---
+items:
+  - question: UUID of volgnummer?
+    answer: Een volgnummer lees je makkelijk voor aan de telefoon. Gebruik een UUID als je systeem dat formaat verwacht.
+  - question: Geeft de ID recht om te bewerken?
+    answer: Nee. Zet bewerken aan en deel de aparte bewerklink met de juiste persoon.
+  - question: Moet de klant het kenmerk zelf invullen?
+    answer: Nee. De server maakt het nummer aan bij het opslaan van de reactie. Mail het nummer naar de klant zodat die het later kan doorgeven.
+  - question: Waar gebruik ik het kenmerk?
+    answer: Neem het verborgen veld op in de bevestiging en toon het in de tabel. Verstuur twee keer en vergelijk elke e-mail met de juiste rij.
+---
+::

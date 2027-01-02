@@ -1,0 +1,102 @@
+---
+title: Openbare formulierlinks
+description: Publiceer een inschrijving of enquête en deel de link per e-mail of chat. Test de link als bezoeker en sluit het formulier na de deadline.
+seo:
+  title: Een formulier publiceren en delen via een link
+category: Delen en insluiten
+order: 720
+benefit: Deel je formulier zonder een website te maken.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Buurtetentje
+  icon: i-heroicons-link
+  variant: change
+  toggle: Formulier publiceren
+  label: Uitnodiging
+  before: Privéconcept
+  after: Openbare link klaar
+  detail: Buren openen het formulier vanuit het bericht.
+  fallback: Alleen de organisatie ziet het concept.
+---
+
+::feature-setup
+---
+title: Nodig de buurt uit voor een etentje
+steps:
+  - title: Publiceer de uitnodiging
+    text: Vraag de buren om hun naam en het gerecht dat ze meebrengen. Publiceer het formulier.
+    panel:
+      kind: input
+      title: Publiceer de uitnodiging
+      icon: i-heroicons-link
+      label: Formuliertitel
+      value: Uitnodiging
+      action: Publiceren
+  - title: Kopieer de openbare link
+    text: Kopieer de URL bij de deelopties. Gebruik dezelfde link in de buurtapp en nieuwsbrief.
+    panel:
+      kind: table
+      title: Deelopties
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Zichtbaarheid
+          - Openbaar
+        - - Formulierlink
+          - Gekopieerd
+  - title: Open die als bezoeker
+    text: Open de uitnodiging zonder in te loggen. Geef een proefgerecht op en bekijk de reactie voor je de hele straat uitnodigt.
+    panel:
+      kind: summary
+      title: Open die als bezoeker
+      icon: i-heroicons-document-text
+      value: Proefinzending
+      rows:
+        - - Gast
+          - Ari
+        - - Gerecht
+          - Salade
+---
+::
+
+::feature-example
+---
+title: Eén link voor de hele straat
+---
+Een deel van de buren gebruikt de buurtapp, anderen lezen de weekmail. Iedereen wil doorgeven wat er mee naar het buurtetentje gaat.
+
+Long Table zet dezelfde link in beide uitnodigingen. Probeer ze allebei. Als Ari een salade meeneemt, ziet de organisator de naam en het gerecht op dezelfde lijst.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: qr-code-sharing
+    reason: Druk een poster voor de buren af.
+  - slug: form-seo
+    reason: Voeg een herkenbare foto aan de uitnodiging toe.
+---
+::
+
+::feature-platform
+Gebruik voor het buurtetentje dezelfde link in de uitnodiging en de herinnering. Pas het menu in het bestaande formulier aan, zodat beide berichten de actuele keuzes tonen.
+::
+
+::feature-questions
+---
+items:
+  - question: Heb ik een site of eigen domein nodig?
+    answer: Nee. OpnForm host de pagina. Een eigen domein is optioneel.
+  - question: Kan ik de uitnodiging achteraf aanpassen?
+    answer: Ja. Publiceer de wijzigingen in hetzelfde formulier. De link blijft werken zolang je het adres niet wijzigt of opnieuw aanmaakt.
+  - question: Is een account nodig om te reageren?
+    answer: Bij een openbaar formulier niet. Controleer wel het wachtwoord en de sluitingsregels die je hebt ingesteld.
+  - question: Kan ik na het delen sluiten?
+    answer: Ja. Sluit handmatig of gebruik een einddatum of antwoordlimiet. Bestaande reacties blijven zichtbaar.
+  - question: Welke link stuur ik op?
+    answer: Kopieer bij Delen de openbare link. Controleer titel en toegang in een privévenster. De editorlink is voor je team.
+---
+::

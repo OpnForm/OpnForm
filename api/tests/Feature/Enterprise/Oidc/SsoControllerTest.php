@@ -1,6 +1,10 @@
 <?php
 
+use App\Enterprise\Oidc\Adapters\OAuthOidcDriver;
+use App\Enterprise\Oidc\ConnectionManager;
+use App\Enterprise\Oidc\IdTokenVerifier;
 use App\Enterprise\Oidc\Models\IdentityConnection;
+use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Models\User;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
@@ -71,7 +75,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/test-sso/redirect");
+        $response = $this->postJson('/auth/test-sso/redirect');
 
         $response->assertSuccessful();
         $response->assertJson([
@@ -129,7 +133,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/non-existent/redirect");
+        $response = $this->postJson('/auth/non-existent/redirect');
 
         $response->assertNotFound();
         $response->assertJson([
@@ -150,7 +154,7 @@ describe('SsoController - Redirect', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->postJson("/auth/disabled-sso/redirect");
+        $response = $this->postJson('/auth/disabled-sso/redirect');
 
         $response->assertNotFound();
         $response->assertJson([
@@ -183,7 +187,7 @@ describe('SsoController - Redirect', function (): void {
 
         // Force HTTP scheme and simulate non-HTTPS request
         URL::forceScheme('http');
-        $response = $this->postJson("/auth/test-sso/redirect", [
+        $response = $this->postJson('/auth/test-sso/redirect', [
             'HTTP_X_FORWARDED_PROTO' => 'http',
         ]);
 
@@ -336,6 +340,7 @@ describe('SsoController - Get Options For Email', function (): void {
     it('returns redirect action when connection exists for domain', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'company-sso',
+            'domain_verified_at' => now(),
             'domain' => 'company.com',
             'enabled' => true,
         ]);
@@ -353,6 +358,7 @@ describe('SsoController - Get Options For Email', function (): void {
 
     it('returns fallback action when no connection exists for domain', function (): void {
         IdentityConnection::factory()->create([
+            'domain_verified_at' => now(),
             'domain' => 'other.com',
             'enabled' => true,
         ]);
@@ -367,7 +373,8 @@ describe('SsoController - Get Options For Email', function (): void {
         ]);
     });
 
-    it('returns blocked action when force login is enabled and no connection', function (): void {
+    it('blocks unmatched domains only when forced login has a routable connection', function (): void {
+        IdentityConnection::factory()->create(['domain' => 'other.com', 'domain_verified_at' => now()]);
         config(['oidc.force_login' => true]);
 
         $response = $this->postJson('/auth/oidc/options', [
@@ -392,6 +399,7 @@ describe('SsoController - Get Options For Email', function (): void {
     it('only matches enabled connections', function (): void {
         IdentityConnection::factory()->create([
             'slug' => 'disabled-sso',
+            'domain_verified_at' => now(),
             'domain' => 'company.com',
             'enabled' => false,
         ]);
@@ -409,6 +417,7 @@ describe('SsoController - Get Options For Email', function (): void {
     it('extracts domain correctly from email', function (): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
+            'domain_verified_at' => now(),
             'domain' => 'example.com',
             'enabled' => true,
         ]);
@@ -425,9 +434,55 @@ describe('SsoController - Get Options For Email', function (): void {
 });
 
 describe('SsoController - Callback', function (): void {
-    it('returns JSON response with token and user for new user', function (): void {
+    it('requires verification only for a new link to an existing account', function (bool $verified, bool $linked): void {
+        $user = User::factory()->create(['email' => 'user@company.com']);
+        $connection = IdentityConnection::factory()->create([
+            'domain' => 'company.com',
+            'domain_verified_at' => $verified ? now() : null,
+        ]);
+        if ($linked) {
+            UserIdentity::factory()->create([
+                'user_id' => $user->id,
+                'connection_id' => $connection->id,
+                'subject' => 'existing-subject',
+                'email' => $user->email,
+            ]);
+        }
+
+        $claims = createValidIdTokenClaims($connection, 'existing-subject');
+        $claims['email'] = $user->email;
+        $token = createMockIdToken($claims);
+        $driver = Mockery::mock(OAuthOidcDriver::class);
+        $driver->shouldReceive('setRedirectUrl')->andReturnSelf();
+        $driver->shouldReceive('getUser')->andReturn(createMockSocialiteUser($user->email));
+        $driver->shouldReceive('getIdToken')->andReturn($token);
+        $manager = $this->mock(ConnectionManager::class);
+        $manager->shouldReceive('getConnectionBySlug')->with($connection->slug)->andReturn($connection);
+        $manager->shouldReceive('buildDriver')->with($connection)->andReturn($driver);
+        $this->mock(IdTokenVerifier::class)->shouldReceive('verifySignature')->once()->with($connection, $token);
+
+        $verifier = cacheOidcState($connection, 'account-state');
+        $response = $this->getJson("/auth/{$connection->slug}/callback?state=account-state", oidcVerifierHeaders($verifier));
+
+        if ($linked) {
+            $response->assertOk()->assertJsonPath('user.id', $user->id)->assertJsonStructure(['token']);
+        } elseif ($verified) {
+            $response->assertConflict()->assertJsonPath('error', 'oidc_account_link_required')->assertJsonStructure(['link_token']);
+        } else {
+            $response->assertConflict()->assertJsonPath('error', 'oidc_domain_verification_required')->assertJsonMissingPath('link_token');
+        }
+    })->with([
+        'pending domain' => [false, false],
+        'verified domain' => [true, false],
+        'previously linked without verification' => [false, true],
+        'previously linked and verified' => [true, true],
+    ]);
+
+    it('creates a new account and returns a token only for a verified domain', function (bool $verified): void {
         $connection = IdentityConnection::factory()->create([
             'slug' => 'test-sso',
+            'domain' => 'example.com',
+            'domain_verified_at' => $verified ? now() : null,
             'enabled' => true,
         ]);
 
@@ -436,6 +491,7 @@ describe('SsoController - Callback', function (): void {
             name: 'New User'
         );
         $idTokenClaims = createValidIdTokenClaims($connection, 'sub-123');
+        $idTokenClaims['email'] = 'newuser@example.com';
         $idToken = createMockIdToken($idTokenClaims);
 
         // Mock driver
@@ -466,7 +522,19 @@ describe('SsoController - Callback', function (): void {
 
         $response = $this->getJson("/auth/test-sso/callback?state={$state}", [
             ...oidcVerifierHeaders($stateVerifier),
+            'Accept-Language' => 'fr',
         ]);
+
+        if (! $verified) {
+            $response->assertForbidden()->assertExactJson([
+                'error' => 'oidc_domain_verification_required',
+                'message' => trans('auth.oidc_domain_verification_required', [], 'fr'),
+            ]);
+            $this->assertDatabaseCount('users', 0);
+            $this->assertDatabaseCount('user_identities', 0);
+
+            return;
+        }
 
         $response->assertSuccessful();
         $response->assertJsonStructure([
@@ -482,7 +550,16 @@ describe('SsoController - Callback', function (): void {
             'redirect_url',
         ]);
         expect($response->json('new_user'))->toBeTrue();
-    });
+        $user = User::findOrFail($response->json('user.id'));
+        expect($user->email)->toBe('newuser@example.com')
+            ->and($user->email_verified_at)->not->toBeNull();
+        $this->assertDatabaseHas('user_identities', [
+            'user_id' => $user->id,
+            'connection_id' => $connection->id,
+            'subject' => 'sub-123',
+            'email' => $user->email,
+        ]);
+    })->with(['pending domain' => false, 'verified domain' => true]);
 
     it('rejects callback when state is missing', function (): void {
         $connection = IdentityConnection::factory()->create([
@@ -589,7 +666,7 @@ describe('SsoController - Callback', function (): void {
     });
 
     it('accepts callback without state when explicitly disabled on the connection', function (): void {
-        $connection = IdentityConnection::factory()->create([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create([
             'slug' => 'state-disabled',
             'enabled' => true,
             'options' => [
@@ -633,7 +710,7 @@ describe('SsoController - Callback', function (): void {
     });
 
     it('accepts callback when state is valid', function (): void {
-        $connection = IdentityConnection::factory()->create([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create([
             'slug' => 'state-valid',
             'enabled' => true,
         ]);
@@ -685,7 +762,7 @@ describe('SsoController - Callback', function (): void {
 
         $this->app->instance(\App\Enterprise\Oidc\ConnectionManager::class, $mockConnectionManager);
 
-        $response = $this->getJson("/auth/non-existent/callback", [
+        $response = $this->getJson('/auth/non-existent/callback', [
             'Accept' => 'application/json',
         ]);
 

@@ -1,0 +1,106 @@
+---
+title: Eigenes E-Mail-Design
+description: Wähle einen leicht auffindbaren Betreff, gib den Absendernamen an und füge ausgewählte Antworten in die Nachricht ein. Prüfe sie mit einer Testeingabe.
+seo:
+  title: Vorlagen und Betreffzeilen für Formular-E-Mails anpassen
+category: E-Mails und Benachrichtigungen
+order: 920
+benefit: Passe Bestätigungen an dein Markendesign an.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Probenversand
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: E-Mail gestalten
+  label: Probenanfrage
+  before: Standardnachricht
+  after: Beleg von Scent Works
+  detail: Ein klarer Betreff und die Liste der Proben.
+  fallback: Die E-Mail nutzt die Standardvorlage.
+---
+
+::feature-setup
+---
+title: Die Bestätigung für eine Duftprobe gestalten
+steps:
+  - title: Absender benennen
+    text: Öffne die E-Mail-Benachrichtigung für die Duftproben. Wähle einen vertrauten Absendernamen und einen passenden Betreff.
+    panel:
+      kind: input
+      title: Absender benennen
+      icon: i-heroicons-swatch
+      label: Name des Absenders
+      value: Scent Works
+      action: Absender übernehmen
+  - title: Nachricht schreiben
+    text: Beginne die E-Mail mit den ausgewählten Düften und dem geplanten Versanddatum. Schalte „Include submission data“ und, falls sichtbar, „Edit Submission Link“ aus.
+    panel:
+      kind: mapping
+      title: Nachrichtenlayout
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Überschrift
+          - Deine Duftproben
+        - - Details
+          - Liste der Düfte
+  - title: Posteingang prüfen
+    text: Schick dir eine Testmail mit drei Düften und einer separaten Notiz. Prüfe Liste und Versanddatum auf dem Handy. Notiz und Bearbeitungslink dürfen nicht erscheinen.
+    panel:
+      kind: checks
+      title: Posteingang prüfen
+      icon: i-heroicons-check
+      value: Postfachvorschau
+      rows:
+        - - Betreff
+          - Klar
+        - - Duftproben
+          - Aufgelistet
+---
+::
+
+::feature-example
+---
+title: Duftauswahl und Versandtermin auf einen Blick
+snippet:
+  label: Beispiel für die Versandmail
+  text: |-
+    Deine Duftproben von Scent Works · Bestellung 184
+
+    Wir stellen Zeder, Iris und Feige für dich zusammen. Der Versand ist für Freitag geplant. Sobald das Paket unser Studio verlässt, schicken wir dir den Link zur Sendungsverfolgung.
+---
+Wer Duftproben bestellt, möchte die Sorten und den Versandtermin prüfen. In einer langen Liste aller Antworten sind beide Angaben am Handy schwer zu finden.
+
+Scent Works setzt die Bestellnummer in den Betreff und die drei Düfte in den ersten Satz. Lass beim Test die optionale Notiz leer. Ist die Versandangabe weiterhin verständlich?
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: custom-smtp
+    reason: Versende die Bestätigung über den Maildienst des Studios.
+  - slug: confirmation-emails
+    reason: Sende den Überblick an die bestellende Person.
+---
+::
+
+::feature-platform
+Setze die Bestellnummer in den Betreff und die gewählten Proben an den Anfang der Nachricht. Ergänze den geplanten Versandtermin und eine Kontaktadresse für Änderungen.
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert der Absendername die Adresse?
+    answer: Nein. Der angezeigte Name ist unabhängig von der Adresse. Prüfe für den Versand über dein Konto die SMTP-Optionen.
+  - question: Kann ich Kunden und Team unterschiedlich anschreiben?
+    answer: Ja. Erstelle zwei Meldungen. Schicke Packhinweise ans Team und eine kurze Bestätigung an den Kunden.
+  - question: Kommen Antworten beim richtigen Team an?
+    answer: Lege die Antwortadresse über die verfügbare Reply-To-Option fest und prüfe sie beim Antworten auf einen Test.
+  - question: Wie vermeide ich Lücken bei leeren Feldern?
+    answer: Lass beim Test alle freiwilligen Angaben leer. Setze sie in eigene Zeilen oder formuliere Sätze, die ohne den Wert funktionieren.
+---
+::

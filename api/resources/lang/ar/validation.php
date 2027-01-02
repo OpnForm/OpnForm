@@ -47,6 +47,7 @@ return [
     'image' => 'يجب أن يكون :attribute صورةً.',
     'in' => ':attribute غير موجود.',
     'in_array' => ':attribute غير موجود في :other.',
+    'indisposable' => 'لا يُسمح باستخدام عناوين البريد الإلكتروني المؤقتة.',
     'integer' => 'يجب أن يكون :attribute عددًا صحيحًا.',
     'ip' => 'يجب أن يكون :attribute عنوان IP صحيحًا.',
     'ipv4' => 'يجب أن يكون :attribute عنوان IPv4 صحيحًا.',

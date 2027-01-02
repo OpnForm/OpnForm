@@ -3,7 +3,7 @@
     <!--  Login modal  -->
     <UModal
       v-model:open="isLoginModalOpen"
-      :title="publicCopy('loginToOpnform')"
+      :title="withAppName(publicCopy('loginToOpnform'))"
       :dismissible="!appStore.isUnauthorizedError"
       @pointer-down-outside="handlePointerDownOutside"
     >
@@ -69,6 +69,7 @@ import LoginForm from "./LoginForm.vue"
 import RegisterForm from "./RegisterForm.vue"
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
 
+const { withAppName } = useInstanceBranding()
 const { publicCopy, publicPath } = usePublicSite()
 
 const AUTH_COOKIE_NAME = "opnform_token"

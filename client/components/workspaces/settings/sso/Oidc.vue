@@ -41,13 +41,14 @@
       </p>
       <div class="grid gap-3 sm:grid-cols-2">
         <OidcConnectionCard
-        v-for="connection in connectionsData"
-        :key="connection.id"
+          v-for="connection in connectionsData"
+          :key="`${workspaceId}-${connection.id}-${connection.domain}`"
+          :workspace-id="workspaceId"
           :connection="connection"
           :can-edit="canManageConnections && canAccessFeature"
           @edit="editConnection"
           @delete="deleteConnection"
-          />
+        />
       </div>
     </div>
 

@@ -1,0 +1,101 @@
+---
+title: Questions à choix unique
+description: Demandez un type de billet, un point de retrait ou une date. Utilisez des boutons radio pour quelques choix et un menu déroulant pour une longue liste.
+seo:
+  title: Créer une question à choix unique dans un formulaire
+category: Sondages et quiz
+order: 630
+benefit: Limitez la réponse à une seule option.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Voyage en train
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Limiter à un seul choix
+  label: Tarif du billet
+  before: Plusieurs tarifs possibles
+  after: Standard
+  detail: Choisir le tarif standard remplace la première classe.
+  fallback: Le voyageur peut sélectionner deux tarifs incompatibles.
+---
+
+::feature-setup
+---
+title: Faire choisir un tarif unique
+steps:
+  - title: Ajouter les formules
+    text: Créez une question à choix unique pour le type de billet. Décrivez chaque tarif de manière à faciliter la comparaison.
+    panel:
+      kind: input
+      title: Ajouter les formules
+      icon: i-heroicons-radio
+      label: Question
+      value: Choisir un tarif
+      action: Ajouter des options
+  - title: Choisir la présentation
+    text: Pour deux tarifs, gardez les boutons radio visibles. Pour une longue liste de gares, essayez une liste déroulante.
+    panel:
+      kind: fields
+      title: Catégorie tarifaire
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Option 1
+          - Standard
+        - - Option 2
+          - Première
+  - title: Changer de tarif
+    text: Sélectionnez la première classe puis le tarif standard. Après l’envoi, vérifiez que seule la dernière sélection apparaît.
+    panel:
+      kind: summary
+      title: Changer de tarif
+      icon: i-heroicons-document-text
+      value: Billet
+      rows:
+        - - Tarif
+          - Standard
+        - - Réponses
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Deux classes, un seul billet
+---
+West Line accepte des demandes de trajet en classe standard ou en première classe. Un passager peut changer d’avis pendant l’inscription.
+
+Le second choix remplace automatiquement le premier. Le guichet reçoit un seul tarif pour préparer le billet.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: multiple-choice-forms
+    reason: Permettre plusieurs choix pour les services à bord.
+  - slug: image-choice-questions
+    reason: Illustrer les catégories de sièges avec des photos.
+---
+::
+
+::feature-platform
+Pour une adhésion, placez les formules mensuelle et annuelle côte à côte avec leurs prix. Lorsqu’une option est choisie, vérifiez que seul le montant correspondant entre dans le total.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment rendre le choix obligatoire ?
+    answer: Activez l’option obligatoire et essayez d’envoyer sans choisir. Une sélection doit être demandée avant de continuer.
+  - question: Les options peuvent-elles avoir des images ?
+    answer: Oui. Ajoutez les images aux options et conservez un nom distinct pour chaque choix.
+  - question: Puis-je changer de choix avant l’envoi ?
+    answer: Oui. Sélectionner une autre option remplace le choix précédent.
+  - question: Que proposer si aucune réponse ne convient ?
+    answer: Ajoutez « Autre » et affichez un court champ de texte uniquement lorsque cette option est choisie. Vous gardez ainsi les réponses habituelles faciles à comparer.
+---
+::

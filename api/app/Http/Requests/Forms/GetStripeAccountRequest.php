@@ -71,9 +71,7 @@ class GetStripeAccountRequest extends FormRequest
         }
 
         // Cache the loaded provider to avoid redundant queries
-        if ($this->previewProvider === null) {
-            $this->previewProvider = OAuthProvider::find($this->input('oauth_provider_id'));
-        }
+        $this->previewProvider ??= OAuthProvider::find($this->input('oauth_provider_id'));
 
         return $this->previewProvider;
     }

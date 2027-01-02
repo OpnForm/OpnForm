@@ -1,0 +1,100 @@
+---
+title: White-Label-Formulare
+description: Nutze deine eigene Marke auf einer selbst gehosteten Enterprise-Installation. Prüfe Logo, OpnForm-Hinweis, Domain und E-Mails einzeln.
+seo:
+  title: White-Label-Formulare auf dem eigenen Server
+category: Open Source und Hosting
+order: 415
+benefit: Dein Markenauftritt auf deiner eigenen Instanz.
+availability: Selbst gehostet · Enterprise-Lizenz
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Neukunden
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Arbeitsbereichsdesign anwenden
+  label: Erstkontakt
+  before: Standarddesign
+  after: Brand House-Design
+  detail: Logo und Farben stammen vom Studio.
+  fallback: Besucher sehen das Standarddesign.
+---
+
+::feature-setup
+---
+title: Das Anfrageformular im Agenturdesign gestalten
+steps:
+  - title: Formular auswählen
+    text: Öffne in deiner eigenen Enterprise-Installation das erste Formular, das Kunden sehen, etwa die Projektanfrage.
+    panel:
+      kind: input
+      title: Formular auswählen
+      icon: i-heroicons-building-storefront
+      label: Formulare für Kunden
+      value: Projektanfrage
+      action: Design bearbeiten
+  - title: Markenauftritt anpassen
+    text: Übernimm Logo und Design des Studios. Blende den OpnForm-Hinweis aus, falls die Option verfügbar ist.
+    panel:
+      kind: table
+      title: Studio-Formular
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Brand House
+        - - Logo
+          - Ausgeblendet
+  - title: Ergebnis prüfen
+    text: Prüfe den Link und die Einbettung. Sende eine Anfrage und kontrolliere das Aussehen von Bestätigung und E-Mails getrennt.
+    panel:
+      kind: checks
+      title: Ergebnis prüfen
+      icon: i-heroicons-check
+      value: Vorschau
+      rows:
+        - - Direkt
+          - Geprüft
+        - - Eingebettet
+          - Geprüft
+---
+::
+
+::feature-example
+---
+title: Vom Webauftritt bis zur Bestätigung
+---
+Brand House betreibt die Kundenformulare auf einer eigenen Enterprise-Installation. Die Blautöne des Studios sollen von der Website bis zur Dankeseite erkennbar bleiben.
+
+Ergänze das Logo, wähle die Farben und blende den Standardhinweis aus. Vergleiche den Direktlink mit dem eingebetteten Formular. Prüfe Absender und Gestaltung der Testmail separat.
+::
+
+::feature-related
+---
+title: Hosting für deine Formulare wählen
+items:
+  - slug: self-hosted-form-builder
+    reason: Betreibe die Projektanfrage auf deiner Infrastruktur.
+  - slug: branding-removal
+    reason: Entferne den Hinweis auf geeigneten Formularen.
+---
+::
+
+::feature-platform
+Teste zuerst ein einziges Kundenformular. Sende eine öffentliche Anfrage, öffne die Bestätigung am Handy und vergleiche Absender und Logo mit der Webseite des Kunden.
+
+[Editionen für eigene Server vergleichen](/de/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Verschwinden alle Logos im Adminbereich?
+    answer: Die Optionen gelten für bestimmte Ansichten. Prüfe jede öffentliche Seite und jede Nachricht, die Kunden erhalten.
+  - question: Was reicht für ein einzelnes Formular?
+    answer: Prüfe zuerst Logo, Domain und das Ausblenden des Hinweises in Cloud. Enterprise kommt bei eigenem Betrieb infrage.
+  - question: Ändert das auch die E-Mails?
+    answer: Nein. Prüfe Absender und Vorlage in der E-Mail-Integration mit einer Testnachricht.
+---
+::

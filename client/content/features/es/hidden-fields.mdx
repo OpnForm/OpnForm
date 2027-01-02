@@ -1,0 +1,100 @@
+---
+title: Campos ocultos
+description: Guarda el número de puesto, la campaña o la ubicación con cada respuesta. Usa un valor predeterminado o pásalo al campo oculto mediante el enlace.
+seo:
+  title: Enviar una referencia en un campo oculto
+category: Lógica y validación
+order: 225
+benefit: Identifica el origen de cada respuesta.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Equipaje perdido
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Rellenar un campo oculto
+  label: Terminal de llegada
+  before: Preguntar al pasajero
+  after: Terminal 2 guardada
+  detail: El pasajero solo describe la maleta perdida.
+  fallback: El pasajero debe indicar la terminal.
+---
+
+::feature-setup
+---
+title: Guarda la terminal sin preguntarla
+steps:
+  - title: Crea un campo oculto
+    text: Añade un campo de texto llamado Terminal y márcalo como oculto.
+    panel:
+      kind: input
+      title: Crea un campo oculto
+      icon: i-heroicons-eye-slash
+      label: Nombre del campo
+      value: Terminal de llegada
+      action: Ocultar campo
+  - title: Asigna un valor por enlace
+    text: Incluye cada terminal en el enlace de su sala de equipajes. Usa un valor predeterminado si siempre es la misma.
+    panel:
+      kind: fields
+      title: Enlace de terminal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campo
+          - Terminal
+        - - Valor
+          - "2"
+  - title: Comprueba la respuesta
+    text: Comprueba que la pregunta no aparezca. Envía un aviso de prueba y busca la terminal en la tabla.
+    panel:
+      kind: summary
+      title: Comprueba la respuesta
+      icon: i-heroicons-document-text
+      value: Parte de equipaje
+      rows:
+        - - Equipaje
+          - Maleta azul
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Una maleta perdida en la terminal 2
+---
+Un aeropuerto imprime una tarjeta de ayuda para cada zona de equipajes. El pasajero puede describir su maleta sin buscar el número de la terminal.
+
+Flight Desk pasa la terminal a un campo oculto mediante el enlace. Escanea dos tarjetas y compara los avisos. El personal puede confirmar la ubicación con el pasajero.
+::
+
+::feature-related
+---
+title: Sigue creando tu formulario
+items:
+  - slug: prefilled-forms
+    reason: Usa un enlace distinto por sala de llegadas.
+  - slug: field-visibility
+    reason: Muestra la ubicación en modo de lectura si el pasajero debe comprobarla.
+---
+::
+
+::feature-platform
+Imprime un código QR por tienda, cada uno con un valor de ubicación distinto. Utiliza las mismas preguntas en todas las tiendas y agrupa las respuestas por establecimiento al exportarlas.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Sirve para datos confidenciales?
+    answer: No. Ocultar un campo cambia su presentación. Los valores que llegan al navegador o a una URL pueden leerse o modificarse.
+  - question: ¿Qué ocurre si no asigno un valor?
+    answer: El campo oculto queda vacío. Define un valor inicial o pásalo en el enlace y revisa una respuesta.
+  - question: ¿Puedo usarlo en un aviso?
+    answer: Revisa el selector de campos del correo y haz una prueba. Evita enviar referencias internas al visitante.
+  - question: ¿Campo oculto o parámetro de campaña?
+    answer: Usa la atribución para etiquetas como utm_source. Usa un campo oculto para guardar tu propio dato, como el número de mostrador.
+---
+::

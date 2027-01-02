@@ -1,0 +1,102 @@
+---
+title: Curseurs de valeur
+description: Faites choisir une durée, un budget ou une quantité en déplaçant un curseur. Définissez les bornes et l’écart entre deux valeurs.
+seo:
+  title: Choisir une valeur avec un curseur dans un formulaire
+category: Sondages et quiz
+order: 640
+benefit: Laissez chacun choisir un nombre dans une plage.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Séance de volley
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Afficher un curseur
+  label: Durée de l’entraînement
+  before: Nombre à saisir
+  after: 45 minutes
+  detail: Choisissez une durée entre 15 et 60 minutes.
+  fallback: Les participants saisissent eux-mêmes la durée.
+---
+
+::feature-setup
+---
+title: Proposer une durée par tranches de 15 minutes
+steps:
+  - title: Préciser l’unité
+    text: Ajoutez un curseur et nommez la question « Durée de l’entraînement en minutes ». Vérifiez que la valeur choisie est visible.
+    panel:
+      kind: input
+      title: Préciser l’unité
+      icon: i-heroicons-adjustments-horizontal
+      label: Libellé
+      value: Durée en minutes
+      action: Ajouter un curseur
+  - title: Régler les bornes
+    text: Choisissez 15 pour le minimum, 60 pour le maximum et un pas de 15. Déplacez le curseur d’un cran pour vérifier la durée proposée.
+    panel:
+      kind: fields
+      title: Durée de la séance
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 15 minutes
+        - - Maximum
+          - 60 minutes
+  - title: Tester une durée
+    text: Déplacez le curseur jusqu’à 45 puis envoyez le formulaire. Vérifiez que la réponse contient la durée attendue.
+    panel:
+      kind: summary
+      title: Tester une valeur
+      icon: i-heroicons-document-text
+      value: Entraînement
+      rows:
+        - - Minutes
+          - "45"
+        - - Durée
+          - Valide
+---
+::
+
+::feature-example
+---
+title: Combien de temps réserver le terrain ?
+---
+Coast Volley organise des entraînements par quarts d’heure. Le club veut éviter de proposer des durées incompatibles avec les créneaux suivants.
+
+Le joueur s’arrête sur 45 minutes. Le responsable retrouve cette durée sur la demande et peut prévoir trois quarts d’heure de terrain.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: number-fields
+    reason: Laisser la personne saisir une valeur exacte.
+  - slug: linear-scale
+    reason: Recueillir une note avec deux extrémités clairement définies.
+---
+::
+
+::feature-platform
+Si un coach propose uniquement 30, 45 et 60 minutes, relevez le minimum à 30 et conservez le pas de 15. Faites glisser le curseur sur toute sa course pour vérifier les trois possibilités.
+::
+
+::feature-questions
+---
+items:
+  - question: Quand préférer un champ numérique ?
+    answer: Pour une mesure exacte ou une très grande plage, laissez la personne saisir un nombre. Un curseur convient bien à un choix entre deux limites connues.
+  - question: Puis-je inclure la valeur du curseur dans un calcul ?
+    answer: Utilisez sa valeur numérique dans une formule compatible. Contrôlez le calcul au minimum et au maximum du curseur.
+  - question: Le curseur doit-il proposer tous les nombres ?
+    answer: Choisissez une valeur minimale, une valeur maximale et un pas adaptés. Si une valeur intermédiaire doit pouvoir être saisie librement, préférez un champ numérique.
+  - question: Comment éviter les durées que l’équipe ne propose pas ?
+    answer: Réglez le pas sur l’intervalle réellement proposé. Pour des durées irrégulières comme 20, 45 et 90 minutes, utilisez une liste à choix unique.
+---
+::

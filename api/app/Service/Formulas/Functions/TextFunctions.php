@@ -14,7 +14,7 @@ class TextFunctions
 
     public static function CONCAT(...$values): string
     {
-        return implode('', array_map([self::class, 'toString'], $values));
+        return implode('', array_map(self::toString(...), $values));
     }
 
     public static function UPPER(mixed $value): string

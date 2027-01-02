@@ -1,0 +1,100 @@
+---
+title: Texto oculto al escribir
+description: Oculta una referencia mientras se escribe en un equipo compartido. Revisa por separado qué aparece en la respuesta guardada y en los avisos.
+seo:
+  title: Ocultar el texto mientras se escribe en un formulario
+category: Campos de formulario
+order: 565
+benefit: Evita que otras personas lean lo que escribes.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Recepción del torneo
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Ocultar lo que se escribe
+  label: Número de socio
+  before: ABC-417
+  after: •••••••
+  detail: El valor queda oculto en la pantalla.
+  fallback: Quien está al lado puede leer la referencia.
+---
+
+::feature-setup
+---
+title: Oculta los caracteres al escribir
+steps:
+  - title: Elige un campo de texto
+    text: Añade un campo tipo contraseña o abre un campo de texto con opción de ocultar caracteres.
+    panel:
+      kind: input
+      title: Elige un campo de texto
+      icon: i-heroicons-eye-slash
+      label: Etiqueta del campo
+      value: Número de socio
+      action: Editar campo
+  - title: Activa la ocultación
+    text: Activa la ocultación. Escribe una referencia ficticia en la vista previa y observa la pantalla.
+    panel:
+      kind: table
+      title: Campo de referencia
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ocultar al escribir
+          - Activado
+        - - Visualización
+          - •••••••
+  - title: Revisa los datos recibidos
+    text: Comprueba qué se guarda y qué aparece en los avisos y exportaciones. Limita quién recibe el dato.
+    panel:
+      kind: checks
+      title: Revisa los datos recibidos
+      icon: i-heroicons-check
+      value: Revisión
+      rows:
+        - - Pantalla
+          - Oculto
+        - - Entrega
+          - Verificado
+---
+::
+
+::feature-example
+---
+title: Un código en un mostrador compartido
+---
+En la cola del club de ajedrez, quien espera detrás puede ver cómo el socio introduce su referencia.
+
+Escribe ABC-417 y comprueba que aparezcan puntos en pantalla. Revisa aparte quién puede consultar el dato guardado. El club usa una referencia de socio y nunca pide contraseñas de cuentas.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: input-masks
+    reason: Fija el formato de la referencia al escribirla.
+  - slug: password-protection
+    reason: Pide una contraseña para abrir el formulario.
+---
+::
+
+::feature-platform
+En un terminal compartido, prueba todo el recorrido con un número de socio ficticio. Revisa la respuesta guardada y cada destino conectado para ver quién puede leer el número después del envío.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se oculta la respuesta en todos los destinos?
+    answer: No. Se oculta al escribir. El propietario y los servicios conectados pueden ver el valor recibido.
+  - question: ¿Puedo bloquear el formulario entero?
+    answer: Para pedir una contraseña antes de mostrar las preguntas, activa la protección del formulario.
+  - question: ¿Cómo pruebo el campo?
+    answer: Usa un valor ficticio. Revisa lo que se ve al escribir, en la respuesta guardada y en cada servicio conectado.
+  - question: ¿Campo secreto o máscara de entrada?
+    answer: Un campo secreto oculta los caracteres. La máscara guía el formato, por ejemplo cuatro cifras y un guion.
+---
+::

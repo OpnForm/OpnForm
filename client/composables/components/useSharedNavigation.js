@@ -3,24 +3,21 @@ import opnformConfig from "~/opnform.config.js"
 export const useSharedNavigation = () => {
   const appStore = useAppStore()
   const crisp = useCrisp()
-  const changelogRequested = useState('featurebase-changelog-requested', () => false)
-  
+  const { branding } = useInstanceBranding()
+  const authStore = useAuthStore()
+  const requested = useState('featurebase-requested-widget', () => null)
   const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))
-  const featurebaseLoaded = computed(() => {
-    return import.meta.client && window.Featurebase
-  })
+
+  function widgetAction(widget, link) {
+    if (!appStore.featureBaseEnabled || authStore.isImpersonating) return { to: link, target: '_blank' }
+    return { onClick: () => { requested.value = widget } }
+  }
 
   // Check for new changes in changelog
   const hasNewChanges = computed(() => {
     if (import.meta.server || !window.Featurebase || !appStore.featureBaseEnabled) return false
     return window.Featurebase("unviewed_changelog_count") > 0
   })
-
-  // Open changelog modal
-  function openChangelog() {
-    if (import.meta.server) return
-    changelogRequested.value = true
-  }
 
   // Default button configuration
   const defaultButtonProps = {
@@ -73,7 +70,7 @@ export const useSharedNavigation = () => {
   // Shared navigation sections (Product and Help)
   const sharedNavigationSections = computed(() => [
     // Product section
-    {
+    ...(branding.value.hide_community ? [] : [{
       name: 'Product',
       items: [
         // What's new - only show if feature base enabled
@@ -85,7 +82,7 @@ export const useSharedNavigation = () => {
           ui: {
             trailingIcon: 'text-blue-500'
           },
-          onClick: openChangelog
+          ...widgetAction('changelog', opnformConfig.links.changelog_url)
         })] : []),
         createNavItem({
           label: 'Roadmap',
@@ -93,42 +90,29 @@ export const useSharedNavigation = () => {
           to: opnformConfig.links.roadmap,
           target: '_blank'
         }),
-        (featurebaseLoaded.value ? createNavItem({
+        createNavItem({
           label: 'Feature Requests',
-          icon: 'i-heroicons-light-bulb', 
-          onClick: () => {
-            window.postMessage({
-                target: 'FeaturebaseWidget',
-                data: { 
-                  action: 'openFeedbackWidget',
-                  setBoard: 'feature-requests', // optional - preselect a board
-                }
-            })
-          }
-        }):  createNavItem({
-          label: 'Feature Requests',
-          icon: 'i-heroicons-light-bulb', 
-          to: opnformConfig.links.feature_requests,
-          target: '_blank'
-        }))
+          icon: 'i-heroicons-light-bulb',
+          ...widgetAction('feature', opnformConfig.links.feature_requests)
+        })
       ]
-    },
+    }]),
     // Help section
     {
       name: 'Help',
       items: [
-        createNavItem({
-          label: 'Help Center',
+        ...(branding.value.support_url || !branding.value.hide_docs ? [createNavItem({
+          label: branding.value.support_url ? 'Support' : 'Help Center',
           icon: 'i-heroicons-question-mark-circle',
-          to: opnformConfig.links.help_url,
+          to: branding.value.support_url || opnformConfig.links.help_url,
           target: '_blank'
-        }),
-        createNavItem({
+        })] : []),
+        ...(!branding.value.hide_docs ? [createNavItem({
           label: 'API Docs',
           icon: 'i-heroicons-code-bracket',
           to: opnformConfig.links.api_docs,
           target: '_blank'
-        }),
+        })] : []),
         ...(isSelfHosted.value || !crisp ? [] : [createNavItem({
           label: 'Contact Support',
           icon: 'i-heroicons-chat-bubble-left-right',
@@ -136,7 +120,7 @@ export const useSharedNavigation = () => {
         })])
       ]
     }
-  ])
+  ].filter(section => section.items.length))
 
   return {
     sharedNavigationSections,

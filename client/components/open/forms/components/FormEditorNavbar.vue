@@ -42,7 +42,7 @@
     />
 
     <GitHubStar
-      v-if="isSelfHosted"
+      v-if="isSelfHosted && !branding.hide_community"
       class="ml-2"
     />
 
@@ -221,5 +221,6 @@ function closeSettings() {
 
 defineExpose({ openComputedVariable, openComputedVariableCreator, closeSettings })
 
+const { branding } = useInstanceBranding()
 const isSelfHosted = computed(() => useFeatureFlag('self_hosted'))
 </script>

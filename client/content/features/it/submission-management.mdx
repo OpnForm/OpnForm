@@ -1,0 +1,102 @@
+---
+title: Gestione delle risposte
+description: Cerca un ordine per riferimento, mostra le colonne utili al team e correggi un dato senza chiedere al cliente di compilare di nuovo il modulo.
+seo:
+  title: Cerca e modifica le risposte a un modulo
+category: Risposte
+order: 845
+benefit: Organizza e correggi le risposte in tabella.
+availability: OpnForm Cloud · Azioni avanzate in base al piano
+demo:
+  scene: archive
+  mark: book
+  brand: Reel Library
+  event: Prestiti di film
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Cerca per cinema
+  label: Richieste di prestito
+  before: 128 risposte
+  after: 6 per Palace Cinema
+  detail: Controlla la data di ritiro delle sei richieste del cinema.
+  fallback: La tabella riunisce le richieste di tutte le sale.
+---
+
+::feature-setup
+---
+title: Prepara i prestiti del fine settimana
+steps:
+  - title: Apri la tabella
+    text: Apri le risposte del modulo di prestito. Cerca il cinema o il titolo del film.
+    panel:
+      kind: input
+      title: Apri la tabella
+      icon: i-heroicons-table-cells
+      label: Cerca risposte
+      value: Palace Cinema
+      action: Cerca
+  - title: Scegli le colonne
+    text: Mostra il cinema, il film e la data di ritiro. Controlla la colonna delle date per individuare i ritiri di sabato. Se la tabella è larga, usa lo schermo intero.
+    panel:
+      kind: table
+      title: Visualizzazione della tabella
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cinema
+          - Palace Cinema
+        - - Colonne
+          - 3 selezionate
+  - title: Controlla una richiesta
+    text: Apri la riga e controlla le note prima di preparare la bobina.
+    panel:
+      kind: summary
+      title: Controlla una richiesta
+      icon: i-heroicons-document-text
+      value: Richiesta di prestito
+      rows:
+        - - Cinema
+          - Palace
+        - - Ritiro
+          - Sabato
+---
+::
+
+::feature-example
+---
+title: Quali pellicole servono per il fine settimana?
+---
+Una cineteca ha 128 richieste di prestito. Per preparare i ritiri del fine settimana bastano sala, film e data.
+
+Cerca Palace Cinema per trovare le sue sei richieste tra le 128 ricevute. Controlla le date di ritiro e apri le righe di sabato per leggere le istruzioni. Per filtrare tutto l’archivio per periodo, esporta le risposte in un foglio di calcolo.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: team-collaboration
+    reason: Condividi le richieste con il turno successivo.
+  - slug: csv-export
+    reason: Esporta le consegne del fine settimana.
+---
+::
+
+::feature-platform
+In un elenco di prestiti affianca numero dell’articolo, data di ritiro e nome. Cerca il riferimento sulla ricevuta e apri la richiesta originale.
+::
+
+::feature-questions
+---
+items:
+  - question: Perdo dati se nascondo una colonna?
+    answer: No. Cambia solo la vista. Apri la risposta per consultare tutti i campi.
+  - question: Posso condividere una singola voce?
+    answer: Copia il link e controlla i permessi necessari. Invialo solo alle persone che devono vedere i dati.
+  - question: Come lavoro su uno schermo piccolo?
+    answer: Usa lo schermo intero e nascondi le colonne meno usate. Tieni visibile un riferimento breve per aprire i dettagli.
+  - question: Posso correggere una risposta?
+    answer: Sì, con il permesso di modifica. Apri la risposta, scegli Modifica, correggi e salva.
+  - question: Come evito di modificare la voce sbagliata?
+    answer: Cerca un riferimento univoco e controlla un secondo dato, come la data. Verifica il valore salvato nella tabella.
+---
+::

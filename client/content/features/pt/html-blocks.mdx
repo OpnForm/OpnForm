@@ -1,0 +1,100 @@
+---
+title: Blocos HTML e iframes
+description: Insira um mapa do trajeto ou outro widget compatível perto da pergunta. Publique o formulário no seu domínio cadastrado no OpnForm.
+seo:
+  title: Incorpore um mapa ou bloco HTML ao formulário
+category: Design e marca
+order: 360
+benefit: Exiba conteúdo de outro site no formulário.
+availability: OpnForm Cloud · Pro com domínio próprio registrado
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: Passeios pela cidade
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Mostrar mapa do trajeto
+  label: Ponto de encontro
+  before: Endereço do encontro
+  after: Mapa incorporado
+  detail: Veja o ponto de encontro antes de escolher.
+  fallback: Só aparece o endereço.
+---
+
+::feature-setup
+---
+title: Inclua um mapa no formulário
+steps:
+  - title: Escolha o mapa
+    text: No OpnForm Cloud, associe um domínio próprio já cadastrado. Em servidor próprio, confirme que o administrador habilitou o código personalizado.
+    panel:
+      kind: code
+      title: Escolha o mapa
+      icon: i-heroicons-code-bracket
+      label: Bloco
+      value: Código ou HTML
+      action: Adicionar bloco
+  - title: Cole o código HTML
+    text: Cole o código de incorporação do provedor. Ajuste a largura e inclua uma alternativa em texto.
+    panel:
+      kind: table
+      title: Mapa do percurso
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fonte
+          - Provedor de mapas
+        - - Largura
+          - Completo
+  - title: Abra o link público
+    text: Teste em outro navegador no celular e no computador. Confira se a reserva funciona sem o mapa.
+    panel:
+      kind: checks
+      title: Abra o link público
+      icon: i-heroicons-check
+      value: Ponto de encontro
+      rows:
+        - - Mapa
+          - Visível
+        - - Endereço
+          - Incluído
+---
+::
+
+::feature-example
+---
+title: Um mapa ao lado do horário de saída
+---
+Um passeio a pé tem dois pontos de encontro, um de cada lado do rio. Os nomes dizem pouco a quem acaba de chegar à cidade.
+
+A Waypoint Tours mostra o mapa acima das opções de saída. Deixe os dois endereços por escrito e confira se dá para escolher a margem certa quando o mapa não carrega.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: embed-forms
+    reason: Incorpore o formulário inteiro no site da cidade.
+  - slug: custom-code
+    reason: Se necessário, adicione um script revisado.
+---
+::
+
+::feature-platform
+Para uma visita guiada, marque o ponto de encontro no mapa e escreva o endereço abaixo. Registre o horário de saída escolhido em um campo do OpnForm.
+::
+
+::feature-questions
+---
+items:
+  - question: É assim que coloco o OpnForm no site?
+    answer: Para isso use as opções de compartilhar e incorporar. Aqui você insere conteúdo da web no formulário.
+  - question: Um iframe registra respostas no OpnForm?
+    answer: O conteúdo incorporado funciona à parte. Use campos do OpnForm para os dados que devem ficar na resposta.
+  - question: E se a página não carregar?
+    answer: O site de origem pode bloquear a incorporação. Inclua uma explicação ou um link direto e teste o formulário publicado.
+  - question: Como adaptar um mapa ao celular?
+    answer: Use a URL de incorporação do provedor e ajuste o quadro à largura disponível. Inclua também um link para o mapa.
+---
+::

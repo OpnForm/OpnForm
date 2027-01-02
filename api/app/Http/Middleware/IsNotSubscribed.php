@@ -15,8 +15,6 @@ class IsNotSubscribed
 
     /**
      * Handle an incoming request.
-     *
-     * @return Response
      */
     public function handle(Request $request, Closure $next): Response
     {

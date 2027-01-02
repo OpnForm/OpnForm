@@ -1,0 +1,106 @@
+---
+title: Server MCP di OpnForm
+description: Descrivi il modulo a un assistente IA compatibile e verifica l’anteprima privata. Collega l’account per modificare i moduli o consultare le risposte.
+seo:
+  title: Crea e gestisci moduli con il server MCP di OpnForm
+category: Strumenti per sviluppatori
+order: 1215
+benefit: Crea moduli dal tuo assistente IA.
+availability: Richiede un client MCP compatibile
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Assistente operativo
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: Collega OpnForm
+  label: Cambio turno
+  before: Elenco di attività
+  after: Bozza privata pronta
+  detail: Controlla la bozza prima di condividerla.
+  fallback: La lista del turno è ancora un documento.
+---
+
+::feature-setup
+---
+title: Crea un modulo di cambio turno con MCP
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Collega l’assistente
+    text: Nelle impostazioni di OpnForm, apri la sezione dedicata a MCP e agli agenti IA. Segui le istruzioni per il tuo assistente e verifica quali strumenti potrà usare.
+    panel:
+      kind: code
+      title: Collega l’assistente
+      icon: i-heroicons-command-line
+      label: Server MCP
+      value: OpnForm
+      action: Collega
+  - title: Richiedi una bozza
+    text: Chiedi una bozza privata con il turno, lo stato di ogni macchina e una nota facoltativa. Specifica che vuoi vedere l’anteprima prima della pubblicazione.
+    panel:
+      kind: table
+      title: Consegna
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Turno
+          - Obbligatorio
+        - - Note
+          - Facoltativo
+  - title: Verificala in OpnForm
+    text: Controlla le domande e i campi obbligatori nell’anteprima. Salva la bozza nello spazio di lavoro corretto e pubblicala quando è pronta.
+    panel:
+      kind: checks
+      title: Verificala in OpnForm
+      icon: i-heroicons-check
+      value: Verifica del modulo
+      rows:
+        - - Domande
+          - Controllato
+        - - Stato
+          - Bozza
+---
+::
+
+::feature-example
+---
+title: Un elenco per il turno successivo
+snippet:
+  label: Esempio di richiesta
+  text: Prepara un modulo per il cambio turno. Chiedi quale turno si è appena concluso, se ogni macchina è pronta e cosa deve sapere la squadra successiva. Rendi facoltativa la nota finale. Mostrami un’anteprima prima di pubblicare.
+---
+Orbit Lab passa all’assistente IA una lista per il cambio turno e chiede una bozza privata. Una macchina è pronta e l’altra richiede manutenzione. Il turno successivo riesce a distinguerle?
+
+Se la bozza assegna lo stesso stato a tutte, chiedi una scelta per macchina. Indica una macchina pronta e l’altra in manutenzione. Lascia vuota la nota e controlla l’anteprima prima di pubblicare.
+::
+
+::feature-related
+---
+title: Collega i tuoi strumenti
+items:
+  - slug: ai-form-builder
+    reason: Crea la bozza direttamente in OpnForm.
+  - slug: rest-api
+    reason: Genera moduli di turno a formato fisso dalla tua app.
+---
+::
+
+::feature-platform
+Per il cambio turno chiedi all’assistente di separare il controllo obbligatorio delle attrezzature dalle note facoltative. Prova il modulo sul telefono dell’officina prima di condividerlo.
+
+[Leggi la guida alla connessione MCP](/it/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso usare MCP senza pubblicare il modulo?
+    answer: Sì. Controlla la bozza in privato e decidi poi quando condividere il link pubblico.
+  - question: MCP funziona se ospito OpnForm sul mio server?
+    answer: Sì. Configura il server seguendo la guida per l’installazione autonoma e prova la connessione dell’assistente.
+  - question: L’assistente collegato ha accesso a tutti gli spazi di lavoro?
+    answer: No. Le azioni dipendono dai permessi concessi e dal tuo accesso allo spazio scelto. Controlla cosa autorizzi.
+  - question: Che differenza c’è tra MCP e il generatore IA di OpnForm?
+    answer: Il generatore crea la bozza direttamente in OpnForm. Con MCP puoi usare un assistente compatibile, chiedere modifiche nella conversazione e accedere agli strumenti autorizzati per i moduli salvati.
+---
+::

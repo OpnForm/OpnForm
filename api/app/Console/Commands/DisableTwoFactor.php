@@ -26,14 +26,12 @@ class DisableTwoFactor extends Command
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(): int
     {
         $user = User::whereEmail(strtolower($this->argument('user_email')))->first();
         if (!$user) {
-            $this->error("User not found.");
+            $this->error('User not found.');
             return Command::FAILURE;
         }
 
@@ -55,7 +53,7 @@ class DisableTwoFactor extends Command
         }
 
         if (!$user->hasTwoFactorEnabled()) {
-            $this->error("Two-factor authentication is not enabled.");
+            $this->error('Two-factor authentication is not enabled.');
             return Command::FAILURE;
         }
 
@@ -73,7 +71,7 @@ class DisableTwoFactor extends Command
             'admin_override' => $this->option('allow-admin'),
         ]);
 
-        $this->info("Two-factor authentication has been disabled successfully.");
+        $this->info('Two-factor authentication has been disabled successfully.');
 
         return Command::SUCCESS;
     }

@@ -1,0 +1,103 @@
+---
+title: PDF generation
+description: Turn a completed form into an inspection report, certificate or order summary. Map answers to a PDF template and download the result for a single submission.
+seo:
+  title: Generate a PDF from form responses
+category: Submissions
+order: 820
+benefit: Put each response into your own PDF layout.
+availability: PDF templates · Delivery options vary by plan
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Site visits
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Apply the PDF template
+  label: Site visit
+  before: Submitted answers
+  after: Site report.pdf
+  detail: The project name and visit notes fill the layout.
+  fallback: Visit notes still need to be copied into a document.
+---
+
+::feature-setup
+---
+title: Turn a site visit into a PDF report
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Start a template
+    text: Open the PDF editor and upload a blank report layout or start a new page. Give the template a recognizable name.
+    panel:
+      kind: input
+      title: Start a template
+      icon: i-heroicons-document-text
+      label: Template name
+      value: Site report
+      action: Create template
+  - title: Map the answers
+    text: Place zones over the project title, date and notes. Connect each zone to its form field and allow space for several lines of observations.
+    panel:
+      kind: mapping
+      title: Document layout
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Header
+          - Project
+        - - Body
+          - Visit notes
+  - title: Check a real document
+    text: Use a test response with long notes. Generate the PDF and inspect each page before enabling a download button or an email attachment.
+    panel:
+      kind: checks
+      title: Check a real document
+      icon: i-heroicons-check
+      value: Report preview
+      rows:
+        - - Project
+          - Shown
+        - - Notes
+          - Fit on page
+---
+::
+
+::feature-example
+---
+title: A site report the client can keep
+---
+An architect records the project name, visit date and observations on a phone while walking through a site. Every client expects the same report layout.
+
+North Studio puts the project name in the PDF header and the notes in the body. Generate a report with a long observation and an empty optional answer. Check the page breaks before sharing the file.
+::
+
+::feature-related
+---
+title: Take the next step with your document
+items:
+  - slug: signature-forms
+    reason: Collect a client’s sign-off during the site visit.
+  - slug: custom-email-design
+    reason: Customize the email that accompanies the final report.
+---
+::
+
+::feature-platform
+For a signed inspection report, map the site name, date, findings and signature to the PDF. Try the longest address you expect and check that it leaves room for the signature.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I have to start from a PDF?
+    answer: No. Start with a blank layout if you have no existing document. You can also upload a PDF to keep the design already used by your team.
+  - question: What if I change a form question?
+    answer: Review any zones connected to that question, particularly after removing or replacing a field. Generate a sample to see which values appear in the final file.
+  - question: How do I give respondents a copy?
+    answer: Choose a template for the success page download button or add it as an attachment to a supported email notification. Test the document as the recipient.
+  - question: Can I download a PDF for just one response?
+    answer: Yes. Open the submission, choose a PDF template and download the completed document. You can also offer respondents a download on the success page.
+  - question: How can I avoid clipped answers in a PDF?
+    answer: Generate a sample with a long name, a multiline comment and an empty optional answer. Adjust the space for each value and regenerate the document before enabling delivery.
+---
+::

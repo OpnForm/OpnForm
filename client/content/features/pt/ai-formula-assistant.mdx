@@ -1,0 +1,104 @@
+---
+title: Assistente de fórmulas com IA
+description: Peça à IA que multiplique os campos de quantidade e preço unitário. Confira se três prateleiras de € 18 dão € 54 e mude a quantidade para testar de novo.
+seo:
+  title: Crie fórmulas com IA para seus formulários
+category: Lógica e validação
+order: 250
+benefit: Transforme uma regra de preço em uma fórmula editável.
+availability: Requer acesso à IA
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Orçamento de prateleiras
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Sugerir fórmula
+  label: 3 prateleiras de € 18 cada
+  before: Sem total
+  after: € 54
+  detail: Multiplique a quantidade pelo preço unitário.
+  fallback: Falta a fórmula do orçamento.
+---
+
+::feature-setup
+---
+title: Calcule o total de um pedido com IA
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Dê nome aos campos
+    text: Crie os campos numéricos Quantidade e Preço unitário. Abra uma variável calculada e use esses mesmos nomes no pedido à IA.
+    panel:
+      kind: code
+      title: Dê nome aos campos
+      icon: i-heroicons-calculator
+      label: Cálculo
+      value: Quantidade × preço unitário
+      action: Sugerir fórmula
+  - title: Confira a fórmula
+    text: Confira os campos escolhidos pela IA. A fórmula deve multiplicar a quantidade pelo preço em euros.
+    panel:
+      kind: fields
+      title: Entradas da fórmula
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantidade
+          - "3"
+        - - Preço unitário
+          - € 18
+  - title: Verifique o resultado
+    text: Teste três unidades, depois uma e por último deixe a quantidade em branco. Compare o resultado com a sua conta.
+    panel:
+      kind: summary
+      title: Verifique o resultado
+      icon: i-heroicons-document-text
+      value: Total do pedido
+      rows:
+        - - 1 prateleira
+          - € 18
+        - - 3 prateleiras
+          - € 54
+---
+::
+
+::feature-example
+---
+title: Três prateleiras a € 18 cada
+snippet:
+  label: Exemplo de instrução
+  text: Multiplique a quantidade pelo preço unitário em euros. Retorne um número para que eu possa usar o total em outro cálculo.
+---
+A Oak Works testa a fórmula com três prateleiras de € 18 cada. O total deve ser € 54. Altere só a quantidade para uma unidade e confira se o valor cai para € 18.
+
+Se o total continuar em € 54, confira quais campos a fórmula usa. Ela deve multiplicar a quantidade pelo valor do campo de preço. Evite digitar o preço do teste na expressão.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: form-calculations
+    reason: Use a fórmula revisada em um orçamento.
+  - slug: lead-scoring-and-quizzes
+    reason: Calcule a pontuação de um questionário da mesma forma.
+---
+::
+
+::feature-platform
+Para um desconto, diga se ele vale a partir de dez itens ou apenas acima de dez. Calcule o total de nove, dez e onze itens antes de aceitar a fórmula.
+::
+
+::feature-questions
+---
+items:
+  - question: A IA conhece meus preços especiais?
+    answer: Só se você explicar as regras. Informe limites e descontos e compare a fórmula com seus exemplos.
+  - question: Posso ajustar a fórmula?
+    answer: Sim. Edite as referências ou os operadores na variável calculada e confira o resultado.
+  - question: Como lidar com um campo vazio?
+    answer: Decida se deixa o resultado vazio, usa um valor padrão ou pede o dado. Teste antes de enviar o orçamento.
+  - question: Como pedir uma fórmula precisa?
+    answer: Informe nomes exatos dos campos, unidades e um resultado esperado. Se guardar centavos, diga em que unidade quer o total.
+---
+::

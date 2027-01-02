@@ -1,0 +1,98 @@
+---
+title: Number fields
+description: Collect a guest count, a measurement or an order quantity. Set meaningful limits, show the unit and use the number in a calculation.
+seo:
+  title: Number fields for quantities, ranges and calculations
+category: Form Fields
+order: 555
+benefit: Use quantities and measurements in your calculations.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Harvest orders
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Collect a number
+  label: Crates requested
+  before: Three crates
+  after: "3"
+  detail: 3 crates × €12 = €36
+  fallback: The quantity arrives as words.
+---
+
+::feature-setup
+---
+title: Ask for a measurable quantity
+steps:
+  - title: Name the unit
+    text: Add a number field and include the unit in its label so people know what to count.
+    panel:
+      kind: input
+      title: Name the unit
+      icon: i-heroicons-hashtag
+      label: Field label
+      value: Number of crates
+      action: Add number
+  - title: Check the limits
+    text: Set appropriate validation for the allowed quantity and test values just outside the range.
+    panel:
+      kind: fields
+      title: Order quantity
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - "1"
+        - - Example
+          - "3"
+  - title: Use the number
+    text: Refer to the field in a calculation or export it to your worksheet. Compare the total with a sample order.
+    panel:
+      kind: summary
+      title: Use the number
+      icon: i-heroicons-document-text
+      value: Order check
+      rows:
+        - - Crates
+          - "3"
+        - - Total
+          - €36
+---
+::
+
+::feature-example
+---
+title: Preparing the right number of crates
+---
+A fruit cooperative needs the number of crates for each pickup. Free text gives the team a mix of “three”, “3 crates” and weights in kilos.
+
+Apple Lane puts the unit in the label and asks for a number. Enter 3 and check that the estimate is €36 at €12 a crate. Inspect the quantity column before exporting the pickup list.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: form-calculations
+    reason: Multiply the number of crates by the current price.
+  - slug: slider-fields
+    reason: Offer a slider when the quantity has a small, fixed range.
+---
+::
+
+::feature-platform
+For an equipment inventory, ask for the item code in a text field and the number on hand in a number field. You can keep a code such as 0042 intact and still add up the quantities in a spreadsheet.
+::
+
+::feature-questions
+---
+items:
+  - question: How do I choose between a number field and a slider?
+    answer: Use a number field when people already know the exact value. Use a slider for a rough preference within a range, such as a preferred session length.
+  - question: Can a number change another question?
+    answer: Yes. Use a condition based on the number, for example to show delivery instructions above a quantity threshold.
+  - question: Can I calculate a total from the quantity?
+    answer: Yes. Reference the quantity in a computed variable and multiply it by the price per crate. Preview an order for one crate and another for several to check the total.
+---
+::

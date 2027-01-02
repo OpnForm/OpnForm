@@ -1,0 +1,100 @@
+---
+title: Bildauswahl
+description: Lass Besucher per Bild einen Stuhl, eine Verpackung oder ein Plakat wählen. Beschrifte jedes Bild und lege fest, wie viele Optionen erlaubt sind.
+seo:
+  title: Bilder als Antwortmöglichkeiten im Formular anbieten
+category: Umfragen und Quizze
+order: 610
+benefit: Erleichtere den Vergleich von Entwürfen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Ausstellungsraum
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Bilder zur Auswahl zeigen
+  label: Lieblingsstuhl
+  before: Nur Namen
+  after: Sessel ausgewählt
+  detail: Jedes Modell hat ein Foto und einen Namen.
+  fallback: Kunden müssen die Modellnamen kennen.
+---
+
+::feature-setup
+---
+title: Stühle anhand von Bildern auswählen lassen
+steps:
+  - title: Optionen benennen
+    text: Erlaube eine Wahl für einen Stuhl oder mehrere für eine Vorauswahl. Benenne jedes Modell eindeutig.
+    panel:
+      kind: input
+      title: Optionen benennen
+      icon: i-heroicons-photo
+      label: Frage
+      value: Lieblingsstuhl
+      action: Optionen hinzufügen
+  - title: Fotos hinzufügen
+    text: Wähle die Bildansicht der Optionen. Füge pro Stuhl ein Foto ein und lass Platz für den Namen.
+    panel:
+      kind: mapping
+      title: Bildauswahl
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Sessel
+          - Foto 1
+        - - Schaukelstuhl
+          - Foto 2
+  - title: Mobilansicht testen
+    text: Wähle einen Stuhl per Foto. Prüfe den Namen in der Antwort und den Bildausschnitt am Handy.
+    panel:
+      kind: checks
+      title: Mobilansicht testen
+      icon: i-heroicons-check
+      value: Auswahl
+      rows:
+        - - Bild
+          - Sessel
+        - - Antwort
+          - Sessel
+---
+::
+
+::feature-example
+---
+title: Den passenden Stuhl am Bild erkennen
+---
+Kunden erkennen den geschwungenen Sessel aus der Ausstellung, kennen aber selten den Modellnamen. Die Beraterin muss wissen, welche Stoffmuster sie vorbereiten soll.
+
+Seat Studio zeigt zu jedem Foto den Modellnamen. Wähle den Sessel auf dem Smartphone und prüfe, ob die Beraterin den Namen in der Antwort sieht.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: single-choice-questions
+    reason: Frage nach einem Favoriten für die Beratung.
+  - slug: randomize-answer-options
+    reason: Mische die Reihenfolge der Modelle bei der Abstimmung.
+---
+::
+
+::feature-platform
+Fotografiere beim Verpackungstest jeden Entwurf vor demselben Hintergrund und im gleichen Maßstab. Ein kurzer Code in jeder Beschriftung ordnet die Ergebnisse dem richtigen Entwurf zu.
+::
+
+::feature-questions
+---
+items:
+  - question: Sind mehrere Bilder wählbar?
+    answer: Ja. Nutze eine Mehrfachauswahl für mehrere Antworten und eine Einzelauswahl für einen Favoriten.
+  - question: Brauche ich die Beschriftung?
+    answer: Ja. Sie unterscheidet ähnliche Bilder und macht die Auswahl für dein Team verständlich.
+  - question: Wie zeige ich nur ein Beispiel?
+    answer: Nutze einen Bildblock. Bildoptionen passen, wenn das gewählte Bild die Antwort ist.
+  - question: Wie bleiben die Optionen am Handy klar?
+    answer: Prüfe die kleinste Darstellung. Setze das wichtige Detail in die Mitte und nutze eine Bezeichnung wie „Eichenrahmen“.
+---
+::

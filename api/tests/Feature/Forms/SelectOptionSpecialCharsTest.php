@@ -1,6 +1,5 @@
 <?php
 
-
 describe('select options with special characters', function (): void {
     beforeEach(function (): void {
         $this->user = $this->actingAsUser();

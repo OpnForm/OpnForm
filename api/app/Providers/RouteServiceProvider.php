@@ -15,15 +15,11 @@ class RouteServiceProvider extends ServiceProvider
      * The path to the "home" route for your application.
      *
      * This is used by Laravel authentication to redirect users after login.
-     *
-     * @var string
      */
     public const string HOME = '/home';
 
     /**
      * Define your route model bindings, pattern filters, etc.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -43,8 +39,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Configure the rate limiters for the application.
-     *
-     * @return void
      */
     protected function configureRateLimiting(): void
     {
@@ -118,7 +112,7 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('submission-files', function (Request $request): array {
             $form = $request->route('form');
             $formId = $form instanceof \App\Models\Forms\Form ? $form->getKey() : $form;
-            $key = hash('sha256', $request->ip() . '|' . (string) $formId);
+            $key = hash('sha256', $request->ip() . '|' . $formId);
 
             return [
                 Limit::perMinute(600)->by('submission-files:minute:' . $key),

@@ -85,7 +85,7 @@ class GptCompleter
 
     public function completeChat(array $messages, ?int $maxTokens = 4096, ?float $temperature = 0.81, ?bool $exceptJson = null): self
     {
-        if (! is_null($exceptJson)) {
+        if ($exceptJson !== null) {
             $this->expectsJson = $exceptJson;
         }
         $this->computeChatCompletion($messages, $maxTokens, $temperature)
@@ -173,11 +173,11 @@ class GptCompleter
             'messages' => $messages,
         ];
 
-        if (!is_null($maxTokens)) {
+        if ($maxTokens !== null) {
             $completionInput[$this->maxTokensParameter()] = $maxTokens;
         }
 
-        if (!is_null($temperature)) {
+        if ($temperature !== null) {
             $completionInput['temperature'] = $temperature;
         }
 
@@ -232,7 +232,7 @@ class GptCompleter
         $response = $this->openAi->chat()->createStreamed($this->completionInput);
         foreach ($response as $chunk) {
             $choice = $chunk->choices[0];
-            if (is_null($choice->delta->role)) {
+            if ($choice->delta->role === null) {
                 $this->result .= $choice->delta->content;
             }
         }

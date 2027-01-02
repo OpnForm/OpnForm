@@ -1,0 +1,104 @@
+---
+title: Prefilled forms
+description: Use one booking form for several tours. Generate a link for each tour so the right name appears when a visitor opens it.
+seo:
+  title: Prefill form fields with a link or a default value
+category: Logic & Validation
+order: 220
+benefit: Start with answers you already know.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Florence tour
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Prefill the tour
+  label: Tour name
+  before: Choose a tour
+  after: Florence · Old town
+  detail: The visitor only needs to add a date and contact.
+  fallback: The visitor needs to find the tour again.
+---
+
+::feature-setup
+---
+title: Prepare a link with an answer filled in
+steps:
+  - title: Choose the field
+    text: Pick a field that can accept the starting value and decide whether it should be the same for every visitor.
+    panel:
+      kind: input
+      title: Choose the field
+      icon: i-heroicons-pencil-square
+      label: Target field
+      value: Tour name
+      action: Set default
+  - title: Build the link
+    text: Use a default for a shared value or the field’s prefill parameter for a link-specific value. Encode spaces and punctuation in URLs.
+    panel:
+      kind: fields
+      title: Florence page
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Old town
+        - - Source
+          - Form link
+  - title: Open a fresh session
+    text: Follow the link in a new browser session and confirm that the intended value appears and is saved with the response.
+    panel:
+      kind: summary
+      title: Open a fresh session
+      icon: i-heroicons-document-text
+      value: Visit request
+      rows:
+        - - City
+          - Florence
+        - - Tour
+          - Old town
+---
+::
+
+::feature-example
+---
+title: A booking link for each city walk
+snippet:
+  label: Example URL parameters
+  text: ?tour_id=Old+Town
+  code: true
+---
+A guide lists several walks on the same website. A visitor who clicks Book on the Florence page has already chosen the Old Town tour.
+
+Add the query string to a form link. Replace `tour_id` with your text field’s ID and `Old+Town` with the URL-encoded name of the tour. Open the link in a new tab to check the value.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: hidden-fields
+    reason: Pass a campaign reference along with the tour name.
+  - slug: auto-submit-links
+    reason: Use preset choices for a simple poll when no booking details are needed.
+---
+::
+
+::feature-platform
+For a conference, put a different prefilled feedback link on each session slide. Keep the session name visible so attendees can correct it if they scanned the wrong code.
+::
+
+::feature-questions
+---
+items:
+  - question: Can a visitor change a prefilled answer?
+    answer: An editable field can be changed. Treat a prefilled value as a starting point and verify important details independently.
+  - question: What should I leave out of a link?
+    answer: Avoid personal or confidential information in URLs. Links can be copied, logged and stored in browser history.
+  - question: Can I prepare one link for each tour?
+    answer: Yes. Keep the same form and generate a link with the appropriate starting value for each tour. Test each link before printing or sharing it.
+  - question: Do I have to build the URL myself?
+    answer: Open URL prefill in the sharing tools. Fill only the fields you want to supply, copy the generated link and open it in a new session to check the starting values.
+---
+::

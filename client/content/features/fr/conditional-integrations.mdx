@@ -1,0 +1,101 @@
+---
+title: Intégrations conditionnelles
+description: Choisissez les réponses qui déclenchent un e-mail, un message ou un webhook. Séparez par exemple les réservations de groupe des demandes individuelles.
+seo:
+  title: Déclencher un e-mail ou un webhook selon la réponse
+category: Intégrations
+order: 1025
+benefit: Acheminez chaque demande vers la bonne équipe.
+availability: Intégration connectée requise
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Demandes de voyage
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Prévenir le service groupes
+  label: Voyage en groupe
+  before: Toutes les demandes
+  after: Service groupes averti
+  detail: Un voyage individuel ne déclenche pas l’alerte.
+  fallback: L’équipe reçoit aussi les demandes individuelles.
+---
+
+::feature-setup
+---
+title: Prévenir uniquement le service concerné
+steps:
+  - title: Choisir la réponse décisive
+    text: Ajoutez une question à choix unique sur le type de voyage. Proposez « Individuel » et « Groupe » comme réponses distinctes.
+    panel:
+      kind: input
+      title: Choisir la réponse décisive
+      icon: i-heroicons-arrows-pointing-out
+      label: Type de voyage
+      value: Individuel ou groupe
+      action: Ajouter une question
+  - title: Régler la condition
+    text: Ouvrez l’intégration de l’équipe groupes. Activez-la lorsque la réponse à la question sur le voyage est égale à « Groupe ».
+    panel:
+      kind: mapping
+      title: Envoyer une notification
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Type de voyage
+          - Égal à
+        - - Réponse
+          - Groupe
+  - title: Comparer deux envois
+    text: Envoyez les deux types de demande. Retrouvez les deux fiches dans OpnForm et vérifiez que seule la demande de groupe déclenche l’alerte prévue.
+    panel:
+      kind: checks
+      title: Comparer deux envois
+      icon: i-heroicons-check
+      value: Alerte du service
+      rows:
+        - - Groupe
+          - Envoyée
+        - - Individuel
+          - Ignorée
+          - true
+---
+::
+
+::feature-example
+---
+title: Une boîte de réception réservée aux groupes
+---
+Line Desk organise les déplacements individuels et les voyages en groupe. Seuls ces derniers nécessitent un devis coordonné par plusieurs personnes.
+
+Une demande de groupe avertit l’équipe spécialisée. Une demande individuelle reste disponible dans le formulaire sans déclencher cette même notification.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: conditional-logic
+    reason: Afficher des questions différentes pendant la saisie.
+  - slug: slack-notifications
+    reason: Prévenir un canal Slack pour les demandes urgentes.
+---
+::
+
+::feature-platform
+Pour le support, déclenchez une alerte d’astreinte quand la personne déclare une interruption de service. Envoyez ensuite une question de facturation pour vérifier qu’elle suit le circuit habituel.
+::
+
+::feature-questions
+---
+items:
+  - question: Une notification ignorée signifie-t-elle que la réponse a été perdue ?
+    answer: Non. La condition détermine si l’action doit se déclencher. La réponse reste consultable dans OpnForm.
+  - question: Deux destinations peuvent-elles utiliser des règles différentes ?
+    answer: Oui. Définissez une condition par intégration. Testez aussi le cas où les deux conditions sont remplies pour vérifier si vous voulez les deux envois.
+  - question: Que se passe-t-il sans condition ?
+    answer: Une intégration active peut se déclencher pour chaque réponse concernée. Ajoutez une condition si une destination ne doit en recevoir qu’une partie.
+  - question: Quelle différence entre une règle de champ et une règle d’intégration ?
+    answer: Une règle de champ détermine les questions que la personne voit ou doit remplir. Une règle d’intégration détermine l’action à exécuter une fois la réponse reçue.
+---
+::

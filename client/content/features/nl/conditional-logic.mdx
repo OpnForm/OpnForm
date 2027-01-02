@@ -1,0 +1,100 @@
+---
+title: Voorwaardelijke logica
+description: Vraag naar het soort bezoek. Leerkrachten vullen het aantal leerlingen in, gezinnen gaan meteen door naar de gewenste datum.
+seo:
+  title: Voorwaardelijke logica in formulieren met voorbeelden
+category: Logica en validatie
+order: 205
+benefit: Toon de volgende vraag op basis van het antwoord.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Groepsbezoek
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Voorwaardelijke logica gebruiken
+  label: Soort bezoek · School
+  before: Iedereen ziet dezelfde vragen
+  after: Hoeveel leerlingen komen er?
+  detail: Individuele bezoekers slaan deze vraag over.
+  fallback: Iedereen ziet de vraag voor scholen.
+---
+
+::feature-setup
+---
+title: Maak twee routes in één formulier
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Vraag naar het soort bezoek
+    text: Vraag naar het soort bezoek. Laat de bezoeker kiezen tussen individueel en school.
+    panel:
+      kind: input
+      title: Vraag naar het soort bezoek
+      icon: i-heroicons-arrows-right-left
+      label: Type bezoek
+      value: Individueel of School
+      action: Optie toevoegen
+  - title: Toon het juiste veld
+    text: Toon in de logica van het veld voor het aantal leerlingen de vraag alleen bij schoolbezoek.
+    panel:
+      kind: mapping
+      title: Aantal leerlingen tonen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Als het type bezoek
+          - School
+        - - Actie
+          - Veld tonen
+  - title: Test beide routes
+    text: Kies School en daarna Individueel. De vraag moet verdwijnen en je moet verder kunnen.
+    panel:
+      kind: checks
+      title: Test beide routes
+      icon: i-heroicons-check
+      value: Voorbeeld
+      rows:
+        - - School
+          - Zichtbaar
+        - - Individueel
+          - Overgeslagen
+          - true
+---
+::
+
+::feature-example
+---
+title: Eén formulier voor gezinnen en schoolklassen
+---
+Een aquarium krijgt aanvragen van gezinnen en schoolklassen. Een leerkracht moet het aantal leerlingen doorgeven. Voor een gezin is die vraag overbodig.
+
+Ocean Hall vraagt eerst om het soort bezoek. Bij ‘School’ verschijnen de groepsvragen. Gezinnen gaan direct door naar de gewenste datum.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: conditional-required-fields
+    reason: Maak het aantal leerlingen verplicht bij schoolbezoek.
+  - slug: conditional-integrations
+    reason: Meld alleen schoolboekingen bij het educatieteam.
+---
+::
+
+::feature-platform
+Vraag bij een bezorgprobleem om het bestelnummer en bij schade om een foto van het artikel. Verberg beide velden bij een algemene vraag.
+::
+
+::feature-questions
+---
+items:
+  - question: Hoe toets ik twee voorwaarden tegelijk?
+    answer: Groepeer ze met AND. Vraag alleen scholen met een bus naar parkeren. Test ook een klas te voet en een gezin in de bus.
+  - question: Filtert de regel ook meldingen?
+    answer: De veldregel bepaalt de weergave. Stel voor meldingen een aparte voorwaarde in bij de koppeling.
+  - question: Kan één antwoord meerdere regels sturen?
+    answer: Ja. Toon bij schoolbezoek het aantal leerlingen en maak contactgegevens van de docent verplicht. Wissel daarna van bezoektype.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Tekstvelden
+description: Gebruik één regel voor een naam en een groter vak voor de omschrijving. Beperk het aantal tekens als de tekst op een etiket moet passen.
+seo:
+  title: Een kort tekstveld of een lang antwoord kiezen
+category: Formuliervelden
+order: 535
+benefit: Verzamel korte antwoorden of langere toelichtingen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adoptieverzoek
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Lange antwoorden toestaan
+  label: Je woonsituatie
+  before: Eén regel
+  after: Meerdere regels
+  detail: Een rustig huis met een omheinde tuin.
+  fallback: Er past alleen een korte notitie.
+---
+
+::feature-setup
+---
+title: Geef elk antwoord genoeg ruimte
+steps:
+  - title: Voeg een tekstveld toe
+    text: Voeg een tekstveld toe en vraag naar een concreet deel van de dag van het dier.
+    panel:
+      kind: input
+      title: Voeg een tekstveld toe
+      icon: i-heroicons-bars-3-bottom-left
+      label: Vraag
+      value: Vertel ons over je huis
+      action: Veld toevoegen
+  - title: Kies de indeling
+    text: Gebruik één regel voor de naam en meerdere regels voor de dagelijkse routine.
+    panel:
+      kind: fields
+      title: Antwoordformaat
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Naam
+          - Eén regel
+        - - Huis
+          - Meerdere regels
+  - title: Lees een testantwoord
+    text: Typ twee zinnen op je telefoon en bekijk het antwoord in de tabel.
+    panel:
+      kind: summary
+      title: Lees een testantwoord
+      icon: i-heroicons-document-text
+      value: Adoptieverzoek
+      rows:
+        - - Naam
+          - Sam
+        - - Huis
+          - Tuin
+---
+::
+
+::feature-example
+---
+title: Een adoptieaanvraag voor het asiel
+---
+Een dierenasiel heeft een naam nodig voor de aanmeldlijst en een beschrijving van de woning voor het adoptieteam.
+
+New Paws houdt de naam op één regel. In het tweede veld beschrijft Sam de omheinde tuin, andere huisdieren en het dagritme. Controleer of de hele tekst in de reactie staat.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: rich-text-answers
+    reason: Sta lijsten en alinea’s in de beschrijving toe.
+  - slug: field-help-text
+    reason: Geef een voorbeeld van de informatie die het asiel nodig heeft.
+---
+::
+
+::feature-platform
+Gebruik bij een adoptieverzoek één regel voor de naam van het dier en meer ruimte voor de dagindeling van het gezin. Het asiel ziet de namen in de lijst en kan de toelichting per aanvraag openen.
+::
+
+::feature-questions
+---
+items:
+  - question: Is dit geschikt voor een e-mailadres?
+    answer: Gebruik een e-mailveld voor controle van de opmaak of een automatische bevestiging.
+  - question: Kan iemand het antwoord opmaken?
+    answer: Gewone tekst ondersteunt regeleinden. Gebruik opgemaakte tekst voor nadruk of lijsten.
+  - question: Korte of lange tekst?
+    answer: Voor een naam is één regel genoeg. Geef bij een adoptieaanvraag meer ruimte om het toekomstige thuis van een dier te beschrijven.
+  - question: Vraag ik een kenmerk als tekst?
+    answer: Ja, bij een identificatiecode. Tekst behoudt voorloopnullen, letters en streepjes.
+---
+::

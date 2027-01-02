@@ -38,7 +38,7 @@ class GenerateTaxExport extends Command
         'CZ' => 21,
         'DK' => 25,
         'EE' => 22,
-        "FI" => 25.5,
+        'FI' => 25.5,
         'FR' => 20,
         'DE' => 19,
         'GR' => 24,
@@ -61,8 +61,6 @@ class GenerateTaxExport extends Command
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(
         StripeExportDatasetService $collector,
@@ -184,7 +182,7 @@ class GenerateTaxExport extends Command
         $aggregatedReport = [];
         foreach ($invoices as $invoice) {
             $country = $invoice['cust_country'];
-            $customerType = $invoice['customer_type'] ?? (is_null($invoice['cust_vat_id']) && $this->isEuropeanCountry($country) ? 'individual' : 'business');
+            $customerType = $invoice['customer_type'] ?? ($invoice['cust_vat_id'] === null && $this->isEuropeanCountry($country) ? 'individual' : 'business');
             if (! isset($aggregatedReport[$country])) {
                 $defaultVal = [
                     'count' => 0,
@@ -262,19 +260,19 @@ class GenerateTaxExport extends Command
         }
 
         $existing = $metadata['balance_summary'] ?? null;
-        if (is_array($existing) && !empty($existing)) {
+        if (is_array($existing) && $existing !== []) {
             return $balanceSummaryService->aggregate([$existing]);
         }
 
         $chunkSummaries = [];
         foreach (($metadata['chunks'] ?? []) as $chunk) {
             $chunkSummary = $chunk['balance_summary'] ?? null;
-            if (is_array($chunkSummary) && !empty($chunkSummary)) {
+            if (is_array($chunkSummary) && $chunkSummary !== []) {
                 $chunkSummaries[] = $chunkSummary;
             }
         }
 
-        if (!empty($chunkSummaries)) {
+        if ($chunkSummaries !== []) {
             $summary = $balanceSummaryService->aggregate($chunkSummaries);
             $store->updateMetadata($datasetId, ['balance_summary' => $summary]);
 
@@ -295,7 +293,7 @@ class GenerateTaxExport extends Command
             $recomputedChunkSummaries[] = $balanceSummaryService->summarize($chunkStartDate, $chunkEndDate);
         }
 
-        if (!empty($recomputedChunkSummaries)) {
+        if ($recomputedChunkSummaries !== []) {
             $summary = $balanceSummaryService->aggregate($recomputedChunkSummaries);
             $store->updateMetadata($datasetId, ['balance_summary' => $summary]);
 

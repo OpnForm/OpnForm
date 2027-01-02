@@ -38,6 +38,7 @@ return [
     'exists' => '选定的 :attribute 是无效的',
     'image' => ':attribute 必须是一个图片 (jpeg, png, bmp 或者 gif)',
     'in' => '选定的 :attribute 是无效的',
+    'indisposable' => '不允许使用一次性电子邮箱地址。',
     'integer' => ':attribute 必须是个整数',
     'ip' => ':attribute 必须是一个合法的 IP 地址。',
     'max' => [

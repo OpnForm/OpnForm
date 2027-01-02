@@ -1,0 +1,103 @@
+---
+title: Limite di risposte
+description: Il corso di pittura ha solo quattro posti? Imposta il limite a quattro risposte e scrivi il messaggio che apparirà quando il corso sarà al completo.
+seo:
+  title: Limita il numero di risposte a un modulo
+category: Condivisione e incorporamento
+order: 755
+benefit: Chiudi le iscrizioni quando la lista è piena.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Corsi di pittura
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Limita le risposte
+  label: Posti disponibili
+  before: Nessun limite
+  after: 4 risposte su 4
+  detail: I visitatori successivi vedono l’avviso di chiusura.
+  fallback: Si accettano iscrizioni oltre la quarta.
+---
+
+::feature-setup
+---
+title: Limita il laboratorio a quattro iscrizioni
+steps:
+  - title: Imposta il massimo
+    text: Chiedi un’iscrizione per allievo. Così quattro invii corrispondono a quattro richieste.
+    panel:
+      kind: input
+      title: Imposta il massimo
+      icon: i-heroicons-users
+      label: Domande
+      value: "4"
+      action: Imposta limite
+  - title: Spiega la chiusura
+    text: Imposta il limite a quattro e scrivi un avviso con la data del prossimo laboratorio.
+    panel:
+      kind: table
+      title: Impostazioni della sessione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limite
+          - 4 risposte
+        - - Messaggio
+          - Prossima lezione
+  - title: Prova un’altra iscrizione
+    text: In una copia di prova invia quattro iscrizioni. Riapri il link e controlla cosa vede il quinto allievo.
+    panel:
+      kind: checks
+      title: Prova un’altra iscrizione
+      icon: i-heroicons-check
+      value: Iscrizione al corso
+      rows:
+        - - Quarta iscrizione
+          - Accettato
+        - - Prossimo visitatore
+          - Chiuso
+          - true
+---
+::
+
+::feature-example
+---
+title: Quattro cavalletti in studio
+---
+Color Room ha quattro cavalletti. Ogni allievo si iscrive singolarmente, quindi l’insegnante può contare i posti in base alle risposte.
+
+Imposta un limite di quattro in un modulo di prova. Invia la quarta iscrizione e apri il link come nuovo visitatore. Dovresti vedere la data della prossima lezione.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: unlimited-submissions
+    reason: Lascia senza limite un elenco di interessati.
+  - slug: custom-thank-you-pages
+    reason: Indica quando arriverà una risposta alla richiesta.
+---
+::
+
+::feature-platform
+Per un corso da quattro posti accetta quattro risposte se ogni persona prenota un posto. Per le prenotazioni di gruppo somma i partecipanti indicati in ogni risposta.
+::
+
+::feature-questions
+---
+items:
+  - question: Una prenotazione di gruppo conta più posti?
+    answer: No. Una famiglia che chiede tre posti in un invio conta come una risposta. Gestisci le quantità a parte.
+  - question: Posso alzare il limite dopo la chiusura?
+    answer: Sì. Se trovi altri cavalletti, alza il limite e verifica che non ci siano altri vincoli.
+  - question: È un limite mensile dell’account?
+    answer: No. Vale per un singolo modulo. Gli altri continuano a ricevere risposte.
+  - question: Come provo il limite?
+    answer: Usa una copia con limite di due. Invia due volte e riapri per controllare il messaggio senza mescolare prove e iscrizioni.
+---
+::

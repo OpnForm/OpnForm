@@ -78,7 +78,7 @@ class CssOnlyRule implements ValidationRule
         foreach ($list->getContents() as $content) {
             if ($content instanceof AtRuleBlockList) {
                 $atRule = '@' . strtolower($content->atRuleName());
-                if (!in_array($atRule, array_map('strtolower', $allowedAtRules), true)) {
+                if (!in_array($atRule, array_map(strtolower(...), $allowedAtRules), true)) {
                     return false;
                 }
                 if (!$this->validateCssList($content)) {
@@ -88,11 +88,11 @@ class CssOnlyRule implements ValidationRule
 
             if ($content instanceof AtRuleSet) {
                 $atRule = '@' . strtolower($content->atRuleName());
-                if (!in_array($atRule, array_map('strtolower', $allowedAtRules), true)) {
+                if (!in_array($atRule, array_map(strtolower(...), $allowedAtRules), true)) {
                     return false;
                 }
                 if ($atRule === '@import') {
-                    $params = strtolower(trim((string) $content->atRuleArgs()));
+                    $params = strtolower(trim($content->atRuleArgs()));
                     if (!$this->isAllowedUrlInParams($params)) {
                         return false;
                     }

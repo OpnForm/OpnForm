@@ -1,0 +1,100 @@
+---
+title: CAPTCHA protection
+description: Choose an available CAPTCHA provider such as hCaptcha or reCAPTCHA. Test the verification on your public link and on the page where the form is embedded.
+seo:
+  title: Add CAPTCHA to a public form to reduce spam
+category: Sharing & Embed
+order: 745
+benefit: Add a bot check before accepting a response.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Contact requests
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: Enable CAPTCHA
+  label: Contact form
+  before: Direct submission
+  after: Verification required
+  detail: The form checks the result before accepting the entry.
+  fallback: No verification step appears before sending.
+---
+
+::feature-setup
+---
+title: Add a verification check to a contact form
+steps:
+  - title: Choose a provider
+    text: Open the form’s security settings and select a CAPTCHA option available on your instance. Save the change.
+    panel:
+      kind: input
+      title: Choose a provider
+      icon: i-heroicons-shield-check
+      label: Provider
+      value: hCaptcha
+      action: Enable CAPTCHA
+  - title: Review the live form
+    text: Open the published link in a clean browser. Look for the verification step before you try to send a message.
+    panel:
+      kind: table
+      title: Public form
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verification
+          - Enabled
+        - - Provider
+          - hCaptcha
+  - title: Send a sample
+    text: Complete the check and send a short message. Confirm that the entry reaches the inbox and try the same path on a phone.
+    panel:
+      kind: checks
+      title: Send a sample
+      icon: i-heroicons-check
+      value: Reader check
+      rows:
+        - - Challenge
+          - Passed
+        - - Message
+          - Received
+---
+::
+
+::feature-example
+---
+title: Less noise in the contact inbox
+---
+A local newsletter links to a contact form in every issue. Automated messages are starting to bury questions from readers.
+
+The editor switches on hCaptcha and sends a test message from a phone. Check that the message reaches the team and offer a contact address for readers who have trouble with the check.
+::
+
+::feature-related
+---
+title: Prepare your form for visitors
+items:
+  - slug: password-protection
+    reason: Limit access to a contact form intended for members.
+  - slug: ip-address-tracking
+    reason: Add network context to a report when there is a specific reason to collect it.
+---
+::
+
+::feature-platform
+For a contact page, compare unwanted entries before and after the change over similar periods. Check the number of genuine inquiries too, especially from mobile visitors.
+::
+
+::feature-questions
+---
+items:
+  - question: Which CAPTCHA services can I use?
+    answer: OpnForm supports hCaptcha and reCAPTCHA. The choices in your editor depend on the providers configured for your installation.
+  - question: Will CAPTCHA stop all spam?
+    answer: No. It can reduce automated entries. Review incoming messages and consider restricting access if the form only serves a known group.
+  - question: Why might a provider be missing from the list?
+    answer: The installation needs the corresponding provider settings and the form needs access to the feature. On a self-hosted installation, check the configuration with your administrator.
+  - question: What should I check if visitors cannot submit?
+    answer: Try the published link and the embed on the affected device. Check whether the challenge loads, whether the provider is configured for the domain and whether the browser blocks it.
+---
+::

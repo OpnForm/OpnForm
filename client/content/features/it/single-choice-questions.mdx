@@ -1,0 +1,101 @@
+---
+title: Domande a scelta singola
+description: Chiedi un tipo di biglietto, un punto di ritiro o una data. Usa pulsanti di scelta per pochi elementi o un menu a tendina per liste lunghe.
+seo:
+  title: Crea una domanda a scelta singola nel modulo
+category: Sondaggi e quiz
+order: 630
+benefit: Limita la risposta a una sola opzione.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Biglietto ferroviario
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Consenti una sola scelta
+  label: Classe
+  before: Più scelte possibili
+  after: Standard
+  detail: Se scegli la tariffa standard, la prima classe viene deselezionata.
+  fallback: Si possono scegliere due classi insieme.
+---
+
+::feature-setup
+---
+title: Limita la risposta a un’opzione
+steps:
+  - title: Aggiungi un campo di scelta
+    text: Aggiungi una domanda a scelta singola per la tariffa ferroviaria.
+    panel:
+      kind: input
+      title: Aggiungi un campo di scelta
+      icon: i-heroicons-radio
+      label: Domanda
+      value: Scegli una tariffa
+      action: Aggiungi opzioni
+  - title: Scegli come mostrarlo
+    text: Usa pulsanti per poche tariffe o un menu a tendina per un elenco lungo.
+    panel:
+      kind: fields
+      title: Classe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opzione 1
+          - Standard
+        - - Opzione 2
+          - Prima classe
+  - title: Cambia risposta
+    text: Scegli la prima classe e passa a quella standard. Verifica che la risposta contenga solo l’ultima tariffa.
+    panel:
+      kind: summary
+      title: Cambia risposta
+      icon: i-heroicons-document-text
+      value: Richiesta di biglietto
+      rows:
+        - - Tariffa
+          - Standard
+        - - Risposte
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una sola classe per biglietto
+---
+Il circolo ferroviario vuole una sola classe per viaggiatore. Nel testo libero la classe si confonde con le preferenze per il posto.
+
+Scegli la prima classe e poi passa alla standard. Verifica che resti selezionata solo la standard. Chiedi le preferenze per il posto in un altro campo.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: multiple-choice-forms
+    reason: Consenti di scegliere più servizi extra.
+  - slug: image-choice-questions
+    reason: Aggiungi una foto per ogni tipo di posto.
+---
+::
+
+::feature-platform
+Per l’iscrizione a un club mostra le quote mensile e annuale con i prezzi. Passa da una all’altra e verifica che sia salvata solo l’ultima scelta.
+::
+
+::feature-questions
+---
+items:
+  - question: Come rendo obbligatoria la scelta?
+    answer: Attiva l’obbligo e prova a inviare senza scegliere. Il modulo deve chiedere una risposta.
+  - question: Posso aggiungere immagini?
+    answer: Sì. Aggiungi un’immagine per opzione e mantieni etichette distinte.
+  - question: Si può cambiare idea?
+    answer: Sì. La nuova scelta sostituisce la precedente.
+  - question: E se nessuna opzione va bene?
+    answer: Aggiungi «Altro» e mostra un breve campo di testo solo a chi lo sceglie. Le altre risposte restano confrontabili.
+---
+::

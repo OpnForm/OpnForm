@@ -1,0 +1,99 @@
+---
+title: Pixels de suivi
+description: Renseignez l’ID de mesure, de conteneur ou de pixel sur le formulaire. Envoyez une réponse d’essai et vérifiez l’événement dans le bon compte d’analyse.
+seo:
+  title: Connecter un formulaire à GA4, GTM ou Meta Pixel
+category: Statistiques
+order: 1120
+benefit: Suivez les envois dans vos outils d’analyse.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Lancement d’affiches
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Connecter un outil de mesure
+  label: Suivi de campagne
+  before: Aucun service connecté
+  after: Google Analytics 4
+  detail: Vérifiez la visite dans la propriété de la campagne.
+  fallback: La campagne n’envoie pas de données à ce service.
+---
+
+::feature-setup
+---
+title: Vérifier une visite dans l’outil de mesure
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Sélectionner le service
+    text: Dans les statistiques de l’éditeur, choisissez le service utilisé pour votre campagne. Retrouvez l’identifiant de mesure de la propriété concernée.
+    panel:
+      kind: input
+      title: Sélectionner le service
+      icon: i-heroicons-signal
+      label: Service de mesure
+      value: Google Analytics 4
+      action: Choisir le service
+  - title: Renseigner l’identifiant
+    text: Saisissez cet identifiant et enregistrez. Vérifiez les informations de suivi présentées aux visiteurs et les réglages de consentement de votre parcours.
+    panel:
+      kind: fields
+      title: Paramètres de suivi
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Propriété
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Observer une visite test
+    text: Ouvrez le formulaire public et envoyez une demande. Utilisez les outils de test de votre service de mesure pour vérifier l’activité reçue.
+    panel:
+      kind: checks
+      title: Observer une visite test
+      icon: i-heroicons-check
+      value: Campagne
+      rows:
+        - - Propriété
+          - Correcte
+        - - Activité
+          - Reçue
+---
+::
+
+::feature-example
+---
+title: Une campagne d’affiches avec sa propre mesure
+---
+Print Window présente une nouvelle collection d’affiches. L’équipe utilise une propriété Google Analytics 4 pour suivre l’intérêt des visiteurs et une autre pour ses essais.
+
+Elle compare l’identifiant saisi à celui de la campagne, puis cherche sa propre visite dans la bonne propriété avant de partager le lien.
+::
+
+::feature-related
+---
+title: Analyser les résultats du formulaire
+items:
+  - slug: form-analytics
+    reason: Lire les statistiques directement dans OpnForm.
+  - slug: traffic-attribution
+    reason: Distinguer les liens de campagne à l’aide de paramètres UTM.
+---
+::
+
+::feature-platform
+Si le formulaire est intégré à une page déjà suivie, ouvrez la page une fois et observez les événements. Distinguez la visite de la page hôte de celle du formulaire pour éviter de les compter deux fois.
+::
+
+::feature-questions
+---
+items:
+  - question: Quels services sont intégrés ?
+    answer: Vous pouvez choisir Google Analytics 4, Google Tag Manager ou Meta Pixel dans les réglages de mesure du formulaire.
+  - question: Pourquoi les chiffres diffèrent-ils entre OpnForm et mon outil de mesure ?
+    answer: Les navigateurs, les choix des visiteurs et la définition des événements peuvent modifier les totaux. Comparez d’abord les dates et l’événement mesuré.
+  - question: Pourquoi un événement peut-il apparaître deux fois ?
+    answer: Vérifiez si le même identifiant est actif sur la page du site et dans le formulaire, ou chargé à nouveau par un gestionnaire de balises. Suivez un envoi unique dans les outils de test du service.
+---
+::

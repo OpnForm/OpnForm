@@ -1,0 +1,107 @@
+---
+title: Notifiche Slack
+description: Invia richieste, ticket urgenti o nuovi contatti a Slack. Includi le risposte che servono al team per decidere chi deve intervenire.
+seo:
+  title: Invia le risposte di un modulo a un canale Slack
+category: Email e avvisi
+order: 925
+benefit: Avvisa il team su Slack a ogni invio.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Richieste di catering
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Avvisa la cucina
+  label: Nuova richiesta
+  before: Da controllare
+  after: "#catering"
+  detail: Giovedì, pranzo per 24 persone.
+  fallback: La cucina controlla i coperti nel pannello.
+---
+
+::feature-setup
+---
+title: Invia gli ordini di gruppo su Slack
+steps:
+  - title: Scegli il canale
+    text: Crea un webhook in entrata nel canale Slack della cucina. Se mancano i permessi, chiedi all’amministratore.
+    panel:
+      kind: input
+      title: Scegli il canale
+      icon: i-heroicons-chat-bubble-left-right
+      label: Canale Slack
+      value: "#catering"
+      action: Crea webhook
+  - title: Scrivi il messaggio
+    text: Incolla l’URL del webhook nell’integrazione Slack. Usa il pulsante @ per inserire la data e il numero di ospiti. Disattiva «Include submission data» e, se presente, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Contenuto del messaggio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Data
+          - Giovedì
+        - - Ospiti
+          - "24"
+  - title: Controlla il canale
+    text: Simula una prenotazione per 24 persone giovedì con recapiti fittizi. Controlla che la cucina veda la data e il numero di ospiti senza i recapiti né il link per modificare la risposta.
+    panel:
+      kind: summary
+      title: Controlla il canale
+      icon: i-heroicons-document-text
+      value: Avviso alla cucina
+      rows:
+        - - Canale
+          - Catering
+        - - Ospiti
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Quanti coperti preparare per il pranzo?
+snippet:
+  label: "Esempio per #catering"
+  text: |-
+    Pranzo di giovedì · 24 persone
+    Possiamo servire il gruppo a mezzogiorno? Verificate la disponibilità della cucina e rispondete qui prima di confermare.
+---
+Arriva una richiesta di pranzo per 24 persone giovedì. Prima di confermare, lo chef deve verificare se la cucina può servire tutti a mezzogiorno.
+
+Inserisci il giorno e il numero di ospiti nel messaggio Slack. Escludi la risposta completa. Prova anche con 12 persone e controlla il nuovo numero nel canale della cucina.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: conditional-integrations
+    reason: Avvisa lo chef solo per i gruppi numerosi.
+  - slug: discord-notifications
+    reason: Pubblica un avviso simile su Discord.
+---
+::
+
+::feature-platform
+Nella prima riga dell’avviso indica la data e il numero di ospiti. Conserva l’ordine completo in OpnForm e avvisa la cucina solo a partire dal numero di coperti concordato.
+
+[Collega Slack](/it/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: Come viene scelto il canale?
+    answer: Il webhook in entrata punta a un canale Slack. Usa quello della cucina quando colleghi il modulo.
+  - question: Posso segnalare solo i gruppi numerosi?
+    answer: Sì. Filtra per numero di ospiti e prova una prenotazione sotto la soglia e una sopra.
+  - question: Chi vede il messaggio?
+    answer: Chi ha accesso al canale. Controlla i membri e invia solo i dati necessari.
+  - question: Come verifico l’avviso?
+    answer: Usa un codice riconoscibile. Controlla canale, messaggio e accesso al link. Ripeti con una prenotazione che non deve generare avvisi.
+---
+::

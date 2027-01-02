@@ -1,0 +1,102 @@
+---
+title: Integración con Make
+description: Crea varias rutas en Make para un mismo formulario. Usa la cantidad o el tipo de solicitud para asignar la tarea y los datos al equipo adecuado.
+seo:
+  title: Distribuir respuestas con un escenario de Make
+category: Integraciones
+order: 1015
+benefit: Activa varias acciones desde un formulario.
+availability: Requiere una cuenta de Make
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Alquiler de bicicletas
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Activar el escenario
+  label: Solicitud de grupo
+  before: Solicitud recibida
+  after: Tarea de alquiler creada
+  detail: Las reservas de grupo siguen otra ruta.
+  fallback: La tienda aún debe derivar la solicitud.
+---
+
+::feature-setup
+---
+title: Reparte las solicitudes de alquiler con un escenario de Make
+steps:
+  - title: Conecta el formulario
+    text: Añade OpnForm a Make desde el enlace de integración si hace falta. Crea un escenario que arranque al recibir un alquiler.
+    panel:
+      kind: input
+      title: Conecta el formulario
+      icon: i-heroicons-arrows-pointing-out
+      label: Disparador
+      value: Alquiler de bicicletas
+      action: Añadir módulo
+  - title: Configura las rutas
+    text: Captura una prueba y asigna la cantidad de bicicletas. Separa los grupos grandes de los pedidos habituales.
+    panel:
+      kind: mapping
+      title: Tamaño del grupo
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - De 1 a 5
+          - Mostrador
+        - - 6 o más
+          - Grupos
+  - title: Prueba cada ruta
+    text: Envía pedidos de cinco y seis bicicletas. Comprueba qué equipo recibe cada uno antes de activar el escenario.
+    panel:
+      kind: checks
+      title: Prueba cada ruta
+      icon: i-heroicons-check
+      value: Verificación de rutas
+      rows:
+        - - 5 bicicletas
+          - Mostrador
+        - - 6 bicicletas
+          - Grupos
+---
+::
+
+::feature-example
+---
+title: Dos rutas para una tienda de alquiler de bicicletas
+---
+City Cycles gestiona hasta cinco bicicletas en el mostrador. A partir de seis, el equipo de grupos revisa la flota y prepara la recogida.
+
+Define un filtro por ruta en Make. Envía una solicitud de cinco bicicletas y otra de seis. Debe haber una tarea en cada equipo. Si el mismo pedido aparece dos veces, revisa si se solapan los filtros.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: conditional-integrations
+    reason: Filtra qué respuestas ponen en marcha la integración.
+  - slug: zapier
+    reason: Conecta las reservas con tus aplicaciones de Zapier.
+---
+::
+
+::feature-platform
+Deja las reservas de una a cinco bicicletas en la tienda y envía las de seis bicicletas o más al responsable de grupos. Prueba con cinco y con seis y comprueba que cada solicitud crea una sola tarea.
+
+[Conectar Make](/es/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Dónde defino las rutas?
+    answer: Usa Make para repartir una respuesta entre varias acciones. Usa una condición de OpnForm para decidir si el envío llega a Make.
+  - question: ¿Puedo empezar con un webhook?
+    answer: Sí. Añade la URL del webhook al formulario y envía una prueba para identificar los campos.
+  - question: ¿Puedo ejecutar varias acciones?
+    answer: Sí. Asigna los datos en cada módulo y comprueba los resultados, sobre todo si un paso necesita el ID del anterior.
+  - question: ¿Y si un pedido encaja en dos rutas?
+    answer: Revisa los filtros. Para una sola ruta, prueba que cinco bicicletas vayan a particulares y seis a grupos, sin solaparse.
+---
+::

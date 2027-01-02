@@ -1,0 +1,100 @@
+---
+title: Blocchi HTML e iframe
+description: Incorpora una mappa del percorso o un altro widget compatibile accanto alla domanda. Pubblica il modulo sul dominio registrato in OpnForm.
+seo:
+  title: Incorpora una mappa o un blocco HTML in un modulo
+category: Design e identità visiva
+order: 360
+benefit: Mostra contenuti esterni nel modulo.
+availability: OpnForm Cloud · Pro con dominio personalizzato registrato
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: Visite in città
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Mostra la mappa del percorso
+  label: Punto di ritrovo
+  before: Indirizzo
+  after: Mappa incorporata
+  detail: Il ritrovo è visibile prima della scelta.
+  fallback: Si vede solo l’indirizzo.
+---
+
+::feature-setup
+---
+title: Inserisci una mappa nel modulo
+steps:
+  - title: Scegli la mappa
+    text: Su OpnForm Cloud assegna un dominio personalizzato registrato. Sul tuo server verifica che il codice personalizzato sia abilitato.
+    panel:
+      kind: code
+      title: Scegli la mappa
+      icon: i-heroicons-code-bracket
+      label: Blocco
+      value: Codice o HTML
+      action: Aggiungi blocco
+  - title: Incolla il codice HTML
+    text: Incolla il codice di incorporamento del fornitore. Regola la larghezza e aggiungi un’alternativa testuale.
+    panel:
+      kind: table
+      title: Mappa del percorso
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fonte
+          - Fornitore di mappe
+        - - Larghezza
+          - Completo
+  - title: Apri il link pubblico
+    text: Prova in un altro browser su telefono e computer. Controlla che la prenotazione funzioni anche senza mappa.
+    panel:
+      kind: checks
+      title: Apri il link pubblico
+      icon: i-heroicons-check
+      value: Punto di ritrovo
+      rows:
+        - - Mappa
+          - Visibile
+        - - Indirizzo
+          - Incluso
+---
+::
+
+::feature-example
+---
+title: La mappa accanto all’orario di partenza
+---
+Una passeggiata ha due punti di partenza sulle rive opposte del fiume. Chi è in città per la prima volta non conosce i nomi delle piazze.
+
+Waypoint Tours inserisce una mappa sopra le opzioni. Scrivi anche i due indirizzi e verifica che sia possibile scegliere la riva giusta se la mappa non si carica.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: embed-forms
+    reason: Incorpora l’intero modulo nel sito del comune.
+  - slug: custom-code
+    reason: Se necessario, aggiungi uno script verificato.
+---
+::
+
+::feature-platform
+Per una visita guidata mostra il ritrovo sulla mappa e scrivi l’indirizzo sotto. Raccogli l’orario di partenza scelto in un campo di OpnForm.
+::
+
+::feature-questions
+---
+items:
+  - question: È così che inserisco OpnForm sul sito?
+    answer: Per questo usa le opzioni di condivisione e incorporamento. Qui aggiungi contenuti web al modulo.
+  - question: Un iframe registra risposte in OpnForm?
+    answer: Il contenuto incorporato funziona a parte. Usa i campi di OpnForm per i dati da salvare con la risposta.
+  - question: Se la pagina non si carica?
+    answer: Il sito di origine può impedire l’incorporamento. Aggiungi un testo o un link diretto e prova il modulo pubblicato.
+  - question: Come adatto una mappa al telefono?
+    answer: Usa l’URL di incorporamento del fornitore e adatta il riquadro alla larghezza disponibile. Offri anche un link alla mappa.
+---
+::

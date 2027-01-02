@@ -1,0 +1,98 @@
+---
+title: Eigen formulier-URL’s
+description: Kies op je eigen server een kort pad zoals /forms/book-fair. Leg het vast voordat je posters laat drukken of de link deelt.
+seo:
+  title: De URL van een formulier op je eigen server aanpassen
+category: Delen en insluiten
+order: 725
+benefit: Geef je formulier een herkenbaar webadres.
+availability: Eigen hosting · Aangepast URL-pad
+demo:
+  scene: banners
+  mark: book
+  brand: River Fair
+  event: Boekenbeurs
+  icon: i-heroicons-link
+  variant: change
+  toggle: Adres aanpassen
+  label: Exposantenlink
+  before: /forms/m4k2a
+  after: /forms/book-fair
+  detail: De korte link past op de uitnodiging.
+  fallback: De uitnodiging gebruikt het automatisch gemaakte adres.
+---
+
+::feature-setup
+---
+title: Maak een kort adres voor je formulier
+steps:
+  - title: Kies een kort pad
+    text: Open in je eigen installatie de aangepaste formulier-URL bij SEO. Gebruik een korte naam met kleine letters, cijfers en streepjes.
+    panel:
+      kind: code
+      title: Kies een kort pad
+      icon: i-heroicons-link
+      label: Formulier-URL
+      value: book-fair
+      action: Beschikbaarheid bekijken
+  - title: Sla het adres op
+    text: Kies een vrij pad en sla op. Kopieer de volledige URL bij de deelopties.
+    panel:
+      kind: table
+      title: Voorbeeld van de link
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Pad
+          - book-fair
+        - - Status
+          - Beschikbaar
+  - title: Test voor het drukken
+    text: Open het adres zonder in te loggen. Test na een wijziging oude QR-codes, ingesloten formulieren en uitnodigingen.
+    panel:
+      kind: checks
+      title: Test voor het drukken
+      icon: i-heroicons-check
+      value: Exposantenlink
+      rows:
+        - - Adres
+          - Opent
+        - - Formulier
+          - Correct
+---
+::
+
+::feature-example
+---
+title: Een leesbare link op de folder
+---
+Een boekenbeurs laat de gids voor standhouders drukken voordat de inschrijving begint. Sommige lezers typen het adres op hun telefoon.
+
+Kies op de eigen installatie book-fair als die naam vrij is. Typ het volledige adres dat eindigt op /forms/book-fair en scan de QR-code. Laat de gids drukken als beide hetzelfde formulier openen.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: custom-domains
+    reason: Combineer de naam van het evenement met een herkenbaar domein.
+  - slug: qr-code-sharing
+    reason: Bied exposanten een QR-code aan.
+---
+::
+
+::feature-platform
+Zet bij een jaarlijks evenement het jaartal in het formulieradres. Houd op de website één vaste aanmeldlink aan en pas ieder jaar het doel aan.
+::
+
+::feature-questions
+---
+items:
+  - question: Is dit hetzelfde als een eigen domein?
+    answer: Het domein is de hostnaam, zoals forms.example.com. De slug is het laatste deel, zoals boekenbeurs. Gebruik het domein voor je merk en de slug voor het evenement.
+  - question: Wat gebeurt er met gedrukte links na een wijziging?
+    answer: Ze wijzen nog naar het oude adres. Test ze en vervang verwijzingen die niet meer kloppen.
+  - question: Wat als het adres bezet is?
+    answer: Voeg bijvoorbeeld het jaar toe. Het adres moet vrij zijn om het te kunnen opslaan.
+---
+::

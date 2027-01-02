@@ -1,0 +1,100 @@
+---
+title: Formularios clásicos
+description: Reúne la fecha del evento, el número de invitados y los datos de contacto en una página. Basta con desplazarse hacia arriba para corregir una respuesta.
+seo:
+  title: Mostrar varias preguntas en una misma página
+category: Creación de formularios
+order: 155
+benefit: Consulta las respuestas al desplazarte por la página.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Clases de cocina
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Usar el modo clásico
+  label: Preguntas en pantalla
+  before: Una pregunta por pantalla
+  after: Nombre · Fecha · Invitados
+  detail: Revisa todos los datos antes de enviar.
+  fallback: Cada respuesta ocupa un paso.
+---
+
+::feature-setup
+---
+title: Reúne las preguntas en una página
+steps:
+  - title: Elige el modo clásico
+    text: Elige el modo clásico en las opciones de diseño.
+    panel:
+      kind: input
+      title: Elige el modo clásico
+      icon: i-heroicons-bars-3
+      label: Presentación
+      value: Clásico
+      action: Aplicar diseño
+  - title: Ordena los campos
+    text: Agrupa las preguntas relacionadas. Usa una línea o una instrucción breve al cambiar de tema.
+    panel:
+      kind: mapping
+      title: Taller de cocina
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Primera fila
+          - Contacto
+        - - Segunda fila
+          - Fecha y invitados
+  - title: Comprueba la vista móvil
+    text: Desplázate hasta el final en el móvil. Envía con un campo obligatorio vacío y comprueba que el error señale esa pregunta.
+    panel:
+      kind: summary
+      title: Comprueba la vista móvil
+      icon: i-heroicons-document-text
+      value: Vista previa de la reserva
+      rows:
+        - - Fecha
+          - 12 de junio
+        - - Invitados
+          - "6"
+---
+::
+
+::feature-example
+---
+title: Una reserva de cocina de un vistazo
+---
+Una escuela de cocina recibe solicitudes de clases privadas. Antes de enviar la petición, los clientes quieren comprobar juntos el día y el número de comensales.
+
+En la vista clásica pueden ver ambos datos a la vez. Si han elegido mal la fecha, la cambian sin salir de la página.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: conversational-forms
+    reason: Prueba la reserva con una pregunta por pantalla.
+  - slug: field-layout
+    reason: Coloca fecha e invitados en una fila en pantallas anchas.
+---
+::
+
+::feature-platform
+En una solicitud de llamada, coloca juntos el teléfono y la hora preferida. Especifica la zona horaria junto al campo de hora para evitar malentendidos.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo separar el formulario en páginas?
+    answer: Sí. Inserta un salto entre grupos de preguntas.
+  - question: ¿Pierdo los campos al cambiar de modo?
+    answer: No. Cambia la presentación en el editor y revisa las mismas preguntas en la vista previa.
+  - question: ¿Cuándo conviene un salto?
+    answer: Si en el móvil cuesta comparar dos datos relacionados, ponlos juntos y mueve el siguiente tema a otra página.
+  - question: ¿Se puede empezar a escribir al abrirlo?
+    answer: Activa el foco automático para situar el cursor en el primer campo compatible. En móvil puede que el teclado no se abra.
+---
+::

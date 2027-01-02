@@ -161,7 +161,7 @@ class CheckSpamEmailIntegrationPrompt extends Prompt
         }
 
         // Only mention if user was recently manually unblocked
-        if (!is_null($lastBlock['unblocked_by']) && !is_null($lastBlock['unblocked_at'])) {
+        if ($lastBlock['unblocked_by'] !== null && $lastBlock['unblocked_at'] !== null) {
             $daysSinceUnblock = \Carbon\Carbon::parse($lastBlock['unblocked_at'])->diffInDays(now());
 
             if ($daysSinceUnblock <= 30) {

@@ -18,8 +18,6 @@ class SignedStorageUrlController extends Controller
 {
     /**
      * Create a new signed URL.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request): JsonResponse
     {

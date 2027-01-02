@@ -116,7 +116,7 @@ it('rejects links in profile names and keeps international names valid', functio
         'email' => $user->email,
     ])->assertUnprocessable()->assertJsonValidationErrors('name');
     $this->patchJson('/settings/profile', [
-        'name' => "Élodie O’Connor 李明",
+        'name' => 'Élodie O’Connor 李明',
         'email' => $user->email,
     ])->assertSuccessful();
 });

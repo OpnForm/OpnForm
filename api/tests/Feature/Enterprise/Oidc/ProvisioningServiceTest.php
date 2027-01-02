@@ -1,5 +1,6 @@
 <?php
 
+use App\Enterprise\Oidc\Exceptions\OidcDomainVerificationRequiredException;
 use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Enterprise\Oidc\ProvisioningService;
@@ -22,8 +23,28 @@ afterEach(function (): void {
 });
 
 describe('ProvisioningService - New User Creation', function (): void {
+    it('requires a verified domain before creating an account', function (bool $changed): void {
+        $connection = IdentityConnection::factory()->create([
+            'domain' => 'example.com',
+            'domain_verified_at' => $changed ? now() : null,
+        ]);
+        if ($changed) {
+            // The callback loaded the connection before the provider returned the profile.
+            $connection->fresh()->update(['domain' => 'new.example.com', 'domain_verified_at' => null]);
+        }
+
+        expect(fn (): User => app(ProvisioningService::class)->provisionUser(
+            $connection,
+            createMockSocialiteUser('newuser@example.com'),
+            createValidIdTokenClaims($connection, 'sub-new'),
+        ))->toThrow(OidcDomainVerificationRequiredException::class);
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('user_identities', 0);
+    })->with(['pending verification' => false, 'domain changed during sign-in' => true]);
+
     it('creates new user and UserIdentity when no existing user found', function (): void {
-        $connection = IdentityConnection::factory()->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create();
         $socialiteUser = createMockSocialiteUser(
             email: 'newuser@example.com',
             name: 'New User'
@@ -48,7 +69,7 @@ describe('ProvisioningService - New User Creation', function (): void {
     });
 
     it('creates user with random password for SSO-only accounts', function (): void {
-        $connection = IdentityConnection::factory()->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create();
         $socialiteUser = createMockSocialiteUser(
             email: 'sso@example.com',
             name: 'SSO User'
@@ -63,7 +84,7 @@ describe('ProvisioningService - New User Creation', function (): void {
     });
 
     it('uses email prefix as name when name is not provided', function (): void {
-        $connection = IdentityConnection::factory()->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create();
         $socialiteUser = createMockSocialiteUser(
             email: 'noname@example.com',
             name: null
@@ -99,7 +120,7 @@ describe('ProvisioningService - Self-hosted seat limits', function (): void {
         User::factory()->create(['email' => 'owner@example.com']);
         User::factory()->create(['email' => 'member@example.com']);
 
-        $connection = IdentityConnection::factory()->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create();
         $socialiteUser = createMockSocialiteUser(
             email: 'third@example.com',
             name: 'Third User'
@@ -156,7 +177,7 @@ describe('ProvisioningService - Self-hosted seat limits', function (): void {
             expiresAt: now()->addYear(),
         ), 86400);
 
-        $connection = IdentityConnection::factory()->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create();
         $socialiteUser = createMockSocialiteUser(
             email: 'third@example.com',
             name: 'Third User'
@@ -270,7 +291,7 @@ describe('ProvisioningService - Account Linking', function (): void {
 
 describe('ProvisioningService - Field Mappings', function (): void {
     it('uses custom email field mapping when configured', function (): void {
-        $connection = IdentityConnection::factory()->withFieldMappings([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->withFieldMappings([
             'email' => 'mail',
             'name' => 'display_name',
         ])->create();
@@ -291,7 +312,7 @@ describe('ProvisioningService - Field Mappings', function (): void {
     });
 
     it('falls back to standard fields when mapped field not found', function (): void {
-        $connection = IdentityConnection::factory()->withFieldMappings([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->withFieldMappings([
             'email' => 'nonexistent_field',
         ])->create();
 
@@ -329,7 +350,7 @@ describe('ProvisioningService - Field Mappings', function (): void {
 describe('ProvisioningService - Workspace Membership', function (): void {
     it('adds user to workspace for workspace-scoped connection', function (): void {
         $workspace = Workspace::factory()->create();
-        $connection = IdentityConnection::factory()->forWorkspace($workspace)->create();
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->forWorkspace($workspace)->create();
 
         $socialiteUser = createMockSocialiteUser(
             email: 'workspace@example.com',
@@ -348,7 +369,7 @@ describe('ProvisioningService - Workspace Membership', function (): void {
 
     it('applies role mapping from groups for workspace-scoped connection', function (): void {
         $workspace = Workspace::factory()->create();
-        $connection = IdentityConnection::factory()
+        $connection = IdentityConnection::factory()->withVerifiedDomain()
             ->forWorkspace($workspace)
             ->withRoleMappings([
                 ['idp_group' => 'admins', 'role' => 'admin'],
@@ -375,7 +396,7 @@ describe('ProvisioningService - Workspace Membership', function (): void {
         $admin = $this->createUser();
         $admin->workspaces()->attach($workspace, ['role' => User::ROLE_ADMIN]);
         $form = $this->createForm($admin, $workspace);
-        $connection = IdentityConnection::factory()->forWorkspace($workspace)->withRoleMappings([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->forWorkspace($workspace)->withRoleMappings([
             ['idp_group' => 'owners', 'role' => 'owner'],
             ['idp_group' => 'admins', 'role' => 'admin'],
             ['idp_group' => 'readers', 'role' => 'readonly'],
@@ -397,7 +418,7 @@ describe('ProvisioningService - Workspace Membership', function (): void {
 
     it('preserves manual read-only access until an explicit mapping matches', function (bool $global): void {
         $workspace = Workspace::factory()->create(['settings' => ['oidc' => ['allowed_domain' => 'company.com']]]);
-        $connection = IdentityConnection::factory()->withRoleMappings([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->withRoleMappings([
             ['idp_group' => 'writers', 'role' => 'user'],
         ])->create(['workspace_id' => $global ? null : $workspace->id]);
         $claims = createValidIdTokenClaims($connection, 'sub-returning');
@@ -421,7 +442,7 @@ describe('ProvisioningService - Workspace Membership', function (): void {
                 ],
             ],
         ]);
-        $connection = IdentityConnection::factory()->create(['workspace_id' => null]);
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create(['workspace_id' => null]);
 
         $socialiteUser = createMockSocialiteUser(
             email: 'global@example.com',
@@ -498,7 +519,7 @@ describe('ProvisioningService - ID Token Validation', function (): void {
     });
 
     it('validates audience when it is an array', function (): void {
-        $connection = IdentityConnection::factory()->create([
+        $connection = IdentityConnection::factory()->withVerifiedDomain()->create([
             'client_id' => 'correct-client-id',
         ]);
         $socialiteUser = createMockSocialiteUser();
