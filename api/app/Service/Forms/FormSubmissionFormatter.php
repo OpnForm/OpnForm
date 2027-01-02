@@ -38,6 +38,9 @@ class FormSubmissionFormatter
      */
     private ?array $idFormData = null;
 
+    /** The moment logic on the current time is decided at; the current time if null */
+    private ?\DateTimeInterface $logicTime = null;
+
     public function __construct(private readonly Form $form, private readonly array $formData)
     {
     }
@@ -66,6 +69,14 @@ class FormSubmissionFormatter
     public function setEmptyForNoValue(): static
     {
         $this->setEmptyForNoValue = true;
+
+        return $this;
+    }
+
+    /** Decide which fields the logic hides as at this moment, e.g. when the submission was made */
+    public function decideLogicAt(?\DateTimeInterface $time): static
+    {
+        $this->logicTime = $time;
 
         return $this;
     }
@@ -141,7 +152,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form, $this->logicTime)) {
                     continue;
                 }
             }
@@ -206,7 +217,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form, $this->logicTime)) {
                     continue;
                 }
             }

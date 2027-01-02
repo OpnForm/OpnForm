@@ -15,6 +15,7 @@ export const conditionInputComponents = {
   phone_number: 'MentionInput',
   matrix: 'MatrixInput',
   computed: 'MentionInput',
+  current_date_time: 'DateInput',
 }
 
 export function getConditionInputComponent(property) {

@@ -57,7 +57,8 @@ class DiscordIntegration extends AbstractIntegrationHandler
         if (Arr::get($settings, 'include_submission_data', true)) {
             $formatter = (new FormSubmissionFormatter($this->form, $this->submissionData))
                 ->outputStringsOnly()
-                ->useSignedUrlForFiles();
+                ->useSignedUrlForFiles()
+                ->decideLogicAt($this->event->submissionTime());
             if (Arr::get($settings, 'include_hidden_fields_submission_data', false)) {
                 $formatter->showHiddenFields();
             }

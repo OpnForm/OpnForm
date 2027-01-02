@@ -3,6 +3,7 @@
 namespace App\Service\Forms;
 
 use App\Models\Forms\Form;
+use DateTimeInterface;
 
 class FormLogicPropertyResolver
 {
@@ -12,14 +13,14 @@ class FormLogicPropertyResolver
     {
     }
 
-    public static function isRequired(array $property, array $values, ?Form $form = null): bool
+    public static function isRequired(array $property, array $values, ?Form $form = null, ?DateTimeInterface $now = null): bool
     {
-        return (new self($property, new FormLogicConditionChecker($values, $form)))->shouldBeRequired();
+        return (new self($property, new FormLogicConditionChecker($values, $form, $now)))->shouldBeRequired();
     }
 
-    public static function isHidden(array $property, array $values, ?Form $form = null): bool
+    public static function isHidden(array $property, array $values, ?Form $form = null, ?DateTimeInterface $now = null): bool
     {
-        return (new self($property, new FormLogicConditionChecker($values, $form)))->shouldBeHidden();
+        return (new self($property, new FormLogicConditionChecker($values, $form, $now)))->shouldBeHidden();
     }
 
     private function evaluateConditions(): bool

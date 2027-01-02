@@ -35,6 +35,7 @@ class RetryIntegrationEvent
                 array_merge($submission->data ?? [], ['submission_id' => $submission->id]),
                 $submission->meta ?? []
             );
+            $formSubmitted->submissionMadeAt = $submission->created_at;
             if ($integration->integration_id === 'google_sheets') {
                 $formSubmitted->isResubmission = true;
                 $formSubmitted->completedAt = $submission->submitted_at?->toIso8601ZuluString()

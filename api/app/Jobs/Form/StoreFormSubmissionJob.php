@@ -542,7 +542,9 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     private function addHiddenPrefills(array &$formData): void
     {
-        $checker = new FormLogicConditionChecker($this->submissionData, $this->form);
+        // Decided as when the submission was made, which is when it was validated
+        $submittedAt = $this->submittedAt === null ? null : Carbon::createFromTimestampMs((int) round($this->submittedAt * 1000));
+        $checker = new FormLogicConditionChecker($this->submissionData, $this->form, $submittedAt);
         collect($this->form->properties)->filter(function ($property) use ($checker): bool {
             return (new FormLogicPropertyResolver($property, $checker))->shouldBeHidden();
         })->each(function (array $property) use (&$formData): void {

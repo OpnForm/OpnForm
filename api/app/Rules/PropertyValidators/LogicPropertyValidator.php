@@ -2,6 +2,7 @@
 
 namespace App\Rules\PropertyValidators;
 
+use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Forms\FormRegex;
 
 /**
@@ -351,6 +352,15 @@ class LogicPropertyValidator implements PropertyValidatorInterface
                 'type' => 'computed',
                 'name' => is_string($variable['name'] ?? null) ? $variable['name'] : $variable['id'],
                 'kind' => 'computed_variable',
+            ];
+        }
+
+        // Without the form's fields, references are not checked
+        if ($references !== []) {
+            $references[FormLogicConditionChecker::CURRENT_DATE_TIME] = [
+                'type' => FormLogicConditionChecker::CURRENT_DATE_TIME,
+                'name' => 'Current date & time',
+                'kind' => 'current_date_time',
             ];
         }
 
