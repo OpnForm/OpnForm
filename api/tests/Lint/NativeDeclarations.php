@@ -76,6 +76,10 @@ final class NativeDeclarations extends NodeVisitorAbstract
         if ($node instanceof Class_ && str_starts_with($this->file, 'app/')) {
             $this->checkPrivateMembers($node);
         }
+        if ($node instanceof Class_ && $node->name && !$node->isFinal() && !$node->isAbstract()
+            && str_starts_with($this->file, 'tests/') && str_ends_with($node->name->toString(), 'Test')) {
+            $this->errors[] = "{$location} Declare test class {$node->name} final.";
+        }
         if ($node instanceof Class_) {
             if ($node->extends) {
                 $this->extended[$node->extends->toLowerString()] = true;

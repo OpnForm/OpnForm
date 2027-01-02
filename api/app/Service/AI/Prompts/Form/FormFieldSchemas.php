@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Service\AI\Prompts\Form;
 
 use Illuminate\Support\Str;
