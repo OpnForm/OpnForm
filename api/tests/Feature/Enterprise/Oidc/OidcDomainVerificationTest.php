@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../TestHelpers/OidcTestHelpers.php';
 uses()->group('oidc', 'feature');
 
 beforeEach(function (): void {
-    config(['app.self_hosted' => true, 'cashier.key' => null]);
+    config(['app.self_hosted' => true, 'cashier.key' => null, 'oidc.trusted_domains' => []]);
     $this->admin = User::factory()->create(['email' => 'admin@company.com']);
     $this->actingAs($this->admin);
     $this->workspace = Workspace::factory()->create();
@@ -28,6 +28,70 @@ beforeEach(function (): void {
         'client_secret' => 'test-secret',
     ];
     $this->ownership = $this->partialMock(CustomDomainOwnershipService::class)->shouldAllowMockingProtectedMethods();
+});
+
+it('routes, provisions and links accounts for a trusted self-hosted domain without DNS', function (): void {
+    Notification::fake();
+    config(['oidc.trusted_domains' => ['corp.internal']]);
+    $this->admin->update(['email' => 'admin@corp.internal']);
+    $this->ownership->shouldNotReceive('verify');
+
+    $id = $this->postJson($this->path, ['domain' => ' Corp.INTERNAL '] + $this->data)
+        ->assertCreated()->assertJsonPath('domain', 'corp.internal')->json('id');
+    $connection = IdentityConnection::findOrFail($id);
+    expect($connection->domain_verified_at)->not->toBeNull();
+
+    // Removing the setting does not revoke a recorded verification.
+    config(['oidc.trusted_domains' => []]);
+    $this->app['auth']->forgetGuards();
+    $this->postJson('/auth/oidc/options', ['email' => 'new@corp.internal'])
+        ->assertExactJson(['action' => 'redirect', 'slug' => $connection->slug]);
+
+    $claims = createValidIdTokenClaims($connection, 'new-member');
+    $claims['email'] = 'new@corp.internal';
+    $member = app(ProvisioningService::class)->provisionUser($connection, createMockSocialiteUser($claims['email']), $claims);
+    expect($member->email_verified_at)->not->toBeNull();
+    $this->assertDatabaseHas('user_identities', ['connection_id' => $id, 'user_id' => $member->id, 'subject' => 'new-member']);
+
+    $this->actingAs($this->admin);
+    $token = app(OidcLinkService::class)->createLinkToken($id, 'admin', $this->admin->email, []);
+    $this->postJson('/auth/oidc/link', ['link_token' => $token])->assertOk()->assertJsonPath('linked', true);
+    $this->assertDatabaseHas('user_identities', ['connection_id' => $id, 'user_id' => $this->admin->id, 'subject' => 'admin']);
+});
+
+it('requires TXT proof outside the exact self-hosted trust list', function (bool $selfHosted, string $domain): void {
+    config(['app.self_hosted' => $selfHosted, 'oidc.trusted_domains' => ['company.com']]);
+    $this->ownership->shouldReceive('verify')->twice()->with($this->workspace->id, $domain)->andReturnFalse();
+
+    $id = $this->postJson($this->path, ['domain' => $domain] + $this->data)
+        ->assertCreated()->assertJsonPath('domain_verified_at', null)->json('id');
+    $this->postJson("{$this->path}/{$id}/verify-domain")->assertUnprocessable();
+    $this->app['auth']->forgetGuards();
+    $this->postJson('/auth/oidc/options', ['email' => 'user@'.$domain])->assertExactJson(['action' => 'fallback']);
+})->with([
+    'unlisted subdomain on self-hosted' => [true, 'mail.company.com'],
+    'listed domain on cloud' => [false, 'company.com'],
+]);
+
+it('verifies a pending connection after its domain is trusted on self-hosted', function (): void {
+    $connection = IdentityConnection::factory()->forWorkspace($this->workspace)->create(['domain' => 'company.com']);
+    config(['oidc.trusted_domains' => ['company.com']]);
+    $this->ownership->shouldNotReceive('verify');
+
+    $this->postJson("{$this->path}/{$connection->id}/verify-domain")->assertOk()
+        ->assertJsonPath('domain_verified_at', fn ($date): bool => is_string($date));
+    expect($connection->refresh()->domain_verified_at)->not->toBeNull();
+});
+
+it('checks the exact trust list again when the self-hosted domain changes', function (): void {
+    config(['oidc.trusted_domains' => ['company.com']]);
+    $this->ownership->shouldReceive('verify')->once()->with($this->workspace->id, 'mail.company.com')->andReturnFalse();
+    $connection = IdentityConnection::factory()->forWorkspace($this->workspace)->create(['domain' => 'old.company.com']);
+    $path = "{$this->path}/{$connection->id}";
+
+    $this->patchJson($path, ['domain' => ' Company.COM '])->assertOk()
+        ->assertJsonPath('domain_verified_at', fn ($date): bool => is_string($date));
+    $this->patchJson($path, ['domain' => 'mail.company.com'])->assertOk()->assertJsonPath('domain_verified_at', null);
 });
 
 it('routes only the exact domain after its workspace TXT proof succeeds', function (): void {

@@ -134,7 +134,7 @@ class OidcConnectionController extends Controller
         $this->ensureConnectionBelongsToWorkspace($workspace, $connection);
         $this->authorize('update', $connection);
 
-        if (! $this->ownership->verify($workspace->id, $connection->domain)) {
+        if (! $this->isDomainVerified($workspace->id, $connection->domain)) {
             return response()->json([
                 'message' => trans('auth.oidc_txt_missing'),
             ], 422);
@@ -146,11 +146,20 @@ class OidcConnectionController extends Controller
         return response()->json($this->formatConnection($connection));
     }
 
+    private function isDomainVerified(int $workspaceId, string $domain): bool
+    {
+        if (config('app.self_hosted') === true && in_array(strtolower(trim($domain)), config('oidc.trusted_domains', []), true)) {
+            return true;
+        }
+
+        return $this->ownership->verify($workspaceId, $domain);
+    }
+
     private function saveNewDomain(Workspace $workspace, array $data, ?IdentityConnection $connection = null): IdentityConnection
     {
         $domain = $data['domain'];
         if (! $connection || strtolower(trim($connection->domain)) !== $domain) {
-            $data['domain_verified_at'] = $this->ownership->verify($workspace->id, $domain) ? now() : null;
+            $data['domain_verified_at'] = $this->isDomainVerified($workspace->id, $domain) ? now() : null;
         }
 
         // Another workspace may have saved the domain while DNS was resolving.
