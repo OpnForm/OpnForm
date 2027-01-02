@@ -25,6 +25,8 @@ export default {
     codexAutoLoginPassword: process.env.NODE_ENV !== 'production' ? (process.env.NUXT_PUBLIC_CODEX_AUTO_LOGIN_PASSWORD || null) : null,
     hCaptchaSiteKey: process.env.NUXT_PUBLIC_H_CAPTCHA_SITE_KEY || null,
     reCaptchaSiteKey: process.env.NUXT_PUBLIC_RE_CAPTCHA_SITE_KEY || null,
+    // A self-hosted Cap server's endpoint for one site key, ending in a slash: https://cap.example.com/<site key>/
+    capApiEndpoint: process.env.NUXT_PUBLIC_CAP_API_ENDPOINT || null,
     amplitudeCode: process.env.NUXT_PUBLIC_AMPLITUDE_CODE || null,
     crispWebsiteId: process.env.NUXT_PUBLIC_CRISP_WEBSITE_ID || null,
     rootRedirectUrl: process.env.NUXT_PUBLIC_ROOT_REDIRECT_URL || null,
