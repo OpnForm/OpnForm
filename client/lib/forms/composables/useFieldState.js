@@ -1,19 +1,42 @@
 import { computed, toValue } from 'vue'
 import { resolveFieldState } from '~/lib/forms/FormLogicPropertyResolver.js'
+import { fieldsHiddenByLogic } from '~/lib/forms/hidden-by-logic.js'
+import { evaluateComputedVariables } from '~/composables/components/useParseMention.js'
 
 /**
  * Centralized field state resolver for a form instance.
  * Required inputs: formDataRef, formRef (with properties), strategyRef.
  * Provides a big computed map to minimize recomputation and a getState(field) accessor.
  *
+ * Fields are decided as the server decides them: the answers to fields the form's logic hides count
+ * for nothing (see fieldsHiddenByLogic), nor do they count in the computed variables' values.
+ *
  * Unified state shape:
  * { hidden, required, disabled, effectiveDisabled, hiddenIndicator }
  */
-export function useFieldState(formDataRef, formRef, strategyRef, computedValuesRef = null) {
-  const currentData = computed(() => ({
-    ...toValue(formDataRef),
-    ...toValue(computedValuesRef)
-  }))
+export function useFieldState(formDataRef, formRef, strategyRef) {
+  // The answers that count, with the computed variables' values, and the fields logic hides
+  const answers = computed(() => {
+    const form = toValue(formRef) || {}
+    const values = toValue(formDataRef) || {}
+    const properties = form.properties || []
+    const withComputedValues = data => ({ ...data, ...evaluateComputedVariables(form, data) })
+    let hiddenByLogic = []
+    try {
+      hiddenByLogic = fieldsHiddenByLogic(properties, values, withComputedValues)
+    } catch {
+      hiddenByLogic = []
+    }
+    const counted = { ...values }
+    for (const id of hiddenByLogic) delete counted[id]
+    const computedValues = evaluateComputedVariables(form, counted)
+    return {
+      counted,
+      data: { ...counted, ...computedValues },
+      hiddenByLogic: new Set(hiddenByLogic),
+      computedValues
+    }
+  })
 
   const fieldsById = computed(() => {
     const fields = new Map()
@@ -25,7 +48,9 @@ export function useFieldState(formDataRef, formRef, strategyRef, computedValuesR
 
   function resolveRawState(field) {
     try {
-      return resolveFieldState(field, currentData.value, fieldsById.value)
+      const { data, hiddenByLogic } = answers.value
+      const state = resolveFieldState(field, data, fieldsById.value)
+      return { ...state, hidden: hiddenByLogic.has(field.id) || state.hidden }
     } catch {
       return {
         hidden: !!field?.hidden,
@@ -75,6 +100,10 @@ export function useFieldState(formDataRef, formRef, strategyRef, computedValuesR
 
   return {
     getState,
-    statesById
+    statesById,
+    // The answers that count: those to fields logic does not hide
+    countedAnswers: computed(() => answers.value.counted),
+    // The computed variables' values from the answers that count
+    computedValues: computed(() => answers.value.computedValues)
   }
 }

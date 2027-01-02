@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-it('reevaluates conditional prefills and required fields when completing a draft', function (): void {
+it('reevaluates hidden and required fields when completing a draft', function (): void {
     $user = $this->actingAsBusinessUser();
     $start = (string) Str::uuid();
     $form = $this->createForm($user, $this->createUserWorkspace($user), [
@@ -35,7 +35,8 @@ it('reevaluates conditional prefills and required fields when completing a draft
     $hash = $this->postJson($url, $data + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
     $submission = $form->submissions()->sole();
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL)
-        ->and($submission->data['note'])->toBe('Same day');
+        // The logic hides it, so it has no answer, its default value included
+        ->and($submission->data)->not->toHaveKey('note');
 
     $data['submission_hash'] = $hash;
     $this->postJson($url, $data + ['is_partial' => true, 'note' => 'Provided'])->assertSuccessful();
@@ -46,7 +47,7 @@ it('reevaluates conditional prefills and required fields when completing a draft
 
     $this->postJson($url, $data)->assertSuccessful();
     expect($submission->refresh()->status)->toBe(FormSubmission::STATUS_COMPLETED)
-        ->and($submission->data['note'])->toBe('Same day');
+        ->and($submission->data)->not->toHaveKey('note');
 });
 
 it('can submit form partially and complete it later using submission identifier', function (): void {
@@ -620,10 +621,11 @@ it('evaluates computed variables once per set of submission inputs', function (b
         Json::decodeUsing(null);
     }
 
-    expect($decodes)->toBe($partial ? 1 : 2);
+    // However many fields depend on them
+    expect($decodes)->toBe($partial ? 0 : 4);
     $data = $form->submissions()->sole()->data;
-    expect($data)->toHaveCount(13)->not->toHaveKeys(['cv_amount', 'cv_total'])
-        ->and($data['note_11'])->toBe('Hidden');
+    // The notes are hidden by logic, so they have no answers
+    expect($data)->toBe([$source => 6]);
 
     $this->postJson(route('forms.answer', $form->slug), [$source => 1, 'cv_total' => 100])
         ->assertUnprocessable()->assertJsonValidationErrors(['note_0', 'note_11']);

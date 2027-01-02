@@ -103,7 +103,7 @@
               :content="form.submitted_text"
               :mentions-allowed="true"
               :form="form"
-              :form-data="submittedData"
+              :form-data="submittedAnswers"
             />
           </div>
           <div class="flex flex-col w-full gap-2 mt-4">
@@ -201,6 +201,8 @@ const pdfDownloadUrl = ref(null)
 // Match SSR markup while keeping browser-only draft restoration non-interactive.
 const isRestoringDraft = ref(!!props.form.auto_save && !submissionId.value)
 const submittedData = ref(null)
+// The answers that count, for mentions in the text shown after submitting
+const submittedAnswers = ref(null)
 const submissionConfirmation = ref(null)
 const submissionConfirmationId = useId()
 const showFirstSubmissionModal = ref(false)
@@ -479,6 +481,7 @@ const focusValidationError = () => {
 
 const handleSubmissionSuccess = (result) => {
   submittedData.value = result.recovered ? null : formManager.form.data()
+  submittedAnswers.value = result.recovered ? null : { ...(formManager.countedAnswers?.value ?? submittedData.value) }
   pdfDownloadUrl.value = result.pdf_download_url || null
 
   if (result.submission_id) {
@@ -539,6 +542,7 @@ async function restart() {
   await initialization
   if (formManager.canReset?.() === false) return
   submittedData.value = null
+  submittedAnswers.value = null
   submissionId.value = null
   pdfDownloadUrl.value = null
   const urlParams = getUrlParams()
