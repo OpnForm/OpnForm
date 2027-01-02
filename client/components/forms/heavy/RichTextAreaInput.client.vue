@@ -182,6 +182,7 @@ const { compVal, inputStyle, inputWrapperProps, ui, resolvedTheme, descriptionId
 })
 const editor = ref(null)
 const editorRoot = shallowRef(null)
+const charCount = ref(0)
 const mentionState = ref(null)
 
 // Fullscreen functionality
@@ -265,6 +266,13 @@ const configureColorPicker = (quillInstance) => {
 
 const onEditorReady = (quillInstance) => {
   editorRoot.value = quillInstance.root
+  const updateCharCount = () => {
+    if (editorRoot.value === quillInstance.root) {
+      charCount.value = Array.from(quillInstance.getText().replaceAll('\n', '')).length
+    }
+  }
+  quillInstance.on('editor-change', updateCharCount)
+  updateCharCount()
   configureColorPicker(quillInstance)
   // If we have a mention module, get its state
   if (props.enableMentions && quillInstance) {
@@ -274,11 +282,25 @@ const onEditorReady = (quillInstance) => {
     }
   }
 
-  // Limit the number of characters
   if (props.maxCharLimit) {
-    quillInstance.on('text-change', function() {
-      if (quillInstance.getLength() > props.maxCharLimit) {
-        quillInstance.deleteText(props.maxCharLimit, quillInstance.getLength())
+    quillInstance.on('text-change', () => {
+      let count = 0
+      let offset = 0
+
+      for (const { insert } of quillInstance.getContents().ops) {
+        if (typeof insert !== 'string') {
+          offset += 1
+          continue
+        }
+
+        // Quill indexes UTF-16 offsets. Count Unicode characters without line breaks.
+        for (const character of insert) {
+          if (character !== '\n' && ++count > props.maxCharLimit) {
+            quillInstance.deleteText(offset, quillInstance.getLength() - offset - 1)
+            return
+          }
+          offset += character.length
+        }
       }
     })
   }
@@ -379,10 +401,6 @@ const buildQuillOptions = (includeFullscreen = false) => {
 
 const quillOptions = computed(() => buildQuillOptions(true))
 const modalQuillOptions = computed(() => buildQuillOptions(false))
-
-const charCount = computed(() => {
-  return compVal.value ? compVal.value.replace(/<[^>]*>/g, '').trim().length : 0
-})
 
 const showCharLimit = computed(() => {
   return props.maxCharLimit && props.maxCharLimit > 0

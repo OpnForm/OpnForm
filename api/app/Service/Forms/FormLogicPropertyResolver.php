@@ -22,6 +22,17 @@ class FormLogicPropertyResolver
         return (new self($property, new FormLogicConditionChecker($values, $form)))->shouldBeHidden();
     }
 
+    public static function isDisabled(array $property, array $values, ?Form $form = null): bool
+    {
+        $disabled = (bool) ($property['disabled'] ?? false);
+        $action = $disabled ? 'enable-block' : 'disable-block';
+        if (!in_array($action, $property['logic']['actions'] ?? [], true)) {
+            return $disabled;
+        }
+
+        return (new self($property, new FormLogicConditionChecker($values, $form)))->evaluateConditions() ? !$disabled : $disabled;
+    }
+
     private function evaluateConditions(): bool
     {
         return $this->conditionsMet ??= $this->checker->matches($this->property['logic']['conditions']);
