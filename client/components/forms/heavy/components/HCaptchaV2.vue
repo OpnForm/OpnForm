@@ -1,6 +1,12 @@
 <template>
   <div class="hcaptcha-container">
     <div ref="hcaptchaContainer" />
+    <div
+      v-if="inFrame"
+      ref="challengeContainer"
+      class="hcaptcha-challenge"
+      :class="{ 'hcaptcha-challenge--below': challengeBelow }"
+    />
   </div>
 </template>
 
@@ -23,6 +29,35 @@ const props = defineProps({
 const emit = defineEmits(['verify', 'expired', 'opened', 'closed'])
 const hcaptchaContainer = ref(null)
 let widgetId = null
+
+// In a frame sized to the form (an embedded form), hCaptcha would place its challenge in the
+// middle of the frame, that is of the whole form, far from the checkbox, and the page would
+// jump there. So the challenge goes in a box of its own next to the checkbox, shown above it,
+// or below it when there is not room above.
+const inFrame = ref(false)
+const challengeContainer = ref(null)
+const challengeBelow = ref(false)
+let challengeObserver = null
+
+const placeChallenge = () => {
+  const box = challengeContainer.value
+  const challenge = box?.querySelector('iframe')
+  if (!challenge || challenge.getAttribute('aria-hidden') === 'true') return
+  const top = box.parentNode.getBoundingClientRect().top + window.scrollY
+  challengeBelow.value = top < challenge.offsetHeight + 20
+}
+
+const watchChallenge = () => {
+  challengeObserver?.disconnect()
+  if (!challengeContainer.value) return
+  challengeObserver = new MutationObserver(placeChallenge)
+  challengeObserver.observe(challengeContainer.value, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['style', 'aria-hidden']
+  })
+}
 
 // Global script loading state
 const SCRIPT_ID = 'hcaptcha-script'
@@ -127,6 +162,9 @@ const renderHcaptcha = async () => {
     if (hcaptchaContainer.value) {
       hcaptchaContainer.value.innerHTML = ''
     }
+    if (challengeContainer.value) {
+      challengeContainer.value.innerHTML = ''
+    }
 
     const hcaptcha = await loadHcaptchaScript()
     
@@ -146,18 +184,27 @@ const renderHcaptcha = async () => {
         }
       },
       'open-callback': () => emit('opened'),
-      'close-callback': () => emit('closed')
+      'close-callback': () => emit('closed'),
+      ...(challengeContainer.value ? { 'challenge-container': challengeContainer.value } : {})
     })
   } catch {
     scriptLoadPromise = null // Reset promise on error
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  inFrame.value = useIsIframe()
+  if (inFrame.value) {
+    await nextTick()
+    watchChallenge()
+  }
   renderHcaptcha()
 })
 
 onBeforeUnmount(() => {
+  challengeObserver?.disconnect()
+  challengeObserver = null
+
   // Clean up widget and reset state
   if (window.hcaptcha && widgetId !== null) {
     try {
@@ -194,4 +241,34 @@ defineExpose({
     await renderHcaptcha()
   }
 })
-</script> 
+</script>
+
+<style>
+.hcaptcha-container {
+  position: relative;
+}
+
+.hcaptcha-challenge {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
+.hcaptcha-challenge--below {
+  bottom: auto;
+  top: 100%;
+}
+
+.hcaptcha-challenge iframe {
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+}
+
+/* hCaptcha hides a closed challenge but keeps its size */
+.hcaptcha-challenge iframe[aria-hidden="true"] {
+  display: none;
+}
+</style>
