@@ -171,6 +171,8 @@ const handleCallback = async () => {
     if (errorResponse.error === 'oidc_account_link_required' && errorResponse.link_token) {
       error.value = publicCopy('oidcLinkRequired')
       linkToken.value = errorResponse.link_token
+    } else if (errorResponse.error === 'oidc_domain_verification_required') {
+      error.value = publicCopy('oidcDomainVerificationRequired')
     } else if (isOidcRateLimitedError(err)) {
       error.value = localizedRateLimit(err)
     } else if (authorizationCodeWasAlreadyUsed(providerError)) {

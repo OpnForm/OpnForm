@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\OidcLinkService;
 use App\Exceptions\VerifyEmailException;
 use App\Http\Controllers\Auth\Traits\ManagesJWT;
@@ -32,17 +33,14 @@ class LoginController extends Controller
      */
     protected function attemptLogin(Request $request): bool
     {
-        // Block password-based login if OIDC force_login is enabled
-        if (config('oidc.force_login', false)) {
-            $hasOidcConnection = \App\Enterprise\Oidc\Models\IdentityConnection::enabled()
-                ->where('type', \App\Enterprise\Oidc\Models\IdentityConnection::TYPE_OIDC)
-                ->exists();
-
-            if ($hasOidcConnection && ! $this->canUsePasswordLoginToLinkOidcAccount($request)) {
-                throw ValidationException::withMessages([
-                    $this->username() => [trans('auth.password_disabled')],
-                ]);
-            }
+        if (
+            config('oidc.force_login', false)
+            && IdentityConnection::routableOidc()->exists()
+            && ! $this->canUsePasswordLoginToLinkOidcAccount($request)
+        ) {
+            throw ValidationException::withMessages([
+                $this->username() => [trans('auth.password_disabled')],
+            ]);
         }
 
         // Only set custom TTL if remember me is checked
@@ -91,7 +89,7 @@ class LoginController extends Controller
         return hash_equals(
             strtolower($tokenEmail),
             strtolower((string) $request->input($this->username()))
-        );
+        ) && IdentityConnection::routableOidc()->whereKey($payload['connection_id'])->exists();
     }
 
     /**

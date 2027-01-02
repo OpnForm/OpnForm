@@ -1031,6 +1031,7 @@
     "oauthVerifyingCode": "We controleren je code…",
     "ofTheWebsiteAndIAcceptThem": "van de website.",
     "oidcAccountBlocked": "Je account is geblokkeerd. Neem contact op met support.",
+    "oidcDomainVerificationRequired": "Vraag de beheerder van je werkruimte om het SSO-domein te verifiëren.",
     "oidcAccountRequiresAdmin": "Er bestaat al een account met dit e-mailadres. Vraag je beheerder om de accounts te koppelen.",
     "oidcAuthenticationIsRequiredPleaseContactYour": "Je moet inloggen via OIDC. Neem contact op met je beheerder.",
     "oidcBackToSignIn": "Terug naar inloggen",

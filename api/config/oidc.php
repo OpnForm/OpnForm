@@ -22,6 +22,12 @@ return [
     */
     'force_login' => env('OIDC_FORCE_LOGIN', false),
 
+    // Exact domains the self-hosted operator trusts without a DNS TXT record.
+    'trusted_domains' => array_values(array_filter(array_map(
+        static fn (string $domain): string => strtolower(trim($domain)),
+        explode(',', (string) env('OIDC_TRUSTED_DOMAINS', ''))
+    ))),
+
     /*
     |--------------------------------------------------------------------------
     | OIDC Sign-in Initiation Rate Limit

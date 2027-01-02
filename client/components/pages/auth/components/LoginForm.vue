@@ -300,11 +300,13 @@ const checkOidcOptions = async () => {
         }
       } else if (response.action === 'blocked') {
         // OIDC is forced but no connection found
+        showPasswordField.value = false
+        form.password = ''
         useAlert().error(publicCopy('oidcAuthenticationIsRequiredPleaseContactYour'))
         return
-      } else {
-        // Fallback to password login
-        if (!oidcForced.value) showPasswordField.value = true
+      } else if (response.action === 'fallback' || !oidcForced.value) {
+        // The last verified domain may have changed since the login flags were cached.
+        showPasswordField.value = true
       }
     })
     .catch((error) => {
