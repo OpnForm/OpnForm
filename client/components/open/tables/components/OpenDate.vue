@@ -28,19 +28,27 @@ const valueIsObject = computed(() => {
   return false
 })
 
+// The API gives a submission's created_at in UTC without a zone ("2026-12-04 06:15:00", Laravel's
+// toDateTimeString). new Date() would read that as the viewer's local time, so in the Americas an
+// evening submission showed as the next day. Date answers carry their offset and are read as they are.
+const UTC_WITHOUT_ZONE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+const toDate = (val) => (typeof val === 'string' && UTC_WITHOUT_ZONE.test(val))
+  ? new Date(val.replace(' ', 'T') + 'Z')
+  : new Date(val)
+
 const formattedDate = (val) => {
   if (!val) return ''
   const dateFormat = _has(props.property, 'date_format') ? props.property.date_format : 'dd/MM/yyyy'
   const timeFormat = _has(props.property, 'time_format') ? props.property.time_format : '24'
   if (props.property?.with_time) {
     try {
-      return format(new Date(val), dateFormat + (timeFormat == 12 ? ' p':' HH:mm'))
+      return format(toDate(val), dateFormat + (timeFormat == 12 ? ' p':' HH:mm'))
     } catch {
       return ''
     }
   }
   try {
-    return format(new Date(val), dateFormat)
+    return format(toDate(val), dateFormat)
   } catch {
     return ''
   }
