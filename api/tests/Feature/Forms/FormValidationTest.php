@@ -292,11 +292,11 @@ it('cannot submit form with duplicate value when does_not_exist_in_submissions v
 
     // First, create an existing submission with the same scale value
     $form->submissions()->create([
-        'data' => ['scale_field' => 7],
+        'data' => ['scale_field' => 4],
     ]);
 
     // Now try to submit the same scale value - should fail validation because it already exists
-    $formData = ['scale_field' => 7];
+    $formData = ['scale_field' => 4];
     $this->postJson(route('forms.answer', $form->slug), $formData)
         ->assertStatus(422)
         ->assertJson([
