@@ -40,6 +40,14 @@ class AnswerFormRequest extends FormRequest
         $this->maxFileSize = $this->form->workspace->max_file_size;
     }
 
+    /**
+     * The answers that conditional logic and custom validation are evaluated against.
+     */
+    protected function answersForLogic(): array
+    {
+        return $this->toArray();
+    }
+
     public function authorize(): bool
     {
         return !$this->routeIs('forms.answer') || Gate::allows('answer', $this->form);
@@ -98,7 +106,7 @@ class AnswerFormRequest extends FormRequest
         $selectionFields = collect($properties)->filter(function ($pro): bool {
             return in_array($pro['type'], ['select', 'multi_select']);
         });
-        $data = $this->toArray();
+        $data = $this->answersForLogic();
 
         // Use option names instead of IDs when evaluating conditional logic. Public
         // forms expose options at the field root while editor data can still use
