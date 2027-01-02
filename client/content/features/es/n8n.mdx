@@ -1,0 +1,102 @@
+---
+title: Integración con n8n
+description: Llega un pedido de 250 carteles. En n8n, extrae el formato y la cantidad y crea una tarea para imprenta o envía los datos a tu API interna.
+seo:
+  title: Iniciar un flujo de n8n desde un formulario
+category: Integraciones
+order: 1030
+benefit: Inicia un flujo de n8n con los datos recibidos.
+availability: Requiere un flujo de trabajo de n8n
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Trabajos de imprenta
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Conectar el flujo
+  label: Nuevo pedido
+  before: Pedido recibido
+  after: Flujo iniciado
+  detail: El archivo está listo para revisión.
+  fallback: El equipo debe iniciar la revisión.
+---
+
+::feature-setup
+---
+title: Tramita un trabajo de impresión con n8n
+steps:
+  - title: Añade el disparador
+    text: Inicia un flujo de n8n con el disparador de OpnForm. Conecta tu cuenta y elige el formulario de impresión.
+    panel:
+      kind: input
+      title: Añade el disparador
+      icon: i-heroicons-share
+      label: Disparador de OpnForm
+      value: Solicitudes de impresión
+      action: Añadir disparador
+  - title: Crea el siguiente paso
+    text: Usa una prueba para pasar el formato y la tirada a una tarea. Asígnala a la persona que revisa el pedido.
+    panel:
+      kind: fields
+      title: Tarea de revisión
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formato
+          - A2
+        - - Copias
+          - "250"
+  - title: Revisa la ejecución
+    text: Ejecuta el flujo y compara los datos con la tarea. Actívalo y envía otra solicitud.
+    panel:
+      kind: checks
+      title: Revisa la ejecución
+      icon: i-heroicons-check
+      value: Preimpresión
+      rows:
+        - - Flujo de trabajo
+          - Completado
+        - - Tarea
+          - Creado
+---
+::
+
+::feature-example
+---
+title: Una comprobación antes de imprimir
+---
+Una diseñadora pide 250 carteles en A2. La imprenta quiere que un especialista revise cada formato antes de imprimir.
+
+Usa la respuesta como disparador. En n8n, dirige los trabajos A2 al revisor de carteles e incluye la cantidad en la tarea. Comprueba que tanto la ejecución como la tarea indiquen 250 copias.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: webhooks
+    reason: Envía el pedido a un endpoint HTTP interno.
+  - slug: activepieces
+    reason: Monta la revisión en Activepieces si tu equipo ya lo usa.
+---
+::
+
+::feature-platform
+Para un pedido de imprenta, pasa el formato de papel y el número de copias a la tarea de producción. Convierte la cantidad en un número en n8n antes de decidir a qué cola enviarla.
+
+[Conectar n8n](/es/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Dónde transformo los datos?
+    answer: En los nodos de n8n después del disparador de OpnForm. Examina primero una respuesta de prueba.
+  - question: ¿Puedo ejecutar varias acciones?
+    answer: Sí. Conecta los nodos y comprueba el resultado en cada destino.
+  - question: ¿Necesito alojar OpnForm en mi servidor?
+    answer: No. Conecta n8n a la instalación de OpnForm que contiene el formulario con una conexión compatible.
+  - question: ¿Por qué llega vacío un campo al nodo?
+    answer: Compara la salida del disparador con la expresión del nodo. Comprueba si la pregunta era opcional, estaba oculta o cambió de ID.
+---
+::

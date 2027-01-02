@@ -1,0 +1,98 @@
+---
+title: Criador de formulários sem código
+description: Precisa de voluntários? Ofereça opções de turno, peça um e-mail de contato e compartilhe o link. Acompanhe as inscrições na tabela de respostas.
+seo:
+  title: Crie formulários online sem programar
+category: Criação de formulários
+order: 105
+benefit: Publique seu primeiro formulário sem programar.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Dia da colheita
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Adicionar pergunta
+  label: Voluntários
+  before: Formulário de contato
+  after: Qual turno você prefere?
+  detail: Manhã · Tarde
+  fallback: Cada voluntário escreve quando pode ajudar no campo Message.
+---
+
+::feature-setup
+---
+title: Abra inscrições sem programar
+steps:
+  - title: Adapte um formulário de contato
+    text: Escolha “Clássico” e depois “Formulário de contato”. Troque o título para “Dia da colheita” e substitua a introdução por um convite aos voluntários.
+    panel:
+      kind: input
+      title: Formulário de contato
+      icon: i-heroicons-pencil-square
+      label: Título do formulário
+      value: Dia da colheita
+      action: Criar formulário
+  - title: Ofereça dois turnos
+    text: Mantenha os campos Name e Email. Torne Email obrigatório, remova Message e adicione uma pergunta de escolha única com as opções Manhã e Tarde.
+    panel:
+      kind: fields
+      title: Qual turno você prefere?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opção 1
+          - Manhã
+        - - Opção 2
+          - Tarde
+  - title: Faça uma inscrição de teste
+    text: Confira a prévia, publique e envie uma inscrição de teste. Revise as respostas antes de distribuir o link.
+    panel:
+      kind: summary
+      title: Faça uma inscrição de teste
+      icon: i-heroicons-document-text
+      value: Resposta do voluntário
+      rows:
+        - - Nome
+          - Ari
+        - - Turno
+          - Manhã
+---
+::
+
+::feature-example
+---
+title: Quantos voluntários vêm de manhã?
+---
+A equipe do pomar quer saber quantos voluntários virão de manhã e quantos à tarde para a colheita.
+
+A organizadora pede o turno, o nome e uma forma de contato. Testa a inscrição no celular e compartilha o link com os vizinhos.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: form-templates
+    reason: Adapte um modelo de inscrição aos horários da colheita.
+  - slug: form-import
+    reason: Importe o formulário da última colheita e atualize no OpnForm.
+---
+::
+
+::feature-platform
+Para montar a escala, ofereça duas opções, “Manhã” e “Tarde”. Exporte as respostas do OpnForm e conte os voluntários de cada turno sem ter que agrupar textos como “antes do almoço”.
+::
+
+::feature-questions
+---
+items:
+  - question: Onde encontro as respostas?
+    answer: Abra a tabela de respostas. Avise a organização por e-mail ou compartilhe as inscrições pelo Google Sheets.
+  - question: Posso editar após publicar?
+    answer: Sim. Salve e teste o link público novamente, principalmente se mudar regras ou campos obrigatórios.
+  - question: Como testar antes de compartilhar?
+    answer: Revise as perguntas na prévia e envie uma inscrição pelo link publicado.
+---
+::

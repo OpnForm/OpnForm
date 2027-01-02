@@ -12,6 +12,7 @@ use App\Rules\ValidPhoneInputRule;
 use App\Rules\ValidReCaptcha;
 use App\Rules\ValidUrl;
 use App\Rules\VerifyStripePayment;
+use App\Service\Forms\FormLogicConditionChecker;
 use App\Service\Forms\FormLogicPropertyResolver;
 use App\Service\Forms\FormPaymentService;
 use App\Service\Forms\SubmissionAttribution;
@@ -83,11 +84,8 @@ class AnswerFormRequest extends FormRequest
             min($fieldProps['max_file_size'] * 1000000, $this->maxFileSize) : $this->maxFileSize;
     }
 
-
     /**
      * Get the validation rules that apply to the form.
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -96,7 +94,8 @@ class AnswerFormRequest extends FormRequest
             return [];
         }
 
-        $selectionFields = collect($this->form->properties)->filter(function ($pro): bool {
+        $properties = $this->form->properties;
+        $selectionFields = collect($properties)->filter(function ($pro): bool {
             return in_array($pro['type'], ['select', 'multi_select']);
         });
         $data = $this->toArray();
@@ -112,27 +111,32 @@ class AnswerFormRequest extends FormRequest
                     $tmpop = collect($options)->first(function ($op) use ($val): bool {
                         return isset($op['id'], $op['name']) && ($op['id'] === $val || $op['name'] === $val);
                     });
-                    return isset($tmpop['name']) ? $tmpop['name'] : $val;
+                    return $tmpop['name'] ?? $val;
                 }, $data[$field['id']]);
             } elseif (isset($data[$field['id']])) {
                 $tmpop = collect($options)->first(function ($op) use ($field, $data): bool {
                     return isset($op['id'], $op['name']) && ($op['id'] === $data[$field['id']] || $op['name'] === $data[$field['id']]);
                 });
-                $data[$field['id']] = isset($tmpop['name']) ? $tmpop['name'] : $data[$field['id']];
+                $data[$field['id']] = $tmpop['name'] ?? $data[$field['id']];
             }
         }
 
-        foreach ($this->form->properties as $property) {
+        $checker = new FormLogicConditionChecker($data, $this->form);
+        $validationChecker = null;
+        foreach ($properties as $property) {
             $rules = [];
 
             // User custom validation
             if (!(Str::of($property['type'])->startsWith('nf-')) && isset($property['validation'])) {
-                $rules[] = (new CustomFieldValidationRule($property['validation'], $data, $this->form));
+                // Uniqueness rules also need the trusted form identity.
+                $validationChecker ??= new FormLogicConditionChecker(array_merge($data, [
+                    'form' => ['id' => $this->form->id, 'slug' => $this->form->slug],
+                ]), $this->form);
+                $rules[] = new CustomFieldValidationRule($property['validation'], $validationChecker);
             }
-            if (
-                FormLogicPropertyResolver::isRequired($property, $data, $this->form) &&
-                !FormLogicPropertyResolver::isHidden($property, $data, $this->form)
-            ) {
+
+            $resolver = new FormLogicPropertyResolver($property, $checker);
+            if ($resolver->shouldBeRequired() && !$resolver->shouldBeHidden()) {
                 $rules[] = 'required';
 
                 if ($property['type'] == 'checkbox') {
@@ -153,7 +157,7 @@ class AnswerFormRequest extends FormRequest
 
             // Clean id to escape "."
             $propertyId = $property['id'];
-            if (in_array($property['type'], ['multi_select'])) {
+            if ($property['type'] == 'multi_select') {
                 $rules[] = 'array';
 
                 // Add min/max selection constraints for multi_select
@@ -201,8 +205,6 @@ class AnswerFormRequest extends FormRequest
 
     /**
      * Renames validated fields (because field names are ids)
-     *
-     * @return array
      */
     public function attributes(): array
     {
@@ -216,8 +218,6 @@ class AnswerFormRequest extends FormRequest
 
     /**
      * Get the validation messages that apply to the request.
-     *
-     * @return array
      */
     public function messages(): array
     {
@@ -322,7 +322,8 @@ class AnswerFormRequest extends FormRequest
     {
         if (isset($property['disable_past_dates']) && $property['disable_past_dates']) {
             return ['date', 'after:yesterday'];
-        } elseif (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
+        }
+        if (isset($property['disable_future_dates']) && $property['disable_future_dates']) {
             return ['date', 'before:tomorrow'];
         }
 
@@ -343,7 +344,6 @@ class AnswerFormRequest extends FormRequest
         if ($this->form->language && in_array($this->form->language, Form::LANGUAGES)) {
             app()->setLocale($this->form->language);
         }
-
 
         $receivedData = $this->toArray();
         $mergeData = [];

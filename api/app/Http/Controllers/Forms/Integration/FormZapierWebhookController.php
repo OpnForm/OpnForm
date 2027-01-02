@@ -26,7 +26,7 @@ class FormZapierWebhookController extends Controller
 
         return $this->success([
             'message' => 'Webhook created.',
-            'hook' => $hook,
+            'hook' => ['id' => $hook->id],
         ]);
     }
 

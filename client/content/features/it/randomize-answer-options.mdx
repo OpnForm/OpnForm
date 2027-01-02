@@ -1,0 +1,100 @@
+---
+title: Opzioni in ordine casuale
+description: Mescola gusti, prodotti o slogan per non mostrare sempre la stessa opzione al primo posto. Mantieni le scale di valutazione in ordine.
+seo:
+  title: Mostra le opzioni di risposta in ordine casuale
+category: Sondaggi e quiz
+order: 645
+benefit: Varia l’ordine delle opzioni di risposta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Degustazione
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Mescola le opzioni
+  label: Primo gusto mostrato
+  before: Albicocca
+  after: Mirtillo
+  detail: Cambiano le posizioni, restano gli stessi gusti.
+  fallback: Lo stesso gusto è sempre al primo posto.
+---
+
+::feature-setup
+---
+title: Varia l’ordine delle opzioni
+steps:
+  - title: Aggiungi i gusti
+    text: Chiedi di scegliere un solo gusto. Assegna a ogni opzione un nome che resti chiaro in qualunque posizione.
+    panel:
+      kind: input
+      title: Aggiungi i gusti
+      icon: i-heroicons-arrows-up-down
+      label: Domanda
+      value: Gusto preferito
+      action: Aggiungi opzioni
+  - title: Attiva l’ordine casuale
+    text: Attiva l’ordine casuale per la domanda e verifica che l’elenco contenga ancora tutti i gusti.
+    panel:
+      kind: table
+      title: Opzioni di scelta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opzioni
+          - 3 gusti
+        - - Mescola
+          - Attivo
+  - title: Confronta le anteprime
+    text: Apri il modulo più volte e scegli sempre albicocca. Controlla che la risposta registri il gusto indipendentemente dalla sua posizione.
+    panel:
+      kind: summary
+      title: Confronta le anteprime
+      icon: i-heroicons-document-text
+      value: Risultati dell’assaggio
+      rows:
+        - - Prima visita
+          - Albicocca
+        - - Prossima visita
+          - Mirtillo
+---
+::
+
+::feature-example
+---
+title: Ogni gusto può comparire per primo
+---
+Una gelateria fa scegliere ai clienti il gusto della stagione. Vince l’albicocca perché piace di più o perché è sempre in cima all’elenco?
+
+Gelato Lab mostra i gusti in ordine casuale. Ogni voto resta associato al nome del gusto, così la gelateria può confrontare i risultati.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: image-choice-questions
+    reason: Abbina una foto al nome di ogni gusto.
+  - slug: response-summaries
+    reason: Confronta i voti dopo la degustazione.
+---
+::
+
+::feature-platform
+Per provare i nomi di un prodotto, usa descrizioni di lunghezza simile. Mostra i nomi in ordine casuale e chiedi poi il motivo della scelta.
+::
+
+::feature-questions
+---
+items:
+  - question: La prima opzione cambia sempre?
+    answer: Il caso può ripetere lo stesso ordine. Apri più anteprime nuove per confrontarle.
+  - question: Conviene mescolare le scale?
+    answer: Mantieni l’ordine delle scale. Mescola opzioni indipendenti come gusti, nomi o disegni.
+  - question: Ogni opzione può avere una foto?
+    answer: Sì. Usa la vista con immagini e verifica in più ordini che ogni foto conservi la sua etichetta.
+  - question: Posso contare i voti per posizione?
+    answer: Usa l’etichetta o il valore salvato. La stessa opzione può apparire in posizioni diverse.
+---
+::

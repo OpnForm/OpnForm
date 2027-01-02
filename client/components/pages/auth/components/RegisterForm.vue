@@ -98,7 +98,7 @@
 
     <!-- Submit Button -->
     <UButton
-      class="mt-2"
+      class="mt-2 max-sm:min-h-11"
       block
       size="lg"
       :loading="form.busy"
@@ -114,7 +114,7 @@
         color="neutral"
         variant="outline"
         size="lg"
-        class="space-x-4 flex items-center"
+        class="space-x-4 flex items-center max-sm:min-h-11"
         block
         :loading="false"
         @click.prevent="signInwithGoogle"
@@ -152,6 +152,7 @@ import GoogleOneTap from "~/components/vendor/GoogleOneTap.vue"
 import { WindowMessageTypes } from "~/composables/useWindowMessage"
 
 const { publicCopy, publicLanguage, publicPath, publicRequestOptions } = usePublicSite()
+const { withAppName } = useInstanceBranding()
 
 // Props
 const props = defineProps({
@@ -278,7 +279,7 @@ const register = () => {
       emit('registered')
     } else {
     useAlert().success({
-      title: publicCopy('welcomeToOpnform'),
+      title: withAppName(publicCopy('welcomeToOpnform')),
       ...!props.isQuick ? {description: publicCopy('timeToCreateYourFirstForm')} : {}
     })
     redirect()

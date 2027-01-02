@@ -52,8 +52,8 @@
             "clearSelection": "مسح التحديد",
             "clearSearch": "مسح البحث",
             "search": "بحث",
-            "searchOrTypeToCreateNew": "بحث أو اكتب لإضافة خيار جديد",
-            "typeSomethingToAddAnOption": "اكتب شيءً لإضافة خيار جديد",
+            "searchOrTypeToCreateNew": "ابحث أو اكتب لإضافة خيار جديد",
+            "typeSomethingToAddAnOption": "اكتب شيئاً لإضافة خيار جديد",
             "noOptionAvailable": "لا يوجد خيارات متاحة",
             "create": "إضافة"
         },

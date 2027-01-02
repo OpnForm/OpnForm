@@ -1,0 +1,100 @@
+---
+title: Confetti na verzending
+description: Vier een afgeronde quiz met confetti. Voeg een bevestiging toe zodat ook na de animatie duidelijk blijft dat het antwoord is ontvangen.
+seo:
+  title: Confetti tonen na het versturen van een formulier
+category: Reacties
+order: 840
+benefit: Geef de bedankpagina een feestelijk tintje.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Enquête bij de finish
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Confetti tonen
+  label: Na het versturen
+  before: Bedankbericht
+  after: Confetti en bedankje
+  detail: Je bent over de finish!
+  fallback: De enquête eindigt met een gewoon bericht.
+---
+
+::feature-setup
+---
+title: Vier het versturen met confetti
+steps:
+  - title: Schrijf de tekst
+    text: Vertel op de bedankpagina wat de hardloper heeft afgerond en wat er nu gebeurt.
+    panel:
+      kind: input
+      title: Schrijf de tekst
+      icon: i-heroicons-sparkles
+      label: Bericht
+      value: Je hebt het gehaald!
+      action: Bericht opslaan
+  - title: Zet confetti aan
+    text: Zet confetti aan na het verzenden. Zorg dat het bericht ook zonder animatie duidelijk is.
+    panel:
+      kind: table
+      title: Bevestigingspagina
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Confetti
+          - Aan
+        - - Volgende stap
+          - Foto’s van het evenement
+  - title: Stuur een testreactie
+    text: Verstuur een test op je telefoon. Zijn de confetti en de tekst goed zichtbaar?
+    panel:
+      kind: checks
+      title: Stuur een testreactie
+      icon: i-heroicons-check
+      value: Eindtest
+      rows:
+        - - Antwoord
+          - Ontvangen
+        - - Bericht
+          - Getoonde
+---
+::
+
+::feature-example
+---
+title: Een tweede finish na de wedstrijd
+---
+Na de wedstrijd vullen lopers een korte enquête in en zoeken ze hun finishfoto’s. De club wil de prestatie ook vieren.
+
+Zet de link naar de foto’s in het slotbericht en schakel confetti in. Verstuur de enquête op je telefoon. Na de animatie moet de fotolink nog goed te vinden zijn.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: custom-thank-you-pages
+    reason: Vermeld wanneer tijden en foto’s beschikbaar zijn.
+  - slug: refillable-forms
+    reason: Laat een vrijwilliger nog een team invoeren.
+---
+::
+
+::feature-platform
+Vier met de hardloopclub een voltooide uitdaging en verwijs naar de volgende loop. Controleer op je telefoon of de tekst na de confetti goed leesbaar blijft.
+::
+
+::feature-questions
+---
+items:
+  - question: Is de confetti zichtbaar als ik meteen doorstuur?
+    answer: Doorsturen kan de bedankpagina overslaan. Gebruik een bericht op de pagina en test het hele proces.
+  - question: Moet iemand iets aanklikken?
+    answer: Het effect begint na een geslaagde inzending. Zet instructies in het bericht.
+  - question: Past confetti overal?
+    answer: Het past bij een mijlpaal. Kies bij een hulpvraag of een gevoelig onderwerp een rustige bevestiging.
+  - question: Waar zet ik belangrijke informatie?
+    answer: In het bedankbericht. Geef een bevestiging, kenmerk en volgende stap voor wie het effect mist.
+---
+::

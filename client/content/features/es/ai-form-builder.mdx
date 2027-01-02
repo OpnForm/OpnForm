@@ -1,0 +1,106 @@
+---
+title: Crea formularios con IA
+description: Pide a la IA una solicitud de reserva con fecha, número de personas y correo. Revisa las preguntas y los tipos de campo antes de compartir el formulario.
+seo:
+  title: Genera un formulario con IA a partir de una descripción
+category: Creación de formularios
+order: 110
+benefit: Convierte una frase en un formulario editable.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Vuelos en globo
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Generar preguntas
+  label: Solicitud de vuelo
+  before: Una breve instrucción
+  after: 3 preguntas propuestas
+  detail: Fecha · Pasajeros · Contacto
+  fallback: Escribes cada pregunta a mano.
+---
+
+::feature-setup
+---
+title: Prepara un formulario de reserva con IA
+steps:
+  - title: Explica para quién es
+    text: Dile a la IA quién solicita el vuelo, qué necesita el piloto y por qué la hora queda pendiente.
+    panel:
+      kind: input
+      title: Explica para quién es
+      icon: i-heroicons-sparkles
+      label: Instrucción
+      value: Vuelo en globo al amanecer
+      action: Generar formulario
+  - title: Revisa los campos
+    text: Comprueba que la fecha abre un calendario, el grupo se indica con un número y el correo es obligatorio.
+    panel:
+      kind: mapping
+      title: Datos del vuelo
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Fecha del vuelo
+          - Fecha
+        - - Tamaño del grupo
+          - Número
+  - title: Haz una reserva de prueba
+    text: Añade las condiciones de reserva. Envía una solicitud de prueba y revisa cómo llega al equipo.
+    panel:
+      kind: checks
+      title: Haz una reserva de prueba
+      icon: i-heroicons-check
+      value: Solicitud de vuelo
+      rows:
+        - - Pasajeros
+          - "4"
+        - - Contacto
+          - Proporcionado
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Una solicitud para cuatro pasajeros
+snippet:
+  label: Ejemplo de instrucción
+  text: Crea un formulario breve para solicitar un vuelo en globo al amanecer. Pide la fecha deseada, el número de pasajeros y un correo de contacto. Indica que el piloto confirmará el vuelo tras consultar la previsión del tiempo.
+---
+Dawn Flight recibe solicitudes de vuelo. Comprueba que se abra un calendario al elegir la fecha, que el número de pasajeros sea un campo numérico y que el correo sea obligatorio.
+
+Envía una prueba para cuatro pasajeros. El mensaje debe confirmar la recepción de la solicitud. El piloto confirmará la hora del vuelo más tarde.
+::
+
+::feature-related
+---
+title: Sigue creando tu formulario
+items:
+  - slug: ai-field-generation
+    reason: Añade preguntas sobre el vuelo al formulario de reserva.
+  - slug: mcp
+    reason: Prepara el borrador conversando con tu asistente de IA.
+---
+::
+
+::feature-platform
+En una encuesta, explica a la IA qué decisión quieres tomar. Si estás revisando los horarios de entrega, pide una valoración y el motivo. Comprueba en OpnForm qué significan los dos extremos de la escala.
+
+[Probar el generador de formularios con IA](/es/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo modificar las preguntas propuestas?
+    answer: Sí. El borrador se abre en el editor. Cambia las etiquetas, añade opciones o ajusta el diseño antes de publicarlo.
+  - question: ¿Qué detalles incluyo en la instrucción?
+    answer: Explica quién responderá, qué necesitas saber y qué decidirás con los datos. Para reservar un vuelo, pide fechas, número de pasajeros y un medio de contacto.
+  - question: ¿Puedo añadir preguntas sin rehacer el formulario?
+    answer: Sí. Pide a la IA que añada solo las preguntas que faltan. Revísalas junto a las que ya tenías.
+  - question: ¿Qué datos debería dejar fuera de la instrucción?
+    answer: Usa datos ficticios. Basta con pedir un campo de correo y otro para el número de pasajeros. Cada persona facilitará sus datos al reservar.
+---
+::

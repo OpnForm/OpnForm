@@ -5,7 +5,6 @@ namespace App\Exceptions;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Support\Facades\Log;
-use Laravel\Passport\Exceptions\OAuthServerException as PassportException;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Throwable;
 use Illuminate\Http\JsonResponse;
@@ -73,25 +72,14 @@ class Handler extends ExceptionHandler
 
     protected function shouldntReport(Throwable $e): bool
     {
-        if ((! $e instanceof PassportException && ! $e instanceof OAuthServerException)
+        if (! $e instanceof OAuthServerException
             || ! $this->container->bound('request')) {
             return parent::shouldntReport($e);
         }
 
         $request = $this->container->make('request');
 
-        // Passport renders refresh failures and reports rejected bearer tokens itself.
-        // Keep the OAuth responses while excluding these expected client errors.
-        if ($e instanceof PassportException && $e->statusCode() === 401
-            && $request->routeIs('passport.token') && $request->input('grant_type') === 'refresh_token') {
-            $previous = $e->getPrevious();
-            if ($previous instanceof OAuthServerException
-                && in_array($previous->getErrorType(), ['invalid_request', 'invalid_grant'], true)) {
-                return true;
-            }
-        }
-
-        if ($e instanceof OAuthServerException && $e->getHttpStatusCode() === 401
+        if ($e->getHttpStatusCode() === 401
             && $e->getErrorType() === 'access_denied' && $request->is('mcp')) {
             return true;
         }
@@ -110,7 +98,7 @@ class Handler extends ExceptionHandler
             ], 402);
         }
 
-        if ($this->shouldReport($e) && ! in_array(app()->environment(), ['testing'])) {
+        if ($this->shouldReport($e) && app()->environment() != 'testing') {
             Log::channel('slack_errors')->error('Exception', [
                 'exception' => $e,
                 'file' => $e->getFile(),

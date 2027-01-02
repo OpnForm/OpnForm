@@ -1,0 +1,102 @@
+---
+title: Fortschrittsbalken
+description: Zwei von vier Pflichtfeldern ausgefüllt? Im klassischen Modus steht der Balken bei 50 %. Im Fokusmodus zählt der Fortschritt durch die Seiten.
+seo:
+  title: Fortschrittsbalken in ein Formular einfügen
+category: Design und Branding
+order: 330
+benefit: Zeige, wie weit das Formular ausgefüllt ist.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Weltraumcamp
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Fortschritt anzeigen
+  label: Fortschritt
+  before: Keine Anzeige
+  after: 2 von 4 ausgefüllt
+  detail: Noch zwei Pflichtfelder offen
+  fallback: Die Familie muss selbst abschätzen, wie viel noch fehlt.
+---
+
+::feature-setup
+---
+title: Fortschritt bei der Anmeldung testen
+steps:
+  - title: Vier Pflichtfelder festlegen
+    text: Wähle für den Test die klassische Ansicht. Lege vier Pflichtfelder an und lass eine fünfte Frage freiwillig.
+    panel:
+      kind: input
+      title: Pflichtfelder
+      icon: i-heroicons-bars-3-bottom-left
+      label: Bewerbung
+      value: 4 Pflichtfelder
+      action: Felder bearbeiten
+  - title: Fortschrittsbalken aktivieren
+    text: Aktiviere die Leiste im Designbereich und öffne die Vorschau.
+    panel:
+      kind: table
+      title: Anzeige
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fortschritt
+          - An
+        - - Modus
+          - Klassisch
+  - title: Fortschritt prüfen
+    text: Fülle zwei Pflichtfelder aus. Der Balken sollte zur Hälfte gefüllt sein. Beantworte die freiwillige Frage und prüfe, ob er an derselben Stelle bleibt.
+    panel:
+      kind: summary
+      title: Halbzeit
+      icon: i-heroicons-document-text
+      value: Bewerbung
+      rows:
+        - - Ausgefüllt
+          - "2"
+        - - Pflichtfelder
+          - "4"
+---
+::
+
+::feature-example
+---
+title: Halbzeit bei der Anmeldung zum Weltraumcamp
+---
+Für das Weltraumcamp fragt Orbit School nach Name, E-Mail, Projektidee und Ausrüstung. Eine Nachricht an die Kursleitung ist freiwillig.
+
+In der klassischen Ansicht ist der Balken nach Name und E-Mail halb voll. Mit Projektidee und Ausrüstung ist er vollständig gefüllt, auch wenn die Nachricht leer bleibt.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: multi-step-forms
+    reason: Teile die Anmeldung in übersichtliche Schritte.
+  - slug: conversational-forms
+    reason: Zeige jeweils eine Frage zur Ausrüstung.
+---
+::
+
+::feature-platform
+Teste eine Bewerbung mit und ohne das freiwillige Portfolio. Sobald die Pflichtfelder ausgefüllt sind, sollte der Balken in beiden Fällen voll sein.
+::
+
+::feature-questions
+---
+items:
+  - question: Speichert der Balken meine Antworten?
+    answer: Nein. Aktiviere Speichern und Fortsetzen getrennt, wenn Besucher später weitermachen sollen.
+  - question: Wann lohnt sich die Anzeige?
+    answer: Bei mehreren Seiten oder einer Frage pro Bildschirm. Ist das letzte Feld schon sichtbar, reicht oft ein klarer Absenden-Button.
+  - question: Wie prüfe ich verschiedene Wege?
+    answer: Teste den kürzesten und den längsten Weg. Gehe zurück und ändere die Antwort, die über den Weg entscheidet.
+  - question: Warum ist der Balken schon beim Öffnen voll?
+    answer: In der klassischen Ansicht zählen die Pflichtfelder. Ohne Pflichtfelder ist der Balken von Anfang an voll. Bei einer Frage pro Bildschirm zählen die abgeschlossenen Seiten. Bei nur einer Seite ist der Balken ebenfalls voll.
+---
+::

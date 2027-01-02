@@ -1,0 +1,98 @@
+---
+title: Redirecionamento após o envio
+description: Após a confirmação da inscrição, abra um mapa, uma agenda de reservas ou uma página de orientações no seu site. Escolha o destino para cada formulário.
+seo:
+  title: Redirecione para outra página após o envio do formulário
+category: Respostas
+order: 835
+benefit: Abra a próxima página após o envio.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Trilhas de fim de semana
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Redirecionar após o envio
+  label: Após a inscrição
+  before: Confirmação
+  after: Guia da trilha
+  detail: O grupo pode baixar o mapa e a lista do que levar.
+  fallback: A página final continua aberta.
+---
+
+::feature-setup
+---
+title: Leve o participante ao mapa da trilha
+steps:
+  - title: Escolha o redirecionamento
+    text: Escolha o redirecionamento como ação após um envio bem-sucedido.
+    panel:
+      kind: input
+      title: Escolha o redirecionamento
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Após o envio
+      value: Redirecionar para URL
+      action: Selecionar
+  - title: Cole o endereço da rota
+    text: Cole o endereço completo com https:// e confira se o mapa abre sem uma conta do clube.
+    panel:
+      kind: fields
+      title: Destino
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Site
+          - Ridge Club
+        - - Página
+          - Guia da trilha
+  - title: Teste o caminho
+    text: Use o link dos participantes. Confira se a inscrição foi salva e se o trajeto certo abriu.
+    panel:
+      kind: checks
+      title: Teste o caminho
+      icon: i-heroicons-check
+      value: Inscrição
+      rows:
+        - - Resposta
+          - Salvo
+        - - Mapa
+          - Aberto
+---
+::
+
+::feature-example
+---
+title: O mapa no fim da inscrição
+---
+O Ridge Club reúne mapa, horários de ônibus e previsão do tempo na página da trilha. Os participantes precisam dessas informações assim que se inscrevem.
+
+Escolha a página como destino e envie uma inscrição pelo celular. Confira se o mapa abre sem login e se a inscrição aparece na tabela de respostas.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: custom-thank-you-pages
+    reason: Mantenha as instruções na tela antes da saída.
+  - slug: traffic-attribution
+    reason: Compare os canais que levaram à inscrição.
+---
+::
+
+::feature-platform
+Depois da inscrição em uma oficina, abra o guia de preparação. Inclua também o link no e-mail de confirmação para quem quiser voltar após fechar a aba.
+::
+
+::feature-questions
+---
+items:
+  - question: Como testar se o redirecionamento só acontece após o envio?
+    answer: Envie com um campo obrigatório vazio. Deve aparecer um erro. Corrija, envie de novo e confira o destino e a resposta salva.
+  - question: Posso mostrar instruções antes de sair?
+    answer: Use uma página final com um link se a pessoa precisar ler antes de continuar.
+  - question: O destino pode depender da resposta?
+    answer: Use as referências disponíveis no redirecionamento. Evite dados pessoais na URL e teste valores vazios e com espaços.
+---
+::

@@ -23,6 +23,8 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
+          // Resolve Nuxt aliases inside real UI components such as UButton.
+          server: { deps: { inline: ['@nuxt/ui'] } },
           include: ['test/nuxt/**/*.{test,spec}.ts'],
           environment: 'nuxt',
           testTimeout: 20000,

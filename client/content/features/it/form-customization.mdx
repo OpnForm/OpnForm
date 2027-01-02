@@ -1,0 +1,100 @@
+---
+title: Temi e colori
+description: I pulsanti sono leggibili su fondo scuro? Scegli un tema e un colore di accento e controlla testo e opzioni nelle modalità chiara e scura.
+seo:
+  title: Personalizza i colori e il tema del modulo
+category: Design e identità visiva
+order: 310
+benefit: Usa i colori e lo stile del tuo marchio.
+availability: Temi gratuiti · Personalizzazione avanzata nei piani a pagamento
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Serata di ascolto
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Applica il tema del negozio
+  label: Aspetto del modulo
+  before: Stile predefinito
+  after: Scuro · Mandarino
+  detail: Pulsanti e scelte usano il colore principale.
+  fallback: L’invito usa i colori predefiniti.
+---
+
+::feature-setup
+---
+title: Riprendi lo stile del negozio
+steps:
+  - title: Scegli un tema
+    text: Nel pannello di design prova un tema con le domande reali dell’evento.
+    panel:
+      kind: input
+      title: Scegli un tema
+      icon: i-heroicons-swatch
+      label: Tema
+      value: Serata di ascolto
+      action: Anteprima del tema
+  - title: Regola i colori
+    text: Scegli il colore principale e la modalità chiara, scura o automatica. Verifica pulsanti, scelte e indicatore del focus.
+    panel:
+      kind: fields
+      title: Aspetto
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modalità
+          - Scuro
+        - - Colore di accento
+          - Arancione
+  - title: Confronta le schermate
+    text: Prova sul telefono e sul computer. Lascia vuoto un campo obbligatorio e controlla la leggibilità dell’errore.
+    panel:
+      kind: checks
+      title: Confronta le schermate
+      icon: i-heroicons-check
+      value: Revisione del tema
+      rows:
+        - - Pulsanti
+          - Visibile
+        - - Errori
+          - Leggibile
+---
+::
+
+::feature-example
+---
+title: Dalla copertina del disco al modulo
+---
+Un negozio di dischi annuncia una serata di ascolto con una copertina blu notte e un’etichetta arancione. L’immagine porta alle iscrizioni.
+
+Scegli un tema scuro con dettagli arancioni. Seleziona un orario e lascia vuota una domanda obbligatoria. Verifica che la scelta e il messaggio di errore siano leggibili.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: logos-and-covers
+    reason: Aggiungi la copertina del disco all’invito.
+  - slug: multilingual-forms
+    reason: Adatta lingua e direzione di lettura al pubblico.
+---
+::
+
+::feature-platform
+Per la vendita di biglietti confronta sullo stesso sfondo un posto scelto, uno non disponibile e il pulsante di pagamento. Devono distinguersi a colpo d’occhio.
+::
+
+::feature-questions
+---
+items:
+  - question: Il modulo può seguire il tema del dispositivo?
+    answer: Scegli il tema di sistema quando disponibile e prova entrambe le modalità.
+  - question: Mi serve il CSS per il colore del marchio?
+    answer: No. Inizia dal colore principale. Il CSS personalizzato serve per modifiche più specifiche.
+  - question: Come provo i colori?
+    answer: Seleziona un’opzione, porta il cursore su un campo e genera un errore. Verifica che etichette e pulsanti restino leggibili.
+  - question: Il logo si vede in modalità scura?
+    answer: Provalo su entrambi gli sfondi. Se le lettere scure spariscono, usa un contorno chiaro o uno sfondo a tinta unita.
+---
+::

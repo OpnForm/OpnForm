@@ -1,0 +1,102 @@
+---
+title: Discord-Benachrichtigungen
+description: Melde Turnieranmeldungen in einem Discord-Kanal. Zeige Teamname und Spielklasse an und behalte die Kontaktdaten in OpnForm.
+seo:
+  title: Formularantworten auf Discord veröffentlichen
+category: E-Mails und Benachrichtigungen
+order: 935
+benefit: Veröffentliche Antworten in deinem Discord-Kanal.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Turnier
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: An Discord senden
+  label: Teamanmeldungen
+  before: Neue Antwort
+  after: "#league-staff"
+  detail: Team Comet tritt am Samstag an.
+  fallback: Die Moderation sucht neue Anmeldungen selbst.
+---
+
+::feature-setup
+---
+title: Neue Teams in einem privaten Kanal melden
+steps:
+  - title: Webhook erstellen
+    text: Erstelle im Discord-Kanal der Turnierleitung einen Webhook. Prüfe, wer dort mitliest.
+    panel:
+      kind: input
+      title: Webhook erstellen
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Privater Kanal
+      value: "#league-staff"
+      action: Webhook erstellen
+  - title: Angaben auswählen
+    text: Prüfe die Webhook-URL in der Discord-Integration. Füge mit der @-Schaltfläche den Teamnamen und die Gruppe ein. Schalte „Include submission data“ und, falls sichtbar, „Edit Submission Link“ aus.
+    panel:
+      kind: fields
+      title: Liga-Anmeldung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Team
+          - Comet
+        - - Gruppe
+          - Samstag
+  - title: Testteam anmelden
+    text: Melde Comet für Samstag mit einer fiktiven E-Mail-Adresse an. Prüfe, ob im Kanal der Turnierleitung Team und Gruppe stehen. Adresse und der Link zum Bearbeiten der Antwort dürfen nicht erscheinen.
+    panel:
+      kind: checks
+      title: Testteam anmelden
+      icon: i-heroicons-check
+      value: Teamkanal
+      rows:
+        - - Team
+          - Comet
+        - - Beitrag
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Die Teamliste fürs Turnier in Discord
+---
+Das Team erstellt den Turnierplan in einem privaten Discord-Kanal. Dafür braucht es Teamname und Gruppe. Die E-Mail-Adresse bleibt in der Anmeldung.
+
+Melde Team Comet für Samstag an. Übernimm nur Team und Gruppe in die Nachricht und schalte die vollständigen Antwortdetails aus. Prüfe, ob die Mailadresse im Kanal fehlt.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: telegram-notifications
+    reason: Erreiche die Turnierleitung unterwegs per Telegram.
+  - slug: submission-limits
+    reason: Schließe die Gruppe, sobald genug Teams gemeldet sind.
+---
+::
+
+::feature-platform
+Lege für Anmeldungen einen privaten Kanal an und veröffentliche Turnierankündigungen getrennt davon. Prüfe mit einem erfundenen Kapitän, welche Angaben in Discord erscheinen.
+
+[Discord verbinden](/de/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich einen Discord-Bot?
+    answer: Nein. Eine berechtigte Person erstellt einen Webhook im Kanal.
+  - question: Kann ich die E-Mail-Adresse der Teamleitung weglassen?
+    answer: Ja. Wähle nur die Angaben für die Moderation und prüfe einen Beitrag vor dem Start.
+  - question: Melden sich Spieler in Discord an?
+    answer: Sie füllen das OpnForm-Formular aus. Danach erhält Discord die Meldung zur angenommenen Anmeldung.
+  - question: Kann ich nur eine Gruppe melden?
+    answer: Ja. Ergänze eine Bedingung, die nur bei Wahl des Wochenendturniers eine Meldung sendet.
+---
+::

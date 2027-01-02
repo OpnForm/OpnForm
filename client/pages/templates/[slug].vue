@@ -57,13 +57,13 @@
       We could not find this template.
     </p>
     <template v-else>
-      <section class="pt-12 bg-neutral-50 sm:pt-16 border-b pb-[250px] relative">
+      <section class="pt-7 bg-neutral-50 sm:pt-16 border-b pb-[250px] relative">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div
-            class="flex flex-col items-center justify-center max-w-5xl gap-8 mx-auto md:gap-12 md:flex-row"
+            class="flex flex-col items-center justify-center max-w-5xl gap-5 sm:gap-8 mx-auto md:gap-12 md:flex-row"
           >
             <div
-              class="aspect-[4/3] shrink-0 rounded-lg shadow-xs overflow-hidden group w-full max-w-sm relative"
+              class="aspect-video sm:aspect-[4/3] shrink-0 rounded-lg shadow-xs overflow-hidden group w-full max-w-sm relative"
             >
               <img
                 class="object-cover w-full h-full transition-all duration-200 group-hover:scale-110 absolute inset-0"
@@ -74,11 +74,11 @@
 
             <div class="flex-1 text-center md:text-left relative">
               <h1
-                class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl"
+                class="text-balance text-2xl font-bold tracking-tight wrap-anywhere text-neutral-900 sm:text-4xl"
               >
                 {{ template.name }}
               </h1>
-              <p class="mt-2 text-lg font-normal text-neutral-600">
+              <p class="mt-2 text-base sm:text-lg font-normal text-neutral-600">
                 {{ cleanQuotes(template.short_description) }}
               </p>
               <template-tags
@@ -138,7 +138,7 @@
               </TrackClick>
             </div>
             <div class="flex items-center justify-center">
-              <div v-if="!useFeatureFlag('self_hosted')" class="text-left mx-auto text-neutral-500 text-xs mt-4">
+              <div v-if="!selfHosted" class="text-left mx-auto text-neutral-500 text-xs mt-4">
                 ✓ Core features 100% free<br>
                 ✓ No credit card required<br>
                 ✓ No submissions limit on Free plan
@@ -151,14 +151,14 @@
       <section class="pt-20 pb-12 bg-white sm:pb-16">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div
-            class="max-w-4xl mx-auto mt-16 space-y-12 sm:mt-16 sm:space-y-16"
+            class="max-w-4xl mx-auto mt-10 space-y-8 sm:mt-16 sm:space-y-16"
           >
             <div
-              class="nf-text"
+              class="nf-text wrap-anywhere"
               v-html="template.description"
             />
 
-            <template v-if="template.questions?.length > 0">
+            <template v-if="templateFaqs.length">
               <hr class="mt-12 border-neutral-200">
               <div>
                 <div class="text-center">
@@ -171,18 +171,18 @@
                     Everything you need to know about this template.
                   </p>
                 </div>
-                <dl class="mt-12 space-y-10">
+                <dl class="mt-6 space-y-6 sm:mt-12 sm:space-y-10">
                   <div
-                    v-for="(ques, ques_key) in template.questions"
-                    :key="ques_key"
+                    v-for="(faq, index) in templateFaqs"
+                    :key="index"
                     class="space-y-4"
                   >
                     <dt class="font-semibold text-neutral-900 dark:text-neutral-100">
-                      {{ ques.question }}
+                      {{ faq.question }}
                     </dt>
                     <dd
                       class="mt-2 leading-6 text-neutral-600 dark:text-neutral-400"
-                      v-html="ques.answer"
+                      v-html="faq.answerHtml"
                     />
                   </div>
                 </dl>
@@ -194,10 +194,10 @@
 
       <section
         v-if="relatedTemplates && relatedTemplates.length > 0"
-        class="py-12 bg-white border-t border-neutral-200 sm:py-16"
+        class="py-8 bg-white border-t border-neutral-200 sm:py-16"
       >
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h4
               class="text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl"
             >
@@ -213,7 +213,7 @@
           </div>
 
           <div
-            class="grid grid-cols-1 gap-8 mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-y-12"
+            class="grid grid-cols-1 gap-4 mt-6 sm:gap-8 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-y-12"
           >
             <single-template
               v-for="related in relatedTemplates"
@@ -224,7 +224,7 @@
         </div>
       </section>
 
-      <section class="py-12 bg-white border-t border-neutral-200 sm:py-16">
+      <section class="py-8 bg-white border-t border-neutral-200 sm:py-16">
         <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
           <div class="text-center">
             <h4
@@ -234,7 +234,7 @@
             </h4>
           </div>
 
-          <div class="grid grid-cols-1 mt-12 md:grid-cols-2 gap-x-8 gap-y-12 max-w-5xl mx-auto">
+          <div class="grid grid-cols-1 mt-6 sm:mt-12 md:grid-cols-2 gap-x-8 gap-y-6 sm:gap-y-12 max-w-5xl mx-auto">
             <div
               class="flex flex-col items-center gap-4 text-center lg:items-start sm:text-left sm:items-start xl:flex-row"
             >
@@ -283,7 +283,7 @@
       </section>
     </template>
 
-    <open-form-footer class="mt-8 border-t" />
+    <OpenFormFooter />
   </div>
 </template>
 
@@ -294,17 +294,18 @@ import FormTemplateModal from "~/components/open/forms/components/templates/Form
 import TemplateTags from "~/components/pages/templates/TemplateTags.vue"
 import SingleTemplate from "~/components/pages/templates/SingleTemplate.vue"
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
-import { cleanQuotes } from "~/lib/utils"
+import { cleanQuotes, escapeHtml } from "~/lib/utils"
 import OpenCompleteForm from "~/components/open/forms/OpenCompleteForm.vue"
 import Breadcrumb from "~/components/app/Breadcrumb.vue"
 import TrackClick from "~/components/global/TrackClick.vue"
 import { handleDarkMode, useDarkMode } from "~/lib/forms/public-page.js"
 
 const route = useRoute()
-const { detail, list } = useTemplates()
+const selfHosted = useFeatureFlag('self_hosted')
+const { detail, catalog } = useTemplates()
 
 const { data: template, suspense: templateSuspense } = detail(route.params.slug)
-const { data: allTemplates } = list()
+const { data: allTemplates } = catalog()
 
 // Handle SSR suspense to prevent flash of error message
 if (import.meta.server) {
@@ -344,7 +345,7 @@ const canEditTemplate = computed(
 )
 
 const createFormWithTemplateUrl = computed(() => {
-  if (!user.value && !useFeatureFlag('self_hosted')) {
+  if (!user.value && !selfHosted) {
     return {
       path: "/register",
       query: {
@@ -385,6 +386,59 @@ useOpnSeoMeta(
     description: template.value?.short_description,
   })),
 )
+
+const templateFaqs = computed(() => {
+  const source = template.value?.questions
+  // Only the current array format passes through the API's HTML sanitizer.
+  const richText = Array.isArray(source)
+  const items = richText ? source : source?.questions ?? source?.questions_and_answers
+  if (!Array.isArray(items)) return []
+
+  return items
+    .filter(item => typeof item?.question === "string" && item.question.trim()
+      && typeof item.answer === "string" && item.answer.trim())
+    .map(({ question, answer }) => ({
+      question,
+      answer,
+      answerHtml: richText ? answer : escapeHtml(answer),
+    }))
+})
+
+const templateSchema = computed(() => {
+  if (!template.value || selfHosted) return null
+
+  return buildSchemaGraph([
+    buildWebPageSchema({
+      name: template.value.name,
+      description: template.value.short_description,
+      path: route.path,
+    }),
+    buildCreativeWorkSchema({
+      name: template.value.name,
+      description: template.value.short_description,
+      path: route.path,
+      image: template.value.image_url,
+    }),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Templates", path: "/templates" },
+      { name: template.value.name, path: route.path },
+    ]),
+    buildFaqSchema(templateFaqs.value),
+    buildItemListSchema(
+      relatedTemplates.value.map((relatedTemplate) => ({
+        name: relatedTemplate.name,
+        path: `/templates/${relatedTemplate.slug}`,
+      })),
+      {
+        path: route.path,
+        name: `Related ${template.value.name} templates`,
+      },
+    ),
+  ])
+})
+
+useJsonLd("template-schema", templateSchema)
 </script>
 
 <style>
@@ -407,9 +461,5 @@ useOpnSeoMeta(
   ul {
     @apply list-disc list-inside;
   }
-}
-
-.aspect-video {
-  aspect-ratio: 16/9;
 }
 </style>

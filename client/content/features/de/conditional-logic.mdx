@@ -1,0 +1,100 @@
+---
+title: Bedingte Logik
+description: Frage zuerst nach der Art des Besuchs. Lehrkräfte geben die Klassengröße an, Familien gelangen direkt zur Terminauswahl.
+seo:
+  title: Bedingte Logik in Formularen mit Beispielen
+category: Logik und Validierung
+order: 205
+benefit: Zeige die nächste Frage je nach Antwort an.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: aquarium
+  mark: tide
+  brand: Ocean Hall
+  event: Gruppenbesuche
+  icon: i-heroicons-arrows-right-left
+  variant: field
+  toggle: Bedingte Logik verwenden
+  label: Besuchsart · Schule
+  before: Gleiche Fragen für alle
+  after: Wie viele Schüler kommen?
+  detail: Einzelgäste überspringen diese Frage.
+  fallback: Alle sehen die Frage für Schulklassen.
+---
+
+::feature-setup
+---
+title: Zwei Wege durch ein Formular einrichten
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Besuchsart abfragen
+    text: Frage nach der Besuchsart. Lass genau eine Wahl zu, Einzelbesuch oder Schule.
+    panel:
+      kind: input
+      title: Besuchsart abfragen
+      icon: i-heroicons-arrows-right-left
+      label: Besuchsart
+      value: Einzel oder Schule
+      action: Option hinzufügen
+  - title: Passendes Feld anzeigen
+    text: Öffne die Logik des Feldes für die Schülerzahl. Zeige es nur bei der Auswahl Schule an.
+    panel:
+      kind: mapping
+      title: Schülerzahl anzeigen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Wenn Besuchsart
+          - Schule
+        - - Aktion
+          - Feld anzeigen
+  - title: Beide Wege testen
+    text: Wechsle in der Vorschau von Schule zu Einzelbesuch. Die Frage muss verschwinden und der nächste Schritt möglich sein.
+    panel:
+      kind: checks
+      title: Beide Wege testen
+      icon: i-heroicons-check
+      value: Vorschau
+      rows:
+        - - Schule
+          - Sichtbar
+        - - Individuell
+          - Übersprungen
+          - true
+---
+::
+
+::feature-example
+---
+title: Ein Formular für Familien und Schulklassen
+---
+Ein Aquarium nimmt Anfragen von Familien und Schulklassen an. Lehrkräfte sollen die Zahl der Schüler angeben. Für Familien ist diese Frage überflüssig.
+
+Ocean Hall fragt zuerst nach der Art des Besuchs. Bei „Schule“ erscheinen die Gruppenfragen. Familien wählen direkt ihren Wunschtermin.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: conditional-required-fields
+    reason: Mache die Schülerzahl für Schulbesuche zur Pflicht.
+  - slug: conditional-integrations
+    reason: Benachrichtige das Bildungsteam nur bei einer Klassenbuchung.
+---
+::
+
+::feature-platform
+Frage im Supportformular bei Lieferproblemen nach der Bestellnummer und bei Schäden nach einem Foto. Blende beide Felder bei einer allgemeinen Anfrage aus.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie prüfe ich zwei Bedingungen zugleich?
+    answer: Verknüpfe sie mit AND. Frage nur Schulen mit Bus nach einem Stellplatz. Teste eine Klasse zu Fuß und eine Familie im Bus.
+  - question: Steuert die Regel auch Benachrichtigungen?
+    answer: Die Feldregel steuert die Anzeige. Lege für Meldungen eine eigene Bedingung in der Integration fest.
+  - question: Kann eine Antwort mehrere Regeln steuern?
+    answer: Ja. Ein Schulbesuch kann die Schülerzahl einblenden und den Lehrerkontakt zur Pflicht machen. Teste auch einen Wechsel der Besuchsart.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Subida de archivos
+description: Pide un portafolio, un recibo o varias fotos con cada respuesta. Elige cuántos archivos se pueden adjuntar e indica el tamaño máximo antes del envío.
+seo:
+  title: Crear un formulario para subir archivos y fotos
+category: Campos de formulario
+order: 505
+benefit: Guarda cada archivo junto a su respuesta.
+availability: OpnForm Cloud · 10 MB por archivo en el plan gratuito
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Pedidos de carteles
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Aceptar archivos adjuntos
+  label: Archivo para imprimir
+  before: Sin adjuntos
+  after: poster.pdf · 2,4 MB
+  detail: El archivo queda junto al pedido.
+  fallback: La imprenta necesita recibir el diseño aparte.
+---
+
+::feature-setup
+---
+title: Recibe un archivo con cada pedido
+steps:
+  - title: Añade el campo de archivo
+    text: Añade un campo de archivo. Indica qué original necesitas y para qué lo usarás.
+    panel:
+      kind: input
+      title: Añade el campo de archivo
+      icon: i-heroicons-arrow-up-tray
+      label: Etiqueta del campo
+      value: Archivo para imprimir
+      action: Añadir campo de archivo
+  - title: Fija los límites
+    text: Elige si admites varios archivos. Si tu plan permite limitar los formatos, selecciónalos e indica el tamaño máximo.
+    panel:
+      kind: fields
+      title: Ajustes de carga
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Archivos
+          - Uno
+        - - Formato
+          - PDF
+  - title: Prueba con un documento
+    text: Envía un archivo válido. Pide a un compañero que abra la respuesta y compruebe el original.
+    panel:
+      kind: checks
+      title: Prueba con un documento
+      icon: i-heroicons-check
+      value: Pedido de cartel
+      rows:
+        - - Diseño
+          - PDF
+        - - Tamaño
+          - 2.4 MB
+---
+::
+
+::feature-example
+---
+title: El cartel y su encargo llegan juntos
+---
+Dos clientes de la imprenta envían diseños distintos con el mismo nombre, cartel.pdf. Buscarlos en una cadena de correos puede llevar a imprimir el archivo equivocado.
+
+Press Room pide el archivo junto al tamaño y la cantidad. Envía dos pedidos de prueba con archivos distintos del mismo nombre y abre cada adjunto desde su pedido.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: camera-upload-forms
+    reason: Deja que el cliente fotografíe una impresión con el móvil.
+  - slug: expiring-file-links
+    reason: Limita el plazo de descarga del original.
+---
+::
+
+::feature-platform
+En un pedido de impresión, crea un campo para el original y otro para la prueba. Si el cliente llama «final.pdf» a ambos archivos, la imprenta seguirá sabiendo cuál debe imprimir.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cuánto puede pesar un archivo?
+    answer: En OpnForm Cloud, 10 MB con Free, 50 MB con Pro y 1 GB con Business por archivo. El formulario puede fijar un límite menor. En Enterprise o en tu servidor, revisa la configuración.
+  - question: ¿Puedo aceptar varios archivos?
+    answer: Sí. Activa la carga múltiple y explica qué documentos adjuntar juntos.
+  - question: ¿Puedo limitar los formatos?
+    answer: En OpnForm Cloud, desde Pro. Selecciona los tipos permitidos y prueba uno excluido.
+  - question: ¿Por qué ha fallado la carga?
+    answer: Compara el tamaño con los límites del campo y del plan. Revisa la extensión y prueba un archivo pequeño de un tipo permitido.
+---
+::

@@ -1,0 +1,103 @@
+---
+title: Veldvalidatie
+description: Accepteer artikelnummers zoals MX-1208 en leg uit hoe je een ontbrekend cijfer aanvult. Stel regels in voor lengte, vergelijking of formaat.
+seo:
+  title: Formuliervelden controleren voor verzending
+category: Logica en validatie
+order: 230
+benefit: Laat zien wat er voor verzending nog moet veranderen.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Onderdelen
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Onderdeelnummer controleren
+  label: Onderdeelnummer
+  before: MX-12
+  after: MX-1208
+  detail: Gebruik twee letters en vier cijfers.
+  fallback: Er ontbreken twee cijfers in de code.
+---
+
+::feature-setup
+---
+title: Help een onderdeelnummer te corrigeren
+steps:
+  - title: Kies een regel
+    text: Open de validatie van het onderdeelnummer en kies een opmaakregel.
+    panel:
+      kind: input
+      title: Kies een regel
+      icon: i-heroicons-check-badge
+      label: Veld
+      value: Onderdeelnummer
+      action: Validatie toevoegen
+  - title: Geef een geldig voorbeeld
+    text: Stel het patroon in. Gebruik MX-1208 als voorbeeld en vermeld dat er vier cijfers nodig zijn.
+    panel:
+      kind: fields
+      title: Verwacht formaat
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Voorvoegsel
+          - MX
+        - - Cijfers
+          - "4"
+  - title: Test meerdere nummers
+    text: Probeer MX-12, een code met een extra letter en MX-1208. Kijk wanneer de foutmelding verschijnt.
+    panel:
+      kind: checks
+      title: Test meerdere nummers
+      icon: i-heroicons-check
+      value: Onderdelenaanvraag
+      rows:
+        - - MX-12
+          - Afgekeurd
+        - - MX-1208
+          - Goedgekeurd
+---
+::
+
+::feature-example
+---
+title: Een onderdeelnummer dat klopt
+snippet:
+  label: Foutmelding
+  text: Vul MX in, gevolgd door een koppelteken en de vier cijfers op het etiket. Bijvoorbeeld MX-1208.
+---
+Een werkplaats herkent een onderdeel aan het nummer op het etiket. Bij een onvolledige code zoals MX-12 moet het team terugmailen.
+
+Probeer eerst MX-12. De melding naast het veld moet uitleggen wat er ontbreekt. Vul MX-1208 in en controleer of je verder kunt.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: input-masks
+    reason: Gebruik een invoermasker om het formaat te laten zien.
+  - slug: conditional-required-fields
+    reason: Vraag alleen bij de juiste onderdelen verplicht om een serienummer.
+---
+::
+
+::feature-platform
+Test bij een reservering voor één tot acht gasten de waarden 0, 1, 8 en 9. Alleen 1 en 8 mogen in deze test worden geaccepteerd.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik een verplicht veld valideren?
+    answer: Ja. Verplicht betekent dat er een waarde moet zijn. Validatie controleert of die waarde aan de regel voldoet.
+  - question: Wat is het verschil met een invoermasker?
+    answer: Een masker helpt bij het typen. Validatie kan een waarde ook met een ander antwoord vergelijken.
+  - question: Kan ik de code alleen bij bepaalde onderdelen verplichten?
+    answer: Ja. Stel een voorwaarde in en test beide routes met een geldige code en een leeg veld.
+  - question: Hoe maak ik de foutmelding nuttig?
+    answer: Geef bij het veld een voorbeeld zoals ‘Typ MX, een streepje en vier cijfers, bijvoorbeeld MX-1208’.
+---
+::

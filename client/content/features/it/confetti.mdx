@@ -1,0 +1,100 @@
+---
+title: Coriandoli dopo l’invio
+description: Festeggia la fine di una sfida o di un quiz con i coriandoli. Aggiungi un messaggio di conferma che resti visibile dopo l’animazione.
+seo:
+  title: Mostra i coriandoli dopo l’invio del modulo
+category: Risposte
+order: 840
+benefit: Dai un tocco di festa alla conferma.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Sondaggio all’arrivo
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Mostra i coriandoli
+  label: Dopo l’invio
+  before: Ringraziamento
+  after: Grazie e coriandoli
+  detail: Hai tagliato il traguardo!
+  fallback: Il sondaggio termina con un semplice messaggio.
+---
+
+::feature-setup
+---
+title: Festeggia l’invio del modulo
+steps:
+  - title: Scrivi il messaggio
+    text: Nella pagina finale spiega cosa ha completato il corridore e quale passo segue.
+    panel:
+      kind: input
+      title: Scrivi il messaggio
+      icon: i-heroicons-sparkles
+      label: Messaggio
+      value: Ce l’hai fatta!
+      action: Salva il messaggio
+  - title: Attiva i coriandoli
+    text: Attiva i coriandoli dopo l’invio. Il messaggio deve essere chiaro anche senza animazione.
+    panel:
+      kind: table
+      title: Schermata di conferma
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Coriandoli
+          - Attivato
+        - - Passo successivo
+          - Foto dell’evento
+  - title: Invia una prova
+    text: Invia una prova sul telefono. Verifica che si vedano sia i coriandoli sia il testo.
+    panel:
+      kind: checks
+      title: Invia una prova
+      icon: i-heroicons-check
+      value: Prova finale
+      rows:
+        - - Risposta
+          - Ricevuto
+        - - Messaggio
+          - Visualizzato
+---
+::
+
+::feature-example
+---
+title: Un altro traguardo dopo la gara
+---
+Dopo la gara i corridori rispondono a un sondaggio e cercano le foto del traguardo. Il club vuole festeggiare il risultato.
+
+Inserisci il link alle foto nel messaggio finale e attiva i coriandoli. Invia il sondaggio dal telefono. Verifica che il link resti ben visibile dopo l’animazione.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: custom-thank-you-pages
+    reason: Indica quando saranno disponibili tempi e foto.
+  - slug: refillable-forms
+    reason: Consenti al volontario di registrare un’altra squadra.
+---
+::
+
+::feature-platform
+Un gruppo di corsa può festeggiare una sfida superata e inserire il link alla gara successiva. Verifica sul telefono che il messaggio resti leggibile alla fine dell’animazione.
+::
+
+::feature-questions
+---
+items:
+  - question: Si vedono i coriandoli con un reindirizzamento immediato?
+    answer: Il reindirizzamento può saltare la schermata finale. Usa un messaggio nella pagina e prova tutto il percorso.
+  - question: Serve un clic?
+    answer: L’effetto parte dopo l’invio riuscito. Lascia le istruzioni nel messaggio.
+  - question: Convengono sempre?
+    answer: Sono adatti a un traguardo. Per un ticket di assistenza o un tema delicato scegli una conferma discreta.
+  - question: Dove metto le informazioni essenziali?
+    answer: Nel messaggio di ringraziamento. Includi conferma, riferimento e passo successivo per chi non vede l’effetto.
+---
+::

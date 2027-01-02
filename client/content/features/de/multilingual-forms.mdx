@@ -1,0 +1,100 @@
+---
+title: Sprache und Schreibrichtung
+description: Wähle die Sprache der Meldungen und stelle für Arabisch oder Hebräisch die Schreibrichtung auf rechts nach links. Fragen und Optionen verfasst du selbst.
+seo:
+  title: Formularsprache und Schreibrichtung einstellen
+category: Formularerstellung
+order: 135
+benefit: Passe Sprache und Leserichtung an.
+availability: Sprache und Schreibrichtung · Eigene Schriften in kostenpflichtigen Tarifen
+demo:
+  scene: bazaar
+  mark: gallery
+  brand: Medina Tours
+  event: Marktführungen
+  icon: i-heroicons-language
+  variant: change
+  toggle: Von rechts nach links schreiben
+  label: Führung auf Arabisch
+  before: Von links nach rechts
+  after: من اليمين إلى اليسار
+  detail: Prüfe Texte, Schrift und Leserichtung zusammen.
+  fallback: Das Formular läuft von links nach rechts.
+---
+
+::feature-setup
+---
+title: Eine weitere Sprachversion erstellen
+steps:
+  - title: Sprache auswählen
+    text: Wähle in den Formulareinstellungen die Sprache für die eingebauten Meldungen.
+    panel:
+      kind: input
+      title: Sprache auswählen
+      icon: i-heroicons-language
+      label: Sprache des Formulars
+      value: Arabisch
+      action: Sprache übernehmen
+  - title: Fragen übersetzen
+    text: Übersetze Fragen, Optionen, Hilfen und Bestätigung. Wähle eine Schrift, die alle Zeichen enthält.
+    panel:
+      kind: table
+      title: Typografie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Schrift
+          - Arabisch
+        - - Richtung
+          - RTL
+  - title: Leserichtung prüfen
+    text: Aktiviere für Arabisch die Schreibrichtung von rechts nach links. Prüfe am Handy Daten, Zahlen und Navigation.
+    panel:
+      kind: checks
+      title: Leserichtung prüfen
+      icon: i-heroicons-check
+      value: Buchungsformular
+      rows:
+        - - Beschriftungen
+          - Arabisch
+        - - Anordnung
+          - RTL
+---
+::
+
+::feature-example
+---
+title: Eine Führung auf Arabisch buchen
+---
+Ein Stadtführer bietet Touren auf Arabisch und Englisch an. Bei der arabischen Anmeldung sollen auch die Hinweise der Oberfläche auf Arabisch erscheinen.
+
+Er wählt Arabisch als Formularsprache, trägt die übersetzten Fragen ein und aktiviert die Leserichtung von rechts nach links. Eine Kollegin prüft Schrift und Navigation am Smartphone.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: duplicate-forms
+    reason: Erstelle eine Kopie für die nächste Sprache.
+  - slug: custom-buttons
+    reason: Übersetze die Buchungsschaltfläche in die Sprache der Führung.
+---
+::
+
+::feature-platform
+Kopiere für eine zweisprachige Veranstaltung das Formular und übersetze Fragen, Abschlussnachricht und E-Mails. Stelle beide Links auf die Webseite und benenne jede Sprache in ihrer eigenen Schreibweise.
+::
+
+::feature-questions
+---
+items:
+  - question: Werden meine Fragen automatisch übersetzt?
+    answer: Nein. Die Sprache gilt für die Oberfläche. Übersetze Fragen, Auswahl und Hinweise selbst.
+  - question: Wie biete ich zwei Sprachen an?
+    answer: Dupliziere das Formular, übersetze die Kopie und verlinke beide Fassungen auf den passenden Seiten.
+  - question: Was prüfe ich bei Text von rechts nach links?
+    answer: Kontrolliere die Ausrichtung von Fragen, Auswahl, Navigation und Fehlern. Teste Zahlen und eine von links nach rechts geschriebene E-Mail-Adresse.
+  - question: Welche Texte muss ich anpassen?
+    answer: Fragen, Hilfen, Optionen, eigene Schaltflächen und E-Mails. Lass ein Pflichtfeld leer, um auch den Systemhinweis zu prüfen.
+---
+::

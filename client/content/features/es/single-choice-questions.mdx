@@ -1,0 +1,101 @@
+---
+title: Preguntas de selección única
+description: Pide un tipo de entrada, un punto de recogida o una fecha. Usa botones de opción para listas cortas y un menú desplegable para las largas.
+seo:
+  title: Crear una pregunta con una sola respuesta posible
+category: Encuestas y cuestionarios
+order: 630
+benefit: Limita la respuesta a una opción.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: train
+  mark: bridge
+  brand: West Line
+  event: Billete de tren
+  icon: i-heroicons-radio
+  variant: field
+  control: radio
+  toggle: Permitir una sola opción
+  label: Clase
+  before: Varias opciones posibles
+  after: Estándar
+  detail: Al elegir la tarifa estándar se desmarca la primera clase.
+  fallback: Se pueden elegir dos clases a la vez.
+---
+
+::feature-setup
+---
+title: Limita la respuesta a una opción
+steps:
+  - title: Añade una pregunta de selección
+    text: Añade una pregunta de selección única para la tarifa del tren.
+    panel:
+      kind: input
+      title: Añade una pregunta de selección
+      icon: i-heroicons-radio
+      label: Pregunta
+      value: Elige una tarifa
+      action: Añadir opciones
+  - title: Elige la presentación
+    text: Usa botones de opción para pocas tarifas o un desplegable si la lista es larga.
+    panel:
+      kind: fields
+      title: Clase
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opción 1
+          - Estándar
+        - - Opción 2
+          - Primera clase
+  - title: Cambia la respuesta
+    text: Elige primera y cambia a estándar. Comprueba que la respuesta solo guarde la última tarifa.
+    panel:
+      kind: summary
+      title: Cambia la respuesta
+      icon: i-heroicons-document-text
+      value: Solicitud de billete
+      rows:
+        - - Tarifa
+          - Estándar
+        - - Respuestas
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una clase por billete de tren
+---
+El club ferroviario necesita una sola clase por viajero. En texto libre se mezclan la tarifa y las preferencias de asiento.
+
+Elige primera y después estándar. La primera opción debe desmarcarse. Comprueba que se guarde solo la clase estándar y pide las preferencias de asiento aparte.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: multiple-choice-forms
+    reason: Permite elegir varios extras para el viaje.
+  - slug: image-choice-questions
+    reason: Añade una imagen de cada tipo de asiento.
+---
+::
+
+::feature-platform
+En la inscripción a un club, muestra las cuotas mensual y anual junto con sus precios. Cambia de una a otra y comprueba que la respuesta solo contiene la última elección.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cómo exijo una respuesta?
+    answer: Activa la opción de campo obligatorio e intenta enviar sin elegir. El formulario debe pedir una selección.
+  - question: ¿Puedo añadir imágenes?
+    answer: Sí. Añade una imagen a cada opción y conserva una etiqueta distinta.
+  - question: ¿Se puede cambiar de opinión?
+    answer: Sí. Al seleccionar otra opción se reemplaza la anterior.
+  - question: ¿Y si ninguna opción encaja?
+    answer: Añade «Otra» y muestra una pregunta breve de texto solo cuando se elija. Así puedes comparar las demás respuestas.
+---
+::

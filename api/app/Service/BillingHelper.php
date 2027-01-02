@@ -116,7 +116,7 @@ class BillingHelper
 
             // Check the actual billing interval from Stripe
             return self::getLineItemInterval($mainItem);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // If we can't fetch from Stripe, fall back to null
             return null;
         }

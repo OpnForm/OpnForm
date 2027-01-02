@@ -23,17 +23,20 @@ describe('pricing feature comparison', () => {
     const wrapper = mount(FeatureComparison, {
       global: { stubs: { Icon: true } },
     })
-    const prices = () => wrapper.findAll('thead th').slice(1).map(header => header.text())
+    const plans = () => wrapper.findAll('th[scope="col"] > div:first-child').map(label => label.text())
+    const prices = () => wrapper.findAll('th[scope="col"] > div:last-child').map(price => price.text())
 
-    expect(prices()).toEqual(['free ($0)', 'pro ($25/mo)', 'business ($67/mo)', 'enterprise ($220/mo)'])
+    expect(plans()).toEqual(['free', 'pro', 'business', 'enterprise'])
+
+    expect(prices()).toEqual(['$0', '$25/mo', '$67/mo', '$220/mo'])
     expect(wrapper.text()).toContain('Monthly equivalent, billed once a year.')
 
     await wrapper.setProps({ yearly: false })
-    expect(prices()).toEqual(['free ($0)', 'pro ($29/mo)', 'business ($79/mo)', 'enterprise ($250/mo)'])
+    expect(prices()).toEqual(['$0', '$29/mo', '$79/mo', '$250/mo'])
     expect(wrapper.text()).toContain('Monthly prices.')
 
     await wrapper.setProps({ yearly: true })
-    expect(prices()).toEqual(['free ($0)', 'pro ($25/mo)', 'business ($67/mo)', 'enterprise ($220/mo)'])
+    expect(prices()).toEqual(['$0', '$25/mo', '$67/mo', '$220/mo'])
     expect(wrapper.text()).toContain('Monthly equivalent, billed once a year.')
     wrapper.unmount()
   })

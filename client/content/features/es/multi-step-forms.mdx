@@ -1,0 +1,100 @@
+---
+title: Formularios por pasos
+description: Divide una inscripción en páginas de contacto, talleres y revisión. Una barra de progreso guía a cada persona hasta el envío de una única respuesta.
+seo:
+  title: Crear un formulario por pasos con barra de progreso
+category: Creación de formularios
+order: 120
+benefit: Guía el registro paso a paso.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Campamento
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Añadir un salto de página
+  label: Inscripción
+  before: Una página muy larga
+  after: Página 1 de 3
+  detail: Grupo → Equipo → Llegada
+  fallback: Todas las preguntas están en una página.
+---
+
+::feature-setup
+---
+title: Divide el formulario por temas
+steps:
+  - title: Agrupa las preguntas
+    text: En el modo clásico, agrupa las preguntas por tema y decide en qué orden deben aparecer.
+    panel:
+      kind: input
+      title: Agrupa las preguntas
+      icon: i-heroicons-rectangle-stack
+      label: Primera sección
+      value: Tu grupo
+      action: Ordenar campos
+  - title: Inserta saltos de página
+    text: Inserta un salto de página entre temas. Ajusta los botones y el indicador de progreso.
+    panel:
+      kind: mapping
+      title: Inscripción
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Página 2
+          - Equipo
+        - - Página 3
+          - Llegada
+  - title: Recorre las tres páginas
+    text: Avanza y retrocede en la vista previa. Prueba con un campo obligatorio vacío y después revisa un envío completo.
+    panel:
+      kind: summary
+      title: Recorre las tres páginas
+      icon: i-heroicons-document-text
+      value: Solicitud de reserva
+      rows:
+        - - Páginas
+          - "3"
+        - - Respuesta
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un fin de semana en tres pasos
+---
+Un camping pregunta cuántas personas vienen, qué equipo alquilarán y cuándo llegarán. Desde el móvil cuesta saber cuánto queda si todas las preguntas van seguidas.
+
+Night Pines dedica una página a cada tema y muestra el progreso. La familia puede corregir el equipo antes de enviar una sola reserva.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: progress-bar
+    reason: Muestra a las familias cuánto han avanzado.
+  - slug: save-and-resume
+    reason: Permite que vuelvan con los datos del viaje que les falten.
+---
+::
+
+::feature-platform
+En una candidatura, pide los datos de contacto en la primera página y el portfolio en la segunda. Indica desde el principio el formato y el tamaño de archivo permitidos para que la persona pueda prepararlo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Al cambiar de página se guarda una respuesta parcial?
+    answer: El salto organiza los campos. Activa por separado la recogida de respuestas parciales si tu plan la incluye.
+  - question: ¿Cómo muestro una pregunta cada vez?
+    answer: Usa el modo enfocado. Con saltos de página puedes mantener juntas varias preguntas.
+  - question: ¿Puedo agrupar preguntas?
+    answer: Sí. Inserta un salto después de cada grupo y revisa la última pregunta de cada página.
+---
+::

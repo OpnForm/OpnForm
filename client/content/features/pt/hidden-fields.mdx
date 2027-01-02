@@ -1,0 +1,100 @@
+---
+title: Campos ocultos
+description: Registre o número do quiosque, a campanha ou o local com cada resposta. Defina um valor padrão para o campo oculto ou envie o valor pelo link.
+seo:
+  title: Envie uma referência em um campo oculto
+category: Lógica e validação
+order: 225
+benefit: Identifique a origem de cada resposta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: luggage
+  mark: cube
+  brand: Flight Desk
+  event: Bagagem perdida
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Preencher campo oculto
+  label: Terminal de chegada
+  before: Perguntar ao passageiro
+  after: Terminal 2 registrado
+  detail: O passageiro só descreve a mala perdida.
+  fallback: O passageiro precisa informar o terminal.
+---
+
+::feature-setup
+---
+title: Registre o terminal sem perguntar
+steps:
+  - title: Crie um campo oculto
+    text: Crie um campo de texto chamado Terminal e marque como oculto.
+    panel:
+      kind: input
+      title: Crie um campo oculto
+      icon: i-heroicons-eye-slash
+      label: Nome do campo
+      value: Terminal de chegada
+      action: Ocultar campo
+  - title: Defina o valor de cada link
+    text: Informe o terminal no link de cada área de bagagem. Use um valor padrão se for sempre o mesmo.
+    panel:
+      kind: fields
+      title: Link do terminal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Campo
+          - Terminal
+        - - Valor
+          - "2"
+  - title: Confira a resposta
+    text: Confira se a pergunta fica oculta. Envie um teste e procure o terminal na tabela de respostas.
+    panel:
+      kind: summary
+      title: Confira a resposta
+      icon: i-heroicons-document-text
+      value: Registro de bagagem
+      rows:
+        - - Bagagem
+          - Mala azul
+        - - Terminal
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Uma mala perdida no terminal 2
+---
+O aeroporto imprime um cartão de ajuda para cada área de bagagens. O passageiro descreve a mala sem precisar procurar o número do terminal.
+
+A Flight Desk usa o link de cada cartão para preencher um campo oculto com o terminal. Leia dois cartões e compare os registros. A equipe pode confirmar o local com o passageiro.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: prefilled-forms
+    reason: Crie um link por área de desembarque.
+  - slug: field-visibility
+    reason: Mostre o local em modo de leitura se o passageiro precisar conferir.
+---
+::
+
+::feature-platform
+Imprima um QR Code para cada loja com um valor de localização diferente. Use as mesmas perguntas em todas as lojas e agrupe as respostas por unidade depois da exportação.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve para dados confidenciais?
+    answer: Não. Ocultar muda a apresentação. Valores enviados ao navegador ou incluídos na URL podem ser lidos ou alterados.
+  - question: O que acontece se não definir um valor?
+    answer: O campo fica vazio. Defina um valor padrão ou envie pelo link e confira uma resposta.
+  - question: Posso usar o dado em um aviso?
+    answer: Confira o seletor de campos do e-mail e faça um teste. Deixe códigos internos fora da mensagem ao cliente.
+  - question: Campo oculto ou parâmetro de campanha?
+    answer: Use a atribuição para parâmetros como utm_source. Use um campo oculto para salvar um dado próprio, como o número do balcão.
+---
+::

@@ -22,8 +22,6 @@ class FormPaymentController extends Controller
      * Handles two cases:
      * 1. Editor Preview: `oauth_provider_id` is provided in the request by an authenticated user.
      * 2. Public Form/Saved: Loads the ID from the form's saved payment block properties.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getAccount(GetStripeAccountRequest $request, Form $form, FormPaymentService $payments): JsonResponse
     {
@@ -49,9 +47,8 @@ class FormPaymentController extends Controller
                 // Allow preview by returning a specific, non-blocking error message
                 if (Auth::check()) { // Only return this hint to authenticated users (in editor)
                     return $this->error(['message' => 'Please save the form and try again.'], 400);
-                } else {
-                    return $this->error(['message' => 'Payment configuration not found.'], 404); // Public error
                 }
+                return $this->error(['message' => 'Payment configuration not found.'], 404); // Public error
             }
 
             // Load provider based on saved ID
@@ -193,9 +190,8 @@ class FormPaymentController extends Controller
                         'retry_token' => $payments->retryToken($form, $account, $intent->id),
                     ],
                 ]);
-            } else {
-                return $this->error(['message' => 'Failed to create payment intent']);
             }
+            return $this->error(['message' => 'Failed to create payment intent']);
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Stripe\Exception\CardException $e) {

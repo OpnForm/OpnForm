@@ -1,0 +1,102 @@
+---
+title: Google Sheets integration
+description: Connect your form to Google Sheets. Each new order gets a row with a submission ID, time and answers. Use quantities and product names to plan pickups.
+seo:
+  title: Send form submissions to Google Sheets automatically
+category: Integrations
+order: 1005
+benefit: Add each new response to a spreadsheet.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: nursery
+  mark: garden
+  brand: Plant House
+  event: Seedling orders
+  icon: i-heroicons-table-cells
+  variant: report
+  toggle: Connect Google Sheets
+  label: Seedling order
+  before: Form entry only
+  after: New row added
+  detail: Basil · 12 plants · Friday pickup
+  fallback: The staff must copy the order to the pickup sheet.
+---
+
+::feature-setup
+---
+title: Add seedling orders to a linked spreadsheet
+steps:
+  - title: Choose a connection
+    text: Open Integrations, add Google Sheets and connect a Google account that can create and manage the order spreadsheet.
+    panel:
+      kind: input
+      title: Choose a connection
+      icon: i-heroicons-table-cells
+      label: Connection
+      value: Garden center
+      action: Connect Google
+  - title: Open the new sheet
+    text: Save the integration and allow it to create the linked spreadsheet. Use Open on the integration to inspect the column headings.
+    panel:
+      kind: mapping
+      title: Order sheet
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Submission ID
+          - Column A
+        - - Submitted at (UTC)
+          - Column B
+  - title: Send a sample order
+    text: Submit a request for twelve basil plants. Compare the new row with the original entry and check who has access to the spreadsheet.
+    panel:
+      kind: summary
+      title: Send a sample order
+      icon: i-heroicons-document-text
+      value: New order
+      rows:
+        - - Plant
+          - Basil
+        - - Quantity
+          - "12"
+---
+::
+
+::feature-example
+---
+title: A pickup list that grows with every order
+---
+Plant House needs a pickup list for Friday. Staff want to know how much basil to set aside, even if several customers place orders overnight.
+
+Submit an order for 12 basil plants and another for 3. Check that they appear as two rows with different submission IDs. Filter by pickup date and variety, then add the quantities. The team should prepare 15 plants.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: csv-export
+    reason: Download earlier seedling orders as a one-off spreadsheet.
+  - slug: conditional-integrations
+    reason: Send only the orders that belong on the greenhouse list.
+---
+::
+
+::feature-platform
+A nursery can total orders by plant variety in a separate reporting tab. Put the variety and quantity in distinct form fields so the team can sum quantities without splitting text.
+
+[Connect Google Sheets](/integrations/google-sheets).
+::
+
+::feature-questions
+---
+items:
+  - question: Will changing a cell edit the original response?
+    answer: No. The integration adds data to Sheets. Use OpnForm to edit the source submission when the original needs correcting.
+  - question: How can I work with earlier responses?
+    answer: Export the earlier submissions as CSV and review them separately. Decide where to import that file so the same orders do not appear twice.
+  - question: Can I choose who sees the new rows?
+    answer: Check sharing permissions in Google Sheets after the spreadsheet is created. Workspace access in OpnForm and access to a shared spreadsheet are managed separately.
+  - question: How can I tell whether my form is connected?
+    answer: Open the spreadsheet from the saved integration. Send a test order and find its submission ID and time in UTC. Look for the variety and quantity on that same row. Use the pickup question for the date the customer chose.
+---
+::

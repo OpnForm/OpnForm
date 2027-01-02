@@ -1,0 +1,100 @@
+---
+title: Unlimited submissions
+description: Run a suggestion box all year on OpnForm Cloud. Keep accepting ideas while setting a separate signup limit on a workshop with a fixed number of seats.
+seo:
+  title: Free form builder with unlimited submissions
+category: Submissions
+order: 825
+benefit: Keep a form open without a monthly response quota.
+availability: Cloud and self-hosted · Usage terms apply
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Public feedback
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Leave the limit empty
+  label: Community feedback
+  before: 100-entry cap
+  after: Still accepting entries
+  detail: More residents can share an idea after the meeting.
+  fallback: The form closes after the hundredth suggestion.
+---
+
+::feature-setup
+---
+title: Keep a public suggestion box open
+steps:
+  - title: Create the form
+    text: Start with a short question about the square and an optional detail field. Review any separate limits for file uploads or other features you add.
+    panel:
+      kind: input
+      title: Create the form
+      icon: i-heroicons-inbox-stack
+      label: Question
+      value: What would you change?
+      action: Create form
+  - title: Check closing settings
+    text: Leave the submission limit empty and remove any deadline you do not need. Keep the published form available for incoming suggestions.
+    panel:
+      kind: table
+      title: Response settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limit
+          - None
+        - - Deadline
+          - None
+  - title: Plan the review
+    text: Send a test idea and find it in the dashboard. Decide who will review new entries and how often the team will archive, export or remove old responses.
+    panel:
+      kind: checks
+      title: Plan the review
+      icon: i-heroicons-check
+      value: Suggestion box
+      rows:
+        - - Idea
+          - Received
+        - - Form
+          - Still open
+---
+::
+
+::feature-example
+---
+title: Keep collecting ideas after the meeting
+---
+The city asks residents what they would change about the town square. A neighborhood group may share the link days after the meeting, so the team cannot predict when responses will arrive.
+
+Leave the response cap and deadline empty. Give each reviewer a day to read new suggestions. If the consultation needs a closing date, set that separately without having to estimate the turnout.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: submission-limits
+    reason: Set a response cap for a separate event with limited seats.
+  - slug: submission-retention
+    reason: Choose how long the team needs each resident’s suggestion on file.
+---
+::
+
+::feature-platform
+A community survey can stay open across several campaigns. Add a source field or a campaign tag so the team can compare responses from the printed flyer and the newsletter.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I still stop at a particular number of responses?
+    answer: Yes. Set a submission limit on a form when a project has a fixed capacity. Leave it empty for continuing feedback.
+  - question: Does unlimited submission volume remove other plan limits?
+    answer: No. Individual file sizes, premium features and service usage rules still apply. Review the plan details if you expect large attachments or specialized workflows.
+  - question: How can I review a large number of suggestions?
+    answer: Use filters for current requests, summaries for recurring answers and a CSV export when you need a separate analysis.
+  - question: What should I plan for if I expect a lot of replies?
+    answer: Check attachment sizes, notification volume and limits on any connected service. Decide who will review the responses and how often the team needs a fresh export.
+---
+::

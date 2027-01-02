@@ -1,0 +1,102 @@
+---
+title: Notifiche Discord
+description: Annuncia le iscrizioni a un torneo in un canale Discord. Mostra il nome della squadra e la categoria e lascia i recapiti in OpnForm.
+seo:
+  title: Pubblica le risposte di un modulo su Discord
+category: Email e avvisi
+order: 935
+benefit: Pubblica le risposte in un canale Discord.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Torneo
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Invia a Discord
+  label: Iscrizioni delle squadre
+  before: Nuova risposta
+  after: "#league-staff"
+  detail: Comet entra nel torneo di sabato.
+  fallback: I moderatori cercano le nuove iscrizioni a mano.
+---
+
+::feature-setup
+---
+title: Segnala le squadre in un canale privato
+steps:
+  - title: Crea un webhook
+    text: Crea un webhook nel canale Discord degli organizzatori. Verifica chi può leggerlo.
+    panel:
+      kind: input
+      title: Crea un webhook
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Canale privato
+      value: "#league-staff"
+      action: Crea webhook
+  - title: Scegli i dati
+    text: Verifica l’URL del webhook di Discord. Inserisci il nome della squadra e il girone con il pulsante @. Disattiva «Include submission data» e, se presente, «Edit Submission Link».
+    panel:
+      kind: fields
+      title: Iscrizione al torneo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Squadra
+          - Comet
+        - - Girone
+          - Sabato
+  - title: Iscrivi una squadra di prova
+    text: Iscrivi Comet per sabato con un indirizzo email fittizio. Controlla che nel canale degli organizzatori compaiano squadra e girone senza l’indirizzo né il link per modificare la risposta.
+    panel:
+      kind: checks
+      title: Iscrivi una squadra di prova
+      icon: i-heroicons-check
+      value: Canale organizzatori
+      rows:
+        - - Squadra
+          - Comet
+        - - Messaggio
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: L’elenco delle squadre del torneo su Discord
+---
+Gli organizzatori preparano il tabellone in un canale privato di Discord. Servono squadra e girone. L’email del capitano resta nell’iscrizione.
+
+Iscrivi la squadra Comet per sabato. Inserisci solo squadra e girone nel messaggio e disattiva l’invio dei dettagli completi. Verifica che l’email non appaia nel canale.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: telegram-notifications
+    reason: Avvisa tramite Telegram chi è fuori sede.
+  - slug: submission-limits
+    reason: Chiudi il girone quando ci sono abbastanza squadre.
+---
+::
+
+::feature-platform
+Usa un canale privato per le iscrizioni e pubblica a parte gli annunci del torneo. Fai una prova con un capitano fittizio per verificare quali dati arrivano su Discord.
+
+[Collega Discord](/it/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Serve un bot Discord?
+    answer: No. Basta un webhook creato da chi ha i permessi nel canale.
+  - question: Posso omettere l’email del capitano?
+    answer: Sì. Includi solo i dati utili ai moderatori e verifica un messaggio prima di aprire le iscrizioni.
+  - question: I giocatori si iscrivono su Discord?
+    answer: Compilano il modulo OpnForm. Discord riceve l’avviso dopo che la risposta è stata accettata.
+  - question: Posso segnalare un solo girone?
+    answer: Sì. Aggiungi una condizione per avvisare il canale solo quando viene scelto il torneo del fine settimana.
+---
+::

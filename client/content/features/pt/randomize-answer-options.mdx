@@ -1,0 +1,100 @@
+---
+title: Opções em ordem aleatória
+description: Alterne a ordem de sabores, produtos ou slogans para que a mesma opção não apareça sempre primeiro. Mantenha as escalas de notas em ordem.
+seo:
+  title: Mostre as opções de resposta em ordem aleatória
+category: Pesquisas e questionários
+order: 645
+benefit: Dê a cada opção a chance de aparecer primeiro.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Degustação
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Embaralhar as opções
+  label: Primeiro sabor da lista
+  before: Damasco
+  after: Mirtilo
+  detail: As opções são as mesmas em outra ordem.
+  fallback: O mesmo sabor aparece sempre em primeiro.
+---
+
+::feature-setup
+---
+title: Alterne a ordem das opções
+steps:
+  - title: Adicione os sabores
+    text: Peça que cada cliente escolha um único sabor. Dê a cada opção um nome fácil de identificar em qualquer posição.
+    panel:
+      kind: input
+      title: Adicione os sabores
+      icon: i-heroicons-arrows-up-down
+      label: Pergunta
+      value: Sabor preferido
+      action: Adicionar opções
+  - title: Ative a ordem aleatória
+    text: Ative a ordem aleatória nas configurações da pergunta. Confira se a lista mantém todos os sabores.
+    panel:
+      kind: table
+      title: Opções
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opções
+          - 3 sabores
+        - - Embaralhar
+          - Ativado
+  - title: Compare as prévias
+    text: Abra o formulário algumas vezes e vote sempre em damasco. Verifique se a resposta indica o sabor escolhido, independentemente da posição na lista.
+    panel:
+      kind: summary
+      title: Compare as prévias
+      icon: i-heroicons-document-text
+      value: Resultado da prova
+      rows:
+        - - Primeira visita
+          - Damasco
+        - - Próxima visita
+          - Mirtilo
+---
+::
+
+::feature-example
+---
+title: Qualquer sabor pode aparecer primeiro
+---
+Uma sorveteria pede aos clientes que escolham o sabor da temporada. O dono quer saber se o damasco ganha pelo sabor ou por aparecer sempre em primeiro lugar.
+
+A Gelato Lab embaralha as opções sem mudar os nomes. Cada voto continua associado ao sabor escolhido e a equipe pode comparar os resultados.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: image-choice-questions
+    reason: Associe cada foto ao nome do sabor.
+  - slug: response-summaries
+    reason: Compare os votos após a degustação.
+---
+::
+
+::feature-platform
+Para testar nomes de produto, apresente cada opção com uma descrição de tamanho parecido. Sorteie a ordem dos nomes e depois pergunte o motivo da escolha.
+::
+
+::feature-questions
+---
+items:
+  - question: A primeira opção sempre muda?
+    answer: O sorteio pode repetir a ordem. Abra várias prévias novas para comparar.
+  - question: Devo embaralhar escalas?
+    answer: Mantenha a ordem das escalas. Embaralhe opções independentes, como sabores, nomes ou desenhos.
+  - question: Cada opção pode ter uma imagem?
+    answer: Sim. Use a exibição com imagens e confira em várias ordens se cada foto mantém o rótulo correto.
+  - question: Posso contar votos pela posição?
+    answer: Use o rótulo ou o valor salvo. A mesma opção pode aparecer em posições diferentes.
+---
+::

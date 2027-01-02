@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\Traits\ManagesJWT;
 use App\Service\OAuth\OAuthFlowOrchestrator;
 
 describe('OAuthFlowOrchestrator', function (): void {
@@ -20,7 +21,7 @@ describe('OAuthFlowOrchestrator', function (): void {
 
     it('uses ManagesJWT trait', function (): void {
         $traits = class_uses_recursive(OAuthFlowOrchestrator::class);
-        expect($traits)->toHaveKey('App\Http\Controllers\Auth\Traits\ManagesJWT');
+        expect($traits)->toHaveKey(ManagesJWT::class);
     });
 });
 
@@ -35,7 +36,7 @@ describe('OAuth constants validation', function (): void {
         }
 
         expect(in_array('invalid', OAuthFlowOrchestrator::INTENTS))->toBeFalse(
-            "Invalid intents should not be accepted"
+            'Invalid intents should not be accepted'
         );
     });
 });

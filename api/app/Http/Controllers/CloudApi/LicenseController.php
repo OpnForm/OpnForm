@@ -35,7 +35,7 @@ class LicenseController extends Controller
             return response()->json($result);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['error' => $e->getMessage()], 422);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return response()->json(['error' => 'Failed to create checkout session.'], 500);
         }
     }
@@ -73,7 +73,7 @@ class LicenseController extends Controller
             );
         } catch (\InvalidArgumentException $e) {
             return response()->json(['error' => $e->getMessage()], 422);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return response()->json(['error' => 'Failed to create billing portal session.'], 500);
         }
     }

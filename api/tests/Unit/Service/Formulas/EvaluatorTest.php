@@ -63,6 +63,29 @@ describe('Formula Evaluator', function (): void {
         it('handles string concatenation with +', function (): void {
             expect(Evaluator::evaluate('"Hello" + " " + "World"'))->toBe('Hello World');
         });
+
+        it('adds with + when both sides are numeric', function (mixed $left, mixed $right, float $expected): void {
+            expect(Evaluator::evaluate('{a} + {b}', ['a' => $left, 'b' => $right]))->toBe($expected);
+        })->with([
+            'two strings' => ['100', '20', 120.0],
+            'number and string' => [100, '20', 120.0],
+            'string and number' => ['100', 20, 120.0],
+            'decimals' => ['19.5', '0.75', 20.25],
+            'negative' => ['-5', '2', -3.0],
+            'zero' => ['0', '20', 20.0],
+            'leading zeros' => ['01', '23', 24.0],
+            'boolean and string' => [true, '2', 3.0],
+        ]);
+
+        it('joins with + when one side is not numeric', function (mixed $left, mixed $right, string $expected): void {
+            expect(Evaluator::evaluate('{a} + {b}', ['a' => $left, 'b' => $right]))->toBe($expected);
+        })->with([
+            'text and digits' => ['Order ', '20', 'Order 20'],
+            'number and text' => [20, ' items', '20 items'],
+            'thousands separator' => ['1,000', '20', '1,00020'],
+            'empty string' => ['', '20', '20'],
+            'null' => [null, '20', '20'],
+        ]);
     });
 
     describe('unary operations', function (): void {

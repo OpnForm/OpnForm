@@ -1,0 +1,100 @@
+---
+title: Réponses modifiables
+description: Donnez à chaque invité un lien privé pour corriger son adresse, son choix de repas ou sa présence. La réponse d’origine est mise à jour dans la liste.
+seo:
+  title: Permettre de modifier une réponse après l’envoi
+category: Réponses
+order: 815
+benefit: Permettez à chacun de corriger sa réponse après l’envoi.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Dîner sur invitation
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Autoriser la modification par lien
+  label: Choix du repas
+  before: Menu standard
+  after: Menu végétarien
+  detail: Le nouveau choix remplace l’ancien sur la même ligne.
+  fallback: L’invité doit contacter le restaurant pour corriger son choix.
+---
+
+::feature-setup
+---
+title: Permettre la correction d’un choix de repas
+steps:
+  - title: Autoriser les modifications
+    text: Dans les options de réponse, autorisez les modifications après l’envoi. Sur la page de confirmation, nommez le bouton « Modifier ma réponse ».
+    panel:
+      kind: input
+      title: Autoriser les modifications
+      icon: i-heroicons-pencil-square
+      label: Libellé du bouton
+      value: Modifier ma réponse
+      action: Autoriser la modification
+  - title: Retrouver le lien individuel
+    text: Envoyez une inscription test. Ouvrez son lien de modification. Pour le renvoyer à un invité, copiez le lien de sa propre réponse depuis le tableau.
+    panel:
+      kind: fields
+      title: Réponse de l’invité
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Repas
+          - Standard
+        - - Lien privé
+          - Prêt
+  - title: Changer le repas
+    text: Passez du menu standard au menu végétarien puis enregistrez. Vérifiez que la ligne existante indique le nouveau menu et que l’invité n’apparaît qu’une fois.
+    panel:
+      kind: summary
+      title: Changer le repas
+      icon: i-heroicons-document-text
+      value: Inscription à jour
+      rows:
+        - - Repas
+          - Végétarien
+        - - Lignes
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un changement de menu la veille du dîner
+---
+Un invité d’Olive Grove confirme sa venue puis réalise qu’il a sélectionné le mauvais menu. Sa place est déjà réservée.
+
+Il utilise son lien privé pour corriger le repas. Le restaurant conserve une seule inscription et retrouve le choix végétarien dans la liste des convives.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: submission-management
+    reason: Rechercher la fiche d’un invité depuis le tableau.
+  - slug: update-existing-records
+    reason: Mettre à jour un dossier depuis un autre envoi avec une référence commune.
+---
+::
+
+::feature-platform
+Pour un événement, précisez jusqu’à quand les corrections sont possibles. Avant de transmettre la liste définitive au traiteur, vérifiez une dernière fois les modifications reçues et gardez les liens personnels confidentiels.
+::
+
+::feature-questions
+---
+items:
+  - question: Qui peut utiliser le lien de modification ?
+    answer: Gardez ce lien confidentiel. Une personne qui le possède peut accéder à la réponse associée et la modifier. Envoyez-le uniquement à l’invité concerné.
+  - question: Mon équipe peut-elle corriger la réponse d’un invité ?
+    answer: Oui. Un membre de l’espace qui dispose des droits nécessaires peut modifier la fiche depuis le tableau de bord sans utiliser le lien de l’invité.
+  - question: Le fichier déjà envoyé au traiteur sera-t-il mis à jour ?
+    answer: Non. Le fichier exporté correspond aux données au moment du téléchargement. Envoyez une nouvelle liste après les dernières corrections.
+  - question: Comment vérifier que la correction n’a pas créé de doublon ?
+    answer: Envoyez une inscription test et notez son identifiant. Modifiez le repas par le lien puis vérifiez que le même identifiant porte le nouveau menu et que le nombre de lignes reste identique.
+---
+::

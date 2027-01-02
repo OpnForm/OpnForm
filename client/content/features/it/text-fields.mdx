@@ -1,0 +1,100 @@
+---
+title: Campi di testo
+description: Usa una riga per il nome e un campo più ampio per la descrizione. Limita i caratteri se il testo deve stare su un’etichetta.
+seo:
+  title: Scegli un campo di testo breve o una risposta lunga
+category: Campi del modulo
+order: 535
+benefit: Raccogli risposte brevi o note dettagliate.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adozione
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Consenti risposte lunghe
+  label: La tua casa
+  before: Una riga
+  after: Più righe
+  detail: Casa tranquilla con giardino recintato.
+  fallback: C’è spazio solo per una breve nota.
+---
+
+::feature-setup
+---
+title: Lascia lo spazio giusto per rispondere
+steps:
+  - title: Inserisci un campo di testo
+    text: Aggiungi un campo di testo e chiedi un dettaglio della giornata dell’animale.
+    panel:
+      kind: input
+      title: Inserisci un campo di testo
+      icon: i-heroicons-bars-3-bottom-left
+      label: Domanda
+      value: Raccontaci della tua casa
+      action: Aggiungi campo
+  - title: Scegli il formato
+    text: Usa una riga per il nome e più righe per descrivere la routine.
+    panel:
+      kind: fields
+      title: Formato della risposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nome
+          - Una riga
+        - - Casa
+          - Multiriga
+  - title: Leggi una risposta di prova
+    text: Scrivi due frasi sul telefono e verifica la risposta nella tabella.
+    panel:
+      kind: summary
+      title: Leggi una risposta di prova
+      icon: i-heroicons-document-text
+      value: Adozione
+      rows:
+        - - Nome
+          - Sam
+        - - Casa
+          - Giardino
+---
+::
+
+::feature-example
+---
+title: Una richiesta di adozione al rifugio
+---
+Il rifugio vuole un nome per l’elenco delle richieste e una descrizione della casa per chi segue le adozioni.
+
+New Paws riserva una riga al nome. Nel secondo campo Sam descrive il giardino recintato, gli altri animali e la giornata tipo. Controlla che la risposta riporti tutto il testo.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: rich-text-answers
+    reason: Consenti elenchi e paragrafi nella descrizione.
+  - slug: field-help-text
+    reason: Mostra un esempio dei dati che servono al rifugio.
+---
+::
+
+::feature-platform
+Per un’adozione, usa una riga per il nome dell’animale e più righe per la giornata tipo della famiglia. Il rifugio può scorrere i nomi e aprire la scheda per i dettagli.
+::
+
+::feature-questions
+---
+items:
+  - question: Va bene per chiedere un indirizzo email?
+    answer: Usa un campo email per verificare il formato o inviare una conferma automatica.
+  - question: Si può formattare la risposta?
+    answer: Il testo semplice permette di andare a capo. Per dare enfasi o creare elenchi scegli il testo formattato.
+  - question: Testo breve o lungo?
+    answer: Per il nome basta una riga. In una domanda di adozione lascia spazio per descrivere la futura casa dell’animale.
+  - question: Conviene chiedere un codice come testo?
+    answer: Sì, se serve a identificare qualcosa. Il testo conserva zeri iniziali, lettere e trattini.
+---
+::

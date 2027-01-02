@@ -1,0 +1,100 @@
+---
+title: Moduli con sfondo trasparente
+description: Lascia visibile lo sfondo del sito dietro il modulo. Controlla il contrasto di etichette, campi e messaggi di errore.
+seo:
+  title: Incorpora un modulo con sfondo trasparente
+category: Condivisione e incorporamento
+order: 735
+benefit: Integra il modulo nello stile del sito.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Richieste di prenotazione
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Usa lo sfondo trasparente
+  label: Modulo incorporato
+  before: Rettangolo bianco
+  after: Sfondo della pagina visibile
+  detail: Lo sfondo prosegue dietro il modulo.
+  fallback: Un blocco bianco separa il modulo dalla pagina.
+---
+
+::feature-setup
+---
+title: Mantieni lo sfondo del tuo sito
+steps:
+  - title: Apri le opzioni grafiche
+    text: Apri le opzioni grafiche nell’editor. Individua sul sito lo sfondo da mostrare dietro i campi.
+    panel:
+      kind: input
+      title: Aspetto del modulo
+      icon: i-heroicons-square-2-stack
+      label: Posizionamento
+      value: Pagina della terrazza
+      action: Apri design
+  - title: Attiva la trasparenza
+    text: Attiva lo sfondo trasparente e pubblica il modulo. L’opzione vale per il modulo incorporato.
+    panel:
+      kind: table
+      title: Sfondo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modulo
+          - Trasparente
+        - - Pagina
+          - Crema
+  - title: Prova sul sito
+    text: Apri la pagina con il modulo. Lascia vuoto un campo obbligatorio e controlla il contrasto di etichette, pulsante ed errore.
+    panel:
+      kind: checks
+      title: Prova sul sito
+      icon: i-heroicons-check
+      value: Richiesta di un tavolo
+      rows:
+        - - Etichette
+          - Leggibile
+        - - Sfondo
+          - Abbinato
+---
+::
+
+::feature-example
+---
+title: Un modulo nello stile della terrazza
+---
+La pagina delle prenotazioni di Terra Roof ha uno sfondo color crema. Un rettangolo bianco separa il modulo dal resto del sito.
+
+Scegli uno sfondo trasparente per il modulo incorporato. Prova un nome lungo e lascia vuoto un campo obbligatorio. Verifica la leggibilità delle etichette e dell’errore sulla pagina della terrazza.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: embed-forms
+    reason: Metti il modulo vicino al menu.
+  - slug: popup-forms
+    reason: Se manca spazio, apri la richiesta in un popup.
+---
+::
+
+::feature-platform
+Un festival può usare lo stesso modulo per i volontari sulle pagine delle varie sedi. Provalo sullo sfondo più chiaro e su quello più scuro prima di scegliere il colore del testo.
+::
+
+::feature-questions
+---
+items:
+  - question: Cambia lo sfondo del mio sito?
+    answer: No. Il modulo lascia vedere lo sfondo della pagina. Scegli il colore sul sito.
+  - question: Scompare anche il marchio?
+    answer: Gestisci il marchio a parte nelle opzioni di design.
+  - question: Come rendo leggibile il testo su una foto?
+    answer: Usa una zona con pochi dettagli o un pannello a tinta unita. Controlla etichette, segnaposto ed errori.
+  - question: Perché resta un’area bianca?
+    answer: Controlla il contenitore. La sezione del sito può avere un proprio sfondo dietro il modulo trasparente.
+---
+::

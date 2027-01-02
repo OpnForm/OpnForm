@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Enterprise\Oidc\OidcLinkService;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\User;
+use App\Notifications\OidcAccountLinked;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OidcLinkController extends Controller
 {
@@ -16,7 +20,12 @@ class OidcLinkController extends Controller
             'link_token' => ['required', 'string'],
         ]);
 
-        $payload = $linkService->getLinkToken($validated['link_token']);
+        return DB::transaction(fn (): JsonResponse => $this->completeLink($request->user(), $validated['link_token'], $linkService));
+    }
+
+    private function completeLink(User $user, string $token, OidcLinkService $linkService): JsonResponse
+    {
+        $payload = $linkService->getLinkToken($token);
 
         if (!$payload) {
             return response()->json([
@@ -25,13 +34,21 @@ class OidcLinkController extends Controller
             ], 410);
         }
 
-        $user = $request->user();
         $email = strtolower($user->email);
 
         if ($email !== strtolower($payload['email'])) {
             return response()->json([
                 'message' => 'This link request does not match your account.',
                 'error' => 'oidc_link_email_mismatch',
+            ], 403);
+        }
+
+        // Keep the domain verified until the new identity has been saved.
+        $connection = IdentityConnection::lockForUpdate()->find($payload['connection_id']);
+        if (! $connection?->domain_verified_at) {
+            return response()->json([
+                'error' => 'oidc_domain_verification_required',
+                'message' => trans('auth.oidc_domain_verification_required'),
             ], 403);
         }
 
@@ -46,7 +63,7 @@ class OidcLinkController extends Controller
             ], 409);
         }
 
-        $payload = $linkService->consumeLinkToken($validated['link_token']);
+        $payload = $linkService->consumeLinkToken($token);
 
         if (!$payload) {
             return response()->json([
@@ -55,7 +72,7 @@ class OidcLinkController extends Controller
             ], 410);
         }
 
-        UserIdentity::updateOrCreate(
+        $identity = UserIdentity::updateOrCreate(
             [
                 'connection_id' => $payload['connection_id'],
                 'subject' => $payload['subject'],
@@ -66,6 +83,18 @@ class OidcLinkController extends Controller
                 'claims' => $payload['claims'] ?? [],
             ]
         );
+
+        if ($identity->wasRecentlyCreated) {
+            $notification = new OidcAccountLinked($connection->domain);
+            DB::afterCommit(function () use ($user, $notification): void {
+                try {
+                    $user->notify($notification);
+                } catch (\Throwable $error) {
+                    // A synchronous mail or queue failure cannot undo the completed link.
+                    report($error);
+                }
+            });
+        }
 
         return response()->json([
             'linked' => true,

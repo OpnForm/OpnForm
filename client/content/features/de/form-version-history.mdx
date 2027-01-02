@@ -1,0 +1,100 @@
+---
+title: Versionsverlauf
+description: Fehlt nach einer Änderung eine Frage? Vergleiche die Versionen nach Datum, stelle die passende wieder her und teste das veröffentlichte Formular.
+seo:
+  title: Frühere Formularversionen ansehen und wiederherstellen
+category: Formularerstellung
+order: 165
+benefit: Hole ältere Versionen nach dem Schließen des Editors zurück.
+availability: OpnForm Cloud · Business-Tarif
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Projektanfrage
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Vorige Version wiederherstellen
+  label: Kundenangaben
+  before: Zwei Fragen fehlen
+  after: Alle Fragen wieder da
+  detail: Zufahrt und Budget werden wieder abgefragt.
+  fallback: Die Fragen zu Zufahrt und Budget fehlen.
+---
+
+::feature-setup
+---
+title: Zwei gelöschte Fragen wiederherstellen
+steps:
+  - title: Verlauf öffnen
+    text: Öffne den Versionsverlauf und suche die Änderung, bei der die Fragen verschwanden.
+    panel:
+      kind: input
+      title: Verlauf öffnen
+      icon: i-heroicons-clock
+      label: Formular
+      value: Projektanfrage
+      action: Verlauf anzeigen
+  - title: Versionen vergleichen
+    text: Prüfe Datum und Inhalt der Version, die Budget und Baustellenzugang noch abfragt.
+    panel:
+      kind: table
+      title: Frühere Version
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Baustellenzugang
+          - Vorhanden
+        - - Budget
+          - Vorhanden
+  - title: Wiederherstellen und testen
+    text: Stelle sie wieder her. Teste das Formular und die Benachrichtigungen mit diesen Feldern.
+    panel:
+      kind: checks
+      title: Wiederherstellen und testen
+      icon: i-heroicons-check
+      value: Anfrage wiederhergestellt
+      rows:
+        - - Baustellenzugang
+          - Enthalten
+        - - Budget
+          - Enthalten
+---
+::
+
+::feature-example
+---
+title: Budget und Zugang wieder abfragen
+---
+Zwei Architekten kürzen den Projektbogen für einen kleinen Umbau. Beim nächsten Auftrag fehlen ihnen die Fragen zum Zugang zur Baustelle.
+
+Sie prüfen die früheren Versionen, stellen die passende wieder her und testen den Bogen, bevor er an den nächsten Kunden geht.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: team-collaboration
+    reason: Lege fest, wer Fragen ändert und wer Antworten prüft.
+  - slug: duplicate-forms
+    reason: Probiere die neue Fassung an einer Kopie aus.
+---
+::
+
+::feature-platform
+Wurde eine Preisfrage kurz vor dem Start geändert? Sieh in einer älteren Version nach, welche Optionen es gab. Sende nach der Wiederherstellung eine Testbestellung und vergleiche die Summe mit der Preisliste.
+::
+
+::feature-questions
+---
+items:
+  - question: Stellt der Verlauf gelöschte Antworten wieder her?
+    answer: Der Verlauf betrifft Fragen und Einstellungen. Antworten werden getrennt verwaltet.
+  - question: Wann hilft die Funktion „Rückgängig“?
+    answer: Nutze Rückgängig und Wiederholen für aktuelle Änderungen. Frühere Sitzungen findest du im Versionsverlauf.
+  - question: Werden versandte E-Mails zurückgerufen?
+    answer: Nein. Nachrichten und Exporte bleiben bestehen. Prüfe die angebundenen Dienste separat.
+  - question: Was teste ich danach?
+    answer: Sende eine Antwort mit dem wiederhergestellten Feld. Prüfe zugehörige Regeln, E-Mail-Vorlagen und Tabellenspalten.
+---
+::

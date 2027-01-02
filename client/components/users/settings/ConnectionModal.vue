@@ -84,7 +84,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close'])
 
-const oAuth = useOAuth()
+const oAuth = useOAuth({ onPopupCancel: () => { loading.value = false } })
 const services = oAuth.services
 const loading = ref(false)
 const showWidgetModal = ref(false)

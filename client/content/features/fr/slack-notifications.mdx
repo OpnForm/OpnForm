@@ -1,0 +1,107 @@
+---
+title: Notifications Slack
+description: Transmettez les réservations, demandes urgentes ou contacts au bon canal Slack. Incluez les réponses qui aident l’équipe à décider qui doit agir.
+seo:
+  title: Envoyer les réponses d’un formulaire dans un canal Slack
+category: E-mails et alertes
+order: 925
+benefit: Prévenez l’équipe directement dans Slack.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Demandes de repas
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Prévenir la cuisine sur Slack
+  label: Service traiteur
+  before: En attente de lecture
+  after: "#catering"
+  detail: Déjeuner pour 24 personnes jeudi.
+  fallback: La cuisine doit consulter la liste des demandes.
+---
+
+::feature-setup
+---
+title: Transmettre une commande à la cuisine
+steps:
+  - title: Choisir le canal
+    text: Créez un webhook entrant pour le canal Slack de l’équipe cuisine. Demandez l’aide de l’administrateur de l’espace si nécessaire.
+    panel:
+      kind: input
+      title: Choisir le canal
+      icon: i-heroicons-chat-bubble-left-right
+      label: Canal Slack
+      value: "#catering"
+      action: Créer un webhook
+  - title: Préparer le message
+    text: Collez l’URL du webhook dans l’intégration Slack. Cliquez sur le bouton @ pour insérer la date et le nombre de convives. Désactivez « Include submission data » et, si l’option apparaît, « Edit Submission Link ».
+    panel:
+      kind: fields
+      title: Contenu du message
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Date
+          - Jeudi
+        - - Participants
+          - "24"
+  - title: Vérifier sur Slack
+    text: Faites une demande pour 24 personnes jeudi avec des coordonnées fictives. Vérifiez que la cuisine voit la date et l’effectif, sans les coordonnées ni le lien de modification de la réponse.
+    panel:
+      kind: summary
+      title: Vérifier sur Slack
+      icon: i-heroicons-document-text
+      value: Alerte cuisine
+      rows:
+        - - Canal
+          - "#catering"
+        - - Convives
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Un déjeuner pour 24 personnes jeudi
+snippet:
+  label: "Exemple pour #catering"
+  text: |-
+    Déjeuner jeudi · 24 personnes
+    Peut-on accueillir le groupe à midi ? Merci de vérifier la capacité de la cuisine et de répondre ici avant qu’on confirme.
+---
+Chez Lunch Club, la première question de la cuisine concerne la capacité du service. L’équipe a besoin du jour et de l’effectif avant de consulter les détails du menu.
+
+Le message Slack annonce jeudi et 24 convives. Le responsable vérifie le planning et sait qui doit reprendre la demande dans OpnForm.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: conditional-integrations
+    reason: Alerter la cuisine uniquement au-delà d’un certain effectif.
+  - slug: discord-notifications
+    reason: Prévenir une équipe qui travaille déjà sur Discord.
+---
+::
+
+::feature-platform
+Pour une alerte traiteur, placez le nombre de convives et la date sur la première ligne. Gardez les remarques détaillées dans la fiche et réservez le canal aux personnes concernées.
+
+[Connecter Slack](/fr/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: Comment choisir le canal qui reçoit le message ?
+    answer: Le webhook entrant de Slack correspond à une destination précise. Sélectionnez le webhook du canal voulu lors de la configuration de l’intégration.
+  - question: Puis-je prévenir la cuisine uniquement pour les grands groupes ?
+    answer: Oui. Ajoutez une condition au nombre de convives sur l’intégration Slack, puis essayez une demande de chaque côté du seuil.
+  - question: Qui voit les informations publiées dans Slack ?
+    answer: Les personnes qui ont accès au canal voient le contenu du message. Limitez-le aux informations utiles à ces personnes.
+  - question: Comment vérifier que le message arrive au bon endroit ?
+    answer: Envoyez une réponse avec une référence reconnaissable. Contrôlez le canal, les informations affichées et les droits nécessaires pour ouvrir les liens inclus dans le message.
+---
+::

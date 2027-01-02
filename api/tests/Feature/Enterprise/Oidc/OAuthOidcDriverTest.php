@@ -35,7 +35,6 @@ describe('OAuthOidcDriver - Initialization', function (): void {
         // Use reflection to verify provider was initialized
         $reflection = new ReflectionClass($driver);
         $providerProperty = $reflection->getProperty('provider');
-        $providerProperty->setAccessible(true);
         $provider = $providerProperty->getValue($driver);
 
         expect($provider)->toBeInstanceOf(\App\Enterprise\Oidc\Adapters\Socialite\OidcProvider::class);
@@ -53,7 +52,6 @@ describe('OAuthOidcDriver - Redirect URL', function (): void {
         // Verify scopes are set correctly (we can't easily test getRedirectUrl without mocking Socialite)
         $reflection = new ReflectionClass($driver);
         $scopesProperty = $reflection->getProperty('scopes');
-        $scopesProperty->setAccessible(true);
         $scopes = $scopesProperty->getValue($driver);
 
         // Initially empty, will use connection scopes
@@ -83,7 +81,6 @@ describe('OAuthOidcDriver - Redirect URL', function (): void {
         // Verify redirect URL was set
         $reflection = new ReflectionClass($driver);
         $redirectUrlProperty = $reflection->getProperty('redirectUrl');
-        $redirectUrlProperty->setAccessible(true);
         $customUrl = $redirectUrlProperty->getValue($driver);
 
         expect($customUrl)->toBe('https://custom-callback.com');
@@ -96,7 +93,6 @@ describe('OAuthOidcDriver - Redirect URL', function (): void {
 
         $reflection = new ReflectionClass($driver);
         $stateProperty = $reflection->getProperty('state');
-        $stateProperty->setAccessible(true);
         $state = $stateProperty->getValue($driver);
 
         expect($state)->toBe('test-state-123');
@@ -112,7 +108,6 @@ describe('OAuthOidcDriver - Scopes', function (): void {
 
         $reflection = new ReflectionClass($driver);
         $scopesProperty = $reflection->getProperty('scopes');
-        $scopesProperty->setAccessible(true);
         $scopes = $scopesProperty->getValue($driver);
 
         expect($scopes)->toEqual(['openid', 'custom_scope']);
@@ -157,13 +152,11 @@ describe('OAuthOidcDriver - User Methods', function (): void {
         // Mock provider with token response
         $reflection = new ReflectionClass($driver);
         $providerProperty = $reflection->getProperty('provider');
-        $providerProperty->setAccessible(true);
         $provider = $providerProperty->getValue($driver);
 
         // Set token response using reflection
         $providerReflection = new ReflectionClass($provider);
         $tokenResponseProperty = $providerReflection->getProperty('tokenResponse');
-        $tokenResponseProperty->setAccessible(true);
         $tokenResponseProperty->setValue($provider, [
             'access_token' => 'access-token-123',
             'id_token' => 'id-token-456',

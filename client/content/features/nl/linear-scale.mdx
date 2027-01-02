@@ -1,0 +1,102 @@
+---
+title: Lineaire schalen
+description: Vraag een cijfer van 1 tot 10 en licht beide uiteinden toe. Gebruik bij elk evenement dezelfde vraag en schaal om de resultaten te vergelijken.
+seo:
+  title: Een lineaire schaal van 1 tot 10 aan een enquête toevoegen
+category: Enquêtes en quizzen
+order: 635
+benefit: Meet een mening tussen twee duidelijke uitersten.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Filmavond
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Schaal van labels voorzien
+  label: Zou je terugkomen?
+  before: Getallen zonder uitleg
+  after: 8 van de 10
+  detail: 1 = Onwaarschijnlijk · 10 = Zeer waarschijnlijk
+  fallback: De uiteinden hebben geen uitleg.
+---
+
+::feature-setup
+---
+title: Geef de uiteinden van de schaal betekenis
+steps:
+  - title: Stel één vraag
+    text: Vraag op een schaal hoe waarschijnlijk een volgend bioscoopbezoek is. Vraag apart naar de prijs.
+    panel:
+      kind: input
+      title: Stel één vraag
+      icon: i-heroicons-chart-bar
+      label: Vraag
+      value: Zou je terugkomen?
+      action: Schaal toevoegen
+  - title: Benoem de uiteinden
+    text: Kies het bereik en geef de uiteinden de labels ‘Onwaarschijnlijk’ en ‘Zeer waarschijnlijk’.
+    panel:
+      kind: fields
+      title: Antwoordschaal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Laag
+          - Onwaarschijnlijk
+        - - Hoog
+          - Zeer waarschijnlijk
+  - title: Bekijk een antwoord
+    text: Test waarden bij beide uiteinden. Past het opgeslagen getal bij het gekozen label?
+    panel:
+      kind: summary
+      title: Bekijk een antwoord
+      icon: i-heroicons-document-text
+      value: Filmavond
+      rows:
+        - - Score
+          - 8 van 10
+        - - Antwoord
+          - Bewaard
+---
+::
+
+::feature-example
+---
+title: Wat zegt een vijf na de film?
+---
+Roof Cinema wil na elke buitenfilm weten of bezoekers zouden terugkomen. Een losse 8 zegt weinig zonder de vraag en de uiteinden van de schaal.
+
+Vraag ‘Zou je terugkomen?’. Zet ‘Onwaarschijnlijk’ bij 1 en ‘Zeer waarschijnlijk’ bij 10. Houd volgende week dezelfde vraag en labels aan om de voorstellingen te vergelijken.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: ratings-and-scales
+    reason: Vraag direct na de film om sterren.
+  - slug: matrix-questions
+    reason: Beoordeel acteerwerk, geluid en verhaal op dezelfde schaal.
+---
+::
+
+::feature-platform
+Vraag na de film hoe waarschijnlijk het is dat iemand hem aanbeveelt. Geef 1 het label ‘Zeer onwaarschijnlijk’ en 10 ‘Zeer waarschijnlijk’. Laat ruimte voor een vrijwillige toelichting.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat is het verschil met sterren?
+    answer: Bij een schaal staan getallen en benoemde eindpunten centraal. Sterren geven een snelle visuele beoordeling.
+  - question: Kan ik twee evenementen vergelijken?
+    answer: Gebruik bij beide dezelfde vraag, hetzelfde bereik en dezelfde labels.
+  - question: Heb ik voor elk punt een vraag nodig?
+    answer: Nee. Een schaal geeft één waarde. Gebruik voor meerdere onderwerpen losse vragen of een matrix.
+  - question: Van 1 tot 5 of van 1 tot 10?
+    answer: Gebruik weinig punten voor een snelle indruk en meer voor kleine verschillen. Houd bereik en richting gelijk als je periodes vergelijkt.
+---
+::

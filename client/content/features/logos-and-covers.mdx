@@ -1,0 +1,100 @@
+---
+title: Logos and cover images
+description: Put a logo above your questions and use a cover photo to identify an event or location. Check the crop on a small screen before sharing.
+seo:
+  title: Add a logo or cover image to an online form
+category: Design & Branding
+order: 320
+benefit: Make the first screen recognizable.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Open rehearsals
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Show the orchestra cover
+  label: Invitation header
+  before: Title only
+  after: Logo + rehearsal photo
+  detail: The ensemble appears above the first question.
+  fallback: The invitation opens with the rehearsal title alone.
+---
+
+::feature-setup
+---
+title: Add a recognizable first screen
+steps:
+  - title: Choose your logo
+    text: In the visual settings, add a clear version of the mark that works at a small size.
+    panel:
+      kind: input
+      title: Choose your logo
+      icon: i-heroicons-photo
+      label: Brand
+      value: Allegro
+      action: Add logo
+  - title: Add the cover
+    text: Pick a horizontal image that leaves space around its subject. For focused presentation, review the media options for each screen.
+    panel:
+      kind: table
+      title: Header media
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - On
+        - - Cover
+          - Rehearsal
+  - title: Check the crop
+    text: Open a public preview at different widths and check the title, image crop and first question.
+    panel:
+      kind: checks
+      title: Check the crop
+      icon: i-heroicons-check
+      value: Guest preview
+      rows:
+        - - Logo
+          - Visible
+        - - Cover
+          - Fits
+---
+::
+
+::feature-example
+---
+title: An invitation the audience recognizes
+---
+An orchestra shares an invitation to an open rehearsal in several partner newsletters. Readers should recognize the ensemble when they leave a partner’s site.
+
+Add the orchestra logo and a wide photo of the rehearsal. Open the invitation on a phone. Keep the musicians in view and check that the first question is easy to find.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: form-customization
+    reason: Match the invitation colors to the orchestra’s artwork.
+  - slug: image-blocks
+    reason: Include a visual guide to the concert hall and seating options.
+---
+::
+
+::feature-platform
+A venue with several entrances can show its logo at the top and a photo of the correct door near the arrival question. Keep the entrance name in text too.
+::
+
+::feature-questions
+---
+items:
+  - question: Should I use a logo or a cover?
+    answer: A logo identifies the organization. A cover gives the event or project context. You can use them together when the first question remains easy to find.
+  - question: Can I show an image farther down the form?
+    answer: Yes. Add an image block near a specific question for an example, diagram or instruction.
+  - question: Where should the most important part of a cover image sit?
+    answer: Keep the subject near the center with room at each edge. Check how the crop changes on a narrow phone and a wide screen.
+  - question: What if the title on my cover is cut off on a phone?
+    answer: Use a photo with the subject near the center. Put the date, event name and instructions in the form text so they stay readable at every width.
+---
+::

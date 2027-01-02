@@ -1,0 +1,102 @@
+---
+title: Valutazioni a stelle
+description: Chiedi un voto dopo un pasto, una telefonata o una lezione. Se il punteggio è basso, mostra una domanda per capirne il motivo.
+seo:
+  title: Aggiungi una valutazione a stelle a un sondaggio
+category: Sondaggi e quiz
+order: 615
+benefit: Raccogli una valutazione con un clic.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: diner
+  mark: sun
+  brand: Juniper Kitchen
+  event: Valutazione della cena
+  icon: i-heroicons-star
+  variant: field
+  control: rating
+  percent: 80
+  toggle: Mostra i voti in stelle
+  label: Com’è stata la cena?
+  before: Scrivi un commento
+  after: 4 stelle su 5
+  detail: 4 su 5 · Commento facoltativo
+  fallback: Gli ospiti devono scrivere la valutazione.
+---
+
+::feature-setup
+---
+title: Chiedi un voto dopo la visita
+steps:
+  - title: Indica cosa valutare
+    text: Aggiungi una valutazione e indica se riguarda il cibo o il servizio.
+    panel:
+      kind: input
+      title: Indica cosa valutare
+      icon: i-heroicons-star
+      label: Domanda
+      value: Com’è stata la cena?
+      action: Aggiungi voto
+  - title: Definisci la scala
+    text: Scegli il numero di stelle e mostra quale estremo indica l’esperienza migliore.
+    panel:
+      kind: fields
+      title: Valutazione a stelle
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Più basso
+          - 1 stella
+        - - Più alto
+          - 5 stelle
+  - title: Chiedi il motivo
+    text: Aggiungi uno spazio per i commenti. Prova sul telefono e confronta le stelle selezionate con il voto salvato.
+    panel:
+      kind: summary
+      title: Chiedi il motivo
+      icon: i-heroicons-document-text
+      value: Feedback dei clienti
+      rows:
+        - - Valutazione
+          - 4 su 5
+        - - Commento
+          - Ricevuto
+---
+::
+
+::feature-example
+---
+title: Un tocco dopo cena
+---
+Al momento del conto il ristorante fa una domanda. Quasi tutti possono toccare una stella e qualcuno vuole spiegare il voto.
+
+Mostra cinque stelle e un commento facoltativo. Invia quattro stelle con una nota sull’attesa e poi un altro voto senza testo. Verifica che arrivino entrambi.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: text-fields
+    reason: Lascia spazio per motivare il voto.
+  - slug: response-summaries
+    reason: Guarda quanti ospiti hanno scelto ciascun punteggio.
+---
+::
+
+::feature-platform
+Dopo una chiamata all’assistenza chiedi quanto è stata utile la risposta. Con una o due stelle, chiedi cosa resta da risolvere.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso chiedere il motivo di un voto basso?
+    answer: Sì. Mostra un commento quando il voto scende sotto la soglia scelta.
+  - question: Come confronto più aspetti della visita?
+    answer: Usa voti separati o una matrice con la stessa scala per servizio, cibo e atmosfera.
+  - question: Cosa significa una stella?
+    answer: Definisci gli estremi, ad esempio una per «Molto insoddisfatto» e cinque per «Molto soddisfatto». Mantieni lo stesso senso per tutte le domande.
+  - question: Cosa mi dicono quattro stelle?
+    answer: Indicano la posizione sulla scala. Lascia un commento facoltativo per scoprire cosa mancava per la quinta stella.
+---
+::

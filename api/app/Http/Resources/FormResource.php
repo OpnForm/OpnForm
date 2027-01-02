@@ -19,7 +19,6 @@ class FormResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array
      */
     public function toArray($request): array
     {
@@ -175,7 +174,7 @@ class FormResource extends JsonResource
 
     private function hasPaymentBlock(): array
     {
-        return array_filter($this->properties, function ($property): bool {
+        return array_filter($this->properties, function (mixed $property): bool {
             return is_array($property) && ($property['type'] ?? null) === 'payment';
         });
     }

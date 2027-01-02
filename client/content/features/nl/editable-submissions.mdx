@@ -1,0 +1,100 @@
+---
+title: Reacties achteraf aanpassen
+description: Geef gasten een privélink om hun maaltijdkeuze, adres of aanwezigheid te wijzigen. De wijzigingen komen in de oorspronkelijke reactie.
+seo:
+  title: Een reactie na verzending laten aanpassen
+category: Reacties
+order: 815
+benefit: Laat mensen hun reactie achteraf verbeteren.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: wedding
+  mark: gallery
+  brand: Olive Grove
+  event: Aanmelding diner
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Wijzigingen via link toestaan
+  label: Menukeuze
+  before: Standaardmenu
+  after: Vegetarisch menu
+  detail: De oorspronkelijke reservering toont het nieuwe menu.
+  fallback: De gast moet de organisatie bellen.
+---
+
+::feature-setup
+---
+title: Laat gasten een reservering aanpassen
+steps:
+  - title: Sta wijzigingen toe
+    text: Sta het bewerken van reacties toe. Noem de knop op de bedankpagina bijvoorbeeld ‘Mijn boeking wijzigen’.
+    panel:
+      kind: input
+      title: Sta wijzigingen toe
+      icon: i-heroicons-pencil-square
+      label: Knoptekst
+      value: Aanmelding wijzigen
+      action: Bewerken toestaan
+  - title: Deel de bewerklink
+    text: Stuur een proefaanmelding en open de bewerklink. Kopieer voor opnieuw versturen de link van die specifieke reactie.
+    panel:
+      kind: fields
+      title: Reactie van de gast
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Maaltijd
+          - Standaard
+        - - Bewerklink
+          - Klaar
+  - title: Wijzig een antwoord
+    text: Wijzig de maaltijd en sla op. Kijk of de oorspronkelijke rij is bijgewerkt en de gast maar één keer voorkomt.
+    panel:
+      kind: summary
+      title: Wijzig een antwoord
+      icon: i-heroicons-document-text
+      value: Bijgewerkte aanmelding
+      rows:
+        - - Maaltijd
+          - Vegetarisch
+        - - Rijen
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Op het laatste moment een ander gerecht
+---
+Een bruiloftsgast zegt toe voordat het menu bekend is. Een week later moet het paar de keuzes doorgeven aan de cateraar.
+
+Via de persoonlijke bewerklink kiest de gast vegetarisch in plaats van standaard. Vernieuw de gastenlijst. De oorspronkelijke rij hoort het nieuwe menu en dezelfde ID te tonen.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: submission-management
+    reason: Corrigeer een aanmelding voor een gast.
+  - slug: update-existing-records
+    reason: Werk een rij bij via een gedeelde referentie.
+---
+::
+
+::feature-platform
+Laat gasten hun menu aanpassen zolang ze hun plannen nog afstemmen. Exporteer de meest recente reacties vlak voor de overdracht aan de cateraar en geef latere wijzigingen apart door.
+::
+
+::feature-questions
+---
+items:
+  - question: Wie kan de bewerklink gebruiken?
+    answer: Houd de link privé. Stuur hem alleen naar de bedoelde persoon. Wie toegang heeft, kan de reactie mogelijk wijzigen.
+  - question: Kan mijn team een fout herstellen?
+    answer: Ja. Met de juiste rechten kan dat in het overzicht zonder de gast terug te vragen.
+  - question: Verandert de lijst bij de cateraar ook?
+    answer: Nee. Het bestand bevat de gegevens van het exportmoment. Stuur na de laatste wijzigingen een nieuwe lijst.
+  - question: Hoe controleer ik op dubbele inzendingen?
+    answer: Noteer de ID van een testreactie. Wijzig via de link en ververs de tabel. De oorspronkelijke rij hoort de wijziging te tonen.
+---
+::

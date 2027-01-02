@@ -35,7 +35,6 @@ it('keeps ordinary limits for missing credentials, forged credentials, writes an
     ['secret', 'secret', 'GET', 'forms.assets.show'],
 ]);
 
-
 function enableProductionSsrApiThrottle($test): void
 {
     $previousEnv = $_ENV['APP_ENV'] ?? null;

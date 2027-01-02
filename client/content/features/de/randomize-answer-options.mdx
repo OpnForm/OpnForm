@@ -1,0 +1,100 @@
+---
+title: Zufällige Reihenfolge der Optionen
+description: Mische Sorten, Produkte oder Slogans, damit nicht immer dieselbe Option zuerst erscheint. Behalte bei Bewertungsskalen die feste Reihenfolge bei.
+seo:
+  title: Antwortoptionen in zufälliger Reihenfolge anzeigen
+category: Umfragen und Quizze
+order: 645
+benefit: Gib jeder Option die Chance auf Platz eins.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Verkostung
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Optionen mischen
+  label: Erste Sorte in der Liste
+  before: Aprikose
+  after: Heidelbeere
+  detail: Die Sorten bleiben, die Reihenfolge wechselt.
+  fallback: Dieselbe Sorte steht immer ganz oben.
+---
+
+::feature-setup
+---
+title: Die Reihenfolge der Optionen variieren
+steps:
+  - title: Sorten eintragen
+    text: Frage nach einer einzigen Lieblingssorte. Gib jeder Sorte einen Namen, der an jeder Position verständlich ist.
+    panel:
+      kind: input
+      title: Sorten eintragen
+      icon: i-heroicons-arrows-up-down
+      label: Frage
+      value: Lieblingssorte
+      action: Optionen hinzufügen
+  - title: Zufallsreihenfolge aktivieren
+    text: Aktiviere für diese Frage die zufällige Reihenfolge. Prüfe, ob alle Eissorten weiterhin zur Wahl stehen.
+    panel:
+      kind: table
+      title: Auswahl
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Optionen
+          - 3 Sorten
+        - - Zufällig
+          - Aktiviert
+  - title: Vorschauen vergleichen
+    text: Öffne das Formular mehrmals und wähle immer Aprikose. Prüfe, ob dieselbe Sorte gespeichert wird, egal wo sie in der Liste steht.
+    panel:
+      kind: summary
+      title: Vorschauen vergleichen
+      icon: i-heroicons-document-text
+      value: Verkostung
+      rows:
+        - - Erster Besuch
+          - Aprikose
+        - - Nächster Besuch
+          - Heidelbeere
+---
+::
+
+::feature-example
+---
+title: Jede Sorte kann an erster Stelle stehen
+---
+Eine Eisdiele lässt ihre Gäste die Sorte der Saison wählen. Gewinnt Aprikose, weil sie so gut schmeckt oder weil sie immer an erster Stelle steht?
+
+Gelato Lab zeigt die Sorten in zufälliger Reihenfolge an. Jede Stimme wird unter dem Namen der Sorte erfasst und lässt sich so eindeutig zuordnen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: image-choice-questions
+    reason: Ordne jeder Sorte ein passendes Foto zu.
+  - slug: response-summaries
+    reason: Vergleiche die Stimmen nach der Verkostung.
+---
+::
+
+::feature-platform
+Beschreibe beim Test von Produktnamen alle Vorschläge ähnlich ausführlich. Zeige die Namen in zufälliger Reihenfolge und frage danach nach dem Grund für die Wahl.
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert sich die erste Option jedes Mal?
+    answer: Der Zufall kann dieselbe Reihenfolge zweimal liefern. Vergleiche mehrere neue Vorschauen.
+  - question: Soll ich Skalen mischen?
+    answer: Behalte die Reihenfolge einer Skala bei. Mische unabhängige Optionen wie Sorten, Namen oder Entwürfe.
+  - question: Kann jede Option ein eigenes Bild haben?
+    answer: Ja. Nutze die Bildansicht und prüfe in mehreren Reihenfolgen, ob Bilder und Beschriftungen zusammenbleiben.
+  - question: Kann ich nach Position auswerten?
+    answer: Nutze die Bezeichnung oder den gespeicherten Wert. Dieselbe Option kann an verschiedenen Stellen stehen.
+---
+::

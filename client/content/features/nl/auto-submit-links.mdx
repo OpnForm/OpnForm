@@ -1,0 +1,100 @@
+---
+title: Links voor automatisch verzenden
+description: Koffie of thee bij de bijeenkomst? Maak per keuze een link. Meld dat openen het antwoord verstuurt en test of de maildienst links automatisch opent.
+seo:
+  title: Een vooraf ingevuld formulier via een link versturen
+category: Delen en insluiten
+order: 760
+benefit: Leg een vooraf ingesteld antwoord vast bij een klik.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Ochtendoverleg
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Bij openen versturen
+  label: Ontbijtpeiling
+  before: Vooraf ingevuld formulier
+  after: Koffie gekozen
+  detail: De link verstuurt de keuze bij het openen.
+  fallback: De bezoeker moet de keuze bevestigen.
+---
+
+::feature-setup
+---
+title: Maak een peiling met één klik
+steps:
+  - title: Vul een keuze in
+    text: Maak een vraag met één antwoord. Test eerst een onschuldige voorkeur met bijvoorbeeld ‘Koffie’ in de link.
+    panel:
+      kind: input
+      title: Vul een keuze in
+      icon: i-heroicons-cursor-arrow-rays
+      label: Ontbijtdrank
+      value: Koffie
+      action: Antwoord vooraf invullen
+  - title: Zet automatisch verzenden aan
+    text: Zet automatisch verzenden aan bij de geavanceerde URL-opties. Vertel dat openen als antwoord telt.
+    panel:
+      kind: table
+      title: Linkopties
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vooraf ingevuld
+          - Koffie
+        - - Automatisch verzenden
+          - Aan
+  - title: Test de uiteindelijke link
+    text: Test in het beoogde kanaal. Kijk vóór het delen naar de gevolgen van opnieuw openen en automatische linkvoorbeelden.
+    panel:
+      kind: checks
+      title: Test de uiteindelijke link
+      icon: i-heroicons-check
+      value: Proefinzending
+      rows:
+        - - Drank
+          - Koffie
+        - - Validatie
+          - Voltooid
+---
+::
+
+::feature-example
+---
+title: Een keuze voor het teamontbijt
+---
+Het team test een ontbijtpeiling. Bij het openen van de link ‘Stem op koffie’ moet die keuze direct binnenkomen.
+
+Stuur jezelf de link in de teamchat. Kijk vóór de eerste klik of er al een reactie is. Open hem twee keer en tel de rijen. Laat mensen hun keuze op het formulier bevestigen als linkvoorbeelden of herhaalde bezoeken meetellen.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: prefilled-forms
+    reason: Laat mensen hun keuze voor verzending controleren.
+  - slug: custom-buttons
+    reason: Vraag bij belangrijke besluiten om een druk op de bevestigingsknop.
+---
+::
+
+::feature-platform
+Maak voor de peiling een link voor koffie en een voor thee. Probeer beide in de berichtenapp. Laat deelnemers hun keuze bevestigen als de automatische linkvoorvertoning al een stem kan uitbrengen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan een linkvoorbeeld onbedoeld een reactie sturen?
+    answer: Een dienst kan de link eerder openen dan de ontvanger. Vraag bij een bewuste keuze om een klik op Verzenden.
+  - question: Vervallen verplichte velden?
+    answer: Nee. De controles blijven gelden. Probeer een onvolledige link om te zien wat ontbreekt.
+  - question: Kan ik persoonlijke klantgegevens opnemen?
+    answer: Vermijd dat. De URL kan in berichten, geschiedenis en logboeken staan. Openen bewijst geen identiteit.
+  - question: Wanneer kies ik een gewone vooraf ingevulde link?
+    answer: Voor controle van gegevens, toestemming of een bestelling. De invuller kan voor het versturen nog iets aanpassen.
+---
+::

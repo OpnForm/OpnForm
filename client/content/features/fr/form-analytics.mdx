@@ -1,0 +1,101 @@
+---
+title: Statistiques du formulaire
+description: Calculez le taux de complétion hebdomadaire à partir des vues et des réponses. Voyez pourquoi il peut baisser malgré une hausse des inscriptions.
+seo:
+  title: Suivre les vues, les réponses et le taux de complétion
+category: Statistiques
+order: 1105
+benefit: Mesurez la part des visites qui aboutissent à un envoi.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Inscriptions à la course
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Comparer les vues et les envois
+  label: Semaine de la course
+  before: 240 vues
+  after: 84 inscriptions
+  detail: 35 % des visites se terminent par une inscription.
+  fallback: Le nombre de vues seul ne donne pas le taux d’inscription.
+---
+
+::feature-setup
+---
+title: Mesurer les inscriptions de la semaine
+steps:
+  - title: Délimiter la période
+    text: Ouvrez les statistiques du formulaire et sélectionnez une semaine sur le graphique. Les indicateurs en haut de page et la répartition par appareil portent sur toute la durée de vie du formulaire.
+    panel:
+      kind: input
+      title: Délimiter la période
+      icon: i-heroicons-chart-bar
+      label: Période
+      value: Semaine 1
+      action: Appliquer
+  - title: Calculer le taux de la semaine
+    text: Additionnez les vues et les réponses complètes de la semaine. Divisez le nombre de réponses par le nombre de vues et multipliez par 100. Avec 84 inscriptions pour 240 vues, le taux atteint 35 %.
+    panel:
+      kind: table
+      title: Semaine 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vues
+          - "240"
+        - - Réponses
+          - "84"
+  - title: Comparer deux semaines
+    text: Sélectionnez les sept jours suivants et refaites le calcul. Avec 96 inscriptions pour 320 vues, le taux descend à 30 %.
+    panel:
+      kind: summary
+      title: Comparer deux semaines
+      icon: i-heroicons-document-text
+      value: Taux de complétion
+      rows:
+        - - Semaine 1
+          - 35 %
+        - - Semaine 2
+          - 30 %
+---
+::
+
+::feature-example
+---
+title: 84 inscriptions pour 240 vues
+---
+La première semaine, Track Union reçoit 84 inscriptions à la course pour 240 vues du formulaire. Cela donne 35 inscriptions pour 100 vues.
+
+La semaine suivante, le club enregistre 96 inscriptions pour 320 vues. Il gagne 12 participants, mais le taux tombe à 30 %. Avant de retenir une version du formulaire, vérifiez aussi où le lien a été diffusé.
+::
+
+::feature-related
+---
+title: Analyser les résultats du formulaire
+items:
+  - slug: traffic-attribution
+    reason: Retrouver le lien de campagne associé à chaque inscription.
+  - slug: partial-submissions
+    reason: Repérer les questions auxquelles les personnes s’arrêtent.
+---
+::
+
+::feature-platform
+La répartition globale par appareil aide à choisir où tester le formulaire. Si la plupart des visites viennent d’un téléphone, essayez de saisir le numéro de licence sur petit écran.
+::
+
+::feature-questions
+---
+items:
+  - question: Le nombre de vues correspond-il à des personnes distinctes ?
+    answer: Non. Une personne peut ouvrir plusieurs fois le formulaire. Gardez cette différence en tête lorsque vous rapportez les inscriptions au nombre de vues.
+  - question: Comment repérer une question qui interrompt le parcours ?
+    answer: Les statistiques donnent une vue d’ensemble. Si vous collectez les réponses partielles, ouvrez les fiches inachevées et regardez où plusieurs personnes se sont arrêtées.
+  - question: Puis-je consulter les réponses derrière une tendance ?
+    answer: Ouvrez les réponses et recherchez une référence ou une autre valeur connue. Pour examiner une période précise, exportez les réponses puis filtrez la colonne de date dans un tableur.
+  - question: Comment mesurer l’effet d’une modification ?
+    answer: Notez le jour du changement. Comparez deux périodes de même durée avec un trafic similaire et recalculez le taux à partir de la courbe quotidienne. Le pourcentage en haut de page reste global.
+---
+::

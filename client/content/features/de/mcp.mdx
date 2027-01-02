@@ -1,0 +1,106 @@
+---
+title: OpnForm MCP-Server
+description: Beschreibe einem KI-Assistenten dein Formular und prüfe die private Vorschau. Verbinde dein Konto, um gespeicherte Formulare und Antworten zu öffnen.
+seo:
+  title: Formulare mit dem OpnForm MCP-Server erstellen und verwalten
+category: Entwicklertools
+order: 1215
+benefit: Erstelle Formulare mit deinem KI-Assistenten.
+availability: Kompatibler MCP-Client erforderlich
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Assistenz im Betrieb
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: OpnForm verbinden
+  label: Schichtübergabe
+  before: Checkliste
+  after: Privater Entwurf fertig
+  detail: Prüfe den Entwurf vor der Freigabe.
+  fallback: Die Checkliste ist noch ein Textdokument.
+---
+
+::feature-setup
+---
+title: Mit MCP ein Übergabeformular erstellen
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Assistenten verbinden
+    text: Öffne in den OpnForm-Einstellungen den Bereich für MCP und KI-Agenten. Folge der Anleitung für deinen Assistenten und prüfe, welche Werkzeuge er nutzen darf.
+    panel:
+      kind: code
+      title: Assistenten verbinden
+      icon: i-heroicons-command-line
+      label: MCP-Server
+      value: OpnForm
+      action: Verbinden
+  - title: Entwurf anfordern
+    text: Bitte um einen privaten Entwurf mit Schicht, Zustand jeder Maschine und einer optionalen Notiz. Lass dir vor der Veröffentlichung eine Vorschau zeigen.
+    panel:
+      kind: table
+      title: Übergabe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Schicht
+          - Pflichtfeld
+        - - Notizen
+          - Optional
+  - title: In OpnForm prüfen
+    text: Prüfe die Fragen und Pflichtfelder in der Vorschau. Speichere den Entwurf im richtigen Arbeitsbereich und entscheide, wann du ihn veröffentlichst.
+    panel:
+      kind: checks
+      title: In OpnForm prüfen
+      icon: i-heroicons-check
+      value: Formularprüfung
+      rows:
+        - - Fragen
+          - Überprüft
+        - - Status
+          - Entwurf
+---
+::
+
+::feature-example
+---
+title: Eine Checkliste für die nächste Schicht
+snippet:
+  label: Beispielprompt
+  text: Erstelle den Entwurf für eine Schichtübergabe. Frage, welche Schicht gerade zu Ende ging, ob jede Maschine einsatzbereit ist und was das nächste Team wissen muss. Die letzte Notiz soll freiwillig sein. Zeige mir vor der Veröffentlichung eine Vorschau.
+---
+Orbit Lab gibt dem KI-Assistenten eine Liste zur Schichtübergabe und bittet um einen privaten Entwurf. Eine Maschine läuft, die andere braucht Wartung. Kann das nächste Team beide unterscheiden?
+
+Falls der Entwurf nur einen gemeinsamen Status vorsieht, bitte um eine Auswahl pro Maschine. Markiere eine als bereit und die andere für die Wartung. Lass die Notiz leer und prüfe die Vorschau vor der Veröffentlichung.
+::
+
+::feature-related
+---
+title: Tools verbinden
+items:
+  - slug: ai-form-builder
+    reason: Erstelle den Entwurf direkt in OpnForm.
+  - slug: rest-api
+    reason: Erzeuge Schichtformulare mit festem Aufbau über deine App.
+---
+::
+
+::feature-platform
+Lass für die Schichtübergabe die Geräteprüfung als Pflichtfeld und die Notizen als freiwilliges Feld anlegen. Teste das Ergebnis auf dem Handy in der Werkstatt, bevor du das Formular teilst.
+
+[Anleitung zur MCP-Verbindung lesen](/de/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich MCP nutzen, ohne das Formular zu veröffentlichen?
+    answer: Ja. Prüfe den Entwurf privat und entscheide danach, wann du den öffentlichen Link teilst.
+  - question: Kann ich MCP mit einer eigenen OpnForm-Installation nutzen?
+    answer: Ja. Richte den Server nach der Anleitung zum Selbsthosting ein und teste die Verbindung zum Assistenten.
+  - question: Erhält mein Assistent Zugriff auf alle Arbeitsbereiche?
+    answer: Nein. Es gelten die freigegebenen Berechtigungen und dein Zugang zum jeweiligen Arbeitsbereich. Prüfe beides beim Verbinden.
+  - question: Was unterscheidet MCP vom KI-Generator in OpnForm?
+    answer: Der KI-Generator erstellt einen Entwurf direkt in OpnForm. Über MCP arbeitest du im Gespräch mit einem kompatiblen Assistenten. Mit den passenden Rechten kannst du dort auch gespeicherte Formulare bearbeiten.
+---
+::

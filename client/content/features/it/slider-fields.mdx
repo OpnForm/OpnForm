@@ -1,0 +1,102 @@
+---
+title: Cursori di selezione
+description: Consenti di scegliere durata, budget o quantità con un cursore. Imposta il minimo, il massimo e l’intervallo tra i valori.
+seo:
+  title: Seleziona un valore con un cursore nel modulo
+category: Sondaggi e quiz
+order: 640
+benefit: Fai scegliere un numero in un intervallo.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Allenamento
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Usa un cursore
+  label: Durata della sessione
+  before: Inserisci un numero
+  after: 45 minuti
+  detail: Scegli una sessione da 15 a 60 minuti.
+  fallback: La durata va scritta a mano.
+---
+
+::feature-setup
+---
+title: Chiedi una durata con un cursore
+steps:
+  - title: Indica l’unità
+    text: Aggiungi un cursore per la durata. Indica i minuti nella domanda.
+    panel:
+      kind: input
+      title: Indica l’unità
+      icon: i-heroicons-adjustments-horizontal
+      label: Etichetta
+      value: Minuti di allenamento
+      action: Aggiungi cursore
+  - title: Definisci l’intervallo
+    text: Imposta i limiti a 15 e 60 con incrementi di 15. Sposta il cursore su 45.
+    panel:
+      kind: fields
+      title: Durata allenamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimo
+          - 15 minuti
+        - - Massimo
+          - 60 minuti
+  - title: Prova un valore intermedio
+    text: Scegli 45 minuti sul telefono e verifica il valore salvato.
+    panel:
+      kind: summary
+      title: Prova un valore intermedio
+      icon: i-heroicons-document-text
+      value: Richiesta di allenamento
+      rows:
+        - - Minuti
+          - "45"
+        - - Intervallo
+          - Valido
+---
+::
+
+::feature-example
+---
+title: Il tempo da dedicare all’allenamento
+---
+Un allenatore di beach volley prepara esercizi da 15 a 60 minuti. Vuole sapere quanto tempo ha ogni giocatore.
+
+Imposta intervalli di 15 minuti. Sul telefono sposta il cursore su 45 e invia il modulo. Verifica il valore 45 nella risposta e lascia “minuti” nell’etichetta.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: number-fields
+    reason: Chiedi un numero esatto se gli intervalli sono troppo ampi.
+  - slug: linear-scale
+    reason: Chiedi la difficoltà della sessione su una scala.
+---
+::
+
+::feature-platform
+Per sessioni da 30, 45 e 60 minuti imposta il minimo a 30, il massimo a 60 e il passo a 15. Controlla la durata salvata nella risposta.
+::
+
+::feature-questions
+---
+items:
+  - question: Quando è meglio un campo numerico?
+    answer: Per misure esatte o intervalli molto ampi. Il cursore va bene per una preferenza tra due limiti.
+  - question: Posso usarlo in un calcolo?
+    answer: Sì. Inserisci il valore numerico in una formula e prova i due estremi.
+  - question: Come scelgo i valori?
+    answer: Definisci minimo, massimo e passo. Se non puoi prevedere l’intervallo, usa un campo numerico.
+  - question: Come evito durate non disponibili?
+    answer: Usa lo stesso passo degli orari offerti. Per durate irregolari come 20, 45 e 90 minuti, scegli una domanda a scelta singola.
+---
+::

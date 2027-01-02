@@ -1,0 +1,100 @@
+---
+title: Campos de data e hora
+description: Peça o horário de um atendimento, um prazo ou as datas de uma locação. Defina os dias permitidos e mostre o formato esperado.
+seo:
+  title: Adicione um seletor de data e hora ao formulário
+category: Campos de formulário
+order: 530
+benefit: Facilite as reservas com um calendário.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Aluguel de esquis
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Ativar intervalo de datas
+  label: Período de aluguel
+  before: 14 de fevereiro
+  after: 14 a 17 de fevereiro
+  detail: Retirada às 9h · Hora local
+  fallback: Falta a data de devolução.
+---
+
+::feature-setup
+---
+title: Defina as datas do aluguel
+steps:
+  - title: Adicione o campo de data
+    text: Adicione um campo de data e escolha um dia ou um intervalo.
+    panel:
+      kind: input
+      title: Adicione o campo de data
+      icon: i-heroicons-calendar-days
+      label: Datas de aluguel
+      value: Período
+      action: Aplicar
+  - title: Configure os limites
+    text: Defina o formato e os dias disponíveis. Se pedir um horário, confira o fuso.
+    panel:
+      kind: table
+      title: Período de aluguel
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Datas passadas
+          - Desativado
+        - - Zona horária
+          - Paris
+  - title: Teste um período
+    text: Teste o primeiro e o último dia permitidos. Confira as datas na tabela de respostas.
+    panel:
+      kind: summary
+      title: Teste um período
+      icon: i-heroicons-document-text
+      value: Solicitação de aluguel
+      rows:
+        - - Início
+          - 14 de fevereiro
+        - - Fim
+          - 17 de fevereiro
+---
+::
+
+::feature-example
+---
+title: Retirada e devolução dos esquis
+---
+Uma loja de esqui precisa do primeiro e do último dia de aluguel e da hora de retirada. Em campos de texto, cada família escreve as datas de um jeito.
+
+Selecione no calendário o período de 14 a 17 de fevereiro e informe a hora de retirada em outro campo. Confira os três dados no pedido.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: form-expiration
+    reason: Encerre as reservas antes do primeiro dia de aluguel.
+  - slug: form-calculations
+    reason: Calcule o valor estimado com os dados do aluguel.
+---
+::
+
+::feature-platform
+Em um aluguel, use os rótulos “Retirada” e “Devolução”. Se for possível devolver no mesmo dia, teste essa opção e outra com a data de devolução anterior à retirada.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso bloquear datas passadas?
+    answer: Sim. Defina as restrições de data e tente escolher ontem.
+  - question: O calendário reserva uma vaga?
+    answer: Ele registra a data ou o período solicitado. Confira a disponibilidade no sistema de reservas antes de confirmar.
+  - question: Como evitar devolução antes da retirada?
+    answer: Use um intervalo para o aluguel. Teste o primeiro e o último dia permitido e datas fora dos limites.
+  - question: E com fusos horários diferentes?
+    answer: Indique o fuso no campo e na confirmação. Teste de outro fuso e compare o horário escolhido com o registrado.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Créateur de formulaires sans code
+description: Pour recruter des bénévoles, proposez des créneaux, demandez une adresse e-mail et partagez le lien. Retrouvez les inscrits dans le tableau des réponses.
+seo:
+  title: Créer un formulaire en ligne sans coder
+category: Création de formulaires
+order: 105
+benefit: Publiez votre premier formulaire sans coder.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Journée de récolte
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Ajouter une question
+  label: Inscription des bénévoles
+  before: Formulaire de contact
+  after: Quel créneau vous convient ?
+  detail: Matin · Après-midi
+  fallback: Chaque bénévole décrit ses disponibilités dans le champ Message.
+---
+
+::feature-setup
+---
+title: Ouvrir les inscriptions à une récolte
+steps:
+  - title: Adapter le formulaire de contact
+    text: Choisissez « Classique », puis « Formulaire de contact ». Donnez-lui le titre « Journée de récolte » et remplacez l’introduction par un appel aux bénévoles.
+    panel:
+      kind: input
+      title: Formulaire de contact
+      icon: i-heroicons-pencil-square
+      label: Titre du formulaire
+      value: Journée de récolte
+      action: Créer le formulaire
+  - title: Proposer deux créneaux
+    text: Gardez les champs « Name » et « Email ». Rendez l’e-mail obligatoire et remplacez « Message » par une question à choix unique avec deux options, Matin et Après-midi.
+    panel:
+      kind: fields
+      title: Quel créneau vous convient ?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Choix 1
+          - Matin
+        - - Choix 2
+          - Après-midi
+  - title: Vérifier la première inscription
+    text: Relisez le formulaire, publiez-le et inscrivez-vous pour le matin. Retrouvez votre nom et votre créneau dans le tableau des réponses.
+    panel:
+      kind: summary
+      title: Vérifier la première inscription
+      icon: i-heroicons-document-text
+      value: Inscription
+      rows:
+        - - Nom
+          - Ari
+        - - Créneau
+          - Matin
+---
+::
+
+::feature-example
+---
+title: Combien de bénévoles viendront le matin ?
+---
+L’équipe du verger cherche des bénévoles sur deux créneaux. Avant de relancer les voisins, elle veut savoir combien de personnes ont choisi le matin.
+
+L’organisatrice teste les trois questions sur son téléphone et envoie le lien au quartier. Une ligne apparaît dans le tableau à chaque inscription.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: form-templates
+    reason: Adapter un modèle d’inscription à vos créneaux.
+  - slug: form-import
+    reason: Reprendre les questions d’un formulaire existant.
+---
+::
+
+::feature-platform
+Pour préparer le planning, proposez deux choix fixes. Vous pourrez compter les réponses « Matin » dans un export, sans devoir regrouper « matin », « avant midi » et « dès 9 h ».
+::
+
+::feature-questions
+---
+items:
+  - question: Où arrivent les réponses ?
+    answer: Chaque envoi apparaît dans le tableau des réponses. Activez les notifications par e-mail pour prévenir l’organisateur ou connectez Google Sheets pour tenir une liste partagée.
+  - question: Puis-je modifier un formulaire déjà publié ?
+    answer: Oui. Enregistrez les modifications puis testez le lien public, surtout si vous avez ajouté des champs obligatoires ou des conditions.
+  - question: Comment tester le formulaire avant de le diffuser ?
+    answer: Relisez les questions dans l’aperçu de l’éditeur. Ouvrez ensuite le lien publié et envoyez une inscription fictive pour vérifier ce que l’équipe reçoit.
+---
+::

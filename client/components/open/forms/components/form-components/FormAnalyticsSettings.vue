@@ -1,5 +1,5 @@
 <template>
-  <VForm size="sm">
+  <VForm v-if="form" size="sm">
     <div class="space-y-4">
       <div class="flex flex-col flex-wrap items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -27,12 +27,13 @@
       <div class="flex flex-col lg:flex-row gap-8 mt-4 lg:items-start">
         <div class="flex-1 space-y-4 max-w-xs">
           <FlatSelectInput
-            v-model="form.analytics.provider"
+            :model-value="form.analytics.provider"
             name="provider"
             label="Analytics Provider"
             :options="providerOptions"
             placeholder="Select Provider"
             :clearable="true"
+            @update:model-value="setProvider"
           />
           <TextInput
             v-if="form.analytics.provider"
@@ -51,6 +52,7 @@
 
 <script setup>
 import PlanTag from "~/components/app/PlanTag.vue"
+import { normalizeFormAnalytics } from "~/composables/forms/initForm.js"
 
 const crisp = useCrisp()
 const workingFormStore = useWorkingFormStore()
@@ -62,16 +64,20 @@ const providerOptions = [
   { name: 'Google Tag Manager', value: 'gtm' },
 ]
 
-onMounted(() => {
-  if (!form.value?.analytics || Array.isArray(form.value?.analytics))
-    form.value.analytics = {}
-
-  form.value.analytics = {
-    ...form.value.analytics,
-    provider: form.value.analytics.provider === undefined ? null : form.value.analytics.provider,
-    tracking_id: form.value.analytics.tracking_id === undefined ? null : form.value.analytics.tracking_id,
+// Restores and imports can replace the working form while settings are open.
+watchEffect(() => {
+  if (!form.value) return
+  const { analytics } = form.value
+  if (analytics?.provider === undefined || analytics?.tracking_id === undefined
+    || Array.isArray(analytics) || isReadonly(analytics) || Object.isFrozen(analytics)) {
+    form.value.analytics = normalizeFormAnalytics(analytics)
   }
 })
+
+function setProvider(provider) {
+  form.value.analytics.provider = provider
+  if (!provider) form.value.analytics.tracking_id = null
+}
 
 const providerConfig = {
   meta_pixel: {
@@ -94,13 +100,6 @@ const providerConfig = {
 const trackingIdConfig = computed(() => {
   const provider = form.value?.analytics?.provider
   return providerConfig[provider] || { label: 'Tracking ID', placeholder: '', help: '' }
-})
-
-// Clear tracking_id when provider is cleared
-watch(() => form.value?.analytics?.provider, (newVal) => {
-  if (!newVal && form.value?.analytics) {
-    form.value.analytics.tracking_id = null
-  }
 })
 </script>
 

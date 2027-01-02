@@ -55,6 +55,8 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         'share_url'
     ];
 
+    private ?array $fileFieldSources = null;
+    private array $fileFieldIds = [];
 
     public const array DARK_MODE_VALUES = ['auto', 'light', 'dark'];
 
@@ -110,6 +112,11 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     ];
 
     protected $attributes = ['color' => self::DEFAULT_COLOR];
+
+    private ?string $dateFieldIndexSource = null;
+
+    /** @var array<string, bool> */
+    private array $dateFieldTimeSettings = [];
 
     protected $fillable = [
         'workspace_id',
@@ -329,8 +336,6 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         );
     }
 
-
-
     public function setSubmittedTextAttribute($value): void
     {
         // Strip out unwanted html
@@ -401,6 +406,25 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         });
     }
 
+    /** Returns null when the form has no matching date field. */
+    public function dateFieldIncludesTime(string $fieldId): ?bool
+    {
+        // Compare the current JSON so edits and refreshes invalidate the index without recasting it per condition.
+        $source = $this->attributes['properties'] ?? null;
+        if ($source !== $this->dateFieldIndexSource) {
+            $settings = [];
+            foreach ($this->getAttribute('properties') ?? [] as $field) {
+                if (($field['type'] ?? null) === 'date' && isset($field['id'])) {
+                    $settings[$field['id']] = (bool) ($field['with_time'] ?? false);
+                }
+            }
+            $this->dateFieldTimeSettings = $settings;
+            $this->dateFieldIndexSource = $source;
+        }
+
+        return $this->dateFieldTimeSettings[$fieldId] ?? null;
+    }
+
     protected function removedProperties(): Attribute
     {
         return Attribute::make(
@@ -425,6 +449,29 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /** Include historical fields when collecting uploads for deletion. */
+    public function submissionFileFieldIds(): array
+    {
+        $sources = [$this->attributes['properties'] ?? null, $this->attributes['removed_properties'] ?? null];
+        if ($sources !== $this->fileFieldSources) {
+            $ids = [];
+            foreach (array_merge($this->getAttribute('properties') ?? [], $this->getAttribute('removed_properties') ?? []) as $field) {
+                $type = $field['type'] ?? null;
+                if (in_array($type, ['files', 'signature'], true) || ($type === 'url' && ($field['file_upload'] ?? false))) {
+                    $id = $field['id'] ?? null;
+                    if ($id !== null && $id !== '') {
+                        $ids[$id] = true;
+                    }
+                }
+            }
+
+            $this->fileFieldIds = $ids;
+            $this->fileFieldSources = $sources;
+        }
+
+        return $this->fileFieldIds;
     }
 
     /** @return HasMany<FormSubmission, $this> */

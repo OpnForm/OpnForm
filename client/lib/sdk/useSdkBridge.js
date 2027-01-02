@@ -6,6 +6,7 @@
  */
 import { watch, toValue, onMounted, onUnmounted, toRaw, isRef, unref } from 'vue'
 import { useIsIframe } from '~/composables/useIsIframe'
+import { canShareAnswers } from '~/lib/forms/embedSubmissionEvent'
 import { handleDarkMode } from '~/lib/forms/public-page'
 import {
   MSG_PREFIX,
@@ -30,6 +31,25 @@ const EVENTS = {
   SHOW: 'show',
   HIDE: 'hide',
   RESIZE: 'resize'
+}
+
+// Only forward notification metadata by default, including for future events.
+const parentEventFields = {
+  [EVENTS.READY]: ['slug', 'id', 'currentPage', 'darkMode'],
+  [EVENTS.SUBMIT]: ['submissionId', 'completionTime'],
+  [EVENTS.PAGE_CHANGE]: ['fromPage', 'toPage', 'currentPage', 'totalPages'],
+  [EVENTS.NEXT_PAGE]: ['currentPage', 'totalPages'],
+  [EVENTS.PREVIOUS_PAGE]: ['currentPage', 'totalPages'],
+}
+
+function parentEventMessage(message, shareAnswers) {
+  if (canShareAnswers(shareAnswers)) return message
+
+  const fields = parentEventFields[message.event] || []
+  const payload = Object.fromEntries(
+    Object.entries(message.payload).filter(([key]) => fields.includes(key))
+  )
+  return { ...message, payload }
 }
 
 // ============================================================================
@@ -725,7 +745,8 @@ export function useSdkBridge(options) {
     if (!cloneableMessage) return
 
     if (isIframe) {
-      postMessageSafe(window.parent, cloneableMessage, bridgeMessaging.getPostTargetOrigin())
+      const parentMessage = parentEventMessage(cloneableMessage, toValue(formConfig)?.share_submission_data_with_parent)
+      postMessageSafe(window.parent, parentMessage, bridgeMessaging.getPostTargetOrigin())
     }
     postMessageSafe(window, cloneableMessage, window.location.origin)
   }

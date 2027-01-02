@@ -1,0 +1,102 @@
+---
+title: Albato-Integration
+description: Sende Anfragen an Albato und übertrage Name, E-Mail und Projektdaten ins CRM. Prüfe, wie dein CRM mit vorhandenen Kontakten umgeht.
+seo:
+  title: CRM-Kontakte per Formular und Albato erstellen
+category: Integrationen
+order: 1040
+benefit: Erstelle aus einer Anfrage einen Kontakt.
+availability: Albato-Konto erforderlich
+demo:
+  scene: sofa
+  mark: gallery
+  brand: Room Index
+  event: Einrichtungsberatung
+  icon: i-heroicons-squares-plus
+  variant: notification
+  toggle: Automatisierung starten
+  label: Terminanfrage
+  before: Neue Antwort
+  after: CRM-Kontakt angelegt
+  detail: Raum und Budget stehen beim Kontakt.
+  fallback: Die Beratung muss den Kontakt anlegen.
+---
+
+::feature-setup
+---
+title: Eine Anfrage aus dem Möbelhaus ans CRM senden
+steps:
+  - title: Automatisierung anlegen
+    text: Wähle OpnForm als Quelle in Albato. Verbinde dein Konto und nutze eine neue Beratung als Auslöser.
+    panel:
+      kind: input
+      title: Automatisierung anlegen
+      icon: i-heroicons-squares-plus
+      label: Quelle
+      value: Einrichtungsberatung
+      action: Auslöser hinzufügen
+  - title: Felder zuordnen
+    text: Übernimm aus einem Test Namen, E-Mail und Raumwünsche in einen CRM-Kontakt.
+    panel:
+      kind: mapping
+      title: Kontaktinformationen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - E-Mail
+          - Kontakt
+        - - Zimmer
+          - Notizen
+  - title: Kontakt prüfen
+    text: Prüfe Kontakt und Notizen. Entscheide vor dem Aktivieren, wie dein CRM bekannte E-Mail-Adressen behandelt.
+    panel:
+      kind: summary
+      title: Kontakt prüfen
+      icon: i-heroicons-document-text
+      value: Kontakt prüfen
+      rows:
+        - - Zimmer
+          - Wohnzimmer
+        - - Datensätze
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Die richtigen Angaben für das erste Beratungsgespräch
+---
+Eine Kundin möchte ihr Wohnzimmer einrichten. Vor dem Rückruf braucht die Beratung Raum, Budget und E-Mail-Adresse im CRM.
+
+Übernimm in Albato die E-Mail-Adresse in den Kontakt und Raum und Budget in die Notizen. Sende eine zweite Anfrage mit derselben Testadresse. Prüfe, ob die CRM-Aktion den Kontakt aktualisiert oder einen zweiten anlegt.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: pabbly
+    reason: Nutze dieselben Angaben in Pabbly Connect.
+  - slug: email-fields
+    reason: Frage nach einer Adresse zur Terminabsprache.
+---
+::
+
+::feature-platform
+Speichere die E-Mail-Adresse beim Kontakt und die Wünsche für das Zimmer in einer Notiz. Sende mit derselben Adresse eine weitere Anfrage und prüfe die Ansicht für das Beratungsteam.
+
+[Albato verbinden](/de/integrations/albato).
+::
+
+::feature-questions
+---
+items:
+  - question: Wo verbinde ich mein CRM?
+    answer: Gib das Ziel in Albato frei und wähle eine Aktion zum Anlegen oder Aktualisieren eines Kontakts.
+  - question: Wie teste ich vorhandene Kontakte?
+    answer: Nutze eine bekannte Testadresse. Prüfe, ob die Aktion den Kontakt aktualisiert oder einen zweiten anlegt.
+  - question: Warum bleibt ein Feld leer?
+    answer: Vergleiche das Beispiel mit dem Feldtyp im CRM. Passe die Zuordnung an und teste mit und ohne Wert.
+  - question: Welche Felder ordne ich zuerst zu?
+    answer: Beginne mit den Pflichtfeldern und der Kontaktkennung. Ergänze die freiwilligen Angaben einzeln.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Remover a marca OpnForm
+description: Oculte o selo do OpnForm no formulário de um cliente. Adicione o logotipo dele e confira o resultado no link público e no site.
+seo:
+  title: Remova a marca OpnForm dos seus formulários
+category: Design e marca
+order: 315
+benefit: Dê destaque à sua marca no formulário.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Preferências do hóspede
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Ocultar selo do OpnForm
+  label: Rodapé do formulário
+  before: Selo do OpnForm
+  after: Selo oculto
+  detail: O logo do hotel continua no topo.
+  fallback: O selo aparece abaixo do formulário.
+---
+
+::feature-setup
+---
+title: Remova o selo do formulário
+steps:
+  - title: Abra as opções de design
+    text: Abra o painel de design do formulário e localize as opções de marca.
+    panel:
+      kind: input
+      title: Abra as opções de design
+      icon: i-heroicons-eye-slash
+      label: Formulário
+      value: Preferências do hóspede
+      action: Editar design
+  - title: Oculte o selo
+    text: Ative a remoção da marca do OpnForm. Confira a capa e o logotipo do hotel.
+    panel:
+      kind: table
+      title: Marca
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo do hotel
+          - Ativado
+        - - Selo do OpnForm
+          - Desativado
+  - title: Confira o link público
+    text: Salve e abra o link em outra janela. Confira também o formulário incorporado ao site.
+    panel:
+      kind: checks
+      title: Confira o link público
+      icon: i-heroicons-check
+      value: Formulário público
+      rows:
+        - - Logotipo do hotel
+          - Visível
+        - - Selo
+          - Oculto
+---
+::
+
+::feature-example
+---
+title: A marca do hotel em cada etapa
+---
+O e-mail de reserva do Dune House leva a um formulário de preferências de quarto e café da manhã. O hóspede precisa reconhecer o hotel ao abrir o link.
+
+Adicione o logotipo do hotel e oculte a marca do OpnForm. Abra o formulário publicado em uma janela privada e confira o rodapé antes de atualizar o e-mail de boas-vindas.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: custom-domains
+    reason: Use o domínio do hotel para consultar as preferências.
+  - slug: logos-and-covers
+    reason: Exiba o logotipo e uma foto do hotel acima das perguntas.
+---
+::
+
+::feature-platform
+Antes de entregar o formulário ao cliente, faça o caminho do convite até a confirmação. No OpnForm, o endereço, o selo e o remetente do e-mail são configurados separadamente.
+::
+
+::feature-questions
+---
+items:
+  - question: Ocultar a marca muda o link?
+    answer: Não. Conecte um domínio próprio para mudar o endereço.
+  - question: Posso mudar a marca da instalação inteira?
+    answer: Este ajuste vale por formulário. A licença de marca branca oferece controles para toda a instalação.
+  - question: Posso usar meu logotipo?
+    answer: Sim. Envie o arquivo nas opções de design e confira o cabeçalho e a área de envio como visitante.
+  - question: Qual plano permite ocultar a marca?
+    answer: No OpnForm Cloud, a partir do Pro. Confira o rodapé em uma janela anônima.
+---
+::

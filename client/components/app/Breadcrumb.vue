@@ -5,11 +5,11 @@
     <div class="hidden md:flex flex-grow">
       <slot name="left" />
     </div>
-    <div class="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
-      <div class="flex items-center justify-center gap-4">
+    <div class="mx-auto min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-center gap-2 sm:gap-4">
         <div
           v-if="displayHome"
-          class="flex items-center gap-4"
+          class="flex shrink-0 items-center gap-2 sm:gap-4"
         >
           <NuxtLink
             class="flex items-center text-neutral-400 hover:text-neutral-500"
@@ -30,18 +30,18 @@
         <div
           v-for="(item, index) in path"
           :key="index"
-          class="flex items-center gap-4"
+          class="flex min-w-0 items-center gap-2 sm:gap-4 not-last:shrink-0"
         >
           <NuxtLink
             v-if="item.to"
-            class="flex items-center text-sm font-semibold text-neutral-500 hover:text-neutral-700 truncate"
+            class="truncate text-sm font-semibold text-neutral-500 hover:text-neutral-700"
             :to="item.to"
           >
             {{ item.name }}
           </NuxtLink>
           <div
             v-else
-            class="flex items-center text-sm font-semibold sm:w-full w-36 text-blue-500 truncate"
+            class="truncate text-sm font-semibold text-blue-500"
           >
             {{ item.name }}
           </div>

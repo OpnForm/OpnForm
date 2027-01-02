@@ -1,0 +1,106 @@
+---
+title: Máscaras de entrada
+description: Guía la entrada de un número de pase como 1234-5678. Usa un formato predefinido o indica dónde van las cifras, letras y separadores.
+seo:
+  title: Máscaras de entrada para números de teléfono y códigos
+category: Lógica y validación
+order: 245
+benefit: Unifica el formato de números y códigos.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: snow
+  mark: summit
+  brand: Alpine Pass
+  event: Pase de esquí
+  icon: i-heroicons-numbered-list
+  variant: field
+  toggle: Aplicar formato al pase
+  label: Número de pase
+  before: "12345678"
+  after: 1234-5678
+  detail: Las cifras se agrupan como en el pase.
+  fallback: El número aparece todo seguido.
+---
+
+::feature-setup
+---
+title: Define el formato de un pase de esquí
+steps:
+  - title: Elige un campo de texto
+    text: Abre las opciones del campo de texto y busca la máscara de entrada.
+    panel:
+      kind: input
+      title: Elige un campo de texto
+      icon: i-heroicons-numbered-list
+      label: Campo
+      value: Número de pase
+      action: Añadir máscara
+  - title: Añade el patrón
+    text: Elige una máscara o escribe 9999-9999. Cada 9 admite una cifra. El guion separa los dos grupos.
+    panel:
+      kind: fields
+      title: Formato del pase
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dígitos
+          - "8"
+        - - Grupos
+          - 4 + 4
+  - title: Comprueba el dato guardado
+    text: Prueba un pase completo, uno corto y otro que empiece por cero. Comprueba los valores guardados.
+    panel:
+      kind: summary
+      title: Comprueba el dato guardado
+      icon: i-heroicons-document-text
+      value: Pase de prueba
+      rows:
+        - - Mostrado
+          - 1234-5678
+        - - Dígitos
+          - "8"
+---
+::
+
+::feature-example
+---
+title: Ocho dígitos en dos grupos
+snippet:
+  label: Patrón de entrada
+  text: 9999-9999
+  result: 1234-5678
+  code: true
+  resultLabel: Ejemplo de entrada
+---
+Al renovar un forfait, el cliente copia dos grupos de cuatro cifras. A veces añade espacios u olvida el guion. Algunos pases empiezan por cero.
+
+Prueba con 01234567. Comprueba que se vea 0123-4567 y revisa el valor guardado. El equipo puede consultar después la referencia en su registro.
+::
+
+::feature-related
+---
+title: Adapta el formulario a cada respuesta
+items:
+  - slug: field-validation
+    reason: Valida el pase antes de aceptar la solicitud.
+  - slug: masked-inputs
+    reason: Oculta el código en pantalla mientras se escribe.
+---
+::
+
+::feature-platform
+Si los códigos empiezan por cero, utiliza un campo de texto. Prueba con 0012-0345 e importa la columna como texto en la hoja de cálculo para conservar los ceros.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿La máscara comprueba que el código exista?
+    answer: Guía el formato. Consulta tu registro por separado para confirmar que el código existe.
+  - question: ¿Oculta lo que escribo?
+    answer: Para ocultar los caracteres, activa la entrada secreta. La máscara de formato solo guía la escritura.
+  - question: ¿Y si los códigos tienen distintas longitudes?
+    answer: Prueba cada formato válido. Si varían demasiado, usa un campo de texto con validación.
+  - question: ¿Cómo separo ocho cifras en dos grupos?
+    answer: Usa 9999-9999. Cada 9 acepta una cifra. Prueba a escribir el código y a pegarlo.
+---
+::

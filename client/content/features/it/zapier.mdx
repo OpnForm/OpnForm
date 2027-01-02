@@ -1,0 +1,100 @@
+---
+title: Integrazione con Zapier
+description: Trasforma una richiesta in un’attività, un contatto nel CRM o un’email di benvenuto. Usa OpnForm come trigger in Zapier e associa i campi di prova.
+seo:
+  title: Avvia uno Zap per ogni risposta al modulo
+category: Integrazioni
+order: 1010
+benefit: Avvia uno Zap per ogni nuova risposta.
+availability: Richiede un account Zapier
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Campioni per i bar
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Attiva lo Zap
+  label: Richiesta di campioni
+  before: In attesa su OpnForm
+  after: Promemoria creato
+  detail: Le vendite possono fissare la degustazione.
+  fallback: L’attività va creata a mano.
+---
+
+::feature-setup
+---
+title: Crea un’attività per richiamare il cliente
+steps:
+  - title: Scegli il trigger
+    text: Crea uno Zap e collega OpnForm. Avvialo con una nuova risposta al modulo dei campioni.
+    panel:
+      kind: input
+      title: Scegli il trigger
+      icon: i-heroicons-bolt
+      label: Modulo di origine
+      value: Campioni per i bar
+      action: Prova trigger
+  - title: Compila l’attività
+    text: Aggiungi l’azione per creare un’attività. Usa il nome del bar come titolo e la settimana richiesta nei dettagli.
+    panel:
+      kind: mapping
+      title: Campi dell’attività
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Titolo
+          - Nome del bar
+        - - Note
+          - Settimana di consegna
+  - title: Prova lo Zap completo
+    text: Verifica un’attività di prova. Attiva lo Zap e invia un’altra richiesta per provare l’avvio.
+    panel:
+      kind: summary
+      title: Prova lo Zap completo
+      icon: i-heroicons-document-text
+      value: Attività commerciali
+      rows:
+        - - Bar
+          - Daybreak
+        - - Attività
+          - Creata
+---
+::
+
+::feature-example
+---
+title: Dai campioni di caffè alla telefonata
+---
+Una torrefazione manda campioni ai bar. Il reparto vendite vuole un’attività per ogni locale per ricordarsi di chiamare dopo la consegna.
+
+Invia una richiesta per Daybreak con la settimana di consegna. In Zapier usa il nome del locale come titolo e la settimana nelle note. Controlla entrambi i dati nell’app commerciale.
+::
+
+::feature-related
+---
+title: Automatizza i passaggi successivi
+items:
+  - slug: google-sheets
+    reason: Tieni un elenco condiviso dei bar.
+  - slug: make
+    reason: Crea percorsi diversi secondo la richiesta.
+---
+::
+
+::feature-platform
+Per la richiesta di campioni usa il nome del bar nel titolo dell’attività e la settimana richiesta nei dettagli. Aggiungi il riferimento della risposta per ritrovare la richiesta originale.
+
+[Collega Zapier](/it/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Dove scelgo l’azione?
+    answer: In Zapier. Scegli l’azione e associa le risposte ricevute da OpnForm.
+  - question: Perché manca un campo nello Zap?
+    answer: Invia una nuova prova con il campo compilato. Ricarica l’esempio in Zapier, seleziona il valore nell’azione e riprova.
+  - question: Serve uno Zap per campo?
+    answer: No. Un’azione può usare più campi. Aggiungi filtri o azioni per trattare diversamente le risposte.
+---
+::

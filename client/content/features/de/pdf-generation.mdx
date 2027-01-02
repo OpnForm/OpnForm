@@ -1,0 +1,103 @@
+---
+title: PDFs erstellen
+description: Erstelle Prüfberichte, Urkunden oder Bestellübersichten. Ordne die Antworten den Feldern einer PDF-Vorlage zu und lade das Dokument herunter.
+seo:
+  title: Aus Formularantworten ein PDF erstellen
+category: Antworten
+order: 820
+benefit: Von der Antwort zum PDF im eigenen Layout.
+availability: PDF-Vorlagen · Versandoptionen je nach Tarif
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Baustellenbesuche
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: PDF-Vorlage anwenden
+  label: Besuchsbericht
+  before: Erfasste Antworten
+  after: Besuchsbericht.pdf
+  detail: Projekt und Notizen erscheinen im PDF.
+  fallback: Die Notizen müssen noch übertragen werden.
+---
+
+::feature-setup
+---
+title: Aus einem Ortstermin einen PDF-Bericht erstellen
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Vorlage anlegen
+    text: Lade im PDF-Editor ein leeres Berichtsformular hoch oder erstelle eine Seite. Benenne die Vorlage.
+    panel:
+      kind: input
+      title: Vorlage anlegen
+      icon: i-heroicons-document-text
+      label: Vorlagenname
+      value: Baustellenbericht
+      action: Vorlage erstellen
+  - title: Antworten einfügen
+    text: Platziere Bereiche für Projekt, Datum und Notizen. Verbinde sie mit den Feldern und lass Platz für mehrere Zeilen.
+    panel:
+      kind: mapping
+      title: Dokumentlayout
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Kopfzeile
+          - Projekt
+        - - Körper
+          - Besuchsnotizen
+  - title: Dokument prüfen
+    text: Erzeuge ein PDF mit langen Notizen. Prüfe jede Seite, bevor du den Download oder E-Mail-Anhang aktivierst.
+    panel:
+      kind: checks
+      title: Dokument prüfen
+      icon: i-heroicons-check
+      value: Berichtsvorschau
+      rows:
+        - - Projekt
+          - Angezeigt
+        - - Notizen
+          - Passt auf die Seite
+---
+::
+
+::feature-example
+---
+title: Ein Baustellenbericht für den Kunden
+---
+Bei der Begehung erfasst ein Architekt Projekt, Datum und Beobachtungen auf dem Handy. Das Büro verwendet für jeden Kunden dasselbe Berichtsformat.
+
+North Studio setzt das Projekt in die Kopfzeile und die Notizen in den Hauptteil des PDFs. Erstelle einen Bericht mit einer langen Notiz und einem leeren optionalen Feld. Prüfe die Seitenumbrüche vor dem Versand.
+::
+
+::feature-related
+---
+title: Erstelltes Dokument verwenden
+items:
+  - slug: signature-forms
+    reason: Erfasse die Unterschrift beim Ortstermin.
+  - slug: custom-email-design
+    reason: Passe die E-Mail zum Bericht an.
+---
+::
+
+::feature-platform
+Übernimm Ort, Datum, Befunde und Unterschrift in den PDF-Prüfbericht. Teste die längste zu erwartende Adresse und prüfe, ob noch Platz für die Unterschrift bleibt.
+::
+
+::feature-questions
+---
+items:
+  - question: Muss ich mit einem PDF beginnen?
+    answer: Nein. Starte mit einer leeren Seite oder lade ein bestehendes PDF für das gewohnte Layout hoch.
+  - question: Was prüfe ich nach einer Änderung?
+    answer: Kontrolliere die verknüpften Bereiche, vor allem nach gelöschten oder ersetzten Feldern. Erstelle ein Beispiel und prüfe die Werte.
+  - question: Wie erhalten Teilnehmer eine Kopie?
+    answer: Wähle die Vorlage für den Download auf der Abschlussseite oder als Anhang einer geeigneten E-Mail. Prüfe das Dokument aus Empfängersicht.
+  - question: Kann ich eine einzelne Antwort herunterladen?
+    answer: Ja. Öffne den Eintrag, wähle die Vorlage und lade das ausgefüllte PDF herunter.
+  - question: Wie vermeide ich abgeschnittenen Text?
+    answer: Teste einen langen Namen, einen mehrzeiligen Kommentar und ein leeres optionales Feld. Passe die Bereiche an und erzeuge das PDF erneut.
+---
+::

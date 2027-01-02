@@ -1,0 +1,101 @@
+---
+title: Submission retention
+description: Choose when old responses and attached files should be removed. The retention window runs from the last update, including changes to an earlier entry.
+seo:
+  title: Set a retention period for form submissions and uploads
+category: Submissions
+order: 870
+benefit: Set a schedule for deleting old responses.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Visitor records
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Enable automatic deletion
+  label: Visitor records
+  before: No automatic cleanup
+  after: 30 days after update
+  detail: Old entries and their uploads are removed on schedule.
+  fallback: Records remain until someone removes them.
+---
+
+::feature-setup
+---
+title: Set a retention period for visitor records
+steps:
+  - title: Review existing data
+    text: Check the age of current responses and how long the reception team needs them. A shorter period can affect records that were already stored.
+    panel:
+      kind: input
+      title: Review existing data
+      icon: i-heroicons-calendar-days
+      label: Retention period
+      value: 30 days
+      action: Review entries
+  - title: Configure the form
+    text: In submission settings, enable automatic deletion, choose the value and unit, and read the deletion notice before saving. Age is measured from the last update.
+    panel:
+      kind: table
+      title: Automatic deletion
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Period
+          - 30 days
+        - - Based on
+          - Last update
+  - title: Check the policy
+    text: Use disposable test records to verify the cleanup schedule. Review email copies, exports and connected systems separately because they have their own storage.
+    panel:
+      kind: checks
+      title: Check the policy
+      icon: i-heroicons-check
+      value: Retention check
+      rows:
+        - - Recent
+          - Kept
+        - - Expired
+          - Removed
+          - true
+---
+::
+
+::feature-example
+---
+title: A visitor list with an end date
+---
+A reception desk needs visitor requests for a short time. Before switching on a 30-day rule, the office checks which existing records are already older than that.
+
+Look at the last update, including changes made by staff. Check what will happen to the attached files. Review any copies in email and spreadsheets separately, since those will stay where they were sent.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: expiring-file-links
+    reason: Limit the lifetime of shared links without deleting the original record.
+  - slug: csv-export
+    reason: Check which visitor lists were exported and need a separate retention decision.
+---
+::
+
+::feature-platform
+A visitor desk with a 30-day window can test one unchanged record and one updated later. Compare their last update dates before applying the same policy to live requests.
+::
+
+::feature-questions
+---
+items:
+  - question: What if someone edits a response?
+    answer: The retention window is measured from the last update. A recently changed response can remain available longer than one created on the same day and left untouched.
+  - question: Can I restore automatically deleted submissions?
+    answer: No. The cleanup permanently removes the affected submissions and their uploaded files. Check the effect on existing records before shortening a period.
+  - question: Will a shorter period affect entries I already have?
+    answer: Yes. Records that already exceed the new period can be removed during the next scheduled cleanup. Review them before saving a shorter setting.
+  - question: Will this remove copies outside OpnForm?
+    answer: Review spreadsheets, downloaded exports, email attachments and other destinations separately. The form’s cleanup setting only covers the data it manages.
+---
+::

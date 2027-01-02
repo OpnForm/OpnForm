@@ -4,7 +4,7 @@ use App\Http\Middleware\RequireOAuthS256;
 use App\Http\Middleware\SecureOAuthConsent;
 use App\Http\Middleware\EnsureCurrentMcpOAuthSession;
 use Illuminate\Support\Facades\Route;
-use Laravel\Passport\Http\Controllers\AccessTokenController;
+use App\Http\Controllers\McpOAuthTokenController;
 use Laravel\Passport\Http\Controllers\ApproveAuthorizationController;
 use Laravel\Passport\Http\Controllers\AuthorizationController;
 use Laravel\Passport\Http\Controllers\DenyAuthorizationController;
@@ -12,7 +12,7 @@ use Laravel\Passport\Http\Controllers\DenyAuthorizationController;
 Route::prefix(config('passport.path', 'oauth'))
     ->as('passport.')
     ->group(function (): void {
-        Route::post('/token', [AccessTokenController::class, 'issueToken'])
+        Route::post('/token', [McpOAuthTokenController::class, 'issueToken'])
             ->middleware('throttle')
             ->name('token');
 

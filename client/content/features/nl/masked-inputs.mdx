@@ -1,0 +1,100 @@
+---
+title: Afgeschermde tekstinvoer
+description: Verberg een code tijdens het typen op een gedeeld apparaat. Controleer apart wat er in het bewaarde antwoord en de meldingen te zien is.
+seo:
+  title: Tekst tijdens het invullen van een formulier afschermen
+category: Formuliervelden
+order: 565
+benefit: Voorkom dat anderen meelezen tijdens het typen.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: chess
+  mark: observatory
+  brand: Clock Club
+  event: Toernooibalie
+  icon: i-heroicons-eye-slash
+  variant: field
+  toggle: Invoer afschermen
+  label: Lidnummer
+  before: ABC-417
+  after: •••••••
+  detail: De invoer is afgeschermd op het scherm.
+  fallback: Omstanders kunnen het nummer lezen.
+---
+
+::feature-setup
+---
+title: Scherm tekens af tijdens het typen
+steps:
+  - title: Kies een tekstveld
+    text: Kies een wachtwoordveld of een tekstveld waarin je tekens kunt verbergen.
+    panel:
+      kind: input
+      title: Kies een tekstveld
+      icon: i-heroicons-eye-slash
+      label: Label voor het veld
+      value: Lidnummer
+      action: Veld bewerken
+  - title: Scherm de invoer af
+    text: Zet de optie aan. Typ een verzonnen nummer in het voorbeeld en kijk wat er op het scherm staat.
+    panel:
+      kind: table
+      title: Nummerveld
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Invoer verbergen
+          - Aan
+        - - Weergave
+          - •••••••
+  - title: Bekijk de ontvangen gegevens
+    text: Zoek de testwaarde in de reactie, exports en meldingen. Beperk wie de waarde ontvangt.
+    panel:
+      kind: checks
+      title: Bekijk de ontvangen gegevens
+      icon: i-heroicons-check
+      value: Controle
+      rows:
+        - - Scherm
+          - Gemaskeerd
+        - - Levering
+          - Gecontroleerd
+---
+::
+
+::feature-example
+---
+title: Een code invoeren aan een gedeelde balie
+---
+Bij de ingang van de schaakclub staan leden dicht achter elkaar. De volgende in de rij kan gemakkelijk een lidnummer meelezen.
+
+Typ ABC-417 en controleer of er stippen verschijnen. Bekijk apart wie de opgeslagen waarde mag zien. De club gebruikt een lidnummer en vraagt nooit om wachtwoorden.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: input-masks
+    reason: Geef het nummer tijdens het typen een vast formaat.
+  - slug: password-protection
+    reason: Vraag een wachtwoord om het formulier te openen.
+---
+::
+
+::feature-platform
+Test de hele aanmelding op een gedeeld scherm met een fictief lidnummer. Controleer bij de opgeslagen reactie en de gekoppelde diensten wie het nummer daarna kan lezen.
+::
+
+::feature-questions
+---
+items:
+  - question: Blijft het antwoord overal verborgen?
+    answer: Nee. De tekens zijn verborgen tijdens het typen. De eigenaar en gekoppelde diensten kunnen de waarde zien.
+  - question: Kan ik het hele formulier afschermen?
+    answer: Gebruik wachtwoordbeveiliging om vóór de vragen een wachtwoord te vragen.
+  - question: Hoe test ik het veld?
+    answer: Gebruik een verzonnen waarde. Controleer het scherm tijdens het typen, het opgeslagen antwoord en de gekoppelde diensten.
+  - question: Verborgen invoer of invoermasker?
+    answer: Verborgen invoer schermt tekens af. Een masker helpt bij de opmaak, bijvoorbeeld vier cijfers en een streepje.
+---
+::

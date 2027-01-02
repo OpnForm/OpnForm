@@ -1,0 +1,100 @@
+---
+title: Textfelder
+description: Nutze eine Zeile für den Namen und ein größeres Textfeld für die Beschreibung. Begrenze die Zeichenanzahl, wenn der Text auf ein Etikett passen muss.
+seo:
+  title: Kurze und mehrzeilige Textfelder in Formularen
+category: Formularfelder
+order: 535
+benefit: Erfasse kurze Antworten oder längere Notizen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adoptionsanfrage
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Lange Antworten erlauben
+  label: Dein Zuhause
+  before: Eine Zeile
+  after: Mehrere Zeilen
+  detail: Ruhiges Zuhause mit eingezäuntem Garten.
+  fallback: Es ist nur Platz für eine kurze Notiz.
+---
+
+::feature-setup
+---
+title: Platz für kurze und lange Antworten schaffen
+steps:
+  - title: Textfeld hinzufügen
+    text: Füge ein Textfeld hinzu und frage nach einem konkreten Teil des Tieralltags.
+    panel:
+      kind: input
+      title: Textfeld hinzufügen
+      icon: i-heroicons-bars-3-bottom-left
+      label: Frage
+      value: Wie wohnst du?
+      action: Feld hinzufügen
+  - title: Format wählen
+    text: Nutze eine Zeile für den Namen und mehrere für den Tagesablauf.
+    panel:
+      kind: fields
+      title: Antwortformat
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Name
+          - Eine Zeile
+        - - Zuhause
+          - Mehrere Zeilen
+  - title: Testantwort lesen
+    text: Tippe zwei Sätze am Handy und prüfe die Antwort in der Tabelle.
+    panel:
+      kind: summary
+      title: Testantwort lesen
+      icon: i-heroicons-document-text
+      value: Adoptionsanfrage
+      rows:
+        - - Name
+          - Sam
+        - - Zuhause
+          - Garten
+---
+::
+
+::feature-example
+---
+title: Eine Anfrage ans Tierheim
+---
+Ein Tierheim braucht einen Namen für die Bewerberliste und eine Beschreibung des künftigen Zuhauses für das Vermittlungsteam.
+
+New Paws lässt den Namen in einer Zeile stehen. Im zweiten Feld beschreibt Sam den umzäunten Garten, andere Haustiere und den Tagesablauf. Prüfe, ob der ganze Text in der Antwort erscheint.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: rich-text-answers
+    reason: Erlaube Listen und Absätze für den Tagesablauf.
+  - slug: field-help-text
+    reason: Zeige ein Beispiel für die Angaben, die das Tierheim braucht.
+---
+::
+
+::feature-platform
+Für einen Adoptionsantrag reicht eine Zeile für den Namen des Tiers. Gib dem Tagesablauf der Familie mehr Platz. Das Tierheim erkennt den Namen in der Liste und liest die Einzelheiten in der Anfrage.
+::
+
+::feature-questions
+---
+items:
+  - question: Eignet sich Text für E-Mail-Adressen?
+    answer: Nutze für die Formatprüfung oder eine automatische Bestätigung ein E-Mail-Feld.
+  - question: Lassen sich Antworten formatieren?
+    answer: Einfacher Text erlaubt Zeilenumbrüche. Für Hervorhebungen und Listen nimm Rich Text.
+  - question: Kurzer oder langer Text?
+    answer: Ein Name braucht nur eine Zeile. Gib bei einer Tiervermittlung mehr Platz für die Beschreibung des neuen Zuhauses.
+  - question: Sollte ich eine Kennnummer als Text erfassen?
+    answer: Ja, wenn sie etwas kennzeichnet. Text erhält führende Nullen, Buchstaben und Bindestriche.
+---
+::

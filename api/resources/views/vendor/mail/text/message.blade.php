@@ -1,9 +1,14 @@
+@php
+$brand = config('app.self_hosted') && !isset($noBranding)
+    ? app(\App\Service\Branding\InstanceBranding::class)->email()
+    : [];
+@endphp
 @component('mail::layout')
     {{-- Header --}}
     @slot('header')
         @if (!(isset($noBranding) && $noBranding))
             @component('mail::header', ['url' => front_url()])
-                {{ config('app.name') }}
+                {{ $brand['name'] ?? config('app.name') }}
             @endcomponent
         @endif
     @endslot
@@ -24,7 +29,7 @@
     @slot('footer')
         @component('mail::footer')
             @if (!(isset($noBranding) && $noBranding))
-                © {{ date('Y') }} {{ config('app.name') }}. @lang('All rights reserved.')
+                © {{ date('Y') }} {{ $brand['name'] ?? config('app.name') }}. @lang('All rights reserved.')
             @endif
         @endcomponent
     @endslot

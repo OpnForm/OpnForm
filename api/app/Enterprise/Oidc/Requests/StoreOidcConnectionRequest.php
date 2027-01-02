@@ -5,6 +5,7 @@ namespace App\Enterprise\Oidc\Requests;
 use App\Enterprise\Oidc\RoleMapper;
 use App\Enterprise\Oidc\Rules\ValidOidcDomain;
 use App\Models\User;
+use App\Service\CustomDomainOwnershipService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,9 +19,6 @@ class StoreOidcConnectionRequest extends FormRequest
 
     public function rules(): array
     {
-        $workspaceId = $this->route('workspace');
-        $workspaceId = $workspaceId instanceof \App\Models\Workspace ? $workspaceId->id : $workspaceId;
-
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => [
@@ -33,18 +31,9 @@ class StoreOidcConnectionRequest extends FormRequest
             'domain' => [
                 'required',
                 'string',
-                'max:255',
+                'max:'.CustomDomainOwnershipService::MAX_DOMAIN_LENGTH,
                 new ValidOidcDomain(),
-                Rule::unique('identity_connections', 'domain')->where(function ($query) use ($workspaceId): \Illuminate\Database\Query\Builder {
-                    // Domain must be unique per workspace (or globally if workspace_id is null)
-                    if ($workspaceId) {
-                        return $query->where(function ($q) use ($workspaceId): void {
-                            $q->where('workspace_id', $workspaceId)
-                                ->orWhereNull('workspace_id');
-                        });
-                    }
-                    return $query->whereNull('workspace_id');
-                }),
+                Rule::unique('identity_connections', 'domain'),
             ],
             'issuer' => ['required', 'url'],
             'client_id' => ['required', 'string'],
@@ -66,6 +55,10 @@ class StoreOidcConnectionRequest extends FormRequest
 
     public function prepareForValidation(): void
     {
+        if (is_string($this->input('domain'))) {
+            $this->merge(['domain' => strtolower(trim($this->input('domain')))]);
+        }
+
         // Set default scopes if not provided
         if (!$this->has('scopes')) {
             $this->merge([

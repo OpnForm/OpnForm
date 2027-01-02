@@ -1,0 +1,100 @@
+---
+title: Bloques de vídeo
+description: ¿Organizas una audición? Inserta un vídeo de la coreografía antes de las preguntas. Los aspirantes pueden verlo sin salir del formulario.
+seo:
+  title: Insertar un vídeo en un formulario en línea
+category: Diseño y marca
+order: 355
+benefit: Explica un paso con un vídeo.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: dance
+  mark: gallery
+  brand: Motion House
+  event: Audiciones
+  icon: i-heroicons-play-circle
+  variant: change
+  toggle: Insertar la coreografía
+  label: Instrucciones
+  before: Instrucciones escritas
+  after: Ver la coreografía
+  detail: El campo de respuesta aparece debajo del vídeo.
+  fallback: Los bailarines solo tienen instrucciones escritas.
+---
+
+::feature-setup
+---
+title: Muestra el vídeo antes de la pregunta
+steps:
+  - title: Elige un vídeo
+    text: Elige un vídeo que admita la inserción y copia su enlace.
+    panel:
+      kind: input
+      title: Elige un vídeo
+      icon: i-heroicons-play-circle
+      label: Fragmento
+      value: Vídeo de ensayo
+      action: Añadir vídeo
+  - title: Colócalo en el formulario
+    text: Colócalo encima de la pregunta. Añade instrucciones escritas para quien lo vea sin sonido.
+    panel:
+      kind: mapping
+      title: Audición
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Vídeo
+          - Demostración
+        - - Próxima pregunta
+          - URL de tu vídeo
+  - title: Comprueba la reproducción
+    text: Abre el enlace público en un móvil y prueba la reproducción, los subtítulos y la siguiente pregunta.
+    panel:
+      kind: checks
+      title: Comprueba la reproducción
+      icon: i-heroicons-check
+      value: Vista previa pública
+      rows:
+        - - Reproducción
+          - Disponible
+        - - Pregunta
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Una coreografía para la audición
+---
+Una compañía de danza pide preparar una secuencia. Hay varias maneras de interpretar el mismo giro a partir de una descripción.
+
+Pon el vídeo de ensayo sobre las preguntas y resume los pasos por escrito. Pruébalo sin sonido antes de pedir a los bailarines el enlace a su actuación.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: url-fields
+    reason: Pide un enlace a la grabación de la audición.
+  - slug: rich-content-blocks
+    reason: Añade notas de ensayo y tiempos junto al ejercicio.
+---
+::
+
+::feature-platform
+En una formación, pregunta qué paso viene después del que muestra el vídeo. Resume las instrucciones por escrito para que se pueda responder aunque el vídeo no cargue.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo pedir un vídeo al candidato?
+    answer: Pide el enlace en un campo URL o usa un campo de archivos si aceptas el formato y el tamaño.
+  - question: ¿Por qué solo yo veo el vídeo?
+    answer: Revisa los permisos del servicio. Un vídeo privado puede estar disponible solo para su propietario.
+  - question: ¿Cómo explico la rutina sin audio?
+    answer: Añade los pasos por escrito junto al vídeo y activa los subtítulos si es posible.
+  - question: ¿Cómo pruebo el acceso?
+    answer: Abre el formulario en una ventana privada sin iniciar sesión en el servicio de vídeo. Comprueba que se permite la inserción y que el vídeo se reproduce.
+---
+::

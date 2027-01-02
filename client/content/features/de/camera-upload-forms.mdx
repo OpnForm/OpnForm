@@ -1,0 +1,101 @@
+---
+title: Fotos direkt aufnehmen
+description: Lass eine Lieferung oder einen Schaden direkt vor Ort fotografieren. Speichere das Bild mit dem Standort und einer kurzen Beschreibung.
+seo:
+  title: Fotos im mobilen Formular aufnehmen und hochladen
+category: Formularfelder
+order: 520
+benefit: Nimm Fotos direkt beim Ausfüllen auf.
+availability: Kostenlose Datei-Uploads · Kamerazugriff erforderlich
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Straßenmeldungen
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Kamera aktivieren
+  label: Fahrbahnbelag
+  before: Schaden beschreiben
+  after: Foto angehängt
+  detail: Die Meldung enthält ein Foto vom Ort.
+  fallback: Dem Team liegt nur der Text vor.
+---
+
+::feature-setup
+---
+title: Ein Foto vom Smartphone anhängen
+steps:
+  - title: Motiv beschreiben
+    text: Füge ein Uploadfeld ein. Bitte um ein Foto des Schadens mit einem Orientierungspunkt von einem sicheren Standort aus.
+    panel:
+      kind: input
+      title: Motiv beschreiben
+      icon: i-heroicons-camera
+      label: Feldbezeichnung
+      value: Fahrbahnbelag
+      action: Dateifeld hinzufügen
+  - title: Kamera aktivieren
+    text: Aktiviere Kameraaufnahmen und prüfe Größe und Dateitypen deines Tarifs. Biete auch eine Beschreibung per Text an.
+    panel:
+      kind: table
+      title: Fotoeinstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Kamera
+          - Aktiviert
+        - - Datei
+          - Bild
+  - title: Testfoto senden
+    text: Öffne den Link am Handy. Erlaube die Kamera, nimm ein Bild auf und prüfe Foto und Straße in der Meldung.
+    panel:
+      kind: checks
+      title: Testfoto senden
+      icon: i-heroicons-check
+      value: Beispielbericht
+      rows:
+        - - Foto
+          - Beigefügt
+        - - Straße
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Ein Bild vom Schlagloch für den Bauhof
+---
+Eine Anwohnerin entdeckt auf dem Heimweg ein Schlagloch. Der Straßenname zeigt dem Bauhof den Ort, ein Foto das Ausmaß des Schadens.
+
+Street Care aktiviert die Kamera am Uploadfeld. Nimm mit einem unterstützten Smartphone ein Foto auf, prüfe es und ergänze die Straße. Öffne die Meldung und kontrolliere beide Angaben.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: file-upload-forms
+    reason: Akzeptiere vorhandene Fotos vom Gerät.
+  - slug: mobile-friendly-forms
+    reason: Teste die Meldung unterwegs am Handy.
+---
+::
+
+::feature-platform
+Erfasse ein beschädigtes Paket direkt im Lager. Frage nach der Paketnummer, einer Nahaufnahme des Schadens und einem kurzen Hinweis, welches Teil ersetzt werden muss.
+::
+
+::feature-questions
+---
+items:
+  - question: Öffnet jedes Handy dieselbe Kameraansicht?
+    answer: Nein. Gerät, Browser und Berechtigungen bestimmen die Auswahl. Teste die gängigsten Geräte deiner Zielgruppe.
+  - question: Was geht ohne Kamera?
+    answer: Nenne alternative Wege zum Hochladen. Bei einem optionalen Foto reicht auch eine Beschreibung.
+  - question: Kann ich Fotoformate einschränken?
+    answer: In der OpnForm Cloud ab Pro. Prüfe vorher Formate und Dateigrößen typischer Handybilder.
+  - question: Wie ordne ich das Foto dem richtigen Auftrag zu?
+    answer: Frage in einem eigenen Feld nach der Auftragsnummer. Sende zwei Testberichte mit verschiedenen Bildern und prüfe jeweils Nummer und Anhang.
+---
+::

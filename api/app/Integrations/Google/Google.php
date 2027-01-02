@@ -4,7 +4,7 @@ namespace App\Integrations\Google;
 
 use App\Integrations\Google\Sheets\SpreadsheetManager;
 use App\Models\Integration\FormIntegration;
-use Google\Client as Client;
+use Google\Client;
 
 class Google
 {

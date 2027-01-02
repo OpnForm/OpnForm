@@ -1,0 +1,116 @@
+---
+title: Punteggio dei lead e quiz
+description: Assegna punti alle risposte e mostra un risultato per ogni fascia. Consiglia il livello di un corso o individua le richieste da richiamare.
+seo:
+  title: Crea un quiz a punti o assegna un punteggio ai lead
+category: Sondaggi e quiz
+order: 605
+benefit: Consiglia un corso o assegna priorità ai contatti.
+availability: Calcoli e logica condizionale
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: Corsi di vela
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Calcola il punteggio
+  label: Corso consigliato
+  before: 3 risposte
+  after: 8 punti · Livello 2
+  detail: Viene consigliato il corso intermedio.
+  fallback: L’istruttore confronta le risposte a mano.
+---
+
+::feature-setup
+---
+title: Consiglia un corso in base al punteggio
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Assegna i punti
+    text: Assegna punti alle opzioni. In questo corso da 6 a 9 punti corrispondono al livello 2.
+    panel:
+      kind: input
+      title: Assegna i punti
+      icon: i-heroicons-academic-cap
+      label: Livello intermedio
+      value: Da 6 a 9 punti
+      action: Aggiungi regola
+  - title: Calcola il risultato
+    text: Somma i punti in una variabile calcolata. Usa la logica per mostrare il corso corrispondente.
+    panel:
+      kind: mapping
+      title: Corso consigliato
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Manovre
+          - 5 punti
+        - - Navigazione
+          - 3 punti
+  - title: Prova i valori limite
+    text: Prova con 5, 6, 9 e 10 punti. Deve apparire un solo suggerimento. Lascia anche una domanda vuota.
+    panel:
+      kind: summary
+      title: Prova i valori limite
+      icon: i-heroicons-document-text
+      value: Risultato del corso
+      rows:
+        - - 5 punti
+          - Principiante
+        - - 8 punti
+          - Livello 2
+---
+::
+
+::feature-example
+---
+title: Un corso di vela adatto all’esperienza
+snippet:
+  label: Dal punteggio al livello
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Punti → Livello
+---
+Cinque punti per le manovre e tre per la navigazione fanno otto. Sail Academy consiglia il livello 2 da sei a nove punti.
+
+In una seconda variabile calcolata sostituisci `{score}` con il totale. Mostra il corso del livello ottenuto. Prova cinque punti per il livello 1 e dieci per il 3. Con il totale vuoto non appare alcun consiglio.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: form-calculations
+    reason: Somma i punti delle domande sull’esperienza.
+  - slug: conditional-logic
+    reason: Mostra il corso adatto al punteggio.
+---
+::
+
+::feature-platform
+Per una richiesta commerciale assegna punti a un progetto attivo e a un budget adeguato. Offri una telefonata a chi raggiunge la soglia e una guida agli altri. Prova il punteggio esatto della soglia.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso valutare i contatti commerciali?
+    answer: Sì. Assegna punti in base ai criteri di vendita e prova casi al limite.
+  - question: Posso spiegare il risultato?
+    answer: Mostra un blocco per fascia con il motivo del consiglio e il passaggio successivo.
+  - question: Cosa succede a parità di punti?
+    answer: A parità di totale vedranno lo stesso corso. Se conta l’esperienza in mare, chiedila e aggiungi la risposta alla regola.
+  - question: Come evito intervalli scoperti?
+    answer: Per punti interi usa le fasce 0–5, 6–9 e da 10 in su. Prova 5, 6, 9 e 10 e verifica che compaia un solo risultato.
+---
+::

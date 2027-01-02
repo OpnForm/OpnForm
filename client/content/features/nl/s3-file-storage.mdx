@@ -1,0 +1,101 @@
+---
+title: Bestandsopslag op S3
+description: Sla foto’s en documenten van je eigen installatie op in een S3-compatibele bucket. De antwoorden blijven in je database. Test een download.
+seo:
+  title: Bestanden opslaan in S3-compatibele opslag
+category: Open source en hosting
+order: 420
+benefit: Bewaar bijlagen in je eigen S3-bucket.
+availability: Eigen hosting · Opslaginstellingen
+demo:
+  scene: hangar
+  mark: cube
+  brand: Cargo Hub
+  event: Inspectie
+  icon: i-heroicons-cloud-arrow-up
+  variant: code
+  toggle: Objectopslag gebruiken
+  label: Foto van de bouwplaats
+  before: Lokale schijf
+  after: S3-bucket
+  detail: Het team opent de foto vanuit de reactie.
+  fallback: De foto’s staan op de applicatieserver.
+---
+
+::feature-setup
+---
+title: Bewaar inspectiefoto’s in een bucket
+guide: https://docs.opnform.com/configuration/aws-s3
+steps:
+  - title: Bereid de opslag voor
+    text: Kies een testbucket en stel de rechten en toegestane herkomsten in. Bewaar de toegangsgegevens op de server.
+    panel:
+      kind: code
+      title: Bereid de opslag voor
+      icon: i-heroicons-cloud-arrow-up
+      label: Opslagdriver
+      value: S3-compatibel
+      action: Bucket controleren
+  - title: Stel de installatie in
+    text: Volg de opslaghandleiding voor het bestandssysteem, de bucket, regio en het eindpunt. Pas de instellingen toe op uploads en downloads.
+    panel:
+      kind: fields
+      title: Opslag voor instanties
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Schijf
+          - S3
+        - - Bucket
+          - Inspecties
+  - title: Controleer een testfoto
+    text: Upload een testfoto. Zoek de foto in de bucket en open die met een bevoegd account. Kijk ook wat er gebeurt bij het verwijderen.
+    panel:
+      kind: checks
+      title: Controleer een testfoto
+      icon: i-heroicons-check
+      value: Inspectie
+      rows:
+        - - Upload
+          - Opgeslagen
+        - - Voorbeeld
+          - Geopend
+---
+::
+
+::feature-example
+---
+title: Foto’s buiten de applicatieserver
+---
+Cargo Hub bewaart een foto bij elke inspectie. Het magazijn wil de foto’s ook na vervanging van de applicatieserver kunnen bekijken.
+
+Koppel een testinstallatie aan een S3-compatibele bucket. Upload een inspectiefoto, zoek die in de bucket en open hem vanuit het dashboard. Neem de bucket mee in de hersteltest.
+::
+
+::feature-related
+---
+title: Hosting voor je formulieren kiezen
+items:
+  - slug: file-upload-forms
+    reason: Kies de toegestane bestandstypen en fotogroottes.
+  - slug: expiring-file-links
+    reason: Beperk de geldigheid van externe links.
+---
+::
+
+::feature-platform
+Een inspectieteam kan foto’s apart van de OpnForm-servers bewaren. Neem de bucket mee in de back-up en controleer of een foto in een herstelde reactie nog opent.
+::
+
+::feature-questions
+---
+items:
+  - question: Is S3 verplicht bij zelfhosting?
+    answer: Nee. Kies lokale of S3-compatibele opslag. Denk ook aan het terugzetten van bestanden.
+  - question: Geldt dit voor één werkruimte?
+    answer: Nee. Het bestandssysteem geldt voor de hele installatie. Met Enterprise zijn er ook instellingen per werkruimte.
+  - question: Heb ik voor S3 Enterprise nodig?
+    answer: Community ondersteunt S3 voor de hele installatie. Bekijk Enterprise als werkruimtes eigen opslagregels nodig hebben.
+  - question: Hoe test ik de bucket?
+    answer: Upload een herkenbaar bestand, zoek het in de bucket en download het vanuit de reactie. Zo test je schrijven en lezen.
+---
+::

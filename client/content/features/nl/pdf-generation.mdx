@@ -1,0 +1,103 @@
+---
+title: Pdf’s maken
+description: Maak een inspectierapport, certificaat of besteloverzicht. Koppel antwoorden aan velden in een pdf-sjabloon en download het document.
+seo:
+  title: Een pdf maken van de antwoorden op een formulier
+category: Reacties
+order: 820
+benefit: Zet een reactie om in een downloadbare pdf.
+availability: Pdf-sjablonen · Verzendopties verschillen per abonnement
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Bouwbezoeken
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Pdf-sjabloon toepassen
+  label: Bezoekverslag
+  before: Ingestuurde antwoorden
+  after: Bezoekverslag.pdf
+  detail: Projectnaam en notities staan in de pdf.
+  fallback: De notities moeten nog worden overgenomen.
+---
+
+::feature-setup
+---
+title: Maak een pdf-verslag van een werkbezoek
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Maak een sjabloon
+    text: Upload in de pdf-editor een leeg rapport of maak een pagina. Geef het sjabloon een herkenbare naam.
+    panel:
+      kind: input
+      title: Maak een sjabloon
+      icon: i-heroicons-document-text
+      label: Sjabloonnaam
+      value: Bouwverslag
+      action: Sjabloon maken
+  - title: Voeg de antwoorden in
+    text: Maak vakken voor project, datum en notities. Koppel elk vak aan een veld en houd ruimte voor meerdere regels.
+    panel:
+      kind: mapping
+      title: Documentindeling
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Koptekst
+          - Project
+        - - Lichaam
+          - Notities van het bezoek
+  - title: Controleer het document
+    text: Maak een pdf met lange notities. Controleer elke pagina voor je de download of de e-mailbijlage aanzet.
+    panel:
+      kind: checks
+      title: Controleer het document
+      icon: i-heroicons-check
+      value: Rapportvoorbeeld
+      rows:
+        - - Project
+          - Getoonde
+        - - Notities
+          - Past op de pagina
+---
+::
+
+::feature-example
+---
+title: Een bouwverslag voor de opdrachtgever
+---
+Tijdens een bouwbezoek noteert een architect de projectnaam, datum en bevindingen op de telefoon. Elk rapport heeft dezelfde opmaak.
+
+North Studio zet de projectnaam in de kop en de notities in de tekst van de pdf. Maak een rapport met een lange opmerking en een leeg optioneel veld. Controleer de pagina-einden voordat je het bestand deelt.
+::
+
+::feature-related
+---
+title: Het gemaakte document gebruiken
+items:
+  - slug: signature-forms
+    reason: Laat de klant tijdens het bezoek tekenen.
+  - slug: custom-email-design
+    reason: Pas de begeleidende e-mail aan.
+---
+::
+
+::feature-platform
+Neem in het pdf-verslag van een inspectie de locatie, datum, bevindingen en handtekening op. Probeer het langste adres dat je verwacht en kijk of de handtekening nog past.
+::
+
+::feature-questions
+---
+items:
+  - question: Moet ik met een pdf beginnen?
+    answer: Nee. Begin met een lege pagina of upload een pdf voor de bestaande opmaak van je team.
+  - question: Wat als ik een vraag wijzig?
+    answer: Controleer de gekoppelde vakken, vooral na het verwijderen of vervangen van een veld. Maak een voorbeeld en bekijk de waarden.
+  - question: Hoe geef ik invullers een kopie?
+    answer: Kies het sjabloon voor de downloadknop op de bedankpagina of als bijlage bij een geschikte e-mail. Bekijk het bestand als ontvanger.
+  - question: Kan ik één reactie downloaden?
+    answer: Ja. Open de reactie, kies het sjabloon en download de ingevulde pdf.
+  - question: Hoe voorkom ik afgekapte tekst?
+    answer: Probeer een lange naam, een opmerking van meerdere regels en een leeg optioneel veld. Pas de ruimte aan en maak de pdf opnieuw.
+---
+::

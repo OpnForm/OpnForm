@@ -1,0 +1,103 @@
+---
+title: Maximumaantal reacties
+description: Vier plekken in je schilderles? Stel een limiet van vier reacties in en schrijf een bericht voor wie het formulier opent als de groep vol is.
+seo:
+  title: Het aantal reacties op een formulier beperken
+category: Delen en insluiten
+order: 755
+benefit: Sluit de inschrijving zodra de lijst vol is.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Schilderles
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Aantal reacties beperken
+  label: Aantal plaatsen
+  before: Geen limiet
+  after: 4 van de 4 reacties
+  detail: Nieuwe bezoekers zien de sluitingsmelding.
+  fallback: Na de vierde plek kun je nog inschrijven.
+---
+
+::feature-setup
+---
+title: Beperk de workshop tot vier aanmeldingen
+steps:
+  - title: Stel het maximum in
+    text: Vraag één aanmelding per leerling. Zo staan vier inzendingen voor vier aanvragen.
+    panel:
+      kind: input
+      title: Stel het maximum in
+      icon: i-heroicons-users
+      label: Aanvragen
+      value: "4"
+      action: Limiet instellen
+  - title: Leg de sluiting uit
+    text: Zet het maximum op vier en vermeld de datum van de volgende workshop in het sluitingsbericht.
+    panel:
+      kind: table
+      title: Instellingen voor de workshop
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limiet
+          - 4 antwoorden
+        - - Bericht
+          - Volgende les
+  - title: Test een extra aanmelding
+    text: Verstuur vier aanmeldingen in een testkopie. Open de link opnieuw en kijk wat de vijfde leerling ziet.
+    panel:
+      kind: checks
+      title: Test een extra aanmelding
+      icon: i-heroicons-check
+      value: Cursusinschrijving
+      rows:
+        - - Vierde aanmelding
+          - Goedgekeurd
+        - - Volgende bezoeker
+          - Gesloten
+          - true
+---
+::
+
+::feature-example
+---
+title: Vier schildersezels in het atelier
+---
+Color Room heeft vier schildersezels. Elke cursist meldt zich apart aan, dus de docent kan de plaatsen aan de hand van de reacties tellen.
+
+Stel op een testformulier een limiet van vier in. Verstuur de vierde aanmelding en open het formulier als nieuwe bezoeker. Je hoort nu de datum van de volgende les te zien.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: unlimited-submissions
+    reason: Laat een interesselijst zonder limiet open.
+  - slug: custom-thank-you-pages
+    reason: Vertel wanneer de leerling een reactie krijgt.
+---
+::
+
+::feature-platform
+Beperk een les met vier plekken tot vier reacties als iedereen één plek boekt. Tel bij groepsboekingen de aantallen deelnemers per reactie bij elkaar op om de bezetting te bepalen.
+::
+
+::feature-questions
+---
+items:
+  - question: Telt een groepsboeking als meerdere plaatsen?
+    answer: Nee. Drie plaatsen in één gezinsaanmelding tellen als één antwoord. Houd aantallen apart bij.
+  - question: Kan ik na sluiting de limiet verhogen?
+    answer: Ja. Verhoog bij extra schildersezels de limiet en kijk of een andere regel het formulier gesloten houdt.
+  - question: Is dit een maandlimiet voor mijn account?
+    answer: Nee. Je stelt dit per formulier in. Andere formulieren blijven reacties ontvangen.
+  - question: Hoe test ik de limiet?
+    answer: Gebruik een kopie met een limiet van twee. Verstuur twee keer en controleer bij heropening de sluitingstekst. Zo blijven tests buiten de gastenlijst.
+---
+::

@@ -1,0 +1,101 @@
+---
+title: Formularstatistiken
+description: Berechne die Abschlussquote für zwei Wochen aus täglichen Aufrufen und Antworten. Erfahre, warum die Quote trotz mehr Anmeldungen sinken kann.
+seo:
+  title: Formularaufrufe, Antworten und Abschlussquote messen
+category: Statistiken
+order: 1105
+benefit: Sieh, wie viele Besuche zu Antworten führen.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: ballpark
+  mark: circle
+  brand: Track Union
+  event: Radrennen
+  icon: i-heroicons-chart-bar
+  variant: report
+  percent: 35
+  toggle: Aufrufe und Antworten vergleichen
+  label: Anmeldungen
+  before: 240 Aufrufe
+  after: 84 Antworten
+  detail: 35 % der Aufrufe führten zur Anmeldung.
+  fallback: Die Aufrufe allein verraten die Anmeldezahl nicht.
+---
+
+::feature-setup
+---
+title: Die Abschlussrate der Rennanmeldung messen
+steps:
+  - title: Zeitraum wählen
+    text: Öffne Analytics für das Anmeldeformular und wähle im Tagesdiagramm eine Woche aus. Die Kennzahlen oben und die Geräteverteilung beziehen sich auf den gesamten Zeitraum.
+    panel:
+      kind: input
+      title: Zeitraum wählen
+      icon: i-heroicons-chart-bar
+      label: Berichtszeitraum
+      value: Woche 1
+      action: Zeitraum anwenden
+  - title: Wochenquote berechnen
+    text: Summiere die Aufrufe und die vollständigen Antworten der Woche getrennt. Teile die Antworten durch die Aufrufe und multipliziere mit 100. Bei 84 Anmeldungen und 240 Aufrufen sind das 35 %.
+    panel:
+      kind: table
+      title: Woche 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Aufrufe
+          - "240"
+        - - Antworten
+          - "84"
+  - title: Zwei Wochen vergleichen
+    text: Wähle die nächsten sieben Tage aus und rechne erneut. Bei 96 Anmeldungen und 320 Aufrufen sinkt die Quote auf 30 %.
+    panel:
+      kind: summary
+      title: Zwei Wochen vergleichen
+      icon: i-heroicons-document-text
+      value: Abschlussquote
+      rows:
+        - - Woche 1
+          - 35 %
+        - - Woche 2
+          - 30 %
+---
+::
+
+::feature-example
+---
+title: Wie viele kommen bis zum Ende der Anmeldung?
+---
+In der ersten Woche zählt Track Union 84 Anmeldungen für das Rennen bei 240 Formularaufrufen. Das sind 35 Anmeldungen pro 100 Aufrufe.
+
+In der zweiten Woche gibt es 96 Anmeldungen bei 320 Aufrufen. Der Verein gewinnt 12 Teilnehmer mehr, die Quote sinkt aber auf 30 %. Prüfe auch, wo der Link geteilt wurde, bevor du dich für eine Version entscheidest.
+::
+
+::feature-related
+---
+title: Formularergebnisse auswerten
+items:
+  - slug: traffic-attribution
+    reason: Finde den Kampagnenlink zu jeder Anmeldung.
+  - slug: partial-submissions
+    reason: Prüfe, ob sie bei der Lizenzfrage abbrechen.
+---
+::
+
+::feature-platform
+Die Geräteverteilung über alle Aufrufe hilft dir bei der Testplanung. Wenn die meisten Besucher ein Smartphone nutzen, teste die Eingabe der Lizenznummer auf einem kleinen Bildschirm.
+::
+
+::feature-questions
+---
+items:
+  - question: Sind Aufrufe einzelne Personen?
+    answer: Nein. Eine Person kann den Link mehrfach öffnen. Die Quote vergleicht Anmeldungen mit Aufrufen.
+  - question: Wo brechen Besucher ab?
+    answer: Sieh bei erfassten Teilantworten nach, welche Felder zuletzt ausgefüllt wurden. Die Gesamtstatistik gilt für das ganze Formular.
+  - question: Kann ich einzelne Antworten prüfen?
+    answer: Öffne die Antworten und suche nach einer Referenz oder einem bekannten Wert. Für einen bestimmten Zeitraum exportierst du die Antworten und filterst die Datumsspalte in einem Tabellenprogramm.
+  - question: Hat sich die Änderung gelohnt?
+    answer: Halte das Datum der Änderung fest. Vergleiche zwei gleich lange Zeiträume mit ähnlichem Verkehr und berechne beide Quoten aus dem Tagesdiagramm. Die Quote oben gilt für alle Aufrufe des Formulars.
+---
+::

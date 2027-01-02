@@ -66,7 +66,6 @@ it('check formstat chart data', function (): void {
         });
 });
 
-
 it('attributes recent views to their creation date across midnight', function (): void {
     $this->travelTo(now()->startOfDay()->addMinute());
     $user = $this->actingAsProUser();

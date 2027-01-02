@@ -1,0 +1,100 @@
+---
+title: Date and time fields
+description: Collect an appointment time, a deadline or two rental dates. Set date restrictions and show the expected format before visitors select a day.
+seo:
+  title: Date and time fields for bookings and rentals
+category: Form Fields
+order: 530
+benefit: Let people pick a date or time that works.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Ski hire
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Enable a date range
+  label: Rental period
+  before: 14 February
+  after: 14–17 February
+  detail: Pickup at 09:00 · Local time
+  fallback: The return date is still unknown.
+---
+
+::feature-setup
+---
+title: Set the right window for a booking
+steps:
+  - title: Choose a date question
+    text: Add a date field and specify whether the respondent is picking one day or a range.
+    panel:
+      kind: input
+      title: Choose a date question
+      icon: i-heroicons-calendar-days
+      label: Rental dates
+      value: Date range
+      action: Apply
+  - title: Set the rules
+    text: Configure the date format and which dates are allowed. Add time selection and the relevant time zone if needed.
+    panel:
+      kind: table
+      title: Rental window
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Past dates
+          - Off
+        - - Time zone
+          - Paris
+  - title: Test the boundaries
+    text: Check the first and last permitted days and verify the submitted dates in the response table.
+    panel:
+      kind: summary
+      title: Test the boundaries
+      icon: i-heroicons-document-text
+      value: Rental request
+      rows:
+        - - Start
+          - 14 Feb
+        - - End
+          - 17 Feb
+---
+::
+
+::feature-example
+---
+title: One rental with two dates
+---
+A ski shop needs the first and last rental day for each family. Dates typed as free text arrive in several formats, and the staff still need an arrival time.
+
+Select 14 to 17 February as a date range and enter the pickup time separately. Ask the rental desk to check that the dates and time are clear on the saved request.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: form-expiration
+    reason: Close reservations before the first day of ski hire.
+  - slug: form-calculations
+    reason: Use the rental details to calculate an estimate for the customer.
+---
+::
+
+::feature-platform
+For equipment rental, label the two dates “Pickup” and “Return”. If same-day returns are allowed, test one before launch along with a return earlier than pickup.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I prevent dates in the past?
+    answer: Yes. Use the date restrictions and test a past date in preview before sharing.
+  - question: Does the date picker reserve inventory?
+    answer: It records a requested time or range. Connect your booking system or review availability before confirming a reservation.
+  - question: How do I prevent a return date before pickup?
+    answer: Use a date range for a single rental period and try the boundary cases in preview. Check any restrictions on the earliest and latest permitted dates.
+  - question: What if people book from different time zones?
+    answer: Name the time zone next to the time field and repeat it in the confirmation. Send a test from another location and compare the selected time with the saved answer.
+---
+::

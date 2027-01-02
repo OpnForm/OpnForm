@@ -1,0 +1,106 @@
+---
+title: Formulieren maken met AI
+description: Vraag de AI om een reserveringsformulier met datum, groepsgrootte en e-mailadres. Controleer de vragen en veldtypen voordat je de link deelt.
+seo:
+  title: Een formulier maken met AI op basis van een beschrijving
+category: Formulieren maken
+order: 110
+benefit: Van een korte uitleg naar een bewerkbaar formulier.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Ballonvaarten
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Vragen genereren
+  label: Aanvraag ballonvaart
+  before: Korte opdracht
+  after: 3 voorgestelde vragen
+  detail: Datum · Passagiers · Contact
+  fallback: Je schrijft alle vragen zelf.
+---
+
+::feature-setup
+---
+title: Maak met AI een boekingsformulier
+steps:
+  - title: Beschrijf je doelgroep
+    text: Vertel de AI wie de ballonvaart aanvraagt en welke gegevens de piloot nodig heeft. Leg uit waarom de tijd nog niet vaststaat.
+    panel:
+      kind: input
+      title: Beschrijf je doelgroep
+      icon: i-heroicons-sparkles
+      label: Opdracht
+      value: Ballonvaart bij zonsopgang
+      action: Formulier maken
+  - title: Controleer de velden
+    text: Controleer of de datumkiezer een kalender opent, het aantal passagiers een getal is en het e-mailadres verplicht is.
+    panel:
+      kind: mapping
+      title: Vluchtgegevens
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Vliegdatum
+          - Datum
+        - - Groepsgrootte
+          - Aantal
+  - title: Test een boeking
+    text: Voeg de boekingsvoorwaarden toe. Verstuur een proefaanvraag en kijk welke gegevens het team ontvangt.
+    panel:
+      kind: checks
+      title: Test een boeking
+      icon: i-heroicons-check
+      value: Vliegverzoek
+      rows:
+        - - Passagiers
+          - "4"
+        - - Contact
+          - Verstrekt
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Een aanvraag voor vier passagiers
+snippet:
+  label: Voorbeeldprompt
+  text: Maak een kort aanvraagformulier voor een ballonvaart bij zonsopgang. Vraag naar de gewenste datum, het aantal passagiers en een e-mailadres. Leg uit dat de piloot de vlucht bevestigt nadat die het weer heeft gecontroleerd.
+---
+Dawn Flight krijgt via dit formulier aanvragen voor ballonvaarten. Controleer of het datumveld een kalender opent, het aantal passagiers een getal is en het e-mailadres verplicht is.
+
+Stuur een testaanvraag voor vier passagiers. De bevestiging meldt dat de aanvraag binnen is. De piloot geeft de vertrektijd later door.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: ai-field-generation
+    reason: Voeg vragen over de vlucht toe aan het boekingsformulier.
+  - slug: mcp
+    reason: Maak het concept in gesprek met je AI-assistent.
+---
+::
+
+::feature-platform
+Vertel de AI welke beslissing je met de enquête wilt nemen. Vraag voor de bezorgtijden om een cijfer en een reden. Controleer in OpnForm of duidelijk is wat de laagste en de hoogste score betekenen.
+
+[Probeer de AI-formulierbouwer](/nl/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik de voorgestelde vragen aanpassen?
+    answer: Ja. Het concept opent in de editor. Je kunt de vragen aanpassen, opties toevoegen en de indeling veranderen.
+  - question: Wat zet ik in mijn opdracht aan de AI?
+    answer: Vertel wie het formulier invult, wat je wilt weten en welke beslissing je neemt. Vraag bij een ballonvaart naar voorkeursdata, het aantal passagiers en contactgegevens.
+  - question: Kan ik met AI vragen aan een bestaand concept toevoegen?
+    answer: Ja. Laat de AI alleen de ontbrekende vragen maken. Vergelijk de voorstellen met de velden die je wilt houden.
+  - question: Welke gegevens laat ik weg uit mijn opdracht?
+    answer: Gebruik verzonnen voorbeelden. Vraag voor een boeking om velden voor het e-mailadres en het aantal passagiers. De reizigers vullen hun eigen gegevens later in.
+---
+::

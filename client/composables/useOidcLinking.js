@@ -47,7 +47,10 @@ export const useOidcLinking = ({ publicCopy, publicLocale, publicRequestOptions 
       })
       .catch((error) => {
         const apiMessage = publicLocale?.value && publicLocale.value !== 'en' ? null : error.response?._data?.message
-        const errorMessage = apiMessage || publicCopy?.('oidcLinkFailed') || 'Failed to link your SSO account.'
+        const messageKey = error.response?._data?.error === 'oidc_domain_verification_required'
+          ? 'oidcDomainVerificationRequired'
+          : 'oidcLinkFailed'
+        const errorMessage = apiMessage || publicCopy?.(messageKey) || 'Failed to link your SSO account.'
         alert.error(errorMessage)
         return false
       })

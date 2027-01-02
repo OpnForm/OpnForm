@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Content;
 
+use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Http\Controllers\Controller;
+use App\Service\Branding\InstanceBranding;
 use App\Service\License\LicenseService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +14,8 @@ class FeatureFlagsController extends Controller
     public function index(): JsonResponse
     {
         $featureFlags = Cache::remember('feature_flags', 3600, function (): array {
+            $oidcAvailable = IdentityConnection::routableOidc()->exists();
+
             return [
                 'self_hosted' => config('app.self_hosted', true),
                 'setup_required' => config('app.self_hosted', true) && !\App\Models\User::max('id'),
@@ -48,26 +52,27 @@ class FeatureFlagsController extends Controller
                     'enable_self_hosted' => (bool) config('opnform.custom_code.enable_self_hosted', false),
                 ],
                 'oidc' => [
-                    'available' => $this->isOidcAvailable(),
-                    'forced' => config('oidc.force_login', false) && $this->isOidcAvailable(),
+                    'available' => $oidcAvailable,
+                    'forced' => config('oidc.force_login', false) && $oidcAvailable,
                 ],
-                'license' => $this->getLicenseFlags(),
+                'license' => null,
             ];
         });
+
+        // License changes must apply on the next page load, independent of the static flags cache.
+        if (config('app.self_hosted')) {
+            $featureFlags['license'] = $this->getLicenseFlags();
+            $featureFlags['branding'] = array_diff_key(
+                app(InstanceBranding::class)->effective(),
+                ['brand_emails' => true, 'hide_email_promotions' => true],
+            );
+        }
 
         return response()->json($featureFlags);
     }
 
-    /**
-     * Get license flags for self-hosted instances.
-     * Returns null for cloud deployments.
-     */
-    private function getLicenseFlags(): ?array
+    private function getLicenseFlags(): array
     {
-        if (!config('app.self_hosted')) {
-            return null;
-        }
-
         $licenseService = app(LicenseService::class);
         $result = $licenseService->checkLicense();
 
@@ -76,16 +81,6 @@ class FeatureFlagsController extends Controller
             'features' => $result->features,
             'expires_at' => $result->expiresAt?->format('c'),
         ];
-    }
-
-    /**
-     * Check if OIDC is available (at least one enabled connection exists).
-     */
-    private function isOidcAvailable(): bool
-    {
-        return \App\Enterprise\Oidc\Models\IdentityConnection::enabled()
-            ->where('type', \App\Enterprise\Oidc\Models\IdentityConnection::TYPE_OIDC)
-            ->exists();
     }
 
     /**

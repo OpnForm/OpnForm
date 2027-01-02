@@ -1,0 +1,103 @@
+---
+title: Generación de PDF
+description: Crea un informe de inspección, certificado o resumen de pedido. Asocia las respuestas a los campos de una plantilla PDF y descarga el documento.
+seo:
+  title: Generar un PDF con las respuestas de un formulario
+category: Respuestas
+order: 820
+benefit: Convierte una respuesta en un PDF descargable.
+availability: Plantillas PDF · Opciones de envío según el plan
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Visitas de obra
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Aplicar la plantilla PDF
+  label: Informe de visita
+  before: Respuestas enviadas
+  after: Informe de visita.pdf
+  detail: El PDF incluye el proyecto y las notas.
+  fallback: Falta copiar las notas en el documento.
+---
+
+::feature-setup
+---
+title: Convierte una visita de obra en un informe PDF
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Crea una plantilla
+    text: En el editor PDF, sube el informe en blanco o crea una página. Pon un nombre reconocible a la plantilla.
+    panel:
+      kind: input
+      title: Crea una plantilla
+      icon: i-heroicons-document-text
+      label: Nombre de la plantilla
+      value: Informe de obra
+      action: Crear plantilla
+  - title: Inserta las respuestas
+    text: Coloca zonas para el proyecto, la fecha y las notas. Vincula cada zona a su campo y deja varias líneas para las observaciones.
+    panel:
+      kind: mapping
+      title: Diseño del documento
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Encabezado
+          - Proyecto
+        - - Cuerpo
+          - Notas de la visita
+  - title: Comprueba el documento
+    text: Genera un PDF con notas largas. Revisa cada página antes de ofrecer la descarga o adjuntarlo al correo.
+    panel:
+      kind: checks
+      title: Comprueba el documento
+      icon: i-heroicons-check
+      value: Vista previa del informe
+      rows:
+        - - Proyecto
+          - Mostrado
+        - - Notas
+          - Caben en la página
+---
+::
+
+::feature-example
+---
+title: Un informe de obra para el cliente
+---
+Una arquitecta anota el proyecto, la fecha y las observaciones en el móvil durante una visita. El estudio usa el mismo formato de informe para cada cliente.
+
+North Studio coloca el proyecto en el encabezado del PDF y las notas en el cuerpo. Genera un informe con un comentario largo y un campo opcional vacío. Revisa los saltos de página antes de compartirlo.
+::
+
+::feature-related
+---
+title: Utiliza el documento generado
+items:
+  - slug: signature-forms
+    reason: Recoge la firma del cliente durante la visita.
+  - slug: custom-email-design
+    reason: Personaliza el correo que acompaña al informe.
+---
+::
+
+::feature-platform
+En un informe de inspección, pasa al PDF el lugar, la fecha, los hallazgos y la firma. Prueba la dirección más larga que esperas recibir y revisa que queda espacio para firmar.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Tengo que partir de un PDF?
+    answer: No. Empieza con un diseño en blanco o sube un PDF para conservar el diseño que ya usa tu equipo.
+  - question: ¿Qué hago si cambio una pregunta?
+    answer: Revisa las zonas vinculadas, sobre todo al borrar o sustituir un campo. Genera una prueba y comprueba los valores.
+  - question: ¿Cómo doy una copia a quien responde?
+    answer: Elige la plantilla para el botón de descarga final o adjúntala a un aviso de correo compatible. Revisa el archivo como destinatario.
+  - question: ¿Puedo descargar una sola respuesta?
+    answer: Sí. Abre la respuesta, elige la plantilla y descarga el PDF completado.
+  - question: ¿Cómo evito que se corte el texto?
+    answer: Prueba un nombre largo, un comentario de varias líneas y un campo opcional vacío. Ajusta el espacio y vuelve a generar el documento.
+---
+::

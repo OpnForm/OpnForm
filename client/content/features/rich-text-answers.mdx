@@ -1,0 +1,100 @@
+---
+title: Rich text answers
+description: Let people organize a pitch with headings, emphasis and lists. Ask for a structured answer inside the form without requiring a separate document.
+seo:
+  title: Rich text answers for proposals and structured feedback
+category: Form Fields
+order: 560
+benefit: Make long answers easier to read.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Episode pitch
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Enable rich text
+  label: Episode outline
+  before: Plain text
+  after: Headings and lists
+  detail: Intro · Guest interview · Listener questions
+  fallback: The entire episode pitch appears as one block.
+---
+
+::feature-setup
+---
+title: Collect a structured answer
+steps:
+  - title: Choose rich text
+    text: Insert a rich text answer field where the contributor should write their proposal.
+    panel:
+      kind: input
+      title: Choose rich text
+      icon: i-heroicons-document-text
+      label: Field type
+      value: Rich text
+      action: Add field
+  - title: Explain the format
+    text: Ask for the sections you need, with a short example in the instructions.
+    panel:
+      kind: table
+      title: Episode outline
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opening
+          - One sentence
+        - - Topics
+          - List
+  - title: Review a pitch
+    text: Submit a sample outline with a short list and check its appearance in the response view.
+    panel:
+      kind: summary
+      title: Review a pitch
+      icon: i-heroicons-document-text
+      value: Producer review
+      rows:
+        - - Guest
+          - Named
+        - - Topics
+          - 3 items
+---
+::
+
+::feature-example
+---
+title: A pitch a producer can skim
+---
+Podcast guests submit episode ideas. The producer needs to spot the guest’s name, three talking points and a closing question in each pitch.
+
+Ask for a one-sentence opening, a list of three topics and a final question on its own line. Review the outline in the response before requesting a separate document.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: text-fields
+    reason: Use a simple text answer for the working title.
+  - slug: file-upload-forms
+    reason: Collect a short audio sample alongside the written pitch.
+---
+::
+
+::feature-platform
+For a grant proposal, ask for a short summary followed by a list of milestones. Keep the funding amount in a number field so it remains easy to compare across proposals.
+::
+
+::feature-questions
+---
+items:
+  - question: Is a rich text block the same thing?
+    answer: A content block displays instructions you write. A rich text field gives respondents an editor for their own answer.
+  - question: Should I check exported answers?
+    answer: Yes. A spreadsheet or email may display formatting differently. Try a sample response in the destination you use.
+  - question: When would a plain text field work better?
+    answer: Use plain text for titles and names you want to sort or copy into another system. Keep rich text for the pitch itself, where paragraphs and lists help the reader.
+  - question: What belongs in a separate field?
+    answer: Separate anything you need to filter, total or route later. Keep the narrative in rich text and put dates, categories and prices in their own fields.
+---
+::

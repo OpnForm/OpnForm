@@ -6,9 +6,9 @@ use Illuminate\Http\Request;
 
 class UserAgentHelper
 {
-    private $browser;
-    private $request;
-    private $userAgent;
+    private ?BrowserDetection $browser = null;
+    private ?Request $request = null;
+    private readonly string $userAgent;
 
     public function __construct(Request $request)
     {

@@ -1,0 +1,100 @@
+---
+title: Escáner de códigos de barras y QR
+description: Escanea el código de un producto, una etiqueta o una entrada con la cámara del móvil. Comprueba el valor obtenido antes de enviar el formulario.
+seo:
+  title: Escanear códigos de barras o QR en un formulario
+category: Campos de formulario
+order: 525
+benefit: Registra referencias sin teclearlas.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: museumshop
+  mark: gallery
+  brand: Paper Store
+  event: Inventario
+  icon: i-heroicons-qr-code
+  variant: field
+  toggle: Escanear con la cámara
+  label: Código de producto
+  before: Entrada manual
+  after: PS-04712
+  detail: El código escaneado se añade al campo.
+  fallback: El personal escribe la referencia a mano.
+---
+
+::feature-setup
+---
+title: Escanea el código de un artículo
+steps:
+  - title: Elige el lector
+    text: Añade un lector de códigos de barras o QR según las etiquetas del almacén.
+    panel:
+      kind: input
+      title: Elige el lector
+      icon: i-heroicons-qr-code
+      label: Inventario
+      value: Lector de código de barras
+      action: Añadir campo
+  - title: Prueba la cámara
+    text: Abre el formulario en un dispositivo compatible. Permite la cámara y enfoca una etiqueta bien iluminada.
+    panel:
+      kind: table
+      title: Vista previa del lector
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Cámara
+          - Permitido
+        - - Referencia
+          - PS-04712
+  - title: Comprueba el código
+    text: Introduce la cantidad y envía. Compara el dato guardado con la etiqueta, incluidos los ceros iniciales.
+    panel:
+      kind: summary
+      title: Comprueba el código
+      icon: i-heroicons-document-text
+      value: Inventario
+      rows:
+        - - Referencia
+          - PS-04712
+        - - Cantidad
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Inventario en la tienda de la galería
+---
+Una galería hace el inventario de postales y láminas con el móvil. Dos ediciones casi idénticas llevan códigos distintos.
+
+Escanea la etiqueta de un lote de 24 postales. Comprueba que se guarde PS-04712 junto a la cantidad 24 y que se conserve el cero del código impreso.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: number-fields
+    reason: Anota las unidades contadas de cada producto.
+  - slug: refillable-forms
+    reason: Empieza otro registro sin abrir un enlace nuevo.
+---
+::
+
+::feature-platform
+Para prestar material, escanea primero la etiqueta y pide después la fecha de devolución. Compara el código guardado con el impreso, sobre todo si empieza por cero.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Y si no hay cámara?
+    answer: Revisa los permisos del navegador y ofrece un campo de texto para introducir el código a mano.
+  - question: ¿Es el QR para compartir el formulario?
+    answer: No. El lector guarda el código como respuesta. El QR para compartir abre el formulario.
+  - question: ¿Necesito otro campo para la cantidad?
+    answer: Sí. Guarda el código y la cantidad en campos separados para revisarlos por columnas en la hoja de cálculo.
+  - question: ¿El lector también añade la descripción?
+    answer: Solo captura el valor de la etiqueta. Úsalo para buscar el nombre y las existencias en tu catálogo.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Campi obbligatori condizionali
+description: Rendi obbligatorio l’indirizzo solo per la consegna a domicilio. Chi ritira in negozio può completare l’ordine senza indicarlo.
+seo:
+  title: Rendi un campo obbligatorio in base alla risposta
+category: Logica e convalida
+order: 235
+benefit: Evita di bloccare l’invio per un dato superfluo.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Opzioni di consegna
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Richiedi indicazioni
+  label: Ingresso con cancello
+  before: Istruzioni facoltative
+  after: Istruzioni obbligatorie
+  detail: Senza cancello la domanda è facoltativa.
+  fallback: L’indirizzo con cancello passa senza istruzioni.
+---
+
+::feature-setup
+---
+title: Chiedi istruzioni se c’è un cancello
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Chiedi come si accede
+    text: Chiedi se all’ingresso c’è un cancello. Offri le opzioni “Con cancello” e “Libero” e aggiungi un campo per le istruzioni di consegna.
+    panel:
+      kind: input
+      title: Chiedi come si accede
+      icon: i-heroicons-exclamation-circle
+      label: Ingresso
+      value: Con cancello o libero
+      action: Aggiungi opzione
+  - title: Definisci quando serve la risposta
+    text: Nelle regole del campo delle istruzioni, rendi la risposta obbligatoria solo se il cliente sceglie “Con cancello”. Negli altri casi lasciala facoltativa.
+    panel:
+      kind: mapping
+      title: Regola di consegna
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo di ingresso
+          - Con cancello
+        - - Istruzioni
+          - Obbligatorie
+  - title: Prova senza indicazioni
+    text: Scegli “Con cancello” e prova a proseguire senza istruzioni. Passa a “Libero” e verifica che sia possibile inviare il modulo con il campo vuoto.
+    panel:
+      kind: checks
+      title: Prova senza indicazioni
+      icon: i-heroicons-check
+      value: Senza istruzioni
+      rows:
+        - - Con cancello
+          - Obbligatorie
+          - true
+        - - Libero
+          - Facoltative
+---
+::
+
+::feature-example
+---
+title: Basta l’indirizzo per la consegna?
+---
+Il corriere deve sapere come superare il cancello di un edificio. Se l’ingresso è libero, spesso non c’è nulla da spiegare.
+
+Quick Parcel chiede le istruzioni solo a chi sceglie “Con cancello”. Chi seleziona “Libero” può proseguire senza scrivere “Non applicabile”.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: conditional-logic
+    reason: Mostra le istruzioni solo per gli ingressi con cancello.
+  - slug: field-validation
+    reason: Controlla il formato del riferimento indicato.
+---
+::
+
+::feature-platform
+In una candidatura rendi obbligatorio il link al portfolio solo per le posizioni di design. Seleziona un altro ruolo e verifica che si possa proseguire con il campo vuoto.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso nascondere la domanda quando non serve?
+    answer: Sì. Combina una regola di visibilità con l’obbligo e verifica che la domanda nascosta permetta l’invio.
+  - question: Viene controllato anche il contenuto?
+    answer: L’obbligo richiede un valore. Per controllarne il formato aggiungi una regola di convalida.
+  - question: E se qualcuno cambia scelta?
+    answer: La regola usa le risposte attuali. Torna indietro nell’anteprima e cambia il tipo di ingresso.
+  - question: Come provo i due percorsi?
+    answer: Scegli un ingresso con cancello senza istruzioni. Inserisci il codice per togliere l’errore. Cancellalo e scegli l’ingresso libero. Ora puoi inviare.
+---
+::

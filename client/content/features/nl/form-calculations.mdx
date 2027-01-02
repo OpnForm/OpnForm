@@ -1,0 +1,110 @@
+---
+title: Berekeningen in formulieren
+description: Vermenigvuldig het aantal met de prijs, tel verzendkosten op of bereken een quizscore. Toon het totaal in het formulier, de bevestiging of een pdf.
+seo:
+  title: Prijzen en totalen berekenen in een formulier
+category: Logica en validatie
+order: 210
+benefit: Toon tijdens het invullen een totaal of score.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Teamshirts
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Orderbedrag berekenen
+  label: 6 shirts × € 15
+  before: Alleen de stukprijs
+  after: Totaal € 90
+  detail: Het totaal verandert met het aantal.
+  fallback: De klant rekent zelf het bedrag uit.
+---
+
+::feature-setup
+---
+title: Bereken het totaal tijdens het bestellen
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Vraag het aantal
+    text: Maak een getalveld voor het aantal shirts. Bepaal of dat leeg mag blijven.
+    panel:
+      kind: input
+      title: Vraag het aantal
+      icon: i-heroicons-calculator
+      label: Bestelhoeveelheid
+      value: Aantal shirts
+      action: Getal toevoegen
+  - title: Stel de formule in
+    text: Vermenigvuldig het aantal in de formule-editor met 15. Geef de uitkomst een naam.
+    panel:
+      kind: fields
+      title: Besteltotaal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Hoeveelheid
+          - "6"
+        - - Prijs
+          - €15
+  - title: Toon het resultaat
+    text: Toon het bedrag. Controleer of zes shirts € 90 kosten en twee shirts € 30.
+    panel:
+      kind: summary
+      title: Toon het resultaat
+      icon: i-heroicons-document-text
+      value: Offerte
+      rows:
+        - - Artikelen
+          - "6"
+        - - Totaal
+          - €90
+---
+::
+
+::feature-example
+---
+title: Een bestelling met een optionele korting
+snippet:
+  label: Totaal in euro
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Aantal · Korting · Totaal
+---
+Cotton Club rekent € 15 per shirt. Vervang `{quantity}` en `{discount}` in de formule-editor door je getalvelden. De korting in euro geldt voor de hele bestelling.
+
+Zonder korting kosten zes shirts € 90 en vijf € 75. IFBLANK gebruikt nul bij een lege korting. Geef € 5 korting op vijf shirts en controleer of er € 70 overblijft.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: ai-formula-assistant
+    reason: Beschrijf de prijsregel en laat de AI een formule maken.
+  - slug: payment-forms
+    reason: Gebruik het gecontroleerde totaal om de bestelling af te rekenen.
+---
+::
+
+::feature-platform
+Bereken de drukprijs uit het aantal posters, de prijs per stuk en de vaste instelkosten. Bij 20 posters van € 3 en € 10 instelkosten hoort het totaal € 70 te zijn.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan het resultaat in een pdf?
+    answer: Ja. Zet de berekende variabele in een geschikt sjabloon en test een bestelling.
+  - question: Wordt de getoonde prijs afgeschreven?
+    answer: De formule toont een bedrag. Stel voor de betaling een betaalveld in en controleer het totaal en de toegestane kortingen.
+  - question: Hoe test ik de berekening?
+    answer: Reken één shirt en een grote bestelling zelf na. Test ook een leeg aantal.
+  - question: Wat als een getal ontbreekt?
+    answer: Gebruik IFBLANK voor nul als de korting leeg is. Vraag een ontbrekend aantal op voor je een definitieve prijs berekent.
+---
+::

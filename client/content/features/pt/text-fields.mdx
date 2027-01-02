@@ -1,0 +1,100 @@
+---
+title: Campos de texto
+description: Use uma linha para o nome e um campo maior para a descrição. Limite os caracteres quando o texto precisar caber em uma etiqueta.
+seo:
+  title: Escolha entre texto curto e resposta longa
+category: Campos de formulário
+order: 535
+benefit: Receba respostas curtas ou notas detalhadas.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Adoção
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Permitir respostas longas
+  label: Sua casa
+  before: Uma linha
+  after: Várias linhas
+  detail: Casa tranquila com jardim cercado.
+  fallback: Só cabe uma nota curta.
+---
+
+::feature-setup
+---
+title: Reserve espaço para cada resposta
+steps:
+  - title: Adicione um campo de texto
+    text: Adicione um campo de texto e pergunte sobre um detalhe da rotina do animal.
+    panel:
+      kind: input
+      title: Adicione um campo de texto
+      icon: i-heroicons-bars-3-bottom-left
+      label: Pergunta
+      value: Conte-nos sobre sua casa
+      action: Adicionar campo
+  - title: Escolha o formato
+    text: Use uma linha para o nome e várias para descrever o dia a dia.
+    panel:
+      kind: fields
+      title: Formato da resposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nome
+          - Uma única linha
+        - - Casa
+          - Múltiplas linhas
+  - title: Leia uma resposta de teste
+    text: Digite duas frases no celular e confira a resposta na tabela.
+    panel:
+      kind: summary
+      title: Leia uma resposta de teste
+      icon: i-heroicons-document-text
+      value: Adoção
+      rows:
+        - - Nome
+          - Sam
+        - - Casa
+          - Jardim
+---
+::
+
+::feature-example
+---
+title: Uma solicitação de adoção com contexto
+---
+O abrigo precisa do nome para a lista de interessados e de uma descrição da casa para a equipe de adoção.
+
+A New Paws reserva uma linha para o nome. No segundo campo, Sam descreve o quintal cercado, os outros animais e a rotina. Confira se todo o texto ficou registrado.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: rich-text-answers
+    reason: Permita listas e parágrafos na descrição.
+  - slug: field-help-text
+    reason: Mostre um exemplo dos detalhes de que o abrigo precisa.
+---
+::
+
+::feature-platform
+Na ficha de adoção, reserve uma linha para o nome do animal e várias para a rotina da família. A equipe identifica o nome na lista e abre a ficha para ler os detalhes.
+::
+
+::feature-questions
+---
+items:
+  - question: Serve para pedir um e-mail?
+    answer: Use um campo de e-mail para validar o formato ou enviar uma confirmação automática.
+  - question: Dá para formatar a resposta?
+    answer: O texto simples aceita quebras de linha. Use texto formatado para destaques e listas.
+  - question: Texto curto ou longo?
+    answer: Use o curto para o nome. Em um pedido de adoção, dê mais espaço para descrever o futuro lar do animal.
+  - question: Vale pedir um código como texto?
+    answer: Sim, quando serve de identificação. O texto preserva zeros à esquerda, letras e hífens.
+---
+::

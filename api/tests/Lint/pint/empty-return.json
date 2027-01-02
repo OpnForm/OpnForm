@@ -1,0 +1,17 @@
+{
+  "preset": "empty",
+  "rules": {
+    "phpdoc_no_empty_return": true,
+    "no_empty_phpdoc": true,
+    "phpdoc_trim": true
+  },
+  "notPath": [
+    "Service/Forms/Analytics/BrowserDetection.php"
+  ],
+  "in": [
+    "app",
+    "database",
+    "routes",
+    "tests"
+  ]
+}

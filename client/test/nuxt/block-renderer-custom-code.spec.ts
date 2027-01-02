@@ -28,3 +28,19 @@ describe('BlockRenderer custom code', () => {
     wrapper.unmount()
   })
 })
+
+it('preserves handler and script content when an authorized HTML block mounts or changes', async () => {
+  const { trackCustomCodeErrors } = await import('~/lib/telemetry/custom-code-errors.js')
+  trackCustomCodeErrors()
+  const block = { type: 'nf-code', id: 'code', content: '<button onclick="doSomething()">Click</button>' }
+  const wrapper = mount(BlockRenderer, {
+    props: { block, formManager: { config: ref({ properties: [block] }) } },
+    global: { provide: { allowCustomCodeExecution: ref(true) } },
+  })
+  expect(wrapper.get('button').attributes('onclick')).toBe('doSomething()')
+  const content = '<img onerror="handleError()"><script>doNothing()</script>'
+  await wrapper.setProps({ block: { ...block, content } })
+  expect(wrapper.get('img').attributes('onerror')).toBe('handleError()')
+  expect(wrapper.get('script').text()).toBe('doNothing()')
+  wrapper.unmount()
+})

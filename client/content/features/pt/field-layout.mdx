@@ -1,0 +1,102 @@
+---
+title: Largura e layout dos campos
+description: Em um orçamento, agrupe largura e altura na mesma linha. Reserve a próxima para os detalhes do pedido e confira a ordem dos campos no celular.
+seo:
+  title: Coloque dois campos lado a lado no formulário
+category: Design e marca
+order: 325
+benefit: Coloque campos curtos lado a lado.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Pedidos de pipas
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Usar duas colunas
+  label: Medidas da pipa
+  before: Campos empilhados
+  after: Largura / Altura
+  detail: Reserve uma linha inteira para observações.
+  fallback: Largura e altura ficam em linhas separadas.
+---
+
+::feature-setup
+---
+title: Coloque dois campos na mesma linha
+steps:
+  - title: Escolha os campos
+    text: Escolha dois campos seguidos, como largura e altura.
+    panel:
+      kind: input
+      title: Escolha os campos
+      icon: i-heroicons-view-columns
+      label: Primeiro campo
+      value: Largura da pipa
+      action: Editar o layout
+  - title: Ajuste as larguras
+    text: Se o layout permitir, reserve metade da linha para cada um. Deixe a descrição em uma linha própria.
+    panel:
+      kind: fields
+      title: Layout dos campos
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Largura
+          - 50%
+        - - Altura
+          - 50%
+  - title: Teste no celular
+    text: Confira os rótulos no celular e use a tecla Tab para testar a ordem no computador.
+    panel:
+      kind: checks
+      title: Teste no celular
+      icon: i-heroicons-check
+      value: Prévia
+      rows:
+        - - Medidas
+          - Lado a lado
+        - - Anotações
+          - Linha completa
+---
+::
+
+::feature-example
+---
+title: Largura e altura de uma pipa
+---
+Um fabricante de pipas pede a largura, a altura e o desenho. Com as medidas distantes uma da outra, o cliente pode inverter os números.
+
+Coloque a largura e a altura na mesma linha em telas maiores. Reserve a linha de baixo para o desenho. No celular, confira a posição de cada rótulo.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: rich-content-blocks
+    reason: Apresente o próximo grupo com um título e uma nota.
+  - slug: mobile-friendly-forms
+    reason: Teste a digitação das medidas em uma tela pequena.
+---
+::
+
+::feature-platform
+Em um endereço, deixe uma linha para a rua. Coloque o CEP ao lado da cidade e teste um nome comprido com uma mensagem de erro para conferir o espaço.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso ajustar os blocos de conteúdo?
+    answer: Abra as opções do bloco para ver as larguras e os alinhamentos disponíveis.
+  - question: Quando usar uma linha inteira?
+    answer: Para perguntas longas, observações detalhadas ou vídeos. Teste com uma resposta longa.
+  - question: E em uma tela estreita?
+    answer: Confira no celular se os rótulos fazem sentido quando os campos ficam um embaixo do outro.
+  - question: Como separar grupos na mesma página?
+    answer: Insira uma divisória e um título curto. Uma quebra de página inicia outra etapa.
+  - question: Como colocar duas perguntas na mesma linha?
+    answer: Defina metade da largura para cada campo consecutivo. Confira a linha na tela grande e a ordem no celular.
+---
+::

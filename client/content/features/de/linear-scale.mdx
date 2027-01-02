@@ -1,0 +1,102 @@
+---
+title: Lineare Skalen
+description: Bitte um einen Wert von 1 bis 10 und beschrifte beide Enden. Nutze für jedes Event dieselbe Frage und Skala, damit du die Ergebnisse vergleichen kannst.
+seo:
+  title: Umfrage mit einer linearen Skala von 1 bis 10 erstellen
+category: Umfragen und Quizze
+order: 635
+benefit: Miss Meinungen zwischen zwei klaren Endpunkten.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: cinema
+  mark: festival
+  brand: Roof Cinema
+  event: Kinoabend
+  icon: i-heroicons-chart-bar
+  variant: field
+  control: scale
+  percent: 80
+  toggle: Skala beschriften
+  label: Würdest du wiederkommen?
+  before: Zahlen ohne Beschriftung
+  after: 8 von 10
+  detail: 1 = Unwahrscheinlich · 10 = Sehr wahrscheinlich
+  fallback: Die Enden sind unbeschriftet.
+---
+
+::feature-setup
+---
+title: Die Enden einer Skala beschriften
+steps:
+  - title: Eine Frage stellen
+    text: Frage mit einer Skala, wie wahrscheinlich ein weiterer Kinobesuch ist. Frage den Preis getrennt ab.
+    panel:
+      kind: input
+      title: Eine Frage stellen
+      icon: i-heroicons-chart-bar
+      label: Frage
+      value: Würdest du wiederkommen?
+      action: Skala hinzufügen
+  - title: Beide Enden benennen
+    text: Lege den Bereich fest und benenne die Enden mit „Unwahrscheinlich“ und „Sehr wahrscheinlich“.
+    panel:
+      kind: fields
+      title: Antwortskala
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Niedrig
+          - Unwahrscheinlich
+        - - Hoch
+          - Sehr wahrscheinlich
+  - title: Antwort prüfen
+    text: Teste Werte nahe beiden Enden. Passt die gespeicherte Zahl zur jeweiligen Beschriftung?
+    panel:
+      kind: summary
+      title: Antwort prüfen
+      icon: i-heroicons-document-text
+      value: Kinoabend
+      rows:
+        - - Bewertung
+          - 8 von 10
+        - - Antwort
+          - Gespeichert
+---
+::
+
+::feature-example
+---
+title: Was bedeutet eine Fünf nach dem Film?
+---
+Roof Cinema möchte nach jedem Freiluftfilm wissen, ob die Gäste wiederkommen würden. Eine 8 allein verrät wenig über die Bedeutung der Skala.
+
+Frage „Würdest du wiederkommen?“. Beschrifte 1 mit „Unwahrscheinlich“ und 10 mit „Sehr wahrscheinlich“. Behalte diese Formulierung beim nächsten Film bei.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: ratings-and-scales
+    reason: Frage direkt nach dem Film nach Sternen.
+  - slug: matrix-questions
+    reason: Bewerte Schauspiel, Ton und Handlung mit derselben Skala.
+---
+::
+
+::feature-platform
+Frage nach der Vorstellung, wie wahrscheinlich eine Empfehlung ist. Beschrifte 1 mit „Sehr unwahrscheinlich“ und 10 mit „Sehr wahrscheinlich“. Bitte auf Wunsch um eine kurze Begründung.
+::
+
+::feature-questions
+---
+items:
+  - question: Was ist anders als bei Sternen?
+    answer: Bei einer Skala stehen Zahlen und benannte Endpunkte im Vordergrund. Sterne sind eine schnelle visuelle Bewertung.
+  - question: Kann ich zwei Veranstaltungen vergleichen?
+    answer: Nutze bei beiden dieselbe Frage, denselben Bereich und dieselben Beschriftungen.
+  - question: Brauche ich pro Punkt eine Frage?
+    answer: Nein. Eine Skala erfasst einen Wert. Für mehrere Themen nutze eigene Fragen oder eine Matrix.
+  - question: Von 1 bis 5 oder von 1 bis 10?
+    answer: Wenige Stufen reichen für einen schnellen Eindruck. Mehr Stufen erlauben feinere Unterschiede. Behalte Bereich und Richtung beim Vergleich bei.
+---
+::

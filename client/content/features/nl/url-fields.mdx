@@ -1,0 +1,100 @@
+---
+title: Velden voor webadressen
+description: Vraag een link naar een portfolio, profiel of project. Het URL-veld herkent onvolledige adressen zodat iemand de link vooraf kan verbeteren.
+seo:
+  title: Een webadres opvragen en controleren in een formulier
+category: Formuliervelden
+order: 550
+benefit: Controleer het formaat van ingevoerde links.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: jewelry
+  mark: petal
+  brand: Facet Workshop
+  event: Aanmeldingen makers
+  icon: i-heroicons-link
+  variant: field
+  toggle: Linkopmaak controleren
+  label: Portfolio
+  before: Mijn portfolio
+  after: https://example.com
+  detail: Eén link voor de jury.
+  fallback: De jury heeft het volledige adres nodig.
+---
+
+::feature-setup
+---
+title: Vraag een link die het team kan openen
+steps:
+  - title: Kies het URL-veld
+    text: Voeg een URL-veld toe en vraag naar de pagina die de jury moet zien.
+    panel:
+      kind: input
+      title: Kies het URL-veld
+      icon: i-heroicons-link
+      label: Label voor het veld
+      value: Link naar portfolio
+      action: Veld toevoegen
+  - title: Geef een voorbeeld
+    text: Toon een volledig adres en leg uit of de link zonder inloggen moet werken.
+    panel:
+      kind: table
+      title: Portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formaat
+          - Volledige URL
+        - - Toegang
+          - Openbaar
+  - title: Test het adres
+    text: Probeer een onjuist adres. Verstuur daarna een volledige link en open die in een andere browser zonder in te loggen.
+    panel:
+      kind: checks
+      title: Test het adres
+      icon: i-heroicons-check
+      value: Beoordeling van portfolio
+      rows:
+        - - Formaat
+          - Goedgekeurd
+        - - Pagina
+          - Toegankelijk
+---
+::
+
+::feature-example
+---
+title: Een portfolio zonder grote bijlage
+---
+Een sieradenbeurs vraagt elke maker om één portfoliolink. Ook een geldig webadres kan de jury naar een inlogpagina sturen.
+
+Vraag om de volledige URL. Laat de maker die eerst in een privévenster openen. De jury moet de collectie kunnen bekijken zonder toegang aan te vragen.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: file-upload-forms
+    reason: Accepteer een bestand van makers zonder website.
+  - slug: field-validation
+    reason: Controleer de overige gegevens van de aanmelding.
+---
+::
+
+::feature-platform
+Vraag bij een ontwerpwedstrijd apart om een link naar het portfolio en naar de inzending. Geef de velden eigen namen, zodat de jury het juiste werk direct opent.
+::
+
+::feature-questions
+---
+items:
+  - question: Is een geldige URL openbaar?
+    answer: Nee. Een goed geschreven link kan naar een afgeschermde pagina leiden.
+  - question: Wat als iemand geen website heeft?
+    answer: Bied een upload aan of toon die optie als een portfoliolink ontbreekt.
+  - question: Kan ik meerdere links vragen?
+    answer: Gebruik per bestemming een URL-veld met een duidelijk label zoals ‘Portfolio’ of ‘Productvideo’.
+  - question: Hoe voorkom ik dat de jury geen toegang heeft?
+    answer: Laat kandidaten de link in een privévenster testen. Moeten ze inloggen, laat ze dan de deelinstellingen controleren.
+---
+::

@@ -16,14 +16,10 @@ class Token
     public const string COMMA = 'COMMA';
     public const string EOF = 'EOF';
 
-    public string $type;
-    public mixed $value;
-    public int $position;
-
-    public function __construct(string $type, mixed $value, int $position)
-    {
-        $this->type = $type;
-        $this->value = $value;
-        $this->position = $position;
+    public function __construct(
+        public string $type,
+        public mixed $value,
+        public int $position,
+    ) {
     }
 }

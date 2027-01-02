@@ -1,0 +1,103 @@
+---
+title: Validação de campos
+description: Aceite referências como MX-1208 e indique como corrigir um dígito ausente. Defina regras de tamanho, comparação ou formato por campo.
+seo:
+  title: Valide os campos antes de enviar o formulário
+category: Lógica e validação
+order: 230
+benefit: Mostre o que corrigir antes do envio.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Peças de reposição
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Validar o código da peça
+  label: Código da peça
+  before: MX-12
+  after: MX-1208
+  detail: Use duas letras e quatro dígitos.
+  fallback: Faltam dois dígitos no código.
+---
+
+::feature-setup
+---
+title: Ajude a corrigir o código de uma peça
+steps:
+  - title: Escolha uma regra
+    text: Abra a validação do código da peça e escolha uma regra de formato.
+    panel:
+      kind: input
+      title: Escolha uma regra
+      icon: i-heroicons-check-badge
+      label: Campo
+      value: Código da peça
+      action: Adicionar validação
+  - title: Dê um exemplo válido
+    text: Defina o padrão. Mostre MX-1208 como exemplo e explique que são necessários quatro dígitos.
+    panel:
+      kind: fields
+      title: Formato esperado
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prefixo
+          - MX
+        - - Dígitos
+          - "4"
+  - title: Teste vários códigos
+    text: Teste MX-12, um código com uma letra a mais e MX-1208. Confira quando o erro aparece.
+    panel:
+      kind: checks
+      title: Teste vários códigos
+      icon: i-heroicons-check
+      value: Pedido de peças
+      rows:
+        - - MX-12
+          - Rejeitado
+        - - MX-1208
+          - Aceito
+---
+::
+
+::feature-example
+---
+title: Uma peça fácil de localizar no catálogo
+snippet:
+  label: Mensagem de erro
+  text: Digite MX, um hífen e os quatro dígitos da etiqueta. Por exemplo, MX-1208.
+---
+A oficina reconhece a peça pelo código da etiqueta. Quando recebe MX-12, precisa pedir os dados que faltam ao comprador.
+
+Teste primeiro MX-12. A mensagem ao lado do campo deve explicar o que falta. Digite MX-1208 e confira se já pode avançar.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: input-masks
+    reason: Use uma máscara para orientar a digitação.
+  - slug: conditional-required-fields
+    reason: Exija o número de série apenas para as peças que precisam dele.
+---
+::
+
+::feature-platform
+Para reservas de uma a oito pessoas, teste 0, 1, 8 e 9. O formulário deve aceitar 1 e 8 e pedir uma correção nos outros dois casos.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso validar um campo obrigatório?
+    answer: Sim. A obrigatoriedade exige um valor. A validação verifica se ele atende à regra.
+  - question: Qual é a diferença para uma máscara?
+    answer: A máscara orienta a digitação. A validação também pode comparar com outra resposta.
+  - question: Posso exigir o código só para algumas peças?
+    answer: Sim. Crie uma condição e teste os dois caminhos com um código válido e com o campo vazio.
+  - question: Como escrever um erro útil?
+    answer: Mostre um exemplo ao lado do campo, como “Digite MX, um hífen e quatro dígitos, como MX-1208”.
+---
+::

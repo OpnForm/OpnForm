@@ -1,0 +1,107 @@
+---
+title: Custom SMTP
+description: Use your provider’s SMTP host, port and sender address for form emails. Test a confirmation and a staff alert to check what each recipient sees.
+seo:
+  title: Send form emails through your own SMTP server
+category: Emails & Alerts
+order: 915
+benefit: Send form emails from your own address.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: kiln
+  brand: Kiln Studio
+  event: Pottery night
+  icon: i-heroicons-envelope
+  variant: sender
+  toggle: Use custom SMTP
+  label: From
+  before: OpnForm
+  after: hello@kiln.studio
+  detail: Your pottery class is booked!
+---
+
+::feature-setup
+---
+title: Send form emails through your provider
+guide: https://help.opnform.com/en/article/how-to-send-emails-using-your-own-domain-name-and-email-address-13kkcif/
+steps:
+  - title: Open Emails
+    text: Go to your workspace settings and choose Emails. Have your provider’s SMTP settings ready.
+    panel:
+      kind: settings
+      title: Email settings
+      icon: i-heroicons-envelope
+      rows:
+        - - Host / Server
+          - smtp.kiln.studio
+        - - Port
+          - "587"
+      label: Encryption
+      options:
+        - TLS
+        - SSL
+        - None
+  - title: Add your sender
+    text: Enter the host, port, encryption method, credentials and an address your provider allows you to use.
+    panel:
+      kind: settings
+      title: Sender details
+      icon: i-heroicons-envelope
+      rows:
+        - - Username
+          - Kiln Studio
+        - - Password
+          - ••••••••
+      label: Sender address
+      value: hello@kiln.studio
+  - title: Check a confirmation
+    text: Save the settings. Submit a form with email confirmation enabled and check the sender in your inbox.
+    panel:
+      kind: mail
+      title: Confirmation email
+      icon: i-heroicons-check
+      label: Kiln Studio
+      value: hello@kiln.studio
+      note: Your pottery class is booked!
+---
+::
+
+::feature-example
+---
+title: A booking you can find on Friday
+---
+A student books a pottery class on Monday. By Friday evening, the confirmation is buried under a week of email. The name the student remembers is Kiln Studio.
+
+Kiln Studio uses its own provider and an approved address, hello@kiln.studio. Send a sample to your inbox with your own sender settings. Search by sender and confirm that the class details are easy to find.
+::
+
+::feature-related
+---
+title: Connect the form to the inbox
+items:
+  - slug: custom-domains
+    reason: Match the booking link to the studio address students will see in their inbox.
+  - slug: partial-submissions
+    reason: Review unfinished bookings separately so you can tell them apart from confirmed reservations.
+---
+::
+
+::feature-platform
+For a pottery studio, the public form can stay on OpnForm while confirmations come from hello@kiln.studio. Check the sender, reply destination and delivery of a real test message.
+::
+
+::feature-questions
+---
+items:
+  - question: Which plan includes custom SMTP?
+    answer: On OpnForm Cloud, custom SMTP is available from the Pro plan.
+  - question: Does this apply to every workspace?
+    answer: No. Each workspace can have its own sender. Other workspaces keep their existing settings.
+  - question: Do I need a custom domain for my forms?
+    answer: No. The email provider controls your sender address. A custom form domain controls the link people open.
+  - question: What should I check before publishing?
+    answer: Use a sender address approved by your email provider.
+  - question: The SMTP test works. Why is a confirmation still missing?
+    answer: Check that the form belongs to the configured workspace. Verify the recipient field and any sending conditions, then look for the test message in your provider’s delivery log.
+---
+::
