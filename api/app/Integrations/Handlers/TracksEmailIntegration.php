@@ -79,17 +79,22 @@ trait TracksEmailIntegration
         }
     }
 
-    private function sendTrackedEmails(array $addresses): void
+    private function sendTrackedEmails(array $addresses, array $respondentAddresses = []): void
     {
         $tracker = app(EmailDeliveryTracker::class);
         $template = new FormEmailNotification($this->event, $this->integrationData);
+        // Respondents never see the answers to internal fields, which only the form's team fills in
+        $respondentEvent = clone $this->event;
+        $respondentEvent->data = array_diff_key($this->event->data, array_flip($this->event->form->internalFieldIds()));
+        $respondentTemplate = new FormEmailNotification($respondentEvent, $this->integrationData);
         foreach ($tracker->prepare($this->emailTrackingId, $addresses) as $recipientId => $recipient) {
             if ($recipient['status'] === 'invalid') {
                 continue;
             }
             $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'sending']);
             try {
-                $notification = $template->forRecipient($this->emailTrackingId, $recipientId);
+                $isRespondent = in_array($recipient['address'], $respondentAddresses, true);
+                $notification = ($isRespondent ? $respondentTemplate : $template)->forRecipient($this->emailTrackingId, $recipientId);
                 $this->emailSendAttempted = true;
                 $this->notifyRecipient(Notification::route('mail', $recipient['address']), $notification, $tracker, $recipientId);
                 // If NotificationSending vetoed the send there is no NotificationSent event.

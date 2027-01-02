@@ -61,7 +61,7 @@ class SubmissionUrlService
     /**
      * Issue a bounded download capability for one submission and template.
      */
-    public static function buildPdfDownloadUrl(Form $form, PdfTemplate $template, FormSubmission $submission): string
+    public static function buildPdfDownloadUrl(Form $form, PdfTemplate $template, FormSubmission $submission, bool $forRespondent = false): string
     {
         abort_unless($template->form_id === $form->id && $submission->form_id === $form->id, 404);
 
@@ -72,6 +72,8 @@ class SubmissionUrlService
                 'form' => $form->id,
                 'pdfTemplate' => $template->id,
                 'submission_id' => self::getSubmissionIdentifier($submission),
+                // Signed, so the respondent cannot drop it to get the internal answers
+                ...($forRespondent ? ['respondent' => 1] : []),
             ]
         );
     }
