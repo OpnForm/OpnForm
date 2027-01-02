@@ -238,3 +238,55 @@ test('visiting every Settings tab without edits keeps the form clean', async ({ 
   await expect(page).toHaveURL(`/forms/${form.slug}/show/submissions`)
   expect(confirmations).toBe(0)
 })
+
+test('visiting a field\'s Logic and Validation tabs without edits keeps the form clean', async ({ page, request }) => {
+  await page.goto(`/forms/${form.slug}/edit`)
+  const status = page.getByTestId('form-save-status')
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  await page.locator('.field-settings-button').first().click()
+  const fieldSettings = page.getByTestId('form-field-settings')
+  for (const tab of ['Logic', 'Validation', 'Options', 'Logic']) {
+    await fieldSettings.getByRole('tab', { name: tab, exact: true }).click()
+    await expect(fieldSettings.getByRole('tab', { name: tab, exact: true })).toHaveAttribute('aria-selected', 'true')
+    await expect(status).toHaveText('All changes saved')
+  }
+
+  // The first edit still adds the settings, and they are saved
+  await fieldSettings.getByRole('tab', { name: 'Validation', exact: true }).click()
+  const message = fieldSettings.locator('[name="error_message"]')
+  await message.pressSequentially('Too short')
+  await expect(message).toHaveValue('Too short')
+  await expect(status).toHaveText('Unsaved changes')
+  await page.getByTestId('save-form-button').click()
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  const stored = await request.get(`${api}/open/forms/${form.id}`, { headers })
+  expect((await stored.json()).properties[0].validation.error_message).toBe('Too short')
+})
+
+test('opening the settings of fields made with only a name and a type keeps the form clean', async ({ page, request }) => {
+  const current = await (await request.get(`${api}/open/forms/${form.id}`, { headers })).json()
+  const options = { options: [{ id: 'A', name: 'A' }] }
+  const updated = await request.put(`${api}/open/forms/${form.id}`, { headers, data: { ...current, properties: [
+    { id: 'size', name: 'Size', type: 'select', select: options },
+    { id: 'days', name: 'Days', type: 'multi_select', multi_select: options },
+    { id: 'when', name: 'When', type: 'date' },
+    { id: 'agree', name: 'Agree', type: 'checkbox' },
+    { id: 'upload', name: 'Upload', type: 'files' },
+    { id: 'stars', name: 'Stars', type: 'rating' },
+    { id: 'grid', name: 'Grid', type: 'matrix' },
+  ] } })
+  expect(updated.ok(), await updated.text()).toBeTruthy()
+
+  await page.goto(`/forms/${form.slug}/edit`)
+  const status = page.getByTestId('form-save-status')
+  await expect(status).toHaveText('All changes saved', { timeout: 15_000 })
+  const fieldSettings = page.getByTestId('form-field-settings')
+  for (let index = 0; index < 7; index++) {
+    await page.locator('.field-settings-button').nth(index).click({ force: true })
+    for (const tab of ['Options', 'Logic', 'Validation']) {
+      await fieldSettings.getByRole('tab', { name: tab, exact: true }).click()
+      await expect(fieldSettings.getByRole('tab', { name: tab, exact: true })).toHaveAttribute('aria-selected', 'true')
+    }
+    await expect(status, `field ${index + 1}`).toHaveText('All changes saved')
+  }
+})

@@ -87,7 +87,7 @@ function initUpdatedForm() {
   }
 
   const formData = applyEditorSettingsDefaults(setFormDefaults(form.value))
-  formData.properties = applyEditorFieldDefaults(formData.properties)
+  formData.properties = applyEditorFieldDefaults(formData.properties, formData)
   updatedForm.value = useForm(formData)
   if (!updatedForm.value) {
     return

@@ -109,7 +109,7 @@
       <div class="p-3 border border-gray-200 rounded-lg bg-gray-50/50 hover:bg-gray-50 transition-colors">
         <text-input
           name="error_message"
-          :form="field.validation"
+          :form="field.validation || messageDraft"
           label="Error message"
         />
       </div>
@@ -222,6 +222,8 @@ export default {
                 actions: [],
             },
             error_message: this.field.validation?.error_message || '',
+            // Holds the error message until the field has validation settings to keep it in
+            messageDraft: { error_message: '' },
             showCopyFormModal: false,
             copyFrom: null,
             showCopyToModal: false,
@@ -264,11 +266,19 @@ export default {
     },
 
     watch: {
+        // Opening the tab, or another field, must not add empty validation settings: the form
+        // would show unsaved changes although nothing was changed. They are added on the first edit.
         validation: {
             handler() {
-                this.field.validation.error_conditions = this.validation
+                if (!this.field.validation && !this.validation.conditions && !this.validation.actions?.length) return
+                this.fieldValidation().error_conditions = this.validation
             },
             deep: true,
+        },
+        "messageDraft.error_message"(message) {
+            if (!message) return
+            this.fieldValidation().error_message = message
+            this.messageDraft.error_message = ''
         },
         "field.id": {
             handler() {
@@ -280,15 +290,13 @@ export default {
             },
         },
     },
-    mounted() {
-        if (!_has(this.field, "validation")) {
-            this.field.validation = {
-                error_conditions: this.validation,
-                error_message: this.error_message 
-            }
-        }
-    },
     methods: {
+        fieldValidation() {
+            if (!this.field.validation) {
+                this.field.validation = { error_conditions: this.validation, error_message: '' }
+            }
+            return this.field.validation
+        },
         countConditions(conditions) {
             if (!conditions) return 0
             
@@ -331,7 +339,7 @@ export default {
                 if (sourceField && sourceField.validation?.error_conditions) {
                     this.validation = clonedeep(sourceField.validation.error_conditions)
                     if (sourceField.validation.error_message) {
-                        this.field.validation.error_message = sourceField.validation.error_message
+                        this.fieldValidation().error_message = sourceField.validation.error_message
                     }
                 }
             }

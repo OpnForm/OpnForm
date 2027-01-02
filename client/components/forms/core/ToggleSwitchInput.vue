@@ -7,12 +7,13 @@
     <div class="flex space-x-2 items-center">
       <USwitch
         :id="id ? id : name"
-        v-model="compVal"
+        :model-value="Boolean(compVal)"
         :disabled="disabled ? true : null"
         :style="colorStyle"
         :ui="{
           base: 'data-[state=checked]:bg-[var(--form-color,#3B82F6)] focus-visible:outline-[var(--form-color,#3B82F6)]'
         }"
+        @update:model-value="compVal = $event"
         @keydown="handleKeydown"
       />
   
@@ -75,6 +76,9 @@ export default {
   components: {InputHelp},
   props: {
     ...inputProps,
+    // Store false for a missing value as soon as the switch shows. The form editor's panels turn
+    // this off, so that only opening a field's settings does not change the form
+    fillMissing: { type: Boolean, default: true },
   },
 
   setup(props, context) {
@@ -104,7 +108,7 @@ export default {
   },
 
   mounted() {
-    if (typeof this.compVal !== 'boolean') {
+    if (this.fillMissing && typeof this.compVal !== 'boolean') {
       this.compVal = !!this.compVal
     }
   },
